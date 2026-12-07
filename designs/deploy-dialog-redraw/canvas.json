@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "DeployDialog: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "DeployDialog"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "DeployDialog: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "DeployDialog: phone"
+		}
+	]
+}
