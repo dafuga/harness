@@ -4,13 +4,16 @@ import type { Elements, RenderedItem } from './designCropCandidates.types';
 const sizeRounding = 2;
 /** An element this near an edge of a painted box around it lies on that box's border and under its corners. */
 const frameReach = 2;
+/** A transparent element whose only painted feature is a divider border (e.g. `.row + .row { border-top }`). */
+const isDividerOnly = (e: RenderedItem) =>
+	Boolean(e.painted && e.style && /(?:^|;)bg:none(?:;|$)/.test(e.style));
 /** Tells an element by the tree it holds: tags, roles and fills in order, and no word of its content. */
 export function treeReader(elements: Elements) {
 	const inside = new Map<string, RenderedItem[]>();
 	for (const e of elements) inside.set(e.parent, [...(inside.get(e.parent) ?? []), e]);
+	const fill = (e: RenderedItem) => (e.painted && !isDividerOnly(e) ? 'painted' : '');
 	const tree = (e: RenderedItem): string =>
-		[e.tag, e.role, e.painted ? 'painted' : '', ...(inside.get(e.id) ?? []).map(tree)].join('(') +
-		')';
+		[e.tag, e.role, fill(e), ...(inside.get(e.id) ?? []).map(tree)].join('(') + ')';
 	return tree;
 }
 /** Whether two rendered elements have the same dimensions within rounding. */

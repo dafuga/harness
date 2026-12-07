@@ -6,6 +6,7 @@ import { proposeDesignPlan } from './designPlanProposal';
 import { renderPartsSheet } from './planReviewSheet';
 import type { SheetPart } from './planReviewSheet.types';
 import type { Session } from './designPlanProposal.types';
+import { isWrapperFrame } from './wrapperFrameCrop';
 
 const findingSchema = z.strictObject({
 	category: z.enum(['duplicate-crop', 'part-type', 'design-rule']),
@@ -23,7 +24,7 @@ export type PartsSheetReview = z.infer<typeof sheetReviewSchema>;
 const sheetReviewPrompt = [
 	'You are auditing a build plan parts sheet PNG before it goes to human review. Inspect EVERY tile on the sheet together with the part metadata below.',
 	'Check all three defect classes and report ANY hit in findings (set passed: false if findings is non-empty):',
-	'(a) duplicate-crop: ONLY when two parts (page part vs shared, or same group) represent the SAME whole element/container (or nearly identical crop), a page part is a smaller slice of a larger shared list/container (for example a page Work list showing 5 rows of a shared ItemList showing 11 rows), or the same single row/card appears in two visual states such as selected/hover/disabled/needs-you (for example Capacity status == Card frame, Project card == CardFrame, Login card == Detail card, or SessionCard selected row vs Agent roster button normal row). DO NOT flag legitimate parent-section composition where a larger page part contains a smaller shared child component or repeated child row/card/badge/icon (for example a 6-row Agent roster page section containing a 1-row SessionCard, a Logo and title header section containing a PageHeaderMark logo icon, or a section containing a shared Button or StatusBadge).',
+	'(a) duplicate-crop: ONLY when two parts (page part vs shared, or same group) represent the SAME whole element/container (or nearly identical crop), a page part is a smaller slice of a larger shared list/container (for example a page Work list showing 5 rows of a shared ItemList showing 11 rows), or the same single row/card appears in two visual states such as selected/hover/disabled/needs-you (for example single-use Capacity status == Card frame, single-use Project card == CardFrame, Login card == Detail card, or SessionCard selected row vs Agent roster button normal row). DO NOT flag legitimate parent-section composition where a larger page part contains a smaller shared child component or repeated child row/card/badge/icon (for example a 6-row Agent roster page section containing a 1-row SessionCard, a Logo and title header section containing a PageHeaderMark logo icon, or a section containing a shared Button or StatusBadge), and DO NOT flag a multi-use shared wrapper frame (such as CardFrame or Card frame whose usedBy lists 2+ distinct page sections) sharing a representative crop of one of the sections it wraps.',
 	'(b) part-type: any part whose type, name, or design library match does not match the UI element shown (for example a segmented toggle planned as TextButton or split into StatusFilterChip + a new tab part, or a neutral pill variant planned as a new DayChip instead of StatusBadge).',
 	'(c) design-rule: any design-patterns copy violation visible in the rendered text (rule 5: past-due items must read "Due now", never "overdue Nh" such as "overdue 20m"). DO NOT flag layout or rule-7 multi-column tile findings here: this parts sheet comes from an already-approved design, page parts always have match: null, and master-detail sidebars, roster columns, and stacked row lists are checked at design time rather than rejected during plan parts-sheet review.'
 ].join('\n');
@@ -33,11 +34,38 @@ interface PlanForSheet {
 	shared: {
 		name: string;
 		description: string;
+		usedBy?: string[];
 		decision?: string;
 		designMatch: string | null;
 		image: string;
 	}[];
 	layout?: { name: string; description: string; decision?: string; image: string }[];
+}
+
+interface WrapperPlan {
+	main: { name?: string; image?: string }[];
+	shared: { name?: string; image?: string; usedBy?: string[] }[];
+}
+
+function isMultiUseWrapperFinding(
+	finding: z.infer<typeof findingSchema>,
+	plan: WrapperPlan | undefined
+): boolean {
+	if (!plan || finding.category !== 'duplicate-crop' || finding.parts.length !== 2) return false;
+	const mainNames = new Set(plan.main.slice(1).map((m) => m.name ?? m.image ?? ''));
+	const sharedByName = new Map(plan.shared.map((s) => [s.name ?? s.image ?? '', s]));
+	const [a, b] = finding.parts;
+	const wrapsMultiple = (mainName: string, sharedName: string) => {
+		const shared = sharedByName.get(sharedName);
+		return Boolean(
+			mainNames.has(mainName) &&
+			shared &&
+			isWrapperFrame(sharedName) &&
+			(shared.usedBy?.length ?? 0) > 1 &&
+			shared.usedBy?.includes(mainName)
+		);
+	};
+	return wrapsMultiple(a, b) || wrapsMultiple(b, a);
 }
 
 function normalizeSheetAction(decision: string | undefined): SheetPart['action'] {
@@ -61,6 +89,7 @@ async function buildSheetParts(run: string, plan: PlanForSheet) {
 		group: SheetPart['group'];
 		action: SheetPart['action'];
 		match?: string;
+		usedBy?: string[];
 	}[] = [
 		...plan.main.slice(1).map((m) => ({
 			name: m.name,
@@ -73,7 +102,8 @@ async function buildSheetParts(run: string, plan: PlanForSheet) {
 			file: s.image,
 			group: 'shared' as const,
 			action: normalizeSheetAction(s.decision),
-			...(s.designMatch ? { match: s.designMatch } : {})
+			...(s.designMatch ? { match: s.designMatch } : {}),
+			...(s.usedBy?.length ? { usedBy: s.usedBy } : {})
 		})),
 		...(plan.layout ?? []).map((l) => ({
 			name: l.name,
@@ -88,6 +118,7 @@ async function buildSheetParts(run: string, plan: PlanForSheet) {
 		group: SheetPart['group'];
 		action: SheetPart['action'];
 		match: string | null;
+		usedBy?: string[];
 	}[] = [];
 	for (const entry of entries) {
 		const crop = await readFile(join(run, entry.file)).catch(() => undefined);
@@ -97,7 +128,8 @@ async function buildSheetParts(run: string, plan: PlanForSheet) {
 			name: entry.name,
 			group: entry.group,
 			action: entry.action,
-			match: entry.match ?? null
+			match: entry.match ?? null,
+			...(entry.usedBy?.length ? { usedBy: entry.usedBy } : {})
 		});
 	}
 	return { parts, summary };
@@ -123,7 +155,7 @@ export async function runPartsSheetReview(
 	if (!sheet) return undefined;
 	await writeFile(join(run, 'parts-sheet.png'), sheet);
 	if (!(await hasRecordedSheetReply(session.input.replies))) return undefined;
-	const verdict = await proposeDesignPlan(
+	const rawVerdict = await proposeDesignPlan(
 		session,
 		{
 			stage: 'parts-sheet-review',
@@ -134,12 +166,20 @@ export async function runPartsSheetReview(
 		},
 		() => {}
 	);
+	const findings = rawVerdict.findings.filter((f) => !isMultiUseWrapperFinding(f, plan));
+	const verdict: PartsSheetReview = {
+		passed: rawVerdict.findings.length > 0 ? findings.length === 0 : rawVerdict.passed,
+		findings
+	};
 	await writeFile(join(run, 'parts-sheet-review.json'), JSON.stringify(verdict, null, 2) + '\n');
 	return verdict;
 }
 
 /** Reads parts-sheet-review.json (if present) and returns a self-check fault on any reported finding. */
-export async function partsSheetReviewFault(run: string): Promise<string | undefined> {
+export async function partsSheetReviewFault(
+	run: string,
+	plan?: WrapperPlan
+): Promise<string | undefined> {
 	const text = await readFile(join(run, 'parts-sheet-review.json'), 'utf8').catch(() => undefined);
 	if (!text) return undefined;
 	let raw: unknown;
@@ -150,8 +190,10 @@ export async function partsSheetReviewFault(run: string): Promise<string | undef
 	}
 	const parsed = sheetReviewSchema.safeParse(raw);
 	if (!parsed.success) return 'Invalid parts-sheet-review.json receipt.';
-	if (parsed.data.passed && !parsed.data.findings.length) return undefined;
-	const first = parsed.data.findings[0];
+	const findings = parsed.data.findings.filter((f) => !isMultiUseWrapperFinding(f, plan));
+	if (findings.length === 0 && (parsed.data.passed || parsed.data.findings.length > 0))
+		return undefined;
+	const first = findings[0];
 	if (!first) return 'Parts-sheet vision review failed without findings.';
 	const names = first.parts.length ? ` (${first.parts.join(', ')})` : '';
 	return `Parts-sheet vision review failed [${first.category}]${names}: ${first.reason}`;
