@@ -3,7 +3,12 @@ import { access, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { proposeDesignPlan } from './designPlanProposal';
-import { identicalCropSheetFindings, isMultiUseMainWrapper } from './identicalCropFindings';
+import {
+	identicalCropSheetFindings,
+	isMultiUseMainWrapper,
+	isValidCatalogActionButtonFinding,
+	readOptionalRunTree
+} from './identicalCropFindings';
 import { listSingleChildSheetFindings } from './listPartCrop';
 import { renderPartsSheet } from './planReviewSheet';
 import type { SheetPart } from './planReviewSheet.types';
@@ -26,7 +31,7 @@ const sheetReviewPrompt = [
 	'You are auditing a build plan parts sheet PNG before it goes to human review. Inspect EVERY tile on the sheet together with the part metadata below.',
 	'Check all three defect classes and report ANY hit in findings (set passed: false if findings is non-empty):',
 	'(a) duplicate-crop: ONLY when two parts (page part vs shared, or same group) represent the SAME whole element/container (or nearly identical crop), a page part is a smaller slice of a larger shared list/container (for example a page Work list showing 5 rows of a shared ItemList showing 11 rows), a shared list/collection part (such as ItemList, Item list, Task list, or Card grid) crops a single repeated child card/row instead of the list container with all its repeated children (for example Item list showing one card when Card frame or Project list already covers that card or its container), or the same single row/card appears in two visual states such as selected/hover/disabled/needs-you (for example single-use Capacity status == Card frame, Login card == Detail card, or SessionCard selected row vs Agent roster button normal row). DO NOT flag legitimate parent-section composition where a larger page part contains a smaller shared child component or repeated child row/card/badge/icon (for example a 6-row Agent roster page section containing a 1-row SessionCard, a Logo and title header section containing a PageHeaderMark logo icon, or a section containing a shared Button or StatusBadge), and DO NOT flag a shared wrapper frame (such as CardFrame or Card frame) sharing a representative crop of a page section it wraps when its usedBy lists 2+ distinct page sections (NEVER exempt a wrapper frame like CardFrame duplicating a new shared card like ProjectCard — plan that card as one part composing CardFrame).',
-	'(b) part-type: any part whose type, name, or design library match does not match the UI element shown (for example a segmented toggle planned as TextButton or split into StatusFilterChip + a new tab part, or a neutral pill variant planned as a new DayChip instead of StatusBadge).',
+	'(b) part-type: any part whose type, name, or design library match does not match the UI element shown (for example a segmented toggle planned as TextButton or split into StatusFilterChip + a new tab part, or a neutral pill variant planned as a new DayChip instead of StatusBadge). Note: in the shared library catalog, TextButton is the canonical match for action-button (ActionButton) and supports filled/primary (appearance="primary"), secondary, outline, and flat buttons — DO NOT flag an ActionButton or filled/primary button matched to TextButton as part-type (still flag a segmented toggle matched to TextButton).',
 	'(c) design-rule: any design-patterns copy violation visible in the rendered text (rule 5: past-due items must read "Due now", never "overdue Nh" such as "overdue 20m"). DO NOT flag layout or rule-7 multi-column tile findings here: this parts sheet comes from an already-approved design, page parts always have match: null, and master-detail sidebars, roster columns, and stacked row lists are checked at design time rather than rejected during plan parts-sheet review.'
 ].join('\n');
 
@@ -48,18 +53,30 @@ interface WrapperPlan {
 	shared: { name?: string; image?: string; usedBy?: string[]; designMatch?: string | null }[];
 }
 
-function isLegitimateWrapperFinding(
-	finding: z.infer<typeof findingSchema>,
-	plan: WrapperPlan | undefined
-): boolean {
+type SheetFinding = z.infer<typeof findingSchema>;
+
+function isLegitimateWrapperFinding(finding: SheetFinding, plan: WrapperPlan | undefined): boolean {
 	if (!plan || finding.category !== 'duplicate-crop' || finding.parts.length !== 2) return false;
 	return isMultiUseMainWrapper(finding.parts[0], finding.parts[1], plan);
 }
 
-function mergeDuplicateFindings(
-	findings: z.infer<typeof findingSchema>[],
-	extra: z.infer<typeof findingSchema>[]
+async function resolveSheetFindings(
+	run: string,
+	rawFindings: SheetFinding[],
+	plan: WrapperPlan | undefined
 ) {
+	const tree = await readOptionalRunTree(run);
+	const filtered = rawFindings.filter(
+		(f) => !isLegitimateWrapperFinding(f, plan) && !isValidCatalogActionButtonFinding(f, plan, tree)
+	);
+	const extra = [
+		...(await listSingleChildSheetFindings(run, plan)),
+		...(await identicalCropSheetFindings(run, plan))
+	];
+	return mergeDuplicateFindings(filtered, extra);
+}
+
+function mergeDuplicateFindings(findings: SheetFinding[], extra: SheetFinding[]) {
 	const pairKey = (parts: string[]) => [...parts].sort().join('\0');
 	const seen = new Set(
 		findings.filter((f) => f.category === 'duplicate-crop').map((f) => pairKey(f.parts))
@@ -74,18 +91,12 @@ function mergeDuplicateFindings(
 	return merged;
 }
 
+const REUSE_ACTIONS = new Set(['reuse', 'reuse-planned', 'reuse-existing', 'keep']);
+
 function normalizeSheetAction(decision: string | undefined): SheetPart['action'] {
-	const normalized = decision?.trim().toLowerCase();
+	const normalized = decision?.trim().toLowerCase() ?? '';
 	if (normalized === 'adapt' || normalized === 'extend') return 'adapt';
-	if (
-		normalized === 'reuse' ||
-		normalized === 'reuse-planned' ||
-		normalized === 'reuse-existing' ||
-		normalized === 'keep'
-	) {
-		return 'reuse';
-	}
-	return 'NEW';
+	return REUSE_ACTIONS.has(normalized) ? 'reuse' : 'NEW';
 }
 
 async function buildSheetParts(run: string, plan: PlanForSheet) {
@@ -172,12 +183,7 @@ export async function runPartsSheetReview(
 		},
 		() => {}
 	);
-	const filtered = rawVerdict.findings.filter((f) => !isLegitimateWrapperFinding(f, plan));
-	const extra = [
-		...(await listSingleChildSheetFindings(run, plan)),
-		...(await identicalCropSheetFindings(run, plan))
-	];
-	const findings = mergeDuplicateFindings(filtered, extra);
+	const findings = await resolveSheetFindings(run, rawVerdict.findings, plan);
 	const verdict: PartsSheetReview = {
 		passed: findings.length === 0 && (rawVerdict.findings.length > 0 || rawVerdict.passed),
 		findings
@@ -201,12 +207,7 @@ export async function partsSheetReviewFault(
 	}
 	const parsed = sheetReviewSchema.safeParse(raw);
 	if (!parsed.success) return 'Invalid parts-sheet-review.json receipt.';
-	const filtered = parsed.data.findings.filter((f) => !isLegitimateWrapperFinding(f, plan));
-	const extra = [
-		...(await listSingleChildSheetFindings(run, plan)),
-		...(await identicalCropSheetFindings(run, plan))
-	];
-	const findings = mergeDuplicateFindings(filtered, extra);
+	const findings = await resolveSheetFindings(run, parsed.data.findings, plan);
 	if (findings.length === 0 && (parsed.data.passed || parsed.data.findings.length > 0))
 		return undefined;
 	const first = findings[0];
