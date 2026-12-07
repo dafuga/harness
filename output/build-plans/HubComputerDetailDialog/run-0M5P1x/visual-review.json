@@ -1,0 +1,144 @@
+[
+  {
+    "name": "HubComputerDetailDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Full 949×632 page is shown: sidebar from Harness Hub to Settings, header chips, six stat cards, Needs you and Reminders due lists, footer note, and the Laptop dialog drawn over the dimmed page. Nothing is cut at the edges, and every visible piece belongs to the primary page.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d89b0efa2e9c8284efa9ca3b41c7e3c72023c5c1012a9e22f5c5db675d3881d5",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e3.",
+    "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e190"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+    "sha256": "b727630424ee3f38a2f4e6260a75909fa3f5b4eedfd816cf8e53bd3e59acba41"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e191"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e191.",
+    "sha256": "a8eac98528ef0b65818e890e36a4e441e176ef49f1e122d129198697183d0357"
+  },
+  {
+    "name": "Computer health",
+    "image": "main-0.png",
+    "elementIds": [
+      "e197"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Whole card is visible: the 'High CPU · Low free memory' status line, the CPU/RAM readings line, and the warning-icon recommendation, with card edges on all sides. No neighbouring parts appear.",
+    "model": "claude-haiku-5-5",
+    "sha256": "939c04d428aadd0c4df810394b237519f3cb7599f21ef6f24c0fe2060820bc18",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Resource usage",
+    "image": "main-1.png",
+    "elementIds": [
+      "e205"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Complete card with all three label/value rows (RAM, CPU · 1 minute, Startup disk) and their values, including the top and bottom card edges.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2f27593ba3ddb3e4fceeda5517b61113ce61610a0d00c96610a5457760baa876",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Running sessions",
+    "image": "main-2.png",
+    "elementIds": [
+      "e215"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The 'Running sessions' heading, the 'Review hub layout' entry with its 'From Chief of Staff' chip, and the '2 without listed details' note all appear inside the full card.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1aef46d6be3b47f01c1e7e7aac40e797ac4b5c47a389f0d4f31b477a56b4ed5a",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "CardFrame",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e197"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Whole card surface with even inner padding on all sides. The High CPU section inside it is the frame's own content, and no other part is shown beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "939c04d428aadd0c4df810394b237519f3cb7599f21ef6f24c0fe2060820bc18",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "LabelValuePair",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e206"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "One intact row with 'RAM' on the left and '4.2 GB free of 32 GB' on the right, with margin on both sides. No neighbouring rows or labels appear.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9d3f1888e07ba9eaf3aa91b9b9cf50de6ae634d235176e15ec5b56fe9910ff86",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "SessionCard",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e217"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one complete session row: the linked title 'Review hub layout' and the 'From Chief of Staff' origin chip, within the row's border, with nothing else beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b96ae6d1dda221ee53da5d0be07a7c34ee931393c8b5ae7342dcd86fed0a7693",
+    "priorFailures": [],
+    "retries": []
+  }
+]

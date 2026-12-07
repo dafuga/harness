@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "page": "HubComputerDetailDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubComputerDetailDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Computer health",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Resource usage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Running sessions",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "PrivateBrowserViewerPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "HubRemindersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "837473152b1658d080c9a5f63f686c08c00c46ab"
+    },
+    {
+      "part": "CardFrame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "PrivateBrowsersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c"
+    },
+    {
+      "part": "LabelValuePair",
+      "component": "LabelValuePair",
+      "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+      "owner": "VaultSettingsPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0"
+    },
+    {
+      "part": "SessionCard",
+      "component": "SessionCard",
+      "target": "packages/hub/src/components/shared-primitives/SessionCard.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "build/vsg883-r2772",
+      "commit": "7e64b97514f873d3f62d413af854177ebaf378da"
+    }
+  ]
+}
