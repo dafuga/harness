@@ -1,8 +1,14 @@
 import { expect, test } from 'vitest';
+import { spilledTexts } from '../../../src/commands/development-tooling/build-command/designReferenceOverlaps';
+import { withArtboardPage } from '../../../src/commands/development-tooling/build-command/designReferenceRender';
+import { matchFailingSectionIds } from '../../../src/commands/development-tooling/build-command/designSectionSplit';
+import type { BoardSnapshot } from '../../../src/commands/development-tooling/build-command/designSelfCheckDefects.types';
 import {
 	composeSharedShellArtboard,
 	loadSharedShell
 } from '../../../src/commands/development-tooling/build-command/designSharedShell';
+import { productRuleProblems } from '../../../src/commands/development-tooling/build-command/designShellAndRuleChecks';
+import { loadChromium } from '../../../src/services/planning-collaboration/design-canvas-service/loadChromium';
 import { withTempDir } from '../../support/temporary';
 import { pageFixtureDraw } from './designPageDrawFixture';
 
@@ -79,3 +85,46 @@ test(
 		}),
 	90_000
 );
+
+test('productRuleProblems quotes matched personal handles for section isolation and spilledTexts ignores <=2px subpixel font ascent', async () => {
+	const snap: BoardSnapshot = {
+		artboard: 'Desktop',
+		width: 1440,
+		height: 900,
+		notes: [],
+		cards: [],
+		actions: [],
+		statusChips: [],
+		topIconBadges: [],
+		navItems: [],
+		activeNavItems: [],
+		topNavItems: [],
+		tabItems: [],
+		activeTabItems: [],
+		searchBoxes: [],
+		statusBlocks: [],
+		lists: [],
+		bodyText: 'Vault entries Atlas Mail dana.ruiz Updated 3 days ago'
+	};
+	const found = productRuleProblems([snap], false, 'the page VaultEntriesPage');
+	expect(found[0]?.problem).toContain('"dana.ruiz"');
+	const sections = [
+		{ id: 'header', css: '', html: '<header><h1>Vault</h1></header>' },
+		{ id: 'entries', css: '', html: '<section><article>Atlas Mail dana.ruiz</article></section>' },
+		{ id: 'footer', css: '', html: '<footer>Vault unlocked</footer>' }
+	];
+	expect(matchFailingSectionIds(sections, `- ${found[0]?.problem ?? ''}`)).toEqual(['entries']);
+
+	const browser = await (await loadChromium(process.cwd())).launch();
+	try {
+		const html =
+			'<!doctype html><html><body style="margin:0;padding:20px;font-family:sans-serif">' +
+			'<header style="height:21px;border-top:1px solid #ccc;background:#f2efe3"><h1 style="margin:0;font-size:20px;line-height:20px">Vault</h1></header>' +
+			'</body></html>';
+		await withArtboardPage(browser, { html, size: { width: 400, height: 120 } }, async (p) => {
+			expect(await spilledTexts(p)).toEqual([]);
+		});
+	} finally {
+		await browser.close();
+	}
+}, 60_000);
