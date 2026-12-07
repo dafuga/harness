@@ -1,0 +1,39 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Linked computer details\",\"description\":\"Read-only status summary for the linked computer, shown as label and value rows: connection status (Online), trust (Approved, with Face ID on phone), sign-in region (Atlas region), last seen (Just now), and the date it was linked (Oct 3, 2026).\",\"section\":true,\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne116|-|section|dialog|||560x416\ne128|e116|div||||560x248\ne129|e128|dl||||512x240\ne130|e129|div||||512x48\ne131|e130|dt|||Status|152x24\ne132|e130|dd||||344x32\ne133|e132|span|||Online|72x32\nt15|e133|text|||Online|72x32\ne134|e133|svg||||8x8\ne136|e129|div||||512x48\ne137|e136|dt|||Trust|152x24\ne138|e136|dd||||344x32\ne139|e138|span|||Approved|96x32\nt21|e139|text|||Approved|96x32\ne140|e139|svg||||16x16\ne142|e138|span|||with Face ID on phone|136x24\ne143|e129|div||||512x48\ne144|e143|dt|||Sign-in region|152x24\ne145|e143|dd|||Atlas region|344x24\ne146|e129|div||||512x48\ne147|e146|dt|||Last seen|152x24\ne148|e146|dd|||Just now|344x24\ne149|e129|div||||512x48\ne150|e149|dt|||Linked|152x24\ne151|e149|dd|||Oct 3, 2026|344x24\ne152|e116|div||||560x88\ne153|e152|button|||Unlink computer|176x48\nt35|e153|text|||Unlink computer|176x48\ne154|e153|svg||||16x16\ne157|e152|button|||Rename|120x48\nt38|e157|text|||Rename|120x48\ne158|e157|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0014692,
+    "minutes": 2.1314910395833335,
+    "queuedMinutes": 1.9368316756833344,
+    "usage": {
+      "input_tokens": 2457,
+      "output_tokens": 2447,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Linked computer details",
+        "ids": [
+          "e129"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}

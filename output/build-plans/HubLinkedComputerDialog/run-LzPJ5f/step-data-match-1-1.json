@@ -1,0 +1,50 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"LinkedComputerStatusMapper\",\"description\":\"Helper that converts the computer's raw connection status, trust level, and biometric sign-in flag into display-ready state values for the dialog.\",\"usedBy\":[\"HubLinkedComputerDialog\"]},{\"name\":\"TimestampFormatter\",\"description\":\"Helper that formats the last seen time as relative text when the activity is recent, otherwise as a short calendar date. Formats the link date as a short calendar date.\",\"usedBy\":[\"HubLinkedComputerDialog\"]}]\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/components/shared-primitives/DialogFrame.examples.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encr\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and \n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubComputerDetailDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/adapters/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional upd\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first his\n- packages/hub/src/utils/accounts-access/authFail.ts: Create stable authentication error codes with their mapped HTTP status.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAccountMenuDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAgentsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubBrowserViewerDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubInviteDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNewProjectDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0020109999999999998,
+    "minutes": 1.69761080625,
+    "queuedMinutes": 1.425941415966667,
+    "usage": {
+      "input_tokens": 2485,
+      "output_tokens": 3525,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "LinkedComputerStatusMapper",
+        "description": "Helper that converts the computer's raw connection status, trust level, and biometric sign-in flag into display-ready state values for the dialog.",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "TimestampFormatter",
+        "description": "Helper that formats the last seen time as relative text when the activity is recent, otherwise as a short calendar date. Formats the link date as a short calendar date.",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

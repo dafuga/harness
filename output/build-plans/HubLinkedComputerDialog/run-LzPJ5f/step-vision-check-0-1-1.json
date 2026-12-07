@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Linked computer details\",\"description\":\"Read-only status summary for the linked computer, shown as label and value rows: connection status (Online), trust (Approved, with Face ID on phone), sign-in region (Atlas region), last seen (Just now), and the date it was linked (Oct 3, 2026).\",\"contains\":[\"dt: Status\",\"span: Online\",\"svg\",\"dt: Trust\",\"span: Approved\",\"span: with Face ID on phone\",\"dt: Sign-in region\",\"dd: Atlas region\",\"dt: Last seen\",\"dd: Just now\",\"dt: Linked\",\"dd: Oct 3, 2026\"],\"holdsWhole\":[\"dl\"],\"section\":true},{\"name\":\"DetailsList\",\"description\":\"Stacked list of label-value detail lines for the linked computer (Status, Trust, Sign-in region, Last seen, Linked).\",\"contains\":[\"dt: Status\",\"span: Online\",\"svg\",\"dt: Trust\",\"span: Approved\",\"span: with Face ID on phone\",\"dt: Sign-in region\",\"dd: Atlas region\",\"dt: Last seen\",\"dd: Just now\",\"dt: Linked\",\"dd: Oct 3, 2026\"],\"holdsWhole\":[\"dl\"]},{\"name\":\"DetailRow\",\"description\":\"Repeated 48px detail line with a label column and a wider value column, one row per linked computer field.\",\"contains\":[\"dt: Status\",\"span: Online\",\"svg\"],\"holdsWhole\":[\"div\"]},{\"name\":\"StatusBadge\",\"description\":\"Compact status tag with a leading dot or icon, used for the Online and Approved values.\",\"contains\":[\"span: Online\",\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"ActionButton\",\"description\":\"Action button with a leading icon and text label that unlinks the computer, shown as Unlink computer.\",\"contains\":[\"button: Unlink computer\",\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":3}]",
+    "images": [
+      "40c7fea853b6061d238cb10082b9e1a5a0db120bf4d77673fc8a309329f107e0",
+      "40c7fea853b6061d238cb10082b9e1a5a0db120bf4d77673fc8a309329f107e0",
+      "d9d2505b3e3d408ceb378e92e2e129975f22f950948cb2bf76ca996056b434e1",
+      "4548b337d0bcdf60a90277e1d2f8ac25bc0730b4015ca043e64f0707be43d83d",
+      "0b7c8903f8aa701dc33ece24d7169d48b89f6042fcf8ec9fc318b4f826d2a477"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0048161,
+    "minutes": 3.8326029076333334,
+    "queuedMinutes": 3.172205081933331,
+    "usage": {
+      "input_tokens": 3346,
+      "output_tokens": 8963,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Linked computer details",
+        "problem": "none",
+        "reason": "Shows all five label-value rows (Status Online, Trust Approved with Face ID on phone, Sign-in region, Last seen, Linked Oct 3, 2026) with dividers and nothing beside them."
+      },
+      {
+        "name": "DetailsList",
+        "problem": "none",
+        "reason": "Shows the full stacked list of all five detail lines (Status, Trust, Sign-in region, Last seen, Linked) with no other content beside it."
+      },
+      {
+        "name": "DetailRow",
+        "problem": "none",
+        "reason": "Shows one intact row: the Status label in the label column and the Online pill in the value column, fully visible, with no other row's text beside it."
+      },
+      {
+        "name": "StatusBadge",
+        "problem": "none",
+        "reason": "Shows the whole Online pill at 4x, including its rounded outline and green dot, with nothing else in the crop."
+      },
+      {
+        "name": "ActionButton",
+        "problem": "none",
+        "reason": "Shows the complete Unlink computer button at 3x, including the link icon, text and rounded border on all four sides."
+      }
+    ]
+  },
+  "validation": "passed"
+}

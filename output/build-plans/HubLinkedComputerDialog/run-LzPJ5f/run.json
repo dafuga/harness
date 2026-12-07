@@ -1,0 +1,1201 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubLinkedComputerDialog",
+    "designRevision": "3e421c7e9ab2f920394576216c3b4cb237cc9c2b",
+    "approvalItem": "6ejtmwzerv",
+    "imageFolder": "output/build-plans/HubLinkedComputerDialog/run-LzPJ5f",
+    "pictures": [
+      {
+        "name": "HubLinkedComputerDialog",
+        "file": "artboard-0.png",
+        "sha256": "9c9aebc257144ad5635355c86075a78bd6a64b24bbf330fd78ee8e9068309cc5",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "0dc5c50a3bdda5606b57635f26afc716d61337377d170117be298aec8fee1efc",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "8ba4899207fd6e8cfd5c561d73723cb8635eb963fa955df918ed757b82cc23a5",
+        "width": 560,
+        "height": 414,
+        "x": 440,
+        "y": 140
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "a4ed9234be6fb46f28c13453b4152f9c2fc8904457fa48d566f7639fea41c638",
+        "width": 558,
+        "height": 80,
+        "x": 441,
+        "y": 141
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-3.png",
+        "sha256": "099a4e394eba8d676a295aa22875bc8edfb5e800a3a2843239ca317f78e561ba",
+        "width": 390,
+        "height": 64,
+        "x": 0,
+        "y": 780
+      },
+      {
+        "name": "DetailsList",
+        "file": "shared-0.png",
+        "sha256": "d31628b1881f8d741c33b810447fa616ceb56a70643ee7d5586de0ec00401019",
+        "width": 518,
+        "height": 249,
+        "x": 461,
+        "y": 220
+      },
+      {
+        "name": "DetailRow",
+        "file": "shared-1.png",
+        "sha256": "64e00aa22e1138d8b230a4dfa656d4a09239fbb871538a0fc84e910f5db4bc84",
+        "width": 518,
+        "height": 53,
+        "x": 461,
+        "y": 220
+      },
+      {
+        "name": "StatusBadge",
+        "file": "shared-2.png",
+        "sha256": "0094c30477166271130913731cbe2b65b88b0e3260c9272905cc3fb9594b73b4",
+        "width": 82,
+        "height": 36,
+        "x": 627,
+        "y": 231
+      },
+      {
+        "name": "ActionButton",
+        "file": "shared-3.png",
+        "sha256": "2202c61ff49c72f5f784824ea1ed85ff70cac107771d7e1d89f610301a619b43",
+        "width": 184,
+        "height": 53,
+        "x": 461,
+        "y": 480
+      },
+      {
+        "name": "HubLinkedComputerDialog button",
+        "file": "shared-4.png",
+        "sha256": "acb794b70dde73947d0c166009666b2a48ee4b983020dbec2fe205bf2c5114bf",
+        "width": 52,
+        "height": 53,
+        "x": 939,
+        "y": 158
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0065447000000000005,
+          "minutes": 3.4283669625,
+          "queuedMinutes": 2.493319295133333,
+          "usage": {
+            "input_tokens": 2307,
+            "output_tokens": 12628,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.002749,
+          "minutes": 1.5590249375,
+          "queuedMinutes": 1.2190080680666662,
+          "usage": {
+            "input_tokens": 2650,
+            "output_tokens": 4968,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0020109999999999998,
+          "minutes": 1.69761080625,
+          "queuedMinutes": 1.425941415966667,
+          "usage": {
+            "input_tokens": 2485,
+            "output_tokens": 3525,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0029881,
+          "minutes": 1.6482740548666663,
+          "queuedMinutes": 1.2355893527833337,
+          "usage": {
+            "input_tokens": 2326,
+            "output_tokens": 5511,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0148587,
+          "minutes": 3.208565244449999,
+          "queuedMinutes": 1.192225651383334,
+          "usage": {
+            "input_tokens": 2877,
+            "output_tokens": 29142,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0014692,
+          "minutes": 2.1314910395833335,
+          "queuedMinutes": 1.9368316756833344,
+          "usage": {
+            "input_tokens": 2457,
+            "output_tokens": 2447,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0014985999999999999,
+          "minutes": 2.3244867492999997,
+          "queuedMinutes": 2.1036228090333347,
+          "usage": {
+            "input_tokens": 2526,
+            "output_tokens": 2492,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0009833,
+          "minutes": 0.42973460625000104,
+          "queuedMinutes": 0.3052039881999992,
+          "usage": {
+            "input_tokens": 2453,
+            "output_tokens": 1476,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0038627,
+          "minutes": 2.8552879451333353,
+          "queuedMinutes": 2.320777971533333,
+          "usage": {
+            "input_tokens": 2977,
+            "output_tokens": 7130,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-6",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0015136,
+          "minutes": 3.100181443066668,
+          "queuedMinutes": 2.8714183465333347,
+          "usage": {
+            "input_tokens": 2301,
+            "output_tokens": 2567,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0048161,
+          "minutes": 3.8326029076333334,
+          "queuedMinutes": 3.172205081933331,
+          "usage": {
+            "input_tokens": 3346,
+            "output_tokens": 8963,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "parts-sheet-review",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0096292,
+          "minutes": 2.163504755549998,
+          "queuedMinutes": 0.8730637798666644,
+          "usage": {
+            "input_tokens": 2767,
+            "output_tokens": 18705,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 28.37913145208333,
+      "costUsd": 0.0529242,
+      "artboard": "designs/hub-linked-computer-dialog-redraw/Desktop.html",
+      "artboardBlob": "f2bd35f509c9ec25329868b01e3abb6dfb5c8bad"
+    },
+    "main": [
+      {
+        "name": "HubLinkedComputerDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "DetailsList",
+        "description": "Stacked list of label-value detail lines for the linked computer (Status, Trust, Sign-in region, Last seen, Linked).",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "DetailsList",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "DetailRow",
+        "description": "Repeated 48px detail line with a label column and a wider value column, one row per linked computer field.",
+        "usedBy": [
+          "DetailsList"
+        ],
+        "decision": "reuse",
+        "designMatch": "DetailRow",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "StatusBadge",
+        "description": "Compact status tag with a leading dot or icon, used for the Online and Approved values.",
+        "usedBy": [
+          "DetailRow"
+        ],
+        "decision": "reuse",
+        "designMatch": "StatusBadge",
+        "image": "shared-2.png"
+      },
+      {
+        "name": "ActionButton",
+        "description": "Action button with a leading icon and text label that unlinks the computer, shown as Unlink computer. Also covers \"Rename\".",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabeledIconButton",
+        "image": "shared-3.png",
+        "sizeVariants": [
+          {
+            "size": "119x45",
+            "width": 119,
+            "height": 45,
+            "elementId": "e157",
+            "usedBy": [
+              "HubLinkedComputerDialog"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "HubLinkedComputerDialog button",
+        "description": "The button inside HubLinkedComputerDialog, reading \"Close\".",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconOnlyCloseButton",
+        "image": "shared-4.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "LinkedComputerStore",
+        "description": "Holds the record of the linked computer the dialog was opened for. Loads it and exposes its name, platform, connection status, trust level, biometric sign-in flag, sign-in region, last seen time, and link date, along with loading and error state.",
+        "usedBy": [
+          "HubLinkedComputerDialog",
+          "LinkedComputerActions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "LinkedComputerApi",
+        "description": "API client for one linked computer. Fetches its details by identifier, renames it, and removes its link. Returns results and errors to callers and holds no UI state.",
+        "usedBy": [
+          "LinkedComputerStore",
+          "LinkedComputerActions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "LinkedComputerActions",
+        "description": "Controller for the dialog's commands on the linked computer. Starts the rename flow for the current computer. For unlink, sends the request, clears the computer from the store on success, and signals the dialog to close. Passes failures back so the dialog can report them.",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "LinkedComputerStatusMapper",
+        "description": "Helper that converts the computer's raw connection status, trust level, and biometric sign-in flag into display-ready state values for the dialog.",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "TimestampFormatter",
+        "description": "Helper that formats the last seen time as relative text when the activity is recent, otherwise as a short calendar date. Formats the link date as a short calendar date.",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-linked-computer-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 240,
+          "y": 0,
+          "width": 1200,
+          "height": 900
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e116",
+        "rect": {
+          "x": 440,
+          "y": 140,
+          "width": 560,
+          "height": 414
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-linked-computer-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 440,
+          "y": 217,
+          "width": 560,
+          "height": 337
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e117",
+        "rect": {
+          "x": 441,
+          "y": 141,
+          "width": 558,
+          "height": 76
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-linked-computer-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e78",
+        "rect": {
+          "x": 0,
+          "y": 780,
+          "width": 390,
+          "height": 64
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "artboard": "designs/hub-linked-computer-dialog-redraw/Phone.html",
+        "artboardIndex": 2,
+        "slot": null,
+        "backdrop": true,
+        "image": "layout-3.png"
+      }
+    ],
+    "sizes": {
+      "views": [
+        {
+          "size": "desktop",
+          "theme": "light",
+          "artboard": "designs/hub-linked-computer-dialog-redraw/Desktop.html",
+          "viewport": "1440x900",
+          "image": "artboard-0.png"
+        },
+        {
+          "size": "desktop",
+          "theme": "dark",
+          "artboard": "designs/hub-linked-computer-dialog-redraw/Desktop.html",
+          "viewport": "1440x900",
+          "image": "artboard-0.dark.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "light",
+          "artboard": "designs/hub-linked-computer-dialog-redraw/Tablet.html",
+          "viewport": "834x1194",
+          "image": "artboard-1.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "dark",
+          "artboard": "designs/hub-linked-computer-dialog-redraw/Tablet.html",
+          "viewport": "834x1194",
+          "image": "artboard-1.dark.png"
+        },
+        {
+          "size": "phone",
+          "theme": "light",
+          "artboard": "designs/hub-linked-computer-dialog-redraw/Phone.html",
+          "viewport": "390x844",
+          "image": "artboard-2.png"
+        },
+        {
+          "size": "phone",
+          "theme": "dark",
+          "artboard": "designs/hub-linked-computer-dialog-redraw/Phone.html",
+          "viewport": "390x844",
+          "image": "artboard-2.dark.png"
+        }
+      ],
+      "parts": [
+        {
+          "part": "HubLinkedComputerDialog",
+          "images": {
+            "desktop": {
+              "light": "artboard-0.png",
+              "dark": "artboard-0.dark.png"
+            },
+            "tablet": {
+              "light": "artboard-1.png",
+              "dark": "artboard-1.dark.png"
+            },
+            "phone": {
+              "light": "artboard-2.png",
+              "dark": "artboard-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "DetailsList",
+          "images": {
+            "desktop": {
+              "light": "shared-0.png",
+              "dark": "shared-0.dark.png"
+            }
+          }
+        },
+        {
+          "part": "DetailRow",
+          "images": {
+            "desktop": {
+              "light": "shared-1.png",
+              "dark": "shared-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "StatusBadge",
+          "images": {
+            "desktop": {
+              "light": "shared-2.png",
+              "dark": "shared-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "ActionButton",
+          "images": {
+            "desktop": {
+              "light": "shared-3.png",
+              "dark": "shared-3.dark.png"
+            }
+          }
+        },
+        {
+          "part": "HubLinkedComputerDialog button",
+          "images": {
+            "desktop": {
+              "light": "shared-4.png",
+              "dark": "shared-4.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Sidebar",
+          "images": {
+            "desktop": {
+              "light": "layout-0.png",
+              "dark": "layout-0.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Dialog frame",
+          "images": {
+            "desktop": {
+              "light": "layout-1.png",
+              "dark": "layout-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Page header",
+          "images": {
+            "desktop": {
+              "light": "layout-2.png",
+              "dark": "layout-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Phone tab bar",
+          "images": {
+            "phone": {
+              "light": "layout-3.png",
+              "dark": "layout-3.dark.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubLinkedComputerDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full frame shows the entire primary page: sidebar nav, 'Linked computers' header and chip, action buttons, Computers card and Hub connected status, with the Studio Mac dialog over the dimmed page. Nothing is cut at any edge and no outside content appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9c9aebc257144ad5635355c86075a78bd6a64b24bbf330fd78ee8e9068309cc5",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "0dc5c50a3bdda5606b57635f26afc716d61337377d170117be298aec8fee1efc"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e116"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e116.",
+        "sha256": "8ba4899207fd6e8cfd5c561d73723cb8635eb963fa955df918ed757b82cc23a5"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e117"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e117.",
+        "sha256": "a4ed9234be6fb46f28c13453b4152f9c2fc8904457fa48d566f7639fea41c638"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-3.png",
+        "elementIds": [
+          "e78"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e78.",
+        "sha256": "099a4e394eba8d676a295aa22875bc8edfb5e800a3a2843239ca317f78e561ba"
+      },
+      {
+        "name": "DetailsList",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e129"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full stacked list of all five detail lines (Status, Trust, Sign-in region, Last seen, Linked) with no other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d31628b1881f8d741c33b810447fa616ceb56a70643ee7d5586de0ec00401019",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "DetailRow",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e130"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one intact row: the Status label in the label column and the Online pill in the value column, fully visible, with no other row's text beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "64e00aa22e1138d8b230a4dfa656d4a09239fbb871538a0fc84e910f5db4bc84",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "StatusBadge",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e133"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole Online pill at 4x, including its rounded outline and green dot, with nothing else in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0094c30477166271130913731cbe2b65b88b0e3260c9272905cc3fb9594b73b4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "ActionButton",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e153"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete Unlink computer button at 3x, including the link icon, text and rounded border on all four sides.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2202c61ff49c72f5f784824ea1ed85ff70cac107771d7e1d89f610301a619b43",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "HubLinkedComputerDialog button",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e125"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Cut by code from one design element to split HubLinkedComputerDialog; whole and not blank.",
+        "model": "code",
+        "sha256": "acb794b70dde73947d0c166009666b2a48ee4b983020dbec2fe205bf2c5114bf",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 10,
+    "layout": 4,
+    "main": 1,
+    "shared": 5,
+    "behaviors": 5,
+    "chargedAttempts": 12
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubLinkedComputerDialog.json",
+    "artboards": [
+      {
+        "name": "HubLinkedComputerDialog: desktop",
+        "path": "designs/hub-linked-computer-dialog-redraw/Desktop.html",
+        "blob": "f2bd35f509c9ec25329868b01e3abb6dfb5c8bad"
+      },
+      {
+        "name": "HubLinkedComputerDialog: tablet",
+        "path": "designs/hub-linked-computer-dialog-redraw/Tablet.html",
+        "blob": "79ba2122335d172831fb947af3e3f3bf51705803"
+      },
+      {
+        "name": "HubLinkedComputerDialog: phone",
+        "path": "designs/hub-linked-computer-dialog-redraw/Phone.html",
+        "blob": "4655c9300e73f1007d55ca5d8d623acc950571fb"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "LinkedComputerStore",
+          "description": "Holds the record of the linked computer the dialog was opened for. Loads it and exposes its name, platform, connection status, trust level, biometric sign-in flag, sign-in region, last seen time, and link date, along with loading and error state.",
+          "usedBy": [
+            "HubLinkedComputerDialog",
+            "LinkedComputerActions"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "LinkedComputerApi",
+          "description": "API client for one linked computer. Fetches its details by identifier, renames it, and removes its link. Returns results and errors to callers and holds no UI state.",
+          "usedBy": [
+            "LinkedComputerStore",
+            "LinkedComputerActions"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "LinkedComputerActions",
+          "description": "Controller for the dialog's commands on the linked computer. Starts the rename flow for the current computer. For unlink, sends the request, clears the computer from the store on success, and signals the dialog to close. Passes failures back so the dialog can report them.",
+          "usedBy": [
+            "HubLinkedComputerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "LinkedComputerStatusMapper",
+          "description": "Helper that converts the computer's raw connection status, trust level, and biometric sign-in flag into display-ready state values for the dialog.",
+          "usedBy": [
+            "HubLinkedComputerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "TimestampFormatter",
+          "description": "Helper that formats the last seen time as relative text when the activity is recent, otherwise as a short calendar date. Formats the link date as a short calendar date.",
+          "usedBy": [
+            "HubLinkedComputerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": []
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "DetailsList",
+          "description": "Stacked list of label-value detail lines for the linked computer (Status, Trust, Sign-in region, Last seen, Linked).",
+          "usedBy": [
+            "HubLinkedComputerDialog"
+          ],
+          "decision": "reuse",
+          "library": "DetailsList"
+        },
+        {
+          "name": "DetailRow",
+          "description": "Repeated 48px detail line with a label column and a wider value column, one row per linked computer field.",
+          "usedBy": [
+            "DetailsList"
+          ],
+          "decision": "reuse",
+          "library": "DetailRow"
+        },
+        {
+          "name": "StatusBadge",
+          "description": "Compact status tag with a leading dot or icon, used for the Online and Approved values.",
+          "usedBy": [
+            "DetailRow"
+          ],
+          "decision": "reuse",
+          "library": "StatusBadge"
+        },
+        {
+          "name": "ActionButton",
+          "description": "Action button with a leading icon and text label that unlinks the computer, shown as Unlink computer. Also covers \"Rename\".",
+          "usedBy": [
+            "HubLinkedComputerDialog"
+          ],
+          "decision": "reuse",
+          "library": "LabeledIconButton",
+          "sizeVariants": [
+            {
+              "size": "119x45",
+              "width": 119,
+              "height": 45,
+              "elementId": "e157",
+              "usedBy": [
+                "HubLinkedComputerDialog"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HubLinkedComputerDialog button",
+          "description": "The button inside HubLinkedComputerDialog, reading \"Close\".",
+          "usedBy": [
+            "HubLinkedComputerDialog"
+          ],
+          "decision": "reuse",
+          "library": "IconOnlyCloseButton"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubLinkedComputerDialog",
+      "file": "artboard-0.png",
+      "sha256": "9c9aebc257144ad5635355c86075a78bd6a64b24bbf330fd78ee8e9068309cc5",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "0dc5c50a3bdda5606b57635f26afc716d61337377d170117be298aec8fee1efc",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "8ba4899207fd6e8cfd5c561d73723cb8635eb963fa955df918ed757b82cc23a5",
+      "width": 560,
+      "height": 414,
+      "x": 440,
+      "y": 140
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "a4ed9234be6fb46f28c13453b4152f9c2fc8904457fa48d566f7639fea41c638",
+      "width": 558,
+      "height": 80,
+      "x": 441,
+      "y": 141
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-3.png",
+      "sha256": "099a4e394eba8d676a295aa22875bc8edfb5e800a3a2843239ca317f78e561ba",
+      "width": 390,
+      "height": 64,
+      "x": 0,
+      "y": 780
+    },
+    {
+      "name": "DetailsList",
+      "file": "shared-0.png",
+      "sha256": "d31628b1881f8d741c33b810447fa616ceb56a70643ee7d5586de0ec00401019",
+      "width": 518,
+      "height": 249,
+      "x": 461,
+      "y": 220
+    },
+    {
+      "name": "DetailRow",
+      "file": "shared-1.png",
+      "sha256": "64e00aa22e1138d8b230a4dfa656d4a09239fbb871538a0fc84e910f5db4bc84",
+      "width": 518,
+      "height": 53,
+      "x": 461,
+      "y": 220
+    },
+    {
+      "name": "StatusBadge",
+      "file": "shared-2.png",
+      "sha256": "0094c30477166271130913731cbe2b65b88b0e3260c9272905cc3fb9594b73b4",
+      "width": 82,
+      "height": 36,
+      "x": 627,
+      "y": 231
+    },
+    {
+      "name": "ActionButton",
+      "file": "shared-3.png",
+      "sha256": "2202c61ff49c72f5f784824ea1ed85ff70cac107771d7e1d89f610301a619b43",
+      "width": 184,
+      "height": 53,
+      "x": 461,
+      "y": 480
+    },
+    {
+      "name": "HubLinkedComputerDialog button",
+      "file": "shared-4.png",
+      "sha256": "acb794b70dde73947d0c166009666b2a48ee4b983020dbec2fe205bf2c5114bf",
+      "width": 52,
+      "height": 53,
+      "x": 939,
+      "y": 158
+    }
+  ]
+}

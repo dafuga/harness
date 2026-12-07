@@ -1,0 +1,52 @@
+{
+  "components": [
+    {
+      "name": "DetailsList",
+      "description": "Stacked list of label-value detail lines for the linked computer (Status, Trust, Sign-in region, Last seen, Linked).",
+      "usedBy": [
+        "Linked computer details"
+      ],
+      "decision": "reuse",
+      "library": "DetailsList"
+    },
+    {
+      "name": "DetailRow",
+      "description": "Repeated 48px detail line with a label column and a wider value column, one row per linked computer field.",
+      "usedBy": [
+        "DetailsList"
+      ],
+      "decision": "reuse",
+      "library": "DetailRow"
+    },
+    {
+      "name": "StatusBadge",
+      "description": "Compact status tag with a leading dot or icon, used for the Online and Approved values.",
+      "usedBy": [
+        "DetailRow"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    },
+    {
+      "name": "ActionButton",
+      "description": "Action button with a leading icon and text label that unlinks the computer, shown as Unlink computer.",
+      "usedBy": [
+        "HubLinkedComputerDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "LabeledIconButton",
+      "description": "Action button with a 16px leading icon and text label, shown as Rename.",
+      "usedBy": [
+        "HubLinkedComputerDialog"
+      ],
+      "decision": "reuse",
+      "library": "LabeledIconButton"
+    }
+  ],
+  "notes": [
+    "DisconnectButton: normalized label-named button to ActionButton"
+  ]
+}
