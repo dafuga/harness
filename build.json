@@ -4038,6 +4038,17 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 8d6d54e80562869ba00162a2a9c26e9cb307038086e846b8a5fb94dbbabe732b: 1 rows seen; PASS, tolerated by eye review: 1 tier-1 row (Both pills show the same pink rounded badge with dark-red \"overdue 20m\" text at the same size, shape and colour, so a person viewing them side by side would not notice a difference.)",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "action": "edit",
@@ -4054,6 +4065,28 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/status-badge.hub-work-dialog.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-badge.hub-members-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-badge.private-browsers-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-badge.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-badge.hub-work-dialog.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
           ]
         },
         "checkpoint": "8f7c543158ff3c3ed6f8d396da61faff88d41441",
