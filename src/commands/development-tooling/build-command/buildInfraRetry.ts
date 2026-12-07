@@ -7,7 +7,13 @@ const infraPattern =
 /** Maximum free infrastructure retries at one step before falling through or blocking. */
 export const maxInfraRetries = 2;
 
+/**
+ * Exact 15-min active wall overrun: unlike the 6-min quiet stall (`Task CLI timed out: it printed
+ * nothing for too long.`), the worker actively spun until the wall timer and must not burn free retries.
+ */
+const activeWallTimeout = /^(?:worker failed:\s*)?Task CLI timed out\.$/i;
+
 /** Pure: true when the error is transient host, SQLite, quota or network infrastructure trouble. */
 export function isInfraFailure(error: string | undefined): boolean {
-	return Boolean(error && infraPattern.test(error));
+	return Boolean(error && !activeWallTimeout.test(error.trim()) && infraPattern.test(error));
 }
