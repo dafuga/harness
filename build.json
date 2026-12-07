@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 1.8070255299999998,
   "inventoryMinutes": 0.14002978293333335,
-  "status": "queued-task",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
     "target": "packages/hub/src/components/projects-sessions/HubWorkDialog.svelte",
@@ -23,7 +23,7 @@
     "concurrency": 12,
     "reserveUsd": 0.25,
     "sheet": {
-      "reason": "screenshot: Target crashed "
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-HubWorkDialog/.cache/harness/part-tester/HubWorkDialog/run-hlgx82/sheet.png"
     },
     "parts": [
       {
