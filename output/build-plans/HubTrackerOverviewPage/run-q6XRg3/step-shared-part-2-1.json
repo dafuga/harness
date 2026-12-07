@@ -1,0 +1,68 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"HubTrackerOverviewPage\",\"Sidebar\",\"Projects title bar\",\"Project status tabs\",\"Project list\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageHeaderVaultBackup\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nAlready listed shared components (reuse exact name to add usedBy, or skip): [\"New project button\",\"Status filter chip\",\"Card frame\",\"Status badge\",\"Project initial tile\",\"Item list\",\"Project card\"]\nRegion 3/3 (li):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x600\ne51|e1|main||||1224x600\ne61|e51|ul||||1224x472\ne98|e61|li||||224x216\ne99|e98|span|||N|40x40\ne100|e98|div||||184x16\ne101|e100|span|||Novaylo|184x16\ne102|e61|li||||216x216\ne103|e102|span|||E|40x40\ne104|e102|div||||184x16\ne105|e104|span|||Entrywise|184x16\ne106|e61|li||||216x216\ne107|e106|span|||R|40x40\ne108|e106|div||||184x16\ne109|e108|span|||RNG|184x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-2",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0082491,
+    "minutes": 1.6549010034833336,
+    "queuedMinutes": 0.5400203166666654,
+    "usage": {
+      "input_tokens": 2606,
+      "output_tokens": 15977,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Item list",
+        "description": "List container that holds the project cards in the project list.",
+        "usedBy": [
+          "Project list"
+        ],
+        "decision": "reuse",
+        "library": "ItemList"
+      },
+      {
+        "name": "Card frame",
+        "description": "Card surface that frames each project card in the list.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "reuse",
+        "library": "CardFrame"
+      },
+      {
+        "name": "Project card",
+        "description": "Repeated project card showing a project initial tile and the project name label.",
+        "usedBy": [
+          "Project list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Project initial tile",
+        "description": "40x40 tile showing a single-letter project initial.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "adapt",
+        "library": "IconTile"
+      }
+    ]
+  },
+  "validation": "passed"
+}

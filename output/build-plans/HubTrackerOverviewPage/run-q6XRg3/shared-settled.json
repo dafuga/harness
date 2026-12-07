@@ -1,0 +1,71 @@
+{
+  "components": [
+    {
+      "name": "New project button",
+      "description": "Create action in the Projects title bar labeled New project, with a 16x16 leading icon.",
+      "usedBy": [
+        "Projects title bar"
+      ],
+      "decision": "adapt",
+      "library": "NewPlanButton"
+    },
+    {
+      "name": "Status filter chip",
+      "description": "Filter option labeled All or Active inside the project status tablist, each about 32px tall.",
+      "usedBy": [
+        "Project status tabs"
+      ],
+      "decision": "reuse",
+      "library": "StatusFilterChip"
+    },
+    {
+      "name": "Card frame",
+      "description": "Square 216x216 frame around each project entry in the list.",
+      "usedBy": [
+        "Project list",
+        "Project card"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "Status badge",
+      "description": "Small status label with a leading dot showing a project's state, such as Active.",
+      "usedBy": [
+        "Project list",
+        "Project card"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    },
+    {
+      "name": "Project initial tile",
+      "description": "40x40 tile showing a project's initial letter, such as H or F, in place of an icon.",
+      "usedBy": [
+        "Project list",
+        "Project card"
+      ],
+      "decision": "adapt",
+      "library": "IconTile"
+    },
+    {
+      "name": "Item list",
+      "description": "List container that holds the project entries as repeated items.",
+      "usedBy": [
+        "Project list"
+      ],
+      "decision": "reuse",
+      "library": "ItemList"
+    },
+    {
+      "name": "Project card",
+      "description": "Repeated card for one project in the project list, showing its initial tile, its name, and an Active status badge only when that project is active.",
+      "usedBy": [
+        "Project list"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
