@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-07T17:11:18.488Z","name":"build-lone-part-ahead","goal":"A later part starts ahead even when the failing part is the only one running in its wave (#1348 follow-up)","template":"bug-fix","templateLineage":["bug-fix"]}

@@ -102,6 +102,18 @@ describe('a failing part and the parts beside it', () => {
 		expect(landed.map((part) => part.component)).toEqual(['Pill', 'ListRow', 'HubListsListsTable']);
 		expect(result.status).toBe('build-blocked');
 	});
+
+	test('the only part still open in its wave does not hold a later part either', async () => {
+		const receipt = receiptFixture();
+		const pill = receipt.taskBuild!.parts.find((part) => part.component === 'Pill')!;
+		const row = { actor: 'harness part tester', detail: 'as it is', costUsd: 0, minutes: 0 };
+		pill.stages.push({ stage: 'tester', result: 'pass', ...row });
+		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.HubListsHeader' }));
+		await run(receipt, buildPlanFixture(), fake);
+		const order = works(fake.calls);
+		expect(order.filter((module) => module === 'hub.HubListsHeader')).toHaveLength(3);
+		expect(order.indexOf('hub.ListRow')).toBeLessThan(order.lastIndexOf('hub.HubListsHeader'));
+	});
 });
 
 describe('parallel build budget', () => {
