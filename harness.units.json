@@ -973,6 +973,12 @@
 		},
 		{
 			"from": "packages/hub/src/components/projects-sessions/HostedWorkspace.svelte",
+			"specifier": "$shared/Modal.svelte",
+			"to": "packages/reports/src/components/Modal.svelte",
+			"reason": "Resolve the shared Reports import through the consuming workspace’s build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HostedWorkspace.svelte",
 			"specifier": "$desktop/components/projects-sessions/WorkspaceShell.svelte",
 			"to": "packages/desktop/src/components/projects-sessions/WorkspaceShell.svelte",
 			"reason": "The hub's build alias $desktop is packages/desktop/src: the Web workspace renders the very shell the Electron and iOS workspace renders."
