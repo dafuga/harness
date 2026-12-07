@@ -1,9 +1,399 @@
 {
+  "schemaVersion": 1,
+  "mode": "live",
+  "item": "zvyn3db5n5",
   "kind": "page",
   "name": "HubAgentsDialog",
   "goal": "Review plan: HubAgentsDialog",
-  "item": "zvyn3db5n5",
   "budgetUsd": 5,
+  "costUsd": 0,
+  "inventoryMinutes": 0.027286309033333334,
+  "status": "build-blocked",
+  "taskBuild": {
+    "plan": "output/build-plans/HubAgentsDialog/run-O88zGU",
+    "target": "packages/hub/src/routes/(execution-runtimes)/agents/+page.svelte",
+    "codeModel": "claude-haiku-5-5",
+    "intelligence": "max",
+    "eyeModel": "claude-haiku-5-5:max",
+    "feature": "build-zvyn3db5n5",
+    "worker": "build-zvyn3db5n5",
+    "featureAdded": true,
+    "base": "bc23b4f0171ecb2970301e62261243e8fc22180c",
+    "changeOut": "/Users/danielfugere/.local/state/harness/build-wrctcv/HubAgentsDialog/.cache/harness/build-change/zvyn3db5n5",
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/build-wrctcv/HubAgentsDialog/.cache/harness/part-tester/HubAgentsDialog/run-O88zGU/sheet.png"
+    },
+    "parts": [
+      {
+        "name": "Sidebar",
+        "kind": "layout",
+        "component": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "image": "layout-0.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+        "task": "build-zvyn3db5n5-sidebar",
+        "uses": [],
+        "reused": true,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "Sidebar",
+          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+          "owner": "PrivateBrowserViewerPage",
+          "branch": "build/integration-4dec",
+          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de",
+          "backdrop": true
+        }
+      },
+      {
+        "name": "Page header",
+        "kind": "layout",
+        "existing": {
+          "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+        },
+        "component": "PageHeader",
+        "description": "Shared header strip with title and actions.",
+        "image": "layout-2.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "test": "packages/hub/test/components/shared-primitives/page-header.test.ts",
+        "task": "build-zvyn3db5n5-page-header",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "PageHeader",
+          "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Dialog frame",
+        "kind": "layout",
+        "existing": {
+          "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+        },
+        "component": "DialogFrame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "image": "layout-1.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "test": "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
+        "task": "build-zvyn3db5n5-dialog-frame",
+        "uses": [
+          "Page header"
+        ],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "DialogFrame",
+          "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+          "owner": "bgpgkd",
+          "branch": "build/integration-4dec",
+          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Status badge",
+        "kind": "component",
+        "existing": {},
+        "component": "StatusBadge",
+        "description": "Small pill label on the name line of an agent row that shows the agent's state, such as Needs you or Working.",
+        "image": "shared-2.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+        "test": "packages/hub/test/components/shared-primitives/status-badge.test.ts",
+        "task": "build-zvyn3db5n5-status-badge",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "StatusBadge",
+          "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+          "owner": "HubMembersPage",
+          "branch": "build/integration-4dec",
+          "commit": "a2d68a2b50c6b007cedbefa0f6a7347e0052a09a",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Agent row card",
+        "kind": "component",
+        "component": "AgentRowCard",
+        "description": "Roster row for one agent showing its name, a status badge, an activity line, and a machine, model, and elapsed-time meta line. Repeated for every agent in each status group.",
+        "image": "shared-1.png",
+        "decision": "adapt",
+        "target": "packages/hub/src/components/shared-primitives/AgentRowCard.svelte",
+        "test": "packages/hub/test/components/shared-primitives/agent-row-card.test.ts",
+        "task": "build-zvyn3db5n5-agent-row-card",
+        "uses": [
+          "Status badge"
+        ],
+        "reused": false,
+        "module": "hub.component.shared-primitives-agent-row-card",
+        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
+        "scaffold": "atomic",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/zvyn3db5n5/shared-1",
+          "doctor": "c62eh4mxpr",
+          "rows": 1
+        },
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "detail": "The design's look could not be read for 4 of 14 parts of HubAgentsDialog (HubAgentsDialog, Conversation messages, Dialog frame, Text input): e255 is at 545,300 512x85 in the plan and at 545,301 512x107 in the approved artboard as it renders now, and 9 more of the plan's elements moved. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page HubAgentsDialog) and build again.",
+            "minutes": 0.8399384666666667,
+            "costUsd": 0,
+            "cause": "contract"
+          }
+        ],
+        "registry": {
+          "mark": "new-shared",
+          "component": "AgentRowCard",
+          "target": "packages/hub/src/components/shared-primitives/AgentRowCard.svelte",
+          "owner": "HubAgentsDialog",
+          "state": "build"
+        }
+      },
+      {
+        "name": "Message bubble",
+        "kind": "component",
+        "component": "MessageBubble",
+        "description": "Message surface holding body text and a timestamp; repeated for each message in the thread, with varying widths.",
+        "image": "shared-3.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/MessageBubble.svelte",
+        "test": "packages/hub/test/components/shared-primitives/message-bubble.test.ts",
+        "task": "build-zvyn3db5n5-message-bubble",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-message-bubble",
+        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
+        "scaffold": "atomic",
+        "stages": [],
+        "registry": {
+          "mark": "new-shared",
+          "component": "MessageBubble",
+          "target": "packages/hub/src/components/shared-primitives/MessageBubble.svelte",
+          "owner": "HubAgentsDialog",
+          "state": "build"
+        }
+      },
+      {
+        "name": "Confirm answer button",
+        "kind": "component",
+        "existing": {},
+        "component": "ConfirmAnswerButton",
+        "description": "Primary inline action that confirms the agent's offered answer, placed beside the decline option. Also covers \"Not yet\".",
+        "image": "shared-4.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/confirm-answer-button.test.ts",
+        "task": "build-zvyn3db5n5-confirm-answer-button",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "ConfirmAnswerButton",
+          "target": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
+          "owner": "HubConfirmAnswerDialog",
+          "branch": "build/integration-4dec",
+          "commit": "5cbf6b24304446c6c982e8e68aec16b574ebfc7f",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Select field button",
+        "kind": "component",
+        "existing": {},
+        "component": "SelectFieldButton",
+        "description": "Compact recipient selector at the start of the composer that shows which agent the message goes to.",
+        "image": "shared-6.png",
+        "decision": "adapt",
+        "target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/select-field-button.test.ts",
+        "task": "build-zvyn3db5n5-select-field-button",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "SelectFieldButton",
+          "target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
+          "owner": "HubNewProjectDialog",
+          "branch": "build/integration-4dec",
+          "commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Text input",
+        "kind": "component",
+        "existing": {},
+        "component": "TextInput",
+        "description": "Single-line composer field with placeholder text addressed to the selected agent.",
+        "image": "shared-7.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
+        "test": "packages/hub/test/components/shared-primitives/text-input.test.ts",
+        "task": "build-zvyn3db5n5-text-input",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "TextInput",
+          "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
+          "owner": "VaultRequestReviewDialog",
+          "branch": "build/integration-4dec",
+          "commit": "970e9cb7f2a4c4aa1abdfe6c97d4b37a06661267",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Icon button",
+        "kind": "component",
+        "existing": {},
+        "component": "IconButton",
+        "description": "Icon-only send control at the end of the composer with an accessible 'Send' label.",
+        "image": "shared-8.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/icon-button.test.ts",
+        "task": "build-zvyn3db5n5-icon-button",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "IconButton",
+          "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
+          "owner": "PrivateBrowserViewerPage",
+          "branch": "build/integration-4dec",
+          "commit": "43263d80dea25dfb6cc671d6dde33c50b03581a0",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "HubAgentsDialog button",
+        "kind": "component",
+        "existing": {},
+        "component": "IconOnlyCloseButton",
+        "description": "The button inside HubAgentsDialog, reading \"Close\".",
+        "image": "shared-5.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/icon-only-close-button.test.ts",
+        "task": "build-zvyn3db5n5-icon-only-close-button",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "IconOnlyCloseButton",
+          "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
+          "owner": "HubScheduledPage",
+          "branch": "build/integration-4dec",
+          "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Agent roster",
+        "kind": "section",
+        "component": "HubAgentsDialogAgentRoster",
+        "description": "Left column (about 360px wide) of the dialog's main content area that lists hub agents under two status headings. The NEEDS YOU 1 heading groups one entry for Chief of Staff, which shows a Needs you badge, a truncated approval request to approve the Nudge production window, and its machine, model, and elapsed time (primary Mac · Opus 5.5 · 4m). The WORKING 3 heading groups three entries, each with a Working badge: Grok Bot (Running Nudge real-call tests on staging; the box · Sol 6.2 · 12m), Harness builder (Hub home redesign mockups; M82 · Opus 5.5 · 38m), and Tracker keeper (Replaying spoke queues after the hub restart; the box · Terra 6.1 · 1h). Every agent entry is a button, and each heading shows the count for its group.",
+        "image": "main-0.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubAgentsDialogAgentRoster.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-agents-dialog-agent-roster.test.ts",
+        "task": "build-zvyn3db5n5-hub-agents-dialog-agent-roster",
+        "uses": [
+          "Agent row card"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-agents-dialog-agent-roster",
+        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Conversation header",
+        "kind": "section",
+        "component": "HubAgentsDialogConversationHeader",
+        "description": "Top bar of the open conversation showing the agent name (Chief of Staff), its host and model line (primary Mac · Opus 5.5), and a 'Needs you' status badge.",
+        "image": "main-1.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubAgentsDialogConversationHeader.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-agents-dialog-conversation-header.test.ts",
+        "task": "build-zvyn3db5n5-hub-agents-dialog-conversation-header",
+        "uses": [
+          "Status badge"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-agents-dialog-conversation-header",
+        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Conversation messages",
+        "kind": "section",
+        "component": "HubAgentsDialogConversationMessages",
+        "description": "Thread of four timestamped messages (22:04, 22:26, 22:27, 22:28): the morning brief flagging one item before 09:00; staging test results asking approval of the Nudge production window for Sat 09:00, with the previous deploy as rollback; a question about changes since the last production deploy; and a two-commit summary (carrier-busy retry and copy fix) with passing tests and staging call recordings.",
+        "image": "main-2.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubAgentsDialogConversationMessages.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-agents-dialog-conversation-messages.test.ts",
+        "task": "build-zvyn3db5n5-hub-agents-dialog-conversation-messages",
+        "uses": [
+          "Message bubble",
+          "Confirm answer button",
+          "Select field button",
+          "Text input",
+          "Icon button"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-agents-dialog-conversation-messages",
+        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "HubAgentsDialog",
+        "kind": "page",
+        "component": "HubAgentsDialog",
+        "description": "The complete approved page.",
+        "image": "artboard-0.png",
+        "target": "packages/hub/src/routes/(execution-runtimes)/agents/+page.svelte",
+        "test": "packages/hub/test/routes/hub-agents-dialog.test.ts",
+        "task": "build-zvyn3db5n5-hub-agents-dialog",
+        "uses": [
+          "Dialog frame",
+          "HubAgentsDialog button",
+          "Agent roster",
+          "Conversation header",
+          "Conversation messages"
+        ],
+        "reused": false,
+        "module": "hub.page.execution-runtimes-agents",
+        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
+        "scaffold": "atomic",
+        "stages": []
+      }
+    ]
+  },
   "stages": [
     "inventory",
     "design",
@@ -3858,402 +4248,5 @@
         "hash": "ae0ada981eea7e00bcb0c5f0e6ad4c20b549601d"
       }
     ]
-  },
-  "schemaVersion": 1,
-  "mode": "live",
-  "status": "build-blocked",
-  "costUsd": 0,
-  "inventoryMinutes": 0.027286309033333334,
-  "taskBuild": {
-    "plan": "output/build-plans/HubAgentsDialog/run-O88zGU",
-    "target": "packages/hub/src/routes/(execution-runtimes)/agents/+page.svelte",
-    "codeModel": "claude-haiku-5-5",
-    "intelligence": "max",
-    "eyeModel": "claude-haiku-5-5:max",
-    "base": "bc23b4f0171ecb2970301e62261243e8fc22180c",
-    "changeOut": "/Users/danielfugere/.local/state/harness/build-wrctcv/HubAgentsDialog/.cache/harness/build-change/zvyn3db5n5",
-    "feature": "build-zvyn3db5n5",
-    "worker": "build-zvyn3db5n5",
-    "parts": [
-      {
-        "name": "Sidebar",
-        "kind": "layout",
-        "component": "Sidebar",
-        "description": "Shared sidebar navigation shell with a page-content slot.",
-        "image": "layout-0.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
-        "task": "build-zvyn3db5n5-sidebar",
-        "uses": [],
-        "reused": true,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "Sidebar",
-          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-          "owner": "PrivateBrowserViewerPage",
-          "branch": "build/integration-4dec",
-          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de",
-          "backdrop": true
-        },
-        "stages": []
-      },
-      {
-        "name": "Page header",
-        "kind": "layout",
-        "component": "PageHeader",
-        "description": "Shared header strip with title and actions.",
-        "image": "layout-2.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-        "test": "packages/hub/test/components/shared-primitives/page-header.test.ts",
-        "task": "build-zvyn3db5n5-page-header",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "PageHeader",
-          "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-          "owner": "HubRemindersPage",
-          "branch": "build/integration-4dec",
-          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
-        }
-      },
-      {
-        "name": "Dialog frame",
-        "kind": "layout",
-        "component": "DialogFrame",
-        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
-        "image": "layout-1.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
-        "test": "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
-        "task": "build-zvyn3db5n5-dialog-frame",
-        "uses": [
-          "Page header"
-        ],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "DialogFrame",
-          "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
-          "owner": "bgpgkd",
-          "branch": "build/integration-4dec",
-          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
-        }
-      },
-      {
-        "name": "Status badge",
-        "kind": "component",
-        "component": "StatusBadge",
-        "description": "Small pill label on the name line of an agent row that shows the agent's state, such as Needs you or Working.",
-        "image": "shared-2.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
-        "test": "packages/hub/test/components/shared-primitives/status-badge.test.ts",
-        "task": "build-zvyn3db5n5-status-badge",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "StatusBadge",
-          "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
-          "owner": "HubMembersPage",
-          "branch": "build/integration-4dec",
-          "commit": "a2d68a2b50c6b007cedbefa0f6a7347e0052a09a",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "Agent row card",
-        "kind": "component",
-        "component": "AgentRowCard",
-        "description": "Roster row for one agent showing its name, a status badge, an activity line, and a machine, model, and elapsed-time meta line. Repeated for every agent in each status group.",
-        "image": "shared-1.png",
-        "decision": "adapt",
-        "target": "packages/hub/src/components/shared-primitives/AgentRowCard.svelte",
-        "test": "packages/hub/test/components/shared-primitives/agent-row-card.test.ts",
-        "task": "build-zvyn3db5n5-agent-row-card",
-        "uses": [
-          "Status badge"
-        ],
-        "reused": false,
-        "registry": {
-          "mark": "new-shared",
-          "component": "AgentRowCard",
-          "target": "packages/hub/src/components/shared-primitives/AgentRowCard.svelte",
-          "owner": "HubAgentsDialog",
-          "state": "build"
-        },
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness build prepare",
-            "result": "fail",
-            "costUsd": 0,
-            "detail": "The design's look could not be read for 4 of 14 parts of HubAgentsDialog (HubAgentsDialog, Conversation messages, Dialog frame, Text input): e255 is at 545,300 512x85 in the plan and at 545,301 512x107 in the approved artboard as it renders now, and 9 more of the plan's elements moved. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page HubAgentsDialog) and build again.",
-            "cause": "contract",
-            "minutes": 0.8399384666666667
-          }
-        ],
-        "module": "hub.component.shared-primitives-agent-row-card",
-        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
-        "scaffold": "atomic",
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "plan",
-          "action": "escalate",
-          "why": "the plan stopped it before any coder turn",
-          "rows": 1
-        },
-        "handoff": {
-          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/zvyn3db5n5/shared-1",
-          "doctor": "c62eh4mxpr",
-          "rows": 1
-        }
-      },
-      {
-        "name": "Message bubble",
-        "kind": "component",
-        "component": "MessageBubble",
-        "description": "Message surface holding body text and a timestamp; repeated for each message in the thread, with varying widths.",
-        "image": "shared-3.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/MessageBubble.svelte",
-        "test": "packages/hub/test/components/shared-primitives/message-bubble.test.ts",
-        "task": "build-zvyn3db5n5-message-bubble",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "new-shared",
-          "component": "MessageBubble",
-          "target": "packages/hub/src/components/shared-primitives/MessageBubble.svelte",
-          "owner": "HubAgentsDialog",
-          "state": "build"
-        },
-        "stages": [],
-        "module": "hub.component.shared-primitives-message-bubble",
-        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Confirm answer button",
-        "kind": "component",
-        "component": "ConfirmAnswerButton",
-        "description": "Primary inline action that confirms the agent's offered answer, placed beside the decline option. Also covers \"Not yet\".",
-        "image": "shared-4.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/confirm-answer-button.test.ts",
-        "task": "build-zvyn3db5n5-confirm-answer-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "ConfirmAnswerButton",
-          "target": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
-          "owner": "HubConfirmAnswerDialog",
-          "branch": "build/integration-4dec",
-          "commit": "5cbf6b24304446c6c982e8e68aec16b574ebfc7f",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "Select field button",
-        "kind": "component",
-        "component": "SelectFieldButton",
-        "description": "Compact recipient selector at the start of the composer that shows which agent the message goes to.",
-        "image": "shared-6.png",
-        "decision": "adapt",
-        "target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/select-field-button.test.ts",
-        "task": "build-zvyn3db5n5-select-field-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "SelectFieldButton",
-          "target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
-          "owner": "HubNewProjectDialog",
-          "branch": "build/integration-4dec",
-          "commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "Text input",
-        "kind": "component",
-        "component": "TextInput",
-        "description": "Single-line composer field with placeholder text addressed to the selected agent.",
-        "image": "shared-7.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
-        "test": "packages/hub/test/components/shared-primitives/text-input.test.ts",
-        "task": "build-zvyn3db5n5-text-input",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "TextInput",
-          "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
-          "owner": "VaultRequestReviewDialog",
-          "branch": "build/integration-4dec",
-          "commit": "970e9cb7f2a4c4aa1abdfe6c97d4b37a06661267",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "Icon button",
-        "kind": "component",
-        "component": "IconButton",
-        "description": "Icon-only send control at the end of the composer with an accessible 'Send' label.",
-        "image": "shared-8.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/icon-button.test.ts",
-        "task": "build-zvyn3db5n5-icon-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "IconButton",
-          "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
-          "owner": "PrivateBrowserViewerPage",
-          "branch": "build/integration-4dec",
-          "commit": "43263d80dea25dfb6cc671d6dde33c50b03581a0",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "HubAgentsDialog button",
-        "kind": "component",
-        "component": "IconOnlyCloseButton",
-        "description": "The button inside HubAgentsDialog, reading \"Close\".",
-        "image": "shared-5.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/icon-only-close-button.test.ts",
-        "task": "build-zvyn3db5n5-icon-only-close-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "IconOnlyCloseButton",
-          "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
-          "owner": "HubScheduledPage",
-          "branch": "build/integration-4dec",
-          "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "Agent roster",
-        "kind": "section",
-        "component": "HubAgentsDialogAgentRoster",
-        "description": "Left column (about 360px wide) of the dialog's main content area that lists hub agents under two status headings. The NEEDS YOU 1 heading groups one entry for Chief of Staff, which shows a Needs you badge, a truncated approval request to approve the Nudge production window, and its machine, model, and elapsed time (primary Mac · Opus 5.5 · 4m). The WORKING 3 heading groups three entries, each with a Working badge: Grok Bot (Running Nudge real-call tests on staging; the box · Sol 6.2 · 12m), Harness builder (Hub home redesign mockups; M82 · Opus 5.5 · 38m), and Tracker keeper (Replaying spoke queues after the hub restart; the box · Terra 6.1 · 1h). Every agent entry is a button, and each heading shows the count for its group.",
-        "image": "main-0.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubAgentsDialogAgentRoster.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-agents-dialog-agent-roster.test.ts",
-        "task": "build-zvyn3db5n5-hub-agents-dialog-agent-roster",
-        "uses": [
-          "Agent row card"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-hub-agents-dialog-agent-roster",
-        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Conversation header",
-        "kind": "section",
-        "component": "HubAgentsDialogConversationHeader",
-        "description": "Top bar of the open conversation showing the agent name (Chief of Staff), its host and model line (primary Mac · Opus 5.5), and a 'Needs you' status badge.",
-        "image": "main-1.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubAgentsDialogConversationHeader.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-agents-dialog-conversation-header.test.ts",
-        "task": "build-zvyn3db5n5-hub-agents-dialog-conversation-header",
-        "uses": [
-          "Status badge"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-hub-agents-dialog-conversation-header",
-        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Conversation messages",
-        "kind": "section",
-        "component": "HubAgentsDialogConversationMessages",
-        "description": "Thread of four timestamped messages (22:04, 22:26, 22:27, 22:28): the morning brief flagging one item before 09:00; staging test results asking approval of the Nudge production window for Sat 09:00, with the previous deploy as rollback; a question about changes since the last production deploy; and a two-commit summary (carrier-busy retry and copy fix) with passing tests and staging call recordings.",
-        "image": "main-2.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubAgentsDialogConversationMessages.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-agents-dialog-conversation-messages.test.ts",
-        "task": "build-zvyn3db5n5-hub-agents-dialog-conversation-messages",
-        "uses": [
-          "Message bubble",
-          "Confirm answer button",
-          "Select field button",
-          "Text input",
-          "Icon button"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-hub-agents-dialog-conversation-messages",
-        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "HubAgentsDialog",
-        "kind": "page",
-        "component": "HubAgentsDialog",
-        "description": "The complete approved page.",
-        "image": "artboard-0.png",
-        "target": "packages/hub/src/routes/(execution-runtimes)/agents/+page.svelte",
-        "test": "packages/hub/test/routes/hub-agents-dialog.test.ts",
-        "task": "build-zvyn3db5n5-hub-agents-dialog",
-        "uses": [
-          "Dialog frame",
-          "HubAgentsDialog button",
-          "Agent roster",
-          "Conversation header",
-          "Conversation messages"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.page.execution-runtimes-agents",
-        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
-        "scaffold": "atomic"
-      }
-    ],
-    "concurrency": 12,
-    "reserveUsd": 0.25,
-    "featureAdded": true,
-    "sheet": {
-      "path": "/Users/danielfugere/.local/state/harness/build-wrctcv/HubAgentsDialog/.cache/harness/part-tester/HubAgentsDialog/run-O88zGU/sheet.png"
-    }
   }
 }
