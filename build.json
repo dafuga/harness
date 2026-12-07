@@ -739,7 +739,7 @@
         "handoff": {
           "evidence": "/home/harness/.local/state/harness/build-failures/bx3hb4gw4q/shared-5",
           "doctor": "z80d9pkdc2",
-          "rows": 3
+          "rows": 8
         },
         "stages": [
           {
@@ -849,9 +849,10 @@
         "sorted": {
           "rule": "Spent 3",
           "kind": "tester",
-          "action": "rejudge",
-          "why": "no tester stage judged the worker",
-          "freeUsed": true
+          "action": "escalate",
+          "why": "no tester stage judged the worker; the free rejudge did not clear it",
+          "freeUsed": true,
+          "rows": 8
         }
       },
       {
