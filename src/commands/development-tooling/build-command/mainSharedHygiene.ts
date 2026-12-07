@@ -3,6 +3,7 @@ import type { CheckInput } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
 import type { KeptMain, MainSharedCleanup, OwnerRep, SharedRef } from './mainSharedHygiene.types';
 import { heldElements } from './oversizedParts';
+import { findSegmentedControlTrack } from './segmentedControlRole';
 import { syncReviewPictures, visualIdsByKind } from './syncPlanPictures';
 import type { PlanSections, Review } from './splitPlanParts.types';
 
@@ -21,23 +22,21 @@ function freeSharedFile(pictures: Review['pictures']): string {
 	return `shared-${n}.png`;
 }
 
-function cleanReusableDescription(text: string): string {
+const cleanReusableDescription = (text: string) => {
 	const cleaned = text.replace(leadingReusableLabel, '').trim();
 	return cleaned ? cleaned[0].toUpperCase() + cleaned.slice(1) : text.trim();
-}
+};
 
 function sameIds(mainIds: string[], sharedIds: string[]): boolean {
 	if (!sharedIds.length) return false;
 	if (mainIds.length === 1 && sharedIds.includes(mainIds[0])) return true;
-	if (mainIds.length !== sharedIds.length) return false;
 	const set = new Set(sharedIds);
-	return mainIds.every((id) => set.has(id));
+	return mainIds.length === sharedIds.length && mainIds.every((id) => set.has(id));
 }
 
 function insideShared(elements: Elements, mainIds: string[], sharedIds: string[]): boolean {
-	if (!sharedIds.length) return false;
 	const sharedHeld = new Set(heldElements(elements, sharedIds).map((e) => e.id));
-	return mainIds.every((id) => sharedHeld.has(id));
+	return sharedIds.length > 0 && mainIds.every((id) => sharedHeld.has(id));
 }
 
 function findMatchingShared(
@@ -55,20 +54,26 @@ function findMatchingShared(
 	});
 }
 
-function enclosingMainFor(elements: Elements, mainIds: string[], candidates: KeptMain[], pageName: string): string {
-	if (!mainIds.length) return pageName;
-	const ownSize = heldElements(elements, mainIds).length;
-	const match = candidates.find((c) => c.held.size > ownSize && mainIds.every((id) => c.held.has(id)));
-	return match?.name ?? pageName;
+function enclosingMainFor(
+	elements: Elements,
+	ids: string[],
+	kept: KeptMain[],
+	pageName: string
+): string {
+	if (!ids.length) return pageName;
+	const size = heldElements(elements, ids).length;
+	return (
+		kept.find((c) => c.held.size > size && ids.every((id) => c.held.has(id)))?.name ?? pageName
+	);
 }
 
-function replaceOwners(owners: string[], partName: string, replacements: Map<string, OwnerRep>): string[] {
-	const next = owners.map((owner) => {
-		const rep = replacements.get(owner);
-		if (!rep) return owner;
-		return partName === rep.matchName ? rep.forMatch : rep.fallback;
+function replaceOwners(owners: string[], name: string, reps: Map<string, OwnerRep>): string[] {
+	const next = owners.map((o) => {
+		const rep = reps.get(o);
+		if (!rep) return o;
+		return name === rep.matchName ? rep.forMatch : rep.fallback;
 	});
-	return [...new Set(next.filter((u) => u && u !== partName))];
+	return [...new Set(next.filter((u) => u && u !== name))];
 }
 
 function remapUsedBy(stages: PlanSections, replacements: Map<string, OwnerRep>) {
@@ -89,9 +94,15 @@ function classifyMainSections(
 	const duplicates = new Map<string, string>();
 	const toPromote = new Set<string>();
 	for (const sec of stages.main.sections) {
-		const dup = findMatchingShared(elements, { name: sec.name, ids: vis.get(sec.name) ?? [], description: sec.description }, sharedRefs);
+		const ids = vis.get(sec.name) ?? [];
+		const dup = findMatchingShared(
+			elements,
+			{ name: sec.name, ids, description: sec.description },
+			sharedRefs
+		);
 		if (dup) duplicates.set(sec.name, dup.name);
-		else if (reusableControlLabel.test(sec.description)) toPromote.add(sec.name);
+		else if (reusableControlLabel.test(sec.description) || findSegmentedControlTrack(elements, ids))
+			toPromote.add(sec.name);
 	}
 	return { duplicates, toPromote };
 }
@@ -114,25 +125,14 @@ function promoteMainSection(
 		v.image = nextFile;
 	}
 	if (!stages.shared.components.some((c) => c.name === sec.name))
-		stages.shared.components.push({ name: sec.name, description: cleanReusableDescription(sec.description), usedBy: [owner], decision: 'new', library: '' });
+		stages.shared.components.push({
+			name: sec.name,
+			description: cleanReusableDescription(sec.description),
+			usedBy: [owner],
+			decision: 'new',
+			library: ''
+		});
 	return renamed;
-}
-
-function buildReplacements(duplicates: Map<string, string>, findOwner: (name: string) => string) {
-	const replacements = new Map<string, OwnerRep>();
-	for (const [secName, matchName] of duplicates)
-		replacements.set(secName, { forMatch: findOwner(secName), matchName, fallback: matchName });
-	return replacements;
-}
-
-function promoteReusableMains(stages: PlanSections, review: Review, toPromote: Set<string>, findOwner: (name: string) => string) {
-	const renameFiles: { from: string; to: string }[] = [];
-	for (const sec of stages.main.sections) {
-		if (!toPromote.has(sec.name)) continue;
-		const mv = promoteMainSection(sec, findOwner(sec.name), stages, review);
-		if (mv) renameFiles.push(mv);
-	}
-	return renameFiles;
 }
 
 function soleWrapperOwner(
@@ -140,12 +140,16 @@ function soleWrapperOwner(
 	mainNames: Set<string>
 ): string | undefined {
 	if (!isWrapperFrame(part.name)) return undefined;
-	const variantOwners = [...(part.sizeVariants ?? []), ...(part.styleVariants ?? [])].flatMap((v) => v.usedBy);
-	const owners = [...new Set([...part.usedBy, ...variantOwners])];
+	const variants = [...(part.sizeVariants ?? []), ...(part.styleVariants ?? [])];
+	const owners = [...new Set([...part.usedBy, ...variants.flatMap((v) => v.usedBy)])];
 	return owners.length === 1 && mainNames.has(owners[0]) ? owners[0] : undefined;
 }
 
-function dropSingleUseWrappers(stages: PlanSections, mainVis: Map<string, string[]>, sharedVis: Map<string, string[]>): boolean {
+function dropSingleUseWrappers(
+	stages: PlanSections,
+	mainVis: Map<string, string[]>,
+	sharedVis: Map<string, string[]>
+): boolean {
 	const mainNames = new Set(stages.main.sections.map((s) => s.name));
 	const dropped = new Map<string, OwnerRep>();
 	for (const part of stages.shared.components) {
@@ -164,25 +168,46 @@ function dropSingleUseWrappers(stages: PlanSections, mainVis: Map<string, string
  * drops single-use shared wrapper frames duplicating their sole main section, and promotes
  * remaining "Reusable control"-labeled main sections into shared components.
  */
-export function separateMainAndSharedParts(elements: Elements, stages: PlanSections, review: Review, pageName: string): MainSharedCleanup {
+export function separateMainAndSharedParts(
+	elements: Elements,
+	stages: PlanSections,
+	review: Review,
+	pageName: string
+): MainSharedCleanup {
 	const mainVis = visualIdsByKind(review, 'main');
 	const sharedVis = visualIdsByKind(review, 'shared');
-	const sharedRefs = stages.shared.components.map((c) => ({ name: c.name, ids: sharedVis.get(c.name) ?? [], usedBy: c.usedBy }));
+	const sharedRefs = stages.shared.components.map((c) => ({
+		name: c.name,
+		ids: sharedVis.get(c.name) ?? [],
+		usedBy: c.usedBy
+	}));
 	const { duplicates, toPromote } = classifyMainSections(elements, stages, mainVis, sharedRefs);
 	let renameFiles: { from: string; to: string }[] = [];
 	if (duplicates.size || toPromote.size) {
 		const keptMains: KeptMain[] = stages.main.sections
 			.filter((s) => !duplicates.has(s.name) && !toPromote.has(s.name))
-			.map((s) => ({ name: s.name, held: new Set(heldElements(elements, mainVis.get(s.name) ?? []).map((e) => e.id)) }))
+			.map((s) => ({
+				name: s.name,
+				held: new Set(heldElements(elements, mainVis.get(s.name) ?? []).map((e) => e.id))
+			}))
 			.sort((a, b) => a.held.size - b.held.size);
-		const findOwner = (secName: string) => enclosingMainFor(elements, mainVis.get(secName) ?? [], keptMains, pageName);
-		const replacements = buildReplacements(duplicates, findOwner);
-		renameFiles = promoteReusableMains(stages, review, toPromote, findOwner);
-		stages.main.sections = stages.main.sections.filter((s) => !duplicates.has(s.name) && !toPromote.has(s.name));
+		const findOwner = (secName: string) =>
+			enclosingMainFor(elements, mainVis.get(secName) ?? [], keptMains, pageName);
+		const replacements = new Map<string, OwnerRep>(
+			[...duplicates].map(([s, m]) => [s, { forMatch: findOwner(s), matchName: m, fallback: m }])
+		);
+		renameFiles = stages.main.sections
+			.filter((s) => toPromote.has(s.name))
+			.map((s) => promoteMainSection(s, findOwner(s.name), stages, review))
+			.filter((mv): mv is { from: string; to: string } => Boolean(mv));
+		stages.main.sections = stages.main.sections.filter(
+			(s) => !duplicates.has(s.name) && !toPromote.has(s.name)
+		);
 		remapUsedBy(stages, replacements);
 	}
 	const droppedWrappers = dropSingleUseWrappers(stages, mainVis, sharedVis);
-	if (!duplicates.size && !toPromote.size && !droppedWrappers) return { removeFiles: [], renameFiles: [] };
+	if (!duplicates.size && !toPromote.size && !droppedWrappers)
+		return { removeFiles: [], renameFiles: [] };
 	return { removeFiles: syncReviewPictures(stages, review), renameFiles };
 }
 
@@ -192,13 +217,25 @@ export function mainSharedOverlapFault(
 	elements: Elements,
 	vis: Map<string, string[]>
 ): string | undefined {
-	const sharedRefs: SharedRef[] = plan.shared.map((s) => ({ name: s.name ?? s.image, ids: vis.get(s.image) ?? [], usedBy: s.usedBy }));
+	const sharedRefs: SharedRef[] = plan.shared.map((s) => ({
+		name: s.name ?? s.image,
+		ids: vis.get(s.image) ?? [],
+		usedBy: s.usedBy
+	}));
 	for (const sec of plan.main.slice(1)) {
 		const secName = sec.name ?? sec.image;
+		const ids = vis.get(sec.image) ?? [];
 		if (reusableControlLabel.test(sec.description ?? ''))
 			return `Main page section "${secName}" is labeled as a reusable control: a part is either page-specific or shared, never both.`;
-		const dup = findMatchingShared(elements, { name: secName, ids: vis.get(sec.image) ?? [], description: sec.description }, sharedRefs);
-		if (dup) return `Main page section "${secName}" duplicates shared component "${dup.name}": a part is either page-specific or shared, never both.`;
+		if (findSegmentedControlTrack(elements, ids))
+			return `Main page section "${secName}" is a segmented control: plan it once as a shared segmented control, not a page part or split with an option chip.`;
+		const dup = findMatchingShared(
+			elements,
+			{ name: secName, ids, description: sec.description },
+			sharedRefs
+		);
+		if (dup)
+			return `Main page section "${secName}" duplicates shared component "${dup.name}": a part is either page-specific or shared, never both.`;
 	}
 	return undefined;
 }
