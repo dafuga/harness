@@ -4306,13 +4306,26 @@
             "costUsd": 0,
             "cause": "code",
             "minutes": 1.4313333667814733e-7
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 15.745913198433335,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-2",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
         "registered": "b21dc14b8b8a325b58582eb2555ef45b7cd34363",
         "scaffold": "atomic",
         "way": "write",
-        "step": "haiku-write-1",
+        "step": "haiku-write-2",
         "computer": "dcnuc3"
       },
       {
