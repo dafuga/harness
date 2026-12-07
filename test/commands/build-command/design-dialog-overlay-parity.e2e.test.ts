@@ -149,3 +149,46 @@ test('findCards reads aria-label, status parity matches quiet status classes, an
 		)
 	).toEqual(['grid']);
 }, 60_000);
+
+test('assembleSectionArtboard locks overlay [role=dialog] to natural content height even when sharedCss sets min-height: 100vh (#1377)', async () => {
+	const sections = [
+		{
+			id: 'hdr',
+			css: '',
+			html: '<header><h1>Add session</h1><button type="button">Close</button></header>'
+		},
+		{ id: 'body', css: '', html: '<div><label>Project</label><p>Studio Mac · Atlas</p></div>' },
+		{
+			id: 'ftr',
+			css: '',
+			html: '<footer><button type="button">Cancel</button><button type="button">Start</button></footer>'
+		}
+	];
+	const badSharedCss =
+		'.had-dialog{min-height:100vh;height:100%;justify-content:flex-end;background:var(--hx-color-background)}';
+	const phone = assembleSectionArtboard(
+		{ title: 'HubAddSessionDialog: phone', pageClass: 'had-dialog', sharedCss: badSharedCss },
+		sections,
+		{ size: { width: 390, height: 844 }, hasSharedShell: false }
+	);
+	const browser = await (await loadChromium(process.cwd())).launch();
+	try {
+		await withArtboardPage(
+			browser,
+			{ html: phone.html, size: { width: 390, height: 844 }, theme: 'light' },
+			async (page) => {
+				const rect = await page.locator('[role="dialog"]').evaluate((el) => {
+					const r = el.getBoundingClientRect();
+					const bg = globalThis.getComputedStyle(el).backgroundColor;
+					const scrimBg = globalThis.getComputedStyle(el.parentElement!).backgroundColor;
+					return { top: Math.round(r.top), height: Math.round(r.height), bg, scrimBg };
+				});
+				expect(rect.height).toBeLessThan(420);
+				expect(rect.top).toBeGreaterThanOrEqual(400);
+				expect(rect.bg).not.toBe(rect.scrimBg);
+			}
+		);
+	} finally {
+		await browser.close();
+	}
+}, 60_000);

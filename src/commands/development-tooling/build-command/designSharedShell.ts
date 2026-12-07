@@ -124,6 +124,7 @@ html,body{width:${size.width}px;max-width:100%;height:${size.height}px;margin:0;
 .hub-shell-phone{flex-direction:column}
 .hub-shell-content{flex:1 1 auto;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:var(--hx-color-background)}
 ${headerLockSel}{background:var(--hx-color-background) !important;background-color:var(--hx-color-background) !important}
+[data-harness-component='sidebar'],[data-harness-component='sidebar'] *,[data-harness-component='phone-tab-bar'],[data-harness-component='phone-tab-bar'] *{-webkit-font-smoothing:auto !important;-moz-osx-font-smoothing:auto !important}
 [data-harness-component='sidebar'].sidebar{width:220px !important;flex:0 0 220px !important;height:100% !important;min-height:${size.height}px !important;background:var(--hx-color-surface) !important;border-right:1px solid var(--hx-color-border) !important}
 [data-harness-component='sidebar'] .sidebar-slot:empty{display:none}
 [data-harness-component='phone-tab-bar']{--phone-tab-bar-icon-size:20px;background:var(--hx-color-background) !important;border-top:1px solid var(--hx-color-border) !important}

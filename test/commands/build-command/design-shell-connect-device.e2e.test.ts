@@ -128,3 +128,53 @@ test('productRuleProblems quotes matched personal handles for section isolation 
 		await browser.close();
 	}
 }, 60_000);
+
+test('composeSharedShellArtboard resets -webkit-font-smoothing to auto on sidebar and phone-tab-bar (#1361)', async () => {
+	const shell = await loadSharedShell(process.cwd());
+	const pageHtml =
+		'<style>body,*{ -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }</style>' +
+		'<main><h1>Settings</h1></main>';
+	const desktop = composeSharedShellArtboard(
+		shell,
+		'HubSettingsPage',
+		{ layout: 'desktop', size: { width: 1440, height: 900 } },
+		pageHtml
+	);
+	const phone = composeSharedShellArtboard(
+		shell,
+		'HubSettingsPage',
+		{ layout: 'phone', size: { width: 390, height: 844 } },
+		pageHtml
+	);
+	const browser = await (await loadChromium(process.cwd())).launch();
+	try {
+		await withArtboardPage(
+			browser,
+			{ html: desktop.html, size: { width: 1440, height: 900 } },
+			async (p) => {
+				const smoothing = await p
+					.locator("[data-harness-component='sidebar'] .sidebar-item")
+					.first()
+					.evaluate((el) =>
+						globalThis.getComputedStyle(el).getPropertyValue('-webkit-font-smoothing')
+					);
+				expect(smoothing).toBe('auto');
+			}
+		);
+		await withArtboardPage(
+			browser,
+			{ html: phone.html, size: { width: 390, height: 844 } },
+			async (p) => {
+				const smoothing = await p
+					.locator("[data-harness-component='phone-tab-bar'] .phone-tab-bar-label")
+					.first()
+					.evaluate((el) =>
+						globalThis.getComputedStyle(el).getPropertyValue('-webkit-font-smoothing')
+					);
+				expect(smoothing).toBe('auto');
+			}
+		);
+	} finally {
+		await browser.close();
+	}
+}, 60_000);

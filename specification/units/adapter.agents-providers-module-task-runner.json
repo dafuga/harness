@@ -24,6 +24,7 @@
 			"src/adapters/agents-providers/module-task-runner-adapter/TaskOutputOverflowError.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/antigravityDesignCall.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/claudeLaunchAuth.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/claudeTaskImages.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/collectTaskProcess.ts",
@@ -71,6 +72,8 @@
 			"claudeUserIdentity",
 			"applyClaudeAuthEnvironment",
 			"resolveClaudeExecutable",
+			"claudeInputFlags",
+			"claudeImageInput",
 			"codexTaskCommand",
 			"codexWritableRoots",
 			"CodexTaskSelection",
@@ -93,6 +96,7 @@
 			"measureResponse",
 			"ProviderUsageFrame",
 			"requestContext",
+			"resetsContext",
 			"pendingInputTokens",
 			"inputTokenCounter",
 			"InputPart",
@@ -105,6 +109,7 @@
 			"telemetryTimeoutMs",
 			"contextThreshold",
 			"contextStop",
+			"modelOnlyReservation",
 			"matchesModel",
 			"structuredDesignCall",
 			"DesignCall",
@@ -115,6 +120,7 @@
 			"parsePositiveNumberEnvironmentValue",
 			"TaskChild",
 			"TaskOutputOverflowError",
+			"TaskReservation",
 			"processMonitor",
 			"stopTaskTree",
 			"killGroup",
@@ -251,6 +257,16 @@
 			{
 				"name": "resolveClaudeExecutable.env",
 				"type": "Environment",
+				"required": true
+			},
+			{
+				"name": "claudeInputFlags.images",
+				"type": "string[]",
+				"required": false
+			},
+			{
+				"name": "claudeImageInput.input",
+				"type": "TaskRunInput",
 				"required": true
 			},
 			{
@@ -412,6 +428,16 @@
 				"required": true
 			},
 			{
+				"name": "resetsContext.next",
+				"type": "RequestContext",
+				"required": true
+			},
+			{
+				"name": "resetsContext.prior",
+				"type": "RequestContext",
+				"required": false
+			},
+			{
 				"name": "pendingInputTokens.next",
 				"type": "RequestContext",
 				"required": true
@@ -509,6 +535,12 @@
 				"name": "taskProcess.admitted",
 				"type": "(queued: TaskRunInput) => TaskRunInput",
 				"required": false
+			},
+			{
+				"name": "taskProcess.reserve",
+				"type": "TaskReservation",
+				"required": false,
+				"default": {}
 			},
 			{
 				"name": "dockerTaskImage.platform",
@@ -1122,6 +1154,42 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "claudeInputFlags",
+				"inputs": [
+					{
+						"name": "claudeInputFlags.images",
+						"type": "string[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "claudeInputFlags",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "claudeImageInput",
+				"inputs": [
+					{
+						"name": "claudeImageInput.input",
+						"type": "TaskRunInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "claudeImageInput",
+						"type": "Promise<TaskRunInput>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "codexTaskCommand",
 				"inputs": [
 					{
@@ -1480,6 +1548,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "resetsContext",
+				"inputs": [
+					{
+						"name": "resetsContext.next",
+						"type": "RequestContext",
+						"required": true
+					},
+					{
+						"name": "resetsContext.prior",
+						"type": "RequestContext",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "resetsContext",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "pendingInputTokens",
 				"inputs": [
 					{
@@ -1688,6 +1779,12 @@
 						"name": "taskProcess.admitted",
 						"type": "(queued: TaskRunInput) => TaskRunInput",
 						"required": false
+					},
+					{
+						"name": "taskProcess.reserve",
+						"type": "TaskReservation",
+						"required": false,
+						"default": {}
 					}
 				],
 				"outputs": [

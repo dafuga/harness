@@ -8,12 +8,31 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": ["src/services/agents-providers/module-task-worker-service/taskWorkspace.ts"],
-		"symbols": ["taskWorkspace", "prepareTaskWorkspace", "taskFrameInputs", "snapshotTaskWork"]
+		"source": [
+			"src/services/agents-providers/module-task-worker-service/taskDesignImages.ts",
+			"src/services/agents-providers/module-task-worker-service/taskWorkspace.ts"
+		],
+		"symbols": [
+			"taskDesignImages",
+			"taskWorkspace",
+			"prepareTaskWorkspace",
+			"taskFrameInputs",
+			"snapshotTaskWork"
+		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "taskDesignImages.worktree",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "taskDesignImages.task",
+				"type": "Pick<ModuleTask, 'designImages'>",
+				"required": true
+			},
 			{
 				"name": "taskWorkspace.root",
 				"type": "string",
@@ -250,6 +269,29 @@
 		],
 		"errorStatus": "declared",
 		"operations": [
+			{
+				"name": "taskDesignImages",
+				"inputs": [
+					{
+						"name": "taskDesignImages.worktree",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "taskDesignImages.task",
+						"type": "Pick<ModuleTask, 'designImages'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "taskDesignImages",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "taskWorkspace",
 				"inputs": [
