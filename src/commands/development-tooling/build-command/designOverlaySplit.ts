@@ -15,11 +15,16 @@ export function isOverlayArtboardTitle(title: string, explicit?: boolean): boole
 	return isOverlayDesignTarget(head);
 }
 
-/** Strips nested `role="dialog"` and `aria-modal` attributes from child sections inside an overlay shell. */
+/** Strips nested `role="dialog"`, `aria-modal`, and resting-button `disabled` attributes from overlay sections. */
 export function sanitizeOverlaySectionHtml(html: string): string {
 	return html
 		.replace(/\s+role\s*=\s*(?:"dialog"|'dialog')/gi, '')
-		.replace(/\s+aria-modal\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
+		.replace(/\s+aria-modal\s*=\s*(?:"[^"]*"|'[^']*')/gi, '')
+		.replace(/<button\b[^>]*>/gi, (tag) =>
+			tag
+				.replace(/\s+disabled(?:=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?(?=[\s/>])/gi, '')
+				.replace(/\s+aria-disabled\s*=\s*(?:"true"|'true')/gi, '')
+		);
 }
 
 /** Neutralizes `position: fixed; inset: 0` on child section wrappers when multiple overlay sections share one shell. */
@@ -53,7 +58,9 @@ export function buildOverlayBaseCss(
 	const frame =
 		`body{margin:0;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body,system-ui,sans-serif)}` +
 		`.hx-overlay-scrim{box-sizing:border-box;width:100%;min-height:${size.height}px;display:flex;flex-direction:column;justify-content:${justify};align-items:center;padding:${pad};background:color-mix(in srgb,var(--hx-color-background) 82%,#000 18%)}` +
-		`.hx-overlay-scrim>[role="dialog"]{box-sizing:border-box;width:100%;max-width:${maxW};height:auto !important;min-height:0 !important;flex:0 0 auto !important;justify-content:flex-start !important;align-items:stretch !important;background:var(--hx-color-surface-card) !important;color:var(--hx-color-text);border:1px solid var(--hx-color-border) !important;border-radius:${radius};padding:24px;box-shadow:0 16px 40px rgba(13,26,38,0.18)}`;
+		`.hx-overlay-scrim>[role="dialog"]{box-sizing:border-box;width:100%;max-width:${maxW};height:auto !important;min-height:0 !important;flex:0 0 auto !important;display:flex;flex-direction:column;gap:20px !important;justify-content:flex-start !important;align-items:stretch !important;background:var(--hx-color-surface-card) !important;color:var(--hx-color-text);border:1px solid var(--hx-color-border) !important;border-radius:${radius};padding:24px;box-shadow:0 16px 40px rgba(13,26,38,0.18)}` +
+		`.hx-overlay-scrim>[role="dialog"] :is(input,select,textarea,[role="listbox"],[role="option"]:not([aria-selected="true"]),[aria-haspopup="listbox"]){border-color:color-mix(in srgb,var(--hx-color-text) 46%,var(--hx-color-surface-card)) !important}` +
+		`.hx-overlay-scrim>[role="dialog"] [role="option"][aria-selected="true"]{border-color:var(--hx-color-primary) !important}`;
 	return [tokens, frame].filter(Boolean).join('\n');
 }
 
