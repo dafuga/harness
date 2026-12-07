@@ -3861,7 +3861,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.027286309033333334,
   "taskBuild": {
@@ -3997,7 +3997,10 @@
           "owner": "HubAgentsDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-agent-row-card",
+        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
+        "scaffold": "atomic"
       },
       {
         "name": "Message bubble",
@@ -4018,7 +4021,10 @@
           "owner": "HubAgentsDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-message-bubble",
+        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
+        "scaffold": "atomic"
       },
       {
         "name": "Confirm answer button",
@@ -4153,7 +4159,10 @@
           "Agent row card"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-agents-dialog-agent-roster",
+        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
+        "scaffold": "atomic"
       },
       {
         "name": "Conversation header",
@@ -4168,7 +4177,10 @@
           "Status badge"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-agents-dialog-conversation-header",
+        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
+        "scaffold": "atomic"
       },
       {
         "name": "Conversation messages",
@@ -4187,7 +4199,10 @@
           "Icon button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-agents-dialog-conversation-messages",
+        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
+        "scaffold": "atomic"
       },
       {
         "name": "HubAgentsDialog",
@@ -4206,8 +4221,14 @@
           "Conversation messages"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.page.execution-runtimes-agents",
+        "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
+        "scaffold": "atomic"
       }
-    ]
+    ],
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
