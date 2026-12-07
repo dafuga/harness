@@ -68,7 +68,9 @@ describe('the part retry ladder runs in the part build', () => {
 		]);
 		expect(stepsLeft(pill)).toBe(2);
 	});
+});
 
+describe('0-turn transient worker stops retry without spending a step', () => {
 	test('a 0-turn worker idle retries the same step without stopping at write-1', async () => {
 		const receipt = receiptFixture();
 		const fake = fakePorts((module, call) =>
