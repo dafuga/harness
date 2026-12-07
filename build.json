@@ -3841,7 +3841,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.8543824800000002,
+  "costUsd": 1.24784998,
   "inventoryMinutes": 0.12038150943333335,
   "taskBuild": {
     "plan": "output/build-plans/VaultBackupDialog/run-z73E8t",
@@ -4404,6 +4404,16 @@
             "result": "fail",
             "cause": "infra",
             "minutes": 24.77634446523334
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "costUsd": 0.3934674999999999,
+            "turns": 1,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 19.87357832901667
           }
         ],
         "module": "hub.component.planning-collaboration-vault-backup-dialog-encryption-and-export-status",
