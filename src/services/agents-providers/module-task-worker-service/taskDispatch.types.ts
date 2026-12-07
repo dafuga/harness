@@ -17,6 +17,8 @@ export interface ModuleTaskWorkerOptions {
 	preference?: ProviderPreferenceReader;
 	/** Called once the host resource governor admits the task run. */
 	onAdmitted?: () => void;
+	/** Called when the host resource governor holds the task in the queue with a reason. */
+	onWaiting?: (reason: string) => void;
 	/** How long the task may wait in the resource queue before admission fails. */
 	waitTimeoutMs?: number;
 }

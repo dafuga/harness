@@ -79,6 +79,7 @@ export class ModuleTaskWorkerService {
 				signal,
 				waitTimeoutMs: this.options.waitTimeoutMs,
 				onAdmitted: this.options.onAdmitted,
+				onWaiting: this.options.onWaiting,
 				platform: task.platform,
 				onRotation: this.handoff(task, worktree)
 			};
