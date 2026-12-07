@@ -693,6 +693,15 @@
             "way": "write",
             "step": "haiku-write-3",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness build adopt",
+            "minutes": 4.698335447366659,
+            "costUsd": 0,
+            "result": "fail",
+            "cause": "contract",
+            "detail": "kept candidate 15484b785e still fails: shared-5.png expected rounded corners (radius about 6px), as the design crop draws it; seen rounded corners (radius about 9px) (+2 more)"
           }
         ],
         "registry": {
