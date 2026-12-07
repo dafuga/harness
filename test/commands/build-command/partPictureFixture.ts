@@ -1,8 +1,11 @@
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { renderedCropBoxes } from '../../../src/commands/development-tooling/build-command/designCropCandidates';
 import { inspectPlanBoard } from '../../../src/commands/development-tooling/build-command/designPlanArtboard';
-import { readProof, realPlanFolder } from './partTesterFixture';
+import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
+import { pngPixels } from '../../../src/commands/development-tooling/build-command/part-tester/pngPixels';
+import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
+import { fixtureCheckArgv, readProof, realPlanFolder } from './partTesterFixture';
 
 /** The size the fixture artboard declares: not the 1440x900 a plan without a size is read at. */
 export const proofView = { width: 800, height: 600 };
@@ -29,6 +32,15 @@ body { background: #f2f5fa; }
 </style></head><body><div class="tab"><span class="count">6</span></div>
 <section class="dialog"><h2>Scheduled tasks</h2><p>6 upcoming</p></section></body></html>`;
 
+/**
+ * The same artboard with the badge right under the top border of the box around it, as
+ * HubWorkDialog's Page header lies under its dialog's: a plan cuts such a part with no room.
+ */
+const borderedArtboard = proofArtboard.replace(
+	'padding: 8px 12px;',
+	'padding: 0 0 12px; border: 1px solid #cfd6e0;'
+);
+
 /** The fixture parts built for that artboard: plan part, file and kind. */
 export const proofBadge = ['Proof badge', 'shared-primitives/ProofBadge.svelte', 'component'];
 export const proofPage = ['Proof page', 'shared-primitives/ProofPage.svelte', 'page'];
@@ -52,11 +64,11 @@ export function saveProofRender(root: string, html = proofArtboard) {
  * it whole, read the badge's box, cut its crop with four pixels of room and record where it was
  * cut, then fix the rows with the size the design was measured at. The page is the dialog: its
  * rows lie in that element, and its picture is the whole artboard. The same browser draws the
- * design and the built parts, so the same fonts are in both pictures.
+ * design and the built parts, so the same fonts are in both pictures. Another artboard, or a cut
+ * with other room, plans the same parts as that one draws them.
  */
-export async function planProofBadge(root: string) {
-	const room = 4;
-	const seen = await inspectPlanBoard(root, proofArtboard, async (board) => {
+export async function planProofBadge(root: string, html = proofArtboard, room = 4) {
+	const seen = await inspectPlanBoard(root, html, async (board) => {
 		await board.setViewportSize(proofView);
 		const elements = await renderedCropBoxes(board);
 		const find = (text: string) => elements.find((element) => element.text === text)!;
@@ -106,4 +118,32 @@ export async function planProofBadge(root: string) {
 		JSON.stringify({ parts, page: [], viewport: proofView, read: readProof })
 	);
 	return box;
+}
+
+/** A fixture part's check run in a workspace: its exit, its report and its pictures' names. */
+export async function checkedPart(root: string, argv: string[]) {
+	const exit = await partTesterCheck(argv, root);
+	const flag = (name: string) => argv[argv.indexOf(name) + 1];
+	const file = join(flag('--out'), `${flag('--stem')}.json`);
+	const report = JSON.parse(readFileSync(file, 'utf8')) as PartReport;
+	const shots = report.screenshots.map((shot) => basename(shot));
+	return { exit, report, failures: report.failures, shots };
+}
+
+/**
+ * The badge judged where a plan cut it right under that border, with no room, and this computer
+ * draws the box around it half a pixel off whole pixels, as it does a dialog centred at an odd
+ * height: the border is painted in the row the badge's box begins in. Gives the check, and the
+ * colour in the middle of the top row of the design picture it kept. The usual plan is put back.
+ */
+export async function badgeUnderBorder(root: string, out: string) {
+	await planProofBadge(root, borderedArtboard, 0);
+	saveProofRender(root, borderedArtboard.replace('margin: 40px;', 'margin: 34.5px 40px 40px;'));
+	const argv = fixtureCheckArgv(out, proofBadge, proofStem, { count: '6' });
+	const checked = await checkedPart(root, argv);
+	await planProofBadge(root);
+	const kept = checked.shots.find((shot) => shot.includes('.design-'));
+	const design = pngPixels(readFileSync(join(out, kept ?? `${proofStem}.design.png`)));
+	const middle = Math.floor(design.width / 2) * 4;
+	return { ...checked, top: [...design.data.subarray(middle, middle + 3)] };
 }

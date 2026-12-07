@@ -6,6 +6,8 @@ import { partTesterCheck } from '../../../src/commands/development-tooling/build
 import { partTesterHash } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import {
+	badgeUnderBorder,
+	checkedPart,
 	planProofBadge,
 	proofArtboard,
 	proofBadge,
@@ -24,17 +26,8 @@ const plan = (file: string) => join(workspace.root, realPlanFolder, file);
 const picture = { check: 'picture', viewport: '800x600' };
 
 /** A fixture part judged against its design picture; `more` are further check arguments. */
-async function judged(part: string[], stem: string, props: object, more: string[] = []) {
-	const argv = [...fixtureCheckArgv(out, part, stem, props), ...more];
-	const exit = await partTesterCheck(argv, workspace.root);
-	const report = JSON.parse(readFileSync(join(out, `${stem}.json`), 'utf8')) as PartReport;
-	return {
-		exit,
-		report,
-		failures: report.failures,
-		shots: report.screenshots.map((s) => basename(s))
-	};
-}
+const judged = (part: string[], stem: string, props: object, more: string[] = []) =>
+	checkedPart(workspace.root, [...fixtureCheckArgv(out, part, stem, props), ...more]);
 const badge = (more: string[] = []) => judged(proofBadge, proofStem, { count: '6' }, more);
 const page = (wrong = '') =>
 	judged(proofPage, 'proof-page', { title: 'Scheduled tasks', note: '6 upcoming', wrong });
@@ -177,6 +170,16 @@ describe('a part this computer draws taller than its crop', () => {
 		expect(report.picture?.box).toEqual({ x: 4, y: 4, width: 28, height: 28 });
 		expect(basename(report.picture!.crop)).toBe('proof-badge.design-36x36.png');
 		expect(shots).toContain('proof-badge.design-36x36.png');
+	}, 180_000);
+});
+
+describe('a part half a pixel down here, right under the border of the box around it', () => {
+	test('is cut at the rows this computer paints it in, without that border', async () => {
+		// HubWorkDialog (#1388): Page header lies at y 115.5 here, and row 115 is its dialog's border.
+		const { report, shots, top } = await badgeUnderBorder(workspace.root, out);
+		expect(top).toEqual([226, 194, 98]);
+		expect(shots).toContain('proof-badge.design-28x22.png');
+		expect(report.picture?.box).toEqual({ x: 0, y: 0, width: 28, height: 22 });
 	}, 180_000);
 });
 
