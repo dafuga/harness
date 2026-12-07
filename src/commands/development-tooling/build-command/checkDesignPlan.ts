@@ -113,12 +113,17 @@ async function checkPartCrops(run: string, plan: CheckInput, visual: Visual[]) {
 	}
 	await checkFinalPlanFaults(run, plan, elements, visual);
 }
-async function checkFinalPlanFaults(run: string, plan: CheckInput, elements: Elements, visual: Visual[]) {
+async function checkFinalPlanFaults(
+	run: string,
+	plan: CheckInput,
+	elements: Elements,
+	visual: Visual[]
+) {
 	const finalFault =
 		sharedPlanFault(plan, elements, visual) ??
 		duplicatePictureFault(plan, elements, visual) ??
 		planDesignRulesFault(elements) ??
-		(await partsSheetReviewFault(run));
+		(await partsSheetReviewFault(run, plan));
 	if (finalFault) throw new ExpectedCliError(finalFault);
 }
 async function verifyPictures(run: string, plan: CheckInput, rows: string[]) {

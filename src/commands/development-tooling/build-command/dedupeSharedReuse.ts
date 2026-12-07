@@ -1,29 +1,26 @@
 // @harness-uid u_kw7hf3onif
-import type { CheckInput } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
 import { heldElements } from './oversizedParts';
-import { likeSiblings } from './repeatedInstance';
+import { likeSiblings, sameSize } from './repeatedInstance';
 import type { SharedPart } from './settleSharedParts.types';
+import {
+	duplicateSharedReuseFault,
+	sharedIdsKey,
+	sharedLibraryKey,
+	siblingRowReader,
+	wrapsSharedPart
+} from './sharedReuseFaults';
 import type { PlanSections, Review } from './splitPlanParts.types';
 import { dropReviewPictures } from './syncPlanPictures';
 
+export { duplicateSharedReuseFault };
+
 const unique = (items: string[]) => [...new Set(items)];
 const sameText = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-const wrapperName = /\b(card|frame|panel|box|shell|surface|container|wrapper)\b/i;
-const isWrapperName = (name: string) => wrapperName.test(name.replace(/([a-z])([A-Z])/g, '$1 $2'));
-const wraps = (a: { name?: string; usedBy?: string[] }, b: { name?: string }) =>
-	Boolean(a.name && b.name && isWrapperName(a.name) && a.usedBy?.includes(b.name));
-const idsKey = (ids: string[]) => (ids.length ? [...new Set(ids)].sort().join(',') : undefined);
 const boxKey = (pic?: { x: number; y: number; width: number; height: number }) =>
 	pic && pic.width > 0 && pic.height > 0
 		? [pic.x, pic.y, pic.width, pic.height].join(',')
 		: undefined;
-
-function libraryKey(part: { decision?: string; library?: string; designMatch?: string | null }) {
-	if (part.decision === 'new') return undefined;
-	const name = (part.library ?? part.designMatch ?? '').trim();
-	return name ? name.toLowerCase() : undefined;
-}
 
 const isAutoSplitNote = (desc: string, keptName: string) =>
 	desc.trim().toLowerCase().startsWith('the ') &&
@@ -91,7 +88,7 @@ function rewriteCallerRefs(allParts: SharedPart[], keptName: string, dupName: st
 }
 
 function mergeDuplicateInto(kept: RankedPart, dup: SharedPart, allParts: SharedPart[]) {
-	const sameLib = libraryKey(dup) === libraryKey(kept.part);
+	const sameLib = sharedLibraryKey(dup) === sharedLibraryKey(kept.part);
 	if (sameLib && dup.decision === 'adapt' && kept.part.decision === 'reuse')
 		kept.part.decision = 'adapt';
 	kept.part.usedBy = rewriteUsers(
@@ -188,54 +185,31 @@ export function dedupeSharedReuseEntries(
 	const ctx = { allParts: stages.shared.components, dropped: new Set<string>() };
 	const ranked = rankParts(elements, stages, review);
 	const notWrapped = (a: RankedPart, b: RankedPart) =>
-		!wraps(a.part, b.part) && !wraps(b.part, a.part);
+		!wrapsSharedPart(a.part, b.part) && !wrapsSharedPart(b.part, a.part);
+	const siblingReader = siblingRowReader(elements);
 	mergeByKey(
 		ranked,
-		(r) => libraryKey(r.part),
+		(r) => sharedLibraryKey(r.part),
 		(a, b) => (a.part.decision === 'reuse' && b.part.decision === 'reuse') || elementsOverlap(a, b),
 		ctx
 	);
-	mergeByKey(ranked, (r) => idsKey(r.ids), notWrapped, ctx);
+	mergeByKey(ranked, (r) => sharedIdsKey(r.ids), notWrapped, ctx);
 	mergeByKey(
 		ranked,
 		(r) => r.box,
 		(a, b) => notWrapped(a, b) && !isSingleItemContainerPair(elements, a, b),
 		ctx
 	);
+	mergeByKey(
+		ranked,
+		(r) => siblingReader.groupKey(r.ids),
+		(a, b) => {
+			const [elA, elB] = [siblingReader.elementOf(a.ids), siblingReader.elementOf(b.ids)];
+			return Boolean(elA && elB && notWrapped(a, b) && sameSize(elA, elB));
+		},
+		ctx
+	);
 	if (!ctx.dropped.size) return [];
 	stages.shared.components = stages.shared.components.filter((p) => !ctx.dropped.has(p.name));
 	return dropReviewPictures(review, ctx.dropped, 'shared');
-}
-
-function sameIdsFault(plan: CheckInput, vis: Map<string, string[]>): string | undefined {
-	const seen = new Map<string, CheckInput['shared'][number]>();
-	for (const part of plan.shared) {
-		const key = idsKey(vis.get(part.image) ?? []);
-		if (!key) continue;
-		const prev = seen.get(key);
-		if (prev && !wraps(prev, part) && !wraps(part, prev)) {
-			return `Duplicate shared components ("${prev.name ?? prev.image}" and "${part.name ?? part.image}") crop the same elements (${key}): merge them into one shared entry.`;
-		}
-		seen.set(key, part);
-	}
-	return undefined;
-}
-
-/** Pure: self-check fault when two shared entries reuse the same library component or crop the same elements. */
-export function duplicateSharedReuseFault(
-	plan: CheckInput,
-	vis?: Map<string, string[]>
-): string | undefined {
-	const seen = new Map<string, string>();
-	for (const part of plan.shared) {
-		const key = part.decision === 'reuse' ? libraryKey(part) : undefined;
-		if (!key) continue;
-		const prev = seen.get(key);
-		if (prev) {
-			const lib = (part.designMatch ?? '').trim();
-			return `Duplicate shared components ("${prev}" and "${part.name ?? part.image}") both reuse "${lib}": merge them into one shared entry.`;
-		}
-		seen.set(key, part.name ?? part.image);
-	}
-	return vis ? sameIdsFault(plan, vis) : undefined;
 }
