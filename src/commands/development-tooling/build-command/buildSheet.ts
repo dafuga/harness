@@ -68,9 +68,9 @@ async function band(source: SheetSource, part: SheetPartName): Promise<SheetBand
 	const design = part.image ? await sheetPicture(join(source.plan, part.image)) : undefined;
 	// A picture without a verdict is an earlier round's: it is not this build's part.
 	const built = report && (await builtPicture(source.tested, part.stem, report));
-	const { kind, verdict: said, unjudged, lines } = report ?? sheetVerdict(undefined);
+	const { kind, verdict: said, unjudged, lines, flags } = report ?? sheetVerdict(undefined);
 	const shown = Object.fromEntries(
-		Object.entries({ verdict: said, design, built }).filter(([, value]) => value)
+		Object.entries({ verdict: said, design, built, flags }).filter(([, value]) => value)
 	);
 	return { name: part.name, kind: kind ?? part.kind, unjudged, lines, ...shown };
 }

@@ -29,9 +29,21 @@ export interface SheetVerdict {
 	screenshots: string[];
 	/** The picture proof's own picture: the built part alone, with the room its crop shows. */
 	built?: string;
+	/** The flagged sections, when the built picture shown is the one they were measured on. */
+	flags?: SheetFlag[];
 }
 
 /** One band of the sheet: a part's design crop beside its built picture. */
+/** A section of the built picture that clearly differs from the design, in that picture's pixels. */
+export interface SheetFlag {
+	name: string;
+	score: number;
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
 export interface SheetBand {
 	name: string;
 	kind: string;
@@ -41,6 +53,8 @@ export interface SheetBand {
 	lines: string[];
 	design?: SheetPicture;
 	built?: SheetPicture;
+	/** The sections of the built picture the section-level look flagged; outlined on the sheet. */
+	flags?: SheetFlag[];
 }
 
 /** Where a sheet is read from: the plan run folder, the tester's output folder and the parts. */

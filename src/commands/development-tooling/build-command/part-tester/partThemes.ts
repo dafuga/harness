@@ -102,20 +102,28 @@ function oneReview(light: PartReport, dark: PartReport) {
 	return { ...night, ...spent, reason: `In the dark theme: ${night.reason}` };
 }
 
+/** Pure: what only some reports carry, joined: one eye review, the tries and the dark sections. */
+function bothExtras(light: PartReport, dark: PartReport): Partial<PartReport> {
+	const review = oneReview(light, dark);
+	const tried = (light.interacted ?? 0) + (dark.interacted ?? 0);
+	return {
+		...(review ? { eyeReview: review } : {}),
+		...(tried ? { interacted: tried } : {}),
+		...(dark.sections ? { darkSections: dark.sections } : {})
+	};
+}
+
 /** Pure: the two themes' reports as the part's one verdict: it passes when both do. */
 export function bothThemes(light: PartReport, dark?: PartReport): PartReport {
 	if (!dark) return light;
 	const night = (rows: RowFailure[]) => rows.map((row) => ({ ...row, theme: 'dark' as const }));
 	const failures = [...light.failures, ...night(dark.failures)];
 	const tolerated = [...(light.tolerated ?? []), ...night(dark.tolerated ?? [])];
-	const review = oneReview(light, dark);
-	const tried = (light.interacted ?? 0) + (dark.interacted ?? 0);
 	return {
 		...light,
 		...{ failures, verdict: failures.length ? 'fail' : 'pass' },
 		...(tolerated.length ? { tolerated } : {}),
-		...(review ? { eyeReview: review } : {}),
-		...(tried ? { interacted: tried } : {}),
+		...bothExtras(light, dark),
 		notes: [...light.notes, ...dark.notes.map((note) => `dark: ${note}`)],
 		screenshots: [...light.screenshots, ...dark.screenshots]
 	};

@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { flagOutlines, flagWords, sheetFlags } from './buildSheetFlags';
 import type { SheetBand, SheetPicture, SheetVerdict } from './buildSheet.types';
 import type { RowFailure } from './part-tester/partTester.types';
 
@@ -65,6 +66,7 @@ export function sheetVerdict(report: unknown): SheetVerdict {
 		? screenshots.find((path) => /\.example-/.test(path))
 		: undefined;
 	const built = whole ?? text(fields(file.picture).built);
+	const flags = whole ? [] : sheetFlags(report);
 	const unjudged = list(file.notes).filter(
 		(note): note is string => typeof note === 'string' && /look not judged/i.test(note)
 	);
@@ -74,7 +76,8 @@ export function sheetVerdict(report: unknown): SheetVerdict {
 		lines: failureLines(list(file.failures), unjudged),
 		unjudged: unjudged.length > 0,
 		screenshots,
-		...(built ? { built } : {})
+		...(built ? { built } : {}),
+		...(flags.length ? { flags } : {})
 	};
 }
 
@@ -106,10 +109,10 @@ export function sheetScale(band: Pick<SheetBand, 'design' | 'built'>): number {
 	return Math.min(1, column / Math.max(band.design?.width ?? 1, band.built?.width ?? 1, 1));
 }
 
-function figure(label: string, picture: SheetPicture | undefined, scale: number) {
+function figure(label: string, picture: SheetPicture | undefined, scale: number, marks = '') {
 	const size = (length: number) => Math.max(1, Math.round(length * scale));
 	const shown = picture
-		? `<img src="${picture.src}" width="${size(picture.width)}" height="${size(picture.height)}" alt="">`
+		? `<div class="shot"><img src="${picture.src}" width="${size(picture.width)}" height="${size(picture.height)}" alt="">${marks}</div>`
 		: `<p class="none">no ${label === 'design' ? 'design crop' : 'built picture'}</p>`;
 	return `<figure><figcaption>${label}</figcaption>${shown}</figure>`;
 }
@@ -139,8 +142,10 @@ function failures(lines: string[]) {
 function bandHtml(band: SheetBand) {
 	const scale = sheetScale(band);
 	const head = `<h2>${escape(band.name)}</h2><span class="kind">${escape(band.kind)}</span>${chips(band)}<span class="sizes">${sizes(band, scale)}</span>`;
-	const pair = figure('design', band.design, scale) + figure('built', band.built, scale);
-	return `<section class="band"><header>${head}</header>${failures(band.lines)}<div class="pair">${pair}</div></section>`;
+	const marks = flagOutlines(band.flags ?? [], scale);
+	const pair = figure('design', band.design, scale) + figure('built', band.built, scale, marks);
+	const flagged = failures([flagWords(band.flags ?? [])].filter(Boolean));
+	return `<section class="band"><header>${head}</header>${failures(band.lines)}${flagged}<div class="pair">${pair}</div></section>`;
 }
 
 function summary(bands: SheetBand[]) {
@@ -174,6 +179,7 @@ h2{margin:0;font-size:22px;overflow-wrap:anywhere}
 figure{margin:0;min-width:0}
 figcaption{margin-bottom:6px}
 img{display:block;outline:1px solid #c9d0d9}
+.shot{position:relative;width:max-content}.flag{position:absolute;box-sizing:border-box;border:2px solid #c62828}
 p.none{margin:0}`;
 
 /**

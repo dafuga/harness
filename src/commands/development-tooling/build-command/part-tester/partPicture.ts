@@ -1,10 +1,11 @@
 // @harness-uid u_kw7hf3onif
-import { readdir, readFile, rename, rm } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import type { DesignBox, PartRows } from '../buildPartRows.types';
 import { ownBorder } from './partPictureBorder';
 import { lightFile } from '../designSizes';
 import { designDrift } from './partPictureBoard';
+import { builtPicture, keepBuilt } from './partPictureBuilt';
 import { picturePalette } from './partPicturePalette';
 import { placesNotes, proofPieces } from './partPicturePieces';
 import type { ColourToken } from './partStyle.types';
@@ -15,6 +16,8 @@ import { ownPicture } from './pictureFacts';
 import { innerMeasure } from './pictureInner';
 import { backdropColour } from './pictureFrame';
 import { maskSlot, shellOf } from './partShell';
+import { planSections } from './partSections';
+import { sectionsMeasure } from './partSectionScore';
 import { slotMasks } from './partSlotFill';
 import { pngPixels } from './pngPixels';
 import type { CropCut, DesignProof, PartPicture, Picture, ProofShot } from './partPicture.types';
@@ -135,6 +138,7 @@ export async function readDesignProof(
 			...{ crop: asked.crop, picture: part, room, shot, whole: !rows.box, own, mask },
 			...{ board: rows.board, mustFill: needsOwnFill(input), inner: rows.inner, pieces },
 			slots: slotMasks(rows.slots, rows.box),
+			sections: planSections(rows, box),
 			border: rows.style?.border
 		};
 		return { ...proof, ...(place ? { place } : {}), ...(backdrop ? { backdrop } : {}) };
@@ -149,30 +153,6 @@ export const proofShot = ({ shot, room, backdrop, whole, own }: DesignProof): Pr
 	...{ shot, room, whole, own },
 	...(backdrop ? { backdrop: `rgb(${backdrop.join(',')})` } : {})
 });
-
-/**
- * The built picture the browser saved, with the part's box kept inside it. The page has no
- * box of its own: it is held against the design at the same region of the viewport.
- */
-async function builtPicture(proof: DesignProof): Promise<PartPicture | undefined> {
-	const bytes = proof.seen && (await readFile(proof.shot).catch(() => undefined));
-	if (!bytes || !proof.seen) return undefined;
-	const picture = pngPixels(bytes);
-	const { x, y, ...asked } = proof.whole ? proof.picture.box : proof.seen;
-	const width = Math.min(asked.width, picture.width - x);
-	const height = Math.min(asked.height, picture.height - y);
-	return width > 0 && height > 0 ? { ...picture, box: { x, y, width, height } } : undefined;
-}
-
-/** Keep the built picture under its real size; one an earlier round left at another size goes. */
-async function keepBuilt(shot: string, { width, height }: Picture): Promise<string> {
-	const stem = basename(shot).replace(/\.png$/, '-');
-	const old = (await readdir(dirname(shot))).filter((name) => name.startsWith(stem));
-	await Promise.all(old.map((name) => rm(join(dirname(shot), name), { force: true })));
-	const sized = shot.replace(/\.png$/, `-${width}x${height}.png`);
-	await rename(shot, sized);
-	return sized;
-}
 
 /**
  * The picture proof: the built part, pictured alone on the colour its crop shows around it and
@@ -206,6 +186,7 @@ export async function judgePicture(
 				(pictures, mask) => maskSlot(mask, pictures),
 				[design.picture, built]
 			);
+	if (design.sections) report.sections = sectionsMeasure(wanted, seen, design.sections);
 	const measure = comparePictures(picturePalette(wanted, colours), seen);
 	const inner = innerMeasure(design.inner, seen, measure.seen);
 	const own = ownBorder(measure.design, design.border);

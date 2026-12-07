@@ -84,7 +84,8 @@ const failedReview = (said: string | (() => Promise<never>), loggedIn = true, ti
 		if (typeof said === 'string') runner.call.mockRejectedValue(new Error(said));
 		else runner.call.mockImplementation(said);
 		const report = await pictured(join(root, 'pictures'), tierOne());
-		const reviewer = () => eyeReviewerFrom({ model: 'sonnet' }, {}, root, { timeoutMs });
+		const reviewer = () =>
+			eyeReviewerFrom({ model: 'claude-haiku-5-5:max' }, {}, root, { timeoutMs });
 		expect(await eyeTier(report, { reviewer })).toBe('not-run');
 		return { why: report.notes.at(-1), asked: existsSync(join(root, 'asked')) };
 	});
@@ -123,12 +124,23 @@ describe('the note says why the reviewer gave no answer', () => {
 	});
 
 	test('a reviewer stopped at its time limit', async () => {
-		const stopped = (_cwd: string, request: { signal: AbortSignal }) =>
-			new Promise<never>((_, reject) =>
-				request.signal.addEventListener('abort', () => reject(new Error(noResult('exit 1'))))
+		// The runner holds the limit from when the call starts (#1326): no signal is handed over.
+		const stopped = (_cwd: string, request: { limitMs?: number; signal?: AbortSignal }) =>
+			Promise.reject(
+				new Error(
+					request.signal
+						? 'the review was handed a signal of its own'
+						: `Eye review ran past the call limit (${(request.limitMs ?? 0) / 1000} s).`
+				)
 			);
 		const { why, asked } = await failedReview(stopped as () => Promise<never>, false, 1000);
-		expect(why).toBe(note('the reviewer gave no answer within 1 s'));
+		expect(why).toBe(note('the reviewer gave no answer within 1 s of starting'));
+		expect(asked).toBe(false);
+	});
+
+	test('a reviewer this computer was too busy to start', async () => {
+		const { why, asked } = await failedReview('Resource queue wait timed out after 100000 ms.');
+		expect(why).toBe(note('this computer was too busy to start the reviewer within 100 s'));
 		expect(asked).toBe(false);
 	});
 

@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { eyeReviewLine, eyeSummary, toleratedHead } from './partEyeLines';
+import type { SectionsMeasure } from './partSections.types';
 import type { PartReport } from './partTester.types';
 import { sizesLine } from './partThemes';
 import { isUnread } from './partUnread';
@@ -38,7 +39,30 @@ export function partReportLines(report: PartReport, file?: string): string[] {
 	const last = report.failures.some(isUnread) ? unread : fixed;
 	const eye = report.eyeReview ? [clip(eyeReviewLine(report.eyeReview))] : [];
 	const tail = [...notes, ...eye, ...(failed ? [last] : [])];
-	return [head, ...sizesLine(report), ...rows, ...more, ...tail];
+	return [head, ...sizesLine(report), ...rows, ...more, ...sectionsLine(report), ...tail];
+}
+
+/**
+ * Pure: the section-level look beside the other two verdicts, so the three can be compared part
+ * by part: the sections that clearly differ, what the tier-1 rows said and what the eye said.
+ */
+export function sectionsLine(report: PartReport): string[] {
+	const { sections, darkSections, failures, tolerated = [], eyeReview } = report;
+	if (!sections) return [];
+	const rows = [...failures, ...tolerated].filter((row) => row.check !== 'eye').length;
+	const differing = ({ scores }: SectionsMeasure) =>
+		scores
+			.filter((score) => score.flagged)
+			.map((score) => `${score.name} ${Math.round(score.score * 100)}%`);
+	const [light, dark] = [differing(sections), darkSections ? differing(darkSections) : []];
+	const said = light.length ? `differ: ${light.join(', ')}` : 'none differs';
+	const night = dark.length ? `; dark differ: ${dark.join(', ')}` : '';
+	const eye = eyeReview?.verdict ?? 'not run';
+	return [
+		clip(
+			`sections (${sections.source}, ${sections.scores.length}) ${said}${night} | tier 1 ${rows ? 'fail' : 'pass'} | eye ${eye}`
+		)
+	];
 }
 
 /** Pure: where a judgement handed to another computer was captured; nothing for one made here. */
