@@ -3975,10 +3975,23 @@
           "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
           "state": "reuse"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout) matches its design: 3 rows seen; PASS, tolerated by eye review: 1 tier-1 row (The built part matches the approved one in header title, subtitle, close button, header colour and layout; the only difference is a faint 1px outline and sub-pixel shift at the dialog edges, which a person viewing both at normal size would not notice.)",
+            "minutes": 0.20365556778333316
+          }
+        ],
         "existing": {
           "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "StatusBadge",
