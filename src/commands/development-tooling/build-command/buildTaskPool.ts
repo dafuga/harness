@@ -1,20 +1,35 @@
 // @harness-uid u_kw7hf3onif
 import type { BuildBudget } from './buildTaskRun.types';
 
-/** Run the job for every item, at most `limit` at once, starting them in the order given. */
-export async function pooled<T>(items: T[], limit: number, job: (item: T) => Promise<unknown>) {
-	let next = 0;
+/**
+ * Run the job for every item, at most `limit` at once, starting them in the order given. Each
+ * time a job ends while work of the pool is left, `more` may name items that join the queue.
+ */
+export async function pooled<T>(
+	items: T[],
+	limit: number,
+	job: (item: T) => Promise<unknown>,
+	more?: () => Promise<T[]>
+) {
+	const queue = [...items];
+	const running = new Set<Promise<void>>();
 	const failures: unknown[] = [];
-	const lane = async () => {
-		while (next < items.length && !failures.length) {
-			try {
-				await job(items[next++]);
-			} catch (error) {
-				failures.push(error);
-			}
-		}
+	const start = (item: T) => {
+		const one: Promise<void> = job(item)
+			.then(() => undefined)
+			.catch((error: unknown) => void failures.push(error))
+			.finally(() => running.delete(one));
+		running.add(one);
 	};
-	await Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane));
+	const fill = () => {
+		while (queue.length && running.size < limit && !failures.length) start(queue.shift()!);
+		return running.size > 0;
+	};
+	while (fill()) {
+		await Promise.race(running);
+		const left = !failures.length && (running.size || queue.length);
+		if (more && left) queue.push(...(await more()));
+	}
 	if (failures.length) throw failures[0];
 }
 

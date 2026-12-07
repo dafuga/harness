@@ -2,7 +2,7 @@
 	"name": "build-parts-not-blocked",
 	"goal": "A part that keeps failing no longer holds later parts that do not use it (#1348)",
 	"createdAt": "2026-12-07T16:11:46.892Z",
-	"updatedAt": "2026-12-07T16:11:46.892Z",
+	"updatedAt": "2026-12-07T16:23:34.120Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,17 +13,23 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T16:22:16.799Z",
+			"evidence": "https://github.com/dafuga/harness/issues/1348: a later part whose own parts are all built must start while a part of an earlier wave is still being repaired; parts that use the failing part still wait; shared layout waves still go first; the budget stop stays strict."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T16:22:55.439Z",
+			"evidence": "Missed because build-task-waves.test.ts only failed a part (Pill) that every later part composes ('a part that fails every ladder step blocks only the parts that compose it'): no case of a failing part beside a passing one with a later part that composes only the passing one. Added that case (header fails, list row composes the pill alone)."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T16:23:34.120Z",
+			"evidence": "Red at 96552feb1b: bun x vitest run test/commands/build-command/build-task-waves.test.ts fails with expected 4 to be less than 3; recorded with loop record --phase red."
 		},
 		{
 			"id": "implement",

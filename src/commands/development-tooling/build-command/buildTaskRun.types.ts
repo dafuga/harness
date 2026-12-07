@@ -34,6 +34,19 @@ export interface TaskRun {
 
 export type SaveReceipt = (receipt: LiveReceipt) => Promise<void>;
 
+/** One wave's turn in a pass over the waves. */
+export interface WaveTurn {
+	label: string;
+	/** The parts of the wave that start now. */
+	ready: BuildPart[];
+	/** The parts of the wave that already ran ahead, beside a slower earlier wave. */
+	early: BuildPart[];
+	/** The parts of later waves that can start now; none is named twice in a pass. */
+	ahead: () => BuildPart[];
+	/** Where the rows of this pass begin for each part that has had its turn. */
+	began: Map<BuildPart, number>;
+}
+
 /** What one finished wave reports to the tracker. */
 export interface WaveNote {
 	item: string;

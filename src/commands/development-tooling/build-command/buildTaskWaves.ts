@@ -75,6 +75,22 @@ export function readyParts(wave: BuildPart[], earlier: BuildPart[]) {
 	);
 }
 
+/**
+ * Pure: the parts of later waves that can start while wave `index` still runs: all they compose
+ * is built, so a part of this wave that is still being repaired does not hold them. A wave of
+ * shared layout parts lets nothing start ahead: the one sidebar or top bar comes first.
+ */
+export function aheadParts(parts: BuildPart[], waves: BuildPart[][], index: number) {
+	const named = new Map(parts.map((part) => [part.name, part]));
+	const shell = below(
+		parts.filter((part) => part.kind === 'layout'),
+		named
+	);
+	if (waves[index].some((part) => shell.has(part))) return [];
+	return waves
+		.slice(index + 1)
+		.flatMap((wave, at) => readyParts(wave, waves.slice(0, index + 1 + at).flat()));
+}
 const sum = (rows: TaskBuildStage[], key: 'minutes' | 'costUsd') =>
 	rows.reduce((total, row) => total + row[key], 0);
 
