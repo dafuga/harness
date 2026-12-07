@@ -197,7 +197,7 @@
         "handoff": {
           "evidence": "/home/harness/.local/state/harness/build-failures/fjmtsm7y9g/shared-1",
           "doctor": "pq8akmsd0b",
-          "rows": 1
+          "rows": 2
         },
         "stages": [
           {
@@ -225,6 +225,13 @@
           "target": "packages/hub/src/components/shared-primitives/PairingCodeCard.svelte",
           "owner": "NewDeviceCodePage",
           "state": "build"
+        },
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "plan",
+          "action": "escalate",
+          "why": "the plan stopped it before any coder turn",
+          "rows": 2
         }
       },
       {
