@@ -64,3 +64,28 @@ test('a fresh once-a-minute model listing launches without probing agy again', (
 			session: { key: input.key, itemId: input.itemId }
 		});
 	}));
+
+test('an unfinished claude auth status probe leaves the launch pending instead of unverified', () =>
+	withTempRepo(async ({ root, git }) => {
+		git('commit', '--allow-empty', '-m', 'Claude probe fixture source');
+		const { config } = managedFixtureBindings(root);
+		const claude = join(root, 'claude-killed');
+		writeFileSync(
+			claude,
+			`#!${process.execPath}\nif (process.argv[2] === 'auth') process.kill(process.pid, 'SIGKILL');\n`,
+			{ mode: 0o700 }
+		);
+		const client = { node, role: 'hub' as const, apiPort: 49281 };
+		const launcher = trackerManagedHostLauncher(
+			{ ...config, native: { ...config.native, claude } },
+			{ client, platform: 'darwin' }
+		);
+		const input = {
+			...geminiStart(root, 3),
+			selection: { provider: 'claude', model: 'claude-sonnet-4-6', intelligence: 'high' }
+		} as const;
+		await expect(launcher.start(input, signal)).rejects.toThrow(
+			'Claude Code sign-in check did not finish'
+		);
+		await expect(launcher.inspect({ node, keys: [input.key] }, signal)).resolves.toEqual([]);
+	}));
