@@ -4262,6 +4262,17 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 8d6d54e80562869ba00162a2a9c26e9cb307038086e846b8a5fb94dbbabe732b: 3 rows seen",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.shared-primitives-work-item-list-row",
