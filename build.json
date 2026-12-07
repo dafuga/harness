@@ -6,7 +6,7 @@
   "name": "HubMembersPage",
   "goal": "Build HubMembersPage from approved plan bdae6e891531 (run-avFRyY)",
   "budgetUsd": 5,
-  "costUsd": 0.29472698999999997,
+  "costUsd": 0.67870242,
   "inventoryMinutes": 0.10371180243333333,
   "status": "queued-task",
   "taskBuild": {
@@ -720,6 +720,19 @@
             "costUsd": 0,
             "turns": 1,
             "cause": "code"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 27.20123237715,
+            "costUsd": 0.38397543000000006,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -730,7 +743,11 @@
           "branch": "share/xsfsb8-status-badge-metadata",
           "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
           "state": "differs"
-        }
+        },
+        "checkpoint": "fcfc40f84a2b6f9221daacda3e2eb3995df7b48b",
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Members title and invite",
