@@ -95,6 +95,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): layout-2.png [picture] expected: the content (text and icons) 676x68 px at 1,1 from its top left corner, as in the design crop; seen: 638x40 px at 20,18 from its top left corner | layout-2.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 27% without one, mostly within 678x46 px at 0,0 of the part: another shape, size, weight, colour or place",
             "cause": "differs",
             "minutes": 2.613812783066667
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-2mv547r4np-page-header for hub.component.shared-primitives-page-header at d551f9640ddd3c0553f744fd403e6484aaefb03a",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.06273074894999979
           }
         ],
         "registry": {
