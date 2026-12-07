@@ -785,6 +785,21 @@
 				"MessageTextField"
 			],
 			"note": "REGISTRY v1 canonical 7aa5dd2eaf plus Batch 5 slot sizing bafa3407f8 (hub message f277b20a)"
+		},
+		{
+			"component": "WorkItemListRow",
+			"target": "packages/hub/src/components/shared-primitives/WorkItemListRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/WorkItemListRow.svelte",
+				"packages/hub/test/components/shared-primitives/work-item-list-row.test.ts"
+			],
+			"owner": "HubWorkDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "12b55239be3d7f53a5887b8ba8392776ba983c54",
+			"receipt": "8d6d54e80562869ba00162a2a9c26e9cb307038086e846b8a5fb94dbbabe732b",
+			"at": "2026-12-07T15:43:54.959Z",
+			"crop": "66663faa853298ca54a236e3eef33a17aafd3a53f1716ab913dee5b77ff102a0"
 		}
 	]
 }
