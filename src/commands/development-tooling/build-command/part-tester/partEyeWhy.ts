@@ -53,16 +53,20 @@ export function noAnswerWhy(reason: string, signedIn?: boolean): string | undefi
 
 /**
  * Why a review by a model gave no answer, as one line for the note: stopped at its time limit,
- * a CLI that is not signed in, an account at its limit, a model it may not use, its money
+ * not started in time by a busy computer, a CLI that is not signed in, an account at its limit, a model it may not use, its money
  * limit. The Claude CLI ends a signed-out call with a bare error on a Mac, so after one its
  * sign-in is asked. Any other failure is told as it came.
  */
 export async function reviewFailure(
 	error: unknown,
-	{ signal, timeoutMs }: { signal: AbortSignal; timeoutMs: number }
+	{ timeoutMs, waitMs }: { timeoutMs: number; waitMs: number }
 ): Promise<string> {
 	const said = (error instanceof Error ? error.message : String(error)).split('\n')[0];
-	if (signal.aborted) return `the reviewer gave no answer within ${Math.round(timeoutMs / 1000)} s`;
+	const seconds = (ms: number) => `${Math.round(ms / 1000)} s`;
+	if (/ ran past the call limit /.test(said))
+		return `the reviewer gave no answer within ${seconds(timeoutMs)} of starting`;
+	if (/^Resource queue wait timed out/.test(said))
+		return `this computer was too busy to start the reviewer within ${seconds(waitMs)}`;
 	const reason = runnerSaid.exec(said)?.[1];
 	if (!reason) return said;
 	const bare = /^exit \d+$/.test(reason);

@@ -114,7 +114,10 @@ export interface EyeAsk {
 /** What one paid review may take: its share of the money left, and its time. */
 export interface EyeLimits {
 	budgetUsd?: () => number;
+	/** How long the reviewer may run once this computer has started its call. */
 	timeoutMs?: number;
+	/** How long its call may wait for this computer to start it. */
+	waitMs?: number;
 }
 
 /** The flags of the part task check that choose the reviewer. */

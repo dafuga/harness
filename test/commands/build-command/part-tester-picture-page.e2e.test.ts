@@ -109,11 +109,13 @@ describe('a part that cannot be proven against a design picture', () => {
 });
 
 describe('a design crop this computer renders otherwise', () => {
+	const drawnHere = (notes: string[]) =>
+		notes.filter((note) => note.startsWith('the design crop proof-badge.png differs'));
+	const otherLetters = (html: string) => html.replace('font: 600 12px/1', 'font: 400 16px/1');
+
 	test("the part is held against this computer's render of the same artboard", async () => {
 		// A plan made on a computer with other fonts (HubHomePage Card frame): its crop matches no
 		// part built here, so the part is held against the same saved artboard as drawn here.
-		const drawnHere = (notes: string[]) =>
-			notes.filter((note) => note.startsWith('the design crop proof-badge.png differs'));
 		saveProofRender(workspace.root);
 		const same = await badge();
 		expect(same).toMatchObject({ exit: 0, failures: [] });
@@ -121,7 +123,7 @@ describe('a design crop this computer renders otherwise', () => {
 		expect(drawnHere(same.report.notes)).toEqual([]);
 		expect(basename(same.report.picture!.crop)).toBe('proof-badge.png');
 		// Drawn here with other letters than the part has: it fails against that render, with a pair.
-		saveProofRender(workspace.root, proofArtboard.replace('font: 600 12px/1', 'font: 400 16px/1'));
+		saveProofRender(workspace.root, otherLetters(proofArtboard));
 		const drifted = await badge();
 		expect(drifted.exit).toBe(1);
 		expect(drifted.failures.length).toBeGreaterThan(0);
@@ -140,6 +142,28 @@ describe('a design crop this computer renders otherwise', () => {
 		expect(cutElsewhere).toMatchObject({ exit: 0, failures: [] });
 		expect(drawnHere(cutElsewhere.report.notes)).toHaveLength(1);
 		expect(basename(cutElsewhere.report.picture!.crop)).toBe('proof-badge.design-36x30.png');
+	}, 300_000);
+
+	test('the render is cut where this computer draws the part, not where the plan cut it', async () => {
+		// HubWorkDialog (run-hlgx82): the dialog is 11px taller under this computer's fonts and
+		// centred 5px higher, so each part in it lies 5px above the place the plan recorded.
+		const higher = proofArtboard.replace('margin: 40px;', 'margin: 35px 40px 40px;');
+		expect(higher).not.toBe(proofArtboard);
+		saveProofRender(workspace.root, higher);
+		const moved = await badge();
+		expect(moved).toMatchObject({ exit: 0, failures: [] });
+		expect(drawnHere(moved.report.notes)).toEqual([]);
+		// A crop with other letters than this computer draws, and the part 5px higher here: the
+		// part is held against the render cut where it lies, whole, and passes.
+		saveProofRender(workspace.root, otherLetters(proofArtboard));
+		await badge();
+		const crop = readFileSync(plan('proof-badge.png'));
+		writeFileSync(plan('proof-badge.png'), readFileSync(join(out, 'proof-badge.design-36x30.png')));
+		saveProofRender(workspace.root, higher);
+		const both = await badge();
+		writeFileSync(plan('proof-badge.png'), crop);
+		expect(both).toMatchObject({ exit: 0, failures: [] });
+		expect(drawnHere(both.report.notes)).toHaveLength(1);
 	}, 300_000);
 });
 

@@ -21,13 +21,19 @@ const runInput = () => ({
 	signal: new AbortController().signal
 });
 
-test('partLimit does not start counting until resource admission calls start()', async () => {
-	const limit = partLimit(60);
+test('partLimit counts only admitted time: not the first wait, nor a later round held in the queue', async () => {
+	const limit = partLimit(80);
 	try {
 		await delay(100);
 		expect(limit.signal.aborted).toBe(false);
 		limit.start();
+		await delay(25);
+		// Round 2 of PrivateBrowserViewerPage's Browser toolbar sat 8.6 min in the queue (#1248).
+		limit.waiting('Waiting for CPU and memory reservations');
 		await delay(100);
+		expect(limit.signal.aborted).toBe(false);
+		limit.start();
+		await delay(80);
 		expect(limit.signal.aborted).toBe(true);
 		expect(limit.signal.reason).toBeInstanceOf(DOMException);
 		expect((limit.signal.reason as DOMException).name).toBe('TimeoutError');

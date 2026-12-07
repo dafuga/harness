@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-07T13:15:15.384Z","name":"eye-review-admission","goal":"Eye review limit starts at admission; model-only calls reserve what they use (#1326)","template":"bug-fix","templateLineage":["bug-fix"]}
