@@ -118,6 +118,7 @@
 			"prepareRetry",
 			"retireUnstartedRun",
 			"declinedHostLaunch",
+			"hostResourceHold",
 			"failedRunOutcome",
 			"retryRung",
 			"giveUp",
@@ -667,6 +668,11 @@
 			},
 			{
 				"name": "declinedHostLaunch.reason",
+				"type": "string | null",
+				"required": false
+			},
+			{
+				"name": "hostResourceHold.reason",
 				"type": "string | null",
 				"required": false
 			},
@@ -2095,6 +2101,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "hostResourceHold",
+				"inputs": [
+					{
+						"name": "hostResourceHold.reason",
+						"type": "string | null",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "hostResourceHold",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "failedRunOutcome",
 				"inputs": [
 					{
@@ -2895,6 +2919,11 @@
 	"dependencies": [
 		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-host-resource-hold",
 			"via": "import",
 			"origin": "derived"
 		},

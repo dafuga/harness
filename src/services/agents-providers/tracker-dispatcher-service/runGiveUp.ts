@@ -6,10 +6,16 @@ import type {
 	TrackerDispatchWrites,
 	TrackerRunReceipt
 } from '../TrackerDispatcherService.types';
+import { trackerResourceHoldPrefix } from '../../../utils/projects-sessions/trackerHostResourceHold';
 import { crashedRun } from '../../projects-sessions/tracker-native-runtime-service/trackerItemModelEvidence';
 
 export function declinedHostLaunch(reason?: string | null): boolean {
 	return Boolean(reason?.startsWith('Tracker host declined the reserved launch'));
+}
+
+/** A busy or short computer says nothing about the work, so it never uses up the retry budget. */
+export function hostResourceHold(reason?: string | null): boolean {
+	return Boolean(reason?.startsWith(trackerResourceHoldPrefix));
 }
 
 export function failedRunOutcome(failure: {
@@ -26,12 +32,27 @@ export function retryRung(
 	policy: TrackerDispatchPolicy,
 	startup = false
 ) {
+	return startup && hostResourceHold(run.failure_reason)
+		? currentPick(item, policy)
+		: budgetedRetryRung(item, run, policy, startup);
+}
+
+function budgetedRetryRung(
+	item: TrackerDispatchItem,
+	run: TrackerRunReceipt,
+	policy: TrackerDispatchPolicy,
+	startup: boolean
+) {
 	const declined = startup && declinedHostLaunch(run.failure_reason);
 	const geminiOverflow = !startup && !run.pinned && /^gemini-4-(?:hydrogen|neon)$/.test(run.model);
 	const limit = retryLimit(policy, { geminiOverflow, declined });
 	if (run.attempt > limit || run.cli === 'none') return null;
 	if (!startup || declined) return rungAfterFailure(item, run, policy);
 	// A failed startup says nothing about the model, so it takes the current pick without climbing.
+	return currentPick(item, policy);
+}
+
+function currentPick(item: TrackerDispatchItem, policy: TrackerDispatchPolicy) {
 	const pick = policy.pickModel(item);
 	return 'error' in pick ? null : pick.rung;
 }
