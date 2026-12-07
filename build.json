@@ -3916,7 +3916,8 @@
           "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
           "owner": "HubRemindersPage",
           "branch": "build/integration-4dec",
-          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab"
+          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3943,7 +3944,8 @@
           "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
           "owner": "bgpgkd",
           "branch": "build/integration-4dec",
-          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3966,11 +3968,13 @@
           "mark": "reuse-existing",
           "component": "CardFrame",
           "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
-          "owner": "PrivateBrowsersPage",
+          "owner": "NewDeviceCodePage",
           "branch": "build/integration-4dec",
-          "commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c"
+          "commit": "8fcdddff2a845848350296108566e9ec7cd1588d",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "LabelValuePair",
@@ -3988,11 +3992,13 @@
           "mark": "reuse-existing",
           "component": "LabelValuePair",
           "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-          "owner": "VaultSettingsPage",
+          "owner": "VaultImportDialog",
           "branch": "build/integration-4dec",
-          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0"
+          "commit": "36d6066c051bf56c64066d20bc4650ccc4e138ff",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "SessionCard",
@@ -4012,9 +4018,11 @@
           "target": "packages/hub/src/components/shared-primitives/SessionCard.svelte",
           "owner": "vsg883",
           "branch": "build/vsg883-r2772",
-          "commit": "7e64b97514f873d3f62d413af854177ebaf378da"
+          "commit": "7e64b97514f873d3f62d413af854177ebaf378da",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Computer health",
