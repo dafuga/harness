@@ -15,12 +15,17 @@ const pollMs = 50;
 
 /** Read active processes with start times and full command strings. Null if unreadable. */
 export async function readManagedProcessTable(signal: AbortSignal): Promise<ProcessRow[] | null> {
+	const psArgs =
+		process.platform === 'darwin'
+			? ['-AEww', '-o', 'pid=,ppid=,pgid=,lstart=,command=']
+			: ['-Aww', '-o', 'pid=,ppid=,pgid=,lstart=,command='];
 	try {
-		const out = await new BoundedCommandAdapter().checked(
-			'ps',
-			['-Aww', '-o', 'pid=,ppid=,pgid=,lstart=,command='],
-			{ maxBuffer: 16_000_000, timeoutMs: readTimeoutMs, env: { LC_ALL: 'C' }, signal }
-		);
+		const out = await new BoundedCommandAdapter().checked('ps', psArgs, {
+			maxBuffer: 16_000_000,
+			timeoutMs: readTimeoutMs,
+			env: { LC_ALL: 'C' },
+			signal
+		});
 		const rows = out.toString('utf8').split('\n').flatMap(parseProcessRow);
 		return rows.some((row) => row.pid === process.pid) ? rows : null;
 	} catch {
@@ -78,10 +83,16 @@ function addVerifiedRoot(
 	if (matches) owned.set(root.pid, root);
 }
 
-function hasTrackerConfigEnv(pid: number, token: string): boolean {
+function hasTrackerConfigEnv(row: ProcessRow, token: string): boolean {
+	if (process.platform === 'darwin') {
+		return (
+			row.command.includes('HARNESS_TRACKER_CONFIG=') &&
+			row.command.includes(`/${token}/tracker-client.json`)
+		);
+	}
 	if (process.platform !== 'linux') return false;
 	try {
-		const raw = readFileSync(`/proc/${pid}/environ`);
+		const raw = readFileSync(`/proc/${row.pid}/environ`);
 		return raw.includes(`HARNESS_TRACKER_CONFIG=`) && raw.includes(`/${token}/tracker-client.json`);
 	} catch {
 		return false;
@@ -103,7 +114,7 @@ function addAttemptMatches(
 		if (
 			marker.test(row.command) ||
 			(attemptDir && row.command.includes(`${attemptDir}/`)) ||
-			hasTrackerConfigEnv(row.pid, token)
+			hasTrackerConfigEnv(row, token)
 		)
 			owned.set(row.pid, row);
 	}

@@ -82,7 +82,8 @@ function setupGeminiFixture(root: string) {
 	writeFileSync(statePath, JSON.stringify({
 		'manual-work': { id: '%888', pid: manualProc.pid!, token: 'not-managed', cwd: repo, created: nowSec, activity: nowSec, screen: geminiComposer }
 	}));
-	const base = managedForegroundConfig(repo, config, 'linux');
+	const hostPlatform = process.platform === 'darwin' ? 'macos' : 'linux';
+	const base = managedForegroundConfig(repo, config, hostPlatform);
 	if (base.hostEffects?.mode !== 'active' || !base.hostEffects.launch) throw new Error('expected active launch');
 	const active = base.hostEffects;
 	let clock = Date.now();
@@ -92,7 +93,7 @@ function setupGeminiFixture(root: string) {
 			...base,
 			hostEffects: {
 				...active, watchdog: { tmux },
-				launch: { ...active.launch!, maxConcurrent: 2, managed: { ...config, tmux, native: { ...config.native, agy } }, repositories: { Harness: { repo, platform: 'linux', nativeBackend: true } } }
+				launch: { ...active.launch!, maxConcurrent: 2, managed: { ...config, tmux, native: { ...config.native, agy } }, repositories: { Harness: { repo, platform: hostPlatform, nativeBackend: true } } }
 			}
 		})),
 		now: () => clock
