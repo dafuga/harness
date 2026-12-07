@@ -9,6 +9,12 @@ const shownRows = 14;
 const clip = (line: string) => (line.length > 330 ? line.slice(0, 327) + '...' : line);
 const night = ({ theme }: { theme?: string }) => (theme ? ` ${theme}` : '');
 
+/** Pure: where the picture of a failed part is: a worker repairs what it can look at. */
+const builtLook = ({ failures, picture }: PartReport) =>
+	failures.length && picture?.built
+		? [`picture of what was built (open it beside the design crop): ${picture.built}`]
+		: [];
+
 /**
  * Pure: the verdict as the worker reads it: each failed row as what was expected and what was
  * seen. A task check hands a retry only the end of its output, so the list is kept short, and
@@ -38,7 +44,7 @@ export function partReportLines(report: PartReport, file?: string): string[] {
 	const notes = report.notes.map((note) => clip(`note: ${note}`));
 	const last = report.failures.some(isUnread) ? unread : fixed;
 	const eye = report.eyeReview ? [clip(eyeReviewLine(report.eyeReview))] : [];
-	const tail = [...notes, ...eye, ...(failed ? [last] : [])];
+	const tail = [...notes, ...eye, ...builtLook(report), ...(failed ? [last] : [])];
 	return [head, ...sizesLine(report), ...rows, ...more, ...sectionsLine(report), ...tail];
 }
 

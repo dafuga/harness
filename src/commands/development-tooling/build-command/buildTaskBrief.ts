@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { lastVerdictRule } from './buildLastVerdict';
 import { posix } from 'node:path';
 import { editIntro, editRules, variantRules } from './buildChangeBrief';
 import { pageExampleRule, pageProps } from './buildExtendBrief';
@@ -91,6 +92,7 @@ export function buildTaskBrief(
 			page ? `Data it shows:\n${list(plan.data)}` : propsRule,
 			...(edit ? editRules(plan, part) : newRules(build, part, listed)),
 			...(rows ? rowsBrief(plan, part, rows, filed) : []),
+			...(build.judge ? [lastVerdictRule(build.judge, part)] : []),
 			page
 				? `Write ${part.test}: import the page with the line ${pageImport(part)} (a later plan finds the built page through it), render it with svelte/server and assert its visible text.`
 				: `Write ${part.test}: render it with svelte/server with two different sets of props and assert the visible text of each.`,
