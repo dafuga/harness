@@ -11,21 +11,29 @@ import { join } from 'node:path';
 import { atlas, hostedFixture } from './hosted-fixture';
 const pages = `/projects/${atlas}/harness/branch/main/pages`;
 const widths = [1440, 1379, 1300, 1251, 920, 768, 390];
+const phoneWidth = 560;
 const bar = (page: Page) => page.getByRole('banner', { includeHidden: true });
 const trigger = (page: Page) =>
 	bar(page).getByRole('button', { name: 'Search entities', exact: true, includeHidden: true });
+const menuTrigger = (page: Page) =>
+	bar(page).getByRole('button', { name: 'Menu', exact: true, includeHidden: true });
+const menuDialog = (page: Page) => page.getByRole('dialog', { name: 'Menu', exact: true });
 const field = (page: Page) =>
 	page
 		.getByRole('dialog', { name: 'Search project' })
 		.getByRole('combobox', { name: 'Search entities', exact: true });
 const found = (page: Page) => page.getByRole('listbox', { name: 'Entities found', exact: true });
-const controls = (page: Page): Locator[] => [
+const accountControls = (scope: Locator): Locator[] => [
+	scope.getByText('Ada Example', { exact: true }),
+	scope.getByRole('link', { name: 'Projects', exact: true, includeHidden: true }),
+	scope.getByRole('link', { name: 'Members', exact: true, includeHidden: true }),
+	scope.getByRole('button', { name: 'Sign out', exact: true, includeHidden: true })
+];
+/** At phone width (`<= 560px`), HostedWorkspace collapses AccountMenu into the Menu dialog trigger. */
+const controls = (page: Page, width: number): Locator[] => [
 	bar(page).getByRole('button', { name: 'Choose branch', exact: true, includeHidden: true }),
 	bar(page).getByRole('button', { name: 'Choose commit', exact: true, includeHidden: true }),
-	bar(page).getByText('Ada Example', { exact: true }),
-	bar(page).getByRole('link', { name: 'Projects', exact: true, includeHidden: true }),
-	bar(page).getByRole('link', { name: 'Members', exact: true, includeHidden: true }),
-	bar(page).getByRole('button', { name: 'Sign out', exact: true, includeHidden: true })
+	...(width <= phoneWidth ? [menuTrigger(page)] : accountControls(bar(page)))
 ];
 const box = async (locator: Locator): Promise<Box> => (await locator.boundingBox())!;
 /** Whether two boxes share a pixel, the first with a focus ring of three pixels around it. */
@@ -37,7 +45,7 @@ const meet = (one: Box, two: Box) =>
 
 async function apart(page: Page, width: number): Promise<void> {
 	const search = await box(trigger(page));
-	const placed = await Promise.all(controls(page).map(box));
+	const placed = await Promise.all(controls(page, width).map(box));
 	expect(
 		placed.map((one) => meet(search, one)),
 		'Search and account controls must leave room for focus rings'
@@ -48,6 +56,19 @@ async function apart(page: Page, width: number): Promise<void> {
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
 		width
 	);
+}
+
+async function phoneMenu(page: Page, width: number): Promise<void> {
+	if (width > phoneWidth) return;
+	await menuTrigger(page).click();
+	const dialog = menuDialog(page);
+	await expect(dialog).toBeVisible();
+	const items = await Promise.all(accountControls(dialog).map(box));
+	expect(items.map((one) => one.x >= 0 && one.x + one.width <= width)).toEqual(
+		items.map(() => true)
+	);
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
 }
 
 async function remember(page: Page, info: TestInfo, width: number, suffix = '') {
@@ -76,6 +97,7 @@ for (const width of widths) {
 		await expect(page.getByRole('navigation', { name: 'Catalog categories' })).toBeVisible();
 		await remember(page, info, width, '-closed');
 		await apart(page, width);
+		await phoneMenu(page, width);
 		await trigger(page).focus();
 		await expect(trigger(page)).toBeFocused();
 		await apart(page, width);
