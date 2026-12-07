@@ -268,6 +268,19 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.06578280415001014
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker idle: no result",
+            "minutes": 0.055551676499998814,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -293,7 +306,10 @@
           "added": [
             "packages/hub/test/components/shared-primitives/status-badge.hub-work-dialog.test.ts"
           ]
-        }
+        },
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "StatusFilterChip",
