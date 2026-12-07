@@ -588,7 +588,19 @@
           "Label and value pair"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DetailsList.svelte: the shared tester left no verdict",
+            "cause": "differs",
+            "minutes": 0.016013704133344193
+          }
+        ],
         "registry": {
           "mark": "reuse-existing",
           "component": "DetailsList",
@@ -597,7 +609,9 @@
           "branch": "build/integration-4dec",
           "commit": "d8fe4aa561adbe78c79a099850ba4c06bee15b23",
           "state": "reuse"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Action button",
