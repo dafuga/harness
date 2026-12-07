@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-07T15:57:13.639Z","name":"gate-model-call-real-use","goal":"The resource gate charges a running model call what it uses, so idle model workers do not hold queued work on an idle host (#1335)","template":"bug-fix","templateLineage":["bug-fix"]}
