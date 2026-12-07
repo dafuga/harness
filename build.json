@@ -71,9 +71,12 @@
         "sorted": {
           "rule": "Spent 8",
           "kind": "host",
-          "action": "rejudge",
-          "why": "the host lost the worker or browser",
+          "action": "escalate",
+          "why": "the host lost the worker or browser; the free rejudge did not clear it",
           "freeUsed": true
+        },
+        "handoff": {
+          "reason": "the hand-off did not return within 120 s"
         }
       },
       {
