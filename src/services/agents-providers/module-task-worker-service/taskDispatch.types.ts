@@ -15,6 +15,8 @@ export interface ModuleTaskWorkerOptions {
 	pruneWorktree?: boolean;
 	/** Whether auto tasks must stay on Claude; defaults to the local Tracker's preference. */
 	preference?: ProviderPreferenceReader;
+	/** Called when a task run enters the resource queue before admission. */
+	onWaiting?: () => void;
 	/** Called once the host resource governor admits the task run. */
 	onAdmitted?: () => void;
 	/** How long the task may wait in the resource queue before admission fails. */

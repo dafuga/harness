@@ -12,13 +12,18 @@ import {
 	workerOutcome
 } from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
 
-test('partLimit does not start counting until resource admission calls start()', async () => {
-	const limit = partLimit(60);
+test('partLimit does not start counting until resource admission calls start() and pauses on re-queue', async () => {
+	const limit = partLimit(80);
 	try {
 		await delay(100);
 		expect(limit.signal.aborted).toBe(false);
 		limit.start();
+		await delay(25);
+		limit.pause();
 		await delay(100);
+		expect(limit.signal.aborted).toBe(false);
+		limit.start();
+		await delay(80);
 		expect(limit.signal.aborted).toBe(true);
 		expect(limit.signal.reason).toBeInstanceOf(DOMException);
 		expect((limit.signal.reason as DOMException).name).toBe('TimeoutError');
@@ -56,8 +61,8 @@ test('Claude authentication_failed / no_credential surfaces a clear auth failure
 	).rejects.toThrow(/authentication failed \(no_credential\)/i);
 });
 
-test('ModuleTaskRunnerAdapter invokes onAdmitted when the executor admits the run', async () => {
-	let admittedCount = 0;
+test('ModuleTaskRunnerAdapter invokes onWaiting then onAdmitted when the executor admits the run', async () => {
+	const events: string[] = [];
 	const runner = new ModuleTaskRunnerAdapter(async (_command, input, admitted) => {
 		admitted?.(input);
 		return {
@@ -75,11 +80,10 @@ test('ModuleTaskRunnerAdapter invokes onAdmitted when the executor admits the ru
 		cwd: '.',
 		prompt: 'Goal',
 		signal: new AbortController().signal,
-		onAdmitted: () => {
-			admittedCount += 1;
-		}
+		onWaiting: () => events.push('waiting'),
+		onAdmitted: () => events.push('admitted')
 	});
-	expect(admittedCount).toBe(1);
+	expect(events).toEqual(['waiting', 'admitted']);
 });
 
 function failedTask(error: string) {
