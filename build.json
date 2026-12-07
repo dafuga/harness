@@ -6,7 +6,7 @@
   "name": "HubWorkDialog",
   "goal": "Build HubWorkDialog from approved plan cbcd715b269c (run-hlgx82)",
   "budgetUsd": 5,
-  "costUsd": 0.86170083,
+  "costUsd": 1.4793197399999998,
   "inventoryMinutes": 0.14002978293333335,
   "status": "queued-task",
   "taskBuild": {
@@ -602,6 +602,19 @@
             "way": "write",
             "step": "haiku-write-2",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 23.01272001176669,
+            "costUsd": 0.6176189099999999,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-3",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -627,8 +640,9 @@
             "packages/hub/test/components/shared-primitives/icon-button.hub-work-dialog.test.ts"
           ]
         },
+        "checkpoint": "15484b785e471cab07cef21cf3d02436324baae4",
         "way": "write",
-        "step": "haiku-write-2",
+        "step": "haiku-write-3",
         "computer": "dcnuc3"
       },
       {
