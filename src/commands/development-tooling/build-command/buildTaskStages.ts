@@ -1,12 +1,12 @@
 // @harness-uid u_kw7hf3onif
 import { requeueBlamedChildren } from './buildChildRequeue';
-import { settleExisting } from './buildExistingExtend';
 import { settleFailures } from './buildFailureAct';
 import { judgePageSizes } from './buildJudge';
-import { codePart, contracts, failure, nextRerunId, refuse, withRerunId } from './buildTaskPart';
-import { buildBudget, pooled } from './buildTaskPool';
+import { failure, nextRerunId, withRerunId } from './buildTaskPart';
+import { buildBudget } from './buildTaskPool';
 import { activeParts } from './buildTaskSelect';
-import { built, passed, readyParts, taskWaves, waveNote } from './buildTaskWaves';
+import { aheadParts, built, readyParts, taskWaves } from './buildTaskWaves';
+import { buildWave, land, note } from './buildWaveRun';
 import type { BuildSheetRecord } from './buildSheet.types';
 import type { BuildPart, PublishedPlan, TaskBuildPorts } from './buildTask.types';
 import type { SaveReceipt, TaskRun } from './buildTaskRun.types';
@@ -66,11 +66,17 @@ async function runWavesWithRequeue(
 ) {
 	const requeued = new Set<string>();
 	for (;;) {
+		// A part runs once in a pass: in its own wave, or ahead of it beside a slower earlier wave.
+		const began = new Map<BuildPart, number>();
+		const fresh = (parts: BuildPart[]) =>
+			parts.filter((part) => !began.has(part) && !held.has(part));
 		for (const [index, wave] of waves.entries()) {
-			const open = readyParts(wave, waves.slice(0, index).flat());
-			const ready = open.filter((part) => !held.has(part));
+			const ready = fresh(readyParts(wave, waves.slice(0, index).flat()));
+			const early = wave.filter((part) => began.has(part));
 			const label = `wave ${index + 1} of ${waves.length}`;
-			if (ready.length && !(await buildWave(run, ready, label))) return;
+			const ahead = () => fresh(aheadParts(scope, waves, index));
+			if (!ready.length && !early.length) continue;
+			if (!(await buildWave(run, { label, ready, early, ahead, began }))) return;
 		}
 		if (run.stopped || scope.every(built)) return;
 		const children = await requeueBlamedChildren(run, scope, requeued);
@@ -173,46 +179,3 @@ function reusable({ receipt, build, plan, ports }: TaskRun) {
 	const skip = [...build.parts.map((part) => part.target), ...gone];
 	return ports.reuse?.({ plan, target: build.target, components, skip });
 }
-
-/** Queue the wave, run its parts at once up to the limit, land what passed. False stops the build. */
-async function buildWave(run: TaskRun, ready: BuildPart[], label: string) {
-	const { receipt, build, ports } = run;
-	if (!run.budget.affordable()) return refuse(run, ready[0]);
-	const started = ports.now();
-	const before = new Map(ready.map((part) => [part, part.stages.length]));
-	const queued: BuildPart[] = [];
-	// An existing layout part is judged as it is first; only one that differs gets a task.
-	for (const part of ready)
-		if (
-			(await settleExisting(run, part)) &&
-			(passed(part, 'contracts') || (await contracts(run, part)))
-		)
-			queued.push(part);
-	await pooled(queued, build.concurrency!, (part) => codePart(run, part));
-	await land(run, ready.filter(built));
-	const parts = ready.map((part) => ({ part, rows: part.stages.slice(before.get(part)) }));
-	const minutes = (ports.now() - started) / 60_000;
-	await note(
-		run,
-		waveNote({ item: receipt.item, label, limit: build.concurrency!, minutes, parts })
-	);
-	return !run.stopped;
-}
-
-/** Put passed parts on the build branch, so the next wave's tasks start from their real code. */
-async function land(run: TaskRun, parts: BuildPart[]) {
-	const fresh = parts.filter((part) => part.checkpoint && !part.landed);
-	if (!fresh.length) return;
-	const commit = await run.ports.land(
-		fresh.map((part) => ({
-			component: part.component,
-			checkpoint: part.checkpoint!,
-			files: [part.target, part.test]
-		}))
-	);
-	for (const part of fresh) part.landed = commit;
-	await run.save();
-}
-
-/** A tracker note is a report: failing to post one never stops a paid build. */
-const note = (run: TaskRun, text: string) => run.ports.note(text).catch(() => undefined);
