@@ -2,7 +2,7 @@
 	"name": "build-parts-not-blocked",
 	"goal": "A part that keeps failing no longer holds later parts that do not use it (#1348)",
 	"createdAt": "2026-12-07T16:11:46.892Z",
-	"updatedAt": "2026-12-07T16:23:34.120Z",
+	"updatedAt": "2026-12-07T16:26:08.480Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T16:25:26.571Z",
+			"evidence": "Fix commit b75f5b87a8: pooled() takes more(); buildWave (now buildWaveRun.ts) pulls aheadParts() into the running pool after landing what is built, guarded by fitsAhead() for the budget; runWavesWithRequeue runs each part once per pass and notes it under its own wave. Test unchanged since red."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T16:26:08.480Z",
+			"evidence": "Green at b75f5b87a8: loop record --phase green passed with the red command unchanged (build-task-waves.test.ts, 8 tests); 197 of 197 pass across the 26 unit test files that drive the task build."
 		},
 		{
 			"id": "siblings",
