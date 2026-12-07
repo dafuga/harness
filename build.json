@@ -83,6 +83,18 @@
           "branch": "build/integration-4dec",
           "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
           "state": "reuse"
+        },
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "plan",
+          "action": "escalate",
+          "why": "the plan stopped it before any coder turn",
+          "rows": 1
+        },
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/zvyn3db5n5/layout-2",
+          "doctor": "025q20ftm1",
+          "rows": 1
         }
       },
       {
