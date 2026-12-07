@@ -460,8 +460,8 @@
         "module": "hub.component.shared-primitives-detail-row",
         "registered": "9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
         "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/bzf357n3t9/shared-5",
-          "rows": 4
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/bzf357n3t9/shared-5",
+          "rows": 5
         },
         "action": "edit",
         "tests": {
@@ -532,6 +532,13 @@
           "branch": "build/integration-4dec",
           "commit": "c80cc97d4f3994e3fa9b56713092f359b4cec3a5",
           "state": "differs"
+        },
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "reuse",
+          "action": "variant-request",
+          "why": "the differing shared component could not be extended additively",
+          "rows": 5
         }
       },
       {
