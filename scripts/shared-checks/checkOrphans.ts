@@ -2,8 +2,13 @@
 import type { CheckProcess } from './sharedCheck.types';
 import { spawnSync } from 'node:child_process';
 
-/** Long-lived hosts that legitimately run under pid 1 and keep their sessions alive. */
-const hosts = new Set(['launchd', 'tmux', 'screen', 'systemd', 'sshd', 'init']);
+/**
+ * Callers that end with their session: a shell (the land-check wrapper) or a one-shot
+ * tracker land / host-work. Anything else under pid 1 (launchd, tmux, the tracker
+ * service) is a long-lived host and keeps its clients.
+ */
+const shells = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish']);
+const oneShot = /^(?:\S*\/)?(?:harness|tracker)\s+(?:tracker\s+)?(?:land|host-work)\b/;
 
 export function listCheckProcesses(): CheckProcess[] {
 	const listed = spawnSync('ps', ['-axo', 'pid=,ppid=,uid=,args='], {
@@ -41,11 +46,16 @@ function isSubmissionClient(args: string): boolean {
 function callerGone(client: CheckProcess, byPid: Map<number, CheckProcess>): boolean {
 	let row: CheckProcess | undefined = client;
 	for (let depth = 0; row && depth < 32; depth++) {
-		if (row.ppid <= 1) return !hosts.has(programName(row.args));
+		if (row.ppid <= 1) return endsWithSession(row.args);
 		if (programName(row.args) !== 'bun') return false;
 		row = byPid.get(row.ppid);
 	}
 	return false;
+}
+
+function endsWithSession(args: string): boolean {
+	const name = programName(args);
+	return name === 'bun' || shells.has(name) || oneShot.test(args.trim());
 }
 
 function programName(args: string): string {

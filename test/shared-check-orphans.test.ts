@@ -25,6 +25,9 @@ const table = parseCheckProcesses(`
  9001  9000   501 bun scripts/shared-checks.ts --item bare01 --json
  9100     1   501 bun run check --serve
  9101  9100   501 bun scripts/shared-checks.ts --serve
+ 9300     1   501 /opt/harness tracker serve --config /tracker.json
+ 9310  9300   501 bun run check --item svc001 --exact --json
+ 9311  9310   501 bun scripts/shared-checks.ts --item svc001 --exact --json
  9200     1   777 bash -c bun run check --item other1
  9201  9200   777 bun scripts/shared-checks.ts --item other1
 `);
@@ -34,9 +37,9 @@ describe('orphaned shared check clients', () => {
 		expect(orphanedCheckClients(table, me).sort()).toEqual([2136, 8779, 9001]);
 	});
 
-	test('keeps clients under a live ssh session or tmux, the serve worker and other users', () => {
+	test('keeps clients under a live ssh session, tmux, the tracker service, the serve worker and other users', () => {
 		const orphans = orphanedCheckClients(table, me);
-		for (const live of [731, 831, 9101, 9201]) expect(orphans).not.toContain(live);
+		for (const live of [731, 831, 9101, 9201, 9311]) expect(orphans).not.toContain(live);
 	});
 
 	test('treats a vanished ancestor as live rather than guessing', () => {
