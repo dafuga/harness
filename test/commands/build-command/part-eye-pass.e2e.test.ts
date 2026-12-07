@@ -72,6 +72,10 @@ describe('the part check with the blind look at a passing part, in the browser',
 		expect(runner.call).toHaveBeenCalledTimes(1);
 		const [, request] = runner.call.mock.calls[0];
 		expect(request).toMatchObject({ model: 'claude-haiku-5-5', effort: 'max' });
+		// Its 150 s start when this computer lets the call run, not while it waits in the queue;
+		// it waits ahead of coding work, and no longer than the part check can spare.
+		expect(request).toMatchObject({ limitMs: 150_000, waitTimeoutMs: 100_000 });
+		expect([request.priority, request.signal]).toEqual(['agent-test', undefined]);
 		expect(request.images).toHaveLength(2);
 		expect(request.prompt).toContain('passed the pixel and geometry checks');
 		expect(request.prompt).not.toContain('Failed rows:');

@@ -2,6 +2,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { inTheme, isDarkFile } from '../designSizes';
+import { cutPicture, likestPlace, reachAround } from './partPictureAlign';
+import type { PicturePlace } from './partPictureAlign.types';
 import { pictureFailures } from './partPictureChecks';
 import { keepPieces } from './partPicturePieces';
 import { maskSlot } from './partShell';
@@ -40,14 +42,16 @@ async function planRender(
 }
 
 /**
- * The region of the crop as this computer renders the plan's artboard, cut as the plan cut the
- * crop: a crop of separate places keeps only its pieces, white between them, and the picture
- * saved is the one compared.
+ * The crop as this computer renders the plan's artboard, out of a picture of the region around
+ * the plan's cut: another computer's fonts move a part a few pixels, so the cut most like the
+ * crop is taken, nearest to the plan's own at `at`. It is cut as the plan cut the crop: a crop of
+ * separate places keeps only its pieces, white between them, and the picture saved is the one
+ * compared.
  */
-async function renderedHere({ pieces }: DesignProof, shot: string) {
-	const drawn = pngPixels(await readFile(shot));
-	if (!pieces) return drawn;
-	const kept = keepPieces(drawn, pieces);
+async function renderedHere({ pieces, picture }: DesignProof, shot: string, at: PicturePlace) {
+	const wide = pngPixels(await readFile(shot));
+	const drawn = cutPicture(wide, likestPlace(wide, picture, at, pieces), picture);
+	const kept = pieces ? keepPieces(drawn, pieces) : drawn;
 	await writeFile(shot, pngBytes(kept));
 	return kept;
 }
@@ -64,7 +68,7 @@ async function themedRender({ crop, board }: DesignProof) {
  * artboard as this computer renders it now, in the browser that is already open. A crop cut on
  * a computer with other fonts differs from it, and no part built here could match that crop;
  * the plan's approved artboard is the same, so the built part is held against this computer's
- * render of it instead, and the difference is noted. Nothing when they agree, and nothing when
+ * render of it instead, cut where the part lies here, and the difference is noted. Nothing when they agree, and nothing when
  * the plan saved no artboard or did not record where it cut the crop.
  */
 export async function designDrift(
@@ -77,13 +81,11 @@ export async function designDrift(
 	if (!render || !place || !page?.board) return undefined;
 	const size = `${picture.width}x${picture.height}`;
 	const shot = proof.shot.replace(/\.built\.png$/, `.design-${size}.png`);
-	await page.board({
-		...render,
-		clip: { ...place, width: picture.width, height: picture.height },
-		shot
-	});
+	const cut = { ...place, width: picture.width, height: picture.height };
+	const around = reachAround(cut, render.viewport);
+	await page.board({ ...render, clip: around.clip, shot });
 	report.screenshots.push(shot);
-	const now = { ...(await renderedHere(proof, shot)), box: picture.box };
+	const now = { ...(await renderedHere(proof, shot, around.at)), box: picture.box };
 	const [wanted, fresh] = maskSlot(proof.mask, [picture, now]);
 	const measure = { crop, built: shot, ...comparePictures(wanted, fresh) };
 	const [first] = pictureFailures(measure, basename(crop), '');
