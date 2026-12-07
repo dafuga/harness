@@ -85,12 +85,7 @@ export class ModuleTaskWorkerService {
 			};
 			await this.runChecked(task, input, { result, quota });
 		} catch (error) {
-			result.error = error instanceof Error ? error.message : 'Task worker failed.';
-			if (result.executions.at(-1)?.status !== 'failed')
-				result.failureCause =
-					error instanceof TaskWorktreeChangedError || error instanceof WorkerOutsideModuleError
-						? 'scope'
-						: 'workspace-error';
+			await failAttempt(this.root, task, result, error);
 		}
 		return this.finish(task, result);
 	}
@@ -151,6 +146,30 @@ export class ModuleTaskWorkerService {
 			return dispatchTaskAttempt(this.runner, { ...input, ...choice, session }, result.executions);
 		}
 	}
+}
+
+/**
+ * Name the error an attempt ended in. A turn cut short, such as one stopped at its time limit,
+ * still keeps the allowed files it wrote as a checkpoint, so a retry can start from them. Work
+ * the queue refuses (a file outside the module, a moved source) and no work at all keep none.
+ */
+async function failAttempt(
+	root: string,
+	task: ModuleTask,
+	result: NonNullable<ModuleTask['result']>,
+	error: unknown
+) {
+	result.error = error instanceof Error ? error.message : 'Task worker failed.';
+	if (result.executions.at(-1)?.status !== 'failed')
+		result.failureCause =
+			error instanceof TaskWorktreeChangedError || error instanceof WorkerOutsideModuleError
+				? 'scope'
+				: 'workspace-error';
+	if (result.checkpointCommit) return;
+	await snapshotTaskWork(root, task, result).catch(() => undefined);
+	if (result.changedFiles.length) return;
+	delete result.checkpointCommit;
+	delete result.changedLines;
 }
 
 async function pruneTaskWorktree(root: string, worktree: string): Promise<void> {

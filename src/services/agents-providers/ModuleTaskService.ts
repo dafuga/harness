@@ -87,14 +87,21 @@ export class ModuleTaskService {
 		const selection = taskSelection(task, claudeOnly);
 		return { prompt: moduleTaskPrompt(task, commit), selection };
 	}
-	async retry(id: string) {
+	/**
+	 * Queue a failed task again. With `keepWork` its next attempt starts from the checkpoint the
+	 * failed one left: the task's own allowed files as that attempt wrote them, and nothing else.
+	 */
+	async retry(id: string, { keepWork = false }: { keepWork?: boolean } = {}) {
 		const owner = await this.repository.owner();
-		const result = await this.repository.update((queue) =>
-			recoverTask(
+		const result = await this.repository.update((queue) => {
+			const task = recoverTask(
 				queue.tasks.find((t) => t.id === id),
 				owner.workspace
-			)
-		);
+			);
+			// An attempt that kept nothing leaves the base an earlier one gave.
+			if (keepWork) task.repairCommit = task.attempts.at(-1)?.checkpointCommit ?? task.repairCommit;
+			return task;
+		});
 		await new ModuleTaskAnalyticsService().sync(this.root);
 		return result;
 	}

@@ -196,6 +196,7 @@ export interface TaskBuildPorts extends SheetPort, LayoutPort, HandoffPort, List
 	source(path: string): Promise<string | undefined>;
 	/** Run the part's task; `turns` caps its judged coder turns, repairs included. */
 	work(worker: string, module: string, files: string[], turns?: number): Promise<WorkerOutcome>;
+	/** Queue a failed part's task again: its next round starts from the files that round kept. */
 	retry(task: string): Promise<void>;
 	/** Fix and commit every part's rows; undefined when the plan holds no design tree. */
 	judge(plan: PublishedPlan, scope?: JudgeScope): Promise<BuildJudge | undefined>;

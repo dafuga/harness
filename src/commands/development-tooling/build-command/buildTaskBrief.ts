@@ -25,6 +25,10 @@ const cropRule =
 const noTextRule =
 	'The crop shows no text: draw none. A label, count or caption near it belongs to the part that composes this one; an accessible name (aria-label) is not visible text. The shared tester fails this part if it shows any text of its own.';
 
+/** Pure: a later round finds the last round's code in its two files: it repairs, never rewrites. */
+const repairRule = (part: BuildPart) =>
+	`Later rounds repair: a round after a failed one finds ${part.target} and ${part.test} as that round left them, not the scaffold. Read both before you write anything, keep what already passes and change only what the failed rows need; never write the part again from nothing.`;
+
 /** Keep part workers off slow repo-wide CLI/typecheck/audit/tmp loops; the build check runs after. */
 const verifyScopeRule = (test: string) =>
 	`Stay fast and scoped: run only \`${workerTestArgv(test).join(' ')}\` (plus any read-only existing tests named above) to verify your edits, then stop. Do not run \`harness\` CLI commands (\`contracts\`, \`units\`, \`audit\`, \`verify\`), repo-wide \`svelte-check\`/\`typecheck\`/\`audit\`, read \`AGENTS.md\`, or write \`/tmp\` scripts—the build runs the part tests and real-browser tester right after your turn and returns any failure for repair.`;
@@ -93,6 +97,7 @@ export function buildTaskBrief(
 			...(edit ? editRules(plan, part) : newRules(build, part, listed)),
 			...(rows ? rowsBrief(plan, part, rows, filed) : []),
 			...(build.judge ? [lastVerdictRule(build.judge, part)] : []),
+			repairRule(part),
 			page
 				? `Write ${part.test}: import the page with the line ${pageImport(part)} (a later plan finds the built page through it), render it with svelte/server and assert its visible text.`
 				: `Write ${part.test}: render it with svelte/server with two different sets of props and assert the visible text of each.`,
