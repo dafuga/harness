@@ -304,6 +304,17 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge cb69e9e4384564517a8ef51c414b65c03117b38ba12bd48360d13f57685fe7b8: 2 rows seen",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -328,6 +339,23 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/label-value-pair.new-device-code-page.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/label-value-pair.vault-settings-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/label-value-pair.new-device-code-page.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
           ]
         },
         "checkpoint": "21040ceb7f955a4c58e275badff7825c266e961b",
