@@ -1,0 +1,69 @@
+{
+	"name": "tracker-watchdog-alert-items",
+	"goal": "a watchdog alert pass checks alert items without loading their notes, so thousands of stored alerts no longer cost seconds per Chief of Staff round",
+	"createdAt": "2026-12-07T16:11:43.141Z",
+	"updatedAt": "2026-12-07T16:32:23.772Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:12:32.555Z",
+			"evidence": "Failing: after the outbox fix the rig profile's top hotspot (~20% of busy JS) is trackerCosRound raised() -> localAlerts -> stillApplies -> activeWatchdogItem -> TrackerItemReadRepository.getStored, which serializes each alert's item with all its notes. The live hub keeps 2,870 alerts (2.3 MB, never pruned); a bench on the live-DB copy took ~1.4 s per localAlerts call, run at least 3 times per CoS round, on each /needs-attention request and on spokes. Expected: each pass reads only status/deleted/blocked_reason, once per item. Repro: tracker-watchdog-alert-items.test.ts (300 alerts on 3 items -> 300 notes reads)."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:12:33.171Z",
+			"evidence": "Existing CoS tests (tracker-cos-gone-session, tracker-cos-delivery) seed one or a few alerts, so per-pass cost never showed, and nothing checked what an alert pass reads. Guard: 300 alerts across open, done and recovery-blocked items; assert no item_notes reads and the same alerts kept (open and recovery kept, done dropped). The behaviour part passes on the old code."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:12:34.883Z",
+			"evidence": "Red recorded at 48b34eee4da: 300 item_notes reads in one alert pass (expected 0). The behaviour assertions pass before the repair."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:21:47.667Z",
+			"evidence": "01a8322640d: new trackerWatchdogItemStates.ts reads status/blocked_reason/deleted once per item with one prepared query; localAlerts/stillApplies in trackerHostWatchdog.ts use it instead of TrackerItemReadRepository.getStored (which loaded notes). Same activity rules as activeWatchdogItem. Live-DB copy: ~1,400 ms -> ~3.5 ms per alert pass."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:21:50.142Z",
+			"evidence": "green recorded at 01a8322640d with the unchanged red test (1/1). Related suites: 22 cos/watchdog/session-health/slot/answer/area/launch/recovery/credential/transcript/context files 126/126; eslint clean; tsc --noEmit clean."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:24:12.575Z",
+			"evidence": "siblings-1f4fe28b-bb2c-4160-8362-21760dfcd571.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:32:23.772Z",
+			"evidence": "At f9d8a6227d6 (final tree): 40 related test files 186/186 (notification/webhook/attention/digest/reminder/queue + cos/watchdog/session-health/slot/answer/hub-message/area/launch/recovery/credential/transcript/context); tsc --noEmit clean; eslint + prettier clean on changed files; harness audit: no findings on src/test (types split to .types.ts, kebab-case tests). Bench on live-DB copy: alert pass item checks ~1,400 ms -> ~3.5 ms. No UI path affected, so no browser flow. Shared check: local focused run blocked ('needs automated E2E or a full check on harbor-mbp-2'); that gate runs in tracker land."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
