@@ -671,14 +671,14 @@
 			"files": [
 				"packages/hub/src/components/shared-primitives/StatusBadge.svelte",
 				"packages/hub/test/components/shared-primitives/status-badge.test.ts",
-				"packages/hub/test/components/shared-primitives/status-badge.private-browsers-page.test.ts"
+				"packages/hub/test/components/shared-primitives/status-badge.hub-members-page.test.ts"
 			],
-			"owner": "PrivateBrowsersPage",
+			"owner": "HubMembersPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "5ef51a26afd8a1a397107b5e7d20c7dabfadaccb",
-			"receipt": "8bf154887e802d6a7befa6d866458a2b231de40e1900c9f66be49e8d12db843c",
-			"at": "2026-12-06T23:00:58.520Z",
+			"commit": "a2d68a2b50c6b007cedbefa0f6a7347e0052a09a",
+			"receipt": "6e100558ed248409a2b570ba71cf57250ce0fbfbd3b206efb05680868726e038",
+			"at": "2026-12-07T07:07:52.235Z",
 			"note": "REGISTRY v1; idle variant unverified"
 		},
 		{
