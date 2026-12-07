@@ -359,10 +359,15 @@
         "computer": "dcnuc3",
         "sorted": {
           "rule": "Spent 8",
-          "kind": "host",
-          "action": "rejudge",
-          "why": "the host lost the worker or browser",
-          "freeUsed": true
+          "kind": "reuse",
+          "action": "variant-request",
+          "why": "the differing shared component could not be extended additively",
+          "freeUsed": true,
+          "rows": 6
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/2mv547r4np/shared-1",
+          "rows": 6
         }
       },
       {
