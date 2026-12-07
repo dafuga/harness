@@ -3997,7 +3997,17 @@
           "owner": "HubAgentsDialog",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "The design's look could not be read for 4 of 14 parts of HubAgentsDialog (HubAgentsDialog, Conversation messages, Dialog frame, Text input): e255 is at 545,300 512x85 in the plan and at 545,301 512x107 in the approved artboard as it renders now, and 9 more of the plan's elements moved. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page HubAgentsDialog) and build again.",
+            "cause": "contract",
+            "minutes": 0.8399384666666667
+          }
+        ],
         "module": "hub.component.shared-primitives-agent-row-card",
         "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
         "scaffold": "atomic"
