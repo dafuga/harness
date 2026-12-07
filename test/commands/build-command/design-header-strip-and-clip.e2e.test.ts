@@ -4,7 +4,11 @@ import {
 	spilledTexts
 } from '../../../src/commands/development-tooling/build-command/designReferenceOverlaps';
 import { withArtboardPage } from '../../../src/commands/development-tooling/build-command/designReferenceRender';
-import { assembleSectionArtboard } from '../../../src/commands/development-tooling/build-command/designSectionSplit';
+import {
+	assembleSectionArtboard,
+	matchFailingSectionIds
+} from '../../../src/commands/development-tooling/build-command/designSectionSplit';
+import { extractedOutlineResult } from '../../../src/commands/development-tooling/build-command/designSectionPrompts';
 import { reviewPrompt } from '../../../src/commands/development-tooling/build-command/designSelfCheckReview';
 import {
 	composeSharedShellArtboard,
@@ -128,6 +132,83 @@ test('shellPixelProblems passes multi-row Phone header on canvas background and 
 			'phone'
 		);
 		expect(prompt).toMatch(/quiet muted connection\/sync status line below the main piece/i);
+	} finally {
+		await browser.close();
+	}
+}, 60_000);
+
+const round0GutterSections = [
+	{
+		id: 'page-header',
+		css: '#page-header{display:flex}',
+		html: '<header id="page-header"><h1>Vault entries</h1></header>'
+	},
+	{
+		id: 'entry-tiles',
+		css: '#entry-tiles{display:grid;grid-template-columns:repeat(4,1fr)}',
+		html: '<section id="entry-tiles"><article class="tile"><strong>Atlas monitor</strong></article></section>'
+	},
+	{
+		id: 'quiet-status',
+		css: '#quiet-status{margin-left:-24px}',
+		html: '<footer id="quiet-status"><p class="quiet-status__text">Vault unlocked on this device.</p></footer>'
+	}
+];
+
+const gutterBaseOutline = {
+	title: 'VaultEntriesPage: desktop',
+	pageClass: 'vault-entries-page',
+	sharedCss: 'body{margin:0}.vault-entries-page{background:#f2efe3}'
+};
+
+test('fix rounds isolate per-section CSS out of sharedCss, pad .pageClass gutter, and match landmark+quoted sections', async () => {
+	const size = { width: 1440, height: 900 };
+	const round0 = assembleSectionArtboard(gutterBaseOutline, round0GutterSections, {
+		size,
+		hasSharedShell: false
+	});
+	const finding =
+		"Desktop: Content column has no side gutter. The tile grid and the 'Vault unlocked on this device.' line start flush at the sidebar edge.";
+	expect(matchFailingSectionIds(round0GutterSections, finding)).toEqual([
+		'entry-tiles',
+		'quiet-status'
+	]);
+	const reused = extractedOutlineResult(
+		{
+			root: repoRoot,
+			target: 'the page VaultEntriesPage',
+			layout: 'desktop',
+			pictures: [],
+			brief: 'Vault',
+			compare: false,
+			fix: `Fix:\n- ${finding}\n\n${round0.html}`
+		},
+		size,
+		finding
+	);
+	expect(reused?.outline.sharedCss).not.toContain('#quiet-status');
+	expect(reused?.outline.sharedCss).not.toContain('#entry-tiles');
+	expect(reused?.existingResults?.find((r) => r.id === 'entry-tiles')?.css).toContain(
+		'#entry-tiles'
+	);
+	const fixed = [
+		reused!.existingResults![0],
+		reused!.existingResults![1],
+		{
+			id: 'quiet-status',
+			css: '.quiet-status__text{margin:0}',
+			html: round0GutterSections[2].html
+		}
+	];
+	const round1 = assembleSectionArtboard(reused!.outline, fixed, { size, hasSharedShell: false });
+	const browser = await (await loadChromium(repoRoot)).launch();
+	try {
+		await withArtboardPage(browser, { html: round1.html, size }, async (p) => {
+			const leftOf = (sel: string) =>
+				p.locator(sel).evaluate((el) => Math.round(el.getBoundingClientRect().left));
+			expect(await leftOf('#entry-tiles')).toBeGreaterThanOrEqual(20);
+			expect(await leftOf('#quiet-status')).toBeGreaterThanOrEqual(20);
+		});
 	} finally {
 		await browser.close();
 	}

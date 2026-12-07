@@ -94,6 +94,10 @@ function defectTokens(defect: string): string[] {
 	];
 }
 
+const tileGridDefectRe = /\b(?:tile\s+grid|entry\s+tiles?|cards?\s+grid|main\s+grid)\b/i;
+const isGridSection = (s: { id: string; raw: string }) =>
+	/\b(?:tiles?|grid|cards)\b/i.test(s.id) || /\bdisplay\s*:\s*(?:inline-)?grid\b/i.test(s.raw);
+
 function attributeDefect(
 	indexed: Array<{ id: string; html: string; raw: string; plain: string }>,
 	defect: string
@@ -107,10 +111,13 @@ function attributeDefect(
 	if (unattributableDefectRe.test(defect)) return undefined;
 	const tokens = defectTokens(defect);
 	if (!tokens.length) return undefined;
-	const hits = indexed
+	const tokenHits = indexed
 		.filter((s) => tokens.some((t) => s.raw.includes(t) || s.plain.includes(t)))
 		.map((s) => s.id);
-	return hits.length ? hits : undefined;
+	if (!tokenHits.length) return undefined;
+	if (!tileGridDefectRe.test(defect)) return tokenHits;
+	const gridHits = indexed.filter(isGridSection).map((s) => s.id);
+	return [...new Set([...gridHits, ...tokenHits])];
 }
 
 /**

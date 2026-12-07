@@ -5,6 +5,8 @@ const sharedCssStartMarker = '/* harness-shared-css:start */';
 const sharedCssEndMarker = '/* harness-shared-css:end */';
 const markedSharedCssRe =
 	/\/\*\s*harness-shared-css:start\s*\*\/([\s\S]*?)\/\*\s*harness-shared-css:end\s*\*\//;
+const markedSectionCssRe =
+	/\/\*\s*harness-section-css:start:([\w-]+)\s*\*\/([\s\S]*?)\/\*\s*harness-section-css:end:\1\s*\*\//g;
 const oversizedWidthRe =
 	/(^|[;{\s])(min-)?width\s*:\s*(\d+(?:\.\d+)?)px(?=(?:\s*!important)?\s*[;}])/gi;
 const fixedHeightRe = /(^|[;\s])height\s*:\s*(\d+(?:\.\d+)?)px(?=(?:\s*!important)?\s*[;}])/gi;
@@ -20,6 +22,29 @@ export function wrapSharedCss(css: string): string {
 export function extractMarkedSharedCss(css: string): string | undefined {
 	const match = markedSharedCssRe.exec(css);
 	return match ? match[1].trim() : undefined;
+}
+
+/** Extracts per-section CSS blocks wrapped in `harness-section-css` markers by section ID. */
+export function extractMarkedSectionCss(css: string): Map<string, string> {
+	const map = new Map<string, string>();
+	for (const match of css.matchAll(markedSectionCssRe)) {
+		map.set(match[1], match[2].trim());
+	}
+	return map;
+}
+
+/** Strips per-section CSS marker blocks from a combined stylesheet. */
+export function stripMarkedSectionCss(css: string): string {
+	return css.replace(markedSectionCssRe, '').trim();
+}
+
+function wrapSectionCss(entry: string | { id: string; css: string }): string {
+	if (typeof entry === 'string') return cleanStyleBlock(entry);
+	const clean = cleanStyleBlock(entry.css)
+		.replace(/\/\*\s*harness-section-css:(?:start|end):[\w-]+\s*\*\//g, '')
+		.trim();
+	if (!clean) return '';
+	return `/* harness-section-css:start:${entry.id} */\n${clean}\n/* harness-section-css:end:${entry.id} */`;
 }
 
 function adaptPageHeight(css: string, size: ArtboardSize, pageClass?: string): string {
@@ -135,23 +160,24 @@ function cleanStyleBlock(css: string): string {
 /** Builds the assembled <style> tag with size-adapted sharedCss markers followed by section CSS. */
 export function buildSectionStyleTag(
 	sharedCss: string,
-	sectionCssList: string[],
+	sectionCssList: Array<string | { id: string; css: string }>,
 	size: ArtboardSize,
 	options: string | { pageClass: string; extraBaseCss?: string }
 ): string {
 	const pageClass = typeof options === 'string' ? options : options.pageClass;
 	const extraBaseCss = typeof options === 'string' ? '' : (options.extraBaseCss ?? '');
 	const primary = pageClass.trim().split(/\s+/)[0];
+	const padRule = extraBaseCss ? '' : `;padding:${size.width <= 480 ? '16px' : '20px 24px'}`;
 	const baseGap =
 		primary && /^[\w-]+$/.test(primary)
-			? `.${primary}{display:flex;flex-direction:column;gap:16px;box-sizing:border-box}`
+			? `:where(.${primary}){display:flex;flex-direction:column;gap:16px${padRule};box-sizing:border-box}`
 			: '';
 	const shared = adaptSharedCssForSize(cleanStyleBlock(sharedCss), size, pageClass);
 	const parts = [
 		extraBaseCss,
 		baseGap,
 		wrapSharedCss(shared),
-		...sectionCssList.map(cleanStyleBlock)
+		...sectionCssList.map(wrapSectionCss)
 	].filter(Boolean);
 	return `<style>\n${parts.join('\n')}\n</style>`;
 }

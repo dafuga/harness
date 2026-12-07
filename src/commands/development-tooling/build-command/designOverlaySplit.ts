@@ -2,6 +2,7 @@
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { isOverlayDesignTarget } from './designConcurrency';
 import type { LayoutAsk } from './designFromReferences.types';
+import type { DesignSectionSpec } from './designSectionSplit.types';
 import { loadThemeTokens } from './designSharedShellTokens';
 
 const overlayFallbackTokensCss = `:root{color-scheme:light;--hx-color-primary:#755200;--hx-color-primary-fill:#f3c33b;--hx-color-primary-contrast:#ffffff;--hx-color-error:#ad434b;--hx-color-error-fill:#d9373f;--hx-color-on-error:#ffffff;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-raised:#e4e8ed;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-control:#ffffff;--hx-color-text:#0d1a26;--hx-color-text-supporting:#3b4650;--hx-color-text-muted:#56606a;--hx-color-border:#d2d6dc;--hx-color-border-strong:#b2b8bf;--hx-color-selected:#0d1a2614;--hx-gutter:16px;--hx-border-thin:1px;--hx-font-family-body:Inter,ui-sans-serif,system-ui,sans-serif;--hx-font-family-heading:Inter,ui-sans-serif,system-ui,sans-serif}
@@ -86,4 +87,42 @@ export async function resolveAllowedDesignTokens(ask: LayoutAsk): Promise<string
 	if (!isOverlayDesignTarget(ask.target)) return [];
 	const tokens = await loadThemeTokens(ask.root);
 	return tokenNamesFromCss(`${tokens.light}\n${tokens.dark}`);
+}
+
+export function inferSectionKind(id: string, html: string): DesignSectionSpec['kind'] {
+	const hay = `${id} ${html.slice(0, 120)}`.toLowerCase();
+	if (/<header\b|header|topbar/.test(hay)) return 'header';
+	if (/action|toolbar|button-row|footer/.test(hay)) return 'actions';
+	if (/status|summary/.test(hay)) return 'status';
+	if (/grid|list|table|rows|cards/.test(hay)) return 'list';
+	if (/dialog|modal/.test(hay)) return 'dialog';
+	return 'main';
+}
+
+export function labelSectionBlock(html: string, index: number): { id: string; title: string } {
+	const aria = /aria-label=["']([^"']+)["']/i.exec(html)?.[1];
+	const heading = /<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/i
+		.exec(html)?.[1]
+		?.replace(/<[^>]+>/g, '')
+		.trim();
+	const tag = /^<([a-zA-Z][\w-]*)/.exec(html)?.[1]?.toLowerCase() ?? 'section';
+	const title = ([aria, heading].find((v) => Boolean(v?.trim())) ?? `${tag} ${index + 1}`).slice(
+		0,
+		72
+	);
+	const slug = title
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '')
+		.slice(0, 28);
+	return { id: slug || `section-${index}`, title };
+}
+
+export function packSectionBlocks(blocks: string[], maxSections: number): string[] {
+	if (blocks.length <= maxSections) return blocks;
+	const perGroup = Math.ceil(blocks.length / maxSections);
+	const packed: string[] = [];
+	for (let i = 0; i < blocks.length; i += perGroup)
+		packed.push(blocks.slice(i, i + perGroup).join('\n'));
+	return packed;
 }
