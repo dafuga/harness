@@ -159,7 +159,19 @@
         "task": "build-fjmtsm7y9g-text-button",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextButton.svelte: e15 [style] expected: border 1px solid rgb(178,184,191), as the design draws this part (e15); seen: border 1px solid rgb(182,200,219) | shared-2.png [picture] expected: rgb(178,184,191) (grey) over 7% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,245,250) (light grey) | shared-2.png [picture] expected: no large area of rgb(174,194,216) (blue): the design crop has it over 0% of the part; seen: over 6% of the built part | shared-2.png [picture] expected: a border rgb(178,184,191) (grey) on all four sides, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on all four sides",
+            "cause": "differs",
+            "minutes": 2.606828619233334
+          }
+        ],
         "registry": {
           "mark": "reuse-existing",
           "component": "TextButton",
@@ -168,7 +180,9 @@
           "branch": "share/s7weq1-textbutton-variants",
           "commit": "7c39484d5706267c2addd7b9de3aa071d0428863",
           "state": "reuse"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Label and value pair",
