@@ -3,6 +3,7 @@ import {
 	partReportLines,
 	sectionsLine
 } from '../../../src/commands/development-tooling/build-command/part-tester/partReport';
+import { bothThemes } from '../../../src/commands/development-tooling/build-command/part-tester/partThemes';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 
 const box = { x: 0, y: 0, width: 91, height: 30 };
@@ -36,6 +37,19 @@ describe('the section-level look in a part verdict', () => {
 			'sections (plan, 2) none differs | tier 1 fail | eye too-strict'
 		]);
 		expect(partReportLines(excused)).toContain(sectionsLine(excused)[0]);
+	});
+
+	test('the dark theme keeps its own sections beside the light ones', () => {
+		const light = report({ sections: sections(false) });
+		const both = bothThemes(light, report({ sections: sections(true) }));
+		expect(both.sections).toEqual(sections(false));
+		expect(both.darkSections).toEqual(sections(true));
+		expect(sectionsLine(both)).toEqual([
+			'sections (plan, 2) none differs; dark differ: Show done 19% | tier 1 pass | eye not run'
+		]);
+		// A part judged in the light theme alone, or dark without the look, names no dark sections.
+		expect(bothThemes(light, report({})).darkSections).toBeUndefined();
+		expect(sectionsLine(bothThemes(light))[0]).not.toContain('dark');
 	});
 
 	test('a verdict without the section look says nothing of it', () => {

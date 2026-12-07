@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { eyeReviewLine, eyeSummary, toleratedHead } from './partEyeLines';
+import type { SectionsMeasure } from './partSections.types';
 import type { PartReport } from './partTester.types';
 import { sizesLine } from './partThemes';
 import { isUnread } from './partUnread';
@@ -46,17 +47,20 @@ export function partReportLines(report: PartReport, file?: string): string[] {
  * by part: the sections that clearly differ, what the tier-1 rows said and what the eye said.
  */
 export function sectionsLine(report: PartReport): string[] {
-	const { sections, failures, tolerated = [], eyeReview } = report;
+	const { sections, darkSections, failures, tolerated = [], eyeReview } = report;
 	if (!sections) return [];
 	const rows = [...failures, ...tolerated].filter((row) => row.check !== 'eye').length;
-	const flagged = sections.scores
-		.filter((score) => score.flagged)
-		.map((score) => `${score.name} ${Math.round(score.score * 100)}%`);
-	const said = flagged.length ? `differ: ${flagged.join(', ')}` : 'none differs';
+	const differing = ({ scores }: SectionsMeasure) =>
+		scores
+			.filter((score) => score.flagged)
+			.map((score) => `${score.name} ${Math.round(score.score * 100)}%`);
+	const [light, dark] = [differing(sections), darkSections ? differing(darkSections) : []];
+	const said = light.length ? `differ: ${light.join(', ')}` : 'none differs';
+	const night = dark.length ? `; dark differ: ${dark.join(', ')}` : '';
 	const eye = eyeReview?.verdict ?? 'not run';
 	return [
 		clip(
-			`sections (${sections.source}, ${sections.scores.length}) ${said} | tier 1 ${rows ? 'fail' : 'pass'} | eye ${eye}`
+			`sections (${sections.source}, ${sections.scores.length}) ${said}${night} | tier 1 ${rows ? 'fail' : 'pass'} | eye ${eye}`
 		)
 	];
 }

@@ -80,6 +80,8 @@ export interface PartReport extends JudgedOn, SizedReport {
 	picture?: PictureMeasure;
 	/** The section-level look: which sections of the built picture clearly differ (#1328). */
 	sections?: SectionsMeasure;
+	/** The same look in the dark theme, when the part was judged in it too. */
+	darkSections?: SectionsMeasure;
 	/** A layout part with a content slot: the slot, and where its placeholder child was seen. */
 	shell?: ShellSeen;
 	/** A container or frame part's plan slots: filled by the tester and covered in eye review. */
