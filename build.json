@@ -1,9 +1,900 @@
 {
+  "schemaVersion": 1,
+  "mode": "live",
+  "item": "0zk96dmeef",
   "kind": "page",
   "name": "VaultRequestReviewDialog",
   "goal": "Build VaultRequestReviewDialog from approved plan d5d2ee3769a5 (run-d3et16)",
-  "item": "0zk96dmeef",
   "budgetUsd": 5,
+  "costUsd": 0.7346097500000002,
+  "inventoryMinutes": 0.06958748738333334,
+  "status": "build-blocked",
+  "taskBuild": {
+    "plan": "output/build-plans/VaultRequestReviewDialog/run-d3et16",
+    "target": "packages/hub/src/components/accounts-access/VaultRequestReviewDialog.svelte",
+    "codeModel": "claude-haiku-5-5",
+    "intelligence": "max",
+    "eyeModel": "claude-haiku-5-5:max",
+    "feature": "build-0zk96dmeef",
+    "worker": "build-0zk96dmeef",
+    "featureAdded": true,
+    "base": "91890c7283c21c49a3081817cd7cff31e14737e8",
+    "changeOut": "/home/harness/.local/state/harness/build-a4wjkh-VaultRequestReviewDialog/.cache/harness/build-change/0zk96dmeef",
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "judge": {
+      "rows": "output/build-plans/VaultRequestReviewDialog/run-d3et16/part-rows.json",
+      "hash": "fc1a3253d2b5e76de430c107fe67e9155c35ff27ee999323e24471b70fa05015",
+      "out": "/home/harness/.local/state/harness/build-a4wjkh-VaultRequestReviewDialog/.cache/harness/part-tester/VaultRequestReviewDialog/run-d3et16"
+    },
+    "reuse": {
+      "file": "output/build-plans/VaultRequestReviewDialog/run-d3et16/reuse.md",
+      "units": [
+        {
+          "name": "Card",
+          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
+          "kit": true,
+          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
+          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
+        },
+        {
+          "name": "Pill",
+          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+          "kit": true,
+          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
+          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
+        },
+        {
+          "name": "Notice",
+          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
+          "kit": true,
+          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
+          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
+        },
+        {
+          "name": "EmptyState",
+          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
+          "kit": true,
+          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
+          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
+        },
+        {
+          "name": "DataTable",
+          "import": "$shared/shared-primitives/DataTable.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
+          "kit": true,
+          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
+          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
+        },
+        {
+          "name": "DetailList",
+          "import": "$shared/shared-primitives/DetailList.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
+          "kit": true,
+          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
+          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
+        },
+        {
+          "name": "CodeLine",
+          "import": "$shared/shared-primitives/CodeLine.svelte",
+          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
+          "kit": true,
+          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
+          "props": "{ text, mode = 'clip', action, className = '' }"
+        },
+        {
+          "name": "Select",
+          "import": "$shared/Select.svelte",
+          "source": "packages/reports/src/components/Select.svelte",
+          "kit": true,
+          "purpose": "Provides a labeled native selection control with shared report styling.",
+          "props": "{ value = $bindable(''), ...props }"
+        },
+        {
+          "name": "SegmentedChoice",
+          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
+          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
+          "kit": true,
+          "purpose": "Offers a labeled group of string-valued choices.",
+          "props": "{ value = $bindable(''), options, label }"
+        },
+        {
+          "name": "Status",
+          "import": "$shared/shared-primitives/status/Status.svelte",
+          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
+          "kit": true,
+          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
+          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
+        },
+        {
+          "name": "ComparePanes",
+          "import": "$shared/shared-primitives/ComparePanes.svelte",
+          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
+          "kit": true,
+          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
+          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
+        },
+        {
+          "name": "Modal",
+          "import": "$shared/Modal.svelte",
+          "source": "packages/reports/src/components/Modal.svelte",
+          "kit": true,
+          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "BrandMark",
+          "import": "$shared/BrandMark.svelte",
+          "source": "packages/reports/src/components/BrandMark.svelte",
+          "kit": true,
+          "purpose": "Draws the modular Harness H using the surrounding text color.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "AddDesignButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+          "kit": false,
+          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
+          "props": "{ label, onclick, disabled = false }"
+        },
+        {
+          "name": "AnswerTextarea",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
+          "kit": false,
+          "purpose": "Owns the AnswerTextarea Svelte component.",
+          "props": "{ placeholder, label }"
+        },
+        {
+          "name": "AreaOptionButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
+          "kit": false,
+          "purpose": "Owns the AreaOptionButton Svelte component.",
+          "props": "{ label, onclick }"
+        },
+        {
+          "name": "BrokerStatusBadge",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusBadge Svelte component.",
+          "props": "{ text }"
+        },
+        {
+          "name": "BrokerStatusList",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusList Svelte component.",
+          "props": "{ rows }"
+        },
+        {
+          "name": "BrokerStatusRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusRow Svelte component.",
+          "props": "{ name, status }"
+        },
+        {
+          "name": "CanvasListRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
+          "kit": false,
+          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
+          "props": "{ item, onSelect }"
+        },
+        {
+          "name": "CloseIconButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
+          "kit": false,
+          "purpose": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
+          "props": "{ label, variant = 'outlined', onclick }"
+        },
+        {
+          "name": "ConfirmAnswerButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
+          "kit": false,
+          "purpose": "Owns the ConfirmAnswerButton Svelte component.",
+          "props": "{ label }"
+        }
+      ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-VaultRequestReviewDialog/.cache/harness/part-tester/VaultRequestReviewDialog/run-d3et16/sheet.png"
+    },
+    "parts": [
+      {
+        "name": "Sidebar",
+        "kind": "layout",
+        "component": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "image": "layout-0.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+        "task": "build-0zk96dmeef-sidebar",
+        "uses": [],
+        "reused": true,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "Sidebar",
+          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb",
+          "backdrop": true
+        }
+      },
+      {
+        "name": "Page header",
+        "kind": "layout",
+        "existing": {
+          "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+        },
+        "component": "PageHeader",
+        "description": "Shared header strip with title and actions.",
+        "image": "layout-2.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "test": "packages/hub/test/components/shared-primitives/page-header.test.ts",
+        "task": "build-0zk96dmeef-page-header",
+        "uses": [],
+        "reused": false,
+        "way": "script-wire",
+        "step": "script-wire",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout) matches its design: 2 rows seen",
+            "minutes": 0.1575288434333333,
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "PageHeader",
+          "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Dialog frame",
+        "kind": "layout",
+        "extended": "VaultRequestReviewDialog",
+        "component": "DialogFrame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "image": "layout-1.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "test": "packages/hub/test/components/shared-primitives/dialog-frame.vault-request-review-dialog.test.ts",
+        "task": "build-0zk96dmeef-dialog-frame",
+        "uses": [
+          "Page header"
+        ],
+        "reused": false,
+        "module": "hub.component.shared-primitives-dialog-frame",
+        "registered": "b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/layout-1",
+          "doctor": "z80d9pkdc2",
+          "rows": 4
+        },
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-account-menu-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-agents-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-computer-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-invite-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-new-project-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-new-reminder-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-notification-settings-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-plan-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-plans-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-plans-page.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-scheduled-page.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-task-detail-page.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-view-spec-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-work-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.new-device-access-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.private-takeover-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.vault-add-login-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.vault-import-dialog.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/dialog-frame.vault-request-review-dialog.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): e34 [style] expected: border 1px solid rgb(178,184,191), as the design draws this part (e34); seen: border 1px solid rgb(182,200,219) | layout-1.png [picture] expected: a border rgb(178,184,191) (grey) on the top, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on the top",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): e34 [style] expected: border 1px solid rgb(178,184,191), as the design draws this part (e34); seen: border 1px solid rgb(182,200,219) | layout-1.png [picture] expected: a border rgb(178,184,191) (grey) on the top, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on the top",
+            "minutes": 2.7174099096499997,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-0zk96dmeef-dialog-frame for hub.component.shared-primitives-dialog-frame at b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
+            "minutes": 0.11639200389999993,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 18.184303744116665,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 41.037282766666664,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "DialogFrame",
+          "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+          "owner": "bgpgkd",
+          "branch": "build/integration-4dec",
+          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Label and value pair",
+        "kind": "component",
+        "extended": "VaultRequestReviewDialog",
+        "component": "LabelValuePair",
+        "description": "Label text with its value text. Shown for each request detail, for the Time left label with its 42s value, and for the Directory and Linux UID values in the command details. The Account pair also shows an extra caption line.",
+        "image": "shared-1.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+        "test": "packages/hub/test/components/shared-primitives/label-value-pair.vault-request-review-dialog.test.ts",
+        "task": "build-0zk96dmeef-label-value-pair",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-label-value-pair",
+        "registered": "b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/shared-1",
+          "rows": 4
+        },
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
+            "packages/hub/test/components/shared-primitives/label-value-pair.vault-settings-page.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/label-value-pair.vault-request-review-dialog.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabelValuePair.svelte: e44 [example] expected: text \"Broker\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | e45 [example] expected: text \"Atlas-Mac\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | shared-1.png [picture] expected: the part 303x34 px, the size the design crop draws it (each side within 2px or 4%); seen: 303x40 px | shared-1.png [picture] expected: the content (text and icons) 68x28 px at 1,3 from its top left corner, as in the design crop; seen: 124x34 px at 1,4 from its top left corner | shared-1.png [picture] expected: text and icons as heavy as in the design crop: 301 pixels of full contrast against the background (within 15%); seen: 474.5 pixels: 58% heavier (bolder, larger or darker) | shared-1.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 25% without one, mostly within 53x26 px at 0,5 of the part: another shape, size, weight, colour or place",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabelValuePair.svelte: e44 [example] expected: text \"Broker\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | e45 [example] expected: text \"Atlas-Mac\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | shared-1.png [picture] expected: the part 303x34 px, the size the design crop draws it (each side within 2px or 4%); seen: 303x40 px | shared-1.png [picture] expected: the content (text and icons) 68x28 px at 1,3 from its top left corner, as in the design crop; seen: 124x34 px at 1,4 from its top left corner | shared-1.png [picture] expected: text and icons as heavy as in the design crop: 301 pixels of full contrast against the background (within 15%); seen: 474.5 pixels: 58% heavier (bolder, larger or darker) | shared-1.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 25% without one, mostly within 53x26 px at 0,5 of the part: another shape, size, weight, colour or place",
+            "minutes": 2.5535905017,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-0zk96dmeef-label-value-pair for hub.component.shared-primitives-label-value-pair at b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
+            "minutes": 0.07340714306666826,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker idle: no result",
+            "minutes": 0.25438546418333424,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "code"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker idle: no result",
+            "minutes": 1.055213652000002,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "code"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "LabelValuePair",
+          "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+          "owner": "VaultSettingsPage",
+          "branch": "build/integration-4dec",
+          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
+          "state": "differs"
+        }
+      },
+      {
+        "name": "Details list",
+        "kind": "component",
+        "existing": {},
+        "component": "DetailsList",
+        "description": "List of the request's label and value pairs: Broker, Service, Action, Account, Tracker item and Session.",
+        "image": "shared-0.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/DetailsList.svelte",
+        "test": "packages/hub/test/components/shared-primitives/details-list.test.ts",
+        "task": "build-0zk96dmeef-details-list",
+        "uses": [
+          "Label and value pair"
+        ],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "DetailsList",
+          "target": "packages/hub/src/components/shared-primitives/DetailsList.svelte",
+          "owner": "NewDeviceAccessDialog",
+          "branch": "build/integration-4dec",
+          "commit": "d8fe4aa561adbe78c79a099850ba4c06bee15b23",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Action button",
+        "kind": "component",
+        "extended": "VaultRequestReviewDialog",
+        "component": "TextButton",
+        "description": "Button with a text label, covering primary, secondary and plain variants. Shown as the primary 'Approve with Touch ID' action with an icon, the 'Deny' action with text only, and the plain 'Command details' disclosure with an icon that expands the command details.",
+        "image": "shared-2.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/text-button.vault-request-review-dialog.test.ts",
+        "task": "build-0zk96dmeef-text-button",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-text-button",
+        "registered": "b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/shared-2",
+          "rows": 3
+        },
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/text-button.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/text-button.vault-request-review-dialog.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextButton.svelte: Action button [example] expected: text \"Get a new code\" rendered without horizontal truncation within 57px; seen: text truncated/overflows at 104px (47px past 57px) | e92 [style] expected: width ~78px, as the design draws Action button; seen: 147px (overflows design box by 69px) | e92 [style] expected: border 1px solid rgb(222,180,183), padding 0px 20px 0px 20px, 77x44px, text colour rgb(161,24,31), font-weight 700, as the design draws this part (e92); seen: border 1px solid rgb(182,200,219), padding 12px 20px 12px 20px, 146x40px, text colour rgb(13,26,38), font-weight 600 | slot:children [slot] expected: the part passed as `children` (Approve with Touch ID button, Deny button, Command details disclosure) is visible to a person; seen: not in the page | slot:children [slot] expected: a frame shows only what it is passed; seen: its own text \"Get a new code\" | shared-2.png [picture] expected: the part 78x44 px, the size the design crop draws it (each side within 2px or 4%); seen: 147x40 px | shared-2.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on the right | shared-2.png [picture] expected: the content (text and icons) nothing drawn on the background, as in the design crop; seen: 47x11 px at 78,14 from its top left corner | shared-2.png [picture] expected: text and icons as heavy as in the design crop: 0 pixels of full contrast against the background (within 15%); seen: 146.7 pixels: 14670% heavier (bolder, larger or darker) | shared-2.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 97% without one, mostly within 68x40 px at 78,0 of the part: another shape, size, weight, colour or place",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextButton.svelte: Action button [example] expected: text \"Get a new code\" rendered without horizontal truncation within 57px; seen: text truncated/overflows at 104px (47px past 57px) | e92 [style] expected: width ~78px, as the design draws Action button; seen: 147px (overflows design box by 69px) | e92 [style] expected: border 1px solid rgb(222,180,183), padding 0px 20px 0px 20px, 77x44px, text colour rgb(161,24,31), font-weight 700, as the design draws this part (e92); seen: border 1px solid rgb(182,200,219), padding 12px 20px 12px 20px, 146x40px, text colour rgb(13,26,38), font-weight 600 | slot:children [slot] expected: the part passed as `children` (Approve with Touch ID button, Deny button, Command details disclosure) is visible to a person; seen: not in the page | slot:children [slot] expected: a frame shows only what it is passed; seen: its own text \"Get a new code\" | shared-2.png [picture] expected: the part 78x44 px, the size the design crop draws it (each side within 2px or 4%); seen: 147x40 px | shared-2.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on the right | shared-2.png [picture] expected: the content (text and icons) nothing drawn on the background, as in the design crop; seen: 47x11 px at 78,14 from its top left corner | shared-2.png [picture] expected: text and icons as heavy as in the design crop: 0 pixels of full contrast against the background (within 15%); seen: 146.7 pixels: 14670% heavier (bolder, larger or darker) | shared-2.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 97% without one, mostly within 68x40 px at 78,0 of the part: another shape, size, weight, colour or place",
+            "minutes": 0.05526502366666682,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-0zk96dmeef-text-button for hub.component.shared-primitives-text-button at b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
+            "minutes": 0.08388771598332873,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 31.465575767216677,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "TextButton",
+          "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
+          "owner": "s7weq1",
+          "branch": "share/s7weq1-textbutton-variants",
+          "commit": "7c39484d5706267c2addd7b9de3aa071d0428863",
+          "state": "differs"
+        }
+      },
+      {
+        "name": "Text input",
+        "kind": "component",
+        "extended": "VaultRequestReviewDialog",
+        "component": "TextInput",
+        "description": "Text field labeled 'One-time code' in the verification code section. It shows no entered text in the design.",
+        "image": "shared-3.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
+        "test": "packages/hub/test/components/shared-primitives/text-input.vault-request-review-dialog.test.ts",
+        "task": "build-0zk96dmeef-text-input",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-text-input",
+        "registered": "b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/shared-3",
+          "rows": 3
+        },
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/text-input.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/text-input.vault-request-review-dialog.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextInput.svelte: e87 [example] expected: textbox \"One-time code\" reachable by role and name; seen: no control with that name; controls here: textbox \"\" | e87 [style] expected: background rgb(242,245,250), border 1px solid rgb(178,184,191), 630x44px, as the design draws this part (e87); seen: background rgb(250,252,254), border 1px solid rgb(207,214,224), 470x42px | shared-3.png [picture] expected: the part 630x44 px, the size the design crop draws it (each side within 2px or 4%); seen: 470x42 px | shared-3.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 5% of the built part | shared-3.png [picture] expected: a border rgb(178,184,191) (grey) on all four sides, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-3.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 17% without one, mostly within 630x44 px at 0,0 of the part: another shape, size, weight, colour or place",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextInput.svelte: e87 [example] expected: textbox \"One-time code\" reachable by role and name; seen: no control with that name; controls here: textbox \"\" | e87 [style] expected: background rgb(242,245,250), border 1px solid rgb(178,184,191), 630x44px, as the design draws this part (e87); seen: background rgb(250,252,254), border 1px solid rgb(207,214,224), 470x42px | shared-3.png [picture] expected: the part 630x44 px, the size the design crop draws it (each side within 2px or 4%); seen: 470x42 px | shared-3.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 5% of the built part | shared-3.png [picture] expected: a border rgb(178,184,191) (grey) on all four sides, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-3.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 17% without one, mostly within 630x44 px at 0,0 of the part: another shape, size, weight, colour or place",
+            "minutes": 2.5802571762000057,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-0zk96dmeef-text-input for hub.component.shared-primitives-text-input at b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
+            "minutes": 0.1277832083666697,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 26.416162064650003,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "TextInput",
+          "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
+          "owner": "s7weq1",
+          "branch": "share/s7weq1-textinput-sizing",
+          "commit": "bafa3407f8d009c6f10f61de2d72548a60726063",
+          "state": "differs"
+        }
+      },
+      {
+        "name": "VaultRequestReviewDialog button",
+        "kind": "component",
+        "extended": "VaultRequestReviewDialog",
+        "component": "IconOnlyCloseButton",
+        "description": "The button inside VaultRequestReviewDialog, reading \"Close\".",
+        "image": "shared-4.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/icon-only-close-button.vault-request-review-dialog.test.ts",
+        "task": "build-0zk96dmeef-icon-only-close-button",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-icon-only-close-button",
+        "registered": "b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/shared-4",
+          "rows": 4
+        },
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/icon-only-close-button.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/icon-only-close-button.vault-request-review-dialog.test.ts"
+          ],
+          "results": []
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte: e37 [style] expected: border 1px solid rgb(207,214,224), 36x36px, as the design draws this part (e37); seen: border 1px solid rgb(182,200,219), 40x40px | shared-4.png [picture] expected: the part 36x36 px, the size the design crop draws it (each side within 2px or 4%); seen: 40x40 px | shared-4.png [picture] expected: rgb(207,214,224) (light grey tinted blue) over 7% of the part, as in the design crop; seen: that colour over 2% of the built part; the built part is mostly rgb(242,245,250) (light grey) | shared-4.png [picture] expected: no large area of rgb(174,194,216) (blue): the design crop has it over 0% of the part; seen: over 8% of the built part | shared-4.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on all four sides, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on all four sides | shared-4.png [picture] expected: text and icons as heavy as in the design crop: 23.9 pixels of full contrast against the background (within 15%); seen: 31.7 pixels: 33% heavier (bolder, larger or darker)",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte: e37 [style] expected: border 1px solid rgb(207,214,224), 36x36px, as the design draws this part (e37); seen: border 1px solid rgb(182,200,219), 40x40px | shared-4.png [picture] expected: the part 36x36 px, the size the design crop draws it (each side within 2px or 4%); seen: 40x40 px | shared-4.png [picture] expected: rgb(207,214,224) (light grey tinted blue) over 7% of the part, as in the design crop; seen: that colour over 2% of the built part; the built part is mostly rgb(242,245,250) (light grey) | shared-4.png [picture] expected: no large area of rgb(174,194,216) (blue): the design crop has it over 0% of the part; seen: over 8% of the built part | shared-4.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on all four sides, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on all four sides | shared-4.png [picture] expected: text and icons as heavy as in the design crop: 23.9 pixels of full contrast against the background (within 15%); seen: 31.7 pixels: 33% heavier (bolder, larger or darker)",
+            "minutes": 2.5715785592166553,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-0zk96dmeef-icon-only-close-button for hub.component.shared-primitives-icon-only-close-button at b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
+            "minutes": 0.14650631090000582,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker idle: no result",
+            "minutes": 0.10561657123332843,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "code"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 24.1803239127,
+            "costUsd": 0.40707263000000005,
+            "turns": 1,
+            "cause": "code"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "IconOnlyCloseButton",
+          "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
+          "owner": "HubScheduledPage",
+          "branch": "build/integration-4dec",
+          "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107",
+          "state": "differs"
+        }
+      },
+      {
+        "name": "Request details section",
+        "kind": "section",
+        "component": "VaultRequestReviewDialogRequestDetailsSection",
+        "description": "Top request card: the 'Request' heading (e41); six repeated label/value items grouped together (e42–e61): Broker Atlas-Mac, Service github.com, Action Sign in, Account daniel@github (note: \"Comes from the vault item 'GitHub'.\"), Tracker item TRK-2041, and Session s-7f3a; then the request summary 'Push the design branch for Harness UI Work' (e62) and the note 'Verification code only · No password is sent' (e63).",
+        "image": "main-0.png",
+        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogRequestDetailsSection.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-request-details-section.test.ts",
+        "task": "build-0zk96dmeef-vault-request-review-dialog-request-details-section",
+        "uses": [
+          "Details list"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-request-details-section",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Time left indicator",
+        "kind": "section",
+        "component": "VaultRequestReviewDialogTimeLeftIndicator",
+        "description": "Row labeled 'Time left' with the countdown value '42s' (e64–e66) at the end of the request card.",
+        "image": "main-1.png",
+        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogTimeLeftIndicator.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-time-left-indicator.test.ts",
+        "task": "build-0zk96dmeef-vault-request-review-dialog-time-left-indicator",
+        "uses": [
+          "Label and value pair"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-time-left-indicator",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Session key fingerprint section",
+        "kind": "section",
+        "component": "VaultRequestReviewDialogSessionKeyFingerprintSection",
+        "description": "Heading 'Session key fingerprint' (e68) followed by the fingerprint value 'SHA256:4f:9a:1c:7e:22:b0' (e69).",
+        "image": "main-2.png",
+        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogSessionKeyFingerprintSection.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-session-key-fingerprint-section.test.ts",
+        "task": "build-0zk96dmeef-vault-request-review-dialog-session-key-fingerprint-section",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-session-key-fingerprint-section",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/main-2",
+          "doctor": "gg0904601x",
+          "rows": 3
+        },
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-0zk96dmeef-vault-request-review-dialog-session-key-fingerprint-section for hub.component.planning-collaboration-vault-request-review-dialog-session-key-fingerprint-section at 5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+            "minutes": 0.08892396128334415,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 31.04844657846666,
+            "costUsd": 0.32753712000000007,
+            "turns": 1,
+            "cause": "code"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge fc1a3253d2b5e76de430c107fe67e9155c35ff27ee999323e24471b70fa05015: main-2.png expected the part 630x65 px, the size the design crop draws it (each side within 2px or 4%); seen 630x61 px (+1 more)",
+            "minutes": 3.129499964416027e-7,
+            "costUsd": 0,
+            "cause": "code"
+          }
+        ]
+      },
+      {
+        "name": "Command details disclosure",
+        "kind": "section",
+        "component": "VaultRequestReviewDialogCommandDetailsDisclosure",
+        "description": "Button labeled 'Command details' with an icon (e70–e71), with the command details list beneath it (e73–e84): the repeated command lines 'git', 'push', 'origin' and 'design/j8xn9q-missing-screens' (e74–e77), then the Directory '/home/harness/projects/harness' and Linux UID '1001' items (e78–e84).",
+        "image": "main-3.png",
+        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogCommandDetailsDisclosure.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-command-details-disclosure.test.ts",
+        "task": "build-0zk96dmeef-vault-request-review-dialog-command-details-disclosure",
+        "uses": [
+          "Label and value pair",
+          "Action button"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-command-details-disclosure",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Verification code section",
+        "kind": "section",
+        "component": "VaultRequestReviewDialogVerificationCodeSection",
+        "description": "Heading 'Required verification code' (e86) followed by one text input with the accessible label 'One-time code' (e87).",
+        "image": "main-4.png",
+        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogVerificationCodeSection.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-verification-code-section.test.ts",
+        "task": "build-0zk96dmeef-vault-request-review-dialog-verification-code-section",
+        "uses": [
+          "Text input"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-verification-code-section",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Approve with Touch ID button",
+        "kind": "section",
+        "component": "VaultRequestReviewDialogApproveWithTouchIDButton",
+        "description": "Wide button labeled 'Approve with Touch ID' with an icon (e89–e90), in the action row (e88) before the Deny button.",
+        "image": "main-5.png",
+        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogApproveWithTouchIDButton.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-approve-with-touch-idbutton.test.ts",
+        "task": "build-0zk96dmeef-vault-request-review-dialog-approve-with-touch-idbutton",
+        "uses": [
+          "Action button"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-approve-with-touch-idbutton",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Deny button",
+        "kind": "section",
+        "component": "VaultRequestReviewDialogDenyButton",
+        "description": "Button labeled 'Deny' (e92), in the same action row (e88) after the Approve with Touch ID button.",
+        "image": "main-6.png",
+        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogDenyButton.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-deny-button.test.ts",
+        "task": "build-0zk96dmeef-vault-request-review-dialog-deny-button",
+        "uses": [
+          "Action button"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-deny-button",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "VaultRequestReviewDialog",
+        "kind": "page",
+        "component": "VaultRequestReviewDialog",
+        "description": "The complete approved page.",
+        "image": "artboard-0.png",
+        "target": "packages/hub/src/components/accounts-access/VaultRequestReviewDialog.svelte",
+        "test": "packages/hub/test/routes/vault-request-review-dialog.test.ts",
+        "task": "build-0zk96dmeef-vault-request-review-dialog",
+        "uses": [
+          "Dialog frame",
+          "VaultRequestReviewDialog button",
+          "Request details section",
+          "Time left indicator",
+          "Session key fingerprint section",
+          "Command details disclosure",
+          "Verification code section",
+          "Approve with Touch ID button",
+          "Deny button"
+        ],
+        "reused": false,
+        "module": "hub.component.accounts-access-vault-request-review-dialog",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic",
+        "stages": []
+      }
+    ]
+  },
   "stages": [
     "inventory",
     "design",
@@ -3810,943 +4701,5 @@
         "hash": "ae0ada981eea7e00bcb0c5f0e6ad4c20b549601d"
       }
     ]
-  },
-  "schemaVersion": 1,
-  "mode": "live",
-  "status": "build-blocked",
-  "costUsd": 0.7346097500000002,
-  "inventoryMinutes": 0.06958748738333334,
-  "taskBuild": {
-    "plan": "output/build-plans/VaultRequestReviewDialog/run-d3et16",
-    "target": "packages/hub/src/components/accounts-access/VaultRequestReviewDialog.svelte",
-    "codeModel": "claude-haiku-5-5",
-    "intelligence": "max",
-    "eyeModel": "claude-haiku-5-5:max",
-    "base": "91890c7283c21c49a3081817cd7cff31e14737e8",
-    "changeOut": "/home/harness/.local/state/harness/build-a4wjkh-VaultRequestReviewDialog/.cache/harness/build-change/0zk96dmeef",
-    "feature": "build-0zk96dmeef",
-    "worker": "build-0zk96dmeef",
-    "parts": [
-      {
-        "name": "Sidebar",
-        "kind": "layout",
-        "component": "Sidebar",
-        "description": "Shared sidebar navigation shell with a page-content slot.",
-        "image": "layout-0.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
-        "task": "build-0zk96dmeef-sidebar",
-        "uses": [],
-        "reused": true,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "Sidebar",
-          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-          "owner": "HubRemindersPage",
-          "branch": "build/integration-4dec",
-          "commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb",
-          "backdrop": true
-        },
-        "stages": []
-      },
-      {
-        "name": "Page header",
-        "kind": "layout",
-        "component": "PageHeader",
-        "description": "Shared header strip with title and actions.",
-        "image": "layout-2.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-        "test": "packages/hub/test/components/shared-primitives/page-header.test.ts",
-        "task": "build-0zk96dmeef-page-header",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "PageHeader",
-          "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-          "owner": "HubRemindersPage",
-          "branch": "build/integration-4dec",
-          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "pass",
-            "detail": "existing packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout) matches its design: 2 rows seen",
-            "minutes": 0.1575288434333333
-          }
-        ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
-      },
-      {
-        "name": "Dialog frame",
-        "kind": "layout",
-        "component": "DialogFrame",
-        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
-        "image": "layout-1.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
-        "test": "packages/hub/test/components/shared-primitives/dialog-frame.vault-request-review-dialog.test.ts",
-        "task": "build-0zk96dmeef-dialog-frame",
-        "uses": [
-          "Page header"
-        ],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "DialogFrame",
-          "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
-          "owner": "bgpgkd",
-          "branch": "build/integration-4dec",
-          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): e34 [style] expected: border 1px solid rgb(178,184,191), as the design draws this part (e34); seen: border 1px solid rgb(182,200,219) | layout-1.png [picture] expected: a border rgb(178,184,191) (grey) on the top, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on the top",
-            "cause": "differs",
-            "minutes": 2.7174099096499997
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-0zk96dmeef-dialog-frame for hub.component.shared-primitives-dialog-frame at b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.11639200389999993
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: Task CLI timed out.",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "infra",
-            "minutes": 18.184303744116665
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 41.037282766666664
-          }
-        ],
-        "action": "edit",
-        "extended": "VaultRequestReviewDialog",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): e34 [style] expected: border 1px solid rgb(178,184,191), as the design draws this part (e34); seen: border 1px solid rgb(182,200,219) | layout-1.png [picture] expected: a border rgb(178,184,191) (grey) on the top, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on the top",
-        "module": "hub.component.shared-primitives-dialog-frame",
-        "registered": "b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-account-menu-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-agents-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-browser-viewer-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-computer-detail-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-invite-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-new-project-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-new-reminder-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-notification-settings-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-plan-detail-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-plans-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-plans-page.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-scheduled-page.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-task-detail-page.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-view-spec-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.hub-work-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.new-device-access-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.private-takeover-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.vault-add-login-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/dialog-frame.vault-import-dialog.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/dialog-frame.vault-request-review-dialog.test.ts"
-          ]
-        },
-        "sorted": {
-          "rule": "Spent 3",
-          "kind": "tester",
-          "action": "escalate",
-          "why": "no tester stage judged the worker; the free rejudge did not clear it",
-          "freeUsed": true,
-          "rows": 4
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/layout-1",
-          "doctor": "z80d9pkdc2",
-          "rows": 4
-        }
-      },
-      {
-        "name": "Label and value pair",
-        "kind": "component",
-        "component": "LabelValuePair",
-        "description": "Label text with its value text. Shown for each request detail, for the Time left label with its 42s value, and for the Directory and Linux UID values in the command details. The Account pair also shows an extra caption line.",
-        "image": "shared-1.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-        "test": "packages/hub/test/components/shared-primitives/label-value-pair.vault-request-review-dialog.test.ts",
-        "task": "build-0zk96dmeef-label-value-pair",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "LabelValuePair",
-          "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-          "owner": "VaultSettingsPage",
-          "branch": "build/integration-4dec",
-          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
-          "state": "differs"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabelValuePair.svelte: e44 [example] expected: text \"Broker\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | e45 [example] expected: text \"Atlas-Mac\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | shared-1.png [picture] expected: the part 303x34 px, the size the design crop draws it (each side within 2px or 4%); seen: 303x40 px | shared-1.png [picture] expected: the content (text and icons) 68x28 px at 1,3 from its top left corner, as in the design crop; seen: 124x34 px at 1,4 from its top left corner | shared-1.png [picture] expected: text and icons as heavy as in the design crop: 301 pixels of full contrast against the background (within 15%); seen: 474.5 pixels: 58% heavier (bolder, larger or darker) | shared-1.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 25% without one, mostly within 53x26 px at 0,5 of the part: another shape, size, weight, colour or place",
-            "cause": "differs",
-            "minutes": 2.5535905017
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-0zk96dmeef-label-value-pair for hub.component.shared-primitives-label-value-pair at b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.07340714306666826
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker idle: no result",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 0.25438546418333424
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker idle: no result",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 1.055213652000002
-          }
-        ],
-        "action": "edit",
-        "extended": "VaultRequestReviewDialog",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabelValuePair.svelte: e44 [example] expected: text \"Broker\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | e45 [example] expected: text \"Atlas-Mac\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | shared-1.png [picture] expected: the part 303x34 px, the size the design crop draws it (each side within 2px or 4%); seen: 303x40 px | shared-1.png [picture] expected: the content (text and icons) 68x28 px at 1,3 from its top left corner, as in the design crop; seen: 124x34 px at 1,4 from its top left corner | shared-1.png [picture] expected: text and icons as heavy as in the design crop: 301 pixels of full contrast against the background (within 15%); seen: 474.5 pixels: 58% heavier (bolder, larger or darker) | shared-1.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 25% without one, mostly within 53x26 px at 0,5 of the part: another shape, size, weight, colour or place",
-        "module": "hub.component.shared-primitives-label-value-pair",
-        "registered": "b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
-            "packages/hub/test/components/shared-primitives/label-value-pair.vault-settings-page.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/label-value-pair.vault-request-review-dialog.test.ts"
-          ]
-        },
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "reuse",
-          "action": "variant-request",
-          "why": "the differing shared component could not be extended additively",
-          "freeUsed": true,
-          "rows": 4
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/shared-1",
-          "rows": 4
-        }
-      },
-      {
-        "name": "Details list",
-        "kind": "component",
-        "component": "DetailsList",
-        "description": "List of the request's label and value pairs: Broker, Service, Action, Account, Tracker item and Session.",
-        "image": "shared-0.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/DetailsList.svelte",
-        "test": "packages/hub/test/components/shared-primitives/details-list.test.ts",
-        "task": "build-0zk96dmeef-details-list",
-        "uses": [
-          "Label and value pair"
-        ],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "DetailsList",
-          "target": "packages/hub/src/components/shared-primitives/DetailsList.svelte",
-          "owner": "NewDeviceAccessDialog",
-          "branch": "build/integration-4dec",
-          "commit": "d8fe4aa561adbe78c79a099850ba4c06bee15b23",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "Action button",
-        "kind": "component",
-        "component": "TextButton",
-        "description": "Button with a text label, covering primary, secondary and plain variants. Shown as the primary 'Approve with Touch ID' action with an icon, the 'Deny' action with text only, and the plain 'Command details' disclosure with an icon that expands the command details.",
-        "image": "shared-2.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/text-button.vault-request-review-dialog.test.ts",
-        "task": "build-0zk96dmeef-text-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "TextButton",
-          "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
-          "owner": "s7weq1",
-          "branch": "share/s7weq1-textbutton-variants",
-          "commit": "7c39484d5706267c2addd7b9de3aa071d0428863",
-          "state": "differs"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextButton.svelte: Action button [example] expected: text \"Get a new code\" rendered without horizontal truncation within 57px; seen: text truncated/overflows at 104px (47px past 57px) | e92 [style] expected: width ~78px, as the design draws Action button; seen: 147px (overflows design box by 69px) | e92 [style] expected: border 1px solid rgb(222,180,183), padding 0px 20px 0px 20px, 77x44px, text colour rgb(161,24,31), font-weight 700, as the design draws this part (e92); seen: border 1px solid rgb(182,200,219), padding 12px 20px 12px 20px, 146x40px, text colour rgb(13,26,38), font-weight 600 | slot:children [slot] expected: the part passed as `children` (Approve with Touch ID button, Deny button, Command details disclosure) is visible to a person; seen: not in the page | slot:children [slot] expected: a frame shows only what it is passed; seen: its own text \"Get a new code\" | shared-2.png [picture] expected: the part 78x44 px, the size the design crop draws it (each side within 2px or 4%); seen: 147x40 px | shared-2.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on the right | shared-2.png [picture] expected: the content (text and icons) nothing drawn on the background, as in the design crop; seen: 47x11 px at 78,14 from its top left corner | shared-2.png [picture] expected: text and icons as heavy as in the design crop: 0 pixels of full contrast against the background (within 15%); seen: 146.7 pixels: 14670% heavier (bolder, larger or darker) | shared-2.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 97% without one, mostly within 68x40 px at 78,0 of the part: another shape, size, weight, colour or place",
-            "cause": "differs",
-            "minutes": 0.05526502366666682
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-0zk96dmeef-text-button for hub.component.shared-primitives-text-button at b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.08388771598332873
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 31.465575767216677
-          }
-        ],
-        "action": "edit",
-        "extended": "VaultRequestReviewDialog",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextButton.svelte: Action button [example] expected: text \"Get a new code\" rendered without horizontal truncation within 57px; seen: text truncated/overflows at 104px (47px past 57px) | e92 [style] expected: width ~78px, as the design draws Action button; seen: 147px (overflows design box by 69px) | e92 [style] expected: border 1px solid rgb(222,180,183), padding 0px 20px 0px 20px, 77x44px, text colour rgb(161,24,31), font-weight 700, as the design draws this part (e92); seen: border 1px solid rgb(182,200,219), padding 12px 20px 12px 20px, 146x40px, text colour rgb(13,26,38), font-weight 600 | slot:children [slot] expected: the part passed as `children` (Approve with Touch ID button, Deny button, Command details disclosure) is visible to a person; seen: not in the page | slot:children [slot] expected: a frame shows only what it is passed; seen: its own text \"Get a new code\" | shared-2.png [picture] expected: the part 78x44 px, the size the design crop draws it (each side within 2px or 4%); seen: 147x40 px | shared-2.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on the right | shared-2.png [picture] expected: the content (text and icons) nothing drawn on the background, as in the design crop; seen: 47x11 px at 78,14 from its top left corner | shared-2.png [picture] expected: text and icons as heavy as in the design crop: 0 pixels of full contrast against the background (within 15%); seen: 146.7 pixels: 14670% heavier (bolder, larger or darker) | shared-2.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 97% without one, mostly within 68x40 px at 78,0 of the part: another shape, size, weight, colour or place",
-        "module": "hub.component.shared-primitives-text-button",
-        "registered": "b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/text-button.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/text-button.vault-request-review-dialog.test.ts"
-          ]
-        },
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "reuse",
-          "action": "variant-request",
-          "why": "the differing shared component could not be extended additively",
-          "freeUsed": true,
-          "rows": 3
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/shared-2",
-          "rows": 3
-        }
-      },
-      {
-        "name": "Text input",
-        "kind": "component",
-        "component": "TextInput",
-        "description": "Text field labeled 'One-time code' in the verification code section. It shows no entered text in the design.",
-        "image": "shared-3.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
-        "test": "packages/hub/test/components/shared-primitives/text-input.vault-request-review-dialog.test.ts",
-        "task": "build-0zk96dmeef-text-input",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "TextInput",
-          "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
-          "owner": "s7weq1",
-          "branch": "share/s7weq1-textinput-sizing",
-          "commit": "bafa3407f8d009c6f10f61de2d72548a60726063",
-          "state": "differs"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextInput.svelte: e87 [example] expected: textbox \"One-time code\" reachable by role and name; seen: no control with that name; controls here: textbox \"\" | e87 [style] expected: background rgb(242,245,250), border 1px solid rgb(178,184,191), 630x44px, as the design draws this part (e87); seen: background rgb(250,252,254), border 1px solid rgb(207,214,224), 470x42px | shared-3.png [picture] expected: the part 630x44 px, the size the design crop draws it (each side within 2px or 4%); seen: 470x42 px | shared-3.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 5% of the built part | shared-3.png [picture] expected: a border rgb(178,184,191) (grey) on all four sides, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-3.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 17% without one, mostly within 630x44 px at 0,0 of the part: another shape, size, weight, colour or place",
-            "cause": "differs",
-            "minutes": 2.5802571762000057
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-0zk96dmeef-text-input for hub.component.shared-primitives-text-input at b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.1277832083666697
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 26.416162064650003
-          }
-        ],
-        "action": "edit",
-        "extended": "VaultRequestReviewDialog",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextInput.svelte: e87 [example] expected: textbox \"One-time code\" reachable by role and name; seen: no control with that name; controls here: textbox \"\" | e87 [style] expected: background rgb(242,245,250), border 1px solid rgb(178,184,191), 630x44px, as the design draws this part (e87); seen: background rgb(250,252,254), border 1px solid rgb(207,214,224), 470x42px | shared-3.png [picture] expected: the part 630x44 px, the size the design crop draws it (each side within 2px or 4%); seen: 470x42 px | shared-3.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 5% of the built part | shared-3.png [picture] expected: a border rgb(178,184,191) (grey) on all four sides, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-3.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 17% without one, mostly within 630x44 px at 0,0 of the part: another shape, size, weight, colour or place",
-        "module": "hub.component.shared-primitives-text-input",
-        "registered": "b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/text-input.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/text-input.vault-request-review-dialog.test.ts"
-          ]
-        },
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "reuse",
-          "action": "variant-request",
-          "why": "the differing shared component could not be extended additively",
-          "freeUsed": true,
-          "rows": 3
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/shared-3",
-          "rows": 3
-        }
-      },
-      {
-        "name": "VaultRequestReviewDialog button",
-        "kind": "component",
-        "component": "IconOnlyCloseButton",
-        "description": "The button inside VaultRequestReviewDialog, reading \"Close\".",
-        "image": "shared-4.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/icon-only-close-button.vault-request-review-dialog.test.ts",
-        "task": "build-0zk96dmeef-icon-only-close-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "IconOnlyCloseButton",
-          "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
-          "owner": "HubScheduledPage",
-          "branch": "build/integration-4dec",
-          "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107",
-          "state": "differs"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte: e37 [style] expected: border 1px solid rgb(207,214,224), 36x36px, as the design draws this part (e37); seen: border 1px solid rgb(182,200,219), 40x40px | shared-4.png [picture] expected: the part 36x36 px, the size the design crop draws it (each side within 2px or 4%); seen: 40x40 px | shared-4.png [picture] expected: rgb(207,214,224) (light grey tinted blue) over 7% of the part, as in the design crop; seen: that colour over 2% of the built part; the built part is mostly rgb(242,245,250) (light grey) | shared-4.png [picture] expected: no large area of rgb(174,194,216) (blue): the design crop has it over 0% of the part; seen: over 8% of the built part | shared-4.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on all four sides, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on all four sides | shared-4.png [picture] expected: text and icons as heavy as in the design crop: 23.9 pixels of full contrast against the background (within 15%); seen: 31.7 pixels: 33% heavier (bolder, larger or darker)",
-            "cause": "differs",
-            "minutes": 2.5715785592166553
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-0zk96dmeef-icon-only-close-button for hub.component.shared-primitives-icon-only-close-button at b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.14650631090000582
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker idle: no result",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 0.10561657123332843
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0.40707263000000005,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 24.1803239127
-          }
-        ],
-        "action": "edit",
-        "extended": "VaultRequestReviewDialog",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte: e37 [style] expected: border 1px solid rgb(207,214,224), 36x36px, as the design draws this part (e37); seen: border 1px solid rgb(182,200,219), 40x40px | shared-4.png [picture] expected: the part 36x36 px, the size the design crop draws it (each side within 2px or 4%); seen: 40x40 px | shared-4.png [picture] expected: rgb(207,214,224) (light grey tinted blue) over 7% of the part, as in the design crop; seen: that colour over 2% of the built part; the built part is mostly rgb(242,245,250) (light grey) | shared-4.png [picture] expected: no large area of rgb(174,194,216) (blue): the design crop has it over 0% of the part; seen: over 8% of the built part | shared-4.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on all four sides, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on all four sides | shared-4.png [picture] expected: text and icons as heavy as in the design crop: 23.9 pixels of full contrast against the background (within 15%); seen: 31.7 pixels: 33% heavier (bolder, larger or darker)",
-        "module": "hub.component.shared-primitives-icon-only-close-button",
-        "registered": "b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/icon-only-close-button.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/icon-only-close-button.vault-request-review-dialog.test.ts"
-          ],
-          "results": []
-        },
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "reuse",
-          "action": "variant-request",
-          "why": "the differing shared component could not be extended additively",
-          "freeUsed": true,
-          "rows": 4
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/shared-4",
-          "rows": 4
-        }
-      },
-      {
-        "name": "Request details section",
-        "kind": "section",
-        "component": "VaultRequestReviewDialogRequestDetailsSection",
-        "description": "Top request card: the 'Request' heading (e41); six repeated label/value items grouped together (e42–e61): Broker Atlas-Mac, Service github.com, Action Sign in, Account daniel@github (note: \"Comes from the vault item 'GitHub'.\"), Tracker item TRK-2041, and Session s-7f3a; then the request summary 'Push the design branch for Harness UI Work' (e62) and the note 'Verification code only · No password is sent' (e63).",
-        "image": "main-0.png",
-        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogRequestDetailsSection.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-request-details-section.test.ts",
-        "task": "build-0zk96dmeef-vault-request-review-dialog-request-details-section",
-        "uses": [
-          "Details list"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-vault-request-review-dialog-request-details-section",
-        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Time left indicator",
-        "kind": "section",
-        "component": "VaultRequestReviewDialogTimeLeftIndicator",
-        "description": "Row labeled 'Time left' with the countdown value '42s' (e64–e66) at the end of the request card.",
-        "image": "main-1.png",
-        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogTimeLeftIndicator.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-time-left-indicator.test.ts",
-        "task": "build-0zk96dmeef-vault-request-review-dialog-time-left-indicator",
-        "uses": [
-          "Label and value pair"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-vault-request-review-dialog-time-left-indicator",
-        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Session key fingerprint section",
-        "kind": "section",
-        "component": "VaultRequestReviewDialogSessionKeyFingerprintSection",
-        "description": "Heading 'Session key fingerprint' (e68) followed by the fingerprint value 'SHA256:4f:9a:1c:7e:22:b0' (e69).",
-        "image": "main-2.png",
-        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogSessionKeyFingerprintSection.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-session-key-fingerprint-section.test.ts",
-        "task": "build-0zk96dmeef-vault-request-review-dialog-session-key-fingerprint-section",
-        "uses": [],
-        "reused": false,
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-0zk96dmeef-vault-request-review-dialog-session-key-fingerprint-section for hub.component.planning-collaboration-vault-request-review-dialog-session-key-fingerprint-section at 5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.08892396128334415
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0.32753712000000007,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 31.04844657846666
-          },
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "result": "fail",
-            "detail": "judge fc1a3253d2b5e76de430c107fe67e9155c35ff27ee999323e24471b70fa05015: main-2.png expected the part 630x65 px, the size the design crop draws it (each side within 2px or 4%); seen 630x61 px (+1 more)",
-            "costUsd": 0,
-            "cause": "code",
-            "minutes": 3.129499964416027e-7
-          }
-        ],
-        "module": "hub.component.planning-collaboration-vault-request-review-dialog-session-key-fingerprint-section",
-        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
-        "scaffold": "atomic",
-        "sorted": {
-          "rule": "Spent 2",
-          "kind": "unsorted",
-          "action": "escalate",
-          "why": "no Spent rule names this failure",
-          "rows": 3
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/main-2",
-          "doctor": "gg0904601x",
-          "rows": 3
-        }
-      },
-      {
-        "name": "Command details disclosure",
-        "kind": "section",
-        "component": "VaultRequestReviewDialogCommandDetailsDisclosure",
-        "description": "Button labeled 'Command details' with an icon (e70–e71), with the command details list beneath it (e73–e84): the repeated command lines 'git', 'push', 'origin' and 'design/j8xn9q-missing-screens' (e74–e77), then the Directory '/home/harness/projects/harness' and Linux UID '1001' items (e78–e84).",
-        "image": "main-3.png",
-        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogCommandDetailsDisclosure.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-command-details-disclosure.test.ts",
-        "task": "build-0zk96dmeef-vault-request-review-dialog-command-details-disclosure",
-        "uses": [
-          "Label and value pair",
-          "Action button"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-vault-request-review-dialog-command-details-disclosure",
-        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Verification code section",
-        "kind": "section",
-        "component": "VaultRequestReviewDialogVerificationCodeSection",
-        "description": "Heading 'Required verification code' (e86) followed by one text input with the accessible label 'One-time code' (e87).",
-        "image": "main-4.png",
-        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogVerificationCodeSection.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-verification-code-section.test.ts",
-        "task": "build-0zk96dmeef-vault-request-review-dialog-verification-code-section",
-        "uses": [
-          "Text input"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-vault-request-review-dialog-verification-code-section",
-        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Approve with Touch ID button",
-        "kind": "section",
-        "component": "VaultRequestReviewDialogApproveWithTouchIDButton",
-        "description": "Wide button labeled 'Approve with Touch ID' with an icon (e89–e90), in the action row (e88) before the Deny button.",
-        "image": "main-5.png",
-        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogApproveWithTouchIDButton.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-approve-with-touch-idbutton.test.ts",
-        "task": "build-0zk96dmeef-vault-request-review-dialog-approve-with-touch-idbutton",
-        "uses": [
-          "Action button"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-vault-request-review-dialog-approve-with-touch-idbutton",
-        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Deny button",
-        "kind": "section",
-        "component": "VaultRequestReviewDialogDenyButton",
-        "description": "Button labeled 'Deny' (e92), in the same action row (e88) after the Approve with Touch ID button.",
-        "image": "main-6.png",
-        "target": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogDenyButton.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/vault-request-review-dialog-deny-button.test.ts",
-        "task": "build-0zk96dmeef-vault-request-review-dialog-deny-button",
-        "uses": [
-          "Action button"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-vault-request-review-dialog-deny-button",
-        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "VaultRequestReviewDialog",
-        "kind": "page",
-        "component": "VaultRequestReviewDialog",
-        "description": "The complete approved page.",
-        "image": "artboard-0.png",
-        "target": "packages/hub/src/components/accounts-access/VaultRequestReviewDialog.svelte",
-        "test": "packages/hub/test/routes/vault-request-review-dialog.test.ts",
-        "task": "build-0zk96dmeef-vault-request-review-dialog",
-        "uses": [
-          "Dialog frame",
-          "VaultRequestReviewDialog button",
-          "Request details section",
-          "Time left indicator",
-          "Session key fingerprint section",
-          "Command details disclosure",
-          "Verification code section",
-          "Approve with Touch ID button",
-          "Deny button"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.accounts-access-vault-request-review-dialog",
-        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
-        "scaffold": "atomic"
-      }
-    ],
-    "concurrency": 12,
-    "reserveUsd": 0.25,
-    "featureAdded": true,
-    "judge": {
-      "rows": "output/build-plans/VaultRequestReviewDialog/run-d3et16/part-rows.json",
-      "hash": "fc1a3253d2b5e76de430c107fe67e9155c35ff27ee999323e24471b70fa05015",
-      "out": "/home/harness/.local/state/harness/build-a4wjkh-VaultRequestReviewDialog/.cache/harness/part-tester/VaultRequestReviewDialog/run-d3et16"
-    },
-    "reuse": {
-      "file": "output/build-plans/VaultRequestReviewDialog/run-d3et16/reuse.md",
-      "units": [
-        {
-          "name": "Card",
-          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
-          "kit": true,
-          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
-          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
-        },
-        {
-          "name": "Pill",
-          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
-          "kit": true,
-          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
-          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
-        },
-        {
-          "name": "Notice",
-          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
-          "kit": true,
-          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
-          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
-        },
-        {
-          "name": "EmptyState",
-          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
-          "kit": true,
-          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
-          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
-        },
-        {
-          "name": "DataTable",
-          "import": "$shared/shared-primitives/DataTable.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
-          "kit": true,
-          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
-          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
-        },
-        {
-          "name": "DetailList",
-          "import": "$shared/shared-primitives/DetailList.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
-          "kit": true,
-          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
-          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
-        },
-        {
-          "name": "CodeLine",
-          "import": "$shared/shared-primitives/CodeLine.svelte",
-          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
-          "kit": true,
-          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
-          "props": "{ text, mode = 'clip', action, className = '' }"
-        },
-        {
-          "name": "Select",
-          "import": "$shared/Select.svelte",
-          "source": "packages/reports/src/components/Select.svelte",
-          "kit": true,
-          "purpose": "Provides a labeled native selection control with shared report styling.",
-          "props": "{ value = $bindable(''), ...props }"
-        },
-        {
-          "name": "SegmentedChoice",
-          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
-          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
-          "kit": true,
-          "purpose": "Offers a labeled group of string-valued choices.",
-          "props": "{ value = $bindable(''), options, label }"
-        },
-        {
-          "name": "Status",
-          "import": "$shared/shared-primitives/status/Status.svelte",
-          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
-          "kit": true,
-          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
-          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
-        },
-        {
-          "name": "ComparePanes",
-          "import": "$shared/shared-primitives/ComparePanes.svelte",
-          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
-          "kit": true,
-          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
-          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
-        },
-        {
-          "name": "Modal",
-          "import": "$shared/Modal.svelte",
-          "source": "packages/reports/src/components/Modal.svelte",
-          "kit": true,
-          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "BrandMark",
-          "import": "$shared/BrandMark.svelte",
-          "source": "packages/reports/src/components/BrandMark.svelte",
-          "kit": true,
-          "purpose": "Draws the modular Harness H using the surrounding text color.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "AddDesignButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
-          "kit": false,
-          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
-          "props": "{ label, onclick, disabled = false }"
-        },
-        {
-          "name": "AnswerTextarea",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
-          "kit": false,
-          "purpose": "Owns the AnswerTextarea Svelte component.",
-          "props": "{ placeholder, label }"
-        },
-        {
-          "name": "AreaOptionButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
-          "kit": false,
-          "purpose": "Owns the AreaOptionButton Svelte component.",
-          "props": "{ label, onclick }"
-        },
-        {
-          "name": "BrokerStatusBadge",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusBadge Svelte component.",
-          "props": "{ text }"
-        },
-        {
-          "name": "BrokerStatusList",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusList Svelte component.",
-          "props": "{ rows }"
-        },
-        {
-          "name": "BrokerStatusRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusRow Svelte component.",
-          "props": "{ name, status }"
-        },
-        {
-          "name": "CanvasListRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
-          "kit": false,
-          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
-          "props": "{ item, onSelect }"
-        },
-        {
-          "name": "CloseIconButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
-          "kit": false,
-          "purpose": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
-          "props": "{ label, variant = 'outlined', onclick }"
-        },
-        {
-          "name": "ConfirmAnswerButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
-          "kit": false,
-          "purpose": "Owns the ConfirmAnswerButton Svelte component.",
-          "props": "{ label }"
-        }
-      ]
-    },
-    "sheet": {
-      "path": "/home/harness/.local/state/harness/build-a4wjkh-VaultRequestReviewDialog/.cache/harness/part-tester/VaultRequestReviewDialog/run-d3et16/sheet.png"
-    }
   }
 }
