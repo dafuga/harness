@@ -1,0 +1,57 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-system-factory-clock",
+	"uid": "u_ntdlnwqc7j",
+	"kind": "workflow",
+	"title": "systemFactoryClock",
+	"responsibility": "The real clock for the runner: Date.now and the global setTimeout, abortable by a signal.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-line/systemFactoryClock.ts"],
+		"symbols": ["systemFactoryClock"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "systemFactoryClock",
+				"type": "FactoryClock"
+			}
+		],
+		"errors": [
+			{
+				"name": "AbortSignal.reason",
+				"type": "thrown",
+				"description": "sleep rejects with the signal's reason when it is aborted."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/systemFactoryClock.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/systemFactoryClock.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

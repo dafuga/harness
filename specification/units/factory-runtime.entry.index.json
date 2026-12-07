@@ -19,6 +19,30 @@
 			"PLACEMENT_PATTERN",
 			"factorySpecSchema",
 			"factoryStepSchema",
+			"FactoryLineRunner",
+			"openFactoryStepGuard",
+			"MemoryFactoryReceiptStore",
+			"FactoryLineError",
+			"systemFactoryClock",
+			"FactoryBranchStatus",
+			"FactoryBranchView",
+			"FactoryClock",
+			"FactoryDataBag",
+			"FactoryExitCheck",
+			"FactoryGuardDecision",
+			"FactoryGuardRequest",
+			"FactoryLineRunnerOptions",
+			"FactoryReceiptResult",
+			"FactoryReceiptStore",
+			"FactoryRunHandle",
+			"FactoryRunRequest",
+			"FactoryRunResult",
+			"FactoryRunStatus",
+			"FactoryRunStepReceipt",
+			"FactoryStepContext",
+			"FactoryStepGuard",
+			"FactoryStepImplementation",
+			"FactoryStepOutcome",
 			"FactoryAiConfig",
 			"FactoryAiEffort",
 			"FactoryAiSpendCap",
@@ -90,6 +114,26 @@
 		},
 		{
 			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-error",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-memory-factory-receipt-store",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-system-factory-clock",
 			"via": "reexport",
 			"origin": "derived"
 		}

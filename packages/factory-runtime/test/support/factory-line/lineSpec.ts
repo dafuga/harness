@@ -3,8 +3,7 @@ import type {
 	FactorySpec,
 	FactoryStep
 } from '../../../src/validators/factory-spec/FactorySpec.types';
-
-export type LineStepInput = Partial<FactoryStep> & { id: string };
+import type { LineStepInput } from './lineSpec.types';
 
 /** A minimal valid factory around the given steps, for runner tests. */
 export function lineSpec(
@@ -39,7 +38,11 @@ export function lineSpec(
 	};
 }
 
-export function aiStep(id: string, timeoutMs: number, extra: LineStepInput = { id }): LineStepInput {
+export function aiStep(
+	id: string,
+	timeoutMs: number,
+	extra: LineStepInput = { id }
+): LineStepInput {
 	return {
 		...extra,
 		id,
@@ -68,7 +71,8 @@ export function deferred<T = void>() {
 	return { promise, resolve, reject };
 }
 
-/** Lets pending microtasks and zero-delay timers run under fake timers. */
-export async function flush(times = 5): Promise<void> {
-	for (let i = 0; i < times; i += 1) await Promise.resolve();
+/** Drains every pending microtask by waiting one real macrotask; the runner itself does no I/O. */
+export async function flush(times = 1): Promise<void> {
+	for (let i = 0; i < times; i += 1)
+		await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
 }

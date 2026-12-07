@@ -1,3 +1,4 @@
+// @harness-uid u_rqeozlznyx
 import type { FactorySpec, FactoryStep } from '../../validators/factory-spec/FactorySpec.types';
 
 /** Named values a step reads (its declared `inputs`) and writes (its declared `outputs`). */

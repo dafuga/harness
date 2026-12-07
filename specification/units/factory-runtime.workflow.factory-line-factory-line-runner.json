@@ -1,0 +1,171 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-factory-line-runner",
+	"uid": "u_rqeozlznyx",
+	"kind": "workflow",
+	"title": "FactoryLineRunner",
+	"responsibility": "Runs a validated factory.json line in-process for an app or the Harness CLI: order, fan-out and join, retries, fix loops, timeouts, events, failure policy, spend reservations and per-step receipts that let a stopped run resume. Every attempt passes one guard hook (open until #1254).",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+			"packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.types.ts"
+		],
+		"symbols": [
+			"openFactoryStepGuard",
+			"FactoryLineRunner",
+			"FactoryLineRunner.constructor",
+			"FactoryLineRunner.start",
+			"FactoryDataBag",
+			"FactoryBranchStatus",
+			"FactoryBranchView",
+			"FactoryClock",
+			"FactoryGuardRequest",
+			"FactoryGuardDecision",
+			"FactoryStepGuard",
+			"FactoryStepContext",
+			"FactoryStepOutcome",
+			"FactoryStepImplementation",
+			"FactoryExitCheck",
+			"FactoryReceiptResult",
+			"FactoryRunStepReceipt",
+			"FactoryReceiptStore",
+			"FactoryLineRunnerOptions",
+			"FactoryRunRequest",
+			"FactoryRunStatus",
+			"FactoryRunResult",
+			"FactoryRunHandle"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "FactoryLineRunner.constructor.options",
+				"type": "FactoryLineRunnerOptions",
+				"required": true
+			},
+			{
+				"name": "FactoryLineRunner.start.request",
+				"type": "FactoryRunRequest",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "openFactoryStepGuard",
+				"type": "FactoryStepGuard"
+			},
+			{
+				"name": "FactoryLineRunner.start",
+				"type": "FactoryRunHandle"
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "FactoryLineRunner.start",
+				"inputs": [
+					{
+						"name": "FactoryLineRunner.start.request",
+						"type": "FactoryRunRequest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryLineRunner.start",
+						"type": "FactoryRunHandle"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "FactoryLineRunner.constructor",
+				"inputs": [
+					{
+						"name": "FactoryLineRunner.constructor.options",
+						"type": "FactoryLineRunnerOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryLineRunner.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-event-bus",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-plan",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-run-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-scheduler",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-spend-ledger",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-memory-factory-receipt-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-system-factory-clock",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
