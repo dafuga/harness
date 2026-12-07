@@ -3921,7 +3921,7 @@
         "image": "layout-2.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-        "test": "packages/hub/test/components/shared-primitives/page-header.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/page-header.hub-work-dialog.test.ts",
         "task": "build-d3122y97tw-page-header",
         "uses": [],
         "reused": false,
@@ -3947,11 +3947,46 @@
             "minutes": 0.41084971098333334
           }
         ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubWorkDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): layout-2.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on the top, as the design crop draws it; seen: no border line",
+        "module": "hub.component.shared-primitives-page-header",
+        "registered": "d44b6419710ed9dd9478f2d3af4ffe27aeca4b39",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/page-header.deploy-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.filter-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.game-settings-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-account-menu-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-agents-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-computer-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-confirm-answer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-members-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-new-project-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-notification-settings-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-other-answer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plan-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plans-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plans-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-reminders-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-view-spec-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.model-picker-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.phone-connection-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.private-takeover-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.thread-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.tracker-inbox-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-add-login-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-backup-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-import-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-request-review-dialog.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/page-header.hub-work-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "Dialog frame",
