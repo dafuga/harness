@@ -5,17 +5,16 @@
 	export const example = { label: 'Task', value: 'Rotate OpenAI key' };
 	export const examples = {
 		VaultSettingsPage: { label: 'Studio Mac', value: 'Active now', variant: 'identity' },
-		NewDeviceCodePage: {
-			label: 'This device',
-			value: 'harbor-mbp-2 (MacBook Pro, macOS)',
-			variant: 'inline'
-		}
+		VaultImportDialog: { label: 'Source', value: 'Grok Bot', variant: 'list-row' as const }
 	};
 </script>
 
 <script lang="ts">
-	let { label, value, variant }: { label: string; value: string; variant?: 'identity' | 'inline' } =
-		$props();
+	let {
+		label,
+		value,
+		variant
+	}: { label: string; value: string; variant?: 'identity' | 'list-row' } = $props();
 </script>
 
 <hx-div data-harness-component="label-value-pair" class="lvp" data-variant={variant}>
@@ -82,30 +81,37 @@
 		font-weight: var(--hx-style-weight-regular);
 	}
 
-	/* Inline variant: label and value share one 13px line, 7px apart, the value semibold. */
-	.lvp[data-variant='inline'] {
+	/* List row variant: label left, value right, one line in a 469x42 card row with a hairline below. */
+	.lvp[data-variant='list-row'] {
 		display: flex;
-		align-items: baseline;
-		gap: var(--hx-space-7);
-		width: max-content;
+		align-items: center;
+		justify-content: space-between;
+		box-sizing: border-box;
+		width: 469px;
+		height: 42px;
+		padding: var(--hx-space-12) var(--hx-space-16);
+		border-radius: 0;
+		background: var(--hx-color-surface-card);
+		border-bottom: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
 	}
 
-	.lvp[data-variant='inline'] .lvp-label,
-	.lvp[data-variant='inline'] .lvp-value {
+	/* line-height normal, not the 1.5 leading token: 12 + 17 + 12 + 1 gives the 42px row. */
+	.lvp[data-variant='list-row'] .lvp-label,
+	.lvp[data-variant='list-row'] .lvp-value {
 		height: auto;
 		margin-top: 0;
+		font-size: var(--hx-type-size-sm);
 		letter-spacing: normal;
-		font-size: var(--hx-type-size-compact);
-		line-height: var(--hx-style-leading-snug);
+		line-height: normal;
 	}
 
-	.lvp[data-variant='inline'] .lvp-label {
+	.lvp[data-variant='list-row'] .lvp-label {
 		color: var(--hx-color-text-muted);
 		font-weight: var(--hx-style-weight-regular);
 	}
 
-	.lvp[data-variant='inline'] .lvp-value {
-		color: var(--hx-color-chip-grey-text);
+	.lvp[data-variant='list-row'] .lvp-value {
+		color: var(--hx-color-text-dialog);
 		font-weight: var(--hx-style-weight-semibold);
 	}
 </style>
