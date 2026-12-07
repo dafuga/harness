@@ -1,0 +1,126 @@
+import type { FactorySpec, FactoryStep } from '../../validators/factory-spec/FactorySpec.types';
+
+/** Named values a step reads (its declared `inputs`) and writes (its declared `outputs`). */
+export type FactoryDataBag = Record<string, unknown>;
+
+export type FactoryBranchStatus = 'passed' | 'failed' | 'cancelled';
+
+/** One finished upstream branch as the join (or any dependent) sees it. */
+export interface FactoryBranchView {
+	key: string;
+	stepId: string;
+	index?: number;
+	status: FactoryBranchStatus;
+	output: FactoryDataBag;
+	error?: string;
+}
+
+/** The clock every wait, timeout and receipt time goes through, so tests can fake it. */
+export interface FactoryClock {
+	now(): number;
+	sleep(ms: number, signal?: AbortSignal): Promise<void>;
+}
+
+export interface FactoryGuardRequest {
+	factory: string;
+	step: FactoryStep;
+	branchKey: string;
+	attempt: number;
+}
+
+/** What the guard (#1254) answers before a step runs. Outside adapters are only handed out here. */
+export type FactoryGuardDecision =
+	| { allowed: true; actions: Record<string, unknown> }
+	| { allowed: false; reason: string };
+
+/** The one hook every step attempt passes through. */
+export interface FactoryStepGuard {
+	enter(request: FactoryGuardRequest): FactoryGuardDecision | Promise<FactoryGuardDecision>;
+}
+
+export interface FactoryStepContext {
+	runId: string;
+	step: FactoryStep;
+	branchKey: string;
+	inputs: FactoryDataBag;
+	item?: unknown;
+	branchIndex?: number;
+	branches: FactoryBranchView[];
+	attempt: number;
+	round: number;
+	feedback?: string;
+	signal: AbortSignal;
+	actions: Record<string, unknown>;
+	waitForEvent(name: string): Promise<unknown>;
+}
+
+/** What a step implementation gives back: its declared outputs and what it spent. */
+export interface FactoryStepOutcome {
+	output?: FactoryDataBag;
+	costUsd?: number;
+}
+
+export type FactoryStepImplementation = (
+	context: FactoryStepContext
+) => FactoryStepOutcome | void | Promise<FactoryStepOutcome | void>;
+
+/** A named exit check for a fix loop: true accepts the output, a string is the feedback for the next round. */
+export type FactoryExitCheck = (output: FactoryDataBag) => true | string | Promise<true | string>;
+
+export type FactoryReceiptResult = 'passed' | 'failed' | 'cancelled';
+
+/** The durable record of one step branch; a resumed run reuses passed receipts with the same inputs hash. */
+export interface FactoryRunStepReceipt {
+	runId: string;
+	factory: string;
+	key: string;
+	stepId: string;
+	index?: number;
+	inputsHash: string;
+	output: FactoryDataBag;
+	costUsd: number;
+	attempts: number;
+	startedAt: number;
+	finishedAt: number;
+	durationMs: number;
+	result: FactoryReceiptResult;
+	error?: string;
+}
+
+export interface FactoryReceiptStore {
+	read(runId: string): Promise<FactoryRunStepReceipt[]>;
+	write(receipt: FactoryRunStepReceipt): Promise<void>;
+}
+
+export interface FactoryLineRunnerOptions {
+	spec: FactorySpec;
+	steps: Record<string, FactoryStepImplementation>;
+	receipts?: FactoryReceiptStore;
+	guard?: FactoryStepGuard;
+	clock?: FactoryClock;
+	checks?: Record<string, FactoryExitCheck>;
+	stepTimeoutMs?: Record<string, number>;
+}
+
+export interface FactoryRunRequest {
+	runId: string;
+	inputs?: FactoryDataBag;
+}
+
+export type FactoryRunStatus = 'passed' | 'failed' | 'cancelled';
+
+export interface FactoryRunResult {
+	runId: string;
+	status: FactoryRunStatus;
+	data: FactoryDataBag;
+	receipts: FactoryRunStepReceipt[];
+	spentUsd: number;
+	error?: string;
+}
+
+export interface FactoryRunHandle {
+	runId: string;
+	result: Promise<FactoryRunResult>;
+	deliver(event: string, payload?: unknown): void;
+	cancel(reason?: string): void;
+}
