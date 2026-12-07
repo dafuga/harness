@@ -61,6 +61,7 @@
 	import PageHeaderThread from './PageHeader.Thread.svelte';
 	import PageHeaderDeploy from './PageHeader.Deploy.svelte';
 	import PageHeaderModelPicker from './PageHeader.ModelPicker.svelte';
+	import PageHeaderVaultBackup from './PageHeaderVaultBackup.svelte';
 
 	type StripItem = {
 		text: string;
@@ -205,6 +206,8 @@
 			<PageHeaderFilter {actions} {closeLabel} />
 		{:else if variant === 'thread-page'}
 			<PageHeaderThread {actions} {closeLabel} {onClose} />
+		{:else if variant === 'vault-backup-dialog'}
+			<PageHeaderVaultBackup {actions} {closeLabel} {onClose} />
 		{:else if actions}
 			<hx-div class="page-header-actions">
 				{@render actions()}

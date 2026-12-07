@@ -29,6 +29,7 @@ import { TrackerInboxDetailDialog } from './PageHeader.examples/TrackerInboxDeta
 import { ThreadPage } from './PageHeader.examples/ThreadPage';
 import { DeployDialog } from './PageHeader.examples/DeployDialog';
 import { ModelPickerDialog } from './PageHeader.examples/ModelPickerDialog';
+import { VaultBackupDialog } from './PageHeader.examples/VaultBackupDialog';
 import { exampleActions } from './PageHeader.examples/actions';
 
 export const example = {
@@ -68,5 +69,6 @@ export const examples = {
 	TrackerInboxDetailDialog,
 	ThreadPage,
 	DeployDialog,
-	ModelPickerDialog
+	ModelPickerDialog,
+	VaultBackupDialog
 } satisfies Record<string, PageHeaderProps>;
