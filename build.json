@@ -4129,6 +4129,15 @@
             "way": "write",
             "step": "haiku-write-2",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 338982b6b8f22fc62aecf62136f010e10d7b56304425c30f45cc7c8bf1a4b106: shared-3.png expected the content (text and icons) 164x19 px at 14,6 from its top left corner, as in the design crop; seen 161x12 px at 14,9 from its top left corner (+1 more)",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 1.657000044360757e-7
           }
         ],
         "module": "hub.component.shared-primitives-segmented-control",
