@@ -4195,6 +4195,16 @@
             "result": "fail",
             "cause": "infra",
             "minutes": 18.395949035866668
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "costUsd": 0,
+            "turns": 1,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 20.225320206433338
           }
         ],
         "module": "hub.component.shared-primitives-action-button",
