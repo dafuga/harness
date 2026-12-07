@@ -40,7 +40,7 @@ function formatResourceNotice(reason?: string): string {
 	return detail ? `${queuedResourceNotice} (${detail})` : queuedResourceNotice;
 }
 
-/** Aborts as a timeout once resource admission starts it, so queue waits never burn the part limit. */
+/** Aborts as a timeout counting admitted time only: no queue wait, first or later, burns the limit. */
 export function partLimit(
 	limitMs: number = partLimitMinutes * 60_000,
 	onQueuedNotice?: (message: string) => void,
@@ -49,10 +49,9 @@ export function partLimit(
 	const limit = new AbortController();
 	const reason = `stopped at the ${partLimitMinutes} min part limit`;
 	const stop = () => limit.abort(new DOMException(reason, 'TimeoutError'));
-	let admitted = false;
-	let noticed = false;
-	let waitReason: string | undefined;
-	let lastNotice: string | undefined;
+	let [admitted, noticed] = [false, false];
+	let [waitReason, lastNotice]: (string | undefined)[] = [];
+	let [leftMs, since] = [limitMs, undefined as number | undefined];
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const emitNotice = () => {
 		if (admitted || !onQueuedNotice) return;
@@ -67,7 +66,13 @@ export function partLimit(
 				emitNotice();
 			}, queuedNoticeMs)
 		: undefined;
+	const hold = () => {
+		if (!timer || since === undefined) return;
+		clearTimeout(timer);
+		[leftMs, since, timer] = [Math.max(0, leftMs - (Date.now() - since)), undefined, undefined];
+	};
 	const waiting = (nextReason: string) => {
+		hold();
 		const trimmed = nextReason.trim();
 		if (!trimmed) return;
 		waitReason = trimmed;
@@ -76,7 +81,8 @@ export function partLimit(
 	const start = () => {
 		admitted = true;
 		clearTimeout(noticeTimer);
-		if (!timer && !limit.signal.aborted) timer = setTimeout(stop, limitMs);
+		if (timer || limit.signal.aborted) return;
+		[since, timer] = [Date.now(), setTimeout(stop, leftMs)];
 	};
 	const clear = () => {
 		clearTimeout(noticeTimer);
