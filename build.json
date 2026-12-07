@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 0.29472698999999997,
   "inventoryMinutes": 0.10371180243333333,
-  "status": "build-blocked",
+  "status": "queued-task",
   "taskBuild": {
     "plan": "output/build-plans/HubMembersPage/run-avFRyY",
     "target": "packages/hub/src/routes/projects/[projectId]/members/+page.svelte",
@@ -373,6 +373,19 @@
             "costUsd": 0,
             "turns": 1,
             "cause": "code"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 26.301315977,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -383,7 +396,10 @@
           "branch": "build/integration-4dec",
           "commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c",
           "state": "differs"
-        }
+        },
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Icon tile",
