@@ -1,11 +1,26 @@
+import { execFileSync } from 'node:child_process';
 import { defineConfig } from '@playwright/test';
 
+/** A loopback port that was free a moment ago, found without waiting on the event loop. */
+function freePort(): number {
+	const script =
+		"const net=require('node:net');const s=net.createServer();" +
+		"s.listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})";
+	return Number(execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' }).trim());
+}
+
 /**
- * A browser run starts its own preview on a port no development server uses, and never takes a
- * server that is already there. HARNESS_HUB_TEST_PORT names another free port.
+ * Every browser run starts its own preview on a free loopback port, apart from development, and
+ * never takes a server that is already there. HARNESS_HUB_TEST_PORT names a specific port;
+ * otherwise the first process chooses a free port and shares it through the environment.
  */
 function previewPort(): number {
-	const named = process.env.HARNESS_HUB_TEST_PORT ?? '5795';
+	const named = process.env.HARNESS_HUB_TEST_PORT;
+	if (named === undefined) {
+		const port = freePort();
+		process.env.HARNESS_HUB_TEST_PORT = String(port);
+		return port;
+	}
 	const port = /^\d+$/.test(named) ? Number(named) : NaN;
 	if (port >= 1024 && port <= 65535) return port;
 	throw new Error(`HARNESS_HUB_TEST_PORT must be a port from 1024 to 65535, not "${named}".`);
