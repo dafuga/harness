@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "page": "ProjectGatePage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "ProjectGatePage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Logo and lock heading",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Unlock explanation",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "PrivateBrowsersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c"
+    },
+    {
+      "part": "Logo mark",
+      "component": "PageHeaderMark",
+      "target": "packages/hub/src/components/shared-primitives/PageHeaderMark.svelte",
+      "owner": "build/integration-4dec",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0b4887d5c69340f5dde95cd182d9c04df2f2c8cb"
+    },
+    {
+      "part": "Sign-in button component",
+      "component": "SignInButtonComponent",
+      "target": "packages/hub/src/components/shared-primitives/SignInButtonComponent.svelte",
+      "owner": "ProjectGatePage",
+      "mark": "new-shared"
+    }
+  ]
+}

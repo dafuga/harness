@@ -1,0 +1,142 @@
+[
+  {
+    "name": "HubLinkedComputerDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Full frame shows the entire primary page: sidebar nav, 'Linked computers' header and chip, action buttons, Computers card and Hub connected status, with the Studio Mac dialog over the dimmed page. Nothing is cut at any edge and no outside content appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9c9aebc257144ad5635355c86075a78bd6a64b24bbf330fd78ee8e9068309cc5",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "0dc5c50a3bdda5606b57635f26afc716d61337377d170117be298aec8fee1efc"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e116"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e116.",
+    "sha256": "8ba4899207fd6e8cfd5c561d73723cb8635eb963fa955df918ed757b82cc23a5"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e117"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e117.",
+    "sha256": "a4ed9234be6fb46f28c13453b4152f9c2fc8904457fa48d566f7639fea41c638"
+  },
+  {
+    "name": "Phone tab bar",
+    "image": "layout-3.png",
+    "elementIds": [
+      "e78"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e78.",
+    "sha256": "099a4e394eba8d676a295aa22875bc8edfb5e800a3a2843239ca317f78e561ba"
+  },
+  {
+    "name": "DetailsList",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e129"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full stacked list of all five detail lines (Status, Trust, Sign-in region, Last seen, Linked) with no other content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d31628b1881f8d741c33b810447fa616ceb56a70643ee7d5586de0ec00401019",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "DetailRow",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e130"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one intact row: the Status label in the label column and the Online pill in the value column, fully visible, with no other row's text beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "64e00aa22e1138d8b230a4dfa656d4a09239fbb871538a0fc84e910f5db4bc84",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "StatusBadge",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e133"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole Online pill at 4x, including its rounded outline and green dot, with nothing else in the crop.",
+    "model": "claude-haiku-5-5",
+    "sha256": "0094c30477166271130913731cbe2b65b88b0e3260c9272905cc3fb9594b73b4",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "ActionButton",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e153"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete Unlink computer button at 3x, including the link icon, text and rounded border on all four sides.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2202c61ff49c72f5f784824ea1ed85ff70cac107771d7e1d89f610301a619b43",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "HubLinkedComputerDialog button",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e125"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Cut by code from one design element to split HubLinkedComputerDialog; whole and not blank.",
+    "model": "code",
+    "sha256": "acb794b70dde73947d0c166009666b2a48ee4b983020dbec2fe205bf2c5114bf",
+    "priorFailures": [],
+    "retries": []
+  }
+]
