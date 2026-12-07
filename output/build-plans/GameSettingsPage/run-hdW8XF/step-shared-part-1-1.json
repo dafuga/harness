@@ -1,0 +1,68 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Page header (PageHeader, page-header), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"GameSettingsPage\",\"Sidebar\",\"Page header\",\"Phone tab bar\",\"Game settings section\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AddressField\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MemberListRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageHeaderVaultBackup\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nAlready listed shared components (reuse exact name to add usedBy, or skip): [\"CardFrame\",\"SectionHeading\",\"MenuLinkRow\",\"LabelValuePair\",\"StatusBadge\",\"TextButton\"]\nRegion 2/3 (li):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne61|e1|main||||1208x904\ne70|e61|div||||1208x776\ne71|e70|div||||1144x568\ne72|e71|section||||520x568\ne76|e72|ul||||520x512\ne93|e76|li||||520x64\ne94|e93|button||||520x64\ne95|e94|span|||Sound effects|96x24\ne96|e94|span||||40x32\ne97|e96|span|||On|40x32\ne98|e76|li||||520x64\ne99|e98|button||||520x64\ne100|e99|span|||Hints|40x24\ne101|e99|span||||40x32\ne102|e101|span|||Off|40x32\ne103|e76|li||||520x64\ne104|e103|button||||520x64\ne105|e104|span|||Move confirmation|128x24\ne106|e104|span||||40x32\ne107|e106|span|||Off|40x32\ne108|e76|li||||520x64\ne109|e108|button||||520x64\ne110|e109|span|||Turn alerts|80x24\ne111|e109|span||||40x32\ne112|e111|span|||On|40x32\ne113|e76|li||||520x64\ne114|e113|button||||520x64\ne115|e114|span|||Spectators|80x24\ne116|e114|span||||64x32\ne117|e116|span|||Friends|64x32",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.011447800000000001,
+    "minutes": 1.6267695305499985,
+    "queuedMinutes": 0.00010496109999949112,
+    "usage": {
+      "input_tokens": 2868,
+      "output_tokens": 22322,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "CardFrame",
+        "description": "Card-style container that frames the game settings list inside the Game settings section.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "library": "CardFrame"
+      },
+      {
+        "name": "MenuLinkList",
+        "description": "List container that stacks the game settings rows vertically, one row per setting.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "library": "MenuLinkList"
+      },
+      {
+        "name": "MenuLinkRow",
+        "description": "Full-width button row for one game setting, with the setting name on the left and its current value on the right. Repeated for Sound effects, Hints, Move confirmation, Turn alerts, and Spectators.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "library": "MenuLinkRow"
+      },
+      {
+        "name": "LabelValuePair",
+        "description": "Setting name shown as a label with its current value beside it inside each settings row, such as Sound effects with On or Spectators with Friends.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "library": "LabelValuePair"
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section or a list/collection container part (such as a list, grid, stack, rows or menu): a list/collection part must show its container with its repeated children, so a single child card or row is clipped. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"MenuLinkList\",\"description\":\"List container that stacks the game settings rows vertically, one row per setting.\",\"contains\":[\"span: Difficulty\",\"span: Standard\",\"span: Recommended\",\"span: Turn timer\",\"span: 30 seconds\",\"span: Board theme\",\"span: Birch\",\"span: Sound effects\",\"span: On\",\"span: Hints\",\"span: Off\",\"span: Move confirmation\",\"span: Turn alerts\",\"span: Spectators\"],\"holdsWhole\":[\"ul\"]},{\"name\":\"LabeledFormRow\",\"description\":\"Form row with the 'Time per move' label stacked above its control, spanning the card's content width.\",\"contains\":[\"span: Time per move\",\"span: 30 seconds\",\"svg\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "8edf4504a52e9c2dca88eca36c7c37db9317152cadf90241177e7950758139c6",
+      "5790960aed20fcfcf5465a35e5f1e6ba4bc54d09ade178f245c4772224a3c654"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-8",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0021774999999999997,
+    "minutes": 0.3318206507000063,
+    "queuedMinutes": 0.0000630097333341837,
+    "usage": {
+      "input_tokens": 2745,
+      "output_tokens": 3806,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "MenuLinkList",
+        "problem": "none",
+        "reason": "Shows the whole settings list: the top edge, all eight rows from Difficulty down to Spectators with their values, and the bottom edge with rounded corners. No heading or other content sits beside it."
+      },
+      {
+        "name": "LabeledFormRow",
+        "problem": "none",
+        "reason": "Shows the full form row: the 'Time per move' label stacked above the bordered dropdown with '30 seconds' and its chevron icon. All four control edges are visible and nothing sits beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

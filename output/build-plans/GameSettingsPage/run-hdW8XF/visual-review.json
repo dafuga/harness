@@ -1,0 +1,193 @@
+[
+  {
+    "name": "GameSettingsPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full page is shown: sidebar with the Harness Hub logo and all eight nav items (Settings active), the Game settings heading with the unsaved-change chip, Save and Discard buttons, the Atlas list of 8 settings, the Turn timer detail panel, and the sync footer. Nothing is cut off and no neighbouring part is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "98868b167722a3a4dec045d3883c94ca66b5ee060398dde409744d8b592733f7",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "b68b243727f3942ab1eaa66e35636c114353a9f6aa69c0f36c55d5cfbc1eddbf"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e62"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e62.",
+    "sha256": "1e0792212bf5f28b0587a38dea1ac86c7e87e384b3278bee61c10dd8ebb90724"
+  },
+  {
+    "name": "Phone tab bar",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e60"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e60.",
+    "sha256": "b373b2db2e6f732d73de8fe9a6030954e98774009b179c02658c6a75902562b8"
+  },
+  {
+    "name": "Game settings section",
+    "image": "main-0.png",
+    "elementIds": [
+      "e72"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "Shows the whole Atlas settings card: the heading, the '8 settings' count, and all eight rows from Difficulty to Spectators. The card's top, bottom and side edges are visible, and no neighbouring content appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "85e302c0127c0ccda2d78ea857f14e9692c6be9fa6c3cc595f1283ef98c27843",
+    "priorFailures": [
+      "clipped: Shows the Atlas header and only the first three setting rows of a section sized 520x568; five more setting rows that belong to this section lie beyond the crop, so it is cut short."
+    ],
+    "retries": []
+  },
+  {
+    "name": "SectionHeading",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e73"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the 'Atlas' heading and the '8 settings' count inside the full heading row, with nothing else beside them.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a5238ea6be0d1f035fb92de600fb9a42993682ae19ade8a1de56bec14648fd65",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "MenuLinkRow",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e77",
+      "e78"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full-width row shows the Difficulty name with its Standard value and Recommended badge, all inside the row, with both ends visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c95044f541e89be73f3147d3457266ff7b2c997ba2c22c938282a3aeb499745f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "LabelValuePair",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e85",
+      "e86"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the 'Turn timer' name on the left and the '30 seconds' value pill on the right, both whole, with no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b481058ea825cdce6fc2cc68bd9ee86f82a716060b891c9ce539fe6d28861c96",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "StatusBadge",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e82"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole 'Recommended' pill is visible at 5x with both rounded ends intact and only a small empty margin around it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4c6935a4d56fce6bac955af8dc95a8be5ae479b89e59c6ec433e50b51450cea4",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "TextButton",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e68"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full 'Save changes' button is visible with rounded corners intact; one intact instance satisfies this single-button part.",
+    "model": "claude-haiku-5-5",
+    "sha256": "beead0b050aa2e97242cb1ae4ca8347bd698650b218b072f269c612ae486cfa7",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "MenuLinkList",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e76"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole settings list: the top edge, all eight rows from Difficulty down to Spectators with their values, and the bottom edge with rounded corners. No heading or other content sits beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "91aac6bdf09935001da2c93633dee75b786270d9f01b33e04d8e0e4720b31ef4",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "LabeledFormRow",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e121"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full form row: the 'Time per move' label stacked above the bordered dropdown with '30 seconds' and its chevron icon. All four control edges are visible and nothing sits beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "cf6d83f1527f112ef93a4559685a2f8dbac960d5b9c5930f257c452e2f49265f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "SelectFieldButton",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e123"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole select button, with its rounded border visible on all sides, the '30 seconds' value, and the trailing chevron. No other content appears beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "abd6cc575500cd797aa687997b4e43eeba6355f1bb5d54eb13a1e8bdb86d340b",
+    "priorFailures": [],
+    "retries": []
+  }
+]

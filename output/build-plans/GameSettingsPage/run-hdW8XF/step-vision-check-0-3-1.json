@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section or a list/collection container part (such as a list, grid, stack, rows or menu): a list/collection part must show its container with its repeated children, so a single child card or row is clipped. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"SectionHeading\",\"description\":\"Group heading row showing the 'Atlas' title and the '8 settings' count.\",\"contains\":[\"h2: Atlas\",\"span: 8 settings\"],\"holdsWhole\":[\"div\"]},{\"name\":\"MenuLinkRow\",\"description\":\"Repeated full-width settings row, about 64px tall, showing one game setting's name and its current value. Visible in this slice: Difficulty, Turn timer, Board theme.\",\"contains\":[\"span: Difficulty\",\"span: Standard\",\"span: Recommended\"],\"holdsWhole\":[\"li\",\"button\"]},{\"name\":\"LabelValuePair\",\"description\":\"Setting name on the left and its current value on the right inside each settings row, for example Turn timer and 30 seconds.\",\"contains\":[\"span: Turn timer\",\"span: 30 seconds\"],\"holdsWhole\":[\"span\",\"span\"]},{\"name\":\"StatusBadge\",\"description\":\"Small 'Recommended' tag shown beside the Difficulty value 'Standard'.\",\"contains\":[\"span: Recommended\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"TextButton\",\"description\":\"Text action buttons 'Save changes' and 'Discard changes' in the top action bar.\",\"contains\":[\"button: Save changes\"],\"holdsWhole\":[\"button\"],\"enlarged\":3}]",
+    "images": [
+      "51cc0a88620473b9e566080c3f473dbeabaffa00daad8d6f7a10929da00f5286",
+      "187b2c71ab23d36e10f907092ff58af319781d0337998fed3c31b0a1a2fdc90d",
+      "4ecf6448a904f106a3b1fefaa0c0401d3d9df131da7c6d3cc5899d21d5a97a5f",
+      "b4fd385bc148f78426211ab8c7c09b96e9281a6a0e7c71594e02b484e2eeeae8",
+      "8897b34c57b760a75f314b0dd2a404225011a3a790ac2c033eb4e6717be7d757"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-3",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0073391,
+    "minutes": 1.0795243034833344,
+    "queuedMinutes": 0.021005988883335765,
+    "usage": {
+      "input_tokens": 3001,
+      "output_tokens": 14078,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "SectionHeading",
+        "problem": "none",
+        "reason": "Shows the 'Atlas' heading and the '8 settings' count inside the full heading row, with nothing else beside them."
+      },
+      {
+        "name": "MenuLinkRow",
+        "problem": "none",
+        "reason": "The full-width row shows the Difficulty name with its Standard value and Recommended badge, all inside the row, with both ends visible."
+      },
+      {
+        "name": "LabelValuePair",
+        "problem": "none",
+        "reason": "Shows the 'Turn timer' name on the left and the '30 seconds' value pill on the right, both whole, with no other content."
+      },
+      {
+        "name": "StatusBadge",
+        "problem": "none",
+        "reason": "The whole 'Recommended' pill is visible at 5x with both rounded ends intact and only a small empty margin around it."
+      },
+      {
+        "name": "TextButton",
+        "problem": "none",
+        "reason": "The full 'Save changes' button is visible with rounded corners intact; one intact instance satisfies this single-button part."
+      }
+    ]
+  },
+  "validation": "passed"
+}

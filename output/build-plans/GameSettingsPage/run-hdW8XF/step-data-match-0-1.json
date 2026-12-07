@@ -1,0 +1,64 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"Game settings catalog\",\"description\":\"Defines the settings in the group: each setting's identifier, its allowed values, its recommended value, and the total number of settings in the group.\",\"usedBy\":[\"Game settings store\",\"Settings group section\",\"Setting value formatter\"]},{\"name\":\"Game settings API client\",\"description\":\"Loads the saved game settings and submits the draft values when a save is requested, returning the stored result or an error.\",\"usedBy\":[\"Game settings store\",\"Save and discard actions\"]},{\"name\":\"Game settings store\",\"description\":\"Holds the saved game settings and an editable draft copy, applies changes to individual setting values in the draft, and reports whether the draft differs from the saved values.\",\"usedBy\":[\"GameSettingsPage\",\"Settings group section\",\"Save and discard actions\"]}]\nExisting repo modules:\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account\n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persis\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native hand\n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collab\n- packages/hub/src/routes/api/push/subscription/+server.ts: Saves or removes the owner browser's push subscription.\n- packages/hub/src/routes/downloads/[asset]/+server.ts: Stream the single vetted Mac archive at /downloads/Harness-mac-arm64.zip from a dedicated \n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0020809,
+    "minutes": 0.26945749096666693,
+    "queuedMinutes": 0.00007655346666773161,
+    "usage": {
+      "input_tokens": 2504,
+      "output_tokens": 3661,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Game settings catalog",
+        "description": "Defines the settings in the group: each setting's identifier, its allowed values, its recommended value, and the total number of settings in the group.",
+        "usedBy": [
+          "Game settings store",
+          "Settings group section",
+          "Setting value formatter"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Game settings API client",
+        "description": "Loads the saved game settings and submits the draft values when a save is requested, returning the stored result or an error.",
+        "usedBy": [
+          "Game settings store",
+          "Save and discard actions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Game settings store",
+        "description": "Holds the saved game settings and an editable draft copy, applies changes to individual setting values in the draft, and reports whether the draft differs from the saved values.",
+        "usedBy": [
+          "GameSettingsPage",
+          "Settings group section",
+          "Save and discard actions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

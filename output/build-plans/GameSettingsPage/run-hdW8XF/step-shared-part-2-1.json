@@ -1,0 +1,68 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Page header (PageHeader, page-header), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"GameSettingsPage\",\"Sidebar\",\"Page header\",\"Phone tab bar\",\"Game settings section\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AddressField\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MemberListRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageHeaderVaultBackup\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nAlready listed shared components (reuse exact name to add usedBy, or skip): [\"CardFrame\",\"SectionHeading\",\"MenuLinkRow\",\"LabelValuePair\",\"StatusBadge\",\"TextButton\",\"MenuLinkList\"]\nRegion 3/3 (section):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne61|e1|main||||1208x904\ne70|e61|div||||1208x776\ne71|e70|div||||1144x568\ne118|e71|section||||600x568\ne119|e118|h2|||Turn timer|552x24\ne120|e118|p|||Sets how long each player has to make a move. When the clock runs out, the turn passes to the other player.|552x48\ne121|e118|div||||552x72\ne122|e121|span|||Time per move|552x24\ne123|e121|button|combobox|||552x48\ne124|e123|span|||30 seconds|552x48\ne125|e123|svg||||16x16\ne127|e118|p|||Applies to new games. Games in progress keep their current timer.|552x24\ne128|e118|p|||Last changed: not recorded|552x24\ne129|e70|p|||Synced to Studio Mac 12 min ago|1144x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-2",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0078848,
+    "minutes": 1.098840910416663,
+    "queuedMinutes": 0.00011352916666849827,
+    "usage": {
+      "input_tokens": 2733,
+      "output_tokens": 15223,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "CardFrame",
+        "description": "Card-style container enclosing the Turn timer setting group within the game settings section.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "library": "CardFrame"
+      },
+      {
+        "name": "SectionHeading",
+        "description": "Section heading reading 'Turn timer' that labels the timer setting group.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "library": "SectionHeading"
+      },
+      {
+        "name": "LabeledFormRow",
+        "description": "Form row with the 'Time per move' label stacked above its control, spanning the card's content width.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "library": "LabeledFormRow"
+      },
+      {
+        "name": "SelectFieldButton",
+        "description": "Select field button showing the current turn timer value '30 seconds' with a trailing chevron icon.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "library": "SelectFieldButton"
+      }
+    ]
+  },
+  "validation": "passed"
+}

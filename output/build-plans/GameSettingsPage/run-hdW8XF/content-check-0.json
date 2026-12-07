@@ -1,0 +1,25 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Game settings section",
+      "image": "main-0.png",
+      "elementIds": [
+        "e73",
+        "e77",
+        "e83",
+        "e88"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "clipped",
+      "reason": "Shows the Atlas header and only the first three setting rows of a section sized 520x568; five more setting rows that belong to this section lie beyond the crop, so it is cut short.",
+      "model": "claude-haiku-5-5",
+      "sha256": "804e150b22818828d57258f0bb3e2ca4149dd427dcc4b858739cae5a0a99a14f",
+      "priorFailures": [
+        "clipped: Shows the Atlas header and only the first three setting rows of a section sized 520x568; five more setting rows that belong to this section lie beyond the crop, so it is cut short."
+      ],
+      "retries": []
+    }
+  ]
+}

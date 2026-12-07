@@ -1,0 +1,87 @@
+{
+  "components": [
+    {
+      "name": "CardFrame",
+      "description": "Card-style container that holds the game settings group: the heading row and its list of setting rows.",
+      "usedBy": [
+        "Game settings section"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "SectionHeading",
+      "description": "Group heading row showing the 'Atlas' title and the '8 settings' count.",
+      "usedBy": [
+        "Game settings section"
+      ],
+      "decision": "reuse",
+      "library": "SectionHeading"
+    },
+    {
+      "name": "MenuLinkRow",
+      "description": "Repeated full-width settings row, about 64px tall, showing one game setting's name and its current value. Visible in this slice: Difficulty, Turn timer, Board theme.",
+      "usedBy": [
+        "Game settings section"
+      ],
+      "decision": "reuse",
+      "library": "MenuLinkRow"
+    },
+    {
+      "name": "LabelValuePair",
+      "description": "Setting name on the left and its current value on the right inside each settings row, for example Turn timer and 30 seconds.",
+      "usedBy": [
+        "MenuLinkRow",
+        "Game settings section"
+      ],
+      "decision": "reuse",
+      "library": "LabelValuePair"
+    },
+    {
+      "name": "StatusBadge",
+      "description": "Small 'Recommended' tag shown beside the Difficulty value 'Standard'.",
+      "usedBy": [
+        "MenuLinkRow"
+      ],
+      "decision": "adapt",
+      "library": "StatusBadge"
+    },
+    {
+      "name": "TextButton",
+      "description": "Text action buttons 'Save changes' and 'Discard changes' in the top action bar.",
+      "usedBy": [
+        "Page header"
+      ],
+      "decision": "reuse",
+      "library": "TextButton"
+    },
+    {
+      "name": "MenuLinkList",
+      "description": "List container that stacks the game settings rows vertically, one row per setting.",
+      "usedBy": [
+        "Game settings section"
+      ],
+      "decision": "reuse",
+      "library": "MenuLinkList"
+    },
+    {
+      "name": "LabeledFormRow",
+      "description": "Form row with the 'Time per move' label stacked above its control, spanning the card's content width.",
+      "usedBy": [
+        "Game settings section"
+      ],
+      "decision": "reuse",
+      "library": "LabeledFormRow"
+    },
+    {
+      "name": "SelectFieldButton",
+      "description": "Select field button showing the current turn timer value '30 seconds' with a trailing chevron icon.",
+      "usedBy": [
+        "Game settings section"
+      ],
+      "decision": "reuse",
+      "library": "SelectFieldButton"
+    }
+  ],
+  "notes": []
+}

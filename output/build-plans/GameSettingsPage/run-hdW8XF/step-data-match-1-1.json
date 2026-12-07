@@ -1,0 +1,60 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"Setting value formatter\",\"description\":\"Converts a stored setting value into the text shown for it, adding units where a setting needs them, and reports whether the value is the recommended choice.\",\"usedBy\":[\"Setting row\"]},{\"name\":\"Setting selection controller\",\"description\":\"Tracks which setting is currently active and updates that selection when a setting row is activated.\",\"usedBy\":[\"Setting row\",\"Settings group section\"]},{\"name\":\"Save and discard actions\",\"description\":\"Saves the draft through the API client and, on success, makes the saved values match the draft; discards the draft by resetting it to the saved values; and reports whether a save is in progress.\",\"usedBy\":[\"Save and discard toolbar\"]}]\nExisting repo modules:\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persis\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to\n- packages/hub/src/routes/api/push/subscription/+server.ts: Saves or removes the owner browser's push subscription.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot \n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collab\n- packages/hub/src/routes/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cook\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0051222,
+    "minutes": 0.7073950840166654,
+    "queuedMinutes": 0.00007447430000174791,
+    "usage": {
+      "input_tokens": 2442,
+      "output_tokens": 9756,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Setting value formatter",
+        "description": "Converts a stored setting value into the text shown for it, adding units where a setting needs them, and reports whether the value is the recommended choice.",
+        "usedBy": [
+          "Setting row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Setting selection controller",
+        "description": "Tracks which setting is currently active and updates that selection when a setting row is activated.",
+        "usedBy": [
+          "Setting row",
+          "Settings group section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Save and discard actions",
+        "description": "Saves the draft through the API client and, on success, makes the saved values match the draft; discards the draft by resetting it to the saved values; and reports whether a save is in progress.",
+        "usedBy": [
+          "Save and discard toolbar"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,39 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section or the part is a list/collection container: list the elements of that one instance only, never every place the part is drawn. For a shared list or collection part (such as a list, grid, stack, rows or menu container), select the container holding all its repeated children (or all the repeated children together so their bounding box covers the repeated set), never a single child item. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Game settings section\",\"description\":\"The settings section for one game, sized 520x568. Its header shows the heading Atlas and the count '8 settings'. Below it is a list of setting rows; the rows in this region are Difficulty (Standard, Recommended), Turn timer (30 seconds), and Board theme (Birch). Only 3 of the 8 settings appear here, so later regions continue this section and should reuse this exact name. Individual rows are shared components and are not described here.\",\"section\":true,\"priorIds\":[\"e73\",\"e77\",\"e83\",\"e88\"],\"failed\":[\"clipped: Shows the Atlas header and only the first three setting rows of a section sized 520x568; five more setting rows that belong to this section lie beyond the crop, so it is cut short.\"]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne61|e1|main||||1208x904\ne67|e61|div||||1208x56\ne68|e67|button|||Save changes|136x48\ne69|e67|button|||Discard changes|160x48\ne70|e61|div||||1208x776\ne71|e70|div||||1144x568\ne72|e71|section||||520x568\ne73|e72|div||||520x56\ne74|e73|h2|||Atlas|40x32\ne75|e73|span|||8 settings|64x24\ne76|e72|ul||||520x512\ne77|e76|li||||520x64\ne78|e77|button||||520x64\ne79|e78|span|||Difficulty|64x24\ne80|e78|span||||176x32\ne81|e80|span|||Standard|80x32\ne82|e80|span|||Recommended|96x24\ne83|e76|li||||520x64\ne84|e83|button||||520x64\ne85|e84|span|||Turn timer|72x24\ne86|e84|span||||96x32\ne87|e86|span|||30 seconds|96x32\ne88|e76|li||||520x64\ne89|e88|button||||520x64\ne90|e89|span|||Board theme|88x24\ne91|e89|span||||56x32\ne92|e91|span|||Birch|56x32\ne93|e76|li||||520x64\ne94|e93|button||||520x64\ne95|e94|span|||Sound effects|96x24\ne96|e94|span||||40x32\ne97|e96|span|||On|40x32\ne98|e76|li||||520x64\ne99|e98|button||||520x64\ne100|e99|span|||Hints|40x24\ne101|e99|span||||40x32\ne102|e101|span|||Off|40x32\ne103|e76|li||||520x64\ne104|e103|button||||520x64\ne105|e104|span|||Move confirmation|128x24\ne106|e104|span||||40x32\ne107|e106|span|||Off|40x32\ne108|e76|li||||520x64\ne109|e108|button||||520x64\ne110|e109|span|||Turn alerts|80x24\ne111|e109|span||||40x32\ne112|e111|span|||On|40x32\ne113|e76|li||||520x64\ne114|e113|button||||520x64\ne115|e114|span|||Spectators|80x24\ne116|e114|span||||64x32\ne117|e116|span|||Friends|64x32\ne118|e71|section||||600x568\ne119|e118|h2|||Turn timer|552x24\ne120|e118|p|||Sets how long each player has to make a move. When the clock runs out, the turn passes to the other player.|552x48\ne121|e118|div||||552x72\ne122|e121|span|||Time per move|552x24\ne123|e121|button|combobox|||552x48\ne124|e123|span|||30 seconds|552x48\ne125|e123|svg||||16x16\ne127|e118|p|||Applies to new games. Games in progress keep their current timer.|552x24\ne128|e118|p|||Last changed: not recorded|552x24\ne129|e70|p|||Synced to Studio Mac 12 min ago|1144x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0023053,
+    "minutes": 0.3436136659833292,
+    "queuedMinutes": 0.00006397640000407894,
+    "usage": {
+      "input_tokens": 3183,
+      "output_tokens": 3974,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Game settings section",
+        "ids": [
+          "e72"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,1720 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "GameSettingsPage",
+    "designRevision": "ceb2e9c0e00ed589dcaebe5d297daa658fa10152",
+    "approvalItem": "kjqdhzc61v",
+    "imageFolder": "output/build-plans/GameSettingsPage/run-hdW8XF",
+    "pictures": [
+      {
+        "name": "GameSettingsPage",
+        "file": "artboard-0.png",
+        "sha256": "98868b167722a3a4dec045d3883c94ca66b5ee060398dde409744d8b592733f7",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "b68b243727f3942ab1eaa66e35636c114353a9f6aa69c0f36c55d5cfbc1eddbf",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "layout-1.png",
+        "sha256": "1e0792212bf5f28b0587a38dea1ac86c7e87e384b3278bee61c10dd8ebb90724",
+        "width": 1208,
+        "height": 76,
+        "x": 232,
+        "y": 0
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-2.png",
+        "sha256": "b373b2db2e6f732d73de8fe9a6030954e98774009b179c02658c6a75902562b8",
+        "width": 390,
+        "height": 72,
+        "x": 0,
+        "y": 772
+      },
+      {
+        "name": "Game settings section",
+        "file": "main-0.png",
+        "sha256": "85e302c0127c0ccda2d78ea857f14e9692c6be9fa6c3cc595f1283ef98c27843",
+        "width": 528,
+        "height": 578,
+        "x": 260,
+        "y": 140
+      },
+      {
+        "name": "SectionHeading",
+        "file": "shared-1.png",
+        "sha256": "a5238ea6be0d1f035fb92de600fb9a42993682ae19ade8a1de56bec14648fd65",
+        "width": 518,
+        "height": 60,
+        "x": 265,
+        "y": 145
+      },
+      {
+        "name": "MenuLinkRow",
+        "file": "shared-2.png",
+        "sha256": "c95044f541e89be73f3147d3457266ff7b2c997ba2c22c938282a3aeb499745f",
+        "width": 518,
+        "height": 72,
+        "x": 265,
+        "y": 197
+      },
+      {
+        "name": "LabelValuePair",
+        "file": "shared-3.png",
+        "sha256": "b481058ea825cdce6fc2cc68bd9ee86f82a716060b891c9ce539fe6d28861c96",
+        "width": 490,
+        "height": 37,
+        "x": 279,
+        "y": 279
+      },
+      {
+        "name": "StatusBadge",
+        "file": "shared-4.png",
+        "sha256": "4c6935a4d56fce6bac955af8dc95a8be5ae479b89e59c6ec433e50b51450cea4",
+        "width": 102,
+        "height": 29,
+        "x": 667,
+        "y": 219
+      },
+      {
+        "name": "TextButton",
+        "file": "shared-5.png",
+        "sha256": "beead0b050aa2e97242cb1ae4ca8347bd698650b218b072f269c612ae486cfa7",
+        "width": 145,
+        "height": 52,
+        "x": 260,
+        "y": 76
+      },
+      {
+        "name": "MenuLinkList",
+        "file": "shared-6.png",
+        "sha256": "91aac6bdf09935001da2c93633dee75b786270d9f01b33e04d8e0e4720b31ef4",
+        "width": 518,
+        "height": 516,
+        "x": 265,
+        "y": 197
+      },
+      {
+        "name": "LabeledFormRow",
+        "file": "shared-7.png",
+        "sha256": "cf6d83f1527f112ef93a4559685a2f8dbac960d5b9c5930f257c452e2f49265f",
+        "width": 558,
+        "height": 78,
+        "x": 829,
+        "y": 260
+      },
+      {
+        "name": "SelectFieldButton",
+        "file": "shared-8.png",
+        "sha256": "abd6cc575500cd797aa687997b4e43eeba6355f1bb5d54eb13a1e8bdb86d340b",
+        "width": 558,
+        "height": 53,
+        "x": 829,
+        "y": 285
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.010915999999999999,
+          "minutes": 1.5607971944333325,
+          "queuedMinutes": 0.00011273264999811848,
+          "usage": {
+            "input_tokens": 2265,
+            "output_tokens": 21379,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0026908,
+          "minutes": 0.42856562291666633,
+          "queuedMinutes": 0.00007235208333392316,
+          "usage": {
+            "input_tokens": 2158,
+            "output_tokens": 4950,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-part-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0036521,
+          "minutes": 0.5578751354166694,
+          "queuedMinutes": 0.0000775249999986651,
+          "usage": {
+            "input_tokens": 2011,
+            "output_tokens": 6902,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0020809,
+          "minutes": 0.26945749096666693,
+          "queuedMinutes": 0.00007655346666773161,
+          "usage": {
+            "input_tokens": 2504,
+            "output_tokens": 3661,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0051222,
+          "minutes": 0.7073950840166654,
+          "queuedMinutes": 0.00007447430000174791,
+          "usage": {
+            "input_tokens": 2442,
+            "output_tokens": 9756,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0039994,
+          "minutes": 0.5626724041666681,
+          "queuedMinutes": 0.0000819444499987488,
+          "usage": {
+            "input_tokens": 2334,
+            "output_tokens": 7532,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0070406,
+          "minutes": 1.0661739534833314,
+          "queuedMinutes": 0.00007111943333487336,
+          "usage": {
+            "input_tokens": 2201,
+            "output_tokens": 13641,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0031053,
+          "minutes": 0.4754752159833365,
+          "queuedMinutes": 0.004478131950002474,
+          "usage": {
+            "input_tokens": 2238,
+            "output_tokens": 5763,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0060501,
+          "minutes": 0.8964443236166689,
+          "queuedMinutes": 0.004413010416668839,
+          "usage": {
+            "input_tokens": 2091,
+            "output_tokens": 11682,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.018186400000000002,
+          "minutes": 2.566981137500001,
+          "queuedMinutes": 0.00007042708333271246,
+          "usage": {
+            "input_tokens": 2774,
+            "output_tokens": 35818,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.011447800000000001,
+          "minutes": 1.6267695305499985,
+          "queuedMinutes": 0.00010496109999949112,
+          "usage": {
+            "input_tokens": 2868,
+            "output_tokens": 22322,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0078848,
+          "minutes": 1.098840910416663,
+          "queuedMinutes": 0.00011352916666849827,
+          "usage": {
+            "input_tokens": 2733,
+            "output_tokens": 15223,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0170181,
+          "minutes": 2.4709495444500003,
+          "queuedMinutes": 0.00006964929999861246,
+          "usage": {
+            "input_tokens": 3111,
+            "output_tokens": 33414,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.005001500000000001,
+          "minutes": 0.7422804708333337,
+          "queuedMinutes": 0.0043221652666688894,
+          "usage": {
+            "input_tokens": 3135,
+            "output_tokens": 9376,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0076521,
+          "minutes": 1.1138632062499956,
+          "queuedMinutes": 0.00007592916666374853,
+          "usage": {
+            "input_tokens": 3116,
+            "output_tokens": 14681,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0013083,
+          "minutes": 0.18742102361666815,
+          "queuedMinutes": 0.00010000901666935533,
+          "usage": {
+            "input_tokens": 3118,
+            "output_tokens": 1993,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0017287000000000001,
+          "minutes": 0.25238815346666765,
+          "queuedMinutes": 0.00008146875000093133,
+          "usage": {
+            "input_tokens": 2987,
+            "output_tokens": 2860,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-8",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0021774999999999997,
+          "minutes": 0.3318206507000063,
+          "queuedMinutes": 0.0000630097333341837,
+          "usage": {
+            "input_tokens": 2745,
+            "output_tokens": 3806,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0073391,
+          "minutes": 1.0795243034833344,
+          "queuedMinutes": 0.021005988883335765,
+          "usage": {
+            "input_tokens": 3001,
+            "output_tokens": 14078,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.009616000000000001,
+          "minutes": 1.3270357701333317,
+          "queuedMinutes": 0.00024784166666213424,
+          "usage": {
+            "input_tokens": 3075,
+            "output_tokens": 18617,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0005214,
+          "minutes": 0.09449849931666007,
+          "queuedMinutes": 0.00010132708332967014,
+          "usage": {
+            "input_tokens": 2199,
+            "output_tokens": 603,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0023053,
+          "minutes": 0.3436136659833292,
+          "queuedMinutes": 0.00006397640000407894,
+          "usage": {
+            "input_tokens": 3183,
+            "output_tokens": 3974,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0028802,
+          "minutes": 0.48085873958333397,
+          "queuedMinutes": 0.055565044433336395,
+          "usage": {
+            "input_tokens": 2757,
+            "output_tokens": 5209,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "parts-sheet-review",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.018348,
+          "minutes": 2.453024606950007,
+          "queuedMinutes": 0.00008764930000373473,
+          "usage": {
+            "input_tokens": 3420,
+            "output_tokens": 36012,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 22.69472663823334,
+      "costUsd": 0.15807260000000004,
+      "artboard": "designs/game-settings-page-redraw/Desktop.html",
+      "artboardBlob": "5813973b1059159f2f5cfea3d0c40b2d718869b1"
+    },
+    "main": [
+      {
+        "name": "GameSettingsPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Game settings section",
+        "description": "The settings section for one game, sized 520x568. Its header shows the heading Atlas and the count '8 settings'. Below it is a list of setting rows; the rows in this region are Difficulty (Standard, Recommended), Turn timer (30 seconds), and Board theme (Birch). Only 3 of the 8 settings appear here, so later regions continue this section and should reuse this exact name. Individual rows are shared components and are not described here.",
+        "usedBy": [
+          "GameSettingsPage"
+        ],
+        "image": "main-0.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "SectionHeading",
+        "description": "Group heading row showing the 'Atlas' title and the '8 settings' count.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "designMatch": "SectionHeading",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "MenuLinkRow",
+        "description": "Repeated full-width settings row, about 64px tall, showing one game setting's name and its current value. Visible in this slice: Difficulty, Turn timer, Board theme.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "designMatch": "MenuLinkRow",
+        "image": "shared-2.png"
+      },
+      {
+        "name": "LabelValuePair",
+        "description": "Setting name on the left and its current value on the right inside each settings row, for example Turn timer and 30 seconds.",
+        "usedBy": [
+          "MenuLinkRow",
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabelValuePair",
+        "image": "shared-3.png"
+      },
+      {
+        "name": "StatusBadge",
+        "description": "Small 'Recommended' tag shown beside the Difficulty value 'Standard'.",
+        "usedBy": [
+          "MenuLinkRow"
+        ],
+        "decision": "adapt",
+        "designMatch": "StatusBadge",
+        "image": "shared-4.png"
+      },
+      {
+        "name": "TextButton",
+        "description": "Text action buttons 'Save changes' and 'Discard changes' in the top action bar. The button inside MenuLinkList.",
+        "usedBy": [
+          "Page header",
+          "GameSettingsPage",
+          "MenuLinkList",
+          "MenuLinkRow"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextButton",
+        "image": "shared-5.png",
+        "sizeVariants": [
+          {
+            "size": "159x44",
+            "width": 159,
+            "height": 44,
+            "elementId": "e69",
+            "usedBy": [
+              "GameSettingsPage"
+            ]
+          }
+        ],
+        "styleVariants": [
+          {
+            "style": "bg:rgb(255, 255, 255);fg:rgb(13, 26, 38);border:rgb(178, 184, 191)",
+            "label": "Discard changes",
+            "elementId": "e69",
+            "usedBy": [
+              "GameSettingsPage"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "MenuLinkList",
+        "description": "List container that stacks the game settings rows vertically, one row per setting.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "designMatch": "MenuLinkList",
+        "image": "shared-6.png"
+      },
+      {
+        "name": "LabeledFormRow",
+        "description": "Form row with the 'Time per move' label stacked above its control, spanning the card's content width.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabeledFormRow",
+        "image": "shared-7.png"
+      },
+      {
+        "name": "SelectFieldButton",
+        "description": "Select field button showing the current turn timer value '30 seconds' with a trailing chevron icon.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "designMatch": "SelectFieldButton",
+        "image": "shared-8.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Game settings catalog",
+        "description": "Defines the settings in the group: each setting's identifier, its allowed values, its recommended value, and the total number of settings in the group.",
+        "usedBy": [
+          "Game settings store",
+          "Settings group section",
+          "Setting value formatter"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Game settings API client",
+        "description": "Loads the saved game settings and submits the draft values when a save is requested, returning the stored result or an error.",
+        "usedBy": [
+          "Game settings store",
+          "Save and discard actions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Game settings store",
+        "description": "Holds the saved game settings and an editable draft copy, applies changes to individual setting values in the draft, and reports whether the draft differs from the saved values.",
+        "usedBy": [
+          "GameSettingsPage",
+          "Settings group section",
+          "Save and discard actions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Setting value formatter",
+        "description": "Converts a stored setting value into the text shown for it, adding units where a setting needs them, and reports whether the value is the recommended choice.",
+        "usedBy": [
+          "Setting row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Setting selection controller",
+        "description": "Tracks which setting is currently active and updates that selection when a setting row is activated.",
+        "usedBy": [
+          "Setting row",
+          "Settings group section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Save and discard actions",
+        "description": "Saves the draft through the API client and, on success, makes the saved values match the draft; discards the draft by resetting it to the saved values; and reports whether a save is in progress.",
+        "usedBy": [
+          "Save and discard toolbar"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Relative time formatter",
+        "description": "Converts a stored timestamp into short relative wording such as minutes ago, and supplies the not-recorded fallback when no timestamp is stored.",
+        "usedBy": [
+          "Turn timer section (last changed line)",
+          "Sync status line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Sync status source",
+        "description": "Supplies the name of the device the game settings are synced to and the time of its most recent sync, separate from the game settings data.",
+        "usedBy": [
+          "Sync status line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "GameSettingsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/game-settings-page-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 900
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "GameSettingsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e62",
+        "rect": {
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 72
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/game-settings-page-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "GameSettingsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e60",
+        "rect": {
+          "x": 0,
+          "y": 772,
+          "width": 390,
+          "height": 72
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "artboard": "designs/game-settings-page-redraw/Phone.html",
+        "artboardIndex": 2,
+        "slot": null,
+        "backdrop": true,
+        "image": "layout-2.png"
+      }
+    ],
+    "sizes": {
+      "views": [
+        {
+          "size": "desktop",
+          "theme": "light",
+          "artboard": "designs/game-settings-page-redraw/Desktop.html",
+          "viewport": "1440x900",
+          "image": "artboard-0.png"
+        },
+        {
+          "size": "desktop",
+          "theme": "dark",
+          "artboard": "designs/game-settings-page-redraw/Desktop.html",
+          "viewport": "1440x900",
+          "image": "artboard-0.dark.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "light",
+          "artboard": "designs/game-settings-page-redraw/Tablet.html",
+          "viewport": "834x1194",
+          "image": "artboard-1.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "dark",
+          "artboard": "designs/game-settings-page-redraw/Tablet.html",
+          "viewport": "834x1194",
+          "image": "artboard-1.dark.png"
+        },
+        {
+          "size": "phone",
+          "theme": "light",
+          "artboard": "designs/game-settings-page-redraw/Phone.html",
+          "viewport": "390x844",
+          "image": "artboard-2.png"
+        },
+        {
+          "size": "phone",
+          "theme": "dark",
+          "artboard": "designs/game-settings-page-redraw/Phone.html",
+          "viewport": "390x844",
+          "image": "artboard-2.dark.png"
+        }
+      ],
+      "parts": [
+        {
+          "part": "GameSettingsPage",
+          "images": {
+            "desktop": {
+              "light": "artboard-0.png",
+              "dark": "artboard-0.dark.png"
+            },
+            "tablet": {
+              "light": "artboard-1.png",
+              "dark": "artboard-1.dark.png"
+            },
+            "phone": {
+              "light": "artboard-2.png",
+              "dark": "artboard-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Game settings section",
+          "images": {
+            "desktop": {
+              "light": "main-0.png",
+              "dark": "main-0.dark.png"
+            },
+            "tablet": {
+              "light": "main-0.tablet.png",
+              "dark": "main-0.tablet.dark.png"
+            },
+            "phone": {
+              "light": "main-0.phone.png",
+              "dark": "main-0.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "SectionHeading",
+          "images": {
+            "desktop": {
+              "light": "shared-1.png",
+              "dark": "shared-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "MenuLinkRow",
+          "images": {
+            "desktop": {
+              "light": "shared-2.png",
+              "dark": "shared-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "LabelValuePair",
+          "images": {
+            "desktop": {
+              "light": "shared-3.png",
+              "dark": "shared-3.dark.png"
+            }
+          }
+        },
+        {
+          "part": "StatusBadge",
+          "images": {
+            "desktop": {
+              "light": "shared-4.png",
+              "dark": "shared-4.dark.png"
+            }
+          }
+        },
+        {
+          "part": "TextButton",
+          "images": {
+            "desktop": {
+              "light": "shared-5.png",
+              "dark": "shared-5.dark.png"
+            }
+          }
+        },
+        {
+          "part": "MenuLinkList",
+          "images": {
+            "desktop": {
+              "light": "shared-6.png",
+              "dark": "shared-6.dark.png"
+            }
+          }
+        },
+        {
+          "part": "LabeledFormRow",
+          "images": {
+            "desktop": {
+              "light": "shared-7.png",
+              "dark": "shared-7.dark.png"
+            }
+          }
+        },
+        {
+          "part": "SelectFieldButton",
+          "images": {
+            "desktop": {
+              "light": "shared-8.png",
+              "dark": "shared-8.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Sidebar",
+          "images": {
+            "desktop": {
+              "light": "layout-0.png",
+              "dark": "layout-0.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Page header",
+          "images": {
+            "desktop": {
+              "light": "layout-1.png",
+              "dark": "layout-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Phone tab bar",
+          "images": {
+            "phone": {
+              "light": "layout-2.png",
+              "dark": "layout-2.dark.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "GameSettingsPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full page is shown: sidebar with the Harness Hub logo and all eight nav items (Settings active), the Game settings heading with the unsaved-change chip, Save and Discard buttons, the Atlas list of 8 settings, the Turn timer detail panel, and the sync footer. Nothing is cut off and no neighbouring part is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "98868b167722a3a4dec045d3883c94ca66b5ee060398dde409744d8b592733f7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "b68b243727f3942ab1eaa66e35636c114353a9f6aa69c0f36c55d5cfbc1eddbf"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e62"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e62.",
+        "sha256": "1e0792212bf5f28b0587a38dea1ac86c7e87e384b3278bee61c10dd8ebb90724"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e60"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e60.",
+        "sha256": "b373b2db2e6f732d73de8fe9a6030954e98774009b179c02658c6a75902562b8"
+      },
+      {
+        "name": "Game settings section",
+        "image": "main-0.png",
+        "elementIds": [
+          "e72"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Shows the whole Atlas settings card: the heading, the '8 settings' count, and all eight rows from Difficulty to Spectators. The card's top, bottom and side edges are visible, and no neighbouring content appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "85e302c0127c0ccda2d78ea857f14e9692c6be9fa6c3cc595f1283ef98c27843",
+        "priorFailures": [
+          "clipped: Shows the Atlas header and only the first three setting rows of a section sized 520x568; five more setting rows that belong to this section lie beyond the crop, so it is cut short."
+        ],
+        "retries": []
+      },
+      {
+        "name": "SectionHeading",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e73"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'Atlas' heading and the '8 settings' count inside the full heading row, with nothing else beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a5238ea6be0d1f035fb92de600fb9a42993682ae19ade8a1de56bec14648fd65",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "MenuLinkRow",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e77",
+          "e78"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full-width row shows the Difficulty name with its Standard value and Recommended badge, all inside the row, with both ends visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c95044f541e89be73f3147d3457266ff7b2c997ba2c22c938282a3aeb499745f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "LabelValuePair",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e85",
+          "e86"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'Turn timer' name on the left and the '30 seconds' value pill on the right, both whole, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b481058ea825cdce6fc2cc68bd9ee86f82a716060b891c9ce539fe6d28861c96",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "StatusBadge",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e82"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole 'Recommended' pill is visible at 5x with both rounded ends intact and only a small empty margin around it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4c6935a4d56fce6bac955af8dc95a8be5ae479b89e59c6ec433e50b51450cea4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "TextButton",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e68"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full 'Save changes' button is visible with rounded corners intact; one intact instance satisfies this single-button part.",
+        "model": "claude-haiku-5-5",
+        "sha256": "beead0b050aa2e97242cb1ae4ca8347bd698650b218b072f269c612ae486cfa7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "MenuLinkList",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e76"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole settings list: the top edge, all eight rows from Difficulty down to Spectators with their values, and the bottom edge with rounded corners. No heading or other content sits beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "91aac6bdf09935001da2c93633dee75b786270d9f01b33e04d8e0e4720b31ef4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "LabeledFormRow",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e121"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full form row: the 'Time per move' label stacked above the bordered dropdown with '30 seconds' and its chevron icon. All four control edges are visible and nothing sits beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cf6d83f1527f112ef93a4559685a2f8dbac960d5b9c5930f257c452e2f49265f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "SelectFieldButton",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e123"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole select button, with its rounded border visible on all sides, the '30 seconds' value, and the trailing chevron. No other content appears beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "abd6cc575500cd797aa687997b4e43eeba6355f1bb5d54eb13a1e8bdb86d340b",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 13,
+    "layout": 3,
+    "main": 2,
+    "shared": 8,
+    "behaviors": 8,
+    "chargedAttempts": 24
+  },
+  "inputs": {
+    "manifest": "designs/pages/GameSettingsPage.json",
+    "artboards": [
+      {
+        "name": "GameSettingsPage: desktop",
+        "path": "designs/game-settings-page-redraw/Desktop.html",
+        "blob": "5813973b1059159f2f5cfea3d0c40b2d718869b1"
+      },
+      {
+        "name": "GameSettingsPage: tablet",
+        "path": "designs/game-settings-page-redraw/Tablet.html",
+        "blob": "c2e3a4cdc7c2a978b1a4511c5ee216894e6966fe"
+      },
+      {
+        "name": "GameSettingsPage: phone",
+        "path": "designs/game-settings-page-redraw/Phone.html",
+        "blob": "c034ee464df8ba3b5bf4302105ad45cd851538cf"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Game settings catalog",
+          "description": "Defines the settings in the group: each setting's identifier, its allowed values, its recommended value, and the total number of settings in the group.",
+          "usedBy": [
+            "Game settings store",
+            "Settings group section",
+            "Setting value formatter"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Game settings API client",
+          "description": "Loads the saved game settings and submits the draft values when a save is requested, returning the stored result or an error.",
+          "usedBy": [
+            "Game settings store",
+            "Save and discard actions"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Game settings store",
+          "description": "Holds the saved game settings and an editable draft copy, applies changes to individual setting values in the draft, and reports whether the draft differs from the saved values.",
+          "usedBy": [
+            "GameSettingsPage",
+            "Settings group section",
+            "Save and discard actions"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Setting value formatter",
+          "description": "Converts a stored setting value into the text shown for it, adding units where a setting needs them, and reports whether the value is the recommended choice.",
+          "usedBy": [
+            "Setting row"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Setting selection controller",
+          "description": "Tracks which setting is currently active and updates that selection when a setting row is activated.",
+          "usedBy": [
+            "Setting row",
+            "Settings group section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Save and discard actions",
+          "description": "Saves the draft through the API client and, on success, makes the saved values match the draft; discards the draft by resetting it to the saved values; and reports whether a save is in progress.",
+          "usedBy": [
+            "Save and discard toolbar"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Relative time formatter",
+          "description": "Converts a stored timestamp into short relative wording such as minutes ago, and supplies the not-recorded fallback when no timestamp is stored.",
+          "usedBy": [
+            "Turn timer section (last changed line)",
+            "Sync status line"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Sync status source",
+          "description": "Supplies the name of the device the game settings are synced to and the time of its most recent sync, separate from the game settings data.",
+          "usedBy": [
+            "Sync status line"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Game settings section",
+          "description": "The settings section for one game, sized 520x568. Its header shows the heading Atlas and the count '8 settings'. Below it is a list of setting rows; the rows in this region are Difficulty (Standard, Recommended), Turn timer (30 seconds), and Board theme (Birch). Only 3 of the 8 settings appear here, so later regions continue this section and should reuse this exact name. Individual rows are shared components and are not described here."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "SectionHeading",
+          "description": "Group heading row showing the 'Atlas' title and the '8 settings' count.",
+          "usedBy": [
+            "Game settings section"
+          ],
+          "decision": "reuse",
+          "library": "SectionHeading"
+        },
+        {
+          "name": "MenuLinkRow",
+          "description": "Repeated full-width settings row, about 64px tall, showing one game setting's name and its current value. Visible in this slice: Difficulty, Turn timer, Board theme.",
+          "usedBy": [
+            "Game settings section"
+          ],
+          "decision": "reuse",
+          "library": "MenuLinkRow"
+        },
+        {
+          "name": "LabelValuePair",
+          "description": "Setting name on the left and its current value on the right inside each settings row, for example Turn timer and 30 seconds.",
+          "usedBy": [
+            "MenuLinkRow",
+            "Game settings section"
+          ],
+          "decision": "reuse",
+          "library": "LabelValuePair"
+        },
+        {
+          "name": "StatusBadge",
+          "description": "Small 'Recommended' tag shown beside the Difficulty value 'Standard'.",
+          "usedBy": [
+            "MenuLinkRow"
+          ],
+          "decision": "adapt",
+          "library": "StatusBadge"
+        },
+        {
+          "name": "TextButton",
+          "description": "Text action buttons 'Save changes' and 'Discard changes' in the top action bar. The button inside MenuLinkList.",
+          "usedBy": [
+            "Page header",
+            "GameSettingsPage",
+            "MenuLinkList",
+            "MenuLinkRow"
+          ],
+          "decision": "reuse",
+          "library": "TextButton",
+          "sizeVariants": [
+            {
+              "size": "159x44",
+              "width": 159,
+              "height": 44,
+              "elementId": "e69",
+              "usedBy": [
+                "GameSettingsPage"
+              ]
+            }
+          ],
+          "styleVariants": [
+            {
+              "style": "bg:rgb(255, 255, 255);fg:rgb(13, 26, 38);border:rgb(178, 184, 191)",
+              "label": "Discard changes",
+              "elementId": "e69",
+              "usedBy": [
+                "GameSettingsPage"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "MenuLinkList",
+          "description": "List container that stacks the game settings rows vertically, one row per setting.",
+          "usedBy": [
+            "Game settings section"
+          ],
+          "decision": "reuse",
+          "library": "MenuLinkList"
+        },
+        {
+          "name": "LabeledFormRow",
+          "description": "Form row with the 'Time per move' label stacked above its control, spanning the card's content width.",
+          "usedBy": [
+            "Game settings section"
+          ],
+          "decision": "reuse",
+          "library": "LabeledFormRow"
+        },
+        {
+          "name": "SelectFieldButton",
+          "description": "Select field button showing the current turn timer value '30 seconds' with a trailing chevron icon.",
+          "usedBy": [
+            "Game settings section"
+          ],
+          "decision": "reuse",
+          "library": "SelectFieldButton"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "GameSettingsPage",
+      "file": "artboard-0.png",
+      "sha256": "98868b167722a3a4dec045d3883c94ca66b5ee060398dde409744d8b592733f7",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "b68b243727f3942ab1eaa66e35636c114353a9f6aa69c0f36c55d5cfbc1eddbf",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "layout-1.png",
+      "sha256": "1e0792212bf5f28b0587a38dea1ac86c7e87e384b3278bee61c10dd8ebb90724",
+      "width": 1208,
+      "height": 76,
+      "x": 232,
+      "y": 0
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-2.png",
+      "sha256": "b373b2db2e6f732d73de8fe9a6030954e98774009b179c02658c6a75902562b8",
+      "width": 390,
+      "height": 72,
+      "x": 0,
+      "y": 772
+    },
+    {
+      "name": "Game settings section",
+      "file": "main-0.png",
+      "sha256": "85e302c0127c0ccda2d78ea857f14e9692c6be9fa6c3cc595f1283ef98c27843",
+      "width": 528,
+      "height": 578,
+      "x": 260,
+      "y": 140
+    },
+    {
+      "name": "SectionHeading",
+      "file": "shared-1.png",
+      "sha256": "a5238ea6be0d1f035fb92de600fb9a42993682ae19ade8a1de56bec14648fd65",
+      "width": 518,
+      "height": 60,
+      "x": 265,
+      "y": 145
+    },
+    {
+      "name": "MenuLinkRow",
+      "file": "shared-2.png",
+      "sha256": "c95044f541e89be73f3147d3457266ff7b2c997ba2c22c938282a3aeb499745f",
+      "width": 518,
+      "height": 72,
+      "x": 265,
+      "y": 197
+    },
+    {
+      "name": "LabelValuePair",
+      "file": "shared-3.png",
+      "sha256": "b481058ea825cdce6fc2cc68bd9ee86f82a716060b891c9ce539fe6d28861c96",
+      "width": 490,
+      "height": 37,
+      "x": 279,
+      "y": 279
+    },
+    {
+      "name": "StatusBadge",
+      "file": "shared-4.png",
+      "sha256": "4c6935a4d56fce6bac955af8dc95a8be5ae479b89e59c6ec433e50b51450cea4",
+      "width": 102,
+      "height": 29,
+      "x": 667,
+      "y": 219
+    },
+    {
+      "name": "TextButton",
+      "file": "shared-5.png",
+      "sha256": "beead0b050aa2e97242cb1ae4ca8347bd698650b218b072f269c612ae486cfa7",
+      "width": 145,
+      "height": 52,
+      "x": 260,
+      "y": 76
+    },
+    {
+      "name": "MenuLinkList",
+      "file": "shared-6.png",
+      "sha256": "91aac6bdf09935001da2c93633dee75b786270d9f01b33e04d8e0e4720b31ef4",
+      "width": 518,
+      "height": 516,
+      "x": 265,
+      "y": 197
+    },
+    {
+      "name": "LabeledFormRow",
+      "file": "shared-7.png",
+      "sha256": "cf6d83f1527f112ef93a4559685a2f8dbac960d5b9c5930f257c452e2f49265f",
+      "width": 558,
+      "height": 78,
+      "x": 829,
+      "y": 260
+    },
+    {
+      "name": "SelectFieldButton",
+      "file": "shared-8.png",
+      "sha256": "abd6cc575500cd797aa687997b4e43eeba6355f1bb5d54eb13a1e8bdb86d340b",
+      "width": 558,
+      "height": 53,
+      "x": 829,
+      "y": 285
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Page header (PageHeader, page-header), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"GameSettingsPage\",\"Sidebar\",\"Page header\",\"Phone tab bar\",\"Game settings section\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AddressField\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MemberListRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageHeaderVaultBackup\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nRegion 1/3 (div):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne61|e1|main||||1208x904\ne67|e61|div||||1208x56\ne68|e67|button|||Save changes|136x48\ne69|e67|button|||Discard changes|160x48\ne70|e61|div||||1208x776\ne71|e70|div||||1144x568\ne72|e71|section||||520x568\ne73|e72|div||||520x56\ne74|e73|h2|||Atlas|40x32\ne75|e73|span|||8 settings|64x24\ne76|e72|ul||||520x512\ne77|e76|li||||520x64\ne78|e77|button||||520x64\ne79|e78|span|||Difficulty|64x24\ne80|e78|span||||176x32\ne81|e80|span|||Standard|80x32\ne82|e80|span|||Recommended|96x24\ne83|e76|li||||520x64\ne84|e83|button||||520x64\ne85|e84|span|||Turn timer|72x24\ne86|e84|span||||96x32\ne87|e86|span|||30 seconds|96x32\ne88|e76|li||||520x64\ne89|e88|button||||520x64\ne90|e89|span|||Board theme|88x24\ne91|e89|span||||56x32\ne92|e91|span|||Birch|56x32",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.018186400000000002,
+    "minutes": 2.566981137500001,
+    "queuedMinutes": 0.00007042708333271246,
+    "usage": {
+      "input_tokens": 2774,
+      "output_tokens": 35818,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "CardFrame",
+        "description": "Card-style container that holds the game settings group: the heading row and its list of setting rows.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "library": "CardFrame"
+      },
+      {
+        "name": "SectionHeading",
+        "description": "Group heading row showing the 'Atlas' title and the '8 settings' count.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "reuse",
+        "library": "SectionHeading"
+      },
+      {
+        "name": "MenuLinkRow",
+        "description": "Repeated full-width settings row, about 64px tall, showing one game setting's name and its current value. Visible in this slice: Difficulty, Turn timer, Board theme.",
+        "usedBy": [
+          "Game settings section"
+        ],
+        "decision": "adapt",
+        "library": "MenuLinkRow"
+      },
+      {
+        "name": "LabelValuePair",
+        "description": "Setting name on the left and its current value on the right inside each settings row, for example Turn timer and 30 seconds.",
+        "usedBy": [
+          "MenuLinkRow"
+        ],
+        "decision": "reuse",
+        "library": "LabelValuePair"
+      },
+      {
+        "name": "StatusBadge",
+        "description": "Small 'Recommended' tag shown beside the Difficulty value 'Standard'.",
+        "usedBy": [
+          "MenuLinkRow"
+        ],
+        "decision": "adapt",
+        "library": "StatusBadge"
+      },
+      {
+        "name": "TextButton",
+        "description": "Text action buttons 'Save changes' and 'Discard changes' in the top action bar.",
+        "usedBy": [
+          "Page header"
+        ],
+        "decision": "reuse",
+        "library": "TextButton"
+      }
+    ]
+  },
+  "validation": "passed"
+}
