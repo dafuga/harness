@@ -2,7 +2,7 @@
 	"name": "build-lone-part-ahead",
 	"goal": "A later part starts ahead even when the failing part is the only one running in its wave (#1348 follow-up)",
 	"createdAt": "2026-12-07T17:11:18.488Z",
-	"updatedAt": "2026-12-07T17:20:02.475Z",
+	"updatedAt": "2026-12-07T21:29:58.939Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T18:57:09.812Z",
+			"evidence": "siblings-967721cd-5597-43ee-9dcb-6b572257ad51.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T21:29:58.939Z",
+			"evidence": "Merged as 4c56c30b8f (PR #1353). Green record at 2695310b57: bun x vitest run test/commands/build-command/build-task-waves.test.ts, 9 of 9 pass. No app screen changed. Siblings (class batch-barrier-blocking, 48 of 1,386 candidates reviewed): 1 confirmed, 4 unconfirmed, 43 dismissed. The confirmed site, src/services/explorer-ui/revision-detail-service/translationCatalog.ts:37 (the loop at lines 42-50), reads source files in groups of 64 on purpose, for cat-file batching: a slow read delays the next group, but one consumer needs every file and nothing fails or repeats there. It is outside this fix and not the defect of #1348. Not seen in a real build: test build 4 (item 1ye21rp7gq, 7 Dec) ran without this fix."
 		}
 	],
 	"evaluators": [

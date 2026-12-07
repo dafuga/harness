@@ -2,7 +2,7 @@
 	"name": "eye-review-admission",
 	"goal": "Eye review limit starts at admission; model-only calls reserve what they use (#1326)",
 	"createdAt": "2026-12-07T13:15:15.384Z",
-	"updatedAt": "2026-12-07T15:34:32.691Z",
+	"updatedAt": "2026-12-07T21:28:38.971Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T19:00:07.868Z",
+			"evidence": "siblings-842b1282-5d2d-4a39-9ad6-10ab0440e68c.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T21:28:38.971Z",
+			"evidence": "Merged in PR #1329 as 31c6188fe9. Green record at 27e874beb5: bun x vitest run test/commands/build-command/part-eye-pass.e2e.test.ts test/adapters/agents-providers/model-call-reservation.test.ts, 8 of 8 pass. No app screen changed. Siblings (class queue-timeout-overcount, 48 of 1,535 candidates reviewed): 0 confirmed, 14 unconfirmed, 34 dismissed. Live in test build 4 (item 1ye21rp7gq, 7 Dec): the review's limit started at admission (queue waits of 0 s and 43 s, then the full 150 s); the review still gave no answer, tracked as issue #1363."
 		}
 	],
 	"evaluators": [

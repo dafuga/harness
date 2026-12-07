@@ -2,7 +2,7 @@
 	"name": "part-limit-queued-rounds",
 	"goal": "The part limit pauses while a later round waits in the host queue (#1248)",
 	"createdAt": "2026-12-07T13:27:51.938Z",
-	"updatedAt": "2026-12-07T15:37:55.448Z",
+	"updatedAt": "2026-12-07T21:27:55.104Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T18:57:20.928Z",
+			"evidence": "siblings-2b0dfb47-9954-4a4c-9581-9ff0d2aaccc9.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T21:27:55.104Z",
+			"evidence": "Merged in PR #1329 as 31c6188fe9. Green record at 20f9ca447c: bun x vitest run test/commands/build-command/build-part-admission-limit.test.ts, 7 of 7 pass. No app screen changed. Siblings (class queue-wait-counted-as-runtime, 48 of 2,432 candidates reviewed): 0 confirmed, 19 unconfirmed, 29 dismissed. Live in test build 4 (item 1ye21rp7gq, 7 Dec): rounds took 17.2 to 17.8 min against the 17 min limit, with about 0.5 min of gate wait."
 		}
 	],
 	"evaluators": [
