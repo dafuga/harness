@@ -148,7 +148,7 @@ export function sharedPlanFault(
 		() => duplicateStatusBadgeFault(plan, elements, vis),
 		() => duplicateStateVariantFault(plan, elements, vis),
 		() => singleUseLibraryWrapperFault(plan, elements, vis),
-		() => duplicateSharedReuseFault(plan),
+		() => duplicateSharedReuseFault(plan, vis),
 		() => mainSharedOverlapFault(plan, elements, vis),
 		() => missingLibraryMatchFault(plan, elements, vis)
 	];
