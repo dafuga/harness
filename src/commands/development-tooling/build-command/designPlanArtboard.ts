@@ -6,6 +6,8 @@ import { isAbsolute, join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { captureLaunch } from './part-tester/captureText';
 import type { RenderedItem } from './designCropCandidates.types';
+import { savePlanLooks } from './designSavedLooks';
+import type { CapturedLooks } from './designSavedLooks.types';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { EvidenceTreeAdapter } from '../../../adapters/verification-evidence/EvidenceTreeAdapter';
 import { ExpectedCliError } from '../../../core/errors';
@@ -127,6 +129,7 @@ export async function saveRenderedArtboard(
 		html: string;
 		viewport: { width: number; height: number };
 		elements: RenderedItem[];
+		looks?: CapturedLooks;
 		picture: { file: string };
 	}
 ) {
@@ -143,6 +146,10 @@ export async function saveRenderedArtboard(
 	await writeFile(join(run, 'artboard-0.html'), primary.html);
 	await writeFile(join(run, 'artboard-render.json'), JSON.stringify(meta, null, 2) + '\n');
 	await writeFile(join(run, 'elements.json'), JSON.stringify(primary.elements, null, 2) + '\n');
+	if (primary.looks) {
+		const { viewport, elements, looks } = primary;
+		await savePlanLooks(run, { blob: source.blob, viewport, theme: 'light', elements }, looks);
+	}
 }
 export const planWorkflow = [
 	{ step: 0, operation: 'Load approved design', executor: 'code' },

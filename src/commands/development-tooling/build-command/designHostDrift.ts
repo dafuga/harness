@@ -74,26 +74,40 @@ function wrappedAroundDrift(
 	);
 }
 
-/** Propagate text drift to unchanged children carried by a drifted parent and shrink-to-fit text wrappers. */
+/** A flex-row sibling (like an input beside a label chip) yielding width to drifted text on its band. */
+function flexSiblingOfDrift(
+	item: MovedElement,
+	texts: Set<string>,
+	held: Map<string, MovedElement>
+): boolean {
+	if (!item.now || texts.has(item.id)) return false;
+	const own = boxDelta(item);
+	if (abs(own.y) > 1 || abs(own.h) > 1 || abs(own.x + own.w) > 1) return false;
+	const textGlyphs = [...held.values()].filter((other) => other.now && texts.has(other.id));
+	const drift = bandWidthDrift(item.plan, textGlyphs);
+	return drift > 0 && abs(own.x) <= drift && abs(own.w) <= drift;
+}
+
+/** Propagate text drift to unchanged children carried by a drifted parent, text wrappers, and flex siblings. */
 function propagateDrift(
 	plan: DesignElement[],
 	moved: MovedElement[],
 	held: Map<string, MovedElement>
 ): void {
+	const texts = new Set(plan.filter(({ text }) => text.trim()).map(({ id }) => id));
 	const parentOf = new Map(plan.map(({ id, parent }) => [id, parent]));
 	const childrenOf = new Map<string, string[]>();
 	for (const { id, parent } of plan) {
-		if (!parent) continue;
-		childrenOf.set(parent, [...(childrenOf.get(parent) ?? []), id]);
+		if (parent) childrenOf.set(parent, [...(childrenOf.get(parent) ?? []), id]);
 	}
+	const follows = (item: MovedElement) =>
+		carriedByParent(item, parentOf.get(item.id), held) ||
+		wrappedAroundDrift(item, childrenOf.get(item.id) ?? [], held) ||
+		flexSiblingOfDrift(item, texts, held);
 	for (let added = true; added; ) {
 		added = false;
 		for (const item of moved) {
-			if (held.has(item.id)) continue;
-			if (
-				carriedByParent(item, parentOf.get(item.id), held) ||
-				wrappedAroundDrift(item, childrenOf.get(item.id) ?? [], held)
-			) {
+			if (!held.has(item.id) && follows(item)) {
 				held.set(item.id, item);
 				added = true;
 			}

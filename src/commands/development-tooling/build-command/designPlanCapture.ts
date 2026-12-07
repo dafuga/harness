@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { fillArtboardPlaceholders } from './artboardPlaceholders';
 import type { PageHeaderRule } from './buildAppSettings.types';
 import { renderedCropBoxes } from './designCropCandidates';
+import { pageLooks } from './designLook';
 import { showArtboard } from './designPlanArtboard';
 import { savePicture } from './designPlanPictures';
 import type { Design } from './generateDesignPlan.types';
@@ -33,6 +34,7 @@ export async function capture(
 			detectedLayouts,
 			layouts: [] as PlannedLayout[],
 			elements: await renderedCropBoxes(page),
+			...(kind === 'artboards' && i === 0 ? { looks: await pageLooks(page) } : {}),
 			picture: await savePicture(
 				run,
 				(kind === 'artboards' ? 'artboard' : 'library') + '-' + i + '.png',

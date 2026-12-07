@@ -11,7 +11,7 @@ export interface SizeAsked {
 	run: string;
 	/** The page's name, which is also its whole picture's part. */
 	name: string;
-	design: { artboards: { path: string }[] };
+	design: { artboards: { path: string; blob?: string }[] };
 	/** The approved artboards as the plan pictured them, desktop first, with the layouts on them. */
 	boards: (CapturedBoard & { layouts: PlannedLayout[] })[];
 	/** The checked desktop crops, the page first, and what each was cut around. */
@@ -29,6 +29,7 @@ export interface SizeCapture {
 	/** The approved artboards as the plan pictured them, desktop first, with their paths. */
 	boards: CapturedBoard[];
 	paths: string[];
+	primaryBlob?: string;
 	/** The desktop crops, the page first, and what each was cut around. */
 	crops: DesignPicture[];
 	visual: Visual[];
