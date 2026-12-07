@@ -1,0 +1,43 @@
+{
+  "components": [
+    {
+      "name": "AnswerTextarea",
+      "description": "Multi-line text input for the user's answer, holding the draft text.",
+      "usedBy": [
+        "Answer draft"
+      ],
+      "decision": "reuse",
+      "library": "AnswerTextarea"
+    },
+    {
+      "name": "LabeledFormRow",
+      "description": "Form row showing a field label ('Your answer') above its input.",
+      "usedBy": [
+        "Answer draft"
+      ],
+      "decision": "reuse",
+      "library": "LabeledFormRow"
+    },
+    {
+      "name": "TextButton",
+      "description": "Text button for the Cancel action.",
+      "usedBy": [
+        "HubOtherAnswerDialog"
+      ],
+      "decision": "reuse",
+      "library": "TextButton"
+    },
+    {
+      "name": "ActionButton",
+      "description": "Action button that sends the answer draft ('Send answer').",
+      "usedBy": [
+        "HubOtherAnswerDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": [
+    "SendAnswerButton: normalized label-named button to ActionButton"
+  ]
+}

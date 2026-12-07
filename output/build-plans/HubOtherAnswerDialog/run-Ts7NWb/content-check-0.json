@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "LabeledFormRow",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e97"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "Shows the 'Your answer' label above the textarea, which is correct, but also the '45 / 280' counter beneath the input. The row description names only the label and input, so the counter is extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f8c6c01343dfa2c5c1dcc38435fe8fc9fbe7bf6d607c1e98f226f145aee76213",
+      "priorFailures": [
+        "extra: Shows the 'Your answer' label above the textarea, which is correct, but also the '45 / 280' counter beneath the input. The row description names only the label and input, so the counter is extra."
+      ],
+      "retries": []
+    }
+  ]
+}

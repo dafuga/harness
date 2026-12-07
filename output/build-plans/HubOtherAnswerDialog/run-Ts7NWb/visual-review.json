@@ -1,0 +1,160 @@
+[
+  {
+    "name": "HubOtherAnswerDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The image shows the whole page: the sidebar, the Atlas header with its status chip, the background card, the footer text and the Other answer dialog. The edges are intact, and nothing beside the page is shown.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5b6669d2203c243cb467e60b590e0d428ca0bc0f3d3749d9f3e6e0503671bf9d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "896e0e9d33bd4e1f225d35593d81360da4581219ca0b572efa910a43977ec4b2"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e88"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e88.",
+    "sha256": "fee00001e80aa5c85728853481a33841f224ccc55de165606921c0f870731bc6"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e89"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e89.",
+    "sha256": "4930a35b740e5208c8110be61bb958f7ab65c2645905334f8fe777cc61e737d6"
+  },
+  {
+    "name": "Phone tab bar",
+    "image": "layout-3.png",
+    "elementIds": [
+      "e33"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e33.",
+    "sha256": "dcf3f1f1c607b9389bd68e10d021c9d1bf489723e1dde471602a6153cce0c844"
+  },
+  {
+    "name": "Question",
+    "image": "main-0.png",
+    "elementIds": [
+      "e94"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the 'Question from Atlas' source line above the question text inside the rounded card. Both named pieces are whole and nothing beside them appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "52fa789d93a03fee3c2fda725aaf6a48436cbdaff253d9197acc819b9ff0170b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Answer draft",
+    "image": "main-1.png",
+    "elementIds": [
+      "e97"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the 'Your answer' label, the draft textarea and the '45 / 280' counter, all named in the section description. The section is complete with no outside content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f8c6c01343dfa2c5c1dcc38435fe8fc9fbe7bf6d607c1e98f226f145aee76213",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "AnswerTextarea",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e99"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole bordered textarea with the draft text. Its border is closed on all sides and no label or counter is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1bc7a65d58be1bc630bcaf122671b748ec1e107cc1b76693a2b787013ed651ed",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "LabeledFormRow",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e98",
+      "e99"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "The crop shows the 'Your answer' label above its complete textarea, including all four borders and the text. No other content appears beside the row.",
+    "model": "claude-haiku-5-5",
+    "sha256": "bb2b2436ec687634ae780b32d222adcb6695e70a40b335c4dcd686f7a4bc4e2f",
+    "priorFailures": [
+      "extra: Shows the 'Your answer' label above the textarea, which is correct, but also the '45 / 280' counter beneath the input. The row description names only the label and input, so the counter is extra."
+    ],
+    "retries": []
+  },
+  {
+    "name": "TextButton",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e103"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete Cancel button with its rounded border, magnified 3x, and nothing else.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b55597f77be325aa33d4a6a819c25a40338779db061f879ef6f0d5848a2fa130",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "HubOtherAnswerDialog button",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e91"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Cut by code from one design element to split HubOtherAnswerDialog; whole and not blank.",
+    "model": "code",
+    "sha256": "29ed1784482ffd40f41082e7ad316c048e9ed60f773d1c9cc0131cb327313237",
+    "priorFailures": [],
+    "retries": []
+  }
+]

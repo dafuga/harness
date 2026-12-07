@@ -1,0 +1,68 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"HubOtherAnswerDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Phone tab bar\",\"Question\",\"Answer draft\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne88|-|div|dialog|||560x416\ne94|e88|div||||512x72\ne95|e94|span|||Question from Atlas|480x24\ne96|e94|span|||Which environment should Cedar deploy to?|480x24\ne97|e88|div||||512x160\ne98|e97|label|||Your answer|512x24\ne99|e97|textarea|||Staging, but only after the smoke tests pass.|512x104\ne100|e97|div||||512x24\ne101|e100|span|||45 / 280|56x24\ne102|e88|div||||512x48\ne103|e102|button|||Cancel|88x48\ne104|e102|button|||Send answer|128x48",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0075486,
+    "minutes": 4.424866497066668,
+    "queuedMinutes": 3.427929344133334,
+    "usage": {
+      "input_tokens": 2596,
+      "output_tokens": 14578,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "AnswerTextarea",
+        "description": "Multi-line text input for the user's answer, holding the draft text.",
+        "usedBy": [
+          "Answer draft"
+        ],
+        "decision": "reuse",
+        "library": "AnswerTextarea"
+      },
+      {
+        "name": "LabeledFormRow",
+        "description": "Form row showing a field label ('Your answer') above its input.",
+        "usedBy": [
+          "Answer draft"
+        ],
+        "decision": "reuse",
+        "library": "LabeledFormRow"
+      },
+      {
+        "name": "TextButton",
+        "description": "Text button for the Cancel action.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "library": "TextButton"
+      },
+      {
+        "name": "SendAnswerButton",
+        "description": "Action button that sends the answer draft ('Send answer').",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "library": "SendAnswerButton"
+      }
+    ]
+  },
+  "validation": "passed"
+}

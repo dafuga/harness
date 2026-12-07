@@ -1,0 +1,290 @@
+[
+  {
+    "id": "e88",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(250, 252, 254);fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "560x416",
+    "rect": {
+      "x": 440,
+      "y": 96,
+      "width": 560,
+      "height": 415
+    }
+  },
+  {
+    "id": "e89",
+    "parent": "e88",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x48",
+    "rect": {
+      "x": 465,
+      "y": 121,
+      "width": 510,
+      "height": 44
+    }
+  },
+  {
+    "id": "e90",
+    "parent": "e89",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Other answer",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "128x24",
+    "rect": {
+      "x": 465,
+      "y": 131,
+      "width": 131,
+      "height": 24
+    }
+  },
+  {
+    "id": "e91",
+    "parent": "e89",
+    "tag": "button",
+    "role": "",
+    "label": "Close",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "48x48",
+    "rect": {
+      "x": 941,
+      "y": 121,
+      "width": 44,
+      "height": 44
+    }
+  },
+  {
+    "id": "e92",
+    "parent": "e91",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "24x24",
+    "rect": {
+      "x": 953,
+      "y": 133,
+      "width": 20,
+      "height": 20
+    }
+  },
+  {
+    "id": "e94",
+    "parent": "e88",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgba(13, 26, 38, 0.05);fg:rgb(26, 35, 48);border:none",
+    "trimmed": false,
+    "size": "512x72",
+    "rect": {
+      "x": 465,
+      "y": 181,
+      "width": 510,
+      "height": 69
+    }
+  },
+  {
+    "id": "e95",
+    "parent": "e94",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Question from Atlas",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "480x24",
+    "rect": {
+      "x": 479,
+      "y": 193,
+      "width": 482,
+      "height": 20
+    }
+  },
+  {
+    "id": "e96",
+    "parent": "e94",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Which environment should Cedar deploy to?",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "480x24",
+    "rect": {
+      "x": 479,
+      "y": 216,
+      "width": 482,
+      "height": 22
+    }
+  },
+  {
+    "id": "e97",
+    "parent": "e88",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x160",
+    "rect": {
+      "x": 465,
+      "y": 265,
+      "width": 510,
+      "height": 161
+    }
+  },
+  {
+    "id": "e98",
+    "parent": "e97",
+    "tag": "label",
+    "role": "",
+    "label": "",
+    "text": "Your answer",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x24",
+    "rect": {
+      "x": 465,
+      "y": 265,
+      "width": 510,
+      "height": 22
+    }
+  },
+  {
+    "id": "e99",
+    "parent": "e97",
+    "tag": "textarea",
+    "role": "",
+    "label": "",
+    "text": "Staging, but only after the smoke tests pass.",
+    "painted": true,
+    "style": "bg:rgb(255, 255, 255);fg:rgb(13, 26, 38);border:rgb(117, 82, 0)",
+    "trimmed": false,
+    "size": "512x104",
+    "rect": {
+      "x": 465,
+      "y": 294,
+      "width": 510,
+      "height": 105
+    }
+  },
+  {
+    "id": "e100",
+    "parent": "e97",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x24",
+    "rect": {
+      "x": 465,
+      "y": 406,
+      "width": 510,
+      "height": 20
+    }
+  },
+  {
+    "id": "e101",
+    "parent": "e100",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "45 / 280",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "56x24",
+    "rect": {
+      "x": 921,
+      "y": 406,
+      "width": 54,
+      "height": 20
+    }
+  },
+  {
+    "id": "e102",
+    "parent": "e88",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x48",
+    "rect": {
+      "x": 465,
+      "y": 442,
+      "width": 510,
+      "height": 44
+    }
+  },
+  {
+    "id": "e103",
+    "parent": "e102",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Cancel",
+    "painted": true,
+    "style": "bg:rgb(255, 255, 255);fg:rgb(13, 26, 38);border:rgb(178, 184, 191)",
+    "trimmed": false,
+    "size": "88x48",
+    "rect": {
+      "x": 754,
+      "y": 442,
+      "width": 86,
+      "height": 44
+    }
+  },
+  {
+    "id": "e104",
+    "parent": "e102",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Send answer",
+    "painted": true,
+    "style": "bg:rgb(117, 82, 0);fg:rgb(255, 255, 255);border:rgb(117, 82, 0)",
+    "trimmed": false,
+    "size": "128x48",
+    "rect": {
+      "x": 849,
+      "y": 442,
+      "width": 126,
+      "height": 44
+    }
+  }
+]

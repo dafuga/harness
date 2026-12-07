@@ -1,0 +1,1334 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubOtherAnswerDialog",
+    "designRevision": "a929d6c598e4a44ac984eea1ef991b6cbf386d46",
+    "approvalItem": "yjw91m36jx",
+    "imageFolder": "output/build-plans/HubOtherAnswerDialog/run-Ts7NWb",
+    "pictures": [
+      {
+        "name": "HubOtherAnswerDialog",
+        "file": "artboard-0.png",
+        "sha256": "5b6669d2203c243cb467e60b590e0d428ca0bc0f3d3749d9f3e6e0503671bf9d",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "896e0e9d33bd4e1f225d35593d81360da4581219ca0b572efa910a43977ec4b2",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "fee00001e80aa5c85728853481a33841f224ccc55de165606921c0f870731bc6",
+        "width": 560,
+        "height": 415,
+        "x": 440,
+        "y": 96
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "4930a35b740e5208c8110be61bb958f7ab65c2645905334f8fe777cc61e737d6",
+        "width": 518,
+        "height": 52,
+        "x": 461,
+        "y": 117
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-3.png",
+        "sha256": "dcf3f1f1c607b9389bd68e10d021c9d1bf489723e1dde471602a6153cce0c844",
+        "width": 390,
+        "height": 69,
+        "x": 0,
+        "y": 775
+      },
+      {
+        "name": "Question",
+        "file": "main-0.png",
+        "sha256": "52fa789d93a03fee3c2fda725aaf6a48436cbdaff253d9197acc819b9ff0170b",
+        "width": 518,
+        "height": 77,
+        "x": 461,
+        "y": 177
+      },
+      {
+        "name": "Answer draft",
+        "file": "main-1.png",
+        "sha256": "f8c6c01343dfa2c5c1dcc38435fe8fc9fbe7bf6d607c1e98f226f145aee76213",
+        "width": 518,
+        "height": 169,
+        "x": 461,
+        "y": 261
+      },
+      {
+        "name": "AnswerTextarea",
+        "file": "shared-0.png",
+        "sha256": "1bc7a65d58be1bc630bcaf122671b748ec1e107cc1b76693a2b787013ed651ed",
+        "width": 518,
+        "height": 113,
+        "x": 461,
+        "y": 290
+      },
+      {
+        "name": "LabeledFormRow",
+        "file": "shared-1.png",
+        "sha256": "bb2b2436ec687634ae780b32d222adcb6695e70a40b335c4dcd686f7a4bc4e2f",
+        "width": 518,
+        "height": 142,
+        "x": 461,
+        "y": 261
+      },
+      {
+        "name": "TextButton",
+        "file": "shared-2.png",
+        "sha256": "b55597f77be325aa33d4a6a819c25a40338779db061f879ef6f0d5848a2fa130",
+        "width": 94,
+        "height": 52,
+        "x": 750,
+        "y": 438
+      },
+      {
+        "name": "HubOtherAnswerDialog button",
+        "file": "shared-3.png",
+        "sha256": "29ed1784482ffd40f41082e7ad316c048e9ed60f773d1c9cc0131cb327313237",
+        "width": 52,
+        "height": 52,
+        "x": 937,
+        "y": 117
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0074351,
+          "minutes": 4.178486403883333,
+          "queuedMinutes": 3.103921964333333,
+          "usage": {
+            "input_tokens": 2006,
+            "output_tokens": 14469,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0038232,
+          "minutes": 7.133649363249999,
+          "queuedMinutes": 6.621133489350001,
+          "usage": {
+            "input_tokens": 2552,
+            "output_tokens": 7136,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0020111,
+          "minutes": 6.8595882418,
+          "queuedMinutes": 6.595412359366667,
+          "usage": {
+            "input_tokens": 2431,
+            "output_tokens": 3536,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0057835000000000004,
+          "minutes": 5.316499536166666,
+          "queuedMinutes": 4.52121125805,
+          "usage": {
+            "input_tokens": 2040,
+            "output_tokens": 11159,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0075486,
+          "minutes": 4.424866497066668,
+          "queuedMinutes": 3.427929344133334,
+          "usage": {
+            "input_tokens": 2596,
+            "output_tokens": 14578,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0015998,
+          "minutes": 5.230512814249998,
+          "queuedMinutes": 5.01912812295,
+          "usage": {
+            "input_tokens": 2273,
+            "output_tokens": 2745,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0014818000000000001,
+          "minutes": 8.556293253500003,
+          "queuedMinutes": 8.354768289983335,
+          "usage": {
+            "input_tokens": 2198,
+            "output_tokens": 2524,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0003687,
+          "minutes": 4.452673535099998,
+          "queuedMinutes": 4.403137335316666,
+          "usage": {
+            "input_tokens": 2102,
+            "output_tokens": 317,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-6",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0008983999999999999,
+          "minutes": 9.294763606883338,
+          "queuedMinutes": 9.177903225183332,
+          "usage": {
+            "input_tokens": 2314,
+            "output_tokens": 1334,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0022386,
+          "minutes": 9.348687948033337,
+          "queuedMinutes": 9.044364320800003,
+          "usage": {
+            "input_tokens": 2946,
+            "output_tokens": 3888,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0050243,
+          "minutes": 9.953350706966663,
+          "queuedMinutes": 9.294661345249997,
+          "usage": {
+            "input_tokens": 3193,
+            "output_tokens": 9410,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0013731,
+          "minutes": 9.39312390548333,
+          "queuedMinutes": 9.200258511100003,
+          "usage": {
+            "input_tokens": 2171,
+            "output_tokens": 2312,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0007193,
+          "minutes": 6.388758125216661,
+          "queuedMinutes": 6.290903730516671,
+          "usage": {
+            "input_tokens": 2243,
+            "output_tokens": 990,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "parts-sheet-review",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0197003,
+          "minutes": 16.398946226683336,
+          "queuedMinutes": 13.683213540316668,
+          "usage": {
+            "input_tokens": 2948,
+            "output_tokens": 38811,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 106.93020016428332,
+      "costUsd": 0.0600058,
+      "artboard": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+      "artboardBlob": "e171af8bbf71bf31b68f115efbeafbeb611a1a22"
+    },
+    "main": [
+      {
+        "name": "HubOtherAnswerDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Question",
+        "description": "Top block of the dialog that shows where the question came from and what it asks: the 'Question from Atlas' source line (e95) above the question text 'Which environment should Cedar deploy to?' (e96). Container e94.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Answer draft",
+        "description": "Reply entry area below the question: the 'Your answer' label (e98), a multi-line text field (e99) holding the draft 'Staging, but only after the smoke tests pass.', and a character counter reading '45 / 280' (e100, e101). Container e97.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "AnswerTextarea",
+        "description": "Multi-line text input for the user's answer, holding the draft text.",
+        "usedBy": [
+          "Answer draft"
+        ],
+        "decision": "reuse",
+        "designMatch": "AnswerTextarea",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "LabeledFormRow",
+        "description": "Form row showing a field label ('Your answer') above its input.",
+        "usedBy": [
+          "Answer draft"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabeledFormRow",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "TextButton",
+        "description": "Text button for the Cancel action. Also covers \"Send answer\".",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextButton",
+        "image": "shared-2.png",
+        "sizeVariants": [
+          {
+            "size": "126x44",
+            "width": 126,
+            "height": 44,
+            "elementId": "e104",
+            "usedBy": [
+              "HubOtherAnswerDialog"
+            ]
+          }
+        ],
+        "styleVariants": [
+          {
+            "style": "bg:rgb(117, 82, 0);fg:rgb(255, 255, 255);border:rgb(117, 82, 0)",
+            "label": "Send answer",
+            "elementId": "e104",
+            "usedBy": [
+              "HubOtherAnswerDialog"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "HubOtherAnswerDialog button",
+        "description": "The button inside HubOtherAnswerDialog, reading \"Close\".",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconOnlyCloseButton",
+        "image": "shared-3.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "pending-question-source",
+        "description": "Supplies the pending hub question shown in the dialog: the question text, the name of the agent that asked it, and the identifier needed to send the answer back.",
+        "usedBy": [
+          "HubOtherAnswerDialog",
+          "question prompt section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "answer-draft-store",
+        "description": "Holds the answer text being composed in the dialog, including any text already present when it opens. Enforces the 280-character maximum, provides the character count against that maximum, reports whether the text can be sent (non-empty and within the limit), and clears when the dialog closes or the answer is sent.",
+        "usedBy": [
+          "answer composer section",
+          "send-answer-action",
+          "other-answer-controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "hub-answer-client",
+        "description": "Submits the answer text for the pending question to the hub. Returns a success result or a failure reason so the dialog can report errors without discarding the typed answer.",
+        "usedBy": [
+          "send-answer-action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "send-answer-action",
+        "description": "Handles the send control: checks the draft against the send rules, submits it through the hub answer client, closes the dialog on success, and surfaces failures while keeping the draft intact.",
+        "usedBy": [
+          "send control"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "other-answer-controller",
+        "description": "Owns the dialog's open state and dismissal. The close and cancel controls close the dialog without sending anything and clear the draft.",
+        "usedBy": [
+          "dismiss controls",
+          "send-answer-action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 240,
+          "y": 0,
+          "width": 1200,
+          "height": 900
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e88",
+        "rect": {
+          "x": 440,
+          "y": 96,
+          "width": 560,
+          "height": 415
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 440,
+          "y": 165,
+          "width": 560,
+          "height": 346
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e89",
+        "rect": {
+          "x": 465,
+          "y": 121,
+          "width": 510,
+          "height": 44
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e33",
+        "rect": {
+          "x": 0,
+          "y": 775,
+          "width": 390,
+          "height": 69
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "artboard": "designs/hub-other-answer-dialog-redraw/Phone.html",
+        "artboardIndex": 2,
+        "slot": null,
+        "backdrop": true,
+        "image": "layout-3.png"
+      }
+    ],
+    "sizes": {
+      "views": [
+        {
+          "size": "desktop",
+          "theme": "light",
+          "artboard": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+          "viewport": "1440x900",
+          "image": "artboard-0.png"
+        },
+        {
+          "size": "desktop",
+          "theme": "dark",
+          "artboard": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+          "viewport": "1440x900",
+          "image": "artboard-0.dark.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "light",
+          "artboard": "designs/hub-other-answer-dialog-redraw/Tablet.html",
+          "viewport": "834x1194",
+          "image": "artboard-1.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "dark",
+          "artboard": "designs/hub-other-answer-dialog-redraw/Tablet.html",
+          "viewport": "834x1194",
+          "image": "artboard-1.dark.png"
+        },
+        {
+          "size": "phone",
+          "theme": "light",
+          "artboard": "designs/hub-other-answer-dialog-redraw/Phone.html",
+          "viewport": "390x844",
+          "image": "artboard-2.png"
+        },
+        {
+          "size": "phone",
+          "theme": "dark",
+          "artboard": "designs/hub-other-answer-dialog-redraw/Phone.html",
+          "viewport": "390x844",
+          "image": "artboard-2.dark.png"
+        }
+      ],
+      "parts": [
+        {
+          "part": "HubOtherAnswerDialog",
+          "images": {
+            "desktop": {
+              "light": "artboard-0.png",
+              "dark": "artboard-0.dark.png"
+            },
+            "tablet": {
+              "light": "artboard-1.png",
+              "dark": "artboard-1.dark.png"
+            },
+            "phone": {
+              "light": "artboard-2.png",
+              "dark": "artboard-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Question",
+          "images": {
+            "desktop": {
+              "light": "main-0.png",
+              "dark": "main-0.dark.png"
+            },
+            "tablet": {
+              "light": "main-0.tablet.png",
+              "dark": "main-0.tablet.dark.png"
+            },
+            "phone": {
+              "light": "main-0.phone.png",
+              "dark": "main-0.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Answer draft",
+          "images": {
+            "desktop": {
+              "light": "main-1.png",
+              "dark": "main-1.dark.png"
+            },
+            "tablet": {
+              "light": "main-1.tablet.png",
+              "dark": "main-1.tablet.dark.png"
+            },
+            "phone": {
+              "light": "main-1.phone.png",
+              "dark": "main-1.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "AnswerTextarea",
+          "images": {
+            "desktop": {
+              "light": "shared-0.png",
+              "dark": "shared-0.dark.png"
+            }
+          }
+        },
+        {
+          "part": "LabeledFormRow",
+          "images": {
+            "desktop": {
+              "light": "shared-1.png",
+              "dark": "shared-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "TextButton",
+          "images": {
+            "desktop": {
+              "light": "shared-2.png",
+              "dark": "shared-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "HubOtherAnswerDialog button",
+          "images": {
+            "desktop": {
+              "light": "shared-3.png",
+              "dark": "shared-3.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Sidebar",
+          "images": {
+            "desktop": {
+              "light": "layout-0.png",
+              "dark": "layout-0.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Dialog frame",
+          "images": {
+            "desktop": {
+              "light": "layout-1.png",
+              "dark": "layout-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Page header",
+          "images": {
+            "desktop": {
+              "light": "layout-2.png",
+              "dark": "layout-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Phone tab bar",
+          "images": {
+            "phone": {
+              "light": "layout-3.png",
+              "dark": "layout-3.dark.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubOtherAnswerDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The image shows the whole page: the sidebar, the Atlas header with its status chip, the background card, the footer text and the Other answer dialog. The edges are intact, and nothing beside the page is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5b6669d2203c243cb467e60b590e0d428ca0bc0f3d3749d9f3e6e0503671bf9d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "896e0e9d33bd4e1f225d35593d81360da4581219ca0b572efa910a43977ec4b2"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e88"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e88.",
+        "sha256": "fee00001e80aa5c85728853481a33841f224ccc55de165606921c0f870731bc6"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e89"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e89.",
+        "sha256": "4930a35b740e5208c8110be61bb958f7ab65c2645905334f8fe777cc61e737d6"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-3.png",
+        "elementIds": [
+          "e33"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e33.",
+        "sha256": "dcf3f1f1c607b9389bd68e10d021c9d1bf489723e1dde471602a6153cce0c844"
+      },
+      {
+        "name": "Question",
+        "image": "main-0.png",
+        "elementIds": [
+          "e94"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'Question from Atlas' source line above the question text inside the rounded card. Both named pieces are whole and nothing beside them appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "52fa789d93a03fee3c2fda725aaf6a48436cbdaff253d9197acc819b9ff0170b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Answer draft",
+        "image": "main-1.png",
+        "elementIds": [
+          "e97"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'Your answer' label, the draft textarea and the '45 / 280' counter, all named in the section description. The section is complete with no outside content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f8c6c01343dfa2c5c1dcc38435fe8fc9fbe7bf6d607c1e98f226f145aee76213",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "AnswerTextarea",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e99"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole bordered textarea with the draft text. Its border is closed on all sides and no label or counter is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1bc7a65d58be1bc630bcaf122671b748ec1e107cc1b76693a2b787013ed651ed",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "LabeledFormRow",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e98",
+          "e99"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows the 'Your answer' label above its complete textarea, including all four borders and the text. No other content appears beside the row.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bb2b2436ec687634ae780b32d222adcb6695e70a40b335c4dcd686f7a4bc4e2f",
+        "priorFailures": [
+          "extra: Shows the 'Your answer' label above the textarea, which is correct, but also the '45 / 280' counter beneath the input. The row description names only the label and input, so the counter is extra."
+        ],
+        "retries": []
+      },
+      {
+        "name": "TextButton",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e103"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete Cancel button with its rounded border, magnified 3x, and nothing else.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b55597f77be325aa33d4a6a819c25a40338779db061f879ef6f0d5848a2fa130",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "HubOtherAnswerDialog button",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e91"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Cut by code from one design element to split HubOtherAnswerDialog; whole and not blank.",
+        "model": "code",
+        "sha256": "29ed1784482ffd40f41082e7ad316c048e9ed60f773d1c9cc0131cb327313237",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 11,
+    "layout": 4,
+    "main": 3,
+    "shared": 4,
+    "behaviors": 5,
+    "chargedAttempts": 14
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubOtherAnswerDialog.json",
+    "artboards": [
+      {
+        "name": "HubOtherAnswerDialog: desktop",
+        "path": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+        "blob": "e171af8bbf71bf31b68f115efbeafbeb611a1a22"
+      },
+      {
+        "name": "HubOtherAnswerDialog: tablet",
+        "path": "designs/hub-other-answer-dialog-redraw/Tablet.html",
+        "blob": "d23fe65866770cc5ef16a8ea2691c8a9b6e910c8"
+      },
+      {
+        "name": "HubOtherAnswerDialog: phone",
+        "path": "designs/hub-other-answer-dialog-redraw/Phone.html",
+        "blob": "b50d8c7719150d02e12f748464cff65ccba06174"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "pending-question-source",
+          "description": "Supplies the pending hub question shown in the dialog: the question text, the name of the agent that asked it, and the identifier needed to send the answer back.",
+          "usedBy": [
+            "HubOtherAnswerDialog",
+            "question prompt section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "answer-draft-store",
+          "description": "Holds the answer text being composed in the dialog, including any text already present when it opens. Enforces the 280-character maximum, provides the character count against that maximum, reports whether the text can be sent (non-empty and within the limit), and clears when the dialog closes or the answer is sent.",
+          "usedBy": [
+            "answer composer section",
+            "send-answer-action",
+            "other-answer-controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "hub-answer-client",
+          "description": "Submits the answer text for the pending question to the hub. Returns a success result or a failure reason so the dialog can report errors without discarding the typed answer.",
+          "usedBy": [
+            "send-answer-action"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "send-answer-action",
+          "description": "Handles the send control: checks the draft against the send rules, submits it through the hub answer client, closes the dialog on success, and surfaces failures while keeping the draft intact.",
+          "usedBy": [
+            "send control"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "other-answer-controller",
+          "description": "Owns the dialog's open state and dismissal. The close and cancel controls close the dialog without sending anything and clear the draft.",
+          "usedBy": [
+            "dismiss controls",
+            "send-answer-action"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Question",
+          "description": "Top block of the dialog that shows where the question came from and what it asks: the 'Question from Atlas' source line (e95) above the question text 'Which environment should Cedar deploy to?' (e96). Container e94."
+        },
+        {
+          "name": "Answer draft",
+          "description": "Reply entry area below the question: the 'Your answer' label (e98), a multi-line text field (e99) holding the draft 'Staging, but only after the smoke tests pass.', and a character counter reading '45 / 280' (e100, e101). Container e97."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "AnswerTextarea",
+          "description": "Multi-line text input for the user's answer, holding the draft text.",
+          "usedBy": [
+            "Answer draft"
+          ],
+          "decision": "reuse",
+          "library": "AnswerTextarea"
+        },
+        {
+          "name": "LabeledFormRow",
+          "description": "Form row showing a field label ('Your answer') above its input.",
+          "usedBy": [
+            "Answer draft"
+          ],
+          "decision": "reuse",
+          "library": "LabeledFormRow"
+        },
+        {
+          "name": "TextButton",
+          "description": "Text button for the Cancel action. Also covers \"Send answer\".",
+          "usedBy": [
+            "HubOtherAnswerDialog"
+          ],
+          "decision": "reuse",
+          "library": "TextButton",
+          "sizeVariants": [
+            {
+              "size": "126x44",
+              "width": 126,
+              "height": 44,
+              "elementId": "e104",
+              "usedBy": [
+                "HubOtherAnswerDialog"
+              ]
+            }
+          ],
+          "styleVariants": [
+            {
+              "style": "bg:rgb(117, 82, 0);fg:rgb(255, 255, 255);border:rgb(117, 82, 0)",
+              "label": "Send answer",
+              "elementId": "e104",
+              "usedBy": [
+                "HubOtherAnswerDialog"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HubOtherAnswerDialog button",
+          "description": "The button inside HubOtherAnswerDialog, reading \"Close\".",
+          "usedBy": [
+            "HubOtherAnswerDialog"
+          ],
+          "decision": "reuse",
+          "library": "IconOnlyCloseButton"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubOtherAnswerDialog",
+      "file": "artboard-0.png",
+      "sha256": "5b6669d2203c243cb467e60b590e0d428ca0bc0f3d3749d9f3e6e0503671bf9d",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "896e0e9d33bd4e1f225d35593d81360da4581219ca0b572efa910a43977ec4b2",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "fee00001e80aa5c85728853481a33841f224ccc55de165606921c0f870731bc6",
+      "width": 560,
+      "height": 415,
+      "x": 440,
+      "y": 96
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "4930a35b740e5208c8110be61bb958f7ab65c2645905334f8fe777cc61e737d6",
+      "width": 518,
+      "height": 52,
+      "x": 461,
+      "y": 117
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-3.png",
+      "sha256": "dcf3f1f1c607b9389bd68e10d021c9d1bf489723e1dde471602a6153cce0c844",
+      "width": 390,
+      "height": 69,
+      "x": 0,
+      "y": 775
+    },
+    {
+      "name": "Question",
+      "file": "main-0.png",
+      "sha256": "52fa789d93a03fee3c2fda725aaf6a48436cbdaff253d9197acc819b9ff0170b",
+      "width": 518,
+      "height": 77,
+      "x": 461,
+      "y": 177
+    },
+    {
+      "name": "Answer draft",
+      "file": "main-1.png",
+      "sha256": "f8c6c01343dfa2c5c1dcc38435fe8fc9fbe7bf6d607c1e98f226f145aee76213",
+      "width": 518,
+      "height": 169,
+      "x": 461,
+      "y": 261
+    },
+    {
+      "name": "AnswerTextarea",
+      "file": "shared-0.png",
+      "sha256": "1bc7a65d58be1bc630bcaf122671b748ec1e107cc1b76693a2b787013ed651ed",
+      "width": 518,
+      "height": 113,
+      "x": 461,
+      "y": 290
+    },
+    {
+      "name": "LabeledFormRow",
+      "file": "shared-1.png",
+      "sha256": "bb2b2436ec687634ae780b32d222adcb6695e70a40b335c4dcd686f7a4bc4e2f",
+      "width": 518,
+      "height": 142,
+      "x": 461,
+      "y": 261
+    },
+    {
+      "name": "TextButton",
+      "file": "shared-2.png",
+      "sha256": "b55597f77be325aa33d4a6a819c25a40338779db061f879ef6f0d5848a2fa130",
+      "width": 94,
+      "height": 52,
+      "x": 750,
+      "y": 438
+    },
+    {
+      "name": "HubOtherAnswerDialog button",
+      "file": "shared-3.png",
+      "sha256": "29ed1784482ffd40f41082e7ad316c048e9ed60f773d1c9cc0131cb327313237",
+      "width": 52,
+      "height": 52,
+      "x": 937,
+      "y": 117
+    }
+  ]
+}
