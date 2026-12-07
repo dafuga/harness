@@ -1,10 +1,17 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { dedupeSharedReuseEntries } from '../../../src/commands/development-tooling/build-command/dedupeSharedReuse';
+import { duplicatePictureFaults } from '../../../src/commands/development-tooling/build-command/duplicatePartPicture';
+import { pngBytes } from '../../../src/commands/development-tooling/build-command/part-tester/pngBytes';
 import {
 	partsSheetReviewFault,
 	runPartsSheetReview
 } from '../../../src/commands/development-tooling/build-command/partsSheetReview';
+import type {
+	PlanSections,
+	Review
+} from '../../../src/commands/development-tooling/build-command/splitPlanParts.types';
 import { withTempRepo } from '../../support/temporary';
 import { cropPng } from './planApprovalFixture';
 
@@ -40,8 +47,13 @@ test('hrgtn4 wb684m: partsSheetReview passes usedBy and exempts multi-use CardFr
 	withTempRepo(async ({ root }) => {
 		const [run, replies] = [join(root, 'run-GmyyII'), join(root, 'replies-GmyyII')];
 		await Promise.all([mkdir(run, { recursive: true }), mkdir(replies, { recursive: true })]);
-		const imgs = ['artboard-0.png', 'main-0.png', 'main-1.png', 'main-2.png', 'shared-0.png'];
-		await Promise.all(imgs.map((f) => writeFile(join(run, f), cropPng(240, 120))));
+		await Promise.all([
+			writeFile(join(run, 'artboard-0.png'), cropPng(600, 320)),
+			writeFile(join(run, 'main-0.png'), cropPng(240, 120)),
+			writeFile(join(run, 'main-1.png'), cropPng(260, 140)),
+			writeFile(join(run, 'main-2.png'), cropPng(280, 160)),
+			writeFile(join(run, 'shared-0.png'), cropPng(240, 120))
+		]);
 		const reply = {
 			inputs: { prompt: '' },
 			measurement: { model: 'haiku', costUsd: 0 },
@@ -81,43 +93,98 @@ test('hrgtn4: partsSheetReviewFault rejects single-use main CardFrame duplicate'
 		);
 	}));
 
-test('hrgtn4 jy8bv3: partsSheetReview exempts CardFrame framing shared composite ProjectCard (run-fq6pGD)', () =>
+function tintedPng(width: number, height: number, blue: number, perturb = false) {
+	const data = new Uint8Array(width * height * 4);
+	for (let i = 0; i < width * height; i++)
+		data.set([(i % width) & 255, (i / width) & 255, blue, 255], i * 4);
+	if (perturb) data.set([255, 0, 0, 255], 0);
+	return pngBytes({ width, height, data });
+}
+
+const mxnIoFPlan = () => ({
+	main: [
+		{ name: 'HubTrackerOverviewPage', description: 'Page', image: 'artboard-0.png' },
+		{ name: 'Project list', description: 'Project cards', image: 'main-0.png' }
+	],
+	shared: [
+		sharedRow('CardFrame', 'CardFrame', 'shared-1.png', ['ProjectCard']),
+		{
+			name: 'ProjectCard',
+			description: 'Repeated project card',
+			usedBy: ['Project list'],
+			decision: 'new',
+			designMatch: null,
+			image: 'shared-2.png'
+		}
+	]
+});
+
+async function runMxnIoFSheet(root: string, name: string, png1: Buffer, png2: Buffer) {
+	const [run, replies] = [join(root, name), join(root, `replies-${name}`)];
+	await Promise.all([mkdir(run, { recursive: true }), mkdir(replies, { recursive: true })]);
+	await Promise.all([
+		writeFile(join(run, 'artboard-0.png'), tintedPng(600, 320, 40)),
+		writeFile(join(run, 'main-0.png'), tintedPng(480, 240, 80)),
+		writeFile(join(run, 'shared-1.png'), png1),
+		writeFile(join(run, 'shared-2.png'), png2),
+		writeFile(
+			join(replies, 'step-parts-sheet-review-1.json'),
+			JSON.stringify({ inputs: { prompt: '' }, measurement: { model: 'haiku', costUsd: 0 }, output: { passed: true, findings: [] } })
+		)
+	]);
+	const plan = mxnIoFPlan();
+	const session = { input: { name: 'HubTrackerOverviewPage', cwd: root, budget: 1, replies }, run, attempts: [] };
+	return { verdict: await runPartsSheetReview(run, 'HubTrackerOverviewPage', session, plan), fault: await partsSheetReviewFault(run, plan) };
+}
+
+test('y4kq5n run-mxnIoF: partsSheetReview rejects byte-identical and near-identical CardFrame/ProjectCard crops even if vision passed', () =>
 	withTempRepo(async ({ root }) => {
-		const [run, replies] = [join(root, 'run-fq6pGD'), join(root, 'replies-fq6pGD')];
-		await Promise.all([mkdir(run, { recursive: true }), mkdir(replies, { recursive: true })]);
-		const imgs = ['artboard-0.png', 'main-2.png', 'shared-2.png', 'shared-5.png'];
-		await Promise.all(imgs.map((f) => writeFile(join(run, f), cropPng(240, 120))));
-		const reply = {
-			inputs: { prompt: '' },
-			measurement: { model: 'haiku', costUsd: 0 },
-			output: { passed: false, findings: [dupFinding(['ProjectCard', 'CardFrame'])] }
-		};
-		await writeFile(join(replies, 'step-parts-sheet-review-1.json'), JSON.stringify(reply));
-		const plan = {
-			main: [
-				{ name: 'HubTrackerOverviewPage', description: 'Page', image: 'artboard-0.png' },
-				{ name: 'Project list', description: 'Project cards', image: 'main-2.png' }
-			],
-			shared: [
-				{
-					name: 'ProjectCard',
-					description: 'Repeated project card',
-					usedBy: ['Project list'],
-					decision: 'new',
-					designMatch: null,
-					image: 'shared-2.png'
-				},
-				sharedRow('CardFrame', 'CardFrame', 'shared-5.png', ['ProjectCard'])
-			]
-		};
-		const session = {
-			input: { name: 'HubTrackerOverviewPage', cwd: root, budget: 1, replies },
-			run,
-			attempts: []
-		};
-		expect(await runPartsSheetReview(run, 'HubTrackerOverviewPage', session, plan)).toEqual({
-			passed: true,
-			findings: []
-		});
-		expect(await partsSheetReviewFault(run, plan)).toBeUndefined();
+		const same = tintedPng(219, 219, 128);
+		const exact = await runMxnIoFSheet(root, 'run-mxnIoF', same, same);
+		expect(exact.verdict?.passed).toBe(false);
+		expect(exact.fault).toMatch(/CardFrame.*ProjectCard|ProjectCard.*CardFrame/i);
+		const near = await runMxnIoFSheet(root, 'run-near', same, tintedPng(220, 219, 128, true));
+		expect(near.verdict?.passed).toBe(false);
+		expect(near.fault).toMatch(/CardFrame.*ProjectCard|ProjectCard.*CardFrame/i);
 	}));
+
+test('y4kq5n run-mxnIoF: collapses CardFrame into new ProjectCard composing CardFrame and flags duplicate crop', () => {
+	const el = (id: string, parent: string, [x, w, h]: [number, number, number]) => ({
+		id, parent, tag: 'div', role: '', label: '', text: '', size: `${w}x${h}`,
+		rect: { x, y: 134, width: w, height: h }, painted: true, trimmed: false
+	});
+	const elements = [el('e61', '-', [220, 1220, 473]), el('e62', 'e61', [252, 219, 219]), el('e63', 'e62', [269, 36, 36])];
+	const stages: PlanSections = {
+		main: { sections: [{ name: 'Project list', description: 'Cards.' }] },
+		shared: {
+			components: [
+				{ name: 'CardFrame', description: 'Card surface.', usedBy: ['ProjectCard'], decision: 'reuse', library: 'CardFrame' },
+				{ name: 'ProjectCard', description: 'Repeated project card.', usedBy: ['Project list'], decision: 'new', library: '' },
+				{ name: 'ProjectMonogram', description: 'Initial tile.', usedBy: ['ProjectCard'], decision: 'new', library: '' }
+			]
+		}
+	};
+	const ok = { verdict: 'OK', reason: 'ok', separate: false, problem: 'none' as const, priorFailures: [], retries: [] };
+	const review: Review = {
+		pictures: [
+			{ name: 'HubTrackerOverviewPage', file: 'artboard-0.png', x: 0, y: 0, width: 1440, height: 600, sha256: 'a', bytes: Buffer.alloc(0) },
+			{ name: 'CardFrame', file: 'shared-1.png', x: 252, y: 134, width: 219, height: 219, sha256: 'same', bytes: Buffer.alloc(0) },
+			{ name: 'ProjectCard', file: 'shared-2.png', x: 252, y: 134, width: 219, height: 219, sha256: 'same', bytes: Buffer.alloc(0) },
+			{ name: 'ProjectMonogram', file: 'shared-3.png', x: 269, y: 151, width: 36, height: 36, sha256: 'mono', bytes: Buffer.alloc(0) }
+		],
+		visual: [
+			{ name: 'HubTrackerOverviewPage', image: 'artboard-0.png', sha256: 'a', elementIds: [], model: 'code', ...ok },
+			{ name: 'CardFrame', image: 'shared-1.png', sha256: 'same', elementIds: ['e62'], model: 'haiku', ...ok },
+			{ name: 'ProjectCard', image: 'shared-2.png', sha256: 'same', elementIds: ['e62'], model: 'haiku', ...ok },
+			{ name: 'ProjectMonogram', image: 'shared-3.png', sha256: 'mono', elementIds: ['e63'], model: 'haiku', ...ok }
+		]
+	};
+	const faults = duplicatePictureFaults([
+		{ name: 'CardFrame', file: 'shared-1.png', x: 252, y: 134, width: 219, height: 219, sha256: 'same', usedBy: ['ProjectCard'], ids: ['e62'] },
+		{ name: 'ProjectCard', file: 'shared-2.png', x: 252, y: 134, width: 219, height: 219, sha256: 'same', usedBy: ['Project list'], ids: ['e62'] }
+	], elements);
+	expect(faults.some((f) => f.part === 'CardFrame' && f.duplicateOf === 'ProjectCard')).toBe(true);
+	expect(dedupeSharedReuseEntries(elements, stages, review)).toEqual(['shared-1.png']);
+	expect(stages.shared.components.map((c) => c.name)).toEqual(['ProjectCard', 'ProjectMonogram']);
+	expect(stages.shared.components[0].description).toMatch(/Composes CardFrame/);
+});
