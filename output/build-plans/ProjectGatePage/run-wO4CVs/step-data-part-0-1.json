@@ -1,0 +1,77 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage ProjectGatePage outline: svg \"Harness Hub\"; h1 \"Atlas is locked\"; button (2 svg items); p \"Studio Mac unlocks Atlas after your phon\"\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne2|e1|div||||1440x904\ne3|e2|main||||520x304\ne4|e3|svg|img|Harness Hub||48x48\ne11|e3|h1|||Atlas is locked|200x40\ne12|e3|button||||440x48\ne13|e12|svg||||16x16\ne15|e12|span|||Sign in with Google|440x48\ne16|e3|p|||Studio Mac unlocks Atlas after your phone approves it.|352x24\nAlternate layouts summary: ProjectGatePage: tablet: h1:Atlas is locked, p:Studio Mac unlocks Atlas after your  | ProjectGatePage: phone: h1:Atlas is locked, p:Studio Mac unlocks Atlas after your ",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0081481,
+    "minutes": 2.8220375104166666,
+    "queuedMinutes": 1.6876780111,
+    "usage": {
+      "input_tokens": 1821,
+      "output_tokens": 15932,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Atlas lock state store",
+        "description": "Holds whether Atlas is locked on this Studio Mac and whether a phone approval is still pending. Supplies the locked state that the gate page displays.",
+        "usedBy": [
+          "ProjectGatePage",
+          "Phone approval status checker"
+        ]
+      },
+      {
+        "name": "Atlas lock status client",
+        "description": "Fetches whether Atlas is currently locked for this Studio Mac and passes the result to the lock state store.",
+        "usedBy": [
+          "Atlas lock state store"
+        ]
+      },
+      {
+        "name": "Google sign-in action",
+        "description": "Starts Google sign-in when the sign-in button is activated, saves the signed-in session, and begins the sign-in code request and approval wait.",
+        "usedBy": [
+          "ProjectGatePage sign-in button"
+        ]
+      },
+      {
+        "name": "Sign-in code client",
+        "description": "Requests the sign-in code for this Studio Mac after Google sign-in and reads whether the phone has approved that code.",
+        "usedBy": [
+          "Google sign-in action",
+          "Phone approval status checker"
+        ]
+      },
+      {
+        "name": "Phone approval status checker",
+        "description": "Checks the approval state of the pending sign-in code and, once the phone approves, tells the lock state store that Atlas is unlocked.",
+        "usedBy": [
+          "Google sign-in action"
+        ]
+      },
+      {
+        "name": "Sign-in session store",
+        "description": "Keeps the signed-in Google session for this Studio Mac so the gate knows who is waiting for phone approval.",
+        "usedBy": [
+          "Google sign-in action",
+          "Phone approval status checker"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

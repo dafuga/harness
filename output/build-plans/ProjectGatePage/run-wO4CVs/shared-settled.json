@@ -1,0 +1,43 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "520 by 304 panel that holds the gate content: logo, lock heading, sign-in button, and unlock explanation.",
+      "usedBy": [
+        "ProjectGatePage"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "Logo mark",
+      "description": "Harness Hub logo image at about 48 by 48, placed above the lock heading.",
+      "usedBy": [
+        "Logo and lock heading"
+      ],
+      "decision": "reuse",
+      "library": "PageHeaderMark"
+    },
+    {
+      "name": "Page title heading",
+      "description": "Top-level heading reading 'Atlas is locked' at about 200 by 40.",
+      "usedBy": [
+        "Logo and lock heading"
+      ],
+      "decision": "reuse",
+      "library": "PageTitleHeading"
+    },
+    {
+      "name": "Sign-in button component",
+      "description": "Full-width labeled action at about 440 by 48 with a small leading icon and the label 'Sign in with Google'.",
+      "usedBy": [
+        "Sign-in button"
+      ],
+      "decision": "adapt",
+      "library": "LabeledIconButton"
+    }
+  ],
+  "notes": [
+    "Sign-in button component: renamed, Sign-in button is a page section"
+  ]
+}

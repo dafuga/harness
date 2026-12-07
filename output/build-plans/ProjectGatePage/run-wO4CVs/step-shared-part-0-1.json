@@ -1,0 +1,68 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"ProjectGatePage\",\"Logo and lock heading\",\"Sign-in button\",\"Unlock explanation\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne2|e1|div||||1440x904\ne3|e2|main||||520x304\ne4|e3|svg|img|Harness Hub||48x48\ne11|e3|h1|||Atlas is locked|200x40\ne12|e3|button||||440x48\ne13|e12|svg||||16x16\ne15|e12|span|||Sign in with Google|440x48\ne16|e3|p|||Studio Mac unlocks Atlas after your phone approves it.|352x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.009952200000000001,
+    "minutes": 3.9407101111166662,
+    "queuedMinutes": 2.5924673639000004,
+    "usage": {
+      "input_tokens": 2347,
+      "output_tokens": 19435,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Card frame",
+        "description": "520 by 304 panel that holds the gate content: logo, lock heading, sign-in button, and unlock explanation.",
+        "usedBy": [
+          "ProjectGatePage"
+        ],
+        "decision": "reuse",
+        "library": "CardFrame"
+      },
+      {
+        "name": "Logo mark",
+        "description": "Harness Hub logo image at about 48 by 48, placed above the lock heading.",
+        "usedBy": [
+          "Logo and lock heading"
+        ],
+        "decision": "reuse",
+        "library": "PageHeaderMark"
+      },
+      {
+        "name": "Page title heading",
+        "description": "Top-level heading reading 'Atlas is locked' at about 200 by 40.",
+        "usedBy": [
+          "Logo and lock heading"
+        ],
+        "decision": "reuse",
+        "library": "PageTitleHeading"
+      },
+      {
+        "name": "Sign-in button",
+        "description": "Full-width labeled action at about 440 by 48 with a small leading icon and the label 'Sign in with Google'.",
+        "usedBy": [
+          "Sign-in button"
+        ],
+        "decision": "adapt",
+        "library": "LabeledIconButton"
+      }
+    ]
+  },
+  "validation": "passed"
+}

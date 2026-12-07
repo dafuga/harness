@@ -1,0 +1,935 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "ProjectGatePage",
+    "designRevision": "dc1ddb1d3f3454e7f5144a46b7f233118ca2ee9e",
+    "approvalItem": "en77zx96z9",
+    "imageFolder": "output/build-plans/ProjectGatePage/run-wO4CVs",
+    "pictures": [
+      {
+        "name": "ProjectGatePage",
+        "file": "artboard-0.png",
+        "sha256": "31b4cf04512178d1dd19e7c96ea61bf76398f184c7b7be0753f9f30de4fd15c6",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Logo and lock heading",
+        "file": "main-0.png",
+        "sha256": "5e491df117278eace2df9a9e1405b462dce77cd6e415af6e2ec4939a5885492d",
+        "width": 208,
+        "height": 119,
+        "x": 616,
+        "y": 340
+      },
+      {
+        "name": "Unlock explanation",
+        "file": "main-2.png",
+        "sha256": "24a045afb9f302aea39745379054ebf3c5d6aadcc4f2791e5e4f8cce23222ee6",
+        "width": 360,
+        "height": 30,
+        "x": 540,
+        "y": 534
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "7154a2db33e9a0d8c2eccb949cdda1d7f321be9eaa67cd03d9034e7bd4973e96",
+        "width": 528,
+        "height": 310,
+        "x": 456,
+        "y": 295
+      },
+      {
+        "name": "Logo mark",
+        "file": "shared-1.png",
+        "sha256": "7df86394f657da4dda74bbaf938c26d1a539c4381d93997b835df7292e36fe48",
+        "width": 56,
+        "height": 57,
+        "x": 692,
+        "y": 340
+      },
+      {
+        "name": "Sign-in button component",
+        "file": "shared-3.png",
+        "sha256": "0f62907681d974816f455dd91ef830107a36d651407b39cfb6f625a531ce22c4",
+        "width": 446,
+        "height": 57,
+        "x": 497,
+        "y": 474
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0081481,
+          "minutes": 2.8220375104166666,
+          "queuedMinutes": 1.6876780111,
+          "usage": {
+            "input_tokens": 1821,
+            "output_tokens": 15932,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0036244,
+          "minutes": 1.21274313055,
+          "queuedMinutes": 0.7391128944500001,
+          "usage": {
+            "input_tokens": 2459,
+            "output_tokens": 6757,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0021199,
+          "minutes": 1.3839426319499994,
+          "queuedMinutes": 1.0909851534833337,
+          "usage": {
+            "input_tokens": 2464,
+            "output_tokens": 3747,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.014879400000000001,
+          "minutes": 3.7933492041666663,
+          "queuedMinutes": 1.608373464583333,
+          "usage": {
+            "input_tokens": 2684,
+            "output_tokens": 29222,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.009952200000000001,
+          "minutes": 3.9407101111166662,
+          "queuedMinutes": 2.5924673639000004,
+          "usage": {
+            "input_tokens": 2347,
+            "output_tokens": 19435,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0035985,
+          "minutes": 2.8890719055666665,
+          "queuedMinutes": 2.408821570833332,
+          "usage": {
+            "input_tokens": 2230,
+            "output_tokens": 6751,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0005853,
+          "minutes": 0.5038114652833339,
+          "queuedMinutes": 0.42166451318333276,
+          "usage": {
+            "input_tokens": 2163,
+            "output_tokens": 738,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0005499000000000001,
+          "minutes": 3.8374865812500008,
+          "queuedMinutes": 3.7352429187499996,
+          "usage": {
+            "input_tokens": 2054,
+            "output_tokens": 689,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0006669,
+          "minutes": 1.8829917117999984,
+          "queuedMinutes": 1.802890485416667,
+          "usage": {
+            "input_tokens": 2884,
+            "output_tokens": 757,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-4",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0011874,
+          "minutes": 2.395697236116669,
+          "queuedMinutes": 2.2371619805666656,
+          "usage": {
+            "input_tokens": 2604,
+            "output_tokens": 1854,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-6",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0021402,
+          "minutes": 2.8293506208333303,
+          "queuedMinutes": 2.5210229444333314,
+          "usage": {
+            "input_tokens": 2497,
+            "output_tokens": 3781,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0024481,
+          "minutes": 2.8991995819499987,
+          "queuedMinutes": 2.5710813666666663,
+          "usage": {
+            "input_tokens": 2736,
+            "output_tokens": 4349,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "parts-sheet-review",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.014974500000000002,
+          "minutes": 4.298901896516664,
+          "queuedMinutes": 2.230143257633333,
+          "usage": {
+            "input_tokens": 2385,
+            "output_tokens": 29472,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 34.68929358751666,
+      "costUsd": 0.0648748,
+      "artboard": "designs/project-gate-page-redraw/Desktop.html",
+      "artboardBlob": "7e5473c16cb52c439154644096e71c7522b1c32a"
+    },
+    "main": [
+      {
+        "name": "ProjectGatePage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Logo and lock heading",
+        "description": "Top of the gate panel: the Harness Hub logo mark followed by the \"Atlas is locked\" heading.",
+        "usedBy": [
+          "ProjectGatePage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Unlock explanation",
+        "description": "One line of text in the gate panel reading \"Studio Mac unlocks Atlas after your phone approves it.\" It explains how Atlas gets unlocked.",
+        "usedBy": [
+          "ProjectGatePage"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "520 by 304 panel that holds the gate content: logo, lock heading, sign-in button, and unlock explanation.",
+        "usedBy": [
+          "ProjectGatePage"
+        ],
+        "decision": "reuse",
+        "designMatch": "CardFrame",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Logo mark",
+        "description": "Harness Hub logo image at about 48 by 48, placed above the lock heading.",
+        "usedBy": [
+          "Logo and lock heading"
+        ],
+        "decision": "reuse",
+        "designMatch": "PageHeaderMark",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Sign-in button component",
+        "description": "Full-width labeled action at about 440 by 48 with a small leading icon and the label 'Sign in with Google'.",
+        "usedBy": [
+          "ProjectGatePage"
+        ],
+        "decision": "adapt",
+        "designMatch": "LabeledIconButton",
+        "image": "shared-3.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Atlas lock state store",
+        "description": "Holds whether Atlas is locked on this Studio Mac and whether a phone approval is still pending. Supplies the locked state that the gate page displays.",
+        "usedBy": [
+          "ProjectGatePage",
+          "Phone approval status checker"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Atlas lock status client",
+        "description": "Fetches whether Atlas is currently locked for this Studio Mac and passes the result to the lock state store.",
+        "usedBy": [
+          "Atlas lock state store"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Google sign-in action",
+        "description": "Starts Google sign-in when the sign-in button is activated, saves the signed-in session, and begins the sign-in code request and approval wait.",
+        "usedBy": [
+          "ProjectGatePage sign-in button"
+        ],
+        "repoPath": "packages/hub/src/components/accounts-access/login-panel/googleButton.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Sign-in code client",
+        "description": "Requests the sign-in code for this Studio Mac after Google sign-in and reads whether the phone has approved that code.",
+        "usedBy": [
+          "Google sign-in action",
+          "Phone approval status checker"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Phone approval status checker",
+        "description": "Checks the approval state of the pending sign-in code and, once the phone approves, tells the lock state store that Atlas is unlocked.",
+        "usedBy": [
+          "Google sign-in action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Sign-in session store",
+        "description": "Keeps the signed-in Google session for this Studio Mac so the gate knows who is waiting for phone approval.",
+        "usedBy": [
+          "Google sign-in action",
+          "Phone approval status checker"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [],
+    "sizes": {
+      "views": [
+        {
+          "size": "desktop",
+          "theme": "light",
+          "artboard": "designs/project-gate-page-redraw/Desktop.html",
+          "viewport": "1440x900",
+          "image": "artboard-0.png"
+        },
+        {
+          "size": "desktop",
+          "theme": "dark",
+          "artboard": "designs/project-gate-page-redraw/Desktop.html",
+          "viewport": "1440x900",
+          "image": "artboard-0.dark.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "light",
+          "artboard": "designs/project-gate-page-redraw/Tablet.html",
+          "viewport": "834x1194",
+          "image": "artboard-1.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "dark",
+          "artboard": "designs/project-gate-page-redraw/Tablet.html",
+          "viewport": "834x1194",
+          "image": "artboard-1.dark.png"
+        },
+        {
+          "size": "phone",
+          "theme": "light",
+          "artboard": "designs/project-gate-page-redraw/Phone.html",
+          "viewport": "390x844",
+          "image": "artboard-2.png"
+        },
+        {
+          "size": "phone",
+          "theme": "dark",
+          "artboard": "designs/project-gate-page-redraw/Phone.html",
+          "viewport": "390x844",
+          "image": "artboard-2.dark.png"
+        }
+      ],
+      "parts": [
+        {
+          "part": "ProjectGatePage",
+          "images": {
+            "desktop": {
+              "light": "artboard-0.png",
+              "dark": "artboard-0.dark.png"
+            },
+            "tablet": {
+              "light": "artboard-1.png",
+              "dark": "artboard-1.dark.png"
+            },
+            "phone": {
+              "light": "artboard-2.png",
+              "dark": "artboard-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Logo and lock heading",
+          "images": {
+            "desktop": {
+              "light": "main-0.png",
+              "dark": "main-0.dark.png"
+            },
+            "tablet": {
+              "light": "main-0.tablet.png",
+              "dark": "main-0.tablet.dark.png"
+            },
+            "phone": {
+              "light": "main-0.phone.png",
+              "dark": "main-0.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Unlock explanation",
+          "images": {
+            "desktop": {
+              "light": "main-2.png",
+              "dark": "main-2.dark.png"
+            },
+            "tablet": {
+              "light": "main-1.tablet.png",
+              "dark": "main-1.tablet.dark.png"
+            },
+            "phone": {
+              "light": "main-1.phone.png",
+              "dark": "main-1.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Card frame",
+          "images": {
+            "desktop": {
+              "light": "shared-0.png",
+              "dark": "shared-0.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Logo mark",
+          "images": {
+            "desktop": {
+              "light": "shared-1.png",
+              "dark": "shared-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Sign-in button component",
+          "images": {
+            "desktop": {
+              "light": "shared-3.png",
+              "dark": "shared-3.dark.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "ProjectGatePage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full page: the beige background with the centered card, the lock icon, the 'Atlas is locked' heading, the 'Sign in with Google' button, and the helper caption. Nothing is cut off, and no other part is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "31b4cf04512178d1dd19e7c96ea61bf76398f184c7b7be0753f9f30de4fd15c6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Logo and lock heading",
+        "image": "main-0.png",
+        "elementIds": [
+          "e4",
+          "e11"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The brown rounded logo mark with its node icon and the complete \"Atlas is locked\" heading are both visible and whole. Nothing else appears in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5e491df117278eace2df9a9e1405b462dce77cd6e415af6e2ec4939a5885492d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Unlock explanation",
+        "image": "main-2.png",
+        "elementIds": [
+          "e16"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The entire one-line sentence \"Studio Mac unlocks Atlas after your phone approves it.\" is visible from the opening S to the final period. No other content is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "24a045afb9f302aea39745379054ebf3c5d6aadcc4f2791e5e4f8cce23222ee6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full card is visible with its rounded border on all four sides. The logo, lock heading, Google sign-in button and unlock explanation are all present, with nothing beside the card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7154a2db33e9a0d8c2eccb949cdda1d7f321be9eaa67cd03d9034e7bd4973e96",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Logo mark",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e4"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole brown rounded-square logo with three white nodes is visible, with intact corners and a small margin. No text or other parts are included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7df86394f657da4dda74bbaf938c26d1a539c4381d93997b835df7292e36fe48",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sign-in button component",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e12"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole full-width button with both rounded ends, the leading G icon and the label 'Sign in with Google'. No neighbouring heading, label or other content is visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0f62907681d974816f455dd91ef830107a36d651407b39cfb6f625a531ce22c4",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 6,
+    "layout": 0,
+    "main": 3,
+    "shared": 3,
+    "behaviors": 6,
+    "chargedAttempts": 13
+  },
+  "inputs": {
+    "manifest": "designs/pages/ProjectGatePage.json",
+    "artboards": [
+      {
+        "name": "ProjectGatePage: desktop",
+        "path": "designs/project-gate-page-redraw/Desktop.html",
+        "blob": "7e5473c16cb52c439154644096e71c7522b1c32a"
+      },
+      {
+        "name": "ProjectGatePage: tablet",
+        "path": "designs/project-gate-page-redraw/Tablet.html",
+        "blob": "67bd9c92716159938fa79cb663aa376321f81c46"
+      },
+      {
+        "name": "ProjectGatePage: phone",
+        "path": "designs/project-gate-page-redraw/Phone.html",
+        "blob": "27b25819a834039ebc57e2f99e8e48e557230796"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Atlas lock state store",
+          "description": "Holds whether Atlas is locked on this Studio Mac and whether a phone approval is still pending. Supplies the locked state that the gate page displays.",
+          "usedBy": [
+            "ProjectGatePage",
+            "Phone approval status checker"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Atlas lock status client",
+          "description": "Fetches whether Atlas is currently locked for this Studio Mac and passes the result to the lock state store.",
+          "usedBy": [
+            "Atlas lock state store"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Google sign-in action",
+          "description": "Starts Google sign-in when the sign-in button is activated, saves the signed-in session, and begins the sign-in code request and approval wait.",
+          "usedBy": [
+            "ProjectGatePage sign-in button"
+          ],
+          "repoPath": "packages/hub/src/components/accounts-access/login-panel/googleButton.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Sign-in code client",
+          "description": "Requests the sign-in code for this Studio Mac after Google sign-in and reads whether the phone has approved that code.",
+          "usedBy": [
+            "Google sign-in action",
+            "Phone approval status checker"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Phone approval status checker",
+          "description": "Checks the approval state of the pending sign-in code and, once the phone approves, tells the lock state store that Atlas is unlocked.",
+          "usedBy": [
+            "Google sign-in action"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Sign-in session store",
+          "description": "Keeps the signed-in Google session for this Studio Mac so the gate knows who is waiting for phone approval.",
+          "usedBy": [
+            "Google sign-in action",
+            "Phone approval status checker"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Logo and lock heading",
+          "description": "Top of the gate panel: the Harness Hub logo mark followed by the \"Atlas is locked\" heading."
+        },
+        {
+          "name": "Unlock explanation",
+          "description": "One line of text in the gate panel reading \"Studio Mac unlocks Atlas after your phone approves it.\" It explains how Atlas gets unlocked."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "520 by 304 panel that holds the gate content: logo, lock heading, sign-in button, and unlock explanation.",
+          "usedBy": [
+            "ProjectGatePage"
+          ],
+          "decision": "reuse",
+          "library": "CardFrame"
+        },
+        {
+          "name": "Logo mark",
+          "description": "Harness Hub logo image at about 48 by 48, placed above the lock heading.",
+          "usedBy": [
+            "Logo and lock heading"
+          ],
+          "decision": "reuse",
+          "library": "PageHeaderMark"
+        },
+        {
+          "name": "Sign-in button component",
+          "description": "Full-width labeled action at about 440 by 48 with a small leading icon and the label 'Sign in with Google'.",
+          "usedBy": [
+            "ProjectGatePage"
+          ],
+          "decision": "adapt",
+          "library": "LabeledIconButton"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "ProjectGatePage",
+      "file": "artboard-0.png",
+      "sha256": "31b4cf04512178d1dd19e7c96ea61bf76398f184c7b7be0753f9f30de4fd15c6",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Logo and lock heading",
+      "file": "main-0.png",
+      "sha256": "5e491df117278eace2df9a9e1405b462dce77cd6e415af6e2ec4939a5885492d",
+      "width": 208,
+      "height": 119,
+      "x": 616,
+      "y": 340
+    },
+    {
+      "name": "Unlock explanation",
+      "file": "main-2.png",
+      "sha256": "24a045afb9f302aea39745379054ebf3c5d6aadcc4f2791e5e4f8cce23222ee6",
+      "width": 360,
+      "height": 30,
+      "x": 540,
+      "y": 534
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "7154a2db33e9a0d8c2eccb949cdda1d7f321be9eaa67cd03d9034e7bd4973e96",
+      "width": 528,
+      "height": 310,
+      "x": 456,
+      "y": 295
+    },
+    {
+      "name": "Logo mark",
+      "file": "shared-1.png",
+      "sha256": "7df86394f657da4dda74bbaf938c26d1a539c4381d93997b835df7292e36fe48",
+      "width": 56,
+      "height": 57,
+      "x": 692,
+      "y": 340
+    },
+    {
+      "name": "Sign-in button component",
+      "file": "shared-3.png",
+      "sha256": "0f62907681d974816f455dd91ef830107a36d651407b39cfb6f625a531ce22c4",
+      "width": 446,
+      "height": 57,
+      "x": 497,
+      "y": 474
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "inputs": {
+    "prompt": "You are auditing a build plan parts sheet PNG before it goes to human review. Inspect EVERY tile on the sheet together with the part metadata below.\nCheck all three defect classes and report ANY hit in findings (set passed: false if findings is non-empty):\n(a) duplicate-crop: ONLY when two parts (page part vs shared, or same group) represent the SAME whole element/container (or nearly identical crop), a page part is a smaller slice of a larger shared list/container (for example a page Work list showing 5 rows of a shared ItemList showing 11 rows), or the same single row/card appears in two visual states such as selected/hover/disabled/needs-you (for example Capacity status == Card frame, Project card == CardFrame, Login card == Detail card, or SessionCard selected row vs Agent roster button normal row). DO NOT flag legitimate parent-section composition where a larger page part contains a smaller shared child component or repeated child row/card/badge/icon (for example a 6-row Agent roster page section containing a 1-row SessionCard, a Logo and title header section containing a PageHeaderMark logo icon, or a section containing a shared Button or StatusBadge).\n(b) part-type: any part whose type, name, or design library match does not match the UI element shown (for example a segmented toggle planned as TextButton or split into StatusFilterChip + a new tab part, or a neutral pill variant planned as a new DayChip instead of StatusBadge).\n(c) design-rule: any design-patterns violation visible in the copy or layout (rule 5: past-due items must read \"Due now\", never \"overdue Nh\" such as \"overdue 20m\"; rule 7: NEW collection/entry lists must use compact multi-column tiles rather than full-width stacked rows unless matching an approved row pattern).\nParts: [{\"name\":\"Logo and lock heading\",\"group\":\"page part\",\"action\":\"NEW\",\"match\":null},{\"name\":\"Unlock explanation\",\"group\":\"page part\",\"action\":\"NEW\",\"match\":null},{\"name\":\"Card frame\",\"group\":\"shared\",\"action\":\"reuse\",\"match\":\"CardFrame\"},{\"name\":\"Logo mark\",\"group\":\"shared\",\"action\":\"reuse\",\"match\":\"PageHeaderMark\"},{\"name\":\"Sign-in button component\",\"group\":\"shared\",\"action\":\"adapt\",\"match\":\"LabeledIconButton\"}]",
+    "images": [
+      "98841638874e63d2c38d9af077d491ba1a5e2023ac9a7a586c6391fcd24676a0"
+    ]
+  },
+  "measurement": {
+    "stage": "parts-sheet-review",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.014974500000000002,
+    "minutes": 4.298901896516664,
+    "queuedMinutes": 2.230143257633333,
+    "usage": {
+      "input_tokens": 2385,
+      "output_tokens": 29472,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "passed": true,
+    "findings": []
+  },
+  "validation": "passed"
+}

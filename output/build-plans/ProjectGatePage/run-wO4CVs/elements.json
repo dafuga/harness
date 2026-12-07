@@ -1,0 +1,164 @@
+[
+  {
+    "id": "e1",
+    "parent": "-",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(242, 239, 227);fg:rgb(13, 26, 38);border:none",
+    "trimmed": false,
+    "size": "1440x904",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "id": "e2",
+    "parent": "e1",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(242, 239, 227);fg:rgb(13, 26, 38);border:none",
+    "trimmed": false,
+    "size": "1440x904",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "id": "e3",
+    "parent": "e2",
+    "tag": "main",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(250, 252, 254);fg:rgb(13, 26, 38);border:rgb(178, 184, 191)",
+    "trimmed": false,
+    "size": "520x304",
+    "rect": {
+      "x": 460,
+      "y": 299,
+      "width": 520,
+      "height": 302
+    }
+  },
+  {
+    "id": "e4",
+    "parent": "e3",
+    "tag": "svg",
+    "role": "img",
+    "label": "Harness Hub",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "48x48",
+    "rect": {
+      "x": 696,
+      "y": 344,
+      "width": 48,
+      "height": 49
+    }
+  },
+  {
+    "id": "e11",
+    "parent": "e3",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Atlas is locked",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x40",
+    "rect": {
+      "x": 620,
+      "y": 416,
+      "width": 200,
+      "height": 39
+    }
+  },
+  {
+    "id": "e12",
+    "parent": "e3",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(110, 97, 47);fg:rgb(255, 255, 255);border:none",
+    "trimmed": false,
+    "size": "440x48",
+    "rect": {
+      "x": 501,
+      "y": 478,
+      "width": 438,
+      "height": 49
+    }
+  },
+  {
+    "id": "e13",
+    "parent": "e12",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 636,
+      "y": 493,
+      "width": 19,
+      "height": 19
+    }
+  },
+  {
+    "id": "e15",
+    "parent": "e12",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Sign in with Google",
+    "painted": true,
+    "style": "bg:rgb(110, 97, 47);fg:rgb(255, 255, 255);border:none",
+    "trimmed": false,
+    "size": "440x48",
+    "rect": {
+      "x": 501,
+      "y": 478,
+      "width": 438,
+      "height": 49
+    }
+  },
+  {
+    "id": "e16",
+    "parent": "e3",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Studio Mac unlocks Atlas after your phone approves it.",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "352x24",
+    "rect": {
+      "x": 544,
+      "y": 538,
+      "width": 352,
+      "height": 22
+    }
+  }
+]

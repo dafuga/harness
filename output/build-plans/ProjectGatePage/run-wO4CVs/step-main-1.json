@@ -1,0 +1,44 @@
+{
+  "inputs": {
+    "prompt": "Step 2. Identify ONLY the page-specific sections, including distinct sidebar sections. One section per contiguous group. Group repeated instances. Exclude the root and shared/reusable controls (never label a main section as \"Reusable control\" — those belong only in Step 3 Shared components).\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nApproved primary design for ProjectGatePage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne2|e1|div||||1440x904\ne3|e2|main||||520x304\ne4|e3|svg|img|Harness Hub||48x48\ne11|e3|h1|||Atlas is locked|200x40\ne12|e3|button||||440x48\ne13|e12|svg||||16x16\ne15|e12|span|||Sign in with Google|440x48\ne16|e3|p|||Studio Mac unlocks Atlas after your phone approves it.|352x24\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"ProjectGatePage: tablet\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||832x1192\\ne2|e1|div||||832x1192\\ne3|e2|main||||520x304\\ne4|e3|svg|img|Harness Hub||48x48\\ne11|e3|h1|||Atlas is locked|200x40\\ne12|e3|button||||440x48\\ne13|e12|svg||||16x16\\ne15|e12|span|||Sign in with Google|440x48\\ne16|e3|p|||Studio Mac unlocks Atlas after your phone approves it.|352x24\"},{\"name\":\"ProjectGatePage: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x848\\ne2|e1|div||||392x848\\ne3|e2|main||||352x304\\ne4|e3|svg|img|Harness Hub||48x48\\ne11|e3|h1|||Atlas is locked|200x40\\ne12|e3|button||||304x48\\ne13|e12|svg||||16x16\\ne15|e12|span|||Sign in with Google|304x48\\ne16|e3|p|||Studio Mac unlocks Atlas after your phone approves it.|304x40\"}]\n[{\"name\":\"Atlas lock state store\",\"description\":\"Holds whether Atlas is locked on this Studio Mac and whether a phone approval is still pending. Supplies the locked state that the gate page displays.\",\"usedBy\":[\"ProjectGatePage\",\"Phone approval status checker\"],\"repoPath\":\"NEW\",\"status\":\"new\"},{\"name\":\"Atlas lock status client\",\"description\":\"Fetches whether Atlas is currently locked for this Studio Mac and passes the result to the lock state store.\",\"usedBy\":[\"Atlas lock state store\"],\"repoPath\":\"NEW\",\"status\":\"new\"},{\"name\":\"Google sign-in action\",\"description\":\"Starts Google sign-in when the sign-in button is activated, saves the signed-in session, and begins the sign-in code request and approval wait.\",\"usedBy\":[\"ProjectGatePage sign-in button\"],\"repoPath\":\"packages/hub/src/components/accounts-access/login-panel/googleButton.ts\",\"status\":\"changes\"},{\"name\":\"Sign-in code client\",\"description\":\"Requests the sign-in code for this Studio Mac after Google sign-in and reads whether the phone has approved that code.\",\"usedBy\":[\"Google sign-in action\",\"Phone approval status checker\"],\"repoPath\":\"NEW\",\"status\":\"new\"},{\"name\":\"Phone approval status checker\",\"description\":\"Checks the approval state of the pending sign-in code and, once the phone approves, tells the lock state store that Atlas is unlocked.\",\"usedBy\":[\"Google sign-in action\"],\"repoPath\":\"NEW\",\"status\":\"new\"},{\"name\":\"Sign-in session store\",\"description\":\"Keeps the signed-in Google session for this Studio Mac so the gate knows who is waiting for phone approval.\",\"usedBy\":[\"Google sign-in action\",\"Phone approval status checker\"],\"repoPath\":\"NEW\",\"status\":\"new\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "main",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.014879400000000001,
+    "minutes": 3.7933492041666663,
+    "queuedMinutes": 1.608373464583333,
+    "usage": {
+      "input_tokens": 2684,
+      "output_tokens": 29222,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "sections": [
+      {
+        "name": "Logo and lock heading",
+        "description": "Top of the gate panel: the Harness Hub logo mark followed by the \"Atlas is locked\" heading."
+      },
+      {
+        "name": "Sign-in button",
+        "description": "Button labeled \"Sign in with Google\", with a Google icon. Activating it starts Google sign-in. It is the only action in the gate panel."
+      },
+      {
+        "name": "Unlock explanation",
+        "description": "One line of text in the gate panel reading \"Studio Mac unlocks Atlas after your phone approves it.\" It explains how Atlas gets unlocked."
+      }
+    ]
+  },
+  "validation": "passed"
+}

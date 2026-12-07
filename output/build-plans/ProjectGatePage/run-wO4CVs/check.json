@@ -1,0 +1,100 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "ProjectGatePage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full page: the beige background with the centered card, the lock icon, the 'Atlas is locked' heading, the 'Sign in with Google' button, and the helper caption. Nothing is cut off, and no other part is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "31b4cf04512178d1dd19e7c96ea61bf76398f184c7b7be0753f9f30de4fd15c6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Logo and lock heading",
+      "image": "main-0.png",
+      "elementIds": [
+        "e4",
+        "e11"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The brown rounded logo mark with its node icon and the complete \"Atlas is locked\" heading are both visible and whole. Nothing else appears in the crop.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5e491df117278eace2df9a9e1405b462dce77cd6e415af6e2ec4939a5885492d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Unlock explanation",
+      "image": "main-2.png",
+      "elementIds": [
+        "e16"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The entire one-line sentence \"Studio Mac unlocks Atlas after your phone approves it.\" is visible from the opening S to the final period. No other content is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "24a045afb9f302aea39745379054ebf3c5d6aadcc4f2791e5e4f8cce23222ee6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full card is visible with its rounded border on all four sides. The logo, lock heading, Google sign-in button and unlock explanation are all present, with nothing beside the card.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7154a2db33e9a0d8c2eccb949cdda1d7f321be9eaa67cd03d9034e7bd4973e96",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Logo mark",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e4"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole brown rounded-square logo with three white nodes is visible, with intact corners and a small margin. No text or other parts are included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7df86394f657da4dda74bbaf938c26d1a539c4381d93997b835df7292e36fe48",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sign-in button component",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e12"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole full-width button with both rounded ends, the leading G icon and the label 'Sign in with Google'. No neighbouring heading, label or other content is visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0f62907681d974816f455dd91ef830107a36d651407b39cfb6f625a531ce22c4",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 6,
+  "layout": 0,
+  "main": 3,
+  "shared": 3,
+  "behaviors": 6,
+  "chargedAttempts": 13
+}
