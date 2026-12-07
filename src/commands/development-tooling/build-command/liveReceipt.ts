@@ -102,6 +102,20 @@ export function buildBranch(item: string) {
 	return 'build/' + item;
 }
 
+/** A committed `build.json` as a receipt, or what makes it unreadable. */
+export function parseLiveReceipt(data: string): { receipt?: LiveReceipt; problem?: string } {
+	let saved: unknown;
+	try {
+		saved = JSON.parse(data);
+	} catch {
+		return { problem: 'build.json is not JSON' };
+	}
+	const parsed = receiptSchema.safeParse(saved);
+	if (parsed.success) return { receipt: parsed.data as LiveReceipt };
+	const [issue] = parsed.error.issues;
+	return { problem: `build.json ${issue.path.join('.')}: ${issue.message}` };
+}
+
 export async function readLiveReceipt(item: string) {
 	const git = new GitAdapter(process.cwd());
 	const ref = 'refs/heads/' + buildBranch(item);
@@ -111,10 +125,10 @@ export async function readLiveReceipt(item: string) {
 	if (!commit) return undefined;
 	const data = await git.attempt(['show', commit + ':build.json']);
 	if (!data) throw new ExpectedCliError('Existing build branch has no receipt.');
-	const parsed = receiptSchema.safeParse(JSON.parse(data));
-	if (!parsed.success || parsed.data.item !== item)
+	const { receipt } = parseLiveReceipt(data);
+	if (receipt?.item !== item)
 		throw new ExpectedCliError('Existing branch contains a different build receipt.');
-	return { commit, receipt: parsed.data as LiveReceipt };
+	return { commit, receipt };
 }
 
 /** A remote this computer holds as files, so a push to it reaches nobody else. */

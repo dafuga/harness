@@ -9,6 +9,7 @@ import { registerSharedList } from './build-command/componentRegistryLive';
 import { registerAdopt } from './build-command/buildAdoptCommand';
 import { registerEyeReview } from './build-command/eyeRejudgeCommand';
 import { previewBuild } from './build-command/previewBuild';
+import { pageStatusReport } from './build-command/page-status/readPageStatus';
 import { manageBuild, startBuild } from './build-command/mockBuild';
 import type { BuildKind, BuildOptions } from './build-command/buildStages.types';
 import { buildMockName, buildMockSwitch } from '../../utils/agents-providers/buildMockSwitch';
@@ -118,7 +119,8 @@ export class BuildCommand {
 
 	private registerActions(build: Command) {
 		for (const action of ['status', 'continue', 'cancel']) {
-			const step = build.command(action + ' <item>').option('--mock', 'Use the offline tracker.');
+			const argument = action === 'status' ? ' [item]' : ' <item>';
+			const step = build.command(action + argument).option('--mock', 'Use the offline tracker.');
 			if (action === 'status') step.option('--json', 'Print the build receipt as JSON.');
 			if (action === 'continue')
 				step
@@ -126,9 +128,13 @@ export class BuildCommand {
 					.option('--concurrency <count>', 'Part tasks that run at once in a wave.');
 			step.action(
 				async (
-					item: string,
-					options: { mock?: boolean; mockReview?: string; concurrency?: string }
+					item: string | undefined,
+					options: { mock?: boolean; json?: boolean; mockReview?: string; concurrency?: string }
 				) => {
+					if (item === undefined) {
+						mockOn(options.mock);
+						return this.print(await pageStatusReport(process.cwd(), options.json));
+					}
 					if (mockOn(options.mock))
 						return this.print(manageBuild(action, item, true, options.mockReview));
 					if (options.mockReview) throw new ExpectedCliError('--mock-review requires mock mode.');
