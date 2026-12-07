@@ -4154,7 +4154,16 @@
           "owner": "HubWorkDialog",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-92xea7yymz-work-item-list-row for hub.component.shared-primitives-work-item-list-row at 1b2ada29b6e2918e01b227d7a8865f3a17089ca4",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.06949255499999951
+          }
+        ],
         "module": "hub.component.shared-primitives-work-item-list-row",
         "registered": "1b2ada29b6e2918e01b227d7a8865f3a17089ca4",
         "scaffold": "atomic"
