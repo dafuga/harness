@@ -93,7 +93,6 @@ describe('a failing part and the parts beside it', () => {
 		const { result } = await run(receiptFixture(), buildPlanFixture(), fake);
 		const order = works(fake.calls);
 		expect(order.filter((module) => module === 'hub.HubListsHeader')).toHaveLength(3);
-		// The list row composes the pill alone: it starts once the pill has landed.
 		expect(order.indexOf('hub.ListRow')).toBeLessThan(order.lastIndexOf('hub.HubListsHeader'));
 		const calls = short(fake.calls);
 		expect(calls.indexOf('land Pill')).toBeGreaterThan(-1);
@@ -101,6 +100,18 @@ describe('a failing part and the parts beside it', () => {
 		const landed = result.taskBuild!.parts.filter((part) => part.landed);
 		expect(landed.map((part) => part.component)).toEqual(['Pill', 'ListRow', 'HubListsListsTable']);
 		expect(result.status).toBe('build-blocked');
+	});
+
+	test('the only part still open in its wave does not hold a later part either', async () => {
+		const receipt = receiptFixture();
+		const pill = receipt.taskBuild!.parts.find((part) => part.component === 'Pill')!;
+		const row = { actor: 'harness part tester', detail: 'as it is', costUsd: 0, minutes: 0 };
+		pill.stages.push({ stage: 'tester', result: 'pass', ...row });
+		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.HubListsHeader' }));
+		await run(receipt, buildPlanFixture(), fake);
+		const order = works(fake.calls);
+		expect(order.filter((module) => module === 'hub.HubListsHeader')).toHaveLength(3);
+		expect(order.indexOf('hub.ListRow')).toBeLessThan(order.lastIndexOf('hub.HubListsHeader'));
 	});
 });
 

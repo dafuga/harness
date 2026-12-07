@@ -2,8 +2,8 @@
 import type { BuildBudget } from './buildTaskRun.types';
 
 /**
- * Run the job for every item, at most `limit` at once, starting them in the order given. Each
- * time a job ends while work of the pool is left, `more` may name items that join the queue.
+ * Run the job for every item, at most `limit` at once, starting them in the order given. While
+ * work of the pool is left and a slot is free, `more` may name items that join the queue.
  */
 export async function pooled<T>(
 	items: T[],
@@ -25,10 +25,17 @@ export async function pooled<T>(
 		while (queue.length && running.size < limit && !failures.length) start(queue.shift()!);
 		return running.size > 0;
 	};
+	// Asked when a slot is free: at the start, and again each time a job has ended.
+	let ask = Boolean(more);
 	while (fill()) {
+		if (ask && running.size < limit && !failures.length) {
+			ask = false;
+			queue.push(...(await more!()));
+			// The jobs may all have ended meanwhile: look again before waiting on one.
+			continue;
+		}
 		await Promise.race(running);
-		const left = !failures.length && (running.size || queue.length);
-		if (more && left) queue.push(...(await more()));
+		ask = Boolean(more);
 	}
 	if (failures.length) throw failures[0];
 }
