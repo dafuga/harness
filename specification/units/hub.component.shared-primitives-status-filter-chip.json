@@ -16,7 +16,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/StatusFilterChip.svelte"],
-		"symbols": ["StatusFilterChip", "example"]
+		"symbols": ["StatusFilterChip", "example", "examples"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -32,6 +32,18 @@
 				"type": "string",
 				"required": true,
 				"description": "Visible count as formatted by the caller."
+			},
+			{
+				"name": "StatusFilterChip.variant",
+				"type": "'filled' | 'outlined'",
+				"required": false,
+				"default": "filled"
+			},
+			{
+				"name": "StatusFilterChip.pressed",
+				"type": "boolean",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
