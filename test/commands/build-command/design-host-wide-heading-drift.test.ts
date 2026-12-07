@@ -7,8 +7,7 @@ type Box = ReturnType<typeof box>;
 const element = (
 	id: string,
 	parent: string,
-	tag: string,
-	text: string,
+	[tag, text]: [string, string],
 	rect: Box
 ): DesignElement => ({
 	...{ id, parent, tag, role: '', label: '', text },
@@ -22,10 +21,10 @@ const move = (id: string, plan: Box, now: Box) => ({ id, plan, now });
  * the sum of its two drifted children (7 + 1 = 8px), more than either child alone.
  */
 const plan = [
-	element('e4', 'e3', 'h1', 'Enter this code on your iPhone or Mac', box(497, 80, 446, 34)),
-	element('e8', 'e3', 'div', '', box(300, 200, 190, 24)),
-	element('e9', 'e8', 'span', 'Waiting for approval', box(300, 200, 80, 24)),
-	element('e14', 'e8', 'span', 'Expires', box(390, 200, 100, 24))
+	element('e4', 'e3', ['h1', 'Enter this code on your iPhone or Mac'], box(497, 80, 446, 34)),
+	element('e8', 'e3', ['div', ''], box(300, 200, 190, 24)),
+	element('e9', 'e8', ['span', 'Waiting for approval'], box(300, 200, 80, 24)),
+	element('e14', 'e8', ['span', 'Expires'], box(390, 200, 100, 24))
 ];
 const drift = [
 	move('e4', box(497, 80, 446, 34), box(484, 80, 472, 34)),
