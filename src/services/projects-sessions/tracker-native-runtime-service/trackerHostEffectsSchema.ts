@@ -31,7 +31,15 @@ const adapterPolicy = {
 		.optional()
 };
 const transcriptRoots = z.array(absolutePath).min(1).max(12);
+const relayPolicy = z.strictObject({
+	node: z.string().regex(/^[a-z0-9][a-z0-9._-]*$/i),
+	label: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/),
+	sshConfig: absolutePath,
+	host: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/),
+	port: z.int().min(1024).max(65535)
+});
 const watchdogPolicy = {
+	relays: z.array(relayPolicy).max(8).optional(),
 	chiefOfStaff: z.literal(true).optional(),
 	idleWorkMinutes: z.int().positive().max(1440).optional(),
 	transcriptRoots: transcriptRoots.optional()

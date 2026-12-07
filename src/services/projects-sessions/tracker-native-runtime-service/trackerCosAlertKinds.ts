@@ -3,6 +3,7 @@ import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trac
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
+import { relayDownAlertKind } from './trackerRelayHealth';
 import { trackerCosInboxKinds } from './trackerCosInbox';
 
 export const staleDispatchHeartbeatKind = 'stale-dispatch-heartbeat';
@@ -21,6 +22,7 @@ export function isOutageAlert(kind: string): boolean {
 		kind === urgentWorkstreamAlertKind ||
 		kind === 'chief-review-emergency' ||
 		kind === staleDispatchHeartbeatKind ||
+		kind === relayDownAlertKind ||
 		trackerCosInboxKinds.has(kind) ||
 		kind.startsWith('credential exposure')
 	);
