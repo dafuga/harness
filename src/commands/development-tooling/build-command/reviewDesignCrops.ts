@@ -15,6 +15,7 @@ import type { CropRect } from './designCropCandidates.types';
 import type { CropProblem } from './designCropFacts.types';
 import { table } from './buildOutput';
 import { resolveVisionBatches } from './planStageMerge';
+import { isWrappedSectionContainer } from './wrapperFrameCrop';
 /** Each attempt tries Haiku max twice with error feedback before resetting the crop pick. */
 const ladder = [0, 0];
 /** How often a part still rejected after the ladder is started again from nothing. */
@@ -28,7 +29,10 @@ const box = ({ x, y, width, height }: CropRect) => ({ x, y, width, height });
 /** What code alone can tell is wrong with a crop, before any model opinion counts. */
 async function codeFinding(c: Context, row: Row) {
 	if (row.file !== c.board.file && (!row.ids.length || row.picture.file !== row.file))
-		return { problem: 'empty' as const, reason: 'No valid element selection was cropped for this part.' };
+		return {
+			problem: 'empty' as const,
+			reason: 'No valid element selection was cropped for this part.'
+		};
 	const cuts = cropCuts(c.elements, row.boxes);
 	const blank = !(await hasVisibleDetail(c.page, row.picture));
 	const reason = blank
@@ -63,6 +67,16 @@ async function settleFinding(
 	item: { problem: CropProblem; reason: string } | undefined
 ) {
 	const seen = (await codeFinding(c, row)) ?? item ?? unjudged;
+	if (
+		seen.problem === 'extra' &&
+		isWrappedSectionContainer(c.elements, row, c.parts ?? [row], c.board)
+	)
+		return (
+			placeFinding(c, row) ?? {
+				problem: 'none' as const,
+				reason: 'Painted wrapper frame container includes its own section contents.'
+			}
+		);
 	return (seen.problem === 'none' ? placeFinding(c, row) : undefined) ?? seen;
 }
 async function verify(c: Context, rows: Row[], pass: Pass, offset: number) {
@@ -151,7 +165,13 @@ async function saveReview(run: string, rows: Row[]) {
 /** Re-opens any passed part whose picture duplicates another same-kind part so the picker separates them. */
 function flagDuplicateCrops(parts: Row[], boardFile: string, elements: Context['elements']) {
 	const okRows = parts.filter((r) => r.ok && r.file !== boardFile);
-	const pictured = okRows.map((r) => ({ ...r.picture, name: r.name, file: r.file, usedBy: r.usedBy, ids: r.ids }));
+	const pictured = okRows.map((r) => ({
+		...r.picture,
+		name: r.name,
+		file: r.file,
+		usedBy: r.usedBy,
+		ids: r.ids
+	}));
 	const byName = new Map(okRows.map((r) => [r.name, r]));
 	for (const fault of duplicatePictureFaults(pictured, elements, { crossKind: false })) {
 		const row = byName.get(fault.part);
