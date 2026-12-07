@@ -64,7 +64,7 @@
         "handoff": {
           "evidence": "/home/harness/.local/state/harness/build-failures/2mv547r4np/layout-2",
           "doctor": "te1d09jftk",
-          "rows": 2
+          "rows": 8
         },
         "stages": [
           {
@@ -211,9 +211,10 @@
         "sorted": {
           "rule": "Spent 3",
           "kind": "tester",
-          "action": "rejudge",
-          "why": "no tester stage judged the worker",
-          "freeUsed": true
+          "action": "escalate",
+          "why": "no tester stage judged the worker; the free rejudge did not clear it",
+          "freeUsed": true,
+          "rows": 8
         }
       },
       {
