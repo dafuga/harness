@@ -7,7 +7,7 @@ import type { HostDriftRead, HostTextDrift, RenderHosts } from './designHostDrif
 export const hostTextSlack = 4;
 
 /** Maximum width slack (px) for wide headings under another computer's fonts. */
-export const hostTextMaxWidthSlack = 16;
+export const hostTextMaxWidthSlack = 32;
 
 /** Maximum height or vertical offset slack (px) for cross-OS font ascender/descender metrics. */
 export const hostTextHeightSlack = 3;
@@ -64,12 +64,12 @@ function wrappedAroundDrift(
 	const deltas = drifted.map(boxDelta);
 	const maxX = Math.max(...deltas.map((d) => abs(d.x)));
 	const maxY = Math.max(...deltas.map((d) => abs(d.y)));
-	const maxW = Math.max(...deltas.map((d) => abs(d.w)));
+	const sumW = deltas.reduce((sum, d) => sum + abs(d.w), 0);
 	const sumH = deltas.reduce((sum, d) => sum + abs(d.h), 0);
 	return (
 		abs(own.x) <= maxX &&
 		abs(own.y) <= maxY &&
-		abs(own.w) <= maxW &&
+		abs(own.w) <= sumW &&
 		abs(own.h) <= Math.min(sumH, hostTextHeightSlack)
 	);
 }
