@@ -4,7 +4,7 @@ import { basename, dirname, join } from 'node:path';
 import { inTheme, isDarkFile } from '../designSizes';
 import type { DesignBox } from '../buildPartRows.types';
 import { cropInside } from '../designCropFacts';
-import { cutPicture, likestPlace, ownCut, reachAround } from './partPictureAlign';
+import { cutPicture, likestPlace, ownCut, planSized, reachAround } from './partPictureAlign';
 import type { PicturePlace } from './partPictureAlign.types';
 import { keepBuilt } from './partPictureBuilt';
 import { pictureFailures } from './partPictureChecks';
@@ -60,40 +60,52 @@ async function renderedHere({ pieces, picture }: DesignProof, shot: string, at: 
 }
 
 /**
+ * The places a part leaves open inside its own box, a shell's slot or a container's, and whether
+ * the part's own box here places them. One such place lies between the part's own edges, so it
+ * is found by them. Several do not tell which of them this computer draws larger, and a shell
+ * whose own region is cut out of what it renders is pictured at the plan's place in that.
+ */
+function openPlaces({ own, mask, slots = [] }: DesignProof) {
+	const inside = [...(mask ? [mask] : []), ...slots];
+	return { inside, placed: !own && inside.length < 2 };
+}
+
+/**
  * The part as this computer renders the plan's artboard, whole: its own box here, `own`, with
  * the room the crop shows around it. Other fonts draw a part taller or wider than the plan cut
  * it, and a cut of the crop's size loses an edge of it, which then reads as another corner or
  * border. It is cut out of the picture of the region around the plan's cut; a part that reaches
- * past that region is pictured again, alone. The picture saved is the one compared.
+ * past that region is pictured again, alone. A part that leaves a place open is built with that
+ * place at the plan's size, so its design is brought to that size around the place: its own
+ * edges here stay. The picture saved is the one compared.
  */
 async function ownRender(
 	board: NonNullable<PartPage['board']>,
 	wide: BoardShot,
 	own: DesignBox,
-	room: number[]
+	proof: DesignProof
 ) {
-	const { clip, box } = ownCut(own, room, wide.viewport);
-	if (!cropInside(clip, wide.clip)) {
-		await board({ ...wide, clip, roots: [] });
-		return { ...pngPixels(await readFile(wide.shot)), box };
-	}
+	const { clip, box } = ownCut(own, proof.room, wide.viewport);
+	const inside = cropInside(clip, wide.clip);
+	if (!inside) await board({ ...wide, clip, roots: [] });
+	const shot = pngPixels(await readFile(wide.shot));
 	const at = { x: clip.x - wide.clip.x, y: clip.y - wide.clip.y };
-	const drawn = cutPicture(pngPixels(await readFile(wide.shot)), at, clip);
-	await writeFile(wide.shot, pngBytes(drawn));
-	return { ...drawn, box };
+	const whole = { ...(inside ? cutPicture(shot, at, clip) : shot), box };
+	const [open] = openPlaces(proof).inside;
+	const drawn = open ? planSized(whole, proof.picture, open) : whole;
+	if (inside || open) await writeFile(wide.shot, pngBytes(drawn));
+	return drawn;
 }
 
 /**
  * The elements the part's box is measured by where this computer draws it: the roots the plan
- * cut its crop around. None for a part that leaves a place open, a slot or a shell's: the tester
- * fills that place at the plan's size, so the built part is pictured at the size the plan drew
- * and its design is cut at that size too. None for a part of another artboard than the one the
- * plan measured, nor for a crop of separate places: those are found by their picture.
+ * cut its crop around. None for a part of another artboard than the one the plan measured, nor
+ * for a crop of separate places, nor for a part whose own box does not place what it leaves
+ * open: those are found by their picture.
  */
 async function partRoots(proof: DesignProof) {
 	const { crop, board, pieces, picture, place } = proof;
-	const open = proof.own ?? proof.mask ?? proof.slots?.[0];
-	if (board || pieces || open || !place) return undefined;
+	if (board || pieces || !place || !openPlaces(proof).placed) return undefined;
 	const box = { ...picture.box, x: place.x + picture.box.x, y: place.y + picture.box.y };
 	return cropRoots(crop, box).catch(() => undefined);
 }
@@ -130,7 +142,7 @@ export async function designDrift(
 	const wide = { ...render, clip: around.clip, shot: raw, roots: await partRoots(proof) };
 	const own = await board(wide);
 	const now = own
-		? await ownRender(board, wide, own, proof.room)
+		? await ownRender(board, wide, own, proof)
 		: await renderedHere(proof, raw, around.at);
 	// Kept under its real size, as the built picture is: here the part may be taller than its crop.
 	const shot = await keepBuilt(raw, now);
