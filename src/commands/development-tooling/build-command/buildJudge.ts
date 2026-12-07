@@ -11,6 +11,7 @@ import { handOverFix } from './judge-host/handOverFix';
 import { judgeAway, judgeCapture } from './judge-host/judgePlace';
 import type { JudgeScope } from './buildLookGate.types';
 import { partFactFiles } from './buildPartFacts';
+import { lastVerdictFile, lastVerdictText } from './buildLastVerdict';
 import { saveLayoutBoards } from './buildLayoutBoards';
 import { judgedPlan } from './buildLayoutPlan';
 import { onBoard } from './buildLayoutSlot';
@@ -152,11 +153,28 @@ const reportFile = (judge: BuildJudge, part: BuildPart) =>
 	join(judge.out, `${partStem(part)}.json`);
 
 /**
- * Drop the report an earlier build of the same plan run left for a part. Its pictures stay:
- * without a report nothing reads them.
+ * Drop the report an earlier build of the same plan run left for a part. Its pictures stay. A
+ * failed verdict is first kept as the reading of the part's next round; a round that left no
+ * report keeps the one before it, and a passed report clears it.
  */
-export const forgetVerdict = (judge: BuildJudge, part: BuildPart) =>
-	rm(reportFile(judge, part), { force: true });
+export async function forgetVerdict(judge: BuildJudge, part: BuildPart) {
+	const file = reportFile(judge, part);
+	const text = await readFile(file, 'utf8').catch(() => undefined);
+	if (text === undefined) return;
+	const last = lastVerdictText(parsedReport(text));
+	if (last) await writeFile(lastVerdictFile(judge, part), last);
+	else await rm(lastVerdictFile(judge, part), { force: true });
+	await rm(file, { force: true });
+}
+
+/** A report that cannot be read holds no verdict to keep. */
+function parsedReport(text: string): PartReport {
+	try {
+		return JSON.parse(text) as PartReport;
+	} catch {
+		return { verdict: 'pass', failures: [] } as unknown as PartReport;
+	}
+}
 
 /** The tester's own words on a part, from the report it left outside the task folder. */
 export async function judgeVerdict(judge: BuildJudge, part: BuildPart) {

@@ -1,0 +1,67 @@
+{
+	"name": "part-last-verdict",
+	"goal": "The next round of a part reads the rows its last round failed and the picture of what it built (#1350)",
+	"createdAt": "2026-12-07T16:30:42.746Z",
+	"updatedAt": "2026-12-07T16:41:35.615Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:32:49.271Z",
+			"evidence": "https://github.com/dafuga/harness/issues/1350: the next round of a part must start from the last failed verdict (each failing row as expected / seen) and the picture of what was built."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:33:30.585Z",
+			"evidence": "Missed because no test followed a verdict across rounds: build-task-judge.test.ts checks the first brief and the receipt row only, and forgetVerdict had no test, so dropping the report before the next round lost the rows unnoticed. Added a forgetVerdict case with a real failed report and a brief assertion for the kept file."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:34:10.329Z",
+			"evidence": "Red: bun x vitest run on build-last-verdict.test.ts and build-task-judge.test.ts fails with expected false to be true and the brief not containing the .last.md path; recorded with loop record --phase red."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:40:56.529Z",
+			"evidence": "Fix commit a3ada6c518: forgetVerdict keeps a failed report as <stem>.last.md (buildLastVerdict.ts), buildTaskBrief names that file, partReportLines names the picture of what was built. Tests unchanged since red."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:41:35.615Z",
+			"evidence": "Green at a3ada6c518: loop record --phase green passed with the red command unchanged; 245 of 245 pass across the 29 unit test files on the report lines, brief, judge and task build."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
