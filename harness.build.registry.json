@@ -718,13 +718,15 @@
 			"target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/TextButton.svelte",
-				"packages/hub/test/components/shared-primitives/text-button.test.ts"
+				"packages/hub/test/components/shared-primitives/text-button.test.ts",
+				"packages/hub/test/components/shared-primitives/text-button.vault-request-review-dialog.test.ts"
 			],
-			"owner": "s7weq1",
+			"owner": "VaultRequestReviewDialog",
 			"status": "EXISTING",
-			"branch": "share/s7weq1-textbutton-variants",
-			"commit": "7c39484d5706267c2addd7b9de3aa071d0428863",
-			"at": "2026-12-04T16:15:00.000Z",
+			"branch": "build/integration-4dec",
+			"commit": "e45f6f9f24b02e1378356bc87186478e94bd6b36",
+			"receipt": "fc1a3253d2b5e76de430c107fe67e9155c35ff27ee999323e24471b70fa05015",
+			"at": "2026-12-07T07:26:24.230Z",
 			"aliases": [
 				"ContinueButton",
 				"PrimaryActionButton"
