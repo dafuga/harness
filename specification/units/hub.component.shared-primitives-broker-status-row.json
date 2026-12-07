@@ -4,8 +4,8 @@
 	"uid": "u_gzfv7awv5z",
 	"kind": "component",
 	"title": "BrokerStatusRow",
-	"responsibility": "Owns the BrokerStatusRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays a single broker host name alongside its live status badge.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -20,27 +20,31 @@
 		"symbols": ["BrokerStatusRow", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "BrokerStatusRow.name",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Display name of the broker or host."
 			},
 			{
 				"name": "BrokerStatusRow.status",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Current status text passed to the row status badge."
 			}
 		],
 		"outputs": [
 			{
 				"name": "BrokerStatusRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered row markup pairing the broker name with a BrokerStatusBadge."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Preview fixture props showing a sample online broker row."
 			}
 		],
 		"errors": [],

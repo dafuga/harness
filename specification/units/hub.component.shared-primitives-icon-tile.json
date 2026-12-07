@@ -27,13 +27,15 @@
 				"name": "IconTile.variant",
 				"type": "'raised'",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional visual variant; set to 'raised' for an elevated tile surface."
 			},
 			{
 				"name": "IconTile.icon",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional custom Svelte snippet rendered inside the icon tile."
 			}
 		],
 		"outputs": [

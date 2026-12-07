@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-icon-button",
 	"kind": "component",
 	"title": "IconButton",
-	"responsibility": "Owns the IconButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a compact icon button in default or dialog-close style.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -19,32 +19,37 @@
 		"symbols": ["IconButton", "example", "examples"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "IconButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible symbol or accessible label for the icon button."
 			},
 			{
 				"name": "IconButton.variant",
 				"type": "'default' | 'close'",
 				"required": false,
-				"default": "default"
+				"default": "default",
+				"description": "Button style variant ('default' or 'close'); defaults to 'default'."
 			}
 		],
 		"outputs": [
 			{
 				"name": "IconButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered icon button markup."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Default preview fixture props for the icon button."
 			},
 			{
 				"name": "examples",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Named page-specific preview fixtures such as the dialog close variant."
 			}
 		],
 		"errors": [],

@@ -4,8 +4,8 @@
 	"uid": "u_rfdhuyvwzs",
 	"kind": "component",
 	"title": "AreaOptionButton",
-	"responsibility": "Owns the AreaOptionButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a selectable button representing an area option.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,28 +16,32 @@
 		"symbols": ["AreaOptionButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "AreaOptionButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible name of the area option."
 			},
 			{
 				"name": "AreaOptionButton.onclick",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional click handler invoked when the option is chosen."
 			}
 		],
 		"outputs": [
 			{
 				"name": "AreaOptionButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered area option button markup."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Preview fixture props showing a sample Work area option."
 			}
 		],
 		"errors": [],

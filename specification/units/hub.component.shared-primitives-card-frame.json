@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-card-frame",
 	"kind": "component",
 	"title": "CardFrame",
-	"responsibility": "Owns the CardFrame Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Provides a shared surface container supporting card, phone, and row appearances.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -25,45 +25,52 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "CardFrame.appearance",
 				"type": "'card' | 'phone' | 'row'",
 				"required": false,
-				"default": "card"
+				"default": "card",
+				"description": "Container layout style ('card', 'phone', or 'row'); defaults to 'card'."
 			},
 			{
 				"name": "CardFrame.density",
 				"type": "'comfortable'",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional spacing density; set to 'comfortable' for roomier padding."
 			},
 			{
 				"name": "CardFrame.variant",
 				"type": "'filled' | 'gate'",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional surface variant ('filled' or 'gate') for specialized card styles."
 			},
 			{
 				"name": "CardFrame.children",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional Svelte snippet rendered inside the card frame."
 			}
 		],
 		"outputs": [
 			{
 				"name": "CardFrame",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered card container markup wrapping child content."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Default preview fixture props for the card appearance."
 			},
 			{
 				"name": "examples",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Named page-specific preview fixtures for density and variant combinations."
 			}
 		],
 		"errors": [],

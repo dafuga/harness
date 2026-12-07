@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-icon-only-close-button",
 	"kind": "component",
 	"title": "IconOnlyCloseButton",
-	"responsibility": "Owns the IconOnlyCloseButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders an icon-only close button with an accessible label.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -19,22 +19,25 @@
 		"symbols": ["IconOnlyCloseButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "IconOnlyCloseButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Accessible button label describing the close action."
 			}
 		],
 		"outputs": [
 			{
 				"name": "IconOnlyCloseButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered icon-only close button markup."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Preview fixture props showing the default Close button."
 			}
 		],
 		"errors": [],

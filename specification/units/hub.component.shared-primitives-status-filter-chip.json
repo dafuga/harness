@@ -37,13 +37,15 @@
 				"name": "StatusFilterChip.variant",
 				"type": "'filled' | 'outlined'",
 				"required": false,
-				"default": "filled"
+				"default": "filled",
+				"description": "Visual style of the chip ('filled' or 'outlined'); defaults to 'filled'."
 			},
 			{
 				"name": "StatusFilterChip.pressed",
 				"type": "boolean",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Whether the filter chip is currently active/pressed; omitted when not toggleable."
 			}
 		],
 		"outputs": [

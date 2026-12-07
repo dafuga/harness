@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-reminder-row-action-button",
 	"kind": "component",
 	"title": "ReminderRowActionButton",
-	"responsibility": "Owns the ReminderRowActionButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a secondary action button inside a reminder row.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -20,32 +20,37 @@
 		"symbols": ["ReminderRowActionButton", "example", "examples"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "ReminderRowActionButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible action label such as Mark done or Snooze."
 			},
 			{
 				"name": "ReminderRowActionButton.size",
 				"type": "'default' | 'compact'",
 				"required": false,
-				"default": "default"
+				"default": "default",
+				"description": "Button size variant ('default' or 'compact'); defaults to 'default'."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ReminderRowActionButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered reminder row action button markup."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Default preview fixture props for the reminder row action button."
 			},
 			{
 				"name": "examples",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Named page-specific preview fixtures such as the compact HubRemindersPage button."
 			}
 		],
 		"errors": [],
