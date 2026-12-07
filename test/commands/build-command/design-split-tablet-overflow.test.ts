@@ -1,7 +1,9 @@
 import type { Browser } from '@playwright/test';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
+import { drawSources } from '../../../src/commands/development-tooling/build-command/designDrawSources';
 import { drawLayout } from '../../../src/commands/development-tooling/build-command/designFromReferences';
 import { assembleSectionArtboard } from '../../../src/commands/development-tooling/build-command/designSectionSplit';
+import { loadSharedShell } from '../../../src/commands/development-tooling/build-command/designSharedShell';
 import type { DrawSession } from '../../../src/commands/development-tooling/build-command/designReferenceDrawing.types';
 import { loadChromium } from '../../../src/services/planning-collaboration/design-canvas-service/loadChromium';
 import type { RecordedDesignCall } from '../../support/design-split-fixture';
@@ -137,3 +139,66 @@ test('assembleSectionArtboard clamps oversized sharedCss widths for narrow sizes
 	expect(tablet.html).toContain('@media (min-width: 1024px)');
 	expect(tablet.html).toContain('min-height: 1194px');
 });
+
+function answerVaultOutlineOrSection(req: RecordedDesignCall) {
+	if (/outline/i.test(req.prompt) && /sections/i.test(req.prompt)) {
+		return {
+			title: 'VaultEntriesPage: desktop',
+			pageClass: 've-page',
+			sharedCss: '.ve-page{padding:24px;background:var(--hx-color-surface)}',
+			sections: [
+				{ id: 'actions', title: 'Actions', kind: 'actions', spec: 'Header and Add entry button' },
+				{ id: 'entries', title: 'Entries grid', kind: 'list', spec: '2-col compact tiles' },
+				{ id: 'entry-modal', title: 'Add entry Modal', kind: 'dialog', spec: 'Inline modal form' }
+			]
+		};
+	}
+	if (req.prompt.includes('id: actions'))
+		return {
+			css: '.ve-hd{display:flex;gap:12px}',
+			html: '<header class="ve-hd"><h1>Vault entries</h1><button type="button">Add entry</button></header>'
+		};
+	if (req.prompt.includes('id: entry-modal'))
+		return { css: '', html: '<section class="ve-modal"><h2>Add entry Modal</h2></section>' };
+	return {
+		css: '.ve-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.ve-tile{padding:12px;border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-surface-card)}',
+		html: '<section class="ve-grid"><article class="ve-tile"><strong>Atlas SSH</strong><p>Login</p></article><article class="ve-tile"><strong>Birch API</strong><p>Secret key</p></article></section>'
+	};
+}
+
+test(
+	'split overview draw retains designProductRules, strips inline dialog sections, and locks page wrapper canvas background',
+	() =>
+		withTempDir('design-split-overview-rules-', async (root) => {
+			const shell = await loadSharedShell(process.cwd());
+			const sources = await drawSources(
+				{ root: process.cwd(), name: 'VaultEntriesPage', options: {}, call: async () => '{}' },
+				browser,
+				root
+			);
+			const calls: RecordedDesignCall[] = [];
+			runner.call.mockReset();
+			runner.call.mockImplementation(async (_cwd: string, req: RecordedDesignCall) => {
+				calls.push(req);
+				return { model: req.model, costUsd: 0.01, data: answerVaultOutlineOrSection(req) };
+			});
+			const session: DrawSession = { cwd: root, run: root, budget: 2, attempts: [] };
+			const drawn = await drawLayout(
+				{
+					root: process.cwd(),
+					target: 'the page VaultEntriesPage',
+					layout: 'desktop',
+					pictures: [],
+					brief: sources.brief,
+					compare: false,
+					sharedShell: shell
+				},
+				{ session, browser }
+			);
+			expect(calls[0].prompt).toContain('Secure notes');
+			expect(session.attempts.map((a) => a.part)).toEqual(['outline', 'section-0', 'section-1']);
+			expect(drawn.html).not.toContain('Add entry Modal');
+			expect(drawn.html).toContain('.hub-shell-content > :not(.card)');
+		}),
+	60_000
+);
