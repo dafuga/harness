@@ -8,22 +8,21 @@ import { withTempRepo } from '../../support/temporary';
 const node = 'daniel-primary-mbp';
 const signal = new AbortController().signal;
 
-/** MOCK Antigravity: `agy models` dies before it completes, as a probe killed under hub load does. */
+const killedProbe = "if (process.argv[2] === 'models') process.kill(process.pid, 'SIGKILL');";
+
+/** MOCK Antigravity: `agy models` runs `probe`; by default it dies before it completes, as under hub load. */
 function launcherWithUnfinishedProbe(
 	root: string,
-	agyModels?: () => readonly string[] | undefined
+	agyModels?: () => readonly string[] | undefined,
+	{ probe = killedProbe, freeDiskGB }: { probe?: string; freeDiskGB?: () => number } = {}
 ) {
 	const { config } = managedFixtureBindings(root);
 	const agy = join(root, 'agy');
-	writeFileSync(
-		agy,
-		`#!${process.execPath}\nif (process.argv[2] === 'models') process.kill(process.pid, 'SIGKILL');\n`,
-		{ mode: 0o700 }
-	);
+	writeFileSync(agy, `#!${process.execPath}\n${probe}\n`, { mode: 0o700 });
 	const client = { node, role: 'hub' as const, apiPort: 49281 };
 	return trackerManagedHostLauncher(
 		{ ...config, native: { ...config.native, agy } },
-		{ client, platform: 'darwin', agyModels }
+		{ client, platform: 'darwin', agyModels, freeDiskGB }
 	);
 }
 
@@ -88,4 +87,42 @@ test('an unfinished claude auth status probe leaves the launch pending instead o
 			'Claude Code sign-in check did not finish'
 		);
 		await expect(launcher.inspect({ node, keys: [input.key] }, signal)).resolves.toEqual([]);
+	}));
+
+const decline = (probe: string, freeDiskGB = 120) => ({ probe, freeDiskGB: () => freeDiskGB });
+
+test.each([
+	[
+		'a completed listing without the model names the model',
+		decline("console.log('gemini-4-neon-low  Gemini 4 Neon')"),
+		'Antigravity on this host does not list gemini-4-hydrogen-low'
+	],
+	[
+		'a signed-out Antigravity says it is signed out',
+		decline("console.error('Not signed in. Run agy login.'); process.exit(1)"),
+		'Antigravity is signed out on this host'
+	],
+	[
+		'a failed check under the disk hold names the disk',
+		decline("console.error('write failed'); process.exit(2)", 12.34),
+		'Antigravity model check failed with exit 2 while only 12.3 GB disk is free'
+	]
+])('%s', (_name, options, detail) =>
+	withTempRepo(async ({ root, git }) => {
+		git('commit', '--allow-empty', '-m', 'Gemini decline fixture source');
+		const launcher = launcherWithUnfinishedProbe(root, undefined, options);
+		await expect(launcher.start(geminiStart(root, 4), signal)).resolves.toEqual({
+			status: 'rejected',
+			detail
+		});
+	})
+);
+
+test('an unfinished agy models probe under the disk hold names the disk', () =>
+	withTempRepo(async ({ root, git }) => {
+		git('commit', '--allow-empty', '-m', 'Gemini disk fixture source');
+		const launcher = launcherWithUnfinishedProbe(root, undefined, decline(killedProbe, 8));
+		await expect(launcher.start(geminiStart(root, 5), signal)).rejects.toThrow(
+			'Antigravity model check did not finish while only 8.0 GB disk is free'
+		);
 	}));
