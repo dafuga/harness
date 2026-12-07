@@ -4451,6 +4451,15 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 8d6d54e80562869ba00162a2a9c26e9cb307038086e846b8a5fb94dbbabe732b: main-1.png expected rounded corners (radius about 3px), as the design crop draws it; seen rounded corners (radius about 10px) (+1 more)",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 1.6648333209256332e-7
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
