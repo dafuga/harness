@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-07T13:27:51.938Z","name":"part-limit-queued-rounds","goal":"The part limit pauses while a later round waits in the host queue (#1248)","template":"bug-fix","templateLineage":["bug-fix"]}
