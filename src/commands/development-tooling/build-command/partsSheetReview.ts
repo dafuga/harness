@@ -24,7 +24,7 @@ export type PartsSheetReview = z.infer<typeof sheetReviewSchema>;
 const sheetReviewPrompt = [
 	'You are auditing a build plan parts sheet PNG before it goes to human review. Inspect EVERY tile on the sheet together with the part metadata below.',
 	'Check all three defect classes and report ANY hit in findings (set passed: false if findings is non-empty):',
-	'(a) duplicate-crop: ONLY when two parts (page part vs shared, or same group) represent the SAME whole element/container (or nearly identical crop), a page part is a smaller slice of a larger shared list/container (for example a page Work list showing 5 rows of a shared ItemList showing 11 rows), or the same single row/card appears in two visual states such as selected/hover/disabled/needs-you (for example single-use Capacity status == Card frame, single-use Project card == CardFrame, Login card == Detail card, or SessionCard selected row vs Agent roster button normal row). DO NOT flag legitimate parent-section composition where a larger page part contains a smaller shared child component or repeated child row/card/badge/icon (for example a 6-row Agent roster page section containing a 1-row SessionCard, a Logo and title header section containing a PageHeaderMark logo icon, or a section containing a shared Button or StatusBadge), and DO NOT flag a multi-use shared wrapper frame (such as CardFrame or Card frame whose usedBy lists 2+ distinct page sections) sharing a representative crop of one of the sections it wraps.',
+	'(a) duplicate-crop: ONLY when two parts (page part vs shared, or same group) represent the SAME whole element/container (or nearly identical crop), a page part is a smaller slice of a larger shared list/container (for example a page Work list showing 5 rows of a shared ItemList showing 11 rows), or the same single row/card appears in two visual states such as selected/hover/disabled/needs-you (for example single-use Capacity status == Card frame, Login card == Detail card, or SessionCard selected row vs Agent roster button normal row). DO NOT flag legitimate parent-section composition where a larger page part contains a smaller shared child component or repeated child row/card/badge/icon (for example a 6-row Agent roster page section containing a 1-row SessionCard, a Logo and title header section containing a PageHeaderMark logo icon, or a section containing a shared Button or StatusBadge), and DO NOT flag a shared wrapper frame (such as CardFrame or Card frame) sharing a representative crop of a part it wraps when either its usedBy lists 2+ distinct page sections or it wraps a shared composite component (such as ProjectCard) listed in its usedBy.',
 	'(b) part-type: any part whose type, name, or design library match does not match the UI element shown (for example a segmented toggle planned as TextButton or split into StatusFilterChip + a new tab part, or a neutral pill variant planned as a new DayChip instead of StatusBadge).',
 	'(c) design-rule: any design-patterns copy violation visible in the rendered text (rule 5: past-due items must read "Due now", never "overdue Nh" such as "overdue 20m"). DO NOT flag layout or rule-7 multi-column tile findings here: this parts sheet comes from an already-approved design, page parts always have match: null, and master-detail sidebars, roster columns, and stacked row lists are checked at design time rather than rejected during plan parts-sheet review.'
 ].join('\n');
@@ -47,7 +47,7 @@ interface WrapperPlan {
 	shared: { name?: string; image?: string; usedBy?: string[] }[];
 }
 
-function isMultiUseWrapperFinding(
+function isLegitimateWrapperFinding(
 	finding: z.infer<typeof findingSchema>,
 	plan: WrapperPlan | undefined
 ): boolean {
@@ -55,17 +55,13 @@ function isMultiUseWrapperFinding(
 	const mainNames = new Set(plan.main.slice(1).map((m) => m.name ?? m.image ?? ''));
 	const sharedByName = new Map(plan.shared.map((s) => [s.name ?? s.image ?? '', s]));
 	const [a, b] = finding.parts;
-	const wrapsMultiple = (mainName: string, sharedName: string) => {
-		const shared = sharedByName.get(sharedName);
-		return Boolean(
-			mainNames.has(mainName) &&
-			shared &&
-			isWrapperFrame(sharedName) &&
-			(shared.usedBy?.length ?? 0) > 1 &&
-			shared.usedBy?.includes(mainName)
-		);
+	const wrapsTarget = (targetName: string, wrapperName: string) => {
+		const wrapper = sharedByName.get(wrapperName);
+		if (!wrapper || !isWrapperFrame(wrapperName) || !wrapper.usedBy?.includes(targetName))
+			return false;
+		return (mainNames.has(targetName) && wrapper.usedBy.length > 1) || sharedByName.has(targetName);
 	};
-	return wrapsMultiple(a, b) || wrapsMultiple(b, a);
+	return wrapsTarget(a, b) || wrapsTarget(b, a);
 }
 
 function normalizeSheetAction(decision: string | undefined): SheetPart['action'] {
@@ -166,7 +162,7 @@ export async function runPartsSheetReview(
 		},
 		() => {}
 	);
-	const findings = rawVerdict.findings.filter((f) => !isMultiUseWrapperFinding(f, plan));
+	const findings = rawVerdict.findings.filter((f) => !isLegitimateWrapperFinding(f, plan));
 	const verdict: PartsSheetReview = {
 		passed: rawVerdict.findings.length > 0 ? findings.length === 0 : rawVerdict.passed,
 		findings
@@ -190,7 +186,7 @@ export async function partsSheetReviewFault(
 	}
 	const parsed = sheetReviewSchema.safeParse(raw);
 	if (!parsed.success) return 'Invalid parts-sheet-review.json receipt.';
-	const findings = parsed.data.findings.filter((f) => !isMultiUseWrapperFinding(f, plan));
+	const findings = parsed.data.findings.filter((f) => !isLegitimateWrapperFinding(f, plan));
 	if (findings.length === 0 && (parsed.data.passed || parsed.data.findings.length > 0))
 		return undefined;
 	const first = findings[0];

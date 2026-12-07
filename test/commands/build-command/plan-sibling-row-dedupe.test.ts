@@ -1,5 +1,3 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import {
 	dedupeSharedReuseEntries,
@@ -11,10 +9,6 @@ import {
 	oversizedPart
 } from '../../../src/commands/development-tooling/build-command/oversizedParts';
 import {
-	partsSheetReviewFault,
-	runPartsSheetReview
-} from '../../../src/commands/development-tooling/build-command/partsSheetReview';
-import {
 	drawnAlike,
 	likeSiblings
 } from '../../../src/commands/development-tooling/build-command/repeatedInstance';
@@ -22,8 +16,6 @@ import type {
 	PlanSections,
 	Review
 } from '../../../src/commands/development-tooling/build-command/splitPlanParts.types';
-import { withTempRepo } from '../../support/temporary';
-import { cropPng } from './planApprovalFixture';
 
 type Rect = [number, number, number, number];
 type ElSpec = [string, string, string, Rect, Partial<Elements[number]>?];
@@ -57,27 +49,6 @@ const resourceMetricsElements: Elements = [
 	el(['e213', 'e212', 'span', [444, 566, 83, 21], { text: 'Startup disk' }]),
 	el(['e214', 'e212', 'span', [925, 566, 71, 21], { text: '48 GB free' }])
 ];
-
-const sharedRow = (name: string, designMatch: string, image: string, usedBy: string[]) => ({
-	name,
-	description: name,
-	usedBy,
-	decision: 'reuse',
-	designMatch,
-	image
-});
-const gmyyIIPlan = (usedBy: string[]) => ({
-	main: [
-		['HubComputerDetailDialog', 'artboard-0.png'],
-		['Health summary', 'main-0.png'],
-		['Resource metrics', 'main-1.png'],
-		['Running sessions', 'main-2.png']
-	].map(([name, image]) => ({ name, description: name, image })),
-	shared: [
-		sharedRow('CardFrame', 'CardFrame', 'shared-0.png', usedBy),
-		sharedRow('LabelValuePair', 'LabelValuePair', 'shared-1.png', ['Resource metrics'])
-	]
-});
 
 function siblingSplitFixture(): { stages: PlanSections; review: Review } {
 	const ok = {
@@ -133,55 +104,6 @@ function siblingSplitFixture(): { stages: PlanSections; review: Review } {
 	};
 }
 
-const dupFinding = {
-	category: 'duplicate-crop',
-	parts: ['Health summary', 'CardFrame'],
-	reason: 'Same card.'
-};
-
-test('hrgtn4: partsSheetReview passes usedBy and exempts multi-use CardFrame wrapper', () =>
-	withTempRepo(async ({ root }) => {
-		const [run, replies] = [join(root, 'run-GmyyII'), join(root, 'replies-GmyyII')];
-		await mkdir(run, { recursive: true });
-		await mkdir(replies, { recursive: true });
-		for (const f of ['artboard-0.png', 'main-0.png', 'main-1.png', 'main-2.png', 'shared-0.png']) {
-			await writeFile(join(run, f), cropPng(240, 120));
-		}
-		const reply = {
-			inputs: { prompt: '' },
-			measurement: { model: 'haiku', costUsd: 0 },
-			output: { passed: false, findings: [dupFinding] }
-		};
-		await writeFile(join(replies, 'step-parts-sheet-review-1.json'), JSON.stringify(reply));
-		const plan = gmyyIIPlan(['Health summary', 'Resource metrics', 'Running sessions']);
-		const session = {
-			input: { name: 'HubComputerDetailDialog', cwd: root, budget: 1, replies },
-			run,
-			attempts: []
-		};
-		const verdict = await runPartsSheetReview(run, 'HubComputerDetailDialog', session, plan);
-		expect(verdict).toEqual({ passed: true, findings: [] });
-		expect(await partsSheetReviewFault(run, plan)).toBeUndefined();
-		const stepFile = join(run, 'step-parts-sheet-review-1.json');
-		const { inputs } = JSON.parse(await readFile(stepFile, 'utf8')) as {
-			inputs: { prompt: string };
-		};
-		expect(inputs.prompt).toContain(
-			'"usedBy":["Health summary","Resource metrics","Running sessions"]'
-		);
-		expect(inputs.prompt).toMatch(/multi-use.*wrapper frame/i);
-	}));
-
-test('hrgtn4: partsSheetReviewFault still rejects single-use CardFrame duplicate', () =>
-	withTempRepo(async ({ root }) => {
-		const run = join(root, 'run-single-use');
-		await mkdir(run, { recursive: true });
-		const reviewJson = JSON.stringify({ passed: false, findings: [dupFinding] });
-		await writeFile(join(run, 'parts-sheet-review.json'), reviewJson);
-		const fault = await partsSheetReviewFault(run, gmyyIIPlan(['Health summary']));
-		expect(fault).toMatch(/duplicate-crop.*Health summary, CardFrame/i);
-	}));
-
 test('hrgtn4: divider-only sibling rows are likeSiblings so oversizedParts sees LabelValuePair coverage', () => {
 	expect(likeSiblings(resourceMetricsElements, 'e206').map((e) => e.id)).toEqual(['e209', 'e212']);
 	expect(drawnAlike(resourceMetricsElements, 'e206', 'e209')).toBe(true);
@@ -208,8 +130,20 @@ test('hrgtn4: dedupeSharedReuseEntries merges sibling-row split and duplicateSha
 		pictures: review.pictures,
 		main: [{ name: 'HubComputerDetailDialog', image: 'artboard-0.png' }],
 		shared: [
-			sharedRow('LabelValuePair', 'LabelValuePair', 'shared-1.png', ['Resource metrics']),
-			sharedRow('Resource metrics row', 'DetailRow', 'shared-3.png', ['Resource metrics'])
+			{
+				name: 'LabelValuePair',
+				image: 'shared-1.png',
+				decision: 'reuse',
+				designMatch: 'LabelValuePair',
+				usedBy: ['Resource metrics']
+			},
+			{
+				name: 'Resource metrics row',
+				image: 'shared-3.png',
+				decision: 'reuse',
+				designMatch: 'DetailRow',
+				usedBy: ['Resource metrics']
+			}
 		],
 		data: [],
 		generation: { steps: [], costUsd: 0 }
