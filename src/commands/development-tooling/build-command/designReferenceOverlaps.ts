@@ -109,6 +109,14 @@ function coveredTextsInPage(): [string, string][] {
 	);
 }
 
+function isPageRootBox(el: Element): boolean {
+	if (el === globalThis.document.body || el === globalThis.document.documentElement) return true;
+	if (el.matches('.hub-shell-frame, .hub-shell-content, main')) return true;
+	if (el.matches('.card, article, [role="dialog"], [aria-modal="true"]')) return false;
+	if (!el.parentElement?.matches('body, .hub-shell-frame, .hub-shell-content')) return false;
+	return el.getBoundingClientRect().height >= globalThis.innerHeight * 0.8;
+}
+
 function spilledTextsInPage(): [string, number][] {
 	const doc = globalThis.document;
 	const clear = new Set(['rgba(0, 0, 0, 0)', 'transparent']);
@@ -125,7 +133,7 @@ function spilledTextsInPage(): [string, number][] {
 	const spill = (text: Node) => {
 		let box: Element | null = text.parentElement!.closest('*');
 		while (box && !boxed(box)) box = box.parentElement;
-		const held = box && box !== doc.body ? box.getBoundingClientRect() : undefined;
+		const held = box && !isPageRootBox(box) ? box.getBoundingClientRect() : undefined;
 		const range = doc.createRange();
 		range.selectNodeContents(text);
 		const past = [...range.getClientRects()].map((line) =>
@@ -165,6 +173,6 @@ export function coveredTexts(page: Page): Promise<[string, string][]> {
  */
 export function spilledTexts(page: Page): Promise<[string, number][]> {
 	return page.evaluate(
-		`(() => { ${isHiddenEl}; ${isHidden}; return (${spilledTextsInPage})(); })()`
+		`(() => { ${isHiddenEl}; ${isHidden}; ${isPageRootBox}; return (${spilledTextsInPage})(); })()`
 	);
 }

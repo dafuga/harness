@@ -55,7 +55,7 @@ export function sectionPrompt(
 	const layoutRule =
 		ask.layout === 'phone'
 			? `Phone rules: max width 390px, no horizontal overflow, >=44px touch targets, compact icon badges in header, ${listRule}.`
-			: `Keep width <= ${ctx.size.width}px with normal flow/flex, >=6px gap between chips and text, no overlapping text or fixed heights, and 2-4 column content-height compact tiles for new lists.`;
+			: `Keep width <= ${ctx.size.width}px with normal flow/flex, >=6px gap between chips and text, no overlapping text or fixed heights, and ${ctx.size.width >= 1200 ? '3-4 column compact tiles (12px padding, 10px gap, 6-8 items max so all tiles and the footer fit visibly within 900px height)' : '2-3 column content-height compact tiles'} for new lists.`;
 	const productRule =
 		'Product rules: size tiles to content height (NEVER use aspect-ratio: 1/1 or tall fixed heights); never invent Secure notes, Password Generator, or Payment cards; never write internal/debug jargon like "Run time not measured"; never draw inline create/edit forms on overview pages; keep reasoning brief.';
 	return clampDesignPrompt([
