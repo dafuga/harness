@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 3.1942792300000002,
   "inventoryMinutes": 0.06958748738333334,
-  "status": "queued-task",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/VaultRequestReviewDialog/run-d3et16",
     "target": "packages/hub/src/components/accounts-access/VaultRequestReviewDialog.svelte",
