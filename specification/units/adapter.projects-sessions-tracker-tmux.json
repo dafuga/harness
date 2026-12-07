@@ -60,6 +60,7 @@
 			"TrackerManagedExec",
 			"TrackerManagedLauncherOptions",
 			"TrackerManagedStartBindings",
+			"TrackerGeminiProbeInput",
 			"trackerManagedToken",
 			"checkTrackerManagedReceipt",
 			"trackerManagedWorkingDirectory",
@@ -1394,7 +1395,12 @@
 						"type": "Promise<ClaudeStartupFailure | undefined>"
 					}
 				],
-				"errors": [],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{

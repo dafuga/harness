@@ -165,23 +165,34 @@ export function trackerManagedProviderEnvironment(
 	};
 }
 
+/** Only a completed `claude auth status` decides; one that does not finish under load stays pending. */
 export async function trackerClaudeAuthProblem(
 	trackerBin: string,
 	command: TrackerManagedCommand,
 	signal: AbortSignal
 ): Promise<ClaudeStartupFailure | undefined> {
+	let result: Awaited<ReturnType<typeof runTrackerHostCommand>>;
 	try {
-		const { code, stdout } = await runTrackerHostCommand(
+		result = await runTrackerHostCommand(
 			command.argv[0],
 			['auth', 'status'],
 			AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
 			{ environment: trackerManagedProviderEnvironment(trackerBin, command) }
 		);
-		const status = JSON.parse(stdout);
-		if (code === 0 && status?.loggedIn === true) return undefined;
-		if (code === 1 && status?.loggedIn === false) return 'claude-sign-in';
 	} catch {
 		signal.throwIfAborted();
+		throw new Error('Claude Code sign-in check did not finish; the launch stays pending');
 	}
+	const status = claudeAuthStatus(result.stdout);
+	if (result.code === 0 && status?.loggedIn === true) return undefined;
+	if (result.code === 1 && status?.loggedIn === false) return 'claude-sign-in';
 	return 'claude-auth-unverified';
+}
+
+function claudeAuthStatus(stdout: string): { loggedIn?: unknown } | undefined {
+	try {
+		return JSON.parse(stdout);
+	} catch {
+		return undefined;
+	}
 }

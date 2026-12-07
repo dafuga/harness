@@ -56,6 +56,10 @@ export interface TrackerManagedLauncherOptions {
 	client: TrackerWorkerClient;
 	platform?: typeof process.platform;
 	transcriptRoots?: readonly string[];
+	/** The hub's fresh `agy models` listing, read once a minute; undefined when stale or failed. */
+	agyModels?: () => readonly string[] | undefined;
+	/** Free GB on the home volume, named in a Gemini decline while under the disk hold. */
+	freeDiskGB?: () => number;
 }
 
 export interface TrackerManagedStartBindings {
@@ -66,4 +70,12 @@ export interface TrackerManagedStartBindings {
 	};
 	platform: typeof process.platform;
 	client: TrackerWorkerClient;
+	agyModels?: TrackerManagedLauncherOptions['agyModels'];
+	freeDiskGB?: TrackerManagedLauncherOptions['freeDiskGB'];
+}
+
+export interface TrackerGeminiProbeInput {
+	environment: Record<string, string>;
+	listed?: readonly string[];
+	freeDiskGB?: () => number;
 }

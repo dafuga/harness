@@ -13,7 +13,7 @@ export const trackerResourceHoldPrefix = 'Tracker host resource hold: ';
 
 const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
 const sharedNode = 'grok-box';
-const fleetDiskFloorGB = 30;
+export const trackerFleetDiskFloorGB = 30;
 const overloaded = {
 	label: 'this computer is overloaded',
 	loadPerCore: trackerOverloadedLoadPerCore,
@@ -90,7 +90,7 @@ function volumeHold(
 	const { node, limits } = request;
 	const configured = limits.minFreeDiskGB ?? 5;
 	const fleet = macNodes.has(node) || node === sharedNode;
-	const minimum = home && fleet ? Math.max(configured, fleetDiskFloorGB) : configured;
+	const minimum = home && fleet ? Math.max(configured, trackerFleetDiskFloorGB) : configured;
 	if (!(freeGB >= minimum))
 		return `only ${freeGB.toFixed(1)} GB disk free on ${path} (need at least ${minimum} GB)`;
 	return lowInodes({ freeInodes, inodeFreePercent }, node)

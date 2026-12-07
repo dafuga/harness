@@ -17,6 +17,7 @@
 			"antigravityUsageRemaining",
 			"trackerAntigravityRemaining",
 			"trackerAntigravitySonnetAvailable",
+			"trackerAntigravityModels",
 			"trackerAntigravityQuotaRefresh"
 		]
 	},
@@ -73,6 +74,16 @@
 			},
 			{
 				"name": "trackerAntigravitySonnetAvailable.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerAntigravityModels.store",
+				"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+				"required": true
+			},
+			{
+				"name": "trackerAntigravityModels.now",
 				"type": "number",
 				"required": true
 			},
@@ -208,6 +219,29 @@
 					{
 						"name": "trackerAntigravitySonnetAvailable",
 						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAntigravityModels",
+				"inputs": [
+					{
+						"name": "trackerAntigravityModels.store",
+						"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+						"required": true
+					},
+					{
+						"name": "trackerAntigravityModels.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAntigravityModels",
+						"type": "readonly string[] | undefined"
 					}
 				],
 				"errors": [],

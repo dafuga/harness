@@ -14,6 +14,8 @@ const agyQuotaMeta = 'tracker_antigravity_quota';
 const agyReading = z.object({
 	at: z.int().nonnegative(),
 	sonnet: z.boolean(),
+	/** Model ids from the last completed `agy models`, so launches need not list them again. */
+	models: z.array(z.string().max(120)).max(200).optional(),
 	gemini: z.number().min(0).max(100).nullable(),
 	[antigravityClaudePool]: z.number().min(0).max(100).nullable()
 });
@@ -80,6 +82,14 @@ export function trackerAntigravitySonnetAvailable(
 	return freshAntigravitySample(store, now)?.sonnet ?? true;
 }
 
+/** The fresh model listing, or undefined when the last listing failed or is stale. */
+export function trackerAntigravityModels(
+	store: Pick<TrackerPersistenceService, 'getMeta'>,
+	now: number
+): readonly string[] | undefined {
+	return freshAntigravitySample(store, now)?.models;
+}
+
 function freshAntigravitySample(store: Pick<TrackerPersistenceService, 'getMeta'>, now: number) {
 	const data = lastAntigravitySample(store);
 	return data && now >= data.at && now - data.at < freshness ? data : undefined;
@@ -111,9 +121,11 @@ export function trackerAntigravityQuotaRefresh(
 		const [output, models] = await Promise.all([read(['usage', '--json']), read(['models'])]);
 		signal.throwIfAborted();
 		if (output?.code !== 0) return;
+		const listed = models?.code === 0 ? agyModelIds(models.stdout) : undefined;
 		const sample = {
 			at,
-			sonnet: models?.code === 0 && hasSonnetModels(models.stdout),
+			sonnet: listed !== undefined && hasSonnetModels(listed),
+			...(listed && { models: listed.slice(0, 200) }),
 			gemini: antigravityUsageRemaining(output.stdout, 'Gemini Models'),
 			[antigravityClaudePool]: antigravityUsageRemaining(output.stdout, 'Claude and GPT models')
 		};
@@ -121,8 +133,15 @@ export function trackerAntigravityQuotaRefresh(
 	};
 }
 
-function hasSonnetModels(stdout: string) {
-	const ids = new Set(stdout.split('\n').map((line) => line.split(/\s+/, 1)[0]));
+function agyModelIds(stdout: string) {
+	return stdout
+		.split('\n')
+		.map((line) => line.trim().split(/\s+/, 1)[0])
+		.filter((id) => /^[\w.-]{1,120}$/.test(id));
+}
+
+function hasSonnetModels(listed: readonly string[]) {
+	const ids = new Set(listed);
 	return ['low', 'medium', 'high'].every((effort) => ids.has(`claude-sonnet-5-5-${effort}`));
 }
 

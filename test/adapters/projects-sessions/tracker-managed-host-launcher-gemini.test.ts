@@ -104,7 +104,7 @@ async function expectUnavailableModelRejected(
 	};
 	await expect(launcher.start(unavailable, signal)).resolves.toMatchObject({
 		status: 'rejected',
-		detail: expect.stringContaining('requested model is unavailable')
+		detail: expect.stringContaining('Antigravity on this host does not list gemini-4-carbon')
 	});
 	await expect(
 		launcher.inspect({ node: input.node, keys: [unavailable.key] }, signal)

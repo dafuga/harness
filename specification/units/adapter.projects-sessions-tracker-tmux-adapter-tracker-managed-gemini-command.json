@@ -11,7 +11,7 @@
 		"source": [
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedGeminiCommand.ts"
 		],
-		"symbols": ["trackerGeminiCommand", "trackerGeminiModelAvailable"]
+		"symbols": ["trackerGeminiCommand", "trackerGeminiLaunchRejection"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -35,19 +35,31 @@
 				"description": "The prepared brief for the managed attempt."
 			},
 			{
-				"name": "trackerGeminiModelAvailable.command",
+				"name": "trackerGeminiLaunchRejection.command",
 				"type": "TrackerManagedCommand",
 				"required": true,
-				"description": "The prepared Gemini command whose exact model ID must be available."
+				"description": "The prepared Gemini command whose exact model ID must be listed."
 			},
 			{
-				"name": "trackerGeminiModelAvailable.environment",
+				"name": "trackerGeminiLaunchRejection.environment",
 				"type": "Record<string, string>",
 				"required": true,
 				"description": "The same restricted environment used to start the managed session."
 			},
 			{
-				"name": "trackerGeminiModelAvailable.signal",
+				"name": "trackerGeminiLaunchRejection.listed",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "The hub's fresh once-a-minute `agy models` IDs; when it holds the model, no probe runs."
+			},
+			{
+				"name": "trackerGeminiLaunchRejection.freeDiskGB",
+				"type": "() => number",
+				"required": false,
+				"description": "Reads free GB on the home volume; named in the reason only below the 30 GB fleet disk hold."
+			},
+			{
+				"name": "trackerGeminiLaunchRejection.signal",
 				"type": "AbortSignal",
 				"required": true,
 				"description": "Cancels the preflight if ownership of the managed start is lost."
@@ -65,7 +77,13 @@
 				"description": "Whether the signed-in CLI reports the exact requested model ID."
 			}
 		],
-		"errors": [],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown",
+				"description": "The `agy models` probe did not finish within 8 s; the launch stays pending and retries. Aborted signals rethrow their reason."
+			}
+		],
 		"errorStatus": "unknown",
 		"operations": [
 			{
@@ -101,22 +119,34 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "trackerGeminiModelAvailable",
+				"name": "trackerGeminiLaunchRejection",
 				"inputs": [
 					{
-						"name": "trackerGeminiModelAvailable.command",
+						"name": "trackerGeminiLaunchRejection.command",
 						"type": "TrackerManagedCommand",
 						"required": true,
-						"description": "The prepared Gemini command whose exact model ID must be available."
+						"description": "The prepared Gemini command whose exact model ID must be listed."
 					},
 					{
-						"name": "trackerGeminiModelAvailable.environment",
+						"name": "trackerGeminiLaunchRejection.environment",
 						"type": "Record<string, string>",
 						"required": true,
 						"description": "The same restricted environment used to start the managed session."
 					},
 					{
-						"name": "trackerGeminiModelAvailable.signal",
+						"name": "trackerGeminiLaunchRejection.listed",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "The hub's fresh once-a-minute `agy models` IDs; when it holds the model, no probe runs."
+					},
+					{
+						"name": "trackerGeminiLaunchRejection.freeDiskGB",
+						"type": "() => number",
+						"required": false,
+						"description": "Reads free GB on the home volume; named in the reason only below the 30 GB fleet disk hold."
+					},
+					{
+						"name": "trackerGeminiLaunchRejection.signal",
 						"type": "AbortSignal",
 						"required": true,
 						"description": "Cancels the preflight if ownership of the managed start is lost."
@@ -124,13 +154,19 @@
 				],
 				"outputs": [
 					{
-						"name": "trackerGeminiModelAvailable",
-						"type": "Promise<boolean>",
-						"description": "Whether the signed-in CLI reports the exact requested model ID."
+						"name": "trackerGeminiLaunchRejection",
+						"type": "Promise<TrackerHostStartReply | undefined>",
+						"description": "Undefined when the model is listed; otherwise a rejection naming sign-out, an unlisted model or a failed check, with low disk when held."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "The `agy models` probe did not finish within 8 s; the launch stays pending and retries. Aborted signals rethrow their reason."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
@@ -148,6 +184,11 @@
 		},
 		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-host-resource-hold",
 			"via": "import",
 			"origin": "derived"
 		},

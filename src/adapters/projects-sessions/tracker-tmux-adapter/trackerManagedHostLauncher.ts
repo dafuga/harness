@@ -31,7 +31,7 @@ import {
 	trackerSocket
 } from './trackerManagedWorkerProcess';
 import { stopManagedRun } from './trackerTmuxClose';
-import { trackerGeminiModelAvailable } from './trackerManagedGeminiCommand';
+import { trackerGeminiLaunchRejection } from './trackerManagedGeminiCommand';
 import {
 	privateTrackerDirectory,
 	trackerClaudeAuthProblem,
@@ -44,7 +44,13 @@ export function trackerManagedHostLauncher(
 	config: TrackerManagedLaunchConfig,
 	options: TrackerManagedLauncherOptions
 ): TrackerHostLaunchPort {
-	const { client, platform = process.platform, transcriptRoots = [] } = options;
+	const {
+		client,
+		platform = process.platform,
+		transcriptRoots = [],
+		agyModels,
+		freeDiskGB
+	} = options;
 	const tmux = controlledTrackerExecutable(config.tmux);
 	const directory = privateTrackerDirectory(config.stateDirectory);
 	const executables = () => sessionExecutables(config);
@@ -63,7 +69,11 @@ export function trackerManagedHostLauncher(
 		confirmNeverStarted: (run, signal) =>
 			confirmManagedStartupAbsent({ directory, tmux }, run, signal),
 		start: (input, signal) =>
-			startManagedSession({ directory, tmux, executables, platform, client }, input, signal)
+			startManagedSession(
+				{ directory, tmux, executables, platform, client, agyModels, freeDiskGB },
+				input,
+				signal
+			)
 	};
 }
 
@@ -81,7 +91,7 @@ function sessionExecutables(config: TrackerManagedLaunchConfig) {
 }
 
 async function startManagedSession(
-	{ directory, tmux, executables, platform, client }: TrackerManagedStartBindings,
+	{ directory, tmux, executables, platform, client, ...probe }: TrackerManagedStartBindings,
 	input: TrackerHostStartRequest,
 	signal: AbortSignal
 ): Promise<TrackerHostStartReply> {
@@ -95,7 +105,7 @@ async function startManagedSession(
 	if (!command || !validStartInput(input)) return { status: 'rejected' };
 	const rejected = existsSync(runDirectory)
 		? undefined
-		: await managedProviderRejection(input, { trackerBin, command }, signal);
+		: await managedProviderRejection(input, { trackerBin, command, ...probe }, signal);
 	if (rejected) return rejected;
 	let refusal: string | undefined;
 	if (reserveLaunchDirectory(runDirectory)) {
@@ -135,7 +145,15 @@ function managedStartReply(session: TrackerHostSession | undefined): TrackerHost
 
 async function managedProviderRejection(
 	{ backend, selection }: TrackerHostStartRequest,
-	{ trackerBin, command }: { trackerBin: string; command: TrackerManagedCommand },
+	{
+		trackerBin,
+		command,
+		agyModels,
+		freeDiskGB
+	}: Pick<TrackerManagedStartBindings, 'agyModels' | 'freeDiskGB'> & {
+		trackerBin: string;
+		command: TrackerManagedCommand;
+	},
 	signal: AbortSignal
 ): Promise<TrackerHostStartReply | undefined> {
 	if (backend !== 'native') return undefined;
@@ -145,11 +163,11 @@ async function managedProviderRejection(
 	}
 	if (selection.provider !== 'gemini') return undefined;
 	const environment = trackerManagedProviderEnvironment(trackerBin, command);
-	if (await trackerGeminiModelAvailable(command, environment, signal)) return undefined;
-	return {
-		status: 'rejected',
-		detail: 'Antigravity sign-in or the requested model is unavailable on this host'
-	};
+	return trackerGeminiLaunchRejection(
+		command,
+		{ environment, listed: agyModels?.(), freeDiskGB },
+		signal
+	);
 }
 
 function validStartInput(input: TrackerHostStartRequest): boolean {
