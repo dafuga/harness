@@ -97,6 +97,8 @@
 			"src/commands/development-tooling/build-command/buildRetry.types.ts",
 			"src/commands/development-tooling/build-command/buildReuse.ts",
 			"src/commands/development-tooling/build-command/buildReuse.types.ts",
+			"src/commands/development-tooling/build-command/buildRoundCoder.ts",
+			"src/commands/development-tooling/build-command/buildRoundCoder.types.ts",
 			"src/commands/development-tooling/build-command/buildRowText.ts",
 			"src/commands/development-tooling/build-command/buildScaffoldBrief.ts",
 			"src/commands/development-tooling/build-command/buildShapeBrief.ts",
@@ -609,6 +611,7 @@
 			"HandoffPort",
 			"HandoffRequest",
 			"HandoffEffects",
+			"judgeFault",
 			"sortFailure",
 			"FailureKind",
 			"FailureAction",
@@ -634,6 +637,7 @@
 			"pageJudgmentFromReport",
 			"judgePageSizes",
 			"lastVerdictFile",
+			"roundBefore",
 			"lastVerdictRule",
 			"lastVerdictText",
 			"lostChild",
@@ -804,6 +808,14 @@
 			"ReuseUnit",
 			"ReuseCandidate",
 			"BuildReuse",
+			"realRowRounds",
+			"roundCoder",
+			"roundCoders",
+			"roundWork",
+			"askedTurns",
+			"RoundCoder",
+			"NamedCoder",
+			"Turns",
 			"ReadText",
 			"readBefore",
 			"readTexts",
@@ -969,6 +981,7 @@
 			"commandModel",
 			"commandEffort",
 			"commandModelSpec",
+			"fallbackCoder",
 			"commandModelRoute",
 			"isHaikuMaxSpec",
 			"assertHaikuMaxSpec",
@@ -1169,9 +1182,11 @@
 			"isOverlayArtboardTitle",
 			"sanitizeOverlaySectionHtml",
 			"sanitizeOverlaySectionCss",
+			"sanitizeOverlaySharedCss",
 			"buildOverlayBaseCss",
 			"firstWrapperClass",
 			"unwrapNestedContainers",
+			"resolveOverlayDesignTokens",
 			"resolveAllowedDesignTokens",
 			"inferSectionKind",
 			"labelSectionBlock",
@@ -3155,6 +3170,11 @@
 				"required": true
 			},
 			{
+				"name": "judgeFault.words",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "sortFailure.facts",
 				"type": "FailureFacts",
 				"required": true
@@ -3352,6 +3372,11 @@
 			{
 				"name": "lastVerdictFile.part",
 				"type": "BuildPart",
+				"required": true
+			},
+			{
+				"name": "roundBefore.part",
+				"type": "Pick<BuildPart, 'stages'>",
 				"required": true
 			},
 			{
@@ -4281,6 +4306,46 @@
 				"type": "ReuseUnit[]",
 				"required": true,
 				"description": "Every component the package can import."
+			},
+			{
+				"name": "realRowRounds.stages",
+				"type": "TaskBuildStage[]",
+				"required": true
+			},
+			{
+				"name": "roundCoder.build",
+				"type": "Pick<TaskBuild, 'codeModel' | 'coderNamed'>",
+				"required": true
+			},
+			{
+				"name": "roundCoder.part",
+				"type": "Pick<BuildPart, 'stages'>",
+				"required": true
+			},
+			{
+				"name": "roundCoders.rows",
+				"type": "TaskBuildStage[]",
+				"required": true
+			},
+			{
+				"name": "roundWork.build",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "roundWork.ports",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "roundWork.part",
+				"type": "BuildPart",
+				"required": true
+			},
+			{
+				"name": "askedTurns.turns",
+				"type": "Turns",
+				"required": false
 			},
 			{
 				"name": "readBefore.one",
@@ -6824,6 +6889,11 @@
 				"required": true
 			},
 			{
+				"name": "sanitizeOverlaySharedCss.css",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "buildOverlayBaseCss.size",
 				"type": "ArtboardSize",
 				"required": true
@@ -6832,6 +6902,11 @@
 				"name": "buildOverlayBaseCss.hasSharedShell",
 				"type": "boolean",
 				"required": true
+			},
+			{
+				"name": "buildOverlayBaseCss.themeTokensCss",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "firstWrapperClass.body",
@@ -6846,6 +6921,11 @@
 			{
 				"name": "unwrapNestedContainers.blocksOf",
 				"type": "(markup: string) => string[]",
+				"required": true
+			},
+			{
+				"name": "resolveOverlayDesignTokens.ask",
+				"type": "LayoutAsk",
 				"required": true
 			},
 			{
@@ -8272,7 +8352,7 @@
 			},
 			{
 				"name": "assembleSectionArtboard.options",
-				"type": "{ size: ArtboardSize; hasSharedShell: boolean; isOverlay?: boolean }",
+				"type": "{ size: ArtboardSize; hasSharedShell: boolean; isOverlay?: boolean; themeTokensCss?: string; }",
 				"required": true
 			},
 			{
@@ -17061,6 +17141,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "judgeFault",
+				"inputs": [
+					{
+						"name": "judgeFault.words",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "judgeFault",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "sortFailure",
 				"inputs": [
 					{
@@ -17490,6 +17588,24 @@
 				"outputs": [
 					{
 						"name": "lastVerdictFile",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "roundBefore",
+				"inputs": [
+					{
+						"name": "roundBefore.part",
+						"type": "Pick<BuildPart, 'stages'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "roundBefore",
 						"type": "unknown"
 					}
 				],
@@ -19610,6 +19726,111 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "realRowRounds",
+				"inputs": [
+					{
+						"name": "realRowRounds.stages",
+						"type": "TaskBuildStage[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "realRowRounds",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "roundCoder",
+				"inputs": [
+					{
+						"name": "roundCoder.build",
+						"type": "Pick<TaskBuild, 'codeModel' | 'coderNamed'>",
+						"required": true
+					},
+					{
+						"name": "roundCoder.part",
+						"type": "Pick<BuildPart, 'stages'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "roundCoder",
+						"type": "RoundCoder | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "roundCoders",
+				"inputs": [
+					{
+						"name": "roundCoders.rows",
+						"type": "TaskBuildStage[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "roundCoders",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "roundWork",
+				"inputs": [
+					{
+						"name": "roundWork.build",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "roundWork.ports",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "roundWork.part",
+						"type": "BuildPart",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "roundWork",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "askedTurns",
+				"inputs": [
+					{
+						"name": "askedTurns.turns",
+						"type": "Turns",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "askedTurns",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "readBefore",
@@ -25149,6 +25370,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "sanitizeOverlaySharedCss",
+				"inputs": [
+					{
+						"name": "sanitizeOverlaySharedCss.css",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sanitizeOverlaySharedCss",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "buildOverlayBaseCss",
 				"inputs": [
 					{
@@ -25160,6 +25399,11 @@
 						"name": "buildOverlayBaseCss.hasSharedShell",
 						"type": "boolean",
 						"required": true
+					},
+					{
+						"name": "buildOverlayBaseCss.themeTokensCss",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -25207,6 +25451,24 @@
 					{
 						"name": "unwrapNestedContainers",
 						"type": "{ pageClass: string; inner: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveOverlayDesignTokens",
+				"inputs": [
+					{
+						"name": "resolveOverlayDesignTokens.ask",
+						"type": "LayoutAsk",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveOverlayDesignTokens",
+						"type": "Promise<{ allowedTokens: string[]; themeTokensCss?: string }>"
 					}
 				],
 				"errors": [],
@@ -28288,7 +28550,7 @@
 					},
 					{
 						"name": "assembleSectionArtboard.options",
-						"type": "{ size: ArtboardSize; hasSharedShell: boolean; isOverlay?: boolean }",
+						"type": "{ size: ArtboardSize; hasSharedShell: boolean; isOverlay?: boolean; themeTokensCss?: string; }",
 						"required": true
 					}
 				],

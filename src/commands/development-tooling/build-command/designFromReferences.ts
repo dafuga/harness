@@ -6,7 +6,7 @@ import { DesignCanvasService } from '../../../services/planning-collaboration/de
 import { hubIcons } from '../../../../packages/reports/src/utils/shared-primitives/hubIcons';
 import { drawArtboard } from './designReferenceDrawing';
 import { sanitizeDrawnHtml } from './designConcurrency';
-import { resolveAllowedDesignTokens } from './designOverlaySplit';
+import { resolveOverlayDesignTokens } from './designOverlaySplit';
 import {
 	drawSplitLayout,
 	isDesignCallLimitMessage,
@@ -121,10 +121,10 @@ async function drawSingleOrSplit(
 	const compose = shellComposer(ask, ctx.size, !session.call);
 	const fullPrompt = layoutStepPrompt(ctx.prompt, ask.layout, ask, ctx.size);
 	const sourceHtml = ask.fix ?? ask.existingHtml ?? extractEmbeddedHtml(ask.brief).html;
-	const allowedTokens = await resolveAllowedDesignTokens(ask);
+	const tokenCtx = await resolveOverlayDesignTokens(ask);
 	const splitCtx = {
 		size: ctx.size,
-		allowedTokens,
+		...tokenCtx,
 		images: ctx.images,
 		compose,
 		compare: ctx.compare
