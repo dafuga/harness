@@ -41,7 +41,7 @@ export function buildOverlayBaseCss(size: ArtboardSize, hasSharedShell: boolean)
 	const frame =
 		`body{margin:0;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body,system-ui,sans-serif)}` +
 		`.hx-overlay-scrim{box-sizing:border-box;width:100%;min-height:${size.height}px;display:flex;flex-direction:column;justify-content:${justify};align-items:center;padding:${pad};background:color-mix(in srgb,var(--hx-color-background) 82%,#000 18%)}` +
-		`.hx-overlay-scrim>[role="dialog"]{box-sizing:border-box;width:100%;max-width:${maxW};background:var(--hx-color-surface-card);color:var(--hx-color-text);border:1px solid var(--hx-color-border);border-radius:${radius};padding:20px}`;
+		`.hx-overlay-scrim>[role="dialog"]{box-sizing:border-box;width:100%;max-width:${maxW};height:auto !important;min-height:0 !important;flex:0 0 auto !important;justify-content:flex-start !important;align-items:stretch !important;background:var(--hx-color-surface-card) !important;color:var(--hx-color-text);border:1px solid var(--hx-color-border) !important;border-radius:${radius};padding:24px;box-shadow:0 16px 40px rgba(13,26,38,0.18)}`;
 	return [tokens, frame].filter(Boolean).join('\n');
 }
 
