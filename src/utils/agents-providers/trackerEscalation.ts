@@ -149,6 +149,7 @@ export function geminiStruggleNext(
 	return {
 		rung: null,
 		needsDaniel: true,
-		reason: 'At gemini-4-neon:medium ceiling; Neon high is automatic only for items marked hardest and otherwise needs Daniel.'
+		reason:
+			'At gemini-4-neon:medium ceiling; Neon high is automatic only for items marked hardest and otherwise needs Daniel.'
 	};
 }

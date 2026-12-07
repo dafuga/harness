@@ -31,7 +31,10 @@ export interface StruggleEscalationStep {
 
 export function isHardestItem(item: TrackerItem): boolean {
 	const tagged = item as TrackerItem & { tier?: string | null; task_difficulty?: string | null };
-	if (tagged.tier?.toLowerCase() === 'hardest' || tagged.task_difficulty?.toLowerCase() === 'hardest') {
+	if (
+		tagged.tier?.toLowerCase() === 'hardest' ||
+		tagged.task_difficulty?.toLowerCase() === 'hardest'
+	) {
 		return true;
 	}
 	const fields = [item.title, item.next_step, item.notes, ...parsedNotes(item).map((n) => n.text)];

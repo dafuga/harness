@@ -78,14 +78,7 @@
 				"weight": 2
 			}
 		],
-		"contextTerms": [
-			"watchdog",
-			"session",
-			"escalation",
-			"folder",
-			"trust",
-			"detection"
-		],
+		"contextTerms": ["watchdog", "session", "escalation", "folder", "trust", "detection"],
 		"pathHints": [
 			{
 				"contains": "src/services/",
