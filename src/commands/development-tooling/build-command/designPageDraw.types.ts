@@ -18,6 +18,8 @@ export interface PageDrawOptions {
 	shellOnly?: boolean;
 	/** Review comments fed back into design rework. */
 	feedback?: string;
+	/** False when `--no-publish` skips remote branch push and tracker review/artifact writes. */
+	publish?: boolean;
 }
 
 export interface DesignRework {
@@ -74,6 +76,7 @@ export interface PageDesignReceipt {
 	references: { path: string; sha256: string }[];
 	artboards: DrawnBoard[];
 	pictures: string[];
+	sheet?: string;
 	checks: CheckRound[];
 	fixRounds: number;
 	reason?: string;

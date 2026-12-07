@@ -35,6 +35,33 @@ function isBehindOverlay(node: Element, under: Element): boolean {
 	return false;
 }
 
+function clipVisibleRect(own: Element, raw: DOMRect): DOMRect | undefined {
+	const clipRe = /^(hidden|clip|auto|scroll)$/;
+	let left = Math.max(0, raw.left),
+		top = Math.max(0, raw.top),
+		right = Math.min(globalThis.innerWidth, raw.right),
+		bottom = Math.min(globalThis.innerHeight, raw.bottom);
+	for (
+		let el = own.parentElement;
+		el && el !== globalThis.document.documentElement;
+		el = el.parentElement
+	) {
+		const s = globalThis.getComputedStyle(el);
+		const r = el.getBoundingClientRect();
+		if (clipRe.test(s.overflowX)) {
+			left = Math.max(left, r.left);
+			right = Math.min(right, r.right);
+		}
+		if (clipRe.test(s.overflowY)) {
+			top = Math.max(top, r.top);
+			bottom = Math.min(bottom, r.bottom);
+		}
+	}
+	return right - left > 2 && bottom - top > 2
+		? new globalThis.DOMRect(left, top, right - left, bottom - top)
+		: undefined;
+}
+
 function coveredTextsInPage(): [string, string][] {
 	const doc = globalThis.document;
 	const clear = new Set(['rgba(0, 0, 0, 0)', 'transparent']);
@@ -70,8 +97,10 @@ function coveredTextsInPage(): [string, string][] {
 		return box?.contains(own) === false ? box : undefined;
 	};
 	return texts(doc.body).flatMap((text) =>
-		lines(text).flatMap((l): [string, string][] => {
+		lines(text).flatMap((raw): [string, string][] => {
 			const own = text.parentElement!;
+			const l = clipVisibleRect(own, raw);
+			if (!l) return [];
 			const top = doc.elementFromPoint((l.left + l.right) / 2, (l.top + l.bottom) / 2);
 			if (!top || top.contains(own) || own.contains(top) || isBehindOverlay(top, own)) return [];
 			const hit = cover(top, own);
@@ -124,7 +153,7 @@ function spilledTextsInPage(): [string, number][] {
  */
 export function coveredTexts(page: Page): Promise<[string, string][]> {
 	return page.evaluate(
-		`(() => { ${isHiddenEl}; ${isHidden}; ${isBehindOverlay}; return (${coveredTextsInPage})(); })()`
+		`(() => { ${isHiddenEl}; ${isHidden}; ${isBehindOverlay}; ${clipVisibleRect}; return (${coveredTextsInPage})(); })()`
 	);
 }
 

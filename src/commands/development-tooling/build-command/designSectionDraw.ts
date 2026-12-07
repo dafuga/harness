@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { climb } from './designReferenceDrawing';
+import { runDesignWave, sanitizeDrawnHtml } from './designConcurrency';
 import { checkArtboard } from './designReferenceArtboards';
 import { renderedCheck } from './designReferenceRender';
 import { adaptSharedCssForSize } from './designSectionCss';
@@ -117,7 +118,12 @@ async function drawOneSection(
 		const drawn = await climb(tools.session, step, () => {});
 		const tagFeedback = sectionForbiddenTagFeedback(drawn.html);
 		if (!tagFeedback) return { id: target.section.id, css: drawn.css, html: drawn.html };
-		if (attempt >= 2) throw new ExpectedCliError(`${ask.layout} artboard: ${tagFeedback}`);
+		if (attempt >= 2) {
+			const cleaned = sanitizeDrawnHtml(drawn.html);
+			const left = sectionForbiddenTagFeedback(cleaned);
+			if (!left) return { id: target.section.id, css: drawn.css, html: cleaned };
+			throw new ExpectedCliError(`${ask.layout} artboard: ${left}`);
+		}
 		section = { ...section, sourceHtml: drawn.html };
 		feedback = tagFeedback;
 	}
@@ -148,17 +154,13 @@ async function drawInitialSections(
 			: outline.sections.map((s) => s.id)
 	);
 	const byId = new Map((existingResults ?? []).map((r) => [r.id, r]));
-	const results: SectionDrawResult[] = [];
-	for (const [index, section] of outline.sections.entries()) {
+	return runDesignWave(tools.session, outline.sections, async (section, index) => {
 		const kept = byId.get(section.id);
 		const plan = keptSectionFeedback(kept, redrawIds, feedback);
+		if (plan.reuse) return kept!;
 		const target = { outline, section, index };
-		const next = plan.reuse
-			? kept!
-			: await drawOneSection(ask, tools, target, { ...ctx, feedback: plan.feedback });
-		results.push(next);
-	}
-	return results;
+		return drawOneSection(ask, tools, target, { ...ctx, feedback: plan.feedback });
+	});
 }
 
 async function repairFailingSections(
@@ -168,13 +170,15 @@ async function repairFailingSections(
 	ctx: SplitDrawContext
 ) {
 	const failingIds = new Set(matchFailingSectionIds(state.results, state.failure));
-	for (const [index, sec] of state.outline.sections.entries()) {
-		if (!failingIds.has(sec.id)) continue;
+	const indices = state.outline.sections
+		.map((sec, index) => ({ sec, index }))
+		.filter(({ sec }) => failingIds.has(sec.id));
+	await runDesignWave(tools.session, indices, async ({ sec, index }) => {
 		const section = { ...sec, sourceHtml: state.results[index].html };
 		const feedback = sectionForbiddenTagFeedback(section.sourceHtml) ?? state.failure;
 		const target = { outline: state.outline, section, index };
 		state.results[index] = await drawOneSection(ask, tools, target, { ...ctx, feedback });
-	}
+	});
 }
 
 /** Draws a large artboard as bounded outline + per-section Haiku max calls with deterministic merge & targeted repair. */

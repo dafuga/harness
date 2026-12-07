@@ -41,6 +41,8 @@ export interface BuildOptions {
 	sharedOnly?: boolean;
 	/** Re-render only the shared layout shell around existing page artboards without redrawing content. */
 	shellOnly?: boolean;
+	/** False when `--no-publish` skips remote branch push and tracker review/artifact writes. */
+	publish?: boolean;
 	/** Recorded plan run folder whose model replies a mock plan replays. */
 	replies?: string;
 	eyeModel?: string;

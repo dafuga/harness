@@ -91,6 +91,7 @@ const spent = ({ session }: PageRun, { costUsd, checks }: DrawnPage) =>
 
 /** A passing design is published and asked for review; a budget stop asks CoS; any other opens one small item. */
 async function conclude(run: PageRun, made: DrawnPage) {
+	if (run.options.publish === false) return {};
 	const { name, options, adapters, session, canvas } = run;
 	if (made.budgetExceeded) {
 		const note = `design page ${name} stopped at spend cap: ${made.reason?.slice(0, 1500)} | ${spent(run, made)}`;
@@ -133,6 +134,7 @@ function receipt(run: PageRun, made: DrawnPage): PageDesignReceipt {
 		references: made.sources.pictures.map(({ path, sha256 }) => ({ path, sha256 })),
 		artboards: made.artboards,
 		pictures: (made.checks.at(-1)?.pictures ?? []).map(told),
+		...(made.checks.at(-1)?.sheet ? { sheet: told(made.checks.at(-1)!.sheet!) } : {}),
 		checks: made.checks,
 		fixRounds: Math.max(0, made.checks.length - 1),
 		reason: made.reason
@@ -181,16 +183,20 @@ export async function drawPageDesign(
 	if (options.model) rungsFrom(options.model, 'desktop');
 	const flagged = await checkPageBeforeDraw(root, name, { goal: options.goal });
 	if (flagged) return preflightBlockedReceipt(name, flagged, budget, adapters.mock);
-	const rework = await resolveRework(name, options, adapters.call);
+	const rework =
+		options.publish === false && !options.feedback && !options.from
+			? undefined
+			: await resolveRework(name, options, adapters.call);
 	const canvas = canvasFor(root, name, rework?.canvas);
-	await adapters.publisher.preflight();
+	if (options.publish !== false) await adapters.publisher.preflight();
 	const folders = await runFolders(root, name);
 	const session: DrawSession = {
 		...folders,
 		budget,
 		...(options.model ? { model: options.model } : {}),
 		attempts: [],
-		call: adapters.model
+		call: adapters.model,
+		parallelCalls: !adapters.model
 	};
 	const run = { root, name, options, adapters, session, canvas, rework };
 	try {

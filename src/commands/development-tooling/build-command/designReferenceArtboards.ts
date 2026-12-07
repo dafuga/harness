@@ -177,7 +177,7 @@ export async function artboardRules(
 		'The artboard is one complete HTML document with <meta name="artboard-size" content="' +
 			box +
 			'"> in its head, every style in one inline <style>, system fonts, and pictures as inline SVG.',
-		'Forbidden: script, link, frame, iframe, object, embed, form, meta refresh, on* handler attributes and any external URL. Keep it under 200 KB.',
+		'Forbidden: script, link, frame, iframe, object, embed, base, form (use <div role="search"> or <div> field groups instead), meta refresh, on* handler attributes and any external URL. Keep it under 200 KB.',
 		written ??
 			'Define the LIGHT colour tokens on :root (color-scheme: light), override DARK colour tokens under :root[data-theme="dark"] (color-scheme: dark), and use var(--token) for every colour so light renders light and dark renders dark.',
 		...(tokens

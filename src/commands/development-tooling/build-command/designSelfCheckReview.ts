@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { uiDesignGuide } from '../../../guides/development-tooling/uiDesign';
 import { designProductRules } from './designProductRules';
+import { runDesignWave } from './designConcurrency';
 import { climb } from './designReferenceDrawing';
 import { shrunkPictures } from './designReferenceRender';
 import { designSplitBudgets } from './designSectionSplit';
@@ -46,7 +47,7 @@ function reviewScopeClauses(target: string, singleBoard?: string) {
 function shellReviewClause(isOverlay: boolean, isHubPage: boolean): string {
 	if (isOverlay) return '(6) dialog or sheet framing issues';
 	if (isHubPage)
-		return '(6) app-shell drift from the shared Harness Hub shell (sidebar/logo/phone bottom tab bar, top header bar painted light-blue instead of the cream/dark page canvas, or wrong active nav item for the page)';
+		return "(6) app-shell drift from the shared Harness Hub shell (sidebar/logo/phone bottom tab bar, top header bar painted light-blue instead of the cream/dark page canvas, or wrong active nav item for the page; note the shared sidebar and phone bottom tab bar [Home, Tasks 3, Reminders 2, Agents, More] are canonical layout components injected by the tool, so never flag the bottom tab bar's own canonical Tasks/Reminders badges as page defects)";
 	return '(6) standalone page framing or navigation issues (this is not a Harness Hub shell page; do not require the Harness Hub sidebar, logo, or phone bottom tab bar)';
 }
 
@@ -122,15 +123,13 @@ export async function visionProblems(
 		made.length > designSplitBudgets.maxReviewImagesPerCall &&
 		boardNames.length > 1;
 	if (!split) return reviewGroup(ask, made, snapshots);
-	const all: DesignProblem[] = [];
-	for (const board of boardNames)
-		all.push(
-			...(await reviewGroup(
-				ask,
-				made.filter((m) => m.artboard === board),
-				snapshots.filter((s) => s.artboard === board),
-				board.toLowerCase()
-			))
-		);
-	return dedupe(all);
+	const groups = await runDesignWave(ask.session, boardNames, (board) =>
+		reviewGroup(
+			ask,
+			made.filter((m) => m.artboard === board),
+			snapshots.filter((s) => s.artboard === board),
+			board.toLowerCase()
+		)
+	);
+	return dedupe(groups.flat());
 }

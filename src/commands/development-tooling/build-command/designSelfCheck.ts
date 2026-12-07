@@ -27,6 +27,7 @@ import {
 import { findContentParityExtras } from './designSelfCheckContent';
 import { visionProblems } from './designSelfCheckReview';
 import { findShellMeta, measureRenderLuma } from './designSelfCheckShell';
+import { designSheetFileName, renderDesignSheet } from './designSheetRender';
 import { themeProblems } from './designRenderTheme';
 import { productRuleProblems } from './designShellAndRuleChecks';
 import { shellConsistencyProblems } from './designShellChecks';
@@ -148,6 +149,12 @@ export async function selfCheck(ask: SelfCheckAsk): Promise<CheckRound> {
 	if (listed.length && boards.some((board) => !board.html))
 		return { round, problems: listed, pictures: [] };
 	const { made, snapshots } = await renderThemes(ask, boards, join(session.run, 'render-' + round));
+	const sheet = await renderDesignSheet(
+		ask.browser,
+		ask.target.replace(/^the page\s+/i, ''),
+		made,
+		join(session.run, designSheetFileName)
+	);
 	const shell = await hubShellContract(root);
 	const code = [
 		...listed,
@@ -159,6 +166,7 @@ export async function selfCheck(ask: SelfCheckAsk): Promise<CheckRound> {
 	return {
 		round,
 		problems: uniqueProblems([...code, ...reviewed]),
-		pictures: made.map((shot) => shot.path)
+		pictures: made.map((shot) => shot.path),
+		...(sheet ? { sheet } : {})
 	};
 }

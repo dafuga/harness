@@ -5,6 +5,7 @@ import { join, relative } from 'node:path';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { hubIcons } from '../../../../packages/reports/src/utils/shared-primitives/hubIcons';
 import { drawArtboard } from './designReferenceDrawing';
+import { sanitizeDrawnHtml } from './designConcurrency';
 import {
 	drawSplitLayout,
 	isDesignCallLimitMessage,
@@ -87,12 +88,13 @@ const shellComposer =
 		alwaysWrap: boolean
 	) =>
 	<T extends { title: string; html: string }>(made: T): T => {
-		if (!ask.sharedShell) return made;
-		const full = isFullArtboardHtml(made.html);
-		if (full && !alwaysWrap) return made;
-		const inner = full ? extractPageContent(made.html) : made.html;
+		const clean = { ...made, html: sanitizeDrawnHtml(made.html) };
+		if (!ask.sharedShell) return clean;
+		const full = isFullArtboardHtml(clean.html);
+		if (full && !alwaysWrap) return clean;
+		const inner = full ? extractPageContent(clean.html) : clean.html;
 		return {
-			...made,
+			...clean,
 			html: composeSharedShellArtboard(
 				ask.sharedShell,
 				ask.target,
@@ -121,16 +123,32 @@ async function drawSingleOrSplit(
 	const allowedTokens = ask.sharedShell
 		? definedTokenNames(`${ask.sharedShell.lightTokensCss}\n${ask.sharedShell.darkTokensCss}`)
 		: [];
-	const splitCtx = { size: ctx.size, allowedTokens, images: ctx.images, compose, compare: ctx.compare };
+	const splitCtx = {
+		size: ctx.size,
+		allowedTokens,
+		images: ctx.images,
+		compose,
+		compare: ctx.compare
+	};
 	if (shouldSplitDesignDraw(session, fullPrompt.length, sourceHtml))
 		return drawSplitLayout(ask, tools, splitCtx);
-	const step = { stage: ask.layout, ...(ask.model ? { model: ask.model } : {}), prompt: fullPrompt, images: ctx.images };
+	const step = {
+		stage: ask.layout,
+		...(ask.model ? { model: ask.model } : {}),
+		prompt: fullPrompt,
+		images: ctx.images
+	};
 	try {
 		const artboard = await drawArtboard(session, step, async (made) => {
 			const full = compose(made);
 			checkArtboard(ask.layout, ctx.size)(full);
 			const file = 'step-' + (session.attempts.length + 1) + '-' + ask.layout + '.png';
-			await renderedCheck(browser, full, { size: ctx.size, run: session.run, file, compare: ctx.compare });
+			await renderedCheck(browser, full, {
+				size: ctx.size,
+				run: session.run,
+				file,
+				compare: ctx.compare
+			});
 		});
 		return { ...compose(artboard), size: ctx.size };
 	} catch (error) {
@@ -160,7 +178,10 @@ export async function drawLayout(ask: LayoutAsk, tools: DrawTools) {
 		written: ask.sharedShell ? sharedShellTokenPrompt(ask.sharedShell) : undefined
 	};
 	const prompt = await referencePrompt(root, target, shown, asked);
-	const images = await shrunkPictures(browser, shown, { run: session.run, prefix: 'reference-' + layout });
+	const images = await shrunkPictures(browser, shown, {
+		run: session.run,
+		prefix: 'reference-' + layout
+	});
 	const compare = reference
 		? (_: unknown, picture: Buffer) => referenceFailure(browser, picture, size, reference)
 		: undefined;

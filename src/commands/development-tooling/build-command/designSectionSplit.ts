@@ -6,6 +6,7 @@ import {
 	splitStyleAndMarkup,
 	unescapeDoubleEscaped
 } from './designSectionCss';
+import { sanitizeDrawnHtml } from './designConcurrency';
 import type {
 	DesignSectionSpec,
 	ExtractedDesignDoc,
@@ -194,7 +195,7 @@ export function assembleSectionArtboard(
 	const body = sections
 		.map(
 			(s) =>
-				`<!-- harness-section:start:${s.id} -->\n${unescapeDoubleEscaped(s.html).trim()}\n<!-- harness-section:end:${s.id} -->`
+				`<!-- harness-section:start:${s.id} -->\n${sanitizeDrawnHtml(unescapeDoubleEscaped(s.html).trim())}\n<!-- harness-section:end:${s.id} -->`
 		)
 		.join('\n');
 	const inner = `${style}\n<div class="${outline.pageClass}">\n${body}\n</div>`;

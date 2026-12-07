@@ -24,10 +24,10 @@ export function outlinePrompt(ask: LayoutAsk, size: ArtboardSize, allowedTokens:
 		: 'Standalone artboard; include :root light/dark tokens and fluid base container rules (width: 100%; no fixed pixel width/height) in sharedCss.';
 	return clampDesignPrompt([
 		`Plan the ${ask.layout} outline (${size.width}x${size.height}) for ${ask.target} as 2 to ${designSplitBudgets.maxSectionsPerArtboard} clean UI sections.`,
+		'Return {"title","pageClass","sharedCss","sections":[{"id","title","kind","spec"}]}. Keep sharedCss concise (base page container + shared tokens only). Never plan <form>, <link>, <base>, <script>, or <iframe> tags (use <div role="search"> and <div> field groups).',
 		compactDesignBrief(ask.brief),
 		shellLine,
-		tokenAndIconHint(ask, allowedTokens),
-		'Return {"title","pageClass","sharedCss","sections":[{"id","title","kind","spec"}]}. Keep sharedCss concise (base page container + shared tokens only).'
+		tokenAndIconHint(ask, allowedTokens)
 	]);
 }
 
@@ -39,23 +39,26 @@ export function sectionPrompt(
 ) {
 	const box = `${ctx.size.width}x${ctx.size.height}`;
 	const source = section.sourceHtml
-		? `Source HTML for ONLY this section (adapt faithfully to ${ask.layout} ${box}; keep all content and controls):\n${section.sourceHtml.slice(0, designSplitBudgets.maxSectionSourceChars)}`
+		? `Source HTML for ONLY this section (adapt faithfully to ${ask.layout} ${box}; keep all content, selected-item detail fields, controls, and the same list structure as Source HTML):\n${section.sourceHtml.slice(0, designSplitBudgets.maxSectionSourceChars)}`
 		: '';
 	const cssHint = outline.sharedCss
 		? `Base page CSS (already included):\n${outline.sharedCss.slice(0, designSplitBudgets.maxSharedCssHintChars)}`
 		: '';
+	const listRule = section.sourceHtml
+		? 'keep the same list structure as Source HTML (tiles stay 2-column content-height compact tiles; n79x63 overview card rows stay rows) and keep every selected-item detail panel/card'
+		: '2-column content-height compact tiles for new lists';
 	const layoutRule =
 		ask.layout === 'phone'
-			? 'Phone rules: max width 390px, no horizontal overflow, >=44px touch targets, compact icon badges in header, 2-column content-height compact tiles for new lists.'
-			: `Keep width <= ${ctx.size.width}px with normal flow/flex, >=6px gap between chips and text, no overlapping text or fixed heights.`;
+			? `Phone rules: max width 390px, no horizontal overflow, >=44px touch targets, compact icon badges in header, ${listRule}.`
+			: `Keep width <= ${ctx.size.width}px with normal flow/flex, >=6px gap between chips and text, no overlapping text or fixed heights, and 2-4 column content-height compact tiles for new lists.`;
 	return clampDesignPrompt([
 		`Draw ONLY section "${section.title}" (id: ${section.id}, kind: ${section.kind}) for ${ask.layout} ${box} of ${ask.target} inside .${outline.pageClass}.`,
 		`Section spec: ${section.spec}`,
+		'Return ONLY {"css","html"} for this single section. Forbidden tags: <!doctype>, <html>, <style> inside html, <script>, <form>, <link>, <frame>, <iframe>, <object>, <embed>, <base>, on* handlers, and external URLs (use <div role="search"> instead of <form> for search bars).',
+		ctx.feedback ? `Correct this measured issue in this section:\n${ctx.feedback}` : '',
 		layoutRule,
 		tokenAndIconHint(ask, ctx.allowedTokens),
 		cssHint,
-		source,
-		ctx.feedback ? `Correct this measured issue in this section:\n${ctx.feedback}` : '',
-		'Return ONLY {"css","html"} for this single section. Forbidden tags: <!doctype>, <html>, <style> inside html, <script>, <form>, <link>, <frame>, <iframe>, <object>, <embed>, <base>, on* handlers, and external URLs (use <div role="search"> instead of <form> for search bars).'
+		source
 	]);
 }
