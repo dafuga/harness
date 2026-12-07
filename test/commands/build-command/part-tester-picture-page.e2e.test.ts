@@ -167,6 +167,19 @@ describe('a design crop this computer renders otherwise', () => {
 	}, 300_000);
 });
 
+describe('a part this computer draws taller than its crop', () => {
+	test("is held against this computer's render cut to its own box here", async () => {
+		// HubWorkDialog (#1365): cut to the crop's size, the render lost the part's bottom edge.
+		const tall = proofArtboard.replace(' height: 22px;', ' height: 28px;');
+		expect(tall).not.toBe(proofArtboard);
+		saveProofRender(workspace.root, tall);
+		const { report, shots } = await badge();
+		expect(report.picture?.box).toEqual({ x: 4, y: 4, width: 28, height: 28 });
+		expect(basename(report.picture!.crop)).toBe('proof-badge.design-36x36.png');
+		expect(shots).toContain('proof-badge.design-36x36.png');
+	}, 180_000);
+});
+
 describe('the page against the approved phone artboard, as it is painted', () => {
 	let phoned: Awaited<ReturnType<typeof partTesterWorkspace>>;
 	const { PATH, HOME, TMPDIR, LD_LIBRARY_PATH } = process.env;
