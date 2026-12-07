@@ -530,7 +530,16 @@
         "module": "hub.component.shared-primitives-detail-card",
         "registered": "cea3f4626de3bac3fd5a726457a1d663262428fc",
         "scaffold": "atomic",
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-d1y7tvnxhb-detail-card for hub.component.shared-primitives-detail-card at cea3f4626de3bac3fd5a726457a1d663262428fc",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.08794308994999932
+          }
+        ],
         "registry": {
           "mark": "new-shared",
           "component": "DetailCard",
