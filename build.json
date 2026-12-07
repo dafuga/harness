@@ -1,9 +1,530 @@
 {
+  "schemaVersion": 1,
+  "mode": "live",
+  "item": "d3122y97tw",
   "kind": "page",
   "name": "HubWorkDialog",
   "goal": "Build page: HubWorkDialog (9p90sb test build 5)",
-  "item": "d3122y97tw",
   "budgetUsd": 5,
+  "costUsd": 0,
+  "inventoryMinutes": 0.04320236448333333,
+  "status": "cancelled",
+  "taskBuild": {
+    "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
+    "target": "packages/hub/src/components/projects-sessions/HubWorkDialog.svelte",
+    "codeModel": "claude-haiku-5-5",
+    "intelligence": "max",
+    "eyeModel": "claude-haiku-5-5:max",
+    "feature": "build-d3122y97tw",
+    "worker": "build-d3122y97tw",
+    "featureAdded": true,
+    "base": "edb24ea874bc10f57c7f10a36eee664fd936bbc3",
+    "changeOut": "/home/harness/.local/state/tracker/managed/faac547a36e72d9a9c7b7ef0f4751e9e95849afa66360dd3bef54b2d9cc9cb9a/hwd5/.cache/harness/build-change/d3122y97tw",
+    "concurrency": 6,
+    "reserveUsd": 0.25,
+    "judge": {
+      "rows": "output/build-plans/HubWorkDialog/run-hlgx82/part-rows.json",
+      "hash": "f909bf6d2f920cb8f8ea4ffc2c00d357b50ee6a0f52f4479de131fd7681fa2b3",
+      "out": "/home/harness/.local/state/tracker/managed/faac547a36e72d9a9c7b7ef0f4751e9e95849afa66360dd3bef54b2d9cc9cb9a/hwd5/.cache/harness/part-tester/HubWorkDialog/run-hlgx82",
+      "libs": "/home/harness/.local/state/tracker/managed/faac547a36e72d9a9c7b7ef0f4751e9e95849afa66360dd3bef54b2d9cc9cb9a/chromium-libs/usr/lib/x86_64-linux-gnu"
+    },
+    "reuse": {
+      "file": "output/build-plans/HubWorkDialog/run-hlgx82/reuse.md",
+      "units": [
+        {
+          "name": "Card",
+          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
+          "kit": true,
+          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
+          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
+        },
+        {
+          "name": "Pill",
+          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+          "kit": true,
+          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
+          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
+        },
+        {
+          "name": "Notice",
+          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
+          "kit": true,
+          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
+          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
+        },
+        {
+          "name": "EmptyState",
+          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
+          "kit": true,
+          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
+          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
+        },
+        {
+          "name": "DataTable",
+          "import": "$shared/shared-primitives/DataTable.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
+          "kit": true,
+          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
+          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
+        },
+        {
+          "name": "DetailList",
+          "import": "$shared/shared-primitives/DetailList.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
+          "kit": true,
+          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
+          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
+        },
+        {
+          "name": "CodeLine",
+          "import": "$shared/shared-primitives/CodeLine.svelte",
+          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
+          "kit": true,
+          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
+          "props": "{ text, mode = 'clip', action, className = '' }"
+        },
+        {
+          "name": "Select",
+          "import": "$shared/Select.svelte",
+          "source": "packages/reports/src/components/Select.svelte",
+          "kit": true,
+          "purpose": "Provides a labeled native selection control with shared report styling.",
+          "props": "{ value = $bindable(''), ...props }"
+        },
+        {
+          "name": "SegmentedChoice",
+          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
+          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
+          "kit": true,
+          "purpose": "Offers a labeled group of string-valued choices.",
+          "props": "{ value = $bindable(''), options, label }"
+        },
+        {
+          "name": "Status",
+          "import": "$shared/shared-primitives/status/Status.svelte",
+          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
+          "kit": true,
+          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
+          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
+        },
+        {
+          "name": "ComparePanes",
+          "import": "$shared/shared-primitives/ComparePanes.svelte",
+          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
+          "kit": true,
+          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
+          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
+        },
+        {
+          "name": "Modal",
+          "import": "$shared/Modal.svelte",
+          "source": "packages/reports/src/components/Modal.svelte",
+          "kit": true,
+          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "BrandMark",
+          "import": "$shared/BrandMark.svelte",
+          "source": "packages/reports/src/components/BrandMark.svelte",
+          "kit": true,
+          "purpose": "Draws the modular Harness H using the surrounding text color.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "AddDesignButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+          "kit": false,
+          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
+          "props": "{ label, onclick, disabled = false }"
+        },
+        {
+          "name": "AddressField",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AddressField.svelte",
+          "kit": false,
+          "purpose": "Displays a web address field, linking valid HTTP/HTTPS URLs safely.",
+          "props": "{ url }"
+        },
+        {
+          "name": "AnswerTextarea",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
+          "kit": false,
+          "purpose": "Renders a labeled multi-line textarea for composing a free-text answer.",
+          "props": "{ placeholder, label }"
+        },
+        {
+          "name": "AreaOptionButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
+          "kit": false,
+          "purpose": "Renders a selectable button representing an area option.",
+          "props": "{ label, onclick }"
+        },
+        {
+          "name": "BrokerStatusBadge",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
+          "kit": false,
+          "purpose": "Displays a compact status badge for a broker connection state.",
+          "props": "{ text }"
+        },
+        {
+          "name": "BrokerStatusList",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
+          "kit": false,
+          "purpose": "Renders a vertical list of broker status rows.",
+          "props": "{ rows }"
+        },
+        {
+          "name": "BrokerStatusRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
+          "kit": false,
+          "purpose": "Displays a single broker host name alongside its live status badge.",
+          "props": "{ name, status }"
+        },
+        {
+          "name": "CanvasListRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
+          "kit": false,
+          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
+          "props": "{ item, onSelect }"
+        },
+        {
+          "name": "CardFrame",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+          "kit": false,
+          "purpose": "Provides a shared surface container supporting card, phone, and row appearances.",
+          "props": "{ appearance = 'card', density, variant, children }"
+        }
+      ]
+    },
+    "parts": [
+      {
+        "name": "Sidebar",
+        "kind": "layout",
+        "component": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "image": "layout-0.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+        "task": "build-d3122y97tw-sidebar",
+        "uses": [],
+        "reused": true,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "Sidebar",
+          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+          "owner": "PrivateBrowserViewerPage",
+          "branch": "build/integration-4dec",
+          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de",
+          "backdrop": true
+        }
+      },
+      {
+        "name": "Page header",
+        "kind": "layout",
+        "extended": "HubWorkDialog",
+        "component": "PageHeader",
+        "description": "Shared header strip with title and actions.",
+        "image": "layout-2.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "test": "packages/hub/test/components/shared-primitives/page-header.hub-work-dialog.test.ts",
+        "task": "build-d3122y97tw-page-header",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-page-header",
+        "registered": "d44b6419710ed9dd9478f2d3af4ffe27aeca4b39",
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/page-header.deploy-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.filter-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.game-settings-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-account-menu-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-agents-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-computer-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-confirm-answer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-members-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-new-project-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-notification-settings-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-other-answer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plan-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plans-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plans-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-reminders-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-view-spec-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.model-picker-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.phone-connection-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.private-takeover-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.thread-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.tracker-inbox-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-add-login-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-backup-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-import-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-request-review-dialog.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/page-header.hub-work-dialog.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): layout-2.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on the top, as the design crop draws it; seen: no border line",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): layout-2.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on the top, as the design crop draws it; seen: no border line",
+            "minutes": 0.41084971098333334,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-d3122y97tw-page-header for hub.component.shared-primitives-page-header at d44b6419710ed9dd9478f2d3af4ffe27aeca4b39",
+            "minutes": 0.09460911705000034,
+            "costUsd": 0
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "PageHeader",
+          "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Dialog frame",
+        "kind": "layout",
+        "existing": {
+          "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+        },
+        "component": "DialogFrame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "image": "layout-1.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "test": "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
+        "task": "build-d3122y97tw-dialog-frame",
+        "uses": [
+          "Page header"
+        ],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "DialogFrame",
+          "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+          "owner": "bgpgkd",
+          "branch": "build/integration-4dec",
+          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "StatusBadge",
+        "kind": "component",
+        "existing": {},
+        "component": "StatusBadge",
+        "description": "Trailing due-time badge on each work item row, showing states such as 'overdue 20m', 'in 25m', 'in 1h', 'in 6h', and 'tomorrow 07:00'.",
+        "image": "shared-1.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+        "test": "packages/hub/test/components/shared-primitives/status-badge.test.ts",
+        "task": "build-d3122y97tw-status-badge",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "StatusBadge",
+          "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+          "owner": "HubWorkDialog",
+          "branch": "build/integration-4dec",
+          "commit": "8572ca7899a3d979986a0d1d9a87683462ff02d9",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "StatusFilterChip",
+        "kind": "component",
+        "existing": {},
+        "component": "StatusFilterChip",
+        "description": "'Show done' toggle chip in the work list toolbar that shows or hides completed work items.",
+        "image": "shared-2.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
+        "test": "packages/hub/test/components/shared-primitives/status-filter-chip.test.ts",
+        "task": "build-d3122y97tw-status-filter-chip",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "StatusFilterChip",
+          "target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
+          "owner": "HubWorkDialog",
+          "branch": "build/integration-4dec",
+          "commit": "96fda3f86c7f6f2a988b941d0f4f5759587f41c9",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "SegmentedControl",
+        "kind": "component",
+        "component": "SegmentedControl",
+        "description": "Segmented control switching between options (Soonest first / By project).",
+        "image": "shared-3.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
+        "test": "packages/hub/test/components/shared-primitives/segmented-control.test.ts",
+        "task": "build-d3122y97tw-segmented-control",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-segmented-control",
+        "registered": "bdd68c37032ca8e7748968a384a0617ef903f64f",
+        "scaffold": "atomic",
+        "stages": [],
+        "registry": {
+          "mark": "reuse-planned",
+          "component": "SegmentedControl",
+          "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
+          "owner": "HubWorkDialog",
+          "state": "build"
+        }
+      },
+      {
+        "name": "Work item list row",
+        "kind": "component",
+        "existing": {},
+        "component": "WorkItemListRow",
+        "description": "One row of the repeated group in Work item list, which keeps the frame and composes the rows.",
+        "image": "shared-4.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/WorkItemListRow.svelte",
+        "test": "packages/hub/test/components/shared-primitives/work-item-list-row.test.ts",
+        "task": "build-d3122y97tw-work-item-list-row",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "new-shared",
+          "component": "WorkItemListRow",
+          "target": "packages/hub/src/components/shared-primitives/WorkItemListRow.svelte",
+          "owner": "HubWorkDialog",
+          "branch": "build/integration-4dec",
+          "commit": "12b55239be3d7f53a5887b8ba8392776ba983c54",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "HubWorkDialog button",
+        "kind": "component",
+        "existing": {},
+        "component": "IconButton",
+        "description": "The button inside HubWorkDialog, reading \"×\".",
+        "image": "shared-5.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/icon-button.test.ts",
+        "task": "build-d3122y97tw-icon-button",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "IconButton",
+          "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
+          "owner": "HubWorkDialog",
+          "branch": "build/integration-4dec",
+          "commit": "064d715c7c3e8638d0e089c33a098ee41b2229b9",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Work list toolbar",
+        "kind": "section",
+        "component": "HubWorkDialogWorkListToolbar",
+        "description": "First row inside the dialog (680x48), above the work list. Holds the sort options 'Soonest first' and 'By project' (button group e199) and the 'Show done' option (e202).",
+        "image": "main-0.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubWorkDialogWorkListToolbar.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-work-dialog-work-list-toolbar.test.ts",
+        "task": "build-d3122y97tw-hub-work-dialog-work-list-toolbar",
+        "uses": [
+          "StatusFilterChip",
+          "SegmentedControl"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
+        "registered": "bdd68c37032ca8e7748968a384a0617ef903f64f",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Work item list",
+        "kind": "section",
+        "component": "HubWorkDialogWorkItemList",
+        "description": "List container (640x584) below the toolbar that groups the repeated work item rows e204, e209, e214, e219 and e224 into one section. Each row has a title, a three-part dot-separated meta line (for example 'Nudge · Chief of Staff · Needs you') and a due-time label (e208, e213, e218, e223, e228: 'overdue 20m', 'in 25m', 'in 1h', 'in 6h', 'tomorrow 07:00').",
+        "image": "main-1.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubWorkDialogWorkItemList.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-work-dialog-work-item-list.test.ts",
+        "task": "build-d3122y97tw-hub-work-dialog-work-item-list",
+        "uses": [
+          "StatusBadge",
+          "Work item list row"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
+        "registered": "bdd68c37032ca8e7748968a384a0617ef903f64f",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "HubWorkDialog",
+        "kind": "page",
+        "component": "HubWorkDialog",
+        "description": "The complete approved page.",
+        "image": "artboard-0.png",
+        "target": "packages/hub/src/components/projects-sessions/HubWorkDialog.svelte",
+        "test": "packages/hub/test/routes/hub-work-dialog.test.ts",
+        "task": "build-d3122y97tw-hub-work-dialog",
+        "uses": [
+          "Dialog frame",
+          "HubWorkDialog button",
+          "Work list toolbar",
+          "Work item list"
+        ],
+        "reused": false,
+        "module": "hub.component.projects-sessions-hub-work-dialog",
+        "registered": "bdd68c37032ca8e7748968a384a0617ef903f64f",
+        "scaffold": "atomic",
+        "stages": []
+      }
+    ]
+  },
   "stages": [
     "inventory",
     "design",
@@ -3872,526 +4393,5 @@
         "hash": "ae0ada981eea7e00bcb0c5f0e6ad4c20b549601d"
       }
     ]
-  },
-  "schemaVersion": 1,
-  "mode": "live",
-  "status": "queued-task",
-  "costUsd": 0,
-  "inventoryMinutes": 0.04320236448333333,
-  "taskBuild": {
-    "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
-    "target": "packages/hub/src/components/projects-sessions/HubWorkDialog.svelte",
-    "codeModel": "claude-haiku-5-5",
-    "intelligence": "max",
-    "eyeModel": "claude-haiku-5-5:max",
-    "concurrency": 6,
-    "base": "edb24ea874bc10f57c7f10a36eee664fd936bbc3",
-    "changeOut": "/home/harness/.local/state/tracker/managed/faac547a36e72d9a9c7b7ef0f4751e9e95849afa66360dd3bef54b2d9cc9cb9a/hwd5/.cache/harness/build-change/d3122y97tw",
-    "feature": "build-d3122y97tw",
-    "worker": "build-d3122y97tw",
-    "parts": [
-      {
-        "name": "Sidebar",
-        "kind": "layout",
-        "component": "Sidebar",
-        "description": "Shared sidebar navigation shell with a page-content slot.",
-        "image": "layout-0.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
-        "task": "build-d3122y97tw-sidebar",
-        "uses": [],
-        "reused": true,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "Sidebar",
-          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-          "owner": "PrivateBrowserViewerPage",
-          "branch": "build/integration-4dec",
-          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de",
-          "backdrop": true
-        },
-        "stages": []
-      },
-      {
-        "name": "Page header",
-        "kind": "layout",
-        "component": "PageHeader",
-        "description": "Shared header strip with title and actions.",
-        "image": "layout-2.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-        "test": "packages/hub/test/components/shared-primitives/page-header.hub-work-dialog.test.ts",
-        "task": "build-d3122y97tw-page-header",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "PageHeader",
-          "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-          "owner": "HubRemindersPage",
-          "branch": "build/integration-4dec",
-          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): layout-2.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on the top, as the design crop draws it; seen: no border line",
-            "cause": "differs",
-            "minutes": 0.41084971098333334
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-d3122y97tw-page-header for hub.component.shared-primitives-page-header at d44b6419710ed9dd9478f2d3af4ffe27aeca4b39",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.09460911705000034
-          }
-        ],
-        "action": "edit",
-        "extended": "HubWorkDialog",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): layout-2.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on the top, as the design crop draws it; seen: no border line",
-        "module": "hub.component.shared-primitives-page-header",
-        "registered": "d44b6419710ed9dd9478f2d3af4ffe27aeca4b39",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/page-header.deploy-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.filter-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.game-settings-page.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-account-menu-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-agents-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-browser-viewer-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-computer-detail-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-confirm-answer-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-members-page.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-new-project-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-notification-settings-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-other-answer-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-plan-detail-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-plans-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-plans-page.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-reminders-page.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.hub-view-spec-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.model-picker-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.phone-connection-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.private-takeover-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.thread-page.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.tracker-inbox-detail-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.vault-add-login-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.vault-backup-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.vault-import-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/page-header.vault-request-review-dialog.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/page-header.hub-work-dialog.test.ts"
-          ]
-        }
-      },
-      {
-        "name": "Dialog frame",
-        "kind": "layout",
-        "component": "DialogFrame",
-        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
-        "image": "layout-1.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
-        "test": "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
-        "task": "build-d3122y97tw-dialog-frame",
-        "uses": [
-          "Page header"
-        ],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "DialogFrame",
-          "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
-          "owner": "bgpgkd",
-          "branch": "build/integration-4dec",
-          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
-        }
-      },
-      {
-        "name": "StatusBadge",
-        "kind": "component",
-        "component": "StatusBadge",
-        "description": "Trailing due-time badge on each work item row, showing states such as 'overdue 20m', 'in 25m', 'in 1h', 'in 6h', and 'tomorrow 07:00'.",
-        "image": "shared-1.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
-        "test": "packages/hub/test/components/shared-primitives/status-badge.test.ts",
-        "task": "build-d3122y97tw-status-badge",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "StatusBadge",
-          "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
-          "owner": "HubWorkDialog",
-          "branch": "build/integration-4dec",
-          "commit": "8572ca7899a3d979986a0d1d9a87683462ff02d9",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "StatusFilterChip",
-        "kind": "component",
-        "component": "StatusFilterChip",
-        "description": "'Show done' toggle chip in the work list toolbar that shows or hides completed work items.",
-        "image": "shared-2.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
-        "test": "packages/hub/test/components/shared-primitives/status-filter-chip.test.ts",
-        "task": "build-d3122y97tw-status-filter-chip",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "StatusFilterChip",
-          "target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
-          "owner": "HubWorkDialog",
-          "branch": "build/integration-4dec",
-          "commit": "96fda3f86c7f6f2a988b941d0f4f5759587f41c9",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "SegmentedControl",
-        "kind": "component",
-        "component": "SegmentedControl",
-        "description": "Segmented control switching between options (Soonest first / By project).",
-        "image": "shared-3.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
-        "test": "packages/hub/test/components/shared-primitives/segmented-control.test.ts",
-        "task": "build-d3122y97tw-segmented-control",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-planned",
-          "component": "SegmentedControl",
-          "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
-          "owner": "HubWorkDialog",
-          "state": "build"
-        },
-        "stages": [],
-        "module": "hub.component.shared-primitives-segmented-control",
-        "registered": "bdd68c37032ca8e7748968a384a0617ef903f64f",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Work item list row",
-        "kind": "component",
-        "component": "WorkItemListRow",
-        "description": "One row of the repeated group in Work item list, which keeps the frame and composes the rows.",
-        "image": "shared-4.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/WorkItemListRow.svelte",
-        "test": "packages/hub/test/components/shared-primitives/work-item-list-row.test.ts",
-        "task": "build-d3122y97tw-work-item-list-row",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "new-shared",
-          "component": "WorkItemListRow",
-          "target": "packages/hub/src/components/shared-primitives/WorkItemListRow.svelte",
-          "owner": "HubWorkDialog",
-          "state": "reuse",
-          "branch": "build/integration-4dec",
-          "commit": "12b55239be3d7f53a5887b8ba8392776ba983c54"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "HubWorkDialog button",
-        "kind": "component",
-        "component": "IconButton",
-        "description": "The button inside HubWorkDialog, reading \"×\".",
-        "image": "shared-5.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/icon-button.test.ts",
-        "task": "build-d3122y97tw-icon-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "IconButton",
-          "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
-          "owner": "HubWorkDialog",
-          "branch": "build/integration-4dec",
-          "commit": "064d715c7c3e8638d0e089c33a098ee41b2229b9",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "Work list toolbar",
-        "kind": "section",
-        "component": "HubWorkDialogWorkListToolbar",
-        "description": "First row inside the dialog (680x48), above the work list. Holds the sort options 'Soonest first' and 'By project' (button group e199) and the 'Show done' option (e202).",
-        "image": "main-0.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubWorkDialogWorkListToolbar.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-work-dialog-work-list-toolbar.test.ts",
-        "task": "build-d3122y97tw-hub-work-dialog-work-list-toolbar",
-        "uses": [
-          "StatusFilterChip",
-          "SegmentedControl"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
-        "registered": "bdd68c37032ca8e7748968a384a0617ef903f64f",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Work item list",
-        "kind": "section",
-        "component": "HubWorkDialogWorkItemList",
-        "description": "List container (640x584) below the toolbar that groups the repeated work item rows e204, e209, e214, e219 and e224 into one section. Each row has a title, a three-part dot-separated meta line (for example 'Nudge · Chief of Staff · Needs you') and a due-time label (e208, e213, e218, e223, e228: 'overdue 20m', 'in 25m', 'in 1h', 'in 6h', 'tomorrow 07:00').",
-        "image": "main-1.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubWorkDialogWorkItemList.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-work-dialog-work-item-list.test.ts",
-        "task": "build-d3122y97tw-hub-work-dialog-work-item-list",
-        "uses": [
-          "StatusBadge",
-          "Work item list row"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
-        "registered": "bdd68c37032ca8e7748968a384a0617ef903f64f",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "HubWorkDialog",
-        "kind": "page",
-        "component": "HubWorkDialog",
-        "description": "The complete approved page.",
-        "image": "artboard-0.png",
-        "target": "packages/hub/src/components/projects-sessions/HubWorkDialog.svelte",
-        "test": "packages/hub/test/routes/hub-work-dialog.test.ts",
-        "task": "build-d3122y97tw-hub-work-dialog",
-        "uses": [
-          "Dialog frame",
-          "HubWorkDialog button",
-          "Work list toolbar",
-          "Work item list"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.projects-sessions-hub-work-dialog",
-        "registered": "bdd68c37032ca8e7748968a384a0617ef903f64f",
-        "scaffold": "atomic"
-      }
-    ],
-    "reserveUsd": 0.25,
-    "featureAdded": true,
-    "judge": {
-      "rows": "output/build-plans/HubWorkDialog/run-hlgx82/part-rows.json",
-      "hash": "f909bf6d2f920cb8f8ea4ffc2c00d357b50ee6a0f52f4479de131fd7681fa2b3",
-      "out": "/home/harness/.local/state/tracker/managed/faac547a36e72d9a9c7b7ef0f4751e9e95849afa66360dd3bef54b2d9cc9cb9a/hwd5/.cache/harness/part-tester/HubWorkDialog/run-hlgx82",
-      "libs": "/home/harness/.local/state/tracker/managed/faac547a36e72d9a9c7b7ef0f4751e9e95849afa66360dd3bef54b2d9cc9cb9a/chromium-libs/usr/lib/x86_64-linux-gnu"
-    },
-    "reuse": {
-      "file": "output/build-plans/HubWorkDialog/run-hlgx82/reuse.md",
-      "units": [
-        {
-          "name": "Card",
-          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
-          "kit": true,
-          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
-          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
-        },
-        {
-          "name": "Pill",
-          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
-          "kit": true,
-          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
-          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
-        },
-        {
-          "name": "Notice",
-          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
-          "kit": true,
-          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
-          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
-        },
-        {
-          "name": "EmptyState",
-          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
-          "kit": true,
-          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
-          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
-        },
-        {
-          "name": "DataTable",
-          "import": "$shared/shared-primitives/DataTable.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
-          "kit": true,
-          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
-          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
-        },
-        {
-          "name": "DetailList",
-          "import": "$shared/shared-primitives/DetailList.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
-          "kit": true,
-          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
-          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
-        },
-        {
-          "name": "CodeLine",
-          "import": "$shared/shared-primitives/CodeLine.svelte",
-          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
-          "kit": true,
-          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
-          "props": "{ text, mode = 'clip', action, className = '' }"
-        },
-        {
-          "name": "Select",
-          "import": "$shared/Select.svelte",
-          "source": "packages/reports/src/components/Select.svelte",
-          "kit": true,
-          "purpose": "Provides a labeled native selection control with shared report styling.",
-          "props": "{ value = $bindable(''), ...props }"
-        },
-        {
-          "name": "SegmentedChoice",
-          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
-          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
-          "kit": true,
-          "purpose": "Offers a labeled group of string-valued choices.",
-          "props": "{ value = $bindable(''), options, label }"
-        },
-        {
-          "name": "Status",
-          "import": "$shared/shared-primitives/status/Status.svelte",
-          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
-          "kit": true,
-          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
-          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
-        },
-        {
-          "name": "ComparePanes",
-          "import": "$shared/shared-primitives/ComparePanes.svelte",
-          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
-          "kit": true,
-          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
-          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
-        },
-        {
-          "name": "Modal",
-          "import": "$shared/Modal.svelte",
-          "source": "packages/reports/src/components/Modal.svelte",
-          "kit": true,
-          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "BrandMark",
-          "import": "$shared/BrandMark.svelte",
-          "source": "packages/reports/src/components/BrandMark.svelte",
-          "kit": true,
-          "purpose": "Draws the modular Harness H using the surrounding text color.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "AddDesignButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
-          "kit": false,
-          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
-          "props": "{ label, onclick, disabled = false }"
-        },
-        {
-          "name": "AddressField",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AddressField.svelte",
-          "kit": false,
-          "purpose": "Displays a web address field, linking valid HTTP/HTTPS URLs safely.",
-          "props": "{ url }"
-        },
-        {
-          "name": "AnswerTextarea",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
-          "kit": false,
-          "purpose": "Renders a labeled multi-line textarea for composing a free-text answer.",
-          "props": "{ placeholder, label }"
-        },
-        {
-          "name": "AreaOptionButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
-          "kit": false,
-          "purpose": "Renders a selectable button representing an area option.",
-          "props": "{ label, onclick }"
-        },
-        {
-          "name": "BrokerStatusBadge",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
-          "kit": false,
-          "purpose": "Displays a compact status badge for a broker connection state.",
-          "props": "{ text }"
-        },
-        {
-          "name": "BrokerStatusList",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
-          "kit": false,
-          "purpose": "Renders a vertical list of broker status rows.",
-          "props": "{ rows }"
-        },
-        {
-          "name": "BrokerStatusRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
-          "kit": false,
-          "purpose": "Displays a single broker host name alongside its live status badge.",
-          "props": "{ name, status }"
-        },
-        {
-          "name": "CanvasListRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
-          "kit": false,
-          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
-          "props": "{ item, onSelect }"
-        },
-        {
-          "name": "CardFrame",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
-          "kit": false,
-          "purpose": "Provides a shared surface container supporting card, phone, and row appearances.",
-          "props": "{ appearance = 'card', density, variant, children }"
-        }
-      ]
-    }
   }
 }
