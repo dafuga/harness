@@ -48,7 +48,7 @@ export function extractedOutlineResult(
 		sharedCss
 	};
 	const existingResults = ask.fix
-		? sections.map((s) => ({ id: s.id, css: '', html: s.sourceHtml ?? '' }))
+		? sections.map((s) => ({ id: s.id, css: s.sourceCss ?? '', html: s.sourceHtml ?? '' }))
 		: undefined;
 	return { outline, existingResults };
 }
@@ -104,7 +104,7 @@ export function sectionPrompt(
 		? 'Overlay rule: the tool wraps all sections inside ONE shared .hx-overlay-scrim > [role="dialog"] modal/sheet card and injects :root/--hx-* tokens. Draw ONLY this interior dialog section (<header>, field/choice <div>s, or <footer>) — NEVER wrap your section in its own .modal, .dialog, .sheet, .scrim, or role="dialog", and NEVER draw a background host page or duplicate action row.'
 		: '';
 	const productRule =
-		'Product rules: size tiles to content height (NEVER use aspect-ratio: 1/1 or tall fixed heights); use ONLY neutral role handles/emails (ops@atlas.example, team@birch.example, studio-admin — NEVER human first.last handles like dana.ruiz); for <div role="search"> put border/background ONLY on the outer wrapper and give inner <input> border: 0; background: transparent; style quiet status footers as plain unboxed muted <p role="status"> text (no pill/chip background or green dot); never invent Secure notes, Password Generator, or Payment cards; never write internal/debug jargon like "Run time not measured"; never duplicate status lines, item counts, "Show N more", or buttons from sibling sections; use var(--hx-color-surface-card) + var(--hx-color-text) + var(--hx-color-border) for secondary buttons; keep reasoning brief.';
+		'Product rules: .pageClass already provides outer page padding (keep child section outer horizontal padding/margin at 0 so header, tiles, and quiet status align on the exact same left and right edges); size tiles to content height (NEVER use aspect-ratio: 1/1 or tall fixed heights); use ONLY neutral role handles/emails (ops@atlas.example, team@birch.example, studio-admin — NEVER human first.last handles like dana.ruiz); for <div role="search"> put border/background ONLY on the outer wrapper and give inner <input> border: 0; background: transparent; style quiet status footers as plain unboxed muted <p role="status"> text (no pill/chip background or green dot); never invent Secure notes, Password Generator, or Payment cards; never write internal/debug jargon like "Run time not measured"; never duplicate status lines, item counts, "Show N more", or buttons from sibling sections; use var(--hx-color-surface-card) + var(--hx-color-text) + var(--hx-color-border) for secondary buttons; keep reasoning brief.';
 	return clampDesignPrompt([
 		`Draw ONLY section "${section.title}" (id: ${section.id}, kind: ${section.kind}) for ${ask.layout} ${box} of ${ask.target} inside .${outline.pageClass}.`,
 		`Section spec: ${section.spec}`,

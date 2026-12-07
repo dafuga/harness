@@ -3,15 +3,20 @@ import type { ArtboardSize } from '../../../../packages/reports/src/utils/planni
 import {
 	buildOverlayBaseCss,
 	firstWrapperClass,
+	inferSectionKind,
 	isOverlayArtboardTitle,
+	labelSectionBlock,
+	packSectionBlocks,
 	sanitizeOverlaySectionCss,
 	sanitizeOverlaySectionHtml,
 	unwrapNestedContainers
 } from './designOverlaySplit';
 import {
 	buildSectionStyleTag,
+	extractMarkedSectionCss,
 	extractMarkedSharedCss,
 	splitStyleAndMarkup,
+	stripMarkedSectionCss,
 	unescapeDoubleEscaped
 } from './designSectionCss';
 import { sanitizeDrawnHtml } from './designConcurrency';
@@ -62,64 +67,29 @@ function topLevelBlocks(markup: string): string[] {
 	return blocks.filter(Boolean);
 }
 
-function inferKind(id: string, html: string): DesignSectionSpec['kind'] {
-	const hay = `${id} ${html.slice(0, 120)}`.toLowerCase();
-	if (/<header\b|header|topbar/.test(hay)) return 'header';
-	if (/action|toolbar|button-row|footer/.test(hay)) return 'actions';
-	if (/status|summary/.test(hay)) return 'status';
-	if (/grid|list|table|rows|cards/.test(hay)) return 'list';
-	if (/dialog|modal/.test(hay)) return 'dialog';
-	return 'main';
-}
-
-function labelBlock(html: string, index: number): { id: string; title: string } {
-	const aria = /aria-label=["']([^"']+)["']/i.exec(html)?.[1];
-	const heading = /<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/i
-		.exec(html)?.[1]
-		?.replace(/<[^>]+>/g, '')
-		.trim();
-	const tag = /^<([a-zA-Z][\w-]*)/.exec(html)?.[1]?.toLowerCase() ?? 'section';
-	const title = ([aria, heading].find((v) => Boolean(v?.trim())) ?? `${tag} ${index + 1}`).slice(
-		0,
-		72
-	);
-	const slug = title
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/^-|-$/g, '')
-		.slice(0, 28);
-	return { id: slug || `section-${index}`, title };
-}
-
-function packBlocks(blocks: string[]): string[] {
-	if (blocks.length <= designSplitBudgets.maxSectionsPerArtboard) return blocks;
-	const perGroup = Math.ceil(blocks.length / designSplitBudgets.maxSectionsPerArtboard);
-	const packed: string[] = [];
-	for (let i = 0; i < blocks.length; i += perGroup)
-		packed.push(blocks.slice(i, i + perGroup).join('\n'));
-	return packed;
-}
-
 /** Deterministically extracts sections from marked or unmarked artboard HTML. */
 export function extractDesignSections(
 	html: string,
-	options?: { sharedCssOnly?: boolean }
+	_options?: { sharedCssOnly?: boolean }
 ): ExtractedDesignDoc | undefined {
 	const { css: rawCss, body } = splitStyleAndMarkup(html);
-	const css = options?.sharedCssOnly ? (extractMarkedSharedCss(rawCss) ?? rawCss) : rawCss;
+	const sectionCssMap = extractMarkedSectionCss(rawCss);
+	const css = extractMarkedSharedCss(rawCss) ?? stripMarkedSectionCss(rawCss);
 	const pageClass = firstWrapperClass(body);
 	const marked = [...body.matchAll(markedSectionRe)];
 	if (marked.length >= 2) {
 		const sections: DesignSectionSpec[] = marked.map((m) => {
 			const id = m[1],
-				sourceHtml = m[2].trim();
-			const { title } = labelBlock(sourceHtml, 0);
+				sourceHtml = m[2].trim(),
+				sourceCss = sectionCssMap.get(id);
+			const { title } = labelSectionBlock(sourceHtml, 0);
 			return {
 				id,
 				title,
-				kind: inferKind(id, sourceHtml),
+				kind: inferSectionKind(id, sourceHtml),
 				spec: `Adapt section "${title}" (${id}).`,
-				sourceHtml
+				sourceHtml,
+				...(sourceCss !== undefined ? { sourceCss } : {})
 			};
 		});
 		return { pageClass, sharedCss: css, sections };
@@ -133,17 +103,17 @@ export function extractDesignSections(
 		if (innerBlocks.length >= 2) blocks = innerBlocks;
 	}
 	if (blocks.length < 2) return undefined;
-	const packed = packBlocks(blocks);
+	const packed = packSectionBlocks(blocks, designSplitBudgets.maxSectionsPerArtboard);
 	const usedIds = new Set<string>();
 	const sections: DesignSectionSpec[] = packed.map((sourceHtml, i) => {
-		const base = labelBlock(sourceHtml, i);
+		const base = labelSectionBlock(sourceHtml, i);
 		let id = base.id;
 		for (let n = 2; usedIds.has(id); n++) id = `${base.id}-${n}`;
 		usedIds.add(id);
 		return {
 			id,
 			title: base.title,
-			kind: inferKind(id, sourceHtml),
+			kind: inferSectionKind(id, sourceHtml),
 			spec: `Adapt section "${base.title}" for this layout.`,
 			sourceHtml
 		};
@@ -178,9 +148,10 @@ export function assembleSectionArtboard(
 	options: { size: ArtboardSize; hasSharedShell: boolean; isOverlay?: boolean }
 ): { title: string; html: string } {
 	const isOverlay = isOverlayArtboardTitle(outline.title, options.isOverlay);
-	const sectionCss = sections.map((s) =>
-		isOverlay ? sanitizeOverlaySectionCss(s.css, sections.length) : s.css
-	);
+	const sectionCss = sections.map((s) => ({
+		id: s.id,
+		css: isOverlay ? sanitizeOverlaySectionCss(s.css, sections.length) : s.css
+	}));
 	const extraBaseCss = isOverlay ? buildOverlayBaseCss(options.size, options.hasSharedShell) : '';
 	const style = buildSectionStyleTag(outline.sharedCss, sectionCss, options.size, {
 		pageClass: outline.pageClass,

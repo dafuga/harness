@@ -18,6 +18,7 @@ export interface DesignSectionSpec {
 	kind: DesignSectionKind;
 	spec: string;
 	sourceHtml?: string;
+	sourceCss?: string;
 }
 
 export interface ArtboardOutline {
