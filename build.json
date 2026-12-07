@@ -4053,7 +4053,7 @@
         "image": "shared-5.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/icon-button.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/icon-button.hub-work-dialog.test.ts",
         "task": "build-bnj9c1xp9h-icon-button",
         "uses": [],
         "reused": false,
@@ -4079,9 +4079,20 @@
             "minutes": 2.1383723551333333
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubWorkDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconButton.svelte: e195 [example] expected: button \"×\" reachable by role and name; seen: no control with that name; controls here: button \"Back\" | e196 [look] expected: the icon (e196) drawn as the design has it: <svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M2 2l10 10M12 2L2 12\"/></svg>; seen: another icon: <svg viewBox=\"0 0 24 24\"><path d=\"M19 12H5M11 6l-6 6 6 6\"/></svg> | shared-5.png [picture] expected: rounded corners (radius about 6px), as the design crop draws it; seen: rounded corners (radius about 9px) | shared-5.png [picture] expected: the content (text and icons) 20x22 px at 6,5 from its top left corner, as in the design crop; seen: 11x10 px at 11,12 from its top left corner | shared-5.png [picture] expected: text and icons as heavy as in the design crop: 51.6 pixels of full contrast against the background (within 15%); seen: 24.5 pixels: 53% lighter (thinner, smaller or paler) | shared-5.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 13% without one, mostly within 12x11 px at 10,5 of the part: another shape, size, weight, colour or place",
+        "module": "hub.component.shared-primitives-icon-button",
+        "registered": "a3ea318bb9521b16584b389dc9471682bb38af8e",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/icon-button.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/icon-button.hub-work-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "Work list toolbar",
