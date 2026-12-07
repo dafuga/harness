@@ -103,6 +103,8 @@
 			"src/commands/development-tooling/build-command/buildSheet.types.ts",
 			"src/commands/development-tooling/build-command/buildSheetCheck.ts",
 			"src/commands/development-tooling/build-command/buildSheetHtml.ts",
+			"src/commands/development-tooling/build-command/buildSheetPage.ts",
+			"src/commands/development-tooling/build-command/buildSheetPage.types.ts",
 			"src/commands/development-tooling/build-command/buildShellBrief.ts",
 			"src/commands/development-tooling/build-command/buildSizeRows.types.ts",
 			"src/commands/development-tooling/build-command/buildSlotBrief.ts",
@@ -294,6 +296,12 @@
 			"src/commands/development-tooling/build-command/oversizedParts.ts",
 			"src/commands/development-tooling/build-command/oversizedParts.types.ts",
 			"src/commands/development-tooling/build-command/paddedCropBoxes.ts",
+			"src/commands/development-tooling/build-command/page-status/formatPageStatus.ts",
+			"src/commands/development-tooling/build-command/page-status/pageStatus.types.ts",
+			"src/commands/development-tooling/build-command/page-status/pageStatusRows.ts",
+			"src/commands/development-tooling/build-command/page-status/readOriginReceipts.ts",
+			"src/commands/development-tooling/build-command/page-status/readPageSources.ts",
+			"src/commands/development-tooling/build-command/page-status/readPageStatus.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
 			"src/commands/development-tooling/build-command/pageComposition.types.ts",
 			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
@@ -314,11 +322,14 @@
 			"src/commands/development-tooling/build-command/part-tester/partBoxes.ts",
 			"src/commands/development-tooling/build-command/part-tester/partContainer.ts",
 			"src/commands/development-tooling/build-command/part-tester/partControls.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeAnswer.ts",
 			"src/commands/development-tooling/build-command/part-tester/partEyeCache.ts",
 			"src/commands/development-tooling/build-command/part-tester/partEyeKinds.ts",
 			"src/commands/development-tooling/build-command/part-tester/partEyeLines.ts",
 			"src/commands/development-tooling/build-command/part-tester/partEyeMock.ts",
 			"src/commands/development-tooling/build-command/part-tester/partEyeModel.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyePair.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyePass.ts",
 			"src/commands/development-tooling/build-command/part-tester/partEyePhone.ts",
 			"src/commands/development-tooling/build-command/part-tester/partEyePrompt.ts",
 			"src/commands/development-tooling/build-command/part-tester/partEyeReview.types.ts",
@@ -331,6 +342,12 @@
 			"src/commands/development-tooling/build-command/part-tester/partIcon.ts",
 			"src/commands/development-tooling/build-command/part-tester/partIcon.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partIconChecks.ts",
+			"src/commands/development-tooling/build-command/part-tester/partInteract.ts",
+			"src/commands/development-tooling/build-command/part-tester/partInteract.types.ts",
+			"src/commands/development-tooling/build-command/part-tester/partInteractChecks.ts",
+			"src/commands/development-tooling/build-command/part-tester/partInteractClient.ts",
+			"src/commands/development-tooling/build-command/part-tester/partInteractPage.ts",
+			"src/commands/development-tooling/build-command/part-tester/partInteractRun.ts",
 			"src/commands/development-tooling/build-command/part-tester/partLayout.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partLayoutCopy.ts",
 			"src/commands/development-tooling/build-command/part-tester/partLayoutUse.ts",
@@ -448,6 +465,7 @@
 			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/reviewFeedback.ts",
 			"src/commands/development-tooling/build-command/reviewFeedback.types.ts",
+			"src/commands/development-tooling/build-command/rowStateVariants.ts",
 			"src/commands/development-tooling/build-command/segmentedControlRole.ts",
 			"src/commands/development-tooling/build-command/selectDesignCrops.ts",
 			"src/commands/development-tooling/build-command/selectDesignCrops.types.ts",
@@ -588,6 +606,8 @@
 			"phoneJudgeParts",
 			"forgetVerdict",
 			"judgeVerdict",
+			"pageJudgmentFromReport",
+			"judgePageSizes",
 			"lostChild",
 			"relaunched",
 			"LayoutSlot",
@@ -780,10 +800,17 @@
 			"planSheetParts",
 			"buildSheetCheck",
 			"sheetWidth",
+			"rowFailureLines",
 			"sheetVerdict",
 			"orderBands",
 			"sheetScale",
 			"sheetHtml",
+			"pageBands",
+			"PictureReader",
+			"ViewKey",
+			"RecordedView",
+			"RunSizes",
+			"BandContext",
 			"shellFacts",
 			"shellBrief",
 			"shellInput",
@@ -1048,6 +1075,7 @@
 			"MockDesignTracker",
 			"maxFixRounds",
 			"layoutBrief",
+			"shouldCompareReference",
 			"drawRounds",
 			"RoundsAsk",
 			"RoundsState",
@@ -1442,10 +1470,12 @@
 			"startLiveBuild",
 			"manageLiveBuild",
 			"buildBranch",
+			"parseLiveReceipt",
 			"readLiveReceipt",
 			"publishingReceipt",
 			"writeLiveReceipt",
 			"BuildInventory",
+			"PageJudgment",
 			"LiveReceipt",
 			"prepareTaskBuild",
 			"requireApprovedPagePlan",
@@ -1494,6 +1524,23 @@
 			"overlap",
 			"drawnElements",
 			"paddedCropBoxes",
+			"formatPageStatus",
+			"PartResult",
+			"PartCounts",
+			"PageReceipt",
+			"PageSource",
+			"PageRow",
+			"SkippedBranch",
+			"OriginReceipts",
+			"PageStatus",
+			"partResult",
+			"pageRow",
+			"pageMeasure",
+			"readOriginReceipts",
+			"designedPages",
+			"readPageSource",
+			"readPageStatus",
+			"pageStatusReport",
 			"pageComposition",
 			"Bindings",
 			"savePageDesign",
@@ -1534,6 +1581,7 @@
 			"controlRole",
 			"controlName",
 			"seenControls",
+			"metBy",
 			"sightControl",
 			"sightPage",
 			"designSight",
@@ -1545,6 +1593,7 @@
 			"textHidden",
 			"themeTokens",
 			"layoutCopies",
+			"answered",
 			"eyeReviewKey",
 			"keptEyeAnswer",
 			"keepEyeAnswer",
@@ -1556,6 +1605,9 @@
 			"eyeReviewLine",
 			"toleratedNote",
 			"eyeNotRunStart",
+			"firstLine",
+			"eyePassNotRunStart",
+			"eyePassNotRunNote",
 			"eyeNotRunNote",
 			"isEyeNote",
 			"toleratedHead",
@@ -1568,6 +1620,11 @@
 			"eyeModelChoice",
 			"buildEyeModel",
 			"modelEyeReviewer",
+			"pictureBytes",
+			"picturePair",
+			"eyePassLooks",
+			"passAllowance",
+			"passLook",
 			"PhonePairFiles",
 			"PhoneSource",
 			"phonePairFiles",
@@ -1628,6 +1685,26 @@
 			"PaintSeen",
 			"tokenSaid",
 			"iconFailures",
+			"hasClickable",
+			"judgeInteraction",
+			"ControlTrial",
+			"InteractInput",
+			"ControlReading",
+			"MarkedControl",
+			"InteractSight",
+			"ClientTools",
+			"Said",
+			"InPageFunctions",
+			"interactFailures",
+			"interactNote",
+			"interactChecks",
+			"partClientGlobal",
+			"clientBundles",
+			"bundleClient",
+			"markControls",
+			"reading",
+			"maxControls",
+			"interactIn",
 			"UsedLayout",
 			"LayoutMark",
 			"CopiedRow",
@@ -2132,6 +2209,8 @@
 			"ReviewFeedback",
 			"ReviewedBoard",
 			"ReviewItemSnapshot",
+			"sameRowStateVariant",
+			"duplicateStateVariantFault",
 			"isSegmentedControlTrack",
 			"findSegmentedControlTrack",
 			"segmentedControlOptionIds",
@@ -3112,6 +3191,21 @@
 				"type": "BuildPart",
 				"required": true,
 				"description": "Planned part whose tester report is wanted."
+			},
+			{
+				"name": "pageJudgmentFromReport.report",
+				"type": "PartReport",
+				"required": true
+			},
+			{
+				"name": "judgePageSizes.judge",
+				"type": "BuildJudge",
+				"required": true
+			},
+			{
+				"name": "judgePageSizes.part",
+				"type": "BuildPart",
+				"required": true
 			},
 			{
 				"name": "lostChild.error",
@@ -4167,6 +4261,16 @@
 				"required": false
 			},
 			{
+				"name": "rowFailureLines.failures",
+				"type": "RowFailure[]",
+				"required": true
+			},
+			{
+				"name": "rowFailureLines.unjudged",
+				"type": "string[]",
+				"required": true
+			},
+			{
 				"name": "sheetVerdict.report",
 				"type": "unknown",
 				"required": true,
@@ -4190,6 +4294,21 @@
 			{
 				"name": "sheetHtml.bands",
 				"type": "SheetBand[]",
+				"required": true
+			},
+			{
+				"name": "pageBands.source",
+				"type": "SheetSource",
+				"required": true
+			},
+			{
+				"name": "pageBands.part",
+				"type": "SheetPartName",
+				"required": true
+			},
+			{
+				"name": "pageBands.readPicture",
+				"type": "PictureReader",
 				"required": true
 			},
 			{
@@ -6174,6 +6293,16 @@
 				"required": true
 			},
 			{
+				"name": "shouldCompareReference.compare",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "shouldCompareReference.sources",
+				"type": "Pick<RoundsState['sources'], 'hasRework' | 'fromApprovedRedraw'>",
+				"required": true
+			},
+			{
 				"name": "drawRounds.ask",
 				"type": "RoundsAsk",
 				"required": true
@@ -7720,7 +7849,7 @@
 				"required": true
 			},
 			{
-				"name": "productRuleProblems.target",
+				"name": "productRuleProblems._target",
 				"type": "string",
 				"required": false,
 				"default": ""
@@ -8457,6 +8586,11 @@
 				"description": "Full tracker item ID used to identify the portable build branch."
 			},
 			{
+				"name": "parseLiveReceipt.data",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "readLiveReceipt.item",
 				"type": "string",
 				"required": true,
@@ -8889,6 +9023,66 @@
 				"required": true
 			},
 			{
+				"name": "formatPageStatus.status",
+				"type": "PageStatus",
+				"required": true
+			},
+			{
+				"name": "partResult.part",
+				"type": "BuildPart",
+				"required": true
+			},
+			{
+				"name": "pageRow.source",
+				"type": "PageSource",
+				"required": true
+			},
+			{
+				"name": "pageRow.receipts",
+				"type": "PageReceipt[]",
+				"required": true
+			},
+			{
+				"name": "pageMeasure.pages",
+				"type": "PageRow[]",
+				"required": true
+			},
+			{
+				"name": "readOriginReceipts.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "designedPages.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readPageSource.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readPageSource.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readPageStatus.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pageStatusReport.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pageStatusReport.json",
+				"type": "boolean",
+				"required": false
+			},
+			{
 				"name": "pageComposition.target",
 				"type": "string",
 				"required": true,
@@ -9235,6 +9429,16 @@
 				"description": "Root element of the rendered part."
 			},
 			{
+				"name": "metBy.controls",
+				"type": "SeenControl[]",
+				"required": true
+			},
+			{
+				"name": "metBy.row",
+				"type": "WantedRow",
+				"required": true
+			},
+			{
 				"name": "sightControl.controls",
 				"type": "SeenControl[]",
 				"required": true,
@@ -9264,6 +9468,21 @@
 				"required": false,
 				"default": [],
 				"description": "Loose texts, such as struck texts that are no row. Defaults to none."
+			},
+			{
+				"name": "answered.pair",
+				"type": "EyePair",
+				"required": true
+			},
+			{
+				"name": "answered.reviewer",
+				"type": "EyeReviewer",
+				"required": true
+			},
+			{
+				"name": "answered.cache",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "eyeReviewKey.pair",
@@ -9365,6 +9584,11 @@
 				"description": "True when the fake decided."
 			},
 			{
+				"name": "eyeVerdictWord.look",
+				"type": "unknown",
+				"required": true
+			},
+			{
 				"name": "eyeByWords.model",
 				"type": "string",
 				"required": true,
@@ -9400,6 +9624,11 @@
 				"required": true
 			},
 			{
+				"name": "eyeByWords.slots",
+				"type": "unknown",
+				"required": true
+			},
+			{
 				"name": "eyeByWords.phone",
 				"type": "string | undefined",
 				"required": true
@@ -9421,6 +9650,16 @@
 				"type": "boolean",
 				"required": true,
 				"description": "True when the whole part passed by the review."
+			},
+			{
+				"name": "firstLine.error",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "eyePassNotRunNote.why",
+				"type": "string",
+				"required": true
 			},
 			{
 				"name": "eyeNotRunNote.why",
@@ -9550,6 +9789,41 @@
 				"description": "Budget share and time one paid review may take; USD 0.5 and 150 s unless given."
 			},
 			{
+				"name": "pictureBytes.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pictureBytes.what",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "picturePair.report",
+				"type": "PartReport",
+				"required": true
+			},
+			{
+				"name": "picturePair.given",
+				"type": "EyePorts['pictures']",
+				"required": true
+			},
+			{
+				"name": "passAllowance.asked",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "passLook.report",
+				"type": "PartReport",
+				"required": true
+			},
+			{
+				"name": "passLook.ports",
+				"type": "EyePorts",
+				"required": true
+			},
+			{
 				"name": "phonePairFiles.out",
 				"type": "string",
 				"required": true
@@ -9604,12 +9878,17 @@
 			},
 			{
 				"name": "eyePrompt.slot",
-				"type": "string",
+				"type": "string | string[]",
+				"required": false
+			},
+			{
+				"name": "eyePrompt.look",
+				"type": "EyePair['look']",
 				"required": false
 			},
 			{
 				"name": "eyePairPrompt.pair",
-				"type": "Pick<EyePair, 'rows' | 'slot'>",
+				"type": "Pick<EyePair, 'rows' | 'slot' | 'slots' | 'look'>",
 				"required": true
 			},
 			{
@@ -9657,8 +9936,18 @@
 				"required": true
 			},
 			{
+				"name": "slotPlaces.slots",
+				"type": "unknown",
+				"required": true
+			},
+			{
 				"name": "slotPlaces.advisory",
 				"type": "{ design: DesignBox; built: DesignBox | null; } | undefined",
+				"required": true
+			},
+			{
+				"name": "slotPlaces.picture",
+				"type": "unknown",
 				"required": true
 			},
 			{
@@ -9911,6 +10200,132 @@
 				"type": "{ check: RowFailure['check']; viewport: string }",
 				"required": true,
 				"description": "Check name and viewport put on each failure."
+			},
+			{
+				"name": "hasClickable.input",
+				"type": "PartJudgeInput",
+				"required": true
+			},
+			{
+				"name": "judgeInteraction.input",
+				"type": "PartJudgeInput",
+				"required": true
+			},
+			{
+				"name": "judgeInteraction.report",
+				"type": "PartReport",
+				"required": true
+			},
+			{
+				"name": "judgeInteraction.tools",
+				"type": "PartTools",
+				"required": true
+			},
+			{
+				"name": "judgeInteraction.props",
+				"type": "PartProps",
+				"required": true
+			},
+			{
+				"name": "judgeInteraction.view",
+				"type": "Viewport",
+				"required": true
+			},
+			{
+				"name": "interactFailures.rows",
+				"type": "{ id: string }[]",
+				"required": true
+			},
+			{
+				"name": "interactFailures.trials",
+				"type": "ControlTrial[]",
+				"required": true
+			},
+			{
+				"name": "interactFailures.viewport",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "interactNote.trials",
+				"type": "ControlTrial[]",
+				"required": true
+			},
+			{
+				"name": "interactChecks.trials",
+				"type": "ControlTrial[]",
+				"required": true
+			},
+			{
+				"name": "clientBundles.tools",
+				"type": "ClientTools",
+				"required": true
+			},
+			{
+				"name": "clientBundles.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "clientBundles.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "clientBundles.alias",
+				"type": "Record<string, string>",
+				"required": true
+			},
+			{
+				"name": "bundleClient.build",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "bundleClient.svelte",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "bundleClient.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "bundleClient.alias",
+				"type": "Record<string, string>",
+				"required": true
+			},
+			{
+				"name": "bundleClient.component",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "markControls.rows",
+				"type": "WantedRow[]",
+				"required": true
+			},
+			{
+				"name": "reading.index",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "reading.reveal",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "interactIn.browser",
+				"type": "Browser",
+				"required": true
+			},
+			{
+				"name": "interactIn.input",
+				"type": "InteractInput",
+				"required": true
 			},
 			{
 				"name": "layoutCopies.layouts",
@@ -10979,6 +11394,17 @@
 				"type": "Element",
 				"required": true,
 				"description": "Root element of the rendered part whose horizontal extent and clipped text are measured."
+			},
+			{
+				"name": "partSightScript.file",
+				"type": "string",
+				"required": false,
+				"default": "partControls.ts"
+			},
+			{
+				"name": "partSightScript.name",
+				"type": "unknown",
+				"required": false
 			},
 			{
 				"name": "slotPlaceholder.slot",
@@ -13246,6 +13672,31 @@
 				"name": "readReviewedArtboards.commit",
 				"type": "string",
 				"required": false
+			},
+			{
+				"name": "sameRowStateVariant.a",
+				"type": "RenderedItem",
+				"required": true
+			},
+			{
+				"name": "sameRowStateVariant.b",
+				"type": "RenderedItem",
+				"required": true
+			},
+			{
+				"name": "duplicateStateVariantFault.plan",
+				"type": "CheckInput",
+				"required": true
+			},
+			{
+				"name": "duplicateStateVariantFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "duplicateStateVariantFault.vis",
+				"type": "Map<string, string[]>",
+				"required": true
 			},
 			{
 				"name": "isSegmentedControlTrack.el",
@@ -15915,6 +16366,47 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "pageJudgmentFromReport",
+				"inputs": [
+					{
+						"name": "pageJudgmentFromReport.report",
+						"type": "PartReport",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageJudgmentFromReport",
+						"type": "PageJudgment | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "judgePageSizes",
+				"inputs": [
+					{
+						"name": "judgePageSizes.judge",
+						"type": "BuildJudge",
+						"required": true
+					},
+					{
+						"name": "judgePageSizes.part",
+						"type": "BuildPart",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "judgePageSizes",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "lostChild",
 				"inputs": [
 					{
@@ -18305,6 +18797,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "rowFailureLines",
+				"inputs": [
+					{
+						"name": "rowFailureLines.failures",
+						"type": "RowFailure[]",
+						"required": true
+					},
+					{
+						"name": "rowFailureLines.unjudged",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "rowFailureLines",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "sheetVerdict",
 				"inputs": [
 					{
@@ -18377,6 +18892,34 @@
 					{
 						"name": "sheetHtml",
 						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pageBands",
+				"inputs": [
+					{
+						"name": "pageBands.source",
+						"type": "SheetSource",
+						"required": true
+					},
+					{
+						"name": "pageBands.part",
+						"type": "SheetPartName",
+						"required": true
+					},
+					{
+						"name": "pageBands.readPicture",
+						"type": "PictureReader",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageBands",
+						"type": "Promise<SheetBand[] | undefined>"
 					}
 				],
 				"errors": [],
@@ -22643,6 +23186,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "shouldCompareReference",
+				"inputs": [
+					{
+						"name": "shouldCompareReference.compare",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "shouldCompareReference.sources",
+						"type": "Pick<RoundsState['sources'], 'hasRework' | 'fromApprovedRedraw'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shouldCompareReference",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "drawRounds",
 				"inputs": [
 					{
@@ -26170,7 +26736,7 @@
 						"description": "Whether reference PNGs were supplied for an existing approved row layout."
 					},
 					{
-						"name": "productRuleProblems.target",
+						"name": "productRuleProblems._target",
 						"type": "string",
 						"required": false,
 						"default": ""
@@ -27839,6 +28405,24 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "parseLiveReceipt",
+				"inputs": [
+					{
+						"name": "parseLiveReceipt.data",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseLiveReceipt",
+						"type": "{ receipt?: LiveReceipt; problem?: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "readLiveReceipt",
 				"inputs": [
 					{
@@ -28836,6 +29420,183 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "formatPageStatus",
+				"inputs": [
+					{
+						"name": "formatPageStatus.status",
+						"type": "PageStatus",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatPageStatus",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "partResult",
+				"inputs": [
+					{
+						"name": "partResult.part",
+						"type": "BuildPart",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "partResult",
+						"type": "PartResult"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pageRow",
+				"inputs": [
+					{
+						"name": "pageRow.source",
+						"type": "PageSource",
+						"required": true
+					},
+					{
+						"name": "pageRow.receipts",
+						"type": "PageReceipt[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageRow",
+						"type": "PageRow"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pageMeasure",
+				"inputs": [
+					{
+						"name": "pageMeasure.pages",
+						"type": "PageRow[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageMeasure",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readOriginReceipts",
+				"inputs": [
+					{
+						"name": "readOriginReceipts.git",
+						"type": "GitAdapter",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readOriginReceipts",
+						"type": "Promise<OriginReceipts>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "designedPages",
+				"inputs": [
+					{
+						"name": "designedPages.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "designedPages",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readPageSource",
+				"inputs": [
+					{
+						"name": "readPageSource.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readPageSource.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPageSource",
+						"type": "Promise<PageSource>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readPageStatus",
+				"inputs": [
+					{
+						"name": "readPageStatus.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPageStatus",
+						"type": "Promise<PageStatus>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pageStatusReport",
+				"inputs": [
+					{
+						"name": "pageStatusReport.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "pageStatusReport.json",
+						"type": "boolean",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageStatusReport",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "pageComposition",
 				"inputs": [
 					{
@@ -29619,6 +30380,29 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "metBy",
+				"inputs": [
+					{
+						"name": "metBy.controls",
+						"type": "SeenControl[]",
+						"required": true
+					},
+					{
+						"name": "metBy.row",
+						"type": "WantedRow",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "metBy",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "sightControl",
 				"inputs": [
 					{
@@ -29697,6 +30481,34 @@
 					{
 						"name": "designFields",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "answered",
+				"inputs": [
+					{
+						"name": "answered.pair",
+						"type": "EyePair",
+						"required": true
+					},
+					{
+						"name": "answered.reviewer",
+						"type": "EyeReviewer",
+						"required": true
+					},
+					{
+						"name": "answered.cache",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "answered",
+						"type": "Promise<{ answer: EyeAnswer; by: EyeBy }>"
 					}
 				],
 				"errors": [],
@@ -29893,6 +30705,11 @@
 						"type": "boolean | undefined",
 						"required": true,
 						"description": "True when the fake decided."
+					},
+					{
+						"name": "eyeVerdictWord.look",
+						"type": "unknown",
+						"required": true
 					}
 				],
 				"outputs": [
@@ -29941,6 +30758,11 @@
 					{
 						"name": "eyeByWords.slot",
 						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "eyeByWords.slots",
+						"type": "unknown",
 						"required": true
 					},
 					{
@@ -30004,6 +30826,42 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "firstLine",
+				"inputs": [
+					{
+						"name": "firstLine.error",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "firstLine",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "eyePassNotRunNote",
+				"inputs": [
+					{
+						"name": "eyePassNotRunNote.why",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyePassNotRunNote",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "eyeNotRunNote",
@@ -30296,6 +31154,103 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "pictureBytes",
+				"inputs": [
+					{
+						"name": "pictureBytes.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "pictureBytes.what",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pictureBytes",
+						"type": "Promise<Buffer>"
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "picturePair",
+				"inputs": [
+					{
+						"name": "picturePair.report",
+						"type": "PartReport",
+						"required": true
+					},
+					{
+						"name": "picturePair.given",
+						"type": "EyePorts['pictures']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "picturePair",
+						"type": "Promise<EyePair>"
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "passAllowance",
+				"inputs": [
+					{
+						"name": "passAllowance.asked",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "passAllowance",
+						"type": "EyePorts['pass']"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "passLook",
+				"inputs": [
+					{
+						"name": "passLook.report",
+						"type": "PartReport",
+						"required": true
+					},
+					{
+						"name": "passLook.ports",
+						"type": "EyePorts",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "passLook",
+						"type": "Promise<EyeOutcome>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "phonePairFiles",
 				"inputs": [
 					{
@@ -30432,7 +31387,12 @@
 					},
 					{
 						"name": "eyePrompt.slot",
-						"type": "string",
+						"type": "string | string[]",
+						"required": false
+					},
+					{
+						"name": "eyePrompt.look",
+						"type": "EyePair['look']",
 						"required": false
 					}
 				],
@@ -30451,7 +31411,7 @@
 				"inputs": [
 					{
 						"name": "eyePairPrompt.pair",
-						"type": "Pick<EyePair, 'rows' | 'slot'>",
+						"type": "Pick<EyePair, 'rows' | 'slot' | 'slots' | 'look'>",
 						"required": true
 					},
 					{
@@ -30571,8 +31531,18 @@
 						"required": true
 					},
 					{
+						"name": "slotPlaces.slots",
+						"type": "unknown",
+						"required": true
+					},
+					{
 						"name": "slotPlaces.advisory",
 						"type": "{ design: DesignBox; built: DesignBox | null; } | undefined",
+						"required": true
+					},
+					{
+						"name": "slotPlaces.picture",
+						"type": "unknown",
 						"required": true
 					},
 					{
@@ -30589,7 +31559,7 @@
 				"outputs": [
 					{
 						"name": "slotPlaces",
-						"type": "[DesignBox, DesignBox]"
+						"type": "{ design: DesignBox[]; built: DesignBox[]; names: string[] }"
 					}
 				],
 				"errors": [],
@@ -31129,6 +32099,267 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "hasClickable",
+				"inputs": [
+					{
+						"name": "hasClickable.input",
+						"type": "PartJudgeInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasClickable",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "judgeInteraction",
+				"inputs": [
+					{
+						"name": "judgeInteraction.input",
+						"type": "PartJudgeInput",
+						"required": true
+					},
+					{
+						"name": "judgeInteraction.report",
+						"type": "PartReport",
+						"required": true
+					},
+					{
+						"name": "judgeInteraction.tools",
+						"type": "PartTools",
+						"required": true
+					},
+					{
+						"name": "judgeInteraction.props",
+						"type": "PartProps",
+						"required": true
+					},
+					{
+						"name": "judgeInteraction.view",
+						"type": "Viewport",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "judgeInteraction",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "interactFailures",
+				"inputs": [
+					{
+						"name": "interactFailures.rows",
+						"type": "{ id: string }[]",
+						"required": true
+					},
+					{
+						"name": "interactFailures.trials",
+						"type": "ControlTrial[]",
+						"required": true
+					},
+					{
+						"name": "interactFailures.viewport",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "interactFailures",
+						"type": "RowFailure[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "interactNote",
+				"inputs": [
+					{
+						"name": "interactNote.trials",
+						"type": "ControlTrial[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "interactNote",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "interactChecks",
+				"inputs": [
+					{
+						"name": "interactChecks.trials",
+						"type": "ControlTrial[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "interactChecks",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "clientBundles",
+				"inputs": [
+					{
+						"name": "clientBundles.tools",
+						"type": "ClientTools",
+						"required": true
+					},
+					{
+						"name": "clientBundles.repo",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "clientBundles.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "clientBundles.alias",
+						"type": "Record<string, string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "clientBundles",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "bundleClient",
+				"inputs": [
+					{
+						"name": "bundleClient.build",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "bundleClient.svelte",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "bundleClient.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "bundleClient.alias",
+						"type": "Record<string, string>",
+						"required": true
+					},
+					{
+						"name": "bundleClient.component",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "bundleClient",
+						"type": "Promise<string>"
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "markControls",
+				"inputs": [
+					{
+						"name": "markControls.rows",
+						"type": "WantedRow[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "markControls",
+						"type": "MarkedControl[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reading",
+				"inputs": [
+					{
+						"name": "reading.index",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "reading.reveal",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "reading",
+						"type": "ControlReading | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "interactIn",
+				"inputs": [
+					{
+						"name": "interactIn.browser",
+						"type": "Browser",
+						"required": true
+					},
+					{
+						"name": "interactIn.input",
+						"type": "InteractInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "interactIn",
+						"type": "Promise<InteractSight>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "layoutCopies",
@@ -33382,7 +34613,19 @@
 			},
 			{
 				"name": "partSightScript",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "partSightScript.file",
+						"type": "string",
+						"required": false,
+						"default": "partControls.ts"
+					},
+					{
+						"name": "partSightScript.name",
+						"type": "unknown",
+						"required": false
+					}
+				],
 				"outputs": [
 					{
 						"name": "partSightScript",
@@ -38432,6 +39675,57 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "sameRowStateVariant",
+				"inputs": [
+					{
+						"name": "sameRowStateVariant.a",
+						"type": "RenderedItem",
+						"required": true
+					},
+					{
+						"name": "sameRowStateVariant.b",
+						"type": "RenderedItem",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sameRowStateVariant",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "duplicateStateVariantFault",
+				"inputs": [
+					{
+						"name": "duplicateStateVariantFault.plan",
+						"type": "CheckInput",
+						"required": true
+					},
+					{
+						"name": "duplicateStateVariantFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "duplicateStateVariantFault.vis",
+						"type": "Map<string, string[]>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "duplicateStateVariantFault",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "isSegmentedControlTrack",
 				"inputs": [
 					{
@@ -39451,6 +40745,11 @@
 		},
 		{
 			"unit": "audit.development-tooling-atomic-composition",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-build-command-design-host-flow",
 			"via": "import",
 			"origin": "derived"
 		},
