@@ -1,5 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
+import {
+	buildSectionStyleTag,
+	extractMarkedSharedCss,
+	splitStyleAndMarkup,
+	unescapeDoubleEscaped
+} from './designSectionCss';
 import type {
 	DesignSectionSpec,
 	ExtractedDesignDoc,
@@ -18,26 +24,11 @@ export const designSplitBudgets = {
 	maxSectionSourceChars: 4_200
 } as const;
 
-const styleTagRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
 const markedSectionRe =
 	/<!--\s*harness-section:start:([\w-]+)\s*-->([\s\S]*?)<!--\s*harness-section:end:\1\s*-->/g;
-const voidTags = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
-
-function splitStyleAndMarkup(html: string): { css: string; body: string } {
-	const styles: string[] = [];
-	let body = html.replace(styleTagRe, (_, css: string) => {
-		styles.push(css.trim());
-		return '';
-	});
-	const bodyMatch = /<body\b[^>]*>([\s\S]*)<\/body>/i.exec(body);
-	if (bodyMatch) body = bodyMatch[1];
-	body = body
-		.replace(/<!doctype[^>]*>/gi, '')
-		.replace(/<\/?(?:html|head)\b[^>]*>/gi, '')
-		.replace(/<meta\b[^>]*>/gi, '')
-		.trim();
-	return { css: styles.join('\n'), body };
-}
+const voidTags = new Set(
+	'area base br col embed hr img input link meta param source track wbr'.split(' ')
+);
 
 function firstWrapperClass(body: string): string {
 	const m = /^<(?:div|main|section)\b[^>]*\bclass=["']([^"']+)["']/i.exec(body.trim());
@@ -50,7 +41,8 @@ function unwrapOuterContainer(body: string): { pageClass: string; inner: string 
 	if (!open) return { pageClass: 'hx-page', inner: trimmed };
 	const tag = open[1].toLowerCase();
 	const closeTag = `</${tag}>`;
-	if (!trimmed.toLowerCase().endsWith(closeTag)) return { pageClass: firstWrapperClass(trimmed), inner: trimmed };
+	if (!trimmed.toLowerCase().endsWith(closeTag))
+		return { pageClass: firstWrapperClass(trimmed), inner: trimmed };
 	const inner = trimmed.slice(open[0].length, trimmed.length - closeTag.length).trim();
 	return { pageClass: firstWrapperClass(trimmed), inner };
 }
@@ -90,9 +82,15 @@ function inferKind(id: string, html: string): DesignSectionSpec['kind'] {
 
 function labelBlock(html: string, index: number): { id: string; title: string } {
 	const aria = /aria-label=["']([^"']+)["']/i.exec(html)?.[1];
-	const heading = /<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/i.exec(html)?.[1]?.replace(/<[^>]+>/g, '').trim();
+	const heading = /<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/i
+		.exec(html)?.[1]
+		?.replace(/<[^>]+>/g, '')
+		.trim();
 	const tag = /^<([a-zA-Z][\w-]*)/.exec(html)?.[1]?.toLowerCase() ?? 'section';
-	const title = ([aria, heading].find((v) => Boolean(v?.trim())) ?? `${tag} ${index + 1}`).slice(0, 72);
+	const title = ([aria, heading].find((v) => Boolean(v?.trim())) ?? `${tag} ${index + 1}`).slice(
+		0,
+		72
+	);
 	const slug = title
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, '-')
@@ -111,8 +109,12 @@ function packBlocks(blocks: string[]): string[] {
 }
 
 /** Deterministically extracts sections from marked or unmarked artboard HTML. */
-export function extractDesignSections(html: string): ExtractedDesignDoc | undefined {
-	const { css, body } = splitStyleAndMarkup(html);
+export function extractDesignSections(
+	html: string,
+	options?: { sharedCssOnly?: boolean }
+): ExtractedDesignDoc | undefined {
+	const { css: rawCss, body } = splitStyleAndMarkup(html);
+	const css = options?.sharedCssOnly ? (extractMarkedSharedCss(rawCss) ?? rawCss) : rawCss;
 	const pageClass = firstWrapperClass(body);
 	const marked = [...body.matchAll(markedSectionRe)];
 	if (marked.length >= 2) {
@@ -120,7 +122,13 @@ export function extractDesignSections(html: string): ExtractedDesignDoc | undefi
 			const id = m[1],
 				sourceHtml = m[2].trim();
 			const { title } = labelBlock(sourceHtml, 0);
-			return { id, title, kind: inferKind(id, sourceHtml), spec: `Adapt section "${title}" (${id}).`, sourceHtml };
+			return {
+				id,
+				title,
+				kind: inferKind(id, sourceHtml),
+				spec: `Adapt section "${title}" (${id}).`,
+				sourceHtml
+			};
 		});
 		return { pageClass, sharedCss: css, sections };
 	}
@@ -171,33 +179,23 @@ export function compactDesignBrief(brief: string): string {
 	return text.slice(0, designSplitBudgets.maxCompactBriefChars).trim();
 }
 
-/** Unescapes model-emitted double-escaped JSON string literals (literal \\n / \\") in CSS/HTML. */
-export function unescapeDoubleEscaped(raw: string): string {
-	const trimmed = raw.trim();
-	if (!trimmed || /[\r\n]/.test(trimmed) || trimmed.replace(/\\./g, '').includes('"')) return raw;
-	const looksEscaped =
-		/<[a-zA-Z][\w-]*\b[^>]*=\\"/.test(trimmed) || />\\n\s*</.test(trimmed) || /[{};]\\n/.test(trimmed);
-	if (!looksEscaped) return raw;
-	try {
-		const parsed: unknown = JSON.parse(`"${trimmed}"`);
-		return typeof parsed === 'string' ? parsed : raw;
-	} catch {
-		return raw;
-	}
-}
-
 /** Deterministically assembles section CSS and HTML into one complete or content-only artboard. */
 export function assembleSectionArtboard(
 	outline: { title: string; pageClass: string; sharedCss: string },
 	sections: SectionDrawResult[],
 	options: { size: ArtboardSize; hasSharedShell: boolean }
 ): { title: string; html: string } {
-	const cssParts = [outline.sharedCss, ...sections.map((s) => s.css)]
-		.map((c) => unescapeDoubleEscaped(c).replace(/<\/?style\b[^>]*>/gi, '').trim())
-		.filter(Boolean);
-	const style = `<style>\n${cssParts.join('\n')}\n</style>`;
+	const style = buildSectionStyleTag(
+		outline.sharedCss,
+		sections.map((s) => s.css),
+		options.size,
+		outline.pageClass
+	);
 	const body = sections
-		.map((s) => `<!-- harness-section:start:${s.id} -->\n${unescapeDoubleEscaped(s.html).trim()}\n<!-- harness-section:end:${s.id} -->`)
+		.map(
+			(s) =>
+				`<!-- harness-section:start:${s.id} -->\n${unescapeDoubleEscaped(s.html).trim()}\n<!-- harness-section:end:${s.id} -->`
+		)
 		.join('\n');
 	const inner = `${style}\n<div class="${outline.pageClass}">\n${body}\n</div>`;
 	if (options.hasSharedShell) return { title: outline.title, html: inner };
@@ -208,6 +206,7 @@ export function assembleSectionArtboard(
 	};
 }
 
+export { unescapeDoubleEscaped } from './designSectionCss';
 export {
 	findForbiddenSectionTags,
 	matchFailingSectionIds,

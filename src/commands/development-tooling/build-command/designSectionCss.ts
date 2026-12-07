@@ -1,0 +1,105 @@
+// @harness-uid u_kw7hf3onif
+import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
+
+const sharedCssStartMarker = '/* harness-shared-css:start */';
+const sharedCssEndMarker = '/* harness-shared-css:end */';
+const markedSharedCssRe =
+	/\/\*\s*harness-shared-css:start\s*\*\/([\s\S]*?)\/\*\s*harness-shared-css:end\s*\*\//;
+const oversizedWidthRe =
+	/(^|[;{\s])(min-)?width\s*:\s*(\d+(?:\.\d+)?)px(?=(?:\s*!important)?\s*[;}])/gi;
+const fixedHeightRe = /(^|[;\s])height\s*:\s*(\d+(?:\.\d+)?)px(?=(?:\s*!important)?\s*[;}])/gi;
+
+/** Wraps outline sharedCss in markers so cross-layout extraction keeps base rules without desktop section CSS. */
+export function wrapSharedCss(css: string): string {
+	const clean = css.replace(/\/\*\s*harness-shared-css:(?:start|end)\s*\*\//g, '').trim();
+	if (!clean) return '';
+	return `${sharedCssStartMarker}\n${clean}\n${sharedCssEndMarker}`;
+}
+
+/** Extracts the marked sharedCss block from an assembled artboard's style sheet, if present. */
+export function extractMarkedSharedCss(css: string): string | undefined {
+	const match = markedSharedCssRe.exec(css);
+	return match ? match[1].trim() : undefined;
+}
+
+function adaptPageHeight(css: string, size: ArtboardSize, pageClass?: string): string {
+	const primary = pageClass?.trim().split(/\s+/)[0];
+	if (!primary) return css;
+	const escaped = primary.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const ruleRe = new RegExp(`(\\.${escaped}(?:\\.[\\w-]+)*\\s*\\{)([^}]*)(\\})`, 'g');
+	return css.replace(ruleRe, (_full, open: string, body: string, close: string) => {
+		const next = body.replace(fixedHeightRe, (match, lead: string, px: string) =>
+			Number(px) >= 600 && Number(px) !== size.height
+				? `${lead}min-height: ${size.height}px; height: auto`
+				: match
+		);
+		return `${open}${next}${close}`;
+	});
+}
+
+/** Adapts desktop-authored sharedCss so fixed widths wider than the target artboard cannot overflow it. */
+export function adaptSharedCssForSize(css: string, size: ArtboardSize, pageClass?: string): string {
+	if (!css.trim()) return css;
+	const clampedWidth = css.replace(
+		oversizedWidthRe,
+		(match, lead: string, minPrefix: string | undefined, px: string) => {
+			if (Number(px) <= size.width) return match;
+			return minPrefix ? `${lead}min-width: 0` : `${lead}width: 100%`;
+		}
+	);
+	return adaptPageHeight(clampedWidth, size, pageClass);
+}
+
+const styleTagRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+
+/** Extracts concatenated <style> CSS and stripped inner body HTML from an artboard document. */
+export function splitStyleAndMarkup(html: string): { css: string; body: string } {
+	const styles: string[] = [];
+	let body = html.replace(styleTagRe, (_, css: string) => {
+		styles.push(css.trim());
+		return '';
+	});
+	const bodyMatch = /<body\b[^>]*>([\s\S]*)<\/body>/i.exec(body);
+	if (bodyMatch) body = bodyMatch[1];
+	body = body
+		.replace(/<!doctype[^>]*>/gi, '')
+		.replace(/<\/?(?:html|head)\b[^>]*>/gi, '')
+		.replace(/<meta\b[^>]*>/gi, '')
+		.trim();
+	return { css: styles.join('\n'), body };
+}
+
+/** Unescapes model-emitted double-escaped JSON string literals (literal \\n / \\") in CSS/HTML. */
+export function unescapeDoubleEscaped(raw: string): string {
+	const trimmed = raw.trim();
+	if (!trimmed || /[\r\n]/.test(trimmed) || trimmed.replace(/\\./g, '').includes('"')) return raw;
+	const looksEscaped =
+		/<[a-zA-Z][\w-]*\b[^>]*=\\"/.test(trimmed) ||
+		/>\\n\s*</.test(trimmed) ||
+		/[{};]\\n/.test(trimmed);
+	if (!looksEscaped) return raw;
+	try {
+		const parsed: unknown = JSON.parse(`"${trimmed}"`);
+		return typeof parsed === 'string' ? parsed : raw;
+	} catch {
+		return raw;
+	}
+}
+
+function cleanStyleBlock(css: string): string {
+	return unescapeDoubleEscaped(css)
+		.replace(/<\/?style\b[^>]*>/gi, '')
+		.trim();
+}
+
+/** Builds the assembled <style> tag with size-adapted sharedCss markers followed by section CSS. */
+export function buildSectionStyleTag(
+	sharedCss: string,
+	sectionCssList: string[],
+	size: ArtboardSize,
+	pageClass: string
+): string {
+	const shared = adaptSharedCssForSize(cleanStyleBlock(sharedCss), size, pageClass);
+	const parts = [wrapSharedCss(shared), ...sectionCssList.map(cleanStyleBlock)].filter(Boolean);
+	return `<style>\n${parts.join('\n')}\n</style>`;
+}
