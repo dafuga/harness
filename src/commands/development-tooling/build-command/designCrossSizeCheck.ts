@@ -3,7 +3,10 @@ import type { DesignProblem } from './designSelfCheck.types';
 import type { BoardSnapshot, CardSnapshot } from './designSelfCheckDefects.types';
 
 const norm = (s: string) =>
-	s.replace(/(?:\\[nrt]|[\s\u200b-\u200d\ufeff])+/g, ' ').trim().toLowerCase();
+	s
+		.replace(/(?:\\[nrt]|[\s\u200b-\u200d\ufeff])+/g, ' ')
+		.trim()
+		.toLowerCase();
 const normHeading = (s: string) =>
 	norm(s)
 		.replace(/\b(?:desktop|tablet|phone)\b/g, '')
@@ -73,7 +76,11 @@ export function crossSizeContentProblems(snapshots: BoardSnapshot[]): DesignProb
 						)
 					]
 				: []),
-			...actionParityProblems(baseActions, board, desktop.isOverlay === true || board.isOverlay === true),
+			...actionParityProblems(
+				baseActions,
+				board,
+				desktop.isOverlay === true || board.isOverlay === true
+			),
 			...cardParityProblems(desktop.cards, board)
 		]);
 }
@@ -112,17 +119,20 @@ function cardParityProblems(baseCards: CardSnapshot[], board: BoardSnapshot): De
 		buckets.set(key, list);
 	}
 	for (const base of baseCards) {
-		const got = buckets.get(norm(base.title))?.shift();
-		if (!got)
-			problems.push(
-				issue(
-					board.artboard,
-					`${board.artboard} is missing list section "${base.title}" shown on desktop.`
-				)
-			);
-		else problems.push(...rowParityProblems(base, got, board.artboard));
+		const key = norm(base.title);
+		const got = buckets.get(key)?.shift();
+		if (!got) {
+			if (key)
+				problems.push(
+					issue(
+						board.artboard,
+						`${board.artboard} is missing list section "${base.title}" shown on desktop.`
+					)
+				);
+		} else problems.push(...rowParityProblems(base, got, board.artboard));
 	}
-	for (const remaining of buckets.values())
+	for (const [key, remaining] of buckets.entries()) {
+		if (!key) continue;
 		for (const got of remaining)
 			problems.push(
 				issue(
@@ -130,7 +140,20 @@ function cardParityProblems(baseCards: CardSnapshot[], board: BoardSnapshot): De
 					`${board.artboard} adds list section "${got.title}" not shown on desktop.`
 				)
 			);
+	}
 	return problems;
+}
+
+function listRefLabel(title: string): string {
+	return norm(title) ? `list "${title}"` : 'main list';
+}
+
+function untitledRowHint(baseTitle: string, baseRows: string[], gotRows: string[]): string {
+	if (norm(baseTitle)) return '';
+	const extra = gotRows[baseRows.length];
+	if (extra) return ` (extra "${extra}")`;
+	const missing = baseRows[gotRows.length] ?? baseRows[0];
+	return missing ? ` (missing "${missing}")` : '';
 }
 
 function rowParityProblems(
@@ -140,6 +163,7 @@ function rowParityProblems(
 ): DesignProblem[] {
 	const baseRows = base.rows.map(norm);
 	const gotRows = got.rows.map(norm);
+	const label = listRefLabel(base.title);
 	const problems: DesignProblem[] = [];
 	const shared = Math.min(baseRows.length, gotRows.length);
 	for (let i = 0; i < shared; i++) {
@@ -147,7 +171,7 @@ function rowParityProblems(
 			problems.push(
 				issue(
 					artboard,
-					`${artboard} list "${base.title}" item "${gotRows[i]}" differs from desktop "${baseRows[i]}".`
+					`${artboard} ${label} item "${gotRows[i]}" differs from desktop "${baseRows[i]}".`
 				)
 			);
 	}
@@ -155,23 +179,26 @@ function rowParityProblems(
 	if (
 		gotRows.length > baseRows.length ||
 		(artboard !== 'Phone' && gotRows.length !== baseRows.length)
-	)
+	) {
+		const hint = untitledRowHint(base.title, baseRows, gotRows);
 		return [
 			issue(
 				artboard,
-				`${artboard} list "${base.title}" shows ${gotRows.length} items instead of desktop's ${baseRows.length}.`
+				`${artboard} ${label} shows ${gotRows.length} items instead of desktop's ${baseRows.length}${hint}.`
 			)
 		];
+	}
 	if (
 		artboard === 'Phone' &&
 		gotRows.length < baseRows.length &&
 		got.moreCount !== baseRows.length - gotRows.length
 	) {
 		const missing = baseRows.length - gotRows.length;
+		const hint = untitledRowHint(base.title, baseRows, gotRows);
 		return [
 			issue(
 				'Phone',
-				`Phone list "${base.title}" hides ${missing} of desktop's ${baseRows.length} items without a "Show ${missing} more" control.`
+				`Phone ${label} hides ${missing} of desktop's ${baseRows.length} items without a "Show ${missing} more" control${hint}.`
 			)
 		];
 	}
