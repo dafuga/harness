@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 0,
   "inventoryMinutes": 0.14002978293333335,
-  "status": "build-blocked",
+  "status": "registering-target",
   "taskBuild": {
     "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
     "target": "packages/hub/src/components/projects-sessions/HubWorkDialog.svelte",
@@ -78,6 +78,15 @@
             "minutes": 0.025278413650000008,
             "costUsd": 0,
             "cause": "contract"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "The design's look could not be read for any part of HubWorkDialog: evaluate: Target crashed. No part can be judged against the design, so no part work was started. Re-plan the page (harness plan page HubWorkDialog) and build again.",
+            "cause": "contract",
+            "minutes": 0.024529003766666665
           }
         ],
         "registry": {
