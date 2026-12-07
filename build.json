@@ -966,7 +966,7 @@
         "handoff": {
           "evidence": "/home/harness/.local/state/harness/build-failures/c33x8nxtpy/main-0",
           "doctor": "7c1tmyxe6d",
-          "rows": 5
+          "rows": 10
         },
         "stages": [
           {
@@ -1080,7 +1080,14 @@
         ],
         "way": "write",
         "step": "haiku-write-3",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "sorted": {
+          "rule": "Spent 5",
+          "kind": "contract",
+          "action": "escalate",
+          "why": "the rows were judged outside the shared component that owns them",
+          "rows": 10
+        }
       },
       {
         "name": "Work reminders section",
