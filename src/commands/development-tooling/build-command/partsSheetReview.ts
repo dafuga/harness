@@ -13,6 +13,14 @@ import { listSingleChildSheetFindings } from './listPartCrop';
 import { renderPartsSheet } from './planReviewSheet';
 import type { SheetPart } from './planReviewSheet.types';
 import type { Session } from './designPlanProposal.types';
+import type {
+	PartsSheetReview,
+	PlanForSheet,
+	SheetFinding,
+	WrapperPlan
+} from './partsSheetReview.types';
+
+export type { PartsSheetReview } from './partsSheetReview.types';
 
 const findingSchema = z.strictObject({
 	category: z.enum(['duplicate-crop', 'part-type', 'design-rule']),
@@ -25,8 +33,6 @@ const sheetReviewSchema = z.strictObject({
 	findings: z.array(findingSchema)
 });
 
-export type PartsSheetReview = z.infer<typeof sheetReviewSchema>;
-
 const sheetReviewPrompt = [
 	'You are auditing a build plan parts sheet PNG before it goes to human review. Inspect EVERY tile on the sheet together with the part metadata below.',
 	'Check all three defect classes and report ANY hit in findings (set passed: false if findings is non-empty):',
@@ -34,26 +40,6 @@ const sheetReviewPrompt = [
 	'(b) part-type: any part whose type, name, or design library match does not match the UI element shown (for example a segmented toggle planned as TextButton or split into StatusFilterChip + a new tab part, or a neutral pill variant planned as a new DayChip instead of StatusBadge). Note: in the shared library catalog, TextButton is the canonical match for action-button (ActionButton) and supports filled/primary (appearance="primary"), secondary, outline, and flat buttons — DO NOT flag an ActionButton or filled/primary button matched to TextButton as part-type (still flag a segmented toggle matched to TextButton).',
 	'(c) design-rule: any design-patterns copy violation visible in the rendered text (rule 5: past-due items must read "Due now", never "overdue Nh" such as "overdue 20m"). DO NOT flag layout or rule-7 multi-column tile findings here: this parts sheet comes from an already-approved design, page parts always have match: null, and master-detail sidebars, roster columns, and stacked row lists are checked at design time rather than rejected during plan parts-sheet review.'
 ].join('\n');
-
-interface PlanForSheet {
-	main: { name: string; description: string; image: string }[];
-	shared: {
-		name: string;
-		description: string;
-		usedBy?: string[];
-		decision?: string;
-		designMatch: string | null;
-		image: string;
-	}[];
-	layout?: { name: string; description: string; decision?: string; image: string }[];
-}
-
-interface WrapperPlan {
-	main: { name?: string; image?: string }[];
-	shared: { name?: string; image?: string; usedBy?: string[]; designMatch?: string | null }[];
-}
-
-type SheetFinding = z.infer<typeof findingSchema>;
 
 function isLegitimateWrapperFinding(finding: SheetFinding, plan: WrapperPlan | undefined): boolean {
 	if (!plan || finding.category !== 'duplicate-crop' || finding.parts.length !== 2) return false;
