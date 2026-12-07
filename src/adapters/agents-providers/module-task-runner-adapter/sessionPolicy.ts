@@ -17,3 +17,9 @@ export function contextStop(peak: number | null, threshold: number) {
 	if (peak >= hardContextTokens) return 'hard-limit' as const;
 	return peak >= threshold ? ('rotated' as const) : undefined;
 }
+
+/**
+ * What a call that only asks a model reserves on this computer: it runs no tool here, so its CLI
+ * idles on the network. Measured on dcnuc3 at 1-3% of a core and 181-256 MB (#1326).
+ */
+export const modelOnlyReservation = { cpus: 0.25, memoryMiB: 512 };

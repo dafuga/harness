@@ -1,5 +1,6 @@
 // @harness-uid u_rw64iex44n
 import type { z } from 'zod';
+import type { ResourceRequest } from '../../../core/execution-runtimes/resourceTypes';
 
 export type DesignCall = {
 	cli?: 'claude' | 'codex' | 'gemini';
@@ -17,4 +18,6 @@ export type DesignCall = {
 	onAdmitted?: (queuedMs: number) => void;
 	/** How long the call may wait for a resource reservation before failing. */
 	waitTimeoutMs?: number;
+	/** Where the call waits in the host queue: ahead of coding work for a tester's verdict. */
+	priority?: ResourceRequest['priority'];
 };

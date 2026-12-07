@@ -8,6 +8,7 @@ import type {
 	TaskRunInput
 } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
 import type { TaskProcessResult } from '../ModuleTaskRunnerAdapter.types';
+import type { TaskReservation } from './taskProcess.types';
 import { ProviderSessionAdapter } from '../ProviderSessionAdapter';
 import {
 	ManagedProviderDockerAdapter,
@@ -26,12 +27,14 @@ import { applyClaudeAuthEnvironment, resolveClaudeExecutable } from './claudeLau
 /**
  * Keep native subscription auth on this host. The Docker pilot runs offline. `admitted` is given
  * the input once the work holds its resource reservation and returns what runs: a caller starts
- * a run limit there, so the wait for a reservation is not counted against it.
+ * a run limit there, so the wait for a reservation is not counted against it. `reserve` is what a
+ * task other than a worker with tools asks the queue for; the environment still sets either.
  */
 export async function taskProcess(
 	command: string[],
 	input: TaskRunInput,
-	admitted: (queued: TaskRunInput) => TaskRunInput = (queued) => queued
+	admitted: (queued: TaskRunInput) => TaskRunInput = (queued) => queued,
+	reserve: TaskReservation = {}
 ): Promise<TaskProcessResult> {
 	const refused = paidCallRefusal(command, process.env);
 	if (refused) throw new ModuleTaskRunError(refused);
@@ -42,15 +45,15 @@ export async function taskProcess(
 	);
 	return resourceWork(
 		{
-			priority: 'coding',
+			priority: reserve.priority ?? 'coding',
 			label: 'Module task CLI',
 			cpus: parsePositiveNumberEnvironmentValue(
 				process.env.HARNESS_TASK_CPUS,
-				image ? managedProviderDockerResources.cpus : 1
+				image ? managedProviderDockerResources.cpus : (reserve.cpus ?? 1)
 			),
 			memoryMiB: parsePositiveIntegerEnvironmentValue(
 				process.env.HARNESS_TASK_MEMORY_MIB,
-				image ? managedProviderDockerResources.memoryMiB : 2048
+				image ? managedProviderDockerResources.memoryMiB : (reserve.memoryMiB ?? 2048)
 			)
 		},
 		(resources) => {

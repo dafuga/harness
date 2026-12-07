@@ -9,7 +9,9 @@ import {
 	prepareAntigravityPrompt,
 	readAntigravityResult
 } from './antigravityDesignCall';
+import { modelOnlyReservation } from './sessionPolicy';
 import { taskProcess } from './taskProcess';
+import type { TaskRunInput } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
 
 const tokenCount = z.number().int().nonnegative();
 const claudeEvent = z.object({
@@ -77,25 +79,23 @@ async function prepareDesignRequest(cwd: string, request: DesignCall) {
 /** Structured answer from Claude or Antigravity (`agy`), waiting for a resource reservation first. */
 export async function structuredDesignCall(cwd: string, rawRequest: DesignCall) {
 	const request = /haiku/i.test(rawRequest.model) ? { ...rawRequest, effort: 'max' } : rawRequest;
-	const asked = performance.now();
-	let limit: AbortSignal | undefined;
+	let [asked, limit] = [performance.now(), undefined as AbortSignal | undefined];
 	const spec = await prepareDesignRequest(cwd, request);
 	try {
 		const input = {
-			provider: spec.provider,
-			model: spec.model,
-			intelligence: request.effort,
-			cwd,
-			prompt: spec.prompt,
-			signal: request.signal ?? new AbortController().signal,
-			waitTimeoutMs: request.waitTimeoutMs
+			...{ provider: spec.provider, model: spec.model, intelligence: request.effort },
+			...{ cwd, prompt: spec.prompt, waitTimeoutMs: request.waitTimeoutMs },
+			signal: request.signal ?? new AbortController().signal
 		};
-		const response = await taskProcess(spec.command, input, (queued) => {
+		const started = (queued: TaskRunInput) => {
 			request.onAdmitted?.(performance.now() - asked);
 			if (request.limitMs === undefined) return queued;
 			limit = AbortSignal.timeout(request.limitMs);
 			return { ...queued, signal: AbortSignal.any([queued.signal, limit]) };
-		});
+		};
+		// The call runs no tool here: a small reservation, at the place in the queue it asked for.
+		const reserve = { ...modelOnlyReservation, priority: request.priority };
+		const response = await taskProcess(spec.command, input, started, reserve);
 		if (response.stop === 'interrupted' && limit?.aborted)
 			throw new Error(
 				`${spec.label} ran past the call limit (${Math.round((request.limitMs ?? 0) / 1000)} s).`
