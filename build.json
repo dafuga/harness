@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 1.22639194,
   "inventoryMinutes": 0.06505160689999999,
-  "status": "queued-task",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/VaultImportDialog/run-LlPj6J",
     "target": "packages/hub/src/components/accounts-access/VaultImportDialog.svelte",
