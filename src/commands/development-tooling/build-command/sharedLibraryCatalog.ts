@@ -127,7 +127,10 @@ export async function discoverSharedLibrary(
 	return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function matchByName(names: string[], catalog: SharedLibraryEntry[]): SharedLibraryEntry | undefined {
+function matchByName(
+	names: string[],
+	catalog: SharedLibraryEntry[]
+): SharedLibraryEntry | undefined {
 	const wanted = names.map(normalizeName).filter(Boolean);
 	const singular = wanted.map(singularName);
 	return catalog.find((entry) => {
@@ -140,7 +143,8 @@ function matchByName(names: string[], catalog: SharedLibraryEntry[]): SharedLibr
 }
 
 function pickByRole(role: SharedPrimitiveRole, catalog: SharedLibraryEntry[], el?: RenderedItem) {
-	const isClose = role === 'icon-button' && Boolean(el && /close|dismiss/i.test(`${el.label} ${el.text}`));
+	const isClose =
+		role === 'icon-button' && Boolean(el && /close|dismiss/i.test(`${el.label} ${el.text}`));
 	const preferred = isClose
 		? ['IconOnlyCloseButton', 'CloseIconButton', 'IconButton']
 		: (rolePreference[role] ?? []);
@@ -169,7 +173,8 @@ export function matchSharedLibrary(
 ): SharedLibraryMatch | undefined {
 	if (!catalog.length) return undefined;
 	const direct = matchByName([part.library ?? '', part.name], catalog);
-	if (direct) return { library: direct.name, decision: 'reuse', reason: `name match ${direct.name}` };
+	if (direct)
+		return { library: direct.name, decision: 'reuse', reason: `name match ${direct.name}` };
 	if (!el) return undefined;
 	const role = inferElementRole(part.name, el, elements);
 	if (!role) return undefined;
@@ -177,4 +182,30 @@ export function matchSharedLibrary(
 	if (!entry) return undefined;
 	const decision = roleDecision(role, entry, el);
 	return { library: entry.name, decision, reason: `role ${role} -> ${entry.name}` };
+}
+
+const ACTION_BUTTON_ROLES: SharedPrimitiveRole[] = ['action-button', 'labeled-icon-button'];
+
+/** Pure: true when partName and designMatch share an action-button catalog preference (e.g. ActionButton -> TextButton). */
+export function isCatalogActionButtonMatch(partName: string, designMatch: string): boolean {
+	const target = normalizeName(designMatch);
+	if (!target) return false;
+	return inferEntryRoles(partName).some(
+		(role) =>
+			ACTION_BUTTON_ROLES.includes(role) &&
+			(rolePreference[role] ?? []).some((pref) => normalizeName(pref) === target)
+	);
+}
+
+/** Pure: false when a rendered element resolves to a non-action-button role (e.g. segmented-control). */
+export function isActionButtonElementMatch(
+	partName: string,
+	elementIds: string[],
+	elements: Elements
+): boolean {
+	if (elementIds.length !== 1) return true;
+	const el = elements.find((item) => item.id === elementIds[0]);
+	if (!el) return true;
+	const role = inferElementRole(partName, el, elements);
+	return !role || ACTION_BUTTON_ROLES.includes(role);
 }

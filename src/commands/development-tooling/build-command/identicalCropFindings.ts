@@ -12,6 +12,7 @@ import { isListPartName } from './listPartCrop';
 import type { Picture } from './part-tester/partPicture.types';
 import { pngPixels } from './part-tester/pngPixels';
 import { isSingleItemContainerIds } from './sharedReuseFaults';
+import { isActionButtonElementMatch, isCatalogActionButtonMatch } from './sharedLibraryCatalog';
 import { isWrapperFrame } from './wrapperFrameCrop';
 
 const MAX_DIM_DELTA = 4;
@@ -33,9 +34,9 @@ export function isMultiUseMainWrapper(
 		const wrapper = sharedByName.get(wrapperName);
 		return Boolean(
 			wrapper &&
-				isWrapperFrame(wrapperName) &&
-				wrapper.usedBy?.includes(targetName) &&
-				wrapper.usedBy.length > 1
+			isWrapperFrame(wrapperName) &&
+			wrapper.usedBy?.includes(targetName) &&
+			wrapper.usedBy.length > 1
 		);
 	};
 	return wrapsMain(a, b) || wrapsMain(b, a);
@@ -74,7 +75,7 @@ function nearIdenticalPixels(a: Picture, b: Picture): boolean {
 	return true;
 }
 
-async function readOptionalRunTree(run: string): Promise<RunElementTree | undefined> {
+export async function readOptionalRunTree(run: string): Promise<RunElementTree | undefined> {
 	const [elText, visText] = await Promise.all([
 		readFile(join(run, 'elements.json'), 'utf8').catch(() => undefined),
 		readFile(join(run, 'visual-review.json'), 'utf8').catch(() => undefined)
@@ -85,7 +86,10 @@ async function readOptionalRunTree(run: string): Promise<RunElementTree | undefi
 		const visual = JSON.parse(visText);
 		if (!Array.isArray(elements) || !Array.isArray(visual)) return undefined;
 		const vis = new Map<string, string[]>(
-			visual.map((v: { image?: string; elementIds?: string[] }) => [v.image ?? '', v.elementIds ?? []])
+			visual.map((v: { image?: string; elementIds?: string[] }) => [
+				v.image ?? '',
+				v.elementIds ?? []
+			])
 		);
 		const knownIds = new Set<string>(elements.map((e: { id?: string }) => e.id ?? ''));
 		return { elements, knownIds, vis };
@@ -111,11 +115,7 @@ async function loadCropEntries(run: string, plan: SheetCropPlan): Promise<CropEn
 	return entries;
 }
 
-function isSingleItemExempt(
-	a: CropEntry,
-	b: CropEntry,
-	tree: RunElementTree | undefined
-): boolean {
+function isSingleItemExempt(a: CropEntry, b: CropEntry, tree: RunElementTree | undefined): boolean {
 	if (!tree) return false;
 	const [idsA, idsB] = [tree.vis.get(a.image) ?? [], tree.vis.get(b.image) ?? []];
 	if (idsA.length !== 1 || idsB.length !== 1) return false;
@@ -152,6 +152,34 @@ function comparePair(
 }
 
 /** Deterministic parts-sheet findings when two parts have byte-identical or near-identical crops. */
+const nonActionButtonReasonRe =
+	/\b(?:segmented|toggle|tablist|tabs?|switch|chip|badge|pill|input|textarea|select|dropdown|checkbox|radio|icon-?only|card|list|link|breadcrumb|menu)\b/i;
+
+function matchesActionButtonElement(
+	part: { name?: string; image?: string },
+	tree: RunElementTree | undefined
+): boolean {
+	if (!tree || !part.image || !part.name) return true;
+	return isActionButtonElementMatch(part.name, tree.vis.get(part.image) ?? [], tree.elements);
+}
+
+/** True when a part-type finding falsely flags a valid catalog action-button match (e.g. ActionButton -> TextButton). */
+export function isValidCatalogActionButtonFinding(
+	finding: { category: string; parts: string[]; reason: string },
+	plan: SheetCropPlan | undefined,
+	tree: RunElementTree | undefined
+): boolean {
+	if (!plan || finding.category !== 'part-type' || finding.parts.length !== 1) return false;
+	if (nonActionButtonReasonRe.test(finding.reason)) return false;
+	const part = plan.shared.find((s) => s.name === finding.parts[0]);
+	return Boolean(
+		part?.name &&
+		part.designMatch &&
+		isCatalogActionButtonMatch(part.name, part.designMatch) &&
+		matchesActionButtonElement(part, tree)
+	);
+}
+
 export async function identicalCropSheetFindings(
 	run: string,
 	plan: SheetCropPlan | undefined
