@@ -502,13 +502,15 @@
           "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
           "owner": "VaultSettingsPage",
           "branch": "build/integration-4dec",
-          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
-          "state": "reuse"
+          "commit": "36d6066c051bf56c64066d20bc4650ccc4e138ff",
+          "state": "reuse",
+          "published": true
         },
         "checkpoint": "a41cf6c9d6245e47a5b1c27fa862c88314ac4d2c",
         "way": "write",
         "step": "haiku-write-1",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "b3bc39d6e17ff7848b43c50210d10d6cde435e46"
       },
       {
         "name": "Detail card",
