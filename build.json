@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 3.1542729,
   "inventoryMinutes": 0.055057074983333336,
-  "status": "queued-task",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-HrIDzp",
     "target": "packages/hub/src/routes/(projects-sessions)/reminders/+page.svelte",
@@ -201,7 +201,7 @@
       ]
     },
     "sheet": {
-      "path": "/home/harness/.local/state/harness/build-a4wjkh-HubRemindersPage/.cache/harness/part-tester/HubRemindersPage/run-HrIDzp/sheet.png"
+      "reason": "newPage: Target page, context or browser has been closed"
     },
     "parts": [
       {
