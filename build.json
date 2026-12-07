@@ -4110,6 +4110,13 @@
             "packages/hub/test/components/shared-primitives/select-field-button.vault-backup-dialog.test.ts"
           ],
           "results": []
+        },
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
         }
       },
       {
