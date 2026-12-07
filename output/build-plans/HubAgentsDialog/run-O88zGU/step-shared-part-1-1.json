@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"HubAgentsDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Agent roster\",\"Conversation header\",\"Conversation messages\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageHeaderVaultBackup\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nAlready listed shared components (reuse exact name to add usedBy, or skip): [\"Section heading\",\"Agent row card\",\"Status badge\"]\nRegion 2/3 (div):\nid|parent|tag|role|accessible label|visible text|rough size\ne191|-|section|dialog|||1120x832\ne199|e191|div||||1120x768\ne200|e199|div||||360x768\ne229|e200|div||||336x120\ne230|e229|h3|||IDLE 1|336x32\ne231|e229|button||||336x88\ne232|e231|span||||312x24\ne233|e232|span|||Research|64x16\ne234|e232|span|||Idle|40x24\ne235|e231|span|||Last: compared voice model latency|312x16\ne236|e231|span|||primary Mac · Sonnet 5.5 · 2h|312x16\ne237|e200|div||||336x120\ne238|e237|h3|||OFFLINE 1|336x32\ne239|e237|button||||336x88\ne240|e239|span||||312x24\ne241|e240|span|||Release bot|80x16\ne242|e240|span|||Offline|56x24\ne243|e239|span|||Last seen yesterday 18:40|312x16\ne244|e239|span|||M82 · Haiku 5.5 · 1d|312x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.008465100000000001,
+    "minutes": 2.368245248616673,
+    "queuedMinutes": 1.191388308333326,
+    "usage": {
+      "input_tokens": 2736,
+      "output_tokens": 16383,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Section heading",
+        "description": "Uppercase status group label with a count, such as IDLE 1 or OFFLINE 1, that starts each agent roster group.",
+        "usedBy": [
+          "Agent roster"
+        ],
+        "decision": "reuse",
+        "library": "SectionHeading"
+      },
+      {
+        "name": "Agent row card",
+        "description": "Card-style row for one agent in the roster, showing the agent name, a status badge, a last-activity line, and a device, model, and relative-time metadata line.",
+        "usedBy": [
+          "Agent roster"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Status badge",
+        "description": "Compact badge showing an agent's status, such as Idle or Offline, beside the agent name.",
+        "usedBy": [
+          "Agent row card"
+        ],
+        "decision": "reuse",
+        "library": "StatusBadge"
+      }
+    ]
+  },
+  "validation": "passed"
+}

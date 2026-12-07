@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Conversation messages\",\"description\":\"Thread of four timestamped messages (22:04, 22:26, 22:27, 22:28): the morning brief flagging one item before 09:00; staging test results asking approval of the Nudge production window for Sat 09:00, with the previous deploy as rollback; a question about changes since the last production deploy; and a two-commit summary (carrier-busy retry and copy fix) with passing tests and staging call recordings.\",\"contains\":[\"p: Morning brief is out. One thing needs you before\",\"time: 22:04\",\"p: Grok Bot finished the staging call tests: 6 of 6\",\"time: 22:26\",\"p: What changed since the last production deploy?\",\"time: 22:27\",\"p: Two commits: carrier-busy retry and a copy fix. \",\"time: 22:28\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":2},{\"name\":\"Section heading\",\"description\":\"Uppercase group label with a count above each status group in the agent roster, such as NEEDS YOU 1 and WORKING 3.\",\"contains\":[\"h3: NEEDS YOU 1\"],\"holdsWhole\":[\"h3\"],\"enlarged\":2}]",
+    "images": [
+      "76a3dbeaa8163b937e1af251b40d64fc4a9912ff193d93ef5cf0dc674ba28391",
+      "41a87bd4007e79347b1d3a0e502237bc705e7e770150fbd57074a0ce8cd3df14"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-3",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0033658000000000004,
+    "minutes": 3.8897293569333384,
+    "queuedMinutes": 3.442729368050008,
+    "usage": {
+      "input_tokens": 3193,
+      "output_tokens": 6093,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Conversation messages",
+        "problem": "none",
+        "reason": "All four timestamped messages are visible (22:04, 22:26, 22:27, 22:28) with their full text, matching the named thread. The only other item is a thin divider in the top margin, and no neighbouring heading or control appears."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The full uppercase label NEEDS YOU 1 is visible and not cut off, with margin on all sides. The count is part of the heading's own text, and nothing else appears beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

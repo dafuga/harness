@@ -1,0 +1,228 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubAgentsDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop is the full 949×632 screen. The Agents dialog is fully visible, including the header, close button, status lists, chat, Approve/Not yet buttons and message input, with nothing cut at the edges. The dimmed app behind the dialog is part of the entire primary page the description names, so no outside part appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6989b02bc8303239b9aa5cdb7732c50c552063d687a560e267fbb52f2b98d98f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e3.",
+      "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e191"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e191.",
+      "sha256": "c2847457798d90b20e99d08fd971ad929bc32e913da51df71aad505cafaeff50"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-2.png",
+      "elementIds": [
+        "e192"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e192.",
+      "sha256": "b800fb9188c7043832abd33b6921fdc116ded4a99f0fd8000e6a4d6412137ce1"
+    },
+    {
+      "name": "Agent roster",
+      "image": "main-0.png",
+      "elementIds": [
+        "e200"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole left column from the NEEDS YOU heading to the last Release bot entry, with nothing cut off. The IDLE and OFFLINE groups sit inside the same list, so they are part of the roster, not a neighbouring part.",
+      "model": "claude-haiku-5-5",
+      "sha256": "47b0fd9c3b103f6ba4c22f30420da63890a1570a9c8423cbcf34ef549baa1d82",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Conversation header",
+      "image": "main-1.png",
+      "elementIds": [
+        "e246"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full header bar: the Chief of Staff name, the primary Mac · Opus 5.5 line, and the Needs you badge, with the bottom border visible. No neighbouring content appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "01309d0c23ecf908f4e1656839a115ed3398aaba99e21c1150eade56055c177c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Conversation messages",
+      "image": "main-2.png",
+      "elementIds": [
+        "e251"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "All four timestamped messages are visible (22:04, 22:26, 22:27, 22:28) with their full text, matching the named thread. The only other item is a thin divider in the top margin, and no neighbouring heading or control appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0a38c882ff7dbc3776e44f392d9da49213be56bf75596acc7234bd8751c67fce",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Agent row card",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e203"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole card shows with its brown left accent border and rounded corners. The name, Needs you badge, activity line and meta line all sit inside the card body, and no edge is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6584b5b9cf5b62d6ffd521bfcbfac00a11998b2ecb8427db019e4528e6ed6119",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status badge",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e206"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The complete pink pill shows with both rounded ends and the full 'Needs you' label. Only the badge is in the crop, with a small margin.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6c3c5754307f6d9ec33e07d28fff4bebdeaa260f5fdbac6024ff8337b217c60f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Message bubble",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e252"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The complete beige bubble shows with rounded corners and all of the body text. The 22:04 timestamp below it is part of the bubble per its description, so it is not extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "23e26e475ce83a8086563382fcc167c30a2f545270ab12775b0904458cdbe514",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Confirm answer button",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e265"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole dark-gold button shows with rounded corners and the full 'Approve Sat 09:00' label, with only a small margin around it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a3e91dc903d71d4d063b82cb366d78f2d5315d9e146157db7ce8af1ea33d61bf",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Select field button",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e269"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full pill-shaped selector with both rounded ends visible and the 'Chief of Staff' span inside. No other element is in view.",
+      "model": "claude-haiku-5-5",
+      "sha256": "92c0e37d05073be316e5dc5ed81d5c6b767b031fd735b741208d563437d44408",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Text input",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e271"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Complete placeholder 'Message Chief of Staff...' with its ellipsis visible. The only content is the input's own placeholder text.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c6d5bcff0827eb03cf0b17876aa793bdf2dee1df9026c537f954b0340d1be8c1",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Icon button",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e272"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Whole rounded brown square with the white right-arrow icon centred inside. No neighbouring element is beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6e6d6cfb0ac2ccd1e8f6525292eb5e079a2bdcde5d7ec106c264d624fb6392ab",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "HubAgentsDialog button",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e196"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Cut by code from one design element to split HubAgentsDialog; whole and not blank.",
+      "model": "code",
+      "sha256": "b894ce04bd10f6b7dd0ecb8c0e82a46a01066ad0d6b2ef821e143039675be57a",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 15,
+  "layout": 3,
+  "main": 4,
+  "shared": 8,
+  "behaviors": 10,
+  "chargedAttempts": 23
+}
