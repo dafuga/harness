@@ -1,0 +1,35 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-TNXbmT/source
+
+ ❯ test/examples/function.process-probes.test.ts (2 tests | 1 failed) 344ms
+   ✓ Runs bounded probes and handles unreadable processes  338ms
+   × Reads the program of a live process when system tool folders are not on PATH 4ms
+     → expected null to be '/opt/homebrew/Cellar/node/26.13.0_2/b…' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/examples/function.process-probes.test.ts > Reads the program of a live process when system tool folders are not on PATH
+AssertionError: expected null to be '/opt/homebrew/Cellar/node/26.13.0_2/b…' // Object.is equality
+
+[32m- Expected:[39m 
+"/opt/homebrew/Cellar/node/26.13.0_2/bin/node"
+
+[31m+ Received:[39m 
+null
+
+ ❯ test/examples/function.process-probes.test.ts:63:20
+     61|   try {
+     62|    const program = await processProbes({ timeoutMs: 3000 }).executable…
+     63|    expect(program).toBe(realpathSync(process.execPath));
+       |                    ^
+     64|    recordExampleCases(
+     65|     {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  14:38:07
+   Duration  4.08s (transform 124ms, setup 137ms, collect 63ms, tests 344ms, environment 0ms, prepare 30ms)
+
