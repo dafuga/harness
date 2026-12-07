@@ -624,6 +624,18 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/text-button.vault-request-review-dialog.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/text-button.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/text-button.vault-request-review-dialog.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
           ]
         },
         "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextButton.svelte: Action button [example] expected: text \"Get a new code\" rendered without horizontal truncation within 57px; seen: text truncated/overflows at 104px (47px past 57px) | e92 [style] expected: width ~78px, as the design draws Action button; seen: 147px (overflows design box by 69px) | e92 [style] expected: border 1px solid rgb(222,180,183), padding 0px 20px 0px 20px, 77x44px, text colour rgb(161,24,31), font-weight 700, as the design draws this part (e92); seen: border 1px solid rgb(182,200,219), padding 12px 20px 12px 20px, 146x40px, text colour rgb(13,26,38), font-weight 600 | slot:children [slot] expected: the part passed as `children` (Approve with Touch ID button, Deny button, Command details disclosure) is visible to a person; seen: not in the page | slot:children [slot] expected: a frame shows only what it is passed; seen: its own text \"Get a new code\" | shared-2.png [picture] expected: the part 78x44 px, the size the design crop draws it (each side within 2px or 4%); seen: 147x40 px | shared-2.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on the right | shared-2.png [picture] expected: the content (text and icons) nothing drawn on the background, as in the design crop; seen: 47x11 px at 78,14 from its top left corner | shared-2.png [picture] expected: text and icons as heavy as in the design crop: 0 pixels of full contrast against the background (within 15%); seen: 146.7 pixels: 14670% heavier (bolder, larger or darker) | shared-2.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 97% without one, mostly within 68x40 px at 78,0 of the part: another shape, size, weight, colour or place",
@@ -665,6 +677,17 @@
             "minutes": 36.023584748999994,
             "costUsd": 0.40839116999999997,
             "turns": 1,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge fc1a3253d2b5e76de430c107fe67e9155c35ff27ee999323e24471b70fa05015: 0 rows seen",
+            "minutes": 0,
+            "costUsd": 0,
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
