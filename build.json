@@ -424,7 +424,6 @@
         "reused": false,
         "module": "hub.component.shared-primitives-label-value-pair",
         "registered": "3a0e5228cb3fd813075ee5b974038891d7688638",
-        "checkpoint": "6a3eaf02581dc6da896f58a4a46880b17f1e5dd4",
         "handoff": {
           "evidence": "/home/harness/.local/state/harness/build-failures/bx3hb4gw4q/shared-4",
           "rows": 4
@@ -496,6 +495,19 @@
             "minutes": 1.1453333233172695e-7,
             "costUsd": 0,
             "cause": "code"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 22.17957006155,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -506,7 +518,10 @@
           "branch": "build/integration-4dec",
           "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
           "state": "reuse"
-        }
+        },
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Login card",
