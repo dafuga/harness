@@ -1,9 +1,9 @@
 // @harness-uid u_jraclidi7a
-// @harness-uid u_mp915merge
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { ExpectedCliError } from '../../src/core/errors';
 import type {
 	GateCheckResult,
 	PullRequestInfo,
@@ -34,7 +34,7 @@ export async function withDetachedWorktree<T>(
 	const added = execCmd('git', ['worktree', 'add', '--detach', worktree, ref], root);
 	if (!added.ok) {
 		rmSync(worktree, { recursive: true, force: true });
-		throw new Error(`git worktree add failed: ${added.stderr}`);
+		throw new ExpectedCliError(`git worktree add failed: ${added.stderr}`);
 	}
 	const rootModules = join(root, 'node_modules');
 	if (existsSync(rootModules) && !existsSync(join(worktree, 'node_modules'))) {
@@ -119,9 +119,13 @@ export async function runRulesCheckLive(
 	root: string,
 	input: RulesCheckInput
 ): Promise<GateCheckResult> {
-	return withDetachedWorktree(root, input.head, (worktree) =>
-		runRulesInWorktree(worktree, input.changedFiles, input.partTests)
-	);
+	try {
+		return await withDetachedWorktree(root, input.head, (worktree) =>
+			runRulesInWorktree(worktree, input.changedFiles, input.partTests)
+		);
+	} catch (error) {
+		return { ok: false, reason: error instanceof Error ? error.message : String(error) };
+	}
 }
 
 function runRulesInWorktree(

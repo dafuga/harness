@@ -1,5 +1,4 @@
 // @harness-uid u_zldj3pxkzj
-// @harness-uid u_mp915merge
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';

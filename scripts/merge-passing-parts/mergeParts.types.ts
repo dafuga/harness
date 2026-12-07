@@ -1,5 +1,4 @@
 // @harness-uid u_bmltm5gmdz
-// @harness-uid u_mp915merge
 export type MergeMode = 'squash' | 'merge';
 
 export type MergeGateName = 'pr' | 'receipt' | 'rebase' | 'focused-tests' | 'rules';

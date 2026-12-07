@@ -1,5 +1,4 @@
 // @harness-uid u_lj37qwbibc
-// @harness-uid u_mp915merge
 import { checkReceiptGate } from './checkReceiptGate';
 import { pickMergeMode, verifyFocusedReceipt } from './checkMergeStrategy';
 import type {
