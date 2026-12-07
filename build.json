@@ -3861,7 +3861,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.05266235625,
   "taskBuild": {
@@ -4037,7 +4037,10 @@
           "CardFrame"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-computer-detail-dialog-computer-health",
+        "registered": "aa37f6ae55b0d7d9142cbc6106d3110e084ddba5",
+        "scaffold": "atomic"
       },
       {
         "name": "Resource usage",
@@ -4053,7 +4056,10 @@
           "LabelValuePair"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-computer-detail-dialog-resource-usage",
+        "registered": "aa37f6ae55b0d7d9142cbc6106d3110e084ddba5",
+        "scaffold": "atomic"
       },
       {
         "name": "Running sessions",
@@ -4069,7 +4075,10 @@
           "SessionCard"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-computer-detail-dialog-running-sessions",
+        "registered": "aa37f6ae55b0d7d9142cbc6106d3110e084ddba5",
+        "scaffold": "atomic"
       },
       {
         "name": "HubComputerDetailDialog",
@@ -4087,8 +4096,13 @@
           "Running sessions"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.page.accounts-access-devices",
+        "registered": "aa37f6ae55b0d7d9142cbc6106d3110e084ddba5"
       }
-    ]
+    ],
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
