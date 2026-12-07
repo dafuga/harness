@@ -3841,7 +3841,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.34658532000000014,
   "inventoryMinutes": 0.12038150943333335,
   "taskBuild": {
     "plan": "output/build-plans/VaultBackupDialog/run-z73E8t",
@@ -4325,6 +4325,16 @@
             "result": "fail",
             "cause": "infra",
             "minutes": 23.071555290666673
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "costUsd": 0.34658532000000014,
+            "turns": 1,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 20.80285158991667
           }
         ],
         "action": "edit",
@@ -4339,6 +4349,18 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/icon-only-close-button.vault-backup-dialog.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/icon-only-close-button.test.ts",
+              "group": "existing",
+              "result": "fail"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/icon-only-close-button.vault-backup-dialog.test.ts",
+              "group": "added",
+              "result": "fail"
+            }
           ]
         }
       },
