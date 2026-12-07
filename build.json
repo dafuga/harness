@@ -1347,7 +1347,19 @@
             "cause": "contract",
             "minutes": 0.000006658733325699965
           }
-        ]
+        ],
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "plan",
+          "action": "escalate",
+          "why": "the plan stopped it before any coder turn",
+          "rows": 1
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/main-6",
+          "doctor": "svb8chef2y",
+          "rows": 1
+        }
       },
       {
         "name": "VaultRequestReviewDialog",
