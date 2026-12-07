@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"id": "guide.projects-sessions-sveltekit-instructions",
+	"uid": "u_b4ohpnzx22",
+	"kind": "guide",
+	"title": "sveltekitInstructions",
+	"responsibility": "Stores the canonical SvelteKit framework instructions (Svelte 5 runes, routes, +page/+server, load functions, adapter, test commands) in one file for sessions and builders.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/guides/projects-sessions/sveltekitInstructions.ts"],
+		"symbols": ["sveltekitInstructionLines", "sveltekitFrameworkInstructions"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "sveltekitInstructionLines",
+				"type": "readonly string[]",
+				"description": "Concise rule lines summarizing Svelte 5 runes, routes, +page/+server, load functions, adapter configuration, and test commands."
+			},
+			{
+				"name": "sveltekitFrameworkInstructions",
+				"type": "string",
+				"description": "Full Markdown instructions text for SvelteKit sessions and Haiku builders."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/guides/projects-sessions/sveltekitInstructions.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/guides/projects-sessions/sveltekitInstructions.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

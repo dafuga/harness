@@ -1,0 +1,276 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.projects-sessions-framework-profiles",
+	"uid": "u_mrxopsqh35",
+	"kind": "workflow",
+	"title": "frameworkProfiles",
+	"responsibility": "Registers supported framework profiles (currently SvelteKit), detects the active stack for a checkout, and refuses unsupported stacks with a clear one-line message.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/workflows/projects-sessions/frameworkProfiles.ts",
+			"src/workflows/projects-sessions/frameworkProfiles.types.ts"
+		],
+		"symbols": [
+			"sveltekitProfile",
+			"frameworkProfiles",
+			"supportedFrameworkIds",
+			"findFrameworkProfile",
+			"detectFrameworkProfile",
+			"requireFrameworkProfile",
+			"FrameworkDetectionMatch",
+			"FrameworkDetectionRefusal",
+			"FrameworkDetectionResult",
+			"FrameworkId",
+			"FrameworkProfile",
+			"FrameworkScaffold",
+			"FrameworkId",
+			"FrameworkScaffold",
+			"FrameworkProfile",
+			"FrameworkDetectionMatch",
+			"FrameworkDetectionRefusal",
+			"FrameworkDetectionResult"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "supportedFrameworkIds.profiles",
+				"type": "readonly FrameworkProfile[]",
+				"required": false,
+				"default": "frameworkProfiles",
+				"description": "Optional override list of registered framework profiles; defaults to frameworkProfiles."
+			},
+			{
+				"name": "findFrameworkProfile.id",
+				"type": "string",
+				"required": true,
+				"description": "Framework profile identifier to look up case-insensitively (for example, sveltekit)."
+			},
+			{
+				"name": "findFrameworkProfile.profiles",
+				"type": "readonly FrameworkProfile[]",
+				"required": false,
+				"default": "frameworkProfiles",
+				"description": "Optional override list of registered framework profiles; defaults to frameworkProfiles."
+			},
+			{
+				"name": "detectFrameworkProfile.root",
+				"type": "string",
+				"required": true,
+				"description": "Project root directory to inspect for supported framework markers or known unsupported markers such as Cargo.toml."
+			},
+			{
+				"name": "detectFrameworkProfile.profiles",
+				"type": "readonly FrameworkProfile[]",
+				"required": false,
+				"default": "frameworkProfiles",
+				"description": "Optional override list of registered framework profiles; defaults to frameworkProfiles."
+			},
+			{
+				"name": "requireFrameworkProfile.root",
+				"type": "string",
+				"required": true,
+				"description": "Project root directory whose active framework profile must resolve to a supported stack."
+			},
+			{
+				"name": "requireFrameworkProfile.profiles",
+				"type": "readonly FrameworkProfile[]",
+				"required": false,
+				"default": "frameworkProfiles",
+				"description": "Optional override list of registered framework profiles; defaults to frameworkProfiles."
+			}
+		],
+		"outputs": [
+			{
+				"name": "sveltekitProfile",
+				"type": "FrameworkProfile",
+				"description": "Built-in SvelteKit profile pairing detectProjectKind app detection, app scaffold kinds, and SvelteKit session instructions."
+			},
+			{
+				"name": "frameworkProfiles",
+				"type": "readonly FrameworkProfile[]",
+				"description": "Ordered registry of supported framework profiles (currently containing only sveltekitProfile)."
+			},
+			{
+				"name": "supportedFrameworkIds",
+				"type": "string[]",
+				"description": "Ordered list of supported framework profile IDs."
+			},
+			{
+				"name": "findFrameworkProfile",
+				"type": "FrameworkProfile | undefined",
+				"description": "Matching framework profile for the requested ID, or undefined when not registered."
+			},
+			{
+				"name": "detectFrameworkProfile",
+				"type": "Promise<FrameworkDetectionResult>",
+				"description": "Matched framework profile result or a one-line refusal naming supported stacks and linking Rust ticket #1251 when Cargo.toml is detected."
+			},
+			{
+				"name": "requireFrameworkProfile",
+				"type": "Promise<FrameworkProfile>",
+				"description": "Resolved active framework profile for the checkout."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "Thrown by requireFrameworkProfile when the checkout does not match any supported framework profile."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "supportedFrameworkIds",
+				"inputs": [
+					{
+						"name": "supportedFrameworkIds.profiles",
+						"type": "readonly FrameworkProfile[]",
+						"required": false,
+						"default": "frameworkProfiles",
+						"description": "Optional override list of registered framework profiles; defaults to frameworkProfiles."
+					}
+				],
+				"outputs": [
+					{
+						"name": "supportedFrameworkIds",
+						"type": "string[]",
+						"description": "Ordered list of supported framework profile IDs."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findFrameworkProfile",
+				"inputs": [
+					{
+						"name": "findFrameworkProfile.id",
+						"type": "string",
+						"required": true,
+						"description": "Framework profile identifier to look up case-insensitively."
+					},
+					{
+						"name": "findFrameworkProfile.profiles",
+						"type": "readonly FrameworkProfile[]",
+						"required": false,
+						"default": "frameworkProfiles",
+						"description": "Optional override list of registered framework profiles; defaults to frameworkProfiles."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findFrameworkProfile",
+						"type": "FrameworkProfile | undefined",
+						"description": "Matching framework profile, or undefined when no profile matches."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "detectFrameworkProfile",
+				"inputs": [
+					{
+						"name": "detectFrameworkProfile.root",
+						"type": "string",
+						"required": true,
+						"description": "Project root directory to inspect for framework markers."
+					},
+					{
+						"name": "detectFrameworkProfile.profiles",
+						"type": "readonly FrameworkProfile[]",
+						"required": false,
+						"default": "frameworkProfiles",
+						"description": "Optional override list of registered framework profiles; defaults to frameworkProfiles."
+					}
+				],
+				"outputs": [
+					{
+						"name": "detectFrameworkProfile",
+						"type": "Promise<FrameworkDetectionResult>",
+						"description": "Matched framework profile result or a one-line refusal naming supported stacks and linking Rust ticket #1251 when Cargo.toml is present."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "requireFrameworkProfile",
+				"inputs": [
+					{
+						"name": "requireFrameworkProfile.root",
+						"type": "string",
+						"required": true,
+						"description": "Project root directory whose active framework profile must resolve to a supported stack."
+					},
+					{
+						"name": "requireFrameworkProfile.profiles",
+						"type": "readonly FrameworkProfile[]",
+						"required": false,
+						"default": "frameworkProfiles",
+						"description": "Optional override list of registered framework profiles; defaults to frameworkProfiles."
+					}
+				],
+				"outputs": [
+					{
+						"name": "requireFrameworkProfile",
+						"type": "Promise<FrameworkProfile>",
+						"description": "Resolved active framework profile for the checkout."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Thrown with the one-line refusal message when the checkout stack is unsupported."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.project",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "guide.projects-sessions-sveltekit-instructions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "template.scaffold-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/projects-sessions/frameworkProfiles.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/projects-sessions/frameworkProfiles.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
