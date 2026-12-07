@@ -43,11 +43,14 @@ export async function withMacHeavyTestLane<T>(
 		enabled,
 		signal,
 		waitTimeoutMs,
+		loadWaitCapMs,
 		env = process.env
 	}: {
 		enabled: boolean;
 		signal: AbortSignal;
 		waitTimeoutMs?: number;
+		/** After this long under load pressure the start proceeds; the lane lock is still required. */
+		loadWaitCapMs?: number;
 		env?: LaneEnvironment;
 	},
 	run: (env: LaneEnvironment, beforeStart: () => Promise<void>) => Promise<T>,
@@ -68,23 +71,24 @@ export async function withMacHeavyTestLane<T>(
 		waitTimeoutMs === undefined
 			? signal
 			: AbortSignal.any([signal, AbortSignal.timeout(waitTimeoutMs)]);
-	const lock = await acquireLane(local, wait);
+	const hold = loadGate(local, loadWaitCapMs);
+	const lock = await acquireLane(local, hold, wait);
 	try {
 		signal.throwIfAborted();
-		return await run({ ...env, [laneVariable]: '1' }, () => waitForLoad(local, wait));
+		return await run({ ...env, [laneVariable]: '1' }, () => waitForLoad(hold, wait));
 	} finally {
 		await lock.close();
 	}
 }
 
-async function acquireLane(host: LaneHost, signal: AbortSignal) {
+async function acquireLane(host: LaneHost, hold: () => string | undefined, signal: AbortSignal) {
 	const paths = [join(host.directory, legacyLock)];
 	// A 10-core Mac can run two lanes while smaller Macs keep one.
 	if (host.cores >= 10) paths.push(join(host.directory, legacyLock + '.2'));
 	let lastNotice: string | undefined;
 	while (true) {
 		signal.throwIfAborted();
-		const pressure = loadHold(host);
+		const pressure = hold();
 		if (!pressure) {
 			for (const path of paths) {
 				const lock = await tryLane(path, signal);
@@ -98,11 +102,33 @@ async function acquireLane(host: LaneHost, signal: AbortSignal) {
 	}
 }
 
-async function waitForLoad(host: LaneHost, signal: AbortSignal): Promise<void> {
+async function waitForLoad(hold: () => string | undefined, signal: AbortSignal): Promise<void> {
 	signal.throwIfAborted();
-	const pressure = loadHold(host);
+	const pressure = hold();
 	if (pressure) console.error(`[harness resources] Waiting: ${pressure}`);
-	while (loadHold(host)) await delay(1000, undefined, { signal });
+	while (hold()) await delay(1000, undefined, { signal });
+}
+
+/** Load pressure holds a start until the optional cap passes, then lets it proceed once. */
+function loadGate(host: LaneHost, capMs?: number): () => string | undefined {
+	let pressureSince: number | undefined;
+	return () => {
+		const pressure = loadHold(host);
+		if (capMs === undefined) return pressure;
+		if (!pressure) {
+			if (pressureSince !== 0) pressureSince = undefined;
+			return undefined;
+		}
+		pressureSince ??= Date.now();
+		if (Date.now() - pressureSince < capMs) return pressure;
+		if (pressureSince !== 0) {
+			console.error(
+				`[harness resources] Proceeding after ${capMs} ms under load pressure: ${pressure}`
+			);
+			pressureSince = 0;
+		}
+		return undefined;
+	};
 }
 
 function loadHold(host: LaneHost): string | undefined {
