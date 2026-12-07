@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs';
 import { chmod, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'vitest';
@@ -47,3 +48,37 @@ test('Runs bounded probes and handles unreadable processes', async () => {
 		);
 	});
 });
+
+test.runIf(process.platform === 'darwin')(
+	'Reads the program of a live process when system tool folders are not on PATH',
+	async () => {
+		// Launchd, tmux and queue workers often run without /usr/sbin, where macOS keeps lsof.
+		const inherited = process.env.PATH;
+		process.env.PATH = (inherited ?? '')
+			.split(':')
+			.filter((entry) => !/(^|\/)sbin\/?$/.test(entry))
+			.join(':');
+		try {
+			const program = await processProbes({ timeoutMs: 3000 }).executable(process.pid);
+			expect(program).toBe(realpathSync(process.execPath));
+			recordExampleCases(
+				{
+					unitId: 'function.process-probes',
+					symbol: 'processProbes',
+					state: 'reads-live-program-without-sbin-on-path',
+					evidence: 'examples-cases',
+					file: 'reads-live-program-without-sbin-on-path.json'
+				},
+				[
+					{
+						name: 'live program is read without /usr/sbin on PATH',
+						input: { pid: 'this test process', operation: 'executable', path: 'no sbin entries' },
+						output: program === null ? null : 'this runtime executable'
+					}
+				]
+			);
+		} finally {
+			process.env.PATH = inherited;
+		}
+	}
+);
