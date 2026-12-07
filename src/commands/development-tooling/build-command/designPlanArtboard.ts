@@ -24,7 +24,11 @@ const minTmpInodes = 1024;
 const minTmpInodeRatio = 0.01;
 
 function isBrowserCrash(error: unknown): boolean {
-	if (typeof error === 'object' && error !== null && (error as { code?: unknown }).code === 'ENOSPC')
+	if (
+		typeof error === 'object' &&
+		error !== null &&
+		(error as { code?: unknown }).code === 'ENOSPC'
+	)
 		return true;
 	const text = error instanceof Error ? error.message : String(error);
 	return browserCrash.test(text);
@@ -35,7 +39,10 @@ function tmpSpaceProblem(dir = tmpdir()): string | undefined {
 		const { bavail, bsize, files, ffree } = statfsSync(dir);
 		const totalInodes = Number(files);
 		const freeInodes = Number(ffree);
-		if (totalInodes > 0 && (freeInodes < minTmpInodes || freeInodes / totalInodes < minTmpInodeRatio))
+		if (
+			totalInodes > 0 &&
+			(freeInodes < minTmpInodes || freeInodes / totalInodes < minTmpInodeRatio)
+		)
 			return `${dir} is out of inodes (${freeInodes} free of ${totalInodes})`;
 		const freeBytes = Number(bavail) * Number(bsize);
 		if (freeBytes < minTmpBytes) {
