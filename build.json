@@ -820,7 +820,7 @@
         "registered": "f1e665216dc5b71bc43640cdd8b3a6170848b0d9",
         "handoff": {
           "evidence": "/home/harness/.local/state/harness/build-failures/c33x8nxtpy/shared-4",
-          "rows": 4
+          "rows": 7
         },
         "action": "edit",
         "tests": {
@@ -938,11 +938,12 @@
         "step": "haiku-write-3",
         "computer": "dcnuc3",
         "sorted": {
-          "rule": "Spent 3",
-          "kind": "tester",
-          "action": "rejudge",
-          "why": "no tester stage judged the worker",
-          "freeUsed": true
+          "rule": "Spent 8",
+          "kind": "reuse",
+          "action": "variant-request",
+          "why": "the differing shared component could not be extended additively",
+          "freeUsed": true,
+          "rows": 7
         }
       },
       {
