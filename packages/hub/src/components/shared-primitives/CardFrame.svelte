@@ -6,7 +6,14 @@
 	};
 
 	export const examples = {
-		PrivateBrowsersPage: { density: 'comfortable' as const, children: runningSession }
+		PrivateBrowsersPage: { density: 'comfortable' as const, children: runningSession },
+		NewDeviceCodePage: {
+			variant: 'filled' as const,
+			// Read lazily: a direct snippet reference is reported as used before declaration.
+			get children() {
+				return pairingCode;
+			}
+		}
 	};
 </script>
 
@@ -16,10 +23,12 @@
 	let {
 		appearance = 'card',
 		density,
+		variant,
 		children
 	}: {
 		appearance?: 'card' | 'phone' | 'row';
 		density?: 'comfortable';
+		variant?: 'filled';
 		children?: Snippet;
 	} = $props();
 </script>
@@ -35,7 +44,16 @@
 	<hx-span>Open viewer</hx-span>
 {/snippet}
 
-<hx-div class="card-frame {appearance}" data-harness-component="card-frame" data-density={density}>
+{#snippet pairingCode()}
+	<hx-span>482 913</hx-span>
+{/snippet}
+
+<hx-div
+	class="card-frame {appearance}"
+	data-harness-component="card-frame"
+	data-density={density}
+	data-variant={variant}
+>
 	{@render children?.()}
 </hx-div>
 
@@ -67,6 +85,13 @@
 
 	.card-frame[data-density='comfortable'] {
 		padding: var(--hx-space-16) var(--hx-space-20);
+		border-radius: var(--hx-radius-large);
+	}
+
+	.card-frame[data-variant='filled'] {
+		padding: var(--hx-space-24) var(--hx-space-16);
+		background: var(--hx-color-surface-raised);
+		border: 0;
 		border-radius: var(--hx-radius-large);
 	}
 </style>

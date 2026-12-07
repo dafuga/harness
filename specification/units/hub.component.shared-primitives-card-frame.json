@@ -15,7 +15,13 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/CardFrame.svelte"],
-		"symbols": ["CardFrame", "example", "examples", "CardFrame.runningSession"]
+		"symbols": [
+			"CardFrame",
+			"example",
+			"examples",
+			"CardFrame.runningSession",
+			"CardFrame.pairingCode"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -29,6 +35,12 @@
 			{
 				"name": "CardFrame.density",
 				"type": "'comfortable'",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "CardFrame.variant",
+				"type": "'filled'",
 				"required": false,
 				"default": "undefined (omitted)"
 			},
@@ -64,6 +76,18 @@
 				"outputs": [
 					{
 						"name": "CardFrame.runningSession",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "CardFrame.pairingCode",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "CardFrame.pairingCode",
 						"type": "markup"
 					}
 				],
