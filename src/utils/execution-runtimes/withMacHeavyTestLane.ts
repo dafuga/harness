@@ -15,6 +15,8 @@ import {
 import type { LaneEnvironment, LaneHost } from './withMacHeavyTestLane.types';
 
 const laneVariable = 'HARNESS_RESOURCE_HEAVY_TEST_LANE';
+/** Fixed "1,5,15" load averages, so test fixtures never wait on the real host load. */
+const loadOverride = 'HARNESS_TEST_LOAD_AVERAGE';
 const legacyLock = '.harness-full-check.lock';
 const lockBusy = 75;
 
@@ -65,7 +67,7 @@ export async function withMacHeavyTestLane<T>(
 	const local = host ?? {
 		directory: userInfo().homedir,
 		cores: availableParallelism(),
-		load: loadavg
+		load: laneHostLoad(env)
 	};
 	const wait =
 		waitTimeoutMs === undefined
@@ -79,6 +81,14 @@ export async function withMacHeavyTestLane<T>(
 	} finally {
 		await lock.close();
 	}
+}
+
+/** The load reader for the default host: the fixed override when it is valid, else loadavg. */
+export function laneHostLoad(env: LaneEnvironment): () => number[] {
+	const fixed = env[loadOverride]?.split(',').map((value) => Number(value.trim()));
+	if (!fixed || fixed.length !== 3 || !fixed.every((value) => Number.isFinite(value) && value >= 0))
+		return loadavg;
+	return () => [...fixed];
 }
 
 async function acquireLane(host: LaneHost, hold: () => string | undefined, signal: AbortSignal) {

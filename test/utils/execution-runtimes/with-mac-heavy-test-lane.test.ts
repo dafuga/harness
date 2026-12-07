@@ -1,9 +1,11 @@
 import { existsSync, writeFileSync } from 'node:fs';
+import { loadavg } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { expect, test } from 'vitest';
 import {
 	isHeavyTestCommand,
+	laneHostLoad,
 	withMacHeavyTestLane
 } from '../../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import { runCommand } from '../../support/cli';
@@ -74,6 +76,14 @@ test.skipIf(process.platform !== 'darwin')('proceeds under sustained load only a
 		await expect(withMacHeavyTestLane(uncapped, run, host)).rejects.toThrow();
 	})
 );
+
+test('reads a fixed load override instead of the host load', () => {
+	const variable = 'HARNESS_TEST_LOAD_AVERAGE';
+	expect(laneHostLoad({ [variable]: '0,0,0' })()).toEqual([0, 0, 0]);
+	expect(laneHostLoad({ [variable]: ' 2.5, 3,4 ' })()).toEqual([2.5, 3, 4]);
+	for (const invalid of [undefined, '', '1,2', 'a,b,c', '-1,0,0', '1,2,3,4'])
+		expect(laneHostLoad({ [variable]: invalid })).toBe(loadavg);
+});
 
 const moduleUrl = new URL(
 	'../../../src/utils/execution-runtimes/withMacHeavyTestLane.ts',
