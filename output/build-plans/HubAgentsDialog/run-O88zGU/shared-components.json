@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "page": "HubAgentsDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubAgentsDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Agent roster",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Conversation header",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Conversation messages",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "PrivateBrowserViewerPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "HubRemindersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "837473152b1658d080c9a5f63f686c08c00c46ab"
+    },
+    {
+      "part": "Agent row card",
+      "component": "AgentRowCard",
+      "target": "packages/hub/src/components/shared-primitives/AgentRowCard.svelte",
+      "owner": "HubAgentsDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Status badge",
+      "component": "StatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+      "owner": "PrivateBrowsersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "5ef51a26afd8a1a397107b5e7d20c7dabfadaccb"
+    },
+    {
+      "part": "Message bubble",
+      "component": "MessageBubble",
+      "target": "packages/hub/src/components/shared-primitives/MessageBubble.svelte",
+      "owner": "HubAgentsDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Confirm answer button",
+      "component": "ConfirmAnswerButton",
+      "target": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
+      "owner": "HubConfirmAnswerDialog",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "5cbf6b24304446c6c982e8e68aec16b574ebfc7f"
+    },
+    {
+      "part": "Select field button",
+      "component": "SelectFieldButton",
+      "target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
+      "owner": "HubNewProjectDialog",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c"
+    },
+    {
+      "part": "Text input",
+      "component": "TextInput",
+      "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
+      "owner": "s7weq1",
+      "mark": "reuse-existing",
+      "branch": "share/s7weq1-textinput-sizing",
+      "commit": "bafa3407f8d009c6f10f61de2d72548a60726063"
+    },
+    {
+      "part": "Icon button",
+      "component": "IconButton",
+      "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
+      "owner": "PrivateBrowserViewerPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "43263d80dea25dfb6cc671d6dde33c50b03581a0"
+    },
+    {
+      "part": "HubAgentsDialog button",
+      "component": "IconOnlyCloseButton",
+      "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
+      "owner": "HubScheduledPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107"
+    }
+  ]
+}
