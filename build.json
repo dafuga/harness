@@ -997,6 +997,15 @@
             "way": "write",
             "step": "haiku-write-3",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 2e33d80f5fdbf9d66878803582a0069c968ab96624be3227ebdfef9354335b43: packages/hub/src/components/shared-primitives/StatusChip.svelte expected StatusChip.svelte is imported and rendered: the plan builds this part from it; seen no import of it: drawn again inline or left out",
+            "costUsd": 0,
+            "cause": "contract",
+            "minutes": 0.0000019666333372394245
           }
         ],
         "way": "write",
