@@ -1,0 +1,73 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.validator.factory-spec-factory-spec-schema",
+	"uid": "u_a3dhecfxqa",
+	"kind": "validator",
+	"title": "factorySpecSchema",
+	"responsibility": "Defines the Zod v4 schema, regex patterns, and Milestone 2 reserved key map for factory.json v1.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/validators/factory-spec/factorySpecSchema.ts"],
+		"symbols": [
+			"MILESTONE_2_RESERVED_KEYS",
+			"PLACEMENT_PATTERN",
+			"FAILURE_POLICY_PATTERN",
+			"factoryStepSchema",
+			"factorySpecSchema"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "MILESTONE_2_RESERVED_KEYS",
+				"type": "Readonly<Record<string, string>>"
+			},
+			{
+				"name": "PLACEMENT_PATTERN",
+				"type": "RegExp"
+			},
+			{
+				"name": "FAILURE_POLICY_PATTERN",
+				"type": "RegExp"
+			},
+			{
+				"name": "factoryStepSchema",
+				"type": "z.ZodType<FactoryStep>"
+			},
+			{
+				"name": "factorySpecSchema",
+				"type": "z.ZodType<FactorySpec>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/validators/factory-spec/factorySpecSchema.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/validators/factory-spec/factorySpecSchema.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

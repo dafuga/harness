@@ -1,0 +1,168 @@
+{
+	"schemaVersion": 1,
+	"name": "DoorLock",
+	"summary": "Toy door-lock state machine from #979 re-expressed as a factory with one fake hardware provider.",
+	"context": {
+		"app": "harness-fixture",
+		"environment": "mock",
+		"actsFor": "home-owner",
+		"readableData": ["lock.state", "pin.hashes"]
+	},
+	"budget": {
+		"maxRunUsd": 0.1,
+		"reserveBeforeCallUsd": 0,
+		"onCap": "stop"
+	},
+	"permissions": [
+		{
+			"action": "hardware:actuate",
+			"scope": "door:front",
+			"limits": {
+				"maxPerRun": 2,
+				"maxPerHour": 20
+			}
+		},
+		{
+			"action": "audit:record",
+			"scope": "door:front",
+			"limits": {
+				"maxPerRun": 5
+			}
+		}
+	],
+	"steps": [
+		{
+			"id": "verifyPin",
+			"kind": "code",
+			"summary": "Verify the submitted PIN against the stored sample hash.",
+			"inputs": ["pinCode", "lockState"],
+			"outputs": ["authorized", "failedAttempts"],
+			"placement": "server",
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "door-lock-pin-check",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordInputsHash": true,
+				"resumable": true
+			}
+		},
+		{
+			"id": "actuateBolt",
+			"kind": "code",
+			"summary": "Command the door bolt actuator to lock or unlock.",
+			"inputs": ["authorized", "requestedAction"],
+			"outputs": ["boltState"],
+			"after": ["verifyPin"],
+			"placement": "host:door-controller",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": true,
+				"mockLocalFallback": true
+			},
+			"outsideActions": ["hardware:actuate"],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 250,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "retry:2",
+			"mock": {
+				"mode": "local-fake",
+				"fixture": "door-bolt-fake",
+				"refusePaidCalls": true
+			}
+		},
+		{
+			"id": "recordEvent",
+			"kind": "code",
+			"summary": "Append the resulting lock transition to the local audit log.",
+			"inputs": ["boltState", "failedAttempts"],
+			"outputs": ["auditEntryId"],
+			"after": ["actuateBolt"],
+			"placement": "server",
+			"outsideActions": ["audit:record"],
+			"failurePolicy": "continue",
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			}
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "pinCode",
+				"type": "string",
+				"description": "Four-digit sample PIN supplied by the keypad."
+			},
+			{
+				"name": "requestedAction",
+				"type": "'lock' | 'unlock'",
+				"description": "Desired bolt state."
+			}
+		],
+		"outputs": [
+			{
+				"name": "boltState",
+				"type": "'locked' | 'unlocked' | 'jammed'",
+				"description": "Observed bolt state after actuation."
+			}
+		],
+		"errors": [
+			{
+				"code": "INVALID_PIN",
+				"when": "The supplied PIN does not match."
+			},
+			{
+				"code": "BOLT_JAMMED",
+				"when": "The actuator fails to complete movement after retries."
+			}
+		]
+	},
+	"states": {
+		"initial": "locked",
+		"terminal": ["locked", "unlocked", "alarm"],
+		"nodes": [
+			{ "id": "locked", "description": "Bolt is engaged." },
+			{ "id": "unlocked", "description": "Bolt is retracted." },
+			{ "id": "jammed", "description": "Bolt failed to reach target position." },
+			{ "id": "alarm", "description": "Lockout triggered after repeated invalid PINs." }
+		],
+		"transitions": [
+			{ "from": "locked", "to": "unlocked", "on": "valid_pin_unlock" },
+			{ "from": "unlocked", "to": "locked", "on": "lock_command" },
+			{ "from": "locked", "to": "jammed", "on": "actuator_stall" },
+			{ "from": "locked", "to": "alarm", "on": "three_invalid_pins" }
+		]
+	},
+	"flows": [
+		{
+			"name": "Unlock with valid PIN",
+			"steps": ["verifyPin", "actuateBolt", "recordEvent"],
+			"description": "Checks the PIN, retracts the bolt on the door controller, and records the audit entry."
+		}
+	],
+	"failures": [
+		{
+			"action": "hardware:actuate",
+			"failure": "Actuator timeout or mechanical jam",
+			"handling": "Retry twice; if still jammed, transition to jammed state and emit BOLT_JAMMED."
+		},
+		{
+			"action": "audit:record",
+			"failure": "Audit store temporarily unavailable",
+			"handling": "Continue returning boltState while logging a warning."
+		}
+	],
+	"data": [
+		{
+			"name": "LockState",
+			"owner": "DoorLock",
+			"fields": ["state", "failedAttempts", "updatedAt"],
+			"persistence": "database"
+		}
+	]
+}

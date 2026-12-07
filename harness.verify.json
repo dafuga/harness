@@ -124,6 +124,10 @@
 		"packages/game/coverage/",
 		"packages/game/node_modules/",
 		"packages/game/dist/",
+		"packages/factory-runtime/.cache/",
+		"packages/factory-runtime/coverage/",
+		"packages/factory-runtime/node_modules/",
+		"packages/factory-runtime/dist/",
 		"packages/desktop/ios/App/App/public/",
 		"packages/desktop/ios/App/App/capacitor.config.json",
 		"packages/desktop/ios/App/App/config.xml"

@@ -36,6 +36,10 @@
 		{
 			"name": "game",
 			"root": "packages/game"
+		},
+		{
+			"name": "factory-runtime",
+			"root": "packages/factory-runtime"
 		}
 	],
 	"tests": ["test/", "tests/"],

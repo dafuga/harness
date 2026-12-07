@@ -103,6 +103,7 @@ test('check steps report time, stop at failure and preserve the complete broad g
 		'check:hub',
 		'check:remote',
 		'check:relay',
+		'check:factory-runtime',
 		'check:game'
 	]);
 });

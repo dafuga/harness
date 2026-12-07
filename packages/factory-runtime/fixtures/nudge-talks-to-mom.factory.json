@@ -1,0 +1,276 @@
+{
+	"schemaVersion": 1,
+	"name": "NudgeTalksToMom",
+	"summary": "Sample sketch of the Nudge scheduled call line from #1238 with server placement and one AI conversation step.",
+	"context": {
+		"app": "nudge",
+		"environment": "mock",
+		"actsFor": "guardian:sample/recipient:sample-mom",
+		"readableData": ["guardian_call_setups", "users.ai_calls_enabled", "person_profiles"]
+	},
+	"budget": {
+		"maxRunUsd": 1.5,
+		"reserveBeforeCallUsd": 0.25,
+		"onCap": "stop"
+	},
+	"permissions": [
+		{
+			"action": "twilio:dial",
+			"scope": "verified-recipient",
+			"limits": {
+				"maxPerRun": 1,
+				"maxPerDay": 3
+			}
+		},
+		{
+			"action": "twilio:sms",
+			"scope": "guardian-only",
+			"limits": {
+				"maxPerRun": 2,
+				"maxPerDay": 6
+			}
+		},
+		{
+			"action": "nudge:memory-write",
+			"scope": "recipient-profile",
+			"limits": {
+				"maxPerRun": 5
+			}
+		}
+	],
+	"parallelGroups": [
+		{
+			"id": "prepareWhileRinging",
+			"fanOut": "static",
+			"concurrencyLimit": 2,
+			"joinStep": "liveConversation"
+		}
+	],
+	"steps": [
+		{
+			"id": "checkEligibility",
+			"kind": "code",
+			"summary": "Confirm verified phone, recorded guardian consent, active plan, and schedule window.",
+			"inputs": ["recipientId", "scheduledAt"],
+			"outputs": ["eligible", "callLogId"],
+			"placement": "server",
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "sample-eligibility-ok",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordInputsHash": true,
+				"resumable": true
+			}
+		},
+		{
+			"id": "dialRecipient",
+			"kind": "code",
+			"summary": "Place the outbound voice call request while call context loads in parallel.",
+			"inputs": ["callLogId", "eligible"],
+			"outputs": ["callSid"],
+			"after": ["checkEligibility"],
+			"parallelGroup": "prepareWhileRinging",
+			"placement": "server",
+			"outsideActions": ["twilio:dial"],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"fixture": "sample-twilio-dial",
+				"refusePaidCalls": true
+			}
+		},
+		{
+			"id": "loadCallContext",
+			"kind": "code",
+			"summary": "Load recent sample call notes and learned profiles while the phone rings.",
+			"inputs": ["recipientId"],
+			"outputs": ["conversationContext"],
+			"after": ["checkEligibility"],
+			"parallelGroup": "prepareWhileRinging",
+			"placement": "server",
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "sample-call-context",
+				"refusePaidCalls": true
+			}
+		},
+		{
+			"id": "sendGuardianSms",
+			"kind": "code",
+			"summary": "Tool step that sends a capped update message to the guardian.",
+			"inputs": ["callLogId", "summaryText"],
+			"outputs": ["smsSent"],
+			"placement": "server",
+			"outsideActions": ["twilio:sms"],
+			"failurePolicy": "continue",
+			"mock": {
+				"mode": "local-fake",
+				"fixture": "sample-twilio-sms",
+				"refusePaidCalls": true
+			}
+		},
+		{
+			"id": "rememberPersonProfile",
+			"kind": "code",
+			"summary": "Tool step that records a remembered detail about someone mentioned on the call.",
+			"inputs": ["recipientId", "profileNote"],
+			"outputs": ["profileSaved"],
+			"placement": "server",
+			"outsideActions": ["nudge:memory-write"],
+			"failurePolicy": "continue",
+			"mock": {
+				"mode": "local-fake",
+				"fixture": "sample-profile-write",
+				"refusePaidCalls": true
+			}
+		},
+		{
+			"id": "liveConversation",
+			"kind": "ai",
+			"summary": "Run the live voice session inside the per-call server bridge with a model fallback order.",
+			"inputs": ["callSid", "conversationContext"],
+			"outputs": ["transcriptSummary", "toolEvents"],
+			"join": ["dialRecipient", "loadCallContext"],
+			"placement": "server",
+			"placementDetails": {
+				"mode": "durable-object",
+				"mockLocalFallback": true
+			},
+			"ai": {
+				"model": "grok-voice-realtime",
+				"effort": "medium",
+				"modelRoute": "fixed",
+				"fallbackOrder": ["gpt-realtime-mini"],
+				"promptFile": "prompts/sample-mom-call.md",
+				"tools": ["sendGuardianSms", "rememberPersonProfile"],
+				"spendCap": {
+					"perRunUsd": 1.0,
+					"perMinuteUsd": 0.15
+				},
+				"timeoutMs": 600000,
+				"validationCheck": {
+					"name": "callTranscriptShape",
+					"mode": "shape"
+				}
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "scripted-replay",
+				"fixture": "sample-mom-conversation",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			}
+		},
+		{
+			"id": "settleCallOutcome",
+			"kind": "code",
+			"summary": "Settle call status, plan any retry, and record the final call receipt.",
+			"inputs": ["callLogId", "transcriptSummary", "toolEvents"],
+			"outputs": ["settledStatus"],
+			"after": ["liveConversation"],
+			"placement": "server",
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 500,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "retry:2",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "sample-call-settled",
+				"refusePaidCalls": true
+			}
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "recipientId",
+				"type": "string",
+				"description": "Sample identifier for the call recipient."
+			},
+			{
+				"name": "scheduledAt",
+				"type": "string",
+				"description": "ISO timestamp for the scheduled call window."
+			}
+		],
+		"outputs": [
+			{
+				"name": "settledStatus",
+				"type": "'completed' | 'no-answer' | 'retry-planned' | 'failed'",
+				"description": "Final settled outcome of the call attempt."
+			}
+		],
+		"errors": [
+			{
+				"code": "CONSENT_NOT_GRANTED",
+				"when": "Guardian consent or verified phone is missing."
+			},
+			{
+				"code": "ACTION_OUTSIDE_GRANT",
+				"when": "A step attempts an outside action beyond its declared permission limits."
+			}
+		]
+	},
+	"states": {
+		"initial": "scheduled",
+		"terminal": ["completed", "retry-planned", "failed"],
+		"nodes": [
+			{ "id": "scheduled", "description": "Call slot is due for eligibility check." },
+			{ "id": "ringing", "description": "Outbound dial is in progress while context loads." },
+			{ "id": "in-conversation", "description": "Voice model is bridged to the active call." },
+			{ "id": "completed", "description": "Call finished and settled." },
+			{ "id": "retry-planned", "description": "No answer or transient failure queued a retry." },
+			{ "id": "failed", "description": "Call stopped due to consent, cap, or provider error." }
+		],
+		"transitions": [
+			{ "from": "scheduled", "to": "ringing", "on": "eligible_and_dialed" },
+			{ "from": "ringing", "to": "in-conversation", "on": "answered" },
+			{ "from": "in-conversation", "to": "completed", "on": "bridge_finalized" },
+			{ "from": "ringing", "to": "retry-planned", "on": "no_answer" },
+			{ "from": "scheduled", "to": "failed", "on": "consent_missing" }
+		]
+	},
+	"flows": [
+		{
+			"name": "Scheduled outbound call",
+			"steps": [
+				"checkEligibility",
+				"dialRecipient",
+				"loadCallContext",
+				"liveConversation",
+				"settleCallOutcome"
+			],
+			"description": "Checks consent, dials while loading context in parallel, runs the voice session, and settles the outcome."
+		}
+	],
+	"failures": [
+		{
+			"action": "twilio:dial",
+			"failure": "Provider error or unverified recipient",
+			"handling": "Stop the line and mark the call failed."
+		},
+		{
+			"action": "twilio:sms",
+			"failure": "Guardian SMS limit exceeded",
+			"handling": "Refuse the tool call, audit the refusal, and continue the conversation."
+		}
+	],
+	"data": [
+		{
+			"name": "CallLog",
+			"owner": "NudgeTalksToMom",
+			"fields": ["callLogId", "status", "startedAt", "settledAt"],
+			"persistence": "database"
+		}
+	]
+}

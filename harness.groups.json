@@ -233,6 +233,11 @@
 			"id": "attention-timing",
 			"title": "Attention timing",
 			"terms": []
+		},
+		{
+			"id": "factory-spec",
+			"title": "Factory spec",
+			"terms": []
 		}
 	],
 	"legacy": [
