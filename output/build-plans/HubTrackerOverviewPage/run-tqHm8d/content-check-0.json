@@ -1,0 +1,42 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Project list",
+      "image": "main-0.png",
+      "elementIds": [
+        "e62",
+        "e68",
+        "e74",
+        "e80"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "clipped",
+      "reason": "Shows only the first four cards (Harness, Fluora, BuildFlexity, Elan). The description groups all repeated cards into this one section, and six like cards (Nudge, Harbor, Stepwise, Novaylo, Entrywise, RNG) lie beside the crop, so the section is incomplete.",
+      "model": "claude-haiku-5-5",
+      "sha256": "57925f30b1607ad34b5b96db1a2b5a100f588ea5f7a2c9442b067a288410243a",
+      "priorFailures": [
+        "clipped: Shows only the first four cards (Harness, Fluora, BuildFlexity, Elan). The description groups all repeated cards into this one section, and six like cards (Nudge, Harbor, Stepwise, Novaylo, Entrywise, RNG) lie beside the crop, so the section is incomplete."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e62"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Card frame has the same picture as Project card: plan Project card as one part composing Card frame without a separate crop for Card frame.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3a907adb0d2988bc59b2b60ad231965501bc4a1a3e6eb1677560a61d6e930be2",
+      "priorFailures": [
+        "unrelated: Card frame has the same picture as Project card: plan Project card as one part composing Card frame without a separate crop for Card frame."
+      ],
+      "retries": []
+    }
+  ]
+}

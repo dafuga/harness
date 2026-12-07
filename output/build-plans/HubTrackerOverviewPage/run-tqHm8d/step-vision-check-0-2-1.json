@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section or a list/collection container part (such as a list, grid, stack, rows or menu): a list/collection part must show its container with its repeated children, so a single child card or row is clipped. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Status filter chip\",\"description\":\"Status filter option shown as a tab above the project list. The two options are All and Active.\",\"contains\":[\"div: All\"],\"holdsWhole\":[\"div\"],\"enlarged\":4},{\"name\":\"Card frame\",\"description\":\"Square card, about 216x216, that wraps each project's monogram, name, and status in the project list.\",\"contains\":[\"span: H\",\"span: Harness\",\"span: Active\"],\"holdsWhole\":[\"li\"]},{\"name\":\"Monogram tile\",\"description\":\"About 40x40 tile holding a project's single-letter monogram (H, F, B, E) at the top of each project card.\",\"contains\":[\"span: H\"],\"holdsWhole\":[\"span\"],\"enlarged\":3},{\"name\":\"Status badge\",\"description\":\"Dot-marked status label reading Active, shown under a project name inside its card.\",\"contains\":[\"span: Active\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"Project card\",\"description\":\"Repeated card entry in the Project list showing a monogram tile, the project name, and an optional status badge.\",\"contains\":[\"span: H\",\"span: Harness\",\"span: Active\"],\"holdsWhole\":[\"li\"]}]",
+    "images": [
+      "52d17b176e51ff88a2ef504a1e8eaf69a7ee144e1dad882efac683d78da67975",
+      "184f83f22392a2e387e43ecc6a155de82cfe52ab68554f620daa9cd131a5d782",
+      "4e6b3a4a414e16b46d178a5bcfcc6efa7ed34ceee04120cdf5aef782dff03e04",
+      "58ae1ed10bc8fceaa8900ae77251f49fd95156203af4f5971f5c04f222ca5ca2",
+      "184f83f22392a2e387e43ecc6a155de82cfe52ab68554f620daa9cd131a5d782"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-2",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0068924,
+    "minutes": 3.6347678350333434,
+    "queuedMinutes": 2.625018247883348,
+    "usage": {
+      "input_tokens": 2929,
+      "output_tokens": 13199,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Status filter chip",
+        "problem": "none",
+        "reason": "The rounded All chip is complete, with all four corners and edges visible and only a sliver of page background at the top-left. No neighbouring chip appears."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The whole square card is visible, with its rounded border on all four sides. The monogram, Harness name and Active status sit inside it, with only page-background margin outside."
+      },
+      {
+        "name": "Monogram tile",
+        "problem": "none",
+        "reason": "The rounded yellow tile is complete, with the brown H centred and all four corners visible. Only a small margin of background surrounds it."
+      },
+      {
+        "name": "Status badge",
+        "problem": "none",
+        "reason": "The green dot and the Active text are both fully visible with a small margin at the left and top/bottom. The blank card background to the right is free space, and no other content appears."
+      },
+      {
+        "name": "Project card",
+        "problem": "none",
+        "reason": "A single intact card shows the H monogram, Harness name and Active badge, with its border complete on all sides. One representative card suffices because this part is not a list container."
+      }
+    ]
+  },
+  "validation": "passed"
+}

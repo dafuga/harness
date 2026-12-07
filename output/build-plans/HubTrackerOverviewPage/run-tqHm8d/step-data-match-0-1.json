@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"Hub projects data source\",\"description\":\"Supplies the hub's projects, each with its name and status, to the overview page. Provides the full project list so the projects grid and the status filter both work from the same data.\",\"usedBy\":[\"HubTrackerOverviewPage\",\"Projects grid\"]},{\"name\":\"Project status filter\",\"description\":\"Holds which status filter is selected (showing all projects or only active ones) and returns the projects that match it, so the filter tabs and the projects grid stay in sync.\",\"usedBy\":[\"HubTrackerOverviewPage\",\"Status filter tabs\",\"Projects grid\"]},{\"name\":\"Project display helpers\",\"description\":\"Helper functions that derive the single-letter mark for a project from its name and decide whether a project counts as active for the status filter and projects grid.\",\"usedBy\":[\"Projects grid\",\"Project status filter\"]}]\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot \n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persis\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first his\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's \n- packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewPolicy.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0099157,
+    "minutes": 22.720999944116667,
+    "queuedMinutes": 21.361112501550004,
+    "usage": {
+      "input_tokens": 2522,
+      "output_tokens": 19327,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Hub projects data source",
+        "description": "Supplies the hub's projects, each with its name and status, to the overview page. Provides the full project list so the projects grid and the status filter both work from the same data.",
+        "usedBy": [
+          "HubTrackerOverviewPage",
+          "Projects grid"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Project status filter",
+        "description": "Holds which status filter is selected (showing all projects or only active ones) and returns the projects that match it, so the filter tabs and the projects grid stay in sync.",
+        "usedBy": [
+          "HubTrackerOverviewPage",
+          "Status filter tabs",
+          "Projects grid"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Project display helpers",
+        "description": "Helper functions that derive the single-letter mark for a project from its name and decide whether a project counts as active for the status filter and projects grid.",
+        "usedBy": [
+          "Projects grid",
+          "Project status filter"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,53 @@
+{
+  "components": [
+    {
+      "name": "Status filter chip",
+      "description": "Status filter option shown as a tab above the project list. The two options are All and Active.",
+      "usedBy": [
+        "Project list"
+      ],
+      "decision": "reuse",
+      "library": "StatusFilterChip"
+    },
+    {
+      "name": "Card frame",
+      "description": "Square card, about 216x216, that wraps each project's monogram, name, and status in the project list.",
+      "usedBy": [
+        "Project list",
+        "Project card"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "Monogram tile",
+      "description": "About 40x40 tile holding a project's single-letter monogram (H, F, B, E) at the top of each project card.",
+      "usedBy": [
+        "Project list",
+        "Project card"
+      ],
+      "decision": "adapt",
+      "library": "IconTile"
+    },
+    {
+      "name": "Status badge",
+      "description": "Dot-marked status label reading Active, shown under a project name inside its card.",
+      "usedBy": [
+        "Project list",
+        "Project card"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    },
+    {
+      "name": "Project card",
+      "description": "Repeated card entry in the Project list showing a monogram tile, the project name, and an optional status badge.",
+      "usedBy": [
+        "Project list"
+      ],
+      "decision": "adapt",
+      "library": "SessionCard"
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,120 @@
+[
+  {
+    "name": "HubTrackerOverviewPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole page: sidebar with nav items and badges, the Projects heading, New project button, All/Active tabs, and all ten project cards, with nothing cut off at the edges.",
+    "model": "claude-haiku-5-5",
+    "sha256": "057e723301aa0328c3c121e6f1da0f83e8f5b37a134155e5346250c39848226d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "c2c8143c0c2556db3b57dd45090f4c7c25386b0cd1bebe378475b7d48d8d0c1e"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e52"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e52.",
+    "sha256": "471fa98d94a362d9570cd214426c1f40ad2c9eed6d64f9baee65bd0c2fd198b0"
+  },
+  {
+    "name": "Project list",
+    "image": "main-0.png",
+    "elementIds": [
+      "e61"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "Shows the full grid of ten project cards in two rows, from Harness through RNG, with the list container and all repeated cards intact. Every card outline is complete, and no tabs, headings or other neighbouring parts appear. The count and single-region wording in the description are not judged against the image.",
+    "model": "claude-haiku-5-5",
+    "sha256": "cdefbcd287f76059bc5137273f05af9e37c70fb552c6698e4e8a10e800f695ed",
+    "priorFailures": [
+      "clipped: Shows only the first four cards (Harness, Fluora, BuildFlexity, Elan). The description groups all repeated cards into this one section, and six like cards (Nudge, Harbor, Stepwise, Novaylo, Entrywise, RNG) lie beside the crop, so the section is incomplete."
+    ],
+    "retries": []
+  },
+  {
+    "name": "Status filter chip",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e59"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The rounded All chip is complete, with all four corners and edges visible and only a sliver of page background at the top-left. No neighbouring chip appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4715592087cda6ff4c462607fdcfd413e232efa7851d31c8289287a3379602a1",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e68"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "Shows one complete Fluora card with its full border on all sides, the F badge, the name, and the Active status inside. The margin is about 4px, and no neighbouring card or other element appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d4b45159612c56864c27e8b2d0b9f27f4e2623a52ef86eed481de104d0c244b6",
+    "priorFailures": [
+      "unrelated: Card frame has the same picture as Project card: plan Project card as one part composing Card frame without a separate crop for Card frame."
+    ],
+    "retries": []
+  },
+  {
+    "name": "Monogram tile",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e63"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The rounded yellow tile is complete, with the brown H centred and all four corners visible. Only a small margin of background surrounds it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "185daeeb7239b174c8b333264cd010896b7a83274a18583d467de7aa7e8dbd51",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e66"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The green dot and the Active text are both fully visible with a small margin at the left and top/bottom. The blank card background to the right is free space, and no other content appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b5872587d5a54713f8062ed5f2e3585a0f4a836cb3794d781a62bca7b0d27648",
+    "priorFailures": [],
+    "retries": []
+  }
+]

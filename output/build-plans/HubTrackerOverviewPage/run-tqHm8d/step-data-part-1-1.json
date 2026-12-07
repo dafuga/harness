@@ -1,0 +1,31 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage HubTrackerOverviewPage outline: div; ul (10 li items)\nAlready proposed modules (omit duplicates): [\"Hub projects data source\",\"Project status filter\",\"Project display helpers\"]\nRegion 2/2 (li):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x600\ne51|e1|main||||1224x600\ne61|e51|ul||||1224x472\ne84|e61|li||||216x216\ne85|e84|span|||N|40x40\ne86|e84|div||||184x40\ne87|e86|span|||Nudge|184x16\ne88|e86|span|||Active|184x16\nt74|e88|text|||Active|40x16\ne89|e88|i||||8x8\ne90|e61|li||||216x216\ne91|e90|span|||H|40x40\ne92|e90|div||||184x24\ne93|e92|span|||Harbor|184x24\ne94|e61|li||||216x216\ne95|e94|span|||S|40x40\ne96|e94|div||||184x24\ne97|e96|span|||Stepwise|184x24\ne98|e61|li||||224x216\ne99|e98|span|||N|40x40\ne100|e98|div||||184x24\ne101|e100|span|||Novaylo|184x24\ne102|e61|li||||216x216\ne103|e102|span|||E|40x40\ne104|e102|div||||184x24\ne105|e104|span|||Entrywise|184x24\ne106|e61|li||||216x216\ne107|e106|span|||R|40x40\ne108|e106|div||||184x24\ne109|e108|span|||RNG|184x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0021829,
+    "minutes": 25.2093438943,
+    "queuedMinutes": 24.87539652185,
+    "usage": {
+      "input_tokens": 2114,
+      "output_tokens": 3943,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": []
+  },
+  "validation": "passed"
+}

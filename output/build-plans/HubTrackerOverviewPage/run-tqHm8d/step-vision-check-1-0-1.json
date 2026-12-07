@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section or a list/collection container part (such as a list, grid, stack, rows or menu): a list/collection part must show its container with its repeated children, so a single child card or row is clipped. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Project list\",\"description\":\"Page-specific list of hub projects, rendered as one card per project. The page has 10 cards; this region shows the first four (Harness, Fluora, BuildFlexity, Elan) and the list continues in the next region. Each card has a first-letter badge, the project name, and an Active status label with a small status icon, except the Elan card, which shows no status label. The repeated cards are grouped into this single section. The All/Active tab row above the list is a shared control and is not part of this section.\",\"contains\":[\"span: H\",\"span: Harness\",\"span: Active\",\"span: F\",\"span: Fluora\",\"span: B\",\"span: BuildFlexity\",\"span: E\",\"span: Elan\",\"span: N\",\"span: Nudge\",\"span: Harbor\",\"span: S\",\"span: Stepwise\"],\"holdsWhole\":[\"ul\"],\"section\":true},{\"name\":\"Card frame\",\"description\":\"Square card, about 216x216, that wraps each project's monogram, name, and status in the project list.\",\"contains\":[\"span: F\",\"span: Fluora\",\"span: Active\"],\"holdsWhole\":[\"li\"]}]",
+    "images": [
+      "3f9052e1fd20bc70401593e61f187a09e965e508b92cba3bd52b01c226751815",
+      "1ea1bbd6b1784cb4e89ea8a22354375259b39ddd2f82691a6882455383a30d6c"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-1-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.008602,
+    "minutes": 5.469166633899976,
+    "queuedMinutes": 4.303644658400025,
+    "usage": {
+      "input_tokens": 3310,
+      "output_tokens": 16542,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Project list",
+        "problem": "none",
+        "reason": "Shows the full grid of ten project cards in two rows, from Harness through RNG, with the list container and all repeated cards intact. Every card outline is complete, and no tabs, headings or other neighbouring parts appear. The count and single-region wording in the description are not judged against the image."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Shows one complete Fluora card with its full border on all sides, the F badge, the name, and the Active status inside. The margin is about 4px, and no neighbouring card or other element appears."
+      }
+    ]
+  },
+  "validation": "passed"
+}
