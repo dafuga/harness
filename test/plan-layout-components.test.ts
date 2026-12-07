@@ -35,6 +35,7 @@ test(
 			expect(homeLayouts.some((l) => l.layoutRole === 'top-bar')).toBe(false);
 			expect(homeLayouts.map((l) => [l.id, l.layoutRole, l.kind, l.decision])).toEqual([
 				['Sidebar', 'sidebar', 'layout', 'new'],
+				['PageHeader', 'page-header', 'layout', 'new'],
 				['PhoneTabBar', 'phone-tab-bar', 'layout', 'new']
 			]);
 			const sidebar = homeLayouts.find((l) => l.layoutRole === 'sidebar')!;
@@ -64,7 +65,7 @@ test(
 			expect(dialogLayouts.map((l) => [l.id, l.layoutRole, l.decision, l.designMatch])).toEqual([
 				['Sidebar', 'sidebar', 'reuse', 'HubHomePage/Sidebar'],
 				['DialogFrame', 'dialog-frame', 'new', null],
-				['PageHeader', 'page-header', 'new', null]
+				['PageHeader', 'page-header', 'reuse', 'HubHomePage/PageHeader']
 			]);
 			const dialogFrame = dialogLayouts.find((l) => l.layoutRole === 'dialog-frame')!;
 			expect(dialogFrame.slot).toMatchObject({ name: 'dialog-body', x: 920, y: 68, width: 520 });

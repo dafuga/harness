@@ -10,7 +10,7 @@ const rolePatterns: [LayoutRole, RegExp][] = [
 	['sidebar', /\b(sidebar|side\s*bar|side\s*nav|navigation\s*rail|app\s*nav)\b/i],
 	[
 		'page-header',
-		/\b(page\s*header|dialog\s*header|panel\s*header|sheet\s*header|modal\s*header)\b/i
+		/\b(page\s*header|page\s*title\s*(?:bar|strip)|dialog\s*header|panel\s*header|sheet\s*header|modal\s*header)\b/i
 	],
 	[
 		'dialog-frame',
@@ -120,10 +120,30 @@ function overlapFault(plan: CheckInput, visual: Visual[]): string | undefined {
 	return undefined;
 }
 
+const headerPartName = /\b(header|top\s*bar|title\s*(?:bar|strip))\b/i;
+const innerHeaderName = /\b(card|section|table|list|row|group|category)\s+header\b/i;
+
+function isTopHeaderStripPart(name: string | undefined, box: CropRect | undefined): boolean {
+	if (!name || !box || !headerPartName.test(name) || innerHeaderName.test(name)) return false;
+	return box.y <= 160 && box.height >= 36 && box.height <= 140 && box.width >= 480;
+}
+
+function missingPageHeaderFault(plan: CheckInput): string | undefined {
+	if ((plan.layout ?? []).some((l) => l.layoutRole === 'page-header')) return undefined;
+	const existing = plan.existingLayouts?.find((e) => e.layoutRole === 'page-header');
+	if (!existing) return undefined;
+	const picByFile = new Map(plan.pictures.map((p) => [p.file, p]));
+	const hit = plan.main
+		.slice(1)
+		.find((part) => isTopHeaderStripPart(part.name, picByFile.get(part.image)));
+	if (!hit) return undefined;
+	return `Page title strip "${hit.name}" must reuse existing layout component ${existing.id} (${existing.match}) instead of being planned as a new page part.`;
+}
+
 /**
  * Checks that shared layout components reuse existing definitions and that no main section or
  * non-layout shared component redraws a layout part instead of using the shared one.
  */
 export function layoutPlanFault(plan: CheckInput, visual: Visual[]): string | undefined {
-	return decisionFault(plan) ?? overlapFault(plan, visual);
+	return decisionFault(plan) ?? missingPageHeaderFault(plan) ?? overlapFault(plan, visual);
 }

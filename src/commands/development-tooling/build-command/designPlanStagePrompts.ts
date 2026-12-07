@@ -50,9 +50,13 @@ export function stageGuidance(layouts: PlannedLayout[]): string {
 
 /** Builds the Step 2 prompt for main page-specific content sections. */
 export function mainStepPrompt(layouts: PlannedLayout[]): string {
-	return layouts.length
-		? 'Step 2. Identify ONLY the page-specific content sections using ONLY elements present in the inventory below. One section per contiguous group. Group repeated instances. Exclude the root, shared controls, reusable rows/groups/button bars/composers (never label a main section as "Reusable control" — those belong only in Step 3 Shared components), and anything inside the shared layout components (never create a section for sidebar nav or a dialog/page header that is already in Layout components; top-bar elements ARE ordinary page content).'
-		: 'Step 2. Identify ONLY the page-specific sections, including distinct sidebar sections. One section per contiguous group. Group repeated instances. Exclude the root and shared/reusable controls (never label a main section as "Reusable control" — those belong only in Step 3 Shared components).';
+	if (!layouts.length) {
+		return 'Step 2. Identify ONLY the page-specific sections, including distinct sidebar sections. One section per contiguous group. Group repeated instances. Exclude the root and shared/reusable controls (never label a main section as "Reusable control" — those belong only in Step 3 Shared components).';
+	}
+	const topBar = layouts.some((l) => l.layoutRole === 'page-header')
+		? ''
+		: '; top-bar elements ARE ordinary page content';
+	return `Step 2. Identify ONLY the page-specific content sections using ONLY elements present in the inventory below. One section per contiguous group. Group repeated instances. Exclude the root, shared controls, reusable rows/groups/button bars/composers (never label a main section as "Reusable control" — those belong only in Step 3 Shared components), and anything inside the shared layout components (never create a section for sidebar nav or a dialog/page header that is already in Layout components${topBar}).`;
 }
 
 /** Builds the Step 3 prompt for shared components, omitting dialog surface when already a layout. */
