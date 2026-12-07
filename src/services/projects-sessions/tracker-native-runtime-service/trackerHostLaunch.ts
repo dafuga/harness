@@ -28,7 +28,11 @@ import type {
 } from './trackerHostLaunch.types';
 import { clearTrackerQuotaHold, configuredTrackerProviderHold } from './trackerProviderHolds';
 import { trackerHostRunner } from './trackerHostRunner';
-import { antigravityClaudePool, trackerAntigravityQuotaRefresh } from './trackerQuotaReading';
+import {
+	antigravityClaudePool,
+	trackerAntigravityModels,
+	trackerAntigravityQuotaRefresh
+} from './trackerQuotaReading';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 
 const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
@@ -49,7 +53,9 @@ export function trackerHostLaunch(
 	} = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
 	const { adapter } = effects;
-	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots);
+	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots, () =>
+		trackerAntigravityModels(store, (effects.now ?? Date.now)())
+	);
 	const node = canonicalNode(store.node, {});
 	const repositories = new Map(
 		Object.entries(config.repositories).map(([project, route]) => [project.toLowerCase(), route])

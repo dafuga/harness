@@ -23,12 +23,13 @@ import type {
 export function trackerHostLaunchPort(
 	config: TrackerHostLaunchConfig,
 	client?: TrackerWorkerClient,
-	transcriptRoots?: readonly string[]
+	transcriptRoots?: readonly string[],
+	agyModels?: () => readonly string[] | undefined
 ): TrackerHostLaunchPort {
 	if ('managed' in config) {
 		if (!client)
 			throw new TypeError('Tracker managed launcher needs the verified local client address');
-		return trackerManagedHostLauncher(config.managed, { client, transcriptRoots });
+		return trackerManagedHostLauncher(config.managed, { client, transcriptRoots, agyModels });
 	}
 	const driver = new TrackerHostProcessAdapter(config.driver);
 	return {

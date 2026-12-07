@@ -2,7 +2,10 @@
 import { homedir } from 'node:os';
 import { isAntigravityClaude } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
-import type { TrackerHostStartRequest } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
+import type {
+	TrackerHostStartReply,
+	TrackerHostStartRequest
+} from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import type {
 	TrackerManagedCommand,
 	TrackerManagedProfiles
@@ -34,24 +37,45 @@ export function trackerGeminiCommand(
 	};
 }
 
-export async function trackerGeminiModelAvailable(
+/**
+ * Rejects only when a completed `agy models` lacks the model. A probe that times out under host load
+ * leaves the launch pending, and a fresh once-a-minute listing skips the probe entirely.
+ */
+export async function trackerGeminiLaunchRejection(
+	command: TrackerManagedCommand,
+	{ environment, listed }: { environment: Record<string, string>; listed?: readonly string[] },
+	signal: AbortSignal
+): Promise<TrackerHostStartReply | undefined> {
+	const model = command.argv[command.argv.indexOf('--model') + 1];
+	if (listed?.includes(model) || (await geminiModelListed(command, environment, model, signal)))
+		return undefined;
+	return {
+		status: 'rejected',
+		detail: 'Antigravity sign-in or the requested model is unavailable on this host'
+	};
+}
+
+async function geminiModelListed(
 	command: TrackerManagedCommand,
 	environment: Record<string, string>,
+	model: string,
 	signal: AbortSignal
 ): Promise<boolean> {
-	const model = command.argv[command.argv.indexOf('--model') + 1];
+	let result: Awaited<ReturnType<typeof runTrackerHostCommand>>;
 	try {
-		const { code, stdout } = await runTrackerHostCommand(
+		result = await runTrackerHostCommand(
 			command.argv[0],
 			['models'],
 			AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
 			{ environment }
 		);
-		return (
-			code === 0 && stdout.split('\n').some((line) => line.trim().split(/\s+/, 1)[0] === model)
-		);
 	} catch {
 		signal.throwIfAborted();
-		return false;
+		throw new Error(geminiProbeUnfinished);
 	}
+	const { code, stdout } = result;
+	return code === 0 && stdout.split('\n').some((line) => line.trim().split(/\s+/, 1)[0] === model);
 }
+
+export const geminiProbeUnfinished =
+	'Antigravity model check did not finish; the launch stays pending and will be retried';
