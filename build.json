@@ -3869,7 +3869,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.14382593,
+  "costUsd": 1.05592775,
   "inventoryMinutes": 0.04333118175,
   "taskBuild": {
     "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
@@ -4026,6 +4026,18 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.08474729978333247
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed 8f7c543158ff3c3ed6f8d396da61faff88d41441",
+            "minutes": 22.394963952783332,
+            "costUsd": 0.91210182,
+            "turns": 2,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "action": "edit",
@@ -4043,7 +4055,11 @@
           "added": [
             "packages/hub/test/components/shared-primitives/status-badge.hub-work-dialog.test.ts"
           ]
-        }
+        },
+        "checkpoint": "8f7c543158ff3c3ed6f8d396da61faff88d41441",
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "StatusFilterChip",
