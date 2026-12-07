@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 0,
   "inventoryMinutes": 0.027286309033333334,
-  "status": "registering-target",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/HubAgentsDialog/run-O88zGU",
     "target": "packages/hub/src/routes/(execution-runtimes)/agents/+page.svelte",
@@ -23,7 +23,7 @@
     "concurrency": 12,
     "reserveUsd": 0.25,
     "sheet": {
-      "path": "/Users/danielfugere/.local/state/harness/build-wrctcv/HubAgentsDialog/.cache/harness/part-tester/HubAgentsDialog/run-O88zGU/sheet.png"
+      "reason": "launch: Executable doesn't exist at /Users/danielfugere/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell"
     },
     "parts": [
       {
