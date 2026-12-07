@@ -172,7 +172,13 @@ export async function drawSplitLayout(ask: LayoutAsk, tools: DrawTools, ctx: Spl
 	const resolved = await resolveOutline(ask, tools, ctx);
 	const results = await drawInitialSections(ask, tools, resolved, ctx);
 	for (let repair = 0; repair < 3; repair++) {
-		const opts = { size: ctx.size, hasSharedShell: Boolean(ask.sharedShell) };
+		const opts = {
+			size: ctx.size,
+			hasSharedShell: Boolean(ask.sharedShell),
+			isOverlay: Boolean(
+				ask.target && /(?:Dialog|Sheet|Modal|Drawer|Popover|Overlay)\b/i.test(ask.target)
+			)
+		};
 		const full = ctx.compose(assembleSectionArtboard(resolved.outline, results, opts));
 		try {
 			checkArtboard(ask.layout, ctx.size)(full);

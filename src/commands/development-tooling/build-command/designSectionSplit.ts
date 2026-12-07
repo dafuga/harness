@@ -1,6 +1,14 @@
 // @harness-uid u_kw7hf3onif
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import {
+	buildOverlayBaseCss,
+	firstWrapperClass,
+	isOverlayArtboardTitle,
+	sanitizeOverlaySectionCss,
+	sanitizeOverlaySectionHtml,
+	unwrapNestedContainers
+} from './designOverlaySplit';
+import {
 	buildSectionStyleTag,
 	extractMarkedSharedCss,
 	splitStyleAndMarkup,
@@ -30,23 +38,6 @@ const markedSectionRe =
 const voidTags = new Set(
 	'area base br col embed hr img input link meta param source track wbr'.split(' ')
 );
-
-function firstWrapperClass(body: string): string {
-	const m = /^<(?:div|main|section)\b[^>]*\bclass=["']([^"']+)["']/i.exec(body.trim());
-	return m ? m[1].trim().split(/\s+/)[0] : 'hx-page';
-}
-
-function unwrapOuterContainer(body: string): { pageClass: string; inner: string } {
-	const trimmed = body.trim();
-	const open = /^<(div|main)\b[^>]*>/i.exec(trimmed);
-	if (!open) return { pageClass: 'hx-page', inner: trimmed };
-	const tag = open[1].toLowerCase();
-	const closeTag = `</${tag}>`;
-	if (!trimmed.toLowerCase().endsWith(closeTag))
-		return { pageClass: firstWrapperClass(trimmed), inner: trimmed };
-	const inner = trimmed.slice(open[0].length, trimmed.length - closeTag.length).trim();
-	return { pageClass: firstWrapperClass(trimmed), inner };
-}
 
 function tagDelta(token: string, tag: string): -1 | 0 | 1 {
 	if (token.startsWith('</')) return -1;
@@ -136,7 +127,7 @@ export function extractDesignSections(
 	let blocks = topLevelBlocks(body);
 	let resolvedClass = pageClass;
 	if (blocks.length === 1) {
-		const unwrapped = unwrapOuterContainer(blocks[0]);
+		const unwrapped = unwrapNestedContainers(blocks[0], topLevelBlocks);
 		resolvedClass = unwrapped.pageClass;
 		const innerBlocks = topLevelBlocks(unwrapped.inner);
 		if (innerBlocks.length >= 2) blocks = innerBlocks;
@@ -184,21 +175,28 @@ export function compactDesignBrief(brief: string): string {
 export function assembleSectionArtboard(
 	outline: { title: string; pageClass: string; sharedCss: string },
 	sections: SectionDrawResult[],
-	options: { size: ArtboardSize; hasSharedShell: boolean }
+	options: { size: ArtboardSize; hasSharedShell: boolean; isOverlay?: boolean }
 ): { title: string; html: string } {
-	const style = buildSectionStyleTag(
-		outline.sharedCss,
-		sections.map((s) => s.css),
-		options.size,
-		outline.pageClass
+	const isOverlay = isOverlayArtboardTitle(outline.title, options.isOverlay);
+	const sectionCss = sections.map((s) =>
+		isOverlay ? sanitizeOverlaySectionCss(s.css, sections.length) : s.css
 	);
+	const extraBaseCss = isOverlay ? buildOverlayBaseCss(options.size, options.hasSharedShell) : '';
+	const style = buildSectionStyleTag(outline.sharedCss, sectionCss, options.size, {
+		pageClass: outline.pageClass,
+		extraBaseCss
+	});
 	const body = sections
-		.map(
-			(s) =>
-				`<!-- harness-section:start:${s.id} -->\n${sanitizeDrawnHtml(unescapeDoubleEscaped(s.html).trim())}\n<!-- harness-section:end:${s.id} -->`
-		)
+		.map((s) => {
+			const clean = sanitizeDrawnHtml(unescapeDoubleEscaped(s.html).trim());
+			const sectionHtml = isOverlay ? sanitizeOverlaySectionHtml(clean) : clean;
+			return `<!-- harness-section:start:${s.id} -->\n${sectionHtml}\n<!-- harness-section:end:${s.id} -->`;
+		})
 		.join('\n');
-	const inner = `${style}\n<div class="${outline.pageClass}">\n${body}\n</div>`;
+	const container = isOverlay
+		? `<div class="hx-overlay-scrim"><div class="${outline.pageClass}" role="dialog" aria-modal="true">\n${body}\n</div></div>`
+		: `<div class="${outline.pageClass}">\n${body}\n</div>`;
+	const inner = `${style}\n${container}`;
 	if (options.hasSharedShell) return { title: outline.title, html: inner };
 	const box = `${options.size.width}x${options.size.height}`;
 	return {

@@ -137,16 +137,21 @@ export function buildSectionStyleTag(
 	sharedCss: string,
 	sectionCssList: string[],
 	size: ArtboardSize,
-	pageClass: string
+	options: string | { pageClass: string; extraBaseCss?: string }
 ): string {
+	const pageClass = typeof options === 'string' ? options : options.pageClass;
+	const extraBaseCss = typeof options === 'string' ? '' : (options.extraBaseCss ?? '');
 	const primary = pageClass.trim().split(/\s+/)[0];
 	const baseGap =
 		primary && /^[\w-]+$/.test(primary)
 			? `.${primary}{display:flex;flex-direction:column;gap:16px;box-sizing:border-box}`
 			: '';
 	const shared = adaptSharedCssForSize(cleanStyleBlock(sharedCss), size, pageClass);
-	const parts = [baseGap, wrapSharedCss(shared), ...sectionCssList.map(cleanStyleBlock)].filter(
-		Boolean
-	);
+	const parts = [
+		extraBaseCss,
+		baseGap,
+		wrapSharedCss(shared),
+		...sectionCssList.map(cleanStyleBlock)
+	].filter(Boolean);
 	return `<style>\n${parts.join('\n')}\n</style>`;
 }

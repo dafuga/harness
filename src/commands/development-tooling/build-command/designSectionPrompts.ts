@@ -100,13 +100,17 @@ export function sectionPrompt(
 		ask.layout === 'phone'
 			? `Phone rules: max width 390px, no horizontal overflow, >=44px touch targets, compact icon badges in header, ${listRule}.`
 			: `Keep width <= ${ctx.size.width}px with normal flow/flex, >=6px gap between chips and text, no overlapping text or fixed heights, and ${ctx.size.width >= 1200 ? '3-4 column compact tiles (12px padding, 10px gap, 6-8 items max so all tiles and the footer fit visibly within 900px height)' : '2-3 column content-height compact tiles'} for new lists.`;
+	const overlayRule = isOverlayDesignTarget(ask.target)
+		? 'Overlay rule: the tool wraps all sections inside ONE shared .hx-overlay-scrim > [role="dialog"] modal/sheet card and injects :root/--hx-* tokens. Draw ONLY this interior dialog section (<header>, field/choice <div>s, or <footer>) — NEVER wrap your section in its own .modal, .dialog, .sheet, .scrim, or role="dialog", and NEVER draw a background host page or duplicate action row.'
+		: '';
 	const productRule =
-		'Product rules: size tiles to content height (NEVER use aspect-ratio: 1/1 or tall fixed heights); use ONLY neutral role handles/emails (ops@atlas.example, team@birch.example, studio-admin — NEVER human first.last handles like dana.ruiz); for <div role="search"> put border/background ONLY on the outer wrapper and give inner <input> border: 0; background: transparent; style quiet status footers as plain unboxed muted <p> text (no pill/chip background or green dot); never invent Secure notes, Password Generator, or Payment cards; never write internal/debug jargon like "Run time not measured"; never duplicate status lines, item counts, "Show N more", or buttons from sibling sections; use var(--hx-color-surface-card) + var(--hx-color-text) + var(--hx-color-border) for secondary buttons; keep reasoning brief.';
+		'Product rules: size tiles to content height (NEVER use aspect-ratio: 1/1 or tall fixed heights); use ONLY neutral role handles/emails (ops@atlas.example, team@birch.example, studio-admin — NEVER human first.last handles like dana.ruiz); for <div role="search"> put border/background ONLY on the outer wrapper and give inner <input> border: 0; background: transparent; style quiet status footers as plain unboxed muted <p role="status"> text (no pill/chip background or green dot); never invent Secure notes, Password Generator, or Payment cards; never write internal/debug jargon like "Run time not measured"; never duplicate status lines, item counts, "Show N more", or buttons from sibling sections; use var(--hx-color-surface-card) + var(--hx-color-text) + var(--hx-color-border) for secondary buttons; keep reasoning brief.';
 	return clampDesignPrompt([
 		`Draw ONLY section "${section.title}" (id: ${section.id}, kind: ${section.kind}) for ${ask.layout} ${box} of ${ask.target} inside .${outline.pageClass}.`,
 		`Section spec: ${section.spec}`,
 		'Return ONLY {"css","html"} for this single section. Forbidden tags: <!doctype>, <html>, <style> inside html, <script>, <form>, <link>, <frame>, <iframe>, <object>, <embed>, <base>, on* handlers, and external URLs (use <div role="search"> instead of <form> for search bars).',
 		ctx.feedback ? `Correct this measured issue in this section:\n${ctx.feedback}` : '',
+		overlayRule,
 		layoutRule,
 		productRule,
 		tokenAndIconHint(ask, ctx.allowedTokens),

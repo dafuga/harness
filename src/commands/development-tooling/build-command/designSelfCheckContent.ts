@@ -24,8 +24,15 @@ function findSearchAndStatus(page: Page): Promise<{
 				top: Math.round(el.getBoundingClientRect().top)
 			}));
 		const rawStatus = [
-			...doc.body.querySelectorAll('.status,.rail,[role="status"],aside[aria-label*="status" i]')
-		].filter((el) => !el.closest('header,nav,.tabbar,.tabs,.card,.chips'));
+			...doc.body.querySelectorAll(
+				'.status,p[class*="status" i],div[class*="status" i],footer[class*="status" i],.rail,[role="status"],aside[aria-label*="status" i],footer>p'
+			)
+		].filter(
+			(el) =>
+				!el.closest(
+					'header,nav,.tabbar,.tabs,.card,[class*="card" i],.chips,button,[role="dialog"],article,li,.row,.r,[class*="tile" i]'
+				) && clean(el.textContent ?? '').length > 0
+		);
 		const statusBlocks = rawStatus
 			.filter((el) => !rawStatus.some((o) => o !== el && o.contains(o)))
 			.map((el) => ({
@@ -68,50 +75,53 @@ function findListGeometry(page: Page): Promise<ListGeometrySnapshot[]> {
 
 function findTileGaps(page: Page): Promise<TileGapSnapshot[]> {
 	return page.evaluate(() => {
-		const doc = globalThis.document;
 		const shellSkip = 'body,main,.app,.hub-frame,.hub-shell-frame,.hub-shell-content';
 		const isFlowChild = (c: Element) => {
 			const cs = globalThis.getComputedStyle(c);
 			const cr = c.getBoundingClientRect();
-			const okPos = cs.position !== 'absolute' && cs.position !== 'fixed';
-			return cs.display !== 'none' && cs.visibility !== 'hidden' && okPos && cr.width > 0 && cr.height > 0;
+			const hidden = cs.display === 'none' || cs.visibility === 'hidden';
+			const pinned = cs.position === 'absolute' || cs.position === 'fixed';
+			return !hidden && !pinned && cr.width > 0 && cr.height > 0;
 		};
-		const measureTile = (el: Element, r: DOMRect): TileGapSnapshot | undefined => {
+		const measureTile = ({ el, r }: { el: Element; r: DOMRect }): TileGapSnapshot | null => {
 			const st = globalThis.getComputedStyle(el);
 			const pad = (parseFloat(st.paddingBottom) || 0) + (parseFloat(st.borderBottomWidth) || 0);
 			const kids = [...el.children]
 				.filter(isFlowChild)
 				.map((c) => c.getBoundingClientRect())
 				.sort((a, b) => a.top - b.top);
-			if (!kids.length) return undefined;
-			const innerGaps = kids.slice(0, -1).map((k, i) => kids[i + 1].top - k.bottom);
-			const worst = Math.max(r.bottom - pad - kids[kids.length - 1].bottom, ...innerGaps);
-			if (worst < 80 && (worst < 60 || worst / r.height < 0.35)) return undefined;
-			return { tileWidth: Math.round(r.width), tileHeight: Math.round(r.height), emptyGap: Math.round(worst) };
+			if (!kids.length) return null;
+			const inner = kids.slice(0, -1).map((k, i) => kids[i + 1].top - k.bottom);
+			const worst = Math.max(r.bottom - pad - kids[kids.length - 1].bottom, ...inner);
+			if (worst < 80 && (worst < 60 || worst / r.height < 0.35)) return null;
+			return {
+				tileWidth: Math.round(r.width),
+				tileHeight: Math.round(r.height),
+				emptyGap: Math.round(worst)
+			};
 		};
 		const readGridTiles = (box: Element) => {
-			const disp = globalThis.getComputedStyle(box).display;
-			if (disp !== 'grid' && disp !== 'inline-grid' && disp !== 'flex') return [];
+			if (!['grid', 'inline-grid', 'flex'].includes(globalThis.getComputedStyle(box).display))
+				return [];
 			const tiles = [...box.children]
 				.map((el) => ({ el, r: el.getBoundingClientRect() }))
 				.filter(({ r }) => r.width >= 80 && r.width <= 520 && r.height >= 60);
 			const cols = new Set(tiles.map(({ r }) => Math.round(r.left / 40))).size;
 			const ws = tiles.map(({ r }) => r.width);
-			if (tiles.length < 2 || cols < 2 || Math.max(...ws) > Math.min(...ws) * 1.25) return [];
-			if (tiles.some(({ el }) => globalThis.getComputedStyle(el).display.includes('grid'))) return [];
+			const badGrid = tiles.some(({ el }) =>
+				globalThis.getComputedStyle(el).display.includes('grid')
+			);
+			if (tiles.length < 2 || cols < 2 || Math.max(...ws) > Math.min(...ws) * 1.25 || badGrid)
+				return [];
 			return tiles;
 		};
-		const containers = [...doc.body.querySelectorAll('div,ul,ol,section')].filter(
+		const boxes = [...globalThis.document.body.querySelectorAll('div,ul,ol,section')].filter(
 			(el) => !el.matches(shellSkip) && !el.closest('nav,header,aside,footer')
 		);
-		const gaps: TileGapSnapshot[] = [];
-		for (const box of containers) {
-			for (const { el, r } of readGridTiles(box)) {
-				const hit = measureTile(el, r);
-				if (hit) gaps.push(hit);
-			}
-		}
-		return gaps;
+		return boxes
+			.flatMap(readGridTiles)
+			.map(measureTile)
+			.filter((x): x is TileGapSnapshot => x !== null);
 	});
 }
 
@@ -132,7 +142,8 @@ function findNarrowTiles(page: Page): Promise<NarrowTileSnapshot[]> {
 			const cols = new Set(tiles.map(({ r }) => Math.round(r.left / 40))).size;
 			const ws = tiles.map(({ r }) => r.width);
 			if (tiles.length < 2 || cols < 2 || Math.max(...ws) > Math.min(...ws) * 1.25) continue;
-			if (tiles.some(({ el }) => globalThis.getComputedStyle(el).display.includes('grid'))) continue;
+			if (tiles.some(({ el }) => globalThis.getComputedStyle(el).display.includes('grid')))
+				continue;
 			const minTile = tiles.reduce((a, b) => (a.r.width <= b.r.width ? a : b));
 			if (minTile.r.width >= 140) continue;
 			narrow.push({
