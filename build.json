@@ -6,7 +6,7 @@
   "name": "VaultImportDialog",
   "goal": "Build VaultImportDialog from approved plan 183a12ef94c5 (run-LlPj6J)",
   "budgetUsd": 5,
-  "costUsd": 0.9007199100000001,
+  "costUsd": 1.22639194,
   "inventoryMinutes": 0.06505160689999999,
   "status": "queued-task",
   "taskBuild": {
@@ -564,6 +564,19 @@
             "way": "write",
             "step": "haiku-write-2",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 25.306924929933313,
+            "costUsd": 0.32567203,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-3",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -574,7 +587,7 @@
           "state": "build"
         },
         "way": "write",
-        "step": "haiku-write-2",
+        "step": "haiku-write-3",
         "computer": "dcnuc3"
       },
       {
