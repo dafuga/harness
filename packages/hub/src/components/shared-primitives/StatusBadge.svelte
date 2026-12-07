@@ -6,25 +6,26 @@
 
 	export const example: StatusBadgeProps = { text: 'waiting for review', tone: 'warning' };
 
-	export const examples: { PrivateBrowsersPage: StatusBadgeProps & { variant: 'outlined' } } = {
-		PrivateBrowsersPage: { text: 'live', tone: 'success', variant: 'outlined' }
+	export const examples = {
+		HubMembersPage: {
+			text: 'Pending',
+			tone: 'warning',
+			variant: 'compact'
+		} satisfies StatusBadgeProps
 	};
 </script>
 
 <script lang="ts">
-	let {
-		text,
-		tone,
-		variant = 'default'
-	}: StatusBadgeProps & { variant?: 'default' | 'outlined' } = $props();
+	let { text, tone, variant = 'default' }: StatusBadgeProps = $props();
 </script>
 
 <hx-span
 	class="status-badge {tone}"
-	class:outlined={variant === 'outlined'}
+	class:compact={variant === 'compact'}
 	data-harness-component="status-badge"
 >
-	<hx-span aria-hidden="true" class="status-badge-dot"></hx-span>{text}
+	{#if variant !== 'compact'}<hx-span aria-hidden="true" class="status-badge-dot"
+		></hx-span>{/if}{text}
 </hx-span>
 
 <style>
@@ -69,32 +70,24 @@
 		color: var(--hx-color-error-ink);
 	}
 
-	/* outlined: a 1px line, 3px padding and the soft fill of its tone */
-	.status-badge.outlined {
+	.status-badge.compact {
 		height: auto;
-		padding: 3px 10px;
-		border: 1px solid var(--hx-color-border-strong);
+		margin: 0;
+		padding: 2px 8px;
+		border: 0;
+		line-height: normal;
 		letter-spacing: normal;
-		line-height: 1.4;
 	}
 
-	.status-badge.outlined.success {
+	.status-badge.compact.success {
 		background: var(--hx-color-success-soft);
-		border-color: var(--hx-color-success-line);
-		color: var(--hx-color-success-ink);
 	}
 
-	.status-badge.outlined.success .status-badge-dot {
-		background: var(--hx-color-chip-run-text);
-	}
-
-	.status-badge.outlined.warning {
+	.status-badge.compact.warning {
 		background: var(--hx-color-warning-soft);
-		border-color: var(--hx-color-warning-line);
 	}
 
-	.status-badge.outlined.error {
+	.status-badge.compact.error {
 		background: var(--hx-color-error-soft);
-		border-color: var(--hx-color-error-line);
 	}
 </style>
