@@ -1,0 +1,67 @@
+{
+	"name": "slot-part-own-rows",
+	"goal": "The host cut of a part with a slot holds the part's own outer rows on this computer (#1393)",
+	"createdAt": "2026-12-07T22:41:40.154Z",
+	"updatedAt": "2026-12-07T23:11:46.535Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-07T22:51:55.979Z",
+			"evidence": "Issue #1393, HubWorkDialog plan run-hlgx82 on dcnuc3: Dialog frame (e190, a layout with the dialog-body slot inside it) is 680x731 at y 114.5 here, painted in rows 115 to 845; the plan cut it 680x720 at 380,120 with no room. The tester asks for no roots of a part that leaves a place open, so the render is cut at the crop's size where it is most like the crop: 680x720 at 380,116. The crop holds the plan's slot placeholder below row 71, so only its top rows can match, and the cut begins one row under the frame's top border. The existing DialogFrame then fails 1 picture row: 'no border line, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on the top'. Measured again here on 04ea9d77c7 (PR #1392 head) with the real tester, tier 1 only. Expected: the cut holds the frame's own outer rows as this computer draws them, at the crop's size, since the tester builds the part with its slot filled at the plan's size."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-07T22:52:34.592Z",
+			"evidence": "Why missed: part-picture-align.test.ts pinned only the size of a slot part's cut ('keeps the cut of its crop', 128x308), never which rows it holds, and no case held a part with an open place that this computer draws taller. The e2e container cases (part-tester-picture.e2e.test.ts, Proof tab and Proof row) plan and render the same artboard on whole pixels, so placing by likeness always finds the plan's own place. #1382 and #1392 left parts with open places on the crop-sized cut on purpose; their every-part table showed Dialog frame as unchanged, not as right. Strengthened: (1) part-picture-align.test.ts, fake browser (partHereFixture.ts): a card with one open place, as a shell's mask and as a slot, 11 and 60 px taller here, must be cut 128x308 with its own top and bottom border rows, the extra rows gone from the middle of the open place; (2) part-tester-picture-page.e2e.test.ts with partPictureFixture.ts (tabTallerHere), real browser: the bordered Proof tab with the badge as its slot, planned with no room, rendered half a pixel down and 6 px taller in the slot, must keep its border rows top and bottom in a 30x36 design picture. The phone describe's check helper moved into partGroundFixture.ts to keep the test file at 219 lines; no existing assertion changed."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-07T23:10:25.351Z",
+			"evidence": "Red recorded at the test-only commit a63a2064e7 (rebased on integration 7f6a241a50, which holds #1392): bun x vitest run test/commands/build-command/part-picture-align.test.ts test/commands/build-command/part-tester-picture-page.e2e.test.ts fails 2 of 22. Real browser: the bordered Proof tab with the badge as its slot, half a pixel down and 6 px taller here, is cut 30x36 without its own top border row: expected { top: [ 246, 231, 180 ], …(1) } to deeply equal { top: [ 207, 214, 224 ], …(1) }; the top row is the badge's fill, the slot's content. Fake browser: the card with one open place, taller here, is cut without either of its own border rows (top and bottom both white, the card's inside). The 20 earlier cases pass unchanged."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-07T23:11:05.168Z",
+			"evidence": "Fix commit d261b7a85d, tests unchanged. partPictureBoard.ts: a part that leaves one place open inside its own box (a shell's slot or a container's) is measured on this computer like any other part, by the roots the plan cut its crop around, in painted pixels. partPictureAlign.ts planSized: its design picture keeps the crop's size; lines before the middle of the open place are counted from the part's near edges here and the rest from its far edges, so every own outer row and column stays where the crop has it and the lines the place is larger by here leave its middle, an area the comparison already leaves out. Parts with several open places, shells whose own region is cut out of a larger render, separate-piece crops, other-artboard parts and plans without elements.json keep the cut placed by likeness. No limit changed and no name is special-cased. Measured why the whole-box cut of #1382 was not used: Dialog frame cut 680x731 against its 680x720 built picture fails 2 picture rows (bottom border, 42% of drawn pixels unmatched)."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-07T23:11:46.535Z",
+			"evidence": "Green recorded at d261b7a85d (rebased on integration 7f6a241a50) with the same command, tests and TMPDIR as red: part-picture-align.test.ts 11 of 11 and part-tester-picture-page.e2e.test.ts 11 of 11 pass. On plan run-hlgx82 with the real tester path (script only, no model call): Dialog frame's design picture is 680x720 from its own box 380,115 680x731 with top row rgb(207,214,224) as the plan crop, the render agrees with the crop, and the existing DialogFrame has 0 failing picture rows (1 before), verdict pass at tier 1. The nine other cut pictures are byte-identical before and after: Page header 678x70, Work item list 646x603 with 0 failures against build 4's built picture, PageHeader, StatusBadge, StatusFilterChip, WorkItemListRow and IconButton at 0. 89 focused part tester, plan-crop, layout, slot and judge test files: 520 of 537 pass; the 17 that fail are the same 17 PR #1392 recorded on the untouched base c8ff42a664."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
