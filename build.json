@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 0.6898960999999999,
   "inventoryMinutes": 0.08349150333333334,
-  "status": "registering-target",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/PrivateBrowsersPage/run-nc5NKL",
     "target": "packages/hub/src/routes/(execution-runtimes)/private-browsers/+page.svelte",
@@ -201,7 +201,7 @@
       ]
     },
     "sheet": {
-      "path": "/home/harness/.local/state/harness/build-a4wjkh-PrivateBrowsersPage/.cache/harness/part-tester/PrivateBrowsersPage/run-nc5NKL/sheet.png"
+      "reason": "ENOTSUP: operation not supported on socket, mkdir '/home/harness'"
     },
     "parts": [
       {
