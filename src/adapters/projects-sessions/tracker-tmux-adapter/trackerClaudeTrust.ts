@@ -1,6 +1,6 @@
 // @harness-uid u_lkvgwgi2xf
-import { realpathSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
 import type { TrackerClaudeTrustPane } from './trackerClaudeTrust.types';
@@ -30,12 +30,48 @@ export async function confirmOwnedWorktreeTrust(
 	return sendTrustKeys(pane, 'Down Enter', signal);
 }
 
+/** Pre-trust a launcher-approved workspace in Antigravity CLI settings before starting agy. */
+export function pretrustGeminiWorkspace(home: string, worktree: string): void {
+	const settingsPath = join(home, '.gemini', 'antigravity-cli', 'settings.json');
+	const targets = canonicalPaths(worktree);
+	let current: Record<string, unknown> = {};
+	try {
+		const parsed: unknown = JSON.parse(readFileSync(settingsPath, 'utf8'));
+		if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+		current = parsed as Record<string, unknown>;
+	} catch (error) {
+		if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) return;
+	}
+	const existing = Array.isArray(current.trustedWorkspaces)
+		? current.trustedWorkspaces.filter((entry): entry is string => typeof entry === 'string')
+		: [];
+	const missing = targets.filter((target) => !existing.includes(target));
+	if (!missing.length) return;
+	mkdirSync(dirname(settingsPath), { recursive: true, mode: 0o700 });
+	const tmpPath = `${settingsPath}.tmp-${process.pid}-${Date.now()}`;
+	writeFileSync(
+		tmpPath,
+		JSON.stringify({ ...current, trustedWorkspaces: [...existing, ...missing] }, null, 2),
+		{ mode: 0o600 }
+	);
+	renameSync(tmpPath, settingsPath);
+}
+
+function canonicalPaths(worktree: string): string[] {
+	try {
+		const resolved = realpathSync(worktree);
+		return resolved === worktree ? [worktree] : [resolved, worktree];
+	} catch {
+		return [worktree];
+	}
+}
+
 /** Wait briefly for Antigravity’s trust dialog in a launcher-owned checkout. */
 export async function confirmGeminiWorktreeTrust(
 	pane: TrackerClaudeTrustPane,
 	signal: AbortSignal
 ) {
-	if (!(await ownedWorktree(pane, signal))) return;
+	if (!(await ownedWorktree(pane, signal)) && !(await approvedInPlaceWorkdir(pane, signal))) return;
 	const { tmux, socket, name } = pane;
 	for (let attempt = 0; attempt < 8; attempt++) {
 		const screen = await runTrackerHostCommand(
@@ -86,6 +122,26 @@ async function ownedWorktree(
 		]);
 		const origin = configured.stdout.trim();
 		return configured.code === 0 && effective.stdout.trim() === origin && ownedOrigin.test(origin);
+	} catch {
+		signal.throwIfAborted();
+		return false;
+	}
+}
+
+async function approvedInPlaceWorkdir(
+	{ tmux, socket, name, directory }: TrackerClaudeTrustPane,
+	signal: AbortSignal
+): Promise<boolean> {
+	try {
+		const recorded = readFileSync(join(directory, 'working-directory'), 'utf8').trim();
+		if (!recorded) return false;
+		const workdir = realpathSync(recorded);
+		const cwd = await runTrackerHostCommand(
+			tmux,
+			['-L', socket, 'display-message', '-p', '-t', `=${name}:`, '#{pane_current_path}'],
+			signal
+		);
+		return cwd.code === 0 && realpathSync(cwd.stdout.trimEnd()) === workdir;
 	} catch {
 		signal.throwIfAborted();
 		return false;

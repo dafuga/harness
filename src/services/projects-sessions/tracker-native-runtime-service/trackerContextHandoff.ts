@@ -3,7 +3,7 @@ import { trackerStoredSchedulingHold } from '../../../repositories/projects-sess
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import { WatchdogPaneService } from '../WatchdogPaneService';
-import type { WatchdogPane, WatchdogScan } from '../WatchdogPaneService.types';
+import type { WatchdogCli, WatchdogPane, WatchdogScan } from '../WatchdogPaneService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { handoffRunOwnership } from './trackerHostWatchdogState';
 import { contextAlert } from './trackerHostWatchdogAlerts';
@@ -196,7 +196,7 @@ async function requestHandoff(
 	input: {
 		pane: WatchdogPane;
 		id: string;
-		cli: 'codex' | 'claude';
+		cli: WatchdogCli;
 		now: number;
 		reason?: TrackerHandoffTarget['reason'];
 	},

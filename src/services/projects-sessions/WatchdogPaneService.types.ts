@@ -1,7 +1,7 @@
 // @harness-uid u_dakcgp2ade
 import type { TrackerProvider } from '../../utils/agents-providers/parseTrackerModelSpec.types';
 
-export type WatchdogCli = 'codex' | 'claude';
+export type WatchdogCli = 'codex' | 'claude' | 'gemini';
 
 export type StartupPromptKind =
 	| 'folder trust'
