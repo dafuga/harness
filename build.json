@@ -6,7 +6,7 @@
   "name": "VaultRequestReviewDialog",
   "goal": "Build VaultRequestReviewDialog from approved plan d5d2ee3769a5 (run-d3et16)",
   "budgetUsd": 5,
-  "costUsd": 1.6260191000000002,
+  "costUsd": 1.9674140700000002,
   "inventoryMinutes": 0.06958748738333334,
   "status": "queued-task",
   "taskBuild": {
@@ -779,6 +779,18 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed 2529aa94bb98a3f5dc0d224ffe0fad64286150d3",
+            "minutes": 23.880976979050008,
+            "costUsd": 0.34139497,
+            "turns": 1,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -790,6 +802,7 @@
           "commit": "bafa3407f8d009c6f10f61de2d72548a60726063",
           "state": "differs"
         },
+        "checkpoint": "2529aa94bb98a3f5dc0d224ffe0fad64286150d3",
         "way": "write",
         "step": "haiku-write-1",
         "computer": "dcnuc3"
