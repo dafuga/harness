@@ -70,6 +70,60 @@ describe('the part retry ladder runs in the part build', () => {
 	});
 });
 
+describe('0-turn transient worker stops retry without spending a step', () => {
+	test('a 0-turn worker idle retries the same step without stopping at write-1', async () => {
+		const receipt = receiptFixture();
+		const fake = fakePorts((module, call) =>
+			module === 'hub.Pill' && call <= 2
+				? { status: 'idle', checkPassed: false, turns: 0, costUsd: 0 }
+				: { turns: 1 }
+		);
+		const { result } = await run(receipt, fake);
+		const pill = receipt.taskBuild!.parts.find((part) => part.component === 'Pill')!;
+		expect(result.status).toBe('built');
+		expect(pill.sorted).toBeUndefined();
+		expect(rowsOf(pill, 'code').map((row) => [row.step, row.cause])).toEqual([
+			['haiku-write-1', 'infra'],
+			['haiku-write-1', 'infra'],
+			['haiku-write-1', undefined]
+		]);
+		expect(stepsLeft(pill)).toBe(2);
+	});
+
+	test('a 0-turn stalled worker retries at the same step while auth errors still stop', async () => {
+		const receipt = receiptFixture();
+		const fake = fakePorts((module, call) => {
+			if (module === 'hub.Pill' && call === 1)
+				return {
+					status: 'failed',
+					error: 'worker stalled before output',
+					checkPassed: false,
+					turns: 0,
+					costUsd: 0
+				};
+			if (module === 'hub.ListRow')
+				return {
+					status: 'failed',
+					error: 'Invalid API key · Please run /login',
+					checkPassed: false,
+					turns: 0,
+					costUsd: 0
+				};
+			return { turns: 1 };
+		});
+		await run(receipt, fake);
+		const pill = receipt.taskBuild!.parts.find((part) => part.component === 'Pill')!;
+		expect(rowsOf(pill, 'code').map((row) => [row.step, row.cause])).toEqual([
+			['haiku-write-1', 'infra'],
+			['haiku-write-1', undefined]
+		]);
+		const row = listRow(receipt);
+		expect(rowsOf(row, 'code').map((entry) => [entry.step, entry.cause])).toEqual([
+			['haiku-write-1', 'auth']
+		]);
+	});
+});
+
 describe('the part retry ladder across continues', () => {
 	test('continue never gives a part more steps than the ladder holds', async () => {
 		const receipt = receiptFixture();

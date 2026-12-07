@@ -14,7 +14,14 @@ import { registryBuild, registryRow } from './componentRegistryFixture';
 beforeEach(() => void vi.stubEnv('HARNESS_BUILD_MOCK', '1'));
 afterEach(() => void vi.unstubAllEnvs());
 
-const idle = { status: 'idle', checkPassed: false, costUsd: 0, turns: 0, checkpoint: undefined };
+const hostFault = {
+	status: 'failed' as const,
+	error: 'Target page, context or browser has been closed',
+	checkPassed: false,
+	costUsd: 0,
+	turns: 0,
+	checkpoint: undefined
+};
 const spent = {
 	status: 'failed',
 	error: 'Declared task check failed after 2 rounds.',
@@ -69,7 +76,7 @@ function judging(ports: TaskBuildPorts, verdict: 'pass' | 'fail', roles: string[
 
 describe('a tester or host fault', () => {
 	test('runs a never coded part again for free, with no doctor hand-off', async () => {
-		const build = pillBuild((turn) => (turn ? { turns: 1 } : idle));
+		const build = pillBuild((turn) => (turn ? { turns: 1 } : hostFault));
 		const result = await build.run();
 		expect(result.status).toBe('built');
 		expect(build.sorts).toEqual([]);
@@ -92,7 +99,7 @@ describe('a tester or host fault', () => {
 	});
 
 	test('is given one free run only: a fault that stays is escalated once', async () => {
-		const build = pillBuild(() => idle);
+		const build = pillBuild(() => hostFault);
 		expect((await build.run()).status).toBe('build-blocked');
 		expect(build.worked()).toBe(2);
 		expect(build.sorts).toMatchObject([['Pill', { kind: 'host', action: 'escalate' }]]);

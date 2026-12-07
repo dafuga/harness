@@ -2,7 +2,7 @@
 
 /** Infrastructure failures that retry at the same step without spending a part try. */
 const infraPattern =
-	/waiting for resources|memory pressure|timed out|timeout|etimedout|aborterror|rate limit|\b429\b|\b529\b|quota|overloaded|capacity|sqlite_busy|database is locked|database table is locked|econnreset|econnrefused|enotfound|epipe|socket hang up|network error|connection reset|fetch failed|lost connection/i;
+	/waiting for resources|memory pressure|timed out|timeout|etimedout|aborterror|rate limit|\b429\b|\b529\b|quota|overloaded|capacity|sqlite_busy|database is locked|database table is locked|econnreset|econnrefused|enotfound|epipe|socket hang up|network error|connection reset|fetch failed|lost connection|worker idle|stalled/i;
 
 /** Maximum free infrastructure retries at one step before falling through or blocking. */
 export const maxInfraRetries = 2;

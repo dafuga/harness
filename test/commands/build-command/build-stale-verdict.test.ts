@@ -59,12 +59,12 @@ describe('a verdict an earlier build left in the tester folder', () => {
 		expect(pill.stages.map((row) => [row.stage, row.result, row.detail])).toEqual([
 			['contracts', 'pass', expect.any(String)],
 			['code', 'fail', 'worker idle: no result'],
+			['code', 'fail', 'worker idle: no result'],
 			['code', 'fail', 'worker idle: no result']
 		]);
-		// No turn was judged: the part still has its whole ladder, and was run once more for free
-		// as a host fault.
+		// No turn was judged: the part still has its whole ladder after its free infra retries.
 		expect(turnsLeft(pill)).toBe(3);
-		expect(fake.calls.filter((call) => call.startsWith('work'))).toHaveLength(2);
+		expect(fake.calls.filter((call) => call.startsWith('work'))).toHaveLength(3);
 	});
 
 	test('is not the verdict of a worker whose turns never reached the tester', async () => {

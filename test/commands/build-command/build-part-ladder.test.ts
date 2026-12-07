@@ -76,6 +76,9 @@ describe('Phase 1 infra retries and inline wire brief', () => {
 		expect(isInfraFailure('HTTP 429 rate limit exceeded')).toBe(true);
 		expect(isInfraFailure('SQLITE_BUSY: database is locked')).toBe(true);
 		expect(isInfraFailure('read ECONNRESET socket hang up')).toBe(true);
+		expect(isInfraFailure('worker idle: no result')).toBe(true);
+		expect(isInfraFailure('worker stalled')).toBe(true);
+		expect(isInfraFailure('Task CLI timed out: it printed nothing for too long.')).toBe(true);
 		expect(isInfraFailure('Invalid API key · Please run /login')).toBe(false);
 		let tries = 0;
 		const { part, calls, ports } = setup({

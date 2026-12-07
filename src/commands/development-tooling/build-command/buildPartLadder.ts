@@ -148,6 +148,9 @@ function stepCall(ports: LadderPorts, spec: StepSpec, ctx: StepContext): LadderS
 	};
 }
 
+const isRetryableInfra = (outcome: LadderStepOutcome, wrote: boolean) =>
+	!wrote && !outcome.cause && (outcome.status === 'idle' || isInfraFailure(outcome.error));
+
 async function recordAttempt(
 	part: BuildPart,
 	ports: LadderPorts,
@@ -155,7 +158,7 @@ async function recordAttempt(
 	{ result: outcome, minutes }: { result: LadderStepOutcome; minutes: number }
 ) {
 	const wrote = outcome.status === 'review' && !outcome.error;
-	const retryInfra = !wrote && !outcome.cause && isInfraFailure(outcome.error);
+	const retryInfra = isRetryableInfra(outcome, wrote);
 	const cause = attemptCause(wrote, retryInfra, outcome.cause);
 	const detail = wrote
 		? `worker committed ${outcome.checkpoint ?? '(no checkpoint)'}`
