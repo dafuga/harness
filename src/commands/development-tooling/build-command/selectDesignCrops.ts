@@ -11,6 +11,7 @@ import { elementsOutsideLayouts } from './designPlanStages';
 import { hasRecordedStage } from './planReplay';
 import { chunkArray } from './planStageMerge';
 import { planSplitBudgets } from './planStageSplit';
+import { resolveWrapperFrameIds } from './wrapperFrameCrop';
 import type { Context, Pass, Row } from './reviewDesignCrops.types';
 import type { Pick } from './selectDesignCrops.types';
 const selection = z.strictObject({
@@ -75,6 +76,27 @@ function promptInventory(c: Context, rows: Row[]) {
 	return elementText(needsLayout ? c.elements : outside);
 }
 
+async function cropRow(c: Context, row: Row, ids: string[], separate: boolean) {
+	row.ids = ids;
+	row.separate = separate && ids.length > 1;
+	row.boxes = elementBoxes(c.elements, ids, row.separate);
+	// The picture keeps the free space around each box; what is told of it stays that of its elements.
+	const boxes = paddedCropBoxes(c.elements, row.boxes, c.board);
+	const part = { name: row.name, file: row.file, boxes };
+	row.picture = await replaceCrop(c.page, c.board, part, c.session.run);
+}
+
+async function cropWrapperFallbacks(c: Context, rows: Row[], picks: Pick[], held: Set<number>) {
+	const allRows = c.parts ?? rows;
+	const ctx = { elements: c.elements, board: c.board, sections: sectionBoxes(c, rows, picks) };
+	for (const [i, item] of picks.entries()) {
+		const row = rows[i];
+		if ((!held.has(i) && item) || row.ids.length) continue;
+		const fallback = resolveWrapperFrameIds(ctx, row, allRows, item?.ids ?? []);
+		if (fallback) await cropRow(c, row, fallback, false);
+	}
+}
+
 async function selectBatch(c: Context, rows: Row[], pass: Pass, stage: string) {
 	let held = new Set<number>();
 	const parts = rows.map((r) => ({
@@ -97,18 +119,13 @@ async function selectBatch(c: Context, rows: Row[], pass: Pass, stage: string) {
 			if (faults.text && !last) throw new ExpectedCliError(faults.text);
 		}
 	);
-	for (const [i, item] of settled(c, rows, answer.items).entries()) {
+	const picks = settled(c, rows, answer.items);
+	for (const [i, item] of picks.entries()) {
 		// A row no model selected acceptably keeps its prior crop, which is judged again.
 		if (held.has(i) || !item) continue;
-		const row = rows[i];
-		row.ids = item.ids;
-		row.separate = Boolean(item.separate) && item.ids.length > 1;
-		row.boxes = elementBoxes(c.elements, item.ids, row.separate);
-		// The picture keeps the free space around each box; what is told of it stays that of its elements.
-		const boxes = paddedCropBoxes(c.elements, row.boxes, c.board);
-		const part = { name: row.name, file: row.file, boxes };
-		row.picture = await replaceCrop(c.page, c.board, part, c.session.run);
+		await cropRow(c, rows[i], item.ids, Boolean(item.separate));
 	}
+	await cropWrapperFallbacks(c, rows, picks, held);
 }
 
 /** Asks a text model which rendered elements make up each part, splitting large sets into bounded batches. */
@@ -118,8 +135,12 @@ export async function selectElements(c: Context, rows: Row[], pass: Pass) {
 	const legacy =
 		(await hasRecordedStage(c.session.input.replies, baseStage)) &&
 		!(await hasRecordedStage(c.session.input.replies, baseStage + '-0'));
-	const estPrompt = selectionPrompt.length + JSON.stringify(rows.map((r) => r.name)).length + promptInventory(c, rows).length;
-	const fitsSingle = legacy || (rows.length <= 5 && estPrompt <= planSplitBudgets.maxSingleStagePromptChars);
+	const estPrompt =
+		selectionPrompt.length +
+		JSON.stringify(rows.map((r) => r.name)).length +
+		promptInventory(c, rows).length;
+	const fitsSingle =
+		legacy || (rows.length <= 5 && estPrompt <= planSplitBudgets.maxSingleStagePromptChars);
 	if (fitsSingle) {
 		await selectBatch(c, rows, pass, baseStage);
 		return;
