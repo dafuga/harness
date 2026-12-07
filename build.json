@@ -631,6 +631,17 @@
           "added": [
             "packages/hub/test/components/shared-primitives/details-list.vault-request-review-dialog.test.ts"
           ]
+        },
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "reuse",
+          "action": "variant-request",
+          "why": "the existing component differs here",
+          "rows": 2
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/shared-0",
+          "rows": 2
         }
       },
       {
