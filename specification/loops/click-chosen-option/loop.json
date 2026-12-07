@@ -2,7 +2,7 @@
 	"name": "click-chosen-option",
 	"goal": "Part tester passes the selected option of a one-of-many control that stays selected when clicked (#1341)",
 	"createdAt": "2026-12-07T15:12:36.950Z",
-	"updatedAt": "2026-12-07T15:21:57.625Z",
+	"updatedAt": "2026-12-07T15:38:48.386Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T15:32:06.749Z",
+			"evidence": "siblings-4e5783f7-5829-4471-ac1b-21bc8517b6ab.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T15:38:48.386Z",
+			"evidence": "On merged head d6daa49d82 (dcnuc3): part-tester-interact.test.ts + part-tester-interact.e2e.test.ts 20 of 20 pass, part-tester-check.e2e.test.ts 12 of 12 pass (real Chromium, toggle fixture in both themes), tsc clean, eslint and prettier clean on the changed files, audit has no finding in them. No app screen changed: the change is in the part tester's click rule, so there is no screenshot to take. Siblings: 0 confirmed sites, 20 unconfirmed, 28 dismissed."
 		}
 	],
 	"evaluators": [

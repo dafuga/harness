@@ -1,1 +1,6 @@
 {"event":"loop.created","timestamp":"2026-12-07T12:24:26.116Z","name":"part-render-place","goal":"Cut the judging computer's design render where the part lies there (#1317)","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-07T15:27:43.705Z","loop":"part-render-place","step":"spec","evidence":"https://github.com/dafuga/harness/issues/1317"}
+{"event":"step.completed","timestamp":"2026-12-07T15:28:23.158Z","loop":"part-render-place","step":"coverage","evidence":"Coverage gap and the strengthened cases: red commit 992eb2a17d and https://github.com/dafuga/harness/issues/1317"}
+{"event":"step.completed","timestamp":"2026-12-07T15:29:02.982Z","loop":"part-render-place","step":"red","evidence":"Red recorded with loop record --phase red at 992eb2a17d (git note on that commit)."}
+{"event":"step.completed","timestamp":"2026-12-07T15:29:43.125Z","loop":"part-render-place","step":"implement","evidence":"Fix commit 93e10699c7, tests unchanged since red; merged in PR #1329 as 31c6188fe9."}
+{"event":"step.completed","timestamp":"2026-12-07T15:30:24.180Z","loop":"part-render-place","step":"green","evidence":"Green recorded with loop record --phase green at 93e10699c7 (git note on that commit)."}
