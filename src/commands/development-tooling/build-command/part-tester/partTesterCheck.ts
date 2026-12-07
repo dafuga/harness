@@ -12,6 +12,7 @@ import { judgePart } from './judgePart';
 import { askedKind } from './partContainer';
 import { askedLayouts } from './partLayoutUse';
 import { eyeReviewAsked, eyeReviewerFrom } from './partEyeMock';
+import { passAllowance } from './partEyePass';
 import { eyePhonePort, phonePairFiles } from './partEyePhone';
 import { eyeTier } from './partEyeTier';
 import { openPartPage } from './partPage';
@@ -36,7 +37,7 @@ const text = { type: 'string' } as const;
 const options = {
 	...{ part: text, kind: text, target: text, rows: text, hash: text, test: text },
 	...{ props: text, out: text, stem: text, libs: text, scaffold: text, layouts: text },
-	...{ 'eye-model': text, 'eye-disputed': text, reused: text },
+	...{ 'eye-model': text, 'eye-disputed': text, 'eye-pass': text, reused: text },
 	selftest: { type: 'boolean' },
 	uses: { type: 'string', multiple: true }
 } as const;
@@ -52,7 +53,9 @@ const options = {
  * When --eye-model names a reviewer as model[:effort], as every build does, a fail of visual
  * rows only goes to that eye review before it counts: it judges the design crop beside the
  * built picture blind, without the failed rows. --eye-disputed asks for the review again; it
- * is Claude Haiku at max effort too. Without either the verdict is tier 1 alone. --reused marks a component the build takes
+ * is Claude Haiku at max effort too. Without either the verdict is tier 1 alone. --eye-pass N
+ * lets the check take up to N blind looks, in all, at a part tier 1 passed: a look that finds a
+ * clear difference fails it. --reused marks a component the build takes
  * from the shared list as it is, and names as a JSON list the parts above it that are judged in
  * full: it is judged on its own rows, and the content rows those parts hold are left to them.
  * Where `harness.build.json` names a judging host and this is another computer, the part's own
@@ -109,7 +112,8 @@ async function verdict(values: Asked, repo: string) {
 	// Read before the renderer starts: its tools change the environment of this process.
 	const captured = judgeCapture();
 	const source = await sourceFailures({ ...values, layouts }, repo);
-	const review = { repo, plan, values, source };
+	// One allowance of blind looks at passing parts for the whole check, both themes drawing on it.
+	const review = { repo, plan, values, source, pass: passAllowance(values['eye-pass']) };
 	const ports = {
 		judge: (input: PartJudgeInput) => judged(input, libs),
 		review: (report: PartReport, input: PartJudgeInput) => reviewed(report, input, review)
@@ -141,7 +145,7 @@ async function sourceFailures(
  * fails.
  */
 async function reviewed(report: PartReport, input: PartJudgeInput, context: ReviewContext) {
-	const { repo, plan, values, source } = context;
+	const { repo, plan, values, source, pass } = context;
 	if (!input.theme) report.failures.push(...source);
 	if (report.failures.length) report.verdict = 'fail';
 	const ask = { model: values['eye-model'], disputed: values['eye-disputed'] };
@@ -151,7 +155,10 @@ async function reviewed(report: PartReport, input: PartJudgeInput, context: Revi
 	const into = phonePairFiles(input.out, input.stem);
 	const pair = { plan, rows: input.rows, into, theme: input.theme };
 	const phone = await eyePhonePort(report, pair);
-	await eyeTier(report, { reviewer, cache: join(input.out, 'eye-review'), ...phone });
+	await eyeTier(report, {
+		...{ reviewer, cache: join(input.out, 'eye-review'), ...phone },
+		...(pass ? { pass } : {})
+	});
 }
 
 /** The files --uses names: the build gives them all in one comma-separated argument. */

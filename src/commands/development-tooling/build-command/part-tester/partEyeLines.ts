@@ -4,9 +4,16 @@ import type { PartReport, RowFailure } from './partTester.types';
 
 const words = { real: 'REAL', 'too-strict': 'TOO STRICT' } as const;
 
-/** Pure: the reviewer's verdict in capitals, led by MOCK when the fake decided. */
-export const eyeVerdictWord = ({ verdict, mock }: Pick<EyeReview, 'verdict' | 'mock'>) =>
-	`${mock ? 'MOCK ' : ''}${words[verdict]}`;
+/**
+ * Pure: the reviewer's verdict in capitals, led by MOCK when the fake decided. On a look at a
+ * part tier 1 passed, "too strict" has no row to excuse: it says the part looks right.
+ */
+export const eyeVerdictWord = ({
+	verdict,
+	mock,
+	look
+}: Pick<EyeReview, 'verdict' | 'mock' | 'look'>) =>
+	`${mock ? 'MOCK ' : ''}${look === 'pass' && verdict === 'too-strict' ? 'LOOKS RIGHT' : words[verdict]}`;
 
 /**
  * Pure: who decided: the model and its effort, a covered slot, phone pictures and a kept answer
@@ -45,12 +52,24 @@ export const toleratedNote = (row: RowFailure, passed: boolean) =>
 /** How the note of a review that did not run starts: re-judges find and drop it by this. */
 export const eyeNotRunStart = 'eye review did not run: ';
 
+/** The first line of an error, cut short: how a note says why a review did not run. */
+export const firstLine = (error: unknown) =>
+	(error instanceof Error ? error.message : String(error)).split('\n')[0].slice(0, 300);
+
+/** How the note of a look at a pass that did not run starts. */
+export const eyePassNotRunStart = 'eye pass look did not run: ';
+
+/** Pure: the note of a look that did not run: the part stays as tier 1 passed it. */
+export const eyePassNotRunNote = (why: string) =>
+	`${eyePassNotRunStart}${why}; the tier-1 pass stands.`;
+
 /** Pure: the note of a review that did not run, and what that means: nothing was excused. */
 export const eyeNotRunNote = (why: string) => `${eyeNotRunStart}${why}; the tier-1 fail stands.`;
 
 /** Pure: whether a note is one the eye review wrote: a re-judge starts again without them. */
 export const isEyeNote = (note: string) =>
-	note.startsWith(eyeNotRunStart) || /^(PASS, )?tolerated by eye review: /.test(note);
+	[eyeNotRunStart, eyePassNotRunStart].some((start) => note.startsWith(start)) ||
+	/^(PASS, )?tolerated by eye review: /.test(note);
 
 const count = (rows: RowFailure[]) => `${rows.length} tier-1 row${rows.length === 1 ? '' : 's'}`;
 

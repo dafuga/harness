@@ -187,6 +187,14 @@ describe('the reviewer model of a build', () => {
 		expect(taskBuildSchema.parse(build).eyeModel).toBe('claude-opus-5-5:high');
 	});
 
+	test('the build lets each part check take two blind looks at parts that pass', () => {
+		const build = { ...receiptFixture().taskBuild!, eyeModel: 'claude-haiku-5-5:max' };
+		const argv = partJudgeArgv(build, build.parts[0], judge);
+		expect(argv.slice(argv.indexOf('--eye-pass')).slice(0, 2)).toEqual(['--eye-pass', '2']);
+		const none = receiptFixture().taskBuild!;
+		expect(partJudgeArgv(none, none.parts[0], judge)).not.toContain('--eye-pass');
+	});
+
 	test('a build kept before the eye review names none: its parts stay tier 1 alone', () => {
 		const build = receiptFixture().taskBuild!;
 		expect(partJudgeArgv(build, build.parts[0], judge)).not.toContain('--eye-model');

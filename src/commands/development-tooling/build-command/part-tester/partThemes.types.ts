@@ -75,6 +75,8 @@ export interface ReviewContext {
 	plan: string;
 	values: EyeFlags;
 	source: RowFailure[];
+	/** The blind looks at passing parts the whole check may still take, both themes together. */
+	pass?: { left: number };
 }
 
 /** The built file and its rows, as the narrow sizes' judgement reads them. */

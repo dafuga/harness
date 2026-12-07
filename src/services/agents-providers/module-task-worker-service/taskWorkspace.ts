@@ -10,6 +10,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, symlink } from 'node:fs/promises';
 import { pendingTaskResult, taskWrites } from './taskClaim';
 import { FrameFlagService } from '../../verification-evidence/FrameFlagService';
+import { taskDesignImages } from './taskDesignImages';
 import { completeModule } from '../completion-hooks/moduleCompletion';
 import type { ModuleCompletionContext } from '../completion-hooks/moduleCompletion.types';
 export async function taskWorkspace(root: string, task: ModuleTask, selection: TaskSelection) {
@@ -36,7 +37,10 @@ export async function prepareTaskWorkspace(root: string, worktree: string): Prom
 			await symlink(join(source, entry.name), join(target, entry.name), 'dir');
 }
 
-/** Pending frame feedback follows ownership into each isolated attempt. */
+/**
+ * Pending frame feedback follows ownership into each isolated attempt, behind the design
+ * pictures the task names: the runner gives them all to the worker as pictures.
+ */
 export async function taskFrameInputs(
 	root: string,
 	task: ModuleTask,
@@ -48,7 +52,7 @@ export async function taskFrameInputs(
 		join(worktree, '.cache/harness/frame-inputs')
 	);
 	return {
-		images: feedback.images,
+		images: [...taskDesignImages(worktree, task), ...feedback.images],
 		prompt: feedback.text
 			? prompt +
 				'\n\nReview every flagged frame. Address each pending flag in the replacement recording.\n' +

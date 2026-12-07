@@ -28,6 +28,15 @@ const reasonRule =
 
 const blindRule = `Answer verdict "real" when the person would see that the built part is wrong, and "too-strict" when it looks the same to them. Leave realRows an empty list. ${reasonRule}`;
 
+/**
+ * What is added for a blind look at a part that passed the pixel and geometry checks. Such a
+ * part is mostly right, so a verdict of "real" is kept for a difference that is clear and plain.
+ */
+const passRule = [
+	'This built part passed the pixel and geometry checks, so it is probably right. You are the second pair of eyes on it, for what those checks cannot see.',
+	'Answer "real" only when the difference is clear and plain at normal viewing size: wrong or missing text, a missing or extra element, a wrong order, a clearly different colour, clipped or wrapped text, a clearly different size or shape. Any smaller difference, and any doubt, is "too-strict": the part looks right.'
+];
+
 /** What is added for a reviewer that is shown the rows: they are claims to check, never facts. */
 const rowRules = [
 	'A pixel and geometry tester failed the built part on the rows listed below. It measures far finer than a person sees and its words overstate: "another icon", "heavier" or a share of pixels may be a difference of a few pixels that nobody notices. So treat each row as a claim to check, not as a fact: a row is real only when the person looking at the two pictures at normal viewing size would see for themselves what it says.',
@@ -61,21 +70,33 @@ export const eyeRowLines = (rows: RowFailure[]): string[] =>
 /**
  * Pure: the reviewer's instruction. By default it is blind: the two definitions and how to
  * look, with no tier-1 row. Given rows, they follow numbered, as claims to check. Given a slot,
- * it says that the covered area is one and is not judged; without one it says nothing of it.
+ * it says that the covered area is one and is not judged; without one it says nothing of it. A
+ * look at a part that passed says so, and keeps "real" for a clear difference; it has no rows.
  */
-export function eyePrompt(rows?: RowFailure[], slot?: string | string[]): string {
+export function eyePrompt(
+	rows?: RowFailure[],
+	slot?: string | string[],
+	look?: EyePair['look']
+): string {
 	const names = slotNames(slot);
 	const told = names.length ? [...rules, slotRule(names)] : rules;
 	const asked = rows ? [...rowRules, 'Failed rows:', ...eyeRowLines(rows)] : [blindRule];
-	return [...told, ...asked].join('\n');
+	return [...told, ...(look === 'pass' ? passRule : []), ...asked].join('\n');
 }
 
 /**
  * Pure: the instruction for one picture pair, as the model is given it and as the kept answer
  * is keyed by it: with the rows only for a reviewer that reads them, and any covered slots.
  */
-export const eyePairPrompt = (pair: Pick<EyePair, 'rows' | 'slot' | 'slots'>, rows?: boolean) =>
-	eyePrompt(rows ? pair.rows : undefined, pair.slots?.length ? pair.slots : pair.slot);
+export const eyePairPrompt = (
+	pair: Pick<EyePair, 'rows' | 'slot' | 'slots' | 'look'>,
+	rows?: boolean
+) =>
+	eyePrompt(
+		rows && !pair.look ? pair.rows : undefined,
+		pair.slots?.length ? pair.slots : pair.slot,
+		pair.look
+	);
 
 const longest = 400;
 
