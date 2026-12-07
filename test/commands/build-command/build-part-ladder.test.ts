@@ -79,6 +79,9 @@ describe('Phase 1 infra retries and inline wire brief', () => {
 		expect(isInfraFailure('worker idle: no result')).toBe(true);
 		expect(isInfraFailure('worker stalled')).toBe(true);
 		expect(isInfraFailure('Task CLI timed out: it printed nothing for too long.')).toBe(true);
+		// #1247/#1248: an active 15-min wall overrun is not a silent stall and must not burn free infra retries.
+		expect(isInfraFailure('Task CLI timed out.')).toBe(false);
+		expect(isInfraFailure('worker failed: Task CLI timed out.')).toBe(false);
 		expect(isInfraFailure('Invalid API key · Please run /login')).toBe(false);
 		let tries = 0;
 		const { part, calls, ports } = setup({
@@ -116,5 +119,6 @@ describe('Phase 1 infra retries and inline wire brief', () => {
 		expect(text).toContain('@harness/kit/Pill.svelte');
 		expect(text).toContain('label: string (required)');
 		expect(text).toContain('native <div> found');
+		expect(text).toMatch(/do not run `harness` CLI commands/i);
 	});
 });

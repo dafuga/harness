@@ -62,6 +62,11 @@ describe('build task input', () => {
 		expect(input.instructions).toContain(
 			`Write only ${target} and ${page.test}; the task refuses any other file.`
 		);
+		// #1247/#1248: workers must run only the part's own unit test and skip slow repo-wide CLI/typecheck/audit/tmp scripts.
+		expect(input.instructions).toContain(checkArgv(page.test).join(' '));
+		expect(input.instructions).toMatch(/Do not run `harness` CLI commands/i);
+		expect(input.instructions).toMatch(/svelte-check/i);
+		expect(input.instructions).toMatch(/\/tmp/i);
 		expect(input.instructions).toContain('Build from this contract and the design crop only');
 	});
 });
