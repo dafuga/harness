@@ -15,6 +15,7 @@ import {
 	managedProviderDockerResources
 } from '../ManagedProviderDockerAdapter';
 import { resourceWork } from '../../../utils/execution-runtimes/resourceWork';
+import { modelCallLabel } from '../../../core/execution-runtimes/resourceTypes';
 import type { ResourceContext } from '../../../core/execution-runtimes/resourceTypes';
 import { ProviderRequestGate } from './ProviderRequestGate';
 import { guardedProviderCommand } from './provider-request-gate/providerDestination';
@@ -46,7 +47,7 @@ export async function taskProcess(
 	return resourceWork(
 		{
 			priority: reserve.priority ?? 'coding',
-			label: 'Module task CLI',
+			label: modelCallLabel,
 			cpus: parsePositiveNumberEnvironmentValue(
 				process.env.HARNESS_TASK_CPUS,
 				image ? managedProviderDockerResources.cpus : (reserve.cpus ?? 1)

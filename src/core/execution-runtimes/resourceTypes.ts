@@ -43,3 +43,11 @@ export const mib = 1024 * 1024;
  * label rather than a new job field so that older readers of the shared queue still parse it.
  */
 export const scopedVerificationLabel = 'Scoped verification';
+/**
+ * The label of a model call (the task CLI of a provider). It mostly waits on the network: on
+ * dcnuc3 on 7 Dec 2026 each used 0.02 to 0.08 of a core and about 200 MiB. The gate charges a
+ * model call `modelCallUse` against the host, and keeps its full reservation as the budget of the
+ * work nested beneath it. A label, as above, so that older readers of the queue still parse it.
+ */
+export const modelCallLabel = 'Module task CLI';
+export const modelCallUse = { cpus: 0.25, memoryMiB: 512 };
