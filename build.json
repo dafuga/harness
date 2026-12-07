@@ -616,7 +616,7 @@
           "owner": "NewDeviceAccessDialog",
           "branch": "build/integration-4dec",
           "commit": "d8fe4aa561adbe78c79a099850ba4c06bee15b23",
-          "state": "reuse"
+          "state": "differs"
         },
         "action": "edit",
         "extended": "VaultRequestReviewDialog",
