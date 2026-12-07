@@ -159,6 +159,13 @@
 				"examples": ["task.module-contracts"]
 			},
 			{
+				"name": "ModuleTaskService.retry.keepWork",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "When true, the queued task's repairCommit becomes the checkpoint its last attempt kept, so the next attempt's worktree starts from that attempt's allowed files; an attempt that kept no checkpoint leaves the earlier repair base. When false the repair base is left as it was."
+			},
+			{
 				"name": "ModuleTaskService.review.id",
 				"type": "string",
 				"required": true,
@@ -1375,6 +1382,13 @@
 						"required": true,
 						"description": "Identifier of the task to return to queued status. Retry is allowed for failed tasks or running tasks whose claim is confirmed abandoned in the same workspace.",
 						"examples": ["task.module-contracts"]
+					},
+					{
+						"name": "ModuleTaskService.retry.keepWork",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "When true, the queued task's repairCommit becomes the checkpoint its last attempt kept, so the next attempt's worktree starts from that attempt's allowed files; an attempt that kept no checkpoint leaves the earlier repair base. When false the repair base is left as it was."
 					}
 				],
 				"outputs": [

@@ -114,7 +114,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		note: async (text) => void (await trackerBuildCall(['note', tracker, text])),
 		feature: async (input) => void (await service.feature(input)),
 		add: async (input) => void (await service.add(input)),
-		retry: async (task) => void (await service.retry(task)),
+		retry: async (task) => void (await service.retry(task, { keepWork: true })),
 		handoff: async (input) => handOff(root, service, input),
 		kept: adoptEffects(root),
 		work: async (worker, module, files, checkRounds) => {
