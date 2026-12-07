@@ -6,7 +6,7 @@
   "name": "HubMembersPage",
   "goal": "Build HubMembersPage from approved plan bdae6e891531 (run-avFRyY)",
   "budgetUsd": 5,
-  "costUsd": 2.27292542,
+  "costUsd": 2.69009303,
   "inventoryMinutes": 0.10371180243333333,
   "status": "queued-task",
   "taskBuild": {
@@ -937,6 +937,18 @@
             "way": "write",
             "step": "haiku-write-2",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed f3ea28647ab11a83edacb20fbcaf2153b6855c9c",
+            "minutes": 26.01613365599999,
+            "costUsd": 0.41716761,
+            "turns": 1,
+            "way": "write",
+            "step": "haiku-write-3",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -948,8 +960,9 @@
           "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
           "state": "differs"
         },
+        "checkpoint": "f3ea28647ab11a83edacb20fbcaf2153b6855c9c",
         "way": "write",
-        "step": "haiku-write-2",
+        "step": "haiku-write-3",
         "computer": "dcnuc3"
       },
       {
