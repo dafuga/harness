@@ -52,15 +52,12 @@
       {
         "name": "Page header",
         "kind": "layout",
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
-        },
         "component": "PageHeader",
         "description": "Shared header strip with title and actions.",
         "image": "layout-2.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-        "test": "packages/hub/test/components/shared-primitives/page-header.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/page-header.hub-work-dialog.test.ts",
         "task": "build-2mv547r4np-page-header",
         "uses": [],
         "reused": false,
@@ -109,8 +106,45 @@
           "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
           "state": "reuse"
         },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubWorkDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): layout-2.png [picture] expected: the content (text and icons) 676x68 px at 1,1 from its top left corner, as in the design crop; seen: 638x40 px at 20,18 from its top left corner | layout-2.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 27% without one, mostly within 678x46 px at 0,0 of the part: another shape, size, weight, colour or place",
+        "module": "hub.component.shared-primitives-page-header",
+        "registered": "d551f9640ddd3c0553f744fd403e6484aaefb03a",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/page-header.deploy-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.filter-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.game-settings-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-account-menu-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-agents-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-computer-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-confirm-answer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-members-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-new-project-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-notification-settings-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-other-answer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plan-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plans-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plans-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-reminders-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-view-spec-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.model-picker-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.phone-connection-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.private-takeover-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.thread-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.tracker-inbox-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-add-login-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-import-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-request-review-dialog.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/page-header.hub-work-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "Dialog frame",
