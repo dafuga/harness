@@ -6,7 +6,7 @@
   "name": "HubMembersPage",
   "goal": "Build HubMembersPage from approved plan bdae6e891531 (run-avFRyY)",
   "budgetUsd": 5,
-  "costUsd": 1.10777805,
+  "costUsd": 1.32199343,
   "inventoryMinutes": 0.10371180243333333,
   "status": "queued-task",
   "taskBuild": {
@@ -497,6 +497,19 @@
             "costUsd": 0,
             "turns": 1,
             "cause": "code"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 29.234386065466666,
+            "costUsd": 0.21421537999999998,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -507,7 +520,10 @@
           "branch": "build/integration-4dec",
           "commit": "bfa2b1535f5cc9adfe4bbf74c1bd3e26be4f70f7",
           "state": "differs"
-        }
+        },
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Member row",
