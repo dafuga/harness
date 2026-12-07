@@ -4,9 +4,8 @@ import {
 	likestPlace,
 	reachAround
 } from '../../../src/commands/development-tooling/build-command/part-tester/partPictureAlign';
+import type { DesignBox as Box } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import type { Picture } from '../../../src/commands/development-tooling/build-command/part-tester/partPicture.types';
-
-type Box = { x: number; y: number; width: number; height: number };
 
 /** A grey picture with dark boxes drawn on it. */
 function drawn(width: number, height: number, boxes: Box[]): Picture {
