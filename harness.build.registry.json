@@ -336,14 +336,15 @@
 			"files": [
 				"packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
 				"packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
-				"packages/hub/test/components/shared-primitives/label-value-pair.vault-settings-page.test.ts"
+				"packages/hub/test/components/shared-primitives/label-value-pair.vault-settings-page.test.ts",
+				"packages/hub/test/components/shared-primitives/label-value-pair.vault-request-review-dialog.test.ts"
 			],
-			"owner": "VaultSettingsPage",
+			"owner": "VaultRequestReviewDialog",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
-			"receipt": "c086bb7385595bcd966e046e31576746ea3c76fb132c76b8ffa69bcf2d37632b",
-			"at": "2026-12-06T19:24:33.174Z",
+			"commit": "a8bd62fd221f5eaea9bd804a05994d4e148e25b8",
+			"receipt": "fc1a3253d2b5e76de430c107fe67e9155c35ff27ee999323e24471b70fa05015",
+			"at": "2026-12-07T07:26:15.557Z",
 			"aliases": [
 				"LabelAndValuePair",
 				"DeviceLabelAndValuePair"
