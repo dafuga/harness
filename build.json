@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 1.2586790700000001,
   "inventoryMinutes": 0.08015265695,
-  "status": "queued-task",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/VaultAddLoginDialog/run-ISWh5R",
     "target": "packages/hub/src/components/accounts-access/VaultAddLoginDialog.svelte",
@@ -929,7 +929,10 @@
         "registered": "f97d7e376c1ffca2a7b411539c12cab44d34645e",
         "stages": []
       }
-    ]
+    ],
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-VaultAddLoginDialog/.cache/harness/part-tester/VaultAddLoginDialog/run-ISWh5R/sheet.png"
+    }
   },
   "stages": [
     "inventory",
