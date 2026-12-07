@@ -391,7 +391,8 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/status-filter-chip.hub-work-dialog.test.ts"
-          ]
+          ],
+          "results": []
         },
         "way": "write",
         "step": "haiku-write-1",
@@ -520,6 +521,19 @@
             "costUsd": 0,
             "turns": 0,
             "cause": "infra",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 37.23165366516666,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code",
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
