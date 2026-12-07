@@ -40,6 +40,7 @@ export const sharedPalette = {
 	'error-soft': '#f2545b1f',
 	'error-line': '#ad434b66',
 	'error-ink': '#a1181f',
+	'error-text': '#2a1a20',
 	'on-error': '#ffffff',
 	removed: '#dab3ae',
 	'chip-need': '#f3dde1',

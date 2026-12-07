@@ -147,3 +147,49 @@ describe('HubComputerDetailDialog Computer health warning tokens (dark and light
 		expect(light['--hx-color-warning-ink']).toBe(onWhite('#6e4c12'));
 	});
 });
+
+const needChipDark = {
+	part: 'Need chip',
+	rows: [],
+	style: { colour: onWhite('#f6c9d0') }
+};
+const needChipLight = {
+	part: 'Need chip',
+	rows: [],
+	style: { colour: onWhite('#2a1a20') }
+};
+
+describe('HubAgentsDialog need chip error text token (dark #f6c9d0 and light #2a1a20)', () => {
+	test('dark need chip text #f6c9d0 resolves to --hx-color-error-text without refusal', () => {
+		const fixed = withColourTokens(
+			{ parts: [needChipDark], page: [] } as unknown as BuildRows,
+			darkTheme(),
+			{ '--hx-color-chip-need-text': onWhite('#f6c9d0') }
+		);
+		expect(missingTokenBlock(fixed, 'HubAgentsDialog')).toBeUndefined();
+		const [part] = fixed.parts;
+		expect(part.colours).toContainEqual({
+			use: 'text',
+			colour: onWhite('#f6c9d0'),
+			token: '--hx-color-error-text'
+		});
+		expect(colourBrief(part.colours).join('\n')).toContain(
+			'- text: var(--hx-color-error-text) = #f6c9d0'
+		);
+	});
+
+	test('light need chip text #2a1a20 resolves to --hx-color-error-text and keeps chip-need-text', () => {
+		const fixed = withColourTokens(
+			{ parts: [needChipLight], page: [] } as unknown as BuildRows,
+			lightTheme(),
+			{ '--hx-color-chip-need-text': onWhite('#2a1a20') }
+		);
+		expect(missingTokenBlock(fixed, 'HubAgentsDialog')).toBeUndefined();
+		expect(fixed.parts[0].colours).toContainEqual({
+			use: 'text',
+			colour: onWhite('#2a1a20'),
+			token: '--hx-color-error-text'
+		});
+		expect(lightTheme()['--hx-color-chip-need-text']).toBe(onWhite('#2a1a20'));
+	});
+});
