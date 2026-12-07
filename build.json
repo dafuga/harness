@@ -4189,8 +4189,21 @@
           "commit": "064d715c7c3e8638d0e089c33a098ee41b2229b9",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/IconButton.svelte matches its design: 1 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (Both pictures show the same small rounded square button with a light border and a centered X icon, with the same colours and proportions; any difference is at most slight stroke or antialias variation in the X that a person viewing at normal size would not notice.)",
+            "minutes": 0.1598940147833336
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Work list toolbar",
