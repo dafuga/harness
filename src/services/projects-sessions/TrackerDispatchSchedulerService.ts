@@ -1,7 +1,10 @@
 // @harness-uid u_4rnjtzp6cn
 import { trackerItemError } from '../../utils/projects-sessions/trackerItemError';
 import type { TrackerDispatchRepository } from '../../repositories/projects-sessions/TrackerDispatchRepository';
-import type { TrackerDispatcherService } from '../agents-providers/TrackerDispatcherService';
+import type {
+	TrackerDispatcherService,
+	TrackerRunReceipt
+} from '../agents-providers/TrackerDispatcherService';
 import { automaticEnabled } from '../agents-providers/tracker-dispatcher-service/launchEligibility';
 import {
 	reconcileManagedRuns,
@@ -11,6 +14,7 @@ import {
 import type { TrackerDispatchSchedulerOptions } from './TrackerDispatchSchedulerService.types';
 import { TrackerDispatchQueue } from './trackerDispatchQueue';
 import { TrackerDispatchFailures } from './trackerDispatchFailures';
+import { slowDispatchTick, TrackerDispatchPhaseTimer } from './trackerDispatchPhaseTimer';
 import { serveQueue } from './trackerDispatchLanes';
 import { trackerFailureCause } from '../../utils/projects-sessions/trackerFailureCause';
 
@@ -25,6 +29,7 @@ export class TrackerDispatchSchedulerService {
 	private lastTickAt: string | null = null;
 	private lastError: string | null = null;
 	private readonly failures = new TrackerDispatchFailures((line) => console.error(line));
+	private readonly phases = new TrackerDispatchPhaseTimer();
 	constructor(
 		private readonly repository: TrackerDispatchRepository,
 		private readonly dispatcher: TrackerDispatcherService,
@@ -101,38 +106,38 @@ export class TrackerDispatchSchedulerService {
 		const item = this.failures.timedOut();
 		this.lastError = tickTimeoutMessage;
 		if (item) console.error(`tracker: ${tickTimeoutMessage} while dispatching item ${item}`);
+		console.error(`tracker: dispatch tick phases: ${this.phases.summary()}`);
 		return failure;
 	}
 
 	private async poll(signal: AbortSignal): Promise<void> {
 		this.waits.clear();
-		await this.options.runner.refresh?.(signal, this.repository.managedRuns());
-		signal.throwIfAborted();
-		await reconcileLegacyRuns(this.repository, this.options.runner, signal);
-		signal.throwIfAborted();
-		const queued = await reconcileManagedRuns(
-			{
-				repository: this.repository,
-				dispatcher: this.dispatcher,
-				options: this.options,
-				waits: this.waits,
-				failures: this.failures
-			},
-			signal
+		this.phases.reset();
+		const { runner } = this.options;
+		const phase = (name: string, work: () => Promise<unknown>) =>
+			this.phases.time(name, async () => {
+				await work();
+				signal.throwIfAborted();
+			});
+		await phase('refresh', async () => runner.refresh?.(signal, this.repository.managedRuns()));
+		await phase('legacy', () => reconcileLegacyRuns(this.repository, runner, signal));
+		let queued: TrackerRunReceipt[] = [];
+		const { repository, dispatcher, options, waits, failures } = this;
+		await phase('reconcile', async () => {
+			queued = await reconcileManagedRuns(
+				{ repository, dispatcher, options, waits, failures },
+				signal
+			);
+		});
+		await phase('redos', () => creditHumanRedos(repository, dispatcher, signal));
+		const queue = new TrackerDispatchQueue(repository, dispatcher, options, waits);
+		const candidates = repository.candidates();
+		await phase('queue', () =>
+			serveQueue(queue, { candidates, queued }, { failures, waits, signal })
 		);
-		await creditHumanRedos(this.repository, this.dispatcher, signal);
-		signal.throwIfAborted();
-		const queue = new TrackerDispatchQueue(
-			this.repository,
-			this.dispatcher,
-			this.options,
-			this.waits
-		);
-		const candidates = this.repository.candidates();
-		const lanes = { failures: this.failures, waits: this.waits, signal };
-		await serveQueue(queue, { candidates, queued }, lanes);
-		signal.throwIfAborted();
-		this.lastTickAt = new Date((this.options.policy?.now ?? Date.now)()).toISOString();
+		if (this.phases.total() >= slowDispatchTick)
+			console.error(`tracker: slow dispatch tick phases: ${this.phases.summary()}`);
+		this.lastTickAt = new Date((options.policy?.now ?? Date.now)()).toISOString();
 		this.lastError = null;
 	}
 }

@@ -9,7 +9,10 @@ const node = 'daniel-primary-mbp';
 const signal = new AbortController().signal;
 
 /** MOCK Antigravity: `agy models` dies before it completes, as a probe killed under hub load does. */
-function launcherWithUnfinishedProbe(root: string, agyModels?: () => readonly string[] | undefined) {
+function launcherWithUnfinishedProbe(
+	root: string,
+	agyModels?: () => readonly string[] | undefined
+) {
 	const { config } = managedFixtureBindings(root);
 	const agy = join(root, 'agy');
 	writeFileSync(

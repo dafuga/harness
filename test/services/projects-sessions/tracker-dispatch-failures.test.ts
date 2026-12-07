@@ -93,6 +93,9 @@ test('a launch that hangs the tick is tried after the others on the next tick', 
 	expect(log).toHaveBeenCalledWith(
 		`tracker: dispatch tick timed out while dispatching item ${bad}`
 	);
+	expect(log).toHaveBeenCalledWith(
+		'tracker: dispatch tick phases: refresh 0.0 s, legacy 0.0 s, reconcile 0.0 s, redos 0.0 s, queue still running after 120.0 s'
+	);
 	hang = false;
 	await scheduler.tick(signal);
 	expect(start.mock.calls.map(([reservation]) => reservation.run.item_id)).toEqual([bad, good]);

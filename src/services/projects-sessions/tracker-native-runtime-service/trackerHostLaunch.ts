@@ -53,9 +53,7 @@ export function trackerHostLaunch(
 	} = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
 	const { adapter } = effects;
-	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots, () =>
-		trackerAntigravityModels(store, (effects.now ?? Date.now)())
-	);
+	const driver = trackerHostDriver(store, config, effects);
 	const node = canonicalNode(store.node, {});
 	const repositories = new Map(
 		Object.entries(config.repositories).map(([project, route]) => [project.toLowerCase(), route])
@@ -101,6 +99,17 @@ function hostDueSchedule(config: TrackerHostLaunchConfig, adapter?: TrackerHostA
 		scheduleDue: enabled || adapterDue,
 		due: () => ({ enabled, paused: false, localDue: true, adapterDue })
 	};
+}
+
+/** Launches reuse the hub's once-a-minute `agy models` listing instead of probing under load. */
+function trackerHostDriver(
+	store: TrackerPersistenceService,
+	config: TrackerHostLaunchConfig,
+	{ workerClient, transcriptRoots, now = Date.now }: Parameters<typeof trackerHostLaunch>[2] & {}
+) {
+	return trackerHostLaunchPort(config, workerClient, transcriptRoots, () =>
+		trackerAntigravityModels(store, now())
+	);
 }
 
 function trackerLaunchTmux(config: TrackerHostLaunchConfig, node: string, configured?: string) {
