@@ -4230,6 +4230,15 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 8d6d54e80562869ba00162a2a9c26e9cb307038086e846b8a5fb94dbbabe732b: e200 expected button \"Soonest first\" changes its state when it is clicked; seen its state stays \"true\" and its picture is the same after a click (+3 more)",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 1.594833331182599e-7
           }
         ],
         "module": "hub.component.shared-primitives-segmented-control",
