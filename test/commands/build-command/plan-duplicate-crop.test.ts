@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { duplicatePictureFaults } from '../../../src/commands/development-tooling/build-command/duplicatePartPicture';
-import { oneInstance } from '../../../src/commands/development-tooling/build-command/sharedPartCrop';
+import {
+	oneInstance,
+	sharedCropFault
+} from '../../../src/commands/development-tooling/build-command/sharedPartCrop';
 import type {
 	Elements,
 	RenderedItem
@@ -73,6 +76,25 @@ function toolbarButtonElements(): Elements {
 		item({ id: 'e4', parent: 'e2', tag: 'button', rect: { x: 112, y: 20, width: 80, height: 32 }, text: 'Cancel' }),
 		item({ id: 'e5', parent: 'e1', tag: 'div', rect: { x: 20, y: 100, width: 300, height: 40 } }),
 		item({ id: 'e6', parent: 'e5', tag: 'button', rect: { x: 20, y: 100, width: 80, height: 32 }, text: 'Add' })
+	];
+}
+
+/** HubTrackerOverviewPage (4q4cw5, run-q6XRg3): <ul> holding 10 repeated <li> project cards. */
+function hubTrackerOverviewElements(): Elements {
+	const cards: [string, number, number, string, string][] = [
+		['e62', 252, 134, 'H', 'Harness'], ['e68', 486, 134, 'F', 'Fluora'], ['e74', 720, 134, 'N', 'Nudge'],
+		['e80', 955, 134, 'E', 'Elan'], ['e84', 1189, 134, 'A', 'Anchor'], ['e90', 252, 368, 'W', 'Wharf'],
+		['e94', 486, 368, 'G', 'Greymass'], ['e98', 720, 368, 'V', 'Vault'], ['e102', 955, 368, 'T', 'Tracker'],
+		['e106', 1189, 368, 'R', 'RNG']
+	];
+	return [
+		item({ id: 'e51', parent: '-', tag: 'main', rect: { x: 0, y: 0, width: 1440, height: 600 } }),
+		item({ id: 'e61', parent: 'e51', tag: 'ul', rect: { x: 220, y: 114, width: 1220, height: 473 } }),
+		...cards.flatMap(([id, x, y, initial, title]) => [
+			item({ id, parent: 'e61', tag: 'li', rect: { x, y, width: 219, height: 219 }, painted: true }),
+			item({ id: id + 'a', parent: id, tag: 'span', rect: { x: x + 17, y: y + 17, width: 36, height: 36 }, text: initial, painted: true }),
+			item({ id: id + 'b', parent: id, tag: 'span', rect: { x: x + 17, y: y + 72, width: 185, height: 20 }, text: title })
+		])
 	];
 }
 
@@ -180,5 +202,39 @@ describe('duplicatePictureFaults still rejects genuine duplicate crops', () => {
 				reason: 'Section B has the same picture as Section A: each part must picture its own element.'
 			}
 		]);
+	});
+});
+
+describe('4q4cw5 run-q6XRg3: shared list part must crop container with repeated children, not one child', () => {
+	test('oneInstance expands a single repeated child pick on a shared list part to its container or repeated set', () => {
+		const tracker = hubTrackerOverviewElements();
+		expect(oneInstance(tracker, { name: 'Item list', ids: ['e80'] })).toEqual(['e61']);
+		expect(oneInstance(vaultPendingRequestElements(), { name: 'Pending request list', ids: ['e67'] })).toEqual([
+			'e67',
+			'e72',
+			'e77'
+		]);
+	});
+
+	test('sharedCropFault allows a list container covering over half the board and rejects a single repeated child', () => {
+		const tracker = hubTrackerOverviewElements();
+		const board = { width: 1440, height: 600 };
+		expect(
+			sharedCropFault({ name: 'Item list', ids: ['e61'], width: 1220, height: 473 }, board, tracker)
+		).toBeUndefined();
+		expect(
+			sharedCropFault({ name: 'Item list', ids: ['e80'], width: 219, height: 219 }, board, tracker)
+		).toMatch(/Item list.*container|repeated/i);
+	});
+
+	test('duplicatePictureFaults flags Item list cropping sibling card e80 alongside Card frame e62 and Project list e61', () => {
+		const tracker = hubTrackerOverviewElements();
+		const parts = [
+			part('Project list', 'main-2.png', { x: 220, y: 114, width: 1220, height: 473, sha256: 'grid', ids: ['e61'] }),
+			part('Card frame', 'shared-2.png', { x: 252, y: 134, width: 219, height: 219, sha256: 'card-h', ids: ['e62'] }),
+			part('Item list', 'shared-5.png', { x: 955, y: 134, width: 219, height: 219, sha256: 'card-e', ids: ['e80'] })
+		];
+		const faults = duplicatePictureFaults(parts, tracker);
+		expect(faults.some((f) => f.part === 'Item list')).toBe(true);
 	});
 });

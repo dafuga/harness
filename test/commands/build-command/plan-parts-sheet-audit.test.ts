@@ -6,7 +6,12 @@ import { checkDesignPlan } from '../../../src/commands/development-tooling/build
 import type { Visual } from '../../../src/commands/development-tooling/build-command/checkDesignPlan.types';
 import type { Elements } from '../../../src/commands/development-tooling/build-command/designCropCandidates.types';
 import { duplicatePictureFaults } from '../../../src/commands/development-tooling/build-command/duplicatePartPicture';
+import {
+	partsSheetReviewFault,
+	runPartsSheetReview
+} from '../../../src/commands/development-tooling/build-command/partsSheetReview';
 import { withTempRepo } from '../../support/temporary';
+import { cropPng } from './planApprovalFixture';
 
 function tinyPng(width: number, height: number): Buffer {
 	const buf = Buffer.alloc(24);
@@ -141,5 +146,76 @@ describe('ej7yym CoS add: tablist segmented control, plan copy rules, and parts-
 				}
 			});
 			await expect(checkDesignPlan(sheetHit.run, sheetHit.plan, sheetHit.tableText, sheetHit.visual)).rejects.toThrow(/parts-sheet|Work list/i);
+		}));
+});
+
+const makeEl = (
+	id: string,
+	parent: string,
+	tag: string,
+	spec: { x: number; y: number; width: number; height: number; painted?: boolean; text?: string }
+) => ({
+	id,
+	parent,
+	tag,
+	role: '',
+	label: '',
+	text: spec.text ?? '',
+	size: `${spec.width}x${spec.height}`,
+	rect: { x: spec.x, y: spec.y, width: spec.width, height: spec.height },
+	painted: spec.painted ?? false,
+	trimmed: false
+});
+
+const trackerOverviewElements: Elements = [
+	makeEl('e51', '-', 'main', { x: 0, y: 0, width: 1440, height: 600 }),
+	makeEl('e61', 'e51', 'ul', { x: 220, y: 114, width: 1220, height: 473 }),
+	makeEl('e62', 'e61', 'li', { x: 252, y: 134, width: 219, height: 219, painted: true }),
+	makeEl('e63', 'e62', 'span', { x: 269, y: 151, width: 36, height: 36, painted: true, text: 'H' }),
+	makeEl('e64', 'e62', 'span', { x: 269, y: 206, width: 185, height: 20, text: 'Harness' }),
+	makeEl('e80', 'e61', 'li', { x: 955, y: 134, width: 219, height: 219, painted: true }),
+	makeEl('e81', 'e80', 'span', { x: 972, y: 151, width: 36, height: 36, painted: true, text: 'E' }),
+	makeEl('e82', 'e80', 'span', { x: 972, y: 206, width: 185, height: 20, text: 'Elan' })
+];
+
+describe('4q4cw5 run-q6XRg3: parts-sheet review fails when a list part crops one child of another part', () => {
+	test('runPartsSheetReview and partsSheetReviewFault reject Item list cropping single card e80 even if vision passed', () =>
+		withTempRepo(async ({ root }) => {
+			const [run, replies] = [join(root, 'run-q6XRg3'), join(root, 'replies-q6XRg3')];
+			await Promise.all([mkdir(run, { recursive: true }), mkdir(replies, { recursive: true })]);
+			await Promise.all(
+				['artboard-0.png', 'main-2.png', 'shared-2.png', 'shared-5.png'].map((f) =>
+					writeFile(join(run, f), cropPng(240, 120))
+				)
+			);
+			await writeFile(join(run, 'elements.json'), JSON.stringify(trackerOverviewElements));
+			await writeFile(
+				join(run, 'visual-review.json'),
+				JSON.stringify([
+					{ name: 'HubTrackerOverviewPage', image: 'artboard-0.png', elementIds: [], verdict: 'OK', model: 'code', reason: 'ok', sha256: 'a' },
+					{ name: 'Project list', image: 'main-2.png', elementIds: ['e61'], verdict: 'OK', model: 'code', reason: 'ok', sha256: 'b' },
+					{ name: 'Card frame', image: 'shared-2.png', elementIds: ['e62'], verdict: 'OK', model: 'code', reason: 'ok', sha256: 'c' },
+					{ name: 'Item list', image: 'shared-5.png', elementIds: ['e80'], verdict: 'fixed', model: 'code', reason: 'ok', sha256: 'd' }
+				])
+			);
+			await writeFile(
+				join(replies, 'step-parts-sheet-review-1.json'),
+				JSON.stringify({ inputs: { prompt: '' }, measurement: { model: 'haiku', costUsd: 0 }, output: { passed: true, findings: [] } })
+			);
+			const plan = {
+				main: [
+					{ name: 'HubTrackerOverviewPage', description: 'Page', image: 'artboard-0.png' },
+					{ name: 'Project list', description: 'All project cards', image: 'main-2.png' }
+				],
+				shared: [
+					{ name: 'Card frame', description: 'Card border', usedBy: ['Project list'], decision: 'reuse', designMatch: 'CardFrame', image: 'shared-2.png' },
+					{ name: 'Item list', description: 'List container', usedBy: ['Project list'], decision: 'reuse', designMatch: 'ItemList', image: 'shared-5.png' }
+				]
+			};
+			const session = { input: { name: 'HubTrackerOverviewPage', cwd: root, budget: 1, replies }, run, attempts: [] };
+			const verdict = await runPartsSheetReview(run, 'HubTrackerOverviewPage', session, plan);
+			expect(verdict?.passed).toBe(false);
+			expect(verdict?.findings.some((f) => f.category === 'duplicate-crop' && f.parts.includes('Item list'))).toBe(true);
+			expect(await partsSheetReviewFault(run, plan)).toMatch(/Item list/i);
 		}));
 });
