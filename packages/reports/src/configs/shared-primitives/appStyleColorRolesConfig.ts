@@ -56,20 +56,23 @@ export const appStyleColorRolesConfig = [
 	},
 	{
 		name: 'Warning',
-		use: 'blocked, unproven or interrupted work that needs attention but has not failed. In light the base stays readable as text; -fill holds the bright board amber that carries dark text, and -ink writes warning text on chips. -line-strong is the solid amber outline of an outlined badge such as Rechecking, and stays the see-through -line in dark.',
+		use: 'blocked, unproven or interrupted work that needs attention but has not failed. In light the base stays readable as text; -fill holds the bright board amber that carries dark text, and -ink writes warning text on chips. -line-strong is the solid amber outline of an outlined badge such as Rechecking, and stays the see-through -line in dark. -surface and -border paint a solid warning banner and its border; -text highlights health warning reasons on a card.',
 		where: 'Blocked badges, unproven notices, audio and replay warnings, project activity.',
 		base: '--hx-color-warning',
 		tokens: [
 			'--hx-color-warning-fill',
 			'--hx-color-warning-soft',
+			'--hx-color-warning-surface',
 			'--hx-color-warning-line',
 			'--hx-color-warning-line-strong',
-			'--hx-color-warning-ink'
+			'--hx-color-warning-border',
+			'--hx-color-warning-ink',
+			'--hx-color-warning-text'
 		]
 	},
 	{
 		name: 'Error',
-		use: 'failed checks, errors and broken states that stopped the work. The error-fill treatment highlights danger badges and carries on-error text; chip-need with its -text marks work that needs the person.',
+		use: 'failed checks, errors and broken states that stopped the work. The error-fill treatment highlights danger badges and carries on-error text; chip-need with its -text (and -text for soft need-chip ink in dark) marks work that needs the person.',
 		where: 'Failed badges and verdicts, error messages and notices, failed deployment steps.',
 		base: '--hx-color-error',
 		tokens: [
@@ -77,6 +80,7 @@ export const appStyleColorRolesConfig = [
 			'--hx-color-error-soft',
 			'--hx-color-error-line',
 			'--hx-color-error-ink',
+			'--hx-color-error-text',
 			'--hx-color-removed',
 			'--hx-color-on-error',
 			'--hx-color-chip-need',

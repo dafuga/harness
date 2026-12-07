@@ -37,14 +37,18 @@
 	--hx-color-warning: #8f4300;
 	--hx-color-warning-fill: #f3ad41;
 	--hx-color-warning-soft: #f3ad4124;
+	--hx-color-warning-surface: #f1e9cf;
 	--hx-color-warning-line: #f3ad4166;
 	--hx-color-warning-line-strong: #e89a2c;
+	--hx-color-warning-border: #d6c48a;
 	--hx-color-warning-ink: #6e4c12;
+	--hx-color-warning-text: #a3222e;
 	--hx-color-error: #ad434b;
 	--hx-color-error-fill: #d9373f;
 	--hx-color-error-soft: #f2545b1f;
 	--hx-color-error-line: #ad434b66;
 	--hx-color-error-ink: #a1181f;
+	--hx-color-error-text: #2a1a20;
 	--hx-color-on-error: #ffffff;
 	--hx-color-removed: #dab3ae;
 	--hx-color-chip-need: #f3dde1;
