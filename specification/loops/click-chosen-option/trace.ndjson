@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-07T15:12:36.950Z","name":"click-chosen-option","goal":"Part tester passes the selected option of a one-of-many control that stays selected when clicked (#1341)","template":"bug-fix","templateLineage":["bug-fix"]}

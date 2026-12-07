@@ -1,6 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { chromium } from '@playwright/test';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { interactFailures } from '../../../src/commands/development-tooling/build-command/part-tester/partInteractChecks';
+import { interactIn } from '../../../src/commands/development-tooling/build-command/part-tester/partInteractRun';
 import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import {
@@ -93,4 +96,48 @@ describe('a built toggle, clicked, hovered and focused in the browser', () => {
 		expect(dead.failures).toMatchObject([{ ...row, theme: 'dark' }]);
 		expect(dead.failures).toHaveLength(1);
 	}, 240_000);
+});
+
+describe('the options of a one-of-many control, clicked in the browser', () => {
+	const names = ['Soonest first', 'By project'];
+	const rows = names.map((value) => ({ kind: 'control' as const, role: 'button', value }));
+	const ids = [{ id: 'e200' }, { id: 'e201' }];
+	/** A group of pressed-or-not buttons: `pick` selects the clicked one alone, else a click is dead. */
+	const client = `globalThis.partClient = { mountPart(target, { pressed, pick }) {
+		target.innerHTML = '<div role="group" aria-label="Sort">' + pressed.map((on, at) =>
+			'<button type="button" aria-pressed="' + on + '">' + ${JSON.stringify(names)}[at] + '</button>'
+		).join('') + '</div>';
+		const all = [...target.querySelectorAll('button')];
+		for (const one of all) one.addEventListener('click', () => {
+			if (pick) for (const each of all) each.setAttribute('aria-pressed', String(each === one));
+		});
+	} };`;
+	/** The rows that failed a click, for a group built one way. */
+	async function clickFailures(pressed: boolean[], pick: boolean) {
+		const browser = await chromium.launch();
+		try {
+			const viewport = { width: 600, height: 300 };
+			// Whole-pixel boxes with a gap: a shared fractional edge is not drawn the same twice.
+			const style = '<style>button { width: 120px; height: 24px; margin: 0 8px 0 0; }</style>';
+			const html = `<!doctype html><html><head>${style}</head><body><div id="part"></div></body></html>`;
+			const input = { html, viewport, client, props: { pressed, pick }, rows };
+			const { trials, skipped } = await interactIn(browser, input);
+			expect(skipped).toBeUndefined();
+			expect(trials.map((trial) => trial.click?.before)).toEqual(pressed.map(String));
+			return interactFailures(ids, trials, '600x300')
+				.filter((failure) => /when it is clicked$/.test(failure.expected))
+				.map((failure) => failure.row);
+		} finally {
+			await browser.close();
+		}
+	}
+
+	test('the selected option stays selected and passes; the other one must become selected', async () => {
+		expect(await clickFailures([true, false], true)).toEqual([]);
+		expect(await clickFailures([true, false], false)).toEqual(['e201']);
+	}, 120_000);
+
+	test('toggles that are not one-of-many must each still change', async () => {
+		expect(await clickFailures([true, true], false)).toEqual(['e200', 'e201']);
+	}, 120_000);
 });
