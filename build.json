@@ -1,9 +1,689 @@
 {
+  "schemaVersion": 1,
+  "mode": "live",
+  "item": "bzf357n3t9",
   "kind": "page",
   "name": "PrivateBrowsersPage",
   "goal": "Build PrivateBrowsersPage from approved plan 33f9f66229d9 (run-nc5NKL)",
-  "item": "bzf357n3t9",
   "budgetUsd": 5,
+  "costUsd": 0.6898960999999999,
+  "inventoryMinutes": 0.08349150333333334,
+  "status": "build-blocked",
+  "taskBuild": {
+    "plan": "output/build-plans/PrivateBrowsersPage/run-nc5NKL",
+    "target": "packages/hub/src/routes/(execution-runtimes)/private-browsers/+page.svelte",
+    "codeModel": "claude-haiku-5-5",
+    "intelligence": "max",
+    "eyeModel": "claude-haiku-5-5:max",
+    "feature": "build-bzf357n3t9",
+    "worker": "build-bzf357n3t9",
+    "featureAdded": true,
+    "base": "afb13f6ccc95bb8b02a161cbfbeb11dad19b0441",
+    "changeOut": "/home/harness/.local/state/harness/build-a4wjkh-PrivateBrowsersPage/.cache/harness/build-change/bzf357n3t9",
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "judge": {
+      "rows": "output/build-plans/PrivateBrowsersPage/run-nc5NKL/part-rows.json",
+      "hash": "8bf154887e802d6a7befa6d866458a2b231de40e1900c9f66be49e8d12db843c",
+      "out": "/home/harness/.local/state/harness/build-a4wjkh-PrivateBrowsersPage/.cache/harness/part-tester/PrivateBrowsersPage/run-nc5NKL"
+    },
+    "reuse": {
+      "file": "output/build-plans/PrivateBrowsersPage/run-nc5NKL/reuse.md",
+      "units": [
+        {
+          "name": "Card",
+          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
+          "kit": true,
+          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
+          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
+        },
+        {
+          "name": "Pill",
+          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+          "kit": true,
+          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
+          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
+        },
+        {
+          "name": "Notice",
+          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
+          "kit": true,
+          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
+          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
+        },
+        {
+          "name": "EmptyState",
+          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
+          "kit": true,
+          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
+          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
+        },
+        {
+          "name": "DataTable",
+          "import": "$shared/shared-primitives/DataTable.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
+          "kit": true,
+          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
+          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
+        },
+        {
+          "name": "DetailList",
+          "import": "$shared/shared-primitives/DetailList.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
+          "kit": true,
+          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
+          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
+        },
+        {
+          "name": "CodeLine",
+          "import": "$shared/shared-primitives/CodeLine.svelte",
+          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
+          "kit": true,
+          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
+          "props": "{ text, mode = 'clip', action, className = '' }"
+        },
+        {
+          "name": "Select",
+          "import": "$shared/Select.svelte",
+          "source": "packages/reports/src/components/Select.svelte",
+          "kit": true,
+          "purpose": "Provides a labeled native selection control with shared report styling.",
+          "props": "{ value = $bindable(''), ...props }"
+        },
+        {
+          "name": "SegmentedChoice",
+          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
+          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
+          "kit": true,
+          "purpose": "Offers a labeled group of string-valued choices.",
+          "props": "{ value = $bindable(''), options, label }"
+        },
+        {
+          "name": "Status",
+          "import": "$shared/shared-primitives/status/Status.svelte",
+          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
+          "kit": true,
+          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
+          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
+        },
+        {
+          "name": "ComparePanes",
+          "import": "$shared/shared-primitives/ComparePanes.svelte",
+          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
+          "kit": true,
+          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
+          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
+        },
+        {
+          "name": "Modal",
+          "import": "$shared/Modal.svelte",
+          "source": "packages/reports/src/components/Modal.svelte",
+          "kit": true,
+          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "BrandMark",
+          "import": "$shared/BrandMark.svelte",
+          "source": "packages/reports/src/components/BrandMark.svelte",
+          "kit": true,
+          "purpose": "Draws the modular Harness H using the surrounding text color.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "AddDesignButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+          "kit": false,
+          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
+          "props": "{ label, onclick, disabled = false }"
+        },
+        {
+          "name": "AnswerTextarea",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
+          "kit": false,
+          "purpose": "Owns the AnswerTextarea Svelte component.",
+          "props": "{ placeholder, label }"
+        },
+        {
+          "name": "AreaOptionButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
+          "kit": false,
+          "purpose": "Owns the AreaOptionButton Svelte component.",
+          "props": "{ label, onclick }"
+        },
+        {
+          "name": "BrokerStatusBadge",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusBadge Svelte component.",
+          "props": "{ text }"
+        },
+        {
+          "name": "BrokerStatusList",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusList Svelte component.",
+          "props": "{ rows }"
+        },
+        {
+          "name": "BrokerStatusRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusRow Svelte component.",
+          "props": "{ name, status }"
+        },
+        {
+          "name": "CanvasListRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
+          "kit": false,
+          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
+          "props": "{ item, onSelect }"
+        },
+        {
+          "name": "CloseIconButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
+          "kit": false,
+          "purpose": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
+          "props": "{ label, variant = 'outlined', onclick }"
+        }
+      ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-PrivateBrowsersPage/.cache/harness/part-tester/PrivateBrowsersPage/run-nc5NKL/sheet.png"
+    },
+    "parts": [
+      {
+        "name": "Sidebar",
+        "kind": "layout",
+        "existing": {
+          "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+        },
+        "component": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "image": "layout-0.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+        "task": "build-bzf357n3t9-sidebar",
+        "uses": [],
+        "reused": false,
+        "way": "script-wire",
+        "step": "script-wire",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout) matches its design: 11 rows seen",
+            "minutes": 0.17319971758333363,
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "Sidebar",
+          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+          "owner": "PrivateBrowserViewerPage",
+          "branch": "build/integration-4dec",
+          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Phone tab bar",
+        "kind": "layout",
+        "existing": {
+          "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+        },
+        "component": "PhoneTabBar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "image": "layout-1.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "test": "packages/hub/test/components/shared-primitives/phone-tab-bar.test.ts",
+        "task": "build-bzf357n3t9-phone-tab-bar",
+        "uses": [],
+        "reused": false,
+        "way": "script-wire",
+        "step": "script-wire",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/PhoneTabBar.svelte (the packages/hub/src/components/shared-primitives/PhoneTabBar.svelte layout) matches its design: 5 rows seen",
+            "minutes": 0.08798292714999989,
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "PhoneTabBar",
+          "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+          "owner": "VaultSettingsPage",
+          "branch": "build/integration-4dec",
+          "commit": "1d685a3a76131f7b3caa66de61741cb06780aa4d",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "LabelValuePair",
+        "kind": "component",
+        "existing": {},
+        "component": "LabelValuePair",
+        "description": "Small label stacked above its value, used for the Task and Started details inside a session card.",
+        "image": "shared-2.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+        "test": "packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
+        "task": "build-bzf357n3t9-label-value-pair",
+        "uses": [],
+        "reused": false,
+        "way": "script-wire",
+        "step": "script-wire",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/LabelValuePair.svelte matches its design: 2 rows seen",
+            "minutes": 0.06703155235000013,
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "LabelValuePair",
+          "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+          "owner": "VaultSettingsPage",
+          "branch": "build/integration-4dec",
+          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "StatusBadge",
+        "kind": "component",
+        "extended": "PrivateBrowsersPage",
+        "component": "StatusBadge",
+        "description": "Compact status indicator with a small dot and the text 'live' for a running session.",
+        "image": "shared-3.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+        "test": "packages/hub/test/components/shared-primitives/status-badge.private-browsers-page.test.ts",
+        "task": "build-bzf357n3t9-status-badge",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-status-badge",
+        "registered": "9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
+        "checkpoint": "5b094ef3cad2e76229dba6a7c923034c818081e6",
+        "landed": "7ce3507bc525a94cd7dd69fa6f4fb7c271e08c12",
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/status-badge.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/status-badge.private-browsers-page.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusBadge.svelte: e69 [example] expected: text \"live\" visible to a person; seen: not in the page (DOM text: \"waiting for review\") | StatusBadge [example] expected: text \"waiting for review\" rendered without horizontal truncation within 33px; seen: text truncated/overflows at 103px (70px past 33px) | e69 [style] expected: width ~55px, as the design draws StatusBadge; seen: 136px (overflows design box by 81px) | e70 [look] expected: something painted rgb(12,102,69), as the design paints this element; seen: painted here: rgb(236,223,180), rgb(110,76,18) | e69 [style] expected: background rgb(218,247,237), border 1px solid rgb(167,204,193), padding 3px 10px 3px 10px, 54x25px, text colour rgb(12,102,69), line-height 16.8px (1.4), as the design draws this part (e69); seen: background rgb(236,223,180), no border, padding 0px 10px 0px 10px, 135x24px, text colour rgb(110,76,18), line-height normal | shared-3.png [picture] expected: the part 55x26 px, the size the design crop draws it (each side within 2px or 4%); seen: 136x24 px | shared-3.png [picture] expected: background rgb(207,239,233) (light green) behind the content, as the design crop draws it; seen: background rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: rgb(207,239,233) (light green) over 67% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: rgb(139,194,180) (green) over 9% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: no large area of rgb(236,223,180) (light yellow): the design crop has it over 0% of the part; seen: over 79% of the built part | shared-3.png [picture] expected: no large area of rgb(110,76,18) (dark brown): the design crop has it over 0% of the part; seen: over 7% of the built part | shared-3.png [picture] expected: a border rgb(139,194,180) (green) ",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusBadge.svelte: e69 [example] expected: text \"live\" visible to a person; seen: not in the page (DOM text: \"waiting for review\") | StatusBadge [example] expected: text \"waiting for review\" rendered without horizontal truncation within 33px; seen: text truncated/overflows at 103px (70px past 33px) | e69 [style] expected: width ~55px, as the design draws StatusBadge; seen: 136px (overflows design box by 81px) | e70 [look] expected: something painted rgb(12,102,69), as the design paints this element; seen: painted here: rgb(236,223,180), rgb(110,76,18) | e69 [style] expected: background rgb(218,247,237), border 1px solid rgb(167,204,193), padding 3px 10px 3px 10px, 54x25px, text colour rgb(12,102,69), line-height 16.8px (1.4), as the design draws this part (e69); seen: background rgb(236,223,180), no border, padding 0px 10px 0px 10px, 135x24px, text colour rgb(110,76,18), line-height normal | shared-3.png [picture] expected: the part 55x26 px, the size the design crop draws it (each side within 2px or 4%); seen: 136x24 px | shared-3.png [picture] expected: background rgb(207,239,233) (light green) behind the content, as the design crop draws it; seen: background rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: rgb(207,239,233) (light green) over 67% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: rgb(139,194,180) (green) over 9% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: no large area of rgb(236,223,180) (light yellow): the design crop has it over 0% of the part; seen: over 79% of the built part | shared-3.png [picture] expected: no large area of rgb(110,76,18) (dark brown): the design crop has it over 0% of the part; seen: over 7% of the built part | shared-3.png [picture] expected: a border rgb(139,194,180) (green) ",
+            "minutes": 2.5732730506500006,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-bzf357n3t9-status-badge for hub.component.shared-primitives-status-badge at 9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
+            "minutes": 0.08074609054999891,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 33.49745524198333,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 32.39473921851667,
+            "costUsd": 0.36323049,
+            "turns": 1,
+            "cause": "code"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness build adopt",
+            "result": "pass",
+            "detail": "adopted checkpoint 5b094ef3ca with no coder turn: 1 rows seen",
+            "minutes": 3.654542541533336,
+            "costUsd": 0
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "StatusBadge",
+          "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+          "owner": "xsfsb8",
+          "branch": "build/integration-4dec",
+          "commit": "5ef51a26afd8a1a397107b5e7d20c7dabfadaccb",
+          "state": "reuse",
+          "published": true
+        }
+      },
+      {
+        "name": "LabeledIconButton",
+        "kind": "component",
+        "existing": {},
+        "component": "LabeledIconButton",
+        "description": "Labeled action button 'Open viewer' with a trailing icon.",
+        "image": "shared-4.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/labeled-icon-button.test.ts",
+        "task": "build-bzf357n3t9-labeled-icon-button",
+        "uses": [],
+        "reused": false,
+        "way": "script-wire",
+        "step": "script-wire",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/LabeledIconButton.svelte matches its design: 2 rows seen",
+            "minutes": 0.06620514361666671,
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "LabeledIconButton",
+          "target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
+          "owner": "vsg883",
+          "branch": "build/vsg883-r2772",
+          "commit": "101b3d165f77437464e3fa77176554a5b129cfb4",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "DetailRow",
+        "kind": "component",
+        "extended": "PrivateBrowsersPage",
+        "component": "DetailRow",
+        "description": "Repeated row with a small leading icon and one line of text, used for the session's settings link and the host machine name.",
+        "image": "shared-5.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/DetailRow.svelte",
+        "test": "packages/hub/test/components/shared-primitives/detail-row.private-browsers-page.test.ts",
+        "task": "build-bzf357n3t9-detail-row",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-detail-row",
+        "registered": "9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/bzf357n3t9/shared-5",
+          "rows": 4
+        },
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/detail-row.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/detail-row.private-browsers-page.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/DetailRow.svelte: e59 [example] expected: text \"openai.com - Sign in\" visible to a person; seen: not in the page (DOM text: \"Account | Personal account\") | e56 [look] expected: the icon (e56) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M2.5 8h11M8 2.5c2 2.2 2 8.8 0 11M8 2.5c-2 2.2-2 8.8 0 11\"/></svg>; seen: no icon: the part draws 0 icons where the design draws 1 | shared-5.png [picture] expected: the part 270x20 px, the size the design crop draws it (each side within 2px or 4%); seen: 270x17 px | shared-5.png [picture] expected: the content (text and icons) 162x15 px at 1,3 from its top left corner, as in the design crop; seen: 268x11 px at 1,3 from its top left corner | shared-5.png [picture] expected: text and icons as heavy as in the design crop: 488.3 pixels of full contrast against the background (within 15%); seen: 376 pixels: 23% lighter (thinner, smaller or paler) | shared-5.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 63% without one, mostly within 158x14 px at 4,4 of the part: another shape, size, weight, colour or place",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DetailRow.svelte: e59 [example] expected: text \"openai.com - Sign in\" visible to a person; seen: not in the page (DOM text: \"Account | Personal account\") | e56 [look] expected: the icon (e56) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M2.5 8h11M8 2.5c2 2.2 2 8.8 0 11M8 2.5c-2 2.2-2 8.8 0 11\"/></svg>; seen: no icon: the part draws 0 icons where the design draws 1 | shared-5.png [picture] expected: the part 270x20 px, the size the design crop draws it (each side within 2px or 4%); seen: 270x17 px | shared-5.png [picture] expected: the content (text and icons) 162x15 px at 1,3 from its top left corner, as in the design crop; seen: 268x11 px at 1,3 from its top left corner | shared-5.png [picture] expected: text and icons as heavy as in the design crop: 488.3 pixels of full contrast against the background (within 15%); seen: 376 pixels: 23% lighter (thinner, smaller or paler) | shared-5.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 63% without one, mostly within 158x14 px at 4,4 of the part: another shape, size, weight, colour or place",
+            "minutes": 2.561093023483333,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-bzf357n3t9-detail-row for hub.component.shared-primitives-detail-row at 9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
+            "minutes": 0.12705526536666634,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 21.836668973450003,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 42.5517535771,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "DetailRow",
+          "target": "packages/hub/src/components/shared-primitives/DetailRow.svelte",
+          "owner": "NewDeviceAccessDialog",
+          "branch": "build/integration-4dec",
+          "commit": "c80cc97d4f3994e3fa9b56713092f359b4cec3a5",
+          "state": "differs"
+        }
+      },
+      {
+        "name": "CardFrame",
+        "kind": "component",
+        "extended": "PrivateBrowsersPage",
+        "component": "CardFrame",
+        "description": "Card surface that frames one running browser session entry.",
+        "image": "shared-6.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+        "test": "packages/hub/test/components/shared-primitives/card-frame.private-browsers-page.test.ts",
+        "task": "build-bzf357n3t9-card-frame",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-card-frame",
+        "registered": "9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
+        "checkpoint": "2ffaac141baf8add2d86680c478c77875fb4856e",
+        "landed": "93217a72ced36f157d552199e67b623c0718c05e",
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/card-frame.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/card-frame.private-browsers-page.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/card-frame.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/card-frame.private-browsers-page.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/CardFrame.svelte: e54 [style] expected: padding 16px 20px 16px 20px, as the design draws this part (e54); seen: padding 14px 16px 14px 16px | Reused as it is from the shared component list, so judged on its own rows only: the style of e54 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (Running browsers, PrivateBrowsersPage): 9 content rows (e59 text \"openai.com - Sign in\", e64 text \"daniel-primary-mbp\", e66 text \"Task\", e67 text \"Rotate OpenAI key\", e69 text \"live\", e72 text \"Started\", e73 text \"23:41\", e74 text \"Open viewer\", and 1 more), the size that follows from them (1148x73 in the design) and the picture against shared-6.png.",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/CardFrame.svelte: e54 [style] expected: padding 16px 20px 16px 20px, as the design draws this part (e54); seen: padding 14px 16px 14px 16px | Reused as it is from the shared component list, so judged on its own rows only: the style of e54 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (Running browsers, PrivateBrowsersPage): 9 content rows (e59 text \"openai.com - Sign in\", e64 text \"daniel-primary-mbp\", e66 text \"Task\", e67 text \"Rotate OpenAI key\", e69 text \"live\", e72 text \"Started\", e73 text \"23:41\", e74 text \"Open viewer\", and 1 more), the size that follows from them (1148x73 in the design) and the picture against shared-6.png.",
+            "minutes": 0.08408287525000051,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-bzf357n3t9-card-frame for hub.component.shared-primitives-card-frame at 9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
+            "minutes": 0.14252468051666511,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed 2ffaac141baf8add2d86680c478c77875fb4856e",
+            "minutes": 23.7020874985,
+            "costUsd": 0.3266656099999999,
+            "turns": 1
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 8bf154887e802d6a7befa6d866458a2b231de40e1900c9f66be49e8d12db843c: 0 rows seen",
+            "minutes": 2.5586666694531837e-7,
+            "costUsd": 0
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "CardFrame",
+          "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+          "owner": "vsg883",
+          "branch": "build/integration-4dec",
+          "commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c",
+          "state": "reuse",
+          "published": true
+        }
+      },
+      {
+        "name": "SessionCard",
+        "kind": "component",
+        "existing": {},
+        "component": "SessionCard",
+        "description": "Full-width card row for one running browser session, showing the site and device, the task, a live status badge, the start time, and an Open viewer button.",
+        "image": "shared-1.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/SessionCard.svelte",
+        "test": "packages/hub/test/components/shared-primitives/session-card.test.ts",
+        "task": "build-bzf357n3t9-session-card",
+        "uses": [
+          "LabelValuePair",
+          "StatusBadge",
+          "LabeledIconButton",
+          "DetailRow",
+          "CardFrame"
+        ],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "SessionCard",
+          "target": "packages/hub/src/components/shared-primitives/SessionCard.svelte",
+          "owner": "vsg883",
+          "branch": "build/vsg883-r2772",
+          "commit": "7e64b97514f873d3f62d413af854177ebaf378da",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Running browsers",
+        "kind": "section",
+        "component": "PrivateBrowsersRunningBrowsers",
+        "description": "Page section listing the private browser sessions that are currently running, shown as three session rows. Each row shows the session's site or title, the host Mac name, the task label, a live status badge, the start time, and an Open viewer button. The page title is part of the page header and is not included here.",
+        "image": "main-0.png",
+        "target": "packages/hub/src/components/planning-collaboration/PrivateBrowsersRunningBrowsers.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/private-browsers-running-browsers.test.ts",
+        "task": "build-bzf357n3t9-private-browsers-running-browsers",
+        "uses": [
+          "SessionCard"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-private-browsers-running-browsers",
+        "registered": "026e89aff1b0c7ef5b19bbf0defbfdf0412e9710",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "PrivateBrowsersPage",
+        "kind": "page",
+        "component": "PrivateBrowsersPage",
+        "description": "The complete approved page.",
+        "image": "artboard-0.png",
+        "target": "packages/hub/src/routes/(execution-runtimes)/private-browsers/+page.svelte",
+        "test": "packages/hub/test/routes/private-browsers-page.test.ts",
+        "task": "build-bzf357n3t9-private-browsers-page",
+        "uses": [
+          "Sidebar",
+          "Phone tab bar",
+          "Running browsers"
+        ],
+        "reused": false,
+        "module": "hub.page.execution-runtimes-private-browsers",
+        "registered": "026e89aff1b0c7ef5b19bbf0defbfdf0412e9710",
+        "scaffold": "atomic",
+        "stages": []
+      }
+    ]
+  },
   "stages": [
     "inventory",
     "design",
@@ -3810,701 +4490,5 @@
         "hash": "ae0ada981eea7e00bcb0c5f0e6ad4c20b549601d"
       }
     ]
-  },
-  "schemaVersion": 1,
-  "mode": "live",
-  "status": "build-blocked",
-  "costUsd": 0.6898960999999999,
-  "inventoryMinutes": 0.08349150333333334,
-  "taskBuild": {
-    "plan": "output/build-plans/PrivateBrowsersPage/run-nc5NKL",
-    "target": "packages/hub/src/routes/(execution-runtimes)/private-browsers/+page.svelte",
-    "codeModel": "claude-haiku-5-5",
-    "intelligence": "max",
-    "eyeModel": "claude-haiku-5-5:max",
-    "base": "afb13f6ccc95bb8b02a161cbfbeb11dad19b0441",
-    "changeOut": "/home/harness/.local/state/harness/build-a4wjkh-PrivateBrowsersPage/.cache/harness/build-change/bzf357n3t9",
-    "feature": "build-bzf357n3t9",
-    "worker": "build-bzf357n3t9",
-    "parts": [
-      {
-        "name": "Sidebar",
-        "kind": "layout",
-        "component": "Sidebar",
-        "description": "Shared sidebar navigation shell with a page-content slot.",
-        "image": "layout-0.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
-        "task": "build-bzf357n3t9-sidebar",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "Sidebar",
-          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-          "owner": "PrivateBrowserViewerPage",
-          "branch": "build/integration-4dec",
-          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "pass",
-            "detail": "existing packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout) matches its design: 11 rows seen",
-            "minutes": 0.17319971758333363
-          }
-        ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
-      },
-      {
-        "name": "Phone tab bar",
-        "kind": "layout",
-        "component": "PhoneTabBar",
-        "description": "Shared bottom navigation tab bar for phone screens.",
-        "image": "layout-1.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/phone-tab-bar.test.ts",
-        "task": "build-bzf357n3t9-phone-tab-bar",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "PhoneTabBar",
-          "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
-          "owner": "VaultSettingsPage",
-          "branch": "build/integration-4dec",
-          "commit": "1d685a3a76131f7b3caa66de61741cb06780aa4d",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "pass",
-            "detail": "existing packages/hub/src/components/shared-primitives/PhoneTabBar.svelte (the packages/hub/src/components/shared-primitives/PhoneTabBar.svelte layout) matches its design: 5 rows seen",
-            "minutes": 0.08798292714999989
-          }
-        ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
-      },
-      {
-        "name": "LabelValuePair",
-        "kind": "component",
-        "component": "LabelValuePair",
-        "description": "Small label stacked above its value, used for the Task and Started details inside a session card.",
-        "image": "shared-2.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-        "test": "packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
-        "task": "build-bzf357n3t9-label-value-pair",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "LabelValuePair",
-          "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-          "owner": "VaultSettingsPage",
-          "branch": "build/integration-4dec",
-          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "pass",
-            "detail": "existing packages/hub/src/components/shared-primitives/LabelValuePair.svelte matches its design: 2 rows seen",
-            "minutes": 0.06703155235000013
-          }
-        ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
-      },
-      {
-        "name": "StatusBadge",
-        "kind": "component",
-        "component": "StatusBadge",
-        "description": "Compact status indicator with a small dot and the text 'live' for a running session.",
-        "image": "shared-3.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
-        "test": "packages/hub/test/components/shared-primitives/status-badge.private-browsers-page.test.ts",
-        "task": "build-bzf357n3t9-status-badge",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "StatusBadge",
-          "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
-          "owner": "xsfsb8",
-          "branch": "build/integration-4dec",
-          "commit": "5ef51a26afd8a1a397107b5e7d20c7dabfadaccb",
-          "state": "reuse",
-          "published": true
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusBadge.svelte: e69 [example] expected: text \"live\" visible to a person; seen: not in the page (DOM text: \"waiting for review\") | StatusBadge [example] expected: text \"waiting for review\" rendered without horizontal truncation within 33px; seen: text truncated/overflows at 103px (70px past 33px) | e69 [style] expected: width ~55px, as the design draws StatusBadge; seen: 136px (overflows design box by 81px) | e70 [look] expected: something painted rgb(12,102,69), as the design paints this element; seen: painted here: rgb(236,223,180), rgb(110,76,18) | e69 [style] expected: background rgb(218,247,237), border 1px solid rgb(167,204,193), padding 3px 10px 3px 10px, 54x25px, text colour rgb(12,102,69), line-height 16.8px (1.4), as the design draws this part (e69); seen: background rgb(236,223,180), no border, padding 0px 10px 0px 10px, 135x24px, text colour rgb(110,76,18), line-height normal | shared-3.png [picture] expected: the part 55x26 px, the size the design crop draws it (each side within 2px or 4%); seen: 136x24 px | shared-3.png [picture] expected: background rgb(207,239,233) (light green) behind the content, as the design crop draws it; seen: background rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: rgb(207,239,233) (light green) over 67% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: rgb(139,194,180) (green) over 9% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: no large area of rgb(236,223,180) (light yellow): the design crop has it over 0% of the part; seen: over 79% of the built part | shared-3.png [picture] expected: no large area of rgb(110,76,18) (dark brown): the design crop has it over 0% of the part; seen: over 7% of the built part | shared-3.png [picture] expected: a border rgb(139,194,180) (green) ",
-            "cause": "differs",
-            "minutes": 2.5732730506500006
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-bzf357n3t9-status-badge for hub.component.shared-primitives-status-badge at 9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.08074609054999891
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: Task CLI timed out.",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "infra",
-            "minutes": 33.49745524198333
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0.36323049,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 32.39473921851667
-          },
-          {
-            "stage": "tester",
-            "actor": "harness build adopt",
-            "minutes": 3.654542541533336,
-            "costUsd": 0,
-            "result": "pass",
-            "detail": "adopted checkpoint 5b094ef3ca with no coder turn: 1 rows seen"
-          }
-        ],
-        "action": "edit",
-        "extended": "PrivateBrowsersPage",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusBadge.svelte: e69 [example] expected: text \"live\" visible to a person; seen: not in the page (DOM text: \"waiting for review\") | StatusBadge [example] expected: text \"waiting for review\" rendered without horizontal truncation within 33px; seen: text truncated/overflows at 103px (70px past 33px) | e69 [style] expected: width ~55px, as the design draws StatusBadge; seen: 136px (overflows design box by 81px) | e70 [look] expected: something painted rgb(12,102,69), as the design paints this element; seen: painted here: rgb(236,223,180), rgb(110,76,18) | e69 [style] expected: background rgb(218,247,237), border 1px solid rgb(167,204,193), padding 3px 10px 3px 10px, 54x25px, text colour rgb(12,102,69), line-height 16.8px (1.4), as the design draws this part (e69); seen: background rgb(236,223,180), no border, padding 0px 10px 0px 10px, 135x24px, text colour rgb(110,76,18), line-height normal | shared-3.png [picture] expected: the part 55x26 px, the size the design crop draws it (each side within 2px or 4%); seen: 136x24 px | shared-3.png [picture] expected: background rgb(207,239,233) (light green) behind the content, as the design crop draws it; seen: background rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: rgb(207,239,233) (light green) over 67% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: rgb(139,194,180) (green) over 9% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: no large area of rgb(236,223,180) (light yellow): the design crop has it over 0% of the part; seen: over 79% of the built part | shared-3.png [picture] expected: no large area of rgb(110,76,18) (dark brown): the design crop has it over 0% of the part; seen: over 7% of the built part | shared-3.png [picture] expected: a border rgb(139,194,180) (green) ",
-        "module": "hub.component.shared-primitives-status-badge",
-        "registered": "9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/status-badge.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/status-badge.private-browsers-page.test.ts"
-          ]
-        },
-        "checkpoint": "5b094ef3cad2e76229dba6a7c923034c818081e6",
-        "sorted": {
-          "rule": "Spent 3",
-          "kind": "tester",
-          "action": "rejudge",
-          "why": "no tester stage judged the worker",
-          "freeUsed": true,
-          "rows": 5
-        },
-        "landed": "7ce3507bc525a94cd7dd69fa6f4fb7c271e08c12"
-      },
-      {
-        "name": "LabeledIconButton",
-        "kind": "component",
-        "component": "LabeledIconButton",
-        "description": "Labeled action button 'Open viewer' with a trailing icon.",
-        "image": "shared-4.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/labeled-icon-button.test.ts",
-        "task": "build-bzf357n3t9-labeled-icon-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "LabeledIconButton",
-          "target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
-          "owner": "vsg883",
-          "branch": "build/vsg883-r2772",
-          "commit": "101b3d165f77437464e3fa77176554a5b129cfb4",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "pass",
-            "detail": "existing packages/hub/src/components/shared-primitives/LabeledIconButton.svelte matches its design: 2 rows seen",
-            "minutes": 0.06620514361666671
-          }
-        ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
-      },
-      {
-        "name": "DetailRow",
-        "kind": "component",
-        "component": "DetailRow",
-        "description": "Repeated row with a small leading icon and one line of text, used for the session's settings link and the host machine name.",
-        "image": "shared-5.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/DetailRow.svelte",
-        "test": "packages/hub/test/components/shared-primitives/detail-row.private-browsers-page.test.ts",
-        "task": "build-bzf357n3t9-detail-row",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "DetailRow",
-          "target": "packages/hub/src/components/shared-primitives/DetailRow.svelte",
-          "owner": "NewDeviceAccessDialog",
-          "branch": "build/integration-4dec",
-          "commit": "c80cc97d4f3994e3fa9b56713092f359b4cec3a5",
-          "state": "differs"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DetailRow.svelte: e59 [example] expected: text \"openai.com - Sign in\" visible to a person; seen: not in the page (DOM text: \"Account | Personal account\") | e56 [look] expected: the icon (e56) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M2.5 8h11M8 2.5c2 2.2 2 8.8 0 11M8 2.5c-2 2.2-2 8.8 0 11\"/></svg>; seen: no icon: the part draws 0 icons where the design draws 1 | shared-5.png [picture] expected: the part 270x20 px, the size the design crop draws it (each side within 2px or 4%); seen: 270x17 px | shared-5.png [picture] expected: the content (text and icons) 162x15 px at 1,3 from its top left corner, as in the design crop; seen: 268x11 px at 1,3 from its top left corner | shared-5.png [picture] expected: text and icons as heavy as in the design crop: 488.3 pixels of full contrast against the background (within 15%); seen: 376 pixels: 23% lighter (thinner, smaller or paler) | shared-5.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 63% without one, mostly within 158x14 px at 4,4 of the part: another shape, size, weight, colour or place",
-            "cause": "differs",
-            "minutes": 2.561093023483333
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-bzf357n3t9-detail-row for hub.component.shared-primitives-detail-row at 9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.12705526536666634
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: Task CLI timed out.",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "infra",
-            "minutes": 21.836668973450003
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 42.5517535771
-          }
-        ],
-        "action": "edit",
-        "extended": "PrivateBrowsersPage",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/DetailRow.svelte: e59 [example] expected: text \"openai.com - Sign in\" visible to a person; seen: not in the page (DOM text: \"Account | Personal account\") | e56 [look] expected: the icon (e56) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M2.5 8h11M8 2.5c2 2.2 2 8.8 0 11M8 2.5c-2 2.2-2 8.8 0 11\"/></svg>; seen: no icon: the part draws 0 icons where the design draws 1 | shared-5.png [picture] expected: the part 270x20 px, the size the design crop draws it (each side within 2px or 4%); seen: 270x17 px | shared-5.png [picture] expected: the content (text and icons) 162x15 px at 1,3 from its top left corner, as in the design crop; seen: 268x11 px at 1,3 from its top left corner | shared-5.png [picture] expected: text and icons as heavy as in the design crop: 488.3 pixels of full contrast against the background (within 15%); seen: 376 pixels: 23% lighter (thinner, smaller or paler) | shared-5.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 63% without one, mostly within 158x14 px at 4,4 of the part: another shape, size, weight, colour or place",
-        "module": "hub.component.shared-primitives-detail-row",
-        "registered": "9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/detail-row.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/detail-row.private-browsers-page.test.ts"
-          ]
-        },
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "reuse",
-          "action": "variant-request",
-          "why": "the differing shared component could not be extended additively",
-          "freeUsed": true,
-          "rows": 4
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/bzf357n3t9/shared-5",
-          "rows": 4
-        }
-      },
-      {
-        "name": "CardFrame",
-        "kind": "component",
-        "component": "CardFrame",
-        "description": "Card surface that frames one running browser session entry.",
-        "image": "shared-6.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
-        "test": "packages/hub/test/components/shared-primitives/card-frame.private-browsers-page.test.ts",
-        "task": "build-bzf357n3t9-card-frame",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "CardFrame",
-          "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
-          "owner": "vsg883",
-          "branch": "build/integration-4dec",
-          "commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c",
-          "state": "reuse",
-          "published": true
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/CardFrame.svelte: e54 [style] expected: padding 16px 20px 16px 20px, as the design draws this part (e54); seen: padding 14px 16px 14px 16px | Reused as it is from the shared component list, so judged on its own rows only: the style of e54 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (Running browsers, PrivateBrowsersPage): 9 content rows (e59 text \"openai.com - Sign in\", e64 text \"daniel-primary-mbp\", e66 text \"Task\", e67 text \"Rotate OpenAI key\", e69 text \"live\", e72 text \"Started\", e73 text \"23:41\", e74 text \"Open viewer\", and 1 more), the size that follows from them (1148x73 in the design) and the picture against shared-6.png.",
-            "cause": "differs",
-            "minutes": 0.08408287525000051
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-bzf357n3t9-card-frame for hub.component.shared-primitives-card-frame at 9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.14252468051666511
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker committed 2ffaac141baf8add2d86680c478c77875fb4856e",
-            "costUsd": 0.3266656099999999,
-            "turns": 1,
-            "result": "pass",
-            "minutes": 23.7020874985
-          },
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "detail": "judge 8bf154887e802d6a7befa6d866458a2b231de40e1900c9f66be49e8d12db843c: 0 rows seen",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 2.5586666694531837e-7
-          }
-        ],
-        "action": "edit",
-        "extended": "PrivateBrowsersPage",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/CardFrame.svelte: e54 [style] expected: padding 16px 20px 16px 20px, as the design draws this part (e54); seen: padding 14px 16px 14px 16px | Reused as it is from the shared component list, so judged on its own rows only: the style of e54 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (Running browsers, PrivateBrowsersPage): 9 content rows (e59 text \"openai.com - Sign in\", e64 text \"daniel-primary-mbp\", e66 text \"Task\", e67 text \"Rotate OpenAI key\", e69 text \"live\", e72 text \"Started\", e73 text \"23:41\", e74 text \"Open viewer\", and 1 more), the size that follows from them (1148x73 in the design) and the picture against shared-6.png.",
-        "module": "hub.component.shared-primitives-card-frame",
-        "registered": "9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/card-frame.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/card-frame.private-browsers-page.test.ts"
-          ],
-          "results": [
-            {
-              "file": "packages/hub/test/components/shared-primitives/card-frame.test.ts",
-              "group": "existing",
-              "result": "pass"
-            },
-            {
-              "file": "packages/hub/test/components/shared-primitives/card-frame.private-browsers-page.test.ts",
-              "group": "added",
-              "result": "pass"
-            }
-          ]
-        },
-        "checkpoint": "2ffaac141baf8add2d86680c478c77875fb4856e",
-        "landed": "93217a72ced36f157d552199e67b623c0718c05e"
-      },
-      {
-        "name": "SessionCard",
-        "kind": "component",
-        "component": "SessionCard",
-        "description": "Full-width card row for one running browser session, showing the site and device, the task, a live status badge, the start time, and an Open viewer button.",
-        "image": "shared-1.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/SessionCard.svelte",
-        "test": "packages/hub/test/components/shared-primitives/session-card.test.ts",
-        "task": "build-bzf357n3t9-session-card",
-        "uses": [
-          "LabelValuePair",
-          "StatusBadge",
-          "LabeledIconButton",
-          "DetailRow",
-          "CardFrame"
-        ],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "SessionCard",
-          "target": "packages/hub/src/components/shared-primitives/SessionCard.svelte",
-          "owner": "vsg883",
-          "branch": "build/vsg883-r2772",
-          "commit": "7e64b97514f873d3f62d413af854177ebaf378da",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "Running browsers",
-        "kind": "section",
-        "component": "PrivateBrowsersRunningBrowsers",
-        "description": "Page section listing the private browser sessions that are currently running, shown as three session rows. Each row shows the session's site or title, the host Mac name, the task label, a live status badge, the start time, and an Open viewer button. The page title is part of the page header and is not included here.",
-        "image": "main-0.png",
-        "target": "packages/hub/src/components/planning-collaboration/PrivateBrowsersRunningBrowsers.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/private-browsers-running-browsers.test.ts",
-        "task": "build-bzf357n3t9-private-browsers-running-browsers",
-        "uses": [
-          "SessionCard"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-private-browsers-running-browsers",
-        "registered": "026e89aff1b0c7ef5b19bbf0defbfdf0412e9710",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "PrivateBrowsersPage",
-        "kind": "page",
-        "component": "PrivateBrowsersPage",
-        "description": "The complete approved page.",
-        "image": "artboard-0.png",
-        "target": "packages/hub/src/routes/(execution-runtimes)/private-browsers/+page.svelte",
-        "test": "packages/hub/test/routes/private-browsers-page.test.ts",
-        "task": "build-bzf357n3t9-private-browsers-page",
-        "uses": [
-          "Sidebar",
-          "Phone tab bar",
-          "Running browsers"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.page.execution-runtimes-private-browsers",
-        "registered": "026e89aff1b0c7ef5b19bbf0defbfdf0412e9710",
-        "scaffold": "atomic"
-      }
-    ],
-    "concurrency": 12,
-    "reserveUsd": 0.25,
-    "featureAdded": true,
-    "judge": {
-      "rows": "output/build-plans/PrivateBrowsersPage/run-nc5NKL/part-rows.json",
-      "hash": "8bf154887e802d6a7befa6d866458a2b231de40e1900c9f66be49e8d12db843c",
-      "out": "/home/harness/.local/state/harness/build-a4wjkh-PrivateBrowsersPage/.cache/harness/part-tester/PrivateBrowsersPage/run-nc5NKL"
-    },
-    "reuse": {
-      "file": "output/build-plans/PrivateBrowsersPage/run-nc5NKL/reuse.md",
-      "units": [
-        {
-          "name": "Card",
-          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
-          "kit": true,
-          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
-          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
-        },
-        {
-          "name": "Pill",
-          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
-          "kit": true,
-          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
-          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
-        },
-        {
-          "name": "Notice",
-          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
-          "kit": true,
-          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
-          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
-        },
-        {
-          "name": "EmptyState",
-          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
-          "kit": true,
-          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
-          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
-        },
-        {
-          "name": "DataTable",
-          "import": "$shared/shared-primitives/DataTable.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
-          "kit": true,
-          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
-          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
-        },
-        {
-          "name": "DetailList",
-          "import": "$shared/shared-primitives/DetailList.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
-          "kit": true,
-          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
-          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
-        },
-        {
-          "name": "CodeLine",
-          "import": "$shared/shared-primitives/CodeLine.svelte",
-          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
-          "kit": true,
-          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
-          "props": "{ text, mode = 'clip', action, className = '' }"
-        },
-        {
-          "name": "Select",
-          "import": "$shared/Select.svelte",
-          "source": "packages/reports/src/components/Select.svelte",
-          "kit": true,
-          "purpose": "Provides a labeled native selection control with shared report styling.",
-          "props": "{ value = $bindable(''), ...props }"
-        },
-        {
-          "name": "SegmentedChoice",
-          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
-          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
-          "kit": true,
-          "purpose": "Offers a labeled group of string-valued choices.",
-          "props": "{ value = $bindable(''), options, label }"
-        },
-        {
-          "name": "Status",
-          "import": "$shared/shared-primitives/status/Status.svelte",
-          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
-          "kit": true,
-          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
-          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
-        },
-        {
-          "name": "ComparePanes",
-          "import": "$shared/shared-primitives/ComparePanes.svelte",
-          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
-          "kit": true,
-          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
-          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
-        },
-        {
-          "name": "Modal",
-          "import": "$shared/Modal.svelte",
-          "source": "packages/reports/src/components/Modal.svelte",
-          "kit": true,
-          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "BrandMark",
-          "import": "$shared/BrandMark.svelte",
-          "source": "packages/reports/src/components/BrandMark.svelte",
-          "kit": true,
-          "purpose": "Draws the modular Harness H using the surrounding text color.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "AddDesignButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
-          "kit": false,
-          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
-          "props": "{ label, onclick, disabled = false }"
-        },
-        {
-          "name": "AnswerTextarea",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
-          "kit": false,
-          "purpose": "Owns the AnswerTextarea Svelte component.",
-          "props": "{ placeholder, label }"
-        },
-        {
-          "name": "AreaOptionButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
-          "kit": false,
-          "purpose": "Owns the AreaOptionButton Svelte component.",
-          "props": "{ label, onclick }"
-        },
-        {
-          "name": "BrokerStatusBadge",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusBadge Svelte component.",
-          "props": "{ text }"
-        },
-        {
-          "name": "BrokerStatusList",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusList Svelte component.",
-          "props": "{ rows }"
-        },
-        {
-          "name": "BrokerStatusRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusRow Svelte component.",
-          "props": "{ name, status }"
-        },
-        {
-          "name": "CanvasListRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
-          "kit": false,
-          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
-          "props": "{ item, onSelect }"
-        },
-        {
-          "name": "CloseIconButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
-          "kit": false,
-          "purpose": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
-          "props": "{ label, variant = 'outlined', onclick }"
-        }
-      ]
-    },
-    "sheet": {
-      "path": "/home/harness/.local/state/harness/build-a4wjkh-PrivateBrowsersPage/.cache/harness/part-tester/PrivateBrowsersPage/run-nc5NKL/sheet.png"
-    }
   }
 }
