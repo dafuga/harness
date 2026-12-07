@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Computer health\",\"description\":\"Health summary for the computer. Shows a status line ('High CPU · Low free memory'), a line of current CPU and RAM readings against their targets ('CPU 84% / 75% · RAM 89% / 80% target'), and a recommendation with an icon ('Pause heavy builds until memory drops below 80%.').\",\"contains\":[\"div: High CPU · Low free memory\",\"div: CPU 84% / 75% · RAM 89% / 80% target\",\"svg\",\"span: Pause heavy builds until memory drops below 80%.\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Resource usage\",\"description\":\"Current resource readings in three rows, each with a label and a value: RAM ('4.2 GB free of 32 GB'), CPU · 1 minute ('6.4 load / 8 cores · 2 estimated free cores'), and Startup disk ('48 GB free').\",\"contains\":[\"span: RAM\",\"span: 4.2 GB free of 32 GB\",\"span: CPU · 1 minute\",\"span: 6.4 load / 8 cores · 2 estimated free cores\",\"span: Startup disk\",\"span: 48 GB free\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Running sessions\",\"description\":\"Heading 'Running sessions' followed by a session entry that links to 'Review hub layout' with its source shown as 'From Chief of Staff', then a note reading '2 without listed details'.\",\"contains\":[\"h2: Running sessions\",\"a: Review hub layout\",\"span: From Chief of Staff\",\"div: 2 without listed details\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"CardFrame\",\"description\":\"Card surface that frames each stacked dialog section with matching width and inner padding.\",\"contains\":[\"div: High CPU · Low free memory\",\"div: CPU 84% / 75% · RAM 89% / 80% target\",\"svg\",\"span: Pause heavy builds until memory drops below 80%.\"],\"holdsWhole\":[\"div\"]},{\"name\":\"LabelValuePair\",\"description\":\"Row with a label on the left and its value on the right, repeated for RAM, CPU load, and startup disk readings.\",\"contains\":[\"span: RAM\",\"span: 4.2 GB free of 32 GB\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "5539b648da322cf0f7b220f1bfc13d25cf9dc8cd427ad26eaeea956977b45c05",
+      "5f77bab49319505a838306cb106019007de75a16d8ac89e845f94ae9520e885b",
+      "dd1481360eb7f8c2ec60c5732a783e859666e946de0fc46cb686c64cfab717cb",
+      "5539b648da322cf0f7b220f1bfc13d25cf9dc8cd427ad26eaeea956977b45c05",
+      "e4f40f9fb4843f34589667279909945c99e65694a0812f306b73e9b98821c4ee"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.007560900000000001,
+    "minutes": 1.002760973616666,
+    "queuedMinutes": 0.00004663471666669162,
+    "usage": {
+      "input_tokens": 3379,
+      "output_tokens": 14446,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Computer health",
+        "problem": "none",
+        "reason": "Whole card is visible: the 'High CPU · Low free memory' status line, the CPU/RAM readings line, and the warning-icon recommendation, with card edges on all sides. No neighbouring parts appear."
+      },
+      {
+        "name": "Resource usage",
+        "problem": "none",
+        "reason": "Complete card with all three label/value rows (RAM, CPU · 1 minute, Startup disk) and their values, including the top and bottom card edges."
+      },
+      {
+        "name": "Running sessions",
+        "problem": "none",
+        "reason": "The 'Running sessions' heading, the 'Review hub layout' entry with its 'From Chief of Staff' chip, and the '2 without listed details' note all appear inside the full card."
+      },
+      {
+        "name": "CardFrame",
+        "problem": "none",
+        "reason": "Whole card surface with even inner padding on all sides. The High CPU section inside it is the frame's own content, and no other part is shown beside it."
+      },
+      {
+        "name": "LabelValuePair",
+        "problem": "none",
+        "reason": "One intact row with 'RAM' on the left and '4.2 GB free of 32 GB' on the right, with margin on both sides. No neighbouring rows or labels appear."
+      }
+    ]
+  },
+  "validation": "passed"
+}

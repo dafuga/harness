@@ -1,0 +1,43 @@
+{
+  "components": [
+    {
+      "name": "CardFrame",
+      "description": "Card surface that frames each stacked dialog section with matching width and inner padding.",
+      "usedBy": [
+        "Computer health",
+        "Resource usage",
+        "Running sessions"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "LabelValuePair",
+      "description": "Row with a label on the left and its value on the right, repeated for RAM, CPU load, and startup disk readings.",
+      "usedBy": [
+        "Resource usage"
+      ],
+      "decision": "reuse",
+      "library": "LabelValuePair"
+    },
+    {
+      "name": "SessionCard",
+      "description": "Repeated running session row with a linked session title and an origin line such as From Chief of Staff.",
+      "usedBy": [
+        "Running sessions"
+      ],
+      "decision": "reuse",
+      "library": "SessionCard"
+    },
+    {
+      "name": "SectionHeading",
+      "description": "Section title heading for the Running sessions card.",
+      "usedBy": [
+        "Running sessions"
+      ],
+      "decision": "reuse",
+      "library": "SectionHeading"
+    }
+  ],
+  "notes": []
+}

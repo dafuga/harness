@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"Computer detail data source\",\"description\":\"Supplies the selected computer's name and its current readings: CPU utilization against its threshold, one-minute load against core count, RAM utilization against its target, free and total memory, and free space on the startup disk.\",\"usedBy\":[\"HubComputerDetailDialog\",\"Health summary section\",\"Resource breakdown section\"]},{\"name\":\"Computer health evaluator\",\"description\":\"Derives the computer's health flags (high CPU and low free memory) from its readings and thresholds, the memory advice to pause heavy builds until memory drops below the RAM target, and the estimated number of free CPU cores from one-minute load and core count.\",\"usedBy\":[\"Health summary section\",\"Resource breakdown section\"]},{\"name\":\"Resource value formatter\",\"description\":\"Formats readings into consistent display values: utilization percentages shown with their threshold or target, memory and disk amounts in gigabytes with totals, and load shown against core count.\",\"usedBy\":[\"Health summary section\",\"Resource breakdown section\"]}]\nExisting repo modules:\n- packages/hub/src/components/shared-primitives/DialogFrame.dimensions.ts: Provides DialogFrame's fixed box sizes per variant, its header variant lookup, which heade\n- packages/hub/src/components/shared-primitives/DialogFrame.examples.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubComputerDetailDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and \n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubComputerDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/routes/downloads/[asset]/+server.ts: Stream the single vetted Mac archive at /downloads/Harness-mac-arm64.zip from a dedicated \n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAccountMenuDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubPlanDetailDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubTaskDetailPage.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAgentsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubBrowserViewerDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubInviteDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0020192,
+    "minutes": 0.24064369166666658,
+    "queuedMinutes": 0.00006209999999991851,
+    "usage": {
+      "input_tokens": 2692,
+      "output_tokens": 3500,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Computer detail data source",
+        "description": "Supplies the selected computer's name and its current readings: CPU utilization against its threshold, one-minute load against core count, RAM utilization against its target, free and total memory, and free space on the startup disk.",
+        "usedBy": [
+          "HubComputerDetailDialog",
+          "Health summary section",
+          "Resource breakdown section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Computer health evaluator",
+        "description": "Derives the computer's health flags (high CPU and low free memory) from its readings and thresholds, the memory advice to pause heavy builds until memory drops below the RAM target, and the estimated number of free CPU cores from one-minute load and core count.",
+        "usedBy": [
+          "Health summary section",
+          "Resource breakdown section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Resource value formatter",
+        "description": "Formats readings into consistent display values: utilization percentages shown with their threshold or target, memory and disk amounts in gigabytes with totals, and load shown against core count.",
+        "usedBy": [
+          "Health summary section",
+          "Resource breakdown section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}
