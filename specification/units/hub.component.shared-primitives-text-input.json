@@ -13,7 +13,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/TextInput.svelte"],
-		"symbols": ["TextInput", "example"]
+		"symbols": ["TextInput", "example", "examples"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -38,6 +38,18 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Marks the input as required in its form; off when omitted."
+			},
+			{
+				"name": "TextInput.label",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "TextInput.variant",
+				"type": "'vault-approval'",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
