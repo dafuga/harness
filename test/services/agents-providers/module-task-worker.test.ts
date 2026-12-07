@@ -2,6 +2,7 @@ import { test } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { ModuleTaskWorkerService } from '../../../src/services/agents-providers/ModuleTaskWorkerService';
 import { ModuleTaskService } from '../../../src/services/agents-providers/ModuleTaskService';
+import type { TaskRunInput } from '../../../src/repositories/agents-providers/ModuleTaskRepository.types';
 import { moduleTaskFixture } from '../../support/moduleTaskFixture';
 import { readFile, realpath, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -59,6 +60,43 @@ test('module filters and assignment claims select once, then preserve changes fo
 		);
 		expect(outcomes.map((x) => x.status).sort()).toEqual(['idle', 'review']);
 		expect((await service.show(input.id)).task.result?.changedFiles).toEqual(['src/orders.ts']);
+	} finally {
+		await f.dispose();
+	}
+});
+test('a run given a coder repairs the failed run of the same task as that coder', async () => {
+	const f = await moduleTaskFixture();
+	try {
+		const service = new ModuleTaskService(f.root);
+		await service.feature({ id: 'checkout', goal: 'Reliable checkout', tldr: 'Build orders.' });
+		// No run passes the task's check, as a part's first rounds fail its tester.
+		const check = { argv: [process.execPath, '-e', 'process.exit(1)'] };
+		const own = { model: 'claude-haiku-5-5', intelligence: 'max', check };
+		await service.add(JSON.parse(await readFile(await f.input(own), 'utf8')));
+		const ran: string[] = [];
+		const runner = {
+			run: async ({ provider, model, intelligence, cwd }: TaskRunInput) => {
+				const found = (await readFile(join(cwd, 'src/orders.ts'), 'utf8')).trim();
+				ran.push(`${model} ${intelligence} found ${found}`);
+				await writeFile(join(cwd, 'src/orders.ts'), `export const orders = ${ran.length + 1};`);
+				return { provider, model, intelligence, text: 'Implemented', reportedModel: null };
+			}
+		};
+		const rounds = { allowTaskChecks: true, checkRounds: 1 };
+		const coder = { model: 'claude-sonnet-5-5', intelligence: 'high' as const };
+		await new ModuleTaskWorkerService(f.root, runner, undefined, rounds).once('owner');
+		await service.retry('orders-validation', { keepWork: true });
+		await new ModuleTaskWorkerService(f.root, runner, undefined, { ...rounds, coder }).once(
+			'owner'
+		);
+		expect(ran).toEqual([
+			'claude-haiku-5-5 max found export const orders = 1;',
+			'claude-sonnet-5-5 high found export const orders = 2;'
+		]);
+		// Each attempt names who wrote it; the queued task is not rewritten.
+		const { task } = await service.show('orders-validation');
+		const models = [task.model, task.attempts.at(-1)?.model, task.result?.model];
+		expect(models).toEqual(['claude-haiku-5-5', 'claude-haiku-5-5', 'claude-sonnet-5-5']);
 	} finally {
 		await f.dispose();
 	}

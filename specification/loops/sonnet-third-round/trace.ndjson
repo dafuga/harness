@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-07T19:29:31.001Z","name":"sonnet-third-round","goal":"Round 3 of a part is written by claude-sonnet-5-5 after the default coder failed it twice on real tester rows (#1371)","template":"bug-fix","templateLineage":["bug-fix"]}
