@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-07T16:30:42.746Z","name":"part-last-verdict","goal":"The next round of a part reads the rows its last round failed and the picture of what it built (#1350)","template":"bug-fix","templateLineage":["bug-fix"]}

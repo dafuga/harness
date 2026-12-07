@@ -187,6 +187,7 @@ describe('what the judge tells the worker and the receipt', () => {
 			"Design crop: output/build-plans/HubListsPage/run-test/shared-1.png\nThis path is relative to your task's working folder, where the file is committed"
 		);
 		expect(brief).toContain('never search the disk outside it');
+		expect(brief).toContain(`${judge.out}/shared-1.last.md`);
 		expect(task('-hub-lists-page').instructions).toContain('a page without props needs none');
 	});
 
