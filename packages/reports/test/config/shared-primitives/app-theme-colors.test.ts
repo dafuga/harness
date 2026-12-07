@@ -94,7 +94,7 @@ const text = [
 	'info'
 ];
 /* Text in an accent color: of a status chip, a soft button, a list link, an ask heading. */
-const inks = ['primary-ink', 'error-ink', 'warning-ink', 'success-ink', 'info-ink'];
+const inks = ['primary-ink', 'error-ink', 'warning-ink', 'warning-text', 'success-ink', 'info-ink'];
 test.each(Object.entries(themes))(
 	'%s theme text and accents read on pages, cards and raised layers',
 	(name, theme) => {
@@ -153,7 +153,9 @@ const filled = [
 	['text', 'option'],
 	['text-muted', 'option'],
 	['text', 'ask'],
-	['ask-head', 'ask']
+	['ask-head', 'ask'],
+	['primary', 'warning-surface'],
+	['text', 'warning-surface']
 ];
 /* Solid or eight digit in light. The dark ones are mixes, read on whatever lies under them. */
 const lightFills = [
