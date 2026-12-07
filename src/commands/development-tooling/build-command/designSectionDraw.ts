@@ -14,6 +14,7 @@ import { checkArtboard } from './designReferenceArtboards';
 import { renderedCheck } from './designReferenceRender';
 import { adaptSharedCssForSize } from './designSectionCss';
 import { outlinePrompt, sectionPrompt } from './designSectionPrompts';
+import { scopedSectionFeedback, syncedDesktopFeedback } from './designSectionMatch';
 import {
 	assembleSectionArtboard,
 	designSplitBudgets,
@@ -174,13 +175,20 @@ async function drawInitialSections(
 			? matchFailingSectionIds(existingResults, feedback)
 			: outline.sections.map((s) => s.id)
 	);
+	const desktopDoc =
+		ask.fix && ask.layout !== 'desktop'
+			? extractDesignSections(extractEmbeddedHtml(ask.brief).html ?? '')
+			: undefined;
 	const byId = new Map((existingResults ?? []).map((r) => [r.id, r]));
 	return runDesignWave(tools.session, outline.sections, async (section, index) => {
 		const kept = byId.get(section.id);
-		const plan = keptSectionFeedback(kept, redrawIds, feedback);
+		const own = existingResults
+			? scopedSectionFeedback(section.id, existingResults, feedback)
+			: feedback;
+		const plan = keptSectionFeedback(kept, redrawIds, own);
 		if (plan.reuse) return kept!;
-		const target = { outline, section, index };
-		return drawOneSection(ask, tools, target, { ...ctx, feedback: plan.feedback });
+		const fb = syncedDesktopFeedback(plan.feedback, desktopDoc?.sections, section.id, index);
+		return drawOneSection(ask, tools, { outline, section, index }, { ...ctx, feedback: fb });
 	});
 }
 

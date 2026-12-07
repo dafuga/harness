@@ -195,15 +195,27 @@ function contentRuleProblems(board: BoardSnapshot): DesignProblem[] {
 				`${board.artboard} draws a forbidden QR code pairing flow instead of Google sign-in + number-match / Face ID approval.`
 			)
 		);
-	if (/\bdana(?:\.|_)[a-z]+\b|\bd\.fugere\b|\bdfugere\b|\b(?:dan|daniel)\s+fugere\b/i.test(board.bodyText))
-		problems.push(issue(board.artboard, `${board.artboard} uses personal names or handles instead of neutral sample data.`));
+	const personal =
+		/\bdana(?:\.|_)[a-z]+\b|\bd\.fugere\b|\bdfugere\b|\b(?:dan|daniel)\s+fugere\b/i.exec(
+			board.bodyText
+		);
+	if (personal)
+		problems.push(
+			issue(
+				board.artboard,
+				`${board.artboard} uses personal names or handles ("${personal[0]}") instead of neutral sample data.`
+			)
+		);
 	const overdue =
 		/\boverdue(?:\s+by)?\s+\d+\s*(?:s|sec(?:ond)?s?|m|min(?:ute)?s?|h|hr(?:s)?|hour(?:s)?|d|day(?:s)?|w|wk(?:s)?|week(?:s)?)\b|\b\d+\s*(?:s|sec(?:ond)?s?|m|min(?:ute)?s?|h|hr(?:s)?|hour(?:s)?|d|day(?:s)?|w|wk(?:s)?|week(?:s)?)\s+overdue\b/i.exec(
 			board.bodyText
 		);
 	if (overdue)
 		problems.push(
-			issue(board.artboard, `${board.artboard} uses overdue duration copy ("${overdue[0]}"); use "Due now" instead of "overdue Nh" (design-patterns rule 5).`)
+			issue(
+				board.artboard,
+				`${board.artboard} uses overdue duration copy ("${overdue[0]}"); use "Due now" instead of "overdue Nh" (design-patterns rule 5).`
+			)
 		);
 	return problems;
 }

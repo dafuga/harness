@@ -3,7 +3,8 @@ import type { SectionDrawResult } from './designSectionSplit.types';
 
 const embeddedHtmlMarkers = ['<!doctype', '<style', '<!-- harness-section:start:'];
 const unattributableDefectRe = /\b(?:is\s+missing|omits)\b/i;
-const forbiddenTagDefectRe = /\b(?:uses\s+link,\s*frame,\s*object,\s*base\s+or\s+form|has\s+a\s+script)\b/i;
+const forbiddenTagDefectRe =
+	/\b(?:uses\s+link,\s*frame,\s*object,\s*base\s+or\s+form|has\s+a\s+script)\b/i;
 const forbiddenSectionTagRe = /<(script|link|iframe|frame|object|embed|base|form)\b/gi;
 
 const forbiddenTagHints: Record<string, string> = {
@@ -69,10 +70,16 @@ function splitDefects(failure: string): string[] {
 
 function defectTokens(defect: string): string[] {
 	const doubleQuoted = [...defect.matchAll(/"([^"\n]{3,80})"/g)].map((m) => m[1]);
-	const singleQuoted = [...defect.matchAll(/(?:^|[^\w])'([^'\n]{3,80})'(?=$|[^\w])/g)].map((m) => m[1]);
+	const singleQuoted = [...defect.matchAll(/(?:^|[^\w])'([^'\n]{3,80})'(?=$|[^\w])/g)].map(
+		(m) => m[1]
+	);
 	const backticked = [...defect.matchAll(/`([^`\n]{3,80})`/g)].map((m) => m[1]);
 	const vars = [...defect.matchAll(/--[a-z0-9-]+/gi)].map((m) => m[0]);
-	return [...new Set([...doubleQuoted, ...singleQuoted, ...backticked, ...vars].map((t) => t.toLowerCase()))];
+	return [
+		...new Set(
+			[...doubleQuoted, ...singleQuoted, ...backticked, ...vars].map((t) => t.toLowerCase())
+		)
+	];
 }
 
 function attributeDefect(
@@ -80,7 +87,9 @@ function attributeDefect(
 	defect: string
 ): string[] | undefined {
 	if (forbiddenTagDefectRe.test(defect)) {
-		const hits = indexed.filter((s) => findForbiddenSectionTags(s.html).length > 0).map((s) => s.id);
+		const hits = indexed
+			.filter((s) => findForbiddenSectionTags(s.html).length > 0)
+			.map((s) => s.id);
 		return hits.length ? hits : undefined;
 	}
 	if (unattributableDefectRe.test(defect)) return undefined;
@@ -114,4 +123,42 @@ export function matchFailingSectionIds(sections: SectionDrawResult[], failure: s
 		for (const id of hits) matched.add(id);
 	}
 	return allIds.filter((id) => matched.has(id));
+}
+
+/** Filters multi-bullet fix feedback to only bullets relevant to `sectionId` so sibling sections do not duplicate controls. */
+export function scopedSectionFeedback(
+	sectionId: string,
+	sections: SectionDrawResult[],
+	failure?: string
+): string | undefined {
+	if (!failure || !sections.length) return failure;
+	const defects = splitDefects(failure);
+	if (defects.length <= 1) return failure;
+	const indexed = sections.map((s) => ({
+		id: s.id,
+		html: s.html,
+		raw: `${s.id} ${s.css} ${s.html}`.toLowerCase(),
+		plain: normalizeText(s.html)
+	}));
+	const relevant = defects.filter((defect) => {
+		const hits = attributeDefect(indexed, defect);
+		return !hits || hits.includes(sectionId);
+	});
+	return relevant.length ? relevant.map((d) => `- ${d}`).join('\n') : failure;
+}
+
+/** Appends matching Desktop section HTML during Tablet/Phone fix rounds to keep list items in sync. */
+export function syncedDesktopFeedback(
+	feedback: string | undefined,
+	desktopSections: Array<{ id: string; sourceHtml?: string }> | undefined,
+	sectionId: string,
+	index: number
+): string | undefined {
+	if (!feedback || !desktopSections?.length) return feedback;
+	const deskHtml =
+		desktopSections.find((s) => s.id === sectionId)?.sourceHtml ??
+		desktopSections[index]?.sourceHtml;
+	return deskHtml
+		? `${feedback}\nMatch the exact item titles and order of the current Desktop section:\n${deskHtml.slice(0, 1400)}`
+		: feedback;
 }

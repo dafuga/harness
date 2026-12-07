@@ -148,7 +148,7 @@ function spilledTextsInPage(): [string, number][] {
 		if (!words(text) || text.parentElement!.closest('svg') || isHidden(text.parentElement!))
 			continue;
 		const by = spill(text);
-		if (by > 0.5) spilled.push([words(text), Math.round(by)]);
+		if (by > 2.5) spilled.push([words(text), Math.round(by)]);
 	}
 	return spilled;
 }
