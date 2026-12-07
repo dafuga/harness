@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "script.merge-passing-parts-check-receipt-gate",
+	"uid": "u_adop5sbxsr",
 	"kind": "script",
 	"title": "checkReceiptGate",
 	"responsibility": "Owns the checkReceiptGate build or maintenance script.",

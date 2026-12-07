@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "script.merge-passing-parts-merge-part-pr",
+	"uid": "u_lj37qwbibc",
 	"kind": "script",
 	"title": "mergePartPr",
 	"responsibility": "Owns the mergePartPr build or maintenance script.",

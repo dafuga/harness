@@ -1,3 +1,5 @@
+// @harness-uid u_lj37qwbibc
+// @harness-uid u_mp915merge
 import { checkReceiptGate } from './checkReceiptGate';
 import { pickMergeMode, verifyFocusedReceipt } from './checkMergeStrategy';
 import type {
@@ -79,7 +81,11 @@ async function verifyAndMerge(ctx: {
 			reason: verified.reason ?? 'Invalid check receipt.'
 		});
 	}
-	const rules = await deps.runRulesCheck(rebased.changedFiles ?? [], partTests);
+	const rules = await deps.runRulesCheck({
+		head,
+		changedFiles: rebased.changedFiles ?? [],
+		partTests
+	});
 	if (!rules.ok) {
 		return refuse(deps, {
 			pr,

@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "script.merge-passing-parts",
+	"uid": "u_g7wjmluofx",
 	"kind": "script",
 	"title": "merge-passing-parts",
 	"responsibility": "Owns the merge-passing-parts build or maintenance script.",

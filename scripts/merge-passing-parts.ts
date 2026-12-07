@@ -1,3 +1,5 @@
+// @harness-uid u_g7wjmluofx
+// @harness-uid u_mp915merge
 import { parseArgs } from 'node:util';
 import { ExpectedCliError } from '../src/core/errors';
 import { createLiveMergeDeps } from './merge-passing-parts/liveMergeDeps';

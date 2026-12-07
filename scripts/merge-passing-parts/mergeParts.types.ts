@@ -1,3 +1,5 @@
+// @harness-uid u_bmltm5gmdz
+// @harness-uid u_mp915merge
 export type MergeMode = 'squash' | 'merge';
 
 export type MergeGateName = 'pr' | 'receipt' | 'rebase' | 'focused-tests' | 'rules';
@@ -56,6 +58,12 @@ export interface ReceiptGateVerdict {
 	partTests: string[];
 }
 
+export interface RulesCheckInput {
+	head: string;
+	changedFiles: string[];
+	partTests: string[];
+}
+
 export interface MergePartsDeps {
 	readPr(pr: number): Promise<PullRequestInfo>;
 	readJudgingHost(): Promise<string>;
@@ -63,7 +71,7 @@ export interface MergePartsDeps {
 	hasRegressionLoopNotes(pr: PullRequestInfo, target: string): Promise<boolean>;
 	rebaseOntoTarget(pr: PullRequestInfo, target: string, dryRun?: boolean): Promise<RebaseResult>;
 	runFocusedChecks(item: string, head: string): Promise<GateCheckResult>;
-	runRulesCheck(changedFiles: string[], partTests: string[]): Promise<GateCheckResult>;
+	runRulesCheck(input: RulesCheckInput): Promise<GateCheckResult>;
 	mergePr(pr: number, mode: MergeMode, head: string): Promise<void>;
 	openFailureItem(input: FailureItemInput): Promise<string>;
 }

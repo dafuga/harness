@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "script.merge-passing-parts-check-merge-strategy",
+	"uid": "u_l3l6g4i566",
 	"kind": "script",
 	"title": "checkMergeStrategy",
 	"responsibility": "Owns the checkMergeStrategy build or maintenance script.",

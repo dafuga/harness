@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "script.merge-passing-parts-merge-parts-types",
+	"uid": "u_bmltm5gmdz",
 	"kind": "script",
 	"title": "mergeParts",
 	"responsibility": "Owns the mergeParts build or maintenance script.",
@@ -17,6 +18,7 @@
 			"FailureItemInput",
 			"ReceiptPartRow",
 			"ReceiptGateVerdict",
+			"RulesCheckInput",
 			"MergePartsDeps",
 			"MergePartsOptions",
 			"MergePartsOutcome"

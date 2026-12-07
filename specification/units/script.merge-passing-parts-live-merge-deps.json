@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "script.merge-passing-parts-live-merge-deps",
+	"uid": "u_zldj3pxkzj",
 	"kind": "script",
 	"title": "liveMergeDeps",
 	"responsibility": "Owns the liveMergeDeps build or maintenance script.",
@@ -57,6 +58,11 @@
 	"dependencies": [
 		{
 			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.merge-passing-parts-live-merge-git",
 			"via": "import",
 			"origin": "derived"
 		},
