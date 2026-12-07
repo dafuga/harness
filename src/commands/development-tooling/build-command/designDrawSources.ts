@@ -119,6 +119,7 @@ export async function drawSources(
 	const { root, options, rework } = ask;
 	const { paths, reworkHtml, fromApprovedRedraw } = await sourcePictures(ask, browser, run);
 	const feedback = rework?.feedback ?? options.feedback;
+	const isHub = usesHubShell(ask.name);
 	const brief = [
 		'The request: ' + (await asked(ask)),
 		...(feedback
@@ -129,9 +130,9 @@ export async function drawSources(
 			: []),
 		'Follow the project design rules:\n- ' + uiDesignGuide.rules.join('\n- '),
 		'Follow the Harness product and layout rules:\n- ' +
-			(await designProductRules(root)).join('\n- ')
+			(await designProductRules(root, { includeHubShell: isHub })).join('\n- ')
 	].join('\n\n');
-	const sharedShell = usesHubShell(ask.name) ? await loadSharedShell(root) : undefined;
+	const sharedShell = isHub ? await loadSharedShell(root) : undefined;
 	return {
 		brief,
 		pictures: await readReferences(root, paths),
