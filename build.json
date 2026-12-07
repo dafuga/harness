@@ -3968,6 +3968,13 @@
           "added": [
             "packages/hub/test/components/shared-primitives/page-header.vault-backup-dialog.test.ts"
           ]
+        },
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
         }
       },
       {
