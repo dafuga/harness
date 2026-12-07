@@ -38,6 +38,7 @@ export class ModuleTaskRunnerAdapter implements TaskRunner {
 			async (current) => {
 				// The pictures are read first: only those that go in the prompt change the command.
 				const sent = await claudeImageInput(current);
+				sent.onWaiting?.();
 				return this.execute(
 					completionCommand(this.command(sent), sent.provider, completion === true),
 					sent,

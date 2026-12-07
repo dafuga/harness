@@ -45,6 +45,8 @@ export function partLimit(
 	const reason = `stopped at the ${partLimitMinutes} min part limit`;
 	const stop = () => limit.abort(new DOMException(reason, 'TimeoutError'));
 	let admitted = false;
+	let remainingMs = limitMs;
+	let startedAt: number | undefined;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const noticeTimer = onQueuedNotice
 		? setTimeout(() => {
@@ -54,13 +56,24 @@ export function partLimit(
 	const start = () => {
 		admitted = true;
 		clearTimeout(noticeTimer);
-		if (!timer && !limit.signal.aborted) timer = setTimeout(stop, limitMs);
+		if (timer || limit.signal.aborted) return;
+		startedAt = Date.now();
+		timer = setTimeout(stop, Math.max(0, remainingMs));
+	};
+	const pause = () => {
+		if (!timer || startedAt === undefined) return;
+		clearTimeout(timer);
+		timer = undefined;
+		remainingMs = Math.max(0, remainingMs - (Date.now() - startedAt));
+		startedAt = undefined;
 	};
 	const clear = () => {
 		clearTimeout(noticeTimer);
 		clearTimeout(timer);
+		timer = undefined;
+		startedAt = undefined;
 	};
-	return { signal: limit.signal, reason, admitted: () => admitted, start, clear };
+	return { signal: limit.signal, reason, admitted: () => admitted, start, pause, clear };
 }
 
 /** Live effects: committed target units, the task queue and one foreground worker turn per call. */
@@ -95,6 +108,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 			const options = {
 				allowTaskChecks: true,
 				checkRounds,
+				onWaiting: limit.pause,
 				onAdmitted: limit.start,
 				waitTimeoutMs: planAdmissionWaitMs
 			};
