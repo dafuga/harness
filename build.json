@@ -4163,7 +4163,18 @@
             }
           ]
         },
-        "checkpoint": "6a3eaf02581dc6da896f58a4a46880b17f1e5dd4"
+        "checkpoint": "6a3eaf02581dc6da896f58a4a46880b17f1e5dd4",
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "reuse",
+          "action": "variant-request",
+          "why": "the differing shared component could not be extended additively",
+          "rows": 4
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/bx3hb4gw4q/shared-4",
+          "rows": 4
+        }
       },
       {
         "name": "Login card",
