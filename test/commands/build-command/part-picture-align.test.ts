@@ -1,11 +1,18 @@
+import { readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { judgePicture } from '../../../src/commands/development-tooling/build-command/part-tester/partPicture';
 import {
 	cutPicture,
 	likestPlace,
 	reachAround
 } from '../../../src/commands/development-tooling/build-command/part-tester/partPictureAlign';
+import { designDrift } from '../../../src/commands/development-tooling/build-command/part-tester/partPictureBoard';
+import { pngPixels } from '../../../src/commands/development-tooling/build-command/part-tester/pngPixels';
 import type { DesignBox as Box } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import type { Picture } from '../../../src/commands/development-tooling/build-command/part-tester/partPicture.types';
+import { withTempDir } from '../../support/temporary';
+import { browserHere, cardPicture, cardProof, hereViewport, plannedCard } from './partHereFixture';
 
 /** A grey picture with dark boxes drawn on it. */
 function drawn(width: number, height: number, boxes: Box[]): Picture {
@@ -83,5 +90,79 @@ describe('where a crop lies in the wider picture', () => {
 		const ms = performance.now() - start;
 		console.log(`likestPlace 680x720 crop in 728x768: ${ms.toFixed(1)} ms`);
 		expect(ms).toBeLessThan(1000);
+	});
+});
+
+/** The planned card as a computer whose text rows are taller draws it: `by` taller, centred. */
+const taller = (by: number): Box => ({
+	...plannedCard,
+	y: plannedCard.y - Math.ceil(by / 2),
+	height: plannedCard.height + by
+});
+/** The card built here as this computer draws it, judged against the planned card's crop. */
+const judged = (here: Box) =>
+	withTempDir('part-here-', async (folder) => {
+		const { proof, report } = await cardProof(folder, here);
+		const said = { viewport: hereViewport, page: browserHere(here) };
+		return { failures: await judgePicture(proof, report, said), report };
+	});
+
+describe('a part this computer draws taller than the plan cut it', () => {
+	// HubWorkDialog (run-hlgx82, #1365): the list card the plan cut 584px tall at y 235 is 596px
+	// tall at y 229 here. A cut of the crop's size lost its bottom edge, and its corners read 3px.
+	const sizeRow =
+		'the part 120x300 px, the size the design crop draws it (each side within 2px or 4%)';
+
+	test('the render is cut to the part’s own box here, with the room of its crop', async () => {
+		for (const here of [taller(11), taller(60)])
+			await withTempDir('part-here-', async (folder) => {
+				const { proof } = await cardProof(folder, here);
+				const report = { screenshots: [] as string[] };
+				const drift = await designDrift(proof, browserHere(here), report);
+				const whole = cardPicture(here);
+				expect(drift?.picture.box).toEqual(whole.box);
+				expect([drift?.picture.width, drift?.picture.height]).toEqual([whole.width, whole.height]);
+				expect(drift?.picture.data).toEqual(whole.data);
+				// The picture kept with the report is the one compared, named with its real size.
+				const kept = `main-1.design-${whole.width}x${whole.height}.png`;
+				expect(report.screenshots.map((shot) => basename(shot))).toEqual([kept]);
+				expect(pngPixels(readFileSync(drift!.shot)).data).toEqual(whole.data);
+			});
+	});
+
+	test('a part with a place left open, or not at its elements’ box, keeps the cut of its crop', async () => {
+		// The tester fills a slot at the plan's size, so that part is built at the plan's size.
+		await withTempDir('part-here-', async (folder) => {
+			const { proof } = await cardProof(folder, taller(11));
+			const inset = { ...proof.picture, box: { ...proof.picture.box, x: 5 } };
+			const slots = [{ x: 8, y: 8, width: 104, height: 284 }];
+			for (const other of [{ slots }, { picture: inset }]) {
+				const report = { screenshots: [] as string[] };
+				const drift = await designDrift({ ...proof, ...other }, browserHere(taller(11)), report);
+				expect([drift?.picture.width, drift?.picture.height]).toEqual([128, 308]);
+			}
+		});
+	});
+
+	test('the part built as this computer draws it passes: no corner is read off a cut edge', async () => {
+		const { failures, report } = await judged(taller(11));
+		expect(failures).toEqual([]);
+		expect(report.picture?.design.frame).toEqual(report.picture?.seen.frame);
+		expect(report.picture?.box).toEqual({ x: 4, y: 4, width: 120, height: 311 });
+		expect(
+			report.notes.filter((note) => note.startsWith('the design crop main-1.png differs'))
+		).toHaveLength(1);
+	});
+
+	test('its size is still held against the plan’s crop, within the same limit', async () => {
+		// 11px of 300 is inside 2px or 4%; 20px is not, however this computer draws the design.
+		expect((await judged(taller(11))).report.picture?.design).toMatchObject({
+			width: 120,
+			height: 300
+		});
+		const { failures } = await judged(taller(20));
+		expect(failures.map(({ expected, seen }) => [expected, seen])).toEqual([
+			[sizeRow, '120x320 px']
+		]);
 	});
 });

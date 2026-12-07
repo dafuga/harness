@@ -26,16 +26,40 @@ export async function cropPieces(
 	place: { x: number; y: number },
 	board: { width: number; height: number }
 ): Promise<DesignBox[] | undefined> {
-	const folder = dirname(crop);
-	const run = JSON.parse(await readFile(join(folder, 'run.json'), 'utf8')) as {
+	const { ids, separate } = await cropCut(crop);
+	if (!separate) return undefined;
+	const elements = await planElements(crop);
+	const boxes = paddedCropBoxes(elements, elementBoxes(elements, ids, true), board);
+	return boxes.map((box) => ({ ...box, x: box.x - place.x, y: box.y - place.y }));
+}
+
+/** How the plan cut a crop, from its run: around which elements, and at separate places or one. */
+async function cropCut(crop: string) {
+	const run = JSON.parse(await readFile(join(dirname(crop), 'run.json'), 'utf8')) as {
 		check?: { visual?: CropVerdict[] };
 	};
 	const cut = run.check?.visual?.find((verdict) => verdict.image === lightFile(basename(crop)));
 	const ids = cut?.elementIds ?? [];
-	if (!cut?.separate || ids.length < 2) return undefined;
-	const elements = JSON.parse(await readFile(join(folder, 'elements.json'), 'utf8')) as Elements;
-	const boxes = paddedCropBoxes(elements, elementBoxes(elements, ids, true), board);
-	return boxes.map((box) => ({ ...box, x: box.x - place.x, y: box.y - place.y }));
+	return { ids, separate: Boolean(cut?.separate) && ids.length > 1 };
+}
+
+/** The plan's element inventory, saved beside the crop. */
+const planElements = async (crop: string) =>
+	JSON.parse(await readFile(join(dirname(crop), 'elements.json'), 'utf8')) as Elements;
+
+/**
+ * The elements a crop was cut around as one box, when the plan's inventory has them at `box`, the
+ * part's own box on the artboard: by them the part is found again where this computer draws it.
+ * None for a crop of separate places or of no element, or when the run does not tell.
+ */
+export async function cropRoots(crop: string, box: DesignBox): Promise<string[] | undefined> {
+	const { ids, separate } = await cropCut(crop);
+	if (separate || !ids.length) return undefined;
+	const [planned] = elementBoxes(await planElements(crop), ids);
+	const same = (['x', 'y', 'width', 'height'] as const).every(
+		(side) => planned[side] === box[side]
+	);
+	return same ? ids : undefined;
 }
 
 /**

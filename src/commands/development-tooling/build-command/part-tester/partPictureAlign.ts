@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignBox } from '../buildPartRows.types';
 import type { Picture } from './partPicture.types';
-import type { PicturePlace, ReachClip } from './partPictureAlign.types';
+import type { OwnCut, PicturePlace, ReachClip } from './partPictureAlign.types';
 
 /** How far, in pixels, this computer may draw a part from where another computer's plan cut it. */
 export const placeReach = 24;
@@ -32,6 +32,23 @@ export function reachAround(
 		height: cut.height + top + bottom
 	};
 	return { clip, at: { x: left, y: top } };
+}
+
+/**
+ * Pure: the cut that holds a part whole where this computer draws it: its own box here with the
+ * room the plan's crop shows on each side (left, top, right, bottom), kept inside the size the
+ * artboard is rendered at. Other fonts draw a part taller or wider than the plan's crop is.
+ */
+export function ownCut(
+	box: DesignBox,
+	room: number[],
+	viewport: { width: number; height: number }
+): OwnCut {
+	const [x, y] = [Math.max(0, box.x - room[0]), Math.max(0, box.y - room[1])];
+	const right = Math.min(viewport.width, box.x + box.width + room[2]);
+	const bottom = Math.min(viewport.height, box.y + box.height + room[3]);
+	const clip = { x, y, width: right - x, height: bottom - y };
+	return { clip, box: { ...box, x: box.x - x, y: box.y - y } };
 }
 
 /** Pure: the crop's pixels a place is compared on: inside its pieces, thinned along diagonals. */

@@ -7,6 +7,12 @@ export interface PicturePlace {
 	y: number;
 }
 
+/** The cut of an artboard that holds a part whole, and the part's own box inside that cut. */
+export interface OwnCut {
+	clip: DesignBox;
+	box: DesignBox;
+}
+
 /** The region of an artboard pictured around a plan's cut, and that cut's place inside it. */
 export interface ReachClip {
 	clip: DesignBox;

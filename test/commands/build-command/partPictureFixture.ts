@@ -74,7 +74,7 @@ export async function planProofBadge(root: string) {
 			await board.screenshot(),
 			...(await Promise.all(clips.map((clip) => board.screenshot(clip))))
 		];
-		return { badge: find('6'), tab, dialog, texts, pictures };
+		return { badge: find('6'), tab, dialog, texts, pictures, elements };
 	});
 	const plan = join(root, realPlanFolder);
 	const [box, tabBox] = [seen.badge.rect, seen.tab.rect];
@@ -84,7 +84,13 @@ export async function planProofBadge(root: string) {
 	writeFileSync(join(plan, cut.file), seen.pictures[1]);
 	writeFileSync(join(plan, tabCut.file), seen.pictures[2]);
 	const crops = [{ file: 'artboard-0.png', x: 0, y: 0 }, cut, tabCut];
-	writeFileSync(join(plan, 'run.json'), JSON.stringify({ crops }));
+	// The elements each crop was cut around, and the inventory they are found in, as a plan saves.
+	const visual = [
+		{ image: cut.file, elementIds: [seen.badge.id], separate: false },
+		{ image: tabCut.file, elementIds: [seen.tab.id], separate: false }
+	];
+	writeFileSync(join(plan, 'run.json'), JSON.stringify({ crops, check: { visual } }));
+	writeFileSync(join(plan, 'elements.json'), JSON.stringify(seen.elements));
 	const text = ({ id, text: value, rect }: (typeof seen.texts)[number]) =>
 		({ id, kind: 'text', value, box: rect }) as const;
 	const badge = { part: proofBadge[0], box, rows: [text(seen.badge)] };

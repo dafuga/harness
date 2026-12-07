@@ -96,6 +96,7 @@ async function planFolder(folder: string, separate = true) {
 const browser: PartPage = {
 	async board({ clip, shot }: BoardShot) {
 		await writeFile(shot, pngBytes(region(page(), clip)));
+		return undefined;
 	},
 	look: () => Promise.reject(new Error('the drift check looks at no part')),
 	close: () => Promise.resolve()

@@ -18,7 +18,7 @@ export async function builtPicture(proof: DesignProof): Promise<PartPicture | un
 	return width > 0 && height > 0 ? { ...picture, box: { x, y, width, height } } : undefined;
 }
 
-/** Keep the built picture under its real size; one an earlier round left at another size goes. */
+/** Keep a picture of the part under its real size; one an earlier round left at another size goes. */
 export async function keepBuilt(shot: string, { width, height }: Picture): Promise<string> {
 	const stem = basename(shot).replace(/\.png$/, '-');
 	const old = (await readdir(dirname(shot))).filter((name) => name.startsWith(stem));
