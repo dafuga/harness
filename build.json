@@ -4151,6 +4151,15 @@
             "way": "write",
             "step": "haiku-write-3",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 338982b6b8f22fc62aecf62136f010e10d7b56304425c30f45cc7c8bf1a4b106: e201 expected button \"By project\" changes its state when it is clicked; seen its state stays \"false\" and its picture is the same after a click (+5 more)",
+            "costUsd": 0,
+            "cause": "contract",
+            "minutes": 1.578999993701776e-7
           }
         ],
         "module": "hub.component.shared-primitives-segmented-control",
