@@ -717,6 +717,21 @@
 			"note": "REGISTRY v1; text-only; brought unchanged from build/s7weq1-status-chip-handoff@d3ad9d43fe47eee7c6998a8e59687bcc64c89195"
 		},
 		{
+			"component": "StatusFilterChip",
+			"target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
+				"packages/hub/test/components/shared-primitives/status-filter-chip.test.ts",
+				"packages/hub/test/components/shared-primitives/status-filter-chip.hub-work-dialog.test.ts"
+			],
+			"owner": "HubWorkDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "96fda3f86c7f6f2a988b941d0f4f5759587f41c9",
+			"receipt": "8d6d54e80562869ba00162a2a9c26e9cb307038086e846b8a5fb94dbbabe732b",
+			"at": "2026-12-07T15:43:46.169Z"
+		},
+		{
 			"component": "StepRow",
 			"target": "packages/hub/src/components/shared-primitives/StepRow.svelte",
 			"files": [
