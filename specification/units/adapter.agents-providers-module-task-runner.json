@@ -23,6 +23,7 @@
 			"src/adapters/agents-providers/module-task-runner-adapter/ProviderRequestGate.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/TaskOutputOverflowError.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/antigravityDesignCall.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/callProgress.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/claudeLaunchAuth.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/claudeTaskImages.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.ts",
@@ -68,6 +69,8 @@
 			"antigravityCommand",
 			"knownDesignFailureReason",
 			"readAntigravityResult",
+			"callProgress",
+			"pastCallLimit",
 			"systemAccountName",
 			"claudeUserIdentity",
 			"applyClaudeAuthEnvironment",
@@ -227,6 +230,26 @@
 			{
 				"name": "readAntigravityResult.matchesModel",
 				"type": "(reported: string | undefined, expected: string) => boolean",
+				"required": true
+			},
+			{
+				"name": "callProgress.stdout",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pastCallLimit.call",
+				"type": "{ label: string; isAntigravity: boolean }",
+				"required": true
+			},
+			{
+				"name": "pastCallLimit.limitMs",
+				"type": "number | undefined",
+				"required": true
+			},
+			{
+				"name": "pastCallLimit.stdout",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -1067,6 +1090,52 @@
 					{
 						"name": "readAntigravityResult",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "callProgress",
+				"inputs": [
+					{
+						"name": "callProgress.stdout",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "callProgress",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pastCallLimit",
+				"inputs": [
+					{
+						"name": "pastCallLimit.call",
+						"type": "{ label: string; isAntigravity: boolean }",
+						"required": true
+					},
+					{
+						"name": "pastCallLimit.limitMs",
+						"type": "number | undefined",
+						"required": true
+					},
+					{
+						"name": "pastCallLimit.stdout",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pastCallLimit",
+						"type": "string"
 					}
 				],
 				"errors": [],
