@@ -56,6 +56,7 @@ export interface TrackerManagedLauncherOptions {
 	client: TrackerWorkerClient;
 	platform?: typeof process.platform;
 	transcriptRoots?: readonly string[];
+	now?: () => number;
 }
 
 export interface TrackerManagedStartBindings {
@@ -66,4 +67,5 @@ export interface TrackerManagedStartBindings {
 	};
 	platform: typeof process.platform;
 	client: TrackerWorkerClient;
+	now: () => number;
 }

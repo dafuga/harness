@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { withTempDir } from '../../support/temporary';
 import { measureWorkload } from '../../support/measureWorkload';
+import { verifyGeminiCloseAllOutcomes } from '../../support/trackerGeminiCloseFixture';
 import {
 	codexComposer,
 	composer,
@@ -182,18 +183,16 @@ test('keeps a live background task until the item closes, then closes the pane',
 		expect(hub.panes()).not.toContain('auto-bgwork-r1');
 	}));
 
-test('closes a silent pane that never returns to its composer, but never a busy one', () =>
+test('closes a finished pane that never returns to its composer within 60 s, after brief output grace', () =>
 	slotCase('stuck-finished-pane', async (hub) => {
 		hub.queue('stuck00001');
 		await hub.advance(0);
 		await hub.request('/items/stuck00001/done');
 		await hub.advance(5_000);
-		for (let poll = 0; poll < 12; poll++) {
-			hub.screen('auto-stuck0-r1', 'Working (esc to interrupt)');
-			await hub.advance(minute);
-		}
+		hub.screen('auto-stuck0-r1', 'Working (esc to interrupt)');
+		await hub.advance(20_000);
 		expect(hub.panes()).toEqual(['auto-stuck0-r1']);
-		await hub.advance(10 * minute);
+		await hub.advance(35_000);
 		expect(hub.panes()).toEqual([]);
 	}));
 
@@ -216,3 +215,8 @@ test('a session that goes quiet again after the check-in is finished and stays d
 		expect(hub.runs('quiet00001')).toEqual([finished('abandoned')]);
 		expect(hub.panes()).toEqual([]);
 	}));
+
+test('gemini (agy) runs close their process tree and tmux session within 60 s across all outcomes, leaving live and manual sessions untouched', () =>
+	withTempDir('hnt-gemini-close-', verifyGeminiCloseAllOutcomes),
+	60_000
+);

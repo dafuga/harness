@@ -34,24 +34,11 @@ export async function prepareManagedLaunch(
 	client: TrackerWorkerClient,
 	signal: AbortSignal
 ) {
-	const { directory, script, briefPath, command } = paths;
+	const { directory, script, briefPath, command, now } = paths;
 	const place = await attemptCheckout(directory, input, command.home, signal);
 	if ('failure' in place) return place;
 	const { worktree, resume } = place;
-	const claude = input.backend === 'native' && input.selection.provider === 'claude';
-	// Claude and agy sign in through the Keychain, which MB2's `claude` tmux server cannot read.
-	const keychain = claude || (input.backend === 'native' && input.selection.provider === 'gemini');
-	const receipt: TrackerManagedReceipt = {
-		node: input.node,
-		key: input.key,
-		itemId: input.itemId,
-		runId: input.runId,
-		token: trackerManagedToken(input.node, input.key),
-		tmux: managedSessionName(input.itemId, input.runId),
-		issuedAt: Date.now(),
-		...(claude && { checkClaudeStartup: true }),
-		...(keychain && input.node === 'harbor-mbp-2' && { socket: trackerClaudeAquaSocket })
-	};
+	const receipt = buildManagedReceipt(input, now);
 	const detached = worktree === join(directory, 'worktree');
 	if (!detached)
 		writeFileSync(join(directory, 'working-directory'), worktree, { mode: 0o600, flag: 'wx' });
@@ -85,6 +72,24 @@ async function attemptCheckout(
 	const worktree =
 		resume?.worktree ?? (await prepareTrackerWorkingDirectory(directory, input, signal));
 	return typeof worktree === 'string' ? { worktree, resume } : worktree;
+}
+
+/** Builds the launch receipt for a prepared attempt. */
+function buildManagedReceipt(input: TrackerHostStartRequest, now?: () => number): TrackerManagedReceipt {
+	const claude = input.backend === 'native' && input.selection.provider === 'claude';
+	// Claude and agy sign in through the Keychain, which MB2's `claude` tmux server cannot read.
+	const keychain = claude || (input.backend === 'native' && input.selection.provider === 'gemini');
+	return {
+		node: input.node,
+		key: input.key,
+		itemId: input.itemId,
+		runId: input.runId,
+		token: trackerManagedToken(input.node, input.key),
+		tmux: managedSessionName(input.itemId, input.runId),
+		issuedAt: (now ?? Date.now)(),
+		...(claude && { checkClaudeStartup: true }),
+		...(keychain && input.node === 'harbor-mbp-2' && { socket: trackerClaudeAquaSocket })
+	};
 }
 
 /** Codex ids cannot be derived, so a resumed attempt records the conversation it continues. */

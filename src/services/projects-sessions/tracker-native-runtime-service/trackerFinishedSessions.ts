@@ -3,13 +3,19 @@ import { trackerManagedToken } from '../../../adapters/projects-sessions/tracker
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { trackerSessionItemPrefix } from '../tracker-local-api-service/trackerLocalItemMutation';
-import type { CompletedTrackerPaneRun, TrackerSessionSweep } from './trackerHostLaunch.types';
+import type {
+	CompletedTrackerPaneRun,
+	TrackerPaneCloser,
+	TrackerSessionSweep
+} from './trackerHostLaunch.types';
+import { readTrackerSlotState } from './trackerSlotInvariants';
+import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 
 /** Time for a finishing session to print its last words; the scheduler ticks every few seconds. */
 const finishedGrace = 30_000;
 const quietGrace = 20_000;
-/** A finished pane that never returns to an empty composer is closed once it has gone silent. */
-const stuckGrace = 10 * 60_000;
+/** Any finished run that never returns to a recognized composer still closes within 60 s. */
+const forceFinishGrace = 45_000;
 const linkedWorkGrace = 15 * 60_000;
 export const runSessionName = /^auto-([a-z0-9]{6,10})-r([1-9][0-9]*)$/;
 
@@ -22,34 +28,79 @@ export async function closeFinishedTrackerSessions(
 	sweep: TrackerSessionSweep,
 	signal: AbortSignal
 ): Promise<void> {
+	const close: TrackerPaneCloser = (input, abort) => sweep.tmux.closeIdle(input, abort);
 	for (const pane of sweep.panes) {
 		signal.throwIfAborted();
 		const run = finishedPaneRun(store, pane, sweep.now);
-		if (run) await closeRunSession(store, { ...sweep, pane, run }, signal);
+		if (run) await closeRunSession(store, { close, node: sweep.node, now: sweep.now, pane, run }, signal);
 	}
 }
 
-async function closeRunSession(
+/**
+ * Close launcher-owned finished-run panes flagged by the watchdog slot invariant, returning the
+ * closed pane keys so only unclosed leaks produce an alert.
+ */
+export async function closeLeakedFinishedSessions(
 	store: TrackerPersistenceService,
 	{
-		tmux,
+		driver,
+		panes,
 		node,
-		now,
-		pane,
-		run
-	}: TrackerSessionSweep & { pane: WatchdogPane; run: CompletedTrackerPaneRun },
+		now
+	}: {
+		driver: Pick<TrackerWatchdogPort, 'close'>;
+		panes: readonly WatchdogPane[];
+		node: string;
+		now: number;
+	},
 	signal: AbortSignal
+): Promise<Set<string>> {
+	const closed = new Set<string>();
+	const close = driver.close;
+	if (!close || !hasRuns(store)) return closed;
+	const { violations } = readTrackerSlotState(store, panes, { now, cap: null });
+	for (const issue of violations) {
+		signal.throwIfAborted();
+		const target = matchedLeakedPane(store, panes, issue, now);
+		if (target && (await closeRunSession(store, { close, node, now, ...target }, signal)))
+			closed.add(target.pane.key);
+	}
+	return closed;
+}
+
+function matchedLeakedPane(
+	store: TrackerPersistenceService,
+	panes: readonly WatchdogPane[],
+	issue: { kind: string; session: string | null; identity: string },
+	now: number
 ) {
-	const quiet = now - pane.activity;
-	if (quiet < quietGrace) return;
+	if (issue.kind !== 'finished-run-pane' || !issue.session || !runSessionName.test(issue.session))
+		return undefined;
+	const pane = panes.find((p) => p.name === issue.session && issue.identity.endsWith(`:${p.key}`));
+	const run = pane && finishedPaneRun(store, pane, now);
+	return pane && run ? { pane, run } : undefined;
+}
+
+const resumeCommand: Partial<Record<CompletedTrackerPaneRun['cli'], string>> = {
+	codex: 'codex resume --all',
+	claude: 'claude --resume'
+};
+
+async function closeRunSession(
+	store: TrackerPersistenceService,
+	{ close, node, now, pane, run }: { close: TrackerPaneCloser; node: string; now: number; pane: WatchdogPane; run: CompletedTrackerPaneRun },
+	signal: AbortSignal
+): Promise<boolean> {
+	const force = now - run.endedAt >= forceFinishGrace;
+	if (!force && now - pane.activity < quietGrace) return false;
 	const token = trackerManagedToken(node, JSON.stringify([run.itemId, run.auto, run.attempt]));
-	const closed = await tmux.closeIdle(
+	const closed = await close(
 		{
 			pane,
 			cli: run.cli,
 			// A run that failed during startup has no recorded session to compare with.
 			attempt: run.sessionId === token || run.sessionId === null ? token : undefined,
-			force: quiet >= stuckGrace && now - run.endedAt >= stuckGrace,
+			force,
 			// A live background shell or monitor may still be needed until the item closes.
 			keepBackground: !run.itemClosed,
 			stillComplete: () => {
@@ -59,19 +110,30 @@ async function closeRunSession(
 		},
 		signal
 	);
-	if (!closed) return;
-	const resume = run.cli === 'codex' ? 'codex resume --all' : 'claude --resume';
+	if (!closed) return false;
+	const command = resumeCommand[run.cli];
+	const resume = command
+		? ` Resume in the original worktree and provider profile with \`${command}\`.`
+		: '';
 	store.appendLocal({
 		itemId: run.itemId,
 		fields: {
-			'note+': `Closed finished run session ${pane.name} on ${store.node} (run #${run.id}: ${run.outcome}). Resume in the original worktree and provider profile with \`${resume}\`.`
+			'note+': `Closed finished run session ${pane.name} on ${store.node} (run #${run.id}: ${run.outcome}).${resume}`
 		}
 	});
+	return true;
+}
+
+function hasRuns({ database }: TrackerPersistenceService): boolean {
+	return Boolean(
+		database.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'runs' AND type = 'table'").get()
+	);
 }
 
 function finishedPaneRun(store: TrackerPersistenceService, pane: WatchdogPane, now: number) {
 	const match = runSessionName.exec(pane.name);
-	if (!match || !pane.ready || pane.attached || !pane.runnerSocket) return undefined;
+	if (!match || !pane.live || pane.attached || !pane.runnerSocket || !hasRuns(store))
+		return undefined;
 	const id = Number(match[2]);
 	if (!Number.isSafeInteger(id)) return undefined;
 	const run = readFinishedPaneRun(store, pane, { id, itemPrefix: match[1] }, now - finishedGrace);
@@ -116,9 +178,10 @@ function readFinishedPaneRun(
 		LEFT JOIN meta reservation ON reservation.k = 'harness_dispatch_run:' || r.id
 		WHERE r.id = ? AND (r.tmux = ? OR (r.tmux IS NULL AND r.started_at IS NULL))
 		AND (r.item_id = ? OR substr(r.item_id, 1, 6) = ?)
-		AND r.state = 'finished' AND r.ended_at <= ? AND r.cli IN ('codex', 'claude')
+		AND r.state = 'finished' AND r.ended_at <= ? AND r.cli IN ('codex', 'claude', 'gemini')
 		AND NOT (
-			coalesce(r.outcome,'') = 'blocked' AND coalesce(i.status,'') = 'blocked'
+			r.cli IN ('codex', 'claude')
+			AND coalesce(r.outcome,'') = 'blocked' AND coalesce(i.status,'') = 'blocked'
 			AND coalesce(i.auto = r.auto_token, 0)
 			AND i.resolved = 1 AND i.needs_daniel = 0 AND i.chief_review IS NULL
 			AND coalesce(json_extract(i.clocks,'$.answer'),'') > coalesce(json_extract(i.clocks,'$.question'),'')
