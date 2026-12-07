@@ -4430,7 +4430,16 @@
           "Work item list row"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-92xea7yymz-hub-work-dialog-work-item-list for hub.component.planning-collaboration-hub-work-dialog-work-item-list at 1b2ada29b6e2918e01b227d7a8865f3a17089ca4",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.07064251696667634
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
         "registered": "1b2ada29b6e2918e01b227d7a8865f3a17089ca4",
         "scaffold": "atomic"
