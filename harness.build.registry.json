@@ -105,16 +105,14 @@
 			"target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/CardFrame.svelte",
-				"packages/hub/test/components/shared-primitives/card-frame.private-browsers-page.test.ts",
-				"packages/hub/test/components/shared-primitives/card-frame.test.ts",
-				"packages/hub/test/components/shared-primitives/card-frame.new-device-code-page.test.ts"
+				"packages/desktop/test/components/shared-primitives/card-frame.project-gate-page.test.ts"
 			],
-			"owner": "NewDeviceCodePage",
+			"owner": "ProjectGatePage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "8fcdddff2a845848350296108566e9ec7cd1588d",
-			"receipt": "cb69e9e4384564517a8ef51c414b65c03117b38ba12bd48360d13f57685fe7b8",
-			"at": "2026-12-07T08:14:14.725Z",
+			"commit": "10194966c404096c955cb8be7569f5b00989b078",
+			"receipt": "949f692e91ae68e9eee2c759bc4686c63b9ff445d30e60f41282fdee141eff6f",
+			"at": "2026-12-07T10:58:13.245Z",
 			"aliases": [
 				"ContentCardFrame"
 			],
