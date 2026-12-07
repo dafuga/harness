@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 0,
   "inventoryMinutes": 0.027286309033333334,
-  "status": "build-blocked",
+  "status": "registering-target",
   "taskBuild": {
     "plan": "output/build-plans/HubAgentsDialog/run-O88zGU",
     "target": "packages/hub/src/routes/(execution-runtimes)/agents/+page.svelte",
@@ -64,7 +64,17 @@
         "task": "build-zvyn3db5n5-page-header",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "In the dark theme: The design of HubAgentsDialog draws 3 colours no token of the app's light theme has: text #f6c9d0 (the design draws it with --hx-color-chip-need-text; the nearest theme token is --hx-color-error-line = #fabbbd), background #2a2a24 (the design draws it with --ask; the nearest theme token is --hx-color-personal-accent-text = #14120e), border #6b5a22 (the design draws it with --askline; the nearest theme token is --hx-color-direct = #5e552d). A worker may not write a literal colour, so no part can match them and no part work was started. Give theme tokens these values, or draw the design in theme values, then build again. A colour the approved design draws gets a named token, never the nearest one: send each hex with its part and use to the colours list owner (harness info build-rules, Colours).",
+            "cause": "contract",
+            "minutes": 0.6431097784833334
+          }
+        ],
         "registry": {
           "mark": "reuse-existing",
           "component": "PageHeader",
