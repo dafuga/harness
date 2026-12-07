@@ -101,7 +101,7 @@ test('findCards reads aria-label, status parity matches quiet status classes, an
 		const html =
 			'<!doctype html><html><body><div class="vp"><header><h1>Vault entries</h1></header>' +
 			'<section aria-label="Vault entries"><div class="row"><strong>Atlas SSH</strong></div><div class="row"><strong>Birch API</strong></div></section>' +
-			'<p class="vault-status-line">Vault unlocked · Synced 2 minutes ago</p></div></body></html>';
+			'<footer class="vault-status-footer"><p class="vault-status-line">Vault unlocked · Synced 2 minutes ago</p></footer></div></body></html>';
 		await withArtboardPage(browser, { html, size: { width: 834, height: 1194 } }, async (page) => {
 			const cards = await findCards(page);
 			expect(cards[0]?.title).toBe('Vault entries');
