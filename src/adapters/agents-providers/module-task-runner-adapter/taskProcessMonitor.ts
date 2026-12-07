@@ -17,6 +17,37 @@ import {
 	telemetryTimeoutMs
 } from './sessionPolicy';
 
+/**
+ * How long a Claude worker may print nothing before it counts as stalled. In 40 failed parts of
+ * build runs on dcnuc3 the worker never finished a turn and the part waited 15-41 minutes; the
+ * longest healthy whole turn was 5.6 minutes.
+ */
+const quietMs = () =>
+	parsePositiveIntegerEnvironmentValue(process.env.HARNESS_TASK_QUIET_MS, 360_000);
+
+/** Restarts a countdown on each output line; only an unsupervised Claude worker is watched. */
+function quietWatch(input: TaskRunInput, stalled: () => void) {
+	const watched = input.provider === 'claude' && !input.supervision;
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const heard = () => {
+		if (!watched) return;
+		clearTimeout(timer);
+		timer = setTimeout(stalled, quietMs());
+	};
+	heard();
+	return { heard, clear: () => clearTimeout(timer) };
+}
+
+/** The task's wall limit: 15 minutes, or 6 hours for a supervised orchestrator. */
+const wallTimer = (input: TaskRunInput, expired: () => void) =>
+	setTimeout(
+		expired,
+		parsePositiveIntegerEnvironmentValue(
+			process.env.HARNESS_TASK_TIMEOUT_MS,
+			input.supervision ? 21_600_000 : 900_000
+		)
+	);
+
 export function processMonitor(
 	child: TaskChild,
 	input: TaskRunInput,
@@ -47,22 +78,19 @@ export function processMonitor(
 	const abort = () => halt('interrupted');
 	input.signal.addEventListener('abort', abort, { once: true });
 	if (input.signal.aborted) abort();
+	const quiet = quietWatch(input, () => halt('stalled'));
 	const poll = setInterval(sample, contextPollMs);
-	const timer = setTimeout(
-		() => halt('timeout'),
-		parsePositiveIntegerEnvironmentValue(
-			process.env.HARNESS_TASK_TIMEOUT_MS,
-			input.supervision ? 21_600_000 : 900_000
-		)
-	);
+	const timer = wallTimer(input, () => halt('timeout'));
 	child.once('exit', () => {
 		exited = true;
 		killGroup(child);
 	});
 	return {
 		sample,
+		heard: quiet.heard,
 		close() {
 			exited = true;
+			quiet.clear();
 			clearInterval(poll);
 			clearTimeout(timer);
 			input.signal.removeEventListener('abort', abort);

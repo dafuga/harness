@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -34,10 +35,11 @@ describe('a worker that goes quiet', () => {
 
 	it('stops as stalled once no output line arrives for the quiet limit', async () => {
 		process.env.HARNESS_TASK_QUIET_MS = '150';
-		const child = fakeChild();
+		// A real process, so the stop can end it: it prints its init line, then hangs silent.
+		const script = 'console.log(\'{"type":"system","subtype":"init"}\');setInterval(()=>{},1000)';
+		const child = spawn(process.execPath, ['-e', script], { stdio: 'pipe', detached: true });
 		const meter = new ProviderSessionAdapter('claude', undefined);
 		const promise = collectTaskProcess(child, task('claude'), meter, options);
-		child.stdout.write('{"type":"system","subtype":"init","model":"claude-haiku-5-5"}\n');
 		const result = await promise;
 		expect(result.stop).toBe('stalled');
 	});

@@ -148,8 +148,7 @@ function generationOutcome(
 		};
 	if (stop === 'rotated') return { status: stop };
 	if (stop) {
-		const message =
-			stop === 'timeout' ? 'Task CLI timed out.' : 'Live context telemetry became unavailable.';
+		const message = stopMessage(stop);
 		return { status: 'failed' as const, error: new ModuleTaskRunError(message) };
 	}
 	try {
@@ -162,6 +161,12 @@ function generationOutcome(
 			error: error instanceof Error ? error : new ModuleTaskRunError('Task execution failed.')
 		};
 	}
+}
+
+function stopMessage(stop: string): string {
+	if (stop === 'timeout') return 'Task CLI timed out.';
+	if (stop === 'stalled') return 'Task CLI timed out: it printed nothing for too long.';
+	return 'Live context telemetry became unavailable.';
 }
 
 function parseEvent(line: string): TaskPublicEvent[] {

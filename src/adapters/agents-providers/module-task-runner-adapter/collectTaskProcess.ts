@@ -29,6 +29,7 @@ export function collectTaskProcess(
 	const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
 	lines.on('line', (line) => {
 		meter.event(line);
+		controller.heard();
 		if (input.provider === 'claude') controller.sample();
 	});
 	const output = captureOutput(child);
