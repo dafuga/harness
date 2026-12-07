@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-07T16:11:46.892Z","name":"build-parts-not-blocked","goal":"A part that keeps failing no longer holds later parts that do not use it (#1348)","template":"bug-fix","templateLineage":["bug-fix"]}

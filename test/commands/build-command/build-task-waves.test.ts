@@ -87,6 +87,23 @@ describe('parallel build waves', () => {
 	});
 });
 
+describe('a failing part and the parts beside it', () => {
+	test('a part still being repaired does not hold a later part that does not use it', async () => {
+		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.HubListsHeader' }));
+		const { result } = await run(receiptFixture(), buildPlanFixture(), fake);
+		const order = works(fake.calls);
+		expect(order.filter((module) => module === 'hub.HubListsHeader')).toHaveLength(3);
+		// The list row composes the pill alone: it starts once the pill has landed.
+		expect(order.indexOf('hub.ListRow')).toBeLessThan(order.lastIndexOf('hub.HubListsHeader'));
+		const calls = short(fake.calls);
+		expect(calls.indexOf('land Pill')).toBeGreaterThan(-1);
+		expect(calls.indexOf('land Pill')).toBeLessThan(calls.indexOf('work hub.ListRow'));
+		const landed = result.taskBuild!.parts.filter((part) => part.landed);
+		expect(landed.map((part) => part.component)).toEqual(['Pill', 'ListRow', 'HubListsListsTable']);
+		expect(result.status).toBe('build-blocked');
+	});
+});
+
 describe('parallel build budget', () => {
 	test('each attempt reserves its spend before dispatch, so a wave cannot overrun the cap', async () => {
 		const plan = wideBuildPlanFixture();
