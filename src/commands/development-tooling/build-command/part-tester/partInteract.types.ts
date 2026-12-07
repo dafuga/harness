@@ -16,6 +16,11 @@ export interface ControlTrial {
 	disabled: boolean;
 	/** It carries a state a click is to change: checked, pressed, selected or expanded. */
 	stateful: boolean;
+	/**
+	 * The states of the other controls of its group that hold the same kind of state: one option
+	 * of a one-of-many control is true and the rest are false. Left out when it holds no such state.
+	 */
+	peers?: string[];
 	hover?: { from: Edges; to: Edges; hidden: boolean };
 	/** `changed`: its picture differs when the keyboard focus is on it. */
 	focus?: { changed: boolean };
@@ -44,7 +49,10 @@ export interface ControlReading {
 }
 
 /** A control a row names that a person can click, before any of its trials. */
-export type MarkedControl = Pick<ControlTrial, 'index' | 'role' | 'name' | 'disabled' | 'stateful'>;
+export type MarkedControl = Pick<
+	ControlTrial,
+	'index' | 'role' | 'name' | 'disabled' | 'stateful' | 'peers'
+>;
 
 /** What the interaction render saw: a trial for each control, and why it could not run. */
 export interface InteractSight {

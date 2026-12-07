@@ -29,7 +29,20 @@ function focusing(trial: ControlTrial): Said[] {
 	return [{ expected, seen: 'it looks the same focused as not focused' }];
 }
 
-/** Pure: a disabled control that answered a click, or a control with a state that kept it. */
+/** The roles whose selected one is one of a group by what it is: a click leaves it selected. */
+const oneOfMany = /^(radio|tab)$/;
+
+/** Pure: the selected option of a one-of-many control, which stays selected when it is clicked. */
+function chosen({ role, peers = [], click }: ControlTrial): boolean {
+	if (click?.before !== 'true') return false;
+	if (oneOfMany.test(role)) return true;
+	return role === 'button' && peers.length > 0 && peers.every((state) => state === 'false');
+}
+
+/**
+ * Pure: a disabled control that answered a click, or a control with a state that kept it. The
+ * selected option of a one-of-many control is not asked to change.
+ */
 function clicking(trial: ControlTrial): Said[] {
 	const { click } = trial;
 	if (!click) return [];
@@ -41,7 +54,7 @@ function clicking(trial: ControlTrial): Said[] {
 			: 'its picture changed after a click';
 		return [{ expected: `disabled ${is(trial)} stays as it is when it is clicked`, seen }];
 	}
-	if (!trial.stateful || flipped || click.changed) return [];
+	if (!trial.stateful || flipped || click.changed || chosen(trial)) return [];
 	return [
 		{
 			expected: `${is(trial)} changes its state when it is clicked`,

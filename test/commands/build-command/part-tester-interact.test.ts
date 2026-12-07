@@ -37,6 +37,27 @@ describe('a click on a control that holds a state', () => {
 		expect(judge(trial({ click: { before: 'true', after: 'true', changed: true } }))).toEqual([]);
 	});
 
+	test('the selected option of a one-of-many control may stay selected when clicked', () => {
+		const stays = { before: 'true', after: 'true', changed: false };
+		const option = { role: 'button', name: 'Soonest first', click: stays };
+		expect(judge(trial({ ...option, peers: ['false'] }))).toEqual([]);
+		expect(judge(trial({ ...option, peers: ['false', 'false'] }))).toEqual([]);
+		expect(judge(trial({ role: 'radio', click: stays }))).toEqual([]);
+		expect(judge(trial({ role: 'tab', click: stays, peers: [] }))).toEqual([]);
+	});
+
+	test('an option that is not selected, and a toggle that is no option, must still change', () => {
+		const idle = { before: 'false', after: 'false', changed: false };
+		const stays = { before: 'true', after: 'true', changed: false };
+		const button = { role: 'button', name: 'By project' };
+		expect(judge(trial({ ...button, peers: ['true'], click: idle }))).toHaveLength(1);
+		expect(judge(trial({ role: 'radio', click: idle }))).toHaveLength(1);
+		expect(judge(trial({ ...button, peers: ['true', 'false'], click: stays }))).toHaveLength(1);
+		expect(judge(trial({ ...button, peers: [], click: stays }))).toHaveLength(1);
+		expect(judge(trial({ ...button, click: stays }))).toHaveLength(1);
+		expect(judge(trial({ peers: ['false'], click: stays }))).toHaveLength(1);
+	});
+
 	test('a button that holds no state is not asked to change', () => {
 		const same = { before: null, after: null, changed: false };
 		expect(judge(trial({ role: 'button', stateful: false, click: same }))).toEqual([]);
