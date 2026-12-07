@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 0.7346097500000002,
   "inventoryMinutes": 0.06958748738333334,
-  "status": "build-blocked",
+  "status": "queued-task",
   "taskBuild": {
     "plan": "output/build-plans/VaultRequestReviewDialog/run-d3et16",
     "target": "packages/hub/src/components/accounts-access/VaultRequestReviewDialog.svelte",
@@ -365,6 +365,19 @@
             "costUsd": 0,
             "turns": 1,
             "cause": "code"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 19.994696256866668,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -375,7 +388,10 @@
           "branch": "build/integration-4dec",
           "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
           "state": "reuse"
-        }
+        },
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Label and value pair",
