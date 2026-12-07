@@ -29,13 +29,12 @@
       {
         "name": "Card frame",
         "kind": "component",
-        "existing": {},
         "component": "CardFrame",
         "description": "Framed box (bordered or filled surface) that wraps a block of content; here it is the box around the pairing code.",
         "image": "shared-0.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
-        "test": "packages/hub/test/components/shared-primitives/card-frame.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/card-frame.new-device-code-page.test.ts",
         "task": "build-fjmtsm7y9g-card-frame",
         "uses": [],
         "reused": false,
@@ -82,8 +81,21 @@
           "commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c",
           "state": "reuse"
         },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "NewDeviceCodePage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/CardFrame.svelte: e6 [style] expected: background rgb(228,232,237), no border, padding 24px 16px 24px 16px, as the design draws this part (e6); seen: background rgb(242,245,250), border 1px solid rgb(210,214,220), padding 14px 16px 14px 16px | Reused as it is from the shared component list, so judged on its own rows only: the style of e6 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (Pairing code card, Pairing code, NewDeviceCodePage): 1 content row (e7 text \"482 913\"), the size that follows from it (638x118 in the design) and the picture against shared-0.png.",
+        "module": "hub.component.shared-primitives-card-frame",
+        "registered": "6ee7b81d86a2492539e55b6628a7791b5ba9bdd1",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/card-frame.private-browsers-page.test.ts",
+            "packages/hub/test/components/shared-primitives/card-frame.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/card-frame.new-device-code-page.test.ts"
+          ]
+        }
       },
       {
         "name": "Pairing code card",
