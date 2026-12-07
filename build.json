@@ -598,6 +598,15 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DetailsList.svelte: the shared tester left no verdict",
             "cause": "differs",
             "minutes": 0.016013704133344193
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "The fixed rows in output/build-plans/VaultRequestReviewDialog/run-d3et16/part-rows.json name no part \"Details list\".",
+            "cause": "contract",
+            "minutes": 0.00003474086668963234
           }
         ],
         "registry": {
