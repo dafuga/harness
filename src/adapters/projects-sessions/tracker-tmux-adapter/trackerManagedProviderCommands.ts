@@ -69,7 +69,7 @@ function nativeTrackerCommand(
 	briefPath: string,
 	host: typeof process.platform
 ): TrackerManagedCommand | undefined {
-	const { platform, itemId, selection, sessionName } = input;
+	const { platform, itemId, itemKind, selection, sessionName, sandbox } = input;
 	if (host !== (platform === 'macos' ? 'darwin' : 'linux') || !native) return undefined;
 	const prompt = `Read your brief at ${briefPath} and do that work. Your tracker item is ${itemId}.`;
 	if (selection.provider === 'gemini') return trackerGeminiCommand(native, input, prompt);
@@ -77,8 +77,13 @@ function nativeTrackerCommand(
 	return nativeTrackerProviderCommand(native, selection, {
 		prompt,
 		itemId,
+		itemKind,
 		claudeSession,
-		sessionName
+		sessionName,
+		worktree: sandbox?.worktree,
+		gitDirectory: sandbox?.gitDirectory,
+		stateDirectory: sandbox?.stateDirectory,
+		trackerHosts: sandbox?.trackerHosts
 	});
 }
 
@@ -121,7 +126,7 @@ function nativeTrackerProviderCommand(
 			home: homedir(),
 			argv: [
 				profile.claude,
-				...claudeSessionArguments(model, launch, egress),
+				...claudeSessionArguments(model, launch, egress, profile.sandboxProfiles),
 				'--model',
 				model,
 				...(intelligence ? ['--effort', intelligence] : []),

@@ -1,5 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerEgressPolicy } from '../../../utils/projects-sessions/trackerEgressPolicy.types';
+import type { TrackerClaudeSandboxProfile } from '../../../adapters/projects-sessions/tracker-tmux-adapter/trackerClaudeSandboxProfile.types';
 import type { TrackerGithubFollowUpPolicy } from '../TrackerAdapterPollService.types';
 import type {
 	TrackerHostResourceLimits,
@@ -58,6 +59,8 @@ export interface TrackerManagedLaunchConfig {
 		profile: string;
 		/** Opt-in pilot: default-deny egress for the listed Tracker items only; others keep open access. */
 		egress?: { items: readonly string[]; policy: TrackerEgressPolicy };
+		/** Per-model/item-kind Claude Code sandbox profiles; Haiku defaults are always active. */
+		sandboxProfiles?: readonly TrackerClaudeSandboxProfile[];
 	};
 	docker?: { harness: string; image: string; profile: string };
 }
