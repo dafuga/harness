@@ -85,3 +85,21 @@ export function unescapeDoubleEscaped(raw: string): string {
 		return raw;
 	}
 }
+
+function cleanStyleBlock(css: string): string {
+	return unescapeDoubleEscaped(css)
+		.replace(/<\/?style\b[^>]*>/gi, '')
+		.trim();
+}
+
+/** Builds the assembled <style> tag with size-adapted sharedCss markers followed by section CSS. */
+export function buildSectionStyleTag(
+	sharedCss: string,
+	sectionCssList: string[],
+	size: ArtboardSize,
+	pageClass: string
+): string {
+	const shared = adaptSharedCssForSize(cleanStyleBlock(sharedCss), size, pageClass);
+	const parts = [wrapSharedCss(shared), ...sectionCssList.map(cleanStyleBlock)].filter(Boolean);
+	return `<style>\n${parts.join('\n')}\n</style>`;
+}

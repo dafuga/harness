@@ -74,13 +74,12 @@ async function resolveOutline(
 		? extractDesignSections(sourceHtml, { sharedCssOnly: !ask.fix })
 		: undefined;
 	if (extracted && extracted.sections.length >= 2) {
-		const sharedCss = ask.fix
-			? extracted.sharedCss
-			: adaptSharedCssForSize(extracted.sharedCss, ctx.size, extracted.pageClass);
 		const outline: ArtboardOutline = {
 			title: `${ask.target.replace(/^the page\s+/i, '')}: ${ask.layout}`,
 			...extracted,
-			sharedCss
+			sharedCss: ask.fix
+				? extracted.sharedCss
+				: adaptSharedCssForSize(extracted.sharedCss, ctx.size, extracted.pageClass)
 		};
 		const existingResults = ask.fix
 			? extracted.sections.map((s) => ({ id: s.id, css: '', html: s.sourceHtml ?? '' }))
@@ -153,16 +152,11 @@ async function drawInitialSections(
 	for (const [index, section] of outline.sections.entries()) {
 		const kept = byId.get(section.id);
 		const plan = keptSectionFeedback(kept, redrawIds, feedback);
-		results.push(
-			plan.reuse
-				? kept!
-				: await drawOneSection(
-						ask,
-						tools,
-						{ outline, section, index },
-						{ ...ctx, feedback: plan.feedback }
-					)
-		);
+		const target = { outline, section, index };
+		const next = plan.reuse
+			? kept!
+			: await drawOneSection(ask, tools, target, { ...ctx, feedback: plan.feedback });
+		results.push(next);
 	}
 	return results;
 }
@@ -178,12 +172,8 @@ async function repairFailingSections(
 		if (!failingIds.has(sec.id)) continue;
 		const section = { ...sec, sourceHtml: state.results[index].html };
 		const feedback = sectionForbiddenTagFeedback(section.sourceHtml) ?? state.failure;
-		state.results[index] = await drawOneSection(
-			ask,
-			tools,
-			{ outline: state.outline, section, index },
-			{ ...ctx, feedback }
-		);
+		const target = { outline: state.outline, section, index };
+		state.results[index] = await drawOneSection(ask, tools, target, { ...ctx, feedback });
 	}
 }
 
@@ -192,30 +182,18 @@ export async function drawSplitLayout(ask: LayoutAsk, tools: DrawTools, ctx: Spl
 	const resolved = await resolveOutline(ask, tools, ctx);
 	const results = await drawInitialSections(ask, tools, resolved, ctx);
 	for (let repair = 0; repair < 3; repair++) {
-		const full = ctx.compose(
-			assembleSectionArtboard(resolved.outline, results, {
-				size: ctx.size,
-				hasSharedShell: Boolean(ask.sharedShell)
-			})
-		);
+		const opts = { size: ctx.size, hasSharedShell: Boolean(ask.sharedShell) };
+		const full = ctx.compose(assembleSectionArtboard(resolved.outline, results, opts));
 		try {
 			checkArtboard(ask.layout, ctx.size)(full);
 			const file = 'step-' + (tools.session.attempts.length + 1) + '-' + ask.layout + '.png';
-			await renderedCheck(tools.browser, full, {
-				size: ctx.size,
-				run: tools.session.run,
-				file,
-				compare: ctx.compare
-			});
+			const renderOpts = { size: ctx.size, run: tools.session.run, file, compare: ctx.compare };
+			await renderedCheck(tools.browser, full, renderOpts);
 			return { ...full, size: ctx.size };
 		} catch (error) {
 			if (!(error instanceof ExpectedCliError) || repair === 2) throw error;
-			await repairFailingSections(
-				ask,
-				tools,
-				{ outline: resolved.outline, results, failure: error.message },
-				ctx
-			);
+			const state = { outline: resolved.outline, results, failure: error.message };
+			await repairFailingSections(ask, tools, state, ctx);
 		}
 	}
 	throw new ExpectedCliError(ask.layout + ' artboard: split section assembly failed.');

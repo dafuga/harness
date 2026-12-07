@@ -1,11 +1,10 @@
 // @harness-uid u_kw7hf3onif
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import {
-	adaptSharedCssForSize,
+	buildSectionStyleTag,
 	extractMarkedSharedCss,
 	splitStyleAndMarkup,
-	unescapeDoubleEscaped,
-	wrapSharedCss
+	unescapeDoubleEscaped
 } from './designSectionCss';
 import type {
 	DesignSectionSpec,
@@ -27,22 +26,9 @@ export const designSplitBudgets = {
 
 const markedSectionRe =
 	/<!--\s*harness-section:start:([\w-]+)\s*-->([\s\S]*?)<!--\s*harness-section:end:\1\s*-->/g;
-const voidTags = new Set([
-	'area',
-	'base',
-	'br',
-	'col',
-	'embed',
-	'hr',
-	'img',
-	'input',
-	'link',
-	'meta',
-	'param',
-	'source',
-	'track',
-	'wbr'
-]);
+const voidTags = new Set(
+	'area base br col embed hr img input link meta param source track wbr'.split(' ')
+);
 
 function firstWrapperClass(body: string): string {
 	const m = /^<(?:div|main|section)\b[^>]*\bclass=["']([^"']+)["']/i.exec(body.trim());
@@ -199,17 +185,12 @@ export function assembleSectionArtboard(
 	sections: SectionDrawResult[],
 	options: { size: ArtboardSize; hasSharedShell: boolean }
 ): { title: string; html: string } {
-	const cleanCss = (c: string) =>
-		unescapeDoubleEscaped(c)
-			.replace(/<\/?style\b[^>]*>/gi, '')
-			.trim();
-	const shared = adaptSharedCssForSize(
-		cleanCss(outline.sharedCss),
+	const style = buildSectionStyleTag(
+		outline.sharedCss,
+		sections.map((s) => s.css),
 		options.size,
 		outline.pageClass
 	);
-	const cssParts = [wrapSharedCss(shared), ...sections.map((s) => cleanCss(s.css))].filter(Boolean);
-	const style = `<style>\n${cssParts.join('\n')}\n</style>`;
 	const body = sections
 		.map(
 			(s) =>
