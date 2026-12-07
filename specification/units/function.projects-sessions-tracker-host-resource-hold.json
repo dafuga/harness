@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["src/utils/projects-sessions/trackerHostResourceHold.ts"],
-		"symbols": ["trackerResourceHoldPrefix", "trackerHostResourceHold"]
+		"symbols": ["trackerResourceHoldPrefix", "trackerFleetDiskFloorGB", "trackerHostResourceHold"]
 	},
 	"contract": {
 		"origin": "declared",

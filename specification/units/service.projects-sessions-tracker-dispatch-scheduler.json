@@ -17,6 +17,7 @@
 			"src/services/projects-sessions/trackerDispatchLanes.types.ts",
 			"src/services/projects-sessions/trackerDispatchObservations.ts",
 			"src/services/projects-sessions/trackerDispatchObservations.types.ts",
+			"src/services/projects-sessions/trackerDispatchPhaseTimer.ts",
 			"src/services/projects-sessions/trackerDispatchQueue.ts",
 			"src/utils/projects-sessions/trackerFailureCause.ts"
 		],
@@ -43,6 +44,13 @@
 			"reconcileManagedRuns",
 			"reconcileLegacyRuns",
 			"TrackerDispatchReconciliation",
+			"slowDispatchTick",
+			"TrackerDispatchPhaseTimer",
+			"TrackerDispatchPhaseTimer.constructor",
+			"TrackerDispatchPhaseTimer.reset",
+			"TrackerDispatchPhaseTimer.time",
+			"TrackerDispatchPhaseTimer.total",
+			"TrackerDispatchPhaseTimer.summary",
 			"TrackerDispatchQueue",
 			"TrackerDispatchQueue.constructor",
 			"TrackerDispatchQueue.retry",
@@ -181,6 +189,21 @@
 			{
 				"name": "reconcileLegacyRuns.signal",
 				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "TrackerDispatchPhaseTimer.constructor.clock",
+				"type": "() => number",
+				"required": false
+			},
+			{
+				"name": "TrackerDispatchPhaseTimer.time.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerDispatchPhaseTimer.time.work",
+				"type": "() => Promise<Result>",
 				"required": true
 			},
 			{
@@ -545,6 +568,65 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "TrackerDispatchPhaseTimer.reset",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerDispatchPhaseTimer.reset",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "TrackerDispatchPhaseTimer.time",
+				"inputs": [
+					{
+						"name": "TrackerDispatchPhaseTimer.time.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerDispatchPhaseTimer.time.work",
+						"type": "() => Promise<Result>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerDispatchPhaseTimer.time",
+						"type": "Promise<Result>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerDispatchPhaseTimer.total",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerDispatchPhaseTimer.total",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerDispatchPhaseTimer.summary",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerDispatchPhaseTimer.summary",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "TrackerDispatchQueue.retry",
 				"inputs": [
 					{
@@ -652,6 +734,24 @@
 				"outputs": [
 					{
 						"name": "TrackerDispatchFailures.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "TrackerDispatchPhaseTimer.constructor",
+				"inputs": [
+					{
+						"name": "TrackerDispatchPhaseTimer.constructor.clock",
+						"type": "() => number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerDispatchPhaseTimer.constructor",
 						"type": "unknown"
 					}
 				],

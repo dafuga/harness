@@ -1749,6 +1749,11 @@
 				"required": false
 			},
 			{
+				"name": "trackerHostLaunchPort.agyModels",
+				"type": "() => readonly string[] | undefined",
+				"required": false
+			},
+			{
 				"name": "withTrackerRunUsage.event",
 				"type": "TrackerDispatchEvent | undefined",
 				"required": true
@@ -6132,6 +6137,11 @@
 					{
 						"name": "trackerHostLaunchPort.transcriptRoots",
 						"type": "readonly string[]",
+						"required": false
+					},
+					{
+						"name": "trackerHostLaunchPort.agyModels",
+						"type": "() => readonly string[] | undefined",
 						"required": false
 					}
 				],
