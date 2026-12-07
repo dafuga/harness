@@ -20,7 +20,8 @@
 			"example",
 			"examples",
 			"CardFrame.runningSession",
-			"CardFrame.pairingCode"
+			"CardFrame.pairingCode",
+			"CardFrame.gateContent"
 		]
 	},
 	"contract": {
@@ -40,7 +41,7 @@
 			},
 			{
 				"name": "CardFrame.variant",
-				"type": "'filled'",
+				"type": "'filled' | 'gate'",
 				"required": false,
 				"default": "undefined (omitted)"
 			},
@@ -88,6 +89,18 @@
 				"outputs": [
 					{
 						"name": "CardFrame.pairingCode",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "CardFrame.gateContent",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "CardFrame.gateContent",
 						"type": "markup"
 					}
 				],

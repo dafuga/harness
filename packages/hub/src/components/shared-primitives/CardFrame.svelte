@@ -13,6 +13,13 @@
 			get children() {
 				return pairingCode;
 			}
+		},
+		ProjectGatePage: {
+			variant: 'gate' as const,
+			// Read lazily, as above: the gate content snippet is declared below.
+			get children() {
+				return gateContent;
+			}
 		}
 	};
 </script>
@@ -28,7 +35,7 @@
 	}: {
 		appearance?: 'card' | 'phone' | 'row';
 		density?: 'comfortable';
-		variant?: 'filled';
+		variant?: 'filled' | 'gate';
 		children?: Snippet;
 	} = $props();
 </script>
@@ -46,6 +53,12 @@
 
 {#snippet pairingCode()}
 	<hx-span>482 913</hx-span>
+{/snippet}
+
+{#snippet gateContent()}
+	<hx-span>Atlas is locked</hx-span>
+	<hx-span>Sign in with Google</hx-span>
+	<hx-span>Studio Mac unlocks Atlas after your phone approves it.</hx-span>
 {/snippet}
 
 <hx-div
@@ -93,5 +106,18 @@
 		background: var(--hx-color-surface-raised);
 		border: 0;
 		border-radius: var(--hx-radius-large);
+	}
+
+	/* Gate panel frame only: the content rows and the picture belong to ProjectGatePage. */
+	.card-frame[data-variant='gate'] {
+		padding: var(--hx-space-44) var(--hx-space-40) var(--hx-space-40) var(--hx-space-40);
+		background: var(--hx-color-surface-card);
+		border: 1px solid var(--hx-color-border-strong);
+		border-radius: var(--hx-radius-xlarge);
+	}
+
+	:global(html[data-theme='dark']) .card-frame[data-variant='gate'] {
+		background: var(--hx-color-option);
+		border-color: var(--hx-color-ask-line);
 	}
 </style>
