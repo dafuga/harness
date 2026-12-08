@@ -91,8 +91,8 @@ describe('what a person sees of a part in one picture', () => {
 		const facts = pictureFacts(drawPart({ size: [100, 34], ...button, ink: [20, 12, 60, 10] }));
 		expect(facts).toMatchObject({
 			...{ width: 100, height: 34, outside: tones.page, background: tones.soft, filled: true },
-			frame: { sides: ring, colour: tones.line, corners: 'rounded' },
-			content: { x: 20, y: 12, width: 60, height: 10 }
+			...{ frame: { sides: ring, colour: tones.line, corners: 'rounded' }, room: [4, 4, 4, 4] },
+			...{ content: { x: 20, y: 12, width: 60, height: 10 }, strong: facts.content }
 		});
 		expect(facts.frame.radius).toBeGreaterThan(6.5);
 		expect(facts.frame.radius).toBeLessThan(9.5);

@@ -97,7 +97,7 @@ describe("a built part whose frame or size is not its design crop's", () => {
 		expect(big.failures[0]).toEqual(
 			picture(
 				'the part 28x22 px, the size the design crop draws it (each side within 2px or 4%)',
-				'36x30 px'
+				'36x30 px; these sizes are the part alone: each picture also shows room around it (4px on every side of it), so a picture file is larger than its part by that room'
 			)
 		);
 		expect(big.failures[0].viewport).toBe('800x600');
@@ -138,7 +138,10 @@ describe('a container part against its design crop, with what it is passed at th
 		expect(tab.picture?.seen).toMatchObject({ width: 52, height: 38 });
 		const tall = await container(proofTab, 'proof-tab-tall', { tall: true });
 		expect(tall.exit).toBe(1);
-		expect(tall.failures[0]).toMatchObject({ check: 'picture', seen: '52x54 px' });
+		expect(tall.failures[0]).toMatchObject({
+			check: 'picture',
+			seen: expect.stringMatching(/^52x54 px; these sizes are the part alone: each picture /)
+		});
 	}, 180_000);
 
 	test('a frame cropped at the whole of the part built on it is pictured at that size', async () => {

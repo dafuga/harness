@@ -19,7 +19,9 @@ export const tones = {
 	// Run hlgx82's selected pill and its track: 7.8 from the pill in the design crop, 8.1 as built.
 	pill: [250, 252, 254] as Rgb,
 	track: [227, 230, 234] as Rgb,
-	builtTrack: [226, 229, 233] as Rgb
+	builtTrack: [226, 229, 233] as Rgb,
+	// The soft shadow of that pill on the page: 13 from it, where a letter is 78.
+	shade: [205, 208, 213] as Rgb
 };
 
 /** A picture of one flat colour. */
@@ -73,6 +75,23 @@ export function halves(left: Rgb, right: Rgb): PartPicture {
 	const picture = dab(flat(40, 10, left), right, (x) => x >= 20);
 	dab(picture, mix, (x) => x === 19);
 	return { ...picture, box: { x: 0, y: 0, width: 40, height: 10 } };
+}
+
+/**
+ * A label drawn straight on the page, as in run hlgx82's toolbar, with the faint band the soft
+ * shadow of a selected pill leaves left of it in the design crop, `shadow` pixels wide.
+ */
+export function shadowed(shadow: number): PartPicture {
+	const part = drawPart({ size: [120, 30], ink: [40, 10, 60, 8] });
+	const [left, top] = [drawnRoom + 40 - shadow, drawnRoom + 10];
+	dab(part, tones.shade, rounded(left, top, [shadow, 8], 0));
+	return part;
+}
+
+/** A part with room above it alone, as the crop of a toolbar at the edge of its dialog has. */
+export function roomAbove(height: number): PartPicture {
+	const picture = flat(100, height + drawnRoom, tones.page);
+	return { ...picture, box: { x: 0, y: drawnRoom, width: 100, height } };
 }
 
 const chunk = (type: string, body: Buffer) => {
