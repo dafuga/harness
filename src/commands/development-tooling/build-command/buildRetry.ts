@@ -10,7 +10,7 @@ export const stepTurns = 2;
 export const turnsSpent = (part: Pick<BuildPart, 'stages'>) =>
 	part.stages.filter((row) => row.stage === 'code').reduce((sum, row) => sum + rowTurns(row), 0);
 
-/** Pure: the ladder steps a part may still take; every one is a Haiku max write. */
+/** Pure: the ladder steps a part may still take; every one is a write round. */
 export const turnsLeft = (part: Pick<BuildPart, 'stages'>) => stepsLeft(part);
 
 /** Pure: what one worker run spent. A worker that never reported its rounds took one turn. */

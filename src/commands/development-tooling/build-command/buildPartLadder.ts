@@ -16,7 +16,8 @@ import { commandEffort } from './commandModelRoute';
 
 /**
  * Run the Phase 3 wire-first retry ladder for one part:
- * script wire -> Haiku max wire (x2) -> Haiku max write (x3) -> contract block.
+ * script wire -> wire (x2) -> write (x3) -> contract block. A coder's rung is run at max effort by
+ * the build's coder, or by whoever the build's port gives the round to; its step names the round.
  * Infrastructure failures retry at the same step without spending a try. Steps a part spent in an
  * earlier build or continue are not run again.
  */
