@@ -1,0 +1,322 @@
+{
+	"schemaVersion": 1,
+	"name": "DoorLock",
+	"summary": "Toy door-lock state machine with sensor read, parallel PIN/schedule verification, AI unlock decision, and fake lock actuator.",
+	"context": {
+		"app": "door-lock-demo",
+		"environment": "mock",
+		"actsFor": "homeowner",
+		"readableData": ["door-state", "pin-policy", "access-schedule"]
+	},
+	"budget": {
+		"maxRunUsd": 0.25,
+		"reserveBeforeCallUsd": 0.05,
+		"onCap": "stop"
+	},
+	"permissions": [
+		{
+			"action": "lock-actuator.set",
+			"scope": "door:front",
+			"limits": {
+				"maxPerRun": 2,
+				"maxPerHour": 20
+			}
+		},
+		{
+			"action": "audit-log.write",
+			"scope": "door:front",
+			"limits": {
+				"maxPerRun": 5,
+				"maxPerDay": 200
+			}
+		}
+	],
+	"parallelGroups": [
+		{
+			"id": "verify-checks",
+			"fanOut": "static",
+			"concurrencyLimit": 2,
+			"joinStep": "decide-unlock"
+		}
+	],
+	"steps": [
+		{
+			"id": "read-sensor",
+			"kind": "code",
+			"summary": "Read current door latch and lock bolt sensor state.",
+			"inputs": ["doorId"],
+			"outputs": ["boltState", "latchClosed"],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"mockLocalFallback": true
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"fixture": "door-sensor-closed",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			}
+		},
+		{
+			"id": "verify-pin",
+			"kind": "code",
+			"summary": "Check the submitted PIN code against the stored PIN policy hash.",
+			"inputs": ["doorId", "pinCode"],
+			"outputs": ["pinValid", "attemptCount"],
+			"after": ["read-sensor"],
+			"parallelGroup": "verify-checks",
+			"placement": "server",
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 50
+			},
+			"failurePolicy": "retry:2",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "pin-valid",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			}
+		},
+		{
+			"id": "check-schedule",
+			"kind": "code",
+			"summary": "Verify whether the requested unlock time falls within an allowed window.",
+			"inputs": ["doorId", "requestedState"],
+			"outputs": ["withinSchedule", "windowName"],
+			"after": ["read-sensor"],
+			"parallelGroup": "verify-checks",
+			"placement": "host:door-hub",
+			"failurePolicy": "continue",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "schedule-open",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			}
+		},
+		{
+			"id": "decide-unlock",
+			"kind": "ai",
+			"summary": "Evaluate sensor, PIN, and schedule evidence to decide lock actuation.",
+			"inputs": ["boltState", "latchClosed", "pinValid", "withinSchedule", "requestedState"],
+			"outputs": ["allowAction", "targetBoltState", "reason"],
+			"join": ["verify-pin", "check-schedule"],
+			"placement": "server",
+			"ai": {
+				"model": "claude-haiku-5-5",
+				"effort": "max",
+				"modelRoute": "fixed",
+				"fallbackOrder": ["claude-haiku-5-5"],
+				"promptFile": "prompts/decide-unlock.md",
+				"tools": ["read-sensor", "verify-pin"],
+				"spendCap": {
+					"perRunUsd": 0.1,
+					"perMinuteUsd": 0.2
+				},
+				"timeoutMs": 15000,
+				"validationCheck": {
+					"name": "unlock-decision-schema",
+					"mode": "schema",
+					"schema": "UnlockDecision"
+				}
+			},
+			"fixLoop": {
+				"maxRounds": 2,
+				"exitCheck": "decision-valid"
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "scripted-replay",
+				"fixture": "door-lock-decision",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			}
+		},
+		{
+			"id": "actuate-lock",
+			"kind": "code",
+			"summary": "Command the fake lock actuator and record an audit entry.",
+			"inputs": ["doorId", "allowAction", "targetBoltState", "reason"],
+			"outputs": ["locked", "reason", "auditId"],
+			"after": ["decide-unlock"],
+			"placement": "host:door-hub",
+			"outsideActions": ["lock-actuator.set", "audit-log.write"],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 100,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"fixture": "fake-lock-provider",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			}
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "doorId",
+				"type": "string",
+				"description": "Identifier of the door lock to inspect or actuate."
+			},
+			{
+				"name": "pinCode",
+				"type": "string",
+				"description": "Submitted keypad PIN code."
+			},
+			{
+				"name": "requestedState",
+				"type": "'locked' | 'unlocked'",
+				"description": "Desired bolt state requested by the caller."
+			}
+		],
+		"outputs": [
+			{
+				"name": "locked",
+				"type": "boolean",
+				"description": "Resulting bolt lock state after actuation."
+			},
+			{
+				"name": "reason",
+				"type": "string",
+				"description": "Short explanation of why the action was allowed or denied."
+			},
+			{
+				"name": "auditId",
+				"type": "string",
+				"description": "Recorded audit trail identifier."
+			}
+		],
+		"errors": [
+			{
+				"code": "INVALID_PIN",
+				"when": "Submitted PIN fails policy verification."
+			},
+			{
+				"code": "ACTUATOR_TIMEOUT",
+				"when": "The lock actuator does not acknowledge within the retry window."
+			},
+			{
+				"code": "PERMISSION_DENIED",
+				"when": "An outside action exceeds its granted scope or run limit."
+			}
+		]
+	},
+	"states": {
+		"initial": "idle",
+		"terminal": ["completed", "faulted"],
+		"nodes": [
+			{
+				"id": "idle",
+				"description": "Waiting for a lock or unlock request."
+			},
+			{
+				"id": "verifying",
+				"description": "Checking sensor, PIN policy, and schedule window."
+			},
+			{
+				"id": "actuating",
+				"description": "Driving the lock bolt and writing the audit log."
+			},
+			{
+				"id": "completed",
+				"description": "Lock reached the target state and audit entry was written."
+			},
+			{
+				"id": "faulted",
+				"description": "Request denied or hardware/policy failure halted the line."
+			}
+		],
+		"transitions": [
+			{
+				"from": "idle",
+				"to": "verifying",
+				"on": "request-received"
+			},
+			{
+				"from": "verifying",
+				"to": "actuating",
+				"on": "decision-approved"
+			},
+			{
+				"from": "verifying",
+				"to": "faulted",
+				"on": "decision-denied"
+			},
+			{
+				"from": "actuating",
+				"to": "completed",
+				"on": "actuator-acknowledged"
+			},
+			{
+				"from": "actuating",
+				"to": "faulted",
+				"on": "actuator-failed"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "unlock-with-valid-pin",
+			"steps": ["read-sensor", "verify-pin", "check-schedule", "decide-unlock", "actuate-lock"],
+			"description": "Read the sensor, verify PIN and schedule in parallel, decide with AI, then actuate the lock."
+		},
+		{
+			"name": "deny-invalid-pin",
+			"steps": ["read-sensor", "verify-pin", "decide-unlock"],
+			"description": "Read the sensor, fail PIN verification, and halt before actuation."
+		}
+	],
+	"failures": [
+		{
+			"action": "lock-actuator.set",
+			"failure": "Actuator timeout or jammed bolt.",
+			"handling": "Retry up to 2 times then stop the line and return ACTUATOR_TIMEOUT."
+		},
+		{
+			"action": "audit-log.write",
+			"failure": "Audit store unavailable or write rejected.",
+			"handling": "Stop the line and return PERMISSION_DENIED or retryable storage error."
+		}
+	],
+	"data": [
+		{
+			"name": "DoorState",
+			"owner": "door-lock-demo",
+			"fields": ["doorId", "locked", "latchClosed", "updatedAt"],
+			"persistence": "database"
+		},
+		{
+			"name": "LockAuditEntry",
+			"owner": "door-lock-demo",
+			"fields": ["auditId", "doorId", "action", "reason", "recordedAt"],
+			"persistence": "database"
+		}
+	]
+}
