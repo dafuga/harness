@@ -56,6 +56,13 @@ export interface NarrowTileSnapshot {
 	columns: number;
 }
 
+export interface FlatTileSnapshot {
+	tileWidth: number;
+	tileHeight: number;
+	ratio: number;
+	columns: number;
+}
+
 export type BrandLogoStatus = 'shared' | 'custom' | 'empty' | 'missing';
 
 export interface RawBrandLogo {
@@ -102,7 +109,12 @@ export interface BoardSnapshot {
 	lists: ListGeometrySnapshot[];
 	tileGaps?: TileGapSnapshot[];
 	narrowTiles?: NarrowTileSnapshot[];
+	flatTiles?: FlatTileSnapshot[];
+	bodyFontPx?: number;
+	contentWidthRatio?: number;
 	bodyText: string;
+	fontFamily?: string;
+	listItemLabels?: string[];
 	isOverlay?: boolean;
 	codeInputs?: string[];
 }

@@ -37,7 +37,22 @@ export function mockDesignModel(scenario: string): NonNullable<DrawSession['call
 			return { costUsd, data: mockArtboard(prompt) };
 		reviews += 1;
 		const fails = scenario === 'design-fail' || (scenario === 'design-fix' && reviews === 1);
-		return { costUsd, data: { findings: fails ? [finding] : [] } };
+		const ids = [...prompt.matchAll(/^- (F\d+):/gm)].map((m) => m[1]);
+		const feedbackChecks = ids.length
+			? ids.map((id) => ({
+					id,
+					met: !fails,
+					artboards: ['Desktop', 'Tablet', 'Phone'] as const,
+					evidence: fails ? 'MOCK: feedback requirement unmet.' : 'MOCK: feedback requirement met.'
+				}))
+			: undefined;
+		return {
+			costUsd,
+			data: {
+				findings: fails ? [finding] : [],
+				...(feedbackChecks ? { feedbackChecks } : {})
+			}
+		};
 	};
 }
 
