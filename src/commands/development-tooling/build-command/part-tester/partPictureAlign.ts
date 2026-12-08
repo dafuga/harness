@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignBox } from '../buildPartRows.types';
-import type { Picture } from './partPicture.types';
+import type { PartPicture, Picture } from './partPicture.types';
 import type { OwnCut, PicturePlace, ReachClip } from './partPictureAlign.types';
 
 /** How far, in pixels, this computer may draw a part from where another computer's plan cut it. */
@@ -49,6 +49,34 @@ export function ownCut(
 	const bottom = Math.min(viewport.height, box.y + box.height + room[3]);
 	const clip = { x, y, width: right - x, height: bottom - y };
 	return { clip, box: { ...box, x: box.x - x, y: box.y - y } };
+}
+
+/**
+ * Pure: a part pictured whole where this computer draws it, `here`, at the size its plan drew
+ * it, `plan`, around the one place it leaves open, `open` in the part's own box. The tester
+ * fills that place at the plan's size, so the built part has the plan's size whatever this
+ * computer draws in the place: the lines the place is larger by here are left out at its middle,
+ * and the lines it is smaller by are repeated there. What lies before that middle is counted
+ * from the part's near edges and the rest from its far edges, so each of the part's own outer
+ * rows and columns is in the cut, where the plan's crop has it.
+ */
+export function planSized(here: PartPicture, plan: PartPicture, open: DesignBox): PartPicture {
+	const lines = (side: 'x' | 'y', size: 'width' | 'height') => {
+		const middle = plan.box[side] + open[side] + Math.floor(open[size] / 2);
+		const [start, grown] = [here.box[side] - plan.box[side], here.box[size] - plan.box[size]];
+		return Array.from({ length: plan[size] }, (_, at) => start + at + (at < middle ? 0 : grown));
+	};
+	const [columns, rows] = [lines('x', 'width'), lines('y', 'height')];
+	const data = new Uint8Array(plan.width * plan.height * 4).fill(255);
+	rows.forEach((row, y) => {
+		if (row < 0 || row >= here.height) return;
+		columns.forEach((column, x) => {
+			if (column < 0 || column >= here.width) return;
+			const from = (row * here.width + column) * 4;
+			data.set(here.data.subarray(from, from + 4), (y * plan.width + x) * 4);
+		});
+	});
+	return { width: plan.width, height: plan.height, data, box: plan.box };
 }
 
 /** Pure: the crop's pixels a place is compared on: inside its pieces, thinned along diagonals. */

@@ -1,3 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
+import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
+import { fixtureCheckArgv } from './partTesterFixture';
+
 const board = (size: string) =>
 	`<!doctype html><html><head><meta name="artboard-size" content="${size}" />
 <style>
@@ -24,3 +30,12 @@ export const groundSheet = {
 /** The fixture page built for that sheet: plan part, file and kind, and its example props. */
 export const groundPage = ['HubListDetailPage', 'shared-primitives/GroundPage.svelte', 'page'];
 export const groundTexts = { title: 'Needs you', note: 'Oldest waiting 40 min' };
+
+/** The page judged on the rows the contract stage fixed; its desktop crop here is a dot. */
+export async function groundFailures(root: string, stem: string, wrong = '') {
+	const folder = join(root, '.cache/out');
+	const argv = fixtureCheckArgv(folder, groundPage, stem, { ...groundTexts, wrong });
+	await partTesterCheck(argv, root);
+	const report = JSON.parse(readFileSync(join(folder, `${stem}.json`), 'utf8')) as PartReport;
+	return report.failures.filter((failure) => failure.check !== 'picture');
+}
