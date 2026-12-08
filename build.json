@@ -3883,7 +3883,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 2.28361126,
+  "costUsd": 3.2118649599999998,
   "inventoryMinutes": 0.03218783333333333,
   "taskBuild": {
     "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
@@ -4386,14 +4386,27 @@
             "costUsd": 0,
             "cause": "code",
             "minutes": 2.957166638225317e-7
+          },
+          {
+            "stage": "code",
+            "actor": "claude-sonnet-5-5",
+            "result": "fail",
+            "detail": "worker failed: Declared task check failed after 2 rounds.",
+            "minutes": 8.817283910416672,
+            "costUsd": 0.9282537,
+            "turns": 2,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-2",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.projects-sessions-hub-work-dialog",
         "registered": "f02a1612f97f7bca6739359f9b41e273022ea34d",
         "scaffold": "atomic",
-        "checkpoint": "155ff976ef77965009c2b5bfde55d5a364100034",
+        "checkpoint": "d51a0ba94b71b04c9cbfcd3ce70d172810b9ac3a",
         "way": "write",
-        "step": "haiku-write-1",
+        "step": "haiku-write-2",
         "computer": "dcnuc3"
       }
     ],
