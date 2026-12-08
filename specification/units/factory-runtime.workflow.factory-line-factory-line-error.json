@@ -1,0 +1,116 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-factory-line-error",
+	"uid": "u_nxktfopwf2",
+	"kind": "workflow",
+	"title": "FactoryLineError",
+	"responsibility": "The runner's error type: says whether another attempt may help (retryable) and whether it marks a stopped run (cancelled).",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/factory-runtime/src/workflows/factory-line/FactoryLineError.ts",
+			"packages/factory-runtime/src/workflows/factory-line/FactoryLineError.types.ts"
+		],
+		"symbols": [
+			"FactoryLineError",
+			"FactoryLineError.constructor",
+			"errorMessage",
+			"FactoryLineErrorOptions"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "FactoryLineError.constructor.message",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "FactoryLineError.constructor.options",
+				"type": "FactoryLineErrorOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "errorMessage.error",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "Whatever a step implementation threw; Error, string and other values are all reduced to a message."
+			}
+		],
+		"outputs": [
+			{
+				"name": "errorMessage",
+				"type": "string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "errorMessage",
+				"inputs": [
+					{
+						"name": "errorMessage.error",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "Whatever a step implementation threw; Error, string and other values are all reduced to a message."
+					}
+				],
+				"outputs": [
+					{
+						"name": "errorMessage",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": [
+			{
+				"name": "FactoryLineError.constructor",
+				"inputs": [
+					{
+						"name": "FactoryLineError.constructor.message",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "FactoryLineError.constructor.options",
+						"type": "FactoryLineErrorOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryLineError.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/FactoryLineError.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/FactoryLineError.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

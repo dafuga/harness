@@ -238,6 +238,11 @@
 			"id": "factory-spec",
 			"title": "Factory spec",
 			"terms": []
+		},
+		{
+			"id": "factory-line",
+			"title": "Factory line",
+			"terms": []
 		}
 	],
 	"legacy": [

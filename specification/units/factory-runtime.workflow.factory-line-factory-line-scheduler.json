@@ -1,0 +1,164 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-factory-line-scheduler",
+	"uid": "u_hlgwiuzov4",
+	"kind": "workflow",
+	"title": "FactoryLineScheduler",
+	"responsibility": "Walks one run: starts each step once its upstream steps settle, reuses passed receipts with matching inputs hashes, gates parallel groups, writes a receipt per branch, and stops the line (cancelling siblings) when a stop-policy step fails.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-line/FactoryLineScheduler.ts"],
+		"symbols": [
+			"FactoryLineScheduler",
+			"FactoryLineScheduler.constructor",
+			"FactoryLineScheduler.execute"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "FactoryLineScheduler.constructor.run",
+				"type": "FactoryLineRun",
+				"required": true
+			},
+			{
+				"name": "FactoryLineScheduler.constructor.plan",
+				"type": "FactoryLinePlan",
+				"required": true
+			},
+			{
+				"name": "FactoryLineScheduler.constructor.inputs",
+				"type": "FactoryDataBag",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "FactoryLineScheduler.execute",
+				"type": "Promise<FactoryRunResult>"
+			}
+		],
+		"errors": [
+			{
+				"name": "FactoryReceiptStore errors",
+				"type": "thrown",
+				"description": "Rejects when the receipt store cannot read or write a receipt."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "FactoryLineScheduler.execute",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "FactoryLineScheduler.execute",
+						"type": "Promise<FactoryRunResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "FactoryLineScheduler.constructor",
+				"inputs": [
+					{
+						"name": "FactoryLineScheduler.constructor.run",
+						"type": "FactoryLineRun",
+						"required": true
+					},
+					{
+						"name": "FactoryLineScheduler.constructor.plan",
+						"type": "FactoryLinePlan",
+						"required": true
+					},
+					{
+						"name": "FactoryLineScheduler.constructor.inputs",
+						"type": "FactoryDataBag",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryLineScheduler.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-branch-tasks",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-concurrency-gate",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-inputs-hash",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-plan",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-run-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-step-receipt",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-run-factory-step-attempts",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/FactoryLineScheduler.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/FactoryLineScheduler.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -14,6 +14,34 @@ export {
 	factorySpecSchema,
 	factoryStepSchema
 } from './validators/factory-spec/factorySpecSchema';
+export {
+	FactoryLineRunner,
+	openFactoryStepGuard
+} from './workflows/factory-line/FactoryLineRunner';
+export { MemoryFactoryReceiptStore } from './workflows/factory-line/MemoryFactoryReceiptStore';
+export { FactoryLineError } from './workflows/factory-line/FactoryLineError';
+export { systemFactoryClock } from './workflows/factory-line/systemFactoryClock';
+export type {
+	FactoryBranchStatus,
+	FactoryBranchView,
+	FactoryClock,
+	FactoryDataBag,
+	FactoryExitCheck,
+	FactoryGuardDecision,
+	FactoryGuardRequest,
+	FactoryLineRunnerOptions,
+	FactoryReceiptResult,
+	FactoryReceiptStore,
+	FactoryRunHandle,
+	FactoryRunRequest,
+	FactoryRunResult,
+	FactoryRunStatus,
+	FactoryRunStepReceipt,
+	FactoryStepContext,
+	FactoryStepGuard,
+	FactoryStepImplementation,
+	FactoryStepOutcome
+} from './workflows/factory-line/FactoryLineRunner.types';
 export type {
 	FactoryAiConfig,
 	FactoryAiEffort,

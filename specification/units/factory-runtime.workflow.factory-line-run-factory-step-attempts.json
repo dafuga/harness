@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-run-factory-step-attempts",
+	"uid": "u_tvv3624y6f",
+	"kind": "workflow",
+	"title": "runFactoryStepAttempts",
+	"responsibility": "Runs one branch through its tries: guard, bounded fix loop with its exit check, backoff between retries; guard and budget refusals are never retried.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-line/runFactoryStepAttempts.ts"],
+		"symbols": ["runFactoryStepAttempts"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "runFactoryStepAttempts.run",
+				"type": "FactoryLineRun",
+				"required": true
+			},
+			{
+				"name": "runFactoryStepAttempts.step",
+				"type": "FactoryStep",
+				"required": true
+			},
+			{
+				"name": "runFactoryStepAttempts.branch",
+				"type": "FactoryBranchTask",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "runFactoryStepAttempts",
+				"type": "Promise<FactoryAttemptsOutcome>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "runFactoryStepAttempts",
+				"inputs": [
+					{
+						"name": "runFactoryStepAttempts.run",
+						"type": "FactoryLineRun",
+						"required": true
+					},
+					{
+						"name": "runFactoryStepAttempts.step",
+						"type": "FactoryStep",
+						"required": true
+					},
+					{
+						"name": "runFactoryStepAttempts.branch",
+						"type": "FactoryBranchTask",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runFactoryStepAttempts",
+						"type": "Promise<FactoryAttemptsOutcome>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-call-factory-step",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-plan",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-run-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/runFactoryStepAttempts.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/runFactoryStepAttempts.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
