@@ -4223,6 +4223,17 @@
               "minimumUsd": 0.16036579999999998,
               "maximumUsd": 0.801829
             }
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 3cee2617e07ff234d12fed2d57055960908d1a4c055f1cc6324ee08bafbf9f5b: 5 rows seen; PASS, tolerated by eye review: 3 tier-1 rows (The layout, the selected \"Soonest first\" tab, the \"By project\" tab, and the outlined \"Show done\" pill all match; the only difference is a slightly darker grey on the \"Show done\" label, a near-identical shade that a person would not see as wrong at normal viewing size.)",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
