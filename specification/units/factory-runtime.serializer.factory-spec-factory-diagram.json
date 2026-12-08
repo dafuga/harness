@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.serializer.factory-spec-factory-diagram",
+	"uid": "u_642goeos6h",
+	"kind": "serializer",
+	"title": "FactoryDiagramSerializer",
+	"responsibility": "Serializes a validated factory.json v1 spec into a deterministic Mermaid flowchart showing steps, parallel groups, joins, and placements.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/serializers/factory-spec/FactoryDiagramSerializer.ts"],
+		"symbols": [
+			"FactoryDiagramSerializer",
+			"FactoryDiagramSerializer.serialize",
+			"renderFactoryDiagram"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "FactoryDiagramSerializer.serialize.spec",
+				"type": "FactorySpec",
+				"required": true
+			},
+			{
+				"name": "renderFactoryDiagram.spec",
+				"type": "FactorySpec",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "FactoryDiagramSerializer.serialize",
+				"type": "string"
+			},
+			{
+				"name": "renderFactoryDiagram",
+				"type": "string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "FactoryDiagramSerializer.serialize",
+				"inputs": [
+					{
+						"name": "FactoryDiagramSerializer.serialize.spec",
+						"type": "FactorySpec",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryDiagramSerializer.serialize",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderFactoryDiagram",
+				"inputs": [
+					{
+						"name": "renderFactoryDiagram.spec",
+						"type": "FactorySpec",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderFactoryDiagram",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/serializers/factory-spec/FactoryDiagramSerializer.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/serializers/factory-spec/FactoryDiagramSerializer.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

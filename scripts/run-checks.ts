@@ -26,6 +26,7 @@ export const checkSteps = [
 	'check:hub',
 	'check:remote',
 	'check:relay',
+	'check:factory-runtime',
 	'check:game'
 ];
 
@@ -74,6 +75,7 @@ export const checkParts: Record<string, CheckPart> = {
 			'check:hub',
 			'check:remote',
 			'check:relay',
+			'check:factory-runtime',
 			'check:game'
 		]
 	}

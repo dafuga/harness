@@ -230,6 +230,18 @@
 				"required": true
 			},
 			{
+				"name": "SharedCheckCache.hasCandidateReceipt.mode",
+				"type": "'focused' | 'release'",
+				"required": false,
+				"default": "focused"
+			},
+			{
+				"name": "SharedCheckCache.publishCandidateReceipt.mode",
+				"type": "'focused' | 'release'",
+				"required": false,
+				"default": "focused"
+			},
+			{
 				"name": "SharedCheckCache.source.check",
 				"type": "SharedCheck",
 				"required": true
@@ -998,7 +1010,14 @@
 			},
 			{
 				"name": "SharedCheckCache.hasCandidateReceipt",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "SharedCheckCache.hasCandidateReceipt.mode",
+						"type": "'focused' | 'release'",
+						"required": false,
+						"default": "focused"
+					}
+				],
 				"outputs": [
 					{
 						"name": "SharedCheckCache.hasCandidateReceipt",
@@ -1010,7 +1029,14 @@
 			},
 			{
 				"name": "SharedCheckCache.publishCandidateReceipt",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "SharedCheckCache.publishCandidateReceipt.mode",
+						"type": "'focused' | 'release'",
+						"required": false,
+						"default": "focused"
+					}
+				],
 				"outputs": [
 					{
 						"name": "SharedCheckCache.publishCandidateReceipt",
