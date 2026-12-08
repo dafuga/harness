@@ -1,0 +1,251 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.entry.index",
+	"uid": "u_44ptlusxlm",
+	"kind": "entry",
+	"title": "index",
+	"responsibility": "Public entry point exporting the factory.json v1 schema, validator, Mermaid diagram serializer, and TypeScript types.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/index.ts"],
+		"symbols": [
+			"FactorySpecValidator",
+			"validateFactorySpec",
+			"FactoryDiagramSerializer",
+			"renderFactoryDiagram",
+			"FAILURE_POLICY_PATTERN",
+			"MILESTONE_2_RESERVED_KEYS",
+			"PLACEMENT_PATTERN",
+			"factorySpecSchema",
+			"factoryStepSchema",
+			"FactoryLineRunner",
+			"openFactoryStepGuard",
+			"MemoryFactoryReceiptStore",
+			"FactoryLineError",
+			"systemFactoryClock",
+			"FactoryOptimizerError",
+			"FactoryRunLog",
+			"FactoryJsonLines",
+			"FactoryLessons",
+			"FactoryOptimizationLedger",
+			"classifyFactoryStep",
+			"factoryOptimizePath",
+			"factoryOptimizerRules",
+			"judgeFactoryOptimization",
+			"measureFactoryStep",
+			"nextFactoryRung",
+			"FactoryModelRung",
+			"FactoryOptimizationEntry",
+			"FactoryOptimizationVerdict",
+			"FactoryOptimizerRules",
+			"FactoryStepMetrics",
+			"FactoryStepOptimizeState",
+			"FactoryStepOptimizeStatus",
+			"summarizeFactoryRun",
+			"FactoryRunMode",
+			"FactoryRunSummary",
+			"FactoryRunSummaryMeta",
+			"FactoryStepRunStatus",
+			"FactoryStepRunSummary",
+			"FactoryBranchStatus",
+			"FactoryBranchView",
+			"FactoryClock",
+			"FactoryDataBag",
+			"FactoryExitCheck",
+			"FactoryGuardDecision",
+			"FactoryGuardRequest",
+			"FactoryLineRunnerOptions",
+			"FactoryReceiptResult",
+			"FactoryReceiptStore",
+			"FactoryRunHandle",
+			"FactoryRunRequest",
+			"FactoryRunResult",
+			"FactoryRunStatus",
+			"FactoryRunStepReceipt",
+			"FactoryStepContext",
+			"FactoryStepGuard",
+			"FactoryStepImplementation",
+			"FactoryStepOutcome",
+			"FactoryAiConfig",
+			"FactoryAiEffort",
+			"FactoryAiSpendCap",
+			"FactoryAiStep",
+			"FactoryAiValidationCheck",
+			"FactoryBudget",
+			"FactoryBudgetCapPolicy",
+			"FactoryCodeStep",
+			"FactoryContext",
+			"FactoryDataPersistence",
+			"FactoryDataSpec",
+			"FactoryEnvironment",
+			"FactoryErrorSpec",
+			"FactoryFailurePolicy",
+			"FactoryFailureSpec",
+			"FactoryFanOutMode",
+			"FactoryFieldSpec",
+			"FactoryFlowSpec",
+			"FactoryInterfaceSection",
+			"FactoryMockMode",
+			"FactoryModelRoute",
+			"FactoryParallelGroup",
+			"FactoryPermission",
+			"FactoryPermissionLimits",
+			"FactoryPlacement",
+			"FactoryPlacementDetails",
+			"FactoryPlacementMode",
+			"FactorySpec",
+			"FactorySpecInput",
+			"FactoryStateSpec",
+			"FactoryStatesSection",
+			"FactoryStep",
+			"FactoryStepBase",
+			"FactoryStepFixLoop",
+			"FactoryStepKind",
+			"FactoryStepMock",
+			"FactoryStepReceipt",
+			"FactoryStepRetries",
+			"FactoryTransitionSpec",
+			"FactoryValidationIssue",
+			"FactoryValidationMode",
+			"FactoryValidationResult"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.serializer.factory-spec-factory-diagram",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-schema",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-error",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-memory-factory-receipt-store",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-system-factory-clock",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-classify-factory-step",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-json-lines",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-lessons",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimization-ledger",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimization-types",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimize-path",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimizer-error",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimizer-rules",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-run-log",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-run-summary-types",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-judge-factory-optimization",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-measure-factory-step",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-next-factory-rung",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-summarize-factory-run",
+			"via": "reexport",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/index.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/index.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

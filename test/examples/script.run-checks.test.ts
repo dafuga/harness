@@ -39,7 +39,7 @@ test('Runs steps in order and reports elapsed time', async () => {
 	);
 	expect(emptyStatus).toBe(0);
 	expect(emptyVisited).toEqual([]);
-	expect(checkSteps).toHaveLength(24);
+	expect(checkSteps).toHaveLength(25);
 	recordExampleCases(
 		{
 			unitId: 'script.run-checks',

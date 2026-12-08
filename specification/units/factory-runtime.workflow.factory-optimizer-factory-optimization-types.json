@@ -1,0 +1,61 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-optimizer-factory-optimization-types",
+	"uid": "u_zdygdkpm52",
+	"kind": "workflow",
+	"title": "FactoryOptimization",
+	"responsibility": "Declares the optimizer's model rung, step metrics, verdict, ledger entry, step status and rules shapes.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/factory-runtime/src/workflows/factory-optimizer/FactoryOptimization.types.ts"
+		],
+		"symbols": [
+			"FactoryModelRung",
+			"FactoryStepMetrics",
+			"FactoryOptimizationVerdict",
+			"FactoryOptimizationEntry",
+			"FactoryStepOptimizeStatus",
+			"FactoryStepOptimizeState",
+			"FactoryOptimizerRules"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-run-summary-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-optimizer/FactoryOptimization.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-optimizer/FactoryOptimization.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

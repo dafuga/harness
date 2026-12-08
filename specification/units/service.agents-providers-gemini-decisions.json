@@ -1,0 +1,147 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-gemini-decisions",
+	"uid": "u_ss43lbdwdu",
+	"kind": "service",
+	"title": "GeminiDecisionsService",
+	"responsibility": "Owns the GeminiDecisionsService service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/GeminiDecisionsService.ts"],
+		"symbols": [
+			"GeminiDecisionsService",
+			"GeminiDecisionsService.constructor",
+			"GeminiDecisionsService.getMonthlySpendUsd",
+			"GeminiDecisionsService.decide"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "GeminiDecisionsService.constructor.options",
+				"type": "GeminiDecisionsOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "GeminiDecisionsService.decide.request",
+				"type": "GeminiDecisionsRequest",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "GeminiDecisionsService.getMonthlySpendUsd",
+				"type": "Promise<number>"
+			},
+			{
+				"name": "GeminiDecisionsService.decide",
+				"type": "Promise<GeminiDecisionsResponse>"
+			}
+		],
+		"errors": [
+			{
+				"name": "GeminiDecisionsBudgetError",
+				"type": "thrown"
+			},
+			{
+				"name": "GeminiDecisionsError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "GeminiDecisionsService.getMonthlySpendUsd",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "GeminiDecisionsService.getMonthlySpendUsd",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "GeminiDecisionsService.decide",
+				"inputs": [
+					{
+						"name": "GeminiDecisionsService.decide.request",
+						"type": "GeminiDecisionsRequest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "GeminiDecisionsService.decide",
+						"type": "Promise<GeminiDecisionsResponse>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "GeminiDecisionsService.constructor",
+				"inputs": [
+					{
+						"name": "GeminiDecisionsService.constructor.options",
+						"type": "GeminiDecisionsOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "GeminiDecisionsService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "service.agents-providers-gemini-decisions-service-gemini-decisions-ledger",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-gemini-decisions-service-gemini-decisions-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-gemini-decisions-service-live-gemini-decisions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-gemini-decisions-service-mock-gemini-decisions",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/GeminiDecisionsService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/GeminiDecisionsService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

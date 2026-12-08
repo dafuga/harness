@@ -1,0 +1,96 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-gemini-decisions-service-mock-gemini-decisions",
+	"uid": "u_gd5h3j7b3y",
+	"kind": "service",
+	"title": "mockGeminiDecisions",
+	"responsibility": "Owns the mockGeminiDecisions service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/gemini-decisions-service/mockGeminiDecisions.ts"],
+		"symbols": ["geminiDecisionsMockCases", "createMockGeminiDecisionsTransport"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "createMockGeminiDecisionsTransport.mockCase",
+				"type": "GeminiDecisionsMockCase",
+				"required": false,
+				"default": "ok"
+			}
+		],
+		"outputs": [
+			{
+				"name": "geminiDecisionsMockCases",
+				"type": "readonly GeminiDecisionsMockCase[]"
+			},
+			{
+				"name": "createMockGeminiDecisionsTransport",
+				"type": "GeminiDecisionsTransport"
+			}
+		],
+		"errors": [
+			{
+				"name": "GeminiDecisionsBudgetError",
+				"type": "thrown"
+			},
+			{
+				"name": "GeminiDecisionsError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "found",
+		"operations": [
+			{
+				"name": "createMockGeminiDecisionsTransport",
+				"inputs": [
+					{
+						"name": "createMockGeminiDecisionsTransport.mockCase",
+						"type": "GeminiDecisionsMockCase",
+						"required": false,
+						"default": "ok"
+					}
+				],
+				"outputs": [
+					{
+						"name": "createMockGeminiDecisionsTransport",
+						"type": "GeminiDecisionsTransport"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.agents-providers-gemini-decisions-service-gemini-decisions-ledger",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-gemini-decisions-service-gemini-decisions-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/gemini-decisions-service/mockGeminiDecisions.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/gemini-decisions-service/mockGeminiDecisions.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

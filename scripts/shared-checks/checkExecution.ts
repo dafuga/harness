@@ -21,6 +21,9 @@ import type {
 	SharedCheck
 } from './sharedCheck.types';
 
+// The worker holds the queue latch and a lease, so load pressure may delay a start but not pin it.
+const workerLoadWaitCapMs = 10 * 60_000;
+
 export async function executeCandidate(
 	queue: CheckQueue,
 	candidate: CandidateTree,
@@ -110,7 +113,7 @@ async function runCandidateChecks(
 	const resources = new ResourceQueueService();
 	try {
 		const failed = await withMacHeavyTestLane(
-			{ enabled: checkNeedsHeavyLane(plan), signal },
+			{ enabled: checkNeedsHeavyLane(plan), signal, loadWaitCapMs: workerLoadWaitCapMs },
 			async (env, beforeStart) => {
 				await beforeStart();
 				return await inCheckWorktree(candidate, queue.home, (directory) =>

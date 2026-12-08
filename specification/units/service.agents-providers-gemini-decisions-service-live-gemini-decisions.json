@@ -1,0 +1,91 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-gemini-decisions-service-live-gemini-decisions",
+	"uid": "u_gd6f2x7n4k",
+	"kind": "service",
+	"title": "liveGeminiDecisions",
+	"responsibility": "Owns the liveGeminiDecisions service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/gemini-decisions-service/liveGeminiDecisions.ts"],
+		"symbols": ["createLiveGeminiDecisionsTransport"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "createLiveGeminiDecisionsTransport.options",
+				"type": "LiveDecisionsOptions",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "createLiveGeminiDecisionsTransport",
+				"type": "GeminiDecisionsTransport"
+			}
+		],
+		"errors": [
+			{
+				"name": "GeminiDecisionsError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "createLiveGeminiDecisionsTransport",
+				"inputs": [
+					{
+						"name": "createLiveGeminiDecisionsTransport.options",
+						"type": "LiveDecisionsOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "createLiveGeminiDecisionsTransport",
+						"type": "GeminiDecisionsTransport"
+					}
+				],
+				"errors": [
+					{
+						"name": "GeminiDecisionsError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.agents-providers-gemini-decisions-service-gemini-decisions-ledger",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-gemini-decisions-service-gemini-decisions-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/gemini-decisions-service/liveGeminiDecisions.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/gemini-decisions-service/liveGeminiDecisions.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

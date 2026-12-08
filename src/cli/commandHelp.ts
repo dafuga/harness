@@ -16,13 +16,10 @@ export const commandHelp = [
 	plainHelp('resources', 'Shared CPU and memory admission for managed work.'),
 	plainHelp('jobs', 'Record job durations and estimate queued work.'),
 	plainHelp('analytics', 'Query durable local cross-project Harness history.'),
-	{
-		name: 'activity',
-		signature: 'activity',
-		description: 'What this repository is doing: recent work, checkouts and registered agents.',
-		term: 'activity',
-		aliases: []
-	},
+	plainHelp(
+		'activity',
+		'What this repository is doing: recent work, checkouts and registered agents.'
+	),
 	plainHelp('projects', 'Read local Harness project cards.'),
 	{
 		name: 'report',
@@ -73,6 +70,10 @@ export const commandHelp = [
 		term: 'contracts [options]',
 		aliases: []
 	},
+	plainHelp(
+		'optimize',
+		'Make factories cheaper and faster over time without lowering their proof.'
+	),
 	{
 		name: 'impact',
 		signature: 'impact',

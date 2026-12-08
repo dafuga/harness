@@ -17,7 +17,7 @@ import {
 	matchesRequest,
 	minute
 } from './launchEligibility';
-import { giveUp, retryRung } from './runGiveUp';
+import { failedRunOutcome, giveUp, retryRung } from './runGiveUp';
 
 export function etaFor(
 	item: TrackerDispatchItem | null,
@@ -159,7 +159,7 @@ export function failRun(
 	{ policy, now }: { policy: TrackerDispatchPolicy; now: number }
 ): TrackerDispatchDecision {
 	const { item } = snapshot;
-	const finished = finishRun(run, { ...failure, now });
+	const finished = finishRun(run, { ...failure, outcome: failedRunOutcome(failure), now });
 	// A failed verification or rejection reopens completed work, whether or not a retry follows.
 	const reopen = failure.reopen ? { status: 'open' as const, appendNote: failure.note } : undefined;
 	// Recovery owns its budget and backoff across separate launch tokens.

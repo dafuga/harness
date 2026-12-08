@@ -75,6 +75,7 @@
 			"nativeTrackerFlagBody",
 			"nativeTrackerAnswerBody",
 			"nativeTrackerBlockBody",
+			"nativeTrackerActionBody",
 			"nativeTrackerAutolaunchRequest",
 			"NativeTrackerRefusal",
 			"NativeTrackerListener",
@@ -134,13 +135,18 @@
 			"verifyCheckReceipt",
 			"e2eRequiredHost",
 			"remoteCheckInvocation",
+			"repositoryName",
+			"assertSharedCheckScript",
+			"extractCommandStdout",
+			"isCheckTimeoutError",
+			"runCheckWithResume",
 			"sameCheckout",
 			"assertPull",
 			"trackerRequestTimeout"
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerCommand.register.program",
@@ -349,6 +355,21 @@
 			},
 			{
 				"name": "nativeTrackerBlockBody.values",
+				"type": "NativeTrackerAskValues",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerActionBody.command",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerActionBody.words",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerActionBody.values",
 				"type": "NativeTrackerAskValues",
 				"required": true
 			},
@@ -619,6 +640,11 @@
 				"required": true
 			},
 			{
+				"name": "trackerLandingGit.options",
+				"type": "{ checkTimeoutMs?: number; maxCheckAttempts?: number }",
+				"required": false
+			},
+			{
 				"name": "verifyCheckReceipt.output",
 				"type": "string",
 				"required": true
@@ -652,6 +678,44 @@
 				"name": "remoteCheckInvocation.target",
 				"type": "{ id: string; head: string; tree: string; repoName: string }",
 				"required": true
+			},
+			{
+				"name": "repositoryName.remote",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "assertSharedCheckScript.packageJson",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractCommandStdout.error",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "A caught exception may be any thrown value; the function inspects it before use."
+			},
+			{
+				"name": "isCheckTimeoutError.error",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "A caught exception may be any thrown value; the function inspects it before use."
+			},
+			{
+				"name": "isCheckTimeoutError.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "runCheckWithResume.run",
+				"type": "() => Promise<T>",
+				"required": true
+			},
+			{
+				"name": "runCheckWithResume.maxAttempts",
+				"type": "number",
+				"required": false,
+				"default": 6
 			},
 			{
 				"name": "sameCheckout.a",
@@ -787,6 +851,10 @@
 			},
 			{
 				"name": "nativeTrackerBlockBody",
+				"type": "unknown"
+			},
+			{
+				"name": "nativeTrackerActionBody",
 				"type": "unknown"
 			},
 			{
@@ -928,6 +996,26 @@
 			{
 				"name": "remoteCheckInvocation",
 				"type": "{ bin: string; args: string[] }"
+			},
+			{
+				"name": "repositoryName",
+				"type": "unknown"
+			},
+			{
+				"name": "assertSharedCheckScript",
+				"type": "unknown"
+			},
+			{
+				"name": "extractCommandStdout",
+				"type": "string"
+			},
+			{
+				"name": "isCheckTimeoutError",
+				"type": "boolean"
+			},
+			{
+				"name": "runCheckWithResume",
+				"type": "Promise<T>"
 			},
 			{
 				"name": "sameCheckout",
@@ -1477,6 +1565,34 @@
 					}
 				],
 				"errorStatus": "found"
+			},
+			{
+				"name": "nativeTrackerActionBody",
+				"inputs": [
+					{
+						"name": "nativeTrackerActionBody.command",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerActionBody.words",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerActionBody.values",
+						"type": "NativeTrackerAskValues",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeTrackerActionBody",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "nativeTrackerAutolaunchRequest",
@@ -2137,6 +2253,11 @@
 						"name": "trackerLandingGit.signal",
 						"type": "AbortSignal",
 						"required": true
+					},
+					{
+						"name": "trackerLandingGit.options",
+						"type": "{ checkTimeoutMs?: number; maxCheckAttempts?: number }",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -2230,6 +2351,119 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "repositoryName",
+				"inputs": [
+					{
+						"name": "repositoryName.remote",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "repositoryName",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "assertSharedCheckScript",
+				"inputs": [
+					{
+						"name": "assertSharedCheckScript.packageJson",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertSharedCheckScript",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractCommandStdout",
+				"inputs": [
+					{
+						"name": "extractCommandStdout.error",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "A caught exception may be any thrown value; the function inspects it before use."
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractCommandStdout",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isCheckTimeoutError",
+				"inputs": [
+					{
+						"name": "isCheckTimeoutError.error",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "A caught exception may be any thrown value; the function inspects it before use."
+					},
+					{
+						"name": "isCheckTimeoutError.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCheckTimeoutError",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "runCheckWithResume",
+				"inputs": [
+					{
+						"name": "runCheckWithResume.run",
+						"type": "() => Promise<T>",
+						"required": true
+					},
+					{
+						"name": "runCheckWithResume.maxAttempts",
+						"type": "number",
+						"required": false,
+						"default": 6
+					}
+				],
+				"outputs": [
+					{
+						"name": "runCheckWithResume",
+						"type": "Promise<T>"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
@@ -2332,6 +2566,11 @@
 		},
 		{
 			"unit": "command.projects-sessions-tracker-command-run-local-tracker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.projects-sessions-tracker-command-tracker-landing-messages",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -1,0 +1,51 @@
+// @harness-uid u_fyf7e7kyi5
+const escape = '\u001b';
+export const paneControls = new RegExp(escape + '\\[[0-9;:]*m', 'g');
+const faint = new RegExp('^' + escape + '\\[(?:2|2;[0-9;]+)m');
+const footer = /^\s*(?:[\w.:-]+(?: [\w-]+)? · (?:~\/|\/)|\d+%\s+(?:context )?left\b)/;
+export const codexWorking = /^\s*(?:[•◦·]\s*)?(?:Working|Thinking)\b.*\besc to interrupt\b/imu;
+const codexPrompt = /^›(?:\s|$)/u;
+const continuation = /^\s{2,}\S/u;
+
+export function codexComposer(
+	lines: readonly string[],
+	cursor: number
+): { row: number; draft: string } | undefined {
+	if (!Number.isInteger(cursor) || cursor < 1 || cursor >= lines.length) return undefined;
+	const plain = lines.map((line) => line.replace(paneControls, ''));
+	const row = composerStart(plain, cursor);
+	if (!codexPrompt.test(plain[row])) return undefined;
+	const end = composerEnd(plain, row);
+	if (!hasComposerFooter(plain, Math.max(cursor + 1, end))) return undefined;
+	const filled = promptHasDraft(lines[row], plain[row]) || end > row + 1;
+	return { row, draft: filled ? promptText(plain, row, end) : '' };
+}
+
+function composerStart(lines: readonly string[], cursor: number): number {
+	let row = cursor;
+	while (row > 0 && (!lines[row].trim() || continuation.test(lines[row]))) row--;
+	return row;
+}
+
+function composerEnd(lines: readonly string[], row: number): number {
+	let end = row + 1;
+	while (continuation.test(lines[end] ?? '') && !footer.test(lines[end])) end++;
+	return end;
+}
+
+function hasComposerFooter(lines: readonly string[], end: number): boolean {
+	return !lines[end]?.trim() && lines.slice(end + 1).some((line) => footer.test(line));
+}
+
+function promptText(lines: readonly string[], start: number, end: number): string {
+	return [lines[start].replace(codexPrompt, ''), ...lines.slice(start + 1, end)].join('\n');
+}
+
+function promptHasDraft(original: string, plain: string): boolean {
+	const tail = original
+		.replace(/^.*?[›❯]/u, '')
+		.replaceAll(escape + '[0m', '')
+		.trimStart();
+	// A faint placeholder may look like text. A typed draft may sit at the same cursor.
+	return plain.trim().length > 1 && !faint.test(tail);
+}

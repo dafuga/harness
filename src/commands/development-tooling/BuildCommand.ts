@@ -7,6 +7,9 @@ import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
 import { previewBuild } from './build-command/previewBuild';
 import { manageBuild, startBuild } from './build-command/mockBuild';
 import type { BuildKind, BuildOptions } from './build-command/buildStages.types';
+import { readBuiltFactoriesCount } from './factory-command/factoryBuildStatus';
+import { registerFactoryBuild } from './factory-command/registerFactoryBuild';
+import { registerFactoryPlan } from './factory-command/registerFactoryPlan';
 
 export class BuildCommand {
 	register(program: Command) {
@@ -41,6 +44,7 @@ export class BuildCommand {
 					this.print(await this.start(kind, name, options))
 				);
 		}
+		registerFactoryBuild(build);
 		this.registerActions(build);
 	}
 
@@ -51,10 +55,20 @@ export class BuildCommand {
 			if (action === 'continue')
 				step.option('--mock-review <item>', 'Simulate approval for this offline item.');
 			step.action(async (item: string, options: { mock?: boolean; mockReview?: string }) => {
-				if (this.offline(options))
-					return this.print(manageBuild(action, item, true, options.mockReview));
-				if (options.mockReview) throw new ExpectedCliError('--mock-review requires mock mode.');
-				return this.print(await manageLiveBuild(action, item));
+				let result;
+				if (this.offline(options)) {
+					result = manageBuild(action, item, true, options.mockReview);
+				} else {
+					if (options.mockReview) throw new ExpectedCliError('--mock-review requires mock mode.');
+					result = await manageLiveBuild(action, item);
+				}
+				if (action === 'status' && typeof result === 'object' && result !== null) {
+					return this.print({
+						...result,
+						factoriesBuilt: readBuiltFactoriesCount(process.cwd())
+					});
+				}
+				return this.print(result);
 			});
 		}
 	}
@@ -64,12 +78,11 @@ export class BuildCommand {
 	}
 
 	registerPlan(program: Command) {
-		this.registerMode(
-			program
-				.command('plan')
-				.description('Plan a page, component or feature from its approved designs.'),
-			'plan'
-		);
+		const plan = program
+			.command('plan')
+			.description('Plan a page, component, feature or factory from its approved designs.');
+		this.registerMode(plan, 'plan');
+		registerFactoryPlan(plan);
 	}
 
 	registerMode(command: Command, mode: 'design' | 'plan') {
@@ -99,7 +112,9 @@ export class BuildCommand {
 		return startLiveBuild(kind, name, options);
 	}
 
-	private print(result: Awaited<ReturnType<BuildCommand['start']>>) {
+	private print(
+		result: Awaited<ReturnType<BuildCommand['start']>> | { status?: string; factoriesBuilt?: number }
+	) {
 		if (typeof result === 'string') console.log(result);
 		else {
 			console.log(JSON.stringify(result, null, 2));

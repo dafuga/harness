@@ -99,6 +99,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.development-tooling-optimize",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.execution-runtimes-container-browser",
 			"via": "dynamic-import",
 			"origin": "derived"

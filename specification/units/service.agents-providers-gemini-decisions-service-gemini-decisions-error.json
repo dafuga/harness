@@ -1,0 +1,77 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-gemini-decisions-service-gemini-decisions-error",
+	"uid": "u_gd2k2m4p3x",
+	"kind": "service",
+	"title": "geminiDecisionsError",
+	"responsibility": "Owns the geminiDecisionsError service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/gemini-decisions-service/geminiDecisionsError.ts"],
+		"symbols": ["GeminiDecisionsError", "GeminiDecisionsError.constructor"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "GeminiDecisionsError.constructor.message",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "GeminiDecisionsError.constructor.code",
+				"type": "string",
+				"required": false,
+				"default": "DECISIONS_ERROR"
+			}
+		],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [],
+		"initialization": [
+			{
+				"name": "GeminiDecisionsError.constructor",
+				"inputs": [
+					{
+						"name": "GeminiDecisionsError.constructor.message",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "GeminiDecisionsError.constructor.code",
+						"type": "string",
+						"required": false,
+						"default": "DECISIONS_ERROR"
+					}
+				],
+				"outputs": [
+					{
+						"name": "GeminiDecisionsError.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/gemini-decisions-service/geminiDecisionsError.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/gemini-decisions-service/geminiDecisionsError.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

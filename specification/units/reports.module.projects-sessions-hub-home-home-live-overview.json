@@ -87,6 +87,16 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-unattended-hold",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-upcoming-reminder",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.module.projects-sessions-hub-home-build-home-machines",
 			"via": "import",
 			"origin": "derived"

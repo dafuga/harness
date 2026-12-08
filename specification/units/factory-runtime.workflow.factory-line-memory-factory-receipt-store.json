@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-memory-factory-receipt-store",
+	"uid": "u_3a3smxi4qd",
+	"kind": "workflow",
+	"title": "MemoryFactoryReceiptStore",
+	"responsibility": "Keeps receipts in memory in write order, copying on read and write; for tests and single-process runs.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-line/MemoryFactoryReceiptStore.ts"],
+		"symbols": [
+			"MemoryFactoryReceiptStore",
+			"MemoryFactoryReceiptStore.read",
+			"MemoryFactoryReceiptStore.write"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "MemoryFactoryReceiptStore.read.runId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "MemoryFactoryReceiptStore.write.receipt",
+				"type": "FactoryRunStepReceipt",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "MemoryFactoryReceiptStore.read",
+				"type": "Promise<FactoryRunStepReceipt[]>"
+			},
+			{
+				"name": "MemoryFactoryReceiptStore.write",
+				"type": "Promise<void>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "MemoryFactoryReceiptStore.read",
+				"inputs": [
+					{
+						"name": "MemoryFactoryReceiptStore.read.runId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "MemoryFactoryReceiptStore.read",
+						"type": "Promise<FactoryRunStepReceipt[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MemoryFactoryReceiptStore.write",
+				"inputs": [
+					{
+						"name": "MemoryFactoryReceiptStore.write.receipt",
+						"type": "FactoryRunStepReceipt",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "MemoryFactoryReceiptStore.write",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/MemoryFactoryReceiptStore.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/MemoryFactoryReceiptStore.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

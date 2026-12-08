@@ -11,6 +11,11 @@ const quietGrace = 20_000;
 /** A finished pane that never returns to an empty composer is closed once it has gone silent. */
 const stuckGrace = 10 * 60_000;
 const linkedWorkGrace = 15 * 60_000;
+const resumeCommand = {
+	codex: 'codex resume --all',
+	claude: 'claude --resume',
+	gemini: 'agy --conversation <id>'
+};
 export const runSessionName = /^auto-([a-z0-9]{6,10})-r([1-9][0-9]*)$/;
 
 /**
@@ -60,7 +65,7 @@ async function closeRunSession(
 		signal
 	);
 	if (!closed) return;
-	const resume = run.cli === 'codex' ? 'codex resume --all' : 'claude --resume';
+	const resume = resumeCommand[run.cli];
 	store.appendLocal({
 		itemId: run.itemId,
 		fields: {
@@ -116,7 +121,7 @@ function readFinishedPaneRun(
 		LEFT JOIN meta reservation ON reservation.k = 'harness_dispatch_run:' || r.id
 		WHERE r.id = ? AND (r.tmux = ? OR (r.tmux IS NULL AND r.started_at IS NULL))
 		AND (r.item_id = ? OR substr(r.item_id, 1, 6) = ?)
-		AND r.state = 'finished' AND r.ended_at <= ? AND r.cli IN ('codex', 'claude')
+		AND r.state = 'finished' AND r.ended_at <= ? AND r.cli IN ('codex', 'claude', 'gemini')
 		AND NOT (
 			coalesce(r.outcome,'') = 'blocked' AND coalesce(i.status,'') = 'blocked'
 			AND coalesce(i.auto = r.auto_token, 0)

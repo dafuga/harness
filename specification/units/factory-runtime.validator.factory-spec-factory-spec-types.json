@@ -1,0 +1,84 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.validator.factory-spec-factory-spec-types",
+	"uid": "u_d3qxdhzvh2",
+	"kind": "validator",
+	"title": "FactorySpec",
+	"responsibility": "Declares TypeScript types for factory.json v1 specs, steps, permissions, design sections, and validation results.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/validators/factory-spec/FactorySpec.types.ts"],
+		"symbols": [
+			"FactoryEnvironment",
+			"FactoryBudgetCapPolicy",
+			"FactoryStepKind",
+			"FactoryAiEffort",
+			"FactoryModelRoute",
+			"FactoryFanOutMode",
+			"FactoryPlacementMode",
+			"FactoryMockMode",
+			"FactoryValidationMode",
+			"FactoryDataPersistence",
+			"FactoryPlacement",
+			"FactoryFailurePolicy",
+			"FactoryContext",
+			"FactoryBudget",
+			"FactoryPermissionLimits",
+			"FactoryPermission",
+			"FactoryParallelGroup",
+			"FactoryAiSpendCap",
+			"FactoryAiValidationCheck",
+			"FactoryAiConfig",
+			"FactoryStepRetries",
+			"FactoryStepFixLoop",
+			"FactoryStepMock",
+			"FactoryPlacementDetails",
+			"FactoryStepReceipt",
+			"FactoryStepBase",
+			"FactoryCodeStep",
+			"FactoryAiStep",
+			"FactoryStep",
+			"FactoryFieldSpec",
+			"FactoryErrorSpec",
+			"FactoryInterfaceSection",
+			"FactoryStateSpec",
+			"FactoryTransitionSpec",
+			"FactoryStatesSection",
+			"FactoryFlowSpec",
+			"FactoryFailureSpec",
+			"FactoryDataSpec",
+			"FactorySpec",
+			"FactorySpecInput",
+			"FactoryValidationIssue",
+			"FactoryValidationResult",
+			"SemanticCheckContext"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/validators/factory-spec/FactorySpec.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/validators/factory-spec/FactorySpec.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

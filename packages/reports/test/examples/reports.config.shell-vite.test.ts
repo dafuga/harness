@@ -1,12 +1,28 @@
 import { afterEach, beforeEach, test, vi } from 'vitest';
-import type { Plugin, UserConfig } from 'vite';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect } from '../../../../test/verificationExpect';
 import { recordExampleCases } from '../../../../test/support/recordExampleCases';
 import type { FixtureVariable, ShellConfigModule } from './reports.config.shell-vite.test.types';
+import {
+	aliasSummary,
+	alive,
+	mediaEmissions,
+	mockHangingDataChild,
+	pluginNames,
+	present,
+	previewedAppImports,
+	recordedPids,
+	stopRecorded
+} from './reports.config.shell-vite.cases';
 
 const unitId = 'reports.config.shell-vite';
-const variables: FixtureVariable[] = ['SHELL_FIXTURE_PAGE', 'SHELL_FIXTURE_OUT'];
+const variables: FixtureVariable[] = [
+	'SHELL_FIXTURE_PAGE',
+	'SHELL_FIXTURE_OUT',
+	'SHELL_FIXTURE_DATA_TIMEOUT_MS'
+];
 const saved = new Map<FixtureVariable, string | undefined>();
 
 beforeEach(() => {
@@ -32,68 +48,6 @@ async function loadShellConfig(environment: Partial<Record<FixtureVariable, stri
 	const module =
 		(await import('../../src/configs/development-tooling/shellViteConfig')) as ShellConfigModule;
 	return module.default();
-}
-
-/**
- * Plugin objects in a nested plugin list, skipping the empty entries that conditions leave out.
- * Walks the list as unknown so TypeScript never flattens the recursive PluginOption type.
- */
-function collectPlugins(entries: unknown, found: Plugin[] = []): Plugin[] {
-	if (Array.isArray(entries)) {
-		for (const entry of entries) collectPlugins(entry, found);
-	} else if (typeof entries === 'object' && entries !== null) {
-		found.push(entries as Plugin);
-	}
-	return found;
-}
-
-/** Names of the plugins the config lists, with the empty entries that its conditions leave out. */
-function pluginNames(config: UserConfig): string[] {
-	return collectPlugins(config.plugins).map((plugin) => plugin.name);
-}
-
-/** Runs the media plugin's bundle hook against a stand-in context and returns what it emitted. */
-function mediaEmissions(config: UserConfig): unknown[] {
-	const emitted: unknown[] = [];
-	const media = collectPlugins(config.plugins).find(
-		(plugin) => plugin.name === 'catalog-fixture-media'
-	);
-	const generate = media?.generateBundle as unknown as (this: unknown) => void;
-	generate.call({ emitFile: (file: unknown) => emitted.push(file) });
-	return emitted;
-}
-
-/** The alias keys a config resolves, and whether each target path exists on disk. */
-function aliasSummary(config: UserConfig) {
-	const alias = (config.resolve?.alias ?? {}) as Record<string, string>;
-	return {
-		aliases: Object.keys(alias).sort(),
-		targetsPresent: Object.fromEntries(
-			Object.entries(alias).map(([find, target]) => [find, existsSync(target)])
-		)
-	};
-}
-
-/** The SvelteKit modules that catalog sources load at run time, each with its importer. */
-function previewedAppImports(): { module: string; source: string }[] {
-	const previewed = /^(components\/.+\.(svelte|ts)|routes\/(.+\/)?\+(page|layout)\.svelte)$/;
-	const runtime = /^\s*import\s+(?!type\b)[^'";]*?from\s+['"](\$app\/[a-z]+)['"]/gm;
-	return ['reports', 'desktop', 'hub'].flatMap((name) => {
-		const root = new URL(`../../../${name}/src/`, import.meta.url);
-		return readdirSync(root, { recursive: true, encoding: 'utf8' })
-			.filter((path) => previewed.test(path))
-			.flatMap((path) =>
-				[...readFileSync(new URL(path, root), 'utf8').matchAll(runtime)].map((found) => ({
-					module: found[1],
-					source: `packages/${name}/src/${path}`
-				}))
-			);
-	});
-}
-
-/** Whether a path the config names exists, relative to the reports package. */
-function present(path: string): boolean {
-	return existsSync(new URL(`../../${path}`, import.meta.url));
 }
 
 test('Resolves the default navbar fixture', async () => {
@@ -206,4 +160,43 @@ test('Resolves the selected fixture page and output', async () => {
 			}
 		]
 	);
+});
+
+test('Fails the catalog build when its data child hangs', { timeout: 30_000 }, async () => {
+	const state = 'fails-the-catalog-build-when-its-data-child-hangs';
+	const folder = mkdtempSync(join(tmpdir(), 'shell-catalog-hang-'));
+	const pidFile = join(folder, 'pids.txt');
+	mockHangingDataChild(pidFile);
+	try {
+		const started = Date.now();
+		const outcome = await loadShellConfig({
+			SHELL_FIXTURE_PAGE: 'catalog',
+			SHELL_FIXTURE_DATA_TIMEOUT_MS: '1500'
+		}).then(
+			() => 'resolved',
+			(error: Error) => error.message
+		);
+		const elapsed = Date.now() - started;
+		const pids = recordedPids(pidFile);
+		const survivors = [];
+		for (const pid of pids) if (await alive(pid)) survivors.push(pid);
+		expect(outcome).toMatch(/did not finish within 1500 ms/);
+		expect(pids.length).toBeGreaterThanOrEqual(2);
+		expect(survivors).toEqual([]);
+		expect(elapsed).toBeLessThan(15_000);
+		recordExampleCases(
+			{ unitId, symbol: 'default', state, evidence: 'examples-cases', file: `${state}.json` },
+			[
+				{
+					name: 'a catalog data child that never finishes fails loudly and its process tree stops',
+					input: { SHELL_FIXTURE_PAGE: 'catalog', SHELL_FIXTURE_DATA_TIMEOUT_MS: '1500' },
+					output: { failed: outcome !== 'resolved', processes: pids.length, survivors }
+				}
+			]
+		);
+	} finally {
+		vi.doUnmock('node:child_process');
+		stopRecorded(pidFile);
+		rmSync(folder, { recursive: true, force: true });
+	}
 });

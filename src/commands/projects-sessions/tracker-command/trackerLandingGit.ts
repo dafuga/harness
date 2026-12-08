@@ -15,6 +15,7 @@ import {
 } from './trackerLandingRemoteCheck';
 
 import { requireSharedChecks } from './trackerLandingMessages';
+import { describeCommandFailure } from './trackerLandingFailure';
 const exec = promisify(execFile);
 const oid = z.string().regex(/^[a-f0-9]{40}$/);
 const pull = z.object({
@@ -166,7 +167,7 @@ async function runLandingCheck(
 	);
 	if (local.ok) return verifyCheckReceipt(local.stdout, head, base, expectedTree);
 	const remoteHost = e2eRequiredHost(local.stdout);
-	if (!remoteHost) throw new ExpectedCliError('Landing command failed: bun run');
+	if (!remoteHost) throw new ExpectedCliError(`Landing command failed: bun run${local.reason}`);
 	const repoSlug = repositoryName(await runner.command('git', ['remote', 'get-url', 'origin']));
 	const remote = remoteCheckInvocation(remoteHost, {
 		id,
@@ -179,7 +180,9 @@ async function runLandingCheck(
 		maxAttempts
 	);
 	if (!remoteRes.ok)
-		throw new ExpectedCliError(`Landing command failed: ${remote.bin} ${remote.args[0]}`);
+		throw new ExpectedCliError(
+			`Landing command failed: ${remote.bin} ${remote.args[0]}${remoteRes.reason}`
+		);
 	return verifyCheckReceipt(remoteRes.stdout, head, base, expectedTree);
 }
 
@@ -195,8 +198,10 @@ function landingRunner(cwd: string, signal: AbortSignal) {
 		async command(bin: string, args: string[], timeout = 60000) {
 			try {
 				return (await exec(bin, args, options(timeout))).stdout.trim();
-			} catch {
-				throw new ExpectedCliError(`Landing command failed: ${bin} ${args[0]}`);
+			} catch (error) {
+				throw new ExpectedCliError(
+					`Landing command failed: ${bin} ${args[0]}${describeCommandFailure(error)}`
+				);
 			}
 		},
 		async tryCommand(bin: string, args: string[], timeout = 60000) {
@@ -209,6 +214,7 @@ function landingRunner(cwd: string, signal: AbortSignal) {
 				return {
 					ok: false as const,
 					stdout: extractCommandStdout(error),
+					reason: describeCommandFailure(error),
 					timedOut: isCheckTimeoutError(error, signal)
 				};
 			}

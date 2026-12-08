@@ -200,7 +200,9 @@
 			"TrackerDispatchSchedulerService",
 			"TrackerSupervisorService",
 			"trackerStructuredAsk",
-			"hubSessionMessages"
+			"hubSessionMessages",
+			"OptimizeCommand",
+			"GeminiDecisionsService"
 		]
 	},
 	"contract": {
@@ -325,6 +327,11 @@
 		},
 		{
 			"unit": "command.development-tooling-contracts",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-optimize",
 			"via": "reexport",
 			"origin": "derived"
 		},
@@ -785,6 +792,11 @@
 		},
 		{
 			"unit": "serializer.gateway-content",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-gemini-decisions",
 			"via": "reexport",
 			"origin": "derived"
 		},

@@ -120,6 +120,8 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLegacyExitReceipt.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerObservedRuns.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerPaneDeliveryAttempt.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerPaneDeliveryAttempt.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderHolds.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference.types.ts",
@@ -248,6 +250,7 @@
 			"contextCloseKey",
 			"trackerContextHandoffs",
 			"trackerAlertAcknowledged",
+			"trackerAlertDisposition",
 			"acknowledgeCosReceipt",
 			"TrackerAcknowledgementRow",
 			"staleDispatchHeartbeatKind",
@@ -311,6 +314,7 @@
 			"unsentCosAlerts",
 			"sendWatchdogAlerts",
 			"recordCosReceipts",
+			"conditionReceiptKey",
 			"cosReceiptReference",
 			"cosMessageVersioned",
 			"trackerHostEffectsSchema",
@@ -388,6 +392,7 @@
 			"pendingHubMessages",
 			"recordHubReceipt",
 			"trackerHubMessageDelivery",
+			"Destination",
 			"HubMessageDelivery",
 			"LocalRun",
 			"spokeGrant",
@@ -410,6 +415,11 @@
 			"legacyTrackerStartupProbe",
 			"trackerLegacySession",
 			"adoptTrackerHandLaunches",
+			"isAddressedTrackerCli",
+			"recordedPaneKey",
+			"trackerPaneDeliveryAttempt",
+			"Attempt",
+			"Deliver",
 			"trackerProviders",
 			"trackerQuotaPools",
 			"trackerRunQuotaPool",
@@ -437,6 +447,7 @@
 			"automaticQueueHold",
 			"automaticHostHold",
 			"transferHeldTrackerLaunch",
+			"transferDeclinedRetry",
 			"flagRecovery",
 			"saveRecovery",
 			"maxRecoveryAttempts",
@@ -1082,6 +1093,21 @@
 				"required": true
 			},
 			{
+				"name": "trackerAlertAcknowledged.now",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "trackerAlertDisposition.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerAlertDisposition.now",
+				"type": "number",
+				"required": true
+			},
+			{
 				"name": "acknowledgeCosReceipt.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1597,8 +1623,8 @@
 				"required": true
 			},
 			{
-				"name": "sendWatchdogAlerts.alerts",
-				"type": "readonly TrackerWatchdogAlert[]",
+				"name": "sendWatchdogAlerts.source",
+				"type": "readonly TrackerWatchdogAlert[] | (() => readonly TrackerWatchdogAlert[])",
 				"required": true
 			},
 			{
@@ -1621,6 +1647,11 @@
 				"type": "readonly TrackerWatchdogAlert[]",
 				"required": false,
 				"default": []
+			},
+			{
+				"name": "conditionReceiptKey.alert",
+				"type": "TrackerWatchdogAlert",
+				"required": true
 			},
 			{
 				"name": "cosReceiptReference.alert",
@@ -2386,6 +2417,41 @@
 				"required": true
 			},
 			{
+				"name": "isAddressedTrackerCli.cli",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "recordedPaneKey.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "recordedPaneKey.runId",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt.deliver",
+				"type": "Deliver",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt.input",
+				"type": "Parameters<Deliver>[0] & { identity: string; at: number; exhausted?: boolean }",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
 				"name": "trackerRunQuotaPool.cli",
 				"type": "Cli",
 				"required": true
@@ -2735,6 +2801,31 @@
 			{
 				"name": "transferHeldTrackerLaunch.hold",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.repository",
+				"type": "TrackerDispatchRepository",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.options",
+				"type": "TrackerDispatchSchedulerOptions",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.event",
+				"type": "TrackerDispatchEvent",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.observed",
+				"type": "Extract<TrackerDispatchResult, { status: 'recorded' }>",
 				"required": true
 			},
 			{
@@ -4782,12 +4873,40 @@
 						"name": "trackerAlertAcknowledged.store",
 						"type": "TrackerPersistenceService",
 						"required": true
+					},
+					{
+						"name": "trackerAlertAcknowledged.now",
+						"type": "number",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerAlertAcknowledged",
 						"type": "(alert: TrackerWatchdogAlert)"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAlertDisposition",
+				"inputs": [
+					{
+						"name": "trackerAlertDisposition.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerAlertDisposition.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAlertDisposition",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -5845,8 +5964,8 @@
 						"required": true
 					},
 					{
-						"name": "sendWatchdogAlerts.alerts",
-						"type": "readonly TrackerWatchdogAlert[]",
+						"name": "sendWatchdogAlerts.source",
+						"type": "readonly TrackerWatchdogAlert[] | (() => readonly TrackerWatchdogAlert[])",
 						"required": true
 					},
 					{
@@ -5898,6 +6017,24 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "conditionReceiptKey",
+				"inputs": [
+					{
+						"name": "conditionReceiptKey.alert",
+						"type": "TrackerWatchdogAlert",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "conditionReceiptKey",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "cosReceiptReference",
@@ -6956,7 +7093,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "pendingHubMessages",
@@ -7423,6 +7560,80 @@
 					{
 						"name": "adoptTrackerHandLaunches",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isAddressedTrackerCli",
+				"inputs": [
+					{
+						"name": "isAddressedTrackerCli.cli",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isAddressedTrackerCli",
+						"type": "cli is TrackerAddressedCli"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "recordedPaneKey",
+				"inputs": [
+					{
+						"name": "recordedPaneKey.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "recordedPaneKey.runId",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordedPaneKey",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt",
+				"inputs": [
+					{
+						"name": "trackerPaneDeliveryAttempt.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerPaneDeliveryAttempt.deliver",
+						"type": "Deliver",
+						"required": true
+					},
+					{
+						"name": "trackerPaneDeliveryAttempt.input",
+						"type": "Parameters<Deliver>[0] & { identity: string; at: number; exhausted?: boolean }",
+						"required": true
+					},
+					{
+						"name": "trackerPaneDeliveryAttempt.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerPaneDeliveryAttempt",
+						"type": "Promise<'delivered' | 'pending' | 'failed'>"
 					}
 				],
 				"errors": [],
@@ -8074,6 +8285,44 @@
 					{
 						"name": "transferHeldTrackerLaunch",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "transferDeclinedRetry",
+				"inputs": [
+					{
+						"name": "transferDeclinedRetry.repository",
+						"type": "TrackerDispatchRepository",
+						"required": true
+					},
+					{
+						"name": "transferDeclinedRetry.options",
+						"type": "TrackerDispatchSchedulerOptions",
+						"required": true
+					},
+					{
+						"name": "transferDeclinedRetry.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "transferDeclinedRetry.event",
+						"type": "TrackerDispatchEvent",
+						"required": true
+					},
+					{
+						"name": "transferDeclinedRetry.observed",
+						"type": "Extract<TrackerDispatchResult, { status: 'recorded' }>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "transferDeclinedRetry",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
@@ -9410,6 +9659,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "helper.attention-timing-wall-clock-to-epoch-ms",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.projects-sessions-tracker-dispatch",
 			"via": "import",
 			"origin": "derived"
@@ -9571,6 +9825,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-spoke-telemetry",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-start-resource-guard",
 			"via": "import",
 			"origin": "derived"
 		},

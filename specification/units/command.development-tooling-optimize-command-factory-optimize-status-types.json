@@ -1,0 +1,46 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-optimize-command-factory-optimize-status-types",
+	"uid": "u_oukyjlhffq",
+	"kind": "command",
+	"title": "factoryOptimizeStatus",
+	"responsibility": "Declares the optimize-factory report and its per-step row: kind, model, metrics, status and reason.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/optimize-command/factoryOptimizeStatus.types.ts"],
+		"symbols": ["FactoryOptimizeRow", "FactoryOptimizeReport"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimization-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/optimize-command/factoryOptimizeStatus.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/optimize-command/factoryOptimizeStatus.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
