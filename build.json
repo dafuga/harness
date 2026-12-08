@@ -100,7 +100,18 @@
           "Page header"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout) matches its design: 3 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (The title \"Work in progress\" renders a few pixels wider and with slightly different glyph rendering in the built part, and a faint 1px edge shows along the grey body's sides, but the text, subtitle, close button, header colour, and layout all match, so a person viewing once at normal size would not see the built part as wrong.)",
+            "minutes": 0.41889697360000017
+          }
+        ],
         "registry": {
           "mark": "reuse-existing",
           "component": "DialogFrame",
@@ -109,7 +120,9 @@
           "branch": "build/integration-4dec",
           "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
           "state": "reuse"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "StatusBadge",
