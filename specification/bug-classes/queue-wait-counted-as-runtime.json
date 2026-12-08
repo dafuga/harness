@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"revision": "9b5fd70a7681faee9243d80fa662cfcb1711e955",
+	"bugClass": {
+		"id": "queue-wait-counted-as-runtime",
+		"title": "Queue wait consumes elapsed-time limit",
+		"cause": "A timeout or elapsed-time budget starts before work is admitted, so time spent queued is counted as active execution and can expire the work before it begins.",
+		"criteria": "Another site exhibits this cause when it starts an elapsed-time deadline before a queued task is admitted and does not pause or reset that deadline during queue wait. Evaluate each admission path independently; the same cause applies if a retry, repair, or later round waits in a host or worker queue while its execution limit continues advancing.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "setTimeout(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "AbortSignal.timeout(",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "Promise.race",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "timeout",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "withTimeout",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "queue.add",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "enqueue",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "run",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "job.timeout",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "timeoutMs",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "deadline",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "queuedAt",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "startedAt",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"queue",
+			"timeout",
+			"deadline",
+			"admission",
+			"queued",
+			"execution",
+			"retry",
+			"repair"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -1
+			}
+		]
+	}
+}

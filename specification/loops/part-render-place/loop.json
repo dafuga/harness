@@ -2,7 +2,7 @@
 	"name": "part-render-place",
 	"goal": "Cut the judging computer's design render where the part lies there (#1317)",
 	"createdAt": "2026-12-07T12:24:26.116Z",
-	"updatedAt": "2026-12-07T15:30:24.180Z",
+	"updatedAt": "2026-12-07T21:29:18.869Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T19:00:01.300Z",
+			"evidence": "siblings-972de0d1-f5c7-4199-95c0-1fc31edfd3d2.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T21:29:18.869Z",
+			"evidence": "Merged in PR #1329 as 31c6188fe9. Green record at 93e10699c7: bun x vitest run test/commands/build-command/part-tester-picture-page.e2e.test.ts -t 'renders otherwise', the 2 selected cases pass (6 skipped). No app screen changed. Siblings (class cross-machine-layout-metrics, 48 of 21,264 candidates reviewed): 0 confirmed, 8 unconfirmed, 40 dismissed. The scan missed the one sibling known today: part-tester/partPictureBoard.ts cut this computer's design render at the plan crop's size (lines 53 and 84 at 4c56c30b8f) and was not among the candidates. In a real build (test build 4, item 1ye21rp7gq, 7 Dec) this fix did not prevent that defect, issue #1365; it is fixed by PR #1382 (c8ff42a664), loop host-render-own-box."
 		}
 	],
 	"evaluators": [

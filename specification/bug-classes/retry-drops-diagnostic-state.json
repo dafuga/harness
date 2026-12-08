@@ -1,0 +1,112 @@
+{
+	"schemaVersion": 1,
+	"revision": "799f8010035ff2418fc1c1642c106c5e7048367c",
+	"bugClass": {
+		"id": "retry-drops-diagnostic-state",
+		"title": "Retry starts without the previous verdict or diagnostic",
+		"cause": "A retry needs the preceding attempt’s verdict or diagnostic, but the flow deletes it, fails to persist it, or fails to pass it into the next attempt. The retry therefore repeats work without the information needed to address the failure.",
+		"criteria": "Match when source shows a retry or subsequent attempt beginning after prior-attempt diagnostics are cleared, discarded, not stored, or omitted from the next prompt/request/context. Treat each mechanism as sufficient on its own; require a plausible link between the missing prior result and the retry. Do not match ordinary cleanup or retries that retain and pass the relevant result.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "retry(",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "attempt++",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "previousResult = undefined",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "diagnostics = []",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "verdict:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "prompt:",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "retry",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "clear",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "delete",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "set",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "update",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"retry",
+			"attempt",
+			"verdict",
+			"diagnostic",
+			"prompt",
+			"result",
+			"feedback",
+			"failed"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	}
+}

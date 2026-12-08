@@ -2,7 +2,7 @@
 	"name": "gate-model-call-real-use",
 	"goal": "The resource gate charges a running model call what it uses, so idle model workers do not hold queued work on an idle host (#1335)",
 	"createdAt": "2026-12-07T15:57:13.639Z",
-	"updatedAt": "2026-12-07T16:03:47.982Z",
+	"updatedAt": "2026-12-07T17:21:42.110Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T17:07:06.486Z",
+			"evidence": "siblings-e94c7954-4ff9-489a-a981-fb33ee6185ea.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T17:21:42.110Z",
+			"evidence": "dcnuc3: resource-policy, resource-queue, function.resource-policy and host-resource-limits tests 38 of 38 pass, tsc and eslint clean; merged as b3192c9212 (PR #1347). Live in test build 4 (item 1ye21rp7gq, 17:21Z): 11 model calls running at once with 6.0 of 8 cores free and no 'waiting for resources' line in the build log. No app screen changed. Siblings: 1 confirmed site, the origin itself: other job kinds are still charged their full reservation on top of measured load, by design."
 		}
 	],
 	"evaluators": [

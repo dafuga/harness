@@ -1,0 +1,179 @@
+{
+	"schemaVersion": 1,
+	"revision": "3c9f0c4152e22dadcec44bfde3a45a028d0ef080",
+	"bugClass": {
+		"id": "reservation-double-counting",
+		"title": "Nominal reservations block capacity despite low actual use",
+		"cause": "Admission or capacity logic counts a fixed or nominal CPU and memory reservation in addition to measured resource use, so mostly idle long-running work consumes more schedulable capacity than it actually uses and prevents new work from starting.",
+		"criteria": "Classify another site when scheduling or admission logic adds a configured, requested, reserved, or baseline CPU/memory amount on top of measured or currently used resources when checking capacity. This includes either CPU or memory being double-counted and can arise from resource accounting shared across queued jobs or long-lived tasks. Do not classify ordinary fixed-capacity limits, where usage is charged only once, or unrelated queueing.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "reservedCpu",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "reservedMemory",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "cpuReservation",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "memoryReservation",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "cpuReserved",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "memoryReserved",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "measuredUsage",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "actualUsage",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "availableCpu",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "availableMemory",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "memoryCapacity",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "cpuCapacity",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "resourceLimits",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "resourceUsage",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "reservation",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "Promise.all",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "sum",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "reduce",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "reserve",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "canSchedule",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "hasCapacity",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "admit",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "schedule",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"cpu",
+			"memory",
+			"reservation",
+			"reserved",
+			"capacity",
+			"usage",
+			"measured",
+			"actual",
+			"admission",
+			"scheduler",
+			"resource",
+			"queue"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -1
+			}
+		]
+	}
+}

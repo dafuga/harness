@@ -1,0 +1,122 @@
+{
+	"schemaVersion": 1,
+	"revision": "3c9f0c4152e22dadcec44bfde3a45a028d0ef080",
+	"bugClass": {
+		"id": "batch-barrier-blocking",
+		"title": "Batch barriers let slow work block independent work",
+		"cause": "Work is grouped into sequential batches, and the next batch waits for every member of the current batch to finish. A slow or repeatedly failing item therefore delays independent work whose own prerequisites are already complete, even when execution capacity is available.",
+		"criteria": "Classify when independent tasks are scheduled in fixed waves or batches and a completion barrier prevents later eligible tasks from starting until all current-batch tasks settle. This includes dependency-build orchestration and other task queues with the same barrier behavior. Do not classify ordinary dependency gating when each task starts as soon as its own prerequisites are complete.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "Promise.all",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "Promise.all(",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "Promise.allSettled(",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "all",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "batch",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "wave",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "dependencyGraph",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "buildPlan",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "repairRounds",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "Promise.all(dependencies",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "for (const batch",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "for (const wave",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"batch",
+			"wave",
+			"dependency",
+			"dependencies",
+			"build",
+			"worker",
+			"repair",
+			"round",
+			"barrier",
+			"plan"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -2
+			}
+		]
+	}
+}

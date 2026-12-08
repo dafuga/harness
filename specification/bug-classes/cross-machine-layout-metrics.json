@@ -1,0 +1,148 @@
+{
+	"schemaVersion": 1,
+	"revision": "9b5fd70a7681faee9243d80fa662cfcb1711e955",
+	"bugClass": {
+		"id": "cross-machine-layout-metrics",
+		"title": "Applying layout measurements across different render environments",
+		"cause": "Coordinates or dimensions measured from a render on one computer are reused unchanged to position or crop content in a render on another computer, even though differences in fonts, text metrics, or layout shift the target geometry.",
+		"criteria": "A site exhibits this cause when it measures positions or sizes in one rendering environment and later applies those values to a render in a different environment without remeasuring or reconciling geometry. This includes either pixel coordinates used to place content or dimensions used to size or crop it; the failure can occur even when both renders follow the same design.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "getBoundingClientRect",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "offsetWidth",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "offsetHeight",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "clientWidth",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "clientHeight",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "devicePixelRatio",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "canvas.width",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "canvas.height",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "fontFamily",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "font-size",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "measureText",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "toDataURL",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "drawImage",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "bind:this",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"coordinate",
+			"offset",
+			"bounds",
+			"width",
+			"height",
+			"layout",
+			"font",
+			"canvas",
+			"crop",
+			"render"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 1
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -2
+			}
+		]
+	}
+}

@@ -1,0 +1,136 @@
+{
+	"schemaVersion": 1,
+	"revision": "9b5fd70a7681faee9243d80fa662cfcb1711e955",
+	"bugClass": {
+		"id": "queue-timeout-overcount",
+		"title": "Timeout starts before queued work is admitted",
+		"cause": "A timeout clock starts when asynchronous work is enqueued instead of when execution begins, so queue delay consumes the work's allowed runtime. Separately, lightweight calls can reserve more host resources than they use, reducing throughput and increasing queue delay.",
+		"criteria": "Match when a timeout or deadline is initialized before work enters a host queue and is not paused or reset at admission, so queued time can cause expiration before execution or shorten the execution window. Also match when lightweight/model-only work is assigned a fixed resource reservation that exceeds its actual resource use and thereby contributes to queueing. Either mechanism independently qualifies.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "setTimeout(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "AbortSignal.timeout(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "timeout:",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "maxDuration:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "queue.add(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "concurrency:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "cores:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "cpu:",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "Promise.race",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "timeout",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "add",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "enqueue",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "schedule",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "reserve",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "acquire",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "AbortController",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"queue",
+			"timeout",
+			"concurrency",
+			"cores",
+			"cpu",
+			"model",
+			"worker",
+			"reservation"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	}
+}
