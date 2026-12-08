@@ -38,10 +38,9 @@ it('runs harness plan factory DoorLock --mock end-to-end and renders the review 
 	expect(existsSync(join(root, 'harness.build.registry.json'))).toBe(true);
 
 	const committed = git(root, 'show', '--name-only', '--format=', receipt.ask.commit).split('\n');
-	expect(committed.sort()).toEqual([
-		DOOR_LOCK_PLAN,
-		DOOR_LOCK_PLAN.replace('plan.json', 'plan-table.png')
-	]);
+	expect(committed.sort()).toEqual(
+		[DOOR_LOCK_PLAN, DOOR_LOCK_PLAN.replace('plan.json', 'plan-table.png')].sort()
+	);
 	expect(receipt.ask.sent[0]?.text).toContain(receipt.ask.commit);
 	expect(await sidewaysScroll(receipt.tableHtmlPath)).toBe(0);
 }, 60_000);
