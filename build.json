@@ -4283,6 +4283,17 @@
             "way": "write",
             "step": "haiku-write-2",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 471d770465f0549f95f87fa53d15231745eb69f175126d6e333fc60a1c313eae: 5 rows seen",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-2",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
