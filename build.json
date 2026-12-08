@@ -4295,6 +4295,17 @@
             "way": "write",
             "step": "haiku-write-2",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 3cee2617e07ff234d12fed2d57055960908d1a4c055f1cc6324ee08bafbf9f5b: 33 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (Both pictures show the same row order, titles, meta lines, status pills (red \"overdue 20m\", amber \"in 25m\" and \"in 1h\", grey for the rest) and card layout, so a person comparing them side by side would see no difference.)",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-2",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
