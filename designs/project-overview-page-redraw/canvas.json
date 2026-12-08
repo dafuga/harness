@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "ProjectOverviewPage: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Project overview"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "ProjectOverviewPage: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "ProjectOverviewPage: phone"
+		}
+	]
+}
