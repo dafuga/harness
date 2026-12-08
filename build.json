@@ -6,7 +6,7 @@
   "name": "HubWorkDialog",
   "goal": "Build page: HubWorkDialog (9p90sb test build 7)",
   "budgetUsd": 5,
-  "costUsd": 0.38120255,
+  "costUsd": 1.00242244,
   "inventoryMinutes": 0.03154730146666667,
   "status": "queued-task",
   "taskBuild": {
@@ -331,11 +331,32 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.06902583105000036
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 17.45208260105,
+            "costUsd": 0.62121989,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3",
+            "costRangeUsd": {
+              "minimumUsd": 0.31430981,
+              "maximumUsd": 0.62121989
+            }
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
         "registered": "6c027908b6270b5d15e274c13e8fa45a69cdfbd1",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "29bf21bff0f4c66c8706b27a6aed074396d0d5ef",
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Work item list",
