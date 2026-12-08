@@ -4262,6 +4262,15 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 471d770465f0549f95f87fa53d15231745eb69f175126d6e333fc60a1c313eae: main-0.png expected the part 678x44 px, the size the design crop draws it (each side within 2px or 4%); seen 678x48 px (+2 more)",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 1.6683333087712525e-7
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
