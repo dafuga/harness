@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "ModelPickerDialog: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "ModelPickerDialog: content-sized dialog at 1440x900"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "ModelPickerDialog: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "ModelPickerDialog: phone"
+		}
+	]
+}
