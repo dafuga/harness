@@ -13,8 +13,8 @@ import {
 	runCheckWithResume,
 	verifyCheckReceipt
 } from './trackerLandingRemoteCheck';
-
 import { requireSharedChecks } from './trackerLandingMessages';
+import { describeCommandFailure } from './trackerLandingFailure';
 const exec = promisify(execFile);
 const oid = z.string().regex(/^[a-f0-9]{40}$/);
 const pull = z.object({
@@ -179,7 +179,9 @@ async function runLandingCheck(
 		maxAttempts
 	);
 	if (!remoteRes.ok)
-		throw new ExpectedCliError(`Landing command failed: ${remote.bin} ${remote.args[0]}`);
+		throw new ExpectedCliError(
+			`Landing command failed: ${remote.bin} ${remote.args[0]}${remoteRes.reason}`
+		);
 	return verifyCheckReceipt(remoteRes.stdout, head, base, expectedTree);
 }
 
@@ -209,6 +211,7 @@ function landingRunner(cwd: string, signal: AbortSignal) {
 				return {
 					ok: false as const,
 					stdout: extractCommandStdout(error),
+					reason: describeCommandFailure(error),
 					timedOut: isCheckTimeoutError(error, signal)
 				};
 			}
