@@ -97,6 +97,8 @@ async function scanWindow(
 		await file.read(head, 0, head.length, 0);
 		const itemId = launcherItem(head);
 		for (const hit of trackerTranscriptMatches(buffer.subarray(0, bytesRead), offset)) {
+			// The prior window saw the full key and the byte before it.
+			if (hit.type === 'OpenAI API key' && offset && hit.byte === offset) continue;
 			// The prior window saw this key ID with its full query-parameter prefix and record.
 			if (hit.type === 'AWS access key ID' && offset && hit.byte - offset < awsPrefixBytes)
 				continue;
