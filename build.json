@@ -4128,6 +4128,17 @@
             "way": "write",
             "step": "haiku-write-2",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 471d770465f0549f95f87fa53d15231745eb69f175126d6e333fc60a1c313eae: 4 rows seen; PASS, tolerated by eye review: 2 tier-1 rows (Both pictures show the same segmented control with \"Soonest first\" selected on a white pill and \"By project\" in gray, with identical text, order, and proportions, so a person viewing them side by side would see no meaningful difference.)",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-2",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.shared-primitives-segmented-control",
