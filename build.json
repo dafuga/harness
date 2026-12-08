@@ -1,9 +1,275 @@
 {
+  "schemaVersion": 1,
+  "mode": "live",
+  "item": "k4fn2r6t9p",
   "kind": "page",
   "name": "HubWorkDialog",
   "goal": "Build page: HubWorkDialog (9p90sb test build 7)",
-  "item": "k4fn2r6t9p",
   "budgetUsd": 5,
+  "costUsd": 0,
+  "inventoryMinutes": 0.03154730146666667,
+  "status": "awaiting-design",
+  "taskBuild": {
+    "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
+    "target": "packages/hub/src/components/projects-sessions/HubWorkDialog.svelte",
+    "codeModel": "claude-haiku-5-5",
+    "intelligence": "max",
+    "eyeModel": "claude-haiku-5-5:max",
+    "feature": "build-k4fn2r6t9p",
+    "worker": "build-k4fn2r6t9p",
+    "base": "193a96f4bdc387b977fbc2247464b6704f956e80",
+    "changeOut": "/home/harness/.local/state/tracker/managed/faac547a36e72d9a9c7b7ef0f4751e9e95849afa66360dd3bef54b2d9cc9cb9a/hwd7/.cache/harness/build-change/k4fn2r6t9p",
+    "concurrency": 6,
+    "parts": [
+      {
+        "name": "Sidebar",
+        "kind": "layout",
+        "component": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "image": "layout-0.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+        "task": "build-k4fn2r6t9p-sidebar",
+        "uses": [],
+        "reused": true,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "Sidebar",
+          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+          "owner": "PrivateBrowserViewerPage",
+          "branch": "build/integration-4dec",
+          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de",
+          "backdrop": true
+        }
+      },
+      {
+        "name": "Page header",
+        "kind": "layout",
+        "existing": {
+          "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+        },
+        "component": "PageHeader",
+        "description": "Shared header strip with title and actions.",
+        "image": "layout-2.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "test": "packages/hub/test/components/shared-primitives/page-header.test.ts",
+        "task": "build-k4fn2r6t9p-page-header",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "PageHeader",
+          "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Dialog frame",
+        "kind": "layout",
+        "existing": {
+          "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+        },
+        "component": "DialogFrame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "image": "layout-1.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "test": "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
+        "task": "build-k4fn2r6t9p-dialog-frame",
+        "uses": [
+          "Page header"
+        ],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "DialogFrame",
+          "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+          "owner": "bgpgkd",
+          "branch": "build/integration-4dec",
+          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "StatusBadge",
+        "kind": "component",
+        "component": "StatusBadge",
+        "description": "Trailing due-time badge on each work item row, showing states such as 'overdue 20m', 'in 25m', 'in 1h', 'in 6h', and 'tomorrow 07:00'.",
+        "image": "shared-1.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+        "test": "packages/hub/test/components/shared-primitives/status-badge.test.ts",
+        "task": "build-k4fn2r6t9p-status-badge",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "StatusBadge",
+          "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+          "owner": "HubWorkDialog",
+          "branch": "build/integration-4dec",
+          "commit": "8572ca7899a3d979986a0d1d9a87683462ff02d9",
+          "state": "reuse"
+        },
+        "existing": {}
+      },
+      {
+        "name": "StatusFilterChip",
+        "kind": "component",
+        "component": "StatusFilterChip",
+        "description": "'Show done' toggle chip in the work list toolbar that shows or hides completed work items.",
+        "image": "shared-2.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
+        "test": "packages/hub/test/components/shared-primitives/status-filter-chip.test.ts",
+        "task": "build-k4fn2r6t9p-status-filter-chip",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "StatusFilterChip",
+          "target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
+          "owner": "HubWorkDialog",
+          "branch": "build/integration-4dec",
+          "commit": "96fda3f86c7f6f2a988b941d0f4f5759587f41c9",
+          "state": "reuse"
+        },
+        "existing": {}
+      },
+      {
+        "name": "SegmentedControl",
+        "kind": "component",
+        "component": "SegmentedControl",
+        "description": "Segmented control switching between options (Soonest first / By project).",
+        "image": "shared-3.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
+        "test": "packages/hub/test/components/shared-primitives/segmented-control.test.ts",
+        "task": "build-k4fn2r6t9p-segmented-control",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-planned",
+          "component": "SegmentedControl",
+          "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
+          "owner": "HubWorkDialog",
+          "state": "reuse",
+          "branch": "build/integration-4dec",
+          "commit": "6a32d110e101062533b300a3623f2e7769775fc2"
+        },
+        "existing": {}
+      },
+      {
+        "name": "Work item list row",
+        "kind": "component",
+        "component": "WorkItemListRow",
+        "description": "One row of the repeated group in Work item list, which keeps the frame and composes the rows.",
+        "image": "shared-4.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/WorkItemListRow.svelte",
+        "test": "packages/hub/test/components/shared-primitives/work-item-list-row.test.ts",
+        "task": "build-k4fn2r6t9p-work-item-list-row",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "new-shared",
+          "component": "WorkItemListRow",
+          "target": "packages/hub/src/components/shared-primitives/WorkItemListRow.svelte",
+          "owner": "HubWorkDialog",
+          "state": "reuse",
+          "branch": "build/integration-4dec",
+          "commit": "12b55239be3d7f53a5887b8ba8392776ba983c54"
+        },
+        "existing": {}
+      },
+      {
+        "name": "HubWorkDialog button",
+        "kind": "component",
+        "component": "IconButton",
+        "description": "The button inside HubWorkDialog, reading \"×\".",
+        "image": "shared-5.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/icon-button.test.ts",
+        "task": "build-k4fn2r6t9p-icon-button",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "IconButton",
+          "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
+          "owner": "HubWorkDialog",
+          "branch": "build/integration-4dec",
+          "commit": "064d715c7c3e8638d0e089c33a098ee41b2229b9",
+          "state": "reuse"
+        },
+        "existing": {}
+      },
+      {
+        "name": "Work list toolbar",
+        "kind": "section",
+        "component": "HubWorkDialogWorkListToolbar",
+        "description": "First row inside the dialog (680x48), above the work list. Holds the sort options 'Soonest first' and 'By project' (button group e199) and the 'Show done' option (e202).",
+        "image": "main-0.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubWorkDialogWorkListToolbar.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-work-dialog-work-list-toolbar.test.ts",
+        "task": "build-k4fn2r6t9p-hub-work-dialog-work-list-toolbar",
+        "uses": [
+          "StatusFilterChip",
+          "SegmentedControl"
+        ],
+        "reused": false,
+        "stages": []
+      },
+      {
+        "name": "Work item list",
+        "kind": "section",
+        "component": "HubWorkDialogWorkItemList",
+        "description": "List container (640x584) below the toolbar that groups the repeated work item rows e204, e209, e214, e219 and e224 into one section. Each row has a title, a three-part dot-separated meta line (for example 'Nudge · Chief of Staff · Needs you') and a due-time label (e208, e213, e218, e223, e228: 'overdue 20m', 'in 25m', 'in 1h', 'in 6h', 'tomorrow 07:00').",
+        "image": "main-1.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubWorkDialogWorkItemList.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-work-dialog-work-item-list.test.ts",
+        "task": "build-k4fn2r6t9p-hub-work-dialog-work-item-list",
+        "uses": [
+          "StatusBadge",
+          "Work item list row"
+        ],
+        "reused": false,
+        "stages": []
+      },
+      {
+        "name": "HubWorkDialog",
+        "kind": "page",
+        "component": "HubWorkDialog",
+        "description": "The complete approved page.",
+        "image": "artboard-0.png",
+        "target": "packages/hub/src/components/projects-sessions/HubWorkDialog.svelte",
+        "test": "packages/hub/test/routes/hub-work-dialog.test.ts",
+        "task": "build-k4fn2r6t9p-hub-work-dialog",
+        "uses": [
+          "Dialog frame",
+          "HubWorkDialog button",
+          "Work list toolbar",
+          "Work item list"
+        ],
+        "reused": false,
+        "stages": []
+      }
+    ]
+  },
   "stages": [
     "inventory",
     "design",
@@ -3877,256 +4143,6 @@
       {
         "path": "designs/vault-settings-page/canvas.json",
         "hash": "ae0ada981eea7e00bcb0c5f0e6ad4c20b549601d"
-      }
-    ]
-  },
-  "schemaVersion": 1,
-  "mode": "live",
-  "status": "awaiting-design",
-  "costUsd": 0,
-  "inventoryMinutes": 0.03154730146666667,
-  "taskBuild": {
-    "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
-    "target": "packages/hub/src/components/projects-sessions/HubWorkDialog.svelte",
-    "codeModel": "claude-haiku-5-5",
-    "intelligence": "max",
-    "eyeModel": "claude-haiku-5-5:max",
-    "concurrency": 6,
-    "base": "193a96f4bdc387b977fbc2247464b6704f956e80",
-    "changeOut": "/home/harness/.local/state/tracker/managed/faac547a36e72d9a9c7b7ef0f4751e9e95849afa66360dd3bef54b2d9cc9cb9a/hwd7/.cache/harness/build-change/k4fn2r6t9p",
-    "feature": "build-k4fn2r6t9p",
-    "worker": "build-k4fn2r6t9p",
-    "parts": [
-      {
-        "name": "Sidebar",
-        "kind": "layout",
-        "component": "Sidebar",
-        "description": "Shared sidebar navigation shell with a page-content slot.",
-        "image": "layout-0.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
-        "task": "build-k4fn2r6t9p-sidebar",
-        "uses": [],
-        "reused": true,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "Sidebar",
-          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-          "owner": "PrivateBrowserViewerPage",
-          "branch": "build/integration-4dec",
-          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de",
-          "backdrop": true
-        },
-        "stages": []
-      },
-      {
-        "name": "Page header",
-        "kind": "layout",
-        "component": "PageHeader",
-        "description": "Shared header strip with title and actions.",
-        "image": "layout-2.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-        "test": "packages/hub/test/components/shared-primitives/page-header.test.ts",
-        "task": "build-k4fn2r6t9p-page-header",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "PageHeader",
-          "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-          "owner": "HubRemindersPage",
-          "branch": "build/integration-4dec",
-          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab"
-        },
-        "stages": [],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
-        }
-      },
-      {
-        "name": "Dialog frame",
-        "kind": "layout",
-        "component": "DialogFrame",
-        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
-        "image": "layout-1.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
-        "test": "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
-        "task": "build-k4fn2r6t9p-dialog-frame",
-        "uses": [
-          "Page header"
-        ],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "DialogFrame",
-          "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
-          "owner": "bgpgkd",
-          "branch": "build/integration-4dec",
-          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
-        },
-        "stages": [],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
-        }
-      },
-      {
-        "name": "StatusBadge",
-        "kind": "component",
-        "component": "StatusBadge",
-        "description": "Trailing due-time badge on each work item row, showing states such as 'overdue 20m', 'in 25m', 'in 1h', 'in 6h', and 'tomorrow 07:00'.",
-        "image": "shared-1.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
-        "test": "packages/hub/test/components/shared-primitives/status-badge.test.ts",
-        "task": "build-k4fn2r6t9p-status-badge",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "StatusBadge",
-          "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
-          "owner": "xsfsb8",
-          "branch": "share/xsfsb8-status-badge-metadata",
-          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
-        },
-        "stages": []
-      },
-      {
-        "name": "StatusFilterChip",
-        "kind": "component",
-        "component": "StatusFilterChip",
-        "description": "'Show done' toggle chip in the work list toolbar that shows or hides completed work items.",
-        "image": "shared-2.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
-        "test": "packages/hub/test/components/shared-primitives/status-filter-chip.test.ts",
-        "task": "build-k4fn2r6t9p-status-filter-chip",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "StatusFilterChip",
-          "target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
-          "owner": "build/integration-4dec",
-          "branch": "build/integration-4dec",
-          "commit": "23037da161d4f40b0cf8ddf7cc6079ad53d1a9ad"
-        },
-        "stages": []
-      },
-      {
-        "name": "SegmentedControl",
-        "kind": "component",
-        "component": "SegmentedControl",
-        "description": "Segmented control switching between options (Soonest first / By project).",
-        "image": "shared-3.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
-        "test": "packages/hub/test/components/shared-primitives/segmented-control.test.ts",
-        "task": "build-k4fn2r6t9p-segmented-control",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-planned",
-          "component": "SegmentedControl",
-          "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
-          "owner": "HubListsPage"
-        },
-        "stages": []
-      },
-      {
-        "name": "Work item list row",
-        "kind": "component",
-        "component": "WorkItemListRow",
-        "description": "One row of the repeated group in Work item list, which keeps the frame and composes the rows.",
-        "image": "shared-4.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/WorkItemListRow.svelte",
-        "test": "packages/hub/test/components/shared-primitives/work-item-list-row.test.ts",
-        "task": "build-k4fn2r6t9p-work-item-list-row",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "new-shared",
-          "component": "WorkItemListRow",
-          "target": "packages/hub/src/components/shared-primitives/WorkItemListRow.svelte",
-          "owner": "HubWorkDialog"
-        },
-        "stages": []
-      },
-      {
-        "name": "HubWorkDialog button",
-        "kind": "component",
-        "component": "IconButton",
-        "description": "The button inside HubWorkDialog, reading \"×\".",
-        "image": "shared-5.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/icon-button.test.ts",
-        "task": "build-k4fn2r6t9p-icon-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "IconButton",
-          "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
-          "owner": "PrivateBrowserViewerPage",
-          "branch": "build/integration-4dec",
-          "commit": "43263d80dea25dfb6cc671d6dde33c50b03581a0"
-        },
-        "stages": []
-      },
-      {
-        "name": "Work list toolbar",
-        "kind": "section",
-        "component": "HubWorkDialogWorkListToolbar",
-        "description": "First row inside the dialog (680x48), above the work list. Holds the sort options 'Soonest first' and 'By project' (button group e199) and the 'Show done' option (e202).",
-        "image": "main-0.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubWorkDialogWorkListToolbar.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-work-dialog-work-list-toolbar.test.ts",
-        "task": "build-k4fn2r6t9p-hub-work-dialog-work-list-toolbar",
-        "uses": [
-          "StatusFilterChip",
-          "SegmentedControl"
-        ],
-        "reused": false,
-        "stages": []
-      },
-      {
-        "name": "Work item list",
-        "kind": "section",
-        "component": "HubWorkDialogWorkItemList",
-        "description": "List container (640x584) below the toolbar that groups the repeated work item rows e204, e209, e214, e219 and e224 into one section. Each row has a title, a three-part dot-separated meta line (for example 'Nudge · Chief of Staff · Needs you') and a due-time label (e208, e213, e218, e223, e228: 'overdue 20m', 'in 25m', 'in 1h', 'in 6h', 'tomorrow 07:00').",
-        "image": "main-1.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubWorkDialogWorkItemList.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-work-dialog-work-item-list.test.ts",
-        "task": "build-k4fn2r6t9p-hub-work-dialog-work-item-list",
-        "uses": [
-          "StatusBadge",
-          "Work item list row"
-        ],
-        "reused": false,
-        "stages": []
-      },
-      {
-        "name": "HubWorkDialog",
-        "kind": "page",
-        "component": "HubWorkDialog",
-        "description": "The complete approved page.",
-        "image": "artboard-0.png",
-        "target": "packages/hub/src/components/projects-sessions/HubWorkDialog.svelte",
-        "test": "packages/hub/test/routes/hub-work-dialog.test.ts",
-        "task": "build-k4fn2r6t9p-hub-work-dialog",
-        "uses": [
-          "Dialog frame",
-          "HubWorkDialog button",
-          "Work list toolbar",
-          "Work item list"
-        ],
-        "reused": false,
-        "stages": []
       }
     ]
   }
