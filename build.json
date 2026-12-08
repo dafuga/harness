@@ -4254,6 +4254,15 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 471d770465f0549f95f87fa53d15231745eb69f175126d6e333fc60a1c313eae: packages/hub/src/components/shared-primitives/StatusBadge.svelte expected StatusBadge.svelte is imported and rendered: the plan builds this part from it; seen no import of it: drawn again inline or left out",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 2.511999996689459e-7
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
