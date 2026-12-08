@@ -16,3 +16,14 @@ export interface FactoryOptimizeReport {
 	needsOptimization: number;
 	rows: FactoryOptimizeRow[];
 }
+
+/** `harness optimize factory <Name>` options: status by default, one optimizer pass with `pass`. */
+export interface FactoryOptimizeCliOptions {
+	root: string;
+	json?: boolean;
+	pass?: boolean;
+	/** The default and only pass mode in v1. */
+	mock?: boolean;
+	/** Refused in v1. */
+	live?: boolean;
+}
