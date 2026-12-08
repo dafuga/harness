@@ -8,7 +8,7 @@ import type { PlanTrackerReader } from '../build-design-input/resolveTrackerPlan
 import { trackerBuildCall } from './buildTracker';
 import type { GatedPlan } from './planApprovalGate.types';
 import { planMarksDigest, planReviewQuestion, readPlanReview } from './planReviewRecord';
-import { attachLocalTrackerPlanHistory } from './readLocalTrackerPlanHistory';
+import { attachLocalTrackerPlanHistory, unreadPlanHistory } from './readLocalTrackerPlanHistory';
 
 const readTracker = async (id: string) => {
 	const parsed = JSON.parse(await trackerBuildCall(['show', id, '--json'])) as unknown;
@@ -18,7 +18,8 @@ const readTracker = async (id: string) => {
 
 /**
  * Refuse to build from a plan that was never reviewed, whose design or files changed since the
- * review, or whose review Daniel (or Chief of Staff, by the pilot rule) has not approved.
+ * review, or whose review Daniel (or Chief of Staff, by the pilot rule) has not approved. When
+ * the approval can only be in a local history that could not be read, the refusal says that.
  */
 export async function checkPlanApproval(
 	root: string,
@@ -48,12 +49,18 @@ export async function checkPlanApproval(
 		throw new ExpectedCliError(
 			`The review record of ${plan.name} does not match its plan. ${again}.`
 		);
+	const record = await readTrackerItem(review.item);
 	const decision = await resolveTrackerPlanDecision(
 		review.item,
 		review.question,
 		plan.name,
-		readTrackerItem
+		() => record
 	);
+	const unread = decision ? undefined : unreadPlanHistory(record);
+	if (unread)
+		throw new ExpectedCliError(
+			`The approval history of ${review.item} could not be read (${unread}), so the plan of ${plan.name} was not checked. Run the command again.`
+		);
 	if (!decision)
 		throw new ExpectedCliError(
 			`The plan of ${plan.name} is not approved: answer Approve to "${review.question}" on ${review.item}.`
