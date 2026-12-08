@@ -10,14 +10,17 @@ export const commandEffort = 'max' as const;
 export const commandModelSpec = `${commandModel}:${commandEffort}` as const;
 
 /**
- * Who writes the next round of a part once the default coder has failed it in `afterRounds`
- * rounds: on real tester rows (#1371), or stopped at the call limit with nothing judged (#1402).
- * The one place that names this model and its effort.
+ * Who writes the next round of a part in place of the default coder, and when: once
+ * `afterStoppedRounds` earlier rounds of the part were stopped at a time limit, the call's (#1402)
+ * or the part's (#1413), judged afterwards or not (#1425), or once `afterFailedRounds` earlier
+ * rounds failed on real tester rows (#1371). The one place that names this model, its effort and
+ * the two counts.
  */
 export const fallbackCoder = {
 	model: 'claude-sonnet-5-5',
 	intelligence: 'high',
-	afterRounds: 2
+	afterStoppedRounds: 1,
+	afterFailedRounds: 2
 } as const;
 
 const allowedSpecs = new Set(['haiku', 'haiku:max', commandModel, commandModelSpec]);

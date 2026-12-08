@@ -6,9 +6,11 @@ import { taskBuildPorts } from '../../../src/commands/development-tooling/build-
 import { coderOptions } from '../../../src/commands/development-tooling/build-command/liveTaskBuild';
 import { ModuleTaskWorkerService } from '../../../src/services/agents-providers/ModuleTaskWorkerService';
 import {
+	afterStop,
 	checkFailed,
 	ended,
 	faults,
+	listStops,
 	pillReceipt,
 	pillRounds,
 	round,
@@ -17,6 +19,7 @@ import {
 	sonnet,
 	stage,
 	stops,
+	toolbarFirst,
 	toolbarRounds,
 	verdict
 } from './buildPartLadderFixture';
@@ -151,50 +154,47 @@ describe('the coder of a round (#1371)', () => {
 
 const { waited, stopped, atLimit } = ended;
 const real = verdict(rowsFailed);
-/** These rows after a first round that was stopped at the call limit. */
-const afterStop = (second: TaskBuildStage[] = []) => [...round(1, stopped), ...second];
+const dark = verdict(`In the dark theme: ${rowsFailed}`);
 const named = { model: 'haiku:max' };
 const unstyled = verdict(faults.unstyled);
 const broke = { ...real, actor: 'harness change check', cause: 'compat' as const };
 const sonnetPassed = [{ actor: sonnet.model }, { stage: 'tester', result: 'pass' }];
 
-describe('the rounds that count towards the Sonnet round (#1371, #1402, #1413)', () => {
-	test.each(stops)('Sonnet writes round 3 after two %s-limit stops', async (_, worked, said) => {
-		const worker = (run: number) => (run < 3 ? worked : { turns: 1 });
+describe('the rounds that count towards the Sonnet round (#1371, #1402, #1413, #1425)', () => {
+	test.each(stops)('Sonnet writes round 2 after one %s-limit stop', async (_, worked, said) => {
+		const worker = (run: number) => (run < 2 ? worked : { turns: 1 });
 		const { fake, coders, pill } = await pillRounds(worker);
-		expect(coders).toEqual(['default', 'default', sonnet]);
-		// The stopped rounds are kept as they were: nothing judged, the same cause and words.
+		expect(coders).toEqual(['default', sonnet]);
+		// The stopped round is kept as it was: nothing judged, the same cause and words.
 		const row = { actor: 'claude-haiku-5-5', cause: 'code', turns: 1, detail: said };
-		expect(pill.stages.slice(1)).toMatchObject([row, row, ...sonnetPassed]);
-		expect(fake.notes.join('\n')).toContain(
-			'Pill | claude-haiku-5-5 x2, claude-sonnet-5-5 | tester'
-		);
+		expect(pill.stages.slice(1)).toMatchObject([row, ...sonnetPassed]);
+		expect(fake.notes.join('\n')).toContain('Pill | claude-haiku-5-5, claude-sonnet-5-5 | tester');
 	});
 
 	test.each<[string, unknown, TaskBuildStage[], { model?: string; codeModel?: string }?]>([
-		['is still to come after a stopped round', 'default', afterStop()],
+		// One round stopped at a limit gives the next to Sonnet, judged afterwards or not (#1425).
+		['is still to come after a call-limit stop (k4fn2r6t9p)', sonnet, listStops.call],
+		['is still to come after a part-limit stop (khz1abxk0r)', sonnet, listStops.part],
+		['is still to come after a stop judged on real rows (k4fn2r6t9p)', sonnet, toolbarFirst],
+		['is still to come after a full round failed on real rows', 'default', round(1, {}, real)],
+		['is still to come after a stop and a tester fault', 'default', round(1, stopped, unstyled)],
 		['was stopped at the call limit with nothing judged', sonnet, round(2, stopped)],
 		['was stopped at the call limit, as the first was', sonnet, afterStop(round(2, stopped))],
 		['failed on real rows after a stopped round', sonnet, afterStop(round(2, {}, real))],
-		['only waited at the gate after a stopped round', 'default', afterStop(round(2, waited))],
-		['printed nothing and was run again free', 'default', afterStop(round(2, ended.quiet))],
-		['was refused for quota', 'default', afterStop(round(2, ended.quota))],
-		['was refused by the provider', 'default', afterStop(round(2, ended.refused))],
-		['was stopped on a free retry', 'default', afterStop(round(2, ended.stoppedFree))],
-		['was stopped after a tester fault', 'default', afterStop(round(2, stopped, unstyled))],
+		['only waited at the gate after a stopped round', sonnet, afterStop(round(2, waited))],
 		['was stopped, with a named coder', 'default', afterStop(round(2, stopped)), named],
+		['printed nothing and was run again free', 'default', round(2, ended.quiet)],
+		['was refused for quota', 'default', round(2, ended.quota)],
+		['was refused by the provider', 'default', round(2, ended.refused)],
+		['was stopped on a free retry', 'default', round(2, ended.stoppedFree)],
+		['was stopped after a tester fault', 'default', round(2, stopped, unstyled)],
 		['failed on real rows at the part limit', sonnet, round(2, atLimit, real)],
-		[
-			'failed on real rows in the dark theme',
-			sonnet,
-			round(2, {}, verdict(`In the dark theme: ${rowsFailed}`))
-		],
+		['failed on real rows in the dark theme', sonnet, round(2, {}, dark)],
 		['only waited at the gate', 'default', round(2, waited)],
 		['hit the part limit unjudged, as the judged first did (k4fn2r6t9p)', sonnet, toolbarRounds],
-		['is still to come after a judged round at the limit', 'default', round(1, atLimit, real)],
 		['hit the part limit after a stopped round', sonnet, afterStop(round(2, atLimit))],
-		['hit the part limit with no turn taken', 'default', afterStop(round(2, ended.atLimitIdle))],
-		['hit the part limit after a tester fault', 'default', afterStop(round(2, atLimit, unstyled))],
+		['hit the part limit with no turn taken', 'default', round(2, ended.atLimitIdle)],
+		['hit the part limit after a tester fault', 'default', round(2, atLimit, unstyled)],
 		['left no verdict', 'default', round(2, {}, verdict('no verdict: the tester did not run'))],
 		['met a tester or environment fault', 'default', round(2, {}, unstyled)],
 		['met a contract fault', 'default', round(2, {}, verdict(faults.unread))],

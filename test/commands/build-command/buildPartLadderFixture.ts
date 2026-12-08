@@ -131,6 +131,8 @@ export const ended = {
 	/** The limit's words on a row whose worker took no turn of the part: no round of the coder's. */
 	atLimitIdle: { detail: 'worker failed: stopped at the 17 min part limit', turns: 0, costUsd: 0 }
 };
+/** These rows after a first round that was stopped at the call limit. */
+export const afterStop = (second: TaskBuildStage[] = []) => [...round(1, ended.stopped), ...second];
 /** Each limit that stops a worker at work: its name, the worker's outcome and the row it leaves. */
 export const stops = [
 	['call', cliStopped, ended.stopped.detail],
@@ -141,16 +143,25 @@ export const stops = [
  * both workers were stopped at the part limit; the files of round 1 were judged and failed on real
  * rows, round 2 left nothing judged. Haiku then wrote round 3 as well.
  */
+export const toolbarFirst = round(
+	1,
+	{ ...ended.atLimit, minutes: 17.45208260105, costUsd: 0.62121989 },
+	verdict(
+		'main-0.png expected the part 678x44 px, the size the design crop draws it (each side within 2px or 4%); seen 678x48 px (+2 more); eye review REAL: The built segmented control starts about 15px further right and is narrower than the approved one'
+	)
+);
 export const toolbarRounds = [
-	...round(
-		1,
-		{ ...ended.atLimit, minutes: 17.45208260105, costUsd: 0.62121989 },
-		verdict(
-			'main-0.png expected the part 678x44 px, the size the design crop draws it (each side within 2px or 4%); seen 678x48 px (+2 more); eye review REAL: The built segmented control starts about 15px further right and is narrower than the approved one'
-		)
-	),
+	...toolbarFirst,
 	...round(2, { ...ended.atLimit, minutes: 17.784012398133335, costUsd: 0.9093964499999999 })
 ];
+/**
+ * Round 1 of Work item list as two receipts kept it (#1425): stopped at the call limit in build
+ * k4fn2r6t9p and at the part limit in build khz1abxk0r, with nothing judged. Haiku wrote round 2.
+ */
+export const listStops = {
+	call: round(1, { ...ended.stopped, minutes: 15.453257056150001, costUsd: 0.38120255 }),
+	part: round(1, { ...ended.atLimit, minutes: 17.481310169116664, costUsd: 1.0197684 })
+};
 /** What the tester said when it was no fault of the code. */
 export const faults = {
 	unstyled:
