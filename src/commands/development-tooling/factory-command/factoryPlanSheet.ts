@@ -51,6 +51,11 @@ function row(label: string, values: string[]): string {
 	return `<div class="r"><b>${label}</b>${text}</div>`;
 }
 
+/** Keep a card line to one line: the first three values, then how many more. */
+function shortList(values: string[]): string[] {
+	return values.length > 3 ? [...values.slice(0, 3), `+${values.length - 3} more`] : values;
+}
+
 function testsLine(part: FactoryPlannedPart): string {
 	const lanes = [...new Set(part.judgeRows.map((test) => test.lane))].join(', ');
 	return `<div class="r"><b>Tests</b>${part.judgeRows.length} rows (${escapeHtml(lanes || 'none')})</div>`;
@@ -69,7 +74,7 @@ function partCard(part: FactoryPlannedPart, index: number, shared: FactoryShared
 <div class="h"><span class="n">${index + 1}. ${escapeHtml(part.name)}</span>${tag}</div>
 <div class="r">${escapeHtml(part.contract.responsibility)}</div>
 ${row('In', part.contract.inputs)}${row('Out', part.contract.outputs)}
-${row('Errors', part.contract.errors)}${testsLine(part)}${row('Uses', usesFor(part, shared))}
+${row('Errors', shortList(part.contract.errors))}${testsLine(part)}${row('Uses', usesFor(part, shared))}
 <div class="cov"><b>Covers</b> ${part.designRowsCovered.length} design checks${part.dependsOn.length > 0 ? ` · after ${escapeHtml(part.dependsOn.join(', '))}` : ''}</div>
 </section>`;
 }
