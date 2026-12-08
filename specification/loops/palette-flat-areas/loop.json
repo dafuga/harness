@@ -2,7 +2,7 @@
 	"name": "palette-flat-areas",
 	"goal": "Two flat areas of a part a hair apart in colour are listed as two colours in both pictures, so no false colour-share row (#1415)",
 	"createdAt": "2026-12-08T05:47:34.382Z",
-	"updatedAt": "2026-12-08T05:57:30.139Z",
+	"updatedAt": "2026-12-08T08:40:21.498Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:31:59.574Z",
+			"evidence": "siblings-f0261ff7-3fd4-4b15-b685-3cd98edb1f9a.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:40:21.498Z",
+			"evidence": "Merged in PR #1418 as 512ffa5789 after the independent check on daniel-primary-mbp (tracker 9p90sb note of 8 Dec 06:34Z: red 2 of 21 on base, green 21 of 21, 128 of 128 focused tests, tsc, eslint, prettier, audit). Green record at f4af999a46: bun x vitest run test/commands/build-command/part-tester-picture.test.ts test/commands/build-command/part-tester-picture-checks.test.ts, 21 of 21 pass. No app screen changed; no new test run was made for this record. Siblings (new class threshold-sensitive-color-binning, scan at 512ffa5789, 48 of 6,774 candidates reviewed): 1 confirmed, 1 unconfirmed, 46 dismissed. The confirmed site, designCropSheet.ts:15, finds one picture's most common colour in fixed bins of 16 levels to ask whether the picture shows any detail; it compares no two pictures and no false row is known from it. Not changed here. Checked on the saved pictures of test builds 6 and 7 (18 parts, 54 comparisons): only the false white-area row of SegmentedControl is gone, no new row. Not seen in a real build: test build 8 ran on tip 93d7dbb0f7, before this fix. Known limit: areaFailures still joins listed colours within 6."
 		}
 	],
 	"evaluators": [
