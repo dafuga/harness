@@ -1,0 +1,72 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-segmented-control",
+	"kind": "component",
+	"title": "SegmentedControl",
+	"responsibility": "Owns the SegmentedControl Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/SegmentedControl.svelte"],
+		"symbols": ["SegmentedControl", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "SegmentedControl.options",
+				"type": "{ label: string; selected: boolean }[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "SegmentedControl",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
