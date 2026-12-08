@@ -123,7 +123,7 @@ const stepBaseSchema = z.object({
 
 const codeStepSchema = stepBaseSchema.extend({
 	kind: z.literal('code'),
-	ai: z.undefined().optional()
+	ai: z.never().optional()
 });
 
 const aiStepSchema = stepBaseSchema.extend({
