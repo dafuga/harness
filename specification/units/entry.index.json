@@ -201,7 +201,8 @@
 			"TrackerSupervisorService",
 			"trackerStructuredAsk",
 			"hubSessionMessages",
-			"OptimizeCommand"
+			"OptimizeCommand",
+			"GeminiDecisionsService"
 		]
 	},
 	"contract": {
@@ -791,6 +792,11 @@
 		},
 		{
 			"unit": "serializer.gateway-content",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-gemini-decisions",
 			"via": "reexport",
 			"origin": "derived"
 		},
