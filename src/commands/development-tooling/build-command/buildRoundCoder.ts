@@ -33,8 +33,8 @@ function rounds(stages: TaskBuildStage[]) {
 }
 
 /**
- * Pure: the rounds of a part that failed on real rows. One that only waited, or was never judged,
- * has no tester row to count.
+ * Pure: the rounds of a part that failed on real rows, stopped at a limit first or not. One that
+ * only waited, or was never judged, has no tester row to count.
  */
 export const realRowRounds = (stages: TaskBuildStage[]): number =>
 	rounds(stages).filter(({ judged }) => failedRows(judged.at(-1))).length;
@@ -53,16 +53,18 @@ const stoppedAtLimit = (words: string) =>
 	stoppedAtCallLimit(words) || partLimitOverrun.test(words.trim());
 
 /**
- * Pure: the rounds of a part whose worker was stopped at a wall limit with nothing judged: the row
- * spent a turn of the part, its cause is the code's and its words are exactly that stop. Not so: a
- * call that printed nothing (stopped sooner, in other words, and run again free), a wait at the
- * gate, a provider or quota refusal, a limit that ran out before the worker took a turn, or a round
- * the tester judged. That one its verdict decides, so no round is counted here and there.
+ * Pure: the rounds of a part whose worker was stopped at a wall limit while it worked: the row
+ * spent a turn of the part, its cause is the code's and its words are exactly that stop. What the
+ * worker left may have been judged afterwards: failing on real rows, the round is a stopped one
+ * all the same (#1425). Not so: a call that printed nothing (stopped sooner, in other words, and
+ * run again free), a wait at the gate, a provider or quota refusal, a limit that ran out before
+ * the worker took a turn, or a round whose judging named no failing row: a fault of the tester,
+ * its computer or the contract.
  */
 export const stoppedRounds = (stages: TaskBuildStage[]): number =>
 	rounds(stages).filter(
 		({ code, judged }) =>
-			!judged.length &&
+			(!judged.length || failedRows(judged.at(-1))) &&
 			code.result === 'fail' &&
 			code.cause === 'code' &&
 			rowTurns(code) > 0 &&
@@ -71,16 +73,20 @@ export const stoppedRounds = (stages: TaskBuildStage[]): number =>
 
 /**
  * Pure: who writes the part's next round in place of the build's coder: the fallback coder, once
- * the default coder failed the part often enough, on real rows or stopped at the limit of its call
- * or of the part. A coder the caller named, or any other than the default, is never replaced.
+ * the default coder was stopped at the limit of its call or of the part in one round (#1425), or
+ * failed on real rows in two. After one round that ran to its end and failed on real rows the
+ * default coder writes again. A coder the caller named, or any other than the default, is never
+ * replaced.
  */
 export function roundCoder(
 	build: Pick<TaskBuild, 'codeModel' | 'coderNamed'>,
 	{ stages }: Pick<BuildPart, 'stages'>
 ): RoundCoder | undefined {
 	if (build.coderNamed || build.codeModel !== commandModel) return undefined;
-	if (realRowRounds(stages) + stoppedRounds(stages) < fallbackCoder.afterRounds) return undefined;
-	return { model: fallbackCoder.model, intelligence: fallbackCoder.intelligence };
+	const { model, intelligence, afterStoppedRounds, afterFailedRounds } = fallbackCoder;
+	const stopped = stoppedRounds(stages) >= afterStoppedRounds;
+	if (!stopped && realRowRounds(stages) < afterFailedRounds) return undefined;
+	return { model, intelligence };
 }
 
 /** Pure: the model that wrote each round of these rows, in order; undefined when none wrote. */
