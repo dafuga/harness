@@ -95,6 +95,14 @@ export function aheadParts(parts: BuildPart[], waves: BuildPart[][], index: numb
 const sum = (rows: TaskBuildStage[], key: 'minutes' | 'costUsd') =>
 	rows.reduce((total, row) => total + row[key], 0);
 
+/** Pure: what rows cost. With a round whose stopped worker printed no cost it is an estimate. */
+function spent(rows: TaskBuildStage[]) {
+	const cost = `USD ${sum(rows, 'costUsd').toFixed(3)}`;
+	if (!rows.some((row) => row.costRangeUsd)) return cost;
+	const least = rows.reduce((sum, row) => sum + (row.costRangeUsd?.minimumUsd ?? row.costUsd), 0);
+	return `${cost} (estimate, at least ${least.toFixed(3)})`;
+}
+
 /** What a wave left of one part: its last row, or why it ran none. */
 function partResult(part: BuildPart, last?: TaskBuildStage) {
 	if (last) return `${last.stage} ${last.result}${last.cause ? ` (${last.cause})` : ''}`;
@@ -105,10 +113,7 @@ function partResult(part: BuildPart, last?: TaskBuildStage) {
 export function waveNote({ item, label, limit, minutes, parts }: WaveNote) {
 	const count = parts.length;
 	const done = parts.filter((row) => built(row.part)).length;
-	const cost = sum(
-		parts.flatMap((row) => row.rows),
-		'costUsd'
-	);
+	const cost = spent(parts.flatMap((row) => row.rows));
 	const lines = parts.map(({ part, rows }) => {
 		const last = rows.at(-1);
 		const coder = rows.filter((row) => row.stage === 'code').at(-1) ?? last;
@@ -117,8 +122,8 @@ export function waveNote({ item, label, limit, minutes, parts }: WaveNote) {
 		const result = partResult(part, last);
 		// A look the tester could not read stands beside the part: its failure is the plan's defect.
 		const unread = unreadTail.exec(last?.detail ?? '')?.[0];
-		return `${part.component} | ${wrote} | ${result} | ${sum(rows, 'minutes').toFixed(2)} min | USD ${sum(rows, 'costUsd').toFixed(3)}${unread ? ` | ${unread}` : ''}`;
+		return `${part.component} | ${wrote} | ${result} | ${sum(rows, 'minutes').toFixed(2)} min | ${spent(rows)}${unread ? ` | ${unread}` : ''}`;
 	});
-	const head = `[build:${item}] ${label} | ${count} part${count === 1 ? '' : 's'}, up to ${limit} at once | ${minutes.toFixed(2)} min | USD ${cost.toFixed(3)} | ${done} passed, ${count - done} failed`;
+	const head = `[build:${item}] ${label} | ${count} part${count === 1 ? '' : 's'}, up to ${limit} at once | ${minutes.toFixed(2)} min | ${cost} | ${done} passed, ${count - done} failed`;
 	return [head, ...lines].join('\n');
 }

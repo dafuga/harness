@@ -6,6 +6,7 @@ import { lostChild } from './buildLaunchRetry';
 import { runPartLadder } from './buildPartLadder';
 import type { LadderPorts, LadderState, LadderStepOutcome } from './buildPartLadder.types';
 import { roundWork } from './buildRoundCoder';
+import type { CostRange } from './buildRetry.types';
 import type { BuildCause, BuildPart } from './buildTask.types';
 import type { TaskRun } from './buildTaskRun.types';
 
@@ -43,6 +44,7 @@ const authError = (text: string | undefined) => Boolean(text && authRx.test(text
 export function partLadderPorts(run: TaskRun, part: BuildPart): LadderPorts {
 	const { ports } = run;
 	const state: LadderState = { halted: false };
+	let range: CostRange | undefined;
 	return {
 		computer: hostname().split('.')[0],
 		shortlist: [],
@@ -56,11 +58,16 @@ export function partLadderPorts(run: TaskRun, part: BuildPart): LadderPorts {
 		},
 		release: () => run.budget.release(),
 		record: async (row) => {
-			part.stages.push(row);
+			// A round's code row says when its cost is an estimate: the range of its worker run.
+			part.stages.push(row.stage === 'code' && range ? { ...row, costRangeUsd: range } : row);
 			run.receipt.costUsd += row.costUsd;
 			await run.save();
 		},
-		runStep: () => runWorker(run, part, state),
+		runStep: async () => {
+			const worked = await runWorker(run, part, state);
+			range = worked.costRangeUsd;
+			return worked;
+		},
 		failed: (_step, outcome, isLast) => afterFailure(run, part, state, { outcome, isLast }),
 		runTester: () => judgeStep(run, part, state)
 	};

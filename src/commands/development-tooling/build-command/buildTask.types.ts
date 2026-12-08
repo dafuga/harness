@@ -12,7 +12,7 @@ import type { JudgeNotes, JudgeScope } from './buildLookGate.types';
 import type { EyeChoice } from './part-tester/partEyeReview.types';
 import type { HandedPart, HandoffPort } from './buildFailureHandoff.types';
 import type { BuildLadderStep, BuildWay } from './buildPartLadder.types';
-import type { WorkerOutcome } from './buildRetry.types';
+import type { CostRange, WorkerOutcome } from './buildRetry.types';
 import type { NamedCoder, Turns } from './buildRoundCoder.types';
 import type { BuildCause, BuildPartKind } from './buildPartKind.types';
 import type { JudgedPartRows } from './buildPartUses.types';
@@ -59,6 +59,7 @@ export interface TaskBuildStage {
 	/** Time spent waiting for CPU/memory admission before work started, recorded separately. */
 	queuedMinutes?: number;
 	costUsd: number;
+	costRangeUsd?: CostRange;
 	/** Judged coder turns a code row spent: a part is given two. */
 	turns?: number;
 	/** Why a failed row failed: Haiku's code (retry it), the contract or test, the budget, auth, infra, a broken user of a shared unit, or an existing component that differs from the design. */
