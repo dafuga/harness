@@ -1,6 +1,9 @@
 import { vi } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import type { Plugin, UserConfig } from 'vite';
+import type * as ChildProcess from 'node:child_process';
+
+type ChildProcessModule = typeof ChildProcess;
 
 /**
  * Plugin objects in a nested plugin list, skipping the empty entries that conditions leave out.
@@ -78,7 +81,7 @@ function hangingScript(pidFile: string): string {
 /** Swaps the catalog's `bun -e buildData` child for one that hangs like a lost browser does. */
 export function mockHangingDataChild(pidFile: string): void {
 	vi.doMock('node:child_process', async (importOriginal) => {
-		const real = await importOriginal<typeof import('node:child_process')>();
+		const real = await importOriginal<ChildProcessModule>();
 		const execFile = (file: string, _args: string[], ...rest: unknown[]) =>
 			(real.execFile as (...input: unknown[]) => unknown)(
 				file,
