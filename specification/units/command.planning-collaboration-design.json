@@ -10,18 +10,34 @@
 	"owns": {
 		"source": [
 			"src/commands/planning-collaboration/DesignCommand.ts",
+			"src/commands/planning-collaboration/design-command/commitAndAsk.ts",
+			"src/commands/planning-collaboration/design-command/commitAndAsk.types.ts",
+			"src/commands/planning-collaboration/design-command/factoryAiModel.ts",
 			"src/commands/planning-collaboration/design-command/factoryDesign.types.ts",
+			"src/commands/planning-collaboration/design-command/factoryDesignBrief.ts",
 			"src/commands/planning-collaboration/design-command/factoryDesignCheck.ts",
 			"src/commands/planning-collaboration/design-command/factoryDesignDiagrams.ts",
+			"src/commands/planning-collaboration/design-command/factoryDesignDraw.ts",
 			"src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
 			"src/commands/planning-collaboration/design-command/factoryDesignReview.ts",
 			"src/commands/planning-collaboration/design-command/factoryDesignRunner.ts",
 			"src/commands/planning-collaboration/design-command/factoryDesignSheet.ts",
+			"src/commands/planning-collaboration/design-command/recordApproval.ts",
+			"src/commands/planning-collaboration/design-command/recordApproval.types.ts",
 			"src/commands/planning-collaboration/design-command/registerFactoryDesign.ts"
 		],
 		"symbols": [
 			"DesignCommand",
 			"DesignCommand.register",
+			"createFakeAskNotifier",
+			"createTrackerAskNotifier",
+			"commitAndAsk",
+			"AskAlert",
+			"AskNotifier",
+			"CommitAndAskInput",
+			"CommitAndAskResult",
+			"FACTORY_AI_MODEL",
+			"FACTORY_AI_EFFORT",
 			"FactoryDesignModelId",
 			"FactoryDesignEffortLevel",
 			"FactoryDesignExample",
@@ -32,25 +48,45 @@
 			"FactoryDesignModelRequest",
 			"FactoryDesignModelResponse",
 			"FactoryDesignModelCaller",
-			"FactoryDesignReviewPayload",
-			"FactoryDesignReviewResult",
-			"FactoryDesignReviewGate",
+			"FactoryDesignModelCall",
+			"FactoryDesignDrawInput",
+			"FactoryDesignDrawResult",
+			"FactoryDesignSheet",
 			"FactoryDesignOptions",
 			"FactoryDesignCliOptions",
 			"FactoryDesignReceipt",
+			"FACTORY_BRIEF_MIN_LINES",
+			"FACTORY_BRIEF_MAX_LINES",
+			"validateFactoryName",
+			"readFactoryBrief",
 			"checkFactoryDesign",
 			"renderFactoryDesignDiagrams",
+			"FACTORY_DESIGN_MAX_FIX_ROUNDS",
+			"drawFactoryJson",
 			"assertMockFactoryDesignSafe",
 			"buildMockFactorySpec",
-			"emitAndReviewFactoryDesign",
+			"createMockFactoryDesignCaller",
+			"emitAndAskFactoryDesign",
+			"approveFactoryDesign",
+			"checkFactoryDesignApproval",
 			"FACTORY_DESIGN_MODEL",
 			"FACTORY_DESIGN_EFFORT",
 			"FACTORY_DESIGN_MAX_FIX_ROUNDS",
 			"checkFactoryDesign",
 			"renderFactoryDesignDiagrams",
+			"readFactoryBrief",
+			"commitAndAsk",
+			"createFakeAskNotifier",
+			"approveFactoryDesign",
+			"checkFactoryDesignApproval",
 			"runFactoryDesign",
 			"buildFactoryReviewSheetHtml",
 			"renderFactoryReviewSheet",
+			"recordApproval",
+			"checkApproval",
+			"ApprovalTarget",
+			"ApprovalRecord",
+			"ApprovalStatus",
 			"registerFactoryDesign"
 		]
 	},
@@ -62,6 +98,26 @@
 				"type": "Command",
 				"required": true,
 				"description": "Root CLI program."
+			},
+			{
+				"name": "commitAndAsk.input",
+				"type": "CommitAndAskInput",
+				"required": true
+			},
+			{
+				"name": "validateFactoryName.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readFactoryBrief.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readFactoryBrief.options",
+				"type": "{ goal?: string; specPath?: string }",
+				"required": true
 			},
 			{
 				"name": "checkFactoryDesign.input",
@@ -77,6 +133,11 @@
 			{
 				"name": "renderFactoryDesignDiagrams.spec",
 				"type": "FactorySpec",
+				"required": true
+			},
+			{
+				"name": "drawFactoryJson.input",
+				"type": "FactoryDesignDrawInput",
 				"required": true
 			},
 			{
@@ -100,23 +161,58 @@
 				"required": false
 			},
 			{
-				"name": "emitAndReviewFactoryDesign.name",
+				"name": "createMockFactoryDesignCaller.root",
 				"type": "string",
 				"required": true
 			},
 			{
-				"name": "emitAndReviewFactoryDesign.root",
+				"name": "createMockFactoryDesignCaller.name",
 				"type": "string",
 				"required": true
 			},
 			{
-				"name": "emitAndReviewFactoryDesign.spec",
+				"name": "createMockFactoryDesignCaller.brief",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "emitAndAskFactoryDesign.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "emitAndAskFactoryDesign.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "emitAndAskFactoryDesign.spec",
 				"type": "FactorySpec",
 				"required": true
 			},
 			{
-				"name": "emitAndReviewFactoryDesign.options",
-				"type": "{ mock: boolean; outDir?: string; skipPngRender?: boolean; reviewGate?: FactoryDesignReviewGate; }",
+				"name": "emitAndAskFactoryDesign.options",
+				"type": "{ outDir?: string; skipPngRender?: boolean; item?: string; notifier: AskNotifier }",
+				"required": true
+			},
+			{
+				"name": "approveFactoryDesign.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "approveFactoryDesign.options",
+				"type": "{ root: string; commit: string }",
+				"required": true
+			},
+			{
+				"name": "checkFactoryDesignApproval.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkFactoryDesignApproval.root",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -142,7 +238,22 @@
 			},
 			{
 				"name": "renderFactoryReviewSheet.options",
-				"type": "{ root: string; outDir: string; spec: FactorySpec; diagrams: FactoryDesignDiagrams; skipPngRender?: boolean; }",
+				"type": "{ root: string; outDir: string; sheetPath: string; spec: FactorySpec; diagrams: FactoryDesignDiagrams; skipPngRender?: boolean; }",
+				"required": true
+			},
+			{
+				"name": "recordApproval.target",
+				"type": "ApprovalTarget",
+				"required": true
+			},
+			{
+				"name": "recordApproval.commit",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkApproval.target",
+				"type": "ApprovalTarget",
 				"required": true
 			},
 			{
@@ -179,6 +290,104 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "createFakeAskNotifier",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "createFakeAskNotifier",
+						"type": "AskNotifier"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "createTrackerAskNotifier",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "createTrackerAskNotifier",
+						"type": "AskNotifier"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "commitAndAsk",
+				"inputs": [
+					{
+						"name": "commitAndAsk.input",
+						"type": "CommitAndAskInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "commitAndAsk",
+						"type": "Promise<CommitAndAskResult>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "validateFactoryName",
+				"inputs": [
+					{
+						"name": "validateFactoryName.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "validateFactoryName",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readFactoryBrief",
+				"inputs": [
+					{
+						"name": "readFactoryBrief.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readFactoryBrief.options",
+						"type": "{ goal?: string; specPath?: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readFactoryBrief",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{
@@ -221,6 +430,29 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "drawFactoryJson",
+				"inputs": [
+					{
+						"name": "drawFactoryJson.input",
+						"type": "FactoryDesignDrawInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawFactoryJson",
+						"type": "Promise<FactoryDesignDrawResult>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{
@@ -275,32 +507,106 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "emitAndReviewFactoryDesign",
+				"name": "createMockFactoryDesignCaller",
 				"inputs": [
 					{
-						"name": "emitAndReviewFactoryDesign.name",
+						"name": "createMockFactoryDesignCaller.root",
 						"type": "string",
 						"required": true
 					},
 					{
-						"name": "emitAndReviewFactoryDesign.root",
+						"name": "createMockFactoryDesignCaller.name",
 						"type": "string",
 						"required": true
 					},
 					{
-						"name": "emitAndReviewFactoryDesign.spec",
-						"type": "FactorySpec",
-						"required": true
-					},
-					{
-						"name": "emitAndReviewFactoryDesign.options",
-						"type": "{ mock: boolean; outDir?: string; skipPngRender?: boolean; reviewGate?: FactoryDesignReviewGate; }",
+						"name": "createMockFactoryDesignCaller.brief",
+						"type": "string",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "emitAndReviewFactoryDesign",
+						"name": "createMockFactoryDesignCaller",
+						"type": "FactoryDesignModelCaller"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "emitAndAskFactoryDesign",
+				"inputs": [
+					{
+						"name": "emitAndAskFactoryDesign.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "emitAndAskFactoryDesign.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "emitAndAskFactoryDesign.spec",
+						"type": "FactorySpec",
+						"required": true
+					},
+					{
+						"name": "emitAndAskFactoryDesign.options",
+						"type": "{ outDir?: string; skipPngRender?: boolean; item?: string; notifier: AskNotifier }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "emitAndAskFactoryDesign",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "approveFactoryDesign",
+				"inputs": [
+					{
+						"name": "approveFactoryDesign.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "approveFactoryDesign.options",
+						"type": "{ root: string; commit: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "approveFactoryDesign",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkFactoryDesignApproval",
+				"inputs": [
+					{
+						"name": "checkFactoryDesignApproval.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "checkFactoryDesignApproval.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkFactoryDesignApproval",
 						"type": "unknown"
 					}
 				],
@@ -359,7 +665,7 @@
 				"inputs": [
 					{
 						"name": "renderFactoryReviewSheet.options",
-						"type": "{ root: string; outDir: string; spec: FactorySpec; diagrams: FactoryDesignDiagrams; skipPngRender?: boolean; }",
+						"type": "{ root: string; outDir: string; sheetPath: string; spec: FactorySpec; diagrams: FactoryDesignDiagrams; skipPngRender?: boolean; }",
 						"required": true
 					}
 				],
@@ -367,6 +673,47 @@
 					{
 						"name": "renderFactoryReviewSheet",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recordApproval",
+				"inputs": [
+					{
+						"name": "recordApproval.target",
+						"type": "ApprovalTarget",
+						"required": true
+					},
+					{
+						"name": "recordApproval.commit",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordApproval",
+						"type": "ApprovalRecord"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkApproval",
+				"inputs": [
+					{
+						"name": "checkApproval.target",
+						"type": "ApprovalTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkApproval",
+						"type": "ApprovalStatus"
 					}
 				],
 				"errors": [],

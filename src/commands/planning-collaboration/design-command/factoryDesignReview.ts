@@ -1,81 +1,75 @@
 // @harness-uid u_mivrfzcqpq
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { FactorySpec } from '../../../../packages/factory-runtime/src';
-import type { FactoryDesignReviewGate, FactoryDesignReviewPayload } from './factoryDesign.types';
+import type { AskNotifier } from './commitAndAsk.types';
+import { commitAndAsk } from './commitAndAsk';
+import { validateFactoryName } from './factoryDesignBrief';
 import { renderFactoryDesignDiagrams } from './factoryDesignDiagrams';
 import { renderFactoryReviewSheet } from './factoryDesignSheet';
+import { checkApproval, recordApproval } from './recordApproval';
+import type { ApprovalTarget } from './recordApproval.types';
 
 function gitBlobHash(bytes: Buffer): string {
 	return createHash('sha1').update(`blob ${bytes.byteLength}\0`).update(bytes).digest('hex');
 }
 
-function tryHeadCommit(root: string): string | null {
-	try {
-		return execFileSync('git', ['rev-parse', '--verify', 'HEAD'], {
-			cwd: root,
-			encoding: 'utf8',
-			stdio: ['ignore', 'pipe', 'ignore']
-		}).trim();
-	} catch {
-		return null;
-	}
+function factoryDir(name: string): string {
+	return `designs/factories/${name}`;
 }
 
-function reviewVersion(factoryPath: string, blob: string, commit: string | null): string {
-	return createHash('sha256')
-		.update(JSON.stringify({ factoryPath, blob, commit }))
-		.digest('hex')
-		.slice(0, 12);
+function approvalTarget(name: string, root: string): ApprovalTarget {
+	return {
+		root: resolve(root),
+		path: `${factoryDir(name)}/factory.json`,
+		approvalPath: `${factoryDir(name)}/approved.json`
+	};
 }
 
-function defaultReviewGate(mode: 'MOCK' | 'LIVE'): FactoryDesignReviewGate {
-	return async (payload: FactoryDesignReviewPayload) => ({
-		question: payload.question,
-		pinnedPath: payload.factoryPath,
-		blob: payload.blob,
-		mode
-	});
-}
-
-/** Write designs/factories/<Name>/factory.json, render diagrams/sheet, and post to the review gate. */
-export async function emitAndReviewFactoryDesign(
+/** Steps 5-6: write factory.json, draw sheet.png beside it, commit both and ask Chief of Staff. */
+export async function emitAndAskFactoryDesign(
 	name: string,
 	root: string,
 	spec: FactorySpec,
-	options: {
-		mock: boolean;
-		outDir?: string;
-		skipPngRender?: boolean;
-		reviewGate?: FactoryDesignReviewGate;
-	}
+	options: { outDir?: string; skipPngRender?: boolean; item?: string; notifier: AskNotifier }
 ) {
-	const factoryPath = `designs/factories/${name}/factory.json`;
-	mkdirSync(join(root, 'designs', 'factories', name), { recursive: true });
+	const factoryPath = `${factoryDir(name)}/factory.json`;
+	const sheetPath = `${factoryDir(name)}/sheet.png`;
+	mkdirSync(join(root, factoryDir(name)), { recursive: true });
 	const serialized = `${JSON.stringify(spec, null, '\t')}\n`;
 	writeFileSync(join(root, factoryPath), serialized);
 	const blob = gitBlobHash(Buffer.from(serialized, 'utf8'));
-	const commit = tryHeadCommit(root);
 	const rendered = await renderFactoryReviewSheet({
 		root,
 		outDir: resolve(root, options.outDir ?? join('output', 'designs', 'factories', name)),
+		sheetPath: join(root, sheetPath),
 		spec,
 		diagrams: renderFactoryDesignDiagrams(spec),
 		skipPngRender: options.skipPngRender
 	});
-	const version = reviewVersion(factoryPath, blob, commit);
-	const gate = options.reviewGate ?? defaultReviewGate(options.mock ? 'MOCK' : 'LIVE');
-	const review = await gate({
-		factoryName: name,
-		factoryPath,
-		blob,
-		commit,
-		question: `Review the design (${version})?`,
-		version,
-		sheetHtmlPath: rendered.sheetHtmlPath,
-		sheetPngPaths: rendered.sheetPngPaths
+	const ask = await commitAndAsk({
+		root,
+		files: rendered.sheet.path ? [factoryPath, sheetPath] : [factoryPath],
+		message: `chore: design factory ${name} for review`,
+		question: `Design factory ${name} is ready: ${factoryPath} and sheet.png. Approve with \`harness design factory ${name} --approve <commit>\`.`,
+		item: options.item,
+		notifier: options.notifier
 	});
-	return { factoryPath, blob, commit, rendered, review };
+	return { factoryPath, blob, rendered, ask };
+}
+
+/** Step 7: record Daniel's approval of factory.json at a commit in approved.json. */
+export async function approveFactoryDesign(
+	name: string,
+	options: { root: string; commit: string }
+) {
+	validateFactoryName(name);
+	return recordApproval(approvalTarget(name, options.root), options.commit);
+}
+
+/** Whether approved.json still matches factory.json (stale after any edit). */
+export function checkFactoryDesignApproval(name: string, root: string) {
+	validateFactoryName(name);
+	return checkApproval(approvalTarget(name, root));
 }

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { FactorySpec, FactoryStep } from '../../../../packages/factory-runtime/src';
 import { ExpectedCliError } from '../../../core/errors';
 import { assertOfflineEnvironment } from '../../development-tooling/build-command/buildStages';
-import type { FactoryDesignOptions } from './factoryDesign.types';
+import type { FactoryDesignModelCaller, FactoryDesignOptions } from './factoryDesign.types';
 
 const PRODUCTION_URL_PATTERN = /^https?:\/\/(?!127\.0\.0\.1|localhost|\[::1\])/i;
 
@@ -163,4 +163,18 @@ export function buildMockFactorySpec(root: string, name: string, goal?: string):
 		steps: defaultMockSteps(slug),
 		...defaultMockSections(name, slug)
 	};
+}
+
+/** Fake model for --mock: answers through the live model-caller path with a fixture, at no cost. */
+export function createMockFactoryDesignCaller(
+	root: string,
+	name: string,
+	brief: string
+): FactoryDesignModelCaller {
+	const summary = brief.split('\n')[0];
+	return async (request) => ({
+		model: request.model,
+		costUsd: 0,
+		data: buildMockFactorySpec(root, name, summary)
+	});
 }

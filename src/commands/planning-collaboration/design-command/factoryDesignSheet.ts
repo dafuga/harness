@@ -1,7 +1,8 @@
 // @harness-uid u_mivrfzcqpq
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { FactorySpec, FactoryStep } from '../../../../packages/factory-runtime/src';
+import { ExpectedCliError } from '../../../core/errors';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import type { FactoryDesignDiagrams } from './factoryDesign.types';
 
@@ -128,9 +129,63 @@ ${renderSections(spec, diagrams)}
 </main></body></html>`;
 }
 
+const PHONE_WIDTH = 390;
+
+async function screenshotSheet(root: string, html: string, shots: Array<[number, number, string]>) {
+	let scrollWidth = 0;
+	const browser = await (await loadChromium(root)).launch();
+	try {
+		for (const [width, height, path] of shots) {
+			const context = await browser.newContext({
+				viewport: { width, height },
+				deviceScaleFactor: 1,
+				javaScriptEnabled: false
+			});
+			try {
+				await context.route('**/*', (route) => route.abort());
+				const page = await context.newPage();
+				await page.setContent(html, { waitUntil: 'load' });
+				await page.screenshot({ path, fullPage: true });
+				if (width === PHONE_WIDTH) {
+					scrollWidth = Number(await page.evaluate('document.documentElement.scrollWidth'));
+				}
+			} finally {
+				await context.close();
+			}
+		}
+	} finally {
+		await browser.close();
+	}
+	return scrollWidth;
+}
+
+async function renderSheetPngs(root: string, outDir: string, html: string, sheetPath: string) {
+	const desktop = join(outDir, 'review-sheet.desktop.png');
+	const phone = join(outDir, 'review-sheet.phone.png');
+	let scrollWidth: number;
+	try {
+		scrollWidth = await screenshotSheet(root, html, [
+			[1280, 900, desktop],
+			[PHONE_WIDTH, 844, phone]
+		]);
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		throw new ExpectedCliError(`render-failed: the review sheet did not render: ${reason}`);
+	}
+	if (scrollWidth > PHONE_WIDTH) {
+		throw new ExpectedCliError(
+			`render-failed: the sheet scrolls sideways at ${PHONE_WIDTH}px (${scrollWidth}px wide).`
+		);
+	}
+	copyFileSync(phone, sheetPath);
+	return { desktop, phone, sheet: { path: sheetPath, width: PHONE_WIDTH, scrollWidth } };
+}
+
+/** Write diagrams and the HTML sheet, then sheet.png (390px wide) beside factory.json. */
 export async function renderFactoryReviewSheet(options: {
 	root: string;
 	outDir: string;
+	sheetPath: string;
 	spec: FactorySpec;
 	diagrams: FactoryDesignDiagrams;
 	skipPngRender?: boolean;
@@ -142,40 +197,17 @@ export async function renderFactoryReviewSheet(options: {
 		flows: join(options.outDir, 'flows.mmd'),
 		data: join(options.outDir, 'data.mmd')
 	};
-	writeFileSync(diagramPaths.line, options.diagrams.line);
-	writeFileSync(diagramPaths.states, options.diagrams.states);
-	writeFileSync(diagramPaths.flows, options.diagrams.flows);
-	writeFileSync(diagramPaths.data, options.diagrams.data);
+	for (const key of ['line', 'states', 'flows', 'data'] as const) {
+		writeFileSync(diagramPaths[key], options.diagrams[key]);
+	}
 	const html = buildFactoryReviewSheetHtml(options.spec, options.diagrams);
 	const sheetHtmlPath = join(options.outDir, 'review-sheet.html');
 	writeFileSync(sheetHtmlPath, html);
 	if (options.skipPngRender) {
-		return { diagramPaths, sheetHtmlPath, sheetPngPaths: { desktop: null, phone: null } };
+		const sheet = { path: null, width: PHONE_WIDTH, scrollWidth: null };
+		return { diagramPaths, sheetHtmlPath, sheetPngPaths: { desktop: null, phone: null }, sheet };
 	}
-	const desktop = join(options.outDir, 'review-sheet.desktop.png');
-	const phone = join(options.outDir, 'review-sheet.phone.png');
-	const browser = await (await loadChromium(options.root)).launch();
-	try {
-		for (const [width, height, path] of [
-			[1280, 900, desktop],
-			[390, 844, phone]
-		] as const) {
-			const context = await browser.newContext({
-				viewport: { width, height },
-				deviceScaleFactor: 1,
-				javaScriptEnabled: false
-			});
-			try {
-				await context.route('**/*', (route) => route.abort());
-				const page = await context.newPage();
-				await page.setContent(html, { waitUntil: 'load' });
-				await page.screenshot({ path, fullPage: true });
-			} finally {
-				await context.close();
-			}
-		}
-	} finally {
-		await browser.close();
-	}
-	return { diagramPaths, sheetHtmlPath, sheetPngPaths: { desktop, phone } };
+	const pngs = await renderSheetPngs(options.root, options.outDir, html, options.sheetPath);
+	const sheetPngPaths = { desktop: pngs.desktop, phone: pngs.phone };
+	return { diagramPaths, sheetHtmlPath, sheetPngPaths, sheet: pngs.sheet };
 }
