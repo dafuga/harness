@@ -4224,6 +4224,15 @@
               "minimumUsd": 0.35232025000000006,
               "maximumUsd": 0.49542525000000004
             }
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge c013eb4799e5784a37ed2f98437c206ce9795049b3b6f799c858563f8931b0cd: main-0.png expected the part 678x44 px, the size the design crop draws it (each side within 2px or 4%); seen 678x48 px (+2 more); eye review REAL: The \"Show done\" button on the right is built with a noticeably darker label and a lighter outline than the approved muted grey text and grey border, so it reads as a more prominent control than the approved secondary style.",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 1.35366665199399e-7
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
