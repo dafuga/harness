@@ -1,18 +1,31 @@
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { checkPlanApproval } from '../../../src/commands/development-tooling/build-command/planApprovalGate';
-import { readLocalTrackerPlanHistory } from '../../../src/commands/development-tooling/build-command/readLocalTrackerPlanHistory';
+import {
+	attachLocalTrackerPlanHistory,
+	readLocalTrackerPlanHistory
+} from '../../../src/commands/development-tooling/build-command/readLocalTrackerPlanHistory';
 import { resolveTrackerPlanDecision } from '../../../src/commands/development-tooling/build-design-input/resolveTrackerPlanDecision';
-import { withTempRepo } from '../../support/temporary';
+import { withTempDir, withTempRepo } from '../../support/temporary';
 import {
 	answer,
 	answerOp,
 	draftOp,
+	lockTrackerDb,
 	pilot,
 	releaseOp,
 	reviewItem,
-	reviewedPlan
+	reviewedPlan,
+	trackerHistoryDb,
+	trackerWriteInProgress
 } from './planApprovalFixture';
 
+const reworded = 'Approve the Tasks plan?';
+/** A review Chief of Staff reworded on release: only the op history still names the plan. */
+function released(pinned: string) {
+	return [draftOp(pinned), releaseOp(reworded), answerOp('Approve', 'Daniel')];
+}
 const decide = (q: string, page: string, record: unknown) =>
 	resolveTrackerPlanDecision(reviewItem, q, page, async () => record);
 
@@ -85,4 +98,51 @@ describe('planApprovalGate with CoS-released history', () => {
 			expect(await decide(question, 'HubListsPage', chief)).toBeNull();
 			expect(readLocalTrackerPlanHistory(reviewItem, '/nonexistent/tracker.db')).toEqual([]);
 		}));
+});
+
+describe('the local approval history beside a tracker write', () => {
+	test('waits for a tracker write in progress and then reads the approval', () =>
+		withTempDir('plan-history-write-', async (dir) => {
+			const pinned = 'Review the plan (cbcd715b269c)?';
+			const dbPath = trackerHistoryDb(dir, released(pinned));
+			const write = await trackerWriteInProgress(dbPath);
+			write.finishIn(300);
+			const shown = attachLocalTrackerPlanHistory(answer(reworded), dbPath);
+			await write.done;
+			expect(await decide(pinned, 'HubWorkDialog', shown)).toMatchObject({ rule: 'daniel' });
+		}));
+
+	test('refuses a history it cannot read as unread, never as not approved', () =>
+		withTempRepo(({ root, git }) =>
+			withTempDir('plan-history-lock-', async (dir) => {
+				const { question, plan } = await reviewedPlan(root, git, 'Tasks');
+				const dbPath = trackerHistoryDb(dir, released(question));
+				const gate = (record: Record<string, unknown>, path = dbPath) =>
+					checkPlanApproval(root, plan, async () =>
+						attachLocalTrackerPlanHistory(record, path, 150)
+					);
+				const refusal = (path?: string) =>
+					gate(answer(reworded), path).then(
+						() => 'passed',
+						(error: Error) => error.message
+					);
+				expect(await refusal()).toBe('passed');
+
+				const release = lockTrackerDb(dbPath);
+				const locked = await refusal();
+				expect(locked).toContain(`The approval history of ${reviewItem} could not be read`);
+				expect(locked).toMatch(/database is locked/);
+				expect(locked).toMatch(/again/i);
+				expect(locked).not.toMatch(/not approved|answer Approve/);
+				await expect(gate(answer(question))).resolves.toBeUndefined();
+				release();
+				expect(await refusal()).toBe('passed');
+
+				await writeFile(join(dir, 'broken.db'), 'no tracker database '.repeat(400));
+				const broken = await refusal(join(dir, 'broken.db'));
+				expect(broken).toMatch(/could not be read.*not a database/);
+				expect(broken).not.toMatch(/not approved/);
+				expect(await refusal(join(dir, 'absent.db'))).toMatch(/is not approved: answer Approve/);
+			})
+		));
 });
