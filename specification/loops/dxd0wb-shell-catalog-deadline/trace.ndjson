@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-08T16:19:53.266Z","name":"dxd0wb-shell-catalog-deadline","goal":"Shell catalog build fails loudly within a deadline when buildData's child hangs, instead of hanging the shared check","template":"bug-fix","templateLineage":["bug-fix"]}
