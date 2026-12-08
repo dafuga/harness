@@ -154,3 +154,51 @@ test(
 		}),
 	60_000
 );
+
+test(
+	'self-check ignores flex action/toolbar bars and muted caption/eyebrow copy',
+	() =>
+		withTempDir('design-scale-toolbar-', async (root) => {
+			const browser = await (await loadChromium(process.cwd())).launch();
+			try {
+				const toolbarBoard = (size: string) =>
+					`<!doctype html><meta name="artboard-size" content="${size}"><style>` +
+					`:root{color-scheme:light;--bg:#f5f2eb;--card:#fff;--ink:#0d1a26;--muted:#5b6472;--border:#d4dae3;--primary:#1a56db;--on-primary:#fff}` +
+					`:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1a26;--card:#14273a;--ink:#f2f5fa;--muted:#9aa8ba;--border:#1f3144;--primary:#4d8bff;--on-primary:#0d1a26}` +
+					`body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;font-size:14px}` +
+					`.page{width:100%;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:16px}` +
+					`.top,.actions{display:flex;align-items:center;gap:12px}` +
+					`.top{justify-content:space-between}.eyebrow,.status-line{margin:0;font-size:12px;color:var(--muted)}` +
+					`.btn{min-height:44px;min-width:160px;padding:0 16px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center}` +
+					`</style><div class="page"><header><h1>Reminders</h1></header>` +
+					`<div class="top"><p class="eyebrow">11 in the next 14 days · 2 due now</p><span class="btn" role="button">New reminder</span></div>` +
+					`<div class="actions"><button class="btn" type="button">Open chat</button><button class="btn" type="button">View agents</button></div>` +
+					`<p class="status-line">Synced 2 min ago</p></div>`;
+				const service = new DesignCanvasService(root);
+				service.create('toolbar-scale-ok', 'ProjectsPage');
+				service.add('toolbar-scale-ok', 'Desktop', {
+					title: 'Desktop',
+					html: toolbarBoard('1440x900'),
+					size: { width: 1440, height: 900 }
+				});
+				service.add('toolbar-scale-ok', 'Phone', {
+					title: 'Phone',
+					html: toolbarBoard('390x844'),
+					size: { width: 390, height: 844 }
+				});
+				const check = await selfCheck({
+					session: makeSession(root),
+					browser,
+					service,
+					root: process.cwd(),
+					canvas: 'toolbar-scale-ok',
+					target: 'the page ProjectsPage',
+					round: 0
+				});
+				expect(check.problems).toEqual([]);
+			} finally {
+				await browser.close();
+			}
+		}),
+	60_000
+);

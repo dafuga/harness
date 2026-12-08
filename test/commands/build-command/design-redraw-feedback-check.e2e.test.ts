@@ -7,6 +7,7 @@ import {
 import { drawPageDesign } from '../../../src/commands/development-tooling/build-command/designPageDraw';
 import type { DrawSession } from '../../../src/commands/development-tooling/build-command/designReferenceDrawing.types';
 import { selfCheck } from '../../../src/commands/development-tooling/build-command/designSelfCheck';
+import { reviewPrompt } from '../../../src/commands/development-tooling/build-command/designSelfCheckReview';
 import { DesignCanvasService } from '../../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { loadChromium } from '../../../src/services/planning-collaboration/design-canvas-service/loadChromium';
 import type { RecordedDesignCall } from '../../support/design-split-fixture';
@@ -202,3 +203,23 @@ test(
 		}),
 	120_000
 );
+
+test('reviewPrompt keeps feedback requirements on a single-artboard non-split redraw', async () => {
+	const prompt = await reviewPrompt(
+		{
+			session: { cwd: process.cwd(), run: process.cwd(), budget: 1, attempts: [] },
+			browser: {} as never,
+			service: {} as never,
+			root: process.cwd(),
+			canvas: 'single-board',
+			target: 'the page GameCheckpointsPage',
+			round: 0,
+			hasReferences: true,
+			reworkFeedback: multiPointFeedback
+		},
+		[{ artboard: 'Desktop', theme: 'light', path: 'Desktop.png' }],
+		[]
+	);
+	expect(prompt).toContain('F1:');
+	expect(prompt).toContain('feedbackChecks');
+});
