@@ -56,7 +56,28 @@ export function formatPlanReviewTable(parts: FactoryPlannedPart[]): string {
 	return [header, sep, ...rows.map((row) => `| ${row} |`)].join('\n');
 }
 
-/** Write the plan review sheet HTML and render its phone-width PNG picture offline. */
+async function shoot(root: string, html: string, width: number, path: string): Promise<void> {
+	const browser = await (await loadChromium(root)).launch();
+	try {
+		const context = await browser.newContext({
+			viewport: { width, height: 844 },
+			deviceScaleFactor: 1,
+			javaScriptEnabled: false
+		});
+		try {
+			await context.route('**/*', (route) => route.abort());
+			const page = await context.newPage();
+			await page.setContent(html, { waitUntil: 'load' });
+			await page.screenshot({ path, fullPage: true });
+		} finally {
+			await context.close();
+		}
+	} finally {
+		await browser.close();
+	}
+}
+
+/** Write the plan review sheet HTML and render its desktop (1440px) and phone (390px) pictures offline. */
 export async function renderPlanReviewTable(options: {
 	root: string;
 	outDir: string;
@@ -65,7 +86,7 @@ export async function renderPlanReviewTable(options: {
 	coverage?: FactoryPlanCoverage;
 	sharedModules?: FactorySharedModule[];
 	skipPngRender?: boolean;
-}): Promise<{ tableHtmlPath: string; tablePngPath: string | null }> {
+}): Promise<{ tableHtmlPath: string; tablePngPath: string | null; phonePngPath: string | null }> {
 	mkdirSync(options.outDir, { recursive: true });
 	const html = buildPlanSheetHtml(options.factoryName, options.parts, {
 		coverage: options.coverage,
@@ -73,28 +94,13 @@ export async function renderPlanReviewTable(options: {
 	});
 	const tableHtmlPath = join(options.outDir, 'plan-table.html');
 	writeFileSync(tableHtmlPath, html);
-	if (options.skipPngRender) return { tableHtmlPath, tablePngPath: null };
+	if (options.skipPngRender) return { tableHtmlPath, tablePngPath: null, phonePngPath: null };
 
 	const tablePngPath = join(options.outDir, 'plan-table.png');
-	const browser = await (await loadChromium(options.root)).launch();
-	try {
-		const context = await browser.newContext({
-			viewport: { width: 390, height: 844 },
-			deviceScaleFactor: 1,
-			javaScriptEnabled: false
-		});
-		try {
-			await context.route('**/*', (route) => route.abort());
-			const page = await context.newPage();
-			await page.setContent(html, { waitUntil: 'load' });
-			await page.screenshot({ path: tablePngPath, fullPage: true });
-		} finally {
-			await context.close();
-		}
-	} finally {
-		await browser.close();
-	}
-	return { tableHtmlPath, tablePngPath };
+	const phonePngPath = join(options.outDir, 'plan-table.phone.png');
+	await shoot(options.root, html, 1440, tablePngPath);
+	await shoot(options.root, html, 390, phonePngPath);
+	return { tableHtmlPath, tablePngPath, phonePngPath };
 }
 
 /** Write plan.json and render the review table picture (step 6 commits and asks after). */
@@ -140,6 +146,7 @@ export async function emitFactoryPlan(
 		planPath,
 		tableHtmlPath: rendered.tableHtmlPath,
 		tablePngPath: rendered.tablePngPath,
+		phonePngPath: rendered.phonePngPath,
 		review: { question, approvalHash, mode },
 		modelCalls: ctx.modelCalls,
 		paidCalls: ctx.modelCalls.filter((call) => call.paid).length

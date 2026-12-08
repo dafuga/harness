@@ -66,7 +66,7 @@ function planTarget(name: string, root: string, outDir?: string): ApprovalTarget
 	return { root, path: join(dir, 'plan.json'), approvalPath: join(dir, 'approved.json') };
 }
 
-/** Step 6: commit plan.json (+ plan-table.png) only and ask Chief of Staff about that commit. */
+/** Step 6: commit plan.json (+ desktop and phone sheet pictures) only and ask Chief of Staff about that commit. */
 export function commitAndAskFactoryPlan(
 	receipt: FactoryPlanReceipt,
 	options: { root: string; outDir?: string; item?: string; notifier: AskNotifier }
@@ -74,6 +74,7 @@ export function commitAndAskFactoryPlan(
 	const target = planTarget(receipt.name, options.root, options.outDir);
 	const files = [target.path];
 	if (receipt.tablePngPath) files.push(join(target.path, '..', 'plan-table.png'));
+	if (receipt.phonePngPath) files.push(join(target.path, '..', 'plan-table.phone.png'));
 	return commitAndAsk({
 		root: options.root,
 		files,
