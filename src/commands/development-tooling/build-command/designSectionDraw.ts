@@ -120,6 +120,16 @@ async function drawOneSection(
 	}
 }
 
+function extractReworkFeedback(ask: LayoutAsk): string | undefined {
+	if (ask.reworkFeedback?.trim()) return ask.reworkFeedback.trim();
+	const match =
+		/Review comments from Daniel[^\n]*:\n([\s\S]*?)(?:\n\nFollow the project design rules:|\n\nKeep the |$)/i.exec(
+			ask.brief
+		);
+	const text = match?.[1]?.trim();
+	return text?.length ? text : undefined;
+}
+
 async function drawInitialSections(
 	ask: LayoutAsk,
 	tools: DrawTools,
@@ -127,7 +137,7 @@ async function drawInitialSections(
 	ctx: SplitDrawContext
 ) {
 	const { outline, existingResults } = resolved;
-	const feedback = ask.fix ? extractEmbeddedHtml(ask.fix).text : undefined;
+	const feedback = ask.fix ? extractEmbeddedHtml(ask.fix).text : extractReworkFeedback(ask);
 	const redrawIds = new Set(
 		existingResults && feedback
 			? matchFailingSectionIds(existingResults, feedback)

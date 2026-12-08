@@ -132,7 +132,10 @@ export function sectionPrompt(
 	const isOverlay = isOverlayDesignTarget(ask.target);
 	const box = `${ctx.size.width}x${ctx.size.height}`;
 	const source = section.sourceHtml
-		? `Source HTML for ONLY this section (adapt faithfully to ${ask.layout} ${box}; keep the EXACT SAME fields, labels, choices, controls, selected-item detail fields, and list structure — NEVER drop fields or invent extra fields not in Source HTML):\n${section.sourceHtml.slice(0, designSplitBudgets.maxSectionSourceChars)}`
+		? `Source HTML for ONLY this section (adapt faithfully to ${ask.layout} ${box}; keep the EXACT SAME items, fields, labels, choices, action buttons, font-family, selected-item detail fields, and list structure — NEVER drop items, actions, or font-family, and change ONLY what the review comments ask for):\n${section.sourceHtml.slice(0, designSplitBudgets.maxSectionSourceChars)}`
+		: '';
+	const sourceCssHint = section.sourceCss
+		? `Existing CSS for ONLY this section (keep font-family and layout rules unless feedback asks to change them):\n${section.sourceCss.slice(0, designSplitBudgets.maxSharedCssHintChars)}`
 		: '';
 	const cssHint = outline.sharedCss
 		? `Base page CSS (already included):\n${outline.sharedCss.slice(0, designSplitBudgets.maxSharedCssHintChars)}`
@@ -150,19 +153,20 @@ export function sectionPrompt(
 		: '';
 	const productRule =
 		'Product rules: .pageClass already provides outer page padding (keep child section outer horizontal padding/margin at 0 so header, tiles, and quiet status align on the exact same left and right edges); --hx-space-N tokens are literal pixels (--hx-space-6 = 6px, --hx-space-12 = 12px, --hx-space-16 = 16px, --hx-space-20 = 20px — NEVER use --hx-space-2..6 for 8..24px section/button gaps or button padding); keep resting primary action buttons enabled (NEVER add disabled, aria-disabled="true", or reduced opacity on primary action buttons, and give action buttons >=10px 18px padding with >=12px gap between buttons); size tiles to content height (NEVER use aspect-ratio: 1/1 or tall fixed heights); use ONLY neutral role handles/emails (ops@atlas.example, team@birch.example, studio-admin — NEVER human first.last handles like dana.ruiz); for <div role="search"> put border/background ONLY on the outer wrapper and give inner <input> border: 0; background: transparent; style quiet status footers as plain unboxed muted <p role="status"> text (no pill/chip background or green dot); never invent Secure notes, Password Generator, or Payment cards; never write internal/debug jargon like "Run time not measured"; never duplicate status lines, item counts, "Show N more", or buttons from sibling sections; use var(--hx-color-surface-card) + var(--hx-color-text) + var(--hx-color-border) for secondary buttons; keep reasoning brief.';
+	const feedbackHeading = ask.fix
+		? 'Correct this measured issue in this section:'
+		: 'Apply ONLY these review comments from Daniel to this section (keep all other items, labels, action buttons, and font family intact):';
 	return joinSectionPrompt(
 		[
 			`Draw ONLY section "${section.title}" (id: ${section.id}, kind: ${section.kind}) for ${ask.layout} ${box} of ${ask.target} inside .${outline.pageClass}.`,
 			`Section spec: ${section.spec}`,
 			'Return ONLY {"css","html"} for this single section. Forbidden tags: <!doctype>, <html>, <style> inside html, <script>, <form>, <link>, <frame>, <iframe>, <object>, <embed>, <base>, on* handlers, and external URLs (use <div role="search"> instead of <form> for search bars).',
-			ctx.feedback
-				? `Correct this measured issue in this section:\n${ctx.feedback.slice(0, 1_400)}`
-				: '',
+			ctx.feedback ? `${feedbackHeading}\n${ctx.feedback.slice(0, 1_400)}` : '',
 			overlayRule,
 			layoutRule,
 			productRule
 		],
-		[tokenAndIconHint(ask, ctx.allowedTokens), cssHint],
+		[tokenAndIconHint(ask, ctx.allowedTokens), sourceCssHint, cssHint],
 		source
 	);
 }

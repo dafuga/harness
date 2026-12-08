@@ -12,6 +12,7 @@ function findSearchAndStatus(page: Page): Promise<{
 	searchBoxes: SearchBoxSnapshot[];
 	statusBlocks: StatusBlockSnapshot[];
 	bodyText: string;
+	fontFamily?: string;
 }> {
 	return page.evaluate(() => {
 		const doc = globalThis.document;
@@ -40,7 +41,16 @@ function findSearchAndStatus(page: Page): Promise<{
 				top: Math.round(el.getBoundingClientRect().top),
 				bottom: Math.round(el.getBoundingClientRect().bottom)
 			}));
-		return { searchBoxes, statusBlocks, bodyText: clean(doc.body.innerText ?? '') };
+		const h1 = doc.body.querySelector('h1');
+		const contentRoot = doc.body.querySelector('.hub-shell-content > *, main > *, body > div');
+		const fontTarget = h1 ?? contentRoot ?? doc.body;
+		const fontFamily = clean(globalThis.getComputedStyle(fontTarget).fontFamily ?? '');
+		return {
+			searchBoxes,
+			statusBlocks,
+			bodyText: clean(doc.body.innerText ?? ''),
+			...(fontFamily ? { fontFamily } : {})
+		};
 	});
 }
 
@@ -157,7 +167,32 @@ function findNarrowTiles(page: Page): Promise<NarrowTileSnapshot[]> {
 	});
 }
 
-/** Search boxes, non-header status blocks, list layout geometry, tile gaps, narrow tiles, and visible text. */
+function findListItemLabels(page: Page): Promise<string[]> {
+	return page.evaluate(() => {
+		const doc = globalThis.document;
+		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+		const containers = [...doc.body.querySelectorAll('ul,ol,.rows,.card')].filter(
+			(el) => !el.closest('nav,header,aside')
+		);
+		let best: string[] = [];
+		for (const box of containers) {
+			const items = [...box.children].filter((c) => c.matches('li,.row,.r'));
+			if (items.length < 2) continue;
+			const labels = items
+				.map((it) => {
+					const lead = it.querySelector(
+						'strong,h2,h3,h4,[class*="name" i],[class*="title" i]'
+					);
+					return clean((lead?.textContent ?? it.textContent ?? '').split('\n')[0] ?? '');
+				})
+				.filter(Boolean);
+			if (labels.length > best.length) best = labels;
+		}
+		return best;
+	});
+}
+
+/** Search boxes, non-header status blocks, list layout geometry, tile gaps, narrow tiles, font, and visible text. */
 export async function findContentParityExtras(page: Page): Promise<{
 	searchBoxes: SearchBoxSnapshot[];
 	statusBlocks: StatusBlockSnapshot[];
@@ -165,12 +200,15 @@ export async function findContentParityExtras(page: Page): Promise<{
 	tileGaps: TileGapSnapshot[];
 	narrowTiles: NarrowTileSnapshot[];
 	bodyText: string;
+	fontFamily?: string;
+	listItemLabels: string[];
 }> {
-	const [meta, lists, tileGaps, narrowTiles] = await Promise.all([
+	const [meta, lists, tileGaps, narrowTiles, listItemLabels] = await Promise.all([
 		findSearchAndStatus(page),
 		findListGeometry(page),
 		findTileGaps(page),
-		findNarrowTiles(page)
+		findNarrowTiles(page),
+		findListItemLabels(page)
 	]);
-	return { ...meta, lists, tileGaps, narrowTiles };
+	return { ...meta, lists, tileGaps, narrowTiles, listItemLabels };
 }

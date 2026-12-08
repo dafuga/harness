@@ -86,7 +86,7 @@ async function drawOneLayout(
 	const fix = own && correction(state.drawn, layout, own, Boolean(state.sources.sharedShell));
 	const { root, target, compare } = ask;
 	const brief = layoutBrief(state, layout);
-	const { pictures, reworkHtml, sharedShell } = state.sources;
+	const { pictures, reworkHtml, reworkFeedback, sharedShell } = state.sources;
 	const existingHtml = existingContent(reworkHtml, layout, sharedShell, own);
 	state.drawn[layout] = await drawLayout(
 		{
@@ -98,6 +98,7 @@ async function drawOneLayout(
 			compare: shouldCompareReference(compare, state.sources),
 			fix,
 			existingHtml,
+			reworkFeedback,
 			sharedShell
 		},
 		tools
@@ -125,7 +126,9 @@ async function checkedRounds(ask: RoundsAsk, tools: DrawTools, state: RoundsStat
 			target,
 			round,
 			hasReferences:
-				(ask.sources.options.reference?.length ?? 0) > 0 || Boolean(ask.sources.options.redraw)
+				(ask.sources.options.reference?.length ?? 0) > 0 || Boolean(ask.sources.options.redraw),
+			priorArtboards: state.sources.reworkHtml,
+			reworkFeedback: state.sources.reworkFeedback
 		});
 		state.checks.push(check);
 		if (!check.problems.length || round === maxFixRounds) return;

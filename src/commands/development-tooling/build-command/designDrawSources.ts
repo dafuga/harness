@@ -51,15 +51,22 @@ async function renderBoards(
 	return paths;
 }
 
-/** The approved artboards of a page being drawn again, rendered into the run as pictures. */
-async function approvedPictures(root: string, name: string, browser: Browser, run: string) {
+/** The approved artboards of a page being drawn again, rendered into the run as pictures and HTML. */
+async function approvedSources(root: string, name: string, browser: Browser, run: string) {
 	const design = await savedPageDesign(root, name);
 	const boards = await Promise.all(
 		(design?.artboards ?? []).map(async (b) => ({
+			file: b.name,
 			html: fillArtboardPlaceholders(await design!.tree.read(b.path))
 		}))
 	);
-	return renderBoards(boards, browser, run, 'approved');
+	const reworkHtml: Partial<Record<ReferenceLayout, string>> = {};
+	for (const board of boards) {
+		const layout = layoutFromFile(board.file);
+		if (layout) reworkHtml[layout] = board.html;
+	}
+	const paths = await renderBoards(boards, browser, run, 'approved');
+	return { paths, reworkHtml: Object.keys(reworkHtml).length ? reworkHtml : undefined };
 }
 
 async function reworkSources(ask: SourceAsk, browser: Browser, run: string) {
@@ -101,7 +108,7 @@ async function sourcePictures(
 	if (ask.rework?.canvas) return reworkSources(ask, browser, run);
 	if (ask.options.redraw)
 		return {
-			paths: await approvedPictures(ask.root, ask.name, browser, run),
+			...(await approvedSources(ask.root, ask.name, browser, run)),
 			fromApprovedRedraw: true
 		};
 	return { paths: [] as string[] };
@@ -124,7 +131,7 @@ export async function drawSources(
 		'The request: ' + (await asked(ask)),
 		...(feedback
 			? [
-					'Review comments from Daniel (rework the existing design to address every note, keeping the rest intact):\n' +
+					'Review comments from Daniel (rework the existing design to address ONLY what these notes ask for; keep all prior content, list items, labels, action buttons, and font family intact):\n' +
 						feedback
 				]
 			: []),
@@ -137,7 +144,7 @@ export async function drawSources(
 		brief,
 		pictures: await readReferences(root, paths),
 		...(reworkHtml ? { reworkHtml } : {}),
-		...(feedback ? { hasRework: true } : {}),
+		...(feedback ? { hasRework: true, reworkFeedback: feedback } : {}),
 		...(fromApprovedRedraw ? { fromApprovedRedraw: true } : {}),
 		...(sharedShell ? { sharedShell } : {})
 	};

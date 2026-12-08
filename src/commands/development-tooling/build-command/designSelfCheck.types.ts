@@ -2,6 +2,7 @@
 import type { Browser } from '@playwright/test';
 import type { ArtboardTheme } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import type { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
+import type { ReferenceLayout } from './designReferenceArtboards.types';
 import type { DrawSession } from './designReferenceDrawing.types';
 
 export interface SelfCheckAsk {
@@ -13,6 +14,8 @@ export interface SelfCheckAsk {
 	target: string;
 	round: number;
 	hasReferences?: boolean;
+	priorArtboards?: Partial<Record<ReferenceLayout, string>>;
+	reworkFeedback?: string;
 }
 
 /** One render of one artboard in one theme. */

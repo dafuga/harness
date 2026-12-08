@@ -16,6 +16,7 @@ import {
 } from './designCrossSizeCheck';
 import { hubShellContract } from './designProductRules';
 import type { HubShellContract } from './designProductRules.types';
+import { inspectPriorArtboards, redrawPreservationProblems } from './designRedrawCheck';
 import { withArtboardPage } from './designReferenceRender';
 import { findCards, findDesignerNotes, findSidebar } from './designSelfCheckDefects';
 import {
@@ -156,10 +157,14 @@ export async function selfCheck(ask: SelfCheckAsk): Promise<CheckRound> {
 		join(session.run, designSheetFileName)
 	);
 	const shell = await hubShellContract(root);
+	const priorSnapshots = ask.priorArtboards
+		? await inspectPriorArtboards(ask.browser, ask.priorArtboards, inspectArtboard)
+		: [];
 	const code = [
 		...listed,
 		...themeProblems(made),
 		...structuralProblems(snapshots, ask, shell),
+		...redrawPreservationProblems(snapshots, priorSnapshots, ask.reworkFeedback),
 		...(await shellPixelProblems(ask, made, snapshots))
 	];
 	const reviewed = await visionProblems(ask, made, snapshots, uniqueProblems);
