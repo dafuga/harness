@@ -2,38 +2,46 @@
 	"name": "sonnet-after-one-stop",
 	"goal": "Sonnet writes the next round of a part after one Haiku round stopped at a time limit, judged or not; two rounds failed on real rows still give it the next (#1425)",
 	"createdAt": "2026-12-08T09:19:48.709Z",
-	"updatedAt": "2026-12-08T09:19:48.709Z",
+	"updatedAt": "2026-12-08T09:27:54.284Z",
 	"template": "bug-fix",
-	"templateLineage": [
-		"bug-fix"
-	],
+	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T09:24:03.281Z",
+			"evidence": "Decided rule (Daniel, 8 Dec, #1425): Sonnet writes the next round once ONE earlier round of the part was stopped at a time limit (call limit, or part limit with a turn spent), judged afterwards or not, or once two rounds failed on real rows. roundCoder asked for realRowRounds + stoppedRounds >= 2, so after one stop Haiku wrote round 2 (builds k4fn2r6t9p and khz1abxk0r: Work item list, HubWorkDialog, Work list toolbar). Reproduced from those receipt rows (listStops, toolbarFirst) and a one-stop worker run."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T09:24:42.665Z",
+			"evidence": "test/commands/build-command/build-part-ladder-steps.test.ts asserted the old rule as wanted: 'Sonnet writes round 3 after two %s-limit stops', and rows 'is still to come after a stopped round' and 'is still to come after a judged round at the limit' expected the default coder; the never-counted rows were only tried after a stopped first round. Changed: the stops run now expects Sonnet in round 2 after one stop; the table holds real first rounds (listStops call and part, toolbarFirst judged on real rows) expecting Sonnet, a waited row after a stop expecting Sonnet, a full round failed on real rows and a stop judged with a tester fault expecting Haiku, and the never-counted rows after one real-rows round expecting Haiku."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T09:25:22.888Z",
+			"evidence": "c510a2a916: bun x vitest run test/commands/build-command/build-part-ladder-steps.test.ts fails 6 of 39: expected [ 'default', 'default' ] to deeply equal [ 'default', { …(2) } ] (twice); expected 'default' to deeply equal { model: 'claude-sonnet-5-5', …(1) } (four times)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T09:27:12.265Z",
+			"evidence": "08d2c2e8ac: roundCoder in buildRoundCoder.ts gives the next round to the fallback coder once stoppedRounds >= fallbackCoder.afterStoppedRounds (1) or realRowRounds >= fallbackCoder.afterFailedRounds (2), both named in commandModelRoute.ts; stoppedRounds also counts a stopped round whose files were then judged on real rows, and still leaves out one whose judging met a fault. Rule text in src/guides/development-tooling/build.ts and the comment in buildPartCode.ts say the same. Tests unchanged."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T09:27:54.284Z",
+			"evidence": "08d2c2e8ac: bun x vitest run test/commands/build-command/build-part-ladder-steps.test.ts passes 39 of 39 (green record on the fix commit)."
 		},
 		{
 			"id": "siblings",
