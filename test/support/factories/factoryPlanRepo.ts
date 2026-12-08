@@ -2,6 +2,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { FactorySpec } from '../../../packages/factory-runtime/src';
 import type { FactoryPlanModelRequest } from '../../../src/commands/development-tooling/factory-command/factoryPlan.types';
+import {
+	partContractReply,
+	runFactoryPlan
+} from '../../../src/commands/development-tooling/factory-command/factoryPlanRunner';
+import { synthesizeFactoryParts } from '../../../src/commands/development-tooling/factory-command/factoryPlanSynthesis';
+import { createFakeAskNotifier } from '../../../src/services/planning-collaboration/factory-review-service/commitAndAsk';
 import { recordApproval } from '../../../src/services/planning-collaboration/factory-review-service/recordApproval';
 import { loadDoorLockFixture } from './doorLockFixture';
 import { git } from './factoryDesignRepo';
@@ -35,7 +41,7 @@ export function sixStepDoorLock(): FactorySpec {
 		outsideActions: undefined,
 		failurePolicy: 'continue',
 		mock: { mode: 'fixture', fixture: 'audit-written', refusePaidCalls: true }
-	} as FactorySpec['steps'][number]);
+	});
 	spec.flows[0].steps.push('write-audit');
 	return spec;
 }
@@ -53,4 +59,25 @@ export function scriptedPlanCaller(reply: (request: FactoryPlanModelRequest) => 
 		return { model: request.model, costUsd: 0.01, data: reply(request) };
 	};
 	return { calls, stats, caller };
+}
+
+/** Live-path plan run whose fake model replies `edit(valid reply)` for each part of `spec`. */
+export function livePlan(
+	root: string,
+	edit: (reply: Record<string, unknown>) => unknown = (reply) => reply,
+	spec: FactorySpec = loadDoorLockFixture()
+) {
+	const parts = synthesizeFactoryParts(spec);
+	const scripted = scriptedPlanCaller((request) => {
+		const part = parts.find((candidate) => candidate.unitId === request.unitId)!;
+		return edit(partContractReply(part));
+	});
+	const run = runFactoryPlan('DoorLock', {
+		root,
+		skipPngRender: true,
+		item: 'it-980',
+		notifier: createFakeAskNotifier(),
+		modelCaller: scripted.caller
+	});
+	return { run, scripted };
 }

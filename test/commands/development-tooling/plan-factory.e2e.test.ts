@@ -14,8 +14,8 @@ async function sidewaysScroll(htmlPath: string): Promise<number> {
 	try {
 		const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 		await page.goto(`file://${htmlPath}`);
-		return await page.evaluate(
-			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+		return await page.evaluate<number>(
+			'document.documentElement.scrollWidth - document.documentElement.clientWidth'
 		);
 	} finally {
 		await browser.close();

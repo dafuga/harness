@@ -15,15 +15,13 @@ import {
 	runFactoryPlan
 } from '../src/commands/development-tooling/factory-command/factoryPlanRunner';
 import { synthesizeFactoryParts } from '../src/commands/development-tooling/factory-command/factoryPlanSynthesis';
-import type { FactoryPlanModelRequest } from '../src/commands/development-tooling/factory-command/factoryPlan.types';
-import { createFakeAskNotifier } from '../src/services/planning-collaboration/factory-review-service/commitAndAsk';
 import { loadDoorLockFixture } from './support/factories/doorLockFixture';
 import { factoryRepos, git } from './support/factories/factoryDesignRepo';
 import {
 	DOOR_LOCK_DESIGN,
 	DOOR_LOCK_PLAN,
 	approveDoorLockDesign,
-	scriptedPlanCaller,
+	livePlan,
 	sixStepDoorLock
 } from './support/factories/factoryPlanRepo';
 
@@ -38,24 +36,6 @@ function approvedRepo(prefix: string, spec = loadDoorLockFixture()): string {
 
 function mockPlan(root: string) {
 	return runFactoryPlan('DoorLock', { root, mock: true, skipPngRender: true, item: 'it-980' });
-}
-
-/** Live-path run with a fake model whose reply for each part is `edit(validReply)`. */
-function livePlan(root: string, edit: (reply: Record<string, unknown>) => unknown = (r) => r) {
-	const parts = synthesizeFactoryParts(loadDoorLockFixture());
-	const reply = (request: FactoryPlanModelRequest) => {
-		const part = parts.find((candidate) => candidate.unitId === request.unitId)!;
-		return edit(partContractReply(part) as Record<string, unknown>);
-	};
-	const scripted = scriptedPlanCaller(reply);
-	const run = runFactoryPlan('DoorLock', {
-		root,
-		skipPngRender: true,
-		item: 'it-980',
-		notifier: createFakeAskNotifier(),
-		modelCaller: scripted.caller
-	});
-	return { run, scripted };
 }
 
 it('plans DoorLock offline in mock mode with contracts, AI-step #1255 judge rows, and sorted review table', async () => {
@@ -128,22 +108,11 @@ it('plans one part per step with the step ids and no split call', () => {
 it('sends one parallel Sonnet 5.5 high contract call per part and accepts a valid reply', async () => {
 	const root = approvedRepo('factory-plan-live-', sixStepDoorLock());
 	const parts = synthesizeFactoryParts(sixStepDoorLock());
-	const scripted = scriptedPlanCaller((request) =>
-		partContractReply(parts.find((part) => part.unitId === request.unitId)!)
-	);
-	const receipt = await runFactoryPlan('DoorLock', {
-		root,
-		skipPngRender: true,
-		item: 'it-980',
-		notifier: createFakeAskNotifier(),
-		modelCaller: scripted.caller
-	});
+	const { run, scripted } = livePlan(root, (reply) => reply, sixStepDoorLock());
+	const receipt = await run;
 
-	expect(receipt.parts.map((part) => part.stepId).sort()).toEqual(
-		sixStepDoorLock()
-			.steps.map((step) => step.id)
-			.sort()
-	);
+	const stepIds = sixStepDoorLock().steps.map((step) => step.id);
+	expect(receipt.parts.map((part) => part.stepId).sort()).toEqual(stepIds.sort());
 	expect(scripted.calls).toHaveLength(6);
 	expect(scripted.stats.maxInFlight).toBe(6);
 	for (const call of scripted.calls) {
@@ -152,18 +121,16 @@ it('sends one parallel Sonnet 5.5 high contract call per part and accepts a vali
 		expect(call.effort).toBe(factoryAiModelConfig.effort);
 	}
 	expect(receipt.paidCalls).toBe(6);
-	const decide = receipt.parts.find((part) => part.stepId === 'decide-unlock')!;
-	expect(decide.judgeRows).toEqual(
-		(
-			partContractReply(parts.find((part) => part.stepId === 'decide-unlock')!) as {
-				testRows: unknown[];
-			}
-		).testRows
-	);
+	const decide = (list: typeof parts) => list.find((part) => part.stepId === 'decide-unlock')!;
+	expect(decide(receipt.parts).judgeRows).toEqual(partContractReply(decide(parts)).testRows);
 });
 
 it('refuses a bad-shape reply, an unknown field and a row using an input the part lacks', async () => {
-	const missing = livePlan(approvedRepo('factory-plan-shape-'), ({ testRows, ...rest }) => rest);
+	const missing = livePlan(approvedRepo('factory-plan-shape-'), (reply) => {
+		const rest = { ...reply };
+		delete rest.testRows;
+		return rest;
+	});
 	await expect(missing.run).rejects.toThrow(/bad-shape/);
 
 	const extra = livePlan(approvedRepo('factory-plan-extra-'), (r) => ({ ...r, verdict: 'ok' }));
@@ -185,7 +152,7 @@ it('commits plan.json, asks once and records approval with the plan hash that bu
 	expect(git(root, 'show', '--name-only', '--format=', receipt.ask.commit)).toBe(DOOR_LOCK_PLAN);
 	expect(() => readApprovedFactoryPlan('DoorLock', root)).toThrow(/not-approved/);
 
-	const record = await approveFactoryPlan('DoorLock', { root, commit: receipt.ask.commit });
+	const record = approveFactoryPlan('DoorLock', { root, commit: receipt.ask.commit });
 	const sha256 = createHash('sha256')
 		.update(readFileSync(join(root, DOOR_LOCK_PLAN)))
 		.digest('hex');
