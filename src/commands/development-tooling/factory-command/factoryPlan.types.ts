@@ -193,6 +193,8 @@ export interface FactoryPlanReceipt {
 	planPath: string;
 	tableHtmlPath: string;
 	tablePngPath: string | null;
+	/** Phone-width (390px) picture of the same sheet; null when pictures are skipped. */
+	phonePngPath?: string | null;
 	review: FactoryPlanReviewResult;
 	modelCalls: FactoryPlanModelCall[];
 	paidCalls: number;
