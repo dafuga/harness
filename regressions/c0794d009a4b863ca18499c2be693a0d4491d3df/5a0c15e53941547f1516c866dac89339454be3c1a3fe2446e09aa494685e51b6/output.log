@@ -1,0 +1,39 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-NZ69Gy/source
+
+ ❯ test/shared-check-detached-worker.test.ts (1 test | 1 failed) 53608ms
+   × stopping every waiting client mid-batch leaves the batch running to its results 53606ms
+     → Matcher did not succeed in time.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/shared-check-detached-worker.test.ts > stopping every waiting client mid-batch leaves the batch running to its results
+Error: Matcher did not succeed in time.
+ ❯ test/shared-check-detached-worker.test.ts:37:5
+     35|   await expect
+     36|    .poll(() => statuses(inputs, ids), { timeout: 45_000 })
+     37|    .toEqual([expect.any(String), expect.any(String)]);
+       |     ^
+     38|  } finally {
+     39|   await submissions;
+
+Caused by: AssertionError: expected [ null, null ] to deeply equal [ Any<String>, Any<String> ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   Any<String>,[39m
+[32m-   Any<String>,[39m
+[31m+   null,[39m
+[31m+   null,[39m
+[2m  ][22m
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  00:46:21
+   Duration  57.77s (transform 118ms, setup 187ms, collect 16ms, tests 53.61s, environment 0ms, prepare 33ms)
+
