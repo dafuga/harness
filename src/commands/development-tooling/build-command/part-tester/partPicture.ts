@@ -4,7 +4,8 @@ import { basename, dirname, join } from 'node:path';
 import type { DesignBox, PartRows } from '../buildPartRows.types';
 import { ownBorder } from './partPictureBorder';
 import { lightFile } from '../designSizes';
-import { designDrift } from './partPictureBoard';
+import { frameGapNotes } from './partFrameGap';
+import { heldDesign } from './partPictureBoard';
 import { builtPicture, keepBuilt } from './partPictureBuilt';
 import { picturePalette } from './partPicturePalette';
 import { placesNotes, proofPieces } from './partPicturePieces';
@@ -162,7 +163,9 @@ export const proofShot = ({ shot, room, backdrop, whole, own }: DesignProof): Pr
  * against the plan's saved artboard as this computer renders it: when it differs, as a crop cut
  * where other fonts draw it does, the built part is held against that render instead and the
  * difference is noted, so it is never blamed for the host. The page is held against the
- * artboard inside the region its rows lie in, and nothing around that region is judged.
+ * artboard inside the region its rows lie in, and nothing around that region is judged. A
+ * picture that fails where this computer draws the part's frame at another size than the plan
+ * has it is told both sizes, in a note beside its rows.
  */
 export async function judgePicture(
 	proof: DesignProof | undefined,
@@ -178,9 +181,7 @@ export async function judgePicture(
 	}
 	const sized = await keepBuilt(proof.shot, built);
 	report.screenshots.push(sized);
-	const drift = await designDrift(proof, page, report).catch(() => undefined);
-	if (drift) report.notes.push(drift.note);
-	const design = drift ? { ...proof, crop: drift.shot, picture: drift.picture } : proof;
+	const { design, gap } = await heldDesign(proof, page, report);
 	const [wanted, seen] = design.whole
 		? [ownPicture(design.picture), ownPicture(built)]
 		: [design.mask, ...(design.slots ?? [])].reduce<PartPicture[]>(
@@ -199,6 +200,9 @@ export async function judgePicture(
 	};
 	const failures = pictureFailures(report.picture, row.row, viewport);
 	report.notes.push(...placesNotes(failures.length, row.row, proof.pieces));
-	if (failures.some((failure) => failure.expected.startsWith('background '))) return failures;
-	return [...failures, ...(await standaloneFill(design, own, row.row, viewport))];
+	if (!failures.some((failure) => failure.expected.startsWith('background ')))
+		failures.push(...(await standaloneFill(design, own, row.row, viewport)));
+	// A frame of another size here than in the plan is named beside the rows it may be behind.
+	report.notes.push(...frameGapNotes(failures.length, gap));
+	return failures;
 }
