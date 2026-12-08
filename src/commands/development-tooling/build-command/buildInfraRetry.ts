@@ -13,7 +13,11 @@ export const maxInfraRetries = 2;
  */
 const activeWallTimeout = /^(?:worker failed:\s*)?Task CLI timed out\.$/i;
 
+/** Pure: these words, a worker's error or its receipt row, are exactly that wall overrun. */
+export const stoppedAtCallLimit = (words: string | undefined): boolean =>
+	Boolean(words && activeWallTimeout.test(words.trim()));
+
 /** Pure: true when the error is transient host, SQLite, quota or network infrastructure trouble. */
 export function isInfraFailure(error: string | undefined): boolean {
-	return Boolean(error && !activeWallTimeout.test(error.trim()) && infraPattern.test(error));
+	return Boolean(error && !stoppedAtCallLimit(error) && infraPattern.test(error));
 }

@@ -3,7 +3,10 @@ import type {
 	LadderStepCall,
 	ReadyModule
 } from '../../../src/commands/development-tooling/build-command/buildPartLadder.types';
-import type { WorkerOutcome } from '../../../src/commands/development-tooling/build-command/buildTask.types';
+import type {
+	TaskBuildStage,
+	WorkerOutcome
+} from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
 import { buildPlanFixture, fakePorts, receiptFixture } from './buildTaskFixture';
 
@@ -68,11 +71,71 @@ export const checkFailed = {
 	error: 'Declared task check failed after 2 rounds.'
 };
 export const sonnet = { model: 'claude-sonnet-5-5', intelligence: 'high' };
+/**
+ * A worker whose CLI call was stopped at its 15 min wall limit while it still worked: no check ran,
+ * so it reports no judged turn, and its cost is not counted (the page of build 9khwzhp8h7, #1402).
+ */
+export const cliStopped = {
+	...{ status: 'failed', error: 'Task CLI timed out.' },
+	...{ checkPassed: false, costUsd: 0 }
+} as const;
+
+export const stage = (
+	stage: TaskBuildStage['stage'],
+	more: Partial<TaskBuildStage>
+): TaskBuildStage => ({
+	...{ stage, actor: 'harness part tester', result: 'fail', detail: '', minutes: 1, costUsd: 0 },
+	...more
+});
+/** One round a receipt holds: the worker's row on its step, then the tester's row when it judged. */
+export const round = (
+	step: 1 | 2,
+	code: Partial<TaskBuildStage>,
+	tester?: Partial<TaskBuildStage>
+) => [
+	stage('code', {
+		...{ actor: 'claude-haiku-5-5', cause: 'code', turns: 2, costUsd: 0.5 },
+		...{ step: `haiku-write-${step}`, detail: `worker failed: ${checkFailed.error}`, ...code }
+	}),
+	...(tester ? [stage('tester', { cause: 'code', ...tester })] : [])
+];
+export const verdict = (said: string) => ({ detail: `judge ${judge.hash}: ${said}` });
+
+/** A run the ladder asks again at no charge: it spent no turn of the part. */
+const free = { cause: 'infra' as const, turns: 0, costUsd: 0 };
+const cliStop = `worker failed: ${cliStopped.error}`;
+/** How a worker's row in a receipt may have ended, in the words the build keeps. */
+export const ended = {
+	waited: {
+		...free,
+		detail: 'worker blocked: waiting for resources (CPU and memory reservations)'
+	},
+	/** Stopped at the call limit, as build 9khwzhp8h7 kept three rounds of its page. */
+	stopped: { detail: cliStop, turns: 1, costUsd: 0 },
+	/** The same words on a row that spent no turn: a retry the ladder gave free. */
+	stoppedFree: { ...free, detail: cliStop },
+	quiet: { ...free, detail: `${cliStop.slice(0, -1)}: it printed nothing for too long.` },
+	quota: { ...free, detail: 'worker failed: Claude quota exhausted.' },
+	refused: {
+		...{ turns: 1, costUsd: 0 },
+		detail:
+			'worker failed: Claude task failed; inspect CLI authentication, permissions or model access.'
+	},
+	atLimit: { detail: 'worker failed: stopped at the 17 min part limit', turns: 1 }
+};
+/** What the tester said when it was no fault of the code. */
+export const faults = {
+	unstyled:
+		'shared-1.png expected the picture of the part as the design crop draws it; seen an unstyled picture: the stylesheet is missing',
+	unread:
+		"the design's look could not be read for 1 of this part's design elements (e7); a plan/contract defect the worker cannot fix: re-plan the page"
+};
 
 /**
  * A judged build of the Pill alone: `outcome` is its worker, run by run; the tester's verdict names
- * failing rows until a run passes. Gives who the build asked to write each round. The fake worker
- * reports the model it was asked for, as a real one does.
+ * failing rows until a run passes, and a run that reports no judged turn leaves no verdict. Gives
+ * who the build asked to write each round. The fake worker reports the model it was asked for, as
+ * a real one does.
  */
 export async function pillRounds(
 	outcome: (run: number) => Partial<WorkerOutcome>,
@@ -84,13 +147,15 @@ export async function pillRounds(
 	const fixed = { parts: [{ part: 'Pill', rows: [] }], page: [] };
 	fake.ports.judge = async () => ({ ...judge, out: '/builds/part-tester/HubListsPage/run-test' });
 	fake.ports.source = async (path) => (path === judge.rows ? JSON.stringify(fixed) : source(path));
-	let passed = false;
-	fake.ports.verdict = async () => (passed ? '2 rows seen' : rowsFailed);
+	let [passed, judged] = [false, false];
+	const said = () => (passed ? '2 rows seen' : rowsFailed);
+	fake.ports.verdict = async () => (judged ? said() : undefined);
 	fake.ports.work = async (...asked: Parameters<typeof work>) => {
 		const { coder } = Object(asked[3]) as { coder?: typeof sonnet };
 		coders.push(coder ?? 'default');
 		const worked = await work(...asked);
 		passed = worked.checkPassed;
+		judged = passed || worked.turns !== undefined;
 		return coder ? { ...worked, model: coder.model } : worked;
 	};
 	const result = await runTaskBuild(receipt, buildPlanFixture(), fake.ports, async () => undefined);

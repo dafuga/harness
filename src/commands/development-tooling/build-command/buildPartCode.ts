@@ -13,7 +13,8 @@ import type { TaskRun } from './buildTaskRun.types';
 /**
  * Code and tester for one part: its worker climbs the part's retry ladder, one Haiku max run per
  * step, until the shared tester passes or the ladder is spent. Each step reserves its spend first.
- * After two rounds that failed on real rows the next is written by the fallback coder.
+ * After two rounds that failed on real rows or were stopped at the call limit, the next is written
+ * by the fallback coder.
  */
 export async function codePart(run: TaskRun, part: BuildPart) {
 	if (run.stopped) return false;
