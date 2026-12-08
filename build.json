@@ -4095,8 +4095,21 @@
           "branch": "build/integration-4dec",
           "commit": "6a32d110e101062533b300a3623f2e7769775fc2"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/SegmentedControl.svelte matches its design: 4 rows seen; PASS, tolerated by eye review: 2 tier-1 rows (Both crops show the same two-segment control, with \"Soonest first\" as the selected white pill and \"By project\" as the grey unselected label, matching in text, spacing, and colour, so a person viewing them side by side would see no difference.)",
+            "minutes": 0.27339787628333334
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Work item list row",
