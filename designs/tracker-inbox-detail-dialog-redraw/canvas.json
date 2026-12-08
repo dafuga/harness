@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "TrackerInboxDetailDialog: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "TrackerInboxDetailDialog outline (1440x900)"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "TrackerInboxDetailDialog: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "TrackerInboxDetailDialog: phone"
+		}
+	]
+}
