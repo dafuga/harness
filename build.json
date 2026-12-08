@@ -351,7 +351,16 @@
           "Work item list row"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-k4fn2r6t9p-hub-work-dialog-work-item-list for hub.component.planning-collaboration-hub-work-dialog-work-item-list at 6c027908b6270b5d15e274c13e8fa45a69cdfbd1",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.06390934261666698
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
         "registered": "6c027908b6270b5d15e274c13e8fa45a69cdfbd1",
         "scaffold": "atomic"
