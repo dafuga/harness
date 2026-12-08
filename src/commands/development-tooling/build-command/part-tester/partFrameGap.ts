@@ -20,15 +20,18 @@ const grown = (by: number, more: string, less: string) =>
  * the design, at another size than the plan has it: both sizes, how far they are apart and how
  * the pictures were cut. Another computer's fonts make text rows taller or wider, and a frame
  * that grows with them no longer fills the plan's box: the picture rows then fail on borders,
- * corners and content without a word of the size. Nothing when the frame was not measured here,
- * or has the plan's size to within a pixel of rounding.
+ * corners and content without a word of the size. The size here is this computer's alone, and
+ * a writer given it once made a page pass by copying it: the note says to keep the plan's size.
+ * It stays within one line of a report. Nothing when the frame was not measured here, or has
+ * the plan's size to within a pixel of rounding.
  */
 export function frameGapNote(plan: FrameSize, here: FrameSize | undefined, cut: FrameCut) {
 	if (!here) return undefined;
 	const [taller, wider] = [here.height - plan.height, here.width - plan.width];
 	if (Math.abs(taller) <= rounding && Math.abs(wider) <= rounding) return undefined;
 	const gap = [...grown(taller, 'taller', 'shorter'), ...grown(wider, 'wider', 'narrower')];
-	return `on this computer the design draws this part's frame ${sized(here)}; the plan has it ${sized(plan)}: ${gap.join(' and ')} here. Both sizes are the design's, not the built part's. ${cutWords[cut]}`;
+	const keep = `Keep the built part at the plan's size, ${sized(plan)}: do not copy this computer's size into it.`;
+	return `on this computer the design draws this part's frame ${sized(here)}; the plan has it ${sized(plan)}: ${gap.join(' and ')} here. ${keep} ${cutWords[cut]}`;
 }
 
 /** Pure: the note a picture fail adds when the frame has another size here; none otherwise. */
