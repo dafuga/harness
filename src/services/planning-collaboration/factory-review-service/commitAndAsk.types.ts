@@ -1,4 +1,4 @@
-// @harness-uid u_mivrfzcqpq
+// @harness-uid u_uszbsvztol
 export interface AskAlert {
 	item: string;
 	text: string;

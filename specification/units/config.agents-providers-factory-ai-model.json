@@ -1,0 +1,49 @@
+{
+	"schemaVersion": 1,
+	"id": "config.agents-providers-factory-ai-model",
+	"uid": "u_nwkfixkdue",
+	"kind": "config",
+	"title": "factoryAiModelConfig",
+	"responsibility": "Names the live model and effort every factory command AI step uses.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"catalog": {
+		"visibility": "internal"
+	},
+	"owns": {
+		"source": ["src/configs/agents-providers/factoryAiModelConfig.ts"],
+		"symbols": ["factoryAiModelConfig"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "factoryAiModelConfig",
+				"type": "unknown",
+				"description": "Model id claude-sonnet-5-5 and effort high for factory AI calls."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/configs/agents-providers/factoryAiModelConfig.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/configs/agents-providers/factoryAiModelConfig.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

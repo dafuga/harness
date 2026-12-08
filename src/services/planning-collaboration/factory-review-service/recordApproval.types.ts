@@ -1,4 +1,4 @@
-// @harness-uid u_mivrfzcqpq
+// @harness-uid u_27pki2cjgo
 export interface ApprovalTarget {
 	root: string;
 	/** Repository-relative path of the approved file (factory.json, plan.json, ...). */

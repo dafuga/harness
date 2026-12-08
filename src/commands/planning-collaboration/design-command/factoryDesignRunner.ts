@@ -7,21 +7,27 @@ import type {
 	FactoryDesignOptions,
 	FactoryDesignReceipt
 } from './factoryDesign.types';
-import { createFakeAskNotifier, createTrackerAskNotifier } from './commitAndAsk';
-import { FACTORY_AI_EFFORT, FACTORY_AI_MODEL } from './factoryAiModel';
+import {
+	createFakeAskNotifier,
+	createTrackerAskNotifier
+} from '../../../services/planning-collaboration/factory-review-service/commitAndAsk';
+import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { readFactoryBrief, validateFactoryName } from './factoryDesignBrief';
 import { drawFactoryJson } from './factoryDesignDraw';
 import { assertMockFactoryDesignSafe, createMockFactoryDesignCaller } from './factoryDesignMock';
 import { emitAndAskFactoryDesign } from './factoryDesignReview';
 
-export const FACTORY_DESIGN_MODEL = FACTORY_AI_MODEL;
-export const FACTORY_DESIGN_EFFORT = FACTORY_AI_EFFORT;
+export const FACTORY_DESIGN_MODEL = factoryAiModelConfig.model;
+export const FACTORY_DESIGN_EFFORT = factoryAiModelConfig.effort;
 
 export { FACTORY_DESIGN_MAX_FIX_ROUNDS } from './factoryDesignDraw';
 export { checkFactoryDesign } from './factoryDesignCheck';
 export { renderFactoryDesignDiagrams } from './factoryDesignDiagrams';
 export { readFactoryBrief } from './factoryDesignBrief';
-export { commitAndAsk, createFakeAskNotifier } from './commitAndAsk';
+export {
+	commitAndAsk,
+	createFakeAskNotifier
+} from '../../../services/planning-collaboration/factory-review-service/commitAndAsk';
 export { approveFactoryDesign, checkFactoryDesignApproval } from './factoryDesignReview';
 
 function liveCaller(cwd: string): FactoryDesignModelCaller {
@@ -81,8 +87,8 @@ export async function runFactoryDesign(
 	return {
 		mode: mock ? 'MOCK' : 'LIVE',
 		name,
-		model: FACTORY_AI_MODEL,
-		effort: FACTORY_AI_EFFORT,
+		model: factoryAiModelConfig.model,
+		effort: factoryAiModelConfig.effort,
 		factoryPath: out.factoryPath,
 		blob: out.blob,
 		costUsd: drawn.costUsd,

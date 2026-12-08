@@ -3,13 +3,16 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { FactorySpec } from '../../../../packages/factory-runtime/src';
-import type { AskNotifier } from './commitAndAsk.types';
-import { commitAndAsk } from './commitAndAsk';
+import type { AskNotifier } from '../../../services/planning-collaboration/factory-review-service/commitAndAsk.types';
+import { commitAndAsk } from '../../../services/planning-collaboration/factory-review-service/commitAndAsk';
 import { validateFactoryName } from './factoryDesignBrief';
 import { renderFactoryDesignDiagrams } from './factoryDesignDiagrams';
 import { renderFactoryReviewSheet } from './factoryDesignSheet';
-import { checkApproval, recordApproval } from './recordApproval';
-import type { ApprovalTarget } from './recordApproval.types';
+import {
+	checkApproval,
+	recordApproval
+} from '../../../services/planning-collaboration/factory-review-service/recordApproval';
+import type { ApprovalTarget } from '../../../services/planning-collaboration/factory-review-service/recordApproval.types';
 
 function gitBlobHash(bytes: Buffer): string {
 	return createHash('sha1').update(`blob ${bytes.byteLength}\0`).update(bytes).digest('hex');

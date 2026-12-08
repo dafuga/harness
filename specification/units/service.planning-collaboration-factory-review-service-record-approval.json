@@ -1,0 +1,138 @@
+{
+	"schemaVersion": 1,
+	"id": "service.planning-collaboration-factory-review-service-record-approval",
+	"uid": "u_27pki2cjgo",
+	"kind": "service",
+	"title": "recordApproval",
+	"responsibility": "Records approval of a file at a commit with its sha256 and reports whether it is still current.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/planning-collaboration/factory-review-service/recordApproval.ts",
+			"src/services/planning-collaboration/factory-review-service/recordApproval.types.ts"
+		],
+		"symbols": [
+			"recordApproval",
+			"checkApproval",
+			"ApprovalTarget",
+			"ApprovalRecord",
+			"ApprovalStatus"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "recordApproval.target",
+				"type": "ApprovalTarget",
+				"required": true,
+				"description": "Repository root, approved file path and approval record path."
+			},
+			{
+				"name": "recordApproval.commit",
+				"type": "string",
+				"required": true,
+				"description": "Commit that holds the approved file."
+			},
+			{
+				"name": "checkApproval.target",
+				"type": "ApprovalTarget",
+				"required": true,
+				"description": "Repository root, approved file path and approval record path."
+			}
+		],
+		"outputs": [
+			{
+				"name": "recordApproval",
+				"type": "ApprovalRecord",
+				"description": "Written record: full commit id, path, sha256 and any extra fields."
+			},
+			{
+				"name": "checkApproval",
+				"type": "ApprovalStatus",
+				"description": "current, stale (file changed since approval) or missing, with the record."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "The commit does not exist or does not hold the approved file."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "recordApproval",
+				"inputs": [
+					{
+						"name": "recordApproval.target",
+						"type": "ApprovalTarget",
+						"required": true,
+						"description": "Repository root, approved file path and approval record path."
+					},
+					{
+						"name": "recordApproval.commit",
+						"type": "string",
+						"required": true,
+						"description": "Commit that holds the approved file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordApproval",
+						"type": "ApprovalRecord",
+						"description": "Written record: full commit id, path, sha256 and any extra fields."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkApproval",
+				"inputs": [
+					{
+						"name": "checkApproval.target",
+						"type": "ApprovalTarget",
+						"required": true,
+						"description": "Repository root, approved file path and approval record path."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkApproval",
+						"type": "ApprovalStatus",
+						"description": "current, stale (file changed since approval) or missing, with the record."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/planning-collaboration/factory-review-service/recordApproval.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/planning-collaboration/factory-review-service/recordApproval.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
