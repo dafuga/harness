@@ -22,7 +22,7 @@ import {
 	readDesignViewport
 } from '../../../src/commands/development-tooling/build-command/designViewport';
 import { createTempDirectory } from '../../support/temporary';
-import { dab, drawPart, flat, png, rounded, tones } from './partPictureDraw';
+import { dab, drawPart, flat, halves, png, rounded, tones } from './partPictureDraw';
 
 const ring = ['top', 'right', 'bottom', 'left'];
 const button = { fill: tones.soft, border: tones.line, round: 8 };
@@ -78,6 +78,11 @@ describe('colours as a person sees and names them', () => {
 			{ rgb: tones.soft, share: 0.7 },
 			{ rgb: tones.dark, share: 0.3 }
 		]);
+	});
+
+	test('two flat areas are two colours on either side of the merge radius, their seam in one', () => {
+		for (const part of [tones.track, tones.builtTrack].map((grey) => halves(tones.pill, grey)))
+			expect(pictureFacts(part).palette.map(({ share }) => share)).toEqual([0.525, 0.475]);
 	});
 });
 

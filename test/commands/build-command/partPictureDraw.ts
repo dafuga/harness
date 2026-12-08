@@ -15,7 +15,11 @@ export const tones = {
 	line: [226, 194, 98] as Rgb,
 	ink: [107, 74, 0] as Rgb,
 	dark: [117, 82, 0] as Rgb,
-	white: [255, 255, 255] as Rgb
+	white: [255, 255, 255] as Rgb,
+	// Run hlgx82's selected pill and its track: 7.8 from the pill in the design crop, 8.1 as built.
+	pill: [250, 252, 254] as Rgb,
+	track: [227, 230, 234] as Rgb,
+	builtTrack: [226, 229, 233] as Rgb
 };
 
 /** A picture of one flat colour. */
@@ -58,6 +62,17 @@ export function drawPart({ size, back = tones.page, fill, border, round = 0, ink
 	}
 	const part: PartPicture = { ...picture, box: { x: at, y: at, width, height } };
 	return part;
+}
+
+/**
+ * A part of two flat areas, a pill on the left of its track, with the one column of mixed
+ * colour that antialiasing draws where they meet: 2.5% of the part.
+ */
+export function halves(left: Rgb, right: Rgb): PartPicture {
+	const mix = left.map((value, i) => Math.round((value + right[i]) / 2)) as Rgb;
+	const picture = dab(flat(40, 10, left), right, (x) => x >= 20);
+	dab(picture, mix, (x) => x === 19);
+	return { ...picture, box: { x: 0, y: 0, width: 40, height: 10 } };
 }
 
 const chunk = (type: string, body: Buffer) => {
