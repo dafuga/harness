@@ -4,31 +4,15 @@ import {
 	factoryChangeLabel,
 	FactoryLessons,
 	FactoryOptimizationLedger,
-	type FactoryOptimizationEntry,
-	type FactoryOptimizationVerdict,
-	type FactorySpec,
-	type FactoryStepMetrics,
-	type FactoryStepPick
+	type FactoryOptimizationEntry
 } from '../../../../packages/factory-runtime/src';
 import { ExpectedCliError } from '../../../core/errors';
 import {
 	createFakePrRunner,
 	openFactoryPr
 } from '../../../services/development-tooling/factory-pr-service/openFactoryPr';
-import type {
-	FactoryPrResult,
-	FactoryPrRunner
-} from '../../../services/development-tooling/factory-pr-service/openFactoryPr.types';
-
-interface RecordInput {
-	root: string;
-	spec: FactorySpec;
-	pick: FactoryStepPick;
-	before: FactoryStepMetrics;
-	after: FactoryStepMetrics;
-	verdict: FactoryOptimizationVerdict;
-	prRunner?: FactoryPrRunner;
-}
+import type { FactoryPrResult } from '../../../services/development-tooling/factory-pr-service/openFactoryPr.types';
+import type { RecordFactoryOptimizationInput } from './recordFactoryOptimization.types';
 
 function headCommit(root: string): string {
 	try {
@@ -49,7 +33,10 @@ async function append(path: string, write: () => Promise<void>): Promise<void> {
 }
 
 /** The model change a kept trial asks for: printed under mock (v1), opened as a PR otherwise. */
-function openModelPr(input: RecordInput, label: string): Promise<FactoryPrResult> {
+function openModelPr(
+	input: RecordFactoryOptimizationInput,
+	label: string
+): Promise<FactoryPrResult> {
 	const { spec, pick } = input;
 	const file = `designs/factories/${spec.name}/factory.json`;
 	const body = [
@@ -75,7 +62,7 @@ function openModelPr(input: RecordInput, label: string): Promise<FactoryPrResult
  * factory.json untouched). Refuses write-failed.
  */
 export async function recordFactoryOptimization(
-	input: RecordInput
+	input: RecordFactoryOptimizationInput
 ): Promise<{ entry: FactoryOptimizationEntry; lesson: string; pr?: FactoryPrResult }> {
 	const { root, spec, pick, verdict } = input;
 	const decision = verdict.keep ? 'kept' : 'reverted';

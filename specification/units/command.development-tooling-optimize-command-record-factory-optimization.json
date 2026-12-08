@@ -8,15 +8,18 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/commands/development-tooling/optimize-command/recordFactoryOptimization.ts"],
-		"symbols": ["recordFactoryOptimization"]
+		"source": [
+			"src/commands/development-tooling/optimize-command/recordFactoryOptimization.ts",
+			"src/commands/development-tooling/optimize-command/recordFactoryOptimization.types.ts"
+		],
+		"symbols": ["recordFactoryOptimization", "RecordFactoryOptimizationInput"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
 				"name": "recordFactoryOptimization.input",
-				"type": "RecordInput",
+				"type": "RecordFactoryOptimizationInput",
 				"required": true,
 				"description": "Root, factory design, picked change, before and after metrics, verdict and optional PR runner."
 			}
@@ -42,7 +45,7 @@
 				"inputs": [
 					{
 						"name": "recordFactoryOptimization.input",
-						"type": "RecordInput",
+						"type": "RecordFactoryOptimizationInput",
 						"required": true,
 						"description": "Root, factory design, picked change, before and after metrics, verdict and optional PR runner."
 					}
