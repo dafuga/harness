@@ -4334,7 +4334,16 @@
           "Work item list"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-khz1abxk0r-hub-work-dialog for hub.component.projects-sessions-hub-work-dialog at 603574aafc3af31eb5a8d6cd8c829ca49131a08e",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.06443300783333059
+          }
+        ],
         "module": "hub.component.projects-sessions-hub-work-dialog",
         "registered": "603574aafc3af31eb5a8d6cd8c829ca49131a08e",
         "scaffold": "atomic"
