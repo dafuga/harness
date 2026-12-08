@@ -6,7 +6,7 @@ import { runFactoryBuild } from '../../../src/commands/development-tooling/facto
 import {
 	createFakePrRunner,
 	openFactoryPr
-} from '../../../src/commands/development-tooling/factory-command/openFactoryPr';
+} from '../../../src/services/development-tooling/factory-pr-service/openFactoryPr';
 import { readFactoryOptimizeStatus } from '../../../src/commands/development-tooling/optimize-command/readFactoryOptimizeStatus';
 import { approvedPlanRepo, liveBuild } from '../../support/factories/factoryBuildRepo';
 import { factoryRepos, git } from '../../support/factories/factoryDesignRepo';

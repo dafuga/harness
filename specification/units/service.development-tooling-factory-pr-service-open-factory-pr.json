@@ -1,0 +1,170 @@
+{
+	"schemaVersion": 1,
+	"id": "service.development-tooling-factory-pr-service-open-factory-pr",
+	"uid": "u_7kti2rkrlq",
+	"kind": "service",
+	"title": "openFactoryPr",
+	"responsibility": "Opens a pull request holding only the named files on a branch (commit, push, gh pr create); mock prints it and opens none.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/development-tooling/factory-pr-service/openFactoryPr.ts",
+			"src/services/development-tooling/factory-pr-service/openFactoryPr.types.ts"
+		],
+		"symbols": [
+			"createShellPrRunner",
+			"createFakePrRunner",
+			"openFactoryPr",
+			"FactoryPrCall",
+			"FactoryPrRunner",
+			"FactoryPrInput",
+			"FactoryPrResult"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "createFakePrRunner.url",
+				"type": "string",
+				"required": true,
+				"description": "PR link the fake gh pr create answers with."
+			},
+			{
+				"name": "createFakePrRunner.options",
+				"type": "{ fail?: 'git' | 'gh' }",
+				"required": false,
+				"default": {},
+				"description": "Which command (git or gh) the fake runner fails."
+			},
+			{
+				"name": "openFactoryPr.input",
+				"type": "FactoryPrInput",
+				"required": true,
+				"description": "Root, files, branch, title, body, runner and mock flag of the PR."
+			}
+		],
+		"outputs": [
+			{
+				"name": "createShellPrRunner",
+				"type": "FactoryPrRunner",
+				"description": "Runner that runs git push and gh pr create for real."
+			},
+			{
+				"name": "createFakePrRunner",
+				"type": "FactoryPrRunner",
+				"description": "Runner that records each call and answers gh pr create with the given link (mock runs and tests)."
+			},
+			{
+				"name": "openFactoryPr",
+				"type": "Promise<FactoryPrResult>",
+				"description": "Branch, title, body and files of the PR; with commit and link once opened, opened false under mock."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "push-failed or PR-failed: git push or gh pr create failed."
+			},
+			{
+				"name": "Error",
+				"type": "thrown",
+				"description": "A git command that writes the private index or branch commit failed; the fake runner also throws when told to fail."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "createShellPrRunner",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "createShellPrRunner",
+						"type": "FactoryPrRunner",
+						"description": "Runner that runs git push and gh pr create for real."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "createFakePrRunner",
+				"inputs": [
+					{
+						"name": "createFakePrRunner.url",
+						"type": "string",
+						"required": true,
+						"description": "PR link the fake gh pr create answers with."
+					},
+					{
+						"name": "createFakePrRunner.options",
+						"type": "{ fail?: 'git' | 'gh' }",
+						"required": false,
+						"default": {},
+						"description": "Which command (git or gh) the fake runner fails."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createFakePrRunner",
+						"type": "FactoryPrRunner",
+						"description": "Runner that records each call and answers gh pr create with the given link (mock runs and tests)."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "openFactoryPr",
+				"inputs": [
+					{
+						"name": "openFactoryPr.input",
+						"type": "FactoryPrInput",
+						"required": true,
+						"description": "Root, files, branch, title, body, runner and mock flag of the PR."
+					}
+				],
+				"outputs": [
+					{
+						"name": "openFactoryPr",
+						"type": "Promise<FactoryPrResult>",
+						"description": "Branch, title, body and files of the PR; with commit and link once opened, opened false under mock."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/development-tooling/factory-pr-service/openFactoryPr.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/development-tooling/factory-pr-service/openFactoryPr.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

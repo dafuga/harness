@@ -65,8 +65,6 @@
 			"src/commands/development-tooling/factory-command/factoryPlanRunner.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanSynthesis.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanTable.ts",
-			"src/commands/development-tooling/factory-command/openFactoryPr.ts",
-			"src/commands/development-tooling/factory-command/openFactoryPr.types.ts",
 			"src/commands/development-tooling/factory-command/recordFactoryRun.ts",
 			"src/commands/development-tooling/factory-command/registerFactoryBuild.ts",
 			"src/commands/development-tooling/factory-command/registerFactoryPlan.ts"
@@ -266,13 +264,6 @@
 			"formatPlanReviewTable",
 			"renderPlanReviewTable",
 			"emitFactoryPlan",
-			"createShellPrRunner",
-			"createFakePrRunner",
-			"openFactoryPr",
-			"FactoryPrCall",
-			"FactoryPrRunner",
-			"FactoryPrInput",
-			"FactoryPrResult",
 			"recordFactoryRun",
 			"registerFactoryBuild",
 			"registerFactoryPlan"
@@ -1383,25 +1374,6 @@
 				"name": "emitFactoryPlan.options",
 				"type": "FactoryPlanOptions",
 				"required": true
-			},
-			{
-				"name": "createFakePrRunner.url",
-				"type": "string",
-				"required": true,
-				"description": "PR link the fake gh pr create answers with."
-			},
-			{
-				"name": "createFakePrRunner.options",
-				"type": "{ fail?: 'git' | 'gh' }",
-				"required": false,
-				"default": {},
-				"description": "Which command (git or gh) the fake runner fails."
-			},
-			{
-				"name": "openFactoryPr.input",
-				"type": "FactoryPrInput",
-				"required": true,
-				"description": "Root, files, branch, title, body, runner and mock flag of the PR."
 			},
 			{
 				"name": "recordFactoryRun.input",
@@ -4118,63 +4090,6 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "createShellPrRunner",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "createShellPrRunner",
-						"type": "FactoryPrRunner"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "createFakePrRunner",
-				"inputs": [
-					{
-						"name": "createFakePrRunner.url",
-						"type": "string",
-						"required": true,
-						"description": "PR link the fake gh pr create answers with."
-					},
-					{
-						"name": "createFakePrRunner.options",
-						"type": "{ fail?: 'git' | 'gh' }",
-						"required": false,
-						"default": {},
-						"description": "Which command (git or gh) the fake runner fails."
-					}
-				],
-				"outputs": [
-					{
-						"name": "createFakePrRunner",
-						"type": "FactoryPrRunner"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "openFactoryPr",
-				"inputs": [
-					{
-						"name": "openFactoryPr.input",
-						"type": "FactoryPrInput",
-						"required": true,
-						"description": "Root, files, branch, title, body, runner and mock flag of the PR."
-					}
-				],
-				"outputs": [
-					{
-						"name": "openFactoryPr",
-						"type": "Promise<FactoryPrResult>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "recordFactoryRun",
 				"inputs": [
 					{
@@ -4320,6 +4235,11 @@
 		},
 		{
 			"unit": "repository.unit-registry",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.development-tooling-factory-pr-service-open-factory-pr",
 			"via": "import",
 			"origin": "derived"
 		},
