@@ -323,7 +323,16 @@
           "SegmentedControl"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-k4fn2r6t9p-hub-work-dialog-work-list-toolbar for hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar at 6c027908b6270b5d15e274c13e8fa45a69cdfbd1",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.06902583105000036
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
         "registered": "6c027908b6270b5d15e274c13e8fa45a69cdfbd1",
         "scaffold": "atomic"
