@@ -4132,8 +4132,21 @@
           "branch": "build/integration-4dec",
           "commit": "12b55239be3d7f53a5887b8ba8392776ba983c54"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/WorkItemListRow.svelte matches its design: 3 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (Both pictures show the same title, the same grey subtitle \"Nudge · Grok Bot · In progress\", and the same \"in 25m\" beige pill in the same place; at normal size the only difference is a slight shade or weight variation in the badge that a person would not notice.)",
+            "minutes": 0.16482830663333298
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "HubWorkDialog button",
