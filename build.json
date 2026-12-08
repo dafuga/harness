@@ -4086,7 +4086,16 @@
           "owner": "HubWorkDialog",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-9khwzhp8h7-segmented-control for hub.component.shared-primitives-segmented-control at a69491524ab3b23c6134942631f6836046fac390",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.08375208674999983
+          }
+        ],
         "module": "hub.component.shared-primitives-segmented-control",
         "registered": "a69491524ab3b23c6134942631f6836046fac390",
         "scaffold": "atomic"
