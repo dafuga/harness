@@ -71,7 +71,7 @@ it('draws the plan sheet as one desktop page of square tiles that fits one scree
 		const at = positions[receipt.parts.indexOf(part)];
 		const tile = html.slice(at, html.indexOf('</section>', at));
 		expect(tile).toMatch(/class="chip (ai|code)">(AI|Code)</);
-		expect(tile).toContain(part.contract.responsibility.split(/[.;]/)[0]!.slice(0, 20));
+		expect(tile).toContain(part.contract.responsibility.split(/[.;]/)[0].slice(0, 20));
 		for (const dep of part.dependsOn) {
 			expect(html.indexOf(`data-step="${dep}"`)).toBeLessThan(at);
 		}
@@ -94,7 +94,9 @@ it('groups shared module tiles by exists, move to shared and new, tagged with th
 	const line = html.indexOf('data-area="line"');
 	const groups = ['exists', 'move', 'new'].map((group) => html.indexOf(`data-group="${group}"`));
 	expect(line).toBeGreaterThan(-1);
-	expect(html.lastIndexOf('<section class="tile step')).toBeLessThan(html.indexOf('data-area="shared"'));
+	expect(html.lastIndexOf('<section class="tile step')).toBeLessThan(
+		html.indexOf('data-area="shared"')
+	);
 
 	const byId = new Map(receipt.sharedModules.map((mod) => [mod.id, mod]));
 	expect(byId.get('factory-line-runner')).toMatchObject({
@@ -108,7 +110,7 @@ it('groups shared module tiles by exists, move to shared and new, tagged with th
 	const stepNumber = new Map(receipt.parts.map((part) => [part.stepId, part]));
 	for (const mod of receipt.sharedModules) {
 		const at = html.indexOf(`data-shared="${mod.id}"`);
-		const group = groups[['exists', 'move', 'new'].indexOf(mod.status)]!;
+		const group = groups[['exists', 'move', 'new'].indexOf(mod.status)];
 		expect(group).toBeGreaterThan(line);
 		expect(at).toBeGreaterThan(group);
 		const tile = html.slice(at, html.indexOf('</section>', at));
