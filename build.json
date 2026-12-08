@@ -3876,7 +3876,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.0061412,
+  "costUsd": 0.46962514,
   "inventoryMinutes": 0.03492190676666666,
   "taskBuild": {
     "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
@@ -4241,11 +4241,28 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.1477410694166659
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 17.741004984966665,
+            "costUsd": 0.46348394,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
         "registered": "a69491524ab3b23c6134942631f6836046fac390",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "02c239135532de3b6bdd49a92fca61f847fd6e41",
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "HubWorkDialog",
