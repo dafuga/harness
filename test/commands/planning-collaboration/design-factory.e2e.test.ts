@@ -62,6 +62,25 @@ describe('harness design factory DoorLock --mock E2E (#979)', () => {
 		expect(receipt.ask.sent).toEqual([{ item: 'it-979', text: receipt.ask.text }]);
 		expect(receipt.ask.text).toContain(head);
 	}, 60_000);
+
+	it('draws the review sheet as only the factory-line diagram (#1489)', async () => {
+		const root = repos.make();
+		const receipt = await mockDoorLock(root);
+		const html = readFileSync(receipt.sheetHtmlPath, 'utf8');
+		const spec = JSON.parse(readFileSync(join(root, receipt.factoryPath), 'utf8'));
+		const body = html.slice(html.indexOf('<body'));
+
+		expect(body.match(/<svg/g)).toHaveLength(1);
+		expect(body).toContain('aria-label="Factory line diagram"');
+		for (const step of spec.steps) {
+			expect(body).toContain(`>${step.id}<`);
+			expect(body).toContain(step.kind === 'ai' ? `AI · ${step.ai.model}` : 'CODE');
+		}
+		expect(body).not.toMatch(/<table|<pre|<h2/);
+		expect(body).not.toMatch(/Interface|Permissions|Failures|Mermaid|States|Budget|Acts for/);
+		const viewBoxWidth = Number(/viewBox="0 0 (\d+) /.exec(body)?.[1]);
+		expect(viewBoxWidth).toBeLessThanOrEqual(390);
+	}, 60_000);
 });
 
 describe('harness design factory commit, ask and approve (#979)', () => {
