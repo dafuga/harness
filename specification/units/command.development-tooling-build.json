@@ -198,6 +198,7 @@
 			"FactoryPlanRegistry",
 			"FactoryPlanModelRole",
 			"FactoryPlanModelRequest",
+			"FactoryPartContractReply",
 			"FactoryPlanModelCall",
 			"FactoryPlanModelResponse",
 			"FactoryPlanModelCaller",

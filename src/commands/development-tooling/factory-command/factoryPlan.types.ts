@@ -100,6 +100,14 @@ export interface FactoryPlanModelRequest {
 	maxBudgetUsd: number;
 }
 
+/** What one part-contract call returns; rows may use only the part's inputs and outputs. */
+export type FactoryPartContractReply = {
+	inputs: string[];
+	outputs: string[];
+	errors: string[];
+	testRows: Array<FactoryJudgeRow & { inputs: string[] }>;
+};
+
 export interface FactoryPlanModelCall {
 	role: FactoryPlanModelRole;
 	unitId: string;

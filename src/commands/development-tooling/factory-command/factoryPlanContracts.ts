@@ -5,6 +5,7 @@ import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryA
 import { ExpectedCliError } from '../../../core/errors';
 import type {
 	FactoryJudgeRow,
+	FactoryPartContractReply as PartContractReply,
 	FactoryPlanModelCall,
 	FactoryPlanModelCaller,
 	FactoryPlannedPart
@@ -33,8 +34,6 @@ export const partContractReplySchema = z
 		testRows: z.array(testRowSchema).min(1)
 	})
 	.strict();
-
-type PartContractReply = z.infer<typeof partContractReplySchema>;
 
 function rowInputs(row: FactoryJudgeRow, part: FactoryPlannedPart): string[] {
 	const feedsInputs = row.scenario === 'success' || row.scenario === 'refused-action';
