@@ -1,0 +1,159 @@
+{
+	"schemaVersion": 1,
+	"revision": "512ffa578964d27171bb04866261ec54db6f5ab5",
+	"bugClass": {
+		"id": "stale-fd-double-close",
+		"title": "Closing a reused file descriptor",
+		"cause": "A process closes pipe or stream descriptors after their numbers have already been released. The operating system may reuse those numbers for unrelated descriptors, so the late close shuts down the new resource and interrupts its I/O.",
+		"criteria": "A site exhibits this cause if it launches or manages a child process with pipe-backed descriptors and closes a descriptor after ownership has been released, without clearing or otherwise guarding the descriptor against reuse. The cause can occur in either a child-process cleanup path or a runtime finalizer/collector that closes descriptors again; it applies when either path can close a reused descriptor number.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "close",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "closeSync",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "uv_close",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "closeFd",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "ChildProcess.prototype.kill",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "child_process.spawn",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "stdio:",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "pipe",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "fd = -1",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "fd:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "FileHandle",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "FinalizationRegistry",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "Symbol.dispose",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "closeOnExit",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "process.on('exit'",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "Bun.spawn",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "Deno.Command",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"bun",
+			"descriptor",
+			"fd",
+			"pipe",
+			"stdio",
+			"spawn",
+			"child_process",
+			"finalizationregistry",
+			"filehandle",
+			"closeonexit"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -2
+			},
+			{
+				"contains": "workers/",
+				"weight": -2
+			},
+			{
+				"contains": "servers/",
+				"weight": -2
+			}
+		]
+	}
+}
