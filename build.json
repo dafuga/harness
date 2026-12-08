@@ -284,7 +284,18 @@
         "task": "build-k4fn2r6t9p-icon-button",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/IconButton.svelte matches its design: 1 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (Both pictures show the same rounded square button with a thin light border and a centered black X, with matching size, colour and placement, so a person viewing them side by side at normal size would not see a difference.)",
+            "minutes": 0.16958198274999983
+          }
+        ],
         "registry": {
           "mark": "reuse-existing",
           "component": "IconButton",
@@ -294,7 +305,9 @@
           "commit": "064d715c7c3e8638d0e089c33a098ee41b2229b9",
           "state": "reuse"
         },
-        "existing": {}
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Work list toolbar",
