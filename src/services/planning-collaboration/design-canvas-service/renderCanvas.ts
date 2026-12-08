@@ -9,6 +9,7 @@ import type {
 	CanvasBoard
 } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { loadChromium } from './loadChromium';
+import { closeChromium } from './closeChromium';
 import type { RenderRequest } from './renderCanvas.types';
 
 /** One PNG per artboard and theme, at its declared size, with scripts off and no network. */
@@ -28,7 +29,7 @@ export async function renderCanvas({ root, out, boards, themes }: RenderRequest)
 			}
 		return written;
 	} finally {
-		await browser.close();
+		await closeChromium(browser);
 	}
 }
 

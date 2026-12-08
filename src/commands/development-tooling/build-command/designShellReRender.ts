@@ -4,6 +4,7 @@ import { DesignCanvasError } from '../../../../packages/reports/src/models/plann
 import { ExpectedCliError } from '../../../core/errors';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
+import { closeChromium } from '../../../services/planning-collaboration/design-canvas-service/closeChromium';
 import { artboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/artboardSize';
 import { savedPageDesign } from './designDrawSources';
 import { saveArtboards } from './designFromReferences';
@@ -140,6 +141,6 @@ export async function reRenderSharedShell(run: PageRun): Promise<DrawnPage> {
 		});
 		return blockedReRender(shell, drawn, artboards, check);
 	} finally {
-		await browser.close();
+		await closeChromium(browser);
 	}
 }

@@ -2,6 +2,7 @@
 import { chromium, type Browser, type Page } from '@playwright/test';
 import type { DesignBox } from '../buildPartRows.types';
 import { elementBoxes, renderedCropBoxes } from '../designCropCandidates';
+import { closeChromium } from '../../../../services/planning-collaboration/design-canvas-service/closeChromium';
 import { captureLaunch, type TextMode } from './captureText';
 import { interactIn } from './partInteractRun';
 import type { LayoutCopy, LayoutMark } from './partLayout.types';
@@ -172,6 +173,6 @@ export async function openPartPage(
 		},
 		board: (input: BoardShot) => boardPicture(browser, input),
 		interact: (input) => interactIn(browser, input),
-		close: () => browser.close()
+		close: () => closeChromium(browser)
 	};
 }
