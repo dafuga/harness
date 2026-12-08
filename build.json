@@ -402,9 +402,15 @@
         "sorted": {
           "rule": "Spent 3",
           "kind": "tester",
-          "action": "rejudge",
-          "why": "no tester stage judged the worker",
-          "freeUsed": true
+          "action": "escalate",
+          "why": "no tester stage judged the worker; the free rejudge did not clear it",
+          "freeUsed": true,
+          "rows": 5
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/k4fn2r6t9p/main-0",
+          "doctor": "4n1srct3vr",
+          "rows": 5
         }
       },
       {
