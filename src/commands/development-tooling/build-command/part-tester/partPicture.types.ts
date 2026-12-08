@@ -74,8 +74,15 @@ export interface PictureFacts {
 	/** The colours of the part by area, largest first. */
 	palette: PaletteColour[];
 	frame: PictureFrame;
-	/** The box around everything drawn on the background, inside the part; none when empty. */
+	/**
+	 * The box around everything drawn on the background, inside the part: text, icons, lines and
+	 * faint pixels such as a soft shadow; none when empty.
+	 */
 	content?: DesignBox;
+	/** The box around the strongly contrasting pixels alone: no faint edge or shadow stretches it. */
+	strong?: DesignBox;
+	/** The room the picture shows around the part: left, top, right, bottom; none when it fills it. */
+	room?: [number, number, number, number];
 	/** How heavy that content is: its contrast against the background, in full-contrast pixels. */
 	ink: number;
 }
