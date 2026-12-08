@@ -2,83 +2,91 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
 import type {
-	FactoryBuiltStepResult,
+	FactoryBuildModelCall,
+	FactoryJudgeRowVerdict,
 	FactoryStepBuildContext,
-	FactoryToolFixItem
+	FactoryStepBuildOutcome,
+	FactoryStepJudgement
 } from './factoryBuild.types';
-import {
-	buildFactoryTaskPrompt,
-	judgeFactoryStep,
-	sortFactoryBuildFailure
-} from './factoryBuildJudge';
+import { compileStepCode } from './factoryBuildCode';
+import { buildFactoryTaskPrompt, sortFactoryBuildFailure } from './factoryBuildJudge';
+import { judgeFactoryStep } from './factoryBuildRows';
 import type { FactoryPlannedPart } from './factoryPlan.types';
 import { publishBuiltFactoryPart } from './factoryPlanRegistry';
 
 const codeSchema = z.object({ code: z.string() });
-const contradictionSchema = z.object({ contradictsDesign: z.boolean(), reason: z.string() });
 
-function mockStepCode(part: FactoryPlannedPart): string {
+function retryPrompt(ctx: FactoryStepBuildContext, code: string, failed: FactoryJudgeRowVerdict[]) {
 	return [
-		`// Generated offline mock module for ${part.unitId} (${part.unitKind})`,
-		`export function execute${part.name}(input: Record<string, unknown>) {`,
-		`\treturn { stepId: '${part.stepId}', ok: true, input };`,
-		'}',
-		''
+		buildFactoryTaskPrompt(ctx.part),
+		`Your previous code failed these rows:\n${failed.map((v) => `- ${v.rowId}: ${v.reason}`).join('\n')}`,
+		`Previous code:\n${code}`
 	].join('\n');
 }
 
-async function reviewContradiction(
-	ctx: FactoryStepBuildContext,
-	rowId: string,
-	code: string
-): Promise<{ costUsd: number; paidCalls: number; toolFixItem?: FactoryToolFixItem }> {
-	if (ctx.mock || !ctx.caller) return { costUsd: 0, paidCalls: 0 };
-	const res = await ctx.caller({
-		role: 'contradiction-review',
-		model: 'claude-haiku-5-5',
-		effort: 'max',
-		prompt: [
-			`Decide if failing judge row "${rowId}" contradicts the approved factory.json.`,
-			`Approved design:\n${ctx.specJson}`,
-			`Produced code:\n${code}`
-		].join('\n'),
-		schema: contradictionSchema,
-		maxBudgetUsd: Math.max(0.01, ctx.budgetUsd * 0.1)
-	});
-	const data = res.data as { contradictsDesign?: boolean; reason?: string } | undefined;
-	if (!data?.contradictsDesign) return { costUsd: res.costUsd, paidCalls: 1 };
-	return {
-		costUsd: res.costUsd,
-		paidCalls: 1,
-		toolFixItem: {
-			target: 'plan-writer',
-			unitId: ctx.part.unitId,
-			rowId,
-			reason: data.reason ?? 'Judge row contradicts approved factory.json.',
-			model: 'claude-haiku-5-5',
-			effort: 'max',
-			openedAt: new Date().toISOString()
-		}
-	};
-}
-
+/** Step 2: Sonnet 5.5 high writes the code; an empty reply or a syntax error fails the attempt. */
 async function produceStepCode(
 	ctx: FactoryStepBuildContext,
-	attempt: 1 | 2
-): Promise<{ code: string; costUsd: number; paidCalls: number }> {
-	if (ctx.mock || !ctx.caller) return { code: mockStepCode(ctx.part), costUsd: 0, paidCalls: 0 };
-	const res = await ctx.caller({
-		role: attempt === 1 ? 'code' : 'retry',
+	attempt: 1 | 2,
+	previous?: { code: string; failed: FactoryJudgeRowVerdict[] }
+): Promise<{ code: string; problem?: string; call: FactoryBuildModelCall }> {
+	const { model, effort } = factoryAiModelConfig;
+	const request = {
+		role: attempt === 1 ? ('code' as const) : ('retry' as const),
 		unitId: ctx.part.unitId,
-		model: 'claude-haiku-5-5',
-		effort: 'max',
-		prompt: buildFactoryTaskPrompt(ctx.part),
+		model,
+		effort
+	};
+	const res = await ctx.caller({
+		...request,
+		prompt: previous
+			? retryPrompt(ctx, previous.code, previous.failed)
+			: buildFactoryTaskPrompt(ctx.part),
 		schema: codeSchema,
 		maxBudgetUsd: Math.max(0.01, ctx.budgetUsd * 0.15)
 	});
-	const data = res.data as { code?: string } | undefined;
-	return { code: data?.code ?? mockStepCode(ctx.part), costUsd: res.costUsd, paidCalls: 1 };
+	const call = { ...request, costUsd: res.costUsd, paid: ctx.paid };
+	const parsed = codeSchema.safeParse(res.data);
+	const code = parsed.success ? parsed.data.code : '';
+	if (code.trim() === '') return { code, call, problem: 'no-code: the model reply held no code' };
+	const compiled = compileStepCode(code);
+	return compiled.ok
+		? { code, call }
+		: { code, call, problem: `does-not-compile: ${compiled.error}` };
+}
+
+function failAll(part: FactoryPlannedPart, reason: string): FactoryStepJudgement {
+	const verdicts = part.judgeRows.map((row) => ({
+		rowId: row.id,
+		lane: row.lane,
+		passed: false,
+		reason
+	}));
+	return { verdicts, workload: { durationMs: 0, memoryBytes: 0, gated: false } };
+}
+
+/** Step 4: one try and one retry with the failing rows; never a third attempt. */
+async function runStepAttempts(ctx: FactoryStepBuildContext) {
+	const modelCalls: FactoryBuildModelCall[] = [];
+	let previous: { code: string; failed: FactoryJudgeRowVerdict[] } | undefined;
+	let code = '';
+	let judged = failAll(ctx.part, 'not attempted');
+	let attempts = 0;
+	for (const turn of [1, 2] as const) {
+		attempts = turn;
+		const produced = await produceStepCode(ctx, turn, previous);
+		modelCalls.push(produced.call);
+		code = produced.code;
+		judged = produced.problem
+			? failAll(ctx.part, produced.problem)
+			: await judgeFactoryStep(ctx.part, code);
+		const failed = judged.verdicts.filter((v) => !v.passed);
+		if (failed.length === 0) break;
+		previous = { code, failed };
+	}
+	return { modelCalls, attempts, code, judged };
 }
 
 function writeStepFiles(outDir: string, part: FactoryPlannedPart, code: string) {
@@ -91,43 +99,27 @@ function writeStepFiles(outDir: string, part: FactoryPlannedPart, code: string) 
 	return { modulePath, judgeRowsPath };
 }
 
-async function runStepAttempts(ctx: FactoryStepBuildContext) {
-	let costUsd = 0;
-	let paidCalls = 0;
-	let attempts = 0;
-	let code = '';
-	let judged = judgeFactoryStep(ctx.part, ctx.injectFailure);
-	for (const turn of [1, 2] as const) {
-		attempts = turn;
-		const produced = await produceStepCode(ctx, turn);
-		code = produced.code;
-		costUsd += produced.costUsd;
-		paidCalls += produced.paidCalls;
-		judged = judgeFactoryStep(ctx.part, ctx.injectFailure);
-		if (judged.verdicts.every((v) => v.passed)) break;
-	}
-	return { costUsd, paidCalls, attempts, code, judged };
-}
-
-/** Build, judge (1 turn + 1 retry), and land or sort a single factory step. */
+/** Write, judge and retry one part; a second failure opens one tracker item. */
 export async function buildSingleStep(
 	ctx: FactoryStepBuildContext
-): Promise<{ step: FactoryBuiltStepResult; costUsd: number; paidCalls: number }> {
+): Promise<FactoryStepBuildOutcome> {
+	const startedAt = Date.now();
 	const run = await runStepAttempts(ctx);
-	let { costUsd, paidCalls } = run;
-	const { modulePath, judgeRowsPath } = writeStepFiles(ctx.outDir, ctx.part, run.code);
+	const paths = writeStepFiles(ctx.outDir, ctx.part, run.code);
 	const failedRow = run.judged.verdicts.find((v) => !v.passed);
-	const base = {
+	const step = {
 		wave: ctx.wave,
 		name: ctx.part.name,
 		stepId: ctx.part.stepId,
 		unitId: ctx.part.unitId,
 		attempts: run.attempts,
+		costUsd: run.modelCalls.reduce((sum, call) => sum + call.costUsd, 0),
+		startedAt,
+		finishedAt: Date.now(),
 		lanes: [...new Set(ctx.part.judgeRows.map((row) => row.lane))],
 		verdicts: run.judged.verdicts,
 		workload: run.judged.workload,
-		modulePath,
-		judgeRowsPath
+		...paths
 	};
 	if (!failedRow) {
 		publishBuiltFactoryPart(
@@ -135,21 +127,21 @@ export async function buildSingleStep(
 			ctx.factoryName,
 			ctx.part
 		);
-		return { costUsd, paidCalls, step: { ...base, status: 'passed', publishedToRegistry: true } };
+		return {
+			modelCalls: run.modelCalls,
+			step: { ...step, status: 'passed', publishedToRegistry: true }
+		};
 	}
-	const review = await reviewContradiction(ctx, failedRow.rowId, run.code);
-	costUsd += review.costUsd;
-	paidCalls += review.paidCalls;
-	return {
-		costUsd,
-		paidCalls,
-		step: {
-			...base,
-			status: 'failed',
-			failedLane: failedRow.lane,
-			publishedToRegistry: false,
-			toolFixItem: review.toolFixItem,
-			failureSort: review.toolFixItem ? undefined : sortFactoryBuildFailure(failedRow.lane)
-		}
+	const issue = await ctx.issueOpener.open(
+		`Factory ${ctx.factoryName} part ${ctx.part.stepId} failed twice`,
+		`Row ${failedRow.rowId} (${failedRow.lane}): ${failedRow.reason}. Code: ${paths.modulePath}`
+	);
+	const failureSort = sortFactoryBuildFailure(failedRow.lane);
+	const failed = {
+		...step,
+		status: 'failed' as const,
+		failedLane: failedRow.lane,
+		publishedToRegistry: false
 	};
+	return { modelCalls: run.modelCalls, step: { ...failed, failureSort, issue } };
 }
