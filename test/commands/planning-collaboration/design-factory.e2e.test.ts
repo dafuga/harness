@@ -1,70 +1,104 @@
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { createHash } from 'node:crypto';
+import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateFactorySpec } from '../../../packages/factory-runtime/src';
-import { runFactoryDesign } from '../../../src/commands/planning-collaboration/design-command/factoryDesignRunner';
-import { loadDoorLockFixture } from '../../support/factories/doorLockFixture';
+import {
+	approveFactoryDesign,
+	checkFactoryDesignApproval,
+	commitAndAsk,
+	createFakeAskNotifier,
+	runFactoryDesign
+} from '../../../src/commands/planning-collaboration/design-command/factoryDesignRunner';
+import { DOOR_LOCK_BRIEF, factoryRepos, git } from '../../support/factories/factoryDesignRepo';
 
-const tempDirs: string[] = [];
+const repos = factoryRepos();
+afterEach(() => repos.cleanup());
 
-function git(cwd: string, ...args: string[]): string {
-	return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+function pngWidth(path: string): number {
+	return readFileSync(path).readUInt32BE(16);
 }
 
-function makeTempRepo(): string {
-	const dir = mkdtempSync(join(tmpdir(), 'design-factory-e2e-'));
-	tempDirs.push(dir);
-	git(dir, 'init', '--quiet');
-	git(dir, 'config', 'user.name', 'Test');
-	git(dir, 'config', 'user.email', 'test@example.test');
-	return dir;
+async function mockDoorLock(root: string) {
+	return runFactoryDesign('DoorLock', { root, mock: true, goal: DOOR_LOCK_BRIEF, item: 'it-979' });
 }
 
-afterEach(() => {
-	while (tempDirs.length > 0) {
-		rmSync(tempDirs.pop()!, { recursive: true, force: true });
-	}
-});
+function committedFiles(root: string, commit: string): string[] {
+	return git(root, 'show', '--name-only', '--format=', commit).split('\n').sort();
+}
 
 describe('harness design factory DoorLock --mock E2E (#979)', () => {
-	it('draws only factory.json, renders diagrams and review sheet PNGs, and posts through mocked review gate', async () => {
-		const root = makeTempRepo();
-		const fixture = loadDoorLockFixture();
-
-		const receipt = await runFactoryDesign('DoorLock', {
-			root,
-			mock: true,
-			goal: fixture.summary
-		});
+	it('draws factory.json and sheet.png, commits only them and asks a fake tracker', async () => {
+		const root = repos.make();
+		const receipt = await mockDoorLock(root);
 
 		expect(receipt.mode).toBe('MOCK');
 		expect(receipt.costUsd).toBe(0);
+		expect(receipt.paidCalls).toBe(0);
 		expect(receipt.selfCheck.valid).toBe(true);
 		expect(receipt.factoryPath).toBe('designs/factories/DoorLock/factory.json');
 
 		const designDir = join(root, 'designs/factories/DoorLock');
-		expect(readdirSync(designDir)).toEqual(['factory.json']);
-
+		expect(readdirSync(designDir).sort()).toEqual(['factory.json', 'sheet.png']);
 		const written = JSON.parse(readFileSync(join(designDir, 'factory.json'), 'utf8'));
 		expect(validateFactorySpec(written).valid).toBe(true);
 		expect(written.name).toBe('DoorLock');
+		expect(receipt.blob).toBe(git(root, 'hash-object', join(designDir, 'factory.json')));
 
-		const expectedBlob = git(root, 'hash-object', join(designDir, 'factory.json'));
-		expect(receipt.blob).toBe(expectedBlob);
-		expect(receipt.review.blob).toBe(expectedBlob);
-		expect(receipt.review.mode).toBe('MOCK');
-		expect(receipt.review.question).toMatch(/^Review the design \([a-f0-9]{12}\)\?$/);
-
+		expect(pngWidth(join(designDir, 'sheet.png'))).toBe(390);
+		expect(receipt.sheet.scrollWidth).toBeLessThanOrEqual(390);
 		expect(existsSync(receipt.sheetHtmlPath)).toBe(true);
 		expect(existsSync(receipt.diagramPaths.line)).toBe(true);
-		expect(existsSync(receipt.diagramPaths.states)).toBe(true);
-		expect(existsSync(receipt.diagramPaths.flows)).toBe(true);
-		expect(existsSync(receipt.diagramPaths.data)).toBe(true);
-		expect(receipt.sheetPngPaths.desktop).toBeTruthy();
-		expect(receipt.sheetPngPaths.phone).toBeTruthy();
 		expect(existsSync(receipt.sheetPngPaths.desktop!)).toBe(true);
 		expect(existsSync(receipt.sheetPngPaths.phone!)).toBe(true);
+
+		const head = git(root, 'rev-parse', 'HEAD');
+		expect(receipt.ask.commit).toBe(head);
+		expect(committedFiles(root, head)).toEqual([
+			'designs/factories/DoorLock/factory.json',
+			'designs/factories/DoorLock/sheet.png'
+		]);
+		expect(receipt.ask.notifier).toBe('fake');
+		expect(receipt.ask.sent).toEqual([{ item: 'it-979', text: receipt.ask.text }]);
+		expect(receipt.ask.text).toContain(head);
+	}, 60_000);
+});
+
+describe('harness design factory commit, ask and approve (#979)', () => {
+	it('refuses to commit with unrelated staged changes or without a tracker item', async () => {
+		const root = repos.make();
+		writeFileSync(join(root, 'a.json'), '{}\n');
+		writeFileSync(join(root, 'other.txt'), 'unrelated\n');
+		git(root, 'add', 'other.txt');
+		const ask = { root, files: ['a.json'], message: 'chore: ask', question: 'Review?' };
+		const notifier = createFakeAskNotifier();
+		await expect(commitAndAsk({ ...ask, item: 'it-1', notifier })).rejects.toThrow(
+			/unrelated changes staged.*other\.txt/
+		);
+		git(root, 'reset', '--quiet');
+		await expect(commitAndAsk({ ...ask, item: '', notifier })).rejects.toThrow(/no item/);
+		expect(notifier.sent).toEqual([]);
+		expect(git(root, 'log', '--format=%s')).toBe('chore: start');
+	});
+
+	it('records approval as commit + sha256 and goes stale when factory.json changes', async () => {
+		const root = repos.make();
+		const receipt = await mockDoorLock(root);
+		const factoryFile = join(root, receipt.factoryPath);
+		await expect(
+			approveFactoryDesign('DoorLock', { root, commit: '0'.repeat(40) })
+		).rejects.toThrow(/commit not found/);
+
+		const approval = await approveFactoryDesign('DoorLock', { root, commit: receipt.ask.commit });
+		const saved = JSON.parse(
+			readFileSync(join(root, 'designs/factories/DoorLock/approved.json'), 'utf8')
+		);
+		const sha256 = createHash('sha256').update(readFileSync(factoryFile)).digest('hex');
+		expect(saved).toEqual({ commit: receipt.ask.commit, path: receipt.factoryPath, sha256 });
+		expect(approval).toEqual(saved);
+		expect(checkFactoryDesignApproval('DoorLock', root)).toMatchObject({ state: 'current' });
+
+		appendFileSync(factoryFile, '\n');
+		expect(checkFactoryDesignApproval('DoorLock', root)).toMatchObject({ state: 'stale' });
 	}, 60_000);
 });
