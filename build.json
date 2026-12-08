@@ -4407,7 +4407,8 @@
         "checkpoint": "4398cfb10df800158fc63d99d06081e10f94467a",
         "way": "write",
         "step": "haiku-write-3",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "45f576b84027105c906e7bd9278f39b20e2c4713"
       }
     ],
     "reserveUsd": 0.25,
