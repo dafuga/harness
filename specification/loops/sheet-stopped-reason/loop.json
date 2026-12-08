@@ -2,7 +2,7 @@
 	"name": "sheet-stopped-reason",
 	"goal": "The sheet's reason under a part whose rounds failed says what each round was, and shows the last judged round's picture and failing rows (#1414)",
 	"createdAt": "2026-12-08T05:43:24.894Z",
-	"updatedAt": "2026-12-08T05:53:07.187Z",
+	"updatedAt": "2026-12-08T08:43:10.750Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:38:15.385Z",
+			"evidence": "siblings-fa657760-6a36-4a17-a184-75685229b52e.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:43:10.750Z",
+			"evidence": "Merged in PR #1417 as 8ff7a49f67 after the independent check on daniel-primary-mbp (tracker 9p90sb note of 8 Dec 06:32Z: red 3 of 4 on base, green 4 of 4, 33 of 33 focused tests, tsc, eslint, prettier, audit). Green record at cfaab6b57f: bun x vitest run test/commands/build-command/build-sheet-folders.test.ts, 4 of 4 pass. The sheet is a generated picture of the build, no app screen changed. No new test run was made for this record. Siblings (new class round-summary-evidence-aggregation, scan at cb7336cc95, 48 of 19,859 candidates reviewed): 0 confirmed, 1 unconfirmed, 47 dismissed. Checked on real data only by drawing test build 7's sheet again from its receipt (out/fix1414-hwd-build7-sheet.png in run folder faac547a). Not seen in a real build: test build 8 ran on tip 93d7dbb0f7, before this fix."
 		}
 	],
 	"evaluators": [

@@ -1,0 +1,116 @@
+{
+	"schemaVersion": 1,
+	"revision": "cb7336cc956a8d3567f5ab29008ad682a5550082",
+	"bugClass": {
+		"id": "round-summary-evidence-aggregation",
+		"title": "Round summaries use only the final outcome and omit prior evidence",
+		"cause": "A summary is derived from the last round’s failure text and total round count instead of aggregating each round by its own outcome; previously produced verdicts and artifacts are not read when building the summary.",
+		"criteria": "Apply when a summary or status groups multiple attempts/rounds but uses only the final item’s result or a total count rather than counting outcomes per item, or when it fails to surface verdicts/artifacts already produced by earlier items. Either behavior can qualify independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Promise.all(",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "reduce(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "verdict",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "readdir(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "readFile(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "$derived(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "await",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "reduce",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "at",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "readFile",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "readdir",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"round",
+			"verdict",
+			"failure",
+			"picture",
+			"artifact",
+			"summary",
+			"count",
+			"result"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			}
+		]
+	}
+}

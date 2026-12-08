@@ -1,0 +1,125 @@
+{
+	"schemaVersion": 1,
+	"revision": "512ffa578964d27171bb04866261ec54db6f5ab5",
+	"bugClass": {
+		"id": "verdict-only-status",
+		"title": "Status derived from one evidence source",
+		"cause": "A status aggregator derives the outcome solely from an optional verdict artifact and defaults missing verdicts to not tested, ignoring authoritative receipt or attempt records that may already establish failure.",
+		"criteria": "Another site exhibits this cause if a status or summary can report not tested, omit a failure, or otherwise misstate the outcome when the verdict artifact is absent, even though another authoritative record independently establishes failed attempts. Treat the missing-verdict fallback and the ignored-record path as independently sufficient when either can produce the incorrect status.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "verdict",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "notTested",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "not_tested",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "receipt",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "verdictPath",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "existsSync",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "readFileSync",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "readFile",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "?? 'not tested'",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "?? 'not_tested'",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "?? 'notTested'",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "rounds",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "state",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "outcome",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"verdict",
+			"receipt",
+			"round",
+			"state",
+			"outcome",
+			"status",
+			"failure"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/reports/",
+				"weight": 5
+			},
+			{
+				"contains": "src/reports/",
+				"weight": 4
+			},
+			{
+				"contains": "src/services/",
+				"weight": 2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 1
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "worker/",
+				"weight": -2
+			},
+			{
+				"contains": "server/",
+				"weight": -2
+			}
+		]
+	}
+}
