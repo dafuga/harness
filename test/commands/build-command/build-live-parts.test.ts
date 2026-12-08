@@ -1,32 +1,18 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
-import { planReviewQuestion } from '../../../src/commands/development-tooling/build-command/planReviewRecord';
 import { runCommand } from '../../support/cli';
 import { syntheticPng } from '../../support/syntheticPng';
 import { createTempDirectory } from '../../support/temporary';
 import { buildPlanFixture, receiptFixture } from './buildTaskFixture';
+import { installTracker, item, releaseReview, reviewPlan } from './liveBuildTrackerFixture';
+import { reviewItem } from './planApprovalFixture';
 
 const child = fileURLToPath(new URL('./liveBuildChild.ts', import.meta.url));
-const item = 'zv81my49pj';
 const target = 'packages/hub/src/routes/lists/+page.svelte';
 const branch = `build/${item}`;
-
-const reviewItem = 'pr7k2m9x4q';
-
-/**
- * The tracker a live build asks: the item is there, the plan review holds the answer in
- * plan-review.json beside it, and every note fails, as an outage would.
- */
-const tracker = `#!/usr/bin/env node
-const [action, id] = process.argv.slice(2);
-if (action !== 'show') process.exit(action === 'note' ? 1 : 2);
-if (id === '${reviewItem}')
-	console.log(require('node:fs').readFileSync(__dirname + '/plan-review.json', 'utf8'));
-else console.log(JSON.stringify({ id: '${item}', title: 'Build the Lists page', project: 'harness' }));
-`;
 
 let root = '';
 let origin = '';
@@ -52,36 +38,24 @@ async function planRepo(answer = 'Approve') {
 	writeFileSync(join(root, 'designs/pages/HubListsPage.json'), JSON.stringify(approved));
 	writeFileSync(join(root, plan.folder, 'run.json'), JSON.stringify({ result }));
 	writeFileSync(join(root, plan.folder, 'shared-1.png'), syntheticPng(31, 29));
-	writeFileSync(join(root, 'bin/tracker'), tracker, { mode: 0o755 });
+	installTracker(root);
 	git('init', '-q', '-b', 'main');
 	git('config', 'user.name', 'Harness Fixture');
 	git('config', 'user.email', 'harness-fixture@example.invalid');
 	git('add', 'designs', 'output');
 	git('commit', '-qm', 'chore: plan');
-	reviewPlan(plan.folder, answer);
+	reviewPlan(root, git, answer);
 	origin = await createTempDirectory('build-live-origin-');
 	git('init', '-q', '--bare', origin);
 	git('remote', 'add', 'origin', origin);
-}
-
-/** The plan's review, pinned to the commit that holds the plan, and Daniel's answer to it. */
-function reviewPlan(folder: string, answer: string) {
-	const commit = git('rev-parse', 'HEAD');
-	const question = planReviewQuestion(commit, null);
-	const review = { schemaVersion: 1, item: reviewItem, question, commit, marks: null };
-	writeFileSync(join(root, folder, 'review.json'), JSON.stringify(review));
-	const record = { id: reviewItem, project: 'harness', resolved: true, needs_daniel: false };
-	const answered = { ...record, answered_by: 'Daniel', answer, question };
-	writeFileSync(join(root, 'bin/plan-review.json'), JSON.stringify(answered));
-	git('add', 'output');
-	git('commit', '-qm', 'chore: plan review');
 }
 
 /** One live build entry, run as the CLI runs it: under Bun, in the repository, MOCK worker only. */
 function live(...call: unknown[]) {
 	const path = join(root, 'bin') + delimiter + process.env.PATH;
 	const env = { PATH: path, HARNESS_ANALYTICS_DISABLED: '1', HARNESS_BUILD_MOCK_RUNNER: '1' };
-	return runCommand(['bun', child, JSON.stringify(call)], root, false, env);
+	const all = { ...env, HARNESS_TRACKER_CONFIG: join(root, 'bin/tracker.json') };
+	return runCommand(['bun', child, JSON.stringify(call)], root, false, all);
 }
 const start = (parts: string) =>
 	live('start', 'page', 'HubListsPage', { from: item, target, parts });
@@ -140,6 +114,31 @@ describe('harness build page --parts', () => {
 		expect(git('rev-parse', 'main')).toBe(git('rev-parse', `${branch}~1`));
 		// A run that ends in an error still leaves its receipt on origin.
 		expect(published()).toBe(localReceipt());
+	}, 120_000);
+
+	test('a start refused after its receipt names the step that goes on, and that step works', async () => {
+		await planRepo();
+		// As on 8 Dec (#1410): the approval is only in the local history, which cannot be read
+		// just after the build's own note. The first gate has passed and the receipt is written.
+		const db = releaseReview(root);
+		const refused = await start('Pill');
+		expect(refused.exitCode).toBe(1);
+		expect(refused.stderr).toContain(`The approval history of ${reviewItem} could not be read`);
+		expect(stored()).toMatchObject({ status: 'awaiting-design' });
+		// The start command would now answer "already exists": the refusal names the one that goes on.
+		const next = `harness build continue ${item}`;
+		expect(refused.stderr).toContain(next);
+		expect(refused.stderr).not.toContain('Run the command again');
+		// The same start again is refused for the record it left, and names the same step.
+		const again = await start('Pill');
+		expect(again.stderr).toContain(`Build ${item} already exists (awaiting-design)`);
+		expect(again.stderr).toContain(next);
+		// With the history readable again, that step passes the gate and the build begins its part.
+		renameSync(db + '.written', db);
+		const resumed = await live('continue', item);
+		expect(resumed.exitCode).toBe(0);
+		expect(JSON.parse(resumed.stdout).taskBuild.parts[0].stages).not.toHaveLength(0);
+		expect(stored().status).not.toBe('awaiting-design');
 	}, 120_000);
 });
 
