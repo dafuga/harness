@@ -36,6 +36,13 @@
 				"description": "Commit that holds the approved file."
 			},
 			{
+				"name": "recordApproval.extra",
+				"type": "Record<string, string>",
+				"required": false,
+				"default": {},
+				"description": "Extra string fields stored with the record, such as the plan row hash."
+			},
+			{
 				"name": "checkApproval.target",
 				"type": "ApprovalTarget",
 				"required": true,
@@ -77,6 +84,13 @@
 						"type": "string",
 						"required": true,
 						"description": "Commit that holds the approved file."
+					},
+					{
+						"name": "recordApproval.extra",
+						"type": "Record<string, string>",
+						"required": false,
+						"default": {},
+						"description": "Extra string fields stored with the record, such as the plan row hash."
 					}
 				],
 				"outputs": [

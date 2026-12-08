@@ -8,6 +8,8 @@ export interface ApprovalTarget {
 }
 
 export interface ApprovalRecord {
+	/** Extra string fields recorded with the approval, such as planHash. */
+	[field: string]: string;
 	commit: string;
 	path: string;
 	sha256: string;
