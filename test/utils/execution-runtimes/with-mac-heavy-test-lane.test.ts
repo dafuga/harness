@@ -58,6 +58,23 @@ test.skipIf(process.platform !== 'darwin')(
 		})
 );
 
+test.skipIf(process.platform !== 'darwin')('proceeds under sustained load only after the cap', () =>
+	withTempDir('harness-test-load-cap-', async (directory) => {
+		const host = { directory, cores: 10, load: () => [30, 30] };
+		const options = { enabled: true, env: {} };
+		const run = async (_env: unknown, beforeStart: () => Promise<void>) => {
+			await beforeStart();
+			return 'started';
+		};
+		const capped = { ...options, signal: AbortSignal.timeout(100), loadWaitCapMs: 1_000 };
+		await expect(withMacHeavyTestLane(capped, run, host)).rejects.toThrow();
+		const proceeds = { ...options, signal: AbortSignal.timeout(5_000), loadWaitCapMs: 0 };
+		await expect(withMacHeavyTestLane(proceeds, run, host)).resolves.toBe('started');
+		const uncapped = { ...options, signal: AbortSignal.timeout(1_500) };
+		await expect(withMacHeavyTestLane(uncapped, run, host)).rejects.toThrow();
+	})
+);
+
 const moduleUrl = new URL(
 	'../../../src/utils/execution-runtimes/withMacHeavyTestLane.ts',
 	import.meta.url

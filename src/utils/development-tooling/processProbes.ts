@@ -8,6 +8,8 @@ const probeMs = 3000;
 /** How many tools may run at a time, over all probes of this process. */
 const atOnce = 8;
 const waiting: (() => void)[] = [];
+/** macOS keeps lsof in /usr/sbin, which launchd and tmux sessions often leave off PATH. */
+const lsof = process.platform === 'darwin' ? '/usr/sbin/lsof' : 'lsof';
 let running = 0;
 
 /** A turn among the few tools that may run at a time; the answer gives the turn back. */
@@ -32,7 +34,7 @@ async function facts(ran: ProcessProbes['ran'], pid: number): Promise<ProcessFac
 
 /** By the file the system holds open as the program of the process, not by a name it gives. */
 async function executable(ran: ProcessProbes['ran'], pid: number): Promise<string | null> {
-	const { out } = await ran('lsof', ['-a', '-p', String(pid), '-d', 'txt', '-Fn']);
+	const { out } = await ran(lsof, ['-a', '-p', String(pid), '-d', 'txt', '-Fn']);
 	const first = out.split('\n').find((line) => line.startsWith('n/'));
 	try {
 		return first ? realpathSync(first.slice(1)) : null;

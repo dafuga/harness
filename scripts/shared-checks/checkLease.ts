@@ -6,6 +6,36 @@ import type { CandidateTree, CheckLeaseTarget } from './sharedCheck.types';
 
 const leaseMs = 180_000;
 const renewalMs = 45_000;
+const retryBaseMs = 5_000;
+const retryFloorMs = 1_000;
+
+export interface HeldCheckLease {
+	oid: string;
+	expires: number;
+}
+
+export interface LeaseRenewalLog {
+	event: 'shared-check-lease-renewal-failed';
+	attempt: number;
+	msUntilExpiry: number;
+	nextRetryMs?: number;
+	outcome: 'retrying' | 'lost' | 'expired';
+	error: string;
+}
+
+export interface LeaseRenewalHooks {
+	write: (prior: string) => HeldCheckLease;
+	read: () => string | undefined;
+	now?: () => number;
+	log?: (entry: LeaseRenewalLog) => void;
+}
+
+export interface LeaseRenewalOutcome {
+	held: HeldCheckLease;
+	failures: number;
+	retryInMs: number;
+	lostReason?: string;
+}
 
 export async function withSharedCheckLease<T>(
 	candidate: CandidateTree,
@@ -19,28 +49,101 @@ export async function withSharedCheckLease<T>(
 	const lost = new AbortController();
 	const target = { repo, remote, ref, owner: randomUUID() };
 	let held = await claimCheckLease(target, signal);
-	const timer = setInterval(() => {
-		try {
-			held = writeLease(target, held);
-		} catch {
-			lost.abort(new ExpectedCliError('The shared check lease could not be renewed.'));
-		}
-	}, renewalMs);
+	let failures = 0;
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const hooks: LeaseRenewalHooks = {
+		write: (prior) => writeLease(target, prior),
+		read: () => readLease(target),
+		log: (entry) => console.error(JSON.stringify({ ...entry, ref, owner: target.owner }))
+	};
+	const schedule = (delay: number) => {
+		timer = setTimeout(() => {
+			const outcome = attemptLeaseRenewal(held, hooks, failures);
+			held = outcome.held;
+			failures = outcome.failures;
+			if (outcome.lostReason) lost.abort(new ExpectedCliError(outcome.lostReason));
+			else schedule(outcome.retryInMs);
+		}, delay);
+	};
+	schedule(renewalMs);
 	try {
 		const result = await check(AbortSignal.any([signal, lost.signal]));
 		lost.signal.throwIfAborted();
 		return result;
 	} finally {
-		clearInterval(timer);
+		clearTimeout(timer);
 		try {
-			pushLease(target, held);
+			pushLease(target, held.oid);
 		} catch {
 			// The exact ownership check prevents deleting another worker's lease.
 		}
 	}
 }
 
-async function claimCheckLease(target: CheckLeaseTarget, signal: AbortSignal): Promise<string> {
+/**
+ * Delay before the next renewal try: 5 s doubling to the 45 s cadence, never past expiry.
+ * Once the lease has expired no retry is scheduled, so the floor only keeps the value sane.
+ */
+export function leaseRetryDelayMs(failures: number, msUntilExpiry: number): number {
+	if (failures === 0) return renewalMs;
+	const backoff = Math.min(renewalMs, retryBaseMs * 2 ** (failures - 1));
+	if (msUntilExpiry <= 0) return retryFloorMs;
+	return Math.min(backoff, msUntilExpiry);
+}
+
+export function attemptLeaseRenewal(
+	held: HeldCheckLease,
+	hooks: LeaseRenewalHooks,
+	failures = 0
+): LeaseRenewalOutcome {
+	try {
+		return { held: hooks.write(held.oid), failures: 0, retryInMs: renewalMs };
+	} catch (error) {
+		const attempt = failures + 1;
+		const detail = formatLeaseError(error);
+		const msUntilExpiry = held.expires - (hooks.now ?? Date.now)();
+		const lostReason = lostLeaseReason(held, hooks, detail, msUntilExpiry);
+		const retryInMs = leaseRetryDelayMs(attempt, msUntilExpiry);
+		const outcome = lostReason ? (isExpired(msUntilExpiry) ? 'expired' : 'lost') : 'retrying';
+		const nextRetryMs = lostReason ? undefined : retryInMs;
+		const entry = { event: 'shared-check-lease-renewal-failed' as const, attempt, error: detail };
+		(hooks.log ?? console.error)({ ...entry, msUntilExpiry, nextRetryMs, outcome });
+		return { held, failures: attempt, retryInMs, lostReason };
+	}
+}
+
+function isExpired(msUntilExpiry: number): boolean {
+	return msUntilExpiry <= 0;
+}
+
+function lostLeaseReason(
+	held: HeldCheckLease,
+	hooks: LeaseRenewalHooks,
+	detail: string,
+	msUntilExpiry: number
+): string | undefined {
+	if (isLeaseLost(held.oid, hooks.read)) return `The shared check lease was lost: ${detail}`;
+	if (isExpired(msUntilExpiry))
+		return `The shared check lease expired before it could be renewed: ${detail}`;
+	return undefined;
+}
+
+function isLeaseLost(oid: string, read: () => string | undefined): boolean {
+	try {
+		return read() !== oid;
+	} catch {
+		return false;
+	}
+}
+
+function formatLeaseError(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
+}
+
+async function claimCheckLease(
+	target: CheckLeaseTarget,
+	signal: AbortSignal
+): Promise<HeldCheckLease> {
 	while (true) {
 		signal.throwIfAborted();
 		const prior = readLease(target);
@@ -79,7 +182,7 @@ function leaseExpiry(repo: string, oid: string): number {
 	return expires;
 }
 
-function writeLease(target: CheckLeaseTarget, prior: string | undefined): string {
+function writeLease(target: CheckLeaseTarget, prior: string | undefined): HeldCheckLease {
 	const expires = Date.now() + leaseMs;
 	const oid = emptyCheckCommit(
 		target.repo,
@@ -87,7 +190,7 @@ function writeLease(target: CheckLeaseTarget, prior: string | undefined): string
 		true
 	);
 	pushLease(target, prior, oid);
-	return oid;
+	return { oid, expires };
 }
 
 function pushLease({ repo, remote, ref }: CheckLeaseTarget, prior: string | undefined, oid = '') {

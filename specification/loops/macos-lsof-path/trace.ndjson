@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-07T14:37:36.497Z","name":"macos-lsof-path","goal":"Cancelled shared checks are stopped on macOS when /usr/sbin is not on PATH","template":"bug-fix","templateLineage":["bug-fix"]}
