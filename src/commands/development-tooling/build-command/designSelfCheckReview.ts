@@ -126,7 +126,7 @@ export async function reviewPrompt(
 		? 'layout drift from the reference pictures'
 		: 'new collection lists drawn as full-width rows instead of content-height compact tiles unless shipped code or n79x63 overview cards use rows';
 	const { lead, scopeLead, chipItem, crossSizeClause } = reviewScopeClauses(target, singleBoard);
-	const feedbackBlock = singleBoard ? '' : feedbackPromptBlock(requirements);
+	const feedbackBlock = !part || part === 'feedback' ? feedbackPromptBlock(requirements) : '';
 	const passClause = feedbackBlock
 		? ' only when every feedbackChecks entry has met: true'
 		: '';

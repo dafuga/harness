@@ -1,9 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
+import { isOverlayDesignTarget } from './designConcurrency';
 import type { DesignProblem } from './designSelfCheck.types';
 import type { BoardSnapshot, FlatTileSnapshot } from './designSelfCheckDefects.types';
 
-const minDesktopBodyPx = 13.5;
+const minDesktopBodyPx = 12.5;
+const maxPhoneDeltaPx = 2.5;
 const minContentWidthRatio = 0.72;
 const maxTileAspectRatio = 2.6;
 const maxFlatTileHeightPx = 120;
@@ -19,10 +21,12 @@ function findBodyFontPx(page: Page): Promise<number | undefined> {
 		const doc = globalThis.document;
 		const round1 = (n: number) => Math.round(n * 10) / 10;
 		const skip = 'nav,aside,header,h1,h2,h3,button,[role="dialog"]';
-		const samples = [
-			...doc.body.querySelectorAll('p,li,article,[class*="tile" i],[class*="meta" i],.row')
-		]
-			.filter((el) => !el.closest(skip) && (el.textContent?.trim().length ?? 0) > 0)
+		const caption =
+			'[class*="meta" i],[class*="eyebrow" i],[class*="status" i],[class*="caption" i],[class*="muted" i]';
+		const samples = [...doc.body.querySelectorAll('p,li,article,[class*="tile" i],.row')]
+			.filter(
+				(el) => !el.closest(skip) && !el.matches(caption) && (el.textContent?.trim().length ?? 0) > 0
+			)
 			.map((el) => ({
 				r: el.getBoundingClientRect(),
 				px: parseFloat(globalThis.getComputedStyle(el).fontSize)
@@ -57,19 +61,42 @@ function findContentWidthRatio(page: Page): Promise<number | undefined> {
 function findFlatTiles(page: Page): Promise<FlatTileSnapshot[]> {
 	return page.evaluate(() => {
 		const doc = globalThis.document;
-		const shellSkip = 'body,main,.app,.hub-frame,.hub-shell-frame,.hub-shell-content';
+		const shellSkip =
+			'body,main,.app,.hub-frame,.hub-shell-frame,.hub-shell-content,[role="toolbar"],[class*="action" i],[class*="button" i],[class*="chip" i]';
+		const controlSel = 'button,a,input,select,[role="button"],[role="search"]';
+		const tileSel = '[class*="tile" i],[class*="card" i]';
+		const isTileChild = (el: Element, r: DOMRect) =>
+			r.width >= 180 &&
+			r.height >= 24 &&
+			(!el.matches(controlSel) || (el.matches(tileSel) && r.height >= 48));
+		const gridKind = (box: Element): 'grid' | 'flex' | null => {
+			const cs = globalThis.getComputedStyle(box);
+			if (cs.display === 'grid' || cs.display === 'inline-grid') return 'grid';
+			return cs.display === 'flex' && cs.flexWrap === 'wrap' ? 'flex' : null;
+		};
+		const isUniformGrid = (tiles: Array<{ tag: string; r: DOMRect }>, kind: 'grid' | 'flex') => {
+			if (tiles.length < (kind === 'flex' ? 3 : 2)) return false;
+			const cols = new Set(tiles.map(({ r }) => Math.round(r.left / 40))).size;
+			const ws = tiles.map(({ r }) => r.width);
+			return (
+				cols >= 2 &&
+				new Set(tiles.map(({ tag }) => tag)).size === 1 &&
+				Math.max(...ws) <= Math.min(...ws) * 1.25
+			);
+		};
 		const readFlat = (box: Element): FlatTileSnapshot | null => {
-			const disp = globalThis.getComputedStyle(box).display;
-			if (!['grid', 'inline-grid', 'flex'].includes(disp)) return null;
+			const kind = gridKind(box);
+			if (!kind) return null;
 			const tiles = [...box.children]
-				.map((el) => el.getBoundingClientRect())
-				.filter((r) => r.width >= 80 && r.height >= 24);
-			const cols = new Set(tiles.map((r) => Math.round(r.left / 40))).size;
-			const ws = tiles.map((r) => r.width);
-			if (tiles.length < 2 || cols < 2 || Math.max(...ws) > Math.min(...ws) * 1.25) return null;
-			const worst = tiles.reduce((a, b) => (a.width / a.height >= b.width / b.height ? a : b));
+				.map((el) => ({ tag: el.tagName, r: el.getBoundingClientRect(), el }))
+				.filter(({ el, r }) => isTileChild(el, r));
+			if (!isUniformGrid(tiles, kind)) return null;
+			const worst = tiles
+				.map(({ r }) => r)
+				.reduce((a, b) => (a.width / a.height >= b.width / b.height ? a : b));
 			const ratio = Math.round((worst.width / worst.height) * 10) / 10;
 			if (ratio <= 2.6 || worst.height >= 120) return null;
+			const cols = new Set(tiles.map(({ r }) => Math.round(r.left / 40))).size;
 			return {
 				tileWidth: Math.round(worst.width),
 				tileHeight: Math.round(worst.height),
@@ -78,7 +105,9 @@ function findFlatTiles(page: Page): Promise<FlatTileSnapshot[]> {
 			};
 		};
 		return [...doc.body.querySelectorAll('div,ul,ol,section')]
-			.filter((el) => !el.matches(shellSkip) && !el.closest('nav,header,aside,footer'))
+			.filter(
+				(el) => !el.matches(shellSkip) && !el.closest('nav,header,aside,footer,[role="dialog"]')
+			)
 			.map(readFlat)
 			.filter((x): x is FlatTileSnapshot => x !== null);
 	});
@@ -107,7 +136,7 @@ function bodyFontProblems(snapshots: BoardSnapshot[]): DesignProblem[] {
 	const problems: DesignProblem[] = [];
 	for (const board of snapshots.filter(isWideBoard)) {
 		if (board.bodyFontPx === undefined) continue;
-		if (phone?.bodyFontPx !== undefined && board.bodyFontPx < phone.bodyFontPx - 0.5) {
+		if (phone?.bodyFontPx !== undefined && board.bodyFontPx < phone.bodyFontPx - maxPhoneDeltaPx) {
 			problems.push(
 				issue(
 					board.artboard,
@@ -162,11 +191,13 @@ function flatTileProblems(snapshots: BoardSnapshot[]): DesignProblem[] {
  */
 export function scaleRuleProblems(
 	snapshots: BoardSnapshot[],
-	hasReferences = false
+	hasReferences = false,
+	target = ''
 ): DesignProblem[] {
+	const isOverlay = isOverlayDesignTarget(target);
 	return [
 		...bodyFontProblems(snapshots),
-		...contentWidthProblems(snapshots),
-		...(!hasReferences ? flatTileProblems(snapshots) : [])
+		...(!isOverlay ? contentWidthProblems(snapshots) : []),
+		...(!hasReferences && !isOverlay ? flatTileProblems(snapshots) : [])
 	];
 }

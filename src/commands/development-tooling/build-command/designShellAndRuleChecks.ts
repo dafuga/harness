@@ -16,7 +16,7 @@ const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 export function productRuleProblems(
 	snapshots: BoardSnapshot[],
 	hasReferences: boolean,
-	_target = ''
+	target = ''
 ): DesignProblem[] {
 	const desktop = snapshots.find((s) => s.artboard === 'Desktop');
 	const singleBoard = snapshots.flatMap((board) => [
@@ -36,7 +36,7 @@ export function productRuleProblems(
 	const parity = desktop
 		? snapshots.filter((s) => s !== desktop).flatMap((b) => boardParityProblems(desktop, b))
 		: [];
-	return [...singleBoard, ...parity, ...scaleRuleProblems(snapshots, hasReferences)];
+	return [...singleBoard, ...parity, ...scaleRuleProblems(snapshots, hasReferences, target)];
 }
 
 const isRowList = (

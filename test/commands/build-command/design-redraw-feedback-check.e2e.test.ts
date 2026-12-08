@@ -205,19 +205,20 @@ test(
 );
 
 test('reviewPrompt keeps feedback requirements on a single-artboard non-split redraw', async () => {
+	const cwd = process.cwd();
 	const prompt = await reviewPrompt(
 		{
-			session: { cwd: process.cwd(), run: process.cwd(), budget: 1, attempts: [] },
+			session: { cwd, run: cwd, budget: 1, attempts: [] },
 			browser: {} as never,
 			service: {} as never,
-			root: process.cwd(),
+			root: cwd,
 			canvas: 'single-board',
 			target: 'the page GameCheckpointsPage',
 			round: 0,
 			hasReferences: true,
 			reworkFeedback: multiPointFeedback
 		},
-		[{ artboard: 'Desktop', theme: 'light', path: 'Desktop.png' }],
+		[{ artboard: 'Desktop', theme: 'light', path: 'd.png', bytes: Buffer.alloc(0), sha256: 'a', width: 1440, height: 900 }],
 		[]
 	);
 	expect(prompt).toContain('F1:');
