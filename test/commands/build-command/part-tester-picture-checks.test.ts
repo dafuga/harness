@@ -14,7 +14,8 @@ import type {
 	PictureFacts,
 	PictureMeasure
 } from '../../../src/commands/development-tooling/build-command/part-tester/partPicture.types';
-import { tones } from './partPictureDraw';
+import { pictureFacts } from '../../../src/commands/development-tooling/build-command/part-tester/pictureFacts';
+import { halves, tones } from './partPictureDraw';
 
 const ring: PictureFacts['frame']['sides'] = ['top', 'right', 'bottom', 'left'];
 const asDrawn = 'as the design crop draws it';
@@ -76,6 +77,14 @@ describe('what the picture proof says of a built part', () => {
 				'over 30% of the built part'
 			]
 		]);
+	});
+
+	test('two flat areas a hair apart in colour in the two pictures are no colour area row', () => {
+		// Run hlgx82: the track is 7.8 from its white pill in the design crop and 8.1 as built.
+		const [crop, seen] = [tones.track, tones.builtTrack].map((grey) =>
+			pictureFacts(halves(tones.pill, grey))
+		);
+		expect(areaFailures(crop, seen)).toEqual([]);
 	});
 });
 
