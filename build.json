@@ -3875,7 +3875,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.03492190676666666,
   "taskBuild": {
@@ -4034,7 +4034,10 @@
           "owner": "HubWorkDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-segmented-control",
+        "registered": "a69491524ab3b23c6134942631f6836046fac390",
+        "scaffold": "atomic"
       },
       {
         "name": "Work item list row",
@@ -4098,7 +4101,10 @@
           "SegmentedControl"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
+        "registered": "a69491524ab3b23c6134942631f6836046fac390",
+        "scaffold": "atomic"
       },
       {
         "name": "Work item list",
@@ -4114,7 +4120,10 @@
           "Work item list row"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
+        "registered": "a69491524ab3b23c6134942631f6836046fac390",
+        "scaffold": "atomic"
       },
       {
         "name": "HubWorkDialog",
@@ -4132,8 +4141,13 @@
           "Work item list"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.projects-sessions-hub-work-dialog",
+        "registered": "a69491524ab3b23c6134942631f6836046fac390",
+        "scaffold": "atomic"
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
