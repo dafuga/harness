@@ -1,30 +1,50 @@
 // @harness-uid u_kw7hf3onif
 import type { Command } from 'commander';
 import type { FactoryPlanCliOptions } from './factoryPlan.types';
-import { runFactoryPlan } from './factoryPlanRunner';
+import { approveFactoryPlan, runFactoryPlan } from './factoryPlanRunner';
 
-/** Registers `harness plan factory <name>`. */
+async function runCli(name: string, options: FactoryPlanCliOptions) {
+	const root = process.cwd();
+	if (options.approve) {
+		const record = approveFactoryPlan(name, { root, commit: options.approve, outDir: options.out });
+		console.log(
+			options.json ? JSON.stringify(record, null, 2) : `Approved ${record.path} at ${record.commit}`
+		);
+		return;
+	}
+	const receipt = await runFactoryPlan(name, {
+		root,
+		budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
+		outDir: options.out,
+		mock: options.mock,
+		item: options.item
+	});
+	if (options.json) {
+		console.log(JSON.stringify(receipt, null, 2));
+		return;
+	}
+	console.log(
+		[
+			receipt.tableMarkdown,
+			'',
+			`Commit: ${receipt.ask.commit}`,
+			`Asked (${receipt.ask.notifier}): ${receipt.ask.text}`
+		].join('\n')
+	);
+}
+
+/** Registers `harness plan factory <name>` for planning, asking about and approving plan.json. */
 export function registerFactoryPlan(plan: Command): void {
 	plan
 		.command('factory <name>')
 		.description(
-			'Plan an approved factory design into steps, contracts, judge rows and review table.'
+			'Plan an approved factory design into parts, contracts and test rows; commit plan.json and ask.'
 		)
 		.option('--budget-usd <amount>', 'Maximum spend in USD for planning calls.')
-		.option('--out <dir>', 'Output folder for the plan JSON and review table picture.')
-		.option('--mock', 'Run offline with zero paid model calls.')
+		.option('--out <dir>', 'Folder inside the repo for plan.json and the review table picture.')
+		.option('--item <id>', 'Tracker item that receives the review question.')
+		.option('--approve <commit>', 'Record approval of plan.json at <commit> in approved.json.')
+		.option('--mock', 'Run offline: a fake model and a fake tracker, zero paid calls.')
 		.option('--json', 'Print the complete plan receipt as JSON.')
-		.action(async (name: string, options: FactoryPlanCliOptions) => {
-			const receipt = await runFactoryPlan(name, {
-				root: process.cwd(),
-				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
-				outDir: options.out,
-				mock: options.mock
-			});
-			if (options.json) {
-				console.log(JSON.stringify(receipt, null, 2));
-				return;
-			}
-			console.log([receipt.tableMarkdown, '', receipt.review.question].join('\n'));
-		});
+		.action(async (name: string, options: FactoryPlanCliOptions) => runCli(name, options));
 }

@@ -1,4 +1,4 @@
-// @harness-uid u_mivrfzcqpq
+// @harness-uid u_27pki2cjgo
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -27,10 +27,22 @@ function readAtCommit(root: string, commit: string, path: string): { full: strin
 	}
 }
 
-/** Record that `path` at `commit` is approved: writes {commit, path, sha256} to approvalPath. */
-export function recordApproval(target: ApprovalTarget, commit: string): ApprovalRecord {
+/**
+ * Record that `path` at `commit` is approved: writes {commit, path, sha256} to approvalPath.
+ * `extra` adds string fields (e.g. the plan row hash); it cannot replace the three above.
+ */
+export function recordApproval(
+	target: ApprovalTarget,
+	commit: string,
+	extra: Record<string, string> = {}
+): ApprovalRecord {
 	const { full, bytes } = readAtCommit(target.root, commit, target.path);
-	const record: ApprovalRecord = { commit: full, path: target.path, sha256: sha256(bytes) };
+	const record: ApprovalRecord = {
+		...extra,
+		commit: full,
+		path: target.path,
+		sha256: sha256(bytes)
+	};
 	writeFileSync(join(target.root, target.approvalPath), `${JSON.stringify(record, null, '\t')}\n`);
 	return record;
 }

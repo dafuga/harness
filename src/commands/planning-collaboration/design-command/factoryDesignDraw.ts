@@ -11,7 +11,7 @@ import type {
 	FactoryDesignModelCall,
 	FactoryDesignModelRole
 } from './factoryDesign.types';
-import { FACTORY_AI_EFFORT, FACTORY_AI_MODEL } from './factoryAiModel';
+import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { checkFactoryDesign } from './factoryDesignCheck';
 
 export const FACTORY_DESIGN_MAX_FIX_ROUNDS = 2;
@@ -33,8 +33,8 @@ async function callModel(
 	try {
 		response = await input.caller({
 			role,
-			model: FACTORY_AI_MODEL,
-			effort: FACTORY_AI_EFFORT,
+			model: factoryAiModelConfig.model,
+			effort: factoryAiModelConfig.effort,
 			prompt,
 			schema: factorySpecSchema,
 			maxBudgetUsd: Math.max(0.01, input.budgetUsd - state.costUsd)
@@ -46,8 +46,8 @@ async function callModel(
 	state.costUsd += response.costUsd;
 	state.calls.push({
 		role,
-		model: FACTORY_AI_MODEL,
-		effort: FACTORY_AI_EFFORT,
+		model: factoryAiModelConfig.model,
+		effort: factoryAiModelConfig.effort,
 		costUsd: response.costUsd,
 		paid: input.paid
 	});

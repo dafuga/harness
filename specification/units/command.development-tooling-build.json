@@ -55,6 +55,8 @@
 			"src/commands/development-tooling/factory-command/factoryBuildStatus.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildStep.ts",
 			"src/commands/development-tooling/factory-command/factoryPlan.types.ts",
+			"src/commands/development-tooling/factory-command/factoryPlanApproval.ts",
+			"src/commands/development-tooling/factory-command/factoryPlanContracts.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanCoverage.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanRegistry.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanRunner.ts",
@@ -166,6 +168,7 @@
 			"FactoryBuildOptions",
 			"FactoryBuildCliOptions",
 			"FactoryBuildReceipt",
+			"FactoryBuildStatusStore",
 			"FactoryStepBuildContext",
 			"computeJudgeHash",
 			"computeDependencyWaves",
@@ -195,6 +198,8 @@
 			"FactoryPlanRegistry",
 			"FactoryPlanModelRole",
 			"FactoryPlanModelRequest",
+			"FactoryPartContractReply",
+			"FactoryPlanModelCall",
 			"FactoryPlanModelResponse",
 			"FactoryPlanModelCaller",
 			"FactoryPlanReviewResult",
@@ -203,6 +208,16 @@
 			"FactoryPlanCliOptions",
 			"FactoryPlanEmitContext",
 			"FactoryPlanReceipt",
+			"FactoryPlanRunResult",
+			"factoryPlanDir",
+			"readApprovedFactoryDesign",
+			"commitAndAskFactoryPlan",
+			"approveFactoryPlan",
+			"readApprovedFactoryPlan",
+			"partContractReplySchema",
+			"partContractReply",
+			"createMockPlanCaller",
+			"writePartContracts",
 			"requiredDesignRows",
 			"checkPlanCoverage",
 			"computeApprovalHash",
@@ -216,6 +231,10 @@
 			"checkPlanCoverage",
 			"compareFactoryPlanApproval",
 			"registerFactoryPartsInRegistry",
+			"partContractReply",
+			"approveFactoryPlan",
+			"readApprovedFactoryDesign",
+			"readApprovedFactoryPlan",
 			"runFactoryPlan",
 			"synthesizeFactoryParts",
 			"sortPartsForReview",
@@ -1081,6 +1100,96 @@
 				"name": "buildSingleStep.ctx",
 				"type": "FactoryStepBuildContext",
 				"required": true
+			},
+			{
+				"name": "factoryPlanDir.name",
+				"type": "string",
+				"required": true,
+				"description": "Factory name; the folder is output/build-plans/factories/<name>."
+			},
+			{
+				"name": "readApprovedFactoryDesign.root",
+				"type": "string",
+				"required": true,
+				"description": "Repository root holding designs/factories/<name>/."
+			},
+			{
+				"name": "readApprovedFactoryDesign.name",
+				"type": "string",
+				"required": true,
+				"description": "Factory name whose factory.json and approved.json are read."
+			},
+			{
+				"name": "commitAndAskFactoryPlan.receipt",
+				"type": "FactoryPlanReceipt",
+				"required": true,
+				"description": "Written plan receipt (plan.json) to commit and ask about."
+			},
+			{
+				"name": "commitAndAskFactoryPlan.options",
+				"type": "{ root: string; outDir?: string; item?: string; notifier: AskNotifier }",
+				"required": true,
+				"description": "Repository root, plan folder inside it, tracker item and notifier."
+			},
+			{
+				"name": "approveFactoryPlan.name",
+				"type": "string",
+				"required": true,
+				"description": "Factory name whose plan.json is approved."
+			},
+			{
+				"name": "approveFactoryPlan.options",
+				"type": "{ root: string; commit: string; outDir?: string }",
+				"required": true,
+				"description": "Repository root, the commit holding plan.json and an optional plan folder."
+			},
+			{
+				"name": "readApprovedFactoryPlan.name",
+				"type": "string",
+				"required": true,
+				"description": "Factory name whose approved plan build starts from."
+			},
+			{
+				"name": "readApprovedFactoryPlan.root",
+				"type": "string",
+				"required": true,
+				"description": "Repository root holding the plan folder."
+			},
+			{
+				"name": "readApprovedFactoryPlan.outDir",
+				"type": "string",
+				"required": false,
+				"description": "Plan folder inside the repository; defaults to output/build-plans/factories/<name>."
+			},
+			{
+				"name": "partContractReply.part",
+				"type": "FactoryPlannedPart",
+				"required": true,
+				"description": "Code-only part whose contract and judge rows become the reply."
+			},
+			{
+				"name": "createMockPlanCaller.parts",
+				"type": "FactoryPlannedPart[]",
+				"required": true,
+				"description": "Code-only parts the fake model answers for, by unit id."
+			},
+			{
+				"name": "writePartContracts.spec",
+				"type": "FactorySpec",
+				"required": true,
+				"description": "Approved factory spec; each part prompt carries its step."
+			},
+			{
+				"name": "writePartContracts.parts",
+				"type": "FactoryPlannedPart[]",
+				"required": true,
+				"description": "One code-only part per step; each gets one parallel call."
+			},
+			{
+				"name": "writePartContracts.options",
+				"type": "{ budgetUsd: number; caller: FactoryPlanModelCaller; paid: boolean }",
+				"required": true,
+				"description": "Budget in USD, the model caller and whether calls are paid (false for --mock)."
 			},
 			{
 				"name": "requiredDesignRows.spec",
@@ -3262,6 +3371,220 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "factoryPlanDir",
+				"inputs": [
+					{
+						"name": "factoryPlanDir.name",
+						"type": "string",
+						"required": true,
+						"description": "Factory name; the folder is output/build-plans/factories/<name>."
+					}
+				],
+				"outputs": [
+					{
+						"name": "factoryPlanDir",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readApprovedFactoryDesign",
+				"inputs": [
+					{
+						"name": "readApprovedFactoryDesign.root",
+						"type": "string",
+						"required": true,
+						"description": "Repository root holding designs/factories/<name>/."
+					},
+					{
+						"name": "readApprovedFactoryDesign.name",
+						"type": "string",
+						"required": true,
+						"description": "Factory name whose factory.json and approved.json are read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readApprovedFactoryDesign",
+						"type": "{ designPath: string; spec: FactorySpec }"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "commitAndAskFactoryPlan",
+				"inputs": [
+					{
+						"name": "commitAndAskFactoryPlan.receipt",
+						"type": "FactoryPlanReceipt",
+						"required": true,
+						"description": "Written plan receipt (plan.json) to commit and ask about."
+					},
+					{
+						"name": "commitAndAskFactoryPlan.options",
+						"type": "{ root: string; outDir?: string; item?: string; notifier: AskNotifier }",
+						"required": true,
+						"description": "Repository root, plan folder inside it, tracker item and notifier."
+					}
+				],
+				"outputs": [
+					{
+						"name": "commitAndAskFactoryPlan",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "approveFactoryPlan",
+				"inputs": [
+					{
+						"name": "approveFactoryPlan.name",
+						"type": "string",
+						"required": true,
+						"description": "Factory name whose plan.json is approved."
+					},
+					{
+						"name": "approveFactoryPlan.options",
+						"type": "{ root: string; commit: string; outDir?: string }",
+						"required": true,
+						"description": "Repository root, the commit holding plan.json and an optional plan folder."
+					}
+				],
+				"outputs": [
+					{
+						"name": "approveFactoryPlan",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readApprovedFactoryPlan",
+				"inputs": [
+					{
+						"name": "readApprovedFactoryPlan.name",
+						"type": "string",
+						"required": true,
+						"description": "Factory name whose approved plan build starts from."
+					},
+					{
+						"name": "readApprovedFactoryPlan.root",
+						"type": "string",
+						"required": true,
+						"description": "Repository root holding the plan folder."
+					},
+					{
+						"name": "readApprovedFactoryPlan.outDir",
+						"type": "string",
+						"required": false,
+						"description": "Plan folder inside the repository; defaults to output/build-plans/factories/<name>."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readApprovedFactoryPlan",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "partContractReply",
+				"inputs": [
+					{
+						"name": "partContractReply.part",
+						"type": "FactoryPlannedPart",
+						"required": true,
+						"description": "Code-only part whose contract and judge rows become the reply."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partContractReply",
+						"type": "PartContractReply"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "createMockPlanCaller",
+				"inputs": [
+					{
+						"name": "createMockPlanCaller.parts",
+						"type": "FactoryPlannedPart[]",
+						"required": true,
+						"description": "Code-only parts the fake model answers for, by unit id."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createMockPlanCaller",
+						"type": "FactoryPlanModelCaller"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "writePartContracts",
+				"inputs": [
+					{
+						"name": "writePartContracts.spec",
+						"type": "FactorySpec",
+						"required": true,
+						"description": "Approved factory spec; each part prompt carries its step."
+					},
+					{
+						"name": "writePartContracts.parts",
+						"type": "FactoryPlannedPart[]",
+						"required": true,
+						"description": "One code-only part per step; each gets one parallel call."
+					},
+					{
+						"name": "writePartContracts.options",
+						"type": "{ budgetUsd: number; caller: FactoryPlanModelCaller; paid: boolean }",
+						"required": true,
+						"description": "Budget in USD, the model caller and whether calls are paid (false for --mock)."
+					}
+				],
+				"outputs": [
+					{
+						"name": "writePartContracts",
+						"type": "Promise<{ parts: FactoryPlannedPart[]; costUsd: number; modelCalls: FactoryPlanModelCall[] }>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "requiredDesignRows",
 				"inputs": [
 					{
@@ -3453,7 +3776,7 @@
 				"outputs": [
 					{
 						"name": "runFactoryPlan",
-						"type": "Promise<FactoryPlanReceipt>"
+						"type": "Promise<FactoryPlanRunResult>"
 					}
 				],
 				"errors": [
@@ -3650,6 +3973,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "config.agents-providers-factory-ai-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "factory-runtime.entry.index",
 			"via": "import",
 			"origin": "derived"
@@ -3691,6 +4019,16 @@
 		},
 		{
 			"unit": "service.planning-collaboration-design-canvas-service-load-chromium",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-factory-review-service-commit-and-ask",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-factory-review-service-record-approval",
 			"via": "import",
 			"origin": "derived"
 		}

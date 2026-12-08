@@ -1,7 +1,10 @@
 // @harness-uid u_mivrfzcqpq
 import type { z } from 'zod';
 import type { FactorySpec, FactoryValidationIssue } from '../../../../packages/factory-runtime/src';
-import type { AskNotifier, CommitAndAskResult } from './commitAndAsk.types';
+import type {
+	AskNotifier,
+	CommitAndAskResult
+} from '../../../services/planning-collaboration/factory-review-service/commitAndAsk.types';
 
 export type FactoryDesignModelId = 'claude-sonnet-5-5';
 export type FactoryDesignEffortLevel = 'high';

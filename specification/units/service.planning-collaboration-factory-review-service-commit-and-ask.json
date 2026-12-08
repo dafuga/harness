@@ -1,0 +1,138 @@
+{
+	"schemaVersion": 1,
+	"id": "service.planning-collaboration-factory-review-service-commit-and-ask",
+	"uid": "u_uszbsvztol",
+	"kind": "service",
+	"title": "commitAndAsk",
+	"responsibility": "Commits only the named review files and asks Chief of Staff about that commit.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/planning-collaboration/factory-review-service/commitAndAsk.ts",
+			"src/services/planning-collaboration/factory-review-service/commitAndAsk.types.ts"
+		],
+		"symbols": [
+			"createFakeAskNotifier",
+			"createTrackerAskNotifier",
+			"commitAndAsk",
+			"AskAlert",
+			"AskNotifier",
+			"CommitAndAskInput",
+			"CommitAndAskResult"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "commitAndAsk.input",
+				"type": "CommitAndAskInput",
+				"required": true,
+				"description": "Repository root, files to commit, commit message, question, tracker item and notifier."
+			}
+		],
+		"outputs": [
+			{
+				"name": "createFakeAskNotifier",
+				"type": "AskNotifier",
+				"description": "Notifier that records alerts without sending them (mock runs and tests)."
+			},
+			{
+				"name": "createTrackerAskNotifier",
+				"type": "AskNotifier",
+				"description": "Notifier that sends each alert with `tracker alert <item> <text>`."
+			},
+			{
+				"name": "commitAndAsk",
+				"type": "Promise<CommitAndAskResult>",
+				"description": "Commit id, files, item, question text sent and the notifier that sent it."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "No tracker item was given, or unrelated changes are staged."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "createFakeAskNotifier",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "createFakeAskNotifier",
+						"type": "AskNotifier",
+						"description": "Notifier that records alerts without sending them (mock runs and tests)."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "createTrackerAskNotifier",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "createTrackerAskNotifier",
+						"type": "AskNotifier",
+						"description": "Notifier that sends each alert with `tracker alert <item> <text>`."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "commitAndAsk",
+				"inputs": [
+					{
+						"name": "commitAndAsk.input",
+						"type": "CommitAndAskInput",
+						"required": true,
+						"description": "Repository root, files to commit, commit message, question, tracker item and notifier."
+					}
+				],
+				"outputs": [
+					{
+						"name": "commitAndAsk",
+						"type": "Promise<CommitAndAskResult>",
+						"description": "Commit id, files, item, question text sent and the notifier that sent it."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/planning-collaboration/factory-review-service/commitAndAsk.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/planning-collaboration/factory-review-service/commitAndAsk.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

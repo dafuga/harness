@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import type {
 	FactoryPlanCoverage,
@@ -85,6 +86,8 @@ h1{margin:0 0 12px;font-size:20px}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e2e8f0;vertical-align:top}
 th{color:#475569;font-size:12px;font-weight:600}
+td{overflow-wrap:anywhere}
+@media (max-width:640px){body{padding:12px}.card{padding:12px}thead{display:none}table,tbody,tr,td{display:block;width:auto}tr{padding:8px 0;border-bottom:1px solid #e2e8f0}td{border:0;padding:2px 0}}
 .sub{color:#64748b;font-size:11px;font-family:ui-monospace,monospace}
 .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#eef2ff;color:#3730a3}
 .pill-factory-specific{background:#f1f5f9;color:#334155}
@@ -131,29 +134,7 @@ export async function renderPlanReviewTable(options: {
 	return { tableHtmlPath, tablePngPath };
 }
 
-async function runPlanReviewGate(
-	name: string,
-	approvalHash: string,
-	tableMarkdown: string,
-	options: {
-		mock: boolean;
-		tablePngPath: string | null;
-		reviewGate?: FactoryPlanOptions['reviewGate'];
-	}
-) {
-	const question = `Review the plan (${planApprovalVersion(approvalHash)})?`;
-	const mode = options.mock ? ('MOCK' as const) : ('LIVE' as const);
-	if (!options.reviewGate) return { question, approvalHash, mode };
-	return options.reviewGate({
-		factoryName: name,
-		question,
-		approvalHash,
-		tableMarkdown,
-		tablePngPath: options.tablePngPath
-	});
-}
-
-/** Write plan.json, render the review table picture, and post to the review gate. */
+/** Write plan.json and render the review table picture (step 6 commits and asks after). */
 export async function emitFactoryPlan(
 	ctx: FactoryPlanEmitContext,
 	parts: FactoryPlannedPart[],
@@ -174,17 +155,14 @@ export async function emitFactoryPlan(
 		parts,
 		skipPngRender: options.skipPngRender
 	});
-	const review = await runPlanReviewGate(ctx.name, approvalHash, tableMarkdown, {
-		mock: ctx.mock,
-		tablePngPath: rendered.tablePngPath,
-		reviewGate: options.reviewGate
-	});
+	const mode = ctx.mock ? ('MOCK' as const) : ('LIVE' as const);
+	const question = `Review the plan (${planApprovalVersion(approvalHash)})?`;
 	const planPath = join(outDir, 'plan.json');
 	const receipt: FactoryPlanReceipt = {
-		mode: ctx.mock ? 'MOCK' : 'LIVE',
+		mode,
 		name: ctx.name,
-		model: 'claude-haiku-5-5',
-		effort: 'max',
+		model: factoryAiModelConfig.model,
+		effort: factoryAiModelConfig.effort,
 		designPath: ctx.designPath,
 		costUsd: ctx.mock ? 0 : ctx.costUsd,
 		parts,
@@ -196,8 +174,9 @@ export async function emitFactoryPlan(
 		planPath,
 		tableHtmlPath: rendered.tableHtmlPath,
 		tablePngPath: rendered.tablePngPath,
-		review,
-		reviewNotes: ctx.reviewNotes
+		review: { question, approvalHash, mode },
+		modelCalls: ctx.modelCalls,
+		paidCalls: ctx.modelCalls.filter((call) => call.paid).length
 	};
 	if (options.previousPlan)
 		receipt.approvalDiff = compareFactoryPlanApproval(options.previousPlan, receipt);

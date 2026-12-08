@@ -1,8 +1,13 @@
 // @harness-uid u_kw7hf3onif
 import type { z } from 'zod';
+import type { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
+import type {
+	AskNotifier,
+	CommitAndAskResult
+} from '../../../services/planning-collaboration/factory-review-service/commitAndAsk.types';
 
-export type FactoryPlanModelId = 'claude-haiku-5-5';
-export type FactoryPlanEffortLevel = 'max';
+export type FactoryPlanModelId = (typeof factoryAiModelConfig)['model'];
+export type FactoryPlanEffortLevel = (typeof factoryAiModelConfig)['effort'];
 
 export type FactoryUnitKind =
 	| 'service'
@@ -40,6 +45,8 @@ export interface FactoryJudgeRow {
 	description: string;
 	scenario: 'success' | 'refused-action' | 'model-failure' | 'failure' | 'transition';
 	checkMode: 'contract' | 'tools-inputs-shape';
+	/** Part inputs the row feeds in; only the part's own inputs are allowed. */
+	inputs?: string[];
 	expectedTools?: string[];
 	expectedOutputFields?: string[];
 	fixture?: string;
@@ -80,16 +87,35 @@ export interface FactoryPlanRegistry {
 	parts: Record<string, FactoryPlanRegistryEntry>;
 }
 
-export type FactoryPlanModelRole = 'split' | 'part-contract' | 'plan-review';
+export type FactoryPlanModelRole = 'part-contract';
 
 export interface FactoryPlanModelRequest {
 	role: FactoryPlanModelRole;
+	/** Part the call writes the contract and test rows for. */
+	unitId: string;
 	model: FactoryPlanModelId;
 	effort: FactoryPlanEffortLevel;
 	prompt: string;
 	schema: z.ZodType;
 	maxBudgetUsd: number;
-	defaultData: unknown;
+}
+
+/** What one part-contract call returns; rows may use only the part's inputs and outputs. */
+export type FactoryPartContractReply = {
+	inputs: string[];
+	outputs: string[];
+	errors: string[];
+	testRows: Array<FactoryJudgeRow & { inputs: string[] }>;
+};
+
+export interface FactoryPlanModelCall {
+	role: FactoryPlanModelRole;
+	unitId: string;
+	model: FactoryPlanModelId;
+	effort: FactoryPlanEffortLevel;
+	costUsd: number;
+	/** False only for the --mock fake model. */
+	paid: boolean;
 }
 
 export interface FactoryPlanModelResponse {
@@ -124,13 +150,9 @@ export interface FactoryPlanOptions {
 	skipPngRender?: boolean;
 	previousPlan?: FactoryPlanReceipt;
 	modelCaller?: FactoryPlanModelCaller;
-	reviewGate?: (payload: {
-		factoryName: string;
-		question: string;
-		approvalHash: string;
-		tableMarkdown: string;
-		tablePngPath: string | null;
-	}) => Promise<FactoryPlanReviewResult>;
+	/** Tracker item that receives the review question. */
+	item?: string;
+	notifier?: AskNotifier;
 }
 
 export interface FactoryPlanCliOptions {
@@ -138,6 +160,8 @@ export interface FactoryPlanCliOptions {
 	out?: string;
 	mock?: boolean;
 	json?: boolean;
+	item?: string;
+	approve?: string;
 }
 
 export interface FactoryPlanEmitContext {
@@ -146,7 +170,7 @@ export interface FactoryPlanEmitContext {
 	mock: boolean;
 	designPath: string;
 	costUsd: number;
-	reviewNotes: string[];
+	modelCalls: FactoryPlanModelCall[];
 }
 
 export interface FactoryPlanReceipt {
@@ -166,5 +190,11 @@ export interface FactoryPlanReceipt {
 	tableHtmlPath: string;
 	tablePngPath: string | null;
 	review: FactoryPlanReviewResult;
-	reviewNotes: string[];
+	modelCalls: FactoryPlanModelCall[];
+	paidCalls: number;
+}
+
+/** plan.json plus the review commit and question (the ask is not stored in plan.json). */
+export interface FactoryPlanRunResult extends FactoryPlanReceipt {
+	ask: CommitAndAskResult;
 }

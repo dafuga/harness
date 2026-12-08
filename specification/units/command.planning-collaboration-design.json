@@ -10,9 +10,6 @@
 	"owns": {
 		"source": [
 			"src/commands/planning-collaboration/DesignCommand.ts",
-			"src/commands/planning-collaboration/design-command/commitAndAsk.ts",
-			"src/commands/planning-collaboration/design-command/commitAndAsk.types.ts",
-			"src/commands/planning-collaboration/design-command/factoryAiModel.ts",
 			"src/commands/planning-collaboration/design-command/factoryDesign.types.ts",
 			"src/commands/planning-collaboration/design-command/factoryDesignBrief.ts",
 			"src/commands/planning-collaboration/design-command/factoryDesignCheck.ts",
@@ -22,22 +19,11 @@
 			"src/commands/planning-collaboration/design-command/factoryDesignReview.ts",
 			"src/commands/planning-collaboration/design-command/factoryDesignRunner.ts",
 			"src/commands/planning-collaboration/design-command/factoryDesignSheet.ts",
-			"src/commands/planning-collaboration/design-command/recordApproval.ts",
-			"src/commands/planning-collaboration/design-command/recordApproval.types.ts",
 			"src/commands/planning-collaboration/design-command/registerFactoryDesign.ts"
 		],
 		"symbols": [
 			"DesignCommand",
 			"DesignCommand.register",
-			"createFakeAskNotifier",
-			"createTrackerAskNotifier",
-			"commitAndAsk",
-			"AskAlert",
-			"AskNotifier",
-			"CommitAndAskInput",
-			"CommitAndAskResult",
-			"FACTORY_AI_MODEL",
-			"FACTORY_AI_EFFORT",
 			"FactoryDesignModelId",
 			"FactoryDesignEffortLevel",
 			"FactoryDesignExample",
@@ -82,11 +68,6 @@
 			"runFactoryDesign",
 			"buildFactoryReviewSheetHtml",
 			"renderFactoryReviewSheet",
-			"recordApproval",
-			"checkApproval",
-			"ApprovalTarget",
-			"ApprovalRecord",
-			"ApprovalStatus",
 			"registerFactoryDesign"
 		]
 	},
@@ -98,11 +79,6 @@
 				"type": "Command",
 				"required": true,
 				"description": "Root CLI program."
-			},
-			{
-				"name": "commitAndAsk.input",
-				"type": "CommitAndAskInput",
-				"required": true
 			},
 			{
 				"name": "validateFactoryName.name",
@@ -242,21 +218,6 @@
 				"required": true
 			},
 			{
-				"name": "recordApproval.target",
-				"type": "ApprovalTarget",
-				"required": true
-			},
-			{
-				"name": "recordApproval.commit",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "checkApproval.target",
-				"type": "ApprovalTarget",
-				"required": true
-			},
-			{
 				"name": "registerFactoryDesign.design",
 				"type": "Command",
 				"required": true
@@ -290,53 +251,6 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "createFakeAskNotifier",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "createFakeAskNotifier",
-						"type": "AskNotifier"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "createTrackerAskNotifier",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "createTrackerAskNotifier",
-						"type": "AskNotifier"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "commitAndAsk",
-				"inputs": [
-					{
-						"name": "commitAndAsk.input",
-						"type": "CommitAndAskInput",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "commitAndAsk",
-						"type": "Promise<CommitAndAskResult>"
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
 				"errorStatus": "unknown"
 			},
 			{
@@ -679,47 +593,6 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "recordApproval",
-				"inputs": [
-					{
-						"name": "recordApproval.target",
-						"type": "ApprovalTarget",
-						"required": true
-					},
-					{
-						"name": "recordApproval.commit",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "recordApproval",
-						"type": "ApprovalRecord"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "checkApproval",
-				"inputs": [
-					{
-						"name": "checkApproval.target",
-						"type": "ApprovalTarget",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "checkApproval",
-						"type": "ApprovalStatus"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "registerFactoryDesign",
 				"inputs": [
 					{
@@ -762,6 +635,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "config.agents-providers-factory-ai-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "factory-runtime.entry.index",
 			"via": "import",
 			"origin": "derived"
@@ -773,6 +651,16 @@
 		},
 		{
 			"unit": "service.planning-collaboration-design-canvas-service-load-chromium",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-factory-review-service-commit-and-ask",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-factory-review-service-record-approval",
 			"via": "import",
 			"origin": "derived"
 		}
