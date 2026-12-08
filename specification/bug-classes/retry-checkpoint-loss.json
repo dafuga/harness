@@ -1,0 +1,117 @@
+{
+	"schemaVersion": 1,
+	"revision": "512ffa578964d27171bb04866261ec54db6f5ab5",
+	"bugClass": {
+		"id": "retry-checkpoint-loss",
+		"title": "Retries lose prior attempt work",
+		"cause": "A retry is queued from the task's original scaffold instead of the last attempt's checkpoint, and failed attempts do not persist changes to allowed files. Both leave later retries without prior work and cause repeated work from unchanged source.",
+		"criteria": "A site exhibits this cause if retry creation fails to use the preceding attempt's checkpoint commit as its base, or if an attempt that ends in error (including timeout) fails to checkpoint its allowed-file changes. Either condition is sufficient; evidence can include retry/attempt orchestration, commit or workspace-base selection, and error-finalization persistence paths.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "checkpointCommit",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "baseCommit",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "allowedFiles",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "requeue(",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "retry(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "timeLimit",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "attemptId",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "git.commit",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "git.checkout",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "requeue",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "retry",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "commit",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "checkout",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"attempt",
+			"retry",
+			"checkpoint",
+			"commit",
+			"scaffold",
+			"requeue",
+			"timeout",
+			"allowedfiles"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	}
+}
