@@ -14,7 +14,7 @@ import type { HandoffInput } from './buildFailureHandoff.types';
 import { judgeExistingFile } from './buildExistingJudge';
 import { fixBuildJudge, forgetVerdict, judgePageSizes, judgeVerdict } from './buildJudge';
 import { judgedTurns, roundCost } from './buildRetry';
-import { askedTurns } from './buildRoundCoder';
+import { askedTurns, partLimitStop } from './buildRoundCoder';
 import type { Worked } from './buildRetry.types';
 import { buildSheetRequest, writeBuildSheet } from './buildSheet';
 import { ensureSvelteKitSync } from './buildSvelteKitSync';
@@ -48,7 +48,7 @@ export function partLimit(
 	queuedNoticeMs: number = 30_000
 ) {
 	const limit = new AbortController();
-	const reason = `stopped at the ${partLimitMinutes} min part limit`;
+	const reason = partLimitStop(partLimitMinutes);
 	const stop = () => limit.abort(new DOMException(reason, 'TimeoutError'));
 	let [admitted, noticed] = [false, false];
 	let [waitReason, lastNotice]: (string | undefined)[] = [];

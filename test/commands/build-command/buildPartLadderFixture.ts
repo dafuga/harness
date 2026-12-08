@@ -7,6 +7,7 @@ import type {
 	TaskBuildStage,
 	WorkerOutcome
 } from '../../../src/commands/development-tooling/build-command/buildTask.types';
+import { partLimit } from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
 import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
 import { buildPlanFixture, fakePorts, receiptFixture } from './buildTaskFixture';
 
@@ -79,6 +80,11 @@ export const cliStopped = {
 	...{ status: 'failed', error: 'Task CLI timed out.' },
 	...{ checkPassed: false, costUsd: 0 }
 } as const;
+/**
+ * A worker the build stopped at the part limit while it still worked, in the limit's own words: no
+ * check ran to its end, so it reports no judged turn (Work list toolbar in build k4fn2r6t9p, #1413).
+ */
+export const partStopped = { ...cliStopped, error: partLimit().reason, costUsd: 0.9 } as const;
 
 export const stage = (
 	stage: TaskBuildStage['stage'],
@@ -121,8 +127,30 @@ export const ended = {
 		detail:
 			'worker failed: Claude task failed; inspect CLI authentication, permissions or model access.'
 	},
-	atLimit: { detail: 'worker failed: stopped at the 17 min part limit', turns: 1 }
+	atLimit: { detail: 'worker failed: stopped at the 17 min part limit', turns: 1 },
+	/** The limit's words on a row whose worker took no turn of the part: no round of the coder's. */
+	atLimitIdle: { detail: 'worker failed: stopped at the 17 min part limit', turns: 0, costUsd: 0 }
 };
+/** Each limit that stops a worker at work: its name, the worker's outcome and the row it leaves. */
+export const stops = [
+	['call', cliStopped, ended.stopped.detail],
+	['part', partStopped, ended.atLimit.detail]
+] as const;
+/**
+ * The first two rounds of Work list toolbar as the receipt of build k4fn2r6t9p kept them (#1413):
+ * both workers were stopped at the part limit; the files of round 1 were judged and failed on real
+ * rows, round 2 left nothing judged. Haiku then wrote round 3 as well.
+ */
+export const toolbarRounds = [
+	...round(
+		1,
+		{ ...ended.atLimit, minutes: 17.45208260105, costUsd: 0.62121989 },
+		verdict(
+			'main-0.png expected the part 678x44 px, the size the design crop draws it (each side within 2px or 4%); seen 678x48 px (+2 more); eye review REAL: The built segmented control starts about 15px further right and is narrower than the approved one'
+		)
+	),
+	...round(2, { ...ended.atLimit, minutes: 17.784012398133335, costUsd: 0.9093964499999999 })
+];
 /** What the tester said when it was no fault of the code. */
 export const faults = {
 	unstyled:

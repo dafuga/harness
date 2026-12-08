@@ -7,7 +7,6 @@ import { coderOptions } from '../../../src/commands/development-tooling/build-co
 import { ModuleTaskWorkerService } from '../../../src/services/agents-providers/ModuleTaskWorkerService';
 import {
 	checkFailed,
-	cliStopped,
 	ended,
 	faults,
 	pillReceipt,
@@ -17,6 +16,8 @@ import {
 	setup,
 	sonnet,
 	stage,
+	stops,
+	toolbarRounds,
 	verdict
 } from './buildPartLadderFixture';
 
@@ -155,16 +156,16 @@ const afterStop = (second: TaskBuildStage[] = []) => [...round(1, stopped), ...s
 const named = { model: 'haiku:max' };
 const unstyled = verdict(faults.unstyled);
 const broke = { ...real, actor: 'harness change check', cause: 'compat' as const };
+const sonnetPassed = [{ actor: sonnet.model }, { stage: 'tester', result: 'pass' }];
 
-describe('the rounds that count towards the Sonnet round (#1371, #1402)', () => {
-	test('round 3 is written by Sonnet after Haiku was stopped twice at the call limit', async () => {
-		const worker = (run: number) => (run < 3 ? cliStopped : { turns: 1 });
+describe('the rounds that count towards the Sonnet round (#1371, #1402, #1413)', () => {
+	test.each(stops)('Sonnet writes round 3 after two %s-limit stops', async (_, worked, said) => {
+		const worker = (run: number) => (run < 3 ? worked : { turns: 1 });
 		const { fake, coders, pill } = await pillRounds(worker);
 		expect(coders).toEqual(['default', 'default', sonnet]);
 		// The stopped rounds are kept as they were: nothing judged, the same cause and words.
-		const row = { actor: 'claude-haiku-5-5', cause: 'code', turns: 1, detail: stopped.detail };
-		const last = [{ actor: sonnet.model }, { stage: 'tester', result: 'pass' }];
-		expect(pill.stages.slice(1)).toMatchObject([row, row, ...last]);
+		const row = { actor: 'claude-haiku-5-5', cause: 'code', turns: 1, detail: said };
+		expect(pill.stages.slice(1)).toMatchObject([row, row, ...sonnetPassed]);
 		expect(fake.notes.join('\n')).toContain(
 			'Pill | claude-haiku-5-5 x2, claude-sonnet-5-5 | tester'
 		);
@@ -189,8 +190,11 @@ describe('the rounds that count towards the Sonnet round (#1371, #1402)', () => 
 			round(2, {}, verdict(`In the dark theme: ${rowsFailed}`))
 		],
 		['only waited at the gate', 'default', round(2, waited)],
-		['hit the part limit before any code was judged', 'default', round(2, atLimit)],
-		['hit the part limit after a stopped round', 'default', afterStop(round(2, atLimit))],
+		['hit the part limit unjudged, as the judged first did (k4fn2r6t9p)', sonnet, toolbarRounds],
+		['is still to come after a judged round at the limit', 'default', round(1, atLimit, real)],
+		['hit the part limit after a stopped round', sonnet, afterStop(round(2, atLimit))],
+		['hit the part limit with no turn taken', 'default', afterStop(round(2, ended.atLimitIdle))],
+		['hit the part limit after a tester fault', 'default', afterStop(round(2, atLimit, unstyled))],
 		['left no verdict', 'default', round(2, {}, verdict('no verdict: the tester did not run'))],
 		['met a tester or environment fault', 'default', round(2, {}, unstyled)],
 		['met a contract fault', 'default', round(2, {}, verdict(faults.unread))],
