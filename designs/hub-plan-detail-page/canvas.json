@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "HubPlanDetailPage: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "HubPlanDetailPage desktop resting view (1440x900)"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "HubPlanDetailPage: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "HubPlanDetailPage: phone"
+		}
+	]
+}
