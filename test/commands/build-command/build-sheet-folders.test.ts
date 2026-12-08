@@ -5,10 +5,12 @@ import {
 	buildSheetRequest,
 	readSheetBands
 } from '../../../src/commands/development-tooling/build-command/buildSheet';
+import { lastVerdictText } from '../../../src/commands/development-tooling/build-command/buildLastVerdict';
 import { planSheetParts } from '../../../src/commands/development-tooling/build-command/buildSheetCheck';
 import { sheetHtml } from '../../../src/commands/development-tooling/build-command/buildSheetHtml';
 import type { SheetBand } from '../../../src/commands/development-tooling/build-command/buildSheet.types';
 import type { TaskBuildStage } from '../../../src/commands/development-tooling/build-command/buildTask.types';
+import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import { syntheticPng } from '../../support/syntheticPng';
 import { createTempDirectory } from '../../support/temporary';
 import { buildPlanFixture, receiptFixture } from './buildTaskFixture';
@@ -26,7 +28,20 @@ const stage = (name: TaskBuildStage['stage'], result: 'pass' | 'fail', detail = 
 const stopped = stage('code', 'fail', 'worker failed: Task CLI timed out.');
 const late = stage('code', 'fail', 'worker failed: stopped at the 17 min part limit');
 const quiet = 'worker failed: Task CLI timed out: it printed nothing for too long.';
-const calls = 'stopped at the call limit, 3 rounds; never judged';
+const calls = '3 rounds stopped at the call limit; never judged';
+/** Build 7 of HubWorkDialog (k4fn2r6t9p), toolbar: round 1 judged and kept, two more stopped. */
+const judged = stage('tester', 'fail', 'judge 3c: main-0.png expected 44 px; seen 48 px (+2 more)');
+const round = (row: object, at: number) => ({ ...row, step: `haiku-write-${at}`, cause: 'code' });
+const toolbar = [round(late, 1), judged, round(late, 2), round(stopped, 3)] as TaskBuildStage[];
+const mixed = '3 rounds: 2 stopped at the part limit, 1 stopped at the call limit; round 1 judged';
+const place = { row: 'main-0.png', check: 'picture', viewport: '1440x960', expected: 'the crop' };
+const seen = ['678x48 px', '608x29 px at 37,6', '7% without one'];
+const rows = seen.map((size) => `main-0.png [picture 1440x960] expected: the crop; seen: ${size}`);
+const kept = lastVerdictText({
+	...{ part: 'Header', verdict: 'fail', rows: 5, notes: [], screenshots: [] },
+	...{ failures: seen.map((size) => ({ ...place, seen: size })) },
+	picture: { built: '/gone/main-0.built-678x52.png' }
+} as unknown as PartReport);
 
 /**
  * The receipt of the build that left the folders: the header's worker failed every round and no
@@ -83,6 +98,17 @@ async function folders() {
 	return { root, plan, tested, receipt: join(root, 'build.json') };
 }
 
+/** The Header band of those folders, drawn with a receipt that holds these rows for it. */
+async function header(source: Awaited<ReturnType<typeof folders>>, stages: TaskBuildStage[]) {
+	const parts = [{ name: 'Header', stages }];
+	writeFileSync(source.receipt, JSON.stringify({ taskBuild: { parts } }));
+	const read = await planSheetParts(source.plan, source.tested, false, source.receipt);
+	const bands = await readSheetBands({ ...source, parts: read });
+	const { verdict, lines, built } = bands.find((row) => row.name === 'Header')!;
+	const html = sheetHtml('HubListsPage', bands);
+	return { html, said: [verdict, lines, built && `${built.width}x${built.height}`] };
+}
+
 describe("a finished build's folders as the sheet reads them", () => {
 	let root = '';
 	afterEach(() => rmSync(root, { recursive: true, force: true }));
@@ -115,6 +141,23 @@ describe("a finished build's folders as the sheet reads them", () => {
 			band('Broken', 'component', { lines: ['the tester verdict file is not valid JSON'] })
 		]);
 		expect(bands[0].design?.src.startsWith('data:image/png;base64,iVBOR')).toBe(true);
+	});
+
+	test('a judged round that failed before later rounds stopped shows its picture and failing rows', async () => {
+		const source = await folders();
+		root = source.root;
+		writeFileSync(join(source.tested, 'main-0.last.md'), kept!);
+		writeFileSync(join(source.tested, 'main-0.built-678x52.png'), syntheticPng(678, 52));
+		const { said, html } = await header(source, toolbar);
+		expect(said).toEqual(['fail', [`${mixed}: 3 failing rows`, ...rows], '678x52']);
+		expect(html).toContain('<figcaption>built in round 1, the last judged round</figcaption>');
+		expect(html).toContain(`<li>${rows[2]}</li></ul>`);
+		// Another build's kept verdict is not shown: only a stepped, judged, repeated round keeps one.
+		const loose = [late, judged, late, stopped];
+		expect((await header(source, loose)).said).toEqual(['fail', [mixed], undefined]);
+		const once = '1 round stopped at the part limit; round 1 judged';
+		expect((await header(source, toolbar.slice(0, 2))).said).toEqual(['fail', [once], undefined]);
+		expect((await header(source, [])).said).toEqual([undefined, [], undefined]);
 	});
 });
 
@@ -157,8 +200,7 @@ describe("a build's receipt as the sheet reads it", () => {
 		const build = receiptFixture().taskBuild!;
 		const rounds = [
 			[stage('contracts', 'pass'), stopped, stopped, stopped],
-			// A tester row says a round was judged; a round that passed is no failed part.
-			[late, stage('tester', 'fail', 'judge 1f: a.png expected 2 rows; seen 1')],
+			toolbar,
 			[stage('code', 'fail', quiet), stage('code', 'fail', quiet)],
 			[stopped, stage('code', 'pass', 'worker committed 1f')],
 			[stage('contracts', 'fail', 'no task')]
@@ -167,10 +209,11 @@ describe("a build's receipt as the sheet reads it", () => {
 		const parts = buildSheetRequest('/repo', build, buildPlanFixture()).parts;
 		expect(parts.map((part) => (part as { failed?: string }).failed)).toEqual([
 			calls,
-			'stopped at the 17 min part limit, 1 round',
-			'printed nothing for too long, 2 rounds; never judged',
+			mixed,
+			'2 rounds failed otherwise (printed nothing for too long); never judged',
 			undefined,
 			undefined
 		]);
+		expect(parts[1]).toMatchObject({ failed: mixed, kept: 1 });
 	});
 });
