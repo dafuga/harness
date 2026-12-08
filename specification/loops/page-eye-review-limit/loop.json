@@ -2,7 +2,7 @@
 	"name": "page-eye-review-limit",
 	"goal": "The page's eye review gets 300 s (small parts keep 150 s) inside a check that can hold it, and a review cut at its limit says whether tokens were still arriving (#1444)",
 	"createdAt": "2026-12-08T12:59:13.054Z",
-	"updatedAt": "2026-12-08T12:59:13.054Z",
+	"updatedAt": "2026-12-08T13:31:05.105Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T13:18:35.579Z",
+			"evidence": "https://github.com/dafuga/harness/issues/1444: in test build 9 of HubWorkDialog (item mg5fvn, dcnuc3, 8 Dec, tip ba58ba7caa with #1405 merged) both part tester runs of the page's second writing round ended 'eye review did not run: the reviewer gave no answer within 150 s of starting: it was still thinking, about 32300 tokens in' (kept in hwd9 run-hlgx82 artboard-0.last.md). 32,300 tokens in 150 s is 215 a second, the reviewer's usual speed (205 measured alone on 7 Dec); #1363's stalled stream showed 350 to 1450 tokens. So the stream was alive and the limit cut a long thought. In-build limit: usual.timeoutMs 150 s in partEyeModel.ts for every part; the hand-run eye-review has 300 s. Outer limits read: queue wait 100 s (not counted in the limit), declared task check 300 s for a built part (taskCheck in buildTaskInput.ts, run by runTaskCheck), 270 s on a judging host, task queue schema caps a check at 600 s, worker call 15 min, part limit 17 min. Expected: the page's review may run 300 s inside a check that holds it, small parts keep 150 s, and the note of a cut review says whether tokens were still arriving or had stopped."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T13:19:21.333Z",
+			"evidence": "Missed because the only assertion on the limit, part-eye-pass.e2e.test.ts, held 150 s for every part and was run on the page fixture; part-eye-check.e2e.test.ts never read the limits a tier-1 fail review is given; no test read a task check's timeoutMs by part kind; design-structured-budget-error.test.ts stopped a call with its printed stream only, and collectTaskProcess kept no time of the last line, so no test could tell a cut thought from a stalled stream; part-eye-cache.test.ts read only the cost. Strengthened, no new file: part-eye-check.e2e (page review 300 s and its note, small part 150 s, through the real tester with the fake runner), part-eye-pass.e2e (page look 300 s, seconds and thought kept), build-task-judge (check 600 s for the page, 300 s for others), design-structured-budget-error (arriving or none for N s; thought of an answered call), task-process-quiet-stall (quiet time of a stopped CLI), part-eye-cache and part-eye-phone (seconds and thought kept, older answer still read)."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T13:20:18.504Z",
+			"evidence": "Red at 1a2011ba75, test-only commit: bun x vitest run of the 7 strengthened files (part-eye-check.e2e, part-eye-pass.e2e, design-structured-budget-error, part-eye-cache, part-eye-phone, build-task-judge, task-process-quiet-stall) with -t leaving out the two tests that already fail on the base (they ask for Sonnet and another line order) fails 9 of 57: page review and page look 'to match object { limitMs: 300000' (got 150000), 'expected [ 300, 300, 300 ] to deeply equal [ 300, 300, 600 ]' for the check time, the limit note lacks 'and tokens were still arriving' and 'but none had arrived for the last 146 s', quietMs undefined, and seconds and thoughtTokens are not kept. Recorded with loop record --phase red."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T13:30:23.409Z",
+			"evidence": "Fix at b6ae76d9ab, tests unchanged. New pure partCheckTime.ts: eyeReviewTime(kind) gives the page's review 300 s and every other part 150 s (wait 100 s for both), read from the tester's --kind flag (PartJudgeInput.kind), and partCheckMs(kind) gives the page's declared check 600 s (the task queue's cap) and others 300 s; taskCheck, the existing-part judge and the judging-host hand-over (check time less 30 s) use it. The effort stays Haiku max; the 15 min worker call limit and the 17 min part limit are unchanged. collectTaskProcess keeps the time of the CLI's last line and gives quietMs for a turn stopped from outside; callProgress adds 'and tokens were still arriving' (under 10 s quiet) or 'but none had arrived for the last N s'. An answered review keeps seconds (from admission) and the CLI's thinking token count beside its cost in eye-review/<key>.json and the report; an older kept answer is read as before."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T13:31:05.105Z",
+			"evidence": "Green at b6ae76d9ab: the same command over the same 7 unchanged test files passes 57 of 57 run (2 left out by -t: they fail on the base too). Recorded with loop record --phase green."
 		},
 		{
 			"id": "siblings",
