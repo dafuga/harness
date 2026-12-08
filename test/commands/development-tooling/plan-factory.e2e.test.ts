@@ -58,7 +58,7 @@ it('draws the plan review sheet as phone-width part cards in build order, not a 
 	expect(html).not.toMatch(/<table|<th|<td/);
 	const cards = html.match(/<section class="part[ "]/g) ?? [];
 	expect(cards).toHaveLength(receipt.parts.length);
-	for (const label of ['In', 'Out', 'Errors', 'Test rows', 'Covers']) {
+	for (const label of ['In', 'Out', 'Errors', 'Tests', 'Covers']) {
 		expect(html).toContain(`<b>${label}</b>`);
 	}
 	const positions = receipt.parts.map((part) => html.indexOf(`data-step="${part.stepId}"`));
@@ -70,4 +70,39 @@ it('draws the plan review sheet as phone-width part cards in build order, not a 
 	}
 	expect(pngWidth(receipt.tablePngPath!)).toBe(390);
 	expect(await sidewaysScroll(receipt.tableHtmlPath)).toBe(0);
+}, 60_000);
+
+it('lists the factory modules and the shared modules each marked exists, move to shared or new', async () => {
+	const root = repos.make('plan-factory-shared-');
+	approveDoorLockDesign(root);
+
+	const receipt = await runFactoryPlan('DoorLock', { root, mock: true, item: 'it-980' });
+	const html = readFileSync(receipt.tableHtmlPath, 'utf8');
+	const own = html.indexOf('<h2>Factory modules</h2>');
+	const shared = html.indexOf('<h2>Shared modules</h2>');
+	expect(own).toBeGreaterThan(-1);
+	expect(shared).toBeGreaterThan(own);
+	expect(html.indexOf('<section class="part')).toBeGreaterThan(own);
+	expect(html.lastIndexOf('<section class="part')).toBeLessThan(shared);
+	expect(html).not.toMatch(/<ul|<li/);
+	for (const label of ['In', 'Out', 'Errors', 'Tests', 'Uses']) {
+		expect(html).toContain(`<b>${label}</b>`);
+	}
+
+	const byId = new Map(receipt.sharedModules.map((mod) => [mod.id, mod]));
+	expect(byId.get('factory-line-runner')).toMatchObject({
+		status: 'exists',
+		where: expect.stringContaining('packages/factory-runtime/')
+	});
+	expect(byId.get('model-call')).toMatchObject({ status: 'exists', usedBy: ['decide-unlock'] });
+	for (const action of ['lock-actuator.set', 'audit-log.write']) {
+		expect(byId.get(action)).toMatchObject({ status: 'new', usedBy: ['actuate-lock'] });
+	}
+	for (const mod of receipt.sharedModules) {
+		const at = html.indexOf(`data-shared="${mod.id}"`);
+		expect(at).toBeGreaterThan(shared);
+		if (mod.where) expect(html.slice(at)).toContain(mod.where);
+	}
+	const plan = JSON.parse(readFileSync(receipt.planPath, 'utf8'));
+	expect(plan.sharedModules).toEqual(receipt.sharedModules);
 }, 60_000);
