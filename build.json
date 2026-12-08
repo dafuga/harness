@@ -4302,7 +4302,8 @@
         "checkpoint": "8509e6bf8119a44cdc1d9bfded3bf99f6136e422",
         "way": "write",
         "step": "haiku-write-2",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "8ac84a67be4845576c08733a34bd6a77773e9efe"
       },
       {
         "name": "Work item list",
@@ -4379,7 +4380,8 @@
         "checkpoint": "271da96264455beb032d64224dc2039312ffdc52",
         "way": "write",
         "step": "haiku-write-2",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "8ac84a67be4845576c08733a34bd6a77773e9efe"
       },
       {
         "name": "HubWorkDialog",
