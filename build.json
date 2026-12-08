@@ -3883,7 +3883,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.8113064499999999,
   "inventoryMinutes": 0.03218783333333333,
   "taskBuild": {
     "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
@@ -4235,11 +4235,32 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.0620827932833335
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 15.480431753033331,
+            "costUsd": 0.8113064499999999,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3",
+            "costRangeUsd": {
+              "minimumUsd": 0.16226129,
+              "maximumUsd": 0.8113064499999999
+            }
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
         "registered": "f02a1612f97f7bca6739359f9b41e273022ea34d",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "e0efe9437565fda21f393300b73337af6da93f52",
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "HubWorkDialog",
