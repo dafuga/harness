@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-optimizer-next-factory-rung",
+	"uid": "u_rz7t475k3y",
+	"kind": "workflow",
+	"title": "nextFactoryRung",
+	"responsibility": "Picks the first cheaper ladder rung below a step's current model setting that its ledger has not tried; none when exhausted or off the ladder.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-optimizer/nextFactoryRung.ts"],
+		"symbols": ["nextFactoryRung"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "nextFactoryRung.current",
+				"type": "FactoryModelRung",
+				"required": true
+			},
+			{
+				"name": "nextFactoryRung.stepId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "nextFactoryRung.ledger",
+				"type": "FactoryOptimizationEntry[]",
+				"required": true
+			},
+			{
+				"name": "nextFactoryRung.rules",
+				"type": "FactoryOptimizerRules",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "nextFactoryRung",
+				"type": "FactoryModelRung | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "nextFactoryRung",
+				"inputs": [
+					{
+						"name": "nextFactoryRung.current",
+						"type": "FactoryModelRung",
+						"required": true
+					},
+					{
+						"name": "nextFactoryRung.stepId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "nextFactoryRung.ledger",
+						"type": "FactoryOptimizationEntry[]",
+						"required": true
+					},
+					{
+						"name": "nextFactoryRung.rules",
+						"type": "FactoryOptimizerRules",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nextFactoryRung",
+						"type": "FactoryModelRung | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimization-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-optimizer/nextFactoryRung.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-optimizer/nextFactoryRung.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

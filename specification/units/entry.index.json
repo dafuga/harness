@@ -200,7 +200,8 @@
 			"TrackerDispatchSchedulerService",
 			"TrackerSupervisorService",
 			"trackerStructuredAsk",
-			"hubSessionMessages"
+			"hubSessionMessages",
+			"OptimizeCommand"
 		]
 	},
 	"contract": {
@@ -325,6 +326,11 @@
 		},
 		{
 			"unit": "command.development-tooling-contracts",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-optimize",
 			"via": "reexport",
 			"origin": "derived"
 		},

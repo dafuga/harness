@@ -4,17 +4,12 @@
 	"uid": "u_i332jtxu7l",
 	"kind": "workflow",
 	"title": "FactoryRunLog",
-	"responsibility": "Appends one run summary per line to a factory's designs/factories/<Name>/optimize/runs.jsonl and reads them back oldest first; refuses unsafe factory names.",
+	"responsibility": "Opens a factory's designs/factories/<Name>/optimize/runs.jsonl run log, one run summary per line; refuses unsafe factory names.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/factory-runtime/src/workflows/factory-optimizer/FactoryRunLog.ts"],
-		"symbols": [
-			"FactoryRunLog",
-			"FactoryRunLog.constructor",
-			"FactoryRunLog.append",
-			"FactoryRunLog.read"
-		]
+		"symbols": ["FactoryRunLog", "FactoryRunLog.constructor"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -27,11 +22,6 @@
 			{
 				"name": "FactoryRunLog.constructor.factory",
 				"type": "string",
-				"required": true
-			},
-			{
-				"name": "FactoryRunLog.append.summary",
-				"type": "FactoryRunSummary",
 				"required": true
 			}
 		],
@@ -50,73 +40,10 @@
 				"name": "FactoryOptimizerError",
 				"type": "thrown",
 				"description": "The factory name is not letters, digits, '-' or '_' starting with a letter or digit."
-			},
-			{
-				"name": "File read error",
-				"type": "rejected",
-				"description": "runs.jsonl exists but cannot be read (any error except ENOENT)."
-			},
-			{
-				"name": "SyntaxError",
-				"type": "rejected",
-				"description": "A line of runs.jsonl is not valid JSON."
-			},
-			{
-				"name": "File write error",
-				"type": "rejected",
-				"description": "The optimize folder or runs.jsonl cannot be written."
 			}
 		],
 		"errorStatus": "declared",
-		"operations": [
-			{
-				"name": "FactoryRunLog.append",
-				"inputs": [
-					{
-						"name": "FactoryRunLog.append.summary",
-						"type": "FactoryRunSummary",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "FactoryRunLog.append",
-						"type": "Promise<void>"
-					}
-				],
-				"errors": [
-					{
-						"name": "File write error",
-						"type": "rejected",
-						"description": "The optimize folder or runs.jsonl cannot be written."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "FactoryRunLog.read",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "FactoryRunLog.read",
-						"type": "Promise<FactoryRunSummary[]>"
-					}
-				],
-				"errors": [
-					{
-						"name": "File read error",
-						"type": "rejected",
-						"description": "runs.jsonl exists but cannot be read (any error except ENOENT)."
-					},
-					{
-						"name": "SyntaxError",
-						"type": "rejected",
-						"description": "A line of runs.jsonl is not valid JSON."
-					}
-				],
-				"errorStatus": "declared"
-			}
-		],
+		"operations": [],
 		"initialization": [
 			{
 				"name": "FactoryRunLog.constructor",
@@ -151,7 +78,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimizer-error",
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-json-lines",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimize-path",
 			"via": "import",
 			"origin": "derived"
 		},

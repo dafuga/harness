@@ -8,6 +8,7 @@ import { ContainerBrowserCommand } from '../commands/execution-runtimes/Containe
 import { DesignCommand } from '../commands/planning-collaboration/DesignCommand';
 import { BuildCommand } from '../commands/development-tooling/BuildCommand';
 import { ContractsCommand } from '../commands/development-tooling/ContractsCommand';
+import { OptimizeCommand } from '../commands/development-tooling/OptimizeCommand';
 import { ProviderSignInCommand } from '../commands/agents-providers/ProviderSignInCommand';
 import { registerTaskCommand } from './program/TaskCommand';
 import { TrackerCommand } from '../commands/projects-sessions/TrackerCommand';
@@ -67,6 +68,7 @@ export function buildProgram(): Command {
 	registerLoopCommand(program);
 	registerUnitsCommand(program);
 	new ContractsCommand().register(program);
+	new OptimizeCommand().register(program);
 	registerImpactCommand(program);
 	registerKernelCommand(program);
 	registerScenariosCommand(program);

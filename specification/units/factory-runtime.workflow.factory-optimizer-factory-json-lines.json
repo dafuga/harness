@@ -1,0 +1,148 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-optimizer-factory-json-lines",
+	"uid": "u_r4kve6lmcl",
+	"kind": "workflow",
+	"title": "FactoryJsonLines",
+	"responsibility": "Appends records as JSON lines and reads them back oldest first; never rewrites earlier lines; an absent file has no records.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-optimizer/FactoryJsonLines.ts"],
+		"symbols": [
+			"FactoryJsonLines",
+			"FactoryJsonLines.constructor",
+			"FactoryJsonLines.append",
+			"FactoryJsonLines.read"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "FactoryJsonLines.constructor.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "FactoryJsonLines.append.record",
+				"type": "T",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "FactoryJsonLines.append",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "FactoryJsonLines.read",
+				"type": "Promise<T[]>"
+			}
+		],
+		"errors": [
+			{
+				"name": "File write error",
+				"type": "rejected",
+				"description": "The folder or file cannot be created or appended to."
+			},
+			{
+				"name": "File read error",
+				"type": "rejected",
+				"description": "The file exists but cannot be read (any error except ENOENT)."
+			},
+			{
+				"name": "SyntaxError",
+				"type": "rejected",
+				"description": "A line of the file is not valid JSON."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "FactoryJsonLines.append",
+				"inputs": [
+					{
+						"name": "FactoryJsonLines.append.record",
+						"type": "T",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryJsonLines.append",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [
+					{
+						"name": "File write error",
+						"type": "rejected",
+						"description": "The folder or file cannot be created or appended to."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "FactoryJsonLines.read",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "FactoryJsonLines.read",
+						"type": "Promise<T[]>"
+					}
+				],
+				"errors": [
+					{
+						"name": "File read error",
+						"type": "rejected",
+						"description": "The file exists but cannot be read (any error except ENOENT)."
+					},
+					{
+						"name": "SyntaxError",
+						"type": "rejected",
+						"description": "A line of the file is not valid JSON."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "FactoryJsonLines.constructor",
+				"inputs": [
+					{
+						"name": "FactoryJsonLines.constructor.path",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryJsonLines.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-optimizer/FactoryJsonLines.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-optimizer/FactoryJsonLines.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

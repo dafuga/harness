@@ -26,6 +26,22 @@
 			"systemFactoryClock",
 			"FactoryOptimizerError",
 			"FactoryRunLog",
+			"FactoryJsonLines",
+			"FactoryLessons",
+			"FactoryOptimizationLedger",
+			"classifyFactoryStep",
+			"factoryOptimizePath",
+			"factoryOptimizerRules",
+			"judgeFactoryOptimization",
+			"measureFactoryStep",
+			"nextFactoryRung",
+			"FactoryModelRung",
+			"FactoryOptimizationEntry",
+			"FactoryOptimizationVerdict",
+			"FactoryOptimizerRules",
+			"FactoryStepMetrics",
+			"FactoryStepOptimizeState",
+			"FactoryStepOptimizeStatus",
 			"summarizeFactoryRun",
 			"FactoryRunMode",
 			"FactoryRunSummary",
@@ -146,7 +162,42 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "factory-runtime.workflow.factory-optimizer-classify-factory-step",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-json-lines",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-lessons",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimization-ledger",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimization-types",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimize-path",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
 			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimizer-error",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimizer-rules",
 			"via": "reexport",
 			"origin": "derived"
 		},
@@ -157,6 +208,21 @@
 		},
 		{
 			"unit": "factory-runtime.workflow.factory-optimizer-factory-run-summary-types",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-judge-factory-optimization",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-measure-factory-step",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-next-factory-rung",
 			"via": "reexport",
 			"origin": "derived"
 		},
