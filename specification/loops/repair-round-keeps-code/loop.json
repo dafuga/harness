@@ -2,7 +2,7 @@
 	"name": "repair-round-keeps-code",
 	"goal": "A part's repair round starts from the files its failed round left, not from the scaffold (#1362)",
 	"createdAt": "2026-12-07T19:24:27.618Z",
-	"updatedAt": "2026-12-08T08:10:30.496Z",
+	"updatedAt": "2026-12-08T08:20:58.989Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -56,8 +56,8 @@
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
 			"status": "complete",
-			"completedAt": "2026-12-08T08:10:30.496Z",
-			"evidence": "Merged in PR #1375 as 4053040291 after the independent check on daniel-primary-mbp (tracker 9p90sb note of 7 Dec 19:59Z: red and green on base and PR, 23 focused test files 140 of 140, tsc, eslint, prettier, audit). Green record at 4d2e4b4e6b: bun x vitest run test/commands/build-command/build-task-retry.test.ts, 8 of 8 pass. No app screen changed; no new test run was made for this record. Siblings (new class retry-checkpoint-loss, scan at 512ffa5789, 48 of 246 candidates reviewed): 0 confirmed, 11 unconfirmed, 37 dismissed. Not checked in a real build: no build's repair round was compared with the files its failed round left."
+			"completedAt": "2026-12-08T08:20:58.989Z",
+			"evidence": "Merged in PR #1375 as 4053040291 after the independent check on daniel-primary-mbp (tracker 9p90sb note of 7 Dec 19:59Z: red and green on base and PR, 23 focused test files 140 of 140, tsc, eslint, prettier, audit). Green record at 4d2e4b4e6b: bun x vitest run test/commands/build-command/build-task-retry.test.ts, 8 of 8 pass. No app screen changed; no new test run was made for this record. Siblings (new class retry-checkpoint-loss, scan at 512ffa5789, 48 of 246 candidates reviewed): 0 confirmed, 11 unconfirmed, 37 dismissed. Seen in a real build (test build 6, 9khwzhp8h7, 8 Dec): SegmentedControl, Work item list and Work list toolbar each failed round 1 and passed round 2 from their own files; SegmentedControl had failed all 3 rounds in builds 3 and 4."
 		}
 	],
 	"evaluators": [
