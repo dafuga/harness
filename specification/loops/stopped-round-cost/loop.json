@@ -2,7 +2,7 @@
 	"name": "stopped-round-cost",
 	"goal": "Count the spend of a round the worker's CLI was stopped in, on its stage row, in the build total and before the budget check of the next round (#1403)",
 	"createdAt": "2026-12-08T02:25:53.393Z",
-	"updatedAt": "2026-12-08T02:56:06.913Z",
+	"updatedAt": "2026-12-08T08:30:11.942Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:24:47.715Z",
+			"evidence": "siblings-5e17de12-4616-4806-af39-9432f9885a81.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:30:11.942Z",
+			"evidence": "Merged in PR #1408 as 711d6c7f2d after the independent check on daniel-primary-mbp (tracker 9p90sb note of 8 Dec 04:30Z: red on base, 146 of 147 focused tests, the 1 failure the same on base, tsc, eslint, prettier, audit). Green record at a17aec2035: bun x vitest run test/commands/build-command/build-task-stages.test.ts, 10 of 10 pass. No app screen changed; no new test run was made for this record. Siblings (new class null-cost-undercount, scan at 512ffa5789, 48 of 224 candidates reviewed): 0 confirmed, 11 unconfirmed, 37 dismissed. Seen in real builds: test build 7 (k4fn2r) counted both stopped rounds of Work item list (USD 0.38 and 0.74, each with a price range); test build 8 (khz1ab) counted the page's stopped round 1 as USD 0.86."
 		}
 	],
 	"evaluators": [

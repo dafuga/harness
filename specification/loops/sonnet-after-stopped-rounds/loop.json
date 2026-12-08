@@ -2,7 +2,7 @@
 	"name": "sonnet-after-stopped-rounds",
 	"goal": "Round 3 of a part goes to the fallback coder after two default-coder rounds that failed on real rows or were stopped at the call limit with nothing judged (#1402)",
 	"createdAt": "2026-12-08T02:22:50.409Z",
-	"updatedAt": "2026-12-08T02:37:59.836Z",
+	"updatedAt": "2026-12-08T08:30:53.078Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:24:52.756Z",
+			"evidence": "siblings-5f8c7744-4b9c-416b-9af8-ca397229b873.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:30:53.078Z",
+			"evidence": "Merged in PR #1406 as 3b40e004a2 after the independent check on daniel-primary-mbp (tracker 9p90sb note of 8 Dec 04:30Z: red on base, green on the PR, 10 focused test files 98 of 98, tsc, eslint, prettier, audit). Green record at 4cf0f4fdd0: bun x vitest run test/commands/build-command/build-part-ladder-steps.test.ts, 31 of 31 pass. No app screen changed; no new test run was made for this record. Siblings (new class failure-threshold-undercount, scan at 512ffa5789, 48 of 2,382 candidates reviewed): 0 confirmed, 7 unconfirmed, 41 dismissed. Seen in a real build (test build 7, k4fn2r, 8 Dec): Sonnet 5.5 wrote Work item list's round 3 after Haiku was stopped at the call limit twice. The same build showed the gap for rounds stopped at the part limit, issue #1413, fixed by PR #1416 (93d7dbb0f7, loop part-limit-round-counts)."
 		}
 	],
 	"evaluators": [

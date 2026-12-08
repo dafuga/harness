@@ -2,7 +2,7 @@
 	"name": "sonnet-third-round",
 	"goal": "Round 3 of a part is written by claude-sonnet-5-5 after the default coder failed it twice on real tester rows (#1371)",
 	"createdAt": "2026-12-07T19:29:31.001Z",
-	"updatedAt": "2026-12-07T20:33:14.788Z",
+	"updatedAt": "2026-12-08T08:26:57.547Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:17:24.121Z",
+			"evidence": "siblings-a2064f29-5f57-4e0d-9a57-123588a2aaa3.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:26:57.547Z",
+			"evidence": "Merged in PR #1385 as 43f3f53a58 by the independent checker on daniel-primary-mbp (tracker 9p90sb note of 7 Dec 21:05Z, which names no check counts). Green record at 253e6f29a6: bun x vitest run test/commands/build-command/build-part-ladder-steps.test.ts test/commands/build-command/build-sheet.test.ts test/services/agents-providers/module-task-worker.test.ts, 34 of 34 pass. No app screen changed; no new test run was made for this record. Siblings (new class retry-model-escalation, scan at 512ffa5789, 48 of 2,015 candidates reviewed): 1 confirmed, 4 unconfirmed, 43 dismissed. The confirmed site, sibling-bug-sweep/siblingRepairProof.ts:91, starts one repair worker with the model its caller names and runs no retry rounds of its own: no defect. In real builds the Sonnet round was reached only after stopped rounds, which this fix did not count (issues #1402 and #1413, PRs #1406 and #1416): test build 7 (k4fn2r), Work item list round 3, written in 1.9 min, 33 rows pass; test build 8 (khz1ab), the page's round 3, written in 3.5 min, passed. A third round after two rounds failed on real rows was not seen in a real build."
 		}
 	],
 	"evaluators": [
