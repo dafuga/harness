@@ -17,7 +17,12 @@ export interface SheetPartName {
 	image?: string | null;
 	/** The model that wrote each round of the part, in order; a part no coder wrote has none. */
 	coders?: string;
+	/** Why the last worker round failed and how many rounds did, when every round of the part failed. */
+	failed?: string;
 }
+
+/** What a part's receipt rows tell the sheet of its rounds. */
+export type SheetRounds = Pick<SheetPartName, 'coders' | 'failed'>;
 
 /** What the sheet reads of one tester verdict file, whatever else the file holds. */
 export interface SheetVerdict {
@@ -49,7 +54,7 @@ export interface SheetFlag {
 export interface SheetBand {
 	name: string;
 	kind: string;
-	/** Absent when the tester left no verdict for the part. */
+	/** The tester's verdict; without one, fail when every worker round failed, else absent. */
 	verdict?: 'pass' | 'fail';
 	unjudged: boolean;
 	lines: string[];
