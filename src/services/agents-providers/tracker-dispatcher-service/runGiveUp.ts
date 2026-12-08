@@ -6,7 +6,25 @@ import type {
 	TrackerDispatchWrites,
 	TrackerRunReceipt
 } from '../TrackerDispatcherService.types';
+import { trackerResourceHoldPrefix } from '../../../utils/projects-sessions/trackerHostResourceHold';
 import { crashedRun } from '../../projects-sessions/tracker-native-runtime-service/trackerItemModelEvidence';
+
+export function declinedHostLaunch(reason?: string | null): boolean {
+	return Boolean(reason?.startsWith('Tracker host declined the reserved launch'));
+}
+
+/** A busy or short computer says nothing about the work, so it never uses up the retry budget. */
+export function hostResourceHold(reason?: string | null): boolean {
+	return Boolean(reason?.startsWith(trackerResourceHoldPrefix));
+}
+
+export function failedRunOutcome(failure: {
+	startup?: boolean;
+	outcome: NonNullable<TrackerRunReceipt['outcome']>;
+	reason: string;
+}): NonNullable<TrackerRunReceipt['outcome']> {
+	return failure.startup && declinedHostLaunch(failure.reason) ? 'rejected' : failure.outcome;
+}
 
 export function retryRung(
 	item: TrackerDispatchItem,
@@ -14,14 +32,38 @@ export function retryRung(
 	policy: TrackerDispatchPolicy,
 	startup = false
 ) {
+	return startup && hostResourceHold(run.failure_reason)
+		? currentPick(item, policy)
+		: budgetedRetryRung(item, run, policy, startup);
+}
+
+function budgetedRetryRung(
+	item: TrackerDispatchItem,
+	run: TrackerRunReceipt,
+	policy: TrackerDispatchPolicy,
+	startup: boolean
+) {
+	const declined = startup && declinedHostLaunch(run.failure_reason);
 	const geminiOverflow = !startup && !run.pinned && /^gemini-4-(?:hydrogen|neon)$/.test(run.model);
-	// Four efforts per model give ordinary Gemini work seven retries by default.
-	const limit = policy.maxRetries ?? (geminiOverflow ? 7 : 1);
+	const limit = retryLimit(policy, { geminiOverflow, declined });
 	if (run.attempt > limit || run.cli === 'none') return null;
-	if (!startup) return rungAfterFailure(item, run, policy);
+	if (!startup || declined) return rungAfterFailure(item, run, policy);
 	// A failed startup says nothing about the model, so it takes the current pick without climbing.
+	return currentPick(item, policy);
+}
+
+function currentPick(item: TrackerDispatchItem, policy: TrackerDispatchPolicy) {
 	const pick = policy.pickModel(item);
 	return 'error' in pick ? null : pick.rung;
+}
+
+function retryLimit(
+	policy: TrackerDispatchPolicy,
+	{ geminiOverflow, declined }: { geminiOverflow: boolean; declined: boolean }
+) {
+	if (policy.maxRetries !== undefined) return policy.maxRetries;
+	if (geminiOverflow) return 7;
+	return declined ? 2 : 1;
 }
 
 /**

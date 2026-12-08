@@ -38,6 +38,8 @@ function queue(admit: (id: string) => string | null, runner: Partial<TrackerDisp
 		runner: { start, observe: async () => undefined, ...runner }
 	});
 	return {
+		database,
+		store,
 		repo,
 		dispatcher,
 		scheduler,
@@ -79,20 +81,21 @@ test('a run the host cannot observe leaves the rest of the tick working', async 
 	expect(repo.readSnapshot(good).runs).toMatchObject([{ state: 'running' }]);
 });
 
-test('a launch that hangs the tick is tried after the others on the next tick', async () => {
+test('a launch that hangs times out at 40s per item and lets healthy launches proceed in the same tick', async () => {
 	let hang = true;
-	const { dispatcher, scheduler, start, log } = queue(() => null);
+	const { repo, dispatcher, scheduler, start, log } = queue(() => null);
 	const record = dispatcher.record.bind(dispatcher);
 	vi.spyOn(dispatcher, 'record').mockImplementation((...input) =>
 		hang && input[0] === bad ? new Promise(() => {}) : record(...input)
 	);
 	vi.useFakeTimers();
-	const hung = scheduler.tick(signal).catch((error: Error) => error.message);
-	await vi.advanceTimersByTimeAsync(120_000);
-	expect(await hung).toBe('dispatch tick timed out');
-	expect(log).toHaveBeenCalledWith(
-		`tracker: dispatch tick timed out while dispatching item ${bad}`
-	);
+	const tick = scheduler.tick(signal).catch((error: Error) => error);
+	await vi.advanceTimersByTimeAsync(40_000);
+	expect(await Promise.race([tick, Promise.resolve('tick pending')])).toBeUndefined();
+	expect(log).toHaveBeenCalledWith(expect.stringContaining(`dispatch of item ${bad} failed`));
+	expect(start.mock.calls.map(([reservation]) => reservation.run.item_id)).toEqual([bad, good]);
+	expect(repo.readSnapshot(good).runs).toMatchObject([{ state: 'running' }]);
+	expect(scheduler.runnerStatus().waiting[bad]).toMatch(/timed out/);
 	hang = false;
 	await scheduler.tick(signal);
 	expect(start.mock.calls.map(([reservation]) => reservation.run.item_id)).toEqual([bad, good]);

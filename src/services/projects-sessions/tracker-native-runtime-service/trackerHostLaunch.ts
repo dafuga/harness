@@ -28,6 +28,7 @@ import type {
 } from './trackerHostLaunch.types';
 import { clearTrackerQuotaHold, configuredTrackerProviderHold } from './trackerProviderHolds';
 import { trackerHostRunner } from './trackerHostRunner';
+import { guardStartResources } from './trackerStartResourceGuard';
 import { antigravityClaudePool, trackerAntigravityQuotaRefresh } from './trackerQuotaReading';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 
@@ -69,8 +70,7 @@ export function trackerHostLaunch(
 	});
 	return {
 		runner: trackerCapacityRunner(host, store, config, {
-			repositories,
-			hostResources,
+			...{ repositories, hostResources, routeFor },
 			now: effects.now
 		}),
 		sessions: host.sessions,
@@ -109,9 +109,11 @@ function trackerCapacityRunner(
 	{
 		repositories,
 		hostResources,
+		routeFor,
 		now = Date.now
 	}: {
 		repositories: ReadonlyMap<string, TrackerHostRepository>;
+		routeFor: TrackerHostRoute;
 		hostResources?: TrackerHostResources;
 		now?: () => number;
 	}
@@ -123,6 +125,13 @@ function trackerCapacityRunner(
 	});
 	return {
 		...host.runner,
+		start: guardStartResources(host.runner.start, {
+			store,
+			config,
+			routeFor,
+			hostResources,
+			now
+		}),
 		refresh: async (...tick: Parameters<typeof host.runner.refresh>) => {
 			await Promise.all([hostResources?.refresh?.(), refreshQuota(tick[0])]);
 			await host.runner.refresh(...tick);

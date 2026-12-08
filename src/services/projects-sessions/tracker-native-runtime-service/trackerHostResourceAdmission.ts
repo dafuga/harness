@@ -37,17 +37,26 @@ export function trackerHostResourceAdmission(
 			if (budgetedRuns(store, occupied()) >= budget)
 				return `${trackerResourceHoldPrefix}${budget}/${budget} non-Harbor sessions running`;
 		}
-		if (!resources) return null;
-		const hold = trackerHostResourceHold(resources, {
-			node: store.node,
-			paths: [homedir(), ...launchPaths(config, route)],
-			limits: config
-		});
-		if (hold) return hold;
-		return trackerHostRamSlots(store.node, resources) < 1
-			? `${trackerResourceHoldPrefix}RAM available above the ${trackerMacSessionMemoryReservePercent}% reserve is under 1 GiB`
-			: null;
+		return trackerHostPressureHold(store.node, config, { resources, route });
 	};
+}
+
+/** Disk, inode, load and RAM holds for a launch, without counting the session being started. */
+export function trackerHostPressureHold(
+	node: string,
+	config: TrackerHostLaunchConfig,
+	{ resources, route }: { resources?: TrackerHostResources; route: TrackerHostTarget }
+): string | null {
+	if (!resources) return null;
+	const hold = trackerHostResourceHold(resources, {
+		node,
+		paths: [homedir(), ...launchPaths(config, route)],
+		limits: config
+	});
+	if (hold) return hold;
+	return trackerHostRamSlots(node, resources) < 1
+		? `${trackerResourceHoldPrefix}RAM available above the ${trackerMacSessionMemoryReservePercent}% reserve is under 1 GiB`
+		: null;
 }
 
 export function trackerHostRamSlots(node: string, resources?: TrackerHostResources): number {

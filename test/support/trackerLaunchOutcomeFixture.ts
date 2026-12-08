@@ -84,8 +84,7 @@ export async function verifyHostLaunchOutcomes(
 			['next100003', 'waiting on Daniel (flagged)'],
 			['noroute123', 'no approved Tracker repository or platform for this node'],
 			['existing12', 'item already has an open session'],
-			['recurring1', 'recurring item'],
-			['plan123456', 'item is a plan; only tasks can launch']
+			['recurring1', 'recurring item']
 		]) {
 			if (id === 'next100002' || id === 'next100003')
 				await seedBlockedLaunch(runtime, database, id);
@@ -96,6 +95,12 @@ export async function verifyHostLaunchOutcomes(
 			expect.soft(outcome.cancel).toBe(`tracker unlaunch ${id}`);
 			expect.soft(outcome.error).toContain(reason);
 		}
+		runtime.store.appendLocal({ itemId: 'plan123456', fields: { auto: null } });
+		const plan = database.prepare("SELECT auto FROM items WHERE id = 'plan123456'");
+		const launch = await launchReply(runtime, 'plan123456', '');
+		expect.soft(launch.status).toBe(409);
+		expect.soft((await launch.json()).error).toContain('Change it to a task');
+		expect.soft(plan.get()).toEqual({ auto: null });
 	} finally {
 		database.prepare("DELETE FROM runs WHERE item_id = 'existing12'").run();
 		for (const itemId of ['noroute123', 'existing12', 'recurring1', 'plan123456']) {
@@ -130,16 +135,12 @@ function seedUnlaunchableItems(runtime: TrackerNativeRuntimeService, database: D
 		)
 		.run(runtime.now(), runtime.now());
 }
-function launchReply(runtime: TrackerNativeRuntimeService, id: string) {
-	return trackerNodeApi(
-		new Request(`http://tracker-fixture.invalid/items/${id}/launch?outcome=run`, {
-			method: 'POST',
-			body: '{}'
-		}),
-		runtime,
-		new TrackerSupervisorService(runtime),
-		'fixture'
-	);
+function launchReply(runtime: TrackerNativeRuntimeService, id: string, query = '?outcome=run') {
+	const req = new Request(`http://tracker-fixture.invalid/items/${id}/launch${query}`, {
+		method: 'POST',
+		body: '{}'
+	});
+	return trackerNodeApi(req, runtime, new TrackerSupervisorService(runtime), 'fixture');
 }
 export async function verifyIdleCapacityQueue(
 	runtime: TrackerNativeRuntimeService,
@@ -179,11 +180,11 @@ export async function verifyIdleCapacityQueue(
 	});
 	const at = Date.parse(queued.updated_at) + 30 * 60_000;
 	watchLaunchRequests(runtime.store, at);
-	expect(
+	const hasStuck = () =>
 		runtime
 			.watchdog!.alerts()
-			.some(({ kind, item_id }) => item_id === 'idle-task1' && kind === 'launch-queue-stuck')
-	).toBe(false);
+			.some(({ kind, item_id }) => item_id === 'idle-task1' && kind === 'launch-queue-stuck');
+	expect(hasStuck()).toBe(false);
 	watchLaunchRequests(runtime.store, at + 1);
 	expect(runtime.watchdog!.alerts()).toEqual(
 		expect.arrayContaining([

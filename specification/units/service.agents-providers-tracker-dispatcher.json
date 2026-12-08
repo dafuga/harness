@@ -117,6 +117,9 @@
 			"claimLaunch",
 			"prepareRetry",
 			"retireUnstartedRun",
+			"declinedHostLaunch",
+			"hostResourceHold",
+			"failedRunOutcome",
 			"retryRung",
 			"giveUp",
 			"continuesStartedRun",
@@ -661,6 +664,21 @@
 			{
 				"name": "retireUnstartedRun.clock",
 				"type": "{ policy: TrackerDispatchPolicy; now: number }",
+				"required": true
+			},
+			{
+				"name": "declinedHostLaunch.reason",
+				"type": "string | null",
+				"required": false
+			},
+			{
+				"name": "hostResourceHold.reason",
+				"type": "string | null",
+				"required": false
+			},
+			{
+				"name": "failedRunOutcome.failure",
+				"type": "{ startup?: boolean; outcome: NonNullable<TrackerRunReceipt['outcome']>; reason: string; }",
 				"required": true
 			},
 			{
@@ -2065,6 +2083,60 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "declinedHostLaunch",
+				"inputs": [
+					{
+						"name": "declinedHostLaunch.reason",
+						"type": "string | null",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "declinedHostLaunch",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hostResourceHold",
+				"inputs": [
+					{
+						"name": "hostResourceHold.reason",
+						"type": "string | null",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "hostResourceHold",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "failedRunOutcome",
+				"inputs": [
+					{
+						"name": "failedRunOutcome.failure",
+						"type": "{ startup?: boolean; outcome: NonNullable<TrackerRunReceipt['outcome']>; reason: string; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "failedRunOutcome",
+						"type": "NonNullable<TrackerRunReceipt['outcome']>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "retryRung",
 				"inputs": [
 					{
@@ -2847,6 +2919,11 @@
 	"dependencies": [
 		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-host-resource-hold",
 			"via": "import",
 			"origin": "derived"
 		},
