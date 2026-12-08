@@ -4245,6 +4245,17 @@
             "way": "write",
             "step": "haiku-write-2",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge c013eb4799e5784a37ed2f98437c206ce9795049b3b6f799c858563f8931b0cd: 5 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (Both pictures show the same segmented control with \"Soonest first\" selected in a white pill, \"By project\" beside it, and the outlined grey \"Show done\" button at right, with matching text, order, and layout; any remaining difference is font rendering or a few-pixel offset that a person would not notice at normal size.)",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-2",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
