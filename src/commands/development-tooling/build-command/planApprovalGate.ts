@@ -59,7 +59,7 @@ export async function checkPlanApproval(
 	const unread = decision ? undefined : unreadPlanHistory(record);
 	if (unread)
 		throw new ExpectedCliError(
-			`The approval history of ${review.item} could not be read (${unread}), so the plan of ${plan.name} was not checked. Run the command again.`
+			`The approval history of ${review.item} could not be read (${unread}), so the plan of ${plan.name} was not checked. Try again.`
 		);
 	if (!decision)
 		throw new ExpectedCliError(

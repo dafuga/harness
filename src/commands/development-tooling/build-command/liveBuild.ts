@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import { ExpectedCliError } from '../../../core/errors';
+import { ExpectedCliError, isExpectedCliError } from '../../../core/errors';
 import { refuseDesignRouteWhenApproved } from './approvedBuildDesign';
 import { routeBuildDesign } from './buildDesignRoute';
 import { buildInventory } from './buildInventory';
@@ -17,6 +17,24 @@ import {
 import type { BuildKind, BuildOptions } from './buildStages.types';
 import type { LiveReceipt } from './liveReceipt.types';
 
+/** The one command that goes on with a recorded build: a start on its item is refused. */
+const goOn = (item: string) => `go on with \`harness build continue ${item}\``;
+
+/**
+ * A start refused after its receipt is written leaves that receipt: the inventory, the selection
+ * and the tracker note are in it. The same start would then answer "already exists", so the
+ * refusal names the command that goes on with the recorded build.
+ */
+function refusedAfterReceipt(item: string) {
+	return (error: unknown): never => {
+		if (!isExpectedCliError(error)) throw error;
+		const recorded = `The build is recorded as ${buildBranch(item)}`;
+		throw new ExpectedCliError(
+			`${error.message} ${recorded}: ${goOn(item)}, not with the start command.`
+		);
+	};
+}
+
 export async function startLiveBuild(kind: BuildKind, name: string, options: BuildOptions) {
 	const start = performance.now();
 	const request = buildRequest(kind, name, options, options.from ?? '(pending)');
@@ -25,7 +43,9 @@ export async function startLiveBuild(kind: BuildKind, name: string, options: Bui
 	const item = await resolveBuildItem(kind, name, options.from);
 	const existing = await readLiveReceipt(item.id);
 	if (existing)
-		throw new ExpectedCliError(`Build ${item.id} already exists. Use status or continue.`);
+		throw new ExpectedCliError(
+			`Build ${item.id} already exists (${existing.receipt.status}): ${goOn(item.id)}, or read it with \`harness build status ${item.id}\`.`
+		);
 	const receipt: LiveReceipt = {
 		...request,
 		item: item.id,
@@ -41,7 +61,9 @@ export async function startLiveBuild(kind: BuildKind, name: string, options: Bui
 	if (taskBuild) receipt.taskBuild = taskBuild;
 	else await refuseDesignRouteWhenApproved(kind, name);
 	const commit = await writeLiveReceipt(receipt);
-	return publishingReceipt(item.id, () => recordInventory(receipt, commit, options));
+	return publishingReceipt(item.id, () =>
+		recordInventory(receipt, commit, options).catch(refusedAfterReceipt(item.id))
+	);
 }
 
 async function recordInventory(receipt: LiveReceipt, commit: string, options: BuildOptions = {}) {
