@@ -1,0 +1,65 @@
+{
+	"name": "write-step-names",
+	"goal": "Name a part's writing rounds for the round, not for a model, and keep reading receipts stored with haiku-write-N (#1443)",
+	"createdAt": "2026-12-08T12:53:49.746Z",
+	"updatedAt": "2026-12-08T13:08:41.080Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:01:19.793Z",
+			"evidence": "Issue #1443. A ladder rung's id names a model: buildSteps (buildPartSteps.ts) calls the writing rungs haiku-write-1..3, and the live port (partLadderPorts -> roundWork) gives a round to the fallback coder whatever the rung, so a round Sonnet 5.5 wrote is kept as step haiku-write-N. Seen read-only in the receipt of build mg5fvnyfev (build 9): Work list toolbar and Work item list hold a claude-sonnet-5-5 row on haiku-write-2, HubWorkDialog two on haiku-write-2 and haiku-write-3. Expected: the step names the round (write-1..3, wire-1..2), a receipt kept with haiku-* names still parses, its steps stay spent on continue and the next round takes the next new name."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:02:03.360Z",
+			"evidence": "test/commands/build-command/build-part-ladder-steps.test.ts and its siblings (build-part-ladder, build-task-ladder) asserted the model-named ids as wanted, and the Sonnet-round cases checked only the row's actor, never the step it is kept under; no case read a receipt through the schema with steps under another name. Changed: pillRounds (buildPartLadderFixture.ts) also returns each code row's step; the Sonnet round-3 case expects steps write-1,write-2,write-3,write-3 and no 'haiku' on Sonnet's rows; a keptAs case stores two spent rounds as haiku-write-N and as write-N, parses the receipt, expects stepsLeft 1 and the next round on write-3; every continued-receipt row of the rounds table expects the new round on write-2 or write-3; sibling expectations renamed."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:03:11.528Z",
+			"evidence": "93fc591136: bun x vitest run test/commands/build-command/build-part-ladder-steps.test.ts fails 33 of 39: expected 'haiku-write-3,haiku-write-3' not to contain 'haiku' (Sonnet rounds); expected [ 'haiku-write-3' ] to deeply equal [ 'write-3' ]; ZodError Invalid option for a stored write-N step; expected [ 'haiku-write-1' ] to deeply equal [ 'write-1' ]; expected 'haiku-write-2' / 'haiku-write-3' to match /^write-[23]$/ (29 continued receipts)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:07:17.518Z",
+			"evidence": "d338900dc2: buildSteps (buildPartSteps.ts) names the rungs wire-1..2 and write-1..3; BuildLadderStep holds those names and StoredLadderStep adds the haiku-* names of receipts kept before (buildPartLadder.types.ts, used by TaskBuildStage.step and BuildPart.step); the receipt schema (buildTaskSchema.ts) takes both; stepsSpent reads a stored haiku-* step as the same rung, so stepsLeft, turnsLeft and the ladder on continue count it spent. Wire rungs renamed too: the live port gives any round to the fallback coder whatever the rung. Guide rule in src/guides/development-tooling/build.ts says the same. Tests unchanged. Replayed read-only on the receipt of build mg5fvnyfev: it parses; Work list toolbar and Work item list have 1 step left, HubWorkDialog 0."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:08:41.080Z",
+			"evidence": "d338900dc2: bun x vitest run test/commands/build-command/build-part-ladder-steps.test.ts passes 39 of 39 (green record on the fix commit)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
