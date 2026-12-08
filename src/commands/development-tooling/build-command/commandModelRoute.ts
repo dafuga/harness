@@ -10,8 +10,9 @@ export const commandEffort = 'max' as const;
 export const commandModelSpec = `${commandModel}:${commandEffort}` as const;
 
 /**
- * Who writes the next round of a part once the default coder has failed it on real tester rows
- * in `afterRounds` rounds (#1371). The one place that names this model and its effort.
+ * Who writes the next round of a part once the default coder has failed it in `afterRounds`
+ * rounds: on real tester rows (#1371), or stopped at the call limit with nothing judged (#1402).
+ * The one place that names this model and its effort.
  */
 export const fallbackCoder = {
 	model: 'claude-sonnet-5-5',

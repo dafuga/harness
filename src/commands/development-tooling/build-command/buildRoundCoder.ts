@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { judgeFault } from './buildFailureSort';
+import { stoppedAtCallLimit } from './buildInfraRetry';
 import { rowTurns } from './buildPartSteps';
 import { stepTurns } from './buildRetry';
 import type { RoundCoder, Turns } from './buildRoundCoder.types';
@@ -22,29 +23,50 @@ const failedRows = (row?: TaskBuildStage) =>
 	failingRow.test(row.detail) &&
 	!judgeFault(row.detail);
 
-/**
- * Pure: the rounds of a part that failed on real rows. A round is a worker's row with the tester
- * rows up to the next worker's row; one that only waited, or was never judged, has none to count.
- */
-export function realRowRounds(stages: TaskBuildStage[]): number {
+/** A part's rounds: each worker's row with the tester rows up to the next worker's row. */
+function rounds(stages: TaskBuildStage[]) {
 	const starts = stages.flatMap((row, at) => (row.stage === 'code' ? [at] : []));
-	return starts.filter((at, index) => {
-		const judged = stages.slice(at, starts[index + 1]).filter((row) => row.stage === 'tester');
-		return failedRows(judged.at(-1));
-	}).length;
+	return starts.map((at, index) => ({
+		code: stages[at],
+		judged: stages.slice(at, starts[index + 1]).filter((row) => row.stage === 'tester')
+	}));
 }
 
 /**
+ * Pure: the rounds of a part that failed on real rows. One that only waited, or was never judged,
+ * has no tester row to count.
+ */
+export const realRowRounds = (stages: TaskBuildStage[]): number =>
+	rounds(stages).filter(({ judged }) => failedRows(judged.at(-1))).length;
+
+/**
+ * Pure: the rounds of a part whose worker was stopped at the wall limit of its CLI call with
+ * nothing judged (#1402): the row spent a turn of the part, its cause is the code's and its words
+ * are exactly that stop. Not so: a call that printed nothing (stopped sooner, in other words, and
+ * run again free), a wait at the gate, a provider or quota refusal, the part limit, or a round the
+ * tester judged, which its verdict decides.
+ */
+export const stoppedRounds = (stages: TaskBuildStage[]): number =>
+	rounds(stages).filter(
+		({ code, judged }) =>
+			!judged.length &&
+			code.result === 'fail' &&
+			code.cause === 'code' &&
+			rowTurns(code) > 0 &&
+			stoppedAtCallLimit(code.detail)
+	).length;
+
+/**
  * Pure: who writes the part's next round in place of the build's coder: the fallback coder, once
- * the default coder failed the part on real rows often enough. A coder the caller named, or any
- * other than the default, is never replaced.
+ * the default coder failed the part often enough, on real rows or stopped at the call limit. A
+ * coder the caller named, or any other than the default, is never replaced.
  */
 export function roundCoder(
 	build: Pick<TaskBuild, 'codeModel' | 'coderNamed'>,
-	part: Pick<BuildPart, 'stages'>
+	{ stages }: Pick<BuildPart, 'stages'>
 ): RoundCoder | undefined {
 	if (build.coderNamed || build.codeModel !== commandModel) return undefined;
-	if (realRowRounds(part.stages) < fallbackCoder.afterRounds) return undefined;
+	if (realRowRounds(stages) + stoppedRounds(stages) < fallbackCoder.afterRounds) return undefined;
 	return { model: fallbackCoder.model, intelligence: fallbackCoder.intelligence };
 }
 
