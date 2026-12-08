@@ -2,7 +2,7 @@
 	"name": "host-cut-own-rows",
 	"goal": "The part tester cuts this computer's design render at the rows and columns the part itself is painted in, without a row of the part around it (#1388)",
 	"createdAt": "2026-12-07T22:25:16.398Z",
-	"updatedAt": "2026-12-07T22:31:46.615Z",
+	"updatedAt": "2026-12-08T08:27:38.750Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:17:28.509Z",
+			"evidence": "siblings-400fe389-d026-498b-b286-7a631c715b7c.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:27:38.750Z",
+			"evidence": "Merged in PR #1392 as 7f6a241a50 after the independent check 9bp34f on daniel-primary-mbp (tracker 9p90sb note of 8 Dec 00:05Z). Green record at 4fb917ecaf: bun x vitest run test/commands/build-command/part-picture-align.test.ts test/commands/build-command/part-tester-picture-page.e2e.test.ts, 20 of 20 pass (10 and 10). No app screen changed; no new test run was made for this record. Siblings (new class fractional-bounds-border-bleed, scan at 512ffa5789, 48 of 541 candidates reviewed): 4 confirmed, 3 unconfirmed, 41 dismissed. The 4 confirmed sites round a measured box outwards: the plan's own measuring (layoutParts.ts:42), which this fix left so on purpose; the built part's picture clip (part-tester/partPage.ts:43) and a control's picture with room around it (part-tester/partInteractRun.ts:68), each of a part mounted alone on a backdrop; a preview test helper with an 8 px allowance (previewCaptureBounds.ts:59). No false row is known from them and none is changed here. Seen in real builds: test build 6 (9khwzhp8h7, 8 Dec), all 6 reused parts pass again; test builds 7 and 8 (k4fn2r, khz1ab), all 7 reused parts pass as they are with fresh eye answers."
 		}
 	],
 	"evaluators": [

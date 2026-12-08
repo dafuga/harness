@@ -1,0 +1,142 @@
+{
+	"schemaVersion": 1,
+	"revision": "512ffa578964d27171bb04866261ec54db6f5ab5",
+	"bugClass": {
+		"id": "fractional-bounds-border-bleed",
+		"title": "Outward pixel rounding includes neighboring border pixels",
+		"cause": "A measured element or crop has fractional coordinates, and its bounds are expanded to integer pixels with floor for the origin and ceil for the far edge. The added row or column can include pixels painted by a neighboring element, causing those pixels to be attributed to the measured element.",
+		"criteria": "Classify a site when source computes pixel bounds for a measured element or image crop by flooring minimum coordinates and ceiling maximum coordinates, and the expanded region can overlap an adjacent element's painted border or edge. Either axis can exhibit the cause independently. Include implementations that read pixels from the expanded region as belonging to the target; do not require image capture if the same outward-rounded bounds directly include neighboring pixels.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Math.floor(",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "Math.ceil(",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "devicePixelRatio",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "drawImage(",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "getImageData(",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "screenshot(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<canvas",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:window",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "floor",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "ceil",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "getImageData",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "drawImage",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "toDataURL",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "toBlob",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"bounds",
+			"border",
+			"canvas",
+			"crop",
+			"devicepixelratio",
+			"floor",
+			"ceil",
+			"fraction",
+			"pixel",
+			"rect",
+			"round",
+			"screenshot",
+			"width",
+			"height"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -1
+			}
+		]
+	}
+}

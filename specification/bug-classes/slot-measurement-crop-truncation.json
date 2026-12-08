@@ -1,0 +1,132 @@
+{
+	"schemaVersion": 1,
+	"revision": "512ffa578964d27171bb04866261ec54db6f5ab5",
+	"bugClass": {
+		"id": "slot-measurement-crop-truncation",
+		"title": "Unmeasured slotted content causes crop-sized truncation",
+		"cause": "When a layout or component has an open content slot, its measurement query can return no elements. Code then falls back to the stored crop dimensions and aligns the rendered design to the crop, so placeholder content limits the visible rows and an off-by-one crop origin can clip the component’s top border.",
+		"criteria": "Classify a site when either (1) measurement of a slot-bearing layout or component yields no elements and rendering falls back to stored crop dimensions or crop-aligned output, or (2) placeholder content in an open slot determines the measured row count and crop positioning, truncating the component or clipping its top edge. The failure may occur through either path independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "<slot",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "{@render",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:fragment",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "querySelectorAll",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "clientHeight",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "offsetHeight",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "slice(0,",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "cropHeight",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "cropTop",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "querySelectorAll",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "getClientRects",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "measure",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "slice",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"slot",
+			"crop",
+			"placeholder",
+			"measurement",
+			"layout",
+			"bounds",
+			"height",
+			"rows",
+			"border"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": 2
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 1
+			}
+		]
+	}
+}
