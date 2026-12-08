@@ -25,6 +25,7 @@ export interface LayoutAsk {
 	compare: boolean;
 	fix?: string;
 	existingHtml?: string;
+	reworkFeedback?: string;
 	model?: string;
 	sharedShell?: SharedHubShell;
 }

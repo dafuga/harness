@@ -103,6 +103,8 @@ export interface BoardSnapshot {
 	tileGaps?: TileGapSnapshot[];
 	narrowTiles?: NarrowTileSnapshot[];
 	bodyText: string;
+	fontFamily?: string;
+	listItemLabels?: string[];
 	isOverlay?: boolean;
 	codeInputs?: string[];
 }

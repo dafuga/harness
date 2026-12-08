@@ -63,7 +63,7 @@ function layoutStepPrompt(
 		: '';
 	if (ask.fix) return `${prompt}${shellNote}\n\n${ask.fix}`;
 	if (ask.existingHtml)
-		return `${prompt}${shellNote}\n\nExisting ${layout} artboard to rework:\n${ask.existingHtml}`;
+		return `${prompt}${shellNote}\n\nExisting ${layout} artboard to rework (KEEP all existing content, list items, labels, action buttons, and font-family; change ONLY what the review comments ask for):\n${ask.existingHtml}`;
 	return `${prompt}${shellNote}`;
 }
 

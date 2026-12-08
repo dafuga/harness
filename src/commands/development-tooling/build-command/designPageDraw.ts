@@ -59,9 +59,12 @@ async function resolveRework(
 	}
 	const review = await findReviewFeedback(call, { kind: 'design', name, itemId: options.from });
 	if (options.feedback !== undefined) {
+		const pinned = review?.canvas
+			? review
+			: await findPinnedDesignReview(call, name, options.from);
 		return {
-			...(review
-				? { item: review.item, canvas: review.canvas, previousCommit: review.previousCommit }
+			...(pinned
+				? { item: pinned.item, canvas: pinned.canvas, previousCommit: pinned.previousCommit }
 				: {}),
 			feedback: options.feedback
 		};
