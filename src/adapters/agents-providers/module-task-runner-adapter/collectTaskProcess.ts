@@ -27,8 +27,10 @@ export function collectTaskProcess(
 ): Promise<TaskProcessResult> {
 	const controller = processMonitor(child, input, meter, options.gate);
 	const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
+	const quiet = quietAtStop(input.signal);
 	lines.on('line', (line) => {
 		meter.event(line);
+		quiet.heard();
 		controller.heard();
 		if (input.provider === 'claude') controller.sample();
 	});
@@ -40,10 +42,27 @@ export function collectTaskProcess(
 		lines,
 		meter,
 		output,
+		quiet,
 		gate: options.gate,
 		closeGraceMs: options.closeGraceMs ?? defaultCloseGraceMs,
 		resultGraceMs: options.resultGraceMs ?? defaultResultGraceMs
 	});
+}
+
+/**
+ * How long the CLI had printed no line when its turn was stopped from outside: the time of its
+ * last line (of its start, before any) against the time of the stop. A reviewer cut mid-thought
+ * was printing until then; a stream that stood still had gone quiet long before (#1444).
+ */
+function quietAtStop(signal: AbortSignal) {
+	let [last, quietMs] = [performance.now(), undefined as number | undefined];
+	const stopped = () => void (quietMs = performance.now() - last);
+	signal.addEventListener('abort', stopped, { once: true });
+	return {
+		heard: () => void (last = performance.now()),
+		clear: () => signal.removeEventListener('abort', stopped),
+		ms: () => quietMs
+	};
 }
 
 function captureOutput(child: TaskChild) {
@@ -101,12 +120,14 @@ function settledResult(
 	code: number | null,
 	stop: TaskProcessResult['stop']
 ): TaskProcessResult {
+	const quietMs = stop === 'interrupted' ? context.quiet.ms() : undefined;
 	return {
 		code: code ?? 1,
 		stdout: context.output.text(),
 		observation: context.meter.summary(),
 		preRequestEstimateTokens: context.gate?.blockedEstimate,
-		stop
+		stop,
+		...(quietMs === undefined ? {} : { quietMs })
 	};
 }
 
@@ -127,6 +148,7 @@ function awaitSettlement(
 			clearTimeout(graceTimer);
 			clearTimeout(resultTimer);
 			input.signal.removeEventListener('abort', onAbort);
+			context.quiet.clear();
 			context.lines.close();
 			const stop = context.controller.close();
 			if (launchError) reject(launchError);

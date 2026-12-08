@@ -3,13 +3,19 @@ import { existsSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join, relative, resolve } from 'node:path';
+import { partCheckMs } from '../part-tester/partCheckTime';
+import { askedKind } from '../part-tester/partContainer';
 import type { PartReport } from '../part-tester/partTester.types';
 import type { JudgeAway, JudgeResult, PartFlags } from './judgeHost.types';
 import { quoted } from './judgeLinks';
 import { runOnJudgeHost } from './runOnJudgeHost';
 
-/** Inside the 300 s a part task's check has, with room to send the tree and fetch the result. */
-const checkMs = 270_000;
+/**
+ * Inside the time a part task's check has (300 s, and 600 s for the page, whose review may run
+ * longer), with 30 s of room to send the tree and fetch the result.
+ */
+const checkMs = (kind: unknown) =>
+	partCheckMs(askedKind(String(kind ?? 'component')).kind) - 30_000;
 
 /** Flags that name this computer's files or ran here already: the host gets its own. */
 const local = new Set(['test', 'out', 'libs', 'props']);
@@ -79,7 +85,8 @@ export async function handOverPart(
 	// A verdict left by an earlier round must not be read as this round's.
 	await rm(join(out, `${stem}.json`), { force: true });
 	const inputs = await partInputs(repo, out, flags);
-	const job = { inputs, command: partCommand(entry, flags, repo), timeoutMs: checkMs };
+	const timeoutMs = checkMs(flags.kind);
+	const job = { inputs, command: partCommand(entry, flags, repo), timeoutMs };
 	const result = await runOnJudgeHost(away, repo, job).finally(() =>
 		rm(inputs, { recursive: true, force: true })
 	);

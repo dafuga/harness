@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { checkEnvironment } from './buildCheckEnvironment';
 import type { ExistingVerdict } from './buildLayout.types';
 import { partJudgeArgv, partStem } from './buildTaskInput';
+import { partCheckMs } from './part-tester/partCheckTime';
 import { ownRowNotes } from './part-tester/partOwnRows';
 import { capturedWords, partReportSummary } from './part-tester/partReport';
 import type { PartReport } from './part-tester/partTester.types';
@@ -38,7 +39,8 @@ export async function judgeExistingFile(
 	const [program, ...argv] = partJudgeArgv(build, part, judge);
 	// A fail of visual rows goes to the eye reviewer, which signs in by the user name.
 	const given = checkEnvironment(env);
-	const ran = await run(program, argv, { cwd: root, env: given, timeout: 300_000 }).then(
+	const limits = { cwd: root, env: given, timeout: partCheckMs(part.kind) };
+	const ran = await run(program, argv, limits).then(
 		() => true,
 		() => false
 	);

@@ -9,7 +9,7 @@ import {
 	prepareAntigravityPrompt,
 	readAntigravityResult
 } from './antigravityDesignCall';
-import { pastCallLimit } from './callProgress';
+import { pastCallLimit, thoughtTokens } from './callProgress';
 import { modelOnlyReservation } from './sessionPolicy';
 import { taskProcess } from './taskProcess';
 import type { TaskRunInput } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
@@ -98,7 +98,7 @@ export async function structuredDesignCall(cwd: string, rawRequest: DesignCall) 
 		const reserve = { ...modelOnlyReservation, priority: request.priority };
 		const response = await taskProcess(spec.command, input, started, reserve);
 		if (response.stop === 'interrupted' && limit?.aborted)
-			throw new Error(pastCallLimit(spec, request.limitMs, response.stdout));
+			throw new Error(pastCallLimit(spec, request.limitMs, response));
 		if (response.stop) throw new Error(`${spec.label} session stopped (${response.stop}).`);
 		return spec.isAntigravity
 			? readAntigravityResult(response.stdout, spec.model, response.code, matchesModel)
@@ -146,7 +146,7 @@ function readClaudeResult(stdout: string, model: string, code: number) {
 		costUsd: result.total_cost_usd,
 		data: result.structured_output,
 		sessionId: result.session_id ?? init?.session_id,
-		usage: result.usage
+		...{ usage: result.usage, thoughtTokens: thoughtTokens(stdout) }
 	};
 }
 

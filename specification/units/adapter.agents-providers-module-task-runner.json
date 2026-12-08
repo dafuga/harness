@@ -69,6 +69,7 @@
 			"antigravityCommand",
 			"knownDesignFailureReason",
 			"readAntigravityResult",
+			"thoughtTokens",
 			"callProgress",
 			"pastCallLimit",
 			"systemAccountName",
@@ -233,9 +234,19 @@
 				"required": true
 			},
 			{
+				"name": "thoughtTokens.stdout",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "callProgress.stdout",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "callProgress.quietMs",
+				"type": "number",
+				"required": false
 			},
 			{
 				"name": "pastCallLimit.call",
@@ -248,8 +259,8 @@
 				"required": true
 			},
 			{
-				"name": "pastCallLimit.stdout",
-				"type": "string",
+				"name": "pastCallLimit.stopped",
+				"type": "{ stdout: string; quietMs?: number }",
 				"required": true
 			},
 			{
@@ -1096,12 +1107,35 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "thoughtTokens",
+				"inputs": [
+					{
+						"name": "thoughtTokens.stdout",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "thoughtTokens",
+						"type": "number | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "callProgress",
 				"inputs": [
 					{
 						"name": "callProgress.stdout",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "callProgress.quietMs",
+						"type": "number",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -1127,8 +1161,8 @@
 						"required": true
 					},
 					{
-						"name": "pastCallLimit.stdout",
-						"type": "string",
+						"name": "pastCallLimit.stopped",
+						"type": "{ stdout: string; quietMs?: number }",
 						"required": true
 					}
 				],

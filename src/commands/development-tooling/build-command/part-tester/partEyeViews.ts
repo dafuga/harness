@@ -39,10 +39,19 @@ const realRows = ({ view, answer }: EyeViewAnswer) =>
 const said = ({ view, answer }: EyeViewAnswer) =>
 	`${view.phone ? 'At phone size: ' : ''}${answer.reason}`;
 
+/** Pure: one figure of the answers added up, to a tenth for seconds; nothing when none gave it. */
+function summed(answers: EyeViewAnswer[], figure: 'costUsd' | 'seconds' | 'thoughtTokens') {
+	const given = answers.flatMap(({ by }) => (by[figure] === undefined ? [] : [by[figure]]));
+	const sum = given.reduce((total, one) => total + one, 0);
+	if (!given.length) return undefined;
+	return figure === 'seconds' ? Math.round(sum * 10) / 10 : sum;
+}
+
 /**
  * Pure: the answers on each pair as one answer on the report's rows. It is real when either is,
  * on the rows each holds real, with the reasons that say so; the reasons of both when both are
- * too strict. Who decided is the first reviewer, with the phone answer's key and both costs.
+ * too strict. Who decided is the first reviewer, with the phone answer's key and both costs,
+ * and what both took.
  */
 export function joinedAnswer(
 	failures: RowFailure[],
@@ -55,10 +64,13 @@ export function joinedAnswer(
 	const told = answers.filter(({ answer }) => answer.verdict === verdict);
 	const reason = told.map(said).join(' ');
 	const phone = answers.find(({ view }) => view.phone)?.by.key;
-	const costs = answers.flatMap(({ by }) => (by.costUsd === undefined ? [] : [by.costUsd]));
 	const cached = answers.every(({ by }) => by.cached);
 	const by: EyeBy = { ...first.by, ...(phone ? { phone } : {}) };
-	if (costs.length) by.costUsd = costs.reduce((sum, cost) => sum + cost, 0);
+	for (const figure of ['costUsd', 'seconds', 'thoughtTokens'] as const) {
+		const total = summed(answers, figure);
+		if (total === undefined) delete by[figure];
+		else by[figure] = total;
+	}
 	if (!cached) delete by.cached;
 	return { answer: { verdict, reason, real: real.sort((a, b) => a - b) }, by };
 }

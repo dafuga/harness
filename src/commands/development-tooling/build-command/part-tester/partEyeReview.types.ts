@@ -29,8 +29,16 @@ export interface EyeAnswer {
 	real: number[];
 }
 
-/** What a reviewer gives back: its answer as it came, unread, and what the call cost. */
-export interface EyeReply {
+/** What a paid review took besides its cost, when its reviewer says: kept with the answer. */
+export interface EyeTook {
+	/** The seconds it ran once this computer had started its call, to a tenth. */
+	seconds?: number;
+	/** The tokens it thought, by its CLI's own estimate. */
+	thoughtTokens?: number;
+}
+
+/** What a reviewer gives back: its answer as it came, unread, and what the call cost and took. */
+export interface EyeReply extends EyeTook {
 	data: unknown;
 	costUsd?: number;
 }
@@ -50,8 +58,8 @@ export interface EyeReviewer extends EyeModel {
 	review(pair: EyePair): Promise<EyeReply>;
 }
 
-/** Who settled an answer, as the report keeps it beside the verdict. */
-export interface EyeBy extends EyeModel {
+/** Who settled an answer, as the report keeps it beside the verdict, and what a paid one took. */
+export interface EyeBy extends EyeModel, EyeTook {
 	mock?: boolean;
 	/** The answer was kept from an earlier review of the same pictures, rows and model. */
 	cached?: boolean;
@@ -119,6 +127,9 @@ export interface EyeLimits {
 	/** How long its call may wait for this computer to start it. */
 	waitMs?: number;
 }
+
+/** The time of one review: its run once started, and its wait to be started. */
+export type EyeReviewTime = Required<Pick<EyeLimits, 'timeoutMs' | 'waitMs'>>;
 
 /** The flags of the part task check that choose the reviewer. */
 export interface EyeFlags {
