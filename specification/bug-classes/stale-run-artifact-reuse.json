@@ -1,0 +1,185 @@
+{
+	"schemaVersion": 1,
+	"revision": "512ffa578964d27171bb04866261ec54db6f5ab5",
+	"bugClass": {
+		"id": "stale-run-artifact-reuse",
+		"title": "Stale artifacts reused across runs",
+		"cause": "A run-scoped artifact is stored or selected using a broader or incorrect scope, and later processing accepts an existing file as the current run’s result without verifying its provenance or freshness. A prior run’s failure can therefore steer a new run.",
+		"criteria": "Classify when an artifact path or lookup key is scoped to a plan, workspace, or other parent context rather than the individual build/run, and a consuming step promotes or acts on the artifact without checking that the current run produced it. Also classify when a run-specific artifact is reused solely because a file exists, without validating run identity or freshness. Either failure mode is sufficient.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Promise.all(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "readFile(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "writeFile(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "copyFile(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "rename(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "existsSync(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "access(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "lastModified",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "runId",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "buildId",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "planId",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "readFile",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "writeFile",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "copyFile",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "existsSync",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "access",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "mkdir",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "join",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "resolve",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "stat",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "filter",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "find",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "Promise",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "Date",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"runid",
+			"buildid",
+			"planid",
+			"verdict",
+			"artifact",
+			"output",
+			"round",
+			"report"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "src/services/",
+				"weight": 2
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 1
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -1
+			}
+		]
+	}
+}

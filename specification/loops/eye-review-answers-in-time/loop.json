@@ -2,7 +2,7 @@
 	"name": "eye-review-answers-in-time",
 	"goal": "An eye review stopped at its time limit says how far the reviewer got, so a long thought and a stalled call are told apart (#1363)",
 	"createdAt": "2026-12-07T19:33:21.014Z",
-	"updatedAt": "2026-12-07T19:45:55.979Z",
+	"updatedAt": "2026-12-08T08:19:37.042Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:14:11.596Z",
+			"evidence": "siblings-e637715e-a2fb-4bcb-92da-b09c27c022f0.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:19:37.042Z",
+			"evidence": "Merged in PR #1376 as a58af98ecf after the independent check on daniel-primary-mbp (tracker 9p90sb note of 7 Dec 20:01Z: red and green on base and PR, 21 focused test files 150 of 150, tsc, eslint, prettier, audit). Green record at 7e1ff5f907: bun x vitest run test/commands/build-command/design-structured-budget-error.test.ts test/commands/build-command/part-eye-why.test.ts, 19 of 19 pass. No app screen changed; no new test run was made for this record. Siblings (new class timeout-stream-loss, scan at 512ffa5789, 48 of 1,487 candidates reviewed): 6 confirmed, 7 unconfirmed, 35 dismissed. The 6 confirmed sites end a child process at a time limit and drop the output it had collected (ProcessRuntimeAdapter.ts:73, scripted-deploy/runProcess.ts:20, desktop deploymentCommand.ts:27, KernelBenchmarkService.ts:189, desktop startBundledTracker.ts:18, scripts/hub-home-monitor.ts:78): none is a model call of the build and none is fixed here. This fix only adds the measurement; the cause of #1363 is fixed by PR #1405 (0c27571cd3, loop relay-keeps-streaming). Seen in a real build (test build 6, 9khwzhp8h7, 8 Dec): a stopped review's note said how far the reviewer had got ('about 650 tokens in')."
 		}
 	],
 	"evaluators": [
