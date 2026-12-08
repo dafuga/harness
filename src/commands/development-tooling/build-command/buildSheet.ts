@@ -1,6 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
+import { stoppedAtCallLimit } from './buildInfraRetry';
+import { keptVerdictFacts, lastVerdictName, roundBefore } from './buildLastVerdict';
 import { sheetHtml, sheetVerdict, sheetWidth } from './buildSheetHtml';
 import { pageBands } from './buildSheetPage';
 import { roundCoders } from './buildRoundCoder';
@@ -65,42 +67,91 @@ async function builtPicture(tested: string, stem: string, report: SheetVerdict) 
 	return undefined;
 }
 
-/** A worker's failure in plain words: the stopped call is named by its limit, not by its program. */
-function plainReason(detail: string) {
-	const said = detail.replace(/^worker failed:\s*/i, '').replace(/\.$/, '');
-	if (/^Task CLI timed out$/i.test(said)) return 'stopped at the call limit';
-	return said.replace(/^Task CLI timed out: it /i, '');
+/** The words a round stopped at the part limit is failed with (partLimit in buildTaskPorts). */
+const partLimit = /stopped at the \d+ min part limit/;
+
+/** Pure: how the failed rounds ended, a count each: at the part limit, the call limit or otherwise. */
+function roundWords(rounds: TaskBuildStage[]) {
+	const late = rounds.filter((row) => partLimit.test(row.detail));
+	const calls = rounds.filter((row) => stoppedAtCallLimit(row.detail));
+	const rest = rounds.filter((row) => !late.includes(row) && !calls.includes(row));
+	// The last other failure in plain words, without the program's name.
+	const said = (rest.at(-1)?.detail ?? '').replace(/^worker failed:\s*/i, '').replace(/\.$/, '');
+	const why = said.replace(/^Task CLI timed out: it /i, '').slice(0, 90);
+	const kinds = [
+		`${late.length} stopped at the part limit`,
+		`${calls.length} stopped at the call limit`,
+		`${rest.length} failed otherwise (${why})`
+	].filter((words) => !words.startsWith('0 '));
+	const count = `${rounds.length} round${rounds.length === 1 ? '' : 's'}`;
+	return kinds.length > 1
+		? `${count}: ${kinds.join(', ')}`
+		: `${count} ${kinds[0].replace(/^\d+ /, '')}`;
+}
+
+/**
+ * Pure: the last round the tester judged, in words, and its number when the build kept its failed
+ * verdict: forgetVerdict keeps one only before a later round of a build whose rows carry steps.
+ */
+function judgedRound(stages: TaskBuildStage[]) {
+	const at = stages.map((row) => row.stage).lastIndexOf('tester');
+	if (at < 0) return { said: 'never judged' };
+	const before = stages.slice(0, at).filter((row) => row.stage === 'code');
+	const said = before.length ? `round ${before.length} judged` : 'judged before round 1';
+	const failed = stages[at].result === 'fail' && /^judge /.test(stages[at].detail);
+	const again = stages.slice(at).some((row) => row.stage === 'code');
+	return failed && again && roundBefore({ stages: before })
+		? { said, kept: before.length }
+		: { said };
 }
 
 /**
  * Pure: what a part's receipt rows tell the sheet: who wrote its rounds and, when every worker
- * round failed, why the last one did and how many there were. A part with no worker round, or
- * with one that passed, has no failure: the tester's verdict alone marks it.
+ * round failed, how many there were, how each ended and which the tester judged. A part with no
+ * worker round, or with one that passed, has no failure: the tester's verdict alone marks it.
  */
 export function sheetRounds(stages: TaskBuildStage[]): SheetRounds {
 	const coders = roundCoders(stages);
 	const rounds = stages.filter((row) => row.stage === 'code');
 	const wrote = coders ? { coders } : {};
 	if (!rounds.length || rounds.some((row) => row.result !== 'fail')) return wrote;
-	const judged = stages.some((row) => row.stage === 'tester') ? '' : '; never judged';
-	const count = `${rounds.length} round${rounds.length === 1 ? '' : 's'}`;
-	return { ...wrote, failed: `${plainReason(rounds.at(-1)!.detail)}, ${count}${judged}` };
+	const { said, ...kept } = judgedRound(stages);
+	return { ...wrote, failed: `${roundWords(rounds)}; ${said}`, ...kept };
+}
+
+/**
+ * What a part without a tester verdict shows of its failed rounds: their line and, when this
+ * build kept the failed verdict of its last judged round, that round's failing rows and the
+ * picture it names. The tester folder is named by the plan run: a kept verdict found there
+ * without receipt rows that say this build kept one is an earlier build's and is not read.
+ */
+async function failedRounds(tested: string, stem: string, failed?: string, kept?: number) {
+	if (!failed) return { lines: [] };
+	const file = join(tested, lastVerdictName(stem));
+	const text = kept ? await readFile(file, 'utf8').catch(() => undefined) : undefined;
+	if (text === undefined) return { lines: [failed] };
+	const { failed: count, rows, picture } = keptVerdictFacts(text);
+	const built = picture ? await sheetPicture(join(tested, basename(picture))) : undefined;
+	const rowed = count ? `: ${count} failing row${count === 1 ? '' : 's'}` : '';
+	return { lines: [failed + rowed, ...rows], built, kept };
 }
 
 async function band(source: SheetSource, part: SheetPartName): Promise<SheetBand> {
 	const report = await verdict(source.tested, part.stem);
 	const design = part.image ? await sheetPicture(join(source.plan, part.image)) : undefined;
 	// A picture without a verdict is an earlier round's: it is not this build's part.
-	const built = report && (await builtPicture(source.tested, part.stem, report));
+	const shot = report && (await builtPicture(source.tested, part.stem, report));
 	const { kind, verdict: said, unjudged, lines, flags } = report ?? sheetVerdict(undefined);
 	// No tester verdict and every worker round failed: the part failed, for the reason of its rounds.
-	const stopped = said || !part.failed ? undefined : part.failed;
+	// A report is newer than a kept verdict: only a part without one shows what the build kept.
+	const [failed, last] = [said ? undefined : part.failed, report ? undefined : part.kept];
+	const stopped = await failedRounds(source.tested, part.stem, failed, last);
+	const verdictOf = stopped.lines.length ? 'fail' : said;
+	const marks = { verdict: verdictOf, design, built: shot ?? stopped.built, flags };
 	const shown = Object.fromEntries(
-		Object.entries({ verdict: stopped ? 'fail' : said, design, built, flags }).filter(
-			([, value]) => value
-		)
+		Object.entries({ ...marks, kept: stopped.kept }).filter(([, value]) => value)
 	);
-	const reasons = stopped ? [stopped, ...lines] : lines;
+	const reasons = [...stopped.lines, ...lines];
 	return { name: part.name, kind: kind ?? part.kind, unjudged, lines: reasons, ...shown };
 }
 

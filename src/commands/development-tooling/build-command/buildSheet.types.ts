@@ -17,12 +17,14 @@ export interface SheetPartName {
 	image?: string | null;
 	/** The model that wrote each round of the part, in order; a part no coder wrote has none. */
 	coders?: string;
-	/** Why the last worker round failed and how many rounds did, when every round of the part failed. */
+	/** When every worker round of the part failed: how many, how each ended and which was judged. */
 	failed?: string;
+	/** The judged round whose failed verdict this build kept for a later round, by its number. */
+	kept?: number;
 }
 
 /** What a part's receipt rows tell the sheet of its rounds. */
-export type SheetRounds = Pick<SheetPartName, 'coders' | 'failed'>;
+export type SheetRounds = Pick<SheetPartName, 'coders' | 'failed' | 'kept'>;
 
 /** What the sheet reads of one tester verdict file, whatever else the file holds. */
 export interface SheetVerdict {
@@ -64,6 +66,8 @@ export interface SheetBand {
 	flags?: SheetFlag[];
 	/** The model that wrote each round of the part, in order. */
 	coders?: string;
+	/** The judged round the lines and the built picture are of, when later rounds left no verdict. */
+	kept?: number;
 }
 
 /** Where a sheet is read from: the plan run folder, the tester's output folder and the parts. */

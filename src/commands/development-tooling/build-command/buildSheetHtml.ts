@@ -132,10 +132,10 @@ function sizes(band: SheetBand, scale: number) {
 	return `design ${size(band.design)} · built ${size(band.built)}${shown}`;
 }
 
-function failures(lines: string[]) {
+function failures(lines: string[], most = shownLines) {
 	if (!lines.length) return '';
-	const more = lines.length > shownLines ? [`and ${lines.length - shownLines} more`] : [];
-	const shown = [...lines.slice(0, shownLines).map(clip), ...more];
+	const more = lines.length > most ? [`and ${lines.length - most} more`] : [];
+	const shown = [...lines.slice(0, most).map(clip), ...more];
 	return `<ul class="lines">${shown.map((line) => `<li>${escape(line)}</li>`).join('')}</ul>`;
 }
 
@@ -144,9 +144,12 @@ function bandHtml(band: SheetBand) {
 	const wrote = band.coders ? `<span class="sizes">written by ${escape(band.coders)}</span>` : '';
 	const head = `<h2>${escape(band.name)}</h2><span class="kind">${escape(band.kind)}</span>${chips(band)}<span class="sizes">${sizes(band, scale)}</span>${wrote}`;
 	const marks = flagOutlines(band.flags ?? [], scale);
-	const pair = figure('design', band.design, scale) + figure('built', band.built, scale, marks);
+	// A kept verdict's picture says its round; the line of the rounds takes no failing row's place.
+	const built = band.kept ? `built in round ${band.kept}, the last judged round` : 'built';
+	const pair = figure('design', band.design, scale) + figure(built, band.built, scale, marks);
 	const flagged = failures([flagWords(band.flags ?? [])].filter(Boolean));
-	return `<section class="band"><header>${head}</header>${failures(band.lines)}${flagged}<div class="pair">${pair}</div></section>`;
+	const lines = failures(band.lines, shownLines + (band.kept ? 1 : 0));
+	return `<section class="band"><header>${head}</header>${lines}${flagged}<div class="pair">${pair}</div></section>`;
 }
 
 function summary(bands: SheetBand[]) {
