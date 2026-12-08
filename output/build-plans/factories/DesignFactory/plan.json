@@ -1,0 +1,1257 @@
+{
+	"mode": "LIVE",
+	"name": "DesignFactory",
+	"model": "claude-sonnet-5-5",
+	"effort": "high",
+	"designPath": "designs/factories/DesignFactory/factory.json",
+	"costUsd": 0.177762,
+	"parts": [
+		{
+			"name": "AskReview",
+			"stepId": "ask-review",
+			"unitId": "adapter.designfactory-ask-review",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Ask for review on the tracker item with the commit. Mock mode uses a fake tracker.",
+				"inputs": [
+					"commit",
+					"trackerItem"
+				],
+				"outputs": [
+					"review-request"
+				],
+				"errors": [
+					"E_NO_TRACKER_ITEM",
+					"E_PAID_CALL_IN_MOCK",
+					"E_REVIEW_REQUEST_FAILED"
+				]
+			},
+			"dependsOn": [
+				"commit-design"
+			],
+			"designRowsCovered": [
+				"step:ask-review",
+				"permission:tracker:comment",
+				"failure:tracker:comment",
+				"flow:design",
+				"flow:mock"
+			],
+			"judgeRows": [
+				{
+					"id": "ask-review:call",
+					"lane": "call",
+					"description": "Verify ask-review returns the declared output review-request when given a valid commit and trackerItem.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"commit",
+						"trackerItem"
+					],
+					"expectedOutputFields": [
+						"review-request"
+					]
+				},
+				{
+					"id": "ask-review:mock-fake-tracker",
+					"lane": "call",
+					"description": "Verify mock mode posts the review request to the local fake tracker and still returns review-request, without any paid call.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"commit",
+						"trackerItem"
+					],
+					"expectedOutputFields": [
+						"review-request"
+					]
+				},
+				{
+					"id": "ask-review:mock-refuses-paid",
+					"lane": "call",
+					"description": "Verify mock mode refuses a real paid tracker call (tracker:comment against a real tracker) and reports E_PAID_CALL_IN_MOCK.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"commit",
+						"trackerItem"
+					]
+				},
+				{
+					"id": "ask-review:missing-tracker-item",
+					"lane": "failure",
+					"description": "Verify ask-review fails with E_NO_TRACKER_ITEM when trackerItem is missing or unresolvable, and stops per failurePolicy (stop).",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"commit"
+					]
+				},
+				{
+					"id": "ask-review:failure",
+					"lane": "failure",
+					"description": "Verify ask-review honors failurePolicy (stop) when the tracker comment fails after retries (maxAttempts 3), reporting E_REVIEW_REQUEST_FAILED and producing no review-request.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"commit",
+						"trackerItem"
+					]
+				},
+				{
+					"id": "ask-review:resume-replay",
+					"lane": "flow-replay",
+					"description": "Verify the receipt records the hash of commit and trackerItem so a resumed run with identical inputs reuses the recorded review-request rather than commenting again.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"commit",
+						"trackerItem"
+					],
+					"expectedOutputFields": [
+						"review-request"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "CommitDesign",
+			"stepId": "commit-design",
+			"unitId": "adapter.designfactory-commit-design",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Commit only factory.json and sheet.png. Refuse if anything else is staged.",
+				"inputs": [
+					"factory.json",
+					"sheet.png"
+				],
+				"outputs": [
+					"commit"
+				],
+				"errors": [
+					"E_UNRELATED_STAGED",
+					"E_COMMIT_FAILED"
+				]
+			},
+			"dependsOn": [
+				"draw-sheet"
+			],
+			"designRowsCovered": [
+				"step:commit-design",
+				"permission:git:read",
+				"failure:git:read",
+				"permission:git:commit",
+				"failure:git:commit",
+				"flow:design",
+				"flow:mock"
+			],
+			"judgeRows": [
+				{
+					"id": "commit-design:call",
+					"lane": "call",
+					"description": "Verify commit-design returns the declared output commit when only factory.json and sheet.png are staged.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"sheet.png"
+					],
+					"expectedOutputFields": [
+						"commit"
+					]
+				},
+				{
+					"id": "commit-design:refused-unrelated-staged",
+					"lane": "call",
+					"description": "Verify commit-design refuses with E_UNRELATED_STAGED and creates no commit when a file other than factory.json or sheet.png is staged alongside them.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"sheet.png"
+					]
+				},
+				{
+					"id": "commit-design:cli",
+					"lane": "cli",
+					"description": "Verify the commit-design CLI path commits factory.json and sheet.png and reports the commit output.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"sheet.png"
+					],
+					"expectedOutputFields": [
+						"commit"
+					]
+				},
+				{
+					"id": "commit-design:failure",
+					"lane": "failure",
+					"description": "Verify commit-design honors failurePolicy (stop) and surfaces E_COMMIT_FAILED with no commit output when the git commit fails.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"sheet.png"
+					]
+				},
+				{
+					"id": "commit-design:flow-replay",
+					"lane": "flow-replay",
+					"description": "Verify a resumed commit-design run with the same factory.json and sheet.png (same inputs hash) reuses the recorded receipt and yields the same commit output.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"sheet.png"
+					],
+					"expectedOutputFields": [
+						"commit"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "DrawFactory",
+			"stepId": "draw-factory",
+			"unitId": "service.designfactory-draw-factory",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Sonnet draws factory.json from the checked brief, following factory.json v1.",
+				"inputs": [
+					"checked-brief",
+					"factory-spec-schema"
+				],
+				"outputs": [
+					"factory.json"
+				],
+				"errors": [
+					"E_MODEL_FAILED",
+					"E_MODEL_TIMEOUT",
+					"E_BUDGET_CAP",
+					"E_PAID_CALL_IN_MOCK",
+					"E_OUTPUT_NOT_JSON_OBJECT",
+					"E_DESIGN_DIR_WRITE_FAILED"
+				]
+			},
+			"dependsOn": [
+				"read-brief"
+			],
+			"designRowsCovered": [
+				"step:draw-factory",
+				"permission:model-call:sonnet",
+				"failure:model-call:sonnet",
+				"permission:fs:write-design-dir",
+				"failure:fs:write-design-dir",
+				"flow:design",
+				"flow:mock"
+			],
+			"judgeRows": [
+				{
+					"id": "draw-factory:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model returns a JSON object for the checked brief and factory.json v1 schema; verifies no tools are used, both inputs are consumed, and factory.json is produced.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"checked-brief",
+						"factory-spec-schema"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"factory.json"
+					]
+				},
+				{
+					"id": "draw-factory:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model attempts a tool call or an action outside the allowed model-call and design-dir write; verifies the guard refuses it (tools is empty) and no factory.json is written.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"checked-brief",
+						"factory-spec-schema"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "draw-factory:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model fails on every attempt (max 2 attempts); verifies E_MODEL_FAILED is raised, the failure policy stops the run, and no factory.json is written.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"checked-brief",
+						"factory-spec-schema"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "draw-factory:non-object-output",
+					"lane": "failure",
+					"description": "Fake model returns output that is not a JSON object (array, string, or malformed JSON); verifies the output-is-json-object shape check fails with E_OUTPUT_NOT_JSON_OBJECT and factory.json is not written.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"checked-brief",
+						"factory-spec-schema"
+					],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "draw-factory:mock-refuses-paid-call",
+					"lane": "failure",
+					"description": "Step runs in local-fake mock mode with a real paid model route configured; verifies the call is refused with E_PAID_CALL_IN_MOCK and no spend is recorded.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"checked-brief",
+						"factory-spec-schema"
+					],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "draw-factory:budget-cap",
+					"lane": "failure",
+					"description": "Fake model reports cost above the per-run cap of 0.8 USD or the per-minute cap of 0.5 USD; verifies E_BUDGET_CAP stops the step and no factory.json is written.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"checked-brief",
+						"factory-spec-schema"
+					],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "draw-factory:timeout",
+					"lane": "failure",
+					"description": "Fake model does not respond within 120000 ms; verifies E_MODEL_TIMEOUT is raised, retry rules apply, and the run stops after attempts are exhausted.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"checked-brief",
+						"factory-spec-schema"
+					],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "draw-factory:write-failure",
+					"lane": "failure",
+					"description": "Model output is valid but writing factory.json to the design directory fails; verifies E_DESIGN_DIR_WRITE_FAILED is raised and the run stops.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"checked-brief",
+						"factory-spec-schema"
+					],
+					"expectedOutputFields": [
+						"factory.json"
+					]
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "DrawSheet",
+			"stepId": "draw-sheet",
+			"unitId": "adapter.designfactory-draw-sheet",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Draw the review sheet sheet.png: only the factory-line diagram (steps as boxes with kind/model, arrows, one-line title), 390px wide with no sideways scroll.",
+				"inputs": [
+					"factory.json"
+				],
+				"outputs": [
+					"sheet.png"
+				],
+				"errors": [
+					"E_SHEET_RENDER"
+				]
+			},
+			"dependsOn": [
+				"fix-factory"
+			],
+			"designRowsCovered": [
+				"step:draw-sheet",
+				"permission:render:headless-browser",
+				"failure:render:headless-browser",
+				"permission:fs:write-design-dir",
+				"failure:fs:write-design-dir",
+				"flow:design",
+				"flow:mock"
+			],
+			"judgeRows": [
+				{
+					"id": "draw-sheet:call",
+					"lane": "call",
+					"description": "Verify draw-sheet returns declared output sheet.png when given factory.json.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json"
+					],
+					"expectedOutputFields": [
+						"sheet.png"
+					]
+				},
+				{
+					"id": "draw-sheet:failure",
+					"lane": "failure",
+					"description": "Verify draw-sheet fails with E_SHEET_RENDER when factory.json cannot be rendered, retries up to maxAttempts (2), then honors failurePolicy (stop) and produces no sheet.png.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "FixFactory",
+			"stepId": "fix-factory",
+			"unitId": "service.designfactory-fix-factory",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Skipped when self-check passes. Otherwise Sonnet fixes factory.json from the self-check problems; self-check runs again after each round. At most 2 rounds, then stop with the problems.",
+				"inputs": [
+					"factory.json",
+					"self-check-problems"
+				],
+				"outputs": [
+					"factory.json"
+				],
+				"errors": [
+					"E_BUDGET_CAP",
+					"E_PAID_CALL_IN_MOCK",
+					"E_MODEL_FAILED",
+					"E_SCHEMA_PROBLEMS"
+				]
+			},
+			"dependsOn": [
+				"self-check"
+			],
+			"designRowsCovered": [
+				"step:fix-factory",
+				"permission:model-call:sonnet",
+				"failure:model-call:sonnet",
+				"permission:fs:write-design-dir",
+				"failure:fs:write-design-dir",
+				"flow:design",
+				"flow:mock"
+			],
+			"judgeRows": [
+				{
+					"id": "fix-factory:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success: given factory.json and self-check-problems, the model returns a corrected factory.json that passes the factory.json v1 schema. Verifies no tools are used, both inputs are fed, and the output is factory.json.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"factory.json",
+						"self-check-problems"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"factory.json"
+					]
+				},
+				{
+					"id": "fix-factory:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays a refused action (the model tries to call a tool or write outside factory.json). Verifies the guard refuses it, no tools are allowed, and factory.json stays in its schema shape.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"factory.json",
+						"self-check-problems"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"factory.json"
+					]
+				},
+				{
+					"id": "fix-factory:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays a model failure (timeout or error) on both attempts. Verifies the failure policy stops the step with E_MODEL_FAILED and writes no factory.json.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"factory.json",
+						"self-check-problems"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "fix-factory:skip-when-clean",
+					"lane": "transition",
+					"description": "self-check-problems is empty because self-check passed. The step is skipped, no model call is made, and factory.json is unchanged.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"self-check-problems"
+					],
+					"expectedOutputFields": [
+						"factory.json"
+					]
+				},
+				{
+					"id": "fix-factory:fixed-in-round-two",
+					"lane": "flow-replay",
+					"description": "Round 1 output still fails self-check, so the new self-check-problems are fed back in. Round 2 returns zero problems, the loop exits, and the final factory.json is emitted.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"self-check-problems"
+					],
+					"expectedOutputFields": [
+						"factory.json"
+					]
+				},
+				{
+					"id": "fix-factory:rounds-exhausted",
+					"lane": "failure",
+					"description": "self-check still returns problems after 2 fix rounds. The step stops with E_SCHEMA_PROBLEMS and reports the remaining self-check-problems. No third round runs.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"self-check-problems"
+					],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "fix-factory:budget-cap",
+					"lane": "failure",
+					"description": "Projected model spend exceeds the per-run cap of 0.6 USD or the per-minute cap of 0.5 USD. The step stops with E_BUDGET_CAP before the model call and leaves factory.json unchanged.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"self-check-problems"
+					],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "fix-factory:mock-refuses-paid-call",
+					"lane": "failure",
+					"description": "In local-fake mock mode, a real paid Sonnet call is refused with E_PAID_CALL_IN_MOCK. Only the local fake model is used.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"self-check-problems"
+					],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "fix-factory:invalid-schema-output",
+					"lane": "failure",
+					"description": "The model returns a factory.json that does not match the factory.json v1 schema. It is not written. The step retries (up to 2 attempts) and then stops with E_MODEL_FAILED.",
+					"scenario": "model-failure",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"self-check-problems"
+					],
+					"expectedOutputFields": []
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "ReadBrief",
+			"stepId": "read-brief",
+			"unitId": "adapter.designfactory-read-brief",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Read and check the brief (5-15 lines from --goal, --spec file or --from tracker item), the factory name and the budget. Refuse without a tracker item.",
+				"inputs": [
+					"name",
+					"goal|spec|from",
+					"trackerItem",
+					"budget",
+					"mock"
+				],
+				"outputs": [
+					"checked-brief"
+				],
+				"errors": [
+					"E_NAME_INVALID",
+					"E_BRIEF_SIZE",
+					"E_NO_TRACKER_ITEM",
+					"E_BUDGET_CAP",
+					"E_PAID_CALL_IN_MOCK"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:read-brief",
+				"permission:fs:read-brief",
+				"failure:fs:read-brief",
+				"permission:tracker:read-item",
+				"failure:tracker:read-item",
+				"flow:design",
+				"flow:approve",
+				"flow:mock"
+			],
+			"judgeRows": [
+				{
+					"id": "read-brief:call",
+					"lane": "call",
+					"description": "Valid name, a 5-15 line brief from goal, spec or from, an existing tracker item and a budget within the cap return checked-brief.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"name",
+						"goal|spec|from",
+						"trackerItem",
+						"budget",
+						"mock"
+					],
+					"expectedOutputFields": [
+						"checked-brief"
+					]
+				},
+				{
+					"id": "read-brief:mock-call",
+					"lane": "call",
+					"description": "With mock on, read-brief returns checked-brief using local fakes and makes no paid calls.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"name",
+						"goal|spec|from",
+						"trackerItem",
+						"budget",
+						"mock"
+					],
+					"expectedOutputFields": [
+						"checked-brief"
+					]
+				},
+				{
+					"id": "read-brief:no-tracker-item",
+					"lane": "failure",
+					"description": "Without a tracker item, read-brief refuses with E_NO_TRACKER_ITEM and returns no checked-brief.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"name",
+						"goal|spec|from",
+						"budget",
+						"mock"
+					]
+				},
+				{
+					"id": "read-brief:name-invalid",
+					"lane": "failure",
+					"description": "An invalid factory name fails with E_NAME_INVALID.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"name",
+						"goal|spec|from",
+						"trackerItem",
+						"budget",
+						"mock"
+					]
+				},
+				{
+					"id": "read-brief:brief-size",
+					"lane": "failure",
+					"description": "A brief shorter than 5 lines or longer than 15 lines fails with E_BRIEF_SIZE.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"name",
+						"goal|spec|from",
+						"trackerItem",
+						"budget",
+						"mock"
+					]
+				},
+				{
+					"id": "read-brief:budget-cap",
+					"lane": "failure",
+					"description": "A budget that is missing, invalid or over the cap fails with E_BUDGET_CAP.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"name",
+						"goal|spec|from",
+						"trackerItem",
+						"budget",
+						"mock"
+					]
+				},
+				{
+					"id": "read-brief:paid-call-in-mock",
+					"lane": "failure",
+					"description": "With mock on, any paid call is refused with E_PAID_CALL_IN_MOCK.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"name",
+						"goal|spec|from",
+						"trackerItem",
+						"budget",
+						"mock"
+					]
+				},
+				{
+					"id": "read-brief:failure-policy-stop",
+					"lane": "failure",
+					"description": "On any error, read-brief follows failurePolicy stop: it halts the run and emits no checked-brief.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"name",
+						"goal|spec|from",
+						"trackerItem",
+						"budget",
+						"mock"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "RecordApproval",
+			"stepId": "record-approval",
+			"unitId": "adapter.designfactory-record-approval",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Only on --approve <commit>: check the commit holds the current factory.json, then record approved.json (commit + sha256 of factory.json). Approval is stale when factory.json's sha256 no longer matches.",
+				"inputs": [
+					"approve-commit",
+					"factory.json"
+				],
+				"outputs": [
+					"approved.json"
+				],
+				"errors": [
+					"E_APPROVE_COMMIT_MISMATCH",
+					"E_APPROVAL_STALE"
+				]
+			},
+			"dependsOn": [
+				"ask-review"
+			],
+			"designRowsCovered": [
+				"step:record-approval",
+				"permission:git:read",
+				"failure:git:read",
+				"permission:fs:write-design-dir",
+				"failure:fs:write-design-dir",
+				"flow:approve",
+				"transition:new->checking",
+				"transition:checking->drawing",
+				"transition:checking->refused",
+				"transition:drawing->self-checking",
+				"transition:drawing->failed",
+				"transition:self-checking->sheet-drawing",
+				"transition:self-checking->fixing",
+				"transition:self-checking->stopped-with-problems",
+				"transition:fixing->self-checking",
+				"transition:fixing->failed",
+				"transition:sheet-drawing->committing",
+				"transition:sheet-drawing->failed",
+				"transition:committing->requesting-review",
+				"transition:committing->refused",
+				"transition:committing->failed",
+				"transition:requesting-review->awaiting-review",
+				"transition:requesting-review->failed",
+				"transition:awaiting-review->approved",
+				"transition:awaiting-review->awaiting-review",
+				"transition:awaiting-review->stale",
+				"transition:awaiting-review->failed",
+				"transition:approved->stale",
+				"transition:stale->checking",
+				"failure:fs:read-brief",
+				"failure:tracker:read-item",
+				"failure:model-call:sonnet",
+				"failure:fix-factory",
+				"failure:render:headless-browser",
+				"failure:git:commit",
+				"failure:tracker:comment",
+				"permission:fs:read-brief",
+				"permission:tracker:read-item",
+				"permission:model-call:sonnet",
+				"permission:render:headless-browser",
+				"permission:git:commit",
+				"permission:tracker:comment"
+			],
+			"judgeRows": [
+				{
+					"id": "record-approval:call",
+					"lane": "call",
+					"description": "With approve-commit pointing at a commit that holds the current factory.json, record-approval writes approved.json containing the commit and the sha256 of factory.json.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"approve-commit",
+						"factory.json"
+					],
+					"expectedOutputFields": [
+						"approved.json"
+					]
+				},
+				{
+					"id": "record-approval:cli",
+					"lane": "cli",
+					"description": "Running with --approve <commit> records approved.json in the design dir. The step reads git and writes only to the design dir. It makes no paid calls in mock mode.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"approve-commit",
+						"factory.json"
+					],
+					"expectedOutputFields": [
+						"approved.json"
+					]
+				},
+				{
+					"id": "record-approval:commit-mismatch",
+					"lane": "failure",
+					"description": "approve-commit names a commit whose factory.json differs from the current factory.json. The step fails with E_APPROVE_COMMIT_MISMATCH, applies failurePolicy stop, and does not write approved.json.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"approve-commit",
+						"factory.json"
+					]
+				},
+				{
+					"id": "record-approval:stale",
+					"lane": "failure",
+					"description": "The sha256 of factory.json no longer matches the sha256 recorded for the approval. The step reports E_APPROVAL_STALE, applies failurePolicy stop, and does not record a new approval.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"approve-commit",
+						"factory.json"
+					]
+				},
+				{
+					"id": "record-approval:transition",
+					"lane": "transition",
+					"description": "Recorded approval moves from valid to stale after factory.json is edited, because its sha256 no longer matches the value in approved.json.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"approve-commit",
+						"factory.json"
+					]
+				},
+				{
+					"id": "record-approval:flow-replay",
+					"lane": "flow-replay",
+					"description": "Replay the flow with record-approval running after ask-review. With --approve <commit>, approved.json is produced from the reviewed factory.json.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"approve-commit",
+						"factory.json"
+					],
+					"expectedOutputFields": [
+						"approved.json"
+					]
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
+		},
+		{
+			"name": "SelfCheck",
+			"stepId": "self-check",
+			"unitId": "service.designfactory-self-check",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Check factory.json against the factory spec schema (plus reachable states and permission/failure rows for outside actions). Output the list of problems; empty means pass.",
+				"inputs": [
+					"factory.json",
+					"factory-spec-schema"
+				],
+				"outputs": [
+					"self-check-problems"
+				],
+				"errors": [
+					"E_FACTORY_JSON_INVALID",
+					"E_SPEC_SCHEMA_INVALID",
+					"E_PAID_CALL_IN_MOCK"
+				]
+			},
+			"dependsOn": [
+				"draw-factory"
+			],
+			"designRowsCovered": [
+				"step:self-check",
+				"flow:design",
+				"flow:mock"
+			],
+			"judgeRows": [
+				{
+					"id": "self-check:call",
+					"lane": "call",
+					"description": "Valid factory.json checked against factory-spec-schema returns self-check-problems as an empty list (pass).",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"factory-spec-schema"
+					],
+					"expectedOutputFields": [
+						"self-check-problems"
+					]
+				},
+				{
+					"id": "self-check:call-problems",
+					"lane": "call",
+					"description": "A factory.json with a schema violation, an unreachable state, or an outside action missing permission/failure rows returns a non-empty self-check-problems list. The call itself still succeeds.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"factory-spec-schema"
+					],
+					"expectedOutputFields": [
+						"self-check-problems"
+					]
+				},
+				{
+					"id": "self-check:mock-refuses-paid",
+					"lane": "call",
+					"description": "In local-fake mock mode, self-check runs locally and makes no paid call. A paid call attempt is refused with E_PAID_CALL_IN_MOCK.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"factory-spec-schema"
+					],
+					"expectedOutputFields": [
+						"self-check-problems"
+					]
+				},
+				{
+					"id": "self-check:failure-bad-json",
+					"lane": "failure",
+					"description": "An unparseable factory.json fails with E_FACTORY_JSON_INVALID. failurePolicy stop halts the flow and produces no self-check-problems.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"factory-spec-schema"
+					]
+				},
+				{
+					"id": "self-check:failure-bad-schema",
+					"lane": "failure",
+					"description": "A missing or invalid factory-spec-schema fails with E_SPEC_SCHEMA_INVALID. failurePolicy stop halts the flow.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"factory-spec-schema"
+					]
+				},
+				{
+					"id": "self-check:flow-replay",
+					"lane": "flow-replay",
+					"description": "Replaying self-check with the same factory.json and factory-spec-schema, after draw-factory, gives the same self-check-problems. The receipt records the inputs hash and the step is resumable.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"factory.json",
+						"factory-spec-schema"
+					],
+					"expectedOutputFields": [
+						"self-check-problems"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "WriteReceipt",
+			"stepId": "write-receipt",
+			"unitId": "adapter.designfactory-write-receipt",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Write receipt.json (cost, model calls, fix rounds) from the step receipts. The runner also runs this on every stop or failure exit.",
+				"inputs": [
+					"step-receipts"
+				],
+				"outputs": [
+					"receipt.json"
+				],
+				"errors": []
+			},
+			"dependsOn": [
+				"ask-review"
+			],
+			"designRowsCovered": [
+				"step:write-receipt",
+				"permission:fs:write-design-dir",
+				"failure:fs:write-design-dir",
+				"flow:design",
+				"flow:approve",
+				"flow:mock"
+			],
+			"judgeRows": [
+				{
+					"id": "write-receipt:call",
+					"lane": "call",
+					"description": "Verify write-receipt returns the declared output receipt.json (cost, model calls, fix rounds) for valid step-receipts.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"step-receipts"
+					],
+					"expectedOutputFields": [
+						"receipt.json"
+					]
+				},
+				{
+					"id": "write-receipt:flow-replay-partial",
+					"lane": "flow-replay",
+					"description": "Verify write-receipt still produces receipt.json from the partial step-receipts available when the runner invokes it on a stop or failure exit.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"step-receipts"
+					],
+					"expectedOutputFields": [
+						"receipt.json"
+					]
+				},
+				{
+					"id": "write-receipt:failure",
+					"lane": "failure",
+					"description": "Verify write-receipt honors failurePolicy (continue) when step-receipts is unreadable or malformed: the failure is recorded and the run is not halted.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"step-receipts"
+					]
+				}
+			],
+			"proof": "call, failure"
+		}
+	],
+	"coverage": {
+		"complete": true,
+		"requiredRows": [
+			"step:read-brief",
+			"step:draw-factory",
+			"step:self-check",
+			"step:fix-factory",
+			"step:draw-sheet",
+			"step:commit-design",
+			"step:ask-review",
+			"step:write-receipt",
+			"step:record-approval",
+			"transition:new->checking",
+			"transition:checking->drawing",
+			"transition:checking->refused",
+			"transition:drawing->self-checking",
+			"transition:drawing->failed",
+			"transition:self-checking->sheet-drawing",
+			"transition:self-checking->fixing",
+			"transition:self-checking->stopped-with-problems",
+			"transition:fixing->self-checking",
+			"transition:fixing->failed",
+			"transition:sheet-drawing->committing",
+			"transition:sheet-drawing->failed",
+			"transition:committing->requesting-review",
+			"transition:committing->refused",
+			"transition:committing->failed",
+			"transition:requesting-review->awaiting-review",
+			"transition:requesting-review->failed",
+			"transition:awaiting-review->approved",
+			"transition:awaiting-review->awaiting-review",
+			"transition:awaiting-review->stale",
+			"transition:awaiting-review->failed",
+			"transition:approved->stale",
+			"transition:stale->checking",
+			"flow:design",
+			"flow:approve",
+			"flow:mock",
+			"failure:fs:read-brief",
+			"failure:tracker:read-item",
+			"failure:model-call:sonnet",
+			"failure:fix-factory",
+			"failure:fs:write-design-dir",
+			"failure:render:headless-browser",
+			"failure:git:read",
+			"failure:git:commit",
+			"failure:tracker:comment",
+			"permission:fs:read-brief",
+			"permission:tracker:read-item",
+			"permission:model-call:sonnet",
+			"permission:fs:write-design-dir",
+			"permission:render:headless-browser",
+			"permission:git:read",
+			"permission:git:commit",
+			"permission:tracker:comment"
+		],
+		"coveredRows": [
+			"step:read-brief",
+			"step:draw-factory",
+			"step:self-check",
+			"step:fix-factory",
+			"step:draw-sheet",
+			"step:commit-design",
+			"step:ask-review",
+			"step:write-receipt",
+			"step:record-approval",
+			"transition:new->checking",
+			"transition:checking->drawing",
+			"transition:checking->refused",
+			"transition:drawing->self-checking",
+			"transition:drawing->failed",
+			"transition:self-checking->sheet-drawing",
+			"transition:self-checking->fixing",
+			"transition:self-checking->stopped-with-problems",
+			"transition:fixing->self-checking",
+			"transition:fixing->failed",
+			"transition:sheet-drawing->committing",
+			"transition:sheet-drawing->failed",
+			"transition:committing->requesting-review",
+			"transition:committing->refused",
+			"transition:committing->failed",
+			"transition:requesting-review->awaiting-review",
+			"transition:requesting-review->failed",
+			"transition:awaiting-review->approved",
+			"transition:awaiting-review->awaiting-review",
+			"transition:awaiting-review->stale",
+			"transition:awaiting-review->failed",
+			"transition:approved->stale",
+			"transition:stale->checking",
+			"flow:design",
+			"flow:approve",
+			"flow:mock",
+			"failure:fs:read-brief",
+			"failure:tracker:read-item",
+			"failure:model-call:sonnet",
+			"failure:fix-factory",
+			"failure:fs:write-design-dir",
+			"failure:render:headless-browser",
+			"failure:git:read",
+			"failure:git:commit",
+			"failure:tracker:comment",
+			"permission:fs:read-brief",
+			"permission:tracker:read-item",
+			"permission:model-call:sonnet",
+			"permission:fs:write-design-dir",
+			"permission:render:headless-browser",
+			"permission:git:read",
+			"permission:git:commit",
+			"permission:tracker:comment"
+		],
+		"uncoveredRows": []
+	},
+	"approvalHash": "89daa2373bd6db11351a0ee2c0134531298a9d873803e4ce5238e1d3488804d9",
+	"judgeContentHash": "323e0444866ca06c44abe99903fd7e78187c4d93d6d5509bcf066c01d9423e93",
+	"approvalDiff": null,
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| AskReview | adapter | factory-specific | Ask for review on the tracker item with the commit. Mock mode uses a fake tracker. | commit-design | step:ask-review, permission:tracker:comment, failure:tracker:comment, flow:design, flow:mock | call, failure |\n| CommitDesign | adapter | factory-specific | Commit only factory.json and sheet.png. Refuse if anything else is staged. | draw-sheet | step:commit-design, permission:git:read, failure:git:read, permission:git:commit, failure:git:commit, flow:design, flow:mock | call, failure |\n| DrawFactory | service | factory-specific | Sonnet draws factory.json from the checked brief, following factory.json v1. | read-brief | step:draw-factory, permission:model-call:sonnet, failure:model-call:sonnet, permission:fs:write-design-dir, failure:fs:write-design-dir, flow:design, flow:mock | ai-replay |\n| DrawSheet | adapter | factory-specific | Draw the review sheet sheet.png: only the factory-line diagram (steps as boxes with kind/model, arrows, one-line title), 390px wide with no sideways scroll. | fix-factory | step:draw-sheet, permission:render:headless-browser, failure:render:headless-browser, permission:fs:write-design-dir, failure:fs:write-design-dir, flow:design, flow:mock | call, failure |\n| FixFactory | service | factory-specific | Skipped when self-check passes. Otherwise Sonnet fixes factory.json from the self-check problems; self-check runs again after each round. At most 2 rounds, then stop with the problems. | self-check | step:fix-factory, permission:model-call:sonnet, failure:model-call:sonnet, permission:fs:write-design-dir, failure:fs:write-design-dir, flow:design, flow:mock | ai-replay |\n| ReadBrief | adapter | factory-specific | Read and check the brief (5-15 lines from --goal, --spec file or --from tracker item), the factory name and the budget. Refuse without a tracker item. | — | step:read-brief, permission:fs:read-brief, failure:fs:read-brief, permission:tracker:read-item, failure:tracker:read-item, flow:design, flow:approve, flow:mock | call, failure |\n| RecordApproval | adapter | factory-specific | Only on --approve <commit>: check the commit holds the current factory.json, then record approved.json (commit + sha256 of factory.json). Approval is stale when factory.json's sha256 no longer matches. | ask-review | step:record-approval, permission:git:read, failure:git:read, permission:fs:write-design-dir, failure:fs:write-design-dir, flow:approve, transition:new->checking, transition:checking->drawing, transition:checking->refused, transition:drawing->self-checking, transition:drawing->failed, transition:self-checking->sheet-drawing, transition:self-checking->fixing, transition:self-checking->stopped-with-problems, transition:fixing->self-checking, transition:fixing->failed, transition:sheet-drawing->committing, transition:sheet-drawing->failed, transition:committing->requesting-review, transition:committing->refused, transition:committing->failed, transition:requesting-review->awaiting-review, transition:requesting-review->failed, transition:awaiting-review->approved, transition:awaiting-review->awaiting-review, transition:awaiting-review->stale, transition:awaiting-review->failed, transition:approved->stale, transition:stale->checking, failure:fs:read-brief, failure:tracker:read-item, failure:model-call:sonnet, failure:fix-factory, failure:render:headless-browser, failure:git:commit, failure:tracker:comment, permission:fs:read-brief, permission:tracker:read-item, permission:model-call:sonnet, permission:render:headless-browser, permission:git:commit, permission:tracker:comment | call, failure, transition, flow-replay |\n| SelfCheck | service | factory-specific | Check factory.json against the factory spec schema (plus reachable states and permission/failure rows for outside actions). Output the list of problems; empty means pass. | draw-factory | step:self-check, flow:design, flow:mock | call, failure |\n| WriteReceipt | adapter | factory-specific | Write receipt.json (cost, model calls, fix rounds) from the step receipts. The runner also runs this on every stop or failure exit. | ask-review | step:write-receipt, permission:fs:write-design-dir, failure:fs:write-design-dir, flow:design, flow:approve, flow:mock | call, failure |",
+	"planPath": "/home/harness/.local/state/tracker/managed/265de5a25862c007e778cdb243b1f4668047f4d14dd96ffe1d8c9befc39866a8/worktree/output/build-plans/factories/DesignFactory/plan.json",
+	"tableHtmlPath": "/home/harness/.local/state/tracker/managed/265de5a25862c007e778cdb243b1f4668047f4d14dd96ffe1d8c9befc39866a8/worktree/output/build-plans/factories/DesignFactory/plan-table.html",
+	"tablePngPath": "/home/harness/.local/state/tracker/managed/265de5a25862c007e778cdb243b1f4668047f4d14dd96ffe1d8c9befc39866a8/worktree/output/build-plans/factories/DesignFactory/plan-table.png",
+	"review": {
+		"question": "Review the plan (89daa2373bd6)?",
+		"approvalHash": "89daa2373bd6db11351a0ee2c0134531298a9d873803e4ce5238e1d3488804d9",
+		"mode": "LIVE"
+	},
+	"modelCalls": [
+		{
+			"role": "part-contract",
+			"unitId": "adapter.designfactory-read-brief",
+			"model": "claude-sonnet-5-5",
+			"effort": "high",
+			"costUsd": 0.022066000000000002,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.designfactory-draw-factory",
+			"model": "claude-sonnet-5-5",
+			"effort": "high",
+			"costUsd": 0.024878,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.designfactory-self-check",
+			"model": "claude-sonnet-5-5",
+			"effort": "high",
+			"costUsd": 0.019620000000000002,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.designfactory-fix-factory",
+			"model": "claude-sonnet-5-5",
+			"effort": "high",
+			"costUsd": 0.027196,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.designfactory-draw-sheet",
+			"model": "claude-sonnet-5-5",
+			"effort": "high",
+			"costUsd": 0.01301,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.designfactory-commit-design",
+			"model": "claude-sonnet-5-5",
+			"effort": "high",
+			"costUsd": 0.01673,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.designfactory-ask-review",
+			"model": "claude-sonnet-5-5",
+			"effort": "high",
+			"costUsd": 0.018128000000000002,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.designfactory-write-receipt",
+			"model": "claude-sonnet-5-5",
+			"effort": "high",
+			"costUsd": 0.01566,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.designfactory-record-approval",
+			"model": "claude-sonnet-5-5",
+			"effort": "high",
+			"costUsd": 0.020474,
+			"paid": true
+		}
+	],
+	"paidCalls": 9
+}
