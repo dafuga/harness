@@ -111,17 +111,30 @@ function remoteCheckScript({
 	return [
 		'export PATH="$HOME/.bun/bin:$HOME/.cargo/bin:/opt/homebrew/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"',
 		'export GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1',
+		'kill_tree() { for c in $(pgrep -P "$1" 2>/dev/null); do kill_tree "$c"; done; kill -TERM "$1" 2>/dev/null || true; }',
 		`repo="$HOME/projects/${repoName}"`,
 		'[ -d "$repo/.git" ] || exit 75',
 		`git -C "$repo" fetch -q --no-tags --no-auto-gc --no-write-fetch-head origin '${head}' || exit 75`,
 		`[ "$(git -C "$repo" rev-parse '${head}^{tree}')" = '${tree}' ] || exit 75`,
 		'scratch="$(mktemp -d "${TMPDIR:-/tmp}/harness-land-check.XXXXXX")" || exit 75',
-		'cleanup() { cd /; git -C "$repo" worktree remove --force "$scratch/checkout" 2>/dev/null || true; rm -rf -- "$scratch" 2>/dev/null || true; git -C "$repo" worktree prune 2>/dev/null || true; }',
+		'cleanup() { [ -n "${watch_pid:-}" ] && kill "$watch_pid" 2>/dev/null || true; [ -n "${check_pid:-}" ] && kill_tree "$check_pid"; cd /; git -C "$repo" worktree remove --force "$scratch/checkout" 2>/dev/null || true; rm -rf -- "$scratch" 2>/dev/null || true; git -C "$repo" worktree prune 2>/dev/null || true; }',
 		'trap cleanup EXIT',
+		"trap 'exit 143' TERM",
+		"trap 'exit 129' HUP",
+		"trap 'exit 130' INT",
 		`git -C "$repo" worktree add -q --detach "$scratch/checkout" '${head}' || exit 75`,
 		'cd "$scratch/checkout" || exit 75',
 		'if [ -f bun.lock ] || [ -f bun.lockb ]; then bun install --frozen-lockfile --network-concurrency 1 >&2 || exit 75; elif [ -f package.json ]; then bun install --network-concurrency 1 >&2 || exit 75; fi',
-		`bun run check --item '${id}' --commit '${head}' --exact --json`
+		'exec 3<&0',
+		`bun run check --item '${id}' --commit '${head}' --exact --json </dev/null 3<&- &`,
+		'check_pid=$!',
+		'if [ -p /dev/stdin ] || [ -S /dev/stdin ]; then if bun -e \'process.stdin.on("end",()=>process.exit(1));process.stdin.resume();setTimeout(()=>process.exit(0),20)\' <&3 2>/dev/null; then (while IFS= read -r _ <&3; do :; done; kill_tree "$check_pid") & watch_pid=$!; fi; fi',
+		'exec 3<&-',
+		'wait "$check_pid"',
+		'rc=$?',
+		'[ -n "${watch_pid:-}" ] && kill "$watch_pid" 2>/dev/null || true',
+		'check_pid=',
+		'exit "$rc"'
 	].join('\n');
 }
 
