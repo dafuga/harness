@@ -3,9 +3,7 @@ import { createHash } from 'node:crypto';
 import type {
 	FactoryAiReplayTranscript,
 	FactoryFailureSort,
-	FactoryInjectedFailure,
-	FactoryJudgeRowVerdict,
-	FactoryWorkloadEvidence
+	FactoryJudgeRowVerdict
 } from './factoryBuild.types';
 import type { FactoryJudgeLane, FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
@@ -40,16 +38,61 @@ export function computeDependencyWaves(parts: FactoryPlannedPart[]): FactoryPlan
 	return waves;
 }
 
-/** Build a kind-specific coding task prompt with no existing code and no UI markup boilerplate. */
+/** The function a part's module must export: `execute<Name>`. */
+export function factoryStepExportName(part: FactoryPlannedPart): string {
+	return `execute${part.name}`;
+}
+
+/** Tools an AI part must call, taken from its ai-replay rows; empty for code parts. */
+export function aiPartTools(part: FactoryPlannedPart): string[] {
+	const rows = part.judgeRows.filter((row) => row.lane === 'ai-replay');
+	return [...new Set(rows.flatMap((row) => row.expectedTools ?? []))];
+}
+
+function signatureLines(part: FactoryPlannedPart): string[] {
+	const fn = factoryStepExportName(part);
+	const tools = aiPartTools(part);
+	if (tools.length === 0) {
+		return [
+			`Export: export async function ${fn}(input: Record<string, unknown>): Promise<Record<string, unknown>>`,
+			'Return exactly the outputs. When a required input is missing, throw an Error whose `code` is one of the errors.'
+		];
+	}
+	return [
+		`Export: export async function ${fn}(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>>`,
+		`Call each tool once with an input object: ${tools.join(', ')}. Then call deps.model once with the tool results and return the outputs from its reply. Rethrow a model failure.`
+	];
+}
+
+/** Build a kind-specific coding task prompt with no existing code and no UI boilerplate. */
 export function buildFactoryTaskPrompt(part: FactoryPlannedPart): string {
 	return [
-		`Implement ${part.unitKind} unit "${part.unitId}" (${part.name}).`,
+		`Implement ${part.unitKind} unit "${part.unitId}" (${part.name}) as one TypeScript module.`,
 		`Goal: ${part.contract.responsibility}`,
 		`Inputs: ${part.contract.inputs.join(', ') || 'none'}`,
 		`Outputs: ${part.contract.outputs.join(', ') || 'none'}`,
 		`Errors: ${part.contract.errors.join(', ') || 'none'}`,
-		'Write fresh module code from the contract alone. Do not expect or inspect existing code.'
+		...signatureLines(part),
+		`Test rows it must pass:\n${JSON.stringify(part.judgeRows)}`,
+		'Write fresh module code from the contract alone, with no imports. Reply with { code }.'
 	].join('\n');
+}
+
+function verdict(row: FactoryJudgeRow, passed: boolean, reason: string): FactoryJudgeRowVerdict {
+	return { rowId: row.id, lane: row.lane, passed, reason };
+}
+
+function toolProblem(row: FactoryJudgeRow, transcript: FactoryAiReplayTranscript) {
+	const expected = row.expectedTools ?? [];
+	for (const tool of expected) {
+		if (!transcript.toolsCalled.includes(tool)) return `Missing expected tool call: ${tool}`;
+		const input = transcript.toolInputs[tool];
+		if (!input || typeof input !== 'object')
+			return `Missing structured input object for tool: ${tool}`;
+	}
+	const unexpected = transcript.toolsCalled.find((tool) => !expected.includes(tool));
+	if (expected.length > 0 && unexpected) return `Unexpected tool call: ${unexpected}`;
+	return undefined;
 }
 
 /** Judge an AI-powered step per #1255: check tools called, inputs, and output shape — never wording. */
@@ -57,85 +100,16 @@ export function judgeAiStepReplay(
 	row: FactoryJudgeRow,
 	transcript: FactoryAiReplayTranscript
 ): FactoryJudgeRowVerdict {
-	const expectedTools = row.expectedTools ?? [];
-	for (const tool of expectedTools) {
-		if (!transcript.toolsCalled.includes(tool)) {
-			return {
-				rowId: row.id,
-				lane: row.lane,
-				passed: false,
-				reason: `Missing expected tool call: ${tool}`
-			};
-		}
-		if (!transcript.toolInputs[tool] || typeof transcript.toolInputs[tool] !== 'object') {
-			return {
-				rowId: row.id,
-				lane: row.lane,
-				passed: false,
-				reason: `Missing structured input object for tool: ${tool}`
-			};
-		}
-	}
-	for (const field of row.expectedOutputFields ?? []) {
-		if (!(field in transcript.output)) {
-			return {
-				rowId: row.id,
-				lane: row.lane,
-				passed: false,
-				reason: `Missing expected output field: ${field}`
-			};
-		}
-	}
-	return {
-		rowId: row.id,
-		lane: row.lane,
-		passed: true,
-		reason: `Verified tools [${transcript.toolsCalled.join(', ')}] and output shape for ${transcript.scenario}.`
-	};
-}
-
-function scriptedReplayForRow(row: FactoryJudgeRow): FactoryAiReplayTranscript {
-	const toolsCalled = [...(row.expectedTools ?? [])];
-	const toolInputs: Record<string, Record<string, unknown>> = {};
-	for (const tool of toolsCalled) toolInputs[tool] = { mocked: true };
-	const output: Record<string, unknown> = {};
-	for (const field of row.expectedOutputFields ?? []) output[field] = 'mock-value';
-	return {
-		scenario:
-			row.scenario === 'refused-action' || row.scenario === 'model-failure'
-				? row.scenario
-				: 'success',
-		toolsCalled,
-		toolInputs,
-		output,
-		wording: 'Scripted mock model reply (ignored by #1255 judge).'
-	};
-}
-
-/** Run every contract-tester and AI-replay judge row for a part and measure workload evidence. */
-export function judgeFactoryStep(
-	part: FactoryPlannedPart,
-	injectFailure?: FactoryInjectedFailure
-): { verdicts: FactoryJudgeRowVerdict[]; workload: FactoryWorkloadEvidence } {
-	const memBefore = process.memoryUsage().heapUsed;
-	const start = performance.now();
-	const verdicts: FactoryJudgeRowVerdict[] = part.judgeRows.map((row) => {
-		if (injectFailure?.stepId === part.stepId && injectFailure.lane === row.lane) {
-			return { rowId: row.id, lane: row.lane, passed: false, reason: injectFailure.reason };
-		}
-		if (row.lane === 'ai-replay') {
-			return judgeAiStepReplay(row, scriptedReplayForRow(row));
-		}
-		return {
-			rowId: row.id,
-			lane: row.lane,
-			passed: true,
-			reason: `Lane ${row.lane} passed for ${part.unitId}.`
-		};
-	});
-	const durationMs = Math.max(0, Number((performance.now() - start).toFixed(3)));
-	const memoryBytes = Math.max(0, process.memoryUsage().heapUsed - memBefore);
-	return { verdicts, workload: { durationMs, memoryBytes, gated: false } };
+	const problem = toolProblem(row, transcript);
+	if (problem) return verdict(row, false, problem);
+	const missing = (row.expectedOutputFields ?? []).find((field) => !(field in transcript.output));
+	if (missing) return verdict(row, false, `Missing expected output field: ${missing}`);
+	const tools = transcript.toolsCalled.join(', ');
+	return verdict(
+		row,
+		true,
+		`Verified tools [${tools}] and output shape for ${transcript.scenario}.`
+	);
 }
 
 /** Sort a twice-failed non-contradictory step into #899 Spent 2–8 buckets (skipping picture steps). */

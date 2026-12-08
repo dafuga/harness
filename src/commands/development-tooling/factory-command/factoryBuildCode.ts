@@ -1,0 +1,73 @@
+// @harness-uid u_kw7hf3onif
+import ts from 'typescript';
+import type { FactoryBuildModelCaller } from './factoryBuild.types';
+import { aiPartTools, factoryStepExportName } from './factoryBuildJudge';
+import type { FactoryPlannedPart } from './factoryPlan.types';
+
+const AI_DEPS =
+	'deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }';
+
+/** Compile check: TypeScript syntax errors refuse the code; otherwise returns the module as JavaScript. */
+export function compileStepCode(
+	code: string
+): { ok: true; js: string } | { ok: false; error: string } {
+	const out = ts.transpileModule(code, {
+		compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+		reportDiagnostics: true
+	});
+	const first = out.diagnostics?.[0];
+	if (first) {
+		return { ok: false, error: ts.flattenDiagnosticMessageText(first.messageText, '\n') };
+	}
+	return { ok: true, js: out.outputText };
+}
+
+function codePartModule(part: FactoryPlannedPart): string[] {
+	const code = JSON.stringify(part.contract.errors[0] ?? 'BAD_INPUT');
+	const outputs = part.contract.outputs.map((field) => `\t\t${JSON.stringify(field)}: '${field}',`);
+	return [
+		`export async function ${factoryStepExportName(part)}(input: Record<string, unknown>): Promise<Record<string, unknown>> {`,
+		`\tfor (const name of ${JSON.stringify(part.contract.inputs)}) {`,
+		`\t\tif (input[name] === undefined) throw Object.assign(new Error(\`missing input \${name}\`), { code: ${code} });`,
+		'\t}',
+		'\treturn {',
+		...outputs,
+		'\t};',
+		'}'
+	];
+}
+
+function aiPartModule(part: FactoryPlannedPart): string[] {
+	const outputs = part.contract.outputs.map(
+		(field) => `\t\t${JSON.stringify(field)}: reply[${JSON.stringify(field)}],`
+	);
+	return [
+		`export async function ${factoryStepExportName(part)}(input: Record<string, unknown>, ${AI_DEPS}): Promise<Record<string, unknown>> {`,
+		'\tconst facts: Record<string, unknown> = {};',
+		`\tfor (const tool of ${JSON.stringify(aiPartTools(part))}) facts[tool] = await deps.tools[tool]({ ...input });`,
+		`\tconst reply = await deps.model({ prompt: ${JSON.stringify(part.contract.responsibility)}, facts });`,
+		'\treturn {',
+		...outputs,
+		'\t};',
+		'}'
+	];
+}
+
+/** The right module for a part: what the --mock fake model replies with (no paid call). */
+export function mockStepCode(part: FactoryPlannedPart): string {
+	const body = aiPartTools(part).length > 0 ? aiPartModule(part) : codePartModule(part);
+	return [
+		`// ${part.unitId} (${part.unitKind}): ${part.contract.responsibility}`,
+		...body,
+		''
+	].join('\n');
+}
+
+/** Fake model for --mock: answers through the live caller path with each part's right code, at no cost. */
+export function createMockBuildCaller(parts: FactoryPlannedPart[]): FactoryBuildModelCaller {
+	return async (request) => {
+		const part = parts.find((candidate) => candidate.unitId === request.unitId);
+		if (!part) throw new Error(`mock model has no part ${request.unitId}`);
+		return { model: request.model, costUsd: 0, data: { code: mockStepCode(part) } };
+	};
+}

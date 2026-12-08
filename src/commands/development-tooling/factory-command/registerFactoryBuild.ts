@@ -8,11 +8,11 @@ export function registerFactoryBuild(build: Command): void {
 	build
 		.command('factory <name>')
 		.description(
-			'Build a planned factory bottom-up in dependency waves, judged by the contract tester.'
+			'Build the approved factory plan in dependency waves, run each part on its test rows, then open a PR.'
 		)
-		.option('--budget-usd <amount>', 'Maximum spend in USD for coding and review calls.')
+		.option('--budget-usd <amount>', 'Maximum spend in USD for the coding calls.')
 		.option('--out <dir>', 'Output folder for built steps, judge rows and receipt.')
-		.option('--mock', 'Run offline with zero paid model calls.')
+		.option('--mock', 'Run offline with a fake model: 0 paid calls, prints the PR and opens none.')
 		.option('--json', 'Print the complete build receipt as JSON.')
 		.action(async (name: string, options: FactoryBuildCliOptions) => {
 			const receipt = await runFactoryBuild(name, {
@@ -31,6 +31,12 @@ export function registerFactoryBuild(build: Command): void {
 					`${receipt.name} (${receipt.mode}) — ${receipt.status}`,
 					`Waves: ${receipt.waves.length} · Steps: ${receipt.steps.length} · Factories built: ${receipt.factoriesBuilt}`,
 					`Judge hash: ${receipt.judgeHash}`,
+					...receipt.steps
+						.filter((s) => s.issue)
+						.map((s) => `Tracker item for ${s.stepId}: ${s.issue?.id}`),
+					receipt.pr
+						? `PR ${receipt.pr.opened ? `opened: ${receipt.pr.url}` : `(not opened): ${receipt.pr.branch} — ${receipt.pr.title} — ${receipt.pr.files.length} files`}`
+						: 'PR: none (build failed)',
 					`Receipt: ${receipt.receiptPath}`
 				].join('\n')
 			);

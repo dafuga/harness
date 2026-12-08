@@ -1,10 +1,13 @@
 // @harness-uid u_kw7hf3onif
 import type { z } from 'zod';
-import type { FactoryJudgeLane, FactoryPlanReceipt, FactoryPlannedPart } from './factoryPlan.types';
+import type { FactoryRunSummary } from '../../../../packages/factory-runtime/src';
+import type { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
+import type { FactoryJudgeLane, FactoryPlannedPart } from './factoryPlan.types';
+import type { FactoryPrResult, FactoryPrRunner } from './openFactoryPr.types';
 
-export type FactoryBuildModelId = 'claude-haiku-5-5';
-export type FactoryBuildEffortLevel = 'max';
-export type FactoryBuildModelRole = 'code' | 'retry' | 'contradiction-review';
+export type FactoryBuildModelId = (typeof factoryAiModelConfig)['model'];
+export type FactoryBuildEffortLevel = (typeof factoryAiModelConfig)['effort'];
+export type FactoryBuildModelRole = 'code' | 'retry';
 
 export interface FactoryAiReplayTranscript {
 	scenario: 'success' | 'refused-action' | 'model-failure';
@@ -27,6 +30,16 @@ export interface FactoryWorkloadEvidence {
 	gated: false;
 }
 
+export interface FactoryStepJudgement {
+	verdicts: FactoryJudgeRowVerdict[];
+	workload: FactoryWorkloadEvidence;
+}
+
+export interface FactoryJudgeOptions {
+	/** Text the scripted fake model puts in its reply; the judge never compares it. */
+	wording?: string;
+}
+
 export interface FactoryFailureSort {
 	spentStep: 'Spent 2' | 'Spent 3' | 'Spent 4' | 'Spent 5' | 'Spent 6' | 'Spent 7' | 'Spent 8';
 	bucket: string;
@@ -34,14 +47,18 @@ export interface FactoryFailureSort {
 	handFixed: false;
 }
 
-export interface FactoryToolFixItem {
-	target: 'plan-writer';
-	unitId: string;
-	rowId: string;
-	reason: string;
-	model: FactoryBuildModelId;
-	effort: FactoryBuildEffortLevel;
-	openedAt: string;
+/** A tracker item opened when a part fails its second attempt. */
+export interface FactoryBuildIssue {
+	id: string;
+	title: string;
+	text: string;
+}
+
+/** Opens the one tracker item for a twice-failed part; the fake one records it (--mock, tests). */
+export interface FactoryIssueOpener {
+	kind: 'tracker' | 'fake';
+	opened: FactoryBuildIssue[];
+	open(title: string, text: string): Promise<FactoryBuildIssue>;
 }
 
 export interface FactoryBuiltStepResult {
@@ -51,6 +68,9 @@ export interface FactoryBuiltStepResult {
 	unitId: string;
 	status: 'passed' | 'failed';
 	attempts: number;
+	costUsd: number;
+	startedAt: number;
+	finishedAt: number;
 	lanes: FactoryJudgeLane[];
 	verdicts: FactoryJudgeRowVerdict[];
 	failedLane?: FactoryJudgeLane;
@@ -59,11 +79,13 @@ export interface FactoryBuiltStepResult {
 	judgeRowsPath: string;
 	publishedToRegistry: boolean;
 	failureSort?: FactoryFailureSort;
-	toolFixItem?: FactoryToolFixItem;
+	issue?: FactoryBuildIssue;
 }
 
 export interface FactoryBuildModelRequest {
 	role: FactoryBuildModelRole;
+	/** Part the call writes code for. */
+	unitId: string;
 	model: FactoryBuildModelId;
 	effort: FactoryBuildEffortLevel;
 	prompt: string;
@@ -81,10 +103,14 @@ export type FactoryBuildModelCaller = (
 	request: FactoryBuildModelRequest
 ) => Promise<FactoryBuildModelResponse>;
 
-export interface FactoryInjectedFailure {
-	stepId: string;
-	lane: FactoryJudgeLane;
-	reason: string;
+export interface FactoryBuildModelCall {
+	role: FactoryBuildModelRole;
+	unitId: string;
+	model: FactoryBuildModelId;
+	effort: FactoryBuildEffortLevel;
+	costUsd: number;
+	/** False only for the --mock fake model. */
+	paid: boolean;
 }
 
 export interface FactoryBuildOptions {
@@ -93,9 +119,9 @@ export interface FactoryBuildOptions {
 	outDir?: string;
 	mock?: boolean;
 	env?: Record<string, string | undefined>;
-	plan?: FactoryPlanReceipt;
-	injectFailure?: FactoryInjectedFailure;
 	modelCaller?: FactoryBuildModelCaller;
+	issueOpener?: FactoryIssueOpener;
+	prRunner?: FactoryPrRunner;
 }
 
 export interface FactoryBuildCliOptions {
@@ -113,11 +139,15 @@ export interface FactoryBuildReceipt {
 	status: 'complete' | 'failed';
 	costUsd: number;
 	paidCalls: number;
+	modelCalls: FactoryBuildModelCall[];
 	judgeHash: string;
 	waves: string[][];
 	steps: FactoryBuiltStepResult[];
 	receiptPath: string;
 	factoriesBuilt: number;
+	run: FactoryRunSummary;
+	/** Set only when every part passed. */
+	pr?: FactoryPrResult;
 }
 
 export interface FactoryBuildStatusStore {
@@ -129,11 +159,27 @@ export interface FactoryStepBuildContext {
 	root: string;
 	outDir: string;
 	factoryName: string;
-	mock: boolean;
 	budgetUsd: number;
-	specJson: string;
-	injectFailure?: FactoryInjectedFailure;
-	caller?: FactoryBuildModelCaller;
+	paid: boolean;
+	caller: FactoryBuildModelCaller;
+	issueOpener: FactoryIssueOpener;
 	part: FactoryPlannedPart;
 	wave: number;
+}
+
+export interface FactoryStepBuildOutcome {
+	step: FactoryBuiltStepResult;
+	modelCalls: FactoryBuildModelCall[];
+}
+
+/** Everything a part build needs except the part and its wave. */
+export type FactoryWaveBase = Omit<FactoryStepBuildContext, 'part' | 'wave'>;
+
+/** A part module's `execute<Name>` export as the judge calls it. */
+export type FactoryStepFn = (input: Record<string, unknown>, deps?: unknown) => Promise<unknown>;
+
+/** What one judged call returned or threw. */
+export interface FactoryRowOutcome {
+	value?: unknown;
+	error?: { message: string; code?: unknown };
 }
