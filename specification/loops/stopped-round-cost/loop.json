@@ -1,0 +1,67 @@
+{
+	"name": "stopped-round-cost",
+	"goal": "Count the spend of a round the worker's CLI was stopped in, on its stage row, in the build total and before the budget check of the next round (#1403)",
+	"createdAt": "2026-12-08T02:25:53.393Z",
+	"updatedAt": "2026-12-08T02:56:06.913Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-08T02:53:27.231Z",
+			"evidence": "Issue #1403, test build 9khwzhp8h7: three HubWorkDialog rounds ended 'worker failed: Task CLI timed out.' with costUsd 0 on their code rows, so the receipt stayed at USD 1.79 and the budget never saw them. The task record holds their tokens priced as ranges (USD 0.125-0.627, 0.089-0.443, 0.158-0.788; apiCost.usd null because a stopped CLI prints no cost). workerOutcome in buildTaskPorts summed apiCost.usd only. Expected: a round's spend is on its code row, in the build total and in front of the budget check of the next round however the round ended, and an estimate is marked as one."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-08T02:54:05.495Z",
+			"evidence": "build-task-stages 'part limit' gave its stopped turn a printed cost (apiCost.usd 0.25), which a stopped CLI never has, and the budget cases ran on fakePorts.work, whose fixed costUsd never passes workerOutcome. No test gave the live worker port a turn with usd null and a priced range. Added the shared buildWorkerFixture (the turn as build 9khwzhp8h7 recorded it; the live port over a stubbed worker service), strengthened the part-limit case with it and added a budget case to build-task-stages."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-08T02:54:45.217Z",
+			"evidence": "Red f96996d035 (first recorded as 2b5b504239, before the rebase onto a1d1ecbfa3): bun x vitest run test/commands/build-command/build-task-stages.test.ts fails 2 of 10 tests: stopped rows hold costUsd 0 and a third round runs where the budget row is expected (expected [ { stage: 'code', …(10) }, …(2) ] to match object [ { …(3) }, { …(3) }, …(1) ]); the part-limit row holds 0.25, not 0.877 with its range."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-08T02:55:25.435Z",
+			"evidence": "Fix a17aec2035 (first recorded as 59bebea411): roundCost in buildRetry prices every turn of a worker run: the cost its CLI printed or, for a stopped turn that printed none, the top of the range its recorded tokens were priced at. workerOutcome uses it; the round's code row carries costRangeUsd as the mark of an estimate (stage type and receipt schema), the wave note says 'estimate, at least', and the guide names it. The row is recorded before the next round's budget reserve, as before. Tests unchanged since red."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-08T02:56:06.913Z",
+			"evidence": "Green a17aec2035: bun x vitest run test/commands/build-command/build-task-stages.test.ts passes 10 of 10 tests; recorded with loop record --phase green."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

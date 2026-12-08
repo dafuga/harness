@@ -19,6 +19,9 @@ const stage = z.object({
 	minutes: z.number().nonnegative(),
 	queuedMinutes: z.number().nonnegative().optional(),
 	costUsd: z.number().nonnegative(),
+	costRangeUsd: z
+		.object({ minimumUsd: z.number().nonnegative(), maximumUsd: z.number().nonnegative() })
+		.optional(),
 	turns: z.number().int().nonnegative().optional(),
 	cause: z
 		.enum(['code', 'contract', 'budget', 'spawn', 'compat', 'auth', 'infra', 'differs'])

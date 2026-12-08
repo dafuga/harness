@@ -13,7 +13,7 @@ import { handOffPart } from './buildFailureHandoff';
 import type { HandoffInput } from './buildFailureHandoff.types';
 import { judgeExistingFile } from './buildExistingJudge';
 import { fixBuildJudge, forgetVerdict, judgePageSizes, judgeVerdict } from './buildJudge';
-import { judgedTurns } from './buildRetry';
+import { judgedTurns, roundCost } from './buildRetry';
 import { askedTurns } from './buildRoundCoder';
 import type { Worked } from './buildRetry.types';
 import { buildSheetRequest, writeBuildSheet } from './buildSheet';
@@ -166,7 +166,7 @@ export function workerOutcome(outcome: Worked, limit: ReturnType<typeof partLimi
 		error: workerOutcomeError(blockedOnResources, limit, result.error),
 		checkpoint: result.checkpointCommit,
 		model: result.reportedModel ?? result.model,
-		costUsd: executions.reduce((sum, row) => sum + (row.apiCost?.usd ?? 0), 0),
+		...roundCost(executions),
 		checkPassed: result.checkRounds?.at(-1)?.status === 'passed',
 		turns: judgedTurns(result.checkRounds?.length ?? 0, executions.length)
 	};
