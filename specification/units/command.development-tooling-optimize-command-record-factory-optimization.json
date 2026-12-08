@@ -1,0 +1,101 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-optimize-command-record-factory-optimization",
+	"uid": "u_r7ckjrfetw",
+	"kind": "command",
+	"title": "recordFactoryOptimization",
+	"responsibility": "Appends one ledger line and one LESSONS.md line per pass; a kept change also gives the one model-change PR through openFactoryPr (mock in v1: printed, none opened).",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/optimize-command/recordFactoryOptimization.ts"],
+		"symbols": ["recordFactoryOptimization"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "recordFactoryOptimization.input",
+				"type": "RecordInput",
+				"required": true,
+				"description": "Root, factory design, picked change, before and after metrics, verdict and optional PR runner."
+			}
+		],
+		"outputs": [
+			{
+				"name": "recordFactoryOptimization",
+				"type": "Promise<{ entry: FactoryOptimizationEntry; lesson: string; pr?: FactoryPrResult }>",
+				"description": "The ledger entry, the lesson line and, when kept, the PR it would open."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "write-failed: the ledger or LESSONS.md could not be appended."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "recordFactoryOptimization",
+				"inputs": [
+					{
+						"name": "recordFactoryOptimization.input",
+						"type": "RecordInput",
+						"required": true,
+						"description": "Root, factory design, picked change, before and after metrics, verdict and optional PR runner."
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordFactoryOptimization",
+						"type": "Promise<{ entry: FactoryOptimizationEntry; lesson: string; pr?: FactoryPrResult }>",
+						"description": "The ledger entry, the lesson line and, when kept, the PR it would open."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.development-tooling-factory-pr-service-open-factory-pr",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/optimize-command/recordFactoryOptimization.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/optimize-command/recordFactoryOptimization.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

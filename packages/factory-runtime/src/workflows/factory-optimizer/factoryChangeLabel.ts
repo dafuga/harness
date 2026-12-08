@@ -1,3 +1,4 @@
+// @harness-uid u_gtkpaq4xa5
 import type { FactoryModelRung } from './FactoryOptimization.types';
 
 /**
@@ -10,5 +11,5 @@ export function factoryChangeLabel(
 	from: FactoryModelRung,
 	to: FactoryModelRung
 ): string {
-	return '';
+	return `${factory} ${stepId}: ${from.model} ${from.effort} -> ${to.model} ${to.effort}`;
 }

@@ -69,7 +69,7 @@
 				"description": "push-failed or PR-failed: git push or gh pr create failed."
 			},
 			{
-				"name": "Error",
+				"name": "Git command failure",
 				"type": "thrown",
 				"description": "A git command that writes the private index or branch commit failed; the fake runner also throws when told to fail."
 			}

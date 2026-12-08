@@ -35,6 +35,8 @@
 			"judgeFactoryOptimization",
 			"measureFactoryStep",
 			"nextFactoryRung",
+			"factoryChangeLabel",
+			"pickFactoryStep",
 			"FactoryModelRung",
 			"FactoryOptimizationEntry",
 			"FactoryOptimizationVerdict",
@@ -42,6 +44,8 @@
 			"FactoryStepMetrics",
 			"FactoryStepOptimizeState",
 			"FactoryStepOptimizeStatus",
+			"FactoryStepPick",
+			"FactoryStepPickResult",
 			"summarizeFactoryRun",
 			"FactoryRunMode",
 			"FactoryRunSummary",
@@ -167,6 +171,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-change-label",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
 			"unit": "factory-runtime.workflow.factory-optimizer-factory-json-lines",
 			"via": "reexport",
 			"origin": "derived"
@@ -223,6 +232,11 @@
 		},
 		{
 			"unit": "factory-runtime.workflow.factory-optimizer-next-factory-rung",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-pick-factory-step",
 			"via": "reexport",
 			"origin": "derived"
 		},

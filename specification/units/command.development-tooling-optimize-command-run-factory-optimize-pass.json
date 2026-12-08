@@ -1,0 +1,137 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-optimize-command-run-factory-optimize-pass",
+	"uid": "u_2etjixcfbe",
+	"kind": "command",
+	"title": "runFactoryOptimizePass",
+	"responsibility": "Runs one optimizer pass: picks a step, runs three mock trials of its own rows on the cheaper model, judges keep or revert and records it. Refuses --live in v1.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/optimize-command/runFactoryOptimizePass.ts"],
+		"symbols": ["runFactoryOptimizePass"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "runFactoryOptimizePass.factory",
+				"type": "string",
+				"required": true,
+				"description": "Factory name under designs/factories."
+			},
+			{
+				"name": "runFactoryOptimizePass.options",
+				"type": "FactoryOptimizePassOptions",
+				"required": true,
+				"description": "Root, mock/live flags, and optional trial model caller and PR runner."
+			}
+		],
+		"outputs": [
+			{
+				"name": "runFactoryOptimizePass",
+				"type": "Promise<FactoryOptimizePassReport>",
+				"description": "Pass report: picked change, trials, paid calls, metrics, verdict, ledger entry, lesson and PR, or the nothing-to-optimize message."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "live-refused, a missing or unapproved plan, not-built step code, or write-failed."
+			},
+			{
+				"name": "FactoryOptimizerError",
+				"type": "thrown",
+				"description": "Missing or invalid factory design, or an unsafe factory name."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "runFactoryOptimizePass",
+				"inputs": [
+					{
+						"name": "runFactoryOptimizePass.factory",
+						"type": "string",
+						"required": true,
+						"description": "Factory name under designs/factories."
+					},
+					{
+						"name": "runFactoryOptimizePass.options",
+						"type": "FactoryOptimizePassOptions",
+						"required": true,
+						"description": "Root, mock/live flags, and optional trial model caller and PR runner."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runFactoryOptimizePass",
+						"type": "Promise<FactoryOptimizePassReport>",
+						"description": "Pass report: picked change, trials, paid calls, metrics, verdict, ledger entry, lesson and PR, or the nothing-to-optimize message."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					},
+					{
+						"name": "FactoryOptimizerError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-optimize-command-factory-optimize-pass-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-optimize-command-mock-factory-trial-caller",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-optimize-command-read-factory-optimize-status",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-optimize-command-record-factory-optimization",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-optimize-command-run-factory-trials",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.entry.index",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/optimize-command/runFactoryOptimizePass.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/optimize-command/runFactoryOptimizePass.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
