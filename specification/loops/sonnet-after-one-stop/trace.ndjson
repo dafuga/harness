@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-08T09:19:48.709Z","name":"sonnet-after-one-stop","goal":"Sonnet writes the next round of a part after one Haiku round stopped at a time limit, judged or not; two rounds failed on real rows still give it the next (#1425)","template":"bug-fix","templateLineage":["bug-fix"]}
