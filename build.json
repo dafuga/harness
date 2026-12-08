@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 0,
   "inventoryMinutes": 0.03154730146666667,
-  "status": "awaiting-design",
+  "status": "registering-target",
   "taskBuild": {
     "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
     "target": "packages/hub/src/components/projects-sessions/HubWorkDialog.svelte",
@@ -232,7 +232,10 @@
           "SegmentedControl"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
+        "registered": "6c027908b6270b5d15e274c13e8fa45a69cdfbd1",
+        "scaffold": "atomic"
       },
       {
         "name": "Work item list",
@@ -248,7 +251,10 @@
           "Work item list row"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
+        "registered": "6c027908b6270b5d15e274c13e8fa45a69cdfbd1",
+        "scaffold": "atomic"
       },
       {
         "name": "HubWorkDialog",
@@ -266,9 +272,14 @@
           "Work item list"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.projects-sessions-hub-work-dialog",
+        "registered": "6c027908b6270b5d15e274c13e8fa45a69cdfbd1",
+        "scaffold": "atomic"
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   },
   "stages": [
     "inventory",
