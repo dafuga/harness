@@ -167,7 +167,7 @@ export function sectionPrompt(
 			`Draw ONLY section "${section.title}" (id: ${section.id}, kind: ${section.kind}) for ${ask.layout} ${box} of ${ask.target} inside .${outline.pageClass}.`,
 			`Section spec: ${section.spec}`,
 			'Return ONLY {"css","html"} for this single section. Forbidden tags: <!doctype>, <html>, <style> inside html, <script>, <form>, <link>, <frame>, <iframe>, <object>, <embed>, <base>, on* handlers, and external URLs (use <div role="search"> instead of <form> for search bars).',
-			ctx.feedback ? `${feedbackHeading}\n${ctx.feedback.slice(0, 1_400)}` : '',
+			ctx.feedback ? `${feedbackHeading}\n${ctx.feedback.slice(0, 2_400)}` : '',
 			overlayRule,
 			layoutRule,
 			productRule

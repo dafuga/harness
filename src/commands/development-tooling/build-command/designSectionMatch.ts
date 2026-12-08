@@ -166,6 +166,9 @@ export function scopedSectionFeedback(
 	return relevant.length ? relevant.map((d) => `- ${d}`).join('\n') : failure;
 }
 
+const stripRootBlocks = (css?: string) =>
+	(css ?? '').replace(/:root(?:\[[^\]]*\])?\s*\{[^}]*\}/g, '').trim();
+
 /** Appends matching Desktop section CSS and HTML during Tablet/Phone rework or fix rounds to keep items and colours in sync. */
 export function syncedDesktopFeedback(
 	feedback: string | undefined,
@@ -175,12 +178,13 @@ export function syncedDesktopFeedback(
 ): string | undefined {
 	if (!feedback || !desktopSections?.length) return feedback;
 	const desk = desktopSections.find((s) => s.id === sectionId) ?? desktopSections[index];
+	const deskCss = stripRootBlocks(desk?.sourceCss);
 	const extras = [
-		desk?.sourceCss
-			? `Match the colour tokens and typography style of the current Desktop section CSS:\n${desk.sourceCss.slice(0, 700)}`
+		deskCss
+			? `Match the colour tokens and typography style of the current Desktop section CSS:\n${deskCss.slice(0, 1_100)}`
 			: '',
 		desk?.sourceHtml
-			? `Match the exact item titles and order of the current Desktop section:\n${desk.sourceHtml.slice(0, 1200)}`
+			? `Match the exact item titles and order of the current Desktop section:\n${desk.sourceHtml.slice(0, 900)}`
 			: ''
 	].filter(Boolean);
 	return extras.length ? [feedback, ...extras].join('\n') : feedback;
