@@ -166,18 +166,22 @@ export function scopedSectionFeedback(
 	return relevant.length ? relevant.map((d) => `- ${d}`).join('\n') : failure;
 }
 
-/** Appends matching Desktop section HTML during Tablet/Phone fix rounds to keep list items in sync. */
+/** Appends matching Desktop section CSS and HTML during Tablet/Phone rework or fix rounds to keep items and colours in sync. */
 export function syncedDesktopFeedback(
 	feedback: string | undefined,
-	desktopSections: Array<{ id: string; sourceHtml?: string }> | undefined,
+	desktopSections: Array<{ id: string; sourceHtml?: string; sourceCss?: string }> | undefined,
 	sectionId: string,
 	index: number
 ): string | undefined {
 	if (!feedback || !desktopSections?.length) return feedback;
-	const deskHtml =
-		desktopSections.find((s) => s.id === sectionId)?.sourceHtml ??
-		desktopSections[index]?.sourceHtml;
-	return deskHtml
-		? `${feedback}\nMatch the exact item titles and order of the current Desktop section:\n${deskHtml.slice(0, 1400)}`
-		: feedback;
+	const desk = desktopSections.find((s) => s.id === sectionId) ?? desktopSections[index];
+	const extras = [
+		desk?.sourceCss
+			? `Match the colour tokens and typography style of the current Desktop section CSS:\n${desk.sourceCss.slice(0, 700)}`
+			: '',
+		desk?.sourceHtml
+			? `Match the exact item titles and order of the current Desktop section:\n${desk.sourceHtml.slice(0, 1200)}`
+			: ''
+	].filter(Boolean);
+	return extras.length ? [feedback, ...extras].join('\n') : feedback;
 }

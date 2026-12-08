@@ -144,7 +144,7 @@ async function drawInitialSections(
 			: outline.sections.map((s) => s.id)
 	);
 	const desktopDoc =
-		ask.fix && ask.layout !== 'desktop'
+		ask.layout !== 'desktop'
 			? extractDesignSections(extractEmbeddedHtml(ask.brief).html ?? '')
 			: undefined;
 	const byId = new Map((existingResults ?? []).map((r) => [r.id, r]));

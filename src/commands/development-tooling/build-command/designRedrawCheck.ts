@@ -43,10 +43,11 @@ function fontChanged(base: BoardSnapshot, current: BoardSnapshot): boolean {
 	const baseTokens = fontTokens(base.fontFamily);
 	const currTokens = fontTokens(current.fontFamily);
 	if (!baseTokens.length || !currTokens.length) return false;
-	if (!isSerifStack(baseTokens) && isSerifStack(currTokens)) return true;
-	if (isSerifStack(baseTokens) && !isSerifStack(currTokens)) return false;
-	if (current.hasSharedShell && !base.hasSharedShell) return false;
-	if (isGenericSansStack(baseTokens) && isGenericSansStack(currTokens)) return false;
+	const baseSerif = isSerifStack(baseTokens);
+	const currSerif = isSerifStack(currTokens);
+	if (baseSerif !== currSerif) return currSerif;
+	if ((current.hasSharedShell && !base.hasSharedShell) || (isGenericSansStack(baseTokens) && isGenericSansStack(currTokens)))
+		return false;
 	return baseTokens[0] !== currTokens[0];
 }
 
@@ -152,4 +153,29 @@ export async function inspectPriorArtboards(
 		snapshots.push(snap);
 	}
 	return snapshots;
+}
+
+const fullWidthFeedbackRe =
+	/\b(?:fill(?:s|ing)?\s+(?:the\s+)?(?:full\s+)?width|full[\s-]width|no\s+inner\s+frame|edge[\s-]to[\s-]edge)\b/i;
+
+/** Apply explicit full-width / no-inner-frame rework feedback to the prior design's sharedCss. */
+export function adaptSharedCssForRework(
+	sharedCss: string,
+	feedback?: string,
+	pageClass?: string
+): string {
+	if (!sharedCss.trim() || !feedback || !fullWidthFeedbackRe.test(feedback)) return sharedCss;
+	const primary = pageClass?.trim().split(/\s+/)[0];
+	if (!primary) return sharedCss;
+	const escaped = primary.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const ruleRe = new RegExp(`(\\.${escaped}(?:\\.[\\w-]+)*\\s*\\{)([^}]*)(\\})`, 'g');
+	return sharedCss.replace(ruleRe, (_full, open: string, body: string, close: string) => {
+		let next = body
+			.replace(/(^|[;\s])max-width\s*:\s*[^;{}]+/gi, '$1max-width: none')
+			.replace(/(^|[;\s])margin\s*:\s*0\s+auto\b/gi, '$1margin: 0')
+			.replace(/(^|[;\s])min-height\s*:\s*100%(?=\s*[;]|$)/gi, '$1min-height: 100vh');
+		if (!/min-height\s*:/i.test(next))
+			next = `${next.trimEnd().replace(/;?$/, ';')} min-height: 100vh;`;
+		return `${open}${next}${close}`;
+	});
 }

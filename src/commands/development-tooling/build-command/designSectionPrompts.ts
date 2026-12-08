@@ -7,6 +7,7 @@ import {
 	isOverlayDesignTarget,
 	needsFreshSplitOutline
 } from './designConcurrency';
+import { adaptSharedCssForRework } from './designRedrawCheck';
 import { adaptSharedCssForSize } from './designSectionCss';
 import {
 	compactDesignBrief,
@@ -38,9 +39,14 @@ export function extractedOutlineResult(
 		: undefined;
 	if (!extracted || extracted.sections.length < 2) return undefined;
 	const sections = filterOutlineSections(ask.target, extracted.sections);
-	const sharedCss = ask.fix
+	const baseSharedCss = ask.fix
 		? healSharedCssForFix(extracted.sharedCss, fixText)
 		: adaptSharedCssForSize(extracted.sharedCss, size, extracted.pageClass);
+	const sharedCss = adaptSharedCssForRework(
+		baseSharedCss,
+		ask.reworkFeedback ?? fixText,
+		extracted.pageClass
+	);
 	const outline: ArtboardOutline = {
 		title: `${ask.target.replace(/^the page\s+/i, '')}: ${ask.layout}`,
 		...extracted,
@@ -155,7 +161,7 @@ export function sectionPrompt(
 		'Product rules: .pageClass already provides outer page padding (keep child section outer horizontal padding/margin at 0 so header, tiles, and quiet status align on the exact same left and right edges); --hx-space-N tokens are literal pixels (--hx-space-6 = 6px, --hx-space-12 = 12px, --hx-space-16 = 16px, --hx-space-20 = 20px — NEVER use --hx-space-2..6 for 8..24px section/button gaps or button padding); keep resting primary action buttons enabled (NEVER add disabled, aria-disabled="true", or reduced opacity on primary action buttons, and give action buttons >=10px 18px padding with >=12px gap between buttons); size tiles to content height (NEVER use aspect-ratio: 1/1 or tall fixed heights); use ONLY neutral role handles/emails (ops@atlas.example, team@birch.example, studio-admin — NEVER human first.last handles like dana.ruiz); for <div role="search"> put border/background ONLY on the outer wrapper and give inner <input> border: 0; background: transparent; style quiet status footers as plain unboxed muted <p role="status"> text (no pill/chip background or green dot); never invent Secure notes, Password Generator, or Payment cards; never write internal/debug jargon like "Run time not measured"; never duplicate status lines, item counts, "Show N more", or buttons from sibling sections; use var(--hx-color-surface-card) + var(--hx-color-text) + var(--hx-color-border) for secondary buttons; keep reasoning brief.';
 	const feedbackHeading = ask.fix
 		? 'Correct this measured issue in this section:'
-		: 'Apply ONLY these review comments from Daniel to this section (keep all other items, labels, action buttons, and font family intact):';
+		: 'Apply these review comments from Daniel to this section (these requested changes OVERRIDE conflicting rules in Existing CSS — update font sizes, columns, spacing, and colours as requested, while keeping all prior items, labels, action buttons, and font family intact):';
 	return joinSectionPrompt(
 		[
 			`Draw ONLY section "${section.title}" (id: ${section.id}, kind: ${section.kind}) for ${ask.layout} ${box} of ${ask.target} inside .${outline.pageClass}.`,
