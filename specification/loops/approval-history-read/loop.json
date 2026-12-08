@@ -1,0 +1,67 @@
+{
+	"name": "approval-history-read",
+	"goal": "A failed read of the plan approval history waits for a short lock and is reported as unreadable, not as plan not approved (#1410)",
+	"createdAt": "2026-12-08T04:38:29.806Z",
+	"updatedAt": "2026-12-08T04:49:04.820Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-08T04:45:17.028Z",
+			"evidence": "Issue #1410, test build 7 of HubWorkDialog (item k4fn2r, 8 Dec 04:31Z, dcnuc3): the build stopped with 'The plan of HubWorkDialog is not approved: answer Approve to \"Review the plan (cbcd715b269c)?\" on d82gcf8dm6', though d82gcf8dm6 has held Daniel's Approve since 6 Dec; one minute later the same check returned the approval. The item's question was reworded on release, so the approval is only in the local op history. readLocalTrackerPlanHistory caught every error and returned [], and opened the database with no busy wait (journal_mode delete), so a read during a tracker write failed at once and read as no history. The lock at 04:31Z is inferred, not reproduced. Expected: the read waits for a short write; a read that still fails is refused as unreadable with its cause and 'run again', never as not approved; an absent or unconfigured database stays an empty history."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-08T04:45:54.741Z",
+			"evidence": "build-plan-history and build-plan-approval only read a local tracker database that was free (build-plan-approval 'reads op history from a local tracker SQLite database') or absent ('/nonexistent/tracker.db' gives []). No case read it while another connection held it, and no case sent a failed read through checkPlanApproval, so the silent [] and the wrong refusal text were never seen. Added shared fixtures to planApprovalFixture (trackerHistoryDb: a rollback-journal temp database; lockTrackerDb: a second connection holding BEGIN EXCLUSIVE; trackerWriteInProgress: another process that holds its write until told to finish) and two cases to build-plan-history: a write that ends is waited out; a held lock and a broken file are refused through the gate as unread, a direct approval still passes, an absent file still reads as not approved."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-08T04:46:31.485Z",
+			"evidence": "Red 6a6ae0eee9 (test-only commit): bun x vitest run test/commands/build-command/build-plan-history.test.ts fails 2 of 6 tests. 'waits for a tracker write in progress': expected null to match object { rule: 'daniel' } (the read returned no history at once). 'refuses a history it cannot read': expected 'The plan of Tasks is not approved: answer Approve to ...' to contain 'The approval history of pr7k2m9x4q could not be read'. Recorded with loop record --phase red."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-08T04:48:25.071Z",
+			"evidence": "Fix abd5d43bdb: readLocalTrackerPlanHistory opens the tracker database read-only, sets a busy wait (PRAGMA busy_timeout, 3000 ms by default) and no longer swallows errors; an unconfigured database or an absent file still gives []. attachLocalTrackerPlanHistory turns a failed read into a historyUnread cause on the record, with no history. checkPlanApproval reads the record once, asks the unchanged resolveTrackerPlanDecision, and when there is no decision and the history was unread refuses with 'The approval history of <item> could not be read (<cause>), so the plan of <page> was not checked. Run the command again.' A direct approval on the record still passes; a failed read never approves. Tests unchanged since red."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-08T04:49:04.820Z",
+			"evidence": "Green abd5d43bdb: bun x vitest run test/commands/build-command/build-plan-history.test.ts passes 6 of 6 tests; recorded with loop record --phase green. Same behaviour seen under Bun 1.2.18 with a script on a temp database: a held lock gives 'database is locked' after the wait, a write by another process is waited out (429 ms)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
