@@ -6,7 +6,7 @@
   "name": "HubWorkDialog",
   "goal": "Build page: HubWorkDialog (9p90sb test build 7)",
   "budgetUsd": 5,
-  "costUsd": 1.7450312399999999,
+  "costUsd": 2.01170314,
   "inventoryMinutes": 0.03154730146666667,
   "status": "queued-task",
   "taskBuild": {
@@ -423,14 +423,26 @@
               "minimumUsd": 0.14852176,
               "maximumUsd": 0.7426088000000001
             }
+          },
+          {
+            "stage": "code",
+            "actor": "claude-sonnet-5-5",
+            "result": "pass",
+            "detail": "worker committed a0fa63f062f731df98ea22b1eb3666455e37d6ad",
+            "minutes": 1.8747508829333315,
+            "costUsd": 0.2666719,
+            "turns": 1,
+            "way": "write",
+            "step": "haiku-write-3",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
         "registered": "6c027908b6270b5d15e274c13e8fa45a69cdfbd1",
         "scaffold": "atomic",
-        "checkpoint": "2315212e1b5d12f58bef09d2d79ef121bb96b296",
+        "checkpoint": "a0fa63f062f731df98ea22b1eb3666455e37d6ad",
         "way": "write",
-        "step": "haiku-write-2",
+        "step": "haiku-write-3",
         "computer": "dcnuc3"
       },
       {
