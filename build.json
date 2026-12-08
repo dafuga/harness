@@ -435,6 +435,17 @@
             "way": "write",
             "step": "haiku-write-3",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 3cee2617e07ff234d12fed2d57055960908d1a4c055f1cc6324ee08bafbf9f5b: 33 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (The built part matches the approved design at normal viewing size: every row's title, subtitle, order, pill text and pill colour (red overdue, yellow soon, grey later) and the card layout are identical, so a person would see no difference.)",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-3",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
