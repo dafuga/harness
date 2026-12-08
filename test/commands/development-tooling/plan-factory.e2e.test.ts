@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import { runFactoryPlan } from '../../../src/commands/development-tooling/factory-command/factoryPlanRunner';
@@ -42,5 +42,32 @@ it('runs harness plan factory DoorLock --mock end-to-end and renders the review 
 		[DOOR_LOCK_PLAN, DOOR_LOCK_PLAN.replace('plan.json', 'plan-table.png')].sort()
 	);
 	expect(receipt.ask.sent[0]?.text).toContain(receipt.ask.commit);
+	expect(await sidewaysScroll(receipt.tableHtmlPath)).toBe(0);
+}, 60_000);
+
+function pngWidth(path: string): number {
+	return readFileSync(path).readUInt32BE(16);
+}
+
+it('draws the plan review sheet as phone-width part cards in build order, not a table', async () => {
+	const root = repos.make('plan-factory-sheet-');
+	approveDoorLockDesign(root);
+
+	const receipt = await runFactoryPlan('DoorLock', { root, mock: true, item: 'it-980' });
+	const html = readFileSync(receipt.tableHtmlPath, 'utf8');
+	expect(html).not.toMatch(/<table|<th|<td/);
+	const cards = html.match(/<section class="part[ "]/g) ?? [];
+	expect(cards).toHaveLength(receipt.parts.length);
+	for (const label of ['In', 'Out', 'Errors', 'Test rows', 'Covers']) {
+		expect(html).toContain(`<b>${label}</b>`);
+	}
+	const positions = receipt.parts.map((part) => html.indexOf(`data-step="${part.stepId}"`));
+	for (const part of receipt.parts) {
+		const at = positions[receipt.parts.indexOf(part)];
+		for (const dep of part.dependsOn) {
+			expect(html.indexOf(`data-step="${dep}"`)).toBeLessThan(at);
+		}
+	}
+	expect(pngWidth(receipt.tablePngPath!)).toBe(390);
 	expect(await sidewaysScroll(receipt.tableHtmlPath)).toBe(0);
 }, 60_000);
