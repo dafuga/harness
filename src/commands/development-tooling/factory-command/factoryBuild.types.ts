@@ -3,7 +3,10 @@ import type { z } from 'zod';
 import type { FactoryRunSummary } from '../../../../packages/factory-runtime/src';
 import type { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
 import type { FactoryJudgeLane, FactoryPlannedPart } from './factoryPlan.types';
-import type { FactoryPrResult, FactoryPrRunner } from '../../../services/development-tooling/factory-pr-service/openFactoryPr.types';
+import type {
+	FactoryPrResult,
+	FactoryPrRunner
+} from '../../../services/development-tooling/factory-pr-service/openFactoryPr.types';
 
 export type FactoryBuildModelId = (typeof factoryAiModelConfig)['model'];
 export type FactoryBuildEffortLevel = (typeof factoryAiModelConfig)['effort'];
