@@ -40,11 +40,24 @@ export const realRowRounds = (stages: TaskBuildStage[]): number =>
 	rounds(stages).filter(({ judged }) => failedRows(judged.at(-1))).length;
 
 /**
- * Pure: the rounds of a part whose worker was stopped at the wall limit of its CLI call with
- * nothing judged (#1402): the row spent a turn of the part, its cause is the code's and its words
- * are exactly that stop. Not so: a call that printed nothing (stopped sooner, in other words, and
- * run again free), a wait at the gate, a provider or quota refusal, the part limit, or a round the
- * tester judged, which its verdict decides.
+ * Pure: what a worker's turn fails with when the build stops it at its part limit. The one place
+ * that holds the words: the work port says them and the rounds below are read by them.
+ */
+export const partLimitStop = (minutes: number | string) =>
+	`stopped at the ${minutes} min part limit`;
+
+const partLimitOverrun = new RegExp(`^(?:worker failed:\\s*)?${partLimitStop('[\\d.]+')}$`);
+
+/** A worker's row says exactly that a wall limit stopped it: its CLI call's (#1402) or the part's. */
+const stoppedAtLimit = (words: string) =>
+	stoppedAtCallLimit(words) || partLimitOverrun.test(words.trim());
+
+/**
+ * Pure: the rounds of a part whose worker was stopped at a wall limit with nothing judged: the row
+ * spent a turn of the part, its cause is the code's and its words are exactly that stop. Not so: a
+ * call that printed nothing (stopped sooner, in other words, and run again free), a wait at the
+ * gate, a provider or quota refusal, a limit that ran out before the worker took a turn, or a round
+ * the tester judged. That one its verdict decides, so no round is counted here and there.
  */
 export const stoppedRounds = (stages: TaskBuildStage[]): number =>
 	rounds(stages).filter(
@@ -53,13 +66,13 @@ export const stoppedRounds = (stages: TaskBuildStage[]): number =>
 			code.result === 'fail' &&
 			code.cause === 'code' &&
 			rowTurns(code) > 0 &&
-			stoppedAtCallLimit(code.detail)
+			stoppedAtLimit(code.detail)
 	).length;
 
 /**
  * Pure: who writes the part's next round in place of the build's coder: the fallback coder, once
- * the default coder failed the part often enough, on real rows or stopped at the call limit. A
- * coder the caller named, or any other than the default, is never replaced.
+ * the default coder failed the part often enough, on real rows or stopped at the limit of its call
+ * or of the part. A coder the caller named, or any other than the default, is never replaced.
  */
 export function roundCoder(
 	build: Pick<TaskBuild, 'codeModel' | 'coderNamed'>,
