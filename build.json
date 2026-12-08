@@ -4420,6 +4420,17 @@
             "way": "write",
             "step": "haiku-write-3",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge c013eb4799e5784a37ed2f98437c206ce9795049b3b6f799c858563f8931b0cd: 41 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (The dialog matches the approved design in every title, subtitle, toggle label, Show done button, row text, status chip, colour and position (the toggle is only a few pixels wider), and the one clearly visible difference is the surrounding backdrop (dimmed app in the approved picture, plain cream canvas in the built one), which lies outside the part itself and reads as render context, so the part l)",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-3",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.projects-sessions-hub-work-dialog",
