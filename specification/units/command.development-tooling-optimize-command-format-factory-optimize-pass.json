@@ -1,0 +1,80 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-optimize-command-format-factory-optimize-pass",
+	"uid": "u_mjvpf3f22k",
+	"kind": "command",
+	"title": "formatFactoryOptimizePass",
+	"responsibility": "Formats one optimizer pass: the mock-figures note, each trial, paid calls, the keep/revert verdict, the ledger and lesson lines and the PR it would open.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/optimize-command/formatFactoryOptimizePass.ts"],
+		"symbols": ["formatFactoryOptimizePass"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "formatFactoryOptimizePass.report",
+				"type": "FactoryOptimizePassReport",
+				"required": true,
+				"description": "The pass report from runFactoryOptimizePass."
+			}
+		],
+		"outputs": [
+			{
+				"name": "formatFactoryOptimizePass",
+				"type": "string",
+				"description": "Printed pass text, or only the nothing-to-optimize message when no step was picked."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "formatFactoryOptimizePass",
+				"inputs": [
+					{
+						"name": "formatFactoryOptimizePass.report",
+						"type": "FactoryOptimizePassReport",
+						"required": true,
+						"description": "The pass report from runFactoryOptimizePass."
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatFactoryOptimizePass",
+						"type": "string",
+						"description": "Printed pass text, or only the nothing-to-optimize message when no step was picked."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-optimize-command-factory-optimize-pass-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/optimize-command/formatFactoryOptimizePass.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/optimize-command/formatFactoryOptimizePass.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

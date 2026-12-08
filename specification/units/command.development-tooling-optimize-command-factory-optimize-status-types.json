@@ -4,12 +4,12 @@
 	"uid": "u_oukyjlhffq",
 	"kind": "command",
 	"title": "factoryOptimizeStatus",
-	"responsibility": "Declares the optimize-factory report and its per-step row: kind, model, metrics, status and reason.",
+	"responsibility": "Declares the optimize-factory report, its per-step row (kind, model, metrics, status, reason) and the command options.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["src/commands/development-tooling/optimize-command/factoryOptimizeStatus.types.ts"],
-		"symbols": ["FactoryOptimizeRow", "FactoryOptimizeReport"]
+		"symbols": ["FactoryOptimizeRow", "FactoryOptimizeReport", "FactoryOptimizeCliOptions"]
 	},
 	"contract": {
 		"origin": "derived",

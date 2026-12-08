@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { classifyFactoryStep } from '../src/workflows/factory-optimizer/classifyFactoryStep';
+import { factoryChangeLabel } from '../src/workflows/factory-optimizer/factoryChangeLabel';
+import type { FactoryOptimizationEntry } from '../src/workflows/factory-optimizer/FactoryOptimization.types';
+import type { FactoryRunSummary } from '../src/workflows/factory-optimizer/FactoryRunSummary.types';
 import { factoryOptimizerRules as rules } from '../src/workflows/factory-optimizer/factoryOptimizerRules';
 import { judgeFactoryOptimization } from '../src/workflows/factory-optimizer/judgeFactoryOptimization';
 import { measureFactoryStep } from '../src/workflows/factory-optimizer/measureFactoryStep';
 import { nextFactoryRung } from '../src/workflows/factory-optimizer/nextFactoryRung';
+import { pickFactoryStep } from '../src/workflows/factory-optimizer/pickFactoryStep';
 import { aiStep, lineSpec } from './support/factory-line/lineSpec';
 import {
 	draftRun,
@@ -98,5 +102,53 @@ describe('step status', () => {
 	it('measures only runs with the current model setting', () => {
 		const runs = [draftRun(sonnetHigh, 'failed'), draftRun(haikuMax, 'passed', 0.02)];
 		expect(measureFactoryStep(runs, 'draft', haikuMax, 10)).toEqual(metrics(1, 0.02, 1000, 1));
+	});
+});
+
+describe('picking one step', () => {
+	function pick(
+		rung: typeof sonnetHigh,
+		runs: FactoryRunSummary[],
+		ledger: FactoryOptimizationEntry[] = [],
+		lessons = ''
+	) {
+		const spec = lineSpec([aiStep('draft', 60_000)]);
+		spec.steps[0] = draftStep(rung);
+		const states = spec.steps.map((step) => classifyFactoryStep(step, runs, ledger, rules));
+		return pickFactoryStep({ spec, states, ledger, lessons }, rules);
+	}
+	const good = (rung: typeof sonnetHigh) => [1, 2, 3].map(() => draftRun(rung, 'passed'));
+
+	it('picks a step that needs optimization and names the next cheaper model', () => {
+		expect(pick(sonnetHigh, good(sonnetHigh)).pick).toEqual({
+			stepId: 'draft',
+			from: sonnetHigh,
+			to: sonnetMedium,
+			reason: 'on claude-sonnet-5-5 high; next try claude-sonnet-5-5 medium'
+		});
+	});
+	it('skips a change already in the ledger or in LESSONS.md', () => {
+		const failing = [draftRun(sonnetHigh, 'passed'), draftRun(sonnetHigh, 'failed')];
+		expect(pick(sonnetHigh, failing, [tried(sonnetMedium, 'reverted')]).pick?.to).toEqual(haikuMax);
+		const lessons =
+			'- TestLine draft: claude-sonnet-5-5 high -> claude-sonnet-5-5 medium reverted (mock): rows failed\n';
+		expect(pick(sonnetHigh, failing, [], lessons).pick?.to).toEqual(haikuMax);
+		expect(factoryChangeLabel('TestLine', 'draft', sonnetHigh, sonnetMedium)).toBe(
+			'TestLine draft: claude-sonnet-5-5 high -> claude-sonnet-5-5 medium'
+		);
+	});
+	it('says so when nothing is left to optimize', () => {
+		const ledger = [tried(sonnetMedium, 'reverted'), tried(haikuMax, 'reverted')];
+		const result = pick(sonnetHigh, good(sonnetHigh), ledger);
+		expect(result.pick).toBeUndefined();
+		expect(result.message).toBe(
+			'Nothing to optimize in TestLine: no step needs optimization with an untried cheaper model.'
+		);
+		expect(pick(sonnetHigh, []).message).toContain('Nothing to optimize in TestLine');
+	});
+	it('walks the ladder Sonnet high > Sonnet medium > Haiku max, then stops', () => {
+		expect(pick(sonnetHigh, good(sonnetHigh)).pick?.to).toEqual(sonnetMedium);
+		expect(pick(sonnetMedium, good(sonnetMedium)).pick?.to).toEqual(haikuMax);
+		expect(pick(haikuMax, good(haikuMax)).pick).toBeUndefined();
 	});
 });

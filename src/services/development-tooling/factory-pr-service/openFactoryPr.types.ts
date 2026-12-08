@@ -1,4 +1,4 @@
-// @harness-uid u_kw7hf3onif
+// @harness-uid u_7kti2rkrlq
 /** One external command openFactoryPr ran (git push or gh pr create). */
 export interface FactoryPrCall {
 	command: 'git' | 'gh';

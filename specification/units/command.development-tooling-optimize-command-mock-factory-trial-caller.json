@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-optimize-command-mock-factory-trial-caller",
+	"uid": "u_wry7d647he",
+	"kind": "command",
+	"title": "mockFactoryTrialCaller",
+	"responsibility": "Mock trial model for v1 optimizer passes: no paid call; trial cost and time are the step's recorded average times fixture ratios per ladder rung.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/optimize-command/mockFactoryTrialCaller.ts"],
+		"symbols": ["mockFactoryTrialFigures", "createMockTrialCaller"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "createMockTrialCaller.before",
+				"type": "FactoryStepMetrics",
+				"required": true,
+				"description": "The step's recorded metrics on its current model."
+			},
+			{
+				"name": "createMockTrialCaller.figures",
+				"type": "Record<string, FactoryMockTrialFigure>",
+				"required": false,
+				"description": "Cost and time ratios per rung; defaults to the fixture figures."
+			}
+		],
+		"outputs": [
+			{
+				"name": "mockFactoryTrialFigures",
+				"type": "Record<string, FactoryMockTrialFigure>",
+				"description": "Fixture cost and time ratios for Sonnet 5.5 medium and Haiku 5.5 max."
+			},
+			{
+				"name": "createMockTrialCaller",
+				"type": "FactoryTrialModelCaller",
+				"description": "Trial model caller that answers with fixture cost and time and paid false."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "createMockTrialCaller",
+				"inputs": [
+					{
+						"name": "createMockTrialCaller.before",
+						"type": "FactoryStepMetrics",
+						"required": true,
+						"description": "The step's recorded metrics on its current model."
+					},
+					{
+						"name": "createMockTrialCaller.figures",
+						"type": "Record<string, FactoryMockTrialFigure>",
+						"required": false,
+						"description": "Cost and time ratios per rung; defaults to the fixture figures."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createMockTrialCaller",
+						"type": "FactoryTrialModelCaller",
+						"description": "Trial model caller that answers with fixture cost and time and paid false."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-optimize-command-factory-optimize-pass-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.entry.index",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/optimize-command/mockFactoryTrialCaller.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/optimize-command/mockFactoryTrialCaller.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

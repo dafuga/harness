@@ -20,7 +20,11 @@ import { readBuiltFactoriesCount, recordBuiltFactory } from './factoryBuildStatu
 import { buildSingleStep } from './factoryBuildStep';
 import type { FactoryPlanReceipt, FactoryPlannedPart } from './factoryPlan.types';
 import { readApprovedFactoryDesign, readApprovedFactoryPlan } from './factoryPlanApproval';
-import { createFakePrRunner, createShellPrRunner, openFactoryPr } from './openFactoryPr';
+import {
+	createFakePrRunner,
+	createShellPrRunner,
+	openFactoryPr
+} from '../../../services/development-tooling/factory-pr-service/openFactoryPr';
 import { recordFactoryRun } from './recordFactoryRun';
 
 export const FACTORY_BUILD_MODEL = factoryAiModelConfig.model;

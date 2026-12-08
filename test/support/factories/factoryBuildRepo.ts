@@ -15,7 +15,7 @@ import {
 	approveFactoryPlan,
 	runFactoryPlan
 } from '../../../src/commands/development-tooling/factory-command/factoryPlanRunner';
-import { createFakePrRunner } from '../../../src/commands/development-tooling/factory-command/openFactoryPr';
+import { createFakePrRunner } from '../../../src/services/development-tooling/factory-pr-service/openFactoryPr';
 import { loadDoorLockFixture } from './doorLockFixture';
 import { approveDoorLockDesign, DOOR_LOCK_PLAN } from './factoryPlanRepo';
 

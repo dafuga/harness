@@ -56,3 +56,17 @@ export interface FactoryOptimizerRules {
 	recentRuns: number;
 	ladder: FactoryModelRung[];
 }
+
+/** The step a pass tries next: its current setting, the cheaper one to try and why it was picked. */
+export interface FactoryStepPick {
+	stepId: string;
+	from: FactoryModelRung;
+	to: FactoryModelRung;
+	reason: string;
+}
+
+/** What `pickFactoryStep` found: a step to try, or none with the message shown to people. */
+export interface FactoryStepPickResult {
+	pick?: FactoryStepPick;
+	message: string;
+}

@@ -2,7 +2,10 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
+import type { FactoryBuiltStepResult } from '../../../src/commands/development-tooling/factory-command/factoryBuild.types';
+import { recordFactoryRun } from '../../../src/commands/development-tooling/factory-command/recordFactoryRun';
 import { OptimizeCommand } from '../../../src/commands/development-tooling/OptimizeCommand';
+import { readFactorySpec } from '../../../src/commands/development-tooling/optimize-command/readFactoryOptimizeStatus';
 import { FactoryRunLog } from '../../../packages/factory-runtime/src/workflows/factory-optimizer/FactoryRunLog';
 import type { FactoryRunSummary } from '../../../packages/factory-runtime/src/workflows/factory-optimizer/FactoryRunSummary.types';
 
@@ -97,4 +100,24 @@ test('names the missing design and refuses unsafe factory names', async () => {
 		'harness design factory Missing'
 	);
 	await expect(new OptimizeCommand().run('../x', { root })).rejects.toThrow('Invalid factory name');
+});
+
+test('reads the runs.jsonl lines that build step 5 writes', async () => {
+	const spec = await readFactorySpec(root, 'DoorLock');
+	const built = (stepId: string, costUsd: number) =>
+		({
+			stepId,
+			status: 'passed',
+			attempts: 1,
+			costUsd,
+			startedAt: 0,
+			finishedAt: 4000
+		}) as FactoryBuiltStepResult;
+	for (let index = 0; index < 3; index += 1) {
+		const steps = [built('verifyPin', 0), built('actuateBolt', 0), built('recordEvent', 0.05)];
+		await recordFactoryRun({ root, spec, mode: 'mock', steps });
+	}
+	const text = await new OptimizeCommand().run('DoorLock', { root });
+	expect(text).toContain('Factory DoorLock: 3 recorded runs, 0 optimizations tried.');
+	expect(text).toMatch(/recordEvent .*3\s+100%\s+\$0\.0500\s+4\.0s\s+needs optimization/);
 });

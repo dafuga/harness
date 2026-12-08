@@ -32,6 +32,8 @@ export { factoryOptimizerRules } from './workflows/factory-optimizer/factoryOpti
 export { judgeFactoryOptimization } from './workflows/factory-optimizer/judgeFactoryOptimization';
 export { measureFactoryStep } from './workflows/factory-optimizer/measureFactoryStep';
 export { nextFactoryRung } from './workflows/factory-optimizer/nextFactoryRung';
+export { factoryChangeLabel } from './workflows/factory-optimizer/factoryChangeLabel';
+export { pickFactoryStep } from './workflows/factory-optimizer/pickFactoryStep';
 export type {
 	FactoryModelRung,
 	FactoryOptimizationEntry,
@@ -39,7 +41,9 @@ export type {
 	FactoryOptimizerRules,
 	FactoryStepMetrics,
 	FactoryStepOptimizeState,
-	FactoryStepOptimizeStatus
+	FactoryStepOptimizeStatus,
+	FactoryStepPick,
+	FactoryStepPickResult
 } from './workflows/factory-optimizer/FactoryOptimization.types';
 export { summarizeFactoryRun } from './workflows/factory-optimizer/summarizeFactoryRun';
 export type {

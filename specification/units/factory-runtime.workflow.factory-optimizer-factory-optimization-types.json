@@ -18,7 +18,9 @@
 			"FactoryOptimizationEntry",
 			"FactoryStepOptimizeStatus",
 			"FactoryStepOptimizeState",
-			"FactoryOptimizerRules"
+			"FactoryOptimizerRules",
+			"FactoryStepPick",
+			"FactoryStepPickResult"
 		]
 	},
 	"contract": {

@@ -1,0 +1,116 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-optimizer-factory-change-label",
+	"uid": "u_gtkpaq4xa5",
+	"kind": "workflow",
+	"title": "factoryChangeLabel",
+	"responsibility": "Names one tried model change as '<Factory> <step>: <from> -> <to>', the words lesson lines start with.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-optimizer/factoryChangeLabel.ts"],
+		"symbols": ["factoryChangeLabel"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "factoryChangeLabel.factory",
+				"type": "string",
+				"required": true,
+				"description": "Factory name."
+			},
+			{
+				"name": "factoryChangeLabel.stepId",
+				"type": "string",
+				"required": true,
+				"description": "Step id."
+			},
+			{
+				"name": "factoryChangeLabel.from",
+				"type": "FactoryModelRung",
+				"required": true,
+				"description": "Model setting before the change."
+			},
+			{
+				"name": "factoryChangeLabel.to",
+				"type": "FactoryModelRung",
+				"required": true,
+				"description": "Model setting tried."
+			}
+		],
+		"outputs": [
+			{
+				"name": "factoryChangeLabel",
+				"type": "string",
+				"description": "The change label."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "factoryChangeLabel",
+				"inputs": [
+					{
+						"name": "factoryChangeLabel.factory",
+						"type": "string",
+						"required": true,
+						"description": "Factory name."
+					},
+					{
+						"name": "factoryChangeLabel.stepId",
+						"type": "string",
+						"required": true,
+						"description": "Step id."
+					},
+					{
+						"name": "factoryChangeLabel.from",
+						"type": "FactoryModelRung",
+						"required": true,
+						"description": "Model setting before the change."
+					},
+					{
+						"name": "factoryChangeLabel.to",
+						"type": "FactoryModelRung",
+						"required": true,
+						"description": "Model setting tried."
+					}
+				],
+				"outputs": [
+					{
+						"name": "factoryChangeLabel",
+						"type": "string",
+						"description": "The change label."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimization-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-optimizer/factoryChangeLabel.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-optimizer/factoryChangeLabel.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
