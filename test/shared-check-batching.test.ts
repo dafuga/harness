@@ -156,6 +156,7 @@ function runBatchCheck(fx: ReturnType<typeof batchFixture>, commit: string) {
 			HARNESS_PROOF_CHECK_QUEUE: join(fx.folder, 'checks'),
 			HARNESS_RESOURCES_HOME: join(fx.folder, 'resources'),
 			HARNESS_RESOURCE_LEASE: '',
+			HARNESS_TEST_LOAD_AVERAGE: '0,0,0',
 			TRACKER_ITEM_ID: '',
 			PATH: `${fx.bin}:${resolve('node_modules/.bin')}:${process.env.PATH}`
 		},

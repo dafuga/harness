@@ -207,6 +207,7 @@ export function runCheckCommand(
 			PATH: `${resolve('node_modules/.bin')}:${process.env.PATH}`,
 			HARNESS_RESOURCES_HOME: join(home, 'resources'),
 			HARNESS_RESOURCE_LEASE: '',
+			HARNESS_TEST_LOAD_AVERAGE: '0,0,0',
 			TRACKER_ITEM_ID: ''
 		},
 		stdio: ['ignore', 'pipe', 'pipe']
