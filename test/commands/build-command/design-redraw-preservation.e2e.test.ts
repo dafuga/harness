@@ -10,7 +10,8 @@ import {
 	checkpointsBoard,
 	commitPinnedCheckpointsCanvas,
 	layoutSizes,
-	markedCheckpointsHtml
+	markedCheckpointsHtml,
+	mockCheckpointsSplitReply
 } from './designRedrawFixture';
 
 const runner = vi.hoisted(() => ({ call: vi.fn() }));
@@ -107,28 +108,9 @@ test(
 				runner.call.mockReset();
 				runner.call.mockImplementation(async (_cwd: string, req: RecordedDesignCall) => {
 					seenPrompts.push(req.prompt);
-					const isHeader = req.prompt.includes('id: header');
-					return {
-						model: req.model,
-						costUsd: 0.01,
-						data: isHeader
-							? {
-									css: '.cp-header{display:flex;justify-content:space-between;align-items:center}',
-									html: '<header class="cp-header"><h1>Game checkpoints</h1><div><button type="button">Restore latest</button><button type="button">New checkpoint</button></div></header>'
-								}
-							: {
-									css: '.cp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}',
-									html: '<ul class="cp-grid"><li><button type="button">Signal Tower Climb</button></li></ul>'
-								}
-					};
+					return mockCheckpointsSplitReply(req.model, req.prompt);
 				});
-				const session: DrawSession = {
-					cwd: root,
-					run: root,
-					budget: 2,
-					attempts: [],
-					splitSections: true
-				};
+				const session: DrawSession = { cwd: root, run: root, budget: 2, attempts: [], splitSections: true };
 				await drawLayout(
 					{
 						root: process.cwd(),
@@ -148,6 +130,58 @@ test(
 				}
 				const gridPrompt = seenPrompts.find((p) => p.includes('id: grid'))!;
 				expect(gridPrompt).toContain('grid-template-columns:repeat(3,minmax(0,1fr))');
+			} finally {
+				await browser.close();
+			}
+		}),
+	60_000
+);
+
+test(
+	'split rework honours full-width feedback in sharedCss and syncs updated Desktop CSS into Tablet',
+	() =>
+		withTempDir('design-split-rework-sync-', async (root) => {
+			const browser = await (await loadChromium(process.cwd())).launch();
+			try {
+				const seenPrompts: string[] = [];
+				runner.call.mockReset();
+				runner.call.mockImplementation(async (_cwd: string, req: RecordedDesignCall) => {
+					seenPrompts.push(req.prompt);
+					return mockCheckpointsSplitReply(req.model, req.prompt);
+				});
+				const session: DrawSession = { cwd: root, run: root, budget: 2, attempts: [], splitSections: true };
+				const widthFeedback =
+					'Desktop content fills the full width (no inner frame), game name uses the same colour on all sizes.';
+				const desktop = await drawLayout(
+					{
+						root: process.cwd(),
+						target: 'the page GameCheckpointsPage',
+						layout: 'desktop',
+						pictures: [],
+						brief: `The request: The GameCheckpointsPage page.\n\nReview comments from Daniel:\n${widthFeedback}`,
+						compare: false,
+						existingHtml: markedCheckpointsHtml('var(--hx-muted)'),
+						reworkFeedback: widthFeedback
+					},
+					{ session, browser }
+				);
+				expect(desktop.html).not.toMatch(/max-width\s*:\s*72rem/i);
+				expect(desktop.html).toMatch(/min-height\s*:\s*100d?vh/i);
+				seenPrompts.length = 0;
+				await drawLayout(
+					{
+						root: process.cwd(),
+						target: 'the page GameCheckpointsPage',
+						layout: 'tablet',
+						pictures: [],
+						brief: `The request: The GameCheckpointsPage page.\n\nReview comments from Daniel:\n${widthFeedback}\n\nKeep the exact content of this desktop artboard:\n\n${desktop.html}`,
+						compare: false,
+						existingHtml: markedCheckpointsHtml('var(--hx-accent)'),
+						reworkFeedback: widthFeedback
+					},
+					{ session, browser }
+				);
+				expect(seenPrompts.find((p) => p.includes('id: grid'))).toContain('color:var(--hx-muted)');
 			} finally {
 				await browser.close();
 			}

@@ -100,22 +100,25 @@ export async function commitPinnedCheckpointsCanvas(repo: TemporaryRepo) {
 			: JSON.stringify({ open: [], ignored: [] });
 }
 
-export function markedCheckpointsHtml() {
+export function markedCheckpointsHtml(gameColor = 'var(--hx-muted)') {
 	const items = checkpointNames
-		.map((title) => `<li><button type="button">${title} — Atlas Run</button></li>`)
+		.map(
+			(title) =>
+				`<li><button type="button"><strong>${title}</strong><span class="cp-game">Atlas Run</span></button></li>`
+		)
 		.join('');
 	return [
 		'<!doctype html><meta name="artboard-size" content="1440x900"><style>',
 		'/* harness-shared-css:start */',
-		':root{color-scheme:light;--hx-bg:#f5f2eb;--hx-text:#0d1a26;--hx-font:system-ui,sans-serif}',
-		':root[data-theme="dark"]{color-scheme:dark;--hx-bg:#0d1a26;--hx-text:#f2f5fa;--hx-font:system-ui,sans-serif}',
-		'.cp-page{background:var(--hx-bg);color:var(--hx-text);font-family:var(--hx-font);padding:20px}',
+		':root{color-scheme:light;--hx-bg:#f5f2eb;--hx-text:#0d1a26;--hx-muted:#66655f;--hx-accent:#2d5a4c;--hx-font:system-ui,sans-serif}',
+		':root[data-theme="dark"]{color-scheme:dark;--hx-bg:#0d1a26;--hx-text:#f2f5fa;--hx-muted:#a3a29a;--hx-accent:#9fd1bf;--hx-font:system-ui,sans-serif}',
+		'.cp-page{background:var(--hx-bg);color:var(--hx-text);font-family:var(--hx-font);max-width:72rem;margin:0 auto;min-height:100%;padding:20px}',
 		'/* harness-shared-css:end */',
 		'/* harness-section-css:start:header */',
 		'.cp-header{display:flex;justify-content:space-between;align-items:center}',
 		'/* harness-section-css:end:header */',
 		'/* harness-section-css:start:grid */',
-		'.cp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}',
+		`.cp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cp-game{color:${gameColor}}`,
 		'/* harness-section-css:end:grid */',
 		'</style><div class="cp-page">',
 		'<!-- harness-section:start:header -->',
@@ -126,4 +129,21 @@ export function markedCheckpointsHtml() {
 		'<!-- harness-section:end:grid -->',
 		'</div>'
 	].join('\n');
+}
+
+export function mockCheckpointsSplitReply(model: string, prompt: string) {
+	const isHeader = prompt.includes('id: header');
+	return {
+		model,
+		costUsd: 0.01,
+		data: isHeader
+			? {
+					css: '.cp-header{display:flex;justify-content:space-between;align-items:center}',
+					html: '<header class="cp-header"><h1>Game checkpoints</h1><div><button type="button">Restore latest</button><button type="button">New checkpoint</button></div></header>'
+				}
+			: {
+					css: '.cp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.cp-game{color:var(--hx-muted)}',
+					html: '<ul class="cp-grid"><li><button type="button"><strong>Signal Tower Climb</strong><span class="cp-game">Atlas Run</span></button></li></ul>'
+				}
+	};
 }
