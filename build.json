@@ -247,7 +247,18 @@
         "task": "build-k4fn2r6t9p-work-item-list-row",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/WorkItemListRow.svelte matches its design: 3 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (The title, subtitle, and \"in 25m\" pill match in text, order, and placement; the only differences are a few-pixel variance in the pill's padding and a near-identical tan tint, which a person would not notice at normal viewing size.)",
+            "minutes": 0.22190870608333305
+          }
+        ],
         "registry": {
           "mark": "new-shared",
           "component": "WorkItemListRow",
@@ -257,7 +268,9 @@
           "branch": "build/integration-4dec",
           "commit": "12b55239be3d7f53a5887b8ba8392776ba983c54"
         },
-        "existing": {}
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "HubWorkDialog button",
