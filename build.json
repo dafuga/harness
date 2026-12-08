@@ -6,7 +6,7 @@
   "name": "HubWorkDialog",
   "goal": "Build page: HubWorkDialog (9p90sb test build 7)",
   "budgetUsd": 5,
-  "costUsd": 1.00242244,
+  "costUsd": 1.7450312399999999,
   "inventoryMinutes": 0.03154730146666667,
   "status": "queued-task",
   "taskBuild": {
@@ -406,13 +406,31 @@
               "minimumUsd": 0.07624051,
               "maximumUsd": 0.38120255
             }
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 15.76871597765,
+            "costUsd": 0.7426088000000001,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-2",
+            "computer": "dcnuc3",
+            "costRangeUsd": {
+              "minimumUsd": 0.14852176,
+              "maximumUsd": 0.7426088000000001
+            }
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
         "registered": "6c027908b6270b5d15e274c13e8fa45a69cdfbd1",
         "scaffold": "atomic",
+        "checkpoint": "2315212e1b5d12f58bef09d2d79ef121bb96b296",
         "way": "write",
-        "step": "haiku-write-1",
+        "step": "haiku-write-2",
         "computer": "dcnuc3"
       },
       {
