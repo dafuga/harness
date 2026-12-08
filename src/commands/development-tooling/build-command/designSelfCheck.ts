@@ -26,6 +26,7 @@ import {
 	findTopIconBadges
 } from './designSelfCheckHeader';
 import { findContentParityExtras } from './designSelfCheckContent';
+import { findScaleMetrics } from './designScaleChecks';
 import { visionProblems } from './designSelfCheckReview';
 import { findShellMeta, measureRenderLuma } from './designSelfCheckShell';
 import { designSheetFileName, renderDesignSheet } from './designSheetRender';
@@ -55,7 +56,7 @@ async function inspectArtboard(
 	artboard: string,
 	size: ArtboardSize
 ): Promise<BoardSnapshot> {
-	const [notes, sidebar, cards, header, chips, badges, shell, extras, codeInputs, topHeader] =
+	const [notes, sidebar, cards, header, chips, badges, shell, extras, scale, codeInputs, topHeader] =
 		await Promise.all([
 			findDesignerNotes(page),
 			findSidebar(page),
@@ -65,6 +66,7 @@ async function inspectArtboard(
 			findTopIconBadges(page),
 			findShellMeta(page, size.height),
 			findContentParityExtras(page),
+			findScaleMetrics(page),
 			findCodeInputs(page),
 			findTopHeaderBox(page)
 		]);
@@ -79,6 +81,7 @@ async function inspectArtboard(
 		topIconBadges: badges,
 		...shell,
 		...extras,
+		...scale,
 		...topHeader,
 		codeInputs
 	};

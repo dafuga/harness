@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { contentRuleProblems } from './designContentRuleChecks';
+import { scaleRuleProblems } from './designScaleChecks';
 import type { DesignProblem } from './designSelfCheck.types';
 import type { BoardSnapshot } from './designSelfCheckDefects.types';
 
@@ -35,7 +36,7 @@ export function productRuleProblems(
 	const parity = desktop
 		? snapshots.filter((s) => s !== desktop).flatMap((b) => boardParityProblems(desktop, b))
 		: [];
-	return [...singleBoard, ...parity];
+	return [...singleBoard, ...parity, ...scaleRuleProblems(snapshots, hasReferences)];
 }
 
 const isRowList = (
