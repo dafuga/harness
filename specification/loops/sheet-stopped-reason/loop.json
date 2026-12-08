@@ -1,0 +1,67 @@
+{
+	"name": "sheet-stopped-reason",
+	"goal": "The sheet's reason under a part whose rounds failed says what each round was, and shows the last judged round's picture and failing rows (#1414)",
+	"createdAt": "2026-12-08T05:43:24.894Z",
+	"updatedAt": "2026-12-08T05:53:07.187Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-08T05:45:08.307Z",
+			"evidence": "Build 7 of HubWorkDialog (receipt build/k4fn2r6t9p), part Work list toolbar: rows are round 1 'stopped at the 17 min part limit' then a failed tester verdict, round 2 the same stop unjudged, round 3 'Task CLI timed out.'. The sheet read 'stopped at the call limit, 3 rounds' and 'no built picture', though the tester folder kept main-0.last.md and main-0.built-678x52.png. Expected: a line that counts the rounds by how each ended and names the judged round, with that round's picture and failing rows."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-08T05:45:49.874Z",
+			"evidence": "build-sheet-folders.test.ts (#1407) only held receipts whose rounds all ended the same way, asserted the last round's reason as the line, and had no tester folder with a kept verdict (<stem>.last.md) and its picture but no report json. Strengthened: rows shaped like the toolbar's (part limit, judged, part limit, call limit), a kept verdict written by lastVerdictText, and cases where the rows show this build kept none."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-08T05:46:59.035Z",
+			"evidence": "d07aa53455: bun x vitest run test/commands/build-command/build-sheet-folders.test.ts fails 3 of 4; the Header band drawn from the toolbar rows had lines [\"stopped at the call limit, 3 rounds\"] and no built picture where the counted rounds, 3 failing rows and the 678x52 picture were expected (loop record --phase red: failed)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-08T05:52:29.218Z",
+			"evidence": "cfaab6b57f: sheetRounds in buildSheet.ts counts the failed rounds by how each ended (part limit, call limit, otherwise) and names the last judged round; band() reads the verdict this build kept (<stem>.last.md) only when the receipt rows show a stepped, judged, failed round that a later round followed, and adds its failing rows and the picture it names; the sheet captions that picture with its round. Tests unchanged."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-08T05:53:07.187Z",
+			"evidence": "cfaab6b57f: the same command passes 4 of 4 (loop record --phase green: passed)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
