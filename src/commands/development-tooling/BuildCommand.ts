@@ -7,6 +7,7 @@ import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
 import { previewBuild } from './build-command/previewBuild';
 import { manageBuild, startBuild } from './build-command/mockBuild';
 import type { BuildKind, BuildOptions } from './build-command/buildStages.types';
+import { registerFactoryPlan } from './factory-command/registerFactoryPlan';
 
 export class BuildCommand {
 	register(program: Command) {
@@ -64,12 +65,11 @@ export class BuildCommand {
 	}
 
 	registerPlan(program: Command) {
-		this.registerMode(
-			program
-				.command('plan')
-				.description('Plan a page, component or feature from its approved designs.'),
-			'plan'
-		);
+		const plan = program
+			.command('plan')
+			.description('Plan a page, component, feature or factory from its approved designs.');
+		this.registerMode(plan, 'plan');
+		registerFactoryPlan(plan);
 	}
 
 	registerMode(command: Command, mode: 'design' | 'plan') {
