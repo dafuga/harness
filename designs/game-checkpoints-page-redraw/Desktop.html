@@ -1,0 +1,505 @@
+<!doctype html><meta name="artboard-size" content="1440x900"><style>
+:where(.hx-game-checkpoints-page){display:flex;flex-direction:column;gap:16px;padding:20px 24px;box-sizing:border-box}
+/* harness-shared-css:start */
+:root {
+  color-scheme: light;
+  --hx-bg: #f6f6f3;
+  --hx-surface: #ffffff;
+  --hx-text: #1d1d1b;
+  --hx-muted: #66655f;
+  --hx-border: #e2e1da;
+  --hx-accent: #2d5a4c;
+  --hx-accent-text: #ffffff;
+  --hx-focus: #2d5a4c;
+  --hx-radius: 12px;
+  --hx-gap: 16px;
+  --hx-control-min: 44px;
+  --hx-font: system-ui, sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-bg: #151613;
+  --hx-surface: #1e201c;
+  --hx-text: #ecebe6;
+  --hx-muted: #a3a29a;
+  --hx-border: #34362f;
+  --hx-accent: #9fd1bf;
+  --hx-accent-text: #12241e;
+  --hx-focus: #9fd1bf;
+}
+html, body {
+  margin: 0;
+}
+.hx-game-checkpoints-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 2rem 2.5rem;
+  background: var(--hx-bg);
+  color: var(--hx-text);
+  font-family: var(--hx-font);
+}
+/* harness-shared-css:end */
+/* harness-section-css:start:header */
+:root {
+  color-scheme: light;
+  --hx-color-surface-card: #ffffff;
+  --hx-color-text: #1d1d1b;
+  --hx-color-border: #e2e1da;
+  --hx-space-6: 6px;
+  --hx-space-8: 8px;
+  --hx-space-12: 12px;
+  --hx-space-16: 16px;
+  --hx-space-20: 20px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-surface-card: #1e201c;
+  --hx-color-text: #ecebe6;
+  --hx-color-border: #34362f;
+}
+
+.hx-cp-header {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hx-space-16);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--hx-color-text);
+  font-family: var(--hx-font);
+}
+
+.hx-cp-header__row {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hx-space-12);
+  width: 100%;
+  min-width: 0;
+}
+
+.hx-cp-header__title {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--hx-font);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--hx-color-text);
+}
+
+.hx-cp-header__actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hx-space-12);
+}
+
+.hx-cp-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hx-space-8);
+  min-height: var(--hx-control-min);
+  margin: 0;
+  padding: var(--hx-space-12) var(--hx-space-20);
+  border: 1px solid transparent;
+  border-radius: var(--hx-radius);
+  font-family: var(--hx-font);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hx-cp-btn--secondary {
+  background: var(--hx-color-surface-card);
+  border-color: var(--hx-color-border);
+  color: var(--hx-color-text);
+}
+
+.hx-cp-btn--secondary:hover {
+  border-color: var(--hx-color-text);
+}
+
+.hx-cp-btn--primary {
+  background: var(--hx-accent);
+  border-color: var(--hx-accent);
+  color: var(--hx-accent-text);
+}
+
+.hx-cp-btn:focus-visible {
+  outline: 2px solid var(--hx-focus);
+  outline-offset: 2px;
+}
+
+.hx-cp-btn__icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+
+.hx-cp-search {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--hx-space-6);
+  width: 100%;
+  min-height: var(--hx-control-min);
+  padding: 0 var(--hx-space-12);
+  border: 1px solid var(--hx-color-border);
+  border-radius: var(--hx-radius);
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-text);
+}
+
+.hx-cp-search:focus-within {
+  outline: 2px solid var(--hx-focus);
+  outline-offset: 2px;
+}
+
+.hx-cp-search__icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  color: var(--hx-muted);
+}
+
+.hx-cp-search__input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: var(--hx-font);
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--hx-color-text);
+}
+
+.hx-cp-search__input::placeholder {
+  color: var(--hx-muted);
+  opacity: 1;
+}
+
+@media (max-width: 719px) {
+  .hx-cp-header__title {
+    font-size: 20px;
+  }
+
+  .hx-cp-header__actions {
+    width: 100%;
+  }
+
+  .hx-cp-header__actions .hx-cp-btn {
+    flex: 1 1 auto;
+  }
+}
+/* harness-section-css:end:header */
+/* harness-section-css:start:checkpoint-grid */
+:root {
+  color-scheme: light;
+  --hx-color-surface-card: #ffffff;
+  --hx-color-text: #1d1d1b;
+  --hx-color-border: #e2e1da;
+  --hx-space-4: 4px;
+  --hx-space-6: 6px;
+  --hx-space-8: 8px;
+  --hx-space-10: 10px;
+  --hx-space-12: 12px;
+  --hx-space-16: 16px;
+  --hx-space-20: 20px;
+  --hx-space-24: 24px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-surface-card: #1e201c;
+  --hx-color-text: #ecebe6;
+  --hx-color-border: #34362f;
+}
+
+.hx-checkpoint-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--hx-space-10);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--hx-font);
+  color: var(--hx-color-text);
+}
+
+.hx-checkpoint-grid > li {
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hx-checkpoint-tile {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hx-space-6);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--hx-space-12);
+  border: 1px solid var(--hx-color-border);
+  border-radius: var(--hx-radius);
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-text);
+  font-family: var(--hx-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.hx-checkpoint-tile:focus-visible {
+  outline: 2px solid var(--hx-focus);
+  outline-offset: 2px;
+}
+
+.hx-checkpoint-name,
+.hx-checkpoint-game,
+.hx-checkpoint-meta {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.hx-checkpoint-name {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--hx-color-text);
+}
+
+.hx-checkpoint-game {
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--hx-muted);
+}
+
+.hx-checkpoint-meta {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--hx-muted);
+}
+
+@media (max-width: 1199px) {
+  .hx-checkpoint-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hx-checkpoint-name {
+    font-size: 16px;
+  }
+  .hx-checkpoint-game {
+    font-size: 15px;
+    color: var(--hx-muted);
+  }
+  .hx-checkpoint-meta {
+    font-size: 13px;
+    color: var(--hx-muted);
+  }
+}
+
+@media (max-width: 767px) {
+  .hx-checkpoint-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hx-checkpoint-name {
+    font-size: 14px;
+  }
+  .hx-checkpoint-game {
+    font-size: 13px;
+    color: var(--hx-muted);
+  }
+  .hx-checkpoint-meta {
+    font-size: 12px;
+    color: var(--hx-muted);
+  }
+}
+/* harness-section-css:end:checkpoint-grid */
+/* harness-section-css:start:status-line */
+:root {
+  color-scheme: light;
+  --hx-bg: #f6f6f3;
+  --hx-surface: #ffffff;
+  --hx-text: #1d1d1b;
+  --hx-muted: #66655f;
+  --hx-border: #e2e1da;
+  --hx-accent: #2d5a4c;
+  --hx-accent-text: #ffffff;
+  --hx-focus: #2d5a4c;
+  --hx-radius: 12px;
+  --hx-gap: 16px;
+  --hx-control-min: 44px;
+  --hx-font: system-ui, sans-serif;
+  --hx-space-6: 6px;
+  --hx-space-12: 12px;
+  --hx-space-16: 16px;
+  --hx-space-20: 20px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-bg: #151613;
+  --hx-surface: #1e201c;
+  --hx-text: #ecebe6;
+  --hx-muted: #a3a29a;
+  --hx-border: #34362f;
+  --hx-accent: #9fd1bf;
+  --hx-accent-text: #12241e;
+  --hx-focus: #9fd1bf;
+}
+.hx-status-line {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: var(--hx-space-16) 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--hx-muted);
+  font-family: var(--hx-font);
+}
+.hx-status-line__text {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--hx-muted);
+  font-family: var(--hx-font);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hx-status-line__text {
+    font-size: 13px;
+  }
+}
+@media (max-width: 639px) {
+  .hx-status-line__text {
+    font-size: 12px;
+  }
+}
+/* harness-section-css:end:status-line */
+</style>
+<div class="hx-game-checkpoints-page">
+<!-- harness-section:start:header -->
+<!-- @harness-view overview -->
+<header id="header" class="hx-cp-header" data-kind="header">
+  <div class="hx-cp-header__row">
+    <h1 class="hx-cp-header__title">Game checkpoints</h1>
+    <div class="hx-cp-header__actions">
+      <button type="button" class="hx-cp-btn hx-cp-btn--secondary" data-action="restore-latest" aria-haspopup="dialog">Restore latest</button>
+      <button type="button" class="hx-cp-btn hx-cp-btn--primary" data-action="new-checkpoint" aria-haspopup="dialog">
+        <svg class="hx-cp-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>New checkpoint</span>
+      </button>
+    </div>
+  </div>
+  <div class="hx-cp-search" role="search">
+    <svg class="hx-cp-search__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.95 15.95 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input class="hx-cp-search__input" type="search" aria-label="Search checkpoints" placeholder="Search checkpoints" autocomplete="off" spellcheck="false">
+  </div>
+</header>
+<!-- harness-section:end:header -->
+<!-- harness-section:start:checkpoint-grid -->
+<ul class="hx-checkpoint-grid" id="checkpoint-grid" role="list" aria-label="Game checkpoints">
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Signal Tower Climb</span>
+      <span class="hx-checkpoint-game">Atlas Run</span>
+      <span class="hx-checkpoint-meta">Saved Today, 09:12 &middot; Studio Mac</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Lighthouse Steps</span>
+      <span class="hx-checkpoint-game">Birch Harbor</span>
+      <span class="hx-checkpoint-meta">Saved Today, 08:47 &middot; Studio PC</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Summit Ridge Camp after the ice storm</span>
+      <span class="hx-checkpoint-game">Cedar Peaks</span>
+      <span class="hx-checkpoint-meta">Saved Today, 07:55 &middot; Travel Laptop</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Quarry Ridge Sprint</span>
+      <span class="hx-checkpoint-game">Atlas Run</span>
+      <span class="hx-checkpoint-meta">Saved Yesterday, 23:18 &middot; Studio Mac</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Ferry Dock Crossing</span>
+      <span class="hx-checkpoint-game">Birch Harbor</span>
+      <span class="hx-checkpoint-meta">Saved Yesterday, 21:40 &middot; Not recorded</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Snowfield Traverse</span>
+      <span class="hx-checkpoint-game">Cedar Peaks</span>
+      <span class="hx-checkpoint-meta">Saved Yesterday, 19:05 &middot; Studio PC</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Night Depot Gate</span>
+      <span class="hx-checkpoint-game">Atlas Run</span>
+      <span class="hx-checkpoint-meta">Saved Dec 5, 20:31 &middot; Travel Laptop</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Glacier Notch Cave</span>
+      <span class="hx-checkpoint-game">Cedar Peaks</span>
+      <span class="hx-checkpoint-meta">Saved Dec 4, 16:02 &middot; Studio Mac</span>
+    </button>
+  </li>
+</ul>
+<!-- harness-section:end:checkpoint-grid -->
+<!-- harness-section:start:status-line -->
+<div class="hx-status-line" id="status-line">
+  <p class="hx-status-line__text" role="status">Last synced 2 minutes ago.</p>
+</div>
+<!-- harness-section:end:status-line -->
+</div>
