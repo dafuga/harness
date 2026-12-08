@@ -21,6 +21,16 @@ export {
 export { MemoryFactoryReceiptStore } from './workflows/factory-line/MemoryFactoryReceiptStore';
 export { FactoryLineError } from './workflows/factory-line/FactoryLineError';
 export { systemFactoryClock } from './workflows/factory-line/systemFactoryClock';
+export { FactoryOptimizerError } from './workflows/factory-optimizer/FactoryOptimizerError';
+export { FactoryRunLog } from './workflows/factory-optimizer/FactoryRunLog';
+export { summarizeFactoryRun } from './workflows/factory-optimizer/summarizeFactoryRun';
+export type {
+	FactoryRunMode,
+	FactoryRunSummary,
+	FactoryRunSummaryMeta,
+	FactoryStepRunStatus,
+	FactoryStepRunSummary
+} from './workflows/factory-optimizer/FactoryRunSummary.types';
 export type {
 	FactoryBranchStatus,
 	FactoryBranchView,

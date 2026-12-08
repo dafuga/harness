@@ -1,0 +1,180 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-optimizer-factory-run-log",
+	"uid": "u_i332jtxu7l",
+	"kind": "workflow",
+	"title": "FactoryRunLog",
+	"responsibility": "Appends one run summary per line to a factory's designs/factories/<Name>/optimize/runs.jsonl and reads them back oldest first; refuses unsafe factory names.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-optimizer/FactoryRunLog.ts"],
+		"symbols": [
+			"FactoryRunLog",
+			"FactoryRunLog.constructor",
+			"FactoryRunLog.append",
+			"FactoryRunLog.read"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "FactoryRunLog.constructor.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "FactoryRunLog.constructor.factory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "FactoryRunLog.append.summary",
+				"type": "FactoryRunSummary",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "FactoryRunLog.append",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "FactoryRunLog.read",
+				"type": "Promise<FactoryRunSummary[]>"
+			}
+		],
+		"errors": [
+			{
+				"name": "FactoryOptimizerError",
+				"type": "thrown",
+				"description": "The factory name is not letters, digits, '-' or '_' starting with a letter or digit."
+			},
+			{
+				"name": "File read error",
+				"type": "rejected",
+				"description": "runs.jsonl exists but cannot be read (any error except ENOENT)."
+			},
+			{
+				"name": "SyntaxError",
+				"type": "rejected",
+				"description": "A line of runs.jsonl is not valid JSON."
+			},
+			{
+				"name": "File write error",
+				"type": "rejected",
+				"description": "The optimize folder or runs.jsonl cannot be written."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "FactoryRunLog.append",
+				"inputs": [
+					{
+						"name": "FactoryRunLog.append.summary",
+						"type": "FactoryRunSummary",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryRunLog.append",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [
+					{
+						"name": "File write error",
+						"type": "rejected",
+						"description": "The optimize folder or runs.jsonl cannot be written."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "FactoryRunLog.read",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "FactoryRunLog.read",
+						"type": "Promise<FactoryRunSummary[]>"
+					}
+				],
+				"errors": [
+					{
+						"name": "File read error",
+						"type": "rejected",
+						"description": "runs.jsonl exists but cannot be read (any error except ENOENT)."
+					},
+					{
+						"name": "SyntaxError",
+						"type": "rejected",
+						"description": "A line of runs.jsonl is not valid JSON."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "FactoryRunLog.constructor",
+				"inputs": [
+					{
+						"name": "FactoryRunLog.constructor.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "FactoryRunLog.constructor.factory",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryRunLog.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "FactoryOptimizerError",
+						"type": "thrown",
+						"description": "The factory name is not letters, digits, '-' or '_' starting with a letter or digit."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimizer-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-run-summary-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-optimizer/FactoryRunLog.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-optimizer/FactoryRunLog.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
