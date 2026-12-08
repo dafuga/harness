@@ -3882,7 +3882,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.03218783333333333,
   "taskBuild": {
@@ -4108,7 +4108,10 @@
           "SegmentedControl"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
+        "registered": "f02a1612f97f7bca6739359f9b41e273022ea34d",
+        "scaffold": "atomic"
       },
       {
         "name": "Work item list",
@@ -4124,7 +4127,10 @@
           "Work item list row"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
+        "registered": "f02a1612f97f7bca6739359f9b41e273022ea34d",
+        "scaffold": "atomic"
       },
       {
         "name": "HubWorkDialog",
@@ -4142,8 +4148,13 @@
           "Work item list"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.projects-sessions-hub-work-dialog",
+        "registered": "f02a1612f97f7bca6739359f9b41e273022ea34d",
+        "scaffold": "atomic"
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
