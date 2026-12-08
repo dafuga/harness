@@ -4,9 +4,16 @@ import {
 	isArtboardFile,
 	isCanvasName
 } from '../../../../packages/reports/src/utils/planning-collaboration/canvasManifest';
+import { validateFactorySpec } from '../../../../packages/factory-runtime/src';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { fail } from '../../../core/errors';
 import type { ResolveBuildDesignDecision } from './readApprovedBuildDesign.types';
+
+const FACTORY_CANVAS_PATTERN = /^factories\/[A-Za-z][A-Za-z0-9_-]{0,63}$/;
+
+function isFactoryCanvas(canvas: string): boolean {
+	return FACTORY_CANVAS_PATTERN.test(canvas);
+}
 
 function field(header: string[], name: string) {
 	const rows = header.filter((line) => line.startsWith(name + ':'));
@@ -14,24 +21,20 @@ function field(header: string[], name: string) {
 	return rows[0].slice(name.length + 1).trim();
 }
 
-function artboardRow(line: string) {
+function artboardRow(line: string, factory: boolean) {
 	const columns = line
 		.slice(1, -1)
 		.split('|')
 		.map((cell) => cell.trim());
 	const [file, , blob] = columns;
-	if (
-		!line.startsWith('|') ||
-		!line.endsWith('|') ||
-		columns.length !== 3 ||
-		!isArtboardFile(file) ||
-		!blob
-	)
+	const validFile = factory ? file === 'factory.json' : isArtboardFile(file);
+	if (!line.startsWith('|') || !line.endsWith('|') || columns.length !== 3 || !validFile || !blob)
 		return fail('Invalid artboard table row.');
 	return { file, blob };
 }
 
 function artboardPins(lines: string[], canvas: string) {
+	const factory = isFactoryCanvas(canvas);
 	const headers = lines.filter((line) => /^\|\s*File\s*\|[^|]+\|\s*Git blob\s*\|$/.test(line));
 	if (headers.length !== 1)
 		return fail('Expected one artboard table with File and Git blob columns.');
@@ -41,7 +44,7 @@ function artboardPins(lines: string[], canvas: string) {
 	const pins = [];
 	for (const row of lines.slice(start + 1)) {
 		if (!row.trim()) break;
-		const { file, blob } = artboardRow(row);
+		const { file, blob } = artboardRow(row, factory);
 		if (files.has(file)) return fail(`Duplicate artboard: ${file}`);
 		files.add(file);
 		pins.push({ path: `designs/${canvas}/${file}`, blob });
@@ -57,7 +60,10 @@ function parseInput(text: string) {
 	const header = lines.slice(1, end);
 	const item = field(header, 'approvalItem');
 	const canvas = field(header, 'designCanvas');
-	if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(item) || !isCanvasName(canvas))
+	if (
+		!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(item) ||
+		(!isCanvasName(canvas) && !isFactoryCanvas(canvas))
+	)
 		return fail('Invalid approval item or design canvas.');
 	return {
 		item,
@@ -72,6 +78,39 @@ function requireId(value: string, width: number) {
 		fail('Expected a full Git object ID for this repository.');
 }
 
+async function checkFactoryTree(
+	git: GitAdapter,
+	revision: string,
+	canvas: string,
+	pins: { path: string; blob: string }[]
+) {
+	const expectedPath = `designs/${canvas}/factory.json`;
+	if (pins.length !== 1 || pins[0].path !== expectedPath)
+		fail(`Factory design must pin ${expectedPath}.`);
+	const tree = await git.run([
+		'--literal-pathspecs',
+		'ls-tree',
+		'-z',
+		revision,
+		'--',
+		expectedPath
+	]);
+	const entries = new Set(tree.split('\0'));
+	const { blob } = pins[0];
+	if (!['100644', '100755'].some((mode) => entries.has(`${mode} blob ${blob}\t${expectedPath}`)))
+		fail(`Factory design bytes do not match at ${revision}: ${expectedPath}`);
+	const raw = await git.run(['cat-file', 'blob', `${revision}:${expectedPath}`]);
+	let parsed: Record<string, unknown>;
+	try {
+		parsed = JSON.parse(raw) as Record<string, unknown>;
+	} catch {
+		fail(`Factory design is not valid JSON at ${revision}: ${expectedPath}`);
+	}
+	const result = validateFactorySpec(parsed);
+	if (!result.valid)
+		fail(`Factory design failed schema validation at ${revision}: ${result.errors.join('; ')}`);
+}
+
 async function checkTree(
 	git: GitAdapter,
 	revision: string,
@@ -80,6 +119,10 @@ async function checkTree(
 ) {
 	if ((await git.run(['cat-file', '-t', revision])) !== 'commit')
 		fail('Design revision must be a commit.');
+	if (isFactoryCanvas(canvas)) {
+		await checkFactoryTree(git, revision, canvas, pins);
+		return;
+	}
 	const prefix = `designs/${canvas}/`;
 	const manifest = canvasManifest(
 		await git.run(['cat-file', 'blob', `${revision}:${prefix}canvas.json`])

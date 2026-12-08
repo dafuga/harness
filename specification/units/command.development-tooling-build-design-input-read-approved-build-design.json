@@ -102,6 +102,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "factory-runtime.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.errors",
 			"via": "import",
 			"origin": "derived"
