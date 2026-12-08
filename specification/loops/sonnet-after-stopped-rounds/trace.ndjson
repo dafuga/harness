@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-08T02:22:50.409Z","name":"sonnet-after-stopped-rounds","goal":"Round 3 of a part goes to the fallback coder after two default-coder rounds that failed on real rows or were stopped at the call limit with nothing judged (#1402)","template":"bug-fix","templateLineage":["bug-fix"]}

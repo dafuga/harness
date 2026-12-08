@@ -7,12 +7,17 @@ import { coderOptions } from '../../../src/commands/development-tooling/build-co
 import { ModuleTaskWorkerService } from '../../../src/services/agents-providers/ModuleTaskWorkerService';
 import {
 	checkFailed,
-	judge,
+	cliStopped,
+	ended,
+	faults,
 	pillReceipt,
 	pillRounds,
+	round,
 	rowsFailed,
 	setup,
-	sonnet
+	sonnet,
+	stage,
+	verdict
 } from './buildPartLadderFixture';
 
 describe('the ladder in the part build', () => {
@@ -143,33 +148,41 @@ describe('the coder of a round (#1371)', () => {
 	});
 });
 
-const stage = (stage: TaskBuildStage['stage'], more: Partial<TaskBuildStage>): TaskBuildStage => ({
-	...{ stage, actor: 'harness part tester', result: 'fail', detail: '', minutes: 1, costUsd: 0 },
-	...more
-});
-/** One round a receipt holds: the worker's row on its step, then the tester's row when it judged. */
-const round = (step: 1 | 2, code: Partial<TaskBuildStage>, tester?: Partial<TaskBuildStage>) => [
-	stage('code', {
-		...{ actor: 'claude-haiku-5-5', cause: 'code', turns: 2, costUsd: 0.5 },
-		...{ step: `haiku-write-${step}`, detail: `worker failed: ${checkFailed.error}`, ...code }
-	}),
-	...(tester ? [stage('tester', { cause: 'code', ...tester })] : [])
-];
-const verdict = (said: string) => ({ detail: `judge ${judge.hash}: ${said}` });
-const waited = {
-	...{ detail: 'worker blocked: waiting for resources (CPU and memory reservations)' },
-	...{ cause: 'infra' as const, turns: 0, costUsd: 0 }
-};
-const atLimit = { detail: 'worker failed: stopped at the 17 min part limit', turns: 1 };
-const unstyled =
-	'shared-1.png expected the picture of the part as the design crop draws it; seen an unstyled picture: the stylesheet is missing';
-const unread =
-	"the design's look could not be read for 1 of this part's design elements (e7); a plan/contract defect the worker cannot fix: re-plan the page";
-const broke = { ...verdict(rowsFailed), actor: 'harness change check', cause: 'compat' as const };
+const { waited, stopped, atLimit } = ended;
+const real = verdict(rowsFailed);
+/** These rows after a first round that was stopped at the call limit. */
+const afterStop = (second: TaskBuildStage[] = []) => [...round(1, stopped), ...second];
+const named = { model: 'haiku:max' };
+const unstyled = verdict(faults.unstyled);
+const broke = { ...real, actor: 'harness change check', cause: 'compat' as const };
 
-describe('the rounds that count towards the Sonnet round (#1371)', () => {
+describe('the rounds that count towards the Sonnet round (#1371, #1402)', () => {
+	test('round 3 is written by Sonnet after Haiku was stopped twice at the call limit', async () => {
+		const worker = (run: number) => (run < 3 ? cliStopped : { turns: 1 });
+		const { fake, coders, pill } = await pillRounds(worker);
+		expect(coders).toEqual(['default', 'default', sonnet]);
+		// The stopped rounds are kept as they were: nothing judged, the same cause and words.
+		const row = { actor: 'claude-haiku-5-5', cause: 'code', turns: 1, detail: stopped.detail };
+		const last = [{ actor: sonnet.model }, { stage: 'tester', result: 'pass' }];
+		expect(pill.stages.slice(1)).toMatchObject([row, row, ...last]);
+		expect(fake.notes.join('\n')).toContain(
+			'Pill | claude-haiku-5-5 x2, claude-sonnet-5-5 | tester'
+		);
+	});
+
 	test.each<[string, unknown, TaskBuildStage[], { model?: string; codeModel?: string }?]>([
-		['failed on real rows at the part limit', sonnet, round(2, atLimit, verdict(rowsFailed))],
+		['is still to come after a stopped round', 'default', afterStop()],
+		['was stopped at the call limit with nothing judged', sonnet, round(2, stopped)],
+		['was stopped at the call limit, as the first was', sonnet, afterStop(round(2, stopped))],
+		['failed on real rows after a stopped round', sonnet, afterStop(round(2, {}, real))],
+		['only waited at the gate after a stopped round', 'default', afterStop(round(2, waited))],
+		['printed nothing and was run again free', 'default', afterStop(round(2, ended.quiet))],
+		['was refused for quota', 'default', afterStop(round(2, ended.quota))],
+		['was refused by the provider', 'default', afterStop(round(2, ended.refused))],
+		['was stopped on a free retry', 'default', afterStop(round(2, ended.stoppedFree))],
+		['was stopped after a tester fault', 'default', afterStop(round(2, stopped, unstyled))],
+		['was stopped, with a named coder', 'default', afterStop(round(2, stopped)), named],
+		['failed on real rows at the part limit', sonnet, round(2, atLimit, real)],
 		[
 			'failed on real rows in the dark theme',
 			sonnet,
@@ -177,29 +190,23 @@ describe('the rounds that count towards the Sonnet round (#1371)', () => {
 		],
 		['only waited at the gate', 'default', round(2, waited)],
 		['hit the part limit before any code was judged', 'default', round(2, atLimit)],
+		['hit the part limit after a stopped round', 'default', afterStop(round(2, atLimit))],
 		['left no verdict', 'default', round(2, {}, verdict('no verdict: the tester did not run'))],
-		['met a tester or environment fault', 'default', round(2, {}, verdict(unstyled))],
-		['met a contract fault', 'default', round(2, {}, verdict(unread))],
+		['met a tester or environment fault', 'default', round(2, {}, unstyled)],
+		['met a contract fault', 'default', round(2, {}, verdict(faults.unread))],
 		['broke a user', 'default', round(2, {}, broke)],
-		[
-			'ended on a contract row',
-			'default',
-			round(2, {}, { ...verdict(rowsFailed), cause: 'contract' })
-		],
-		['had a named coder', 'default', round(2, {}, verdict(rowsFailed)), { model: 'haiku:max' }],
-		['had another coder', 'default', round(2, {}, verdict(rowsFailed)), { codeModel: 'opus' }]
+		['ended on a contract row', 'default', round(2, {}, { ...real, cause: 'contract' })],
+		['had a named coder', 'default', round(2, {}, real), named],
+		['had another coder', 'default', round(2, {}, real), { codeModel: 'opus' }]
 	])(
 		'a second round that %s gives the next round to %j',
-		async (_name, coder, second, build = {}) => {
+		async (_name, coder, rounds, build = {}) => {
 			const receipt = pillReceipt();
 			Object.assign(receipt.taskBuild!, build.model ? coderOptions(build) : build);
 			const queued = stage('contracts', { actor: 'harness task add', result: 'pass' });
-			// Round 1 failed on real rows, as SegmentedControl did in build 1ye21rp7gq.
-			receipt.taskBuild!.parts[0].stages = [
-				queued,
-				...round(1, {}, verdict(rowsFailed)),
-				...second
-			];
+			// Unless the rows hold it, round 1 failed on real rows, as SegmentedControl did in 1ye21rp7gq.
+			const first = rounds[0]?.step === 'haiku-write-1' ? [] : round(1, {}, real);
+			receipt.taskBuild!.parts[0].stages = [queued, ...first, ...rounds];
 			// A receipt is read back through its schema: a continue never replaces a named coder either.
 			Object.assign(receipt, { taskBuild: taskBuildSchema.parse(receipt.taskBuild) });
 			expect((await pillRounds(() => ({ turns: 1 }), receipt)).coders[0]).toEqual(coder);
