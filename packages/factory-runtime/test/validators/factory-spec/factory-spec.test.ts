@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import type { FactorySpec } from '../../../src/validators/factory-spec/FactorySpec.types';
 import {
 	FactorySpecValidator,
 	validateFactorySpec
 } from '../../../src/validators/factory-spec/FactorySpecValidator';
+import { factorySpecSchema } from '../../../src/validators/factory-spec/factorySpecSchema';
 
 const fixturesDir = join(import.meta.dirname, '../../../fixtures');
 const validator = new FactorySpecValidator();
@@ -45,6 +47,17 @@ describe('FactorySpecValidator AI step rules', () => {
 		const result = validator.validate(spec);
 		expect(result.valid).toBe(false);
 		expect(result.issues.some((issue) => issue.rule === 'unknown-step-kind')).toBe(true);
+	});
+
+	it('converts to the JSON schema the live draw call sends and still refuses ai on a code step', () => {
+		const toLiveSchema = () =>
+			JSON.stringify(z.toJSONSchema(factorySpecSchema, { io: 'input', target: 'draft-07' }));
+		expect(toLiveSchema).not.toThrow();
+		expect(toLiveSchema()).toContain('"steps"');
+		const spec = asMutableSpec('door-lock.factory.json');
+		const codeStep = (spec.steps as Array<Record<string, unknown>>).find((s) => s.kind === 'code')!;
+		codeStep.ai = { model: 'claude-sonnet-5-5' };
+		expect(validator.validate(spec).valid).toBe(false);
 	});
 
 	it('rejects an ai step missing model', () => {
