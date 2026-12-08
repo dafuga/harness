@@ -348,6 +348,15 @@
               "minimumUsd": 0.31430981,
               "maximumUsd": 0.62121989
             }
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 3cee2617e07ff234d12fed2d57055960908d1a4c055f1cc6324ee08bafbf9f5b: main-0.png expected the part 678x44 px, the size the design crop draws it (each side within 2px or 4%); seen 678x48 px (+2 more); eye review REAL: The built segmented control starts about 15px further right and is narrower than the approved one, and the muted \"By project\" and \"Show done\" labels render noticeably darker than the approved light grey, so the toggle's left inset and width and the secondary text colour need to match the design.",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 1.5361666834602752e-7
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
