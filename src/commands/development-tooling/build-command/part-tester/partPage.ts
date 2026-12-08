@@ -98,11 +98,16 @@ function launchChromium(libs?: string, text: TextMode = 'gray') {
 	return chromium.launch({ env, ...captureLaunch(text) });
 }
 
-/** The box around a part's root elements as the page draws them, measured as the plan measures. */
+/**
+ * The box around a part's root elements as the page draws them, measured as the plan measures
+ * but in the pixels the browser paints them in. A part lying at a fraction of a pixel, as in a
+ * dialog centred at an odd height, reaches into a row its neighbour or the box around it paints:
+ * the plan's box takes that row in, and a picture cut by it would show the other's border.
+ */
 async function rootsBox(page: Page, roots: string[] = []): Promise<DesignBox | undefined> {
 	if (!roots.length) return undefined;
 	// A root the page does not draw has no box: the part is then looked for by its picture.
-	return elementBoxes(await renderedCropBoxes(page), roots).at(0);
+	return elementBoxes(await renderedCropBoxes(page, true), roots).at(0);
 }
 
 /**

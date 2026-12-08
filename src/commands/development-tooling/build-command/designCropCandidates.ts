@@ -102,12 +102,12 @@ function showVisible(items: Measured, board: Edges) {
 	}
 	return short;
 }
-/** The whole-pixel part of a box lying inside the artboard, if any. */
-function clipped(b: Edges, width: number, height: number): CropRect | undefined {
-	const x = Math.max(0, Math.floor(b.left)),
-		y = Math.max(0, Math.floor(b.top));
-	const rect = { x, y, width: Math.min(width, Math.ceil(b.right)) - x, height: 0 };
-	rect.height = Math.min(height, Math.ceil(b.bottom)) - y;
+/** The whole-pixel part of a box lying inside the artboard, if any: every pixel it reaches into, or with `painted` the pixels the browser paints it in, each edge at the nearest pixel line. */
+function clipped(b: Edges, width: number, height: number, painted = false): CropRect | undefined {
+	const [low, high] = painted ? [Math.round, Math.round] : [Math.floor, Math.ceil];
+	const [x, y] = [Math.max(0, low(b.left)), Math.max(0, low(b.top))];
+	const rect = { x, y, width: Math.min(width, high(b.right)) - x, height: 0 };
+	rect.height = Math.min(height, high(b.bottom)) - y;
 	return rect.width > 0 && rect.height > 0 ? rect : undefined;
 }
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 140);
@@ -151,13 +151,13 @@ function cutFrom(items: Measured, index: number): number {
 const opaqueLabelPattern = /\b(?:remote|embedded)\s+(?:page|content|browser|view|viewport|screen|frame)\b/i;
 const isOpaqueFlag = (opaque: boolean | undefined, label: string) =>
 	opaque || opaqueLabelPattern.test(label) ? { opaque: true as const } : {};
-export async function renderedCropBoxes(page: Page) {
+export async function renderedCropBoxes(page: Page, painted?: boolean) {
 	const { width, height, items } = await page.evaluate(measureRendered, opaqueSelector);
 	holdLetters(items);
 	const short = showVisible(items, { left: 0, top: 0, right: width, bottom: height });
 	const rows: Elements = [];
 	const ids = new Map<number, string>();
-	const clip = (b: Edges) => clipped(b, width, height);
+	const clip = (b: Edges) => clipped(b, width, height, painted);
 	const add = (row: Omit<Elements[number], 'size' | 'rect'>, rect: CropRect) => {
 		const size = [rect.width, rect.height].map((v) => Math.max(8, Math.round(v / 8) * 8));
 		rows.push({ ...row, size: size.join('x'), rect });
