@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "HubOverviewPage: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "HubOverviewPage: resting desktop outline (1440x900)"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "HubOverviewPage: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "HubOverviewPage: phone"
+		}
+	]
+}
