@@ -21,7 +21,7 @@ const SHEET_CSS = `*{box-sizing:border-box}body{margin:0;background:#f6f5f2;colo
 .tag{font:600 12px system-ui;padding:2px 8px;border-radius:999px;white-space:nowrap}.tag.ai{background:#ece8fb;color:#4c35b0}.tag.code{background:#e3f1ea;color:#1f5e43}
 .st{display:inline-block;font:600 12px system-ui;margin-top:4px;padding:1px 8px;border-radius:999px;background:#dbeafe;color:#1e40af}
 .r{font-size:14px;margin-top:4px}.r b{color:#5b5b60;font-weight:600;margin-right:4px}ul{margin:2px 0 0;padding-left:20px}
-.cov{font-size:13px;color:#1f5e43;margin-top:6px}.cov.gap{color:#b42318}`;
+.cov{font-size:13px;color:#1f5e43;margin-top:6px}.cov.gap{color:#b42318}.w>.cov{margin:0 0 12px}`;
 
 function escapeHtml(text: string): string {
 	return text
