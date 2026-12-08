@@ -28,17 +28,13 @@ describe('the part retry ladder runs in the part build', () => {
 		await run(receipt, fake);
 		expect(turnsOf(fake, 'hub.ListRow')).toEqual([2, 2, 2]);
 		const part = listRow(receipt);
-		expect(rowsOf(part, 'code').map((row) => row.step)).toEqual([
-			'haiku-write-1',
-			'haiku-write-2',
-			'haiku-write-3'
-		]);
+		expect(rowsOf(part, 'code').map((row) => row.step)).toEqual(['write-1', 'write-2', 'write-3']);
 		expect(rowsOf(part, 'code').every((row) => row.way === 'write' && row.computer)).toBe(true);
 		expect(rowsOf(part, 'tester').map((row) => row.cause)).toEqual(['code', 'code', 'contract']);
 		expect(
 			fake.calls.filter((call) => call.endsWith('-list-row') && call.startsWith('retry'))
 		).toHaveLength(2);
-		expect(part).toMatchObject({ way: 'write', step: 'haiku-write-3' });
+		expect(part).toMatchObject({ way: 'write', step: 'write-3' });
 	});
 
 	test('a part that passes on its second step stops climbing', async () => {
@@ -49,7 +45,7 @@ describe('the part retry ladder runs in the part build', () => {
 		await run(receipt, fake);
 		expect(turnsOf(fake, 'hub.Pill')).toEqual([2, 2]);
 		const pill = receipt.taskBuild!.parts.find((part) => part.component === 'Pill')!;
-		expect(rowsOf(pill, 'code').map((row) => row.step)).toEqual(['haiku-write-1', 'haiku-write-2']);
+		expect(rowsOf(pill, 'code').map((row) => row.step)).toEqual(['write-1', 'write-2']);
 		expect(rowsOf(pill, 'tester').map((row) => row.result)).toEqual(['fail', 'pass']);
 	});
 
@@ -63,8 +59,8 @@ describe('the part retry ladder runs in the part build', () => {
 		await run(receipt, fake);
 		const pill = receipt.taskBuild!.parts.find((part) => part.component === 'Pill')!;
 		expect(rowsOf(pill, 'code').map((row) => [row.step, row.cause])).toEqual([
-			['haiku-write-1', 'infra'],
-			['haiku-write-1', undefined]
+			['write-1', 'infra'],
+			['write-1', undefined]
 		]);
 		expect(stepsLeft(pill)).toBe(2);
 	});
@@ -83,9 +79,9 @@ describe('0-turn transient worker stops retry without spending a step', () => {
 		expect(result.status).toBe('built');
 		expect(pill.sorted).toBeUndefined();
 		expect(rowsOf(pill, 'code').map((row) => [row.step, row.cause])).toEqual([
-			['haiku-write-1', 'infra'],
-			['haiku-write-1', 'infra'],
-			['haiku-write-1', undefined]
+			['write-1', 'infra'],
+			['write-1', 'infra'],
+			['write-1', undefined]
 		]);
 		expect(stepsLeft(pill)).toBe(2);
 	});
@@ -114,12 +110,12 @@ describe('0-turn transient worker stops retry without spending a step', () => {
 		await run(receipt, fake);
 		const pill = receipt.taskBuild!.parts.find((part) => part.component === 'Pill')!;
 		expect(rowsOf(pill, 'code').map((row) => [row.step, row.cause])).toEqual([
-			['haiku-write-1', 'infra'],
-			['haiku-write-1', undefined]
+			['write-1', 'infra'],
+			['write-1', undefined]
 		]);
 		const row = listRow(receipt);
 		expect(rowsOf(row, 'code').map((entry) => [entry.step, entry.cause])).toEqual([
-			['haiku-write-1', 'auth']
+			['write-1', 'auth']
 		]);
 	});
 });
