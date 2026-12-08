@@ -1,27 +1,37 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { renderFactoryDiagram, validateFactorySpec } from '../packages/factory-runtime/src';
+import { structuredDesignCall } from '../src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 import {
 	FACTORY_DESIGN_EFFORT,
 	FACTORY_DESIGN_MODEL,
 	checkFactoryDesign,
+	readFactoryBrief,
 	renderFactoryDesignDiagrams,
 	runFactoryDesign
 } from '../src/commands/planning-collaboration/design-command/factoryDesignRunner';
 import { designCanvasGuide } from '../src/guides/development-tooling/designCanvas';
 import { loadDoorLockFixture } from './support/factories/doorLockFixture';
+import {
+	DOOR_LOCK_BRIEF,
+	brokenDraft,
+	factoryRepos,
+	runScripted,
+	type Reply
+} from './support/factories/factoryDesignRepo';
 
-const tempDirs: string[] = [];
-function makeTempDir(prefix: string): string {
-	const dir = mkdtempSync(join(tmpdir(), prefix));
-	tempDirs.push(dir);
-	return dir;
-}
+vi.mock('../src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall', () => ({
+	structuredDesignCall: vi.fn(async () => ({ model: 'paid', costUsd: 1, data: {} }))
+}));
+
+const repos = factoryRepos();
 afterEach(() => {
-	while (tempDirs.length > 0) rmSync(tempDirs.pop()!, { recursive: true, force: true });
+	repos.cleanup();
+	vi.mocked(structuredDesignCall).mockClear();
 });
+
+const runLive = (replies: Reply[], budgetUsd = 1) => runScripted(repos.make(), replies, budgetUsd);
 
 it('accepts the DoorLock fixture and covers every round 1 Q4 and round 2 v1 field', () => {
 	const spec = loadDoorLockFixture();
@@ -111,50 +121,76 @@ it('generates Mermaid diagrams from factory.json using #1252 renderFactoryDiagra
 	expect(diagrams.data).toContain('erDiagram');
 });
 
-it('uses claude-haiku-5-5 at max effort for drawing, self-fix rounds, and final reader', async () => {
-	const root = makeTempDir('factory-design-live-');
-	const calls: Array<{ role: string; model: string; effort: string }> = [];
-	const broken = loadDoorLockFixture();
-	broken.failures = [];
-	let drawCount = 0;
+it('reads a 5-15 line brief and refuses short, long and unsafe-name input', async () => {
+	const root = repos.make();
+	expect(readFactoryBrief(root, { goal: DOOR_LOCK_BRIEF })).toBe(DOOR_LOCK_BRIEF);
+	const four = DOOR_LOCK_BRIEF.split('\n').slice(0, 4).join('\n');
+	expect(() => readFactoryBrief(root, { goal: four })).toThrow(/brief-length/);
+	const long = Array.from({ length: 16 }, (_, i) => `Line ${i + 1}.`).join('\n');
+	expect(() => readFactoryBrief(root, { goal: long })).toThrow(/brief-length/);
+	await expect(
+		runFactoryDesign('../x', { root, goal: DOOR_LOCK_BRIEF, item: 'it-1', mock: true })
+	).rejects.toThrow(/unsafe-name/);
+});
 
-	const receipt = await runFactoryDesign('DoorLock', {
-		root,
-		goal: 'Toy door-lock state machine',
-		budgetUsd: 1,
-		skipPngRender: true,
-		modelCaller: async (request) => {
-			calls.push({ role: request.role, model: request.model, effort: request.effort });
-			if (request.role === 'draw' || request.role === 'self-fix') {
-				drawCount += 1;
-				return {
-					model: request.model,
-					costUsd: 0.02,
-					data: drawCount === 1 ? broken : loadDoorLockFixture()
-				};
-			}
-			return { model: request.model, costUsd: 0.01, data: { approved: true, notes: ['OK'] } };
-		}
-	});
+it('draws with Sonnet 5.5 high; a valid draft needs no fix call and no final reader', async () => {
+	expect(FACTORY_DESIGN_MODEL).toBe('claude-sonnet-5-5');
+	expect(FACTORY_DESIGN_EFFORT).toBe('high');
+	const { run, root, calls } = runLive([{ data: loadDoorLockFixture() }]);
+	const receipt = await run;
+	expect(calls.map((c) => [c.role, c.model, c.effort])).toEqual([
+		['draw', 'claude-sonnet-5-5', 'high']
+	]);
+	expect(calls[0].prompt).toContain(DOOR_LOCK_BRIEF);
+	expect(receipt.selfFixRounds).toBe(0);
+	const saved = JSON.parse(readFileSync(join(root, receipt.factoryPath), 'utf8'));
+	expect(validateFactorySpec(saved).valid).toBe(true);
+});
 
-	expect(calls.map((c) => c.role)).toEqual(['draw', 'self-fix', 'final-reader']);
-	for (const call of calls) {
-		expect(call.model).toBe(FACTORY_DESIGN_MODEL);
-		expect(call.effort).toBe(FACTORY_DESIGN_EFFORT);
-	}
+it('sends an invalid draft to the fix loop with brief, draft and problems; fixed in round 1', async () => {
+	const { run, calls } = runLive([{ data: brokenDraft() }, { data: loadDoorLockFixture() }]);
+	const receipt = await run;
+	expect(calls.map((c) => c.role)).toEqual(['draw', 'self-fix']);
+	expect(calls[1].prompt).toContain(DOOR_LOCK_BRIEF);
+	expect(calls[1].prompt).toContain('outside-call-failure');
+	expect(calls[1].prompt).toContain('"name": "DoorLock"');
 	expect(receipt.selfFixRounds).toBe(1);
-	expect(receipt.review.question).toMatch(/^Review the design \([a-f0-9]{12}\)\?$/);
-	const saved = JSON.parse(
-		readFileSync(join(root, 'designs/factories/DoorLock/factory.json'), 'utf8')
-	);
-	expect(saved.name).toBe('DoorLock');
+});
+
+it('stops after 2 fix rounds and lists the remaining problems', async () => {
+	const { run, calls } = runLive([{ data: brokenDraft() }]);
+	await expect(run).rejects.toThrow(/still-failing.*outside-call-failure/s);
+	expect(calls.map((c) => c.role)).toEqual(['draw', 'self-fix', 'self-fix']);
+});
+
+it('reports model-failed and over-budget draws', async () => {
+	await expect(runLive([new Error('provider down')]).run).rejects.toThrow(/model-failed/);
+	const pricey = runLive([{ costUsd: 3, data: loadDoorLockFixture() }], 1);
+	await expect(pricey.run).rejects.toThrow(/over-budget/);
+});
+
+it('--mock answers the draw through a fake model on the same path: 0 paid calls', async () => {
+	const receipt = await runFactoryDesign('DoorLock', {
+		root: repos.make(),
+		goal: DOOR_LOCK_BRIEF,
+		item: 'it-1',
+		mock: true,
+		skipPngRender: true
+	});
+	expect(receipt.modelCalls).toEqual([
+		{ role: 'draw', model: 'claude-sonnet-5-5', effort: 'high', costUsd: 0, paid: false }
+	]);
+	expect(receipt.paidCalls).toBe(0);
+	expect(structuredDesignCall).not.toHaveBeenCalled();
 });
 
 it('refuses production destinations in mock mode and documents factory in harness info design', async () => {
-	const root = makeTempDir('factory-design-mock-');
+	const root = repos.make();
 	await expect(
 		runFactoryDesign('DoorLock', {
 			root,
+			goal: DOOR_LOCK_BRIEF,
+			item: 'it-1',
 			mock: true,
 			env: { NODE_ENV: 'production' },
 			skipPngRender: true
@@ -163,6 +199,8 @@ it('refuses production destinations in mock mode and documents factory in harnes
 	await expect(
 		runFactoryDesign('DoorLock', {
 			root,
+			goal: DOOR_LOCK_BRIEF,
+			item: 'it-1',
 			mock: true,
 			reviewUrl: 'https://hub.harness.example/api/review',
 			skipPngRender: true

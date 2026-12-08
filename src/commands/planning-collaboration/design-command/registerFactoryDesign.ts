@@ -1,49 +1,63 @@
 // @harness-uid u_mivrfzcqpq
 import type { Command } from 'commander';
 import type { FactoryDesignCliOptions } from './factoryDesign.types';
-import { runFactoryDesign } from './factoryDesignRunner';
+import { approveFactoryDesign, runFactoryDesign } from './factoryDesignRunner';
 
-/** Registers `harness design factory <name>` for drawing and checking factory.json v1 designs. */
+async function runCli(name: string, root: string, options: FactoryDesignCliOptions) {
+	if (options.approve) {
+		const record = await approveFactoryDesign(name, { root, commit: options.approve });
+		console.log(
+			options.json ? JSON.stringify(record, null, 2) : `Approved ${record.path} at ${record.commit}`
+		);
+		return;
+	}
+	const receipt = await runFactoryDesign(name, {
+		root,
+		goal: options.goal,
+		from: options.from,
+		specPath: options.spec,
+		budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
+		outDir: options.out,
+		reviewUrl: options.reviewUrl,
+		mock: options.mock,
+		item: options.item
+	});
+	if (options.json) {
+		console.log(JSON.stringify(receipt, null, 2));
+		return;
+	}
+	console.log(
+		[
+			`${receipt.name} (${receipt.mode}) — ${receipt.factoryPath}`,
+			`Sheet: ${receipt.sheet.path ?? receipt.sheetHtmlPath}`,
+			`Commit: ${receipt.ask.commit}`,
+			`Asked (${receipt.ask.notifier}): ${receipt.ask.text}`
+		].join('\n')
+	);
+}
+
+/** Registers `harness design factory <name>` for drawing, asking about and approving factory.json. */
 export function registerFactoryDesign(design: Command): void {
 	design
 		.command('factory <name>')
 		.description(
-			'Draw designs/factories/<Name>/factory.json, render its review sheet, and post for review.'
+			'Draw designs/factories/<Name>/factory.json and sheet.png, commit them and ask Chief of Staff.'
 		)
-		.option('--goal <text>', 'Short brief describing the factory.')
+		.option('--goal <text>', 'Brief of 5-15 lines describing the factory.')
 		.option('--from <item>', 'Existing tracker request id.')
-		.option('--spec <path>', 'Feature specification path to draw from.')
-		.option('--budget-usd <amount>', 'Maximum spend in USD for drawing and self-fix rounds.')
+		.option('--spec <path>', 'Brief file of 5-15 lines to draw from.')
+		.option('--item <id>', 'Tracker item that receives the review question.')
+		.option('--approve <commit>', 'Record approval of factory.json at <commit> in approved.json.')
+		.option('--budget-usd <amount>', 'Maximum spend in USD for drawing and fix rounds.')
 		.option('--out <dir>', 'Output folder for generated Mermaid diagrams and review sheet PNGs.')
 		.option(
 			'--review-url <url>',
 			'Optional review destination (refused if production in mock mode).'
 		)
-		.option('--mock', 'Run offline with mock fixtures and zero paid model calls.')
+		.option('--mock', 'Run offline: a fake model and a fake tracker, zero paid calls.')
 		.option('--json', 'Print the full receipt as JSON.')
 		.action(async (name: string, options: FactoryDesignCliOptions) => {
 			const root = (design.opts().root as string | undefined) ?? process.cwd();
-			const receipt = await runFactoryDesign(name, {
-				root,
-				goal: options.goal,
-				from: options.from,
-				specPath: options.spec,
-				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
-				outDir: options.out,
-				reviewUrl: options.reviewUrl,
-				mock: options.mock
-			});
-			if (options.json) {
-				console.log(JSON.stringify(receipt, null, 2));
-				return;
-			}
-			console.log(
-				[
-					`${receipt.name} (${receipt.mode}) — ${receipt.factoryPath}`,
-					`Blob: ${receipt.blob}`,
-					`Sheet: ${receipt.sheetHtmlPath}`,
-					`Review: ${receipt.review.question}`
-				].join('\n')
-			);
+			await runCli(name, root, options);
 		});
 }

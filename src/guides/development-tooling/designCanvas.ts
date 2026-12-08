@@ -10,7 +10,7 @@ export const designCanvasGuide: Guide = {
 		'Add each screen and state: harness design add <canvas> <Name> --size desktop|tablet|mobile|WIDTHxHEIGHT --title "<title>" [--from page.html, or - for standard input].',
 		'Change one with harness design update <canvas> <Name> [--from page.html] [--title ...] [--order n] [--at x,y|row]. Editing the files by hand is fine too; harness design list <canvas> reports any problem.',
 		'Run harness design render <canvas> and look at the PNGs in output/designs/<canvas>/ before calling a design done. Put them in the pull request description.',
-		'For non-visual factory modules, run harness design factory <Name> [--goal "<brief>" | --spec <path>] [--mock] to draw designs/factories/<Name>/factory.json, self-check it against the v1 schema, generate Mermaid diagrams and a review sheet, and post it for review.',
+		'For non-visual factory modules, run harness design factory <Name> (--goal "<5-15 line brief>" | --spec <path>) --item <tracker id> [--mock] to draw designs/factories/<Name>/factory.json, self-check it (up to 2 fix rounds), draw sheet.png beside it, commit only those two files and ask Chief of Staff about that commit. After Daniel approves, harness design factory <Name> --approve <commit> writes approved.json (commit + sha256); any later edit to factory.json makes it stale.',
 		'Commit designs/<canvas>/ (or designs/factories/<Name>/factory.json) and land it in a pull request. The Hub shows a branch’s version at /projects/<id>/designs/<canvas>?branch=<branch>.',
 		'To show a plan its screens, push, then run harness design attach <canvas> --item <tracker id> --stage detail|design [--viewer https://<hub>/projects/<id>].'
 	],
@@ -19,7 +19,7 @@ export const designCanvasGuide: Guide = {
 		'No script, link, frame, object, form, refresh, event handler or external file: the CLI refuses them, and viewers show artboards in a sandbox that runs nothing and loads nothing.',
 		'Support both themes: define colour tokens on :root and override them under :root[data-theme="dark"]. The viewer and render set data-theme.',
 		'canvas.json holds the title and the artboards in canvas order, each with file and title, and optional x and y. Unplaced artboards form a row.',
-		'For factory designs, designs/factories/<Name>/factory.json is the only committed source file; Mermaid diagrams and review sheet pictures are generated from it and approval pins its Git blob. Every model call inside harness design factory uses claude-haiku-5-5 at max effort.',
+		'For factory designs, designs/factories/<Name>/factory.json is the committed source; sheet.png is generated from it and committed beside it, and approved.json pins the approved commit and sha256. Every model call inside harness design factory uses claude-sonnet-5-5 at high effort; --mock answers through a fake model with zero paid calls.',
 		'Renders are proof, not source: they stay out of Git.'
 	],
 	antiPatterns: [

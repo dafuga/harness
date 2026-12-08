@@ -1,9 +1,10 @@
 // @harness-uid u_mivrfzcqpq
 import type { z } from 'zod';
 import type { FactorySpec, FactoryValidationIssue } from '../../../../packages/factory-runtime/src';
+import type { AskNotifier, CommitAndAskResult } from './commitAndAsk.types';
 
-export type FactoryDesignModelId = 'claude-haiku-5-5';
-export type FactoryDesignEffortLevel = 'max';
+export type FactoryDesignModelId = 'claude-sonnet-5-5';
+export type FactoryDesignEffortLevel = 'high';
 
 export interface FactoryDesignExample {
 	inputs?: Record<string, unknown>;
@@ -28,7 +29,7 @@ export interface FactoryDesignDiagrams {
 	data: string;
 }
 
-export type FactoryDesignModelRole = 'draw' | 'self-fix' | 'final-reader';
+export type FactoryDesignModelRole = 'draw' | 'self-fix';
 
 export interface FactoryDesignModelRequest {
 	role: FactoryDesignModelRole;
@@ -49,27 +50,36 @@ export type FactoryDesignModelCaller = (
 	request: FactoryDesignModelRequest
 ) => Promise<FactoryDesignModelResponse>;
 
-export interface FactoryDesignReviewPayload {
-	factoryName: string;
-	factoryPath: string;
-	blob: string;
-	commit: string | null;
-	question: string;
-	version: string;
-	sheetHtmlPath: string;
-	sheetPngPaths: { desktop: string | null; phone: string | null };
+export interface FactoryDesignModelCall {
+	role: FactoryDesignModelRole;
+	model: FactoryDesignModelId;
+	effort: FactoryDesignEffortLevel;
+	costUsd: number;
+	/** True only for the live provider; --mock and injected fakes are never paid. */
+	paid: boolean;
 }
 
-export interface FactoryDesignReviewResult {
-	question: string;
-	pinnedPath: string;
-	blob: string;
-	mode: 'MOCK' | 'LIVE';
+export interface FactoryDesignDrawInput {
+	name: string;
+	brief: string;
+	budgetUsd: number;
+	caller: FactoryDesignModelCaller;
+	paid: boolean;
+	examples?: FactoryDesignExample[];
 }
 
-export type FactoryDesignReviewGate = (
-	payload: FactoryDesignReviewPayload
-) => Promise<FactoryDesignReviewResult>;
+export interface FactoryDesignDrawResult {
+	spec: FactorySpec;
+	costUsd: number;
+	selfFixRounds: number;
+	modelCalls: FactoryDesignModelCall[];
+}
+
+export interface FactoryDesignSheet {
+	path: string | null;
+	width: number;
+	scrollWidth: number | null;
+}
 
 export interface FactoryDesignOptions {
 	root?: string;
@@ -84,7 +94,8 @@ export interface FactoryDesignOptions {
 	examples?: FactoryDesignExample[];
 	skipPngRender?: boolean;
 	modelCaller?: FactoryDesignModelCaller;
-	reviewGate?: FactoryDesignReviewGate;
+	item?: string;
+	notifier?: AskNotifier;
 }
 
 export interface FactoryDesignCliOptions {
@@ -95,6 +106,8 @@ export interface FactoryDesignCliOptions {
 	out?: string;
 	mock?: boolean;
 	reviewUrl?: string;
+	item?: string;
+	approve?: string;
 	json?: boolean;
 }
 
@@ -105,13 +118,14 @@ export interface FactoryDesignReceipt {
 	effort: FactoryDesignEffortLevel;
 	factoryPath: string;
 	blob: string;
-	commit: string | null;
 	costUsd: number;
+	paidCalls: number;
+	modelCalls: FactoryDesignModelCall[];
 	selfFixRounds: number;
 	selfCheck: FactoryDesignSelfCheckResult;
 	diagramPaths: FactoryDesignDiagrams;
 	sheetHtmlPath: string;
 	sheetPngPaths: { desktop: string | null; phone: string | null };
-	review: FactoryDesignReviewResult;
-	finalReaderNotes: string[];
+	sheet: FactoryDesignSheet;
+	ask: CommitAndAskResult;
 }
