@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "RevisionPickerDialog: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "RevisionPickerDialog: desktop outline at 1440x900"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "RevisionPickerDialog: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "RevisionPickerDialog: phone"
+		}
+	]
+}
