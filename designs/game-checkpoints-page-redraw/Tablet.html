@@ -1,0 +1,741 @@
+<!doctype html><meta name="artboard-size" content="834x1194"><style>
+:where(.hx-game-checkpoints-page){display:flex;flex-direction:column;gap:16px;padding:20px 24px;box-sizing:border-box}
+/* harness-shared-css:start */
+.hx-game-checkpoints-page{display:flex;flex-direction:column;gap:16px;box-sizing:border-box}
+
+:root {
+  color-scheme: light;
+  --hx-bg: #f6f6f3;
+  --hx-surface: #ffffff;
+  --hx-text: #1d1d1b;
+  --hx-muted: #66655f;
+  --hx-border: #e2e1da;
+  --hx-accent: #2d5a4c;
+  --hx-accent-text: #ffffff;
+  --hx-focus: #2d5a4c;
+  --hx-radius: 12px;
+  --hx-gap: 16px;
+  --hx-control-min: 44px;
+  --hx-font: system-ui, sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-bg: #151613;
+  --hx-surface: #1e201c;
+  --hx-text: #ecebe6;
+  --hx-muted: #a3a29a;
+  --hx-border: #34362f;
+  --hx-accent: #9fd1bf;
+  --hx-accent-text: #12241e;
+  --hx-focus: #9fd1bf;
+}
+html, body {
+  margin: 0;
+}
+.hx-game-checkpoints-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 72rem;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 2rem 2.5rem;
+  background: var(--hx-bg);
+  color: var(--hx-text);
+  font-family: var(--hx-font);
+}
+
+:root {
+  color-scheme: light;
+  --hx-color-surface-card: #ffffff;
+  --hx-color-text: #1d1d1b;
+  --hx-color-muted: #66655f;
+  --hx-color-border: #e2e1da;
+  --hx-color-accent: #2d5a4c;
+  --hx-color-accent-text: #ffffff;
+  --hx-color-focus: #2d5a4c;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-surface-card: #1e201c;
+  --hx-color-text: #ecebe6;
+  --hx-color-muted: #a3a29a;
+  --hx-color-border: #34362f;
+  --hx-color-accent: #9fd1bf;
+  --hx-color-accent-text: #12241e;
+  --hx-color-focus: #9fd1bf;
+}
+
+.hx-cp-header {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--hx-color-text);
+  font-family: var(--hx-font, system-ui, sans-serif);
+}
+
+.hx-cp-header__row {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hx-cp-header__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--hx-color-text);
+  overflow-wrap: anywhere;
+}
+
+.hx-cp-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hx-cp-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--hx-control-min, 44px);
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hx-cp-btn:focus-visible {
+  outline: 2px solid var(--hx-color-focus);
+  outline-offset: 2px;
+}
+
+.hx-cp-btn--secondary {
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-text);
+  border-color: var(--hx-color-border);
+}
+
+.hx-cp-btn--primary {
+  background: var(--hx-color-accent);
+  color: var(--hx-color-accent-text);
+  border-color: var(--hx-color-accent);
+}
+
+.hx-cp-btn__icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+
+.hx-cp-search {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: var(--hx-control-min, 44px);
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--hx-color-border);
+  border-radius: 10px;
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-muted);
+}
+
+.hx-cp-search:focus-within {
+  outline: 2px solid var(--hx-color-focus);
+  outline-offset: 2px;
+}
+
+.hx-cp-search__icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  color: var(--hx-color-muted);
+}
+
+.hx-cp-search__input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--hx-color-text);
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.3;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.hx-cp-search__input::placeholder {
+  color: var(--hx-color-muted);
+  opacity: 1;
+}
+:root {
+  color-scheme: light;
+  --hx-color-surface-card: #ffffff;
+  --hx-color-text: #1d1d1b;
+  --hx-color-border: #e2e1da;
+  --hx-color-muted: #66655f;
+  --hx-color-accent: #2d5a4c;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-surface-card: #1e201c;
+  --hx-color-text: #ecebe6;
+  --hx-color-border: #34362f;
+  --hx-color-muted: #a3a29a;
+  --hx-color-accent: #9fd1bf;
+}
+.hx-checkpoint-grid {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  width: 100%;
+  max-width: 834px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hx-checkpoint-grid > li {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hx-checkpoint-tile {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--hx-color-border);
+  border-radius: var(--hx-radius);
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.hx-checkpoint-tile:hover {
+  border-color: var(--hx-color-accent);
+}
+.hx-checkpoint-tile:focus-visible {
+  outline: 2px solid var(--hx-focus);
+  outline-offset: 2px;
+}
+.hx-checkpoint-name,
+.hx-checkpoint-game,
+.hx-checkpoint-meta {
+  display: block;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.hx-checkpoint-name {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--hx-color-text);
+}
+.hx-checkpoint-game {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--hx-color-accent);
+}
+.hx-checkpoint-meta {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--hx-color-muted);
+}
+@media (max-width: 560px) {
+  .hx-checkpoint-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+:root {
+  color-scheme: light;
+  --hx-color-text: #1d1d1b;
+  --hx-color-muted: #66655f;
+  --hx-color-border: #e2e1da;
+  --hx-color-surface-card: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-text: #ecebe6;
+  --hx-color-muted: #a3a29a;
+  --hx-color-border: #34362f;
+  --hx-color-surface-card: #1e201c;
+}
+
+.hx-status-line {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 834px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.hx-status-line__text {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--hx-color-muted);
+  overflow-wrap: anywhere;
+}
+/* harness-shared-css:end */
+/* harness-section-css:start:header */
+:root {
+  color-scheme: light;
+  --hx-color-surface-card: #ffffff;
+  --hx-color-text: #1d1d1b;
+  --hx-color-muted: #66655f;
+  --hx-color-border: #e2e1da;
+  --hx-color-accent: #2d5a4c;
+  --hx-color-accent-text: #ffffff;
+  --hx-color-focus: #2d5a4c;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-surface-card: #1e201c;
+  --hx-color-text: #ecebe6;
+  --hx-color-muted: #a3a29a;
+  --hx-color-border: #34362f;
+  --hx-color-accent: #9fd1bf;
+  --hx-color-accent-text: #12241e;
+  --hx-color-focus: #9fd1bf;
+}
+html,
+body {
+  min-height: 100%;
+  background: var(--hx-bg);
+}
+.hx-game-checkpoints-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.hx-cp-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hx-space-12, 12px);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  color: var(--hx-color-text);
+}
+.hx-cp-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hx-space-12, 12px) var(--hx-space-16, 16px);
+  min-width: 0;
+}
+.hx-cp-header__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: inherit;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--hx-color-text);
+  overflow-wrap: break-word;
+}
+.hx-cp-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--hx-space-12, 12px);
+  min-width: 0;
+  max-width: 100%;
+}
+.hx-cp-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.hx-cp-btn--secondary {
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-text);
+  border-color: var(--hx-color-border);
+}
+.hx-cp-btn--primary {
+  background: var(--hx-color-accent);
+  color: var(--hx-color-accent-text);
+  border-color: var(--hx-color-accent);
+}
+.hx-cp-btn__icon {
+  flex: 0 0 auto;
+  width: 1.125em;
+  height: 1.125em;
+}
+.hx-cp-btn:focus-visible {
+  outline: 2px solid var(--hx-color-focus);
+  outline-offset: 2px;
+}
+.hx-cp-search {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--hx-space-12, 12px);
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 var(--hx-space-16, 16px);
+  border: 1px solid var(--hx-color-border);
+  border-radius: 10px;
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-muted);
+}
+.hx-cp-search:focus-within {
+  outline: 2px solid var(--hx-color-focus);
+  outline-offset: 2px;
+}
+.hx-cp-search__icon {
+  flex: 0 0 auto;
+  width: 1.125em;
+  height: 1.125em;
+  color: var(--hx-color-muted);
+}
+.hx-cp-search__input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--hx-color-text);
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.3;
+  outline: none;
+}
+.hx-cp-search__input::placeholder {
+  color: var(--hx-color-muted);
+  opacity: 1;
+}
+/* harness-section-css:end:header */
+/* harness-section-css:start:checkpoint-grid */
+:root {
+  color-scheme: light;
+  --hx-bg: #f6f6f3;
+  --hx-color-surface-card: #ffffff;
+  --hx-color-text: #1d1d1b;
+  --hx-color-muted: #66655f;
+  --hx-color-border: #e2e1da;
+  --hx-color-accent: #2d5a4c;
+  --hx-color-accent-text: #ffffff;
+  --hx-color-focus: #2d5a4c;
+  --hx-space-6: 6px;
+  --hx-space-12: 12px;
+  --hx-space-16: 16px;
+  --hx-space-20: 20px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-bg: #151613;
+  --hx-color-surface-card: #1e201c;
+  --hx-color-text: #ecebe6;
+  --hx-color-muted: #a3a29a;
+  --hx-color-border: #34362f;
+  --hx-color-accent: #9fd1bf;
+  --hx-color-accent-text: #12241e;
+  --hx-color-focus: #9fd1bf;
+}
+html,
+body {
+  min-height: 100%;
+  background: var(--hx-bg);
+}
+.hx-game-checkpoints-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.hx-checkpoint-grid {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--hx-space-12);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hx-checkpoint-grid > li {
+  box-sizing: border-box;
+  flex: 0 1 calc((100% - var(--hx-space-12)) / 2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hx-checkpoint-tile {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hx-space-6);
+  width: 100%;
+  margin: 0;
+  padding: var(--hx-space-12) var(--hx-space-20);
+  border: 1px solid var(--hx-color-border);
+  border-radius: 10px;
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-text);
+  font-family: var(--hx-font, system-ui, sans-serif);
+  text-align: left;
+  cursor: pointer;
+}
+.hx-checkpoint-tile:hover {
+  border-color: var(--hx-color-accent);
+}
+.hx-checkpoint-tile:focus-visible {
+  outline: 2px solid var(--hx-color-focus);
+  outline-offset: 2px;
+}
+.hx-checkpoint-name {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--hx-color-text);
+  overflow-wrap: anywhere;
+}
+.hx-checkpoint-game {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--hx-color-accent);
+}
+.hx-checkpoint-meta {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--hx-color-muted);
+}
+/* harness-section-css:end:checkpoint-grid */
+/* harness-section-css:start:status-line */
+:root {
+  color-scheme: light;
+  --hx-color-surface-card: #ffffff;
+  --hx-color-text: #1d1d1b;
+  --hx-color-muted: #66655f;
+  --hx-color-border: #e2e1da;
+  --hx-color-accent: #2d5a4c;
+  --hx-color-accent-text: #ffffff;
+  --hx-color-focus: #2d5a4c;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-surface-card: #1e201c;
+  --hx-color-text: #ecebe6;
+  --hx-color-muted: #a3a29a;
+  --hx-color-border: #34362f;
+  --hx-color-accent: #9fd1bf;
+  --hx-color-accent-text: #12241e;
+  --hx-color-focus: #9fd1bf;
+}
+.hx-game-checkpoints-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.hx-status-line {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 834px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--hx-color-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.hx-status-line__text {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  overflow-wrap: anywhere;
+}
+/* harness-section-css:end:status-line */
+</style>
+<div class="hx-game-checkpoints-page">
+<!-- harness-section:start:header -->
+<!-- @harness-view overview -->
+<header id="header" class="hx-cp-header" data-kind="header">
+  <div class="hx-cp-header__row">
+    <h1 class="hx-cp-header__title">Game checkpoints</h1>
+    <div class="hx-cp-header__actions">
+      <button type="button" class="hx-cp-btn hx-cp-btn--secondary" data-action="restore-latest" aria-haspopup="dialog">Restore latest</button>
+      <button type="button" class="hx-cp-btn hx-cp-btn--primary" data-action="new-checkpoint" aria-haspopup="dialog">
+        <svg class="hx-cp-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>New checkpoint</span>
+      </button>
+    </div>
+  </div>
+  <div class="hx-cp-search" role="search">
+    <svg class="hx-cp-search__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.95 15.95 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input class="hx-cp-search__input" type="search" aria-label="Search checkpoints" placeholder="Search checkpoints" autocomplete="off" spellcheck="false">
+  </div>
+</header>
+<!-- harness-section:end:header -->
+<!-- harness-section:start:checkpoint-grid -->
+<ul class="hx-checkpoint-grid" id="checkpoint-grid" role="list" aria-label="Game checkpoints">
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Signal Tower Climb</span>
+      <span class="hx-checkpoint-game">Atlas Run</span>
+      <span class="hx-checkpoint-meta">Saved Today, 09:12 &middot; Studio Mac</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Lighthouse Steps</span>
+      <span class="hx-checkpoint-game">Birch Harbor</span>
+      <span class="hx-checkpoint-meta">Saved Today, 08:47 &middot; Studio PC</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Summit Ridge Camp after the ice storm</span>
+      <span class="hx-checkpoint-game">Cedar Peaks</span>
+      <span class="hx-checkpoint-meta">Saved Today, 07:55 &middot; Travel Laptop</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Quarry Ridge Sprint</span>
+      <span class="hx-checkpoint-game">Atlas Run</span>
+      <span class="hx-checkpoint-meta">Saved Yesterday, 23:18 &middot; Studio Mac</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Ferry Dock Crossing</span>
+      <span class="hx-checkpoint-game">Birch Harbor</span>
+      <span class="hx-checkpoint-meta">Saved Yesterday, 21:40 &middot; Not recorded</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Snowfield Traverse</span>
+      <span class="hx-checkpoint-game">Cedar Peaks</span>
+      <span class="hx-checkpoint-meta">Saved Yesterday, 19:05 &middot; Studio PC</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Night Depot Gate</span>
+      <span class="hx-checkpoint-game">Atlas Run</span>
+      <span class="hx-checkpoint-meta">Saved Dec 5, 20:31 &middot; Travel Laptop</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="hx-checkpoint-tile" aria-haspopup="dialog">
+      <span class="hx-checkpoint-name">Glacier Notch Cave</span>
+      <span class="hx-checkpoint-game">Cedar Peaks</span>
+      <span class="hx-checkpoint-meta">Saved Dec 4, 16:02 &middot; Studio Mac</span>
+    </button>
+  </li>
+</ul>
+<!-- harness-section:end:checkpoint-grid -->
+<!-- harness-section:start:status-line -->
+<div class="hx-status-line" id="status-line">
+  <p class="hx-status-line__text" role="status">Last synced 2 minutes ago.</p>
+</div>
+<!-- harness-section:end:status-line -->
+</div>
