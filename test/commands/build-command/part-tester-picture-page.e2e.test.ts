@@ -6,12 +6,11 @@ import { partTesterCheck } from '../../../src/commands/development-tooling/build
 import { partTesterHash } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
 import {
 	badgeUnderBorder,
-	checkedPart,
+	judgedBadge,
+	judgedPage,
 	planProofBadge,
 	proofArtboard,
 	proofBadge,
-	proofPage,
-	proofStem,
 	saveProofRender,
 	tabTallerHere
 } from './partPictureFixture';
@@ -25,12 +24,8 @@ const rows = `${realPlanFolder}/part-rows.json`;
 const plan = (file: string) => join(workspace.root, realPlanFolder, file);
 const picture = { check: 'picture', viewport: '800x600' };
 
-/** A fixture part judged against its design picture; `more` are further check arguments. */
-const judged = (part: string[], stem: string, props: object, more: string[] = []) =>
-	checkedPart(workspace.root, [...fixtureCheckArgv(out, part, stem, props), ...more]);
-const badge = (more: string[] = []) => judged(proofBadge, proofStem, { count: '6' }, more);
-const page = (wrong = '') =>
-	judged(proofPage, 'proof-page', { title: 'Scheduled tasks', note: '6 upcoming', wrong });
+const badge = (more: string[] = []) => judgedBadge(workspace.root, out, more);
+const page = (wrong = '') => judgedPage(workspace.root, out, wrong);
 
 beforeAll(async () => {
 	workspace = await partTesterWorkspace();
@@ -180,6 +175,11 @@ describe('a part half a pixel down here, right under the border of the box aroun
 		expect(top).toEqual([226, 194, 98]);
 		expect(shots).toContain('proof-badge.design-28x22.png');
 		expect(report.picture?.box).toEqual({ x: 0, y: 0, width: 28, height: 22 });
+	}, 180_000);
+
+	test('built off whole pixels too, it is pictured at the pixels it is painted in', async () => {
+		const { built } = await badgeUnderBorder(workspace.root, out, true);
+		expect(built).toEqual({ size: [28, 22], cut: [28, 22], top: [226, 194, 98] });
 	}, 180_000);
 
 	test('a part with a slot, taller here, keeps its own border rows at its crop’s size', async () => {

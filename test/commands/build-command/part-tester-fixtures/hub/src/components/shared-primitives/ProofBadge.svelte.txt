@@ -1,11 +1,14 @@
 <script lang="ts">
 	let {
 		count,
-		wrong = ''
+		wrong = '',
+		offGrid = false
 	}: {
 		count: string;
 		/** The wrong build the tester must refuse: dark, bare (no border), square or big. */
 		wrong?: string;
+		/** Off whole pixels, as a part with text of a fractional width is: no wrong build. */
+		offGrid?: boolean;
 	} = $props();
 </script>
 
@@ -14,7 +17,8 @@
 	class:proof-dark={wrong === 'dark'}
 	class:proof-bare={wrong === 'bare'}
 	class:proof-square={wrong === 'square'}
-	class:proof-big={wrong === 'big'}>{count}</span
+	class:proof-big={wrong === 'big'}
+	class:proof-off-grid={offGrid}>{count}</span
 >
 
 <style>
@@ -53,5 +57,12 @@
 	.proof-big {
 		min-width: 36px;
 		height: 30px;
+	}
+
+	/* Half a pixel down and four tenths wider: painted in the same 28x22 pixels, a row lower. */
+	.proof-off-grid {
+		position: relative;
+		top: 0.5px;
+		min-width: 28.4px;
 	}
 </style>

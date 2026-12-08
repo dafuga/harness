@@ -130,12 +130,19 @@ export async function checkedPart(root: string, argv: string[]) {
 	return { exit, report, failures: report.failures, shots };
 }
 
+/** The colour in the middle of one row of a picture. */
+function middle({ width, data }: ReturnType<typeof pngPixels>, row: number) {
+	const at = (row * width + Math.floor(width / 2)) * 4;
+	return [...data.subarray(at, at + 3)];
+}
+
 /**
  * A fixture part judged where a plan cut it on the bordered artboard, with no room, and this
  * computer draws the box around the badge half a pixel off whole pixels, as it does a dialog
  * centred at an odd height; `taller` is the badge's height here when not the plan's. Gives the
- * check, and the colours in the middle of the top and bottom rows of the design picture it kept.
- * The usual plan is put back.
+ * check, the colours in the middle of the top and bottom rows of the design picture it kept, and
+ * of the built part's picture its size, that design cut's size and its top row. The usual plan
+ * is put back.
  */
 async function judgedHalfDown(root: string, argv: string[], taller?: string) {
 	await planProofBadge(root, borderedArtboard, 0);
@@ -146,16 +153,30 @@ async function judgedHalfDown(root: string, argv: string[], taller?: string) {
 	const [out, stem] = ['--out', '--stem'].map((flag) => argv[argv.indexOf(flag) + 1]);
 	const kept = checked.shots.find((shot) => shot.includes('.design-'));
 	const design = pngPixels(readFileSync(join(out, kept ?? `${stem}.design.png`)));
-	const middle = (row: number) => {
-		const at = (row * design.width + Math.floor(design.width / 2)) * 4;
-		return [...design.data.subarray(at, at + 3)];
-	};
-	return { ...checked, top: middle(0), bottom: middle(design.height - 1) };
+	const seen = pngPixels(readFileSync(checked.report.picture!.built));
+	const cut = [design.width, design.height];
+	const built = { size: [seen.width, seen.height], cut, top: middle(seen, 0) };
+	return { ...checked, top: middle(design, 0), bottom: middle(design, design.height - 1), built };
 }
 
-/** The badge right under that border: the border is painted in the row its box begins in. */
-export const badgeUnderBorder = (root: string, out: string) =>
-	judgedHalfDown(root, fixtureCheckArgv(out, proofBadge, proofStem, { count: '6' }));
+/**
+ * The badge right under that border: the border is painted in the row its box begins in.
+ * `offGrid` builds the badge off whole pixels too, half a pixel down and a fraction wider
+ * (#1470): its picture is then cut at the pixels it is painted in, as its design cut is.
+ */
+export const badgeUnderBorder = (root: string, out: string, offGrid = false) =>
+	judgedHalfDown(
+		root,
+		fixtureCheckArgv(out, proofBadge, proofStem, { count: '6', ...(offGrid && { offGrid }) })
+	);
+
+/** The fixture badge and its dialog page judged in a workspace; `more` are further arguments. */
+export const judgedBadge = (root: string, out: string, more: string[] = []) =>
+	checkedPart(root, [...fixtureCheckArgv(out, proofBadge, proofStem, { count: '6' }), ...more]);
+export const judgedPage = (root: string, out: string, wrong = '') => {
+	const props = { title: 'Scheduled tasks', note: '6 upcoming', wrong };
+	return checkedPart(root, fixtureCheckArgv(out, proofPage, 'proof-page', props));
+};
 
 /**
  * The tab, that bordered box with the badge as its slot, as this computer draws HubWorkDialog's
