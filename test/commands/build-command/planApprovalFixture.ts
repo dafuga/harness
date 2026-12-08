@@ -1,5 +1,8 @@
+import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { openSqlite } from '../../../src/adapters/development-tooling/openSqlite';
 import { postPlanReview } from '../../../src/commands/development-tooling/build-command/planReviewPost';
 import { publishedBuildPlan } from '../../../src/commands/development-tooling/build-command/publishedBuildPlan';
 import type { PlanMarks } from '../../../src/commands/development-tooling/build-command/componentRegistry.types';
@@ -127,3 +130,65 @@ export const answerOp = (text = 'Approve', by = 'Daniel', chiefAnswer?: string) 
 	answer: text,
 	...(chiefAnswer ? { chief_review: null, chief_answer: chiefAnswer } : {})
 });
+
+const opsTable =
+	'CREATE TABLE ops (item_id TEXT NOT NULL, hlc TEXT NOT NULL, fields TEXT NOT NULL)';
+const addOp = 'INSERT INTO ops(item_id, hlc, fields) VALUES (?, ?, ?)';
+
+/** A tracker database of the test's own, in the rollback journal the NUC's tracker uses. */
+export function trackerHistoryDb(dir: string, ops: object[]) {
+	const path = join(dir, 'tracker.db');
+	const db = openSqlite(path);
+	db.exec('PRAGMA journal_mode = delete');
+	db.exec(opsTable);
+	const add = db.prepare(addOp);
+	ops.forEach((op, at) => add.run(reviewItem, String(at).padStart(4, '0'), JSON.stringify(op)));
+	db.close();
+	return path;
+}
+
+/** A tracker write that does not end: a second connection holds the database until released. */
+export function lockTrackerDb(path: string) {
+	const writer = openSqlite(path);
+	writer.exec('BEGIN EXCLUSIVE');
+	return () => {
+		writer.exec('ROLLBACK');
+		writer.close();
+	};
+}
+
+const noteWrite = `
+const { DatabaseSync } = require('node:sqlite');
+const { existsSync, readFileSync } = require('node:fs');
+const [path, signal] = process.argv.slice(1);
+const db = new DatabaseSync(path);
+db.exec('BEGIN EXCLUSIVE');
+db.prepare(${JSON.stringify(addOp)}).run('another-item', '9999', '{"note":"build inventory"}');
+console.log('locked');
+const poll = setInterval(() => {
+	if (!existsSync(signal)) return;
+	clearInterval(poll);
+	setTimeout(() => (db.exec('COMMIT'), db.close()), Number(readFileSync(signal, 'utf8')));
+}, 10);`;
+
+/**
+ * Another process writing a note, as the tracker service does: resolves once it holds the
+ * database. `finishIn` is synchronous, so the write is still open when the caller reads next.
+ */
+export function trackerWriteInProgress(path: string) {
+	const signal = path + '.finish';
+	const child = spawn(process.execPath, ['--no-warnings', '-e', noteWrite, path, signal], {
+		stdio: ['ignore', 'pipe', 'inherit']
+	});
+	const done = new Promise<void>((resolve, reject) => {
+		child.once('error', reject);
+		child.once('exit', (code) =>
+			code === 0 ? resolve() : reject(new Error(`The fixture write exited ${code}.`))
+		);
+	});
+	const finishIn = (ms: number) => writeFileSync(signal, String(ms));
+	return new Promise<{ done: Promise<void>; finishIn: typeof finishIn }>((resolve, reject) => {
+		child.stdout.once('data', () => resolve({ done, finishIn }));
+		done.catch(reject);
+	});
+}
