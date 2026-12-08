@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "HubAddSessionDialog: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Hub add session dialog, desktop 1440x900"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "HubAddSessionDialog: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "HubAddSessionDialog: phone"
+		}
+	]
+}
