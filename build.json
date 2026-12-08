@@ -3938,7 +3938,8 @@
           "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
           "owner": "HubRemindersPage",
           "branch": "build/integration-4dec",
-          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab"
+          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3965,7 +3966,8 @@
           "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
           "owner": "bgpgkd",
           "branch": "build/integration-4dec",
-          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3988,11 +3990,13 @@
           "mark": "reuse-existing",
           "component": "StatusBadge",
           "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
-          "owner": "xsfsb8",
-          "branch": "share/xsfsb8-status-badge-metadata",
-          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+          "owner": "HubWorkDialog",
+          "branch": "build/integration-4dec",
+          "commit": "8572ca7899a3d979986a0d1d9a87683462ff02d9",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "StatusFilterChip",
@@ -4010,11 +4014,13 @@
           "mark": "reuse-existing",
           "component": "StatusFilterChip",
           "target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
-          "owner": "build/integration-4dec",
+          "owner": "HubWorkDialog",
           "branch": "build/integration-4dec",
-          "commit": "23037da161d4f40b0cf8ddf7cc6079ad53d1a9ad"
+          "commit": "96fda3f86c7f6f2a988b941d0f4f5759587f41c9",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "SegmentedControl",
@@ -4032,9 +4038,13 @@
           "mark": "reuse-planned",
           "component": "SegmentedControl",
           "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
-          "owner": "HubListsPage"
+          "owner": "HubWorkDialog",
+          "state": "reuse",
+          "branch": "build/integration-4dec",
+          "commit": "6a32d110e101062533b300a3623f2e7769775fc2"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Work item list row",
@@ -4052,9 +4062,13 @@
           "mark": "new-shared",
           "component": "WorkItemListRow",
           "target": "packages/hub/src/components/shared-primitives/WorkItemListRow.svelte",
-          "owner": "HubWorkDialog"
+          "owner": "HubWorkDialog",
+          "state": "reuse",
+          "branch": "build/integration-4dec",
+          "commit": "12b55239be3d7f53a5887b8ba8392776ba983c54"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "HubWorkDialog button",
@@ -4072,11 +4086,13 @@
           "mark": "reuse-existing",
           "component": "IconButton",
           "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
-          "owner": "PrivateBrowserViewerPage",
+          "owner": "HubWorkDialog",
           "branch": "build/integration-4dec",
-          "commit": "43263d80dea25dfb6cc671d6dde33c50b03581a0"
+          "commit": "064d715c7c3e8638d0e089c33a098ee41b2229b9",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Work list toolbar",
