@@ -4264,6 +4264,17 @@
             "way": "write",
             "step": "haiku-write-2",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge c013eb4799e5784a37ed2f98437c206ce9795049b3b6f799c858563f8931b0cd: 33 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (Both crops match at normal viewing size: the same 11 rows in the same order, identical titles and subtitles, and the same status pills (red \"overdue 20m\", yellow \"in 25m\" and \"in 1h\", grey for the rest) with matching colours and positions, so a person would see no difference.)",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-2",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
