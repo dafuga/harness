@@ -4388,6 +4388,17 @@
             "way": "write",
             "step": "haiku-write-3",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 3cee2617e07ff234d12fed2d57055960908d1a4c055f1cc6324ee08bafbf9f5b: 41 rows seen; PASS, tolerated by eye review: 6 tier-1 rows (The built dialog matches the approved design in every visible detail (title and subtitle, segmented control, Show done and close buttons, and all 11 rows in the same order with identical text, badge colours and positions), and the only difference is the dimmed app backdrop and plain beige canvas around it, which is page context rather than part of the component, so a person would not see the built)",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-3",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.projects-sessions-hub-work-dialog",
