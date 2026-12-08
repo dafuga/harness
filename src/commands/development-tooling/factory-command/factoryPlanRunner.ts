@@ -17,6 +17,7 @@ import { commitAndAskFactoryPlan, readApprovedFactoryDesign } from './factoryPla
 import { createMockPlanCaller, writePartContracts } from './factoryPlanContracts';
 import { checkPlanCoverage } from './factoryPlanCoverage';
 import { registerFactoryPartsInRegistry } from './factoryPlanRegistry';
+import { planSharedModules } from './factoryPlanShared';
 import { synthesizeFactoryParts } from './factoryPlanSynthesis';
 import { emitFactoryPlan, sortPartsForReview } from './factoryPlanTable';
 
@@ -83,7 +84,15 @@ export async function runFactoryPlan(
 		);
 	}
 	const receipt = await emitFactoryPlan(
-		{ name, root, mock, designPath, costUsd: written.costUsd, modelCalls: written.modelCalls },
+		{
+			name,
+			root,
+			mock,
+			designPath,
+			costUsd: written.costUsd,
+			modelCalls: written.modelCalls,
+			sharedModules: planSharedModules(spec)
+		},
 		parts,
 		coverage,
 		options
