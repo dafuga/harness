@@ -1,0 +1,67 @@
+{
+	"name": "part-limit-round-counts",
+	"goal": "A round whose worker was stopped at the part limit counts once towards the Sonnet round (#1413)",
+	"createdAt": "2026-12-08T05:32:21.733Z",
+	"updatedAt": "2026-12-08T05:47:49.125Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-08T05:39:36.479Z",
+			"evidence": "Build k4fn2r6t9p, Work list toolbar: rounds 1 and 2 each ended 'worker failed: stopped at the 17 min part limit' (fail, cause code, turns 1); round 1 has a tester row with real rows, round 2 none. roundCoder counted realRowRounds 1 + stoppedRounds 0, so Haiku wrote round 3. Expected: a worker stopped at the part limit after taking a turn is one failed round, so round 3 goes to claude-sonnet-5-5. Reproduced from the receipt rows in toolbarRounds."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-08T05:40:42.712Z",
+			"evidence": "test/commands/build-command/build-part-ladder-steps.test.ts asserted the defect as wanted: its rows 'hit the part limit before any code was judged' and 'hit the part limit after a stopped round' expected the default coder (the #1371 rule), and no worker run ended with the limit's own words. Changed: both rows now expect Sonnet with the real k4fn2r6t9p rows (toolbarRounds), the stopped-twice run is repeated for the part limit with partLimit().reason (stops), and guard rows keep one judged limit round, a limit row with no turn and a limit round with a tester fault on the default coder."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-08T05:41:48.044Z",
+			"evidence": "b28692345d: bun x vitest run test/commands/build-command/build-part-ladder-steps.test.ts fails 3 of 36: expected [ 'default', 'default', 'default' ] to deeply equal [ 'default', 'default', { …(2) } ]; expected 'default' to deeply equal { model: 'claude-sonnet-5-5', …(1) } (twice)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-08T05:46:44.824Z",
+			"evidence": "ffb4d7a87f: stoppedRounds in buildRoundCoder.ts also counts a worker row (fail, cause code, a turn spent, no tester row) whose words are exactly the part-limit stop; the work port in buildTaskPorts.ts and the rule share partLimitStop for those words. A judged round stays with realRowRounds, so no round counts twice. Tests unchanged."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-08T05:47:49.125Z",
+			"evidence": "ffb4d7a87f: bun x vitest run test/commands/build-command/build-part-ladder-steps.test.ts passes 36 of 36 (green record on the fix commit)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
