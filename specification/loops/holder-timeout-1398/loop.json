@@ -2,7 +2,7 @@
 	"name": "holder-timeout-1398",
 	"goal": "A killed check client never stops the running queue batch (1398)",
 	"createdAt": "2026-12-08T00:27:51.140Z",
-	"updatedAt": "2026-12-08T00:49:13.442Z",
+	"updatedAt": "2026-12-08T00:51:56.846Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T00:51:56.846Z",
+			"evidence": "siblings-2925574a-85d7-4636-aaf0-04ebb2696597.json"
 		},
 		{
 			"id": "verify",

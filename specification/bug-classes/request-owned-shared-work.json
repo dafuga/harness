@@ -1,0 +1,140 @@
+{
+	"schemaVersion": 1,
+	"revision": "bde3e8cec0942096ff4ac7beaa317666c15f32da",
+	"bugClass": {
+		"id": "request-owned-shared-work",
+		"title": "Shared batch work is tied to a request process",
+		"cause": "Work shared across requests is owned and executed by the process of whichever request acquires the worker latch. If that requester times out or is terminated, its process exit cancels the batch and aborts other requests’ work.",
+		"criteria": "A site exhibits this cause if a request-handling process acquires a latch or equivalent exclusive worker ownership and runs a shared queue batch within its own lifetime, so termination or timeout of that process stops the batch for other requests. Include either a check/client path that runs the queue batch while holding the latch, or another request path that directly owns shared work whose lifetime exceeds the initiating request.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "SIGTERM",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "process.exit",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "AbortSignal.timeout",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "setTimeout(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "workerLatch",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "lock.acquire",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "queue.process",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "batch.run",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "for await",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "process.kill",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "process.on",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "acquire",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "runBatch",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "processBatch",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "drain",
+				"weight": 2
+			},
+			{
+				"kind": "construct",
+				"value": "Worker",
+				"weight": 2
+			},
+			{
+				"kind": "construct",
+				"value": "AbortController",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"worker",
+			"latch",
+			"queue",
+			"batch",
+			"timeout",
+			"sigterm",
+			"process"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 2
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -1
+			}
+		]
+	}
+}

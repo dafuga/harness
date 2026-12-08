@@ -4,3 +4,4 @@
 {"event":"step.completed","timestamp":"2026-12-08T00:49:07.953Z","loop":"holder-timeout-1398","step":"red","evidence":"red at c0794d009a: expected [ null, null ] to deeply equal [ Any<String>, Any<String> ]"}
 {"event":"step.completed","timestamp":"2026-12-08T00:49:10.066Z","loop":"holder-timeout-1398","step":"implement","evidence":"c2e328e992: clients enqueue and wait; a detached --drain worker (checkDrainer.ts) runs batches with output in <queue>/workers."}
 {"event":"step.completed","timestamp":"2026-12-08T00:49:13.442Z","loop":"holder-timeout-1398","step":"green","evidence":"green at c2e328e992: same command passed (30s)"}
+{"event":"step.completed","timestamp":"2026-12-08T00:51:56.846Z","loop":"holder-timeout-1398","step":"siblings","evidence":"siblings-2925574a-85d7-4636-aaf0-04ebb2696597.json"}
