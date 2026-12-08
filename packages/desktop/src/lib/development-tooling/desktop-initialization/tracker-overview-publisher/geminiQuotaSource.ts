@@ -11,6 +11,11 @@ import type {
 	HomeSubscription
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { QuotaSource } from './codexQuotaSource.types';
+import {
+	cleanupGeminiQuotaProbe,
+	geminiQuotaProbePrefix,
+	reapStaleGeminiQuotaProbes
+} from './geminiQuotaCleanup';
 
 const exec = promisify(execFile);
 const quotaTitle = 'Models & Quota';
@@ -89,41 +94,60 @@ async function waitForScreen(
 	return '';
 }
 
+async function startQuotaSession(
+	run: (args: string[]) => Promise<string>,
+	directory: string,
+	agy: string
+) {
+	const settings = JSON.stringify({
+		useG1Credits: false,
+		modelProvider: '',
+		trustedWorkspaces: [directory]
+	});
+	const started = await run([
+		'new-session',
+		'-d',
+		'-P',
+		'-F',
+		'#{pid} #{pane_pid}',
+		'-x',
+		'120',
+		'-y',
+		'44',
+		'-s',
+		'quota',
+		'-c',
+		directory,
+		agy,
+		'--settings',
+		settings
+	]);
+	const [serverPid, panePid] = started.trim().split(/\s+/).map(Number);
+	return {
+		serverPid: Number.isInteger(serverPid) ? serverPid : 0,
+		panePid: Number.isInteger(panePid) ? panePid : 0
+	};
+}
+
 /** Reads the provider's own quota panel without sending a model prompt or reading Keychain values. */
 async function readGeminiQuotaScreen(): Promise<string> {
 	if (process.platform !== 'darwin') return '';
 	const agy = join(homedir(), '.local', 'bin', 'agy');
 	const tmux = ['/opt/homebrew/bin/tmux', '/usr/local/bin/tmux'].find(existsSync);
 	if (!tmux || !existsSync(agy)) return '';
-	const directory = await mkdtemp(join(await realpath(tmpdir()), 'harness-gemini-quota-'));
-	const socket = join(directory, 'tmux');
 	const env = appEnv();
+	const rootDir = await realpath(tmpdir());
+	await reapStaleGeminiQuotaProbes(rootDir, tmux, env).catch(() => {});
+	const directory = await mkdtemp(join(rootDir, geminiQuotaProbePrefix));
+	const socket = join(directory, 'tmux');
+	const tracked = { serverPid: 0, panePid: 0 };
 	const run = (args: string[]) =>
-		exec(tmux, ['-f', '/dev/null', '-S', socket, ...args], { env, timeout: 2_000 }).then(
+		exec(tmux, ['-f', '/dev/null', '-S', socket, ...args], { env, timeout: 5_000 }).then(
 			({ stdout }) => stdout
 		);
 	try {
 		await exec(agy, ['models'], { cwd: directory, env, timeout: 8_000 });
-		const settings = JSON.stringify({
-			useG1Credits: false,
-			modelProvider: '',
-			trustedWorkspaces: [directory]
-		});
-		await run([
-			'new-session',
-			'-d',
-			'-x',
-			'120',
-			'-y',
-			'44',
-			'-s',
-			'quota',
-			'-c',
-			directory,
-			agy,
-			'--settings',
-			settings
-		]);
+		Object.assign(tracked, await startQuotaSession(run, directory, agy));
 		const ready = await waitForScreen(
 			run,
 			(screen) => screen.includes('? for shortcuts') && /[^\s@]+@[^\s@]+\.[^\s@]+/.test(screen)
@@ -137,8 +161,8 @@ async function readGeminiQuotaScreen(): Promise<string> {
 		);
 		return panel ? `${ready}\n${panel}` : '';
 	} finally {
-		await run(['kill-session', '-t', 'quota']).catch(() => {});
-		await rm(directory, { recursive: true, force: true });
+		await cleanupGeminiQuotaProbe(run, socket, tracked, env);
+		await rm(directory, { recursive: true, force: true }).catch(() => {});
 	}
 }
 
