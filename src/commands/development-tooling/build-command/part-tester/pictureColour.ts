@@ -1,9 +1,16 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignBox } from '../buildPartRows.types';
+import { pictureLimits } from './pictureLimits';
 import type { Lab, PaletteColour, Picture, Rgb, Tone, Tones } from './partPicture.types';
 
 /** Colours nearer than this are one colour of a palette: antialiasing around a flat colour. */
 export const paletteRadius = 8;
+/**
+ * A colour over this share of the counted pixels is a flat area, not antialiasing: it is one
+ * colour with another only when a person barely tells the two apart. The share is the one a
+ * colour area is judged from, so every area the picture proof judges is listed on its own.
+ */
+export const flatArea = { share: pictureLimits.areaShare, radius: 2 };
 
 const linear = (value: number) => {
 	const v = value / 255;
@@ -51,11 +58,20 @@ export function tones({ data, width, height }: Picture, areas: DesignBox[]): Ton
 	return { bins: list.sort((one, other) => other.count - one.count), total };
 }
 
-/** Pure: the colours a person sees in those tones, near colours as one, largest area first. */
-export function palette({ bins, total }: Tones, radius = paletteRadius): PaletteColour[] {
+/**
+ * Pure: the colours a person sees in those tones, largest area first. Near colours are one: the
+ * antialiasing around a flat colour. An area flat from the share `flat` keeps its own share
+ * beside any colour a person tells from it, so two pictures of one part list their areas alike.
+ */
+export function palette(
+	{ bins, total }: Tones,
+	radius = paletteRadius,
+	flat = flatArea.share
+): PaletteColour[] {
 	const groups: { tone: Tone; count: number }[] = [];
 	for (const tone of bins) {
-		const home = groups.find((group) => gap(group.tone.lab, tone.lab) <= radius);
+		const reach = tone.count >= flat * total ? Math.min(radius, flatArea.radius) : radius;
+		const home = groups.find((group) => gap(group.tone.lab, tone.lab) <= reach);
 		if (home) home.count += tone.count;
 		else groups.push({ tone, count: tone.count });
 	}
@@ -64,8 +80,12 @@ export function palette({ bins, total }: Tones, radius = paletteRadius): Palette
 		.map(({ tone, count }) => ({ rgb: tone.rgb, share: total ? count / total : 0 }));
 }
 
-/** Pure: the colour most of those tones are, or none when there are no pixels. */
-export const dominant = (seen: Tones): Rgb | undefined => palette(seen)[0]?.rgb;
+/**
+ * Pure: the colour most of those tones are, or none when there are no pixels. It is asked of
+ * rings and lines a few pixels wide, where one pixel is a large share: near colours are one.
+ */
+export const dominant = (seen: Tones): Rgb | undefined =>
+	palette(seen, paletteRadius, Infinity)[0]?.rgb;
 
 /** Pure: the share of those tones that looks like one colour. */
 export function nearShare({ bins, total }: Tones, colour: Rgb, within: number): number {
