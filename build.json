@@ -4084,7 +4084,10 @@
           "component": "SegmentedControl",
           "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
           "owner": "HubWorkDialog",
-          "state": "build"
+          "state": "build",
+          "branch": "build/integration-4dec",
+          "commit": "6a32d110e101062533b300a3623f2e7769775fc2",
+          "published": true
         },
         "stages": [
           {
@@ -4147,7 +4150,8 @@
         "checkpoint": "a32dbdaeca804ce73870aaf3e470f4bd51918773",
         "way": "write",
         "step": "haiku-write-2",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "af08fa4e0719da185f6d638026885a8ee23fd9ac"
       },
       {
         "name": "Work item list row",
