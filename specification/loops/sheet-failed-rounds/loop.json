@@ -1,0 +1,65 @@
+{
+	"name": "sheet-failed-rounds",
+	"goal": "The build sheet marks a part whose worker rounds all failed as FAIL with the last round's reason and the number of rounds, and counts it under fail (#1404)",
+	"createdAt": "2026-12-08T02:23:08.626Z",
+	"updatedAt": "2026-12-08T02:45:58.214Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-08T02:30:22.548Z",
+			"evidence": "Build 6 of HubWorkDialog (receipt build/9khwzhp8h7): the page part has three code rows 'worker failed: Task CLI timed out.' and no tester verdict file; the sheet marked it NOT TESTED and summed '11 parts · 9 pass · 0 fail · 2 not tested'. Expected: FAIL with the last round's reason and round count, counted under fail; Sidebar (no rows) stays NOT TESTED."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-08T02:31:43.366Z",
+			"evidence": "build-sheet-folders.test.ts drew bands from a plan run and a tester folder only: no fixture had a receipt whose worker rows all failed beside a missing verdict file. build-sheet.test.ts asserted every band without a verdict as NOT TESTED and, for failing code rows, only the coders. Strengthened the folders fixture with a receipt (all rounds failed, never started, a passed round) and asserted the bands, the summary and the request's parts."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-08T02:37:47.068Z",
+			"evidence": "29c88a3825: bun x vitest run test/commands/build-command/build-sheet-folders.test.ts fails 2 of 3: AssertionError: expected [ undefined, undefined, …(3) ] to deeply equal [ …(5) ]; the Header band had no verdict and no line where FAIL and 'stopped at the call limit, 3 rounds; never judged' were expected."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-08T02:45:03.265Z",
+			"evidence": "eeb448a303: sheetRounds in buildSheet.ts reads a part's receipt rows (coders as before, plus the failure when every worker round failed); band() marks a part without a tester verdict FAIL with that line; buildSheetCheck reads the rows with --receipt. Tests unchanged."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-08T02:45:58.214Z",
+			"evidence": "eeb448a303: the same command passes 3 of 3 (loop record --phase green: passed)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

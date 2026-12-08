@@ -1,16 +1,47 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { readSheetBands } from '../../../src/commands/development-tooling/build-command/buildSheet';
+import {
+	buildSheetRequest,
+	readSheetBands
+} from '../../../src/commands/development-tooling/build-command/buildSheet';
 import { planSheetParts } from '../../../src/commands/development-tooling/build-command/buildSheetCheck';
+import { sheetHtml } from '../../../src/commands/development-tooling/build-command/buildSheetHtml';
 import type { SheetBand } from '../../../src/commands/development-tooling/build-command/buildSheet.types';
+import type { TaskBuildStage } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import { syntheticPng } from '../../support/syntheticPng';
 import { createTempDirectory } from '../../support/temporary';
+import { buildPlanFixture, receiptFixture } from './buildTaskFixture';
 
 const band = (name: string, kind: string, more: Partial<SheetBand> = {}): SheetBand => ({
 	...{ name, kind, unjudged: false, lines: [] },
 	...more
 });
+
+const haiku = 'claude-haiku-5-5';
+const stage = (name: TaskBuildStage['stage'], result: 'pass' | 'fail', detail = '') => ({
+	...{ stage: name, actor: name === 'code' ? haiku : `harness ${name}`, result, detail },
+	...{ minutes: 1, costUsd: 0, ...(name === 'code' ? { turns: 1 } : {}) }
+});
+const stopped = stage('code', 'fail', 'worker failed: Task CLI timed out.');
+const late = stage('code', 'fail', 'worker failed: stopped at the 17 min part limit');
+const quiet = 'worker failed: Task CLI timed out: it printed nothing for too long.';
+const calls = 'stopped at the call limit, 3 rounds; never judged';
+
+/**
+ * The receipt of the build that left the folders: the header's worker failed every round and no
+ * tester judged it, the page was never started, and the two others had a round that passed.
+ */
+const receipt = {
+	taskBuild: {
+		parts: [
+			{ name: 'HubListsPage', stages: [] },
+			{ name: 'Header', stages: [stage('contracts', 'pass'), stopped, stopped, stopped] },
+			{ name: 'List row', stages: [late, stage('code', 'pass')] },
+			{ name: 'Pill', stages: [late, stage('tester', 'fail'), stage('code', 'pass')] }
+		]
+	}
+};
 
 /** A plan run folder and a tester folder as a build leaves them, one case a part. */
 async function folders() {
@@ -48,7 +79,8 @@ async function folders() {
 		{ name: 'List row', usedBy: ['Lists table'] }
 	];
 	file(plan, 'run.json', JSON.stringify({ result: { main, shared } }));
-	return { root, plan, tested };
+	file(root, 'build.json', JSON.stringify(receipt));
+	return { root, plan, tested, receipt: join(root, 'build.json') };
 }
 
 describe("a finished build's folders as the sheet reads them", () => {
@@ -83,5 +115,62 @@ describe("a finished build's folders as the sheet reads them", () => {
 			band('Broken', 'component', { lines: ['the tester verdict file is not valid JSON'] })
 		]);
 		expect(bands[0].design?.src.startsWith('data:image/png;base64,iVBOR')).toBe(true);
+	});
+});
+
+describe("a build's receipt as the sheet reads it", () => {
+	let root = '';
+	afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+	test('a part whose worker rounds all failed is a failed part; one never started is not tested', async () => {
+		const source = await folders();
+		root = source.root;
+		const marks = async (file?: string) => {
+			const parts = await planSheetParts(source.plan, source.tested, false, file);
+			const bands = await readSheetBands({ ...source, parts });
+			return { bands, html: sheetHtml('HubListsPage', bands) };
+		};
+		// Without a receipt the sheet knows the tester's verdicts alone: the marks stay as they were.
+		const before = await marks();
+		expect(before.html).toContain('4 parts · 1 pass · 0 fail · 3 not tested');
+		expect(before.bands.some((row) => 'coders' in row)).toBe(false);
+		const { bands, html } = await marks(source.receipt);
+		const seen = bands.map((row) => [row.name, row.verdict, row.lines, row.coders]);
+		expect(seen).toEqual([
+			['Pill', 'pass', [], haiku],
+			['List row', undefined, [], haiku],
+			['HubListsPage', undefined, [], undefined],
+			['Header', 'fail', [calls], haiku]
+		]);
+		expect(html).toContain('4 parts · 1 pass · 1 fail · 2 not tested');
+		const head = (name: string, kind: string) =>
+			`<h2>${name}</h2><span class="kind">${kind}</span>`;
+		// The failed mark is the tester's own red one; a part never started keeps the muted one.
+		expect(html).toContain(`${head('Header', 'section')}<span class="chip fail">FAIL</span>`);
+		expect(html).toContain(`<ul class="lines"><li>${calls}</li></ul>`);
+		expect(html).toContain(
+			`${head('HubListsPage', 'page')}<span class="chip none">NOT TESTED</span>`
+		);
+	});
+
+	test("a build's own sheet reads the failed rounds from its receipt's rows", () => {
+		const build = receiptFixture().taskBuild!;
+		const rounds = [
+			[stage('contracts', 'pass'), stopped, stopped, stopped],
+			// A tester row says a round was judged; a round that passed is no failed part.
+			[late, stage('tester', 'fail', 'judge 1f: a.png expected 2 rows; seen 1')],
+			[stage('code', 'fail', quiet), stage('code', 'fail', quiet)],
+			[stopped, stage('code', 'pass', 'worker committed 1f')],
+			[stage('contracts', 'fail', 'no task')]
+		];
+		build.parts.forEach((part, at) => (part.stages = rounds[at]));
+		const parts = buildSheetRequest('/repo', build, buildPlanFixture()).parts;
+		expect(parts.map((part) => (part as { failed?: string }).failed)).toEqual([
+			calls,
+			'stopped at the 17 min part limit, 1 round',
+			'printed nothing for too long, 2 rounds; never judged',
+			undefined,
+			undefined
+		]);
 	});
 });

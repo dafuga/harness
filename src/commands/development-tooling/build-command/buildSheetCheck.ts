@@ -4,13 +4,13 @@ import { readdir, readFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { droppedRole } from './buildLayoutSlot';
-import { writeBuildSheet } from './buildSheet';
+import { sheetRounds, writeBuildSheet } from './buildSheet';
 import type { SheetPartName } from './buildSheet.types';
-import type { BuildPartKind } from './buildTask.types';
+import type { BuildPartKind, TaskBuildStage } from './buildTask.types';
 
 const text = { type: 'string' } as const;
 const options = {
-	...{ plan: text, tested: text, out: text, libs: text },
+	...{ plan: text, tested: text, receipt: text, out: text, libs: text },
 	'only-tested': { type: 'boolean' }
 } as const;
 const stemOf = (file: string) => basename(file).replace(/\.[^.]+$/, '');
@@ -43,14 +43,25 @@ const kept = (layout: unknown) =>
 		(row) => row?.layoutRole !== droppedRole
 	);
 
+/** Each part's rows in a build receipt file, by the part's name; a file that is no receipt throws. */
+async function receiptRows(file: string) {
+	const receipt = (await json(file)) as { taskBuild?: { parts?: unknown } } | undefined;
+	const parts = receipt?.taskBuild?.parts;
+	if (!Array.isArray(parts)) throw new Error(`${file} is no build receipt: it lists no parts.`);
+	const rows = (part: { stages?: unknown }) => (Array.isArray(part.stages) ? part.stages : []);
+	return new Map<string, TaskBuildStage[]>(parts.map((part) => [part.name, rows(part)]));
+}
+
 /**
  * The parts of a finished build, read from what it left: the plan run names them with their
- * crops; a part the plan shows no crop of is found by the name its verdict file gives.
+ * crops; a part the plan shows no crop of is found by the name its verdict file gives. With the
+ * build's receipt file, each part also says who wrote its rounds and whether all of them failed.
  */
 export async function planSheetParts(
 	plan: string,
 	tested: string,
-	onlyTested = false
+	onlyTested = false,
+	receipt?: string
 ): Promise<SheetPartName[]> {
 	const run = (await json(join(plan, 'run.json'))) as { result?: Record<string, unknown> };
 	const tests = await testedParts(tested);
@@ -75,13 +86,17 @@ export async function planSheetParts(
 		.map(([name, stem]) => ({ name, kind: 'component' as const, stem }));
 	// A tester folder may hold some parts only: --only-tested leaves the others off the sheet.
 	const judged = (part: SheetPartName) => existsSync(join(tested, `${part.stem}.json`));
-	return [...planned, ...extra].filter((part) => !onlyTested || judged(part));
+	const shown = [...planned, ...extra].filter((part) => !onlyTested || judged(part));
+	if (!receipt) return shown;
+	const told = await receiptRows(receipt);
+	return shown.map((part) => ({ ...part, ...sheetRounds(told.get(part.name) ?? []) }));
 }
 
 /**
  * The design | built sheet of a build that already ran, from its plan run folder and its tester
  * output folder: nothing is built, tested or rendered again but the sheet itself. With
- * --only-tested the sheet holds only the parts the tester folder has a verdict for.
+ * --only-tested the sheet holds only the parts the tester folder has a verdict for. With
+ * --receipt <build.json> a part whose worker rounds all failed is marked failed, not untested.
  */
 export async function buildSheetCheck(argv: string[], root = process.cwd()): Promise<number> {
 	const { values } = parseArgs({ args: argv, options });
@@ -90,15 +105,16 @@ export async function buildSheetCheck(argv: string[], root = process.cwd()): Pro
 		return 1;
 	}
 	const [plan, tested] = [resolve(root, values.plan), resolve(root, values.tested)];
-	const parts = await planSheetParts(plan, tested, values['only-tested']);
-	if (!parts.length) {
-		console.log(`BUILD SHEET FAIL: ${plan} and ${tested} name no part.`);
-		return 1;
-	}
+	const receipt = values.receipt ? resolve(root, values.receipt) : undefined;
 	const out = resolve(root, values.out ?? join(tested, 'sheet.png'));
 	const title = basename(resolve(plan, '..'));
 	const libs = values.libs ? { libs: values.libs } : {};
 	try {
+		const parts = await planSheetParts(plan, tested, values['only-tested'], receipt);
+		if (!parts.length) {
+			console.log(`BUILD SHEET FAIL: ${plan} and ${tested} name no part.`);
+			return 1;
+		}
 		console.log(await writeBuildSheet({ title, root, plan, tested, parts, out, ...libs }));
 		return 0;
 	} catch (error) {

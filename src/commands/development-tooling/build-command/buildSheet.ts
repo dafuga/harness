@@ -12,10 +12,11 @@ import type {
 	SheetPartName,
 	SheetPicture,
 	SheetRequest,
+	SheetRounds,
 	SheetSource,
 	SheetVerdict
 } from './buildSheet.types';
-import type { PublishedPlan, TaskBuild } from './buildTask.types';
+import type { PublishedPlan, TaskBuild, TaskBuildStage } from './buildTask.types';
 
 /** Chromium draws no picture taller than this; a taller sheet is refused, never cut short. */
 const tallest = 16_000;
@@ -64,16 +65,43 @@ async function builtPicture(tested: string, stem: string, report: SheetVerdict) 
 	return undefined;
 }
 
+/** A worker's failure in plain words: the stopped call is named by its limit, not by its program. */
+function plainReason(detail: string) {
+	const said = detail.replace(/^worker failed:\s*/i, '').replace(/\.$/, '');
+	if (/^Task CLI timed out$/i.test(said)) return 'stopped at the call limit';
+	return said.replace(/^Task CLI timed out: it /i, '');
+}
+
+/**
+ * Pure: what a part's receipt rows tell the sheet: who wrote its rounds and, when every worker
+ * round failed, why the last one did and how many there were. A part with no worker round, or
+ * with one that passed, has no failure: the tester's verdict alone marks it.
+ */
+export function sheetRounds(stages: TaskBuildStage[]): SheetRounds {
+	const coders = roundCoders(stages);
+	const rounds = stages.filter((row) => row.stage === 'code');
+	const wrote = coders ? { coders } : {};
+	if (!rounds.length || rounds.some((row) => row.result !== 'fail')) return wrote;
+	const judged = stages.some((row) => row.stage === 'tester') ? '' : '; never judged';
+	const count = `${rounds.length} round${rounds.length === 1 ? '' : 's'}`;
+	return { ...wrote, failed: `${plainReason(rounds.at(-1)!.detail)}, ${count}${judged}` };
+}
+
 async function band(source: SheetSource, part: SheetPartName): Promise<SheetBand> {
 	const report = await verdict(source.tested, part.stem);
 	const design = part.image ? await sheetPicture(join(source.plan, part.image)) : undefined;
 	// A picture without a verdict is an earlier round's: it is not this build's part.
 	const built = report && (await builtPicture(source.tested, part.stem, report));
 	const { kind, verdict: said, unjudged, lines, flags } = report ?? sheetVerdict(undefined);
+	// No tester verdict and every worker round failed: the part failed, for the reason of its rounds.
+	const stopped = said || !part.failed ? undefined : part.failed;
 	const shown = Object.fromEntries(
-		Object.entries({ verdict: said, design, built, flags }).filter(([, value]) => value)
+		Object.entries({ verdict: stopped ? 'fail' : said, design, built, flags }).filter(
+			([, value]) => value
+		)
 	);
-	return { name: part.name, kind: kind ?? part.kind, unjudged, lines, ...shown };
+	const reasons = stopped ? [stopped, ...lines] : lines;
+	return { name: part.name, kind: kind ?? part.kind, unjudged, lines: reasons, ...shown };
 }
 
 /** Every part's crop, verdict and built picture, read from the plan run and tester folders. */
@@ -117,11 +145,10 @@ const testedFolder = (root: string, build: TaskBuild, plan: PublishedPlan) =>
 /** The sheet of one build: the parts it was asked to build, written beside the tester's verdicts. */
 export function buildSheetRequest(root: string, build: TaskBuild, plan: PublishedPlan) {
 	const tested = testedFolder(root, build, plan);
-	const parts = activeParts(build).map((part) => {
-		const coders = roundCoders(part.stages);
-		const named = { name: part.name, kind: part.kind, image: part.image, stem: partStem(part) };
-		return coders ? { ...named, coders } : named;
-	});
+	const parts = activeParts(build).map((part) => ({
+		...{ name: part.name, kind: part.kind, image: part.image, stem: partStem(part) },
+		...sheetRounds(part.stages)
+	}));
 	const request: SheetRequest = {
 		...{ title: plan.name, root, plan: join(root, plan.folder), tested, parts },
 		out: join(tested, 'sheet.png'),
