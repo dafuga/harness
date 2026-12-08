@@ -3876,7 +3876,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.78939343,
+  "costUsd": 1.02547005,
   "inventoryMinutes": 0.03492190676666666,
   "taskBuild": {
     "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
@@ -4286,14 +4286,26 @@
             "costUsd": 0,
             "cause": "code",
             "minutes": 2.511999996689459e-7
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed 271da96264455beb032d64224dc2039312ffdc52",
+            "minutes": 14.398555668633339,
+            "costUsd": 0.23607662000000004,
+            "turns": 1,
+            "way": "write",
+            "step": "haiku-write-2",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
         "registered": "a69491524ab3b23c6134942631f6836046fac390",
         "scaffold": "atomic",
-        "checkpoint": "02c239135532de3b6bdd49a92fca61f847fd6e41",
+        "checkpoint": "271da96264455beb032d64224dc2039312ffdc52",
         "way": "write",
-        "step": "haiku-write-1",
+        "step": "haiku-write-2",
         "computer": "dcnuc3"
       },
       {
