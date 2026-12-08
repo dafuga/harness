@@ -5,7 +5,7 @@ import { stoppedAtCallLimit } from './buildInfraRetry';
 import { keptVerdictFacts, lastVerdictName, roundBefore } from './buildLastVerdict';
 import { sheetHtml, sheetVerdict, sheetWidth } from './buildSheetHtml';
 import { pageBands } from './buildSheetPage';
-import { roundCoders } from './buildRoundCoder';
+import { partLimitStop, roundCoders } from './buildRoundCoder';
 import { partStem } from './buildTaskInput';
 import { activeParts } from './buildTaskSelect';
 import { inspectPlanBoard } from './designPlanArtboard';
@@ -67,8 +67,8 @@ async function builtPicture(tested: string, stem: string, report: SheetVerdict) 
 	return undefined;
 }
 
-/** The words a round stopped at the part limit is failed with (partLimit in buildTaskPorts). */
-const partLimit = /stopped at the \d+ min part limit/;
+/** The words a round stopped at the part limit is failed with: partLimitStop holds them. */
+const partLimit = new RegExp(partLimitStop('\\d+'));
 
 /** Pure: how the failed rounds ended, a count each: at the part limit, the call limit or otherwise. */
 function roundWords(rounds: TaskBuildStage[]) {
