@@ -52,6 +52,23 @@ function inboxDetailDialogHtml(size: string, bodyPx: number, showOtherInput: boo
 	);
 }
 
+function seedTriplet(
+	service: DesignCanvasService,
+	canvas: string,
+	target: string,
+	htmls: { Desktop: string; Tablet: string; Phone: string }
+) {
+	service.create(canvas, target);
+	const sizes = {
+		Desktop: { width: 1440, height: 900 },
+		Tablet: { width: 834, height: 1194 },
+		Phone: { width: 390, height: 844 }
+	};
+	for (const name of ['Desktop', 'Tablet', 'Phone'] as const) {
+		service.add(canvas, name, { title: name, html: htmls[name], size: sizes[name] });
+	}
+}
+
 test(
 	'self-check fails RevisionPickerDialog when desktop/tablet dialog body text is 8-9px and passes at 14-16px (#1471)',
 	() =>
@@ -59,21 +76,10 @@ test(
 			const browser = await (await loadChromium(process.cwd())).launch();
 			try {
 				const service = new DesignCanvasService(root);
-				service.create('rev-tiny', 'RevisionPickerDialog');
-				service.add('rev-tiny', 'Desktop', {
-					title: 'Desktop',
-					html: revisionDialogHtml('1440x900', 8),
-					size: { width: 1440, height: 900 }
-				});
-				service.add('rev-tiny', 'Tablet', {
-					title: 'Tablet',
-					html: revisionDialogHtml('834x1194', 9),
-					size: { width: 834, height: 1194 }
-				});
-				service.add('rev-tiny', 'Phone', {
-					title: 'Phone',
-					html: revisionDialogHtml('390x844', 16),
-					size: { width: 390, height: 844 }
+				seedTriplet(service, 'rev-tiny', 'RevisionPickerDialog', {
+					Desktop: revisionDialogHtml('1440x900', 8),
+					Tablet: revisionDialogHtml('834x1194', 9),
+					Phone: revisionDialogHtml('390x844', 16)
 				});
 				const bad = await selfCheck({
 					session: makeSession(root),
@@ -91,21 +97,10 @@ test(
 					bad.problems.some((p) => p.artboard === 'Tablet' && /body text|9px/i.test(p.problem))
 				).toBe(true);
 
-				service.create('rev-ok', 'RevisionPickerDialog');
-				service.add('rev-ok', 'Desktop', {
-					title: 'Desktop',
-					html: revisionDialogHtml('1440x900', 15),
-					size: { width: 1440, height: 900 }
-				});
-				service.add('rev-ok', 'Tablet', {
-					title: 'Tablet',
-					html: revisionDialogHtml('834x1194', 15),
-					size: { width: 834, height: 1194 }
-				});
-				service.add('rev-ok', 'Phone', {
-					title: 'Phone',
-					html: revisionDialogHtml('390x844', 15),
-					size: { width: 390, height: 844 }
+				seedTriplet(service, 'rev-ok', 'RevisionPickerDialog', {
+					Desktop: revisionDialogHtml('1440x900', 15),
+					Tablet: revisionDialogHtml('834x1194', 15),
+					Phone: revisionDialogHtml('390x844', 15)
 				});
 				const ok = await selfCheck({
 					session: makeSession(root),
@@ -131,21 +126,10 @@ test(
 			const browser = await (await loadChromium(process.cwd())).launch();
 			try {
 				const service = new DesignCanvasService(root);
-				service.create('inbox-missing', 'TrackerInboxDetailDialog');
-				service.add('inbox-missing', 'Desktop', {
-					title: 'Desktop',
-					html: inboxDetailDialogHtml('1440x900', 15, false),
-					size: { width: 1440, height: 900 }
-				});
-				service.add('inbox-missing', 'Tablet', {
-					title: 'Tablet',
-					html: inboxDetailDialogHtml('834x1194', 15, true),
-					size: { width: 834, height: 1194 }
-				});
-				service.add('inbox-missing', 'Phone', {
-					title: 'Phone',
-					html: inboxDetailDialogHtml('390x844', 15, true),
-					size: { width: 390, height: 844 }
+				seedTriplet(service, 'inbox-missing', 'TrackerInboxDetailDialog', {
+					Desktop: inboxDetailDialogHtml('1440x900', 15, false),
+					Tablet: inboxDetailDialogHtml('834x1194', 15, true),
+					Phone: inboxDetailDialogHtml('390x844', 15, true)
 				});
 				const bad = await selfCheck({
 					session: makeSession(root),
@@ -162,21 +146,10 @@ test(
 					)
 				).toBe(true);
 
-				service.create('inbox-ok', 'TrackerInboxDetailDialog');
-				service.add('inbox-ok', 'Desktop', {
-					title: 'Desktop',
-					html: inboxDetailDialogHtml('1440x900', 15, true),
-					size: { width: 1440, height: 900 }
-				});
-				service.add('inbox-ok', 'Tablet', {
-					title: 'Tablet',
-					html: inboxDetailDialogHtml('834x1194', 15, true),
-					size: { width: 834, height: 1194 }
-				});
-				service.add('inbox-ok', 'Phone', {
-					title: 'Phone',
-					html: inboxDetailDialogHtml('390x844', 15, true),
-					size: { width: 390, height: 844 }
+				seedTriplet(service, 'inbox-ok', 'TrackerInboxDetailDialog', {
+					Desktop: inboxDetailDialogHtml('1440x900', 15, true),
+					Tablet: inboxDetailDialogHtml('834x1194', 15, true),
+					Phone: inboxDetailDialogHtml('390x844', 15, true)
 				});
 				const ok = await selfCheck({
 					session: makeSession(root),

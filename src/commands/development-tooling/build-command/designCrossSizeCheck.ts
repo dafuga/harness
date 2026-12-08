@@ -65,24 +65,47 @@ export function crossSizeContentProblems(snapshots: BoardSnapshot[]): DesignProb
 	if (!desktop) return [];
 	const baseHead = desktop.heading ? normHeading(desktop.heading) : '';
 	const baseActions = [...new Set(desktop.actions.map(norm).filter(Boolean))];
-	return snapshots
-		.filter((s) => s !== desktop)
-		.flatMap((board) => [
-			...(baseHead && normHeading(board.heading ?? '') !== baseHead
-				? [
-						issue(
-							board.artboard,
-							`${board.artboard} heading "${board.heading ?? ''}" does not match desktop "${desktop.heading}".`
-						)
-					]
-				: []),
-			...actionParityProblems(
-				baseActions,
-				board,
-				desktop.isOverlay === true || board.isOverlay === true
-			),
-			...cardParityProblems(desktop.cards, board)
-		]);
+	return [
+		...fieldParityProblems(snapshots),
+		...snapshots
+			.filter((s) => s !== desktop)
+			.flatMap((board) => [
+				...(baseHead && normHeading(board.heading ?? '') !== baseHead
+					? [
+							issue(
+								board.artboard,
+								`${board.artboard} heading "${board.heading ?? ''}" does not match desktop "${desktop.heading}".`
+							)
+						]
+					: []),
+				...actionParityProblems(
+					baseActions,
+					board,
+					desktop.isOverlay === true || board.isOverlay === true
+				),
+				...cardParityProblems(desktop.cards, board)
+			])
+	];
+}
+
+function fieldParityProblems(snapshots: BoardSnapshot[]): DesignProblem[] {
+	const byKey = new Map<string, { label: string; boards: string[] }>();
+	for (const s of snapshots)
+		for (const f of s.visibleFields ?? []) {
+			const k = norm(f);
+			if (!k) continue;
+			const cur = byKey.get(k) ?? { label: f, boards: [] };
+			if (!cur.boards.includes(s.artboard)) cur.boards.push(s.artboard);
+			byKey.set(k, cur);
+		}
+	return snapshots.flatMap((s) => {
+		const have = new Set((s.visibleFields ?? []).map(norm));
+		return [...byKey.entries()]
+			.filter(([k]) => !have.has(k))
+			.map(([, { label, boards }]) =>
+				issue(s.artboard, `${s.artboard} is missing visible field "${label}" shown on ${boards.join(' and ')}.`)
+			);
+	});
 }
 
 function actionParityProblems(

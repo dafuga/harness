@@ -112,6 +112,7 @@ export interface BoardSnapshot {
 	flatTiles?: FlatTileSnapshot[];
 	bodyFontPx?: number;
 	contentWidthRatio?: number;
+	visibleFields?: string[];
 	bodyText: string;
 	fontFamily?: string;
 	listItemLabels?: string[];
