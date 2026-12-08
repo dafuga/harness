@@ -487,7 +487,8 @@
         "checkpoint": "a0fa63f062f731df98ea22b1eb3666455e37d6ad",
         "way": "write",
         "step": "haiku-write-3",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "65712637c9897344c85239a84a9b4d47628ad8ee"
       },
       {
         "name": "HubWorkDialog",
