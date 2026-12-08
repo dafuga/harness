@@ -1,0 +1,181 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-optimize-command-read-factory-optimize-status",
+	"uid": "u_iyhkqpgcv7",
+	"kind": "command",
+	"title": "readFactoryOptimizeStatus",
+	"responsibility": "Reads a factory's validated factory.json, runs.jsonl and ledger and gives every step its optimizer status, with the total needing optimization.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/optimize-command/readFactoryOptimizeStatus.ts"],
+		"symbols": ["readFactoryOptimizeStatus", "readFactorySpec"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readFactoryOptimizeStatus.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readFactoryOptimizeStatus.factory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readFactorySpec.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readFactorySpec.factory",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "readFactoryOptimizeStatus",
+				"type": "Promise<FactoryOptimizeReport>"
+			},
+			{
+				"name": "readFactorySpec",
+				"type": "Promise<FactorySpec>"
+			}
+		],
+		"errors": [
+			{
+				"name": "FactoryOptimizerError",
+				"type": "rejected",
+				"description": "The factory name is unsafe, designs/factories/<Name>/factory.json is missing, or it fails the factory.json v1 validator."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readFactoryOptimizeStatus",
+				"inputs": [
+					{
+						"name": "readFactoryOptimizeStatus.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readFactoryOptimizeStatus.factory",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readFactoryOptimizeStatus",
+						"type": "Promise<FactoryOptimizeReport>"
+					}
+				],
+				"errors": [
+					{
+						"name": "FactoryOptimizerError",
+						"type": "rejected",
+						"description": "The factory name is unsafe, designs/factories/<Name>/factory.json is missing, or it fails the factory.json v1 validator."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readFactorySpec",
+				"inputs": [
+					{
+						"name": "readFactorySpec.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readFactorySpec.factory",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readFactorySpec",
+						"type": "Promise<FactorySpec>"
+					}
+				],
+				"errors": [
+					{
+						"name": "FactoryOptimizerError",
+						"type": "rejected",
+						"description": "The factory name is unsafe, designs/factories/<Name>/factory.json is missing, or it fails the factory.json v1 validator."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-optimize-command-factory-optimize-status-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-classify-factory-step",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimization-ledger",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimize-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimizer-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimizer-rules",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-run-log",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/optimize-command/readFactoryOptimizeStatus.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/optimize-command/readFactoryOptimizeStatus.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

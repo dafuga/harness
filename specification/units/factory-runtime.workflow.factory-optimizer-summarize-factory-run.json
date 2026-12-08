@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-optimizer-summarize-factory-run",
+	"uid": "u_llepzcvbn7",
+	"kind": "workflow",
+	"title": "summarizeFactoryRun",
+	"responsibility": "Turns a finished line run into one runs.jsonl record: per step, in spec order, its model, status, attempts, cost and wall time across branches.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-optimizer/summarizeFactoryRun.ts"],
+		"symbols": ["summarizeFactoryRun"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "summarizeFactoryRun.spec",
+				"type": "FactorySpec",
+				"required": true
+			},
+			{
+				"name": "summarizeFactoryRun.result",
+				"type": "FactoryRunResult",
+				"required": true
+			},
+			{
+				"name": "summarizeFactoryRun.meta",
+				"type": "FactoryRunSummaryMeta",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "summarizeFactoryRun",
+				"type": "FactoryRunSummary"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "summarizeFactoryRun",
+				"inputs": [
+					{
+						"name": "summarizeFactoryRun.spec",
+						"type": "FactorySpec",
+						"required": true
+					},
+					{
+						"name": "summarizeFactoryRun.result",
+						"type": "FactoryRunResult",
+						"required": true
+					},
+					{
+						"name": "summarizeFactoryRun.meta",
+						"type": "FactoryRunSummaryMeta",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "summarizeFactoryRun",
+						"type": "FactoryRunSummary"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-run-summary-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-optimizer/summarizeFactoryRun.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-optimizer/summarizeFactoryRun.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

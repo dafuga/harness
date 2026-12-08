@@ -21,6 +21,34 @@ export {
 export { MemoryFactoryReceiptStore } from './workflows/factory-line/MemoryFactoryReceiptStore';
 export { FactoryLineError } from './workflows/factory-line/FactoryLineError';
 export { systemFactoryClock } from './workflows/factory-line/systemFactoryClock';
+export { FactoryOptimizerError } from './workflows/factory-optimizer/FactoryOptimizerError';
+export { FactoryRunLog } from './workflows/factory-optimizer/FactoryRunLog';
+export { FactoryJsonLines } from './workflows/factory-optimizer/FactoryJsonLines';
+export { FactoryLessons } from './workflows/factory-optimizer/FactoryLessons';
+export { FactoryOptimizationLedger } from './workflows/factory-optimizer/FactoryOptimizationLedger';
+export { classifyFactoryStep } from './workflows/factory-optimizer/classifyFactoryStep';
+export { factoryOptimizePath } from './workflows/factory-optimizer/factoryOptimizePath';
+export { factoryOptimizerRules } from './workflows/factory-optimizer/factoryOptimizerRules';
+export { judgeFactoryOptimization } from './workflows/factory-optimizer/judgeFactoryOptimization';
+export { measureFactoryStep } from './workflows/factory-optimizer/measureFactoryStep';
+export { nextFactoryRung } from './workflows/factory-optimizer/nextFactoryRung';
+export type {
+	FactoryModelRung,
+	FactoryOptimizationEntry,
+	FactoryOptimizationVerdict,
+	FactoryOptimizerRules,
+	FactoryStepMetrics,
+	FactoryStepOptimizeState,
+	FactoryStepOptimizeStatus
+} from './workflows/factory-optimizer/FactoryOptimization.types';
+export { summarizeFactoryRun } from './workflows/factory-optimizer/summarizeFactoryRun';
+export type {
+	FactoryRunMode,
+	FactoryRunSummary,
+	FactoryRunSummaryMeta,
+	FactoryStepRunStatus,
+	FactoryStepRunSummary
+} from './workflows/factory-optimizer/FactoryRunSummary.types';
 export type {
 	FactoryBranchStatus,
 	FactoryBranchView,

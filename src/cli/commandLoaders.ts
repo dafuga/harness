@@ -76,6 +76,10 @@ export const commandLoaders = {
 		const m = await import('../commands/development-tooling/ContractsCommand');
 		new m.ContractsCommand().register(program);
 	},
+	optimize: async (program: Command) => {
+		const m = await import('../commands/development-tooling/OptimizeCommand');
+		new m.OptimizeCommand().register(program);
+	},
 	impact: async (program: Command) => {
 		const m = await import('./program/ImpactCommand');
 		m.registerImpactCommand(program);

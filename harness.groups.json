@@ -243,6 +243,11 @@
 			"id": "factory-line",
 			"title": "Factory line",
 			"terms": []
+		},
+		{
+			"id": "factory-optimizer",
+			"title": "Factory optimizer",
+			"terms": []
 		}
 	],
 	"legacy": [

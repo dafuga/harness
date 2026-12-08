@@ -1,0 +1,108 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-optimizer-factory-optimize-path",
+	"uid": "u_tfibx3vcet",
+	"kind": "workflow",
+	"title": "factoryOptimizePath",
+	"responsibility": "Builds the path of an optimizer file in designs/factories/<Name>/optimize/ and refuses factory names that could leave that folder.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-optimizer/factoryOptimizePath.ts"],
+		"symbols": ["factoryOptimizePath"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "factoryOptimizePath.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "factoryOptimizePath.factory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "factoryOptimizePath.file",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "factoryOptimizePath",
+				"type": "string"
+			}
+		],
+		"errors": [
+			{
+				"name": "FactoryOptimizerError",
+				"type": "thrown",
+				"description": "The factory name is not letters, digits, '-' or '_' starting with a letter or digit."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "factoryOptimizePath",
+				"inputs": [
+					{
+						"name": "factoryOptimizePath.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "factoryOptimizePath.factory",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "factoryOptimizePath.file",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "factoryOptimizePath",
+						"type": "string"
+					}
+				],
+				"errors": [
+					{
+						"name": "FactoryOptimizerError",
+						"type": "thrown",
+						"description": "The factory name is not letters, digits, '-' or '_' starting with a letter or digit."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimizer-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-optimizer/factoryOptimizePath.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-optimizer/factoryOptimizePath.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
