@@ -12,6 +12,7 @@ import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { EvidenceTreeAdapter } from '../../../adapters/verification-evidence/EvidenceTreeAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
+import { closeChromium } from '../../../services/planning-collaboration/design-canvas-service/closeChromium';
 /**
  * Under Bun (seen on 1.2.18), the first garbage collection after a browser was launched and
  * closed in this process makes the runtime lose a child command started in between: its exit is
@@ -81,7 +82,7 @@ async function openPlanBoard<T>(
 		await page.setContent(html, { waitUntil: 'load' });
 		return await run(page);
 	} finally {
-		await browser.close().catch(() => undefined);
+		await closeChromium(browser).catch(() => undefined);
 		settleRuntime();
 	}
 }

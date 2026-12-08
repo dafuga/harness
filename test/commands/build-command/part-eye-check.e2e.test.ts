@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
+import { runCommand } from '../../support/cli';
 import { tooStrict } from './partEyeFixture';
 import { planProofBadge, proofPage } from './partPictureFixture';
 import { fixtureCheckArgv, partTesterWorkspace } from './partTesterFixture';
@@ -89,4 +90,26 @@ describe('the part check with the eye review tier, in the browser', () => {
 		expect(runner.call).toHaveBeenCalledTimes(1);
 		expect(again.report.eyeReview).toMatchObject({ cached: true, costUsd: 0 });
 	}, 360_000);
+});
+
+/** How many descriptors a review opens before its first model request: each reuses other numbers. */
+const openedFirst = [0, 1, 2, 3, 12];
+
+describe('a review after the tester closed its browser, in the runtime a build uses', () => {
+	// dcnuc3, 8 Dec, build 9khwzhp8h7: three of four reviews gave no answer in 150 s. The relay
+	// passed 2,470 and 2,627 bytes on, then stopped: its poll descriptor had been closed, with one
+	// of the reviewer's pipes, when the closed Chromium was collected a few seconds into the call.
+	test.each(openedFirst)(
+		'the model stream arrives whole and nothing it opened is closed (%i opened first)',
+		async (count) => {
+			const probe = join(import.meta.dirname, 'partBrowserCloseProbe.ts');
+			const ran = await runCommand(['bun', probe, String(count)], process.cwd());
+			expect(JSON.parse(ran.stdout.trim().split('\n').at(-1) ?? '{}')).toEqual({
+				stream: 'every byte, in order',
+				usageCounted: 'next request refused',
+				descriptorsStillOpen: `${count} of ${count}`
+			});
+		},
+		60_000
+	);
 });
