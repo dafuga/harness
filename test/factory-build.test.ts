@@ -1,165 +1,174 @@
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
+import { factoryAiModelConfig } from '../src/configs/agents-providers/factoryAiModelConfig';
 import {
-	FACTORY_BUILD_EFFORT,
-	FACTORY_BUILD_MODEL,
 	buildFactoryTaskPrompt,
+	compileStepCode,
 	judgeAiStepReplay,
+	judgeFactoryStep,
+	mockStepCode,
 	readBuiltFactoriesCount,
 	runFactoryBuild
 } from '../src/commands/development-tooling/factory-command/factoryBuildRunner';
-import { runFactoryPlan } from '../src/commands/development-tooling/factory-command/factoryPlanRunner';
-import { loadDoorLockFixture } from './support/factories/doorLockFixture';
+import { factoryRepos } from './support/factories/factoryDesignRepo';
+import { DOOR_LOCK_PLAN } from './support/factories/factoryPlanRepo';
+import {
+	approvedPlanRepo,
+	liveBuild,
+	readDoorLockPlan
+} from './support/factories/factoryBuildRepo';
 
-const tempDirs: string[] = [];
-function makeTempDir(prefix: string): string {
-	const dir = mkdtempSync(join(tmpdir(), prefix));
-	tempDirs.push(dir);
-	return dir;
-}
-function writeDoorLockDesign(root: string): void {
-	const dir = join(root, 'designs/factories/DoorLock');
-	mkdirSync(dir, { recursive: true });
-	writeFileSync(join(dir, 'factory.json'), JSON.stringify(loadDoorLockFixture(), null, '\t'));
-}
-afterEach(() => {
-	while (tempDirs.length > 0) rmSync(tempDirs.pop()!, { recursive: true, force: true });
-});
+const repos = factoryRepos();
+afterEach(() => repos.cleanup());
+const approved = (prefix: string) => approvedPlanRepo(repos.make(prefix));
+const part = (root: string, stepId: string) =>
+	readDoorLockPlan(root).parts.find((candidate) => candidate.stepId === stepId)!;
+const WRONG_PIN = 'export async function executeVerifyPin() { return { attemptCount: 1 }; }\n';
 
-it('gives each step a kind-specific goal, outputs, and errors without hard-coded UI markup', () => {
-	const prompt = buildFactoryTaskPrompt({
-		name: 'VerifyPin',
-		stepId: 'verify-pin',
-		unitId: 'service.doorlock-verify-pin',
-		unitKind: 'service',
-		reuseMark: 'factory-specific',
-		contract: {
-			responsibility: 'Check submitted PIN code',
-			inputs: ['doorId', 'pinCode'],
-			outputs: ['pinValid', 'attemptCount'],
-			errors: ['INVALID_PIN']
-		},
-		dependsOn: ['read-sensor'],
-		designRowsCovered: ['step:verify-pin'],
-		judgeRows: [],
-		proof: 'call, failure'
-	});
-	expect(prompt).toContain('service');
+it('gives each step a kind-specific goal, outputs, and errors without hard-coded UI markup', async () => {
+	const prompt = buildFactoryTaskPrompt(
+		part(await approved('factory-build-prompt-'), 'verify-pin')
+	);
 	expect(prompt).toContain('pinValid');
 	expect(prompt).toContain('INVALID_PIN');
-	expect(prompt.toLowerCase()).not.toContain('render');
+	expect(prompt).toContain('executeVerifyPin');
 	expect(prompt.toLowerCase()).not.toContain('markup');
 });
 
-it('judges AI steps the #1255 way: checks tools, inputs, and output shape, never wording', () => {
-	const row = {
-		id: 'decide-unlock:ai-success',
-		lane: 'ai-replay' as const,
-		description: 'Scripted replay for decide-unlock',
-		scenario: 'success' as const,
-		checkMode: 'tools-inputs-shape' as const,
-		expectedTools: ['read-sensor', 'verify-pin'],
-		expectedOutputFields: ['allowAction', 'targetBoltState', 'reason']
-	};
-	const passA = judgeAiStepReplay(row, {
-		scenario: 'success',
-		toolsCalled: ['read-sensor', 'verify-pin'],
-		toolInputs: { 'read-sensor': { doorId: 'front' }, 'verify-pin': { pinCode: '1234' } },
-		output: { allowAction: true, targetBoltState: 'unlocked', reason: 'PIN matched' },
-		wording: 'Sure thing, unlocking the front door now!'
-	});
-	const passB = judgeAiStepReplay(row, {
-		scenario: 'success',
-		toolsCalled: ['read-sensor', 'verify-pin'],
-		toolInputs: { 'read-sensor': { doorId: 'front' }, 'verify-pin': { pinCode: '1234' } },
-		output: { allowAction: true, targetBoltState: 'unlocked', reason: 'Authorized' },
-		wording: 'Completely different phrasing that must still pass.'
-	});
-	const wrongTools = judgeAiStepReplay(row, {
-		scenario: 'success',
-		toolsCalled: ['read-sensor'],
-		toolInputs: { 'read-sensor': { doorId: 'front' } },
-		output: { allowAction: true, targetBoltState: 'unlocked', reason: 'Skipped PIN' },
-		wording: 'Unlocked'
-	});
-	expect(passA.passed).toBe(true);
-	expect(passB.passed).toBe(true);
-	expect(wrongTools.passed).toBe(false);
-	expect(wrongTools.reason).toContain('verify-pin');
-});
-
-it('fails a deliberately wrong step on the right lane and sorts it without hand-fixing', async () => {
-	const root = makeTempDir('factory-build-wrong-');
-	writeDoorLockDesign(root);
-	const receipt = await runFactoryBuild('DoorLock', {
-		root,
-		mock: true,
-		injectFailure: { stepId: 'verify-pin', lane: 'call', reason: 'Returned wrong pinValid field' }
-	});
-	expect(receipt.status).toBe('failed');
-	expect(receipt.costUsd).toBe(0);
-	const failed = receipt.steps.find((s) => s.stepId === 'verify-pin');
-	expect(failed?.status).toBe('failed');
-	expect(failed?.attempts).toBe(2);
-	expect(failed?.failedLane).toBe('call');
-	expect(failed?.failureSort?.handFixed).toBe(false);
-	expect(failed?.failureSort?.spentStep).toMatch(/^Spent [2-8]$/);
-});
-
-it('opens a tool-fix item for the plan writer when claude-haiku-5-5 max finds a row contradicts design', async () => {
-	const root = makeTempDir('factory-build-contradiction-');
-	writeDoorLockDesign(root);
-	const plan = await runFactoryPlan('DoorLock', { root, mock: true, skipPngRender: true });
-	const calls: Array<{ role: string; model: string; effort: string }> = [];
-
-	const receipt = await runFactoryBuild('DoorLock', {
-		root,
-		plan,
-		injectFailure: { stepId: 'verify-pin', lane: 'call', reason: 'Row expects unsupported field' },
-		modelCaller: async (req) => {
-			calls.push({ role: req.role, model: req.model, effort: req.effort });
-			if (req.role === 'contradiction-review') {
-				return {
-					model: req.model,
-					costUsd: 0.01,
-					data: { contradictsDesign: true, reason: 'Judge row contradicts factory.json interface.' }
-				};
-			}
-			return { model: req.model, costUsd: 0.01, data: { code: '// generated step code\n' } };
-		}
-	});
-
-	expect(calls.some((c) => c.role === 'contradiction-review')).toBe(true);
-	for (const call of calls) {
-		expect(call.model).toBe(FACTORY_BUILD_MODEL);
-		expect(call.effort).toBe(FACTORY_BUILD_EFFORT);
-	}
-	const failed = receipt.steps.find((s) => s.stepId === 'verify-pin');
-	expect(failed?.toolFixItem?.target).toBe('plan-writer');
-	expect(failed?.toolFixItem?.model).toBe('claude-haiku-5-5');
-	expect(failed?.toolFixItem?.effort).toBe('max');
-});
-
-it('records workload evidence, zero paid calls in mock mode, and increments factoriesBuilt count', async () => {
-	const root = makeTempDir('factory-build-status-');
-	writeDoorLockDesign(root);
+it('builds the approved plan in dependency order with --mock and 0 paid calls', async () => {
+	const root = await approved('factory-build-order-');
 	expect(readBuiltFactoriesCount(root)).toBe(0);
-
 	const receipt = await runFactoryBuild('DoorLock', { root, mock: true });
 	expect(receipt.status).toBe('complete');
-	expect(receipt.costUsd).toBe(0);
-	expect(receipt.paidCalls).toBe(0);
-	expect(receipt.judgeHash).toMatch(/^[a-f0-9]{64}$/);
-	for (const step of receipt.steps) {
-		expect(step.workload.durationMs).toBeGreaterThanOrEqual(0);
-		expect(step.workload.memoryBytes).toBeGreaterThanOrEqual(0);
-		expect(step.workload.gated).toBe(false);
-	}
+	expect(receipt.waves[0]).toEqual(['read-sensor']);
+	expect(receipt.waves.at(-1)).toEqual(['actuate-lock']);
+	const wave = (id: string) => receipt.waves.findIndex((ids) => ids.includes(id));
+	expect(wave('decide-unlock')).toBeGreaterThan(wave('verify-pin'));
+	expect(receipt.modelCalls).toHaveLength(5);
+	expect(receipt.modelCalls.every((call) => call.paid === false)).toBe(true);
+	expect([receipt.paidCalls, receipt.costUsd]).toEqual([0, 0]);
 	expect(readBuiltFactoriesCount(root)).toBe(1);
-	const registry = JSON.parse(readFileSync(join(root, 'harness.build.registry.json'), 'utf8')) as {
-		parts: Record<string, { status: string }>;
+	for (const step of receipt.steps) expect(step.workload.gated).toBe(false);
+});
+
+it('refuses changed rows, a missing plan and an unapproved plan, and never re-plans', async () => {
+	const changed = await approved('factory-build-changed-');
+	const plan = readDoorLockPlan(changed);
+	plan.parts[0].judgeRows[0].expectedOutputFields = ['boltState'];
+	writeFileSync(join(changed, DOOR_LOCK_PLAN), JSON.stringify(plan, null, '\t'));
+	await expect(runFactoryBuild('DoorLock', { root: changed, mock: true })).rejects.toThrow(
+		/changed-since-approval/
+	);
+
+	const missing = await approved('factory-build-missing-');
+	rmSync(join(missing, DOOR_LOCK_PLAN));
+	await expect(runFactoryBuild('DoorLock', { root: missing, mock: true })).rejects.toThrow(
+		/no-plan/
+	);
+	expect(existsSync(join(missing, DOOR_LOCK_PLAN))).toBe(false);
+
+	const unapproved = await approved('factory-build-unapproved-');
+	rmSync(join(unapproved, 'output/build-plans/factories/DoorLock/approved.json'));
+	await expect(runFactoryBuild('DoorLock', { root: unapproved, mock: true })).rejects.toThrow(
+		/not-approved/
+	);
+});
+
+it('asks Sonnet 5.5 high for each part and accepts compiling code', async () => {
+	const root = await approved('factory-build-sonnet-');
+	const { run, calls } = liveBuild(root);
+	const receipt = await run;
+	expect(receipt.status).toBe('complete');
+	expect(calls).toHaveLength(5);
+	for (const call of calls) {
+		expect([call.role, call.model, call.effort]).toEqual([
+			'code',
+			factoryAiModelConfig.model,
+			factoryAiModelConfig.effort
+		]);
+	}
+	expect(receipt.paidCalls).toBe(5);
+});
+
+it('counts a syntax error or a reply without code as a failed attempt, never fixture code', async () => {
+	expect(compileStepCode('export function (').ok).toBe(false);
+	expect(compileStepCode('export const ok: number = 1;\n').ok).toBe(true);
+	const root = await approved('factory-build-nocode-');
+	const { run } = liveBuild(root, (req) => (req.unitId.endsWith('read-sensor') ? '' : undefined));
+	const step = (await run).steps.find((s) => s.stepId === 'read-sensor')!;
+	expect([step.status, step.attempts]).toEqual(['failed', 2]);
+	expect(step.verdicts[0].reason).toMatch(/no-code/);
+	expect(readFileSync(step.modulePath, 'utf8')).toBe('');
+});
+
+it('retries once: a syntax error fixed on retry passes with the retry code', async () => {
+	const root = await approved('factory-build-retry-');
+	const { run, calls } = liveBuild(root, (req, attempt) =>
+		req.unitId.endsWith('verify-pin') && attempt === 1 ? 'export function (' : undefined
+	);
+	const receipt = await run;
+	const step = receipt.steps.find((s) => s.stepId === 'verify-pin')!;
+	expect([receipt.status, step.status, step.attempts]).toEqual(['complete', 'passed', 2]);
+	expect(calls.filter((c) => c.unitId === step.unitId).map((c) => c.role)).toEqual([
+		'code',
+		'retry'
+	]);
+	expect(readFileSync(step.modulePath, 'utf8')).not.toContain('export function (');
+});
+
+it('runs the written code on each row: right code passes, wrong output fails', async () => {
+	const pin = part(await approved('factory-build-judge-'), 'verify-pin');
+	const right = await judgeFactoryStep(pin, mockStepCode(pin));
+	expect(right.verdicts.every((v) => v.passed)).toBe(true);
+	const wrong = await judgeFactoryStep(pin, WRONG_PIN);
+	const call = wrong.verdicts.find((v) => v.lane === 'call')!;
+	expect(call.passed).toBe(false);
+	expect(call.reason).toContain('pinValid');
+	expect(wrong.verdicts.find((v) => v.lane === 'failure')?.passed).toBe(false);
+});
+
+it('judges AI parts with a scripted fake model: wrong tool fails, wording never compared', async () => {
+	const decide = part(await approved('factory-build-ai-'), 'decide-unlock');
+	const code = mockStepCode(decide);
+	for (const wording of ['Sure, unlocking now!', 'Completely different phrasing.']) {
+		const judged = await judgeFactoryStep(decide, code, { wording });
+		expect(judged.verdicts.map((v) => [v.lane, v.passed])).toEqual([
+			['ai-replay', true],
+			['ai-replay', true],
+			['ai-replay', true]
+		]);
+	}
+	const wrongTool = await judgeFactoryStep(
+		decide,
+		code.replaceAll('"verify-pin"', '"check-schedule"')
+	);
+	expect(wrongTool.verdicts[0].passed).toBe(false);
+	expect(wrongTool.verdicts[0].reason).toContain('verify-pin');
+	const row = decide.judgeRows[0];
+	const transcript = {
+		scenario: 'success' as const,
+		toolInputs: { 'read-sensor': {} },
+		output: {}
 	};
-	expect(Object.values(registry.parts).every((p) => p.status === 'built')).toBe(true);
+	expect(judgeAiStepReplay(row, { ...transcript, toolsCalled: ['read-sensor'] }).passed).toBe(
+		false
+	);
+});
+
+it('stops after a second failure with one tracker item and no third attempt', async () => {
+	const root = await approved('factory-build-second-');
+	const { run, calls, issues } = liveBuild(root, (req) =>
+		req.unitId.endsWith('verify-pin') ? WRONG_PIN : undefined
+	);
+	const receipt = await run;
+	const failed = receipt.steps.find((s) => s.stepId === 'verify-pin')!;
+	expect([receipt.status, failed.status, failed.attempts]).toEqual(['failed', 'failed', 2]);
+	expect(calls.filter((c) => c.unitId === failed.unitId)).toHaveLength(2);
+	expect(issues.opened).toHaveLength(1);
+	expect(issues.opened[0].title).toContain('verify-pin');
+	expect(failed.issue?.id).toBe(issues.opened[0].id);
+	expect(failed.failureSort?.handFixed).toBe(false);
+	expect(receipt.steps.map((s) => s.stepId)).not.toContain('actuate-lock');
+	expect(receipt.pr).toBeUndefined();
 });

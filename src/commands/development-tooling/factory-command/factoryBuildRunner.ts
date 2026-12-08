@@ -10,7 +10,11 @@ import type {
 	FactoryBuildReceipt,
 	FactoryBuiltStepResult
 } from './factoryBuild.types';
-import { computeDependencyWaves, computeJudgeHash } from './factoryBuildJudge';
+import {
+	computeDependencyWaves,
+	computeJudgeHash,
+	judgeFactoryStep as judgeFactoryStepFromExpected
+} from './factoryBuildJudge';
 import { readBuiltFactoriesCount, recordBuiltFactory } from './factoryBuildStatus';
 import { buildSingleStep } from './factoryBuildStep';
 import type { FactoryPlanReceipt } from './factoryPlan.types';
@@ -136,4 +140,37 @@ export async function runFactoryBuild(
 	};
 	writeFileSync(receiptPath, `${JSON.stringify(receipt, null, '\t')}\n`);
 	return receipt;
+}
+
+/* Red-phase stubs: right signatures, old behaviour; replaced by the fix commit. */
+export function compileStepCode(code: string): { ok: true; js: string } {
+	return { ok: true, js: code };
+}
+
+export function mockStepCode(_part: FactoryPlanReceipt['parts'][number]): string {
+	return '';
+}
+
+export async function judgeFactoryStep(
+	part: FactoryPlanReceipt['parts'][number],
+	_code: string,
+	_options: { wording?: string } = {}
+) {
+	return judgeFactoryStepFromExpected(part);
+}
+
+export function createMockBuildCaller(
+	_parts: FactoryPlanReceipt['parts']
+): FactoryBuildModelCaller {
+	return async (request) => ({ model: request.model, costUsd: 0, data: { code: '' } });
+}
+
+export function createFakeIssueOpener() {
+	return {
+		kind: 'fake' as const,
+		opened: [] as Array<{ id: string; title: string; text: string }>,
+		async open(title: string, text: string) {
+			return { id: 'none', title, text };
+		}
+	};
 }

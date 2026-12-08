@@ -64,6 +64,7 @@ export interface FactoryBuiltStepResult {
 
 export interface FactoryBuildModelRequest {
 	role: FactoryBuildModelRole;
+	unitId: string;
 	model: FactoryBuildModelId;
 	effort: FactoryBuildEffortLevel;
 	prompt: string;

@@ -70,6 +70,7 @@ async function produceStepCode(
 	if (ctx.mock || !ctx.caller) return { code: mockStepCode(ctx.part), costUsd: 0, paidCalls: 0 };
 	const res = await ctx.caller({
 		role: attempt === 1 ? 'code' : 'retry',
+		unitId: ctx.part.unitId,
 		model: 'claude-haiku-5-5',
 		effort: 'max',
 		prompt: buildFactoryTaskPrompt(ctx.part),
