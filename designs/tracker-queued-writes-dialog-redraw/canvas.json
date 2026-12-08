@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "TrackerQueuedWritesDialog: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "TrackerQueuedWritesDialog: changes waiting to sync (desktop 1440x900)"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "TrackerQueuedWritesDialog: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "TrackerQueuedWritesDialog: phone"
+		}
+	]
+}
