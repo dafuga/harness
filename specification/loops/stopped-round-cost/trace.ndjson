@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-08T02:25:53.393Z","name":"stopped-round-cost","goal":"Count the spend of a round the worker's CLI was stopped in, on its stage row, in the build total and before the budget check of the next round (#1403)","template":"bug-fix","templateLineage":["bug-fix"]}

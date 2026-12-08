@@ -1,9 +1,11 @@
 import { describe, expect, test, vi } from 'vitest';
 import { taskBuildPorts } from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
+import { taskBuildSchema } from '../../../src/commands/development-tooling/build-command/buildTaskSchema';
 import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
 import { ModuleTaskWorkerService } from '../../../src/services/agents-providers/ModuleTaskWorkerService';
 import type { LiveReceipt } from '../../../src/commands/development-tooling/build-command/liveReceipt.types';
 import { buildPlanFixture, fakePorts, receiptFixture } from './buildTaskFixture';
+import * as worker from './buildWorkerFixture';
 
 async function run(receipt: LiveReceipt, fake: ReturnType<typeof fakePorts>) {
 	const saved: string[] = [];
@@ -138,6 +140,19 @@ describe('bottom-up task build stops', () => {
 			cause: 'budget'
 		});
 	});
+
+	test('rounds the CLI stopped at its call limit are spent: the budget refuses the next round', async () => {
+		// Build 9khwzhp8h7 stood three such rounds at USD 0. Read as `build continue` reads them back.
+		const receipt = receiptFixture(buildPlanFixture(), { parts: 'Pill' });
+		const fake = fakePorts();
+		receipt.budgetUsd = 1.5;
+		const { result } = await worker.stoppedAtCallLimit(fake, () => run(receipt, fake));
+		const { stages } = taskBuildSchema.parse(result.taskBuild).parts[0];
+		const rows = stages.filter((row) => row.stage === 'code');
+		expect(rows).toMatchObject([worker.stoppedRow, worker.stoppedRow, { actor: 'budget' }]);
+		expect(result.costUsd).toBeCloseTo(1.2536487);
+		expect(fake.notes.join('\n')).toContain('USD 1.254 (estimate, at least 0.251)');
+	});
 });
 
 describe('bottom-up task build lost child', () => {
@@ -163,8 +178,8 @@ describe('bottom-up task build part limit', () => {
 	test('a worker turn past the part limit is stopped and its code row names the limit', async () => {
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 		const turns: { signal: AbortSignal; end: () => void }[] = [];
-		// The worker service as an aborted turn leaves it: the spend so far and the CLI's error.
-		const stopped = { error: 'Task CLI interrupted.', executions: [{ apiCost: { usd: 0.25 } }] };
+		// The worker service as an aborted turn leaves it: a turn that printed USD 0.25, a stopped one.
+		const stopped = { error: 'Task CLI interrupted.', executions: worker.printedThenStopped };
 		const once = vi.spyOn(ModuleTaskWorkerService.prototype, 'once').mockImplementation(function (
 			this: unknown,
 			_worker,
@@ -190,7 +205,8 @@ describe('bottom-up task build part limit', () => {
 			expect(result.taskBuild!.parts[0].stages.at(-1)).toMatchObject({
 				stage: 'code',
 				result: 'fail',
-				costUsd: 0.25,
+				costUsd: expect.closeTo(0.87682435, 8),
+				costRangeUsd: { minimumUsd: expect.closeTo(0.37536487, 8), maximumUsd: expect.any(Number) },
 				detail: 'worker failed: stopped at the 17 min part limit'
 			});
 		} finally {
