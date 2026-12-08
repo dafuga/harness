@@ -5,6 +5,7 @@ import type {
 	AskNotifier,
 	CommitAndAskResult
 } from '../../../services/planning-collaboration/factory-review-service/commitAndAsk.types';
+import type { FactorySharedModule } from './factoryPlanShared.types';
 
 export type FactoryPlanModelId = (typeof factoryAiModelConfig)['model'];
 export type FactoryPlanEffortLevel = (typeof factoryAiModelConfig)['effort'];
@@ -171,6 +172,7 @@ export interface FactoryPlanEmitContext {
 	designPath: string;
 	costUsd: number;
 	modelCalls: FactoryPlanModelCall[];
+	sharedModules: FactorySharedModule[];
 }
 
 export interface FactoryPlanReceipt {
@@ -181,6 +183,8 @@ export interface FactoryPlanReceipt {
 	designPath: string;
 	costUsd: number;
 	parts: FactoryPlannedPart[];
+	/** Shared modules the factory needs, each marked exists, move or new. */
+	sharedModules: FactorySharedModule[];
 	coverage: FactoryPlanCoverage;
 	approvalHash: string;
 	judgeContentHash: string;

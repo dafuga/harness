@@ -17,6 +17,7 @@ import {
 	computeJudgeContentHash,
 	planApprovalVersion
 } from './factoryPlanCoverage';
+import type { FactorySharedModule } from './factoryPlanShared.types';
 import { buildPlanSheetHtml } from './factoryPlanSheet';
 
 const MARK_ORDER: Record<FactoryReuseMark, number> = {
@@ -62,10 +63,14 @@ export async function renderPlanReviewTable(options: {
 	factoryName: string;
 	parts: FactoryPlannedPart[];
 	coverage?: FactoryPlanCoverage;
+	sharedModules?: FactorySharedModule[];
 	skipPngRender?: boolean;
 }): Promise<{ tableHtmlPath: string; tablePngPath: string | null }> {
 	mkdirSync(options.outDir, { recursive: true });
-	const html = buildPlanSheetHtml(options.factoryName, options.parts, options.coverage);
+	const html = buildPlanSheetHtml(options.factoryName, options.parts, {
+		coverage: options.coverage,
+		sharedModules: options.sharedModules ?? []
+	});
 	const tableHtmlPath = join(options.outDir, 'plan-table.html');
 	writeFileSync(tableHtmlPath, html);
 	if (options.skipPngRender) return { tableHtmlPath, tablePngPath: null };
@@ -112,6 +117,7 @@ export async function emitFactoryPlan(
 		factoryName: ctx.name,
 		parts,
 		coverage,
+		sharedModules: ctx.sharedModules,
 		skipPngRender: options.skipPngRender
 	});
 	const mode = ctx.mock ? ('MOCK' as const) : ('LIVE' as const);
@@ -125,6 +131,7 @@ export async function emitFactoryPlan(
 		designPath: ctx.designPath,
 		costUsd: ctx.mock ? 0 : ctx.costUsd,
 		parts,
+		sharedModules: ctx.sharedModules,
 		coverage,
 		approvalHash,
 		judgeContentHash: computeJudgeContentHash(parts),
