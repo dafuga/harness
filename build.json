@@ -4399,6 +4399,15 @@
             "way": "write",
             "step": "haiku-write-2",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge c013eb4799e5784a37ed2f98437c206ce9795049b3b6f799c858563f8931b0cd: artboard-0.png expected a border rgb(207,214,224) (light grey tinted blue) on the right and left, as the design crop draws it; seen a border rgb(207,214,224) (light grey tinted blue) on all four sides (+1 more)",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 1.3505000000198683e-7
           }
         ],
         "module": "hub.component.projects-sessions-hub-work-dialog",
