@@ -618,6 +618,20 @@
 			"note": "REGISTRY v1; 17px; on the integration branch since PR #859"
 		},
 		{
+			"component": "SegmentedControl",
+			"target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
+				"packages/hub/test/components/shared-primitives/segmented-control.test.ts"
+			],
+			"owner": "HubWorkDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "6a32d110e101062533b300a3623f2e7769775fc2",
+			"receipt": "471d770465f0549f95f87fa53d15231745eb69f175126d6e333fc60a1c313eae",
+			"at": "2026-12-08T00:44:47.434Z"
+		},
+		{
 			"component": "SelectFieldButton",
 			"target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
 			"files": [
