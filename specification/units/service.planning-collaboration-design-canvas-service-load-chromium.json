@@ -4,16 +4,25 @@
 	"uid": "u_orfabjtvsq",
 	"kind": "service",
 	"title": "loadChromium",
-	"responsibility": "Finds an installed Playwright Chromium for the designed project or this CLI.",
+	"responsibility": "Finds an installed Playwright Chromium for the designed project or this CLI, and closes a launched browser so that its pipe descriptors are not closed again under live ones.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/services/planning-collaboration/design-canvas-service/loadChromium.ts"],
-		"symbols": ["loadChromium"]
+		"source": [
+			"src/services/planning-collaboration/design-canvas-service/closeChromium.ts",
+			"src/services/planning-collaboration/design-canvas-service/loadChromium.ts"
+		],
+		"symbols": ["closeChromium", "loadChromium"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "closeChromium.browser",
+				"type": "Pick<Browser, 'close'>",
+				"required": true,
+				"description": "The launched browser to close."
+			},
 			{
 				"name": "loadChromium.root",
 				"type": "string",
@@ -37,6 +46,26 @@
 		],
 		"errorStatus": "declared",
 		"operations": [
+			{
+				"name": "closeChromium",
+				"inputs": [
+					{
+						"name": "closeChromium.browser",
+						"type": "Pick<Browser, 'close'>",
+						"required": true,
+						"description": "The launched browser to close."
+					}
+				],
+				"outputs": [
+					{
+						"name": "closeChromium",
+						"type": "Promise<void>",
+						"description": "Result: the browser is closed; under Bun the descriptor numbers its close freed are held by placeholders until Bun's second close of the two pipes has landed on them."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
 			{
 				"name": "loadChromium",
 				"inputs": [
