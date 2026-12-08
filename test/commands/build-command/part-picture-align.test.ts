@@ -188,13 +188,14 @@ describe('a failed picture of a frame this computer draws at another size than t
 	const gap = ({ report }: { report: { notes: string[] } }) =>
 		report.notes.filter((note) => note.includes('the plan has it'));
 	const told = (size: string, apart: string, cut: string) =>
-		`on this computer the design draws this part's frame ${size} px; the plan has it 120x300 px: ${apart} here. Both sizes are the design's, not the built part's. ${cut}`;
+		`on this computer the design draws this part's frame ${size} px; the plan has it 120x300 px: ${apart} here. Keep the built part at the plan's size, 120x300 px: do not copy this computer's size into it. ${cut}`;
 
 	test('the page, cut at the plan’s box, names the gap with both sizes', async () => {
 		const page = await judged(taller(11), plannedCard, { page: true });
 		expect(page.failures.length).toBeGreaterThan(0);
 		const cut = "Both pictures are cut at the plan's box, not at the frame as drawn here.";
 		expect(gap(page)).toEqual([told('120x311', '11 px taller', cut)]);
+		expect(`note: ${gap(page)[0]}`.length).toBeLessThanOrEqual(330); // a report line is cut there
 	});
 
 	test('a part cut at its own box here names it too, and one brought to the plan’s size', async () => {
