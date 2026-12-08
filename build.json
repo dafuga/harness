@@ -4051,8 +4051,21 @@
           "commit": "96fda3f86c7f6f2a988b941d0f4f5759587f41c9",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/StatusFilterChip.svelte matches its design: 1 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (Both pictures show the same \"Show done\" pill button with the same text, light grey fill, and thin rounded border, and any difference is only slight crop or rendering variation that a person viewing them side by side at normal size would not notice.)",
+            "minutes": 0.06472135426666743
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "SegmentedControl",
