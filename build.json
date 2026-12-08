@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 3.51684074,
   "inventoryMinutes": 0.03154730146666667,
-  "status": "queued-task",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
     "target": "packages/hub/src/components/projects-sessions/HubWorkDialog.svelte",
@@ -713,6 +713,9 @@
           "props": "{ appearance = 'card', density, variant, children }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/tracker/managed/faac547a36e72d9a9c7b7ef0f4751e9e95849afa66360dd3bef54b2d9cc9cb9a/hwd7/.cache/harness/part-tester/HubWorkDialog/run-hlgx82/sheet.png"
     }
   },
   "stages": [
