@@ -5,7 +5,7 @@ import { partTesterCheck } from '../../../src/commands/development-tooling/build
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import { runCommand } from '../../support/cli';
 import { tooStrict } from './partEyeFixture';
-import { planProofBadge, proofPage } from './partPictureFixture';
+import { planProofBadge, proofBadge, proofPage, proofStem } from './partPictureFixture';
 import { fixtureCheckArgv, partTesterWorkspace } from './partTesterFixture';
 
 const runner = vi.hoisted(() => ({ call: vi.fn() }));
@@ -17,16 +17,25 @@ vi.mock(
 let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
 let out: string;
 
-/** The dialog page built in another colour than its design: tier 1 fails it on its picture. */
-async function dim(stem: string, more: string[] = []) {
-	const props = { title: 'Scheduled tasks', note: '6 upcoming', wrong: 'dim' };
-	const argv = [...fixtureCheckArgv(out, proofPage, stem, props), ...more];
+/** One fixture part checked with the props it is built from, and what the check printed. */
+async function checked(part: string[], stem: string, props: object, more: string[] = []) {
+	const argv = [...fixtureCheckArgv(out, part, stem, props), ...more];
 	const lines: string[] = [];
 	const log = vi.spyOn(console, 'log').mockImplementation((line) => void lines.push(String(line)));
 	const exit = await partTesterCheck(argv, workspace.root).finally(() => log.mockRestore());
 	const report = JSON.parse(readFileSync(join(out, `${stem}.json`), 'utf8')) as PartReport;
 	return { exit, report, said: lines.join('\n') };
 }
+
+/** The dialog page built in another colour than its design: tier 1 fails it on its picture. */
+const dim = (stem: string, more: string[] = []) =>
+	checked(proofPage, stem, { title: 'Scheduled tasks', note: '6 upcoming', wrong: 'dim' }, more);
+
+/** The fake runner stops a review at the limit it was given, and words it as the real one does. */
+const cutAtItsLimit = (got: string) => (_cwd: string, request: { limitMs: number }) =>
+	Promise.reject(
+		new Error(`Claude ran past the call limit (${request.limitMs / 1000} s): ${got}.`)
+	);
 
 beforeAll(async () => {
 	workspace = await partTesterWorkspace();
@@ -89,6 +98,33 @@ describe('the part check with the eye review tier, in the browser', () => {
 		expect(again.exit).toBe(0);
 		expect(runner.call).toHaveBeenCalledTimes(1);
 		expect(again.report.eyeReview).toMatchObject({ cached: true, costUsd: 0 });
+	}, 360_000);
+});
+
+describe('how long a review may run inside the part check, in the browser', () => {
+	test('the page’s review may run 300 s and a small part’s 150 s: the note names the limit', async () => {
+		// Build 9 of HubWorkDialog, dcnuc3, 8 Dec (#1444): the page's review was cut at 150 s, 32,300
+		// tokens into a thought at its usual 215 tokens a second. By hand the same review has 300 s.
+		const got = 'it was still thinking, about 32300 tokens in, and tokens were still arriving';
+		runner.call.mockImplementation(cutAtItsLimit(got));
+		const page = await dim('eye-page-limit', ['--eye-model', 'haiku']);
+		expect(runner.call.mock.calls[0][1]).toMatchObject({
+			limitMs: 300_000,
+			waitTimeoutMs: 100_000
+		});
+		expect(page.exit).toBe(1);
+		expect(page.said).toContain(
+			`note: eye review did not run: the reviewer gave no answer within 300 s of starting: ${got}; the tier-1 fail stands.`
+		);
+		// A small part's review answers in 43 to 56 s: it keeps the limit it had.
+		const props = { count: '6', wrong: 'dark' };
+		const badge = await checked(proofBadge, proofStem, props, ['--eye-model', 'haiku']);
+		expect(runner.call.mock.calls[1][1]).toMatchObject({
+			limitMs: 150_000,
+			waitTimeoutMs: 100_000
+		});
+		expect(badge.exit).toBe(1);
+		expect(badge.said).toContain(`the reviewer gave no answer within 150 s of starting: ${got}; `);
 	}, 360_000);
 });
 

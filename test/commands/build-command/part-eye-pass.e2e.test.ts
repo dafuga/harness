@@ -66,20 +66,30 @@ describe('the part check with the blind look at a passing part, in the browser',
 	}, 240_000);
 
 	test('a named reviewer is asked once through the build model runner, blind, and kept', async () => {
-		runner.call.mockResolvedValue({ model: 'claude-haiku-5-5', costUsd: 0.01, data: tooStrict });
+		const answer = {
+			model: 'claude-haiku-5-5',
+			costUsd: 0.01,
+			data: tooStrict,
+			thoughtTokens: 9000
+		};
+		runner.call.mockResolvedValue(answer);
 		const first = await right('pass-model', ['--eye-model', 'haiku', '--eye-pass', '1']);
 		expect([first.exit, first.report.verdict]).toEqual([0, 'pass']);
 		expect(runner.call).toHaveBeenCalledTimes(1);
 		const [, request] = runner.call.mock.calls[0];
 		expect(request).toMatchObject({ model: 'claude-haiku-5-5', effort: 'max' });
-		// Its 150 s start when this computer lets the call run, not while it waits in the queue;
-		// it waits ahead of coding work, and no longer than the part check can spare.
-		expect(request).toMatchObject({ limitMs: 150_000, waitTimeoutMs: 100_000 });
+		// The part is the page: its look may run 300 s (#1444), a small part's 150 s. They start
+		// when this computer lets the call run, not while it waits in the queue; it waits ahead of
+		// coding work, and no longer than the part check can spare.
+		expect(request).toMatchObject({ limitMs: 300_000, waitTimeoutMs: 100_000 });
 		expect([request.priority, request.signal]).toEqual(['agent-test', undefined]);
 		expect(request.images).toHaveLength(2);
 		expect(request.prompt).toContain('passed the pixel and geometry checks');
 		expect(request.prompt).not.toContain('Failed rows:');
 		expect(first.report.eyeReview).toMatchObject({ look: 'pass', costUsd: 0.01 });
+		// How long the answer took and how much it thought are kept beside its cost.
+		const took = { seconds: expect.any(Number), thoughtTokens: 9000 };
+		expect(first.report.eyeReview).toMatchObject(took);
 		// The same part judged again: the same pictures are not paid for twice.
 		const again = await right('pass-model', ['--eye-model', 'haiku', '--eye-pass', '1']);
 		expect(again.exit).toBe(0);

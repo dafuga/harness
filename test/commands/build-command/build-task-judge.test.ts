@@ -101,6 +101,10 @@ describe('a build with a design tree has one judge, fixed before any worker star
 			...['--rows', judge.rows, '--hash', judge.hash],
 			...['--out', judge.out, '--stem', 'shared-1']
 		]);
+		// #1444: a check has the time its part's review may take. The page's may run 300 s, so
+		// its check has 600 s, the most the task queue takes; a small part's keeps 300 s.
+		const seconds = (id: string) => (task(id).check?.timeoutMs ?? 0) / 1000;
+		expect(['-pill', '-hub-lists-header', '-hub-lists-page'].map(seconds)).toEqual([300, 300, 600]);
 	});
 
 	test('the tester is told which built parts a part must be made from', async () => {

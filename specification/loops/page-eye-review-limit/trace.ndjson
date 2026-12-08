@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-08T12:59:13.054Z","name":"page-eye-review-limit","goal":"The page's eye review gets 300 s (small parts keep 150 s) inside a check that can hold it, and a review cut at its limit says whether tokens were still arriving (#1444)","template":"bug-fix","templateLineage":["bug-fix"]}

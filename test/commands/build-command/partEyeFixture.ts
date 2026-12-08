@@ -56,17 +56,26 @@ export const real = (...realRows: number[]) => ({
 	realRows
 });
 
-/** A fake reviewer that gives one scripted reply, or throws it, and counts what it was shown. */
-export function scripted(reply: unknown, more: Partial<EyeReviewer> & { costUsd?: number } = {}) {
+/**
+ * A fake reviewer that gives one scripted reply, or throws it, and counts what it was shown. It
+ * says of a review what it is told to: its cost, how long it ran and how much it thought.
+ */
+export function scripted(
+	reply: unknown,
+	more: Partial<EyeReviewer> & { costUsd?: number; seconds?: number; thoughtTokens?: number } = {}
+) {
 	const calls: EyePair[] = [];
-	const { costUsd, ...named } = more;
+	const { costUsd, seconds, thoughtTokens, ...named } = more;
+	const spent = Object.fromEntries(
+		Object.entries({ costUsd, seconds, thoughtTokens }).filter(([, value]) => value !== undefined)
+	);
 	const reviewer: EyeReviewer = {
 		...{ model: 'claude-sonnet-5-5', effort: 'high' },
 		...named,
 		review: async (pair) => {
 			calls.push(pair);
 			if (reply instanceof Error) throw reply;
-			return { data: reply, ...(costUsd === undefined ? {} : { costUsd }) };
+			return { data: reply, ...spent };
 		}
 	};
 	return { reviewer, calls };

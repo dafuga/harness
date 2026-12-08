@@ -69,3 +69,47 @@ describe('a worker that goes quiet', () => {
 		expect((await promise).stop).toBeUndefined();
 	});
 });
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * #1444: a review stopped at its limit 32,300 tokens into a thought, and #1363's stream that
+ * stood still 650 tokens in, gave the same words. The time of the CLI's last line is what tells
+ * a call that was still printing from one that had gone quiet long before it was stopped.
+ */
+describe('a call stopped from outside', () => {
+	const count = '{"type":"system","subtype":"thinking_tokens","estimated_tokens":250}\n';
+	/** Four counts of thought 40 ms apart, then nothing for `quiet` ms, then the stop. */
+	async function stoppedAfter(quiet: number) {
+		const stop = new AbortController();
+		const child = fakeChild();
+		const meter = new ProviderSessionAdapter('claude', undefined);
+		const input = { ...task('claude'), signal: stop.signal };
+		const promise = collectTaskProcess(child, input, meter, options);
+		for (let i = 0; i < 4; i++) {
+			child.stdout.write(count);
+			await pause(40);
+		}
+		await pause(quiet);
+		stop.abort();
+		return promise;
+	}
+
+	it('says how long its CLI had printed nothing by then', async () => {
+		const stalled = await stoppedAfter(400);
+		expect(stalled.stop).toBe('interrupted');
+		expect(stalled.quietMs).toBeGreaterThanOrEqual(400);
+		const printing = await stoppedAfter(0);
+		expect(printing.stop).toBe('interrupted');
+		expect(printing.quietMs).toBeLessThan(350);
+	});
+
+	it('a call that ended by itself was not stopped: it gives no such time', async () => {
+		const child = fakeChild();
+		const meter = new ProviderSessionAdapter('claude', undefined);
+		const promise = collectTaskProcess(child, task('claude'), meter, options);
+		child.stdout.write('{"type":"result","is_error":false,"result":"Done"}\n');
+		child.emit('exit', 0);
+		expect((await promise).quietMs).toBeUndefined();
+	});
+});

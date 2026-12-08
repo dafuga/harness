@@ -1,4 +1,4 @@
-import { readdir, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { eyeReviewKey } from '../../../src/commands/development-tooling/build-command/part-tester/partEyeCache';
@@ -66,6 +66,30 @@ describe('a kept review', () => {
 		expect(next.eyeReview?.key).toBe(report.eyeReview?.key);
 		expect(next).toMatchObject({ verdict: 'pass', failures: [], tolerated: strictRows() });
 	});
+
+	test('a paid answer is kept with how long it ran and how much it thought, beside its cost', () =>
+		withTempDir('part-eye-cache-', async (folder) => {
+			// #1444: the kept answer held the cost alone, so no report could say how long reviews take.
+			const cache = join(folder, 'eye-review');
+			const spent = { costUsd: 0.02, seconds: 187.4, thoughtTokens: 38200 };
+			const paid = scripted(tooStrict, spent);
+			const report = await pictured(folder, tierOne());
+			await eyeTier(report, { reviewer: () => paid.reviewer, cache });
+			expect(report.eyeReview).toMatchObject(spent);
+			const [kept] = await readdir(cache);
+			const file = JSON.parse(await readFile(join(cache, kept), 'utf8'));
+			expect(file).toMatchObject(spent);
+			// An answer kept before these were is still read, and nothing is made up for it.
+			const older = { ...file, seconds: undefined, thoughtTokens: undefined };
+			await writeFile(join(cache, kept), JSON.stringify(older));
+			const again = scripted(real(1));
+			const next = await pictured(folder, tierOne());
+			expect(await eyeTier(next, { reviewer: () => again.reviewer, cache })).toBe('too-strict');
+			expect(again.calls).toHaveLength(0);
+			expect(next.eyeReview).toMatchObject({ cached: true, costUsd: 0 });
+			expect(next.eyeReview).not.toHaveProperty('seconds');
+			expect(next.eyeReview).not.toHaveProperty('thoughtTokens');
+		}));
 
 	test('a different built picture is reviewed again: no stale verdict is reused', async () => {
 		const { next, outcome, paid } = await twice({ built: syntheticPng(40, 35) });
