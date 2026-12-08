@@ -3982,10 +3982,23 @@
           "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
           "state": "reuse"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout) matches its design: 3 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (The built title \"Work in progress\" is a few pixels wider and slightly heavier, which reads as a font-weight or rendering step, and faint 1px edge lines sit beside the body at the grey rectangle's edge; the text, subtitle, header tint, close button and overall size all match, so a person viewing once at normal size would see the same part.)",
+            "minutes": 0.6261394902666669
+          }
+        ],
         "existing": {
           "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "StatusBadge",
