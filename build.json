@@ -4014,8 +4014,21 @@
           "commit": "8572ca7899a3d979986a0d1d9a87683462ff02d9",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/StatusBadge.svelte matches its design: 1 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (Both crops show the same pink pill with dark red \"overdue 20m\" text, with matching wording, colour, and proportions, and no difference a person would notice at normal viewing size.)",
+            "minutes": 0.14779031136666598
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "StatusFilterChip",
