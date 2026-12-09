@@ -25,7 +25,8 @@ export function liveActionShape(name: string): FactoryActionShape | undefined {
 
 const braces = (fields: string[]) => (fields.length ? `{ ${fields.join(', ')} }` : '{}');
 
-function requestReason(call: FactoryActionCall): string | undefined {
+/** @pure Why the live adapter would not take this request, or undefined when it would. */
+export function actionRequestReason(call: FactoryActionCall): string | undefined {
 	const live = liveActionShape(call.action);
 	if (!live) return `Called ${call.action}, which has no live adapter; use a wired action.`;
 	const missing = live.takes.find((f) => !f.endsWith('?') && call.request[f] === undefined);
@@ -33,7 +34,11 @@ function requestReason(call: FactoryActionCall): string | undefined {
 	return `Called ${call.action} without ${missing}; the live adapter takes ${braces(live.takes)}.`;
 }
 
-function replyReason(name: string, script: FactoryModelScript | undefined): string | undefined {
+/** @pure Why a scripted reply has a key the live adapter never returns, or undefined. */
+export function actionReplyReason(
+	name: string,
+	script: FactoryModelScript | undefined
+): string | undefined {
 	const live = liveActionShape(name);
 	const reply = script?.reply;
 	if (!live || !reply || typeof reply !== 'object' || Array.isArray(reply)) return undefined;
@@ -52,7 +57,8 @@ export function actionShapeReason(
 	scripts: Record<string, FactoryModelScript> = {}
 ): string | undefined {
 	for (const call of calls) {
-		const reason = requestReason(call) ?? replyReason(call.action, scripts[call.action]);
+		const reason =
+			actionRequestReason(call) ?? actionReplyReason(call.action, scripts[call.action]);
 		if (reason) return reason;
 	}
 	return undefined;
