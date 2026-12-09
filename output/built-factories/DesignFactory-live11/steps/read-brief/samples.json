@@ -1,0 +1,55 @@
+{
+	"read-brief:call": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput is a folder of PDF invoices.\nOutput is a CSV ledger per month.\nFlag any invoice with a missing total.\nStop and report when more than 5 invoices fail.\nKeep a log of every run.",
+		"trackerItem": "TRK-101",
+		"budget": 5,
+		"mock": false
+	},
+	"read-brief:tools-inputs-shape": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput is a folder of PDF invoices.\nOutput is a CSV ledger per month.\nFlag any invoice with a missing total.\nStop and report when more than 5 invoices fail.\nKeep a log of every run.",
+		"trackerItem": "TRK-101",
+		"budget": 5,
+		"mock": false
+	},
+	"read-brief:refused-no-tracker-item": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput is a folder of PDF invoices.\nOutput is a CSV ledger per month.\nFlag any invoice with a missing total.\nStop and report when more than 5 invoices fail.\nKeep a log of every run.",
+		"budget": 5,
+		"mock": false,
+		"$actions": {
+			"tracker:read-item": {
+				"error": "E_NO_TRACKER_ITEM"
+			}
+		}
+	},
+	"read-brief:mock-refuses-paid-calls": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput is a folder of PDF invoices.\nOutput is a CSV ledger per month.\nFlag any invoice with a missing total.\nStop and report when more than 5 invoices fail.\nKeep a log of every run.",
+		"trackerItem": "TRK-101",
+		"budget": 5,
+		"mock": true
+	},
+	"read-brief:failure": {
+		"name": "invoice-factory",
+		"goal": "Build an invoice factory.\nMake it fast.",
+		"trackerItem": "TRK-101",
+		"budget": 5,
+		"mock": false
+	},
+	"read-brief:invalid-name": {
+		"name": "Bad Name!!",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput is a folder of PDF invoices.\nOutput is a CSV ledger per month.\nFlag any invoice with a missing total.\nStop and report when more than 5 invoices fail.\nKeep a log of every run.",
+		"trackerItem": "TRK-101",
+		"budget": 5,
+		"mock": false
+	},
+	"read-brief:budget-cap": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput is a folder of PDF invoices.\nOutput is a CSV ledger per month.\nFlag any invoice with a missing total.\nStop and report when more than 5 invoices fail.\nKeep a log of every run.",
+		"trackerItem": "TRK-101",
+		"budget": 1000000,
+		"mock": false
+	}
+}

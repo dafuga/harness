@@ -1,0 +1,409 @@
+{
+	"self-check:call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes.",
+			"context": {
+				"app": "notes",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"brief"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "git:commit",
+					"scope": "repo",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code",
+					"inputs": [
+						"brief"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "brief",
+						"type": "string",
+						"description": "What to note."
+					}
+				],
+				"outputs": [
+					{
+						"name": "notes",
+						"type": "string",
+						"description": "The notes."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_BRIEF",
+						"when": "The brief is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "idle",
+				"terminal": [
+					"done"
+				],
+				"nodes": [
+					{
+						"id": "idle",
+						"description": "Waiting."
+					},
+					{
+						"id": "done",
+						"description": "Notes written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "idle",
+						"to": "done",
+						"on": "write-notes"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes"
+					],
+					"description": "Brief to notes."
+				}
+			],
+			"failures": [
+				{
+					"action": "git:commit",
+					"failure": "push refused",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "notes",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "git"
+				}
+			]
+		},
+		"factory-spec-schema": {
+			"type": "object",
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			],
+			"properties": {
+				"schemaVersion": {
+					"type": "integer"
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"summary": {
+					"type": "string"
+				},
+				"context": {
+					"type": "object",
+					"required": [
+						"app",
+						"environment"
+					],
+					"properties": {
+						"app": {
+							"type": "string"
+						},
+						"environment": {
+							"type": "string",
+							"enum": [
+								"mock",
+								"live"
+							]
+						}
+					}
+				},
+				"budget": {
+					"type": "object",
+					"properties": {
+						"maxRunUsd": {
+							"type": "number",
+							"minimum": 0
+						},
+						"reserveBeforeCallUsd": {
+							"type": "number",
+							"minimum": 0
+						}
+					}
+				},
+				"permissions": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": [
+							"action"
+						],
+						"properties": {
+							"action": {
+								"type": "string"
+							}
+						}
+					}
+				},
+				"steps": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"type": "object",
+						"required": [
+							"id",
+							"kind"
+						],
+						"properties": {
+							"id": {
+								"type": "string"
+							},
+							"kind": {
+								"type": "string"
+							}
+						}
+					}
+				},
+				"interface": {
+					"type": "object"
+				},
+				"states": {
+					"type": "object",
+					"required": [
+						"initial",
+						"terminal",
+						"nodes",
+						"transitions"
+					]
+				},
+				"flows": {
+					"type": "array"
+				},
+				"failures": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": [
+							"action",
+							"failure",
+							"handling"
+						]
+					}
+				},
+				"data": {
+					"type": "array"
+				}
+			}
+		}
+	},
+	"self-check:problems-listed": {
+		"factory.json": {
+			"schemaVersion": "one",
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes.",
+			"context": {
+				"app": "notes",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"brief"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code",
+					"action": "git:commit",
+					"inputs": [
+						"brief"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [],
+				"outputs": [],
+				"errors": []
+			},
+			"states": {
+				"initial": "idle",
+				"terminal": [
+					"done"
+				],
+				"nodes": [
+					{
+						"id": "idle",
+						"description": "Waiting."
+					},
+					{
+						"id": "done",
+						"description": "Notes written."
+					},
+					{
+						"id": "orphan",
+						"description": "Nothing leads here."
+					}
+				],
+				"transitions": [
+					{
+						"from": "idle",
+						"to": "done",
+						"on": "write-notes"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes"
+					],
+					"description": "Brief to notes."
+				}
+			],
+			"failures": [],
+			"data": []
+		},
+		"factory-spec-schema": {
+			"type": "object",
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			],
+			"properties": {
+				"schemaVersion": {
+					"type": "integer"
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"summary": {
+					"type": "string"
+				},
+				"context": {
+					"type": "object",
+					"required": [
+						"app",
+						"environment"
+					]
+				},
+				"permissions": {
+					"type": "array"
+				},
+				"steps": {
+					"type": "array",
+					"minItems": 1
+				},
+				"states": {
+					"type": "object",
+					"required": [
+						"initial",
+						"terminal",
+						"nodes",
+						"transitions"
+					]
+				},
+				"failures": {
+					"type": "array"
+				}
+			}
+		}
+	},
+	"self-check:failure-factory-json": {
+		"factory-spec-schema": {
+			"type": "object",
+			"required": [
+				"name"
+			],
+			"properties": {
+				"name": {
+					"type": "string"
+				}
+			}
+		},
+		"factory.json": "{ this is not valid json"
+	},
+	"self-check:failure-schema": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes.",
+			"context": {
+				"app": "notes",
+				"environment": "mock"
+			},
+			"permissions": [],
+			"steps": [],
+			"failures": []
+		},
+		"factory-spec-schema": {
+			"type": "not-a-real-type",
+			"properties": "oops"
+		}
+	}
+}

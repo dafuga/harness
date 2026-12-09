@@ -1,0 +1,241 @@
+{
+	"record-approval:call": {
+		"approve-commit": "3f2a9c1d5e7b84a06c91d2e3f4a5b6c7d8e9f012",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes.",
+			"context": {
+				"app": "notes",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"brief"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "git:commit",
+					"scope": "repo",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code",
+					"inputs": [
+						"brief"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "brief",
+						"type": "string",
+						"description": "What to note."
+					}
+				],
+				"outputs": [
+					{
+						"name": "notes",
+						"type": "string",
+						"description": "The notes."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_BRIEF",
+						"when": "The brief is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "idle",
+				"terminal": [
+					"done"
+				],
+				"nodes": [
+					{
+						"id": "idle",
+						"description": "Waiting."
+					},
+					{
+						"id": "done",
+						"description": "Notes written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "idle",
+						"to": "done",
+						"on": "write-notes"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes"
+					],
+					"description": "Brief to notes."
+				}
+			],
+			"failures": [
+				{
+					"action": "git:commit",
+					"failure": "push refused",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "notes",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "git"
+				}
+			]
+		}
+	},
+	"record-approval:commit-mismatch": {
+		"approve-commit": "0000000000000000000000000000000000000bad",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes.",
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code"
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"error": "E_APPROVE_COMMIT_MISMATCH"
+			}
+		}
+	},
+	"record-approval:stale": {
+		"approve-commit": "3f2a9c1d5e7b84a06c91d2e3f4a5b6c7d8e9f012",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into better notes.",
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code"
+				}
+			]
+		},
+		"approved.json": {
+			"commit": "3f2a9c1d5e7b84a06c91d2e3f4a5b6c7d8e9f012",
+			"sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+		}
+	},
+	"record-approval:failure": {
+		"approve-commit": "1111111111111111111111111111111111111111",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes.",
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code"
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"error": "E_APPROVE_COMMIT_MISMATCH"
+			}
+		}
+	},
+	"record-approval:transition": {
+		"approve-commit": "3f2a9c1d5e7b84a06c91d2e3f4a5b6c7d8e9f012",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes.",
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code"
+				}
+			],
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes"
+					],
+					"description": "Brief to notes."
+				}
+			]
+		}
+	},
+	"record-approval:flow-replay": {
+		"approve-commit": "9a8b7c6d5e4f30211203f4e5d6c7b8a99a8b7c6d",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes.",
+			"context": {
+				"app": "notes",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"brief"
+				]
+			},
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code",
+					"inputs": [
+						"brief"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server"
+				}
+			],
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes"
+					],
+					"description": "Brief to notes."
+				}
+			]
+		}
+	}
+}

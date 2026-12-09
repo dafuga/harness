@@ -1,0 +1,88 @@
+{
+	"commit-design:call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes."
+		},
+		"sheet.png": "designs/NoteTaker/sheet.png",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": [
+						"factory.json",
+						"sheet.png"
+					]
+				}
+			},
+			"git:commit": {
+				"reply": {
+					"commit": "a1b2c3d4e5f6"
+				}
+			}
+		}
+	},
+	"commit-design:refused-unrelated-staged": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes."
+		},
+		"sheet.png": "designs/NoteTaker/sheet.png",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": [
+						"factory.json",
+						"sheet.png",
+						"notes.txt"
+					]
+				}
+			}
+		}
+	},
+	"commit-design:failure-commit-failed": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes."
+		},
+		"sheet.png": "designs/NoteTaker/sheet.png",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": [
+						"factory.json",
+						"sheet.png"
+					]
+				}
+			},
+			"git:commit": {
+				"error": "E_COMMIT_FAILED"
+			}
+		}
+	},
+	"commit-design:transition-after-draw-sheet": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes."
+		},
+		"sheet.png": "designs/NoteTaker/sheet.png",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": [
+						"factory.json",
+						"sheet.png"
+					]
+				}
+			},
+			"git:commit": {
+				"reply": {
+					"commit": "f6e5d4c3b2a1"
+				}
+			}
+		}
+	}
+}

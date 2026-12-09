@@ -1,0 +1,268 @@
+{
+	"draw-sheet:call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes.",
+			"context": {
+				"app": "notes",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"brief"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "git:commit",
+					"scope": "repo",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code",
+					"inputs": [
+						"brief"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "review-notes",
+					"summary": "Review the notes.",
+					"kind": "model",
+					"model": "claude-sonnet",
+					"inputs": [
+						"notes"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "brief",
+						"type": "string",
+						"description": "What to note."
+					}
+				],
+				"outputs": [
+					{
+						"name": "notes",
+						"type": "string",
+						"description": "The notes."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_BRIEF",
+						"when": "The brief is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "idle",
+				"terminal": [
+					"done"
+				],
+				"nodes": [
+					{
+						"id": "idle",
+						"description": "Waiting."
+					},
+					{
+						"id": "done",
+						"description": "Notes written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "idle",
+						"to": "done",
+						"on": "write-notes"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes",
+						"review-notes"
+					],
+					"description": "Brief to notes."
+				}
+			],
+			"failures": [
+				{
+					"action": "git:commit",
+					"failure": "push refused",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "notes",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "git"
+				}
+			]
+		},
+		"$actions": {
+			"render:headless-browser": {
+				"reply": {
+					"png": "iVBORw0KGgo="
+				}
+			},
+			"fs:write-design-dir": {
+				"reply": {
+					"path": "sheet.png"
+				}
+			}
+		}
+	},
+	"draw-sheet:failure": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes.",
+			"context": {
+				"app": "notes",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"brief"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "git:commit",
+					"scope": "repo",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code",
+					"inputs": [
+						"brief"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "brief",
+						"type": "string",
+						"description": "What to note."
+					}
+				],
+				"outputs": [
+					{
+						"name": "notes",
+						"type": "string",
+						"description": "The notes."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_BRIEF",
+						"when": "The brief is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "idle",
+				"terminal": [
+					"done"
+				],
+				"nodes": [
+					{
+						"id": "idle",
+						"description": "Waiting."
+					},
+					{
+						"id": "done",
+						"description": "Notes written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "idle",
+						"to": "done",
+						"on": "write-notes"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes"
+					],
+					"description": "Brief to notes."
+				}
+			],
+			"failures": [
+				{
+					"action": "git:commit",
+					"failure": "push refused",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "notes",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "git"
+				}
+			]
+		},
+		"$actions": {
+			"render:headless-browser": {
+				"error": "E_SHEET_RENDER"
+			}
+		}
+	}
+}

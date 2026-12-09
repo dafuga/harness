@@ -1,0 +1,1444 @@
+{
+	"fix-factory:ai-success": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "",
+			"context": {
+				"app": "notes",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"brief"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "git:commit",
+					"scope": "repo",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code",
+					"inputs": [
+						"brief"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "brief",
+						"type": "string",
+						"description": "What to note."
+					}
+				],
+				"outputs": [
+					{
+						"name": "notes",
+						"type": "string",
+						"description": "The notes."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_BRIEF",
+						"when": "The brief is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "idle",
+				"terminal": [
+					"done"
+				],
+				"nodes": [
+					{
+						"id": "idle",
+						"description": "Waiting."
+					},
+					{
+						"id": "done",
+						"description": "Notes written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "idle",
+						"to": "done",
+						"on": "write-notes"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes"
+					],
+					"description": "Brief to notes."
+				}
+			],
+			"failures": [
+				{
+					"action": "git:commit",
+					"failure": "push refused",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "notes",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "git"
+				}
+			]
+		},
+		"self-check-problems": [
+			"summary must be a non-empty string"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "NoteTaker",
+					"summary": "Turns a brief into notes.",
+					"context": {
+						"app": "notes",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"brief"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "git:commit",
+							"scope": "repo",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "write-notes",
+							"summary": "Write notes from the brief.",
+							"kind": "code",
+							"inputs": [
+								"brief"
+							],
+							"outputs": [
+								"notes"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "brief",
+								"type": "string",
+								"description": "What to note."
+							}
+						],
+						"outputs": [
+							{
+								"name": "notes",
+								"type": "string",
+								"description": "The notes."
+							}
+						],
+						"errors": [
+							{
+								"code": "EMPTY_BRIEF",
+								"when": "The brief is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "idle",
+						"terminal": [
+							"done"
+						],
+						"nodes": [
+							{
+								"id": "idle",
+								"description": "Waiting."
+							},
+							{
+								"id": "done",
+								"description": "Notes written."
+							}
+						],
+						"transitions": [
+							{
+								"from": "idle",
+								"to": "done",
+								"on": "write-notes"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"write-notes"
+							],
+							"description": "Brief to notes."
+						}
+					],
+					"failures": [
+						{
+							"action": "git:commit",
+							"failure": "push refused",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "notes",
+							"owner": "owner",
+							"fields": [
+								"text"
+							],
+							"persistence": "git"
+						}
+					]
+				}
+			}
+		}
+	},
+	"fix-factory:ai-refused": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "",
+			"context": {
+				"app": "notes",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"brief"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "git:commit",
+					"scope": "repo",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code",
+					"inputs": [
+						"brief"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "brief",
+						"type": "string",
+						"description": "What to note."
+					}
+				],
+				"outputs": [
+					{
+						"name": "notes",
+						"type": "string",
+						"description": "The notes."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_BRIEF",
+						"when": "The brief is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "idle",
+				"terminal": [
+					"done"
+				],
+				"nodes": [
+					{
+						"id": "idle",
+						"description": "Waiting."
+					},
+					{
+						"id": "done",
+						"description": "Notes written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "idle",
+						"to": "done",
+						"on": "write-notes"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes"
+					],
+					"description": "Brief to notes."
+				}
+			],
+			"failures": [
+				{
+					"action": "git:commit",
+					"failure": "push refused",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "notes",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "git"
+				}
+			]
+		},
+		"self-check-problems": [
+			"summary must be a non-empty string"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "NoteTaker",
+					"summary": "Turns a brief into notes.",
+					"context": {
+						"app": "notes",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"brief"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "git:commit",
+							"scope": "repo",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "write-notes",
+							"summary": "Write notes from the brief.",
+							"kind": "code",
+							"inputs": [
+								"brief"
+							],
+							"outputs": [
+								"notes"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "brief",
+								"type": "string",
+								"description": "What to note."
+							}
+						],
+						"outputs": [
+							{
+								"name": "notes",
+								"type": "string",
+								"description": "The notes."
+							}
+						],
+						"errors": [
+							{
+								"code": "EMPTY_BRIEF",
+								"when": "The brief is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "idle",
+						"terminal": [
+							"done"
+						],
+						"nodes": [
+							{
+								"id": "idle",
+								"description": "Waiting."
+							},
+							{
+								"id": "done",
+								"description": "Notes written."
+							}
+						],
+						"transitions": [
+							{
+								"from": "idle",
+								"to": "done",
+								"on": "write-notes"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"write-notes"
+							],
+							"description": "Brief to notes."
+						}
+					],
+					"failures": [
+						{
+							"action": "git:commit",
+							"failure": "push refused",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "notes",
+							"owner": "owner",
+							"fields": [
+								"text"
+							],
+							"persistence": "git"
+						}
+					]
+				}
+			}
+		}
+	},
+	"fix-factory:ai-failure": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "",
+			"context": {
+				"app": "notes",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"brief"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code",
+					"inputs": [
+						"brief"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server"
+				}
+			],
+			"interface": {
+				"inputs": [],
+				"outputs": [],
+				"errors": []
+			},
+			"states": {
+				"initial": "idle",
+				"terminal": [
+					"done"
+				],
+				"nodes": [
+					{
+						"id": "idle",
+						"description": "Waiting."
+					},
+					{
+						"id": "done",
+						"description": "Done."
+					}
+				],
+				"transitions": [
+					{
+						"from": "idle",
+						"to": "done",
+						"on": "write-notes"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes"
+					],
+					"description": "Brief to notes."
+				}
+			],
+			"failures": [],
+			"data": []
+		},
+		"self-check-problems": [
+			"summary must be a non-empty string"
+		],
+		"$model": {
+			"error": "E_MODEL_FAILED"
+		}
+	},
+	"fix-factory:skip-when-clean": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "Turns a brief into notes.",
+			"context": {
+				"app": "notes",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"brief"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "git:commit",
+					"scope": "repo",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code",
+					"inputs": [
+						"brief"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "brief",
+						"type": "string",
+						"description": "What to note."
+					}
+				],
+				"outputs": [
+					{
+						"name": "notes",
+						"type": "string",
+						"description": "The notes."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_BRIEF",
+						"when": "The brief is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "idle",
+				"terminal": [
+					"done"
+				],
+				"nodes": [
+					{
+						"id": "idle",
+						"description": "Waiting."
+					},
+					{
+						"id": "done",
+						"description": "Notes written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "idle",
+						"to": "done",
+						"on": "write-notes"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes"
+					],
+					"description": "Brief to notes."
+				}
+			],
+			"failures": [
+				{
+					"action": "git:commit",
+					"failure": "push refused",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "notes",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "git"
+				}
+			]
+		},
+		"self-check-problems": []
+	},
+	"fix-factory:fixed-in-one-round": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "",
+			"context": {
+				"app": "notes",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"brief"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "git:commit",
+					"scope": "repo",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code",
+					"inputs": [
+						"brief"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "brief",
+						"type": "string",
+						"description": "What to note."
+					}
+				],
+				"outputs": [
+					{
+						"name": "notes",
+						"type": "string",
+						"description": "The notes."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_BRIEF",
+						"when": "The brief is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "idle",
+				"terminal": [
+					"done"
+				],
+				"nodes": [
+					{
+						"id": "idle",
+						"description": "Waiting."
+					},
+					{
+						"id": "done",
+						"description": "Notes written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "idle",
+						"to": "done",
+						"on": "write-notes"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes"
+					],
+					"description": "Brief to notes."
+				}
+			],
+			"failures": [
+				{
+					"action": "git:commit",
+					"failure": "push refused",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "notes",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "git"
+				}
+			]
+		},
+		"self-check-problems": [
+			"summary must be a non-empty string"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "NoteTaker",
+					"summary": "Turns a brief into notes.",
+					"context": {
+						"app": "notes",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"brief"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "git:commit",
+							"scope": "repo",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "write-notes",
+							"summary": "Write notes from the brief.",
+							"kind": "code",
+							"inputs": [
+								"brief"
+							],
+							"outputs": [
+								"notes"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "brief",
+								"type": "string",
+								"description": "What to note."
+							}
+						],
+						"outputs": [
+							{
+								"name": "notes",
+								"type": "string",
+								"description": "The notes."
+							}
+						],
+						"errors": [
+							{
+								"code": "EMPTY_BRIEF",
+								"when": "The brief is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "idle",
+						"terminal": [
+							"done"
+						],
+						"nodes": [
+							{
+								"id": "idle",
+								"description": "Waiting."
+							},
+							{
+								"id": "done",
+								"description": "Notes written."
+							}
+						],
+						"transitions": [
+							{
+								"from": "idle",
+								"to": "done",
+								"on": "write-notes"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"write-notes"
+							],
+							"description": "Brief to notes."
+						}
+					],
+					"failures": [
+						{
+							"action": "git:commit",
+							"failure": "push refused",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "notes",
+							"owner": "owner",
+							"fields": [
+								"text"
+							],
+							"persistence": "git"
+						}
+					]
+				}
+			}
+		}
+	},
+	"fix-factory:fixed-in-second-round": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "",
+			"context": {
+				"app": "notes",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"brief"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "git:commit",
+					"scope": "repo",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code",
+					"inputs": [
+						"brief"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "brief",
+						"type": "string",
+						"description": "What to note."
+					}
+				],
+				"outputs": [
+					{
+						"name": "notes",
+						"type": "string",
+						"description": "The notes."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_BRIEF",
+						"when": "The brief is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "idle",
+				"terminal": [
+					"done"
+				],
+				"nodes": [
+					{
+						"id": "idle",
+						"description": "Waiting."
+					},
+					{
+						"id": "done",
+						"description": "Notes written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "idle",
+						"to": "done",
+						"on": "write-notes"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes"
+					],
+					"description": "Brief to notes."
+				}
+			],
+			"failures": [
+				{
+					"action": "git:commit",
+					"failure": "push refused",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "notes",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "git"
+				}
+			]
+		},
+		"self-check-problems": [
+			"summary must be a non-empty string",
+			"flows[0] references unknown step \"write\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "NoteTaker",
+					"summary": "Turns a brief into notes.",
+					"context": {
+						"app": "notes",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"brief"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "git:commit",
+							"scope": "repo",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "write-notes",
+							"summary": "Write notes from the brief.",
+							"kind": "code",
+							"inputs": [
+								"brief"
+							],
+							"outputs": [
+								"notes"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "brief",
+								"type": "string",
+								"description": "What to note."
+							}
+						],
+						"outputs": [
+							{
+								"name": "notes",
+								"type": "string",
+								"description": "The notes."
+							}
+						],
+						"errors": [
+							{
+								"code": "EMPTY_BRIEF",
+								"when": "The brief is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "idle",
+						"terminal": [
+							"done"
+						],
+						"nodes": [
+							{
+								"id": "idle",
+								"description": "Waiting."
+							},
+							{
+								"id": "done",
+								"description": "Notes written."
+							}
+						],
+						"transitions": [
+							{
+								"from": "idle",
+								"to": "done",
+								"on": "write-notes"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"write-notes"
+							],
+							"description": "Brief to notes."
+						}
+					],
+					"failures": [
+						{
+							"action": "git:commit",
+							"failure": "push refused",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "notes",
+							"owner": "owner",
+							"fields": [
+								"text"
+							],
+							"persistence": "git"
+						}
+					]
+				}
+			}
+		}
+	},
+	"fix-factory:rounds-exhausted": {
+		"factory.json": {
+			"schemaVersion": 2,
+			"name": "NoteTaker"
+		},
+		"self-check-problems": [
+			"schemaVersion must be 1",
+			"summary must be a non-empty string"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 2,
+					"name": "NoteTaker"
+				}
+			}
+		}
+	},
+	"fix-factory:invalid-model-output": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker"
+		},
+		"self-check-problems": [
+			"summary must be a non-empty string",
+			"context must be an object"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"name": "NoteTaker",
+					"steps": "not-an-array"
+				}
+			}
+		}
+	},
+	"fix-factory:budget-cap": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker"
+		},
+		"self-check-problems": [
+			"summary must be a non-empty string"
+		],
+		"$model": {
+			"error": "E_BUDGET_CAP"
+		}
+	},
+	"fix-factory:mock-refuses-paid-call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker"
+		},
+		"self-check-problems": [
+			"summary must be a non-empty string"
+		],
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"fix-factory:call-contract": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "NoteTaker",
+			"summary": "",
+			"context": {
+				"app": "notes",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"brief"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "git:commit",
+					"scope": "repo",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "write-notes",
+					"summary": "Write notes from the brief.",
+					"kind": "code",
+					"inputs": [
+						"brief"
+					],
+					"outputs": [
+						"notes"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "brief",
+						"type": "string",
+						"description": "What to note."
+					}
+				],
+				"outputs": [
+					{
+						"name": "notes",
+						"type": "string",
+						"description": "The notes."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_BRIEF",
+						"when": "The brief is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "idle",
+				"terminal": [
+					"done"
+				],
+				"nodes": [
+					{
+						"id": "idle",
+						"description": "Waiting."
+					},
+					{
+						"id": "done",
+						"description": "Notes written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "idle",
+						"to": "done",
+						"on": "write-notes"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"write-notes"
+					],
+					"description": "Brief to notes."
+				}
+			],
+			"failures": [
+				{
+					"action": "git:commit",
+					"failure": "push refused",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "notes",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "git"
+				}
+			]
+		},
+		"self-check-problems": [
+			"summary must be a non-empty string"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "NoteTaker",
+					"summary": "Turns a brief into notes.",
+					"context": {
+						"app": "notes",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"brief"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "git:commit",
+							"scope": "repo",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "write-notes",
+							"summary": "Write notes from the brief.",
+							"kind": "code",
+							"inputs": [
+								"brief"
+							],
+							"outputs": [
+								"notes"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "brief",
+								"type": "string",
+								"description": "What to note."
+							}
+						],
+						"outputs": [
+							{
+								"name": "notes",
+								"type": "string",
+								"description": "The notes."
+							}
+						],
+						"errors": [
+							{
+								"code": "EMPTY_BRIEF",
+								"when": "The brief is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "idle",
+						"terminal": [
+							"done"
+						],
+						"nodes": [
+							{
+								"id": "idle",
+								"description": "Waiting."
+							},
+							{
+								"id": "done",
+								"description": "Notes written."
+							}
+						],
+						"transitions": [
+							{
+								"from": "idle",
+								"to": "done",
+								"on": "write-notes"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"write-notes"
+							],
+							"description": "Brief to notes."
+						}
+					],
+					"failures": [
+						{
+							"action": "git:commit",
+							"failure": "push refused",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "notes",
+							"owner": "owner",
+							"fields": [
+								"text"
+							],
+							"persistence": "git"
+						}
+					]
+				}
+			}
+		}
+	}
+}

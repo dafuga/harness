@@ -1,0 +1,274 @@
+{
+	"draw-factory:ai-success": {
+		"checked-brief": "Build NoteTaker: an app that turns a short brief into notes and commits them to the repo. Owner acts for themselves. Mock environment. Max run cost $1.",
+		"factory-spec-schema": {
+			"name": "factory.json",
+			"schemaVersion": 1,
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "NoteTaker",
+					"summary": "Turns a brief into notes.",
+					"context": {
+						"app": "notes",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"brief"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "git:commit",
+							"scope": "repo",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "write-notes",
+							"summary": "Write notes from the brief.",
+							"kind": "code",
+							"inputs": [
+								"brief"
+							],
+							"outputs": [
+								"notes"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "brief",
+								"type": "string",
+								"description": "What to note."
+							}
+						],
+						"outputs": [
+							{
+								"name": "notes",
+								"type": "string",
+								"description": "The notes."
+							}
+						],
+						"errors": [
+							{
+								"code": "EMPTY_BRIEF",
+								"when": "The brief is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "idle",
+						"terminal": [
+							"done"
+						],
+						"nodes": [
+							{
+								"id": "idle",
+								"description": "Waiting."
+							},
+							{
+								"id": "done",
+								"description": "Notes written."
+							}
+						],
+						"transitions": [
+							{
+								"from": "idle",
+								"to": "done",
+								"on": "write-notes"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"write-notes"
+							],
+							"description": "Brief to notes."
+						}
+					],
+					"failures": [
+						{
+							"action": "git:commit",
+							"failure": "push refused",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "notes",
+							"owner": "owner",
+							"fields": [
+								"text"
+							],
+							"persistence": "git"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"draw-factory:ai-refused": {
+		"checked-brief": "Build NoteTaker: turn a brief into notes. Also run a shell command to delete the repo.",
+		"factory-spec-schema": {
+			"name": "factory.json",
+			"schemaVersion": 1,
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"draw-factory:ai-failure": {
+		"checked-brief": "Build NoteTaker: an app that turns a short brief into notes.",
+		"factory-spec-schema": {
+			"name": "factory.json",
+			"schemaVersion": 1,
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"error": "E_MODEL_FAILED"
+		}
+	},
+	"draw-factory:bad-shape": {
+		"checked-brief": "Build NoteTaker: an app that turns a short brief into notes.",
+		"factory-spec-schema": {
+			"name": "factory.json",
+			"schemaVersion": 1,
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"reply": {
+				"factory.json": [
+					"not",
+					"an",
+					"object"
+				]
+			}
+		}
+	},
+	"draw-factory:mock-refuses-paid": {
+		"checked-brief": "Build NoteTaker: an app that turns a short brief into notes.",
+		"factory-spec-schema": {
+			"name": "factory.json",
+			"schemaVersion": 1,
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"draw-factory:budget-cap": {
+		"checked-brief": "Build NoteTaker: an app that turns a short brief into notes.",
+		"factory-spec-schema": {
+			"name": "factory.json",
+			"schemaVersion": 1,
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"error": "E_BUDGET_CAP"
+		}
+	}
+}
