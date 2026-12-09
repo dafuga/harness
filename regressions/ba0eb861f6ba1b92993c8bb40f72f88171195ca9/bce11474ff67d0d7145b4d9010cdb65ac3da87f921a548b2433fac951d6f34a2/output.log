@@ -1,0 +1,27 @@
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-3bYUZg/source/packages/reports
+
+stderr | test/examples/reports.config.shell-vite.test.ts > Fails the catalog build when its data child hangs
+[shell-fixture] catalog data failed once, retrying: Error: Catalog preview data (bun -e buildData) did not finish within 1500 ms; its process tree was killed.
+
+
+ ✓ test/examples/reports.config.shell-vite.test.ts (3 tests) 3411ms
+   ✓ Fails the catalog build when its data child hangs  3126ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  16:54:08
+   Duration  3.78s (transform 128ms, setup 150ms, collect 40ms, tests 3.41s, environment 0ms, prepare 39ms)
+
