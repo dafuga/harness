@@ -2,7 +2,7 @@
 	"name": "factory-run-unscripted-action",
 	"goal": "Mock run-factory refuses an outside action with no scripted $actions reply instead of returning a generic {action,ok,mock} object",
 	"createdAt": "2026-12-09T11:57:59.631Z",
-	"updatedAt": "2026-12-09T12:04:43.697Z",
+	"updatedAt": "2026-12-09T12:07:36.854Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T12:07:36.854Z",
+			"evidence": "siblings-7d825fcd-f5e7-4326-b982-b2ec530701e4.json"
 		},
 		{
 			"id": "verify",

@@ -49,6 +49,8 @@
 			"src/commands/development-tooling/build-command/planBuild.types.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts",
+			"src/commands/development-tooling/factory-command/factoryActionShapes.ts",
+			"src/commands/development-tooling/factory-command/factoryActionShapes.types.ts",
 			"src/commands/development-tooling/factory-command/factoryBuild.types.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildCode.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildDeps.ts",
@@ -177,6 +179,13 @@
 			"PlanScope",
 			"previewBuild",
 			"visibleBuildPictures",
+			"liveActionShape",
+			"actionRequestReason",
+			"actionReplyReason",
+			"actionShapeReason",
+			"actionShapeLines",
+			"FactoryActionShape",
+			"FactoryActionCall",
 			"FactoryBuildModelId",
 			"FactoryBuildEffortLevel",
 			"FactoryBuildModelRole",
@@ -212,6 +221,8 @@
 			"mockStepCode",
 			"mockStepSamples",
 			"createMockBuildCaller",
+			"loadStepExport",
+			"unscriptedActionReason",
 			"scriptedFactoryDeps",
 			"replayDeps",
 			"FactoryScriptedDepsOptions",
@@ -233,7 +244,6 @@
 			"splitScripts",
 			"keptSample",
 			"isRecord",
-			"loadStepExport",
 			"judgeFactoryStep",
 			"FACTORY_BUILD_MODEL",
 			"FACTORY_BUILD_EFFORT",
@@ -1132,6 +1142,42 @@
 				"description": "Git checkout containing the review revision and target design."
 			},
 			{
+				"name": "liveActionShape.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "actionRequestReason.call",
+				"type": "FactoryActionCall",
+				"required": true
+			},
+			{
+				"name": "actionReplyReason.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "actionReplyReason.script",
+				"type": "FactoryModelScript | undefined",
+				"required": true
+			},
+			{
+				"name": "actionShapeReason.calls",
+				"type": "FactoryActionCall[]",
+				"required": true
+			},
+			{
+				"name": "actionShapeReason.scripts",
+				"type": "Record<string, FactoryModelScript>",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "actionShapeLines.actions",
+				"type": "string[]",
+				"required": true
+			},
+			{
 				"name": "compileStepCode.code",
 				"type": "string",
 				"required": true,
@@ -1163,6 +1209,27 @@
 				"type": "FactoryPlannedPart[]",
 				"required": true,
 				"description": "Approved plan parts the fake model writes code for."
+			},
+			{
+				"name": "loadStepExport.code",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "loadStepExport.exportName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "unscriptedActionReason.record",
+				"type": "FactoryScriptedDeps",
+				"required": true
+			},
+			{
+				"name": "unscriptedActionReason.scripts",
+				"type": "Record<string, FactoryModelScript>",
+				"required": false,
+				"default": {}
 			},
 			{
 				"name": "scriptedFactoryDeps.options",
@@ -1289,16 +1356,6 @@
 			{
 				"name": "isRecord.value",
 				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "loadStepExport.code",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "loadStepExport.exportName",
-				"type": "string",
 				"required": true
 			},
 			{
@@ -3632,6 +3689,107 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "liveActionShape",
+				"inputs": [
+					{
+						"name": "liveActionShape.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "liveActionShape",
+						"type": "FactoryActionShape | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "actionRequestReason",
+				"inputs": [
+					{
+						"name": "actionRequestReason.call",
+						"type": "FactoryActionCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "actionRequestReason",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "actionReplyReason",
+				"inputs": [
+					{
+						"name": "actionReplyReason.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "actionReplyReason.script",
+						"type": "FactoryModelScript | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "actionReplyReason",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "actionShapeReason",
+				"inputs": [
+					{
+						"name": "actionShapeReason.calls",
+						"type": "FactoryActionCall[]",
+						"required": true
+					},
+					{
+						"name": "actionShapeReason.scripts",
+						"type": "Record<string, FactoryModelScript>",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "actionShapeReason",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "actionShapeLines",
+				"inputs": [
+					{
+						"name": "actionShapeLines.actions",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "actionShapeLines",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "compileStepCode",
 				"inputs": [
 					{
@@ -3741,6 +3899,53 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "loadStepExport",
+				"inputs": [
+					{
+						"name": "loadStepExport.code",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "loadStepExport.exportName",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadStepExport",
+						"type": "Promise<StepFn | string>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "unscriptedActionReason",
+				"inputs": [
+					{
+						"name": "unscriptedActionReason.record",
+						"type": "FactoryScriptedDeps",
+						"required": true
+					},
+					{
+						"name": "unscriptedActionReason.scripts",
+						"type": "Record<string, FactoryModelScript>",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "unscriptedActionReason",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "scriptedFactoryDeps",
@@ -4110,29 +4315,6 @@
 					{
 						"name": "isRecord",
 						"type": "value is Record<string, unknown>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "loadStepExport",
-				"inputs": [
-					{
-						"name": "loadStepExport.code",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "loadStepExport.exportName",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "loadStepExport",
-						"type": "Promise<StepFn | string>"
 					}
 				],
 				"errors": [],

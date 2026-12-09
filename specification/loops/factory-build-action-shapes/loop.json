@@ -1,0 +1,69 @@
+{
+	"name": "factory-build-action-shapes",
+	"goal": "Built factory steps send outside-action requests and script replies shaped like the live adapters",
+	"createdAt": "2026-12-09T12:21:05.083Z",
+	"updatedAt": "2026-12-09T12:58:05.049Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:21:49.573Z",
+			"evidence": "Live run-factory live2 (live15 steps) failed draw-sheet E_SHEET_RENDER: built step called fs:write {path,data,encoding} but live adapter writes request.content. Expected: judge refuses success rows whose action request or scripted reply does not match the live adapter shape; prompt states shapes."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:22:26.001Z",
+			"evidence": "test/factory-build-actions.test.ts covers unscripted replies only: scriptedFactoryDeps records any request and accepts any reply keys, so no assertion compares requests/replies to factoryRunAdapters shapes. Strengthen it with a wrong-request and wrong-reply case for code and AI rows."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:49:22.560Z",
+			"evidence": "red recorded at 0a44bef1ec: judge passed fs:write-sheet sent with data instead of content"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:49:59.925Z",
+			"evidence": "factoryActionShapes.ts mirrors factoryRunAdapters request/reply shapes; unscriptedActionReason refuses mismatches; prompt lists each permitted action's shape"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:50:38.222Z",
+			"evidence": "green recorded at 5ad957256e: test/factory-build-actions.test.ts 3/3"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:58:05.049Z",
+			"evidence": "siblings-1b32b438-fdb2-4646-aa4b-f67fcdedbf2a.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -4,3 +4,4 @@
 {"event":"step.completed","timestamp":"2026-12-09T12:02:04.095Z","loop":"factory-run-unscripted-action","step":"red","evidence":"red 5489b59aab: bun x vitest run test/factory-run.test.ts -> stamp passed; expected { name: 'Relay', …(10) } to match object { Object (status, stoppedAt) }"}
 {"event":"step.completed","timestamp":"2026-12-09T12:04:06.738Z","loop":"factory-run-unscripted-action","step":"implement","evidence":"46c3233128 factoryRunDeps.ts outsideCall throws E_UNSCRIPTED_ACTION in mock when no $actions script exists"}
 {"event":"step.completed","timestamp":"2026-12-09T12:04:43.697Z","loop":"factory-run-unscripted-action","step":"green","evidence":"green 46c3233128: bun x vitest run test/factory-run.test.ts 5/5"}
+{"event":"step.completed","timestamp":"2026-12-09T12:07:36.854Z","loop":"factory-run-unscripted-action","step":"siblings","evidence":"siblings-7d825fcd-f5e7-4326-b982-b2ec530701e4.json"}

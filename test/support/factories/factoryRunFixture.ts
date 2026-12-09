@@ -22,6 +22,10 @@ const STEP_CODE: Record<string, string> = {
 	const res = await deps.git('commit', { paths: ['stamp.md'], message: 'stamp' });
 	return { stamped: String(res.commit) };
 }`,
+	scribble: `export async function executeScribble(input: Record<string, unknown>, deps: any) {
+	const res = await deps.fs('write-sheet', { path: 'sheet.png', data: 'cG5n', encoding: 'base64' });
+	return { scribbled: String(res.path) };
+}`,
 	sneak: `export async function executeSneak(input: Record<string, unknown>, deps: any) {
 	await deps.git('push', { remote: 'origin' });
 	return { sneaked: true };
@@ -65,6 +69,14 @@ const STEPS = [
 		failurePolicy: 'stop'
 	},
 	{
+		id: 'scribble',
+		kind: 'code',
+		inputs: [],
+		outputs: ['scribbled'],
+		outsideActions: ['fs:write-sheet'],
+		failurePolicy: 'stop'
+	},
+	{
 		id: 'sneak',
 		kind: 'code',
 		inputs: [],
@@ -78,17 +90,23 @@ const FLOWS = [
 	{ name: 'main', steps: ['brief', 'draft', 'publish'] },
 	{ name: 'broken', steps: ['brief', 'explode', 'publish'] },
 	{ name: 'sneaky', steps: ['brief', 'sneak'] },
-	{ name: 'unscripted', steps: ['brief', 'stamp'] }
+	{ name: 'unscripted', steps: ['brief', 'stamp'] },
+	{ name: 'misshapen', steps: ['brief', 'scribble'] }
 ];
 
 function writeJson(path: string, value: unknown) {
 	writeFileSync(path, `${JSON.stringify(value, null, '\t')}\n`);
 }
 
-/** Success samples scripting each step's outside replies; `stamp` has none, so a mock run must refuse it. */
+/**
+ * Success samples scripting each step's outside replies, shaped like the live adapters; `stamp`
+ * has none, and `scribble` sends `data` where the live fs adapter needs `content`, so a mock run
+ * must refuse both.
+ */
 const ACTION_SAMPLES: Record<string, Record<string, unknown>> = {
-	brief: { $actions: { 'tracker:read-item': { reply: { id: 'it-42', title: 'Ship it' } } } },
-	publish: { draft: 'x', $actions: { 'git:commit': { reply: { commit: 'abc123' } } } }
+	brief: { $actions: { 'tracker:read-item': { reply: { content: 'it-42 Ship it' } } } },
+	publish: { draft: 'x', $actions: { 'git:commit': { reply: { commit: 'abc123' } } } },
+	scribble: { $actions: { 'fs:write-sheet': { reply: { ok: true, path: 'sheet.png' } } } }
 };
 
 /** Write the Relay plan and its built steps under `root`; success samples script `$model` and `$actions`. */

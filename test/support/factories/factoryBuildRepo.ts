@@ -81,8 +81,8 @@ export function liveBuild(
 	return { run, calls: scripted.calls, issues, pr };
 }
 
-/** verify-pin with a git:commit outside action and a failure row about the commit failing. */
-export function gitCommitPart(pin: FactoryPlannedPart): FactoryPlannedPart {
+/** The pin part with a git:commit permission (plus any `extra` permission rows) and a failing-commit row. */
+export function gitCommitPart(pin: FactoryPlannedPart, extra: string[] = []): FactoryPlannedPart {
 	const commitFails = {
 		id: 'verify-pin:commit-fails',
 		lane: 'failure' as const,
@@ -94,7 +94,7 @@ export function gitCommitPart(pin: FactoryPlannedPart): FactoryPlannedPart {
 	return {
 		...pin,
 		contract: { ...pin.contract, errors: [...pin.contract.errors, 'E_COMMIT_FAILED'] },
-		designRowsCovered: [...pin.designRowsCovered, 'permission:git:commit'],
+		designRowsCovered: [...pin.designRowsCovered, 'permission:git:commit', ...extra],
 		judgeRows: [...pin.judgeRows.filter((row) => row.lane !== 'failure'), commitFails]
 	};
 }
