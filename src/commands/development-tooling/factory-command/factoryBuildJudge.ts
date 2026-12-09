@@ -54,12 +54,47 @@ export function isAiPart(part: FactoryPlannedPart): boolean {
 	return part.judgeRows.some((row) => row.lane === 'ai-replay');
 }
 
+/** Outside-action families a part may reach through deps, from its design permission rows (models excluded). */
+export function outsideActionFamilies(part: FactoryPlannedPart): string[] {
+	const families = part.designRowsCovered
+		.filter((row) => row.startsWith('permission:'))
+		.map((row) => row.split(':')[1])
+		.filter((family) => family && family !== 'model-call');
+	return [...new Set(families)].sort();
+}
+
+function outsideLines(part: FactoryPlannedPart): string[] {
+	const families = outsideActionFamilies(part);
+	if (families.length === 0) return [];
+	const actions = part.designRowsCovered
+		.filter((row) => row.startsWith('permission:') && !row.startsWith('permission:model-call:'))
+		.map((row) => row.slice('permission:'.length));
+	return [
+		`Outside actions (${actions.join(', ')}) go only through deps: deps.<family>(action, request), e.g. deps.git('commit', { paths, message }). Families: ${families.join(', ')}. Each returns a result object or throws an Error with a code.`,
+		'For a failure row about an outside action, add sample key $actions: { "<family>:<action>": { reply: <result> } or { error: "<ERROR_CODE>" } }. $actions never reaches input.'
+	];
+}
+
+function depsType(part: FactoryPlannedPart, ai: boolean): string {
+	const fn =
+		'(action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>';
+	const fields = outsideActionFamilies(part).map((family) => `${family}: ${fn}`);
+	if (ai)
+		fields.push(
+			'tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>',
+			'model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>>'
+		);
+	return fields.length > 0 ? `, deps: { ${fields.join('; ')} }` : '';
+}
+
 const SHARED_MODEL_LINE =
 	'deps.model is the shared structuredDesignCall (host model queue, budget cap, mock mode): the only way to reach a model.';
 const MODEL_SCRIPT_LINE =
 	'For a failure row about the model (bad reply shape, budget cap, mock refusing a paid call), add sample key $model: { reply: <what deps.model returns> } or { error: "<ERROR_CODE>" } (deps.model throws an Error with that code). $model never reaches input.';
 const NO_PROVIDER_LINE =
 	'Never call a model provider yourself: no fetch to provider APIs, no SDK, no API key environment variables.';
+const NO_HOST_LINE =
+	'Never reach the host: no node:child_process, node:fs or other builtins, no require or import(), no process, globalThis, Bun or eval. The judge refuses such code.';
 
 function toolLine(tools: string[]): string {
 	return tools.length > 0
@@ -70,18 +105,16 @@ function toolLine(tools: string[]): string {
 function signatureLines(part: FactoryPlannedPart): string[] {
 	const fn = factoryStepExportName(part);
 	const tools = aiPartTools(part);
-	if (!isAiPart(part)) {
+	const ai = isAiPart(part);
+	const exportLine = `Export: export async function ${fn}(input: Record<string, unknown>${depsType(part, ai)}): Promise<Record<string, unknown>>`;
+	if (!ai) {
 		return [
-			`Export: export async function ${fn}(input: Record<string, unknown>): Promise<Record<string, unknown>>`,
-			'Return exactly the outputs. When a required input is missing, throw an Error whose `code` is one of the errors.'
+			exportLine,
+			'Return exactly the outputs. When a required input is missing, throw an Error whose `code` is one of the errors.',
+			...outsideLines(part)
 		];
 	}
-	return [
-		`Export: export async function ${fn}(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>>`,
-		toolLine(tools),
-		SHARED_MODEL_LINE,
-		MODEL_SCRIPT_LINE
-	];
+	return [exportLine, ...outsideLines(part), toolLine(tools), SHARED_MODEL_LINE, MODEL_SCRIPT_LINE];
 }
 
 /** Build a kind-specific coding task prompt with no existing code and no UI boilerplate. */
@@ -96,6 +129,7 @@ export function buildFactoryTaskPrompt(part: FactoryPlannedPart): string {
 		`Test rows it must pass:\n${JSON.stringify(part.judgeRows)}`,
 		'Also write samples: for each test row id, the input object that row runs with. A failure row gets values the code must refuse; the others get realistic valid values.',
 		NO_PROVIDER_LINE,
+		NO_HOST_LINE,
 		'Write fresh module code from the contract alone and import nothing; shared modules arrive through deps. Reply with { code, samples }.'
 	].join('\n');
 }

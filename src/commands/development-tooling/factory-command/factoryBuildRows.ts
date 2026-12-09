@@ -8,12 +8,18 @@ import type {
 	FactoryRowOutcome as Outcome,
 	FactoryStepFn as StepFn,
 	FactoryJudgeRowVerdict,
+	FactoryModelScript,
 	FactoryRowSamples,
 	FactoryStepJudgement
 } from './factoryBuild.types';
-import { compileStepCode, directProviderCall } from './factoryBuildCode';
-import { scriptedFactoryDeps, splitModelScript } from './factoryBuildDeps';
-import { factoryStepExportName, isAiPart, judgeAiStepReplay } from './factoryBuildJudge';
+import { compileStepCode, directProviderCall, hostAccess } from './factoryBuildCode';
+import { scriptedFactoryDeps } from './factoryBuildDeps';
+import {
+	factoryStepExportName,
+	isAiPart,
+	judgeAiStepReplay,
+	outsideActionFamilies
+} from './factoryBuildJudge';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
 const ROW_TIMEOUT_MS = 5_000;
@@ -77,6 +83,16 @@ function rowInput(row: FactoryJudgeRow, names: string[], samples?: FactoryRowSam
 	return isRecord(written) ? written : sampleInput(names);
 }
 
+/** Split a row sample's reserved `$model` and `$actions` scripts (replies or error codes) from its inputs. */
+function splitScripts(sample: Record<string, unknown>) {
+	const { $model, $actions, ...input } = sample;
+	return {
+		input,
+		script: isRecord($model) ? ($model as FactoryModelScript) : undefined,
+		actions: isRecord($actions) ? ($actions as Record<string, FactoryModelScript>) : undefined
+	};
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -111,10 +127,13 @@ async function judgeCodeRow(
 ) {
 	const failure = row.lane === 'failure' || row.scenario === 'failure';
 	const names = failure || row.inputs?.length ? (row.inputs ?? []) : part.contract.inputs;
-	const { input, script } = splitModelScript(rowInput(row, names, samples));
-	const deps = isAiPart(part)
-		? scriptedFactoryDeps(part.contract.outputs, 'Scripted reply.', false, script).deps
-		: undefined;
+	const { input, script, actions } = splitScripts(rowInput(row, names, samples));
+	const families = outsideActionFamilies(part);
+	const deps =
+		isAiPart(part) || families.length > 0
+			? scriptedFactoryDeps({ fields: part.contract.outputs, families, model: script, actions })
+					.deps
+			: undefined;
 	const outcome = await settle(() => fn(input, deps));
 	if (failure) return withSample(failureVerdict(part, row, outcome), input);
 	if (outcome.error)
@@ -146,7 +165,12 @@ async function replayAiRow(
 	const fields = row.expectedOutputFields?.length
 		? row.expectedOutputFields
 		: part.contract.outputs;
-	const { deps, record } = scriptedFactoryDeps(fields, wording, scenario === 'model-failure');
+	const { deps, record } = scriptedFactoryDeps({
+		fields,
+		wording,
+		failModel: scenario === 'model-failure',
+		families: outsideActionFamilies(part)
+	});
 	const { toolsCalled, toolInputs } = record;
 	const outcome = await settle(() => fn(input, deps));
 	if (record.modelCalls === 0)
@@ -173,7 +197,7 @@ export async function judgeFactoryStep(
 ): Promise<FactoryStepJudgement> {
 	const memBefore = process.memoryUsage().heapUsed;
 	const start = performance.now();
-	const fn = directProviderCall(code) ?? (await loadStep(part, code));
+	const fn = directProviderCall(code) ?? hostAccess(code) ?? (await loadStep(part, code));
 	const verdicts: FactoryJudgeRowVerdict[] = [];
 	for (const row of part.judgeRows) {
 		if (typeof fn === 'string') verdicts.push(verdict(row, false, fn));
