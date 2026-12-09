@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryModelScript, FactoryRowSamples } from './factoryBuild.types';
 import type { FactoryJudgeRow } from './factoryPlan.types';
+import { withSharedInputs } from './factorySharedInputs';
 
 function sampleInput(names: string[]): Record<string, unknown> {
 	return Object.fromEntries(names.map((name) => [name, `${name}-sample`]));
@@ -9,7 +10,7 @@ function sampleInput(names: string[]): Record<string, unknown> {
 /** The build model's sample for the row when it wrote one; otherwise name placeholders. */
 export function rowInput(row: FactoryJudgeRow, names: string[], samples?: FactoryRowSamples) {
 	const written = samples?.[row.id];
-	return isRecord(written) ? written : sampleInput(names);
+	return withSharedInputs(row, isRecord(written) ? written : sampleInput(names));
 }
 
 /** Split a row sample's reserved `$model` and `$actions` scripts (replies or error codes) from its inputs. */
