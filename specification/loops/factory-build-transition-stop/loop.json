@@ -2,7 +2,7 @@
 	"name": "factory-build-transition-stop",
 	"goal": "A code part's declared refusal passes a transition row whose sample drives a stop (mismatch/stale)",
 	"createdAt": "2026-12-09T10:44:47.152Z",
-	"updatedAt": "2026-12-09T10:45:59.167Z",
+	"updatedAt": "2026-12-09T10:58:27.598Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T10:57:11.509Z",
+			"evidence": "Red at 33932dfcda: expected 'false Threw: short' to be 'true Refused the row inputs with INVA…'"
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T10:57:48.480Z",
+			"evidence": "Fix 0c55162f94: codeRowVerdict treats a transition row's thrown declared error as a stop (STOP_SCENARIOS)"
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T10:58:27.598Z",
+			"evidence": "Green at 0c55162f94, same unchanged test; factory-build + factory-build-issue 12/12"
 		},
 		{
 			"id": "siblings",
