@@ -20,17 +20,23 @@ export function createFakeIssueOpener(): FactoryIssueOpener {
 }
 
 /** Opens a tracker item with `tracker add "<title>: <text>"` and returns the id it prints. */
-export function createTrackerIssueOpener(): FactoryIssueOpener {
+export function createTrackerIssueOpener(
+	run: (args: string[]) => Promise<{ stdout: string }> = (args) =>
+		execFileAsync('tracker', args, { timeout: 60_000 })
+): FactoryIssueOpener {
 	const opened: FactoryBuildIssue[] = [];
 	return {
 		kind: 'tracker',
 		opened,
 		async open(title, text) {
-			const { stdout } = await execFileAsync(
-				'tracker',
-				['add', `${title}: ${text}`, '--owner', 'harness build factory', '--agent', 'harness'],
-				{ timeout: 60_000 }
-			);
+			const { stdout } = await run([
+				'add',
+				`${title}: ${text}`,
+				'--owner',
+				'harness build factory',
+				'--agent',
+				'harness'
+			]);
 			const id =
 				stdout
 					.trim()
