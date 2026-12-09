@@ -1,0 +1,32 @@
+{
+  "components": [
+    {
+      "name": "Answer textarea",
+      "description": "Multi-line text input for the answer in the Your answer section",
+      "usedBy": [
+        "Your answer"
+      ],
+      "decision": "reuse",
+      "library": "AnswerTextarea"
+    },
+    {
+      "name": "Cancel button",
+      "description": "Secondary button labeled Cancel in the dialog footer",
+      "usedBy": [
+        "HubOtherAnswerDialog"
+      ],
+      "decision": "reuse",
+      "library": "TextButton"
+    },
+    {
+      "name": "Send answer button",
+      "description": "Primary button labeled Send answer in the dialog footer",
+      "usedBy": [
+        "HubOtherAnswerDialog"
+      ],
+      "decision": "reuse",
+      "library": "SendAnswerButton"
+    }
+  ],
+  "notes": []
+}

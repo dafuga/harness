@@ -1,0 +1,34 @@
+{
+  "inputs": {
+    "prompt": "You are auditing a build plan parts sheet PNG before it goes to human review. Inspect EVERY tile on the sheet together with the part metadata below.\nCheck all three defect classes and report ANY hit in findings (set passed: false if findings is non-empty):\n(a) duplicate-crop: ONLY when two parts (page part vs shared, or same group) represent the SAME whole element/container (or nearly identical crop), a page part is a smaller slice of a larger shared list/container (for example a page Work list showing 5 rows of a shared ItemList showing 11 rows), a shared list/collection part (such as ItemList, Item list, Task list, or Card grid) crops a single repeated child card/row instead of the list container with all its repeated children (for example Item list showing one card when Card frame or Project list already covers that card or its container), or the same single row/card appears in two visual states such as selected/hover/disabled/needs-you (for example single-use Capacity status == Card frame, Login card == Detail card, or SessionCard selected row vs Agent roster button normal row). DO NOT flag legitimate parent-section composition where a larger page part contains a smaller shared child component or repeated child row/card/badge/icon (for example a 6-row Agent roster page section containing a 1-row SessionCard, a Logo and title header section containing a PageHeaderMark logo icon, or a section containing a shared Button or StatusBadge), and DO NOT flag a shared wrapper frame (such as CardFrame or Card frame) sharing a representative crop of a page section it wraps when its usedBy lists 2+ distinct page sections (NEVER exempt a wrapper frame like CardFrame duplicating a new shared card like ProjectCard — plan that card as one part composing CardFrame).\n(b) part-type: any part whose type, name, or design library match does not match the UI element shown (for example a segmented toggle planned as TextButton or split into StatusFilterChip + a new tab part, or a neutral pill variant planned as a new DayChip instead of StatusBadge). Note: in the shared library catalog, TextButton is the canonical match for action-button (ActionButton) and supports filled/primary (appearance=\"primary\"), secondary, outline, and flat buttons — DO NOT flag an ActionButton or filled/primary button matched to TextButton as part-type (still flag a segmented toggle matched to TextButton).\n(c) design-rule: any design-patterns copy violation visible in the rendered text (rule 5: past-due items must read \"Due now\", never \"overdue Nh\" such as \"overdue 20m\"). DO NOT flag layout or rule-7 multi-column tile findings here: this parts sheet comes from an already-approved design, page parts always have match: null, and master-detail sidebars, roster columns, and stacked row lists are checked at design time rather than rejected during plan parts-sheet review.\nParts: [{\"name\":\"Question from Atlas\",\"group\":\"page part\",\"action\":\"NEW\",\"match\":null},{\"name\":\"Your answer\",\"group\":\"page part\",\"action\":\"NEW\",\"match\":null},{\"name\":\"Answer textarea\",\"group\":\"shared\",\"action\":\"reuse\",\"match\":\"AnswerTextarea\",\"usedBy\":[\"Your answer\"]},{\"name\":\"Action button\",\"group\":\"shared\",\"action\":\"reuse\",\"match\":\"TextButton\",\"usedBy\":[\"HubOtherAnswerDialog\"]},{\"name\":\"HubOtherAnswerDialog button\",\"group\":\"shared\",\"action\":\"reuse\",\"match\":\"IconOnlyCloseButton\",\"usedBy\":[\"HubOtherAnswerDialog\"]},{\"name\":\"Sidebar\",\"group\":\"layout\",\"action\":\"reuse\",\"match\":null},{\"name\":\"Dialog frame\",\"group\":\"layout\",\"action\":\"reuse\",\"match\":null},{\"name\":\"Page header\",\"group\":\"layout\",\"action\":\"reuse\",\"match\":null},{\"name\":\"Phone tab bar\",\"group\":\"layout\",\"action\":\"reuse\",\"match\":null}]",
+    "images": [
+      "ae379d7593c77d830fc036ab3a6395a76f54cd5165cdfdb66fe64d4d79c6da2f"
+    ]
+  },
+  "measurement": {
+    "stage": "parts-sheet-review",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0098078,
+    "minutes": 1.2631453680666669,
+    "queuedMinutes": 0.0044399347166666605,
+    "usage": {
+      "input_tokens": 3158,
+      "output_tokens": 18984,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "passed": true,
+    "findings": []
+  },
+  "validation": "passed"
+}

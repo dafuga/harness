@@ -1,0 +1,21 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "HubOtherAnswerDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "Complete 'Other answer' dialog is centered, but the crop also shows the surrounding faded primary page, including the Harness Hub sidebar navigation, Atlas header, and background question and option cards outside the dialog.",
+      "model": "muse-ember-1.1",
+      "sha256": "3e0e6f1dc62c99b8f0f9ea0166f540842738cc817b439cd4a1da73bde8ee2132",
+      "priorFailures": [
+        "extra: The Other answer dialog is complete in the center, but the crop also shows the surrounding faded primary page, including the Harness Hub sidebar and Atlas header, well beyond the dialog and its margin.",
+        "extra: Complete 'Other answer' dialog is centered, but the crop also shows the surrounding faded primary page, including the Harness Hub sidebar navigation, Atlas header, and background question and option cards outside the dialog."
+      ],
+      "retries": []
+    }
+  ]
+}

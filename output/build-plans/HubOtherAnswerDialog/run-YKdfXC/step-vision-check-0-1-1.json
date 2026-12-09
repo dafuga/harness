@@ -1,0 +1,58 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section or a list/collection container part (such as a list, grid, stack, rows or menu): a list/collection part must show its container with its repeated children, so a single child card or row is clipped. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Question from Atlas\",\"description\":\"Shows the question source label \\\"Question from Atlas\\\" and the question \\\"Which environment should Cedar deploy to?\\\"\",\"contains\":[\"span: Question from Atlas\",\"span: Which environment should Cedar deploy to?\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":2},{\"name\":\"Your answer\",\"description\":\"Shows the \\\"Your answer\\\" label, a text area containing \\\"Staging, but only after the smoke tests pass.\\\", and the character count \\\"45 / 280\\\"\",\"contains\":[\"label: Your answer\",\"textarea: Staging, but only after the smoke tests pass.\",\"span: 45 / 280\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":2},{\"name\":\"Answer textarea\",\"description\":\"Multi-line text input for the answer in the Your answer section\",\"contains\":[\"textarea: Staging, but only after the smoke tests pass.\"],\"holdsWhole\":[\"textarea\"]},{\"name\":\"Cancel button\",\"description\":\"Secondary button labeled Cancel in the dialog footer\",\"contains\":[\"button: Cancel\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"Send answer button\",\"description\":\"Primary button labeled Send answer in the dialog footer\",\"contains\":[\"button: Send answer\"],\"holdsWhole\":[\"button\"],\"enlarged\":3}]",
+    "images": [
+      "e029892ea91bf7d61833cb94b1dadbfdf23fb41703217b6062466b7cfd87d34c",
+      "28ff22d7e58e3647983417260699d37c562d1db48d7420b955264dee2db7f2a5",
+      "18b22788d5ee58b427377432ba6637cc2c14acffc0e7f2e1c2f595af6aa8e2e7",
+      "344a1584ede16f9d32aec606406b21faef4290037199e46698e252da3ba42bc6",
+      "d6478d2702a6d7adca708acbc436d118d34e1b5fa16a3bbba54eb5a68a0bc388"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "muse-ember-1.1",
+    "effort": "max",
+    "costUsd": 0.00083104,
+    "minutes": 0.09656737291666662,
+    "usage": {
+      "input_tokens": 1572,
+      "output_tokens": 2060,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Question from Atlas",
+        "problem": "none",
+        "reason": "Shows the complete card with 'Question from Atlas' label and 'Which environment should Cedar deploy to?' question, with no missing or extra content."
+      },
+      {
+        "name": "Your answer",
+        "problem": "none",
+        "reason": "Shows the complete 'Your answer' label, textarea with 'Staging, but only after the smoke tests pass.', and '45 / 280' count below it."
+      },
+      {
+        "name": "Answer textarea",
+        "problem": "none",
+        "reason": "Shows only the whole textarea with its complete border containing the staging answer text."
+      },
+      {
+        "name": "Cancel button",
+        "problem": "none",
+        "reason": "Shows the whole 'Cancel' button; blocky edges are from 3x enlargement and the button is not clipped."
+      },
+      {
+        "name": "Send answer button",
+        "problem": "none",
+        "reason": "Shows the whole brown 'Send answer' button; blocky edges are from 3x enlargement and the button is complete."
+      }
+    ]
+  },
+  "validation": "passed"
+}

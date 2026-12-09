@@ -1,0 +1,160 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubOtherAnswerDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "Shows the entire primary page with the complete Other answer dialog, including the Atlas question, answer textarea, 45/280 count and Cancel/Send answer buttons over the sidebar and background content; the page and dialog are intact with nothing cut off or unrelated shown.",
+      "model": "muse-ember-1.1",
+      "sha256": "3e0e6f1dc62c99b8f0f9ea0166f540842738cc817b439cd4a1da73bde8ee2132",
+      "priorFailures": [
+        "extra: The Other answer dialog is complete in the center, but the crop also shows the surrounding faded primary page, including the Harness Hub sidebar and Atlas header, well beyond the dialog and its margin.",
+        "extra: Complete 'Other answer' dialog is centered, but the crop also shows the surrounding faded primary page, including the Harness Hub sidebar navigation, Atlas header, and background question and option cards outside the dialog."
+      ],
+      "retries": [
+        {
+          "attempt": 1,
+          "reason": "Complete 'Other answer' dialog is centered, but the crop also shows the surrounding faded primary page, including the Harness Hub sidebar navigation, Atlas header, and background question and option cards outside the dialog.",
+          "model": "muse-ember-1.1"
+        }
+      ]
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "ea77f4201e2e21d0d49d8ddbb8d9c83314f3d8d24bc8502d3752233239036ab1"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e88"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e88.",
+      "sha256": "3fd887562c01d9f8c480d0b1374903e1f4755d288c07e3cfb4fa9feeec032845"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-2.png",
+      "elementIds": [
+        "e89"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e89.",
+      "sha256": "cf4b67a032dadb72ed37417d1ba67c7bc070e7aa43dbc4c0994fea20a5461549"
+    },
+    {
+      "name": "Phone tab bar",
+      "image": "layout-3.png",
+      "elementIds": [
+        "e33"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e33.",
+      "sha256": "606823b79b54a362ce3bea41cce67c86084313e58dc42f179d88c762d5ee5225"
+    },
+    {
+      "name": "Question from Atlas",
+      "image": "main-0.png",
+      "elementIds": [
+        "e94"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete card with 'Question from Atlas' label and 'Which environment should Cedar deploy to?' question, with no missing or extra content.",
+      "model": "muse-ember-1.1",
+      "sha256": "adfd117d657fb443bd9b7816099d254cfa3b595a283f3fb1d789d76bef31e9a5",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Your answer",
+      "image": "main-1.png",
+      "elementIds": [
+        "e97"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete 'Your answer' label, textarea with 'Staging, but only after the smoke tests pass.', and '45 / 280' count below it.",
+      "model": "muse-ember-1.1",
+      "sha256": "c474dd2233fbf64e5ae6d53f6eee8078be24cee17d21ec8e7ca6a41d4cf6823c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Answer textarea",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e99"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows only the whole textarea with its complete border containing the staging answer text.",
+      "model": "muse-ember-1.1",
+      "sha256": "fbb7e9bcdb1d61b3f8fe09f0a658f1bf2c1c407e39e8c5e37e83228e395ef475",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Action button",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e103"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole 'Cancel' button; blocky edges are from 3x enlargement and the button is not clipped.",
+      "model": "muse-ember-1.1",
+      "sha256": "843b0f5188940cb1dcedb6c9c7c0e5baf12a5656af56348389c0fd0422ed03fa",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "HubOtherAnswerDialog button",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e91"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Cut by code from one design element to split HubOtherAnswerDialog; whole and not blank.",
+      "model": "code",
+      "sha256": "29ed1784482ffd40f41082e7ad316c048e9ed60f773d1c9cc0131cb327313237",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 10,
+  "layout": 4,
+  "main": 3,
+  "shared": 3,
+  "behaviors": 1,
+  "chargedAttempts": 10
+}

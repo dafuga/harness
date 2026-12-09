@@ -1,0 +1,1070 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubOtherAnswerDialog",
+    "designRevision": "a929d6c598e4a44ac984eea1ef991b6cbf386d46",
+    "approvalItem": "yjw91m36jx",
+    "imageFolder": "output/build-plans/HubOtherAnswerDialog/run-YKdfXC",
+    "pictures": [
+      {
+        "name": "HubOtherAnswerDialog",
+        "file": "artboard-0.png",
+        "sha256": "3e0e6f1dc62c99b8f0f9ea0166f540842738cc817b439cd4a1da73bde8ee2132",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "ea77f4201e2e21d0d49d8ddbb8d9c83314f3d8d24bc8502d3752233239036ab1",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "3fd887562c01d9f8c480d0b1374903e1f4755d288c07e3cfb4fa9feeec032845",
+        "width": 560,
+        "height": 415,
+        "x": 440,
+        "y": 96
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "cf4b67a032dadb72ed37417d1ba67c7bc070e7aa43dbc4c0994fea20a5461549",
+        "width": 518,
+        "height": 52,
+        "x": 461,
+        "y": 117
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-3.png",
+        "sha256": "606823b79b54a362ce3bea41cce67c86084313e58dc42f179d88c762d5ee5225",
+        "width": 390,
+        "height": 69,
+        "x": 0,
+        "y": 775
+      },
+      {
+        "name": "Question from Atlas",
+        "file": "main-0.png",
+        "sha256": "adfd117d657fb443bd9b7816099d254cfa3b595a283f3fb1d789d76bef31e9a5",
+        "width": 518,
+        "height": 77,
+        "x": 461,
+        "y": 177
+      },
+      {
+        "name": "Your answer",
+        "file": "main-1.png",
+        "sha256": "c474dd2233fbf64e5ae6d53f6eee8078be24cee17d21ec8e7ca6a41d4cf6823c",
+        "width": 518,
+        "height": 169,
+        "x": 461,
+        "y": 261
+      },
+      {
+        "name": "Answer textarea",
+        "file": "shared-0.png",
+        "sha256": "fbb7e9bcdb1d61b3f8fe09f0a658f1bf2c1c407e39e8c5e37e83228e395ef475",
+        "width": 518,
+        "height": 113,
+        "x": 461,
+        "y": 290
+      },
+      {
+        "name": "Action button",
+        "file": "shared-1.png",
+        "sha256": "843b0f5188940cb1dcedb6c9c7c0e5baf12a5656af56348389c0fd0422ed03fa",
+        "width": 93,
+        "height": 52,
+        "x": 752,
+        "y": 438
+      },
+      {
+        "name": "HubOtherAnswerDialog button",
+        "file": "shared-2.png",
+        "sha256": "29ed1784482ffd40f41082e7ad316c048e9ed60f773d1c9cc0131cb327313237",
+        "width": 52,
+        "height": 52,
+        "x": 937,
+        "y": 117
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.0008567299999999999,
+          "minutes": 0.1488295882,
+          "usage": {
+            "input_tokens": 759,
+            "output_tokens": 2296,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00041552,
+          "minutes": 0.05154965278333332,
+          "usage": {
+            "input_tokens": 851,
+            "output_tokens": 1017,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00086527,
+          "minutes": 0.12809141111666666,
+          "usage": {
+            "input_tokens": 1251,
+            "output_tokens": 2222,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.0014449399999999998,
+          "minutes": 0.20481554513333328,
+          "usage": {
+            "input_tokens": 1072,
+            "output_tokens": 3914,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00031297,
+          "minutes": 0.04333629166666663,
+          "usage": {
+            "input_tokens": 1051,
+            "output_tokens": 684,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00083104,
+          "minutes": 0.09656737291666662,
+          "usage": {
+            "input_tokens": 1572,
+            "output_tokens": 2060,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00209566,
+          "minutes": 0.33002744098333325,
+          "usage": {
+            "input_tokens": 1698,
+            "output_tokens": 5648,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.0016077599999999997,
+          "minutes": 0.22803429375000003,
+          "usage": {
+            "input_tokens": 1698,
+            "output_tokens": 4254,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "vision-check-2-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00291396,
+          "minutes": 0.5401403611166667,
+          "usage": {
+            "input_tokens": 1698,
+            "output_tokens": 7986,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "parts-sheet-review",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0098078,
+          "minutes": 1.2631453680666669,
+          "queuedMinutes": 0.0044399347166666605,
+          "usage": {
+            "input_tokens": 3158,
+            "output_tokens": 18984,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 3.034537325733333,
+      "costUsd": 0.02115165,
+      "artboard": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+      "artboardBlob": "e171af8bbf71bf31b68f115efbeafbeb611a1a22"
+    },
+    "main": [
+      {
+        "name": "HubOtherAnswerDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Question from Atlas",
+        "description": "Shows the question source label \"Question from Atlas\" and the question \"Which environment should Cedar deploy to?\"",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Your answer",
+        "description": "Shows the \"Your answer\" label, a text area containing \"Staging, but only after the smoke tests pass.\", and the character count \"45 / 280\"",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Answer textarea",
+        "description": "Multi-line text input for the answer in the Your answer section",
+        "usedBy": [
+          "Your answer"
+        ],
+        "decision": "reuse",
+        "designMatch": "AnswerTextarea",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Action button",
+        "description": "Secondary button labeled Cancel in the dialog footer. Also covers \"Send answer\".",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextButton",
+        "image": "shared-1.png",
+        "sizeVariants": [
+          {
+            "size": "125x44",
+            "width": 125,
+            "height": 44,
+            "elementId": "e104",
+            "usedBy": [
+              "HubOtherAnswerDialog"
+            ]
+          }
+        ],
+        "styleVariants": [
+          {
+            "style": "bg:rgb(117, 82, 0);fg:rgb(255, 255, 255);border:rgb(117, 82, 0)",
+            "label": "Send answer",
+            "elementId": "e104",
+            "usedBy": [
+              "HubOtherAnswerDialog"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "HubOtherAnswerDialog button",
+        "description": "The button inside HubOtherAnswerDialog, reading \"Close\".",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconOnlyCloseButton",
+        "image": "shared-2.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "HubQuestionAnswerClient",
+        "description": "Submits a free-text answer to a pending hub question after validating it against the 280-character limit.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 240,
+          "y": 0,
+          "width": 1200,
+          "height": 900
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e88",
+        "rect": {
+          "x": 440,
+          "y": 96,
+          "width": 560,
+          "height": 415
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 440,
+          "y": 165,
+          "width": 560,
+          "height": 346
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e89",
+        "rect": {
+          "x": 465,
+          "y": 121,
+          "width": 510,
+          "height": 44
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e33",
+        "rect": {
+          "x": 0,
+          "y": 775,
+          "width": 390,
+          "height": 69
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "artboard": "designs/hub-other-answer-dialog-redraw/Phone.html",
+        "artboardIndex": 2,
+        "slot": null,
+        "backdrop": true,
+        "image": "layout-3.png"
+      }
+    ],
+    "sizes": {
+      "views": [
+        {
+          "size": "desktop",
+          "theme": "light",
+          "artboard": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+          "viewport": "1440x900",
+          "image": "artboard-0.png"
+        },
+        {
+          "size": "desktop",
+          "theme": "dark",
+          "artboard": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+          "viewport": "1440x900",
+          "image": "artboard-0.dark.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "light",
+          "artboard": "designs/hub-other-answer-dialog-redraw/Tablet.html",
+          "viewport": "834x1194",
+          "image": "artboard-1.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "dark",
+          "artboard": "designs/hub-other-answer-dialog-redraw/Tablet.html",
+          "viewport": "834x1194",
+          "image": "artboard-1.dark.png"
+        },
+        {
+          "size": "phone",
+          "theme": "light",
+          "artboard": "designs/hub-other-answer-dialog-redraw/Phone.html",
+          "viewport": "390x844",
+          "image": "artboard-2.png"
+        },
+        {
+          "size": "phone",
+          "theme": "dark",
+          "artboard": "designs/hub-other-answer-dialog-redraw/Phone.html",
+          "viewport": "390x844",
+          "image": "artboard-2.dark.png"
+        }
+      ],
+      "parts": [
+        {
+          "part": "HubOtherAnswerDialog",
+          "images": {
+            "desktop": {
+              "light": "artboard-0.png",
+              "dark": "artboard-0.dark.png"
+            },
+            "tablet": {
+              "light": "artboard-1.png",
+              "dark": "artboard-1.dark.png"
+            },
+            "phone": {
+              "light": "artboard-2.png",
+              "dark": "artboard-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Question from Atlas",
+          "images": {
+            "desktop": {
+              "light": "main-0.png",
+              "dark": "main-0.dark.png"
+            },
+            "tablet": {
+              "light": "main-0.tablet.png",
+              "dark": "main-0.tablet.dark.png"
+            },
+            "phone": {
+              "light": "main-0.phone.png",
+              "dark": "main-0.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Your answer",
+          "images": {
+            "desktop": {
+              "light": "main-1.png",
+              "dark": "main-1.dark.png"
+            },
+            "tablet": {
+              "light": "main-1.tablet.png",
+              "dark": "main-1.tablet.dark.png"
+            },
+            "phone": {
+              "light": "main-1.phone.png",
+              "dark": "main-1.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Answer textarea",
+          "images": {
+            "desktop": {
+              "light": "shared-0.png",
+              "dark": "shared-0.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Action button",
+          "images": {
+            "desktop": {
+              "light": "shared-1.png",
+              "dark": "shared-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "HubOtherAnswerDialog button",
+          "images": {
+            "desktop": {
+              "light": "shared-2.png",
+              "dark": "shared-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Sidebar",
+          "images": {
+            "desktop": {
+              "light": "layout-0.png",
+              "dark": "layout-0.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Dialog frame",
+          "images": {
+            "desktop": {
+              "light": "layout-1.png",
+              "dark": "layout-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Page header",
+          "images": {
+            "desktop": {
+              "light": "layout-2.png",
+              "dark": "layout-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Phone tab bar",
+          "images": {
+            "phone": {
+              "light": "layout-3.png",
+              "dark": "layout-3.dark.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubOtherAnswerDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Shows the entire primary page with the complete Other answer dialog, including the Atlas question, answer textarea, 45/280 count and Cancel/Send answer buttons over the sidebar and background content; the page and dialog are intact with nothing cut off or unrelated shown.",
+        "model": "muse-ember-1.1",
+        "sha256": "3e0e6f1dc62c99b8f0f9ea0166f540842738cc817b439cd4a1da73bde8ee2132",
+        "priorFailures": [
+          "extra: The Other answer dialog is complete in the center, but the crop also shows the surrounding faded primary page, including the Harness Hub sidebar and Atlas header, well beyond the dialog and its margin.",
+          "extra: Complete 'Other answer' dialog is centered, but the crop also shows the surrounding faded primary page, including the Harness Hub sidebar navigation, Atlas header, and background question and option cards outside the dialog."
+        ],
+        "retries": [
+          {
+            "attempt": 1,
+            "reason": "Complete 'Other answer' dialog is centered, but the crop also shows the surrounding faded primary page, including the Harness Hub sidebar navigation, Atlas header, and background question and option cards outside the dialog.",
+            "model": "muse-ember-1.1"
+          }
+        ]
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "ea77f4201e2e21d0d49d8ddbb8d9c83314f3d8d24bc8502d3752233239036ab1"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e88"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e88.",
+        "sha256": "3fd887562c01d9f8c480d0b1374903e1f4755d288c07e3cfb4fa9feeec032845"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e89"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e89.",
+        "sha256": "cf4b67a032dadb72ed37417d1ba67c7bc070e7aa43dbc4c0994fea20a5461549"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-3.png",
+        "elementIds": [
+          "e33"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e33.",
+        "sha256": "606823b79b54a362ce3bea41cce67c86084313e58dc42f179d88c762d5ee5225"
+      },
+      {
+        "name": "Question from Atlas",
+        "image": "main-0.png",
+        "elementIds": [
+          "e94"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete card with 'Question from Atlas' label and 'Which environment should Cedar deploy to?' question, with no missing or extra content.",
+        "model": "muse-ember-1.1",
+        "sha256": "adfd117d657fb443bd9b7816099d254cfa3b595a283f3fb1d789d76bef31e9a5",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Your answer",
+        "image": "main-1.png",
+        "elementIds": [
+          "e97"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete 'Your answer' label, textarea with 'Staging, but only after the smoke tests pass.', and '45 / 280' count below it.",
+        "model": "muse-ember-1.1",
+        "sha256": "c474dd2233fbf64e5ae6d53f6eee8078be24cee17d21ec8e7ca6a41d4cf6823c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Answer textarea",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e99"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows only the whole textarea with its complete border containing the staging answer text.",
+        "model": "muse-ember-1.1",
+        "sha256": "fbb7e9bcdb1d61b3f8fe09f0a658f1bf2c1c407e39e8c5e37e83228e395ef475",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Action button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e103"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole 'Cancel' button; blocky edges are from 3x enlargement and the button is not clipped.",
+        "model": "muse-ember-1.1",
+        "sha256": "843b0f5188940cb1dcedb6c9c7c0e5baf12a5656af56348389c0fd0422ed03fa",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "HubOtherAnswerDialog button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e91"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Cut by code from one design element to split HubOtherAnswerDialog; whole and not blank.",
+        "model": "code",
+        "sha256": "29ed1784482ffd40f41082e7ad316c048e9ed60f773d1c9cc0131cb327313237",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 10,
+    "layout": 4,
+    "main": 3,
+    "shared": 3,
+    "behaviors": 1,
+    "chargedAttempts": 10
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubOtherAnswerDialog.json",
+    "artboards": [
+      {
+        "name": "HubOtherAnswerDialog: desktop",
+        "path": "designs/hub-other-answer-dialog-redraw/Desktop.html",
+        "blob": "e171af8bbf71bf31b68f115efbeafbeb611a1a22"
+      },
+      {
+        "name": "HubOtherAnswerDialog: tablet",
+        "path": "designs/hub-other-answer-dialog-redraw/Tablet.html",
+        "blob": "d23fe65866770cc5ef16a8ea2691c8a9b6e910c8"
+      },
+      {
+        "name": "HubOtherAnswerDialog: phone",
+        "path": "designs/hub-other-answer-dialog-redraw/Phone.html",
+        "blob": "b50d8c7719150d02e12f748464cff65ccba06174"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "HubQuestionAnswerClient",
+          "description": "Submits a free-text answer to a pending hub question after validating it against the 280-character limit.",
+          "usedBy": [
+            "HubOtherAnswerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Question from Atlas",
+          "description": "Shows the question source label \"Question from Atlas\" and the question \"Which environment should Cedar deploy to?\""
+        },
+        {
+          "name": "Your answer",
+          "description": "Shows the \"Your answer\" label, a text area containing \"Staging, but only after the smoke tests pass.\", and the character count \"45 / 280\""
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Answer textarea",
+          "description": "Multi-line text input for the answer in the Your answer section",
+          "usedBy": [
+            "Your answer"
+          ],
+          "decision": "reuse",
+          "library": "AnswerTextarea"
+        },
+        {
+          "name": "Action button",
+          "description": "Secondary button labeled Cancel in the dialog footer. Also covers \"Send answer\".",
+          "usedBy": [
+            "HubOtherAnswerDialog"
+          ],
+          "decision": "reuse",
+          "library": "TextButton",
+          "sizeVariants": [
+            {
+              "size": "125x44",
+              "width": 125,
+              "height": 44,
+              "elementId": "e104",
+              "usedBy": [
+                "HubOtherAnswerDialog"
+              ]
+            }
+          ],
+          "styleVariants": [
+            {
+              "style": "bg:rgb(117, 82, 0);fg:rgb(255, 255, 255);border:rgb(117, 82, 0)",
+              "label": "Send answer",
+              "elementId": "e104",
+              "usedBy": [
+                "HubOtherAnswerDialog"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HubOtherAnswerDialog button",
+          "description": "The button inside HubOtherAnswerDialog, reading \"Close\".",
+          "usedBy": [
+            "HubOtherAnswerDialog"
+          ],
+          "decision": "reuse",
+          "library": "IconOnlyCloseButton"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubOtherAnswerDialog",
+      "file": "artboard-0.png",
+      "sha256": "3e0e6f1dc62c99b8f0f9ea0166f540842738cc817b439cd4a1da73bde8ee2132",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "ea77f4201e2e21d0d49d8ddbb8d9c83314f3d8d24bc8502d3752233239036ab1",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "3fd887562c01d9f8c480d0b1374903e1f4755d288c07e3cfb4fa9feeec032845",
+      "width": 560,
+      "height": 415,
+      "x": 440,
+      "y": 96
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "cf4b67a032dadb72ed37417d1ba67c7bc070e7aa43dbc4c0994fea20a5461549",
+      "width": 518,
+      "height": 52,
+      "x": 461,
+      "y": 117
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-3.png",
+      "sha256": "606823b79b54a362ce3bea41cce67c86084313e58dc42f179d88c762d5ee5225",
+      "width": 390,
+      "height": 69,
+      "x": 0,
+      "y": 775
+    },
+    {
+      "name": "Question from Atlas",
+      "file": "main-0.png",
+      "sha256": "adfd117d657fb443bd9b7816099d254cfa3b595a283f3fb1d789d76bef31e9a5",
+      "width": 518,
+      "height": 77,
+      "x": 461,
+      "y": 177
+    },
+    {
+      "name": "Your answer",
+      "file": "main-1.png",
+      "sha256": "c474dd2233fbf64e5ae6d53f6eee8078be24cee17d21ec8e7ca6a41d4cf6823c",
+      "width": 518,
+      "height": 169,
+      "x": 461,
+      "y": 261
+    },
+    {
+      "name": "Answer textarea",
+      "file": "shared-0.png",
+      "sha256": "fbb7e9bcdb1d61b3f8fe09f0a658f1bf2c1c407e39e8c5e37e83228e395ef475",
+      "width": 518,
+      "height": 113,
+      "x": 461,
+      "y": 290
+    },
+    {
+      "name": "Action button",
+      "file": "shared-1.png",
+      "sha256": "843b0f5188940cb1dcedb6c9c7c0e5baf12a5656af56348389c0fd0422ed03fa",
+      "width": 93,
+      "height": 52,
+      "x": 752,
+      "y": 438
+    },
+    {
+      "name": "HubOtherAnswerDialog button",
+      "file": "shared-2.png",
+      "sha256": "29ed1784482ffd40f41082e7ad316c048e9ed60f773d1c9cc0131cb327313237",
+      "width": 52,
+      "height": 52,
+      "x": 937,
+      "y": 117
+    }
+  ]
+}
