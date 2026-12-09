@@ -43,9 +43,7 @@ function hasBasePriorityColumn(db: Database): boolean {
 }
 
 function hasNullBasePriority(db: Database): boolean {
-	return (
-		db.query('SELECT 1 FROM slot_requests WHERE base_priority IS NULL LIMIT 1').get() !== null
-	);
+	return db.query('SELECT 1 FROM slot_requests WHERE base_priority IS NULL LIMIT 1').get() !== null;
 }
 
 /** Add and backfill base_priority on pre-migration queue databases. */

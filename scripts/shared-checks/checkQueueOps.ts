@@ -41,12 +41,7 @@ export function insertRequest(db: Database, request: CheckRequest, superseded?: 
 	const rank = checkPriorityRank[request.priority];
 	db.query(
 		'INSERT INTO slot_requests (id, priority, base_priority, request) VALUES (?, ?, ?, ?)'
-	).run(
-		request.id,
-		rank,
-		rank,
-		JSON.stringify(request)
-	);
+	).run(request.id, rank, rank, JSON.stringify(request));
 	rebalanceCheckPriorities(db);
 	return request.id;
 }
