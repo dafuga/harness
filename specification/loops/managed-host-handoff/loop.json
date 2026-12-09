@@ -2,7 +2,7 @@
 	"name": "managed-host-handoff",
 	"goal": "A managed-launch host without a watchdog block settles a written context handoff: closes the idle pane and relaunches the item",
 	"createdAt": "2026-12-09T16:57:07.670Z",
-	"updatedAt": "2026-12-09T16:59:29.371Z",
+	"updatedAt": "2026-12-09T17:04:43.510Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,17 +34,23 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T17:01:24.008Z",
+			"evidence": "8de463d5fa: trackerHostWatchdogConfig gives managed-launch hosts {tmux: launch.managed.tmux} (+transcriptRoots) unless an explicit pane watchdog exists; host watchdog and launch recovery both read it."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T17:01:56.355Z",
+			"evidence": "8de463d5fa: the same unchanged command passed 3/3 (loop record green)."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T17:04:43.510Z",
+			"evidence": "siblings-ef6577f7-b811-4554-9ff4-023b363da850.json"
 		},
 		{
 			"id": "verify",
