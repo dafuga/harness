@@ -122,3 +122,50 @@ it('refuses an AI success row whose outside action has no scripted $actions repl
 	const judged = await judgeFactoryStep(part, code, { samples: sample(COMMIT_REPLY) });
 	expect(rows.map((row) => byId(judged, row.id).passed)).toEqual(rows.map(() => true));
 });
+
+it('refuses outside-action requests and scripted replies the live adapters would not accept', async () => {
+	const pin = readDoorLockPlan(
+		await approvedPlanRepo(repos.make('factory-build-shapes-'))
+	).parts.find((candidate) => candidate.stepId === 'verify-pin')!;
+	const part = gitCommitPart(pin, ['permission:fs:write-sheet']);
+	const code = (request: string) => `export async function executeVerifyPin(input, deps) {
+	for (const name of ${JSON.stringify(pin.contract.inputs)}) if (input[name] === undefined) throw Object.assign(new Error('missing'), { code: 'E_COMMIT_FAILED' });
+	try { await deps.fs('write-sheet', ${request}); await deps.git('commit', { paths: ['sheet.png'] }); }
+	catch (error) { throw Object.assign(new Error('commit failed'), { code: error.code }); }
+	return ${outputs(pin)};
+}`;
+	const base = Object.fromEntries(pin.contract.inputs.map((name) => [name, `${name}-v`]));
+	const written = { 'fs:write-sheet': { reply: { ok: true, path: 'sheet.png' } } };
+	const succeeding = successRows(part);
+	const judge = (request: string, actions: object) =>
+		judgeFactoryStep(part, code(request), {
+			samples: {
+				...Object.fromEntries(succeeding.map((id) => [id, { ...base, $actions: actions }])),
+				'verify-pin:commit-fails': {
+					...base,
+					$actions: { ...written, 'git:commit': { error: 'E_COMMIT_FAILED' } }
+				}
+			}
+		});
+	const reasons = async (request: string, actions: object) =>
+		(await judge(request, actions)).verdicts
+			.filter((v) => succeeding.includes(v.rowId))
+			.map((v) => [v.passed, v.reason]);
+	const good = "{ path: 'sheet.png', content: 'iVBORw0', encoding: 'base64' }";
+	const bad = "{ path: 'sheet.png', data: 'iVBORw0', encoding: 'base64' }";
+	const badRequest = await reasons(bad, { ...written, ...COMMIT_REPLY });
+	expect(badRequest).toContainEqual([
+		false,
+		'Called fs:write-sheet without content; the live adapter takes { path, content, encoding? }.'
+	]);
+	const sha = { 'git:commit': { reply: { sha: '3f2a9c1e7b' } } };
+	expect(await reasons(good, { ...written, ...sha })).toContainEqual([
+		false,
+		'Scripted git:commit reply has sha, which the live adapter never returns; it returns { commit }.'
+	]);
+	const judged = await judge(good, { ...written, ...COMMIT_REPLY });
+	expect(judged.verdicts.every((v) => v.passed)).toBe(true);
+	const prompt = buildFactoryTaskPrompt(part);
+	expect(prompt).toContain('fs:write-sheet takes { path, content, encoding? } and returns { ok, path }');
+	expect(prompt).toContain('git:commit takes { paths, message? } and returns { commit }');
+});
