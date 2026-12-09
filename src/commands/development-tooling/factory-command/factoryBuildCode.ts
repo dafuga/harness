@@ -36,6 +36,26 @@ export function directProviderCall(code: string): string | undefined {
 	return hit ? `direct-provider-call: ${hit}; use deps.model (structuredDesignCall)` : undefined;
 }
 
+const HOST_PATTERNS = [
+	/\bnode:[a-z_/]+/,
+	/\bchild_process\b/,
+	/\bgetBuiltinModule\b/,
+	/\brequire\s*\(/,
+	/\bimport\s*\(/,
+	/^\s*import\s[^\n]*/m,
+	/\bprocess\s*[.[]/,
+	/\bglobalThis\b/,
+	/\b(?:Bun|Deno)\s*\./,
+	/\beval\s*\(/,
+	/\bFunction\s*\(/
+];
+
+/** Static check: built parts reach git, files, tracker and renders only through deps, never the host. */
+export function hostAccess(code: string): string | undefined {
+	const hit = HOST_PATTERNS.map((pattern) => code.match(pattern)?.[0]).find(Boolean);
+	return hit ? `host-access: ${hit.trim()}; use the outside actions on deps` : undefined;
+}
+
 /** Refuse a missing input with the part's first declared error. */
 function inputCheck(part: FactoryPlannedPart): string[] {
 	const code = JSON.stringify(part.contract.errors[0] ?? 'BAD_INPUT');
