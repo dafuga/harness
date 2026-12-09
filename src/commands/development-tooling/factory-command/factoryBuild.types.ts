@@ -25,6 +25,17 @@ export interface FactoryJudgeRowVerdict {
 	lane: FactoryJudgeLane;
 	passed: boolean;
 	reason: string;
+	/** Input values the row was run with: the build model's written sample, or name placeholders. */
+	sample?: Record<string, unknown>;
+}
+
+/** Input values per judge row id, written by the build model beside the code. */
+export type FactoryRowSamples = Record<string, Record<string, unknown>>;
+
+/** What the build model replies for one part: the code and its per-row sample inputs. */
+export interface FactoryStepReply {
+	code: string;
+	samples?: FactoryRowSamples;
 }
 
 export interface FactoryWorkloadEvidence {
@@ -41,6 +52,8 @@ export interface FactoryStepJudgement {
 export interface FactoryJudgeOptions {
 	/** Text the scripted fake model puts in its reply; the judge never compares it. */
 	wording?: string;
+	/** Sample input values per row id; a row without one gets name placeholders. */
+	samples?: FactoryRowSamples;
 }
 
 export interface FactoryFailureSort {
@@ -80,6 +93,8 @@ export interface FactoryBuiltStepResult {
 	workload: FactoryWorkloadEvidence;
 	modulePath: string;
 	judgeRowsPath: string;
+	/** samples.json: the input values the build model wrote per row, kept for review. */
+	samplesPath: string;
 	publishedToRegistry: boolean;
 	failureSort?: FactoryFailureSort;
 	issue?: FactoryBuildIssue;
