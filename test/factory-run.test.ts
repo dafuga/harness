@@ -120,7 +120,7 @@ it('mock run refuses an outside request the live adapter would not take', async 
 	expect(outsideAdapter).not.toHaveBeenCalled();
 });
 
-it('run supplies the shared factory-spec-schema step input from the factory spec', async () => {
+it('run supplies the shared factory-spec-schema and the factory budget as step inputs', async () => {
 	const { run } = relay('schema', { mock: true });
 	const receipt = await run();
 	expect(receipt).toMatchObject({ status: 'passed' });
