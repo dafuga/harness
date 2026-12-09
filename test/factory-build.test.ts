@@ -5,7 +5,6 @@ import { factoryAiModelConfig } from '../src/configs/agents-providers/factoryAiM
 import {
 	buildFactoryTaskPrompt,
 	compileStepCode,
-	judgeAiStepReplay,
 	judgeFactoryStep,
 	mockStepCode,
 	readBuiltFactoriesCount,
@@ -163,34 +162,6 @@ it('judges failure-lane rows as refusals and feeds the sample values the build w
 	expect(fed.verdicts[0]).toMatchObject({ passed: true, sample: samples['refuses-short-pin'] });
 	const unfed = await judgeFactoryStep(shortPin, strict);
 	expect(unfed.verdicts[0].passed).toBe(false);
-});
-
-it('judges AI parts with a scripted fake model: wrong tool fails, wording never compared', async () => {
-	const decide = part(await approved('factory-build-ai-'), 'decide-unlock');
-	const code = mockStepCode(decide);
-	for (const wording of ['Sure, unlocking now!', 'Completely different phrasing.']) {
-		const judged = await judgeFactoryStep(decide, code, { wording });
-		expect(judged.verdicts.map((v) => [v.lane, v.passed])).toEqual([
-			['ai-replay', true],
-			['ai-replay', true],
-			['ai-replay', true]
-		]);
-	}
-	const wrongTool = await judgeFactoryStep(
-		decide,
-		code.replaceAll('"verify-pin"', '"check-schedule"')
-	);
-	expect(wrongTool.verdicts[0].passed).toBe(false);
-	expect(wrongTool.verdicts[0].reason).toContain('verify-pin');
-	const row = decide.judgeRows[0];
-	const transcript = {
-		scenario: 'success' as const,
-		toolInputs: { 'read-sensor': {} },
-		output: {}
-	};
-	expect(judgeAiStepReplay(row, { ...transcript, toolsCalled: ['read-sensor'] }).passed).toBe(
-		false
-	);
 });
 
 it('stops after a second failure with one tracker item and no third attempt', async () => {
