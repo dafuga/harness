@@ -180,6 +180,11 @@ it('judges failure-lane rows as refusals and feeds the sample values the build w
 	expect(fed.verdicts[0]).toMatchObject({ passed: true, sample: samples['refuses-short-pin'] });
 	const unfed = await judgeFactoryStep(shortPin, strict);
 	expect(unfed.verdicts[0].passed).toBe(false);
+	const callRefusal = { ...pin, judgeRows: [{ ...refused, lane: 'call' as const }] };
+	const [declared] = (await judgeFactoryStep(callRefusal, strict, { samples })).verdicts;
+	expect(`${declared.passed} ${declared.reason}`).toBe(
+		`true Refused the row inputs with ${pin.contract.errors[0]}.`
+	);
 });
 
 it('stops after a second failure with one tracker item and no third attempt', async () => {
