@@ -11,7 +11,7 @@ import type {
 import type { FactoryReplayInput } from './factoryBuildDeps.types';
 import { directProviderCall, hostAccess, loadStepExport } from './factoryBuildCode';
 import { copiedDocShape } from './factoryBuildDocShapes';
-import { replayDeps, scriptedFactoryDeps } from './factoryBuildDeps';
+import { replayDeps, scriptedFactoryDeps, unscriptedActionReason } from './factoryBuildDeps';
 import { isRecord, keptSample, rowInput, splitScripts } from './factoryBuildRowSamples';
 import {
 	factoryStepExportName,
@@ -84,13 +84,13 @@ async function judgeCodeRow(
 	const { input, script, actions } = splitScripts(rowInput(row, names, samples));
 	const kept = keptSample(input, script, actions);
 	const families = outsideActionFamilies(part);
-	const deps =
+	const scripted =
 		isAiPart(part) || families.length > 0
 			? scriptedFactoryDeps({ fields: part.contract.outputs, families, model: script, actions })
-					.deps
 			: undefined;
-	const outcome = await settle(() => fn(input, deps));
-	return withSample(codeRowVerdict(part, row, outcome, failure), kept);
+	const outcome = await settle(() => fn(input, scripted?.deps));
+	const missing = scripted && unscriptedActionReason(scripted.record, actions);
+	return withSample(codeRowVerdict(part, row, outcome, { failure, missing }), kept);
 }
 
 /** A refused-action or transition row passes with a declared refusal (a stop), on any lane. */
@@ -98,8 +98,10 @@ function codeRowVerdict(
 	part: FactoryPlannedPart,
 	row: FactoryJudgeRow,
 	outcome: Outcome,
-	failure: boolean
+	{ failure, missing }: { failure: boolean; missing?: string }
 ) {
+	const finishes = !failure && !STOP_SCENARIOS.has(row.scenario);
+	if (finishes && missing) return verdict(row, false, missing);
 	if (failure || (outcome.error && STOP_SCENARIOS.has(row.scenario)))
 		return failureVerdict(part, row, outcome);
 	if (outcome.error) return verdict(row, false, `Threw: ${outcome.error.message}`);
@@ -145,7 +147,10 @@ async function replayAiRow(
 ) {
 	const { scenario, deps, record } = replayDeps(part, row, replay);
 	const outcome = await settle(() => fn(replay.input, deps));
-	const result = replayVerdict(row, replay, { scenario, record, outcome });
+	const missing = scenario === 'success' && unscriptedActionReason(record, replay.actions);
+	const result = missing
+		? verdict(row, false, missing)
+		: replayVerdict(row, replay, { scenario, record, outcome });
 	return { verdict: result, reply: record.modelReplies.at(-1) };
 }
 
