@@ -1,0 +1,39 @@
+{
+	"schemaVersion": 1,
+	"id": "script.tracker-relay",
+	"kind": "script",
+	"title": "tracker-relay",
+	"responsibility": "Owns the tracker-relay build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/tracker-relay.sh"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/tracker-relay.sh",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/tracker-relay.sh"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

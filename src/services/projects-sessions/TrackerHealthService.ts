@@ -1,4 +1,5 @@
 // @harness-uid u_vv3mkblggu
+import { dirname } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { loadTrackerNodeConfig } from './tracker-node-service/trackerNodeConfig';
 import type { TrackerNodeConfig } from './tracker-node-service/trackerNodeConfig.types';
@@ -7,6 +8,7 @@ import { alertTrackerHealth } from './tracker-health-service/alertTrackerHealth'
 import { localTrackerHealthHost } from './tracker-health-service/localTrackerHealthHost';
 import { trackerHealthApiCheck } from './tracker-health-service/trackerHealthApi';
 import { trackerHealthHostChecks } from './tracker-health-service/trackerHealthHostChecks';
+import { trackerHealthRelayChecks } from './tracker-health-service/trackerHealthRelayChecks';
 import { trackerHealthStatusChecks } from './tracker-health-service/trackerHealthStatusChecks';
 import {
 	readTrackerHealthState,
@@ -43,7 +45,8 @@ export class TrackerHealthService {
 			...(api.status
 				? await trackerHealthStatusChecks(this.config, api.status, { now, state })
 				: []),
-			...trackerHealthHostChecks(host, { configPath: this.configPath, config: this.config }, api)
+			...trackerHealthHostChecks(host, { configPath: this.configPath, config: this.config }, api),
+			...trackerHealthRelayChecks(dirname(this.config.database), now)
 		];
 		const report: TrackerHealthReport = {
 			at: new Date(now).toISOString(),
