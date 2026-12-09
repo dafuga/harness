@@ -50,6 +50,7 @@ it('mock run chains outputs from samples, makes zero paid calls and writes the r
 		['explode', 'skipped', []],
 		['stamp', 'skipped', []],
 		['scribble', 'skipped', []],
+		['check', 'skipped', []],
 		['sneak', 'skipped', []]
 	]);
 	expect(receipt.paidCalls).toBe(0);
@@ -117,6 +118,13 @@ it('mock run refuses an outside request the live adapter would not take', async 
 	expect(receipt.steps[1].errorCode).toBe('E_BAD_ACTION_REQUEST');
 	expect(receipt.steps[1].error).toContain('fs:write-sheet without content');
 	expect(outsideAdapter).not.toHaveBeenCalled();
+});
+
+it('run supplies the shared factory-spec-schema step input from the factory spec', async () => {
+	const { run } = relay('schema', { mock: true });
+	const receipt = await run();
+	expect(receipt).toMatchObject({ status: 'passed' });
+	expect(receipt.steps[1]).toMatchObject({ stepId: 'check', status: 'passed', outputs: ['checked'] });
 });
 
 it('a failing step with failurePolicy stop stops the run and the receipt names it', async () => {
