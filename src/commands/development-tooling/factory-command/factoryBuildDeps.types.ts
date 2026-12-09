@@ -9,3 +9,11 @@ export interface FactoryScriptedDepsOptions {
 	/** Scripted replies or errors keyed `family:action`. */
 	actions?: Record<string, FactoryModelScript>;
 }
+
+/** One AI-replay row's inputs with the sample's `$model` and `$actions` scripts split off. */
+export interface FactoryReplayInput {
+	input: Record<string, unknown>;
+	wording: string;
+	model?: FactoryModelScript;
+	actions?: Record<string, FactoryModelScript>;
+}
