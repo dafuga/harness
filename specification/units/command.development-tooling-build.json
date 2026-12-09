@@ -217,6 +217,7 @@
 			"FactoryScriptedDepsOptions",
 			"FactoryReplayInput",
 			"sharedDocShapeLines",
+			"copiedDocShape",
 			"createFakeIssueOpener",
 			"createTrackerIssueOpener",
 			"computeJudgeHash",
@@ -1186,6 +1187,11 @@
 			{
 				"name": "sharedDocShapeLines.names",
 				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "copiedDocShape.reply",
+				"type": "unknown",
 				"required": true
 			},
 			{
@@ -3795,6 +3801,24 @@
 					{
 						"name": "sharedDocShapeLines",
 						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "copiedDocShape",
+				"inputs": [
+					{
+						"name": "copiedDocShape.reply",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "copiedDocShape",
+						"type": "string | undefined"
 					}
 				],
 				"errors": [],

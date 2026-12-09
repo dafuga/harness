@@ -1,0 +1,67 @@
+{
+	"name": "factory-build-shape-copies",
+	"goal": "factory.json example shows an ai step's ai.model; samples that copy the example are refused",
+	"createdAt": "2026-12-09T10:06:58.789Z",
+	"updatedAt": "2026-12-09T10:17:45.926Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-09T10:15:13.212Z",
+			"evidence": "Goal: factory.json example shows ai.model; build refuses $model samples copying the example."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-09T10:15:48.874Z",
+			"evidence": "Gap: shape test only checked states; ai-replay judge never compared samples to the prompt example (live11 draw-factory copied NoteTaker)."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-09T10:16:26.111Z",
+			"evidence": "Red at 55818d809c: copy sample row passed; prompt lacked kind ai with ai.model."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-09T10:17:07.251Z",
+			"evidence": "Fix d7c1dafddb: example adds ai step with ai.model and no-copy line; judgeAiRow refuses samples copying it."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-09T10:17:45.926Z",
+			"evidence": "Green at d7c1dafddb, same unchanged command and tests: 30/30 factory build/run tests passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
