@@ -65,7 +65,7 @@ it('gives a tool-less AI part the shared model call and refuses code that skips 
 	expect(skips.verdicts[0].reason).toContain('deps.model');
 	const raw = [
 		`${fn} {`,
-		"\tconst key = process.env.ANTHROPIC_API_KEY;",
+		'\tconst key = process.env.ANTHROPIC_API_KEY;',
 		"\tawait fetch('https://api.anthropic.com/v1/messages', { headers: { 'x-api-key': String(key) } });",
 		`\treturn ${outputs(part)};`,
 		'}',
