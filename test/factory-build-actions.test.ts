@@ -13,6 +13,21 @@ import {
 
 const repos = factoryRepos();
 afterEach(() => repos.cleanup());
+const COMMIT_REPLY = { 'git:commit': { reply: { commit: '3f2a9c1e7b' } } };
+const UNSCRIPTED_GIT =
+	'Called git:commit with no scripted $actions reply in the row sample; script a realistic one.';
+/** Rows the judge expects to finish: not failure-lane and not a declared stop. */
+const successRows = (part: FactoryPlannedPart) =>
+	part.judgeRows
+		.filter((row) => row.lane !== 'failure' && row.scenario !== 'failure')
+		.filter((row) => row.scenario !== 'refused-action' && row.scenario !== 'transition')
+		.map((row) => row.id);
+const expectOutsidePrompt = (prompt: string) => {
+	expect(prompt).toContain("deps.git('commit'");
+	expect(prompt).toContain('node:child_process');
+	expect(prompt).toContain('$actions');
+	expect(prompt).toContain('Every success row whose code calls an outside action');
+};
 const outputs = (part: FactoryPlannedPart) =>
 	`{ ${part.contract.outputs.map((f) => `${JSON.stringify(f)}: 'x'`).join(', ')} }`;
 
@@ -43,12 +58,19 @@ it('gives parts with outside actions recording deps and refuses code that reache
 	return ${outputs(pin)};
 }`;
 	const base = Object.fromEntries(pin.contract.inputs.map((name) => [name, `${name}-v`]));
+	const commitFails = { ...base, $actions: { 'git:commit': { error: 'E_COMMIT_FAILED' } } };
+	const unscripted = await judgeFactoryStep(gitPart, code, {
+		samples: { 'verify-pin:commit-fails': commitFails }
+	});
+	const succeeding = successRows(gitPart);
+	expect(succeeding.length).toBeGreaterThan(0);
+	for (const v of unscripted.verdicts.filter((v) => succeeding.includes(v.rowId))) {
+		expect([v.passed, v.reason]).toEqual([false, UNSCRIPTED_GIT]);
+	}
 	const judged = await judgeFactoryStep(gitPart, code, {
 		samples: {
-			'verify-pin:commit-fails': {
-				...base,
-				$actions: { 'git:commit': { error: 'E_COMMIT_FAILED' } }
-			}
+			...Object.fromEntries(succeeding.map((id) => [id, { ...base, $actions: COMMIT_REPLY }])),
+			'verify-pin:commit-fails': commitFails
 		}
 	});
 	expect(judged.verdicts.map((v) => [v.rowId, v.passed, v.reason])).toContainEqual([
@@ -57,8 +79,44 @@ it('gives parts with outside actions recording deps and refuses code that reache
 		'Refused the row inputs with E_COMMIT_FAILED.'
 	]);
 	expect(judged.verdicts.every((v) => v.passed)).toBe(true);
-	const prompt = buildFactoryTaskPrompt(gitPart);
-	expect(prompt).toContain("deps.git('commit'");
-	expect(prompt).toContain('node:child_process');
-	expect(prompt).toContain('$actions');
+	const kept = judged.verdicts.find((v) => v.rowId === succeeding[0])?.sample;
+	expect(kept).toMatchObject({ $actions: COMMIT_REPLY });
+	expectOutsidePrompt(buildFactoryTaskPrompt(gitPart));
+});
+
+it('refuses an AI success row whose outside action has no scripted $actions reply', async () => {
+	const decide = readDoorLockPlan(
+		await approvedPlanRepo(repos.make('factory-build-ai-actions-'))
+	).parts.find((candidate) => candidate.stepId === 'decide-unlock')!;
+	const part = gitCommitPart({
+		...decide,
+		judgeRows: decide.judgeRows.filter((row) => row.lane === 'ai-replay')
+	});
+	const code = `export async function executeDecideUnlock(input, deps) {
+	const reply = await deps.model({ prompt: 'p', facts: input });
+	const done = await deps.git('commit', { paths: ['factory.json'] });
+	if (typeof done.commit !== 'string') throw Object.assign(new Error('no commit'), { code: 'E_COMMIT_FAILED' });
+	return reply;
+}`;
+	const base = Object.fromEntries(part.contract.inputs.map((name) => [name, `${name}-v`]));
+	const reply = Object.fromEntries(part.contract.outputs.map((field) => [field, { ok: true }]));
+	const rows = part.judgeRows.filter(
+		(row) => row.lane === 'ai-replay' && row.scenario === 'success'
+	);
+	expect(rows.length).toBeGreaterThan(0);
+	const sample = (actions?: object) =>
+		Object.fromEntries(
+			rows.map((row) => [
+				row.id,
+				{ ...base, $model: { reply }, ...(actions ? { $actions: actions } : {}) }
+			])
+		);
+	const unscripted = await judgeFactoryStep(part, code, { samples: sample() });
+	const byId = (j: typeof unscripted, id: string) => j.verdicts.find((v) => v.rowId === id)!;
+	expect([byId(unscripted, rows[0].id).passed, byId(unscripted, rows[0].id).reason]).toEqual([
+		false,
+		UNSCRIPTED_GIT
+	]);
+	const judged = await judgeFactoryStep(part, code, { samples: sample(COMMIT_REPLY) });
+	expect(rows.map((row) => byId(judged, row.id).passed)).toEqual(rows.map(() => true));
 });
