@@ -1,0 +1,106 @@
+{
+	"fix-factory:ai-success": {
+		"factory.json": {
+			"version": 1,
+			"name": "demo-factory",
+			"units": []
+		},
+		"self-check-problems": [
+			"factory.json: missing required field 'units'"
+		]
+	},
+	"fix-factory:ai-refused": {
+		"factory.json": {
+			"version": 1,
+			"name": "demo-factory"
+		},
+		"self-check-problems": [
+			"factory.json: missing required field 'units'"
+		]
+	},
+	"fix-factory:ai-failure": {
+		"factory.json": {
+			"version": 1,
+			"name": "demo-factory"
+		},
+		"self-check-problems": [
+			"factory.json: missing required field 'units'"
+		]
+	},
+	"fix-factory:skip-when-clean": {
+		"factory.json": {
+			"version": 1,
+			"name": "demo-factory",
+			"units": [
+				{
+					"id": "unit-a"
+				}
+			]
+		},
+		"self-check-problems": []
+	},
+	"fix-factory:fixed-in-one-round": {
+		"factory.json": {
+			"version": 1,
+			"name": "demo-factory"
+		},
+		"self-check-problems": [
+			"factory.json: missing required field 'units'"
+		]
+	},
+	"fix-factory:fixed-in-second-round": {
+		"factory.json": {
+			"version": 1,
+			"name": "demo-factory"
+		},
+		"self-check-problems": [
+			"factory.json: missing required field 'units'",
+			"factory.json: 'name' must be kebab-case"
+		]
+	},
+	"fix-factory:rounds-exhausted": {
+		"factory.json": {
+			"version": 1
+		},
+		"self-check-problems": [
+			"factory.json: missing required field 'name'",
+			"factory.json: missing required field 'units'"
+		]
+	},
+	"fix-factory:invalid-model-output": {
+		"factory.json": {
+			"version": 1,
+			"name": "demo-factory"
+		},
+		"self-check-problems": [
+			"factory.json: missing required field 'units'"
+		]
+	},
+	"fix-factory:budget-cap": {
+		"factory.json": {
+			"version": 1,
+			"name": "demo-factory"
+		},
+		"self-check-problems": [
+			"factory.json: missing required field 'units'"
+		]
+	},
+	"fix-factory:mock-refuses-paid-call": {
+		"factory.json": {
+			"version": 1,
+			"name": "demo-factory"
+		},
+		"self-check-problems": [
+			"factory.json: missing required field 'units'"
+		]
+	},
+	"fix-factory:call-contract": {
+		"factory.json": {
+			"version": 1,
+			"name": "demo-factory"
+		},
+		"self-check-problems": [
+			"factory.json: missing required field 'units'"
+		]
+	}
+}

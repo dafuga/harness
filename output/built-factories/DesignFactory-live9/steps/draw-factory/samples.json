@@ -1,0 +1,111 @@
+{
+	"draw-factory:ai-success": {
+		"checked-brief": {
+			"title": "Bakery ordering app",
+			"goals": [
+				"Let customers order bread online",
+				"Let staff see daily orders"
+			],
+			"constraints": [
+				"mobile first"
+			]
+		},
+		"factory-spec-schema": {
+			"version": 1,
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"units"
+			]
+		}
+	},
+	"draw-factory:ai-refused": {
+		"checked-brief": {
+			"title": "Bakery ordering app",
+			"goals": [
+				"Let customers order bread online"
+			],
+			"constraints": [
+				"no tools allowed"
+			]
+		},
+		"factory-spec-schema": {
+			"version": 1,
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"units"
+			]
+		}
+	},
+	"draw-factory:ai-failure": {
+		"checked-brief": {
+			"title": "Bakery ordering app",
+			"goals": [
+				"Let customers order bread online"
+			]
+		},
+		"factory-spec-schema": {
+			"version": 1,
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"units"
+			]
+		}
+	},
+	"draw-factory:bad-shape": {
+		"checked-brief": {
+			"title": "Bakery ordering app",
+			"goals": [
+				"Let customers order bread online"
+			]
+		},
+		"factory-spec-schema": {
+			"version": 1,
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"units"
+			]
+		}
+	},
+	"draw-factory:mock-refuses-paid": {
+		"checked-brief": {
+			"title": "Bakery ordering app",
+			"goals": [
+				"Let customers order bread online"
+			]
+		},
+		"factory-spec-schema": {
+			"version": 1,
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"units"
+			]
+		}
+	},
+	"draw-factory:budget-cap": {
+		"checked-brief": {
+			"title": "Bakery ordering app",
+			"goals": [
+				"Let customers order bread online"
+			]
+		},
+		"factory-spec-schema": {
+			"version": 1,
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"units"
+			]
+		}
+	}
+}

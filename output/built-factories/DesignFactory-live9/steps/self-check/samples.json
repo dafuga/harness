@@ -1,0 +1,88 @@
+{
+	"self-check:call": {
+		"factory.json": "{\"name\":\"designfactory\",\"initialState\":\"draft\",\"states\":[{\"id\":\"draft\",\"next\":[\"review\"]},{\"id\":\"review\",\"next\":[\"done\"]},{\"id\":\"done\"}],\"outsideActions\":[{\"id\":\"publish\"}],\"permissions\":[{\"action\":\"publish\",\"allow\":\"release-manager\"}],\"failures\":[{\"action\":\"publish\",\"policy\":\"stop\"}]}",
+		"factory-spec-schema": {
+			"type": "object",
+			"required": [
+				"name",
+				"states"
+			],
+			"properties": {
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"initialState": {
+					"type": "string"
+				},
+				"states": {
+					"type": "array",
+					"minItems": 1
+				},
+				"outsideActions": {
+					"type": "array"
+				},
+				"permissions": {
+					"type": "array"
+				},
+				"failures": {
+					"type": "array"
+				}
+			}
+		}
+	},
+	"self-check:problems-listed": {
+		"factory.json": "{\"initialState\":\"draft\",\"states\":[{\"id\":\"draft\",\"next\":[\"review\"]},{\"id\":\"review\"},{\"id\":\"orphan\"}],\"outsideActions\":[{\"id\":\"publish\"}]}",
+		"factory-spec-schema": {
+			"type": "object",
+			"required": [
+				"name",
+				"states"
+			],
+			"properties": {
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"initialState": {
+					"type": "string"
+				},
+				"states": {
+					"type": "array",
+					"minItems": 1
+				},
+				"outsideActions": {
+					"type": "array"
+				},
+				"permissions": {
+					"type": "array"
+				},
+				"failures": {
+					"type": "array"
+				}
+			}
+		}
+	},
+	"self-check:failure-factory-json": {
+		"factory.json": "{not valid json,,",
+		"factory-spec-schema": {
+			"type": "object",
+			"required": [
+				"name",
+				"states"
+			],
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"states": {
+					"type": "array"
+				}
+			}
+		}
+	},
+	"self-check:failure-schema": {
+		"factory.json": "{\"name\":\"designfactory\",\"initialState\":\"draft\",\"states\":[{\"id\":\"draft\"}]}",
+		"factory-spec-schema": "this is not a schema"
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"commit-design:call": {
+		"factory.json": "factory.json",
+		"sheet.png": "sheet.png"
+	},
+	"commit-design:refused-unrelated-staged": {
+		"factory.json": "factory.json",
+		"sheet.png": "sheet.png"
+	},
+	"commit-design:failure-commit-failed": {
+		"factory.json": "factory.json",
+		"sheet.png": "sheet.png"
+	},
+	"commit-design:transition-after-draw-sheet": {
+		"factory.json": "factory.json",
+		"sheet.png": "sheet.png"
+	}
+}

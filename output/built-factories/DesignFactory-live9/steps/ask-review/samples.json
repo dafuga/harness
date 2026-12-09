@@ -1,0 +1,23 @@
+{
+	"ask-review:call": {
+		"commit": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f80912",
+		"trackerItem": "TRK-101"
+	},
+	"ask-review:mock-fake-tracker": {
+		"commit": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f80912",
+		"trackerItem": "TRK-101",
+		"mock": true
+	},
+	"ask-review:refused-paid-call": {
+		"commit": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f80912",
+		"trackerItem": "TRK-101",
+		"mock": true
+	},
+	"ask-review:missing-tracker-item": {
+		"commit": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f80912"
+	},
+	"ask-review:failure": {
+		"commit": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f80912",
+		"trackerItem": "TRK-101"
+	}
+}

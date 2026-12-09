@@ -1,0 +1,41 @@
+{
+	"draw-sheet:call": {
+		"factory.json": {
+			"title": "Release line: spec to ship",
+			"steps": [
+				{
+					"id": "spec",
+					"kind": "llm",
+					"model": "claude-sonnet-5-5"
+				},
+				{
+					"id": "build",
+					"kind": "agent",
+					"model": "claude-opus-4"
+				},
+				{
+					"id": "review",
+					"kind": "llm",
+					"model": "claude-haiku-4"
+				}
+			]
+		}
+	},
+	"draw-sheet:failure": {
+		"factory.json": {
+			"title": "Release line: spec to ship",
+			"steps": [
+				{
+					"id": "spec",
+					"kind": "llm",
+					"model": "claude-sonnet-5-5"
+				},
+				{
+					"id": "build",
+					"kind": "agent",
+					"model": "claude-opus-4"
+				}
+			]
+		}
+	}
+}

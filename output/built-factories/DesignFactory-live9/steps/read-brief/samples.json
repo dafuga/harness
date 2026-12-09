@@ -1,0 +1,50 @@
+{
+	"read-brief:call": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput: PDF invoices from a shared folder.\nOutput: one ledger row per invoice line.\nMust flag totals that do not add up.\nMust keep an audit trail of every change.\nDone when 20 sample invoices pass.",
+		"trackerItem": "TRK-101",
+		"budget": 20,
+		"mock": true
+	},
+	"read-brief:tools-inputs-shape": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput: PDF invoices from a shared folder.\nOutput: one ledger row per invoice line.\nMust flag totals that do not add up.\nMust keep an audit trail of every change.\nDone when 20 sample invoices pass.",
+		"trackerItem": "TRK-101",
+		"budget": 20,
+		"mock": true
+	},
+	"read-brief:refused-no-tracker-item": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput: PDF invoices from a shared folder.\nOutput: one ledger row per invoice line.\nMust flag totals that do not add up.\nMust keep an audit trail of every change.",
+		"budget": 20,
+		"mock": true
+	},
+	"read-brief:mock-refuses-paid-calls": {
+		"name": "report-factory",
+		"goal": "Build a factory that drafts weekly status reports.\nInput: tracker items closed this week.\nOutput: a one page markdown report.\nMust run locally in mock mode.\nMust not make any paid call in mock mode.",
+		"trackerItem": "TRK-102",
+		"budget": 10,
+		"mock": true
+	},
+	"read-brief:failure": {
+		"name": "invoice-factory",
+		"goal": "Build a factory.\nIt is too short.",
+		"trackerItem": "TRK-103",
+		"budget": 20,
+		"mock": true
+	},
+	"read-brief:invalid-name": {
+		"name": "Bad Name!",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput: PDF invoices from a shared folder.\nOutput: one ledger row per invoice line.\nMust flag totals that do not add up.\nMust keep an audit trail of every change.",
+		"trackerItem": "TRK-104",
+		"budget": 20,
+		"mock": true
+	},
+	"read-brief:budget-cap": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput: PDF invoices from a shared folder.\nOutput: one ledger row per invoice line.\nMust flag totals that do not add up.\nMust keep an audit trail of every change.",
+		"trackerItem": "TRK-105",
+		"budget": 1000000,
+		"mock": true
+	}
+}

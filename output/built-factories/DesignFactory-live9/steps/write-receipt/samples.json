@@ -1,0 +1,37 @@
+{
+	"write-receipt:call": {
+		"step-receipts": [
+			{
+				"step": "generate",
+				"cost_usd": 0.042,
+				"model_calls": 2,
+				"fix_rounds": 0
+			},
+			{
+				"step": "review",
+				"cost_usd": 0.018,
+				"model_calls": 1,
+				"fix_rounds": 1
+			},
+			{
+				"step": "fix",
+				"cost_usd": 0.03,
+				"model_calls": 2,
+				"fix_rounds": 2
+			}
+		]
+	},
+	"write-receipt:failure": {
+		"step-receipts": "{not valid json"
+	},
+	"write-receipt:stop-exit": {
+		"step-receipts": [
+			{
+				"step": "generate",
+				"cost_usd": 0.042,
+				"model_calls": 2,
+				"fix_rounds": 0
+			}
+		]
+	}
+}

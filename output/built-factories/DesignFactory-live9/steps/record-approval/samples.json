@@ -1,0 +1,32 @@
+{
+	"record-approval:call": {
+		"approve-commit": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+		"factory.json": "{\"name\":\"designfactory\",\"version\":1}"
+	},
+	"record-approval:commit-mismatch": {
+		"approve-commit": "deadbeef00000000000000000000000000000000",
+		"factory.json": "{\"name\":\"designfactory\",\"version\":2}"
+	},
+	"record-approval:stale": {
+		"approve-commit": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+		"factory.json": {
+			"content": "{\"name\":\"designfactory\",\"version\":3}",
+			"sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+		}
+	},
+	"record-approval:failure": {
+		"approve-commit": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+		"factory.json": {
+			"content": "{\"name\":\"designfactory\",\"version\":4}",
+			"sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+		}
+	},
+	"record-approval:transition": {
+		"approve-commit": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+		"factory.json": "{\"name\":\"designfactory\",\"version\":1}"
+	},
+	"record-approval:flow-replay": {
+		"approve-commit": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+		"factory.json": "{\"name\":\"designfactory\",\"version\":1}"
+	}
+}

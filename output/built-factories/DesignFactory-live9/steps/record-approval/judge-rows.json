@@ -1,0 +1,74 @@
+[
+	{
+		"id": "record-approval:call",
+		"lane": "call",
+		"description": "With approve-commit holding the current factory.json, record-approval writes approved.json containing the commit and the sha256 of factory.json.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"approve-commit",
+			"factory.json"
+		],
+		"expectedOutputFields": [
+			"approved.json"
+		]
+	},
+	{
+		"id": "record-approval:commit-mismatch",
+		"lane": "failure",
+		"description": "When approve-commit does not hold the current factory.json, record-approval refuses with E_APPROVE_COMMIT_MISMATCH and does not write approved.json.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"approve-commit",
+			"factory.json"
+		]
+	},
+	{
+		"id": "record-approval:stale",
+		"lane": "failure",
+		"description": "When the sha256 of factory.json no longer matches the sha256 recorded in approved.json, the approval is stale and is reported as E_APPROVAL_STALE.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"approve-commit",
+			"factory.json"
+		]
+	},
+	{
+		"id": "record-approval:failure",
+		"lane": "failure",
+		"description": "On error record-approval honors failurePolicy stop: the run halts and no partial approved.json is left behind.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"approve-commit",
+			"factory.json"
+		]
+	},
+	{
+		"id": "record-approval:transition",
+		"lane": "transition",
+		"description": "record-approval runs only after ask-review and only when --approve <commit> is given. A matching commit moves to approved. A mismatch or stale approval moves to a stopped state.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"approve-commit",
+			"factory.json"
+		]
+	},
+	{
+		"id": "record-approval:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay the declared DesignFactory flow through ask-review and record-approval with a matching approve-commit and factory.json, and check that approved.json is produced.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"approve-commit",
+			"factory.json"
+		],
+		"expectedOutputFields": [
+			"approved.json"
+		]
+	}
+]
