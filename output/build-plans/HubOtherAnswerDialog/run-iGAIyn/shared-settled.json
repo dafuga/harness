@@ -1,0 +1,34 @@
+{
+  "components": [
+    {
+      "name": "AnswerTextarea",
+      "description": "Multiline textarea for entering answer with label 'Your answer' and character limit counter '45 / 280'.",
+      "usedBy": [
+        "Answer input"
+      ],
+      "decision": "reuse",
+      "library": "AnswerTextarea"
+    },
+    {
+      "name": "ActionButton",
+      "description": "Primary action button labeled 'Send answer' to submit the response in the dialog.",
+      "usedBy": [
+        "HubOtherAnswerDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "TextButton",
+      "description": "Secondary text button labeled 'Cancel' to dismiss the dialog without submitting.",
+      "usedBy": [
+        "HubOtherAnswerDialog"
+      ],
+      "decision": "reuse",
+      "library": "TextButton"
+    }
+  ],
+  "notes": [
+    "SendAnswerButton: normalized label-named button to ActionButton"
+  ]
+}

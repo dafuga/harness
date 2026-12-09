@@ -1,0 +1,127 @@
+[
+  {
+    "name": "HubOtherAnswerDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Image shows the entire primary page with the Other answer dialog centered. It contains the dialog header, Question from Atlas Which environment should Cedar deploy to?, Your answer textarea with Staging, but only after the smoke tests pass. and 45 / 280 count, plus Cancel and Send answer buttons. Background shows Harness Hub sidebar and Atlas page which are part of the entire primary page view, no clipping of the dialog body.",
+    "model": "muse-spark-1.1",
+    "sha256": "3e0e6f1dc62c99b8f0f9ea0166f540842738cc817b439cd4a1da73bde8ee2132",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "ea77f4201e2e21d0d49d8ddbb8d9c83314f3d8d24bc8502d3752233239036ab1"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e88"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e88.",
+    "sha256": "3fd887562c01d9f8c480d0b1374903e1f4755d288c07e3cfb4fa9feeec032845"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e89"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e89.",
+    "sha256": "cf4b67a032dadb72ed37417d1ba67c7bc070e7aa43dbc4c0994fea20a5461549"
+  },
+  {
+    "name": "Phone tab bar",
+    "image": "layout-3.png",
+    "elementIds": [
+      "e33"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e33.",
+    "sha256": "606823b79b54a362ce3bea41cce67c86084313e58dc42f179d88c762d5ee5225"
+  },
+  {
+    "name": "Question context",
+    "image": "main-0.png",
+    "elementIds": [
+      "e94"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows both the Question from Atlas label and the question text completely, with no extra content.",
+    "model": "muse-spark-1.1",
+    "sha256": "adfd117d657fb443bd9b7816099d254cfa3b595a283f3fb1d789d76bef31e9a5",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "AnswerTextarea",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e97"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop includes label Your answer, textarea content, and 45/280 counter that the description names as part of the field.",
+    "model": "muse-spark-1.1",
+    "sha256": "c474dd2233fbf64e5ae6d53f6eee8078be24cee17d21ec8e7ca6a41d4cf6823c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "ActionButton",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e104"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Brown primary button labeled Send answer is fully visible and centered.",
+    "model": "muse-spark-1.1",
+    "sha256": "465f91678841b575c2fe28a088ce1e3d431d29d06124dd0e7429230993858007",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "HubOtherAnswerDialog button",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e91"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Cut by code from one design element to split HubOtherAnswerDialog; whole and not blank.",
+    "model": "code",
+    "sha256": "29ed1784482ffd40f41082e7ad316c048e9ed60f773d1c9cc0131cb327313237",
+    "priorFailures": [],
+    "retries": []
+  }
+]
