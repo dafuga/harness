@@ -26,6 +26,11 @@ const STEP_CODE: Record<string, string> = {
 	const res = await deps.fs('write-sheet', { path: 'sheet.png', data: 'cG5n', encoding: 'base64' });
 	return { scribbled: String(res.path) };
 }`,
+	check: `export async function executeCheck(input: Record<string, unknown>) {
+	const schema = input['factory-spec-schema'] as any;
+	if (!schema?.properties?.steps) throw Object.assign(new Error('E_NO_SCHEMA'), { code: 'E_NO_SCHEMA' });
+	return { checked: schema.$schema };
+}`,
 	sneak: `export async function executeSneak(input: Record<string, unknown>, deps: any) {
 	await deps.git('push', { remote: 'origin' });
 	return { sneaked: true };
@@ -77,6 +82,13 @@ const STEPS = [
 		failurePolicy: 'stop'
 	},
 	{
+		id: 'check',
+		kind: 'code',
+		inputs: ['factory-spec-schema'],
+		outputs: ['checked'],
+		failurePolicy: 'stop'
+	},
+	{
 		id: 'sneak',
 		kind: 'code',
 		inputs: [],
@@ -91,7 +103,8 @@ const FLOWS = [
 	{ name: 'broken', steps: ['brief', 'explode', 'publish'] },
 	{ name: 'sneaky', steps: ['brief', 'sneak'] },
 	{ name: 'unscripted', steps: ['brief', 'stamp'] },
-	{ name: 'misshapen', steps: ['brief', 'scribble'] }
+	{ name: 'misshapen', steps: ['brief', 'scribble'] },
+	{ name: 'schema', steps: ['brief', 'check'] }
 ];
 
 function writeJson(path: string, value: unknown) {
