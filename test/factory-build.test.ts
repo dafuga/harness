@@ -95,7 +95,17 @@ it('asks Sonnet 5.5 high for each part and accepts compiling code', async () => 
 		const written = JSON.parse(readFileSync(step.samplesPath, 'utf8'));
 		expect(Object.keys(written).sort()).toEqual(rows.map((row) => row.id).sort());
 		for (const verdict of step.verdicts) expect(verdict.sample).toEqual(written[verdict.rowId]);
+		const planned = readDoorLockPlan(root).parts.find((p) => p.stepId === step.stepId)!;
+		const replays = rows.filter((row) => row.lane === 'ai-replay' && row.scenario === 'success');
+		for (const row of replays) {
+			const reply = written[row.id].$model?.reply;
+			expect(Object.keys(reply ?? {}).sort(), row.id).toEqual(
+				[...(row.expectedOutputFields ?? planned.contract.outputs)].sort()
+			);
+		}
 	}
+	const ai = receipt.steps.filter((step) => step.lanes.includes('ai-replay'));
+	expect(ai.length).toBeGreaterThan(0);
 });
 
 it('counts a syntax error or a reply without code as a failed attempt, never fixture code', async () => {
