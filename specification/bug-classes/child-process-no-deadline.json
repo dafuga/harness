@@ -1,0 +1,142 @@
+{
+	"schemaVersion": 1,
+	"revision": "ba0eb861f6ba1b92993c8bb40f72f88171195ca9",
+	"bugClass": {
+		"id": "child-process-no-deadline",
+		"title": "Child process can hang indefinitely",
+		"cause": "Build or configuration code awaits a spawned child process without a timeout or process-tree termination path, so a stuck or orphaned descendant can leave the parent waiting forever.",
+		"criteria": "A site exhibits this cause if runtime, build, or configuration code starts a child process and waits for it without enforcing a finite deadline and terminating the process or its descendants when that deadline expires. The cause can be present with any child-process API or wrapper, and includes cases where a descendant fails or hangs while the direct child remains alive.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "execFile",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "execFileSync",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "spawn",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "exec",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "fork",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "execa",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "execaCommand",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "timeout",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "child_process",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "execFile(",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "{ timeout:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "killSignal:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "detached:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "process.kill(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "tree-kill",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "on('close'",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "on(\"close\"",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"build",
+			"config",
+			"child_process",
+			"timeout",
+			"spawn",
+			"execfile",
+			"chromium",
+			"svelte",
+			"vite"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/reports/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "src/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "worker",
+				"weight": -2
+			},
+			{
+				"contains": "server",
+				"weight": -1
+			}
+		]
+	}
+}

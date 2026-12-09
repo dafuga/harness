@@ -2,7 +2,7 @@
 	"name": "dxd0wb-shell-catalog-deadline",
 	"goal": "Shell catalog build fails loudly within a deadline when buildData's child hangs, instead of hanging the shared check",
 	"createdAt": "2026-12-08T16:19:53.266Z",
-	"updatedAt": "2026-12-08T16:19:53.266Z",
+	"updatedAt": "2026-12-09T16:58:33.447Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,32 +13,44 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T16:49:34.701Z",
+			"evidence": "build:shell catalog runs bun -e buildData; buildData's headless Chromium died unseen on MB2 (13:19 'Target page, context or browser has been closed'; 15:18/15:39 checks left only bun/vite/sh at 0% CPU until step timeout). Expected: deadline, process-tree kill, loud failure."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T16:49:35.726Z",
+			"evidence": "reports.config.shell-vite.test.ts covered only the happy data child; no case where the catalog data child (and a grandchild) never exits. Added a catalog case whose stand-in child spawns a grandchild and hangs."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T16:55:33.030Z",
+			"evidence": "loop record red at bf51141df9 (test + onTestFinished teardown, unfixed shellViteConfig): Test timed out in 30000ms."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T16:55:34.703Z",
+			"evidence": "Fix 4ae5005d44 (landed as 45fc3279ea #1476): deadline SHELL_FIXTURE_DATA_TIMEOUT_MS default 150s, process-tree kill, one retry, loud error. Green commit ba0eb861f6."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T16:55:38.267Z",
+			"evidence": "loop record green at ba0eb861f6: same unchanged command passed 3/3; child and grandchild stopped."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T16:58:33.447Z",
+			"evidence": "siblings-81eee2d2-4f17-4721-9438-28fa9fb53a08.json"
 		},
 		{
 			"id": "verify",
