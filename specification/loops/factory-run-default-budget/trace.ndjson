@@ -4,3 +4,4 @@
 {"event":"step.completed","timestamp":"2026-12-09T14:01:50.333Z","loop":"factory-run-default-budget","step":"red","evidence":"2ba2d3cf95: schema flow check step E_NO_BUDGET (runner gave no budget)"}
 {"event":"step.completed","timestamp":"2026-12-09T14:02:21.052Z","loop":"factory-run-default-budget","step":"implement","evidence":"98142c5058 runner bag budget = --budget-usd ?? spec budget.maxRunUsd; same command 7/7; factory tests 56/56; tsc, eslint clean"}
 {"event":"step.completed","timestamp":"2026-12-09T14:02:53.999Z","loop":"factory-run-default-budget","step":"green","evidence":"98142c5058 runner bag budget = --budget-usd ?? spec budget.maxRunUsd; same command 7/7; factory tests 56/56; tsc, eslint clean"}
+{"event":"step.completed","timestamp":"2026-12-09T14:05:53.780Z","loop":"factory-run-default-budget","step":"siblings","evidence":"siblings-071257bf-c028-4518-806b-ff85f98b83f2.json"}
