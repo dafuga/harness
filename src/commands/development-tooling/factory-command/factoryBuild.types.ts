@@ -222,4 +222,5 @@ export interface FactoryScriptedDeps {
 	toolsCalled: string[];
 	toolInputs: Record<string, Record<string, unknown>>;
 	modelCalls: number;
+	actionsCalled: { action: string; request: Record<string, unknown> }[];
 }
