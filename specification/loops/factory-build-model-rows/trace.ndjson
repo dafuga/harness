@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-09T01:56:38.844Z","name":"factory-build-model-rows","goal":"Failure rows about model replies can script deps.model via a $model sample","template":"bug-fix","templateLineage":["bug-fix"]}
