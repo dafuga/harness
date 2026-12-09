@@ -90,7 +90,9 @@ it('refuses an AI success row whose outside action has no scripted $actions repl
 	).parts.find((candidate) => candidate.stepId === 'decide-unlock')!;
 	const part = gitCommitPart({
 		...decide,
-		judgeRows: decide.judgeRows.filter((row) => row.lane === 'ai-replay')
+		judgeRows: decide.judgeRows
+			.filter((row) => row.lane === 'ai-replay')
+			.map((row) => ({ ...row, expectedTools: [] }))
 	});
 	const code = `export async function executeDecideUnlock(input, deps) {
 	const reply = await deps.model({ prompt: 'p', facts: input });
