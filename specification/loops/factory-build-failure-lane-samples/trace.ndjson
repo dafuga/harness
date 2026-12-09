@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-08T23:58:54.495Z","name":"factory-build-failure-lane-samples","goal":"Judge failure-lane rows as refusals and feed build-written sample values","template":"bug-fix","templateLineage":["bug-fix"]}

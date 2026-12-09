@@ -33,7 +33,8 @@ it('runs harness build factory DoorLock --mock end-to-end offline and prints the
 	}
 	expect(receipt.pr?.opened).toBe(false);
 	expect(receipt.pr?.branch).toBe('factory/DoorLock');
-	expect(receipt.pr?.files).toHaveLength(10);
+	expect(receipt.pr?.files).toHaveLength(15);
+	expect(receipt.pr?.files.filter((f) => f.endsWith('samples.json'))).toHaveLength(5);
 	expect(git(root, 'branch', '--list', 'factory/DoorLock')).toBe('');
 }, 30_000);
 
