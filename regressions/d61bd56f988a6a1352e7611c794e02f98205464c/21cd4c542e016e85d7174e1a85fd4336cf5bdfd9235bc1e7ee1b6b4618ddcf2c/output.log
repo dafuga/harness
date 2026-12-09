@@ -1,0 +1,12 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp-save/harness-snapshot-htwWki/source
+
+ ✓ test/design-page-save.test.ts (1 test) 37013ms
+   ✓ harness design page saves a page drawn from a style only after Daniel approved its canvas  37010ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:16:02
+   Duration  43.89s (transform 216ms, setup 267ms, collect 83ms, tests 37.01s, environment 0ms, prepare 55ms)
+

@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/44385bd3764b6c9415f5eeb0bc69357ec4f517fd52d8853cc19ff7ba494b57be/tmp-m3/harness-snapshot-Med7hz/source
+
+ ✓ test/commands/build-command/build-task-order.test.ts (8 tests) 73ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  14:08:17
+   Duration  18.32s (transform 591ms, setup 522ms, collect 376ms, tests 73ms, environment 0ms, prepare 94ms)
+

@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-tstv1O/source
+
+ ✓ test/build-command.test.ts (2 tests) 27800ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  5528ms
+   ✓ design saves the approved pictures and page-name-only planning uses three isolated visual inputs  22270ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  16:18:32
+   Duration  33.42s (transform 195ms, setup 256ms, collect 33ms, tests 27.80s, environment 0ms, prepare 52ms)
+

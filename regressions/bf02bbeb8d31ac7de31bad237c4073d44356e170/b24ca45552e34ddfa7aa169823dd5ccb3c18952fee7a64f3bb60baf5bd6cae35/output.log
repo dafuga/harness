@@ -1,0 +1,38 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-Bz3Sjj/source
+
+ ❯ test/adapters/execution-runtimes/bounded-command.test.ts (8 tests | 1 failed | 7 skipped) 467ms
+   ↓ async commands preserve input, binary bytes and nonzero exit results
+   ↓ sync commands preserve exit information and enforce their limits
+   ↓ async commands stop on deadline, output overflow, cancellation or failed launch
+   × bounded commands settle when child close notification is lost 465ms
+     → expected 'missing settlement' to be 'settled' // Object.is equality
+   ↓ timeout kills a nested child as well as its command wrapper
+   ↓ parent SIGINT stops detached command process groups
+   ↓ parent SIGTERM stops detached command process groups
+   ↓ real children receive required synthetic config but not unrelated credentials
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/adapters/execution-runtimes/bounded-command.test.ts > bounded commands settle when child close notification is lost
+AssertionError: expected 'missing settlement' to be 'settled' // Object.is equality
+
+Expected: "settled"
+Received: "missing settlement"
+
+ ❯ test/adapters/execution-runtimes/bounded-command.test.ts:105:17
+    103|   new Promise<string>((resolve) => setTimeout(() => resolve('missing s…
+    104|  ]);
+    105|  expect(result).toBe('settled');
+       |                 ^
+    106| });
+    107| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  10:33:14
+   Duration  6.63s (transform 222ms, setup 263ms, collect 70ms, tests 467ms, environment 0ms, prepare 52ms)
+

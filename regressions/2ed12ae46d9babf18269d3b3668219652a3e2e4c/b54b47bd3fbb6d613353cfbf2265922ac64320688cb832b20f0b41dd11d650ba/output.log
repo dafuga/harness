@@ -1,0 +1,110 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/75ae02b0c2871eaa68185c9bebcdeea4f61b50dbe08f4c932942df02f73ee16c/tmp/harness-snapshot-8alWLf/source
+
+ ❯ test/design-review-gate.test.ts (4 tests | 1 failed) 45599ms
+   ✓ harness design page puts design-patterns rules in drawing prompts and redraws when Haiku and Sonnet fail review  8192ms
+   ✓ harness design page lets Sonnet overrule a Haiku false alarm and blocks when review never passes  15850ms
+   ✓ harness design page omits sidebar review on dialogs and forbids angle-bracket placeholders in source inventories  14602ms
+   × harness design page refuses fixture names, repeated timestamps and filler hashes in inventories, drawings and review 6952ms
+     → expected 'List what the page FixtureContentPage…' to contain 'Alpha'
+ ❯ test/design-example-values.test.ts (6 tests | 2 failed) 19ms
+   ✓ placeholders reads every way source writes a template slot, each once 5ms
+   ✓ checkExamples refuses an inventory that lists slots and names each held item 2ms
+   ✓ readableText keeps what a person reads or hears and drops style, script and comments 1ms
+   ✓ checkNoPlaceholders refuses a slot the drawing shows unless the inventory holds that text 1ms
+   × checkExamples refuses fixture prefixes, placeholder names, repeated timestamps and filler hashes 6ms
+     → expected [Function] to throw an error
+   × checkNoPlaceholders refuses fixture content in artboards while allowing realistic data 1ms
+     → expected [Function] to throw an error
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-example-values.test.ts > checkExamples refuses fixture prefixes, placeholder names, repeated timestamps and filler hashes
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ test/design-example-values.test.ts:82:61
+     80|  ];
+     81|  expect(() => checkExamples(realistic)).not.toThrow();
+     82|  expect(() => checkExamples([item('Alpha'), item('Beta')])).toThrow(
+       |                                                             ^
+     83|   /fixture content.*"Alpha".*"Beta"/
+     84|  );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/design-example-values.test.ts > checkNoPlaceholders refuses fixture content in artboards while allowing realistic data
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ test/design-example-values.test.ts:123:4
+    121|    'Beta'
+    122|   ])
+    123|  ).toThrow(/fixture content.*"Alpha".*"Beta"/);
+       |    ^
+    124|  expect(() =>
+    125|   checkNoPlaceholders(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/design-review-gate.test.ts > harness design page refuses fixture names, repeated timestamps and filler hashes in inventories, drawings and review
+AssertionError: expected 'List what the page FixtureContentPage…' to contain 'Alpha'
+
+- Expected
++ Received
+
+- Alpha
++ List what the page FixtureContentPage holds, as a content inventory for a designer who will never see these files.
++
++ The attached pictures show the screen as it is today, in this order: 1. OldQuota.png.
++
++ Its source as it is today follows at the end.
++
++ The look of the screen is being replaced. Report no colour, font, size, spacing or position: only what a person reads and uses.
++
++ Give its purpose in one or two sentences. Then list everything on it in reading order: headings, texts, actions (buttons and links), fields by their labels, options, statuses and data values (for a chart: its title, its axis labels and each value it names). Copy each text exactly as it is shown; for a control without text give its accessible name. Name the section an item sits in as its group. Where the text alone does not say what to draw, add a short note: a progress bar and how full it is, a chart with its kind and each value, a switch and its state.
++
++ One item holds one text, exactly as shown. Never join two texts in one item: a name and the value beside it are two items. A description (the kind of chart, how full a bar is) goes only in the note; a chart's title, each axis label and each value it names are items of their own.
++
++ From source, list the screen in its usual filled state, with the values a person would see; leave out loading, empty and error variants and anything never shown.
++
++ Replace any obvious test fixture content from the screenshot or source — names with prefixes like synthetic-, fixture-, mock-, sample-, dummy-, test- or example-, placeholder person names like "Ada Example" or "Test User", identical timestamps repeated across separate cards or rows (e.g. every item showing "20 Nov, 10:00"), and filler hashes like "aaaaaa", "000000" or "abcdef" — with varied, realistic human-readable names, varied timestamps and realistic short hashes (such as 8f3c21a).
++
++ List only what belongs to the page FixtureContentPage: leave out the app navigation and, for a dialog, drawer or sheet, the page dimmed behind it.
++
++ When the page FixtureContentPage is a dialog, drawer or sheet shown over a page, report that page apart as "over": {"page": its name as shown, "items": up to 12 of its headings and main texts in reading order, copied exactly}. Leave "over" out when it is a page of its own.
++
++ Return {"purpose","over","items":[{"kind","text","group","note"}]}.
++
++ --- refs/QuotaDialog.svelte ---
++ <!-- quota-source-marker --><h2>Quota for this week</h2><button>Raise limit</button>
++
+
+ ❯ test/design-review-gate.test.ts:190:30
+    188|    const inv = await readStep(root, result.run, 'step-content-1.json');
+    189|    expect(inv.inputs.prompt).toContain('synthetic-');
+    190|    expect(inv.inputs.prompt).toContain('Alpha');
+       |                              ^
+    191|    const revDesk = await readStep(root, result.run, 'step-review-deskt…
+    192|    expect(revDesk.inputs.prompt).toContain('- no-fixture-content:');
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 7 passed (10)
+   Start at  23:11:45
+   Duration  53.91s (transform 341ms, setup 398ms, collect 197ms, tests 45.62s, environment 0ms, prepare 123ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

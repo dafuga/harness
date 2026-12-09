@@ -1,0 +1,40 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-hQJ1jY/source
+
+ ❯ test/commands/build-command/build-judge-tokens.e2e.test.ts (7 tests | 1 failed | 6 skipped) 21ms
+   ↓ the theme token of each colour a part draws > a colour the theme has a token for is told to the worker as that token
+   ↓ the theme token of each colour a part draws > a colour with no nearby token of its role stops the build before any part work
+   × mapping nearby colours to shared roles > the reported board colours map to shared tokens of the same role 17ms
+     → expected 'The design of Example draws 1 colour …' to be undefined
+   ↓ mapping nearby colours to shared roles > a real plan names a nearby token and preserves the approved board value
+   ↓ mapping nearby colours to shared roles > the comparison substitutes approved pixels inside the box and preserves the original crop
+   ↓ mapping nearby colours to shared roles > a nearby token of another role and a distant token of the same role are refused
+   ↓ remapping split fill tokens in row paint > a row paint token whose board shade moved to a -fill token in the app theme is remapped
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge-tokens.e2e.test.ts > mapping nearby colours to shared roles > the reported board colours map to shared tokens of the same role
+AssertionError: expected 'The design of Example draws 1 colour …' to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+"The design of Example draws 1 colour no token of the app's light theme has: background #228065 (the design draws it with no token; the nearest theme token is --hx-color-success = #0c6645). A worker may not write a literal colour, so no part can match them and no part work was started. Give theme tokens these values, or draw the design in theme values, then build again."
+
+ ❯ test/commands/build-command/build-judge-tokens.e2e.test.ts:126:47
+    124|   };
+    125|   const fixed = withColourTokens<BuildRows>(input, theme);
+    126|   expect(missingTokenBlock(fixed, 'Example')).toBeUndefined();
+       |                                               ^
+    127|   expect(fixed.parts[0].colours?.map(({ token }) => token)).toEqual([
+    128|    '--hx-color-info-soft',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  10:56:11
+   Duration  23.08s (transform 2.53s, setup 699ms, collect 4.43s, tests 21ms, environment 0ms, prepare 105ms)
+

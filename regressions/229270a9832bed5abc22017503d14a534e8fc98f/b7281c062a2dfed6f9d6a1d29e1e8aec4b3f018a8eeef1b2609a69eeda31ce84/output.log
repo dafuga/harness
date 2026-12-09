@@ -1,0 +1,24 @@
+$ bun ../../src/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-agent-test} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'vitest run "$@"' -- test/config/shared-primitives/app-theme-colors.test.ts test/utils/shared-primitives/app-theme.test.ts
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-theme/harness-snapshot-c5uRw8/source/packages/reports
+
+ ✓ test/config/shared-primitives/app-theme-colors.test.ts (11 tests) 23ms
+ ✓ test/utils/shared-primitives/app-theme.test.ts (9 tests) 8ms
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  21:49:33
+   Duration  973ms (transform 196ms, setup 404ms, collect 66ms, tests 31ms, environment 0ms, prepare 190ms)
+

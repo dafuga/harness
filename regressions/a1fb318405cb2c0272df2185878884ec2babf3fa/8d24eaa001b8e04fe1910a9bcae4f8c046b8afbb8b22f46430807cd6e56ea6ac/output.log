@@ -1,0 +1,89 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-uwBM5C/source
+
+ ❯ test/build-command.test.ts (3 tests | 1 failed) 31172ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  9720ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  5078ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 16372ms
+     → expected 'Step 3. Enumerate the shared componen…' to contain 'a meter, described as its track and f…'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected 'Step 3. Enumerate the shared componen…' to contain 'a meter, described as its track and f…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- a meter, described as its track and fill alone[39m
+[31m+ Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or meter; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.[39m
+[31m+ Use plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.[39m
+[31m+ Approved primary design for ExamplePage[39m
+[31m+ id|parent|tag|role|accessible label|visible text|rough size[39m
+[31m+ e1|-|main||||248x184[39m
+[31m+ e2|e1|header||||224x24[39m
+[31m+ e3|e2|h1|||Inbox|88x24[39m
+[31m+ t3|e3|text|||Inbox|48x16[39m
+[31m+ e4|e3|a|||Mail /|40x16[39m
+[31m+ e5|e2|button|||Send|48x24[39m
+[31m+ e6|e1|p|||Unread|224x16[39m
+[31m+ t7|e6|text|||Unread|56x16[39m
+[31m+ e7|e6|span|||7|8x16[39m
+[31m+ e8|e1|div||Empty sample||64x24[39m
+[31m+ e9|e1|nav||||224x8[39m
+[31m+ e10|e9|i|||m01|8x8[39m
+[31m+ e11|e9|i|||m02|16x8[39m
+[31m+ e12|e9|i|||m03|16x8[39m
+[31m+ e13|e9|i|||m04|8x8[39m
+[31m+ e14|e9|i|||m05|8x8[39m
+[31m+ e15|e9|i|||m06|8x8[39m
+[31m+ e16|e9|i|||m07|8x8[39m
+[31m+ e17|e9|i|||m08|16x8[39m
+[31m+ e18|e9|i|||m09|16x8[39m
+[31m+ e19|e9|i|||m10|8x8[39m
+[31m+ e20|e9|i|||m11|8x8[39m
+[31m+ e21|e9|i|||m12|16x8[39m
+[31m+ e22|e9|i|||m13|16x8[39m
+[31m+ e23|e9|i|||m14|8x8[39m
+[31m+ e24|e9|i|||m15|8x8[39m
+[31m+ e25|e9|i|||m16|8x8[39m
+[31m+ e26|e1|section||||224x40[39m
+[31m+ e27|e26|h2|||Drafts|224x8[39m
+[31m+ e28|e26|input||Add a draft||80x8[39m
+[31m+ e29|e26|ol|||Draft one|224x8[39m
+[31m+ e30|e26|div||Send progress||64x8[39m
+[31m+ e31|e30|div||||24x8[39m
+[31m+ e32|e26|small|||1 of 3 sent|32x8[39m
+[31m+ e33|e1|aside||||64x16[39m
+[31m+ e34|e33|a||Open draft card|Card|64x16[39m
+[31m+ e35|e1|em|||Tagged|56x16[39m
+[31m+ t37|e35|text|||Tagged|56x16[39m
+[31m+ e36|e35|svg||||8x8[39m
+[31m+ e37|e1|strong||||64x16[39m
+[31m+ e38|e37|svg||||8x8[39m
+[31m+ e39|e37|b|||Chipped|64x16[39m
+[31m+ e40|e1|div||Panel wrapper||64x32[39m
+[31m+ e41|e40|p||First panel|One|64x16[39m
+[31m+ e42|e40|p||Second panel|Two|64x16[39m
+[31m+ Alternate approved designs (include only parts visible on the primary): [][39m
+[31m+ Page sections ["ExamplePage","Message actions","First panel","Second panel","Drafts heading","Draft field"][39m
+[31m+ Design library [{"name":"Action button","inventory":"id|parent|tag|role|accessible label|visible text|rough size\ne1|-|button|||Send|48x24"}][39m
+
+ ❯ checkRetry test/build-command.test.ts:202:31
+    200|  expect(failed.validation).toContain('validation failure');
+    201|  // The step that words each part is told a meter is its track and fil…
+    202|  expect(failed.inputs.prompt).toContain('a meter, described as its tra…
+       |                               ^
+    203|  const missing = await runHarness(args, root, false, {
+    204|   ...env,
+ ❯ test/build-command.test.ts:107:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  00:24:04
+   Duration  42.73s (transform 332ms, setup 417ms, collect 91ms, tests 31.17s, environment 0ms, prepare 79ms)
+

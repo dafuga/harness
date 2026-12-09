@@ -1,0 +1,63 @@
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp/harness-snapshot-T5GFFN/source
+
+ ❯ test/build-command.test.ts (4 tests | 2 failed) 207137ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  9023ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  4330ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 13679ms
+     → expected [ 'true', 'ps' ] to deeply equal [ 'true' ]
+   × planning a changed design of an existing page decides keep, adapt, new or replace for every part and changes a shared unit only additively 180102ms
+     → Test timed out in 180000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected [ 'true', 'ps' ] to deeply equal [ 'true' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "true",[22m
+[31m+   "ps",[39m
+[2m  ][22m
+
+ ❯ checkNoSynchronousCommands test/support/build-plan-run-checks.ts:91:47
+     89| export async function checkNoSynchronousCommands(root: string) {
+     90|  const log = await readFile(join(root, 'fixture-bin', 'synchronous-com…
+     91|  expect([...new Set(log.trim().split('\n'))]).toEqual(['true']);
+       |                                               ^
+     92| }
+     93| 
+ ❯ checkRetry test/support/build-plan-run-checks.ts:22:2
+ ❯ test/build-command.test.ts:122:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/build-command.test.ts > planning a changed design of an existing page decides keep, adapt, new or replace for every part and changes a shared unit only additively
+Error: Test timed out in 180000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ test/build-command.test.ts:153:1
+    151| );
+    152| 
+    153| test(
+       | ^
+    154|  'planning a changed design of an existing page decides keep, adapt, n…
+    155|  () =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  15:57:21
+   Duration  217.50s (transform 384ms, setup 351ms, collect 157ms, tests 207.14s, environment 0ms, prepare 84ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

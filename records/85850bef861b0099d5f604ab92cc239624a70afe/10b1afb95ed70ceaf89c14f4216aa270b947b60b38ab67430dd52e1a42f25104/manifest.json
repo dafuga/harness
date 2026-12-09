@@ -1,0 +1,163 @@
+{
+	"schemaVersion": 1,
+	"record": "10b1afb95ed70ceaf89c14f4216aa270b947b60b38ab67430dd52e1a42f25104",
+	"source": {
+		"commit": "85850bef861b0099d5f604ab92cc239624a70afe",
+		"tree": "e669d6270ce65b51202347eadce2c5c6bd411859"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "25f9ac4c8d17b05669083722b22d490203f462ec3c1400e8ada035e6fb0c116e",
+			"bytes": 29671,
+			"storage": "git"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-desktop.png",
+			"sha256": "854514ebdcc89841f4cabe073edb812af509c9b954d96c114c707e5219c72317",
+			"bytes": 1630,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-profile.json",
+			"sha256": "8885531c94448006273ac7624da3f44dd626dff4729b448a81ccc85772b4c696",
+			"bytes": 772,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-tablet.png",
+			"sha256": "24f7866759617ce55bb8444280f96411c62aadd9c4ac5f542d8400f192480d99",
+			"bytes": 1594,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-mobile.png",
+			"sha256": "2863ec6beb832e84bb46175ace4fe3ee6310456a29392903e1b27c7729d38b09",
+			"bytes": 1461,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-starting-desktop.png",
+			"sha256": "259c2955b08f5f6816a15bf289a39a40ac7fd29315d55c81b163b2503c77908b",
+			"bytes": 3855,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-starting-profile.json",
+			"sha256": "591ebe0e95dbdc8a10d4db3e5542f5331a2d431521e2299cadd8c1d817fe4b11",
+			"bytes": 789,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-starting-tablet.png",
+			"sha256": "f6ea1860754ffb9855a00470f1019191d26f893e8c86878042d2e8b3f16ec465",
+			"bytes": 3769,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-starting-mobile.png",
+			"sha256": "e7b2b49f22ab4de935be1a3eb5f9f820826f05097f40dc8d47c742f89979c22c",
+			"bytes": 3527,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-listening-desktop.png",
+			"sha256": "3266e1c08da143ad4b115a48dc5f3d28e5b5cc231ee502397d0b5692ef11438a",
+			"bytes": 7352,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-listening-profile.json",
+			"sha256": "aaa1ba1dacef6c58dc06301dcaab725fa66ce72780dc0fe4b8ed9400eb14c173",
+			"bytes": 791,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-listening-tablet.png",
+			"sha256": "e3d7453cc00a417910138042e76ba4d32b22b3f783c54ea8c9a6c5467a07f2ab",
+			"bytes": 6983,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-listening-mobile.png",
+			"sha256": "b56cc128abb47068a8d9191d0d3c7c652be6dea87ebd841457b91406492bb12d",
+			"bytes": 6960,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-permission-denied-desktop.png",
+			"sha256": "65b2dc471a841dc07bed66fadad7077fec6e5b9c43948589e51b05b499acefd1",
+			"bytes": 4878,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-permission-denied-profile.json",
+			"sha256": "78246e48fbdf404bbb17278d833f8b3d7d1eeb54ae0d2e59c6ca3affaf5828f6",
+			"bytes": 806,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-permission-denied-tablet.png",
+			"sha256": "7ea2ba8cb20266d7ae42a3855af863daa47a32c3da1a702f4454465c25bd7680",
+			"bytes": 4962,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-permission-denied-mobile.png",
+			"sha256": "0c82db927980bf3147df2297e189b520c3864b03e863901bc80241fbae75ba35",
+			"bytes": 4704,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-disabled-desktop.png",
+			"sha256": "f9d45e8679d32d1997337acc1631a65383c685894328331071e31410e6f100e3",
+			"bytes": 1686,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-disabled-profile.json",
+			"sha256": "6ce698d38e8af13fcb9503d438c4cf81121d11473d0e61f1bbe4f875f672e628",
+			"bytes": 790,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-disabled-tablet.png",
+			"sha256": "0039fccd8d1ee2dc5c5015b23ac53e9890e42a1dbf6d9e653e4b3933b3307c56",
+			"bytes": 1647,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/85850bef861b0099d5f604ab92cc239624a70afe/component-catalog-previews/previews/reports-component-shared-primitives-dictation-field-disabled-mobile.png",
+			"sha256": "63b1da296ec674b077b82c1ceb19ec4b46426cafe0c6fcafd251b5c028baa4a5",
+			"bytes": 1498,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "logs/component-catalog-previews-previews.log",
+			"sha256": "8a51be390bdba3d1b17c0d7abc711fcfe3933d295d519d7b97565e9cbee87815",
+			"bytes": 2448,
+			"storage": "git"
+		}
+	]
+}

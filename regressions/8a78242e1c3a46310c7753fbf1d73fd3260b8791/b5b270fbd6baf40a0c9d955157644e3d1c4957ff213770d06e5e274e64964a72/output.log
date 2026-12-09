@@ -1,0 +1,182 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp/harness-snapshot-7kWqOZ/source
+
+ ❯ test/plan-layout-components.test.ts (3 tests | 3 failed) 14616ms
+   × plan detects shared layout components and reuses the same layout ids across pages 4519ms
+     → expected [] to deeply equal [ Array(2) ]
+   × plan reuses an existing app layout component when present in the codebase 4751ms
+     → expected undefined to match object { id: 'Sidebar', …(2) }
+   × checker fails when a page redraws a layout part or creates a duplicate layout component 5344ms
+     → promise resolved "{ passed: true, visual: [ …(3) ], …(5) }" instead of rejecting
+ ❯ test/commands/build-command/build-task-order.test.ts (5 tests | 1 failed) 19ms
+   ✓ bottom-up build order > shared components come first, leaves before their users, then sections, then the page 6ms
+   ✓ bottom-up build order > each part has its own file, test and task beside the page package 1ms
+   ✓ bottom-up build order > a component file that already exists is reused and gets no task 1ms
+   ✓ bottom-up build order without a page entry > a plan without its own page entry still ends with the page 0ms
+   × layout components build order > layout components are built first before shared components, sections and pages, and reused once present 8ms
+     → expected [ 'component Pill', …(4) ] to deeply equal [ 'layout Sidebar', …(6) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/plan-layout-components.test.ts > plan detects shared layout components and reuses the same layout ids across pages
+AssertionError: expected [] to deeply equal [ Array(2) ]
+
+- Expected
++ Received
+
+- [
+-   [
+-     "Sidebar",
+-     "sidebar",
+-     "layout",
+-     "new",
+-   ],
+-   [
+-     "TopBar",
+-     "top-bar",
+-     "layout",
+-     "new",
+-   ],
+- ]
++ []
+
+ ❯ test/plan-layout-components.test.ts:30:77
+     28|    );
+     29|    const homeLayouts: LayoutEntry[] = home.layout ?? [];
+     30|    expect(homeLayouts.map((l) => [l.id, l.layoutRole, l.kind, l.decisi…
+       |                                                                             ^
+     31|     ['Sidebar', 'sidebar', 'layout', 'new'],
+     32|     ['TopBar', 'top-bar', 'layout', 'new']
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/plan-layout-components.test.ts > plan reuses an existing app layout component when present in the codebase
+AssertionError: expected undefined to match object { id: 'Sidebar', …(2) }
+
+- Expected: 
+{
+  "decision": "reuse",
+  "id": "Sidebar",
+  "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+}
+
++ Received: 
+undefined
+
+ ❯ test/plan-layout-components.test.ts:67:20
+     65|    );
+     66|    const sidebar = (home.layout ?? []).find((l: LayoutEntry) => l.layo…
+     67|    expect(sidebar).toMatchObject({
+       |                    ^
+     68|     id: 'Sidebar',
+     69|     decision: 'reuse',
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/plan-layout-components.test.ts > checker fails when a page redraws a layout part or creates a duplicate layout component
+AssertionError: promise resolved "{ passed: true, visual: [ …(3) ], …(5) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "behaviors": 1,
++   "chargedAttempts": 5,
++   "main": 2,
++   "passed": true,
++   "pictures": 3,
++   "shared": 1,
++   "visual": [
++     {
++       "elementIds": [],
++       "image": "artboard-0.png",
++       "model": "claude-haiku-5-5",
++       "name": "HubHomePage",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Clean crop.",
++       "retries": [],
++       "separate": false,
++       "sha256": "f0010194b35b61ff421134927f1c0e73e07291c4083080d3e5a5a58957243ef1",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e11",
++       ],
++       "image": "main-0.png",
++       "model": "claude-haiku-5-5",
++       "name": "Summary card",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Clean crop.",
++       "retries": [],
++       "separate": false,
++       "sha256": "96651476ed3c3982079ddaede96cdc82f4e36203caba5d6d1c94b271fef4609f",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e9",
++       ],
++       "image": "shared-0.png",
++       "model": "claude-haiku-5-5",
++       "name": "Status badge",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Clean crop.",
++       "retries": [],
++       "separate": false,
++       "sha256": "459972ccc175de97d8d65f416d085920c9130b910801f72f3dfeeb3e41695e32",
++       "verdict": "OK",
++     },
++   ],
+  }
+
+ ❯ test/plan-layout-components.test.ts:92:72
+     90|     main: [home.main[0], { ...home.main[1], name: 'Top bar' }]
+     91|    };
+     92|    await expect(checkDesignPlan(runDir, redrawnMain, tableText, visual…
+       |                                                                        ^
+     93|     /redraws layout/i
+     94|    );
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/commands/build-command/build-task-order.test.ts > layout components build order > layout components are built first before shared components, sections and pages, and reused once present
+AssertionError: expected [ 'component Pill', …(4) ] to deeply equal [ 'layout Sidebar', …(6) ]
+
+- Expected
++ Received
+
+@@ -1,8 +1,6 @@
+  [
+-   "layout Sidebar",
+-   "layout TopBar",
+    "component Pill",
+    "component ListRow",
+    "section HubListsHeader",
+    "section HubListsListsTable",
+    "page HubListsPage",
+
+ ❯ test/commands/build-command/build-task-order.test.ts:102:79
+    100|    exists: (path) => path === existing
+    101|   });
+    102|   expect((build.parts ?? []).map((part) => `${part.kind} ${part.compon…
+       |                                                                               ^
+    103|    'layout Sidebar',
+    104|    'layout TopBar',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 4 passed (8)
+   Start at  22:37:13
+   Duration  22.30s (transform 315ms, setup 384ms, collect 192ms, tests 14.64s, environment 0ms, prepare 140ms)
+

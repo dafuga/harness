@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/536de54c44fafe8e68d7fedcf0568eb35ebe22105dec033c8e753fc38dc7d1a8/tmp/harness-snapshot-tVZQ3B/source
+
+ ✓ test/adapters/agents-providers/task-process-exit-close.test.ts (7 tests) 584ms
+ ✓ test/commands/build-command/build-task-stages.test.ts (9 tests) 83ms
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  02:13:45
+   Duration  10.11s (transform 1.67s, setup 419ms, collect 2.65s, tests 667ms, environment 0ms, prepare 113ms)
+

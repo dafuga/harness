@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/d945e84f5cd7341b263cb7573b47e6da9e7ece33d5b72c310e843c210774d3e6/tmp/harness-snapshot-eYjxBb/source
+
+ ✓ test/commands/build-command/build-runtime.e2e.test.ts (1 test) 4308ms
+   ✓ the build under the Bun runtime its CLI runs in > a child command started after a design was read in this process is still watched  4305ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:45:01
+   Duration  21.10s (transform 476ms, setup 663ms, collect 14ms, tests 4.31s, environment 0ms, prepare 141ms)
+

@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp/harness-snapshot-8pwAj6/source
+
+ ✓ test/plan-non-visual-modules.test.ts (2 tests) 10949ms
+   ✓ plan maps non-visual code modules to real repo paths (packages/hub/src + packages/shared) or NEW with exists/changes/new status  5762ms
+   ✓ checker rejects Implied by design data-field lists and invalid repo paths when repo modules exist  5184ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  23:41:52
+   Duration  18.58s (transform 361ms, setup 348ms, collect 177ms, tests 10.95s, environment 0ms, prepare 68ms)
+

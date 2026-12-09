@@ -1,0 +1,88 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/harness-snapshot-5uThdK/source
+
+ ❯ test/commands/build-command/build-judge-scope.e2e.test.ts (2 tests | 2 failed) 1904ms
+   × the contract gates of a build of selected parts > every part is gated without a selection, and a selected part with what it uses 594ms
+     → expected [Function] to throw error including 'The design\'s look could not be read …' but got 'target.startsWith is not a function'
+   × the contract gates of a build of selected parts > a defect in a part that is neither selected nor used does not stop the build, and is noted 446ms
+     → target.startsWith is not a function
+ ❯ test/commands/build-command/build-task-diagnostics.test.ts (5 tests | 1 failed) 50ms
+   ✓ build failure diagnostics > a worker that fails after check rounds keeps the shared tester last verdict in the receipt 16ms
+   ✓ build failure diagnostics > a zero-cost login error records cause auth and stops starting more parts in the wave 5ms
+   ✓ rows fixed with a look that was not read > queue no part task: no worker is paid for a plan defect 2ms
+   × a build of selected parts > tells the contract stage its selection, and queues the selected part 15ms
+     → expected [ Array(1) ] to deeply equal [ { …(2) } ]
+   ✓ wave runner infra retries > infra failures retry without spending either of the two part tries and record queuedMinutes 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge-scope.e2e.test.ts > the contract gates of a build of selected parts > every part is gated without a selection, and a selected part with what it uses
+AssertionError: expected [Function] to throw error including 'The design\'s look could not be read …' but got 'target.startsWith is not a function'
+
+Expected: [32m"The design's look could not be read for 2 of 3 parts of HubListDetailPage"[39m
+Received: [31m"target.startsWith is not a function"[39m
+
+ ❯ test/commands/build-command/build-judge-scope.e2e.test.ts:41:3
+     39|  test('every part is gated without a selection, and a selected part wi…
+     40|   const unread = "The design's look could not be read for";
+     41|   await expect(fix()).rejects.toThrow(`${unread} 2 of 3 parts of HubLi…
+       |   ^
+     42|   // The card is the part with the defect; the page is built from it.
+     43|   await expect(fix(['Chip card', 'Schedule chip'])).rejects.toThrow(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/commands/build-command/build-judge-scope.e2e.test.ts > the contract gates of a build of selected parts > a defect in a part that is neither selected nor used does not stop the build, and is noted
+TypeError: target.startsWith is not a function
+ ❯ src/commands/development-tooling/build-command/part-tester/partTesterProject.ts:26:50
+     24|  const known = projects.find((project) => target.startsWith(project.ro…
+     25|  const root = /^(packages\/[^/]+)\//.exec(target)?.[1] ?? '.';
+     26|  return known ?? { root, styles: [], html: 'lang="en"' };
+       |                                                  ^
+     27| }
+     28| 
+ ❯ partTesterProject src/commands/development-tooling/build-command/part-tester/partTesterProject.ts:26:25
+ ❯ call src/adapters/verification-evidence/source-profile-adapter/profileRuntime.ts:42:31
+ ❯ PerformanceProfileService.observe src/services/verification-evidence/PerformanceProfileService.ts:59:18
+ ❯ Object.apply src/adapters/verification-evidence/source-profile-adapter/profileRuntime.ts:59:32
+ ❯ readThemeTokens src/commands/development-tooling/build-command/buildThemeTokens.ts:22:18
+ ❯ withThemeColours src/commands/development-tooling/build-command/buildThemeTokens.ts:57:31
+ ❯ fixBuildJudge src/commands/development-tooling/build-command/buildJudge.ts:82:22
+ ❯ PerformanceProfileService.observeAsync src/services/verification-evidence/PerformanceProfileService.ts:70:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/commands/build-command/build-task-diagnostics.test.ts > a build of selected parts > tells the contract stage its selection, and queues the selected part
+AssertionError: expected [ Array(1) ] to deeply equal [ { …(2) } ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   {[39m
+[32m-     "parts": [[39m
+[32m-       "Pill",[39m
+[32m-     ],[39m
+[32m-     "target": "packages/hub/src/routes/lists/+page.svelte",[39m
+[32m-   },[39m
+[31m+   "packages/hub/src/routes/lists/+page.svelte",[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-task-diagnostics.test.ts:102:17
+    100|   fake.ports.judge = async (_plan, scope) => void asked.push(scope);
+    101|   await runTaskBuild(receiptFixture(plan, { parts: 'Pill' }), plan, fa…
+    102|   expect(asked).toEqual([
+       |                 ^
+    103|    { target: 'packages/hub/src/routes/lists/+page.svelte', parts: ['Pi…
+    104|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 4 passed (7)
+   Start at  22:48:55
+   Duration  13.32s (transform 1.23s, setup 506ms, collect 2.96s, tests 1.95s, environment 0ms, prepare 161ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

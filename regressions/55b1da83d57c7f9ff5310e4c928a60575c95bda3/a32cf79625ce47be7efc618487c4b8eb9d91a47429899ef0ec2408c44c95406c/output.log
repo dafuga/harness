@@ -1,0 +1,114 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/bda470ffd8b53870441fffd2974ec125a8402ec32de4a791fda79e24c2a0822b/tmp/harness-snapshot-0OTegL/source
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part in the tester > a sidebar whose crop spans the height is given that height, and judged as a component
+PART TESTER PASS: Proof sidebar (6 rows)
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part in the tester > the same sidebar judged as a plain component is only as tall as its content
+PART TESTER FAIL: Proof sidebar (2 failed checks on 6 rows)
+- proof-sidebar.png [picture 800x600] expected: the part 200x600 px, the size the design crop draws it (each side within 2px or 4%); seen: 200x108 px
+- proof-sidebar.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 87% without one, mostly within 185x600 px at 15,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part with a content slot > a shell is rendered with a dashed placeholder child in its slot, and judged on its own region
+PART TESTER PASS: Proof side shell (6 rows)
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part with a content slot > a layout that does not render its children, or not where the slot is, fails
+PART TESTER FAIL: Proof side shell (1 failed check on 6 rows)
+- slot:page-content [slot 800x600] expected: the placeholder child passed as `children` fills the page-content slot: 600x600 px at 200,0 on the artboard (each side within 2px or 4%); seen: no placeholder in the page: the layout does not render its children
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part with a content slot > a layout that does not render its children, or not where the slot is, fails
+PART TESTER FAIL: Proof side shell (1 failed check on 6 rows)
+- slot:page-content [slot 800x600] expected: the placeholder child passed as `children` fills the page-content slot: 600x600 px at 200,0 on the artboard (each side within 2px or 4%); seen: 600x600 px at 240,0
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a frame is held against its crop with the slot left out of the comparison
+PART TESTER PASS: Proof frame (1 rows)
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a frame is held against its crop with the slot left out of the comparison
+PART TESTER FAIL: Proof frame (5 failed checks on 1 rows)
+- proof-frame.png [picture 800x600] expected: the part 400x600 px, the size the design crop draws it (each side within 2px or 4%); seen: 400x60 px
+- proof-frame.png [picture 800x600] expected: a border rgb(207,214,224) (light grey tinted blue) on the left, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on the bottom and left
+- proof-frame.png [picture 800x600] expected: the content (text and icons) 392x124 px at 4,22 from its top left corner, as in the design crop; seen: 101x15 px at 25,22 from its top left corner
+- proof-frame.png [picture 800x600] expected: text and icons as heavy as in the design crop: 1006.5 pixels of full contrast against the background (within 15%); seen: 600.3 pixels: 40% lighter (thinner, smaller or paler)
+- proof-frame.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 86% without one, mostly within 400x600 px at 0,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a header inside a dialog surface cannot pass when built transparent on the page background
+PART TESTER PASS: Proof header (1 rows)
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a header inside a dialog surface cannot pass when built transparent on the page background
+PART TESTER PASS: Proof header (1 rows)
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a phone tab bar is judged at the size its rows give, not at the desktop size
+PART TESTER PASS: Proof tab bar (4 rows)
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a phone tab bar is judged at the size its rows give, not at the desktop size
+PART TESTER PASS: Proof plain tab bar (4 rows)
+
+ ❯ test/commands/build-command/part-tester-layout.e2e.test.ts (8 tests | 1 failed) 17201ms
+   ✓ a shared layout part in the tester > a sidebar whose crop spans the height is given that height, and judged as a component  1592ms
+   ✓ a shared layout part in the tester > the same sidebar judged as a plain component is only as tall as its content  1106ms
+   ✓ a shared layout part with a content slot > a shell is rendered with a dashed placeholder child in its slot, and judged on its own region  1226ms
+   ✓ a shared layout part with a content slot > a layout that does not render its children, or not where the slot is, fails  2123ms
+   ✓ a layout part whose slot lies in its own crop, or on the phone > a frame is held against its crop with the slot left out of the comparison  2497ms
+   × a layout part whose slot lies in its own crop, or on the phone > a header inside a dialog surface cannot pass when built transparent on the page background 1726ms
+     → expected +0 to be 1 // Object.is equality
+   ✓ a layout part whose slot lies in its own crop, or on the phone > a phone tab bar is judged at the size its rows give, not at the desktop size  1675ms
+   ✓ an existing layout component judged by the build itself > the real port runs the tester on the file as it is: no worker, no test of its own  4286ms
+ ❯ test/commands/build-command/build-part-looks.test.ts (6 tests | 1 failed) 18ms
+   ✓ the plan elements an approved artboard no longer draws where the plan read them > each is named with both of its places, and one the artboard no longer shows has none 3ms
+   ✓ a loose text run of the plan, found again in the artboard > is the same run under another number: its element and its words find it 1ms
+   ✓ the look facts of the parts when some plan elements moved > with every element in place each part has its looks and says nothing is unread 3ms
+   ✓ the look facts of the parts when some plan elements moved > a moved element loses its own look; its part keeps the rest and names what is unread 1ms
+   ✓ the look facts of the parts when some plan elements moved > a part whose own crop moved keeps no fact of its crop, and the page counts them all 2ms
+   × the surface background a boxed part inherits from its parent container > a solid-bordered part root without its own background takes its ancestor surface 5ms
+     → expected undefined to be 'rgb(242,245,250)' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-part-looks.test.ts > the surface background a boxed part inherits from its parent container > a solid-bordered part root without its own background takes its ancestor surface
+AssertionError: expected undefined to be 'rgb(242,245,250)' // Object.is equality
+
+- Expected: 
+"rgb(242,245,250)"
+
++ Received: 
+undefined
+
+ ❯ test/commands/build-command/build-part-looks.test.ts:188:47
+    186|   const fixed = withLooks(buildPartRows(dialog), dialog, map);
+    187|   const by = (name: string) => fixed.parts.find((row) => row.part === …
+    188|   expect(by('Page header').style?.background).toBe('rgb(242,245,250)');
+       |                                               ^
+    189|   expect(by('Plain title').style?.background).toBeUndefined();
+    190|   expect(by('Dashed action').style?.background).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a header inside a dialog surface cannot pass when built transparent on the page background
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/commands/build-command/part-tester-layout.e2e.test.ts:151:21
+    149|   expect(filled).toMatchObject({ exit: 0, failures: [] });
+    150|   const bare = await judged(proofHeader, 'proof-header-bare', { ...fra…
+    151|   expect(bare.exit).toBe(1);
+       |                     ^
+    152|   expect(bare.failures).toContainEqual(
+    153|    expect.objectContaining({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 12 passed (14)
+   Start at  04:10:55
+   Duration  25.38s (transform 749ms, setup 384ms, collect 1.67s, tests 17.22s, environment 0ms, prepare 112ms)
+

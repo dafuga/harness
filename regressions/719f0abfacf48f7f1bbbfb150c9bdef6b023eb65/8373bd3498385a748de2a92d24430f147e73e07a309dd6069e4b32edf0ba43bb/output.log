@@ -1,0 +1,100 @@
+
+ RUN  v3.2.4 /var/tmp/sbk6ze-build.nCerVv8C/tmp/harness-snapshot-SJduho/source
+
+stdout | test/commands/build-command/part-page-header.e2e.test.ts > 'HubInviteDialog' phone=false uses its approved PageHeader crop
+PART TESTER FAIL: Page header (7 failed checks on 2 rows)
+- e69 [example 1440x900] expected: text "Invite someone" visible to a person; seen: not in the page
+- desktop.png [picture 1440x900] expected: the part 518x67 px, the size the design crop draws it (each side within 2px or 4%); seen: 518x88 px
+- desktop.png [picture 1440x900] expected: no large area of rgb(242,234,208) (light yellow): the design crop has it over 0% of the part; seen: over 6% of the built part
+- desktop.png [picture 1440x900] expected: a border rgb(201,196,172) (grey tinted yellow) on the bottom, as the design crop draws it; seen: a border rgb(210,214,220) (light grey) on the bottom
+- desktop.png [picture 1440x900] expected: the content (text and icons) 464x15 px at 25,26 from its top left corner, as in the design crop; seen: 470x45 px at 24,22 from its top left corner
+- desktop.png [picture 1440x900] expected: text and icons as heavy as in the design crop: 922.7 pixels of full contrast against the background (within 15%); seen: 2092.5 pixels: 127% heavier (bolder, larger or darker)
+- desktop.png [picture 1440x900] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 56% without one, mostly within 518x41 px at 0,26 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+ ❯ test/commands/build-command/part-page-header.e2e.test.ts (6 tests | 1 failed | 5 skipped) 4963ms
+   × 'HubInviteDialog' phone=false uses its approved PageHeader crop 4950ms
+     → desktop: expected [ { row: 'e69', …(4) }, …(6) ] to deeply equal []
+   ↓ 'HubInviteDialog' phone=true uses its approved PageHeader crop
+   ↓ 'HubSettingsHomePage' phone=false uses its approved PageHeader crop
+   ↓ 'HubSettingsHomePage' phone=true uses its approved PageHeader crop
+   ↓ 'HubScheduledDialog' phone=false uses its approved PageHeader crop
+   ↓ 'HubScheduledDialog' phone=true uses its approved PageHeader crop
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/part-page-header.e2e.test.ts > 'HubInviteDialog' phone=false uses its approved PageHeader crop
+AssertionError: desktop: expected [ { row: 'e69', …(4) }, …(6) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "check": "example",
++     "expected": "text \"Invite someone\" visible to a person",
++     "row": "e69",
++     "seen": "not in the page",
++     "viewport": "1440x900",
++   },
++   {
++     "check": "picture",
++     "expected": "the part 518x67 px, the size the design crop draws it (each side within 2px or 4%)",
++     "row": "desktop.png",
++     "seen": "518x88 px",
++     "viewport": "1440x900",
++   },
++   {
++     "check": "picture",
++     "expected": "no large area of rgb(242,234,208) (light yellow): the design crop has it over 0% of the part",
++     "row": "desktop.png",
++     "seen": "over 6% of the built part",
++     "viewport": "1440x900",
++   },
++   {
++     "check": "picture",
++     "expected": "a border rgb(201,196,172) (grey tinted yellow) on the bottom, as the design crop draws it",
++     "row": "desktop.png",
++     "seen": "a border rgb(210,214,220) (light grey) on the bottom",
++     "viewport": "1440x900",
++   },
++   {
++     "check": "picture",
++     "expected": "the content (text and icons) 464x15 px at 25,26 from its top left corner, as in the design crop",
++     "row": "desktop.png",
++     "seen": "470x45 px at 24,22 from its top left corner",
++     "viewport": "1440x900",
++   },
++   {
++     "check": "picture",
++     "expected": "text and icons as heavy as in the design crop: 922.7 pixels of full contrast against the background (within 15%)",
++     "row": "desktop.png",
++     "seen": "2092.5 pixels: 127% heavier (bolder, larger or darker)",
++     "viewport": "1440x900",
++   },
++   {
++     "check": "picture",
++     "expected": "what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px",
++     "row": "desktop.png",
++     "seen": "56% without one, mostly within 518x41 px at 0,26 of the part: another shape, size, weight, colour or place",
++     "viewport": "1440x900",
++   },
++ ]
+
+ ❯ test/commands/build-command/part-page-header.e2e.test.ts:118:34
+    116|    ]);
+    117|    const report = JSON.parse(await readFile(join(out, stem + '.json'),…
+    118|    expect(report.failures, stem).toEqual([]);
+       |                                  ^
+    119|    expect(report.picture?.crop).toBe(join(out, picture));
+    120|   } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  11:11:11
+   Duration  17.21s (transform 906ms, setup 512ms, collect 1.70s, tests 4.96s, environment 0ms, prepare 95ms)
+

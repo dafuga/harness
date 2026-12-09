@@ -1,0 +1,13 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp/harness-snapshot-Z2PzK2/source
+
+ ✓ test/design-dialog-over.test.ts (2 tests) 30932ms
+   ✓ harness design page draws a dialog over the saved design of its page, laid under a scrim by the command  15806ms
+   ✓ harness design page draws a dialog over its page drawn from the old screen when no design of it is saved  15124ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  14:51:58
+   Duration  39.80s (transform 254ms, setup 364ms, collect 64ms, tests 30.93s, environment 0ms, prepare 81ms)
+

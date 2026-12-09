@@ -1,0 +1,55 @@
+$ bun ../../src/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-agent-test} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'bun run sync:shared && vitest run "$@"' -- test/utils/hub-home-spec-attachment.test.ts
+$ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /tmp/harness-snapshot-frv9zu/source/packages/hub
+
+ ❯ test/utils/hub-home-spec-attachment.test.ts (3 tests | 2 failed) 179ms
+   × a pinned PR 631 spec reaches Hub with or without a Mac upload 101ms
+     → expected 404 to be 200 // Object.is equality
+   × a pinned PR 632 spec reaches Hub with or without a Mac upload 41ms
+     → expected 404 to be 200 // Object.is equality
+   ✓ a new question drops the earlier attachments 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/utils/hub-home-spec-attachment.test.ts > a pinned PR 631 spec reaches Hub with or without a Mac upload
+ FAIL  test/utils/hub-home-spec-attachment.test.ts > a pinned PR 632 spec reaches Hub with or without a Mac upload
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ readPinnedSpec test/utils/hub-home-spec-attachment.test.ts:111:27
+    109|  expect((await read(cookie)).status).toBe(404);
+    110|  const recovered = await read(cookie);
+    111|  expect(recovered.status).toBe(200);
+       |                           ^
+    112|  expect(await recovered.json()).toEqual(expected);
+    113|  expect(loadDocument).toHaveBeenLastCalledWith(
+ ❯ test/utils/hub-home-spec-attachment.test.ts:144:4
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  10:22:30
+   Duration  3.72s (transform 1.94s, setup 385ms, collect 2.83s, tests 179ms, environment 0ms, prepare 106ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
+error: script "test:unit" exited with code 1

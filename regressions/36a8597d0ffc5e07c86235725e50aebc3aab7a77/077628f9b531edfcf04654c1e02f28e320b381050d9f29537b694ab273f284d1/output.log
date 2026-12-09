@@ -1,0 +1,102 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f63290493c324d81692dff607594ffdbdbd0cdc565dccb91800f3658f70e752b/tmp/harness-snapshot-D8SFSk/source
+
+ ❯ test/commands/build-command/build-task-input.test.ts (5 tests | 1 failed) 27ms
+   ✓ build task input > a planned page becomes a task the queue accepts 9ms
+   × build part briefs > a shared component brief carries its crop, children and contract, not the page 14ms
+     → expected 'Build the component ListRow ("List ro…' to contain 'let { label, tone = \'ok\' }: { label…'
+   ✓ build part briefs > a composed part that is not on the build branch is named as missing, not guessed 0ms
+   ✓ build part briefs > a workspace test runs through its own test entrypoint, a root test under Vitest 0ms
+   ✓ MOCK build runner > is off unless asked for and refused in production 1ms
+ ❯ test/commands/build-command/part-props.test.ts (3 tests | 2 failed) 15ms
+   × a built part is quoted by its script, never by its markup 10ms
+     → expected 'none; it takes no props' to contain 'its script as built:\n    let { label…'
+   × a part whose example block comes first is still quoted by its props 2ms
+     → expected 'none; it takes no props' to be 'its script as built:\n    let { done …' // Object.is equality
+   ✓ a part without props, a missing part and a long script each say so 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-task-input.test.ts > build part briefs > a shared component brief carries its crop, children and contract, not the page
+AssertionError: expected 'Build the component ListRow ("List ro…' to contain 'let { label, tone = \'ok\' }: { label…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [7mlet { label, tone = 'ok' }: { label: str[27ming[7m;[27m t[7mone?: 'ok' | 'late' } = $props(); // packages/hub/src/components/shared-primitives/Pill.svelte[27m[39m
+[31m+ Build the component ListRow ("List row") in packages/hub/src/components/shared-primitives/ListRow.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: One list[39m
+[31m+[39m
+[31m+ Plan decision: adapt[39m
+[31m+[39m
+[31m+ Composes: [39m
+[31m+ - Pill: packages/hub/src/components/shared-primitives/Pill.svelte[39m
+[31m+   Props: none; it takes no props[39m
+[31m+[39m
+[31m+ [7mProps: the plan lists page data by element, not by part, so noth[27ming t[7mhe crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.[27m[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/components/shared-primitives/list-row.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ Write only packages/hub/src/components/shared-primitives/ListRow.svelte and packages/hub/test/components/shared-primitives/list-row.test.ts; the task refuses any other file.[39m
+
+ ❯ test/commands/build-command/build-task-input.test.ts:83:30
+     81|   expect(input.instructions).not.toContain('Phone target');
+     82|   // The parent is given the props its landed child declares, not the …
+     83|   expect(input.instructions).toContain(
+       |                              ^
+     84|    `let { label, tone = 'ok' }: { label: string; tone?: 'ok' | 'late' …
+     85|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/commands/build-command/part-props.test.ts > a built part is quoted by its script, never by its markup
+AssertionError: expected 'none; it takes no props' to contain 'its script as built:\n    let { label…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- its script as built:[39m
+[32m-     let { label, tone[39m
+[31m+ none; it takes no props[39m
+
+ ❯ test/commands/build-command/part-props.test.ts:7:17
+      5| test('a built part is quoted by its script, never by its markup', () =…
+      6|  const quoted = declaredProps(partSourceFixture('Pill.svelte'));
+      7|  expect(quoted).toContain('its script as built:\n    let { label, tone…
+       |                 ^
+      8|  expect(quoted).not.toContain('<span');
+      9|  expect(quoted).not.toContain('export const example');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/commands/build-command/part-props.test.ts > a part whose example block comes first is still quoted by its props
+AssertionError: expected 'none; it takes no props' to be 'its script as built:\n    let { done …' // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- its script as built:[39m
+[32m- [7m    let { done }: { done: boolean } = $[27mprops[7m();[27m[39m
+[31m+ [7mnone; it takes no [27mprops[39m
+
+ ❯ test/commands/build-command/part-props.test.ts:21:33
+     19|   `${legacy}\n${instance}`
+     20|  ]) {
+     21|   expect(declaredProps(source)).toBe(
+       |                                 ^
+     22|    'its script as built:\n    let { done }: { done: boolean } = $props…
+     23|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 5 passed (8)
+   Start at  04:18:23
+   Duration  6.19s (transform 225ms, setup 366ms, collect 106ms, tests 42ms, environment 0ms, prepare 101ms)
+

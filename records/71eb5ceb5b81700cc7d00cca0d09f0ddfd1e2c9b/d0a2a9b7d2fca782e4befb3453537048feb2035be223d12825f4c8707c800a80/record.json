@@ -1,0 +1,276 @@
+{
+	"id": "d0a2a9b7d2fca782e4befb3453537048feb2035be223d12825f4c8707c800a80",
+	"schemaVersion": 1,
+	"componentSchemaVersion": 2,
+	"repository": "/home/harness/.local/state/tracker/managed/97ce284057f8f6dbe5b17038dd3fad24b2f3c22ae3c8841e4134a05e7b1d1fe4/worktree",
+	"source": {
+		"commit": "71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b",
+		"tree": "1da8dda40467310a763db159a5f0629e1e640f3f",
+		"base": null
+	},
+	"profile": {
+		"id": "88f5f282b3447e32",
+		"platform": "linux",
+		"arch": "x64",
+		"cpu": "Intel(R) Core(TM) i7-8559U CPU @ 2.70GHz",
+		"cores": 8,
+		"memoryBytes": 67284983808,
+		"runtime": "bun 1.3.13"
+	},
+	"tools": [
+		{
+			"id": "harness",
+			"version": "0.1.5"
+		},
+		{
+			"id": "ffmpeg",
+			"version": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers"
+		},
+		{
+			"id": "ffprobe",
+			"version": "ffprobe version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2007-2024 the FFmpeg developers"
+		},
+		{
+			"id": "node",
+			"version": "v24.22.3"
+		},
+		{
+			"id": "git",
+			"version": "git version 2.53.0"
+		},
+		{
+			"id": "git-lfs",
+			"version": "git-lfs/3.7.1 (GitHub; linux amd64; go 1.25.0)"
+		},
+		{
+			"id": "cargo",
+			"version": "cargo 1.99.0 (5f94df478 2026-08-27)"
+		},
+		{
+			"id": "rustc",
+			"version": "rustc 1.99.0 (b940084d7 2026-09-28)"
+		},
+		{
+			"id": "playwright",
+			"version": "Version 1.63.0"
+		},
+		{
+			"id": "chromium",
+			"version": "chromium 153.0.8010.12 revision 1243"
+		},
+		{
+			"id": "wrangler",
+			"version": "4.149.0"
+		}
+	],
+	"startedAt": "2026-12-04T14:47:33.831Z",
+	"finishedAt": "2026-12-04T14:50:36.277Z",
+	"status": "failed",
+	"tests": [
+		{
+			"id": "component-catalog-previews:previews",
+			"kind": "e2e",
+			"runner": "command",
+			"target": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts explorer-shell-component-catalog.spec.ts",
+			"status": "passed",
+			"durationMs": 13510,
+			"log": {
+				"path": "logs/component-catalog-previews-previews.log",
+				"bytes": 616,
+				"sha256": "5e1dee3e9f6ae545fd32786afad1fb78b6b538b00963cf854905167f4f0a2216"
+			}
+		}
+	],
+	"scenarios": [
+		{
+			"id": "component-catalog-previews",
+			"status": "passed",
+			"testedRevision": "71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b",
+			"states": [
+				{
+					"id": "hub-component-shared-primitives-answer-action",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-shared-primitives-answer-action",
+							"viewport": "desktop",
+							"clip": {
+								"x": 12,
+								"y": 56,
+								"width": 86,
+								"height": 44
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b/component-catalog-previews/previews/hub-component-shared-primitives-answer-action-desktop.png",
+							"sha256": "22e524bffd307100db3bbd7caea0e240e0f87fd506e9928eb8d13002e3bee73f",
+							"bytes": 1345,
+							"capturedAt": "2026-12-04T14:50:34.802Z",
+							"server": {
+								"buildId": "911bf4c6e1659a2d80ab88b6dd48a48a4585e93650b33acc749245b5c9237934",
+								"revision": "71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b"
+							}
+						},
+						{
+							"evidence": "profiles",
+							"kind": "benchmark",
+							"state": "hub-component-shared-primitives-answer-action",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b/component-catalog-previews/previews/hub-component-shared-primitives-answer-action-profile.json",
+							"sha256": "71dc8fb9cd30f29c72597fc3e22f2c678d9831ae16dec27d6abb78f9d0aedee5",
+							"bytes": 759,
+							"capturedAt": "2026-12-04T14:50:34.802Z"
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-shared-primitives-answer-action",
+							"viewport": "tablet",
+							"clip": {
+								"x": 12,
+								"y": 56,
+								"width": 86,
+								"height": 44
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b/component-catalog-previews/previews/hub-component-shared-primitives-answer-action-tablet.png",
+							"sha256": "22e524bffd307100db3bbd7caea0e240e0f87fd506e9928eb8d13002e3bee73f",
+							"bytes": 1345,
+							"capturedAt": "2026-12-04T14:50:34.803Z",
+							"server": {
+								"buildId": "911bf4c6e1659a2d80ab88b6dd48a48a4585e93650b33acc749245b5c9237934",
+								"revision": "71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b"
+							}
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-shared-primitives-answer-action",
+							"viewport": "mobile",
+							"clip": {
+								"x": 12,
+								"y": 56,
+								"width": 86,
+								"height": 44
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b/component-catalog-previews/previews/hub-component-shared-primitives-answer-action-mobile.png",
+							"sha256": "22e524bffd307100db3bbd7caea0e240e0f87fd506e9928eb8d13002e3bee73f",
+							"bytes": 1345,
+							"capturedAt": "2026-12-04T14:50:34.803Z",
+							"server": {
+								"buildId": "911bf4c6e1659a2d80ab88b6dd48a48a4585e93650b33acc749245b5c9237934",
+								"revision": "71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b"
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"gates": {
+		"snapshot": "passed",
+		"registry": "passed",
+		"ledger": "passed",
+		"tests": "passed",
+		"scenarios": "failed",
+		"reasons": "passed",
+		"budgets": "passed"
+	},
+	"failures": [
+		"Scoped to hub.component.shared-primitives-answer-action: only its scenario states ran, so this record is partial and never a full pass."
+	],
+	"components": [
+		{
+			"unit": "hub.component.shared-primitives-answer-action",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "a649a88beb261dc949f0e5f52200449af9badd41e6a80604b1caee3b39c6b7e4",
+			"source": "9da91a927e6d89b9c5eec9bfb95c95ea0e1e006d4212cb83f39a081ccc165710",
+			"contract": "d03f4c906dcb937f3011c56feee3b6bed0b845c1cdc2a4e3d5e836bed17e8662",
+			"runtime": "a2099e75d84871a727c45c5fa30cd29e21c24a17a890f1d7f90fd626592c30c1",
+			"files": [
+				{
+					"path": "packages/hub/src/components/shared-primitives/AnswerAction.svelte",
+					"hash": "a969d9a327e5ac045103194c64828645cb81591d"
+				}
+			]
+		}
+	],
+	"measurements": [
+		{
+			"unit": "hub.component.shared-primitives-answer-action",
+			"metric": "latency-warm-ms",
+			"unitOfMeasure": "ms",
+			"value": 83.22878000000037,
+			"method": "Median of five real Chromium remounts after one warmup. Includes fixture, settling and browser-protocol overhead; not isolated component latency.",
+			"workload": "representative-browser-mount",
+			"target": "module",
+			"samples": 5,
+			"profile": "88f5f282b3447e32",
+			"testedRevision": "71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.component.shared-primitives-answer-action",
+			"metric": "memory-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 27459500,
+			"method": "Chromium used JavaScript heap after the representative render and explicit garbage collection. Includes the fixture and Svelte runtime; not incremental allocation or peak RSS.",
+			"workload": "representative-browser-mount",
+			"target": "module",
+			"samples": 1,
+			"profile": "88f5f282b3447e32",
+			"testedRevision": "71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b",
+			"artifacts": []
+		}
+	],
+	"impact": {
+		"runtime": "module",
+		"expanded": false,
+		"changed": [],
+		"units": {
+			"direct": [],
+			"indirect": [],
+			"added": [],
+			"removed": []
+		},
+		"uncertain": []
+	},
+	"skippedBuilds": [
+		"reports",
+		"hub",
+		"planning",
+		"desktop-renderer",
+		"desktop-main",
+		"entity-preview"
+	],
+	"builds": [
+		{
+			"id": "shell-fixture",
+			"directory": "packages/reports/output/shell-fixture",
+			"buildId": "911bf4c6e1659a2d80ab88b6dd48a48a4585e93650b33acc749245b5c9237934",
+			"files": 13
+		}
+	],
+	"budgets": {
+		"status": "passed",
+		"findings": []
+	},
+	"reasons": {
+		"status": "passed",
+		"entries": [],
+		"missing": []
+	}
+}

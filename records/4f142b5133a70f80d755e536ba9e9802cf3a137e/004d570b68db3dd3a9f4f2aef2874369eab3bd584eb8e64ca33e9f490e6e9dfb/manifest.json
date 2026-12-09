@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"record": "004d570b68db3dd3a9f4f2aef2874369eab3bd584eb8e64ca33e9f490e6e9dfb",
+	"source": {
+		"commit": "4f142b5133a70f80d755e536ba9e9802cf3a137e",
+		"tree": "e29d7720b93eefa133538aedd76e41b15a14927b"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "312aad1440ee8620c5640eb28170890fcfb290ec492bc20634037ff1e5deb0fc",
+			"bytes": 9148,
+			"storage": "git"
+		},
+		{
+			"path": "evidence/4f142b5133a70f80d755e536ba9e9802cf3a137e/component-catalog-previews/previews/hub-component-planning-collaboration-hub-tasks-new-task-button-desktop.png",
+			"sha256": "8bf98ec1b884a94d345de25c42bc3bbbb446f30b8e9961cfbd36f40abb2f137c",
+			"bytes": 1731,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/4f142b5133a70f80d755e536ba9e9802cf3a137e/component-catalog-previews/previews/hub-component-planning-collaboration-hub-tasks-new-task-button-profile.json",
+			"sha256": "106d224b2db290be52030e7f3febea5932848275633981b0e39d04beba295132",
+			"bytes": 794,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/4f142b5133a70f80d755e536ba9e9802cf3a137e/component-catalog-previews/previews/hub-component-planning-collaboration-hub-tasks-new-task-button-tablet.png",
+			"sha256": "8bf98ec1b884a94d345de25c42bc3bbbb446f30b8e9961cfbd36f40abb2f137c",
+			"bytes": 1731,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/4f142b5133a70f80d755e536ba9e9802cf3a137e/component-catalog-previews/previews/hub-component-planning-collaboration-hub-tasks-new-task-button-mobile.png",
+			"sha256": "e3419078ffa203b5539221565a0b56851b4f8365f5e8c2a07712458807c00f1a",
+			"bytes": 154,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "logs/component-catalog-previews-previews.log",
+			"sha256": "88ffd39feeab14c85e244d373483f6ab70ab6c667b4ee19a9b96779a9d153cb4",
+			"bytes": 500,
+			"storage": "git"
+		}
+	]
+}

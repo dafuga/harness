@@ -1,0 +1,202 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/harness-snapshot-oY9upd/source
+
+ ✓ test/commands/build-command/build-judge.e2e.test.ts (8 tests) 13296ms
+   ✓ fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once  2012ms
+   ✓ fixing the judge of a build > a "used by" the design does not bear out is fixed with the rows as not required  1447ms
+   ✓ a build that gets no judge > a computer that cannot start Chromium stops the build before any paid turn  1591ms
+   ✓ the look facts of a build, read again from the approved artboard > each row, the colours a crop paints, its boxes and its struck texts are written  1963ms
+   ✓ the phone facts of a build, read from the approved phone artboard > the page gets the rows of the approved phone artboard, and what it leaves out  1951ms
+   ✓ the phone facts of a build, read from the approved phone artboard > a design without a phone artboard fixes no phone rows and says why  2121ms
+   ✓ the fact files of a build > the facts of each part are committed with the rows as a file a long brief names  2113ms
+ ✓ test/commands/build-command/part-tester-stage.e2e.test.ts (5 tests) 11403ms
+stdout | test/commands/build-command/part-tester-icons.e2e.test.ts > a built part against the icons and tokens of its design > the same icons from another set, on the same tokens, pass
+PART TESTER PASS: Reminder card (4 rows)
+note: At 390x844 the 6 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+
+stdout | test/commands/build-command/part-tester-icons.e2e.test.ts > a built part against the icons and tokens of its design > the tick built as a clock cannot pass
+PART TESTER FAIL: Reminder card (2 failed checks on 4 rows)
+- e13 [look 1440x900] expected: the icon beside "Run the weekly approvals Due now Today 18:00" (e13) drawn as the design has it: <svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>; seen: another icon: <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="3.5" height="14" rx="1"/><rect x="10" y="5" width="3.5"...
+- pi2 [phone 390x844] expected: the icon beside "Run the weekly approvals Due now Today 18:00" (pi2) drawn as the design has it: <svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>; seen: another icon: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+note: At 390x844 the 6 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-icons.e2e.test.ts > a built part against the icons and tokens of its design > a chip without its icon and a tab without its icon and badge cannot pass
+PART TESTER FAIL: Reminder card (4 failed checks on 4 rows)
+- e3 [look 1440x900] expected: the icon beside "Laptop overloaded" (e3) drawn as the design has it: <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>; seen: no icon: the part draws 2 icons where the design draws 3
+- p1 [phone 390x844] expected: "3" shown 2 times at the phone size, as the phone design has it; seen: shown once
+- pi1 [phone 390x844] expected: the icon beside "Laptop overloaded" (pi1) drawn as the design has it: <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>; seen: no icon: the part draws 2 icons where the design draws 4
+- pi4 [phone 390x844] expected: the icon beside "3Tasks" (pi4) drawn as the design has it: <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="3.5" height="14" rx="1"/><rect x="10" y="5" width="3.5" height="9" rx="1"/><rect x="16.5" y="5" width="3.5" height="11" rx="1"/></svg>; seen: no icon: the part draws 2 icons where the ...
+note: At 390x844 the 6 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-icons.e2e.test.ts > a built part against the icons and tokens of its design > the due tag painted with the warning token cannot pass
+PART TESTER FAIL: Reminder card (1 failed check on 4 rows)
+- e10 [look 1440x900] expected: "Due now" on a background of --hx-color-primary-tint, as the design has it; seen: its background is color(srgb 0.560784 0.262745 0 / 0.14)
+note: At 390x844 the 6 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+ ❯ test/commands/build-command/part-tester-icons.e2e.test.ts (5 tests | 1 failed) 7308ms
+   ✓ the icons and tokens the contract stage reads from the approved artboards > each icon of a crop, the token behind each chip, and what the phone repeats are fixed 5ms
+   ✓ a built part against the icons and tokens of its design > the same icons from another set, on the same tokens, pass  1611ms
+   ✓ a built part against the icons and tokens of its design > the tick built as a clock cannot pass  1143ms
+   ✓ a built part against the icons and tokens of its design > a chip without its icon and a tab without its icon and badge cannot pass  1072ms
+   × a built part against the icons and tokens of its design > the due tag painted with the warning token cannot pass 1068ms
+     → expected [ [ 'e10', 'look', '1440x900' ] ] to deeply equal [ [ 'e10', 'look', '1440x900' ], …(1) ]
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER PASS: New badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER PASS: New badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row
+PART TESTER PASS: New badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row
+PART TESTER PASS: New badge (1 rows)
+
+ ❯ test/commands/build-command/part-tester-style.e2e.test.ts (2 tests | 2 failed) 4684ms
+   × the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight 2747ms
+     → expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+   × the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row 1877ms
+     → expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts (3 tests | 1 failed) 6929ms
+   ✓ the guard of the look facts > a plan element the artboard draws elsewhere stops the build before any part work  1685ms
+   ✓ the guard of the look facts > a plan that saved its own render is read from that file at that size  2789ms
+   × the style facts of a build, read from the approved artboard > the style each element draws is fixed with the rows and told to the worker 2443ms
+     → expected undefined to deeply equal { id: 'e1', width: 426, …(3) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge-look.e2e.test.ts > the style facts of a build, read from the approved artboard > the style each element draws is fixed with the rows and told to the worker
+AssertionError: expected undefined to deeply equal { id: 'e1', width: 426, …(3) }
+
+[32m- Expected:[39m 
+{
+  "border": {
+    "colour": "rgb(178,184,191)",
+    "line": "solid",
+    "width": 1,
+  },
+  "height": Any<Number>,
+  "id": "e1",
+  "padding": [
+    12,
+    12,
+    12,
+    12,
+  ],
+  "width": 426,
+}
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts:92:22
+     90|   const sized = { width: expect.any(Number), height: expect.any(Number…
+     91|   // The crop root: the card's box. An element that paints nothing has…
+     92|   expect(card.style).toEqual({
+       |                      ^
+     93|    ...{ id: 'e1', ...sized, width: 426 },
+     94|    ...{ border: { width: 1, line: 'solid', colour: line }, padding: [1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/commands/build-command/part-tester-icons.e2e.test.ts > a built part against the icons and tokens of its design > the due tag painted with the warning token cannot pass
+AssertionError: expected [ [ 'e10', 'look', '1440x900' ] ] to deeply equal [ [ 'e10', 'look', '1440x900' ], …(1) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -2,11 +2,6 @@[39m
+[2m    [[22m
+[2m      "e10",[22m
+[2m      "look",[22m
+[2m      "1440x900",[22m
+[2m    ],[22m
+[32m-   [[39m
+[32m-     "e10",[39m
+[32m-     "style",[39m
+[32m-     "1440x900",[39m
+[32m-   ],[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/part-tester-icons.e2e.test.ts:125:21
+    123|   expect(warm.exit).toBe(1);
+    124|   // The wrong token is another colour too: the tag's style says which…
+    125|   expect(warm.told).toEqual([
+       |                     ^
+    126|    ['e10', 'look', desk],
+    127|    ['e10', 'style', desk]
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+AssertionError: expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 1,[39m
+[32m-   "failures": [[39m
+[32m-     [[39m
+[32m-       "e95",[39m
+[32m-       "style",[39m
+[32m-       "background rgb(254,243,199), as the design draws this part (e95)",[39m
+[32m-       "background rgb(107,70,11)",[39m
+[32m-     ],[39m
+[32m-   ],[39m
+[31m+   "exit": 0,[39m
+[31m+   "failures": [],[39m
+[2m  }[22m
+
+ ❯ refused test/commands/build-command/part-tester-style.e2e.test.ts:68:50
+     66|   const drawn = 'as the design draws this part (e95)';
+     67|   const refused = async (wrong: string, expected: string, seen: string…
+     68|    expect(await judged(`badge-${wrong}`, wrong)).toEqual({
+       |                                                  ^
+     69|     exit: 1,
+     70|     failures: [['e95', 'style', `${expected}, ${drawn}`, seen]]
+ ❯ test/commands/build-command/part-tester-style.e2e.test.ts:72:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row
+AssertionError: expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 1,[39m
+[32m-   "failures": [[39m
+[32m-     [[39m
+[32m-       "e95",[39m
+[32m-       "style",[39m
+[32m-       "background rgb(254,243,199), as the design draws \"New\"",[39m
+[32m-       "background rgb(107,70,11)",[39m
+[32m-     ],[39m
+[32m-   ],[39m
+[31m+   "exit": 0,[39m
+[31m+   "failures": [],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-style.e2e.test.ts:82:44
+     80|   expect(await judged('row-right')).toEqual({ exit: 0, failures: [] });
+     81|   const expected = 'background rgb(254,243,199), as the design draws "…
+     82|   expect(await judged('row-dark', 'dark')).toEqual({
+       |                                            ^
+     83|    exit: 1,
+     84|    failures: [['e95', 'style', expected, 'background rgb(107,70,11)']]
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed | 2 passed (5)
+      Tests  4 failed | 19 passed (23)
+   Start at  21:18:40
+   Duration  58.64s (transform 2.11s, setup 784ms, collect 6.74s, tests 43.62s, environment 1ms, prepare 346ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

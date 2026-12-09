@@ -1,0 +1,18 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/harness-snapshot-I6Y5ut/source
+
+ ✓ test/commands/build-command/build-judge-look.e2e.test.ts (5 tests) 12890ms
+   ✓ the guard of the look facts > a plan element the artboard draws elsewhere stops the build before any part work  3029ms
+   ✓ the guard of the look facts > a plan that saved its own render is read from that file at that size  3147ms
+   ✓ the guard of the design pictures > a part without its design picture stops the build before any part work  1257ms
+   ✓ the style facts of a build, read from the approved artboard > the style each element draws is fixed with the rows and told to the worker  2742ms
+   ✓ the picture facts of a build, fixed with the rows > the size the design was measured at and the crop of each part are fixed with the rows  2708ms
+ ✓ test/commands/build-command/build-judge-measure.e2e.test.ts (2 tests) 6169ms
+   ✓ the drift check measures the artboard as the plan did > a pill label stored with the box of its pill has not moved  3232ms
+   ✓ the drift check measures the artboard as the plan did > a plan numbered by a scheme this build does not know is refused, not called moved  2926ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  23:57:39
+   Duration  29.35s (transform 1.09s, setup 380ms, collect 2.60s, tests 19.06s, environment 0ms, prepare 127ms)
+

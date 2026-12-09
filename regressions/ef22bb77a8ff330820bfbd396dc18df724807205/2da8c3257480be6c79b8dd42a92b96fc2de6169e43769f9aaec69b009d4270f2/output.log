@@ -1,0 +1,87 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/harness-snapshot-g6pBez/source
+
+ ❯ test/design-references.test.ts (3 tests | 3 failed) 25996ms
+   × harness design page draws desktop and phone artboards from reference pictures, Sonnet first 12171ms
+     → expected [ false, false, false ] to deeply equal [ true, true, true ]
+   × harness design page starts at the asked model and climbs when a drawn artboard fails a check 3580ms
+     → bun /home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/harness-snapshot-g6pBez/source/src/index.ts design page ExamplePage --budget-usd 1 --json --model haiku --reference refs/ExampleDesktop.png --reference refs/ExamplePhone.png failed with 1
+
+error: unknown option '--model'
+
+   × harness design page refuses a wrong reference or model before any model call 10244ms
+     → expected 'error: unknown option \'--model\'\n' to contain '--model takes haiku, sonnet or opus'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-references.test.ts > harness design page draws desktop and phone artboards from reference pictures, Sonnet first
+AssertionError: expected [ false, false, false ] to deeply equal [ true, true, true ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   true,[39m
+[32m-   true,[39m
+[32m-   true,[39m
+[31m+   false,[39m
+[31m+   false,[39m
+[31m+   false,[39m
+[2m  ][22m
+
+ ❯ test/design-references.test.ts:36:46
+     34|    const { result, calls } = await draw(root);
+     35|    // A provider request made after the browser closed in this process…
+     36|    expect(calls.map((call) => call.browser)).toEqual([true, true, true…
+       |                                              ^
+     37|    for (const call of calls)
+     38|     expect(call).toMatchObject({ page: true, tokens: true, partial: tr…
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/design-references.test.ts > harness design page starts at the asked model and climbs when a drawn artboard fails a check
+Error: bun /home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/harness-snapshot-g6pBez/source/src/index.ts design page ExamplePage --budget-usd 1 --json --model haiku --reference refs/ExampleDesktop.png --reference refs/ExamplePhone.png failed with 1
+
+error: unknown option '--model'
+
+ ❯ runCommand test/support/cli.ts:71:9
+     69| 
+     70|  if (expectSuccess && exitCode !== 0) {
+     71|   throw new Error(`${args.join(' ')} failed with ${exitCode}\n${stdout…
+       |         ^
+     72|  }
+     73| 
+ ❯ draw test/design-references.test.ts:17:14
+ ❯ test/design-references.test.ts:62:30
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/design-references.test.ts > harness design page refuses a wrong reference or model before any model call
+AssertionError: expected 'error: unknown option \'--model\'\n' to contain '--model takes haiku, sonnet or opus'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- --model takes haiku, sonnet or opus[39m
+[31m+ error: unknown option '--model'[39m
+[31m+[39m
+
+ ❯ test/design-references.test.ts:95:73
+     93|    await writeFile(join(root, text), 'not a picture');
+     94|    expect(await refused(['--reference', text])).toContain('is not a PN…
+     95|    expect(await refused(['--reference', picture, '--model', 'gemini'])…
+       |                                                                         ^
+     96|     '--model takes haiku, sonnet or opus'
+     97|    );
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  22:53:08
+   Duration  32.91s (transform 211ms, setup 295ms, collect 40ms, tests 26.00s, environment 0ms, prepare 55ms)
+

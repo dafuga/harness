@@ -1,0 +1,73 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/61ef69bcc5e20f6fee69b8bb04454949f838e3c6d4ed0f337f6987ea4044ca05/tmp/harness-snapshot-EBw2aJ/source
+
+ ❯ test/commands/build-command/build-icon-paint.test.ts (10 tests | 1 failed) 22ms
+   ✓ the icons a contract names > each icon keeps the colour and the size the artboard draws it in 3ms
+   ✓ the icons a contract names > a box painted around an icon alone is its tile: the box it paints, not its padding 0ms
+   ✓ the icons a contract names > a box of two icons, a box that is a named control, and a box with words are no tile 3ms
+   ✓ the theme token of an icon colour and of a tile > each is named in the colours of its part, an icon colour as an icon 0ms
+   ✓ the theme token of an icon colour and of a tile > an icon colour or a tile colour no theme token has stops the build before any part 2ms
+   ✓ the theme token of an icon colour and of a tile > an icon colour a nearby text token stands for is judged on that token 1ms
+   × the theme token of an icon colour and of a tile > a colour the design draws with an app token is judged on that token in the light theme 6ms
+     → expected [ { use: 'text', …(2) }, …(3) ] to deep equally contain { use: 'icon', …(3) }
+   ✓ what a worker is told of an icon > its size, its colour as the token to write, and its tile 1ms
+   ✓ what a worker is told of an icon > the rule no longer allows any box, and says what each fact asks for 1ms
+   ✓ what a worker is told of an icon > a contract written before icons had a colour is told as before 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-icon-paint.test.ts > the theme token of an icon colour and of a tile > a colour the design draws with an app token is judged on that token in the light theme
+AssertionError: expected [ { use: 'text', …(2) }, …(3) ] to deep equally contain { use: 'icon', …(3) }
+
+[32m- Expected:[39m 
+{
+  "colour": "rgb(117,82,0)",
+  "replacement": "rgb(173,67,75)",
+  "token": "--hx-color-primary",
+  "use": "icon",
+}
+
+[31m+ Received:[39m 
+[
+  {
+    "colour": "rgb(26,35,48)",
+    "token": "--hx-color-text",
+    "use": "text",
+  },
+  {
+    "colour": "rgb(117,82,0)",
+    "design": "--hx-color-primary",
+    "nearest": {
+      "colour": "rgb(173,67,75)",
+      "token": "--hx-color-primary",
+    },
+    "use": "icon",
+  },
+  {
+    "colour": "rgb(242,239,227)",
+    "token": "--hx-color-surface-sunken",
+    "use": "background",
+  },
+  {
+    "colour": "rgb(91,102,115)",
+    "token": "--hx-color-text-muted",
+    "use": "icon",
+  },
+]
+
+ ❯ test/commands/build-command/build-icon-paint.test.ts:146:51
+    144|   const design = { '--hx-color-primary': seen.gold };
+    145|   const tokened = withColourTokens(rows, light, design);
+    146|   expect(named('Menu link row', tokened).colours).toContainEqual({
+       |                                                   ^
+    147|    ...{ use: 'icon', colour: seen.gold },
+    148|    ...{ token: '--hx-color-primary', replacement: 'rgb(173,67,75)' }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  02:58:16
+   Duration  6.20s (transform 289ms, setup 253ms, collect 183ms, tests 22ms, environment 0ms, prepare 52ms)
+

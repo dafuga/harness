@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/074ce3441598020e8cafd6626937453bec382ba0c4f6c89c641bda7f557e488c/tmp/harness-snapshot-cOP17y/source
+
+ ✓ test/commands/build-command/build-task-input.test.ts (4 tests) 21ms
+ ✓ test/commands/build-command/build-task-order.test.ts (4 tests) 9ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  22:46:23
+   Duration  8.09s (transform 231ms, setup 425ms, collect 70ms, tests 30ms, environment 0ms, prepare 125ms)
+

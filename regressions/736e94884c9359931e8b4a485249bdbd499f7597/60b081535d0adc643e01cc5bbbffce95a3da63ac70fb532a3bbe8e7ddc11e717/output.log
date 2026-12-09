@@ -1,0 +1,18 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-4sXsfo/source
+
+ ✓ test/commands/build-command/build-live-parts.test.ts (3 tests) 15106ms
+   ✓ harness build page --parts > a selection the plan cannot satisfy is refused before the build has a receipt  4412ms
+   ✓ harness build page --parts > the selection is in the first receipt, so an interrupted start resumes with it  2813ms
+   ✓ harness build continue on a build of selected parts > keeps the stored selection, stores a new --concurrency and starts no other part  7877ms
+ ✓ test/commands/build-command/build-runtime.e2e.test.ts (2 tests) 5158ms
+   ✓ the build under the Bun runtime its CLI runs in > a child command started after a design was read in this process is still watched  2171ms
+   ✓ the build under the Bun runtime its CLI runs in > the sheet a build ends with is drawn in this process, and the next child is still watched  2984ms
+ ✓ test/commands/build-command/build-sheet.test.ts (8 tests) 34ms
+
+ Test Files  3 passed (3)
+      Tests  13 passed (13)
+   Start at  21:08:21
+   Duration  30.86s (transform 637ms, setup 600ms, collect 1.81s, tests 20.30s, environment 1ms, prepare 233ms)
+

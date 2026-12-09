@@ -1,0 +1,36 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-OPpkXr/source
+
+ ❯ test/shared-check-type-command.test.ts (2 tests | 1 failed) 909ms
+   × a Svelte test importing a component module export passes the scoped type check 906ms
+     → expected 'test/components/shared-primitives/sid…' not to match /TS2614|ERROR/
+   ✓ a workspace without Svelte keeps the plain TypeScript check 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/shared-check-type-command.test.ts > a Svelte test importing a component module export passes the scoped type check
+AssertionError: expected 'test/components/shared-primitives/sid…' not to match /TS2614|ERROR/
+
+[32m- Expected:[39m 
+/TS2614|ERROR/
+
+[31m+ Received:[39m 
+"test/components/shared-primitives/sidebar.test.ts(3,19): error TS2614: Module '\"*.svelte\"' has no exported member 'example'. Did you mean to use 'import example from \"*.svelte\"' instead?
+"
+
+ ❯ test/shared-check-type-command.test.ts:25:49
+     23| test('a Svelte test importing a component module export passes the sco…
+     24|  const result = scopedTypeCheck(hub, ['test/components/shared-primitiv…
+     25|  expect(`${result.stdout}${result.stderr}`).not.toMatch(/TS2614|ERROR/…
+       |                                                 ^
+     26|  expect(result.status).toBe(0);
+     27| }, 120_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  06:54:16
+   Duration  6.47s (transform 182ms, setup 236ms, collect 36ms, tests 909ms, environment 0ms, prepare 51ms)
+

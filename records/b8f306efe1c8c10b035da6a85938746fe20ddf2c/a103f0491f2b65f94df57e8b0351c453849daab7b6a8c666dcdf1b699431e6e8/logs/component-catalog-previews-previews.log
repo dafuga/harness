@@ -1,0 +1,10 @@
+
+Running 3 tests using 1 worker
+
+(node:3059266) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.planning-collaboration-hub-task-detail-task-header at desktop (3.9s)
+  ✓  2 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.planning-collaboration-hub-task-detail-task-header at tablet (2.9s)
+  ✓  3 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.planning-collaboration-hub-task-detail-task-header at mobile (2.8s)
+
+  3 passed (16.7s)

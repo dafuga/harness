@@ -1,0 +1,30 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-9xzo3D/source
+
+ ❯ test/build-command.test.ts (2 tests | 1 failed) 24616ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  5822ms
+   × design saves the approved pictures and page-name-only planning uses three isolated visual inputs 18793ms
+     → ENOENT: no such file or directory, open '/tmp/harness-repo-p9VVPd/output/build-plans/ExamplePage/run-qUDI1o/crop-review.md'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning uses three isolated visual inputs
+Error: ENOENT: no such file or directory, open '/tmp/harness-repo-p9VVPd/output/build-plans/ExamplePage/run-qUDI1o/crop-review.md'
+ ❯ checkRejectedCrop test/build-command.test.ts:157:16
+    155|  expect(files).not.toContain('run.json');
+    156|  expect(files).not.toContain('plan.txt');
+    157|  const table = await readFile(join(dir, failed, 'crop-review.md'), 'ut…
+       |                ^
+    158|  expect(table).toContain('| Send button | rejected | Wrong pictured co…
+    159| }
+ ❯ test/build-command.test.ts:74:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  16:17:51
+   Duration  30.58s (transform 182ms, setup 247ms, collect 34ms, tests 24.62s, environment 0ms, prepare 55ms)
+

@@ -1,0 +1,99 @@
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/44385bd3764b6c9415f5eeb0bc69357ec4f517fd52d8853cc19ff7ba494b57be/tmp-icons/harness-snapshot-Rt3FRC/source
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck
+PART TESTER FAIL: Completed items (2 failed checks on 6 rows)
+- e181 [look 1440x900] expected: "Bread" struck through, as the design has it; seen: no line through it
+- e192 [look 1440x900] expected: "Eggs" struck through, as the design has it; seen: no line through it
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck
+PART TESTER PASS: Completed items (6 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass
+PART TESTER FAIL: Agents card (2 failed checks on 10 rows)
+- e237 [look 1440x900] expected: link "Add an agent" with a dashed border, as the design has it; seen: no border
+- e237 [look 1440x900] expected: link "Add an agent" not filled with a colour, as the design has it; seen: filled yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass
+PART TESTER PASS: Agents card (10 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER FAIL: Progress bar (1 failed check on 0 rows)
+- e205 [look 1440x900] expected: something painted green (hue 163), as the design paints this element; seen: painted here: yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER FAIL: Toggle switch (1 failed check on 1 rows)
+- e216 [look 1440x900] expected: switch "Show on Home" filled green (hue 163), as the design has it; seen: filled yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER PASS: Progress bar (0 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER PASS: Toggle switch (1 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it
+PART TESTER FAIL: Progress card (3 failed checks on 4 rows)
+- e197:e201 [surface 1440x900] expected: "5 of 12" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+- e197:e202 [surface 1440x900] expected: "done" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+- e197:e206 [surface 1440x900] expected: "7 left · last change 18:36 by Family" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it
+PART TESTER PASS: Progress card (4 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > a section at the phone size > a section wider than the phone cannot pass: a person would scroll sideways
+PART TESTER FAIL: Completed items (1 failed check on 6 rows)
+- packages/hub/src/components/shared-primitives/DoneItems.svelte [phone 390x844] expected: no sideways scroll at 390px wide; seen: the page is 420px wide: "Eggs" ends at x 420
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > a part with the rows of the approved phone artboard > what the phone artboard shows must be shown at 390 wide, and what it leaves out must not
+PART TESTER FAIL: Completed items (2 failed checks on 6 rows)
+- p3 [phone 390x844] expected: "5 of 12 done" shown at the phone size, as the phone design has it; seen: not in the page
+- e195 [phone 390x844] expected: "Show 3 more" not shown at the phone size: the phone design leaves it out; seen: shown, as on the desktop
+note: At 390x844 the 3 rows of the approved phone artboard were judged; 1 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+PART TESTER PASS: Agents card (10 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+PART TESTER PASS: Toggle switch (1 rows)
+note: look not judged: e83 is at 253,261 738x55 in the plan and at 253,262 738x55 in the artboard
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+PART TESTER FAIL: Toggle switch (1 failed check on 1 rows)
+- e216 [look 1440x900] expected: switch "Show on Home" filled green (hue 163), as the design has it; seen: filled yellow (hue 42)
+note: look not judged on 1 of this part's design elements (e83): e83 is at 253,261 738x55 in the plan and at 253,262 738x55 in the artboard; its own crop is one of them, so the icons, colours, boxes and struck texts of the crop were not read
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+ ✓ test/commands/build-command/part-tester-look.e2e.test.ts (7 tests) 10411ms
+   ✓ the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck  2239ms
+   ✓ the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass  1389ms
+   ✓ the look of a part against the approved artboard > green the design paints cannot be built in the primary colour  2250ms
+   ✓ the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it  1201ms
+   ✓ a section at the phone size > a section wider than the phone cannot pass: a person would scroll sideways  688ms
+   ✓ a part with the rows of the approved phone artboard > what the phone artboard shows must be shown at 390 wide, and what it leaves out must not  839ms
+   ✓ rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report  1755ms
+ ✓ test/commands/build-command/build-judge-look.e2e.test.ts (1 test) 2317ms
+   ✓ the guard of the look facts > a plan element the artboard draws elsewhere costs its own look, not the whole reading  2313ms
+ ✓ test/commands/build-command/build-task-waves.test.ts (7 tests) 37ms
+ ✓ test/commands/build-command/build-part-looks.test.ts (4 tests) 14ms
+ ✓ test/commands/build-command/part-tester-pure.test.ts (11 tests) 14ms
+
+ Test Files  5 passed (5)
+      Tests  30 passed (30)
+   Start at  14:47:59
+   Duration  23.60s (transform 541ms, setup 734ms, collect 1.33s, tests 12.79s, environment 1ms, prepare 303ms)
+

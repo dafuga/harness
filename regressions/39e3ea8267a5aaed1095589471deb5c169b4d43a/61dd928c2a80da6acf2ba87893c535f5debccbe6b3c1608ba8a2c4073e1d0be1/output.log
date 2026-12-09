@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/01ee884a399bbf51813d0028d96842ce4ae8b7fc004429b62f9e7a7255f7f013/tmp/harness-snapshot-sfRfsj/source
+
+ ✓ test/commands/build-command/part-visibility.e2e.test.ts (22 tests) 499ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  06:03:12
+   Duration  6.86s (transform 193ms, setup 268ms, collect 360ms, tests 499ms, environment 0ms, prepare 58ms)
+

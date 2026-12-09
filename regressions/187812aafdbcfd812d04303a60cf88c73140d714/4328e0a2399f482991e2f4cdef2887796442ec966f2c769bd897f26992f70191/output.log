@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-mZAyHO/source
+
+ ✓ test/contract-pipeline-assertion-cases.test.ts (3 tests) 35ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  03:44:27
+   Duration  6.81s (transform 217ms, setup 265ms, collect 415ms, tests 35ms, environment 0ms, prepare 58ms)
+

@@ -1,0 +1,36 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-b4JaVM/source
+
+ ❯ test/utils/execution-runtimes/with-mac-heavy-test-lane.test.ts (3 tests | 1 failed | 2 skipped) 23ms
+   × recognizes the standard suite commands without queuing routine type checks 20ms
+     → sh -c vitest run --exclude "test/**/*.e2e.test.ts" "$@" --: expected true to be false // Object.is equality
+   ↓ holds a new suite under high load and allows ordinary commands
+   ↓ queues the third process behind two account-wide locks
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/utils/execution-runtimes/with-mac-heavy-test-lane.test.ts > recognizes the standard suite commands without queuing routine type checks
+AssertionError: sh -c vitest run --exclude "test/**/*.e2e.test.ts" "$@" --: expected true to be false // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+ ❯ test/utils/execution-runtimes/with-mac-heavy-test-lane.test.ts:30:58
+     28|  ];
+     29|  for (const command of unitCommands)
+     30|   expect(isHeavyTestCommand(command), command.join(' ')).toBe(false);
+       |                                                          ^
+     31| });
+     32| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  16:55:26
+   Duration  8.66s (transform 415ms, setup 526ms, collect 103ms, tests 23ms, environment 0ms, prepare 62ms)
+

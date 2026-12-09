@@ -1,0 +1,142 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f2521dde9502c64434b1cfcd2d40173799b320ed4bf574b6e9f4fb5c66816fbd/tmp/harness-snapshot-x41kTN/source
+
+ ❯ test/commands/build-command/build-task-input.test.ts (5 tests | 2 failed) 36ms
+   ✓ build task input > a planned page becomes a task the queue accepts 10ms
+   × build part briefs > a shared component brief carries its crop, children and contract, not the page 19ms
+     → expected 'Build the component ListRow ("List ro…' to contain 'let { label, tone = \'ok\' }: { label…'
+   × build part briefs > a composed part that is not on the build branch is named as missing, not guessed 4ms
+     → expected 'Build the component ListRow ("List ro…' to contain 'Pill.svelte\n  Props: not found on th…'
+   ✓ build part briefs > a workspace test runs through its own test entrypoint, a root test under Vitest 0ms
+   ✓ MOCK build runner > is off unless asked for and refused in production 1ms
+ ❯ test/commands/build-command/build-task-stages.test.ts (8 tests | 1 failed) 26ms
+   × bottom-up task build > a parent task is queued with the props its landed children declare 15ms
+     → expected 'Build the component ListRow ("List ro…' to contain '$props(); // packages/hub/src/compone…'
+   ✓ bottom-up task build > every part gets its own contract, Haiku code turn and tester, leaves first 5ms
+   ✓ bottom-up task build > a reused component is skipped 1ms
+   ✓ bottom-up task build retry > a failed tester gets one automatic Haiku retry before the parts that use it 1ms
+   ✓ bottom-up task build stops > a refused task stops before any model is called 1ms
+   ✓ bottom-up task build stops > a second tester failure blocks the build and names the contract or test as the cause 1ms
+   ✓ bottom-up task build stops > the budget stops the build before the next wave starts 1ms
+   ✓ task build continue > continue retries the blocked part and keeps the parts that passed 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-task-input.test.ts > build part briefs > a shared component brief carries its crop, children and contract, not the page
+AssertionError: expected 'Build the component ListRow ("List ro…' to contain 'let { label, tone = \'ok\' }: { label…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- let { label, tone = 'ok' }: { label: string; tone?: 'ok' | 'late' } = $props(); // packages/hub/src/components/shared-primitives/Pill.svelte[39m
+[31m+ Build the component ListRow ("List row") in packages/hub/src/components/shared-primitives/ListRow.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: One list[39m
+[31m+[39m
+[31m+ Plan decision: adapt[39m
+[31m+[39m
+[31m+ Composes: [39m
+[31m+ - Pill: packages/hub/src/components/shared-primitives/Pill.svelte[39m
+[31m+[39m
+[31m+ Data it shows:[39m
+[31m+ - none[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and read only their props.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/components/shared-primitives/list-row.test.ts: render it with svelte/server and assert its visible text.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ Write only packages/hub/src/components/shared-primitives/ListRow.svelte and packages/hub/test/components/shared-primitives/list-row.test.ts; the task refuses any other file.[39m
+
+ ❯ test/commands/build-command/build-task-input.test.ts:79:30
+     77|   expect(input.instructions).not.toContain('Phone target');
+     78|   // The parent is given the props its landed child declares, not the …
+     79|   expect(input.instructions).toContain(
+       |                              ^
+     80|    `let { label, tone = 'ok' }: { label: string; tone?: 'ok' | 'late' …
+     81|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/commands/build-command/build-task-input.test.ts > build part briefs > a composed part that is not on the build branch is named as missing, not guessed
+AssertionError: expected 'Build the component ListRow ("List ro…' to contain 'Pill.svelte\n  Props: not found on th…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Pill.svelte[39m
+[32m-   Props: not found on the build branch[39m
+[31m+ Build the component ListRow ("List row") in packages/hub/src/components/shared-primitives/ListRow.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: One list[39m
+[31m+[39m
+[31m+ Plan decision: adapt[39m
+[31m+[39m
+[31m+ Composes: [39m
+[31m+ - Pill: packages/hub/src/components/shared-primitives/Pill.svelte[39m
+[31m+[39m
+[31m+ Data it shows:[39m
+[31m+ - none[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and read only their props.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/components/shared-primitives/list-row.test.ts: render it with svelte/server and assert its visible text.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ Write only packages/hub/src/components/shared-primitives/ListRow.svelte and packages/hub/test/components/shared-primitives/list-row.test.ts; the task refuses any other file.[39m
+
+ ❯ test/commands/build-command/build-task-input.test.ts:98:30
+     96|   const built = build();
+     97|   const input = buildTaskInput(buildPlanFixture(), built, built.parts[…
+     98|   expect(input.instructions).toContain('Pill.svelte\n  Props: not foun…
+       |                              ^
+     99|  });
+    100| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/commands/build-command/build-task-stages.test.ts > bottom-up task build > a parent task is queued with the props its landed children declare
+AssertionError: expected 'Build the component ListRow ("List ro…' to contain '$props(); // packages/hub/src/compone…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- $props(); // packages/hub/src/components/shared-primitives/Pill.svelte[39m
+[31m+ Build the component ListRow ("List row") in packages/hub/src/components/shared-primitives/ListRow.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: One list[39m
+[31m+[39m
+[31m+ Plan decision: adapt[39m
+[31m+[39m
+[31m+ Composes: [39m
+[31m+ - Pill: packages/hub/src/components/shared-primitives/Pill.svelte[39m
+[31m+[39m
+[31m+ Data it shows:[39m
+[31m+ - none[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and read only their props.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/components/shared-primitives/list-row.test.ts: render it with svelte/server and assert its visible text.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ Write only packages/hub/src/components/shared-primitives/ListRow.svelte and packages/hub/test/components/shared-primitives/list-row.test.ts; the task refuses any other file.[39m
+
+ ❯ test/commands/build-command/build-task-stages.test.ts:27:30
+     25|    String(fake.added.find((input) => String(input.id).endsWith(id))?.i…
+     26|   // Pill lands in the first wave, so the List row brief of the next w…
+     27|   expect(brief('-list-row')).toContain(
+       |                              ^
+     28|    '$props(); // packages/hub/src/components/shared-primitives/Pill.sv…
+     29|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 10 passed (13)
+   Start at  00:20:52
+   Duration  6.77s (transform 230ms, setup 376ms, collect 92ms, tests 63ms, environment 0ms, prepare 106ms)
+

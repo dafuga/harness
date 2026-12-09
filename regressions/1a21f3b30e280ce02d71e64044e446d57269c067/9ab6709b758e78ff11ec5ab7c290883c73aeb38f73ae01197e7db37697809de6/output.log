@@ -1,0 +1,101 @@
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp-dialog/harness-snapshot-zL7yk3/source
+
+ ❯ test/design-references.test.ts (9 tests | 2 failed) 119541ms
+   ✓ harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first  8043ms
+   × harness design page draws a dialog over the saved design of its page, laid under a scrim by the command 7244ms
+     → bun /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp-dialog/harness-snapshot-zL7yk3/source/src/index.ts design page TasksQuotaDialog --budget-usd 1 --json --content refs/OldQuota.png --content refs/QuotaDialog.svelte failed with 1
+
+Design model: content claude-haiku-5-5 (high)
+Design model receipt: {"stage":"content","attempt":1,"model":"claude-haiku-5-5","effort":"high","minutes":0.003267244033333342,"costUsd":0.01,"outcome":"passed"}
+Design model: desktop claude-sonnet-5-5 (medium)
+Design model receipt: {"stage":"desktop","attempt":1,"model":"claude-sonnet-5-5","effort":"medium","minutes":0.0029168216500000048,"costUsd":0.05,"outcome":"check failed","reason":"only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show."}
+Design model: desktop claude-opus-5-5 (high)
+Design model receipt: {"stage":"desktop","attempt":2,"model":"claude-opus-5-5","effort":"high","minutes":0.007750385133333324,"costUsd":0.2,"outcome":"check failed","reason":"only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show."}
+Error: desktop artboard: no model passed. claude-sonnet-5-5: only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show. | claude-opus-5-5: only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show.
+
+   × harness design page draws a dialog over its page drawn from the old screen when no design of it is saved 14816ms
+     → bun /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp-dialog/harness-snapshot-zL7yk3/source/src/index.ts design page WorkbenchSwitcherDialog --budget-usd 1 --json --style refs/StyleDesktop.png --style refs/StylePhone.png --content refs/OldQuota.png --content refs/QuotaDialog.svelte failed with 1
+
+Design model: content claude-haiku-5-5 (high)
+Design model receipt: {"stage":"content","attempt":1,"model":"claude-haiku-5-5","effort":"high","minutes":0.10488249688333334,"costUsd":0.01,"outcome":"passed"}
+Design model: desktop claude-sonnet-5-5 (medium)
+Design model receipt: {"stage":"desktop","attempt":1,"model":"claude-sonnet-5-5","effort":"medium","minutes":0.003938376399999985,"costUsd":0.05,"outcome":"check failed","reason":"only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show."}
+Design model: desktop claude-opus-5-5 (high)
+Design model receipt: {"stage":"desktop","attempt":2,"model":"claude-opus-5-5","effort":"high","minutes":0.0026866131833333385,"costUsd":0.2,"outcome":"check failed","reason":"only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show."}
+Error: desktop artboard: no model passed. claude-sonnet-5-5: only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show. | claude-opus-5-5: only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show.
+
+   ✓ harness design page starts at the asked model and climbs when a drawn artboard fails a check  12367ms
+   ✓ harness design page climbs when a region of the drawing differs from its reference  16789ms
+   ✓ harness design page climbs when text runs out of its box  6817ms
+   ✓ harness design page takes the look from style pictures and only the content from the old screen  6655ms
+   ✓ harness design page takes its style from the approved designs saved in designs/pages  6214ms
+   ✓ harness design page refuses a wrong reference, style, content or model before any model call  40591ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-references.test.ts > harness design page draws a dialog over the saved design of its page, laid under a scrim by the command
+Error: bun /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp-dialog/harness-snapshot-zL7yk3/source/src/index.ts design page TasksQuotaDialog --budget-usd 1 --json --content refs/OldQuota.png --content refs/QuotaDialog.svelte failed with 1
+
+Design model: content claude-haiku-5-5 (high)
+Design model receipt: {"stage":"content","attempt":1,"model":"claude-haiku-5-5","effort":"high","minutes":0.003267244033333342,"costUsd":0.01,"outcome":"passed"}
+Design model: desktop claude-sonnet-5-5 (medium)
+Design model receipt: {"stage":"desktop","attempt":1,"model":"claude-sonnet-5-5","effort":"medium","minutes":0.0029168216500000048,"costUsd":0.05,"outcome":"check failed","reason":"only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show."}
+Design model: desktop claude-opus-5-5 (high)
+Design model receipt: {"stage":"desktop","attempt":2,"model":"claude-opus-5-5","effort":"high","minutes":0.007750385133333324,"costUsd":0.2,"outcome":"check failed","reason":"only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show."}
+Error: desktop artboard: no model passed. claude-sonnet-5-5: only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show. | claude-opus-5-5: only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show.
+
+ ❯ runCommand test/support/cli.ts:71:9
+     69| 
+     70|  if (expectSuccess && exitCode !== 0) {
+     71|   throw new Error(`${args.join(' ')} failed with ${exitCode}\n${stdout…
+       |         ^
+     72|  }
+     73| 
+ ❯ designPage test/support/design-reference-run.ts:15:14
+ ❯ overSavedPage test/support/design-dialog-checks.ts:34:21
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/design-references.test.ts > harness design page draws a dialog over its page drawn from the old screen when no design of it is saved
+Error: bun /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp-dialog/harness-snapshot-zL7yk3/source/src/index.ts design page WorkbenchSwitcherDialog --budget-usd 1 --json --style refs/StyleDesktop.png --style refs/StylePhone.png --content refs/OldQuota.png --content refs/QuotaDialog.svelte failed with 1
+
+Design model: content claude-haiku-5-5 (high)
+Design model receipt: {"stage":"content","attempt":1,"model":"claude-haiku-5-5","effort":"high","minutes":0.10488249688333334,"costUsd":0.01,"outcome":"passed"}
+Design model: desktop claude-sonnet-5-5 (medium)
+Design model receipt: {"stage":"desktop","attempt":1,"model":"claude-sonnet-5-5","effort":"medium","minutes":0.003938376399999985,"costUsd":0.05,"outcome":"check failed","reason":"only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show."}
+Design model: desktop claude-opus-5-5 (high)
+Design model receipt: {"stage":"desktop","attempt":2,"model":"claude-opus-5-5","effort":"high","minutes":0.0026866131833333385,"costUsd":0.2,"outcome":"check failed","reason":"only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show."}
+Error: desktop artboard: no model passed. claude-sonnet-5-5: only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show. | claude-opus-5-5: only 7% of the drawing is in the colours of the style pictures (at least 70%): rgb(143,143,143) fills 93% of it and none has it. Use the surface colours the style pictures show.
+
+ ❯ runCommand test/support/cli.ts:71:9
+     69| 
+     70|  if (expectSuccess && exitCode !== 0) {
+     71|   throw new Error(`${args.join(' ')} failed with ${exitCode}\n${stdout…
+       |         ^
+     72|  }
+     73| 
+ ❯ designPage test/support/design-reference-run.ts:15:14
+ ❯ overDrawnPage test/support/design-dialog-checks.ts:82:21
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Start at  12:13:10
+   Duration  131.47s (transform 331ms, setup 421ms, collect 83ms, tests 119.54s, environment 0ms, prepare 89ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/44385bd3764b6c9415f5eeb0bc69357ec4f517fd52d8853cc19ff7ba494b57be/tmp-m3/harness-snapshot-NCh6Dy/source
+
+ ✓ test/commands/build-command/build-task-order.test.ts (8 tests) 75ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  13:47:44
+   Duration  10.16s (transform 450ms, setup 399ms, collect 293ms, tests 75ms, environment 0ms, prepare 80ms)
+

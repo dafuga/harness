@@ -1,0 +1,215 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-B2axSS/source
+
+ ❯ test/build-command.test.ts (2 tests | 1 failed) 29660ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  5507ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 24150ms
+     → expected { name: 'Page title', …(7) } to match object { verdict: 'fixed', …(1) }
+(6 matching properties omitted from actual)
+     → expected [] to deeply equal [ 'extra: Also shows the Send button' ]
+     → expected { name: 'Unread count', …(7) } to match object { verdict: 'OK', …(2) }
+(5 matching properties omitted from actual)
+     → expected [ 'Send button: undefined', …(1) ] to deeply equal [ 'Send button: empty', …(1) ]
+     → expected 'passed' to contain 'inside the rejected crop'
+     → expected 'Inspect each crop independently. One …' to contain '"contains":["h1: Inbox","button: Send…'
+     → expected 'Inspect each crop independently. One …' to contain '"contains":["span: 7"]'
+     → expected '' to contain 'Visual verification failed: Page title'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected { name: 'Page title', …(7) } to match object { verdict: 'fixed', …(1) }
+(6 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "elementIds": [[22m
+[32m-     "e3",[39m
+[31m+     "e2",[39m
+[2m    ],[22m
+[32m-   "verdict": "fixed",[39m
+[31m+   "verdict": "OK",[39m
+[2m  }[22m
+
+ ❯ checkCropBoundaries test/build-command.test.ts:180:21
+    178|  const [, , , title, count] = (await read('check.json')).visual;
+    179|  // A title picked as its whole header strip is rejected for the neigh…
+    180|  expect.soft(title).toMatchObject({ verdict: 'fixed', elementIds: [id(…
+       |                     ^
+    181|  expect.soft(title.priorFailures).toEqual(['extra: Also shows the Send…
+    182|  // A count the design draws as a bare number passes alone, without it…
+ ❯ test/build-command.test.ts:73:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected [] to deeply equal [ 'extra: Also shows the Send button' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "extra: Also shows the Send button",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ checkCropBoundaries test/build-command.test.ts:181:35
+    179|  // A title picked as its whole header strip is rejected for the neigh…
+    180|  expect.soft(title).toMatchObject({ verdict: 'fixed', elementIds: [id(…
+    181|  expect.soft(title.priorFailures).toEqual(['extra: Also shows the Send…
+       |                                   ^
+    182|  // A count the design draws as a bare number passes alone, without it…
+    183|  expect.soft(count).toMatchObject({ verdict: 'OK', elementIds: [id('sp…
+ ❯ test/build-command.test.ts:73:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected { name: 'Unread count', …(7) } to match object { verdict: 'OK', …(2) }
+(5 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "elementIds": [[22m
+[32m-     "e6",[39m
+[31m+     "e5",[39m
+[2m    ],[22m
+[32m-   "priorFailures": [],[39m
+[32m-   "verdict": "OK",[39m
+[31m+   "priorFailures": [[39m
+[31m+     "No styled chip or heading",[39m
+[31m+   ],[39m
+[31m+   "verdict": "fixed",[39m
+[2m  }[22m
+
+ ❯ checkCropBoundaries test/build-command.test.ts:183:21
+    181|  expect.soft(title.priorFailures).toEqual(['extra: Also shows the Send…
+    182|  // A count the design draws as a bare number passes alone, without it…
+    183|  expect.soft(count).toMatchObject({ verdict: 'OK', elementIds: [id('sp…
+       |                     ^
+    184|  const first = await read('content-check-0.json');
+    185|  const kinds = first.failures.map(
+ ❯ test/build-command.test.ts:73:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected [ 'Send button: undefined', …(1) ] to deeply equal [ 'Send button: empty', …(1) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "Send button: empty",[39m
+[32m-   "Page title: extra",[39m
+[31m+   "Send button: undefined",[39m
+[31m+   "Unread count: undefined",[39m
+[2m  ][22m
+
+ ❯ checkCropBoundaries test/build-command.test.ts:188:21
+    186|   (f: { name: string; problem: string }) => f.name + ': ' + f.problem
+    187|  );
+    188|  expect.soft(kinds).toEqual(['Send button: empty', 'Page title: extra'…
+       |                     ^
+    189|  // A retry that grows beyond a crop rejected for extra content is ref…
+    190|  expect
+ ❯ test/build-command.test.ts:73:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected 'passed' to contain 'inside the rejected crop'
+
+Expected: [32m"inside the rejected crop"[39m
+Received: [31m"passed"[39m
+
+ ❯ checkCropBoundaries test/build-command.test.ts:192:4
+    190|  expect
+    191|   .soft((await read('step-elements-1-1.json')).validation)
+    192|   .toContain('inside the rejected crop');
+       |    ^
+    193|  const review: string = (await read('step-vision-check-0-0-1.json')).i…
+    194|  expect.soft(review).toContain('"contains":["h1: Inbox","button: Send"…
+ ❯ test/build-command.test.ts:73:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected 'Inspect each crop independently. One …' to contain '"contains":["h1: Inbox","button: Send…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [7m"contains":["h1: Inbox","button: Send"[27m][39m
+[31m+ Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.[39m
+[31m+ [7mRows: [{"name":"ExamplePage","description":"The entire primary page"},{"name":"Message actions","description":"Actions for this message."},{"name":"Send button","description":"Send the message."},{"name":"Page title","description":"The page heading."},{"name":"Unread count","description":"How many messages are unread."}[27m][39m
+
+ ❯ checkCropBoundaries test/build-command.test.ts:194:22
+    192|   .toContain('inside the rejected crop');
+    193|  const review: string = (await read('step-vision-check-0-0-1.json')).i…
+    194|  expect.soft(review).toContain('"contains":["h1: Inbox","button: Send"…
+       |                      ^
+    195|  expect.soft(review).toContain('"contains":["span: 7"]');
+    196| }
+ ❯ test/build-command.test.ts:73:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected 'Inspect each crop independently. One …' to contain '"contains":["span: 7"]'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [7m"contains":["span: 7"[27m][39m
+[31m+ Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.[39m
+[31m+ [7mRows: [{"name":"ExamplePage","description":"The entire primary page"},{"name":"Message actions","description":"Actions for this message."},{"name":"Send button","description":"Send the message."},{"name":"Page title","description":"The page heading."},{"name":"Unread count","description":"How many messages are unread."}[27m][39m
+
+ ❯ checkCropBoundaries test/build-command.test.ts:195:22
+    193|  const review: string = (await read('step-vision-check-0-0-1.json')).i…
+    194|  expect.soft(review).toContain('"contains":["h1: Inbox","button: Send"…
+    195|  expect.soft(review).toContain('"contains":["span: 7"]');
+       |                      ^
+    196| }
+    197| 
+ ❯ test/build-command.test.ts:73:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected '' to contain 'Visual verification failed: Page title'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Visual verification failed: Page title[39m
+
+ ❯ checkRejectedCrop test/build-command.test.ts:208:24
+    206|  const result = await runHarness(['plan', 'page', 'ExamplePage'], root…
+    207|  await rm(join(root, 'fixture-bin', flag));
+    208|  expect(result.stderr).toContain('Visual verification failed: ' + part…
+       |                        ^
+    209|  const [failed] = (await readdir(dir)).filter((name) => !previous.incl…
+    210|  const files = await readdir(join(dir, failed));
+ ❯ test/build-command.test.ts:88:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  19:23:10
+   Duration  35.25s (transform 179ms, setup 235ms, collect 36ms, tests 29.66s, environment 0ms, prepare 48ms)
+

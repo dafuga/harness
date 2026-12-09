@@ -1,0 +1,138 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/harness-snapshot-0oS3OD/source
+
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts (3 tests | 1 failed) 5625ms
+   ✓ the guard of the look facts > a plan element the artboard draws elsewhere stops the build before any part work  1314ms
+   ✓ the guard of the look facts > a plan that saved its own render is read from that file at that size  2156ms
+   × the style facts of a build, read from the approved artboard > the style each element draws is fixed with the rows and told to the worker 2149ms
+     → expected undefined to deeply equal { id: 'e1', width: 426, …(3) }
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER PASS: New badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER PASS: New badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row
+PART TESTER PASS: New badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row
+PART TESTER PASS: New badge (1 rows)
+
+ ❯ test/commands/build-command/part-tester-style.e2e.test.ts (2 tests | 2 failed) 3496ms
+   × the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight 1923ms
+     → expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+   × the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row 1526ms
+     → expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+ ✓ test/commands/build-command/build-judge.e2e.test.ts (8 tests) 14827ms
+   ✓ fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once  2211ms
+   ✓ fixing the judge of a build > a "used by" the design does not bear out is fixed with the rows as not required  1666ms
+   ✓ a build that gets no judge > a computer that cannot start Chromium stops the build before any paid turn  1862ms
+   ✓ the look facts of a build, read again from the approved artboard > each row, the colours a crop paints, its boxes and its struck texts are written  2174ms
+   ✓ the phone facts of a build, read from the approved phone artboard > the page gets the rows of the approved phone artboard, and what it leaves out  2083ms
+   ✓ the phone facts of a build, read from the approved phone artboard > a design without a phone artboard fixes no phone rows and says why  1849ms
+   ✓ the fact files of a build > the facts of each part are committed with the rows as a file a long brief names  2861ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge-look.e2e.test.ts > the style facts of a build, read from the approved artboard > the style each element draws is fixed with the rows and told to the worker
+AssertionError: expected undefined to deeply equal { id: 'e1', width: 426, …(3) }
+
+[32m- Expected:[39m 
+{
+  "border": {
+    "colour": "rgb(178,184,191)",
+    "line": "solid",
+    "width": 1,
+  },
+  "height": Any<Number>,
+  "id": "e1",
+  "padding": [
+    12,
+    12,
+    12,
+    12,
+  ],
+  "width": 426,
+}
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts:92:22
+     90|   const sized = { width: expect.any(Number), height: expect.any(Number…
+     91|   // The crop root: the card's box. An element that paints nothing has…
+     92|   expect(card.style).toEqual({
+       |                      ^
+     93|    ...{ id: 'e1', ...sized, width: 426 },
+     94|    ...{ border: { width: 1, line: 'solid', colour: line }, padding: [1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+AssertionError: expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 1,[39m
+[32m-   "failures": [[39m
+[32m-     [[39m
+[32m-       "e95",[39m
+[32m-       "style",[39m
+[32m-       "background rgb(254,243,199), as the design draws this part (e95)",[39m
+[32m-       "background rgb(107,70,11)",[39m
+[32m-     ],[39m
+[32m-   ],[39m
+[31m+   "exit": 0,[39m
+[31m+   "failures": [],[39m
+[2m  }[22m
+
+ ❯ refused test/commands/build-command/part-tester-style.e2e.test.ts:68:50
+     66|   const drawn = 'as the design draws this part (e95)';
+     67|   const refused = async (wrong: string, expected: string, seen: string…
+     68|    expect(await judged(`badge-${wrong}`, wrong)).toEqual({
+       |                                                  ^
+     69|     exit: 1,
+     70|     failures: [['e95', 'style', `${expected}, ${drawn}`, seen]]
+ ❯ test/commands/build-command/part-tester-style.e2e.test.ts:72:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row
+AssertionError: expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 1,[39m
+[32m-   "failures": [[39m
+[32m-     [[39m
+[32m-       "e95",[39m
+[32m-       "style",[39m
+[32m-       "background rgb(254,243,199), as the design draws \"New\"",[39m
+[32m-       "background rgb(107,70,11)",[39m
+[32m-     ],[39m
+[32m-   ],[39m
+[31m+   "exit": 0,[39m
+[31m+   "failures": [],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-style.e2e.test.ts:82:44
+     80|   expect(await judged('row-right')).toEqual({ exit: 0, failures: [] });
+     81|   const expected = 'background rgb(254,243,199), as the design draws "…
+     82|   expect(await judged('row-dark', 'dark')).toEqual({
+       |                                            ^
+     83|    exit: 1,
+     84|    failures: [['e95', 'style', expected, 'background rgb(107,70,11)']]
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  3 failed | 10 passed (13)
+   Start at  21:08:02
+   Duration  34.91s (transform 1.02s, setup 516ms, collect 3.32s, tests 23.95s, environment 1ms, prepare 192ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

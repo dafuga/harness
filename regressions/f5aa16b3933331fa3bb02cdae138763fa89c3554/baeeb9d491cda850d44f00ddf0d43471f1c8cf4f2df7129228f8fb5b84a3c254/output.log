@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp/harness-snapshot-nzisI8/source
+
+ ✓ test/plan-layout-components.test.ts (3 tests) 77535ms
+   ✓ plan detects shared layout components and reuses the same layout ids across pages  14208ms
+   ✓ plan reuses an existing app layout component when present in the codebase  9680ms
+   ✓ checker fails when a page redraws a layout part or creates a duplicate layout component  53643ms
+ ✓ test/commands/build-command/build-task-order.test.ts (5 tests) 10ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  22:53:33
+   Duration  85.71s (transform 372ms, setup 420ms, collect 219ms, tests 77.54s, environment 0ms, prepare 136ms)
+

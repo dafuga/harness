@@ -1,0 +1,138 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-pixel/harness-snapshot-wmWgoy/source
+
+ ❯ test/commands/build-command/build-layout-order.test.ts (6 tests | 6 failed) 17ms
+   × shared layout parts in a build > the plan's layout rows are parts of the layout kind, before every other part 11ms
+     → expected [ 'component Pill', …(4) ] to deeply equal [ 'layout Sidebar', …(8) ]
+   × shared layout parts in a build > a new layout part is built once, first; one that is there is judged, not built 1ms
+     → (0 , judgedPlan) is not a function
+   × a layout part the build may not make > one an earlier page has, not yet built here, stops as that page's to build first 1ms
+     → (0 , judgedPlan) is not a function
+   × a layout part the build may not make > an existing one that differs from the design is its own outcome, never retried 1ms
+     → (0 , judgedPlan) is not a function
+   × a layout part the build may not make > a layout part the plan adapts is not edited by a page's build 0ms
+     → (0 , judgedPlan) is not a function
+   × the plan as its readers meet it > layout rows are shared parts of the layout kind; the judge leaves out those behind the page 0ms
+     → (0 , withLayoutParts) is not a function
+ ❯ test/commands/build-command/build-layout-use.test.ts (2 tests | 1 failed) 24ms
+   × the check of a part that uses a shared layout part > every user is told to use the one shared component, and none else is 18ms
+     → expected 'bun' to be '[["Page header","packages/hub/src/com…' // Object.is equality
+   ✓ a shared layout part in the source and in the rendered page > a source that does not import and render it is told which shared component it is 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > shared layout parts in a build > the plan's layout rows are parts of the layout kind, before every other part
+AssertionError: expected [ 'component Pill', …(4) ] to deeply equal [ 'layout Sidebar', …(8) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,10 +1,6 @@[39m
+[2m  [[22m
+[32m-   "layout Sidebar",[39m
+[32m-   "layout TopBar",[39m
+[32m-   "layout DialogFrame",[39m
+[32m-   "layout PageHeader",[39m
+[2m    "component Pill",[22m
+[2m    "component ListRow",[22m
+[2m    "section HubListsHeader",[22m
+[2m    "section HubListsListsTable",[22m
+[2m    "page HubListsPage",[22m
+
+ ❯ test/commands/build-command/build-layout-order.test.ts:41:65
+     39|  test("the plan's layout rows are parts of the layout kind, before eve…
+     40|   const { parts } = receiptFixture(layoutPlanFixture(), { exists: buil…
+     41|   expect(parts.map((part) => `${part.kind} ${part.component}`)).toEqua…
+       |                                                                 ^
+     42|    'layout Sidebar',
+     43|    'layout TopBar',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > shared layout parts in a build > a new layout part is built once, first; one that is there is judged, not built
+TypeError: (0 , judgedPlan) is not a function
+ ❯ built test/commands/build-command/build-layout-order.test.ts:19:16
+     17|  const judged: string[] = [];
+     18|  const fixed = { rows: 'plan/part-rows.json', hash: 'ab12', out: '/tes…
+     19|  const names = judgedPlan(plan)
+       |                ^
+     20|   .shared.concat(plan.main)
+     21|   .map((part) => part.name);
+ ❯ test/commands/build-command/build-layout-order.test.ts:66:49
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > a layout part the build may not make > one an earlier page has, not yet built here, stops as that page's to build first
+TypeError: (0 , judgedPlan) is not a function
+ ❯ built test/commands/build-command/build-layout-order.test.ts:19:16
+     17|  const judged: string[] = [];
+     18|  const fixed = { rows: 'plan/part-rows.json', hash: 'ab12', out: '/tes…
+     19|  const names = judgedPlan(plan)
+       |                ^
+     20|   .shared.concat(plan.main)
+     21|   .map((part) => part.name);
+ ❯ test/commands/build-command/build-layout-order.test.ts:97:49
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > a layout part the build may not make > an existing one that differs from the design is its own outcome, never retried
+TypeError: (0 , judgedPlan) is not a function
+ ❯ built test/commands/build-command/build-layout-order.test.ts:19:16
+     17|  const judged: string[] = [];
+     18|  const fixed = { rows: 'plan/part-rows.json', hash: 'ab12', out: '/tes…
+     19|  const names = judgedPlan(plan)
+       |                ^
+     20|   .shared.concat(plan.main)
+     21|   .map((part) => part.name);
+ ❯ test/commands/build-command/build-layout-order.test.ts:118:49
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > a layout part the build may not make > a layout part the plan adapts is not edited by a page's build
+TypeError: (0 , judgedPlan) is not a function
+ ❯ built test/commands/build-command/build-layout-order.test.ts:19:16
+     17|  const judged: string[] = [];
+     18|  const fixed = { rows: 'plan/part-rows.json', hash: 'ab12', out: '/tes…
+     19|  const names = judgedPlan(plan)
+       |                ^
+     20|   .shared.concat(plan.main)
+     21|   .map((part) => part.name);
+ ❯ test/commands/build-command/build-layout-order.test.ts:136:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > the plan as its readers meet it > layout rows are shared parts of the layout kind; the judge leaves out those behind the page
+TypeError: (0 , withLayoutParts) is not a function
+ ❯ test/commands/build-command/build-layout-order.test.ts:147:16
+    145|  test('layout rows are shared parts of the layout kind; the judge leav…
+    146|   const plan = layoutPlanFixture();
+    147|   const read = withLayoutParts(plan);
+       |                ^
+    148|   expect(read.shared.slice(0, 4).map((part) => [part.name, part.kind, …
+    149|    ['Sidebar', 'layout', []],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/commands/build-command/build-layout-use.test.ts > the check of a part that uses a shared layout part > every user is told to use the one shared component, and none else is
+AssertionError: expected 'bun' to be '[["Page header","packages/hub/src/com…' // Object.is equality
+
+Expected: [32m"[["Page header","packages/hub/src/components/shared-primitives/PageHeader.svelte"]]"[39m
+Received: [31m"bun"[39m
+
+ ❯ test/commands/build-command/build-layout-use.test.ts:41:38
+     39|   for (const user of ['hub-lists-header', 'hub-lists-lists-table']) {
+     40|    const check = argv.get(`build-zv81my49pj-${user}`)!;
+     41|    expect(after(check, '--layouts')).toBe(named);
+       |                                      ^
+     42|    expect(after(check, '--uses').split(',')).toContain(sidebar);
+     43|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  7 failed | 1 passed (8)
+   Start at  23:29:21
+   Duration  8.58s (transform 503ms, setup 375ms, collect 1.56s, tests 40ms, environment 0ms, prepare 122ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

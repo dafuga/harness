@@ -1,0 +1,24 @@
+$ bun ../../src/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-agent-test} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'bun run sync:shared && vitest run "$@"' -- test/utils/hub-home-spec-attachment.test.ts
+$ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /tmp/harness-snapshot-GTIaxg/source/packages/hub
+
+ ✓ test/utils/hub-home-spec-attachment.test.ts (3 tests) 240ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  10:23:18
+   Duration  2.93s (transform 1.48s, setup 262ms, collect 2.16s, tests 240ms, environment 0ms, prepare 69ms)
+

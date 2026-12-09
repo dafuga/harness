@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"record": "d0a2a9b7d2fca782e4befb3453537048feb2035be223d12825f4c8707c800a80",
+	"source": {
+		"commit": "71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b",
+		"tree": "1da8dda40467310a763db159a5f0629e1e640f3f"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "6771303cdd8c98d597b99c7763ca1446ba3feb58aa773eac5c36c636bdbb9faf",
+			"bytes": 8896,
+			"storage": "git"
+		},
+		{
+			"path": "evidence/71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b/component-catalog-previews/previews/hub-component-shared-primitives-answer-action-desktop.png",
+			"sha256": "22e524bffd307100db3bbd7caea0e240e0f87fd506e9928eb8d13002e3bee73f",
+			"bytes": 1345,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b/component-catalog-previews/previews/hub-component-shared-primitives-answer-action-profile.json",
+			"sha256": "71dc8fb9cd30f29c72597fc3e22f2c678d9831ae16dec27d6abb78f9d0aedee5",
+			"bytes": 759,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b/component-catalog-previews/previews/hub-component-shared-primitives-answer-action-tablet.png",
+			"sha256": "22e524bffd307100db3bbd7caea0e240e0f87fd506e9928eb8d13002e3bee73f",
+			"bytes": 1345,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/71eb5ceb5b81700cc7d00cca0d09f0ddfd1e2c9b/component-catalog-previews/previews/hub-component-shared-primitives-answer-action-mobile.png",
+			"sha256": "22e524bffd307100db3bbd7caea0e240e0f87fd506e9928eb8d13002e3bee73f",
+			"bytes": 1345,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "logs/component-catalog-previews-previews.log",
+			"sha256": "5e1dee3e9f6ae545fd32786afad1fb78b6b538b00963cf854905167f4f0a2216",
+			"bytes": 616,
+			"storage": "git"
+		}
+	]
+}

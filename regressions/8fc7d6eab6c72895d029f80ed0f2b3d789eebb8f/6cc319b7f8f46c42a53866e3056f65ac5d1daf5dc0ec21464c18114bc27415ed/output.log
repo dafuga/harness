@@ -1,0 +1,37 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp/harness-snapshot-1jBHla/source
+
+ ❯ test/plan-layout-components.test.ts (3 tests | 1 failed) 14194ms
+   × plan drops top-bar, records layout slots and PhoneTabBar, and reuses layout ids across pages 4724ms
+     → expected true to be false // Object.is equality
+   ✓ plan reuses an existing app layout component when present in the codebase  4629ms
+   ✓ checker fails when a page redraws a layout part or creates a duplicate layout component  4838ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/plan-layout-components.test.ts > plan drops top-bar, records layout slots and PhoneTabBar, and reuses layout ids across pages
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/plan-layout-components.test.ts:35:64
+     33|    );
+     34|    const homeLayouts: LayoutEntry[] = home.layout ?? [];
+     35|    expect(homeLayouts.some((l) => l.layoutRole === 'top-bar')).toBe(fa…
+       |                                                                ^
+     36|    expect(homeLayouts.map((l) => [l.id, l.layoutRole, l.kind, l.decisi…
+     37|     ['Sidebar', 'sidebar', 'layout', 'new'],
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  02:17:38
+   Duration  20.81s (transform 267ms, setup 241ms, collect 147ms, tests 14.19s, environment 0ms, prepare 51ms)
+

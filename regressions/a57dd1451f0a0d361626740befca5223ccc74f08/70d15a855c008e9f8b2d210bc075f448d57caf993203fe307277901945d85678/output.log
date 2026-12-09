@@ -1,0 +1,928 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/bda470ffd8b53870441fffd2974ec125a8402ec32de4a791fda79e24c2a0822b/tmp-layout/harness-snapshot-ZFwuFa/source
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part in the tester > a sidebar whose crop spans the height is given that height, and judged as a component
+PART TESTER PASS: Proof sidebar (6 rows)
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part in the tester > the same sidebar judged as a plain component is only as tall as its content
+PART TESTER FAIL: Proof sidebar (2 failed checks on 6 rows)
+- proof-sidebar.png [picture 800x600] expected: the part 200x600 px, the size the design crop draws it (each side within 2px or 4%); seen: 200x108 px
+- proof-sidebar.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 87% without one, mostly within 185x600 px at 15,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part with a content slot > a shell is rendered with a dashed placeholder child in its slot, and judged on its own region
+PART TESTER PASS: Proof side shell (6 rows)
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part with a content slot > a layout that does not render its children, or not where the slot is, fails
+PART TESTER PASS: Proof side shell (6 rows)
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a frame is held against its crop with the slot left out of the comparison
+PART TESTER FAIL: Proof frame (3 failed checks on 1 rows)
+- proof-frame.png [picture 800x600] expected: the content (text and icons) 392x124 px at 4,22 from its top left corner, as in the design crop; seen: 392x38 px at 4,22 from its top left corner
+- proof-frame.png [picture 800x600] expected: text and icons as heavy as in the design crop: 1006.5 pixels of full contrast against the background (within 15%); seen: 656.1 pixels: 35% lighter (thinner, smaller or paler)
+- proof-frame.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 16% without one, mostly within 99x58 px at 25,88 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a phone tab bar is judged at the size its rows give, not at the desktop size
+PART TESTER PASS: Proof tab bar (4 rows)
+
+ ❯ test/commands/build-command/part-tester-layout.e2e.test.ts (7 tests | 4 failed) 10350ms
+   ✓ a shared layout part in the tester > a sidebar whose crop spans the height is given that height, and judged as a component  1516ms
+   ✓ a shared layout part in the tester > the same sidebar judged as a plain component is only as tall as its content  879ms
+   × a shared layout part with a content slot > a shell is rendered with a dashed placeholder child in its slot, and judged on its own region 877ms
+     → expected undefined to deeply equal { name: 'page-content', …(3) }
+   × a shared layout part with a content slot > a layout that does not render its children, or not where the slot is, fails 844ms
+     → expected +0 to be 1 // Object.is equality
+   × a layout part whose slot lies in its own crop, or on the phone > a frame is held against its crop with the slot left out of the comparison 942ms
+     → expected { exit: 1, report: { …(10) }, …(2) } to match object { exit: +0, failures: [] }
+(12 matching properties omitted from actual)
+   × a layout part whose slot lies in its own crop, or on the phone > a phone tab bar is judged at the size its rows give, not at the desktop size 738ms
+     → expected [ …(3) ] to deeply equal [ …(3) ]
+   ✓ an existing layout component judged by the build itself > the real port runs the tester on the file as it is: no worker, no test of its own  3879ms
+ ❯ test/commands/build-command/build-layout-order.test.ts (8 tests | 5 failed) 40ms
+   × shared layout parts in a build > the plan's layout rows are parts of the layout kind, before every other part 10ms
+     → expected [ 'layout Sidebar', …(9) ] to deeply equal [ 'layout Sidebar', …(8) ]
+   × shared layout parts in a build > a top bar is never a part: it is listed once as dropped, and no part uses it 2ms
+     → expected undefined to deeply equal [ { part: 'Top bar', …(2) } ]
+   × a build of a plan with layout parts > a new layout part is built once, first; one that is there is judged, not built 11ms
+     → expected [ …(3) ] to deeply equal [ …(2) ]
+   ✓ a layout part the build may not make > one an earlier page has, not yet built here, stops as that page's to build first 4ms
+   × a layout part the build may not make > an existing one that differs from the design is its own outcome, never retried 3ms
+     → expected [ …(3) ] to have a length of 2 but got 3
+   ✓ a build of selected layout parts > layout parts are selected by their plan names, gated alone, and a missing one still stops 1ms
+   ✓ a build of selected layout parts > a layout part the plan adapts is not edited by a page's build 1ms
+   × the plan as its readers meet it > layout rows are shared parts of the layout kind; the judge leaves out those behind the page 2ms
+     → expected [ [ 'Sidebar', 'layout', [] ], …(3) ] to deeply equal [ [ 'Sidebar', 'layout', [] ], …(3) ]
+ ❯ test/commands/build-command/build-layout-slots.test.ts (10 tests | 10 failed) 36ms
+   × the content slot of a shared layout part > a plan without slots has each derived from its design tree, by the part's role 8ms
+     → expected { Object (slot, slotFrom) } to deeply equal { slot: { …(5) }, slotFrom: 'derived' }
+   × the content slot of a shared layout part > a slot the plan gives is taken as it is, and `null` is the plan's word for none 1ms
+     → expected { slot: { …(5) }, slotFrom: undefined } to deeply equal { slot: { …(5) }, slotFrom: 'plan' }
+   × the content slot of a shared layout part > a phone tab bar leaves the area above it open, at the size its row gives 1ms
+     → expected { Object (slot, slotFrom) } to deeply equal { slot: { …(5) }, slotFrom: 'derived' }
+   × the content slot of a shared layout part > a tab bar whose row gives no size is judged at the size of the phone artboard 3ms
+     → expected { part: 'Phone tab bar', …(2) } to match object { view: { width: 390, height: 844 } }
+(3 matching properties omitted from actual)
+   × the rows and facts of a layout part with a slot > what the design draws in the slot is no row of the layout, and its users are told 4ms
+     → expected { part: 'Dialog frame', …(2) } to match object { shell: { …(3) }, rows: [ { …(3) } ] }
+(6 matching properties omitted from actual)
+   × the rows and facts of a layout part with a slot > the facts of a layout part say where its slot is and where that came from 5ms
+     → expected 'Contract rows, fixed by the build bef…' to contain 'Content slot dialog-body: 519x871 px …'
+   × what workers are told of a layout with a slot > the layout is a shell: it renders its children in the slot and draws no page content 4ms
+     → expected 'Build the layout DialogFrame ("Dialog…' to contain '{@render children?.()}'
+   × what workers are told of a layout with a slot > a part that uses the layout is told it is rendered inside it 3ms
+     → expected 'Build the page HubListsPage ("HubList…' to contain 'between its <DialogFrame> and </Dialo…'
+   × what workers are told of a layout with a slot > no brief of a plan with a top bar names it 2ms
+     → expected 'Build the layout Sidebar ("Sidebar") …' not to match /top ?bar/i
+   × the sheet of a layout part with a slot > its built picture is the layout with the dashed placeholder, not its own region alone 1ms
+     → expected { verdict: 'pass', …(5) } to match object { Object (built) }
+(5 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > shared layout parts in a build > the plan's layout rows are parts of the layout kind, before every other part
+AssertionError: expected [ 'layout Sidebar', …(9) ] to deeply equal [ 'layout Sidebar', …(8) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,7 +1,8 @@[39m
+[2m  [[22m
+[2m    "layout Sidebar",[22m
+[31m+   "layout TopBar",[39m
+[2m    "layout PhoneTabBar",[22m
+[2m    "layout DialogFrame",[22m
+[2m    "layout PageHeader",[22m
+[2m    "component Pill",[22m
+[2m    "component ListRow",[22m
+
+ ❯ test/commands/build-command/build-layout-order.test.ts:51:65
+     49|  test("the plan's layout rows are parts of the layout kind, before eve…
+     50|   const { parts } = receiptFixture(layoutPlanFixture(), { exists: buil…
+     51|   expect(parts.map((part) => `${part.kind} ${part.component}`)).toEqua…
+       |                                                                 ^
+     52|    'layout Sidebar',
+     53|    'layout PhoneTabBar',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > shared layout parts in a build > a top bar is never a part: it is listed once as dropped, and no part uses it
+AssertionError: expected undefined to deeply equal [ { part: 'Top bar', …(2) } ]
+
+[32m- Expected:[39m 
+[
+  {
+    "part": "Top bar",
+    "reason": "Top bar dropped by decision",
+    "target": "packages/hub/src/components/shared-primitives/HubTopBar.svelte",
+  },
+]
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-layout-order.test.ts:79:25
+     77|   const build = receiptFixture(layoutPlanFixture(), { exists: builtBef…
+     78|   const dropped = { part: 'Top bar', reason: 'Top bar dropped by decis…
+     79|   expect(build.dropped).toEqual([{ ...dropped, target: `${layoutFiles}…
+       |                         ^
+     80|   expect(JSON.stringify(build.parts)).not.toMatch(/Top ?bar/i);
+     81|   // One the plan would have had an earlier page build first asks for …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > a build of a plan with layout parts > a new layout part is built once, first; one that is there is judged, not built
+AssertionError: expected [ …(3) ] to deeply equal [ …(2) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "packages/hub/src/components/shared-primitives/HubTopBar.svelte",[39m
+[2m    "packages/hub/src/components/shared-primitives/HubTabBar.svelte",[22m
+[2m    "packages/hub/src/components/shared-primitives/PageHeader.svelte",[22m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-layout-order.test.ts:102:18
+    100|    calls.filter((call) => call.includes('DialogFrame') && call.startsW…
+    101|   ).toHaveLength(1);
+    102|   expect(judged).toEqual([`${layoutFiles}/HubTabBar.svelte`, `${layout…
+       |                  ^
+    103|   expect(part('Page header')).toMatchObject({
+    104|    existing: { match: 'HubHomePage/PageHeader' },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > a layout part the build may not make > an existing one that differs from the design is its own outcome, never retried
+AssertionError: expected [ …(3) ] to have a length of 2 but got 3
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 3[39m
+
+ ❯ test/commands/build-command/build-layout-order.test.ts:153:18
+    151|    }
+    152|   ]);
+    153|   expect(judged).toHaveLength(2);
+       |                  ^
+    154|   expect(calls.filter((call) => call.startsWith('retry'))).toEqual([]);
+    155|   expect(part('HubListsPage').stages).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > the plan as its readers meet it > layout rows are shared parts of the layout kind; the judge leaves out those behind the page
+AssertionError: expected [ [ 'Sidebar', 'layout', [] ], …(3) ] to deeply equal [ [ 'Sidebar', 'layout', [] ], …(3) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -3,25 +3,25 @@[39m
+[2m      "Sidebar",[22m
+[2m      "layout",[22m
+[2m      [],[22m
+[2m    ],[22m
+[2m    [[22m
+[32m-     "Phone tab bar",[39m
+[31m+     "Top bar",[39m
+[2m      "layout",[22m
+[2m      [[22m
+[2m        "HubListsPage",[22m
+[2m      ],[22m
+[2m    ],[22m
+[2m    [[22m
+[32m-     "Dialog frame",[39m
+[31m+     "Phone tab bar",[39m
+[2m      "layout",[22m
+[2m      [[22m
+[2m        "HubListsPage",[22m
+[2m      ],[22m
+[2m    ],[22m
+[2m    [[22m
+[32m-     "Page header",[39m
+[31m+     "Dialog frame",[39m
+[2m      "layout",[22m
+[2m      [[22m
+[2m        "HubListsPage",[22m
+[2m      ],[22m
+[2m    ],[22m
+
+ ❯ test/commands/build-command/build-layout-order.test.ts:200:86
+    198|   const plan = layoutPlanFixture();
+    199|   const read = withLayoutParts(plan);
+    200|   expect(read.shared.slice(0, 4).map((part) => [part.name, part.kind, …
+       |                                                                                      ^
+    201|    ['Sidebar', 'layout', []],
+    202|    ['Phone tab bar', 'layout', ['HubListsPage']],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-slots.test.ts > the content slot of a shared layout part > a plan without slots has each derived from its design tree, by the part's role
+AssertionError: expected { Object (slot, slotFrom) } to deeply equal { slot: { …(5) }, slotFrom: 'derived' }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "slot": {[39m
+[32m-     "height": 898,[39m
+[32m-     "name": "page-content",[39m
+[32m-     "width": 1220,[39m
+[32m-     "x": 220,[39m
+[32m-     "y": 0,[39m
+[32m-   },[39m
+[32m-   "slotFrom": "derived",[39m
+[31m+   "slot": undefined,[39m
+[31m+   "slotFrom": undefined,[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-layout-slots.test.ts:35:35
+     33|   const plan = read();
+     34|   // Beside the sidebar: what is left of the shell around it, as tall …
+     35|   expect(slotOf(plan, 'Sidebar')).toEqual({
+       |                                   ^
+     36|    slot: { name: 'page-content', ...box(220, 0, 1220, 898) },
+     37|    slotFrom: 'derived'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-slots.test.ts > the content slot of a shared layout part > a slot the plan gives is taken as it is, and `null` is the plan's word for none
+AssertionError: expected { slot: { …(5) }, slotFrom: undefined } to deeply equal { slot: { …(5) }, slotFrom: 'plan' }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -4,7 +4,7 @@[39m
+[2m      "name": "page-content",[22m
+[2m      "width": 1216,[22m
+[2m      "x": 224,[22m
+[2m      "y": 0,[22m
+[2m    },[22m
+[32m-   "slotFrom": "plan",[39m
+[31m+   "slotFrom": undefined,[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-layout-slots.test.ts:53:35
+     51|   const given = { name: 'page-content' as const, ...box(224, 0, 1216, …
+     52|   const plan = read({ Sidebar: { slot: given }, DialogFrame: { slot: n…
+     53|   expect(slotOf(plan, 'Sidebar')).toEqual({ slot: given, slotFrom: 'pl…
+       |                                   ^
+     54|   expect(slotOf(plan, 'Dialog frame')).toEqual({ slot: undefined, slot…
+     55|   // A frame without a slot composes nothing: the header stays the pag…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-slots.test.ts > the content slot of a shared layout part > a phone tab bar leaves the area above it open, at the size its row gives
+AssertionError: expected { Object (slot, slotFrom) } to deeply equal { slot: { …(5) }, slotFrom: 'derived' }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "slot": {[39m
+[32m-     "height": 788,[39m
+[32m-     "name": "page-content",[39m
+[32m-     "width": 390,[39m
+[32m-     "x": 0,[39m
+[32m-     "y": 0,[39m
+[32m-   },[39m
+[32m-   "slotFrom": "derived",[39m
+[31m+   "slot": undefined,[39m
+[31m+   "slotFrom": undefined,[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-layout-slots.test.ts:69:41
+     67|    { ...shellGeometry, elements }
+     68|   );
+     69|   expect(slotOf(plan, 'Phone tab bar')).toEqual({
+       |                                         ^
+     70|    slot: { name: 'page-content', ...box(0, 0, 390, 788) },
+     71|    slotFrom: 'derived'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-slots.test.ts > the content slot of a shared layout part > a tab bar whose row gives no size is judged at the size of the phone artboard
+AssertionError: expected { part: 'Phone tab bar', …(2) } to match object { view: { width: 390, height: 844 } }
+(3 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "view": {[39m
+[32m-     "height": 844,[39m
+[32m-     "width": 390,[39m
+[32m-   },[39m
+[31m+   "part": "Phone tab bar",[39m
+[31m+   "phoneOnly": true,[39m
+[31m+   "rows": [],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-layout-slots.test.ts:84:26
+     82|   const phone = { width: 390, height: 844, sight: { texts: [], control…
+     83|   const sized = withPhone({ parts: [bar], page: [] }, [], phone);
+     84|   expect(sized.parts[0]).toMatchObject({ view: { width: 390, height: 8…
+       |                          ^
+     85|  });
+     86| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-slots.test.ts > the rows and facts of a layout part with a slot > what the design draws in the slot is no row of the layout, and its users are told
+AssertionError: expected { part: 'Dialog frame', …(2) } to match object { shell: { …(3) }, rows: [ { …(3) } ] }
+(6 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "rows": [[22m
+[2m      {[22m
+[31m+       "box": {[39m
+[31m+         "height": 28,[39m
+[31m+         "width": 164,[39m
+[31m+         "x": 945,[39m
+[31m+         "y": 22,[39m
+[31m+       },[39m
+[31m+       "data": [[39m
+[31m+         "Open lists",[39m
+[31m+       ],[39m
+[2m        "id": "e12",[22m
+[2m        "kind": "text",[22m
+[2m        "value": "Scheduled",[22m
+[2m      },[22m
+[32m-   ],[39m
+[32m-   "shell": {[39m
+[31m+     {[39m
+[2m        "box": {[22m
+[32m-       "height": 871,[39m
+[32m-       "width": 519,[39m
+[32m-       "x": 921,[39m
+[32m-       "y": 89,[39m
+[31m+         "height": 35,[39m
+[31m+         "width": 73,[39m
+[31m+         "x": 945,[39m
+[31m+         "y": 104,[39m
+[2m        },[22m
+[32m-     "from": "derived",[39m
+[32m-     "name": "dialog-body",[39m
+[31m+       "data": [[39m
+[31m+         "Open lists",[39m
+[31m+       ],[39m
+[31m+       "id": "e14",[39m
+[31m+       "kind": "text",[39m
+[31m+       "value": "Three are due",[39m
+[2m      },[22m
+[31m+   ],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-layout-slots.test.ts:92:32
+     90|   const { part, input } = fixed();
+     91|   const derived = { from: 'derived' };
+     92|   expect(part('Dialog frame')).toMatchObject({
+       |                                ^
+     93|    shell: { name: 'dialog-body', box: box(921, 89, 519, 871), ...deriv…
+     94|    rows: [{ id: 'e12', kind: 'text', value: 'Scheduled' }]
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-slots.test.ts > the rows and facts of a layout part with a slot > the facts of a layout part say where its slot is and where that came from
+AssertionError: expected 'Contract rows, fixed by the build bef…' to contain 'Content slot dialog-body: 519x871 px …'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Cont[7ment slot dialog-body: 519x871 px at 921,89 on the artboard, derived from the plan's element tre[27me.[39m
+[31m+ Cont[7mract rows, fixed by the build before you started (design element, kind, example value):[27m[39m
+[31m+ - e12 text "Scheduled"[39m
+[31m+ - e14 text "Three are due"[39m
+[31m+ [7mAt 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways ther[27me.[39m
+
+ ❯ test/commands/build-command/build-layout-slots.test.ts:112:49
+    110|  test('the facts of a layout part say where its slot is and where that…
+    111|   const frame = fixed().part('Dialog frame');
+    112|   expect(partFacts('layout', frame).join('\n')).toContain(
+       |                                                 ^
+    113|    "Content slot dialog-body: 519x871 px at 921,89 on the artboard, de…
+    114|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-slots.test.ts > what workers are told of a layout with a slot > the layout is a shell: it renders its children in the slot and draws no page content
+AssertionError: expected 'Build the layout DialogFrame ("Dialog…' to contain '{@render children?.()}'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {@render children?.()}[39m
+[31m+ Build the layout DialogFrame ("Dialog frame") in packages/hub/src/components/shared-primitives/DialogFrame.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: Shared Dialog frame.[39m
+[31m+[39m
+[31m+ Plan decision: new[39m
+[31m+[39m
+[31m+ Design crop: output/build-plans/HubListsPage/run-test/layout-DialogFrame.png[39m
+[31m+ This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).[39m
+[31m+[39m
+[31m+ Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).[39m
+[31m+[39m
+[31m+ Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.[39m
+[31m+[39m
+[31m+ Composes: none[39m
+[31m+[39m
+[31m+ Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.[39m
+[31m+[39m
+[31m+ Contract rows, fixed by the build before you started (design element, kind, example value):[39m
+[31m+ - e12 text "Scheduled"[39m
+[31m+ - e14 text "Three are due"[39m
+[31m+[39m
+[31m+ After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.[39m
+[31m+[39m
+[31m+ Example props: export the props that reproduce the design crop from packages/hub/src/components/shared-primitives/DialogFrame.svelte itself, as plain data: <script module lang="ts">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.[39m
+[31m+[39m
+[31m+ At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/components/shared-primitives/dialog-frame.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ Write only packages/hub/src/components/shared-primitives/DialogFrame.svelte and packages/hub/test/components/shared-primitives/dialog-frame.test.ts; the task refuses any other file.[39m
+
+ ❯ test/commands/build-command/build-layout-slots.test.ts:132:16
+    130|  test('the layout is a shell: it renders its children in the slot and …
+    131|   const told = brief('Dialog frame');
+    132|   expect(told).toContain('{@render children?.()}');
+       |                ^
+    133|   expect(told).toContain('in the dialog-body slot: 519x871 px at 921,8…
+    134|   expect(told).toContain('Draw no page content yourself');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-slots.test.ts > what workers are told of a layout with a slot > a part that uses the layout is told it is rendered inside it
+AssertionError: expected 'Build the page HubListsPage ("HubList…' to contain 'between its <DialogFrame> and </Dialo…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- between its <DialogFrame> and </DialogFrame> tags[39m
+[31m+ Build the page HubListsPage ("HubListsPage") in packages/hub/src/routes/lists/+page.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: The Lists page[39m
+[31m+[39m
+[31m+ Design crop: output/build-plans/HubListsPage/run-test/artboard-0.png[39m
+[31m+ This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).[39m
+[31m+[39m
+[31m+ Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).[39m
+[31m+[39m
+[31m+ Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.[39m
+[31m+[39m
+[31m+ Composes: Import each of these files and render it where the design draws it; do not draw one again inline.[39m
+[31m+ - Sidebar: packages/hub/src/components/shared-primitives/Sidebar.svelte[39m
+[31m+   Props: not found on the build branch[39m
+[31m+ - DialogFrame: packages/hub/src/components/shared-primitives/DialogFrame.svelte[39m
+[31m+   Props: not found on the build branch[39m
+[31m+ - PageHeader: packages/hub/src/components/shared-primitives/PageHeader.svelte[39m
+[31m+   Props: not found on the build branch[39m
+[31m+ - HubListsHeader: packages/hub/src/components/planning-collaboration/HubListsHeader.svelte[39m
+[31m+   Props: not found on the build branch[39m
+[31m+ - HubListsListsTable: packages/hub/src/components/planning-collaboration/HubListsListsTable.svelte[39m
+[31m+   Props: not found on the build branch[39m
+[31m+[39m
+[31m+ Data it shows:[39m
+[31m+ - Open lists: Lists the user can open[39m
+[31m+ - Item count: Items in each list[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.[39m
+[31m+[39m
+[31m+ Contract rows, fixed by the build before you started (design element, kind, example value):[39m
+[31m+ - e12 text "Scheduled"[39m
+[31m+ - e14 text "Three are due"[39m
+[31m+[39m
+[31m+ After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.[39m
+[31m+[39m
+[31m+ If the page takes props, export example props the same way a part does (<script module> export const example); a page without props needs none.[39m
+[31m+[39m
+[31m+ At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/routes/hub-lists-page.test.ts: import the page with the line import HubListsPage from '../../src/routes/lists/+page.svelte'; (a later plan finds the built page through it), render it with svelte/server and assert its visible text.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ Write only packages/hub/src/routes/lists/+page.svelte and packages/hub/test/routes/hub-lists-page.test.ts; the task refuses any other file.[39m
+
+ ❯ test/commands/build-command/build-layout-slots.test.ts:146:16
+    144|  test('a part that uses the layout is told it is rendered inside it', …
+    145|   const told = brief('HubListsPage');
+    146|   expect(told).toContain('between its <DialogFrame> and </DialogFrame>…
+       |                ^
+    147|   expect(told).toContain('between its <Sidebar> and </Sidebar> tags');
+    148|   expect(told).toContain('its dialog-body slot');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-slots.test.ts > what workers are told of a layout with a slot > no brief of a plan with a top bar names it
+AssertionError: expected 'Build the layout Sidebar ("Sidebar") …' not to match /top ?bar/i
+
+[32m- Expected:[39m 
+/top ?bar/i
+
+[31m+ Received:[39m 
+"Build the layout Sidebar (\"Sidebar\") in packages/hub/src/components/shared-primitives/Sidebar.svelte for the approved HubListsPage design.
+
+What it shows: Shared Sidebar.
+
+Plan decision: reuse
+
+Design crop: output/build-plans/HubListsPage/run-test/layout-Sidebar.png
+This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).
+
+Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).
+
+Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.
+
+Composes: none
+
+Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.
+
+Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.
+
+Write packages/hub/test/components/shared-primitives/sidebar.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.
+
+Use the shared --hx-* tokens; no literal colours.
+
+Write only packages/hub/src/components/shared-primitives/Sidebar.svelte and packages/hub/test/components/shared-primitives/sidebar.test.ts; the task refuses any other file.
+Build the layout TopBar (\"Top bar\") in packages/hub/src/components/shared-primitives/HubTopBar.svelte for the approved HubListsPage design.
+
+What it shows: Shared Top bar.
+
+Plan decision: reuse
+
+Design crop: output/build-plans/HubListsPage/run-test/layout-TopBar.png
+This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).
+
+Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).
+
+Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.
+
+Composes: none
+
+Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.
+
+Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.
+
+Write packages/hub/test/components/shared-primitives/top-bar.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.
+
+Use the shared --hx-* tokens; no literal colours.
+
+Write only packages/hub/src/components/shared-primitives/HubTopBar.svelte and packages/hub/test/components/shared-primitives/top-bar.test.ts; the task refuses any other file.
+Build the layout PhoneTabBar (\"Phone tab bar\") in packages/hub/src/components/shared-primitives/HubTabBar.svelte for the approved HubListsPage design.
+
+What it shows: Shared Phone tab bar.
+
+Plan decision: reuse
+
+Design crop: output/build-plans/HubListsPage/run-test/layout-PhoneTabBar.png
+This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).
+
+Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).
+
+Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.
+
+Composes: none
+
+Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.
+
+Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.
+
+Write packages/hub/test/components/shared-primitives/phone-tab-bar.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.
+
+Use the shared --hx-* tokens; no literal colours.
+
+Write only packages/hub/src/components/shared-primitives/HubTabBar.svelte and packages/hub/test/components/shared-primitives/phone-tab-bar.test.ts; the task refuses any other file.
+Build the layout DialogFrame (\"Dialog frame\") in packages/hub/src/components/shared-primitives/DialogFrame.svelte for the approved HubListsPage design.
+
+What it shows: Shared Dialog frame.
+
+Plan decision: new
+
+Design crop: output/build-plans/HubListsPage/run-test/layout-DialogFrame.png
+This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).
+
+Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).
+
+Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.
+
+Composes: none
+
+Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.
+
+Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.
+
+Write packages/hub/test/components/shared-primitives/dialog-frame.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.
+
+Use the shared --hx-* tokens; no literal colours.
+
+Write only packages/hub/src/components/shared-primitives/DialogFrame.svelte and packages/hub/test/components/shared-primitives/dialog-frame.test.ts; the task refuses any other file.
+Build the layout PageHeader (\"Page header\") in packages/hub/src/components/shared-primitives/PageHeader.svelte for the approved HubListsPage design.
+
+What it shows: Shared Page header.
+
+Plan decision: reuse
+
+Design crop: output/build-plans/HubListsPage/run-test/layout-PageHeader.png
+This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).
+
+Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).
+
+Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.
+
+Composes: none
+
+Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.
+
+Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.
+
+Write packages/hub/test/components/shared-primitives/page-header.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.
+
+Use the shared --hx-* tokens; no literal colours.
+
+Write only packages/hub/src/components/shared-primitives/PageHeader.svelte and packages/hub/test/components/shared-primitives/page-header.test.ts; the task refuses any other file.
+Build the component Pill (\"Pill\") in packages/hub/src/components/shared-primitives/Pill.svelte for the approved HubListsPage design.
+
+What it shows: Status chip
+
+Design crop: output/build-plans/HubListsPage/run-test/shared-1.png
+This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).
+
+Composes: none
+
+Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.
+
+Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.
+
+Write packages/hub/test/components/shared-primitives/pill.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.
+
+Use the shared --hx-* tokens; no literal colours.
+
+Write only packages/hub/src/components/shared-primitives/Pill.svelte and packages/hub/test/components/shared-primitives/pill.test.ts; the task refuses any other file.
+Build the component ListRow (\"List row\") in packages/hub/src/components/shared-primitives/ListRow.svelte for the approved HubListsPage design.
+
+What it shows: One list
+
+Plan decision: adapt
+
+Composes: Import each of these files and render it where the design draws it; do not draw one again inline.
+- Pill: packages/hub/src/components/shared-primitives/Pill.svelte
+  Props: not found on the build branch
+
+Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.
+
+Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.
+
+Write packages/hub/test/components/shared-primitives/list-row.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.
+
+Use the shared --hx-* tokens; no literal colours.
+
+Write only packages/hub/src/components/shared-primitives/ListRow.svelte and packages/hub/test/components/shared-primitives/list-row.test.ts; the task refuses any other file.
+Build the section HubListsHeader (\"Header\") in packages/hub/src/components/planning-collaboration/HubListsHeader.svelte for the approved HubListsPage design.
+
+What it shows: Title and New list button
+
+Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).
+
+Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.
+
+Composes: none
+
+Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.
+
+Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.
+
+Write packages/hub/test/components/planning-collaboration/hub-lists-header.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.
+
+Use the shared --hx-* tokens; no literal colours.
+
+Write only packages/hub/src/components/planning-collaboration/HubListsHeader.svelte and packages/hub/test/components/planning-collaboration/hub-lists-header.test.ts; the task refuses any other file.
+Build the section HubListsListsTable (\"Lists table\") in packages/hub/src/components/planning-collaboration/HubListsListsTable.svelte for the approved HubListsPage design.
+
+What it shows: One row per list
+
+Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).
+
+Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.
+
+Composes: Import each of these files and render it where the design draws it; do not draw one again inline.
+- ListRow: packages/hub/src/components/shared-primitives/ListRow.svelte
+  Props: not found on the build branch
+
+Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.
+
+Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.
+
+Write packages/hub/test/components/planning-collaboration/hub-lists-lists-table.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.
+
+Use the shared --hx-* tokens; no literal colours.
+
+Write only packages/hub/src/components/planning-collaboration/HubListsListsTable.svelte and packages/hub/test/components/planning-collaboration/hub-lists-lists-table.test.ts; the task refuses any other file.
+Build the page HubListsPage (\"HubListsPage\") in packages/hub/src/routes/lists/+page.svelte for the approved HubListsPage design.
+
+What it shows: The Lists page
+
+Design crop: output/build-plans/HubListsPage/run-test/artboard-0.png
+This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).
+
+Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).
+
+Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.
+
+Composes: Import each of these files and render it where the design draws it; do not draw one again inline.
+- TopBar: packages/hub/src/components/shared-primitives/HubTopBar.svelte
+  Props: not found on the build branch
+- PhoneTabBar: packages/hub/src/components/shared-primitives/HubTabBar.svelte
+  Props: not found on the build branch
+- DialogFrame: packages/hub/src/components/shared-primitives/DialogFrame.svelte
+  Props: not found on the build branch
+- PageHeader: packages/hub/src/components/shared-primitives/PageHeader.svelte
+  Props: not found on the build branch
+- HubListsHeader: packages/hub/src/components/planning-collaboration/HubListsHeader.svelte
+  Props: not found on the build branch
+- HubListsListsTable: packages/hub/src/components/planning-collaboration/HubListsListsTable.svelte
+  Props: not found on the build branch
+
+Data it shows:
+- Open lists: Lists the user can open
+- Item count: Items in each list
+
+Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.
+
+Write packages/hub/test/routes/hub-lists-page.test.ts: import the page with the line import HubListsPage from '../../src/routes/lists/+page.svelte'; (a later plan finds the built page through it), render it with svelte/server and assert its visible text.
+
+Use the shared --hx-* tokens; no literal colours.
+
+Write only packages/hub/src/routes/lists/+page.svelte and packages/hub/test/routes/hub-lists-page.test.ts; the task refuses any other file."
+
+ ❯ test/commands/build-command/build-layout-slots.test.ts:155:33
+    153|   const made = receiptFixture(withBar).taskBuild!;
+    154|   const briefs = made.parts.map((part) => buildTaskBrief(withBar, made…
+    155|   expect(briefs.join('\n')).not.toMatch(/top ?bar/i);
+       |                                 ^
+    156|   expect(briefs).toHaveLength(9);
+    157|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯
+
+ FAIL  test/commands/build-command/build-layout-slots.test.ts > the sheet of a layout part with a slot > its built picture is the layout with the dashed placeholder, not its own region alone
+AssertionError: expected { verdict: 'pass', …(5) } to match object { Object (built) }
+(5 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "built": "/t/layout-0.example-1440x960.png",[39m
+[31m+   "built": "/t/layout-0.built-224x898.png",[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-layout-slots.test.ts:168:32
+    166|    picture: { built: '/t/layout-0.built-224x898.png', difference: 0 }
+    167|   };
+    168|   expect(sheetVerdict(report)).toMatchObject({ built: '/t/layout-0.exa…
+       |                                ^
+    169|   const plain = { ...report, shell: undefined };
+    170|   expect(sheetVerdict(plain)).toMatchObject({ built: '/t/layout-0.buil…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯
+
+ FAIL  test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part with a content slot > a shell is rendered with a dashed placeholder child in its slot, and judged on its own region
+AssertionError: expected undefined to deeply equal { name: 'page-content', …(3) }
+
+[32m- Expected:[39m 
+{
+  "box": {
+    "height": 600,
+    "width": 600,
+    "x": 200,
+    "y": 0,
+  },
+  "from": "derived",
+  "name": "page-content",
+  "seen": {
+    "height": 600,
+    "width": 600,
+    "x": 200,
+    "y": 0,
+  },
+}
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/part-tester-layout.e2e.test.ts:89:30
+     87|   const shell = await judged(proofSideShell, 'proof-side-shell', sideb…
+     88|   expect(shell).toMatchObject({ exit: 0, failures: [] });
+     89|   expect(shell.report.shell).toEqual({
+       |                              ^
+     90|    name: 'page-content',
+     91|    from: 'derived',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯
+
+ FAIL  test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part with a content slot > a layout that does not render its children, or not where the slot is, fails
+AssertionError: expected +0 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/commands/build-command/part-tester-layout.e2e.test.ts:117:21
+    115|  test('a layout that does not render its children, or not where the sl…
+    116|   const none = await judged(proofSideShell, 'shell-none', { ...sidebar…
+    117|   expect(none.exit).toBe(1);
+       |                     ^
+    118|   expect(none.failures).toContainEqual({
+    119|    ...failed,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯
+
+ FAIL  test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a frame is held against its crop with the slot left out of the comparison
+AssertionError: expected { exit: 1, report: { …(10) }, …(2) } to match object { exit: +0, failures: [] }
+(12 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 0,[39m
+[32m-   "failures": [],[39m
+[31m+   "exit": 1,[39m
+[31m+   "failures": [[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "the content (text and icons) 392x124 px at 4,22 from its top left corner, as in the design crop",[39m
+[31m+       "row": "proof-frame.png",[39m
+[31m+       "seen": "392x38 px at 4,22 from its top left corner",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "text and icons as heavy as in the design crop: 1006.5 pixels of full contrast against the background (within 15%)",[39m
+[31m+       "row": "proof-frame.png",[39m
+[31m+       "seen": "656.1 pixels: 35% lighter (thinner, smaller or paler)",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px",[39m
+[31m+       "row": "proof-frame.png",[39m
+[31m+       "seen": "16% without one, mostly within 99x58 px at 25,88 of the part: another shape, size, weight, colour or place",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+   ],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-layout.e2e.test.ts:131:17
+    129|  test('a frame is held against its crop with the slot left out of the …
+    130|   const frame = await judged(proofFrame, 'proof-frame', frameProps);
+    131|   expect(frame).toMatchObject({ exit: 0, failures: [] });
+       |                 ^
+    132|   const body = { x: 401, y: 60, width: 399, height: 540 };
+    133|   expect(frame.report.shell).toMatchObject({ name: 'dialog-body', box:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯
+
+ FAIL  test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a phone tab bar is judged at the size its rows give, not at the desktop size
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "proof-tabbar.example-390x600.png",[39m
+[32m-   "proof-tabbar.swap-390x600.png",[39m
+[31m+   "proof-tabbar.example-800x600.png",[39m
+[31m+   "proof-tabbar.swap-800x600.png",[39m
+[2m    "proof-tabbar.built-390x60.png",[22m
+[2m  ][22m
+
+ ❯ test/commands/build-command/part-tester-layout.e2e.test.ts:145:21
+    143|   const bar = await judged(proofTabBar, 'proof-tabbar', tabProps);
+    144|   expect(bar).toMatchObject({ exit: 0, failures: [] });
+    145|   expect(bar.shots).toEqual([
+       |                     ^
+    146|    'proof-tabbar.example-390x600.png',
+    147|    'proof-tabbar.swap-390x600.png',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  19 failed | 6 passed (25)
+   Start at  02:03:42
+   Duration  19.88s (transform 771ms, setup 450ms, collect 2.64s, tests 10.43s, environment 0ms, prepare 159ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

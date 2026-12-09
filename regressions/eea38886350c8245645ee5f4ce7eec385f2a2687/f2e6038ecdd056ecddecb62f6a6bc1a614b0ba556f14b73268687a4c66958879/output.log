@@ -1,0 +1,54 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/harness-snapshot-MZgHZ5/source
+
+ ❯ test/commands/build-command/build-part-looks.test.ts (5 tests | 1 failed) 40ms
+   ✓ the plan elements an approved artboard no longer draws where the plan read them > each is named with both of its places, and one the artboard no longer shows has none 5ms
+   × a loose text run of the plan, found again in the artboard > is the same run under another number: its element and its words find it 14ms
+     → expected [ { id: 't11', …(1) } ] to deeply equal []
+   ✓ the look facts of the parts when some plan elements moved > with every element in place each part has its looks and says nothing is unread 8ms
+   ✓ the look facts of the parts when some plan elements moved > a moved element loses its own look; its part keeps the rest and names what is unread 4ms
+   ✓ the look facts of the parts when some plan elements moved > a part whose own crop moved keeps no fact of its crop, and the page counts them all 3ms
+ ✓ test/commands/build-command/build-judge-look.e2e.test.ts (3 tests) 8683ms
+   ✓ the guard of the look facts > a plan element the artboard draws elsewhere stops the build before any part work  3082ms
+   ✓ the guard of the look facts > a plan that saved its own render is read from that file at that size  2846ms
+   ✓ the style facts of a build, read from the approved artboard > the style each element draws is fixed with the rows and told to the worker  2748ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-part-looks.test.ts > a loose text run of the plan, found again in the artboard > is the same run under another number: its element and its words find it
+AssertionError: expected [ { id: 't11', …(1) } ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "id": "t11",[39m
+[31m+     "plan": {[39m
+[31m+       "height": 16,[39m
+[31m+       "width": 19,[39m
+[31m+       "x": 958,[39m
+[31m+       "y": 113,[39m
+[31m+     },[39m
+[31m+   },[39m
+[31m+ ][39m
+
+ ❯ test/commands/build-command/build-part-looks.test.ts:72:58
+     70|   // contract stage the whole artboard (t203): 9 runs were called move…
+     71|   const plan = [run('t11', 'All', 958)];
+     72|   expect(artboardDrift(plan, [run('t203', 'All', 958)])).toEqual([]);
+       |                                                          ^
+     73|   // Two runs with the same words in one element are taken in order.
+     74|   const twice = [run('t11', 'All', 958), run('t12', 'All', 990)];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 7 passed (8)
+   Start at  21:47:06
+   Duration  21.08s (transform 1.28s, setup 473ms, collect 2.40s, tests 8.72s, environment 0ms, prepare 178ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

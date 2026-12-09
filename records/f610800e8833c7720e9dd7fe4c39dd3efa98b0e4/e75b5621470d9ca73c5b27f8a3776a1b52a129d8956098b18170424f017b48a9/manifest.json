@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"record": "e75b5621470d9ca73c5b27f8a3776a1b52a129d8956098b18170424f017b48a9",
+	"source": {
+		"commit": "f610800e8833c7720e9dd7fe4c39dd3efa98b0e4",
+		"tree": "05c637bae9e127dd3a7354d6e28067715f8fcfde"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "0abd48c684c8c83994c1a49aff3669719c5ceeb499f9737ca20e02e4495b1564",
+			"bytes": 9245,
+			"storage": "git"
+		},
+		{
+			"path": "evidence/f610800e8833c7720e9dd7fe4c39dd3efa98b0e4/component-catalog-previews/previews/hub-component-planning-collaboration-hub-blockers-blocker-type-filter-desktop.png",
+			"sha256": "f073f2d8959e52d88c139d4ba63693117f3958ff80b3c9f82f8cde9f2bf8a932",
+			"bytes": 6976,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/f610800e8833c7720e9dd7fe4c39dd3efa98b0e4/component-catalog-previews/previews/hub-component-planning-collaboration-hub-blockers-blocker-type-filter-profile.json",
+			"sha256": "7f1e50a8854c226aab5db14698cfc93512e864b0e4c45202faeecba0466d6b18",
+			"bytes": 807,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/f610800e8833c7720e9dd7fe4c39dd3efa98b0e4/component-catalog-previews/previews/hub-component-planning-collaboration-hub-blockers-blocker-type-filter-tablet.png",
+			"sha256": "dd8c05a9502f00db9e15b9181567c36bf1d8d3e4829bd4d53c9ed0a97efb8aba",
+			"bytes": 6889,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/f610800e8833c7720e9dd7fe4c39dd3efa98b0e4/component-catalog-previews/previews/hub-component-planning-collaboration-hub-blockers-blocker-type-filter-mobile.png",
+			"sha256": "7de712080e4b2bafed296df15a6985fe17041bcf7b54982121e8be7093ad1798",
+			"bytes": 11462,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "logs/component-catalog-previews-previews.log",
+			"sha256": "3a9d9024766e6da9968d60c70fde3d03a808ad3afbe4587afd1bd92e300b008e",
+			"bytes": 522,
+			"storage": "git"
+		}
+	]
+}

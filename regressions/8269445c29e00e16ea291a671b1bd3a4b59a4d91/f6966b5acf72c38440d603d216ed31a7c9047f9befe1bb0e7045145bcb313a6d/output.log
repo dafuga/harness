@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-AAdroY/source
+
+ ✓ test/build-command.test.ts (2 tests) 50238ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  5626ms
+   ✓ design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels  44610ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  20:22:31
+   Duration  56.28s (transform 202ms, setup 267ms, collect 40ms, tests 50.24s, environment 0ms, prepare 55ms)
+

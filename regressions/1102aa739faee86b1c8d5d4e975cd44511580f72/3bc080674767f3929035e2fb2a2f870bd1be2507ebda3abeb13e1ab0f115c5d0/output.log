@@ -1,0 +1,279 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/2f3369db0fd163b255acca9af5bb317a1cd05d9a9fd9e9b9080f5dce4cc12bec/tmp/harness-snapshot-6OZ3xL/source
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > rows or a tester that differ from the fixed hash judge nothing
+PART TESTER PASS: Item row (5 rows)
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > rows or a tester that differ from the fixed hash judge nothing
+PART TESTER FAIL: The rows or the tester differ from the ones the build fixed.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > a section is pictured at both sizes; the phone is looked at, not judged
+PART TESTER PASS: Item row (5 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > a part without example props cannot pass: its rows would be unproven
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- packages/hub/src/components/shared-primitives/NewBadge.svelte [example 1440x900] expected: example props exported from packages/hub/src/components/shared-primitives/NewBadge.svelte (<script module> export const example); seen: no `example` export
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a part the design draws inside a part that does not compose it > a part whose crop surrounds another part shows what it is passed, at the design place
+PART TESTER PASS: To do list (29 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a part the design draws inside a part that does not compose it > what it is passed must sit where the design draws it, not after the rest
+PART TESTER PASS: To do list (29 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+ ❯ test/commands/build-command/part-tester-check.e2e.test.ts (5 tests | 2 failed) 3578ms
+   ✓ the shared tester run as a part task check > rows or a tester that differ from the fixed hash judge nothing  988ms
+   ✓ the shared tester run as a part task check > a section is pictured at both sizes; the phone is looked at, not judged  630ms
+   ✓ the shared tester run as a part task check > a part without example props cannot pass: its rows would be unproven  364ms
+   × a part the design draws inside a part that does not compose it > a part whose crop surrounds another part shows what it is passed, at the design place 789ms
+     → expected [ …(3) ] to include 'slot-kept.slot-1440x900.png'
+   × a part the design draws inside a part that does not compose it > what it is passed must sit where the design draws it, not after the rest 762ms
+     → expected +0 to be 1 // Object.is equality
+ ❯ test/commands/build-command/build-task-judge.test.ts (7 tests | 2 failed) 51ms
+   ✓ a build with a design tree has one judge, fixed before any worker starts > the rows are fixed once, recorded with their hash, and kept when the build continues 9ms
+   ✓ a build with a design tree has one judge, fixed before any worker starts > a part task carries its rows in the brief and the contract, and is checked by the tester 9ms
+   × a part the design draws inside another part that does not compose it > the surrounding part is told to take it as a snippet prop and where to render it 19ms
+     → expected 'Build the section HubListsListsTable …' to contain 'Slot: the design draws Header inside …'
+   × a part the design draws inside another part that does not compose it > the part that composes both is told to put one inside the other, not beside it 6ms
+     → expected 'Build the page HubListsPage ("HubList…' to contain 'Slots: HubListsListsTable takes HubLi…'
+   ✓ what the judge tells the worker and the receipt > the crop is named as a path inside the task folder, and searching the disk is forbidden 4ms
+   ✓ what the judge tells the worker and the receipt > the tester row is the shared tester speaking, with the hash it judged by 1ms
+   ✓ what the judge tells the worker and the receipt > a part the fixed rows do not name is not queued: no worker runs without its rows 1ms
+ ❯ test/commands/build-command/build-part-rows.test.ts (11 tests | 3 failed) 19ms
+   ✓ part rows of the real HubListDetailPage plan, read by script > a part holds the visible texts and named controls under its crop root 4ms
+   ✓ part rows of the real HubListDetailPage plan, read by script > a frame several parts compose leaves the crop content to the part it was cropped at 1ms
+   ✓ part rows of the real HubListDetailPage plan, read by script > the tick checkbox has a name and no text, so showing the name is the row above it 0ms
+   ✓ part rows of the real HubListDetailPage plan, read by script > each row carries its design element, its box and the plan data that cites it 1ms
+   ✓ part rows of the real HubListDetailPage plan, read by script > a text is one row: not repeated for its text node, and a lone glyph is an icon 0ms
+   × a part whose crop pieces surround another part > To do list, cropped at its heading and its list, takes the add field between them as a slot 6ms
+     → expected undefined to deeply equal [ { part: 'Add item entry', …(2) } ]
+   × a part whose crop pieces surround another part > the part that composes both is told to pass one into the other 1ms
+     → expected undefined to deeply equal [ { into: 'To do list', …(2) } ]
+   × a part whose crop pieces surround another part > pieces around a part it composes itself, or around no part, leave no slot 2ms
+     → expected [] to deeply equal [ 'HubListDetailPage', 'To do list' ]
+   ✓ rows that belong to no single crop > the page, cropped at no element, holds the rows of the sections built into it 1ms
+   ✓ rows that belong to no single crop > 28 of the 29 data rows cite an element inside a part; the other stays a page row 1ms
+   ✓ rows that belong to no single crop > a part the crop check does not name has no rows, and nothing is invented for it 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-part-rows.test.ts > a part whose crop pieces surround another part > To do list, cropped at its heading and its list, takes the add field between them as a slot
+AssertionError: expected undefined to deeply equal [ { part: 'Add item entry', …(2) } ]
+
+[32m- Expected:[39m 
+[
+  {
+    "box": {
+      "height": 60,
+      "width": 738,
+      "x": 253,
+      "y": 201,
+    },
+    "part": "Add item entry",
+    "prop": "addItemEntry",
+  },
+]
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-part-rows.test.ts:61:36
+     59| 
+     60|  test('To do list, cropped at its heading and its list, takes the add …
+     61|   expect(part('To do list').slots).toEqual([
+       |                                    ^
+     62|    {
+     63|     part: 'Add item entry',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/commands/build-command/build-part-rows.test.ts > a part whose crop pieces surround another part > the part that composes both is told to pass one into the other
+AssertionError: expected undefined to deeply equal [ { into: 'To do list', …(2) } ]
+
+[32m- Expected:[39m 
+[
+  {
+    "into": "To do list",
+    "part": "Add item entry",
+    "prop": "addItemEntry",
+  },
+]
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-part-rows.test.ts:71:44
+     69| 
+     70|  test('the part that composes both is told to pass one into the other'…
+     71|   expect(part('HubListDetailPage').passes).toEqual([
+       |                                            ^
+     72|    { into: 'To do list', part: 'Add item entry', prop: 'addItemEntry' }
+     73|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/commands/build-command/build-part-rows.test.ts > a part whose crop pieces surround another part > pieces around a part it composes itself, or around no part, leave no slot
+AssertionError: expected [] to deeply equal [ 'HubListDetailPage', 'To do list' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "HubListDetailPage",[39m
+[32m-   "To do list",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/build-part-rows.test.ts:80:16
+     78|   // (e168+e194) surrounds a list no part is cropped at.
+     79|   const told = fixed.parts.filter((row) => row.slots ?? row.passes).ma…
+     80|   expect(told).toEqual(['HubListDetailPage', 'To do list']);
+       |                ^
+     81|   expect(part('Add item entry')).not.toHaveProperty('slots');
+     82|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/commands/build-command/build-task-judge.test.ts > a part the design draws inside another part that does not compose it > the surrounding part is told to take it as a snippet prop and where to render it
+AssertionError: expected 'Build the section HubListsListsTable …' to contain 'Slot: the design draws Header inside …'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [7mSlot: the design draws Header inside this part, below text "Lists" (e20) and above link "Groceries" (e30), but this part does not build it[27m.[39m
+[31m+ Build the section HubListsListsTable ("Lists table") in packages/hub/src/components/planning-collaboration/HubListsListsTable.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: One row per list[39m
+[31m+[39m
+[31m+ Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).[39m
+[31m+[39m
+[31m+ Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.[39m
+[31m+[39m
+[31m+ Composes: [39m
+[31m+ - ListRow: packages/hub/src/components/shared-primitives/ListRow.svelte[39m
+[31m+   Props: its script as built:[39m
+[31m+     let { label, tone = 'ok' }: { label: string; tone?: 'ok' | 'late' } = $props(); // packages/hub/src/components/shared-primitives/ListRow.svelte[39m
+[31m+[39m
+[31m+ Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.[39m
+[31m+[39m
+[31m+ Contract rows, fixed by the build before you started (design element, kind, example value):[39m
+[31m+ - e20 text "Lists"[39m
+[31m+ - e30 link "Groceries"[39m
+[31m+[39m
+[31m+ After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.[39m
+[31m+[39m
+[31m+ Example props: export the props that reproduce the design crop from packages/hub/src/components/planning-collaboration/HubListsListsTable.svelte itself, as plain data: <script module lang="ts">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/components/planning-collaboration/hub-lists-lists-table.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ [7mWrite only packages/hub/src/components/planning-collaboration/HubListsListsTable.svelte and packages/hub/test/components/planning-collaboration/hub-lists-lists-table.test.ts; the task refuses any other file[27m.[39m
+
+ ❯ test/commands/build-command/build-task-judge.test.ts:105:30
+    103|   await run();
+    104|   const input = task('-lists-table');
+    105|   expect(input.instructions).toContain(
+       |                              ^
+    106|    'Slot: the design draws Header inside this part, below text "Lists"…
+    107|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/commands/build-command/build-task-judge.test.ts > a part the design draws inside another part that does not compose it > the part that composes both is told to put one inside the other, not beside it
+AssertionError: expected 'Build the page HubListsPage ("HubList…' to contain 'Slots: HubListsListsTable takes HubLi…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [7mSlots: HubListsListsTable takes HubListsHeader through its snippet prop `header`[27m.[39m
+[31m+ Build the page HubListsPage ("HubListsPage") in packages/hub/src/routes/lists/+page.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: The Lists page[39m
+[31m+[39m
+[31m+ Design crop: output/build-plans/HubListsPage/run-test/artboard-0.png[39m
+[31m+ This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).[39m
+[31m+[39m
+[31m+ Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).[39m
+[31m+[39m
+[31m+ Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.[39m
+[31m+[39m
+[31m+ Composes: [39m
+[31m+ - HubListsHeader: packages/hub/src/components/planning-collaboration/HubListsHeader.svelte[39m
+[31m+   Props: its script as built:[39m
+[31m+     let { label, tone = 'ok' }: { label: string; tone?: 'ok' | 'late' } = $props(); // packages/hub/src/components/planning-collaboration/HubListsHeader.svelte[39m
+[31m+ - HubListsListsTable: packages/hub/src/components/planning-collaboration/HubListsListsTable.svelte[39m
+[31m+   Props: its script as built:[39m
+[31m+     let { label, tone = 'ok' }: { label: string; tone?: 'ok' | 'late' } = $props(); // packages/hub/src/components/planning-collaboration/HubListsListsTable.svelte[39m
+[31m+[39m
+[31m+ Data it shows:[39m
+[31m+ - Open lists: Lists the user can open[39m
+[31m+ - Item count: Items in each list[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.[39m
+[31m+[39m
+[31m+ Contract rows, fixed by the build before you started (design element, kind, example value):[39m
+[31m+ - none[39m
+[31m+[39m
+[31m+ After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.[39m
+[31m+[39m
+[31m+ If the page takes props, export example props the same way a part does (<script module> export const example); a page without props needs none.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/routes/hub-lists-page.test.ts: render it with svelte/server and assert its visible text.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ [7mWrite only packages/hub/src/routes/lists/+page.svelte and packages/hub/test/routes/hub-lists-page.test.ts; the task refuses any other file[27m.[39m
+
+ ❯ test/commands/build-command/build-task-judge.test.ts:124:17
+    122|   await run();
+    123|   const brief = task('-hub-lists-page').instructions;
+    124|   expect(brief).toContain(
+       |                 ^
+    125|    'Slots: HubListsListsTable takes HubListsHeader through its snippet…
+    126|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-check.e2e.test.ts > a part the design draws inside a part that does not compose it > a part whose crop surrounds another part shows what it is passed, at the design place
+AssertionError: expected [ …(3) ] to include 'slot-kept.slot-1440x900.png'
+ ❯ test/commands/build-command/part-tester-check.e2e.test.ts:92:22
+     90|   const kept = await toDoList('slot-kept');
+     91|   expect(kept).toMatchObject({ exit: 0, failures: [] });
+     92|   expect(kept.shots).toContain('slot-kept.slot-1440x900.png');
+       |                      ^
+     93|   const dropped = await toDoList('slot-dropped', { slotDropped: true }…
+     94|   expect(dropped.exit).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-check.e2e.test.ts > a part the design draws inside a part that does not compose it > what it is passed must sit where the design draws it, not after the rest
+AssertionError: expected +0 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/commands/build-command/part-tester-check.e2e.test.ts:106:22
+    104|  test('what it is passed must sit where the design draws it, not after…
+    105|   const below = await toDoList('slot-below', { slotBelow: true });
+    106|   expect(below.exit).toBe(1);
+       |                      ^
+    107|   expect(below.failures.every((failure) => failure.check === 'slot')).…
+    108|   expect(below.failures[0]).toMatchObject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  7 failed | 16 passed (23)
+   Start at  03:24:49
+   Duration  10.66s (transform 270ms, setup 437ms, collect 664ms, tests 3.65s, environment 0ms, prepare 151ms)
+

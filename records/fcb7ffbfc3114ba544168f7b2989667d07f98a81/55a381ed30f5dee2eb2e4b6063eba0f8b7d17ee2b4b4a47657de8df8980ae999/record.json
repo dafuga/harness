@@ -1,0 +1,276 @@
+{
+	"id": "55a381ed30f5dee2eb2e4b6063eba0f8b7d17ee2b4b4a47657de8df8980ae999",
+	"schemaVersion": 1,
+	"componentSchemaVersion": 2,
+	"repository": "/home/harness/.local/state/tracker/managed/97ce284057f8f6dbe5b17038dd3fad24b2f3c22ae3c8841e4134a05e7b1d1fe4/worktree",
+	"source": {
+		"commit": "fcb7ffbfc3114ba544168f7b2989667d07f98a81",
+		"tree": "cf02e1e54ccb611acb5c4ece33c4ee987d2aab49",
+		"base": null
+	},
+	"profile": {
+		"id": "88f5f282b3447e32",
+		"platform": "linux",
+		"arch": "x64",
+		"cpu": "Intel(R) Core(TM) i7-8559U CPU @ 2.70GHz",
+		"cores": 8,
+		"memoryBytes": 67284983808,
+		"runtime": "bun 1.3.13"
+	},
+	"tools": [
+		{
+			"id": "harness",
+			"version": "0.1.5"
+		},
+		{
+			"id": "ffmpeg",
+			"version": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers"
+		},
+		{
+			"id": "ffprobe",
+			"version": "ffprobe version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2007-2024 the FFmpeg developers"
+		},
+		{
+			"id": "node",
+			"version": "v24.22.3"
+		},
+		{
+			"id": "git",
+			"version": "git version 2.53.0"
+		},
+		{
+			"id": "git-lfs",
+			"version": "git-lfs/3.7.1 (GitHub; linux amd64; go 1.25.0)"
+		},
+		{
+			"id": "cargo",
+			"version": "cargo 1.99.0 (5f94df478 2026-08-27)"
+		},
+		{
+			"id": "rustc",
+			"version": "rustc 1.99.0 (b940084d7 2026-09-28)"
+		},
+		{
+			"id": "playwright",
+			"version": "Version 1.63.0"
+		},
+		{
+			"id": "chromium",
+			"version": "chromium 153.0.8010.12 revision 1243"
+		},
+		{
+			"id": "wrangler",
+			"version": "4.149.0"
+		}
+	],
+	"startedAt": "2026-12-04T13:52:01.492Z",
+	"finishedAt": "2026-12-04T13:55:34.337Z",
+	"status": "failed",
+	"tests": [
+		{
+			"id": "component-catalog-previews:previews",
+			"kind": "e2e",
+			"runner": "command",
+			"target": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts explorer-shell-component-catalog.spec.ts",
+			"status": "passed",
+			"durationMs": 17381,
+			"log": {
+				"path": "logs/component-catalog-previews-previews.log",
+				"bytes": 667,
+				"sha256": "e59d733c1685c0da97ae7eb74f53d60d6ecc5b5eafe091e4408981189c6334a3"
+			}
+		}
+	],
+	"scenarios": [
+		{
+			"id": "component-catalog-previews",
+			"status": "passed",
+			"testedRevision": "fcb7ffbfc3114ba544168f7b2989667d07f98a81",
+			"states": [
+				{
+					"id": "hub-component-planning-collaboration-hub-tasks-new-task-button",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-planning-collaboration-hub-tasks-new-task-button",
+							"viewport": "desktop",
+							"clip": {
+								"x": 12,
+								"y": 56,
+								"width": 107,
+								"height": 56
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/fcb7ffbfc3114ba544168f7b2989667d07f98a81/component-catalog-previews/previews/hub-component-planning-collaboration-hub-tasks-new-task-button-desktop.png",
+							"sha256": "71961af7dbeec8d1e7b2c8ff544eab0fc9714b2c9dfe3ceed1ac2e9fddb9adf0",
+							"bytes": 1773,
+							"capturedAt": "2026-12-04T13:55:32.405Z",
+							"server": {
+								"buildId": "f54d840db4fee37530ffaf43ef985b37f768300bcb6d95ca2e377734959f5884",
+								"revision": "fcb7ffbfc3114ba544168f7b2989667d07f98a81"
+							}
+						},
+						{
+							"evidence": "profiles",
+							"kind": "benchmark",
+							"state": "hub-component-planning-collaboration-hub-tasks-new-task-button",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/fcb7ffbfc3114ba544168f7b2989667d07f98a81/component-catalog-previews/previews/hub-component-planning-collaboration-hub-tasks-new-task-button-profile.json",
+							"sha256": "f8b1354ea479efc33b0f6ccb15a92ab6c27683a8e6cd2b39a681f3555659ecb6",
+							"bytes": 793,
+							"capturedAt": "2026-12-04T13:55:32.405Z"
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-planning-collaboration-hub-tasks-new-task-button",
+							"viewport": "tablet",
+							"clip": {
+								"x": 12,
+								"y": 56,
+								"width": 107,
+								"height": 56
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/fcb7ffbfc3114ba544168f7b2989667d07f98a81/component-catalog-previews/previews/hub-component-planning-collaboration-hub-tasks-new-task-button-tablet.png",
+							"sha256": "71961af7dbeec8d1e7b2c8ff544eab0fc9714b2c9dfe3ceed1ac2e9fddb9adf0",
+							"bytes": 1773,
+							"capturedAt": "2026-12-04T13:55:32.406Z",
+							"server": {
+								"buildId": "f54d840db4fee37530ffaf43ef985b37f768300bcb6d95ca2e377734959f5884",
+								"revision": "fcb7ffbfc3114ba544168f7b2989667d07f98a81"
+							}
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-planning-collaboration-hub-tasks-new-task-button",
+							"viewport": "mobile",
+							"clip": {
+								"x": 12,
+								"y": 94,
+								"width": 366,
+								"height": 16
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/fcb7ffbfc3114ba544168f7b2989667d07f98a81/component-catalog-previews/previews/hub-component-planning-collaboration-hub-tasks-new-task-button-mobile.png",
+							"sha256": "e3419078ffa203b5539221565a0b56851b4f8365f5e8c2a07712458807c00f1a",
+							"bytes": 154,
+							"capturedAt": "2026-12-04T13:55:32.406Z",
+							"server": {
+								"buildId": "f54d840db4fee37530ffaf43ef985b37f768300bcb6d95ca2e377734959f5884",
+								"revision": "fcb7ffbfc3114ba544168f7b2989667d07f98a81"
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"gates": {
+		"snapshot": "passed",
+		"registry": "passed",
+		"ledger": "passed",
+		"tests": "passed",
+		"scenarios": "failed",
+		"reasons": "passed",
+		"budgets": "passed"
+	},
+	"failures": [
+		"Scoped to hub.component.planning-collaboration-hub-tasks-new-task-button: only its scenario states ran, so this record is partial and never a full pass."
+	],
+	"components": [
+		{
+			"unit": "hub.component.planning-collaboration-hub-tasks-new-task-button",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "618bbfadcaf15933ec27fb593a42088fe075192c1012939daf112a1b299e1dc5",
+			"source": "2d726390bdb7569927d2e1c0ee15256ea766b6374c8638e41c884778d6d0420b",
+			"contract": "05d64436797cee8e71a0eb44aa784f51c820b2456d62517ccdd617fd42ddc922",
+			"runtime": "16410070c42a80b4651fb944e667f5593a490e264084cc8e4f4dcffc305a607a",
+			"files": [
+				{
+					"path": "packages/hub/src/components/planning-collaboration/HubTasksNewTaskButton.svelte",
+					"hash": "9bda7f753dbc045dd5da009b7f1bf4eb4ce71a20"
+				}
+			]
+		}
+	],
+	"measurements": [
+		{
+			"unit": "hub.component.planning-collaboration-hub-tasks-new-task-button",
+			"metric": "latency-warm-ms",
+			"unitOfMeasure": "ms",
+			"value": 83.37547799999993,
+			"method": "Median of five real Chromium remounts after one warmup. Includes fixture, settling and browser-protocol overhead; not isolated component latency.",
+			"workload": "representative-browser-mount",
+			"target": "module",
+			"samples": 5,
+			"profile": "88f5f282b3447e32",
+			"testedRevision": "fcb7ffbfc3114ba544168f7b2989667d07f98a81",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.component.planning-collaboration-hub-tasks-new-task-button",
+			"metric": "memory-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 27412976,
+			"method": "Chromium used JavaScript heap after the representative render and explicit garbage collection. Includes the fixture and Svelte runtime; not incremental allocation or peak RSS.",
+			"workload": "representative-browser-mount",
+			"target": "module",
+			"samples": 1,
+			"profile": "88f5f282b3447e32",
+			"testedRevision": "fcb7ffbfc3114ba544168f7b2989667d07f98a81",
+			"artifacts": []
+		}
+	],
+	"impact": {
+		"runtime": "module",
+		"expanded": false,
+		"changed": [],
+		"units": {
+			"direct": [],
+			"indirect": [],
+			"added": [],
+			"removed": []
+		},
+		"uncertain": []
+	},
+	"skippedBuilds": [
+		"reports",
+		"hub",
+		"planning",
+		"desktop-renderer",
+		"desktop-main",
+		"entity-preview"
+	],
+	"builds": [
+		{
+			"id": "shell-fixture",
+			"directory": "packages/reports/output/shell-fixture",
+			"buildId": "f54d840db4fee37530ffaf43ef985b37f768300bcb6d95ca2e377734959f5884",
+			"files": 13
+		}
+	],
+	"budgets": {
+		"status": "passed",
+		"findings": []
+	},
+	"reasons": {
+		"status": "passed",
+		"entries": [],
+		"missing": []
+	}
+}

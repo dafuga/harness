@@ -1,0 +1,61 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/01ee884a399bbf51813d0028d96842ce4ae8b7fc004429b62f9e7a7255f7f013/tmp/harness-snapshot-K2vEgH/source
+
+ ❯ test/commands/build-command/part-visibility.e2e.test.ts (22 tests | 1 failed) 586ms
+   ✓ what a person can see: the in-page visibility decision > plain text is visible 42ms
+   ✓ what a person can see: the in-page visibility decision > text split across elements is visible 11ms
+   ✓ what a person can see: the in-page visibility decision > a long name cut by an ellipsis is visible 7ms
+   ✓ what a person can see: the in-page visibility decision > below the fold of a scrolling area is visible 8ms
+   ✓ what a person can see: the in-page visibility decision > an absolute box outside a static clipping parent is visible 7ms
+   ✓ what a person can see: the in-page visibility decision > the placeholder of a field is visible 13ms
+   ✓ what a person can see: the in-page visibility decision > display: none is not: the text is in the markup but hidden 10ms
+   ✓ what a person can see: the in-page visibility decision > visibility: hidden above it is not: the text is in the markup but hidden 8ms
+   ✓ what a person can see: the in-page visibility decision > the 1px visually-hidden pattern is not: the text is in the markup but hidden 12ms
+   ✓ what a person can see: the in-page visibility decision > a 1px box that hides its overflow is not: the text is in the markup but hidden 8ms
+   ✓ what a person can see: the in-page visibility decision > the old clip rectangle is not: the text is in the markup but hidden 7ms
+   ✓ what a person can see: the in-page visibility decision > a parent of no height that clips is not: the text is in the markup but hidden 7ms
+   ✓ what a person can see: the in-page visibility decision > opacity 0 above it is not: the text is in the markup but hidden 7ms
+   ✓ what a person can see: the in-page visibility decision > a transparent colour is not: the text is in the markup but hidden 8ms
+   ✓ what a person can see: the in-page visibility decision > font size 0 is not: the text is in the markup but hidden 10ms
+   ✓ what a person can see: the in-page visibility decision > a box placed off the page is not: the text is in the markup but hidden 9ms
+   ✓ what the decision is told apart from > a text the page does not hold is told apart from a hidden one 8ms
+   ✓ what the decision is told apart from > Playwright's own isVisible calls the 1px label visible, so it cannot be the judge 37ms
+   × what a field shows > the value a checkbox, radio or slider holds is not a text a person sees 16ms
+     → expected { ok: true, seen: 'visible', …(2) } to match object { ok: false, seen: 'not in the page' }
+(2 matching properties omitted from actual)
+   ✓ controls by role and accessible name > a checkbox named by its label is found, also when only its drawn label is visible 19ms
+   ✓ controls by role and accessible name > a span that only looks like a checkbox is not one 20ms
+   ✓ controls by role and accessible name > a design link may be built as a button, and a hidden control is not reachable 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/part-visibility.e2e.test.ts > what a field shows > the value a checkbox, radio or slider holds is not a text a person sees
+AssertionError: expected { ok: true, seen: 'visible', …(2) } to match object { ok: false, seen: 'not in the page' }
+(2 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "ok": false,[39m
+[32m-   "seen": "not in the page",[39m
+[31m+   "ok": true,[39m
+[31m+   "seen": "visible",[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-visibility.e2e.test.ts:138:78
+    136|   const on = { kind: 'text', value: 'on' };
+    137|   for (const type of ['checkbox', 'radio'])
+    138|    expect(await sight(`<input type="${type}" aria-label="Oat milk" />`…
+       |                                                                              ^
+    139|     ok: false,
+    140|     seen: 'not in the page'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  06:01:17
+   Duration  7.16s (transform 198ms, setup 278ms, collect 397ms, tests 586ms, environment 0ms, prepare 55ms)
+

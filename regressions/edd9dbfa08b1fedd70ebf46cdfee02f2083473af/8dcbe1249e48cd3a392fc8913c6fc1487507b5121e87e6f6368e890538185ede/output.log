@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/e3942c5a884ce276180340e877c251f489c270901a8cb9ddc389fa8d4814b469/tmp/harness-snapshot-T5Qrm0/source
+
+ ✓ test/build-command.test.ts (3 tests) 89716ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  6042ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  3191ms
+   ✓ design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels  80481ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  11:12:31
+   Duration  96.22s (transform 210ms, setup 256ms, collect 59ms, tests 89.72s, environment 0ms, prepare 63ms)
+

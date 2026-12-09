@@ -1,0 +1,1009 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp-clip/harness-snapshot-obgMdP/source
+
+ ❯ test/build-command.test.ts (4 tests | 1 failed) 52409ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  8968ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  4150ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 14014ms
+     → Filter chip: expected [ 51, 432, 64, 16 ] to deeply equal [ 48, 428, 71, 24 ]
+     → Day label: expected [ 138, 432, 60, 12 ] to deeply equal [ 134, 428, 68, 20 ]
+     → Recurrence badge: expected [ 228, 432, 44, 14 ] to deeply equal [ 224, 428, 52, 22 ]
+     → Paused badge: expected [ 308, 432, 48, 14 ] to deeply equal [ 304, 428, 56, 22 ]
+     → Commit row: expected [ 16, 460, 112, 12 ] to deeply equal [ 12, 456, 120, 18 ]
+     → {"name":"Filter chip","by":{"x":-3,"width":3}}: expected 'accepted' to match /Filter chip shows part of a neighbour…/
+     → {"name":"Filter chip","by":{"width":-12}}: expected 'accepted' to match /Filter chip is clipped: its picture c…/
+     → {"name":"Filter chip","by":{"x":-22,"width":-24}}: expected 'accepted' to match /Filter chip is clipped: its picture c…/
+     → {"name":"Day label","by":{"x":7,"width":-7}}: expected 'accepted' to match /Day label holds nothing of the design…/
+     → {"name":"Day label","by":{"x":10,"y":6,"width":-20,"height":-12}}: expected 'accepted' to match /Day label holds nothing of the design…/
+     → {"name":"Day label","by":{"width":6}}: expected 'accepted' to match /Day label is not cut at its own box: …/
+     → {"name":"Recurrence badge","by":{"x":12,"width":-12}}: expected 'accepted' to match /Recurrence badge holds nothing of the…/
+     → {"name":"Paused badge","by":{"y":8}}: expected 'accepted' to match /Paused badge holds nothing of the des…/
+     → {"name":"Paused badge","by":{"x":36,"y":34}}: expected 'accepted' to match /Paused badge holds nothing of the des…/
+     → {"name":"Commit row","by":{"y":7,"height":-7}}: expected 'accepted' to match /Commit row holds nothing of the desig…/
+     → {"name":"Commit row","by":{"height":6}}: expected 'accepted' to match /Commit row shows part of a neighbour:…/
+     → {"name":"First panel","by":{"y":12}}: expected 'accepted' to match /First panel shows other content: noth…/
+     → {"name":"Note list","by":{"y":4}}: expected 'accepted' to match /Note list is clipped: its picture cut…/
+     → expected [ 60, 8 ] to deeply equal [ 68, 8 ]
+     → expected { Object (size, enlarged, ...) } to deeply equal { Object (size, enlarged, ...) }
+     → expected [ 60, 12 ] to deeply equal [ 60, 16 ]
+     → expected [ 40, 12 ] to deeply equal [ 44, 12 ]
+     → promise resolved "{ passed: true, …(6) }" instead of rejecting
+   ✓ planning a changed design of an existing page decides keep, adapt, new or replace for every part and changes a shared unit only additively  25273ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: Filter chip: expected [ 51, 432, 64, 16 ] to deeply equal [ 48, 428, 71, 24 ]
+
+- Expected
++ Received
+
+  [
+-   48,
+-   428,
+-   71,
+-   24,
++   51,
++   432,
++   64,
++   16,
+  ]
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:154:60
+    152|   expect.soft(elements.find((e) => e.id === id)?.rect, name).toEqual(r…
+    153|   const cut = saved.plan.pictures.find((p) => p.name === name)!;
+    154|   expect.soft([cut.x, cut.y, cut.width, cut.height], name).toEqual(pic…
+       |                                                            ^
+    155|  }
+    156|  const copy = await createTempDirectory('plan-clipped-');
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: Day label: expected [ 138, 432, 60, 12 ] to deeply equal [ 134, 428, 68, 20 ]
+
+- Expected
++ Received
+
+  [
+-   134,
+-   428,
+-   68,
+-   20,
++   138,
++   432,
++   60,
++   12,
+  ]
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:154:60
+    152|   expect.soft(elements.find((e) => e.id === id)?.rect, name).toEqual(r…
+    153|   const cut = saved.plan.pictures.find((p) => p.name === name)!;
+    154|   expect.soft([cut.x, cut.y, cut.width, cut.height], name).toEqual(pic…
+       |                                                            ^
+    155|  }
+    156|  const copy = await createTempDirectory('plan-clipped-');
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: Recurrence badge: expected [ 228, 432, 44, 14 ] to deeply equal [ 224, 428, 52, 22 ]
+
+- Expected
++ Received
+
+  [
+-   224,
+-   428,
+-   52,
+-   22,
++   228,
++   432,
++   44,
++   14,
+  ]
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:154:60
+    152|   expect.soft(elements.find((e) => e.id === id)?.rect, name).toEqual(r…
+    153|   const cut = saved.plan.pictures.find((p) => p.name === name)!;
+    154|   expect.soft([cut.x, cut.y, cut.width, cut.height], name).toEqual(pic…
+       |                                                            ^
+    155|  }
+    156|  const copy = await createTempDirectory('plan-clipped-');
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: Paused badge: expected [ 308, 432, 48, 14 ] to deeply equal [ 304, 428, 56, 22 ]
+
+- Expected
++ Received
+
+  [
+-   304,
+-   428,
+-   56,
+-   22,
++   308,
++   432,
++   48,
++   14,
+  ]
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:154:60
+    152|   expect.soft(elements.find((e) => e.id === id)?.rect, name).toEqual(r…
+    153|   const cut = saved.plan.pictures.find((p) => p.name === name)!;
+    154|   expect.soft([cut.x, cut.y, cut.width, cut.height], name).toEqual(pic…
+       |                                                            ^
+    155|  }
+    156|  const copy = await createTempDirectory('plan-clipped-');
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: Commit row: expected [ 16, 460, 112, 12 ] to deeply equal [ 12, 456, 120, 18 ]
+
+- Expected
++ Received
+
+  [
++   16,
++   460,
++   112,
+    12,
+-   456,
+-   120,
+-   18,
+  ]
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:154:60
+    152|   expect.soft(elements.find((e) => e.id === id)?.rect, name).toEqual(r…
+    153|   const cut = saved.plan.pictures.find((p) => p.name === name)!;
+    154|   expect.soft([cut.x, cut.y, cut.width, cut.height], name).toEqual(pic…
+       |                                                            ^
+    155|  }
+    156|  const copy = await createTempDirectory('plan-clipped-');
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: {"name":"Filter chip","by":{"x":-3,"width":3}}: expected 'accepted' to match /Filter chip shows part of a neighbour…/
+
+- Expected: 
+/Filter chip shows part of a neighbour: its picture cuts through button: All at its left edge\./
+
++ Received: 
+"accepted"
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:166:48
+    164|     (error: Error) => error.message
+    165|    );
+    166|    expect.soft(answer, JSON.stringify(change)).toMatch(refusal);
+       |                                                ^
+    167|    const at = saved.plan.pictures.find((p) => p.name === change.name)!;
+    168|    await writeFile(join(copy, at.file), await readFile(file(at.file)));
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: {"name":"Filter chip","by":{"width":-12}}: expected 'accepted' to match /Filter chip is clipped: its picture c…/
+
+- Expected: 
+/Filter chip is clipped: its picture cuts through button: Routines at its right edge; span: 5 at its right edge\./
+
++ Received: 
+"accepted"
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:166:48
+    164|     (error: Error) => error.message
+    165|    );
+    166|    expect.soft(answer, JSON.stringify(change)).toMatch(refusal);
+       |                                                ^
+    167|    const at = saved.plan.pictures.find((p) => p.name === change.name)!;
+    168|    await writeFile(join(copy, at.file), await readFile(file(at.file)));
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: {"name":"Filter chip","by":{"x":-22,"width":-24}}: expected 'accepted' to match /Filter chip is clipped: its picture c…/
+
+- Expected: 
+/Filter chip is clipped: its picture cuts through button: Routines at its right edge.*, and shows part of a neighbour: its picture cuts through button: All at its left edge/
+
++ Received: 
+"accepted"
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:166:48
+    164|     (error: Error) => error.message
+    165|    );
+    166|    expect.soft(answer, JSON.stringify(change)).toMatch(refusal);
+       |                                                ^
+    167|    const at = saved.plan.pictures.find((p) => p.name === change.name)!;
+    168|    await writeFile(join(copy, at.file), await readFile(file(at.file)));
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: {"name":"Day label","by":{"x":7,"width":-7}}: expected 'accepted' to match /Day label holds nothing of the design…/
+
+- Expected: 
+/Day label holds nothing of the design whole, and is clipped: its picture cuts through h6: TOMORROW at its left edge\./
+
++ Received: 
+"accepted"
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:166:48
+    164|     (error: Error) => error.message
+    165|    );
+    166|    expect.soft(answer, JSON.stringify(change)).toMatch(refusal);
+       |                                                ^
+    167|    const at = saved.plan.pictures.find((p) => p.name === change.name)!;
+    168|    await writeFile(join(copy, at.file), await readFile(file(at.file)));
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: {"name":"Day label","by":{"x":10,"y":6,"width":-20,"height":-12}}: expected 'accepted' to match /Day label holds nothing of the design…/
+
+- Expected: 
+/Day label holds nothing of the design whole: its picture is only a piece of h6: TOMORROW\./
+
++ Received: 
+"accepted"
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:166:48
+    164|     (error: Error) => error.message
+    165|    );
+    166|    expect.soft(answer, JSON.stringify(change)).toMatch(refusal);
+       |                                                ^
+    167|    const at = saved.plan.pictures.find((p) => p.name === change.name)!;
+    168|    await writeFile(join(copy, at.file), await readFile(file(at.file)));
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: {"name":"Day label","by":{"width":6}}: expected 'accepted' to match /Day label is not cut at its own box: …/
+
+- Expected: 
+/Day label is not cut at its own box: its picture is 74 by 20 at 134,428, its elements with their free space are 68 by 20 at 134,428\./
+
++ Received: 
+"accepted"
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:166:48
+    164|     (error: Error) => error.message
+    165|    );
+    166|    expect.soft(answer, JSON.stringify(change)).toMatch(refusal);
+       |                                                ^
+    167|    const at = saved.plan.pictures.find((p) => p.name === change.name)!;
+    168|    await writeFile(join(copy, at.file), await readFile(file(at.file)));
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: {"name":"Recurrence badge","by":{"x":12,"width":-12}}: expected 'accepted' to match /Recurrence badge holds nothing of the…/
+
+- Expected: 
+/Recurrence badge holds nothing of the design whole, and is clipped: its picture cuts through span: Daily at its left edge; .*svg at its left edge\./
+
++ Received: 
+"accepted"
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:166:48
+    164|     (error: Error) => error.message
+    165|    );
+    166|    expect.soft(answer, JSON.stringify(change)).toMatch(refusal);
+       |                                                ^
+    167|    const at = saved.plan.pictures.find((p) => p.name === change.name)!;
+    168|    await writeFile(join(copy, at.file), await readFile(file(at.file)));
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: {"name":"Paused badge","by":{"y":8}}: expected 'accepted' to match /Paused badge holds nothing of the des…/
+
+- Expected: 
+/Paused badge holds nothing of the design whole, and is clipped: its picture cuts through span: Paused at its top edge/
+
++ Received: 
+"accepted"
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:166:48
+    164|     (error: Error) => error.message
+    165|    );
+    166|    expect.soft(answer, JSON.stringify(change)).toMatch(refusal);
+       |                                                ^
+    167|    const at = saved.plan.pictures.find((p) => p.name === change.name)!;
+    168|    await writeFile(join(copy, at.file), await readFile(file(at.file)));
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: {"name":"Paused badge","by":{"x":36,"y":34}}: expected 'accepted' to match /Paused badge holds nothing of the des…/
+
+- Expected: 
+/Paused badge holds nothing of the design whole: its picture is blank\./
+
++ Received: 
+"accepted"
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:166:48
+    164|     (error: Error) => error.message
+    165|    );
+    166|    expect.soft(answer, JSON.stringify(change)).toMatch(refusal);
+       |                                                ^
+    167|    const at = saved.plan.pictures.find((p) => p.name === change.name)!;
+    168|    await writeFile(join(copy, at.file), await readFile(file(at.file)));
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: {"name":"Commit row","by":{"y":7,"height":-7}}: expected 'accepted' to match /Commit row holds nothing of the desig…/
+
+- Expected: 
+/Commit row holds nothing of the design whole, and is clipped: its picture cuts through p: a1b2c3 Fix the list at its top edge\./
+
++ Received: 
+"accepted"
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:166:48
+    164|     (error: Error) => error.message
+    165|    );
+    166|    expect.soft(answer, JSON.stringify(change)).toMatch(refusal);
+       |                                                ^
+    167|    const at = saved.plan.pictures.find((p) => p.name === change.name)!;
+    168|    await writeFile(join(copy, at.file), await readFile(file(at.file)));
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: {"name":"Commit row","by":{"height":6}}: expected 'accepted' to match /Commit row shows part of a neighbour:…/
+
+- Expected: 
+/Commit row shows part of a neighbour: its picture cuts through p: d4e5f6 Add a field at its bottom edge\./
+
++ Received: 
+"accepted"
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:166:48
+    164|     (error: Error) => error.message
+    165|    );
+    166|    expect.soft(answer, JSON.stringify(change)).toMatch(refusal);
+       |                                                ^
+    167|    const at = saved.plan.pictures.find((p) => p.name === change.name)!;
+    168|    await writeFile(join(copy, at.file), await readFile(file(at.file)));
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: {"name":"First panel","by":{"y":12}}: expected 'accepted' to match /First panel shows other content: noth…/
+
+- Expected: 
+/First panel shows other content: nothing reading "First panel" lies whole in its picture\./
+
++ Received: 
+"accepted"
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:166:48
+    164|     (error: Error) => error.message
+    165|    );
+    166|    expect.soft(answer, JSON.stringify(change)).toMatch(refusal);
+       |                                                ^
+    167|    const at = saved.plan.pictures.find((p) => p.name === change.name)!;
+    168|    await writeFile(join(copy, at.file), await readFile(file(at.file)));
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: {"name":"Note list","by":{"y":4}}: expected 'accepted' to match /Note list is clipped: its picture cut…/
+
+- Expected: 
+/Note list is clipped: its picture cuts through ul: Note list at its top edge; li: N1 at its top edge\./
+
++ Received: 
+"accepted"
+
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:166:48
+    164|     (error: Error) => error.message
+    165|    );
+    166|    expect.soft(answer, JSON.stringify(change)).toMatch(refusal);
+       |                                                ^
+    167|    const at = saved.plan.pictures.find((p) => p.name === change.name)!;
+    168|    await writeFile(join(copy, at.file), await readFile(file(at.file)));
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected [ 60, 8 ] to deeply equal [ 68, 8 ]
+
+- Expected
++ Received
+
+  [
+-   68,
++   60,
+    8,
+  ]
+
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:197:65
+    195|  expect.soft(row('Send progress bar')).toMatchObject(meter);
+    196|  // Picked by its fill, a shape inside a control drawn of plain shapes…
+    197|  expect.soft(await cropSize(file, visual, 'Send progress bar')).toEqua…
+       |                                                                 ^
+    198|  // So small a crop reaches the reviewer enlarged by a stated whole nu…
+    199|  const shown = { size: [544, 64], enlarged: 8, told: true };
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected { Object (size, enlarged, ...) } to deeply equal { Object (size, enlarged, ...) }
+
+- Expected
++ Received
+
+  {
+    "enlarged": 8,
+    "size": [
+-     544,
++     480,
+      64,
+    ],
+    "told": true,
+  }
+
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:200:62
+    198|  // So small a crop reaches the reviewer enlarged by a stated whole nu…
+    199|  const shown = { size: [544, 64], enlarged: 8, told: true };
+    200|  expect.soft(await reviewPicture(file, 'Send progress bar')).toEqual(s…
+       |                                                              ^
+    201|  // A crop of fine detail reaches the reviewer at its design size, not…
+    202|  const detailed = await cropSize(file, visual, 'Detailed card');
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected [ 60, 12 ] to deeply equal [ 60, 16 ]
+
+- Expected
++ Received
+
+  [
+    60,
+-   16,
++   12,
+  ]
+
+ ❯ checkSectionWrappers test/support/build-plan-crop-checks.ts:80:59
+     78|   .soft(selection.validation)
+     79|   .toContain('Panel frame holds whole sections: First panel, Second pa…
+     80|  expect.soft(await cropSize(file, visual, 'Panel frame')).toEqual([60,…
+       |                                                           ^
+     81|  // A bare block holding only pieces that lie inside one larger sectio…
+     82|  expect.soft(selection.validation).not.toContain('Drafts block holds');
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:218:2
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected [ 40, 12 ] to deeply equal [ 44, 12 ]
+
+- Expected
++ Received
+
+  [
+-   44,
++   40,
+    12,
+  ]
+
+ ❯ checkSingleInstances test/support/build-plan-instance-checks.ts:33:61
+     31|   expect.soft(row).toMatchObject({ verdict: 'OK', elementIds: [ids(nam…
+     32|   const png = await readFile(file(row.image));
+     33|   expect.soft([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(si…
+       |                                                             ^
+     34|  }
+     35|  const table = (await readFile(file('plan.txt'), 'utf8')).slice(0, -1);
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:218:2
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/23]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: promise resolved "{ passed: true, …(6) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "behaviors": 1,
++   "chargedAttempts": 16,
++   "main": 7,
++   "passed": true,
++   "pictures": 27,
++   "shared": 20,
++   "visual": [
++     {
++       "elementIds": [],
++       "image": "artboard-0.png",
++       "model": "claude-haiku-5-5",
++       "name": "ExamplePage",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "5129af2579ecc46cc8d8a1e4d430bd8045ed1577094037344ed77f1930397c96",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e1",
++       ],
++       "image": "main-0.png",
++       "model": "claude-haiku-5-5",
++       "name": "Message actions",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "12c29ad9ce0ec91559f221dc818bb0eeb7a0e49ac1a5c95d3b5264f8f1a39c00",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e41",
++       ],
++       "image": "main-1.png",
++       "model": "claude-haiku-5-5",
++       "name": "First panel",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "313c351654f9d43abf7aa4b03cd6fa88c808fef03052dc4ef2eb66a97c5931ac",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e42",
++       ],
++       "image": "main-2.png",
++       "model": "claude-haiku-5-5",
++       "name": "Second panel",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "040af392b02aa0df94e2fe36d6473197c8d92eb97c188a7aa75c3366c2137786",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e27",
++       ],
++       "image": "main-3.png",
++       "model": "claude-haiku-5-5",
++       "name": "Drafts heading",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "d480287f675bd923763359eb052957a281d2868bca33fe0a167ca7bbf01ca6a5",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e28",
++       ],
++       "image": "main-4.png",
++       "model": "claude-haiku-5-5",
++       "name": "Draft field",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "97c3574a1e839c7a4864a41e36a2f03e43cba554a74d01fc5b0c8ff0774f42a4",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e54",
++         "e55",
++         "e56",
++         "e57",
++       ],
++       "image": "main-5.png",
++       "model": "claude-haiku-5-5",
++       "name": "Note list",
++       "priorFailures": [
++         "clipped: Shows one note of three",
++       ],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": true,
++       "sha256": "c445ff646e05350d95bb3109a3d7b599b50719994682f9b295a80ef153361209",
++       "verdict": "fixed",
++     },
++     {
++       "elementIds": [
++         "e5",
++       ],
++       "image": "shared-0.png",
++       "model": "claude-haiku-5-5",
++       "name": "Send button",
++       "priorFailures": [
++         "empty: Crop blank, near-uniform or too small to identify.",
++       ],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "f1d12a94b6f6baa1a5142635ae64159b5af6d2fc65c3da4fd76cc4a3296f9c7b",
++       "verdict": "fixed",
++     },
++     {
++       "elementIds": [
++         "t3",
++       ],
++       "image": "shared-1.png",
++       "model": "claude-sonnet-5-5",
++       "name": "Page title",
++       "priorFailures": [
++         "extra: Also shows the Send button",
++         "extra: Also shows the Mail breadcrumb",
++       ],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "82f8e4745b0eac1caeefa5b60175c5bfd6c10412c126ffe26522d66967dc2e03",
++       "verdict": "fixed",
++     },
++     {
++       "elementIds": [
++         "e7",
++       ],
++       "image": "shared-2.png",
++       "model": "claude-haiku-5-5",
++       "name": "Unread count",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "5d3ff0bf518262933723786daf9e7190ca9e483bde6fe10acc5cc5dfe8a1fa55",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e1",
++       ],
++       "image": "shared-3.png",
++       "model": "claude-haiku-5-5",
++       "name": "Message actions component",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "12c29ad9ce0ec91559f221dc818bb0eeb7a0e49ac1a5c95d3b5264f8f1a39c00",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e27",
++         "e29",
++       ],
++       "image": "shared-4.png",
++       "model": "claude-haiku-5-5",
++       "name": "Draft list",
++       "priorFailures": [
++         "extra: Also shows the Add a draft field",
++       ],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": true,
++       "sha256": "bc7f177e46d40221e4042891b976e5ca0bea37f3fda0c2091255ca0909649dba",
++       "verdict": "fixed",
++     },
++     {
++       "elementIds": [
++         "e31",
++       ],
++       "image": "shared-5.png",
++       "model": "claude-haiku-5-5",
++       "name": "Send progress bar",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "32db156018a43a46dd4b0249954aba4efbc29b35cadb03bbf17af73892cec90b",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e34",
++       ],
++       "image": "shared-6.png",
++       "model": "claude-haiku-5-5",
++       "name": "Draft card",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "1d60b3a9ccbc8f80f59e41e8607c4c5b5656e73c2d42bf75b6a767c001943f7c",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "t37",
++       ],
++       "image": "shared-7.png",
++       "model": "claude-haiku-5-5",
++       "name": "Draft tag",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "228e07721c1d89f3b64aa84d91752d48689c2ed9612cf0f4dbe52aebd7baa748",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e39",
++       ],
++       "image": "shared-8.png",
++       "model": "claude-haiku-5-5",
++       "name": "Draft chip",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "4f28d31b9c13161fe8b575d5f469ad8c7a7361bff5e38d569f62625a406fcd0e",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e41",
++       ],
++       "image": "shared-9.png",
++       "model": "claude-haiku-5-5",
++       "name": "Panel frame",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "313c351654f9d43abf7aa4b03cd6fa88c808fef03052dc4ef2eb66a97c5931ac",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e26",
++       ],
++       "image": "shared-10.png",
++       "model": "claude-haiku-5-5",
++       "name": "Drafts block",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "3f18573375e404a8498ee2d5daed56683c4283237148f7c8400fe69ac83292da",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e43",
++       ],
++       "image": "shared-11.png",
++       "model": "claude-haiku-5-5",
++       "name": "Trimmed card",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "6d970a258becc92afe46be3b8ee9475f57dca147a248952e112e500064e5cea8",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e50",
++       ],
++       "image": "shared-12.png",
++       "model": "claude-haiku-5-5",
++       "name": "Detailed card",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "089b1fa9a4e07eb975fa2fef1d6113c4b36ffe94c9e136d2c4c364dfd2f988d6",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e54",
++       ],
++       "image": "shared-13.png",
++       "model": "claude-haiku-5-5",
++       "name": "Status badge",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "274a5c5bd46af473ebdbc7cb09a37d1d9ec8ffda906ceefb12d81025a9037db6",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e59",
++       ],
++       "image": "shared-14.png",
++       "model": "claude-haiku-5-5",
++       "name": "Section heading",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "432389c7390fdfa0ff8222a6493af19d6e1eadf65ea77a0057ef064717a1b8f6",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e66",
++       ],
++       "image": "shared-15.png",
++       "model": "claude-haiku-5-5",
++       "name": "Filter chip",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "7bc24f20de4ea28aac3916705932449bbc6fbec8b316c4143cb7f137c3e4cc44",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e68",
++       ],
++       "image": "shared-16.png",
++       "model": "claude-haiku-5-5",
++       "name": "Day label",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "ceb6e9f4d094d17c7a82abd2eaffc59dc3316ae634afdd825845e55517507ab8",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e69",
++       ],
++       "image": "shared-17.png",
++       "model": "claude-haiku-5-5",
++       "name": "Recurrence badge",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "40e98297965b25616a447a241b761c993fbf5fefb60c709a9f12cd5e61fb5719",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e71",
++       ],
++       "image": "shared-18.png",
++       "model": "claude-haiku-5-5",
++       "name": "Paused badge",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "3b5fad8ce1b8965ac3591c45cc4df7ebba347f33ff7e3f7fa2a9efbc4f95cb72",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e72",
++       ],
++       "image": "shared-19.png",
++       "model": "claude-haiku-5-5",
++       "name": "Commit row",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "d7cc3b6fb4fe76291874edfb0c54e71faa887cab543198b87fca7d911e875f2a",
++       "verdict": "OK",
++     },
++   ],
+  }
+
+ ❯ checkSpreadRefused test/support/build-plan-instance-checks.ts:57:27
+     55|  }
+     56|  const section = checkDesignPlan(run, ...spread(saved, 'Note list', id…
+     57|  await expect.soft(section).rejects.toThrow(/Note list shows other con…
+       |                           ^
+     58| }
+     59| /** The scripted plan check refuses a shared part whose picture is mos…
+ ❯ checkSingleInstances test/support/build-plan-instance-checks.ts:37:2
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:218:2
+ ❯ test/build-command.test.ts:121:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/23]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  18:36:06
+   Duration  60.21s (transform 394ms, setup 313ms, collect 226ms, tests 52.41s, environment 0ms, prepare 75ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

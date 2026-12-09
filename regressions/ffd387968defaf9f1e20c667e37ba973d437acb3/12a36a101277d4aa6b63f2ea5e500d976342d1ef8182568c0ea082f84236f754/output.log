@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-fhPyQH/source
+
+ ✓ test/commands/build-command/build-judge-tokens.e2e.test.ts (7 tests | 6 skipped) 9ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)
+   Start at  10:57:43
+   Duration  14.58s (transform 1.52s, setup 478ms, collect 2.38s, tests 9ms, environment 0ms, prepare 105ms)
+

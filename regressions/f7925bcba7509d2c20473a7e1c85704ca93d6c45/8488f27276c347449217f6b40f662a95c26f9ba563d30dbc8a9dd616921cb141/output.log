@@ -1,0 +1,52 @@
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp/harness-snapshot-0FxQCE/source
+
+ ❯ test/design-references.test.ts (11 tests | 1 failed) 106247ms
+   ✓ harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first  7798ms
+   ✓ harness design page starts at the asked model and climbs when a drawn artboard fails a check  6241ms
+   ✓ harness design page climbs when a region of the drawing differs from its reference  7546ms
+   ✓ harness design page climbs when a drawing uses a property it never defines or text runs out of its box  6451ms
+   ✓ harness design page takes the look from style pictures and only the content from the old screen  6480ms
+   ✓ harness design page gives both layouts the colour tokens of the saved designs it takes its style from  6651ms
+   ✓ harness design page refuses a wrong reference, style, content or model before any model call  28972ms
+   ✓ harness design page counts a call limit from when the model starts, not while the call is queued  20770ms
+   ✓ harness design page tries no dearer model when a call never starts  4959ms
+   ✓ harness design page prints a blocked receipt as JSON when no drawing is made  4874ms
+   × harness design page keeps the near-square bars of a chart and still refuses empty icon boxes 5503ms
+     → expected [ …(2) ] to deeply equal [ Array(1) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-references.test.ts > harness design page keeps the near-square bars of a chart and still refuses empty icon boxes
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "phone haiku: 3 empty boxes stand where icons belong: draw each icon as an inline SVG shape.",[39m
+[31m+   "desktop sonnet: 3 empty boxes stand where icons belong: draw each icon as an inline SVG shape.",[39m
+[31m+   "desktop opus: 3 empty boxes stand where icons belong: draw each icon as an inline SVG shape.",[39m
+[2m  ][22m
+
+ ❯ chartBars test/support/design-check-cases.ts:32:26
+     30| async function chartBars({ root }: TemporaryRepo) {
+     31|  const result = await drawChartPage(root);
+     32|  expect(refused(result)).toEqual([
+       |                          ^
+     33|   'phone haiku: 3 empty boxes stand where icons belong: draw each icon…
+     34|  ]);
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  17:49:11
+   Duration  115.98s (transform 530ms, setup 356ms, collect 384ms, tests 106.25s, environment 0ms, prepare 94ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

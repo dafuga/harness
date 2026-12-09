@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-xLuUfZ/source
+
+ ✓ test/commands/build-command/build-judge-tokens.e2e.test.ts (5 tests | 3 skipped) 12ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 3 skipped (5)
+   Start at  10:52:35
+   Duration  17.95s (transform 1.97s, setup 642ms, collect 3.10s, tests 12ms, environment 0ms, prepare 113ms)
+

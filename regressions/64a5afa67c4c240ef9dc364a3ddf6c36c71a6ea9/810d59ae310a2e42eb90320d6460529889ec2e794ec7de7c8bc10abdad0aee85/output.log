@@ -1,0 +1,346 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/d945e84f5cd7341b263cb7573b47e6da9e7ece33d5b72c310e843c210774d3e6/tmp/harness-snapshot-xOY6RL/source
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck
+PART TESTER FAIL: Completed items (2 failed checks on 6 rows)
+- e181 [look 1440x900] expected: "Bread" struck through, as the design has it; seen: no line through it
+- e192 [look 1440x900] expected: "Eggs" struck through, as the design has it; seen: no line through it
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck
+PART TESTER PASS: Completed items (6 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass
+PART TESTER FAIL: Agents card (2 failed checks on 10 rows)
+- e237 [look 1440x900] expected: link "Add an agent" with a dashed border, as the design has it; seen: no border
+- e237 [look 1440x900] expected: link "Add an agent" not filled with a colour, as the design has it; seen: filled yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass
+PART TESTER PASS: Agents card (10 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER FAIL: Progress bar (1 failed check on 0 rows)
+- e205 [look 1440x900] expected: something painted green (hue 163), as the design paints this element; seen: painted here: yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER FAIL: Toggle switch (1 failed check on 1 rows)
+- e216 [look 1440x900] expected: switch "Show on Home" filled green (hue 163), as the design has it; seen: filled yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER PASS: Progress bar (0 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER PASS: Toggle switch (1 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it
+PART TESTER FAIL: Progress card (3 failed checks on 4 rows)
+- e197:e201 [surface 1440x900] expected: "5 of 12" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+- e197:e202 [surface 1440x900] expected: "done" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+- e197:e206 [surface 1440x900] expected: "7 left · last change 18:36 by Family" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it
+PART TESTER PASS: Progress card (4 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > a section at the phone size > a section wider than the phone cannot pass: a person would scroll sideways
+PART TESTER PASS: Completed items (6 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > a part with the rows of the approved phone artboard > what the phone artboard shows must be shown at 390 wide, and what it leaves out must not
+PART TESTER PASS: Completed items (6 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+PART TESTER PASS: Agents card (10 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+PART TESTER PASS: Toggle switch (1 rows)
+note: look not judged: e83 is at 253,261 738x55 in the plan and at 253,262 738x55 in the artboard
+
+ ❯ test/commands/build-command/part-tester-look.e2e.test.ts (7 tests | 2 failed) 17720ms
+   ✓ the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck  4321ms
+   ✓ the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass  3144ms
+   ✓ the look of a part against the approved artboard > green the design paints cannot be built in the primary colour  4378ms
+   ✓ the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it  1887ms
+   × a section at the phone size > a section wider than the phone cannot pass: a person would scroll sideways 1172ms
+     → expected { exit: +0, failures: [], …(1) } to match object { exit: 1, failures: [ { …(4) } ] }
+(1 matching property omitted from actual)
+   × a part with the rows of the approved phone artboard > what the phone artboard shows must be shown at 390 wide, and what it leaves out must not 943ms
+     → expected +0 to be 1 // Object.is equality
+   ✓ rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report  1807ms
+ ❯ test/commands/build-command/build-judge.e2e.test.ts (8 tests | 2 failed) 16011ms
+   ✓ fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once  1653ms
+   ✓ fixing the judge of a build > a "used by" the design does not bear out is fixed with the rows as not required  1828ms
+   ✓ fixing the judge of a build > a plan without a design tree, or a project without the tester, gets no judge 131ms
+   ✓ fixing the judge of a build > a computer that cannot start Chromium stops the build before any paid turn  2643ms
+   ✓ the look facts of a build, read again from the approved artboard > each row, the colours a crop paints, its boxes and its struck texts are written  3008ms
+   × the phone facts of a build, read from the approved phone artboard > the page gets the rows of the approved phone artboard, and what it leaves out 2083ms
+     → expected undefined to match object { width: 390, height: 844 }
+   × the phone facts of a build, read from the approved phone artboard > a design without a phone artboard fixes no phone rows and says why 2072ms
+     → expected undefined to be 'the approved design has no phone artb…' // Object.is equality
+   ✓ the guard of the look facts > a plan element the artboard no longer draws at the same place stops the reading  2585ms
+ ❯ test/commands/build-command/build-look-brief.test.ts (3 tests | 1 failed) 101ms
+   ✓ what a worker is told of the look the shared tester judges > struck texts, dashed and filled controls, painted colours and boxes, in plain words 12ms
+   ✓ what a worker is told of the look the shared tester judges > a part with nothing struck, dashed, painted or boxed, or an older plan, is told nothing 1ms
+   × what a worker is told of the phone size > the page is told the rows of the phone artboard and what it leaves out 85ms
+     → expected 'Build the section HubListsHeader ("He…' to contain 'Phone, read from the approved phone a…'
+ ❯ test/commands/build-command/part-tester-phone.test.ts (5 tests | 4 failed) 38ms
+   × the page at the phone size against the approved phone artboard > every row of the phone artboard is shown there 25ms
+     → expected [ 'page.example-1440x900.png', …(2) ] to deeply equal [ 'page.example-1440x900.png', …(2) ]
+   × the page at the phone size against the approved phone artboard > rows the phone artboard stacks or sets side by side cannot be built otherwise 3ms
+     → expected [] to deeply equal [ [ 'p1>p3', 'order', …(1) ] ]
+   × the page at the phone size against the approved phone artboard > a desktop row the phone artboard leaves out cannot be shown at the phone size 2ms
+     → expected [] to deeply equal [ [ 'e68', 'phone', …(2) ] ]
+   × sideways scroll at the phone size > a page or a section wider than the phone cannot pass, with or without phone rows 2ms
+     → expected [] to deeply equal [ [ 'Page.svelte', 'phone', …(2) ] ]
+   ✓ sideways scroll at the phone size > a component is drawn at its own width and is not looked at at the phone size 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge.e2e.test.ts > the phone facts of a build, read from the approved phone artboard > the page gets the rows of the approved phone artboard, and what it leaves out
+AssertionError: expected undefined to match object { width: 390, height: 844 }
+
+[32m- Expected:[39m 
+{
+  "height": 844,
+  "width": 390,
+}
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-judge.e2e.test.ts:138:17
+    136|    absent: string[];
+    137|   };
+    138|   expect(phone).toMatchObject({ width: 390, height: 844 });
+       |                 ^
+    139|   expect(phone.rows.map(({ id, kind, role, value }) => [id, role ?? ki…
+    140|    ['p1', 'text', 'Done'],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  test/commands/build-command/build-judge.e2e.test.ts > the phone facts of a build, read from the approved phone artboard > a design without a phone artboard fixes no phone rows and says why
+AssertionError: expected undefined to be 'the approved design has no phone artb…' // Object.is equality
+
+[32m- Expected:[39m 
+"the approved design has no phone artboard"
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-judge.e2e.test.ts:165:23
+    163|   await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PAT…
+    164|   const fixed = fixedRows();
+    165|   expect(fixed.phone).toBe('the approved design has no phone artboard'…
+       |                       ^
+    166|   expect(JSON.stringify(fixed.parts)).not.toContain('"phone"');
+    167|   expect(named(fixed, 'Done card').surfaces).toMatchObject([{ id: 'e1'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  test/commands/build-command/build-look-brief.test.ts > what a worker is told of the phone size > the page is told the rows of the phone artboard and what it leaves out
+AssertionError: expected 'Build the section HubListsHeader ("He…' to contain 'Phone, read from the approved phone a…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [7mPhone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by sid[27me):[39m
+[31m+ Build the section HubListsHeader ("Header") in packages/hub/src/components/planning-collaboration/HubListsHeader.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: Title and New list button[39m
+[31m+[39m
+[31m+ Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).[39m
+[31m+[39m
+[31m+ Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.[39m
+[31m+[39m
+[31m+ Composes: none[39m
+[31m+[39m
+[31m+ Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.[39m
+[31m+[39m
+[31m+ [7mContract rows, fixed by the build before you started (design element, kind, example valu[27me):[39m
+[32m- - text "[7m5 of 12 done" (p1) at 290,110, 60x20px[27m[39m
+[32m- - button "Add" (p4) at 294,740, 60x20px[39m
+[32m- It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):[39m
+[32m- - link "Edit list" (e68)[39m
+[32m- At 390px wide nothing may be wider than the screen[39m
+[31m+ -[7m e77[27m text "[7mTo do"[27m[39m
+[31m+ - e68 link "Edit list"[39m
+[31m+[39m
+[31m+ After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.[39m
+[31m+[39m
+[31m+ Example props: export the props that reproduce the design crop from packages/hub/src/components/planning-collaboration/HubListsHeader.svelte itself, as plain data: <script module lang="ts">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/components/planning-collaboration/hub-lists-header.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ Write only packages/hub/src/components/planning-collaboration/HubListsHeader.svelte and packages/hub/test/components/planning-collaboration/hub-lists-header.test.ts; the task refuses any other file.[39m
+
+ ❯ test/commands/build-command/build-look-brief.test.ts:93:16
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.e2e.test.ts > a section at the phone size > a section wider than the phone cannot pass: a person would scroll sideways
+AssertionError: expected { exit: +0, failures: [], …(1) } to match object { exit: 1, failures: [ { …(4) } ] }
+(1 matching property omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 1,[39m
+[32m-   "failures": [[39m
+[32m-     {[39m
+[32m-       "check": "phone",[39m
+[32m-       "expected": "no sideways scroll at 390px wide",[39m
+[32m-       "row": StringContaining "shared-primitives",[39m
+[32m-       "viewport": "390x844",[39m
+[32m-     },[39m
+[32m-   ],[39m
+[31m+   "exit": 0,[39m
+[31m+   "failures": [],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-look.e2e.test.ts:145:16
+    143|   const wide = await judged('done', 'done-wide', { wide: true });
+    144|   const sideways = { check: 'phone', viewport: '390x844', row: expect.…
+    145|   expect(wide).toMatchObject({
+       |                ^
+    146|    exit: 1,
+    147|    failures: [{ ...sideways, expected: 'no sideways scroll at 390px wi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.e2e.test.ts > a part with the rows of the approved phone artboard > what the phone artboard shows must be shown at 390 wide, and what it leaves out must not
+AssertionError: expected +0 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/commands/build-command/part-tester-look.e2e.test.ts:172:22
+    170|   const stack = await judged('done', 'done-stack');
+    171|   writeFileSync(join(workspace.root, rows), JSON.stringify(realLookRow…
+    172|   expect(stack.exit).toBe(1);
+       |                      ^
+    173|   expect(stack.failures.map(({ row, check, viewport }) => [row, check,…
+    174|    ['p3', 'phone', '390x844'],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  test/commands/build-command/part-tester-phone.test.ts > the page at the phone size against the approved phone artboard > every row of the phone artboard is shown there
+AssertionError: expected [ 'page.example-1440x900.png', …(2) ] to deeply equal [ 'page.example-1440x900.png', …(2) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "page.example-1440x900.png",[22m
+[2m    "page.example-390x844.png",[22m
+[32m-   "page.phone-390x844.png",[39m
+[31m+   "page.swap-1440x900.png",[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/part-tester-phone.test.ts:73:35
+     71|   const built = await judged({ phone }, {});
+     72|   expect(built.failures).toEqual([]);
+     73|   expect(built.looks.slice(0, 3)).toEqual([
+       |                                   ^
+     74|    'page.example-1440x900.png',
+     75|    'page.example-390x844.png',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  test/commands/build-command/part-tester-phone.test.ts > the page at the phone size against the approved phone artboard > rows the phone artboard stacks or sets side by side cannot be built otherwise
+AssertionError: expected [] to deeply equal [ [ 'p1>p3', 'order', …(1) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "p1>p3",[39m
+[32m-     "order",[39m
+[32m-     "\"Groceries\" above textbox \"Add an item\", as the design has them",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-phone.test.ts:99:41
+     97|    );
+     98|   const upside = [seen([70, 800, 130, 820]), placed[1], ...field];
+     99|   expect(await three({ rows: upside })).toEqual([
+       |                                         ^
+    100|    ['p1>p3', 'order', '"Groceries" above textbox "Add an item", as the…
+    101|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  test/commands/build-command/part-tester-phone.test.ts > the page at the phone size against the approved phone artboard > a desktop row the phone artboard leaves out cannot be shown at the phone size
+AssertionError: expected [] to deeply equal [ [ 'e68', 'phone', …(2) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "e68",[39m
+[32m-     "phone",[39m
+[32m-     "link \"Edit list\" not shown at the phone size: the phone design leaves it out",[39m
+[32m-     "shown, as on the desktop",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-phone.test.ts:109:66
+    107|  test('a desktop row the phone artboard leaves out cannot be shown at …
+    108|   const shown = { rows: [seen(), seen(), unseen] };
+    109|   expect((await judged({ phone }, { stacked: shown })).failures).toEqu…
+       |                                                                  ^
+    110|    [
+    111|     'e68',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  test/commands/build-command/part-tester-phone.test.ts > sideways scroll at the phone size > a page or a section wider than the phone cannot pass, with or without phone rows
+AssertionError: expected [] to deeply equal [ [ 'Page.svelte', 'phone', …(2) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "Page.svelte",[39m
+[32m-     "phone",[39m
+[32m-     "no sideways scroll at 390px wide",[39m
+[32m-     "the page is 399px wide: \"Add an agent\" ends at x 399",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-phone.test.ts:136:65
+    134|  test('a page or a section wider than the phone cannot pass, with or w…
+    135|   // Run 114: the built page was 399px wide at 390 and scrolled sidewa…
+    136|   expect((await judged({ phone }, { stacked: wide })).failures).toEqua…
+       |                                                                 ^
+    137|   expect((await judged({}, { stacked: wide }, 'section')).failures).to…
+    138|   const fits = { ...good.stacked, wide: 390, over: '' };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  9 failed | 14 passed (23)
+   Start at  10:44:51
+   Duration  50.66s (transform 1.06s, setup 1.26s, collect 2.32s, tests 33.87s, environment 1ms, prepare 431ms)
+

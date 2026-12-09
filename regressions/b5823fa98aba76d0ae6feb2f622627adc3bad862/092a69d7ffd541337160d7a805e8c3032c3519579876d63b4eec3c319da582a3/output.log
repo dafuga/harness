@@ -1,0 +1,17 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp-clip/harness-snapshot-ePJlDc/source
+
+ ✓ test/build-command.test.ts (5 tests) 161031ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  7056ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  3598ms
+   ✓ design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels  112319ms
+   ✓ a plan model call that gives no answer in time is tried once more, then ends the plan with one line and keeps its run folder  14117ms
+   ✓ planning a changed design of an existing page decides keep, adapt, new or replace for every part and changes a shared unit only additively  23936ms
+ ✓ test/plan-artboard-render-sync.test.ts (1 test) 681ms
+   ✓ renderedCropBoxes preserves document.body element indices for open dialogs with 0 moved elements  678ms
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  20:52:47
+   Duration  169.03s (transform 397ms, setup 395ms, collect 259ms, tests 161.71s, environment 0ms, prepare 118ms)
+

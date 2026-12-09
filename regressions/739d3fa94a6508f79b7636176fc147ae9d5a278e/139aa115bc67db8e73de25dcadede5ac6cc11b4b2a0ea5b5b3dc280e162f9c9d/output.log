@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f2521dde9502c64434b1cfcd2d40173799b320ed4bf574b6e9f4fb5c66816fbd/tmp/harness-snapshot-h3kvi2/source
+
+ ✓ test/adapters/agents-providers/provider-session.test.ts (5 tests) 1391ms
+   ✓ pre-request refusal sends no upstream call and preserves scoped authentication  1375ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:13:51
+   Duration  8.00s (transform 527ms, setup 259ms, collect 500ms, tests 1.39s, environment 0ms, prepare 52ms)
+

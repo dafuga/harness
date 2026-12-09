@@ -1,0 +1,60 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-fgvru2/source
+
+ ❯ test/build-command.test.ts (3 tests | 1 failed) 81535ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  5718ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  3119ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 72696ms
+     → expected 'Correct the measured validation failu…' to contain 'Panel frame holds whole sections: Fir…'
+     → expected [ 60, 28 ] to deeply equal [ 60, 12 ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected 'Correct the measured validation failu…' to contain 'Panel frame holds whole sections: Fir…'
+
+Expected: [32m"Panel frame holds whole sections: First panel, Second panel"[39m
+Received: [31m"Correct the measured validation failure: Unread count slices through: Unread. Hold each whole."[39m
+
+ ❯ checkCropBoundaries test/support/build-plan-crop-checks.ts:67:4
+     65|  expect
+     66|   .soft(selection.validation)
+     67|   .toContain('Panel frame holds whole sections: First panel, Second pa…
+       |    ^
+     68|  expect.soft(await cropSize(file, visual, 'Panel frame')).toEqual([60,…
+     69| }
+ ❯ test/build-command.test.ts:104:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected [ 60, 28 ] to deeply equal [ 60, 12 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    60,[22m
+[32m-   12,[39m
+[31m+   28,[39m
+[2m  ][22m
+
+ ❯ checkCropBoundaries test/support/build-plan-crop-checks.ts:68:59
+     66|   .soft(selection.validation)
+     67|   .toContain('Panel frame holds whole sections: First panel, Second pa…
+     68|  expect.soft(await cropSize(file, visual, 'Panel frame')).toEqual([60,…
+       |                                                           ^
+     69| }
+     70| 
+ ❯ test/build-command.test.ts:104:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  23:30:35
+   Duration  87.20s (transform 203ms, setup 256ms, collect 52ms, tests 81.54s, environment 0ms, prepare 50ms)
+

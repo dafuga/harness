@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/harness-snapshot-iMZExJ/source
+
+ ✓ test/design-references.test.ts (3 tests) 34568ms
+   ✓ harness design page draws desktop and phone artboards from reference pictures, Sonnet first  13957ms
+   ✓ harness design page starts at the asked model and climbs when a drawn artboard fails a check  10877ms
+   ✓ harness design page refuses a wrong reference or model before any model call  9732ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  22:59:32
+   Duration  41.15s (transform 199ms, setup 285ms, collect 36ms, tests 34.57s, environment 0ms, prepare 51ms)
+

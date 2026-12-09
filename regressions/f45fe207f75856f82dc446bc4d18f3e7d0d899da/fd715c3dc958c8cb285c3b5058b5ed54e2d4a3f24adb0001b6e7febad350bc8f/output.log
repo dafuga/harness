@@ -1,0 +1,93 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/536de54c44fafe8e68d7fedcf0568eb35ebe22105dec033c8e753fc38dc7d1a8/tmp/harness-snapshot-1SLlpe/source
+
+ ❯ test/adapters/agents-providers/task-process-exit-close.test.ts (7 tests | 2 failed) 5507ms
+   ✓ collectTaskProcess exit-without-close guard and Gemini meter > settles cleanly when child emits exit without close 31ms
+   ✓ collectTaskProcess exit-without-close guard and Gemini meter > settles cleanly on abort even if close never fires 28ms
+   ✓ collectTaskProcess exit-without-close guard and Gemini meter > tracks Gemini peakContextTokens from init and step_update usage 5ms
+   × collectTaskProcess session end > ends a Claude session whose result is in, with the commands it left running 3101ms
+     → expected 'still open' to be 'ended' // Object.is equality
+   × collectTaskProcess session end > stops a command in its own session when the turn is aborted 2054ms
+     → expected [ 'own-session command' ] to deeply equal []
+   ✓ collectTaskProcess sessions left to end by themselves > keeps the exit code of a worker that ends by itself after its result 50ms
+   ✓ collectTaskProcess sessions left to end by themselves > leaves a Codex turn open after its last event 232ms
+ ❯ test/commands/build-command/build-task-stages.test.ts (9 tests | 1 failed) 86ms
+   ✓ bottom-up task build > a parent task is queued with the props its landed children declare 5ms
+   ✓ bottom-up task build > every part gets its own contract, Haiku code turn and tester, leaves first 4ms
+   ✓ bottom-up task build > a reused component is skipped 1ms
+   ✓ bottom-up task build retry > a failed tester gets one automatic Haiku retry before the parts that use it 1ms
+   ✓ bottom-up task build stops > a refused task stops before any model is called 1ms
+   ✓ bottom-up task build stops > a second tester failure blocks the build and names the contract or test as the cause 1ms
+   ✓ bottom-up task build stops > the budget stops the build before the next wave starts 1ms
+   × bottom-up task build part limit > a worker turn past the part limit is stopped and its code row names the limit 67ms
+     → expected [ false, false ] to deeply equal [ true, true ]
+   ✓ task build continue > continue retries the blocked part and keeps the parts that passed 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/adapters/agents-providers/task-process-exit-close.test.ts > collectTaskProcess session end > ends a Claude session whose result is in, with the commands it left running
+AssertionError: expected 'still open' to be 'ended' // Object.is equality
+
+Expected: [32m"ended"[39m
+Received: [31m"still open"[39m
+
+ ❯ test/adapters/agents-providers/task-process-exit-close.test.ts:138:20
+    136|    expect(running(left)).toEqual(leftNames);
+    137|    const settled = await Promise.race([run.then(() => 'ended'), delay(…
+    138|    expect(settled).toBe('ended');
+       |                    ^
+    139|    expect(await run).toMatchObject({
+    140|     text: 'Done',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/adapters/agents-providers/task-process-exit-close.test.ts > collectTaskProcess session end > stops a command in its own session when the turn is aborted
+AssertionError: expected [ 'own-session command' ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "own-session command",[39m
+[31m+ ][39m
+
+ ❯ vi.waitFor.timeout test/adapters/agents-providers/task-process-exit-close.test.ts:168:49
+    166|    controller.abort();
+    167|    expect((await collected).stop).toBe('interrupted');
+    168|    await vi.waitFor(() => expect(running(left)).toEqual([]), { timeout…
+       |                                                 ^
+    169|   } finally {
+    170|    await stopWorker(worker);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/commands/build-command/build-task-stages.test.ts > bottom-up task build part limit > a worker turn past the part limit is stopped and its code row names the limit
+AssertionError: expected [ false, false ] to deeply equal [ true, true ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   true,[39m
+[32m-   true,[39m
+[31m+   false,[39m
+[31m+   false,[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-task-stages.test.ts:156:53
+    154|    await vi.waitFor(() => expect(turns).toHaveLength(2));
+    155|    await vi.advanceTimersByTimeAsync(17 * 60_000);
+    156|    expect(turns.map((turn) => turn.signal.aborted)).toEqual([true, tru…
+       |                                                     ^
+    157|    const { result } = await building;
+    158|    expect(result.taskBuild!.parts[0].stages.at(-1)).toMatchObject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 13 passed (16)
+   Start at  02:07:37
+   Duration  14.64s (transform 1.54s, setup 366ms, collect 2.49s, tests 5.59s, environment 0ms, prepare 118ms)
+

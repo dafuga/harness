@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/61ef69bcc5e20f6fee69b8bb04454949f838e3c6d4ed0f337f6987ea4044ca05/tmp/harness-snapshot-Kkk8CJ/source
+
+ ✓ test/commands/build-command/build-icon-paint.test.ts (10 tests) 14ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  03:14:00
+   Duration  6.10s (transform 282ms, setup 261ms, collect 170ms, tests 14ms, environment 0ms, prepare 49ms)
+

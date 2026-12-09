@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/harness-snapshot-cusBLP/source
+
+ ✓ test/commands/build-command/build-judge-look.e2e.test.ts (3 tests) 9762ms
+   ✓ the guard of the look facts > a plan element the artboard draws elsewhere stops the build before any part work  3186ms
+   ✓ the guard of the look facts > a plan that saved its own render is read from that file at that size  3380ms
+   ✓ the style facts of a build, read from the approved artboard > the style each element draws is fixed with the rows and told to the worker  3186ms
+ ✓ test/commands/build-command/build-part-looks.test.ts (5 tests) 16ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  21:49:47
+   Duration  23.25s (transform 1.37s, setup 558ms, collect 2.57s, tests 9.78s, environment 1ms, prepare 168ms)
+

@@ -1,0 +1,38 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-uDIn2y/source
+
+ ❯ test/build-command.e2e.test.ts (3 tests | 1 failed) 34913ms
+   ✓ build uses the offline tracker across CLI invocations  17302ms
+   × live inventory survives an interrupted tracker note and resumes in another checkout 7483ms
+     → expected 'Error: Tracker check failed (exit 5).…' to match /Build testitem already exists/
+   ✓ dry run uses the committed registry and lists ambiguous component names  10126ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.e2e.test.ts > live inventory survives an interrupted tracker note and resumes in another checkout
+AssertionError: expected 'Error: Tracker check failed (exit 5).…' to match /Build testitem already exists/
+
+[32m- Expected:[39m 
+/Build testitem already exists/
+
+[31m+ Received:[39m 
+"Error: Tracker check failed (exit 5).
+"
+
+ ❯ test/build-command.e2e.test.ts:56:25
+     54|    // A name-only re-run finds its open build item: `tracker check` ex…
+     55|    const again = await runHarness(['build', 'page', 'List', '--goal', …
+     56|    expect(again.stderr).toMatch(/Build testitem already exists/);
+       |                         ^
+     57|    const before = JSON.parse((await run('status', 'testitem')).stdout);
+     58|    expect(before).toMatchObject({
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  21:35:49
+   Duration  47.19s (transform 308ms, setup 404ms, collect 44ms, tests 34.91s, environment 0ms, prepare 86ms)
+

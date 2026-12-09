@@ -1,0 +1,16 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/75ae02b0c2871eaa68185c9bebcdeea4f61b50dbe08f4c932942df02f73ee16c/tmp/harness-snapshot-HCG1AN/source
+
+ ✓ test/design-review-gate.test.ts (4 tests) 45879ms
+   ✓ harness design page puts design-patterns rules in drawing prompts and redraws when Haiku and Sonnet fail review  8299ms
+   ✓ harness design page lets Sonnet overrule a Haiku false alarm and blocks when review never passes  14931ms
+   ✓ harness design page omits sidebar review on dialogs and forbids angle-bracket placeholders in source inventories  14075ms
+   ✓ harness design page refuses fixture names, repeated timestamps and filler hashes in inventories, drawings and review  8570ms
+ ✓ test/design-example-values.test.ts (6 tests) 15ms
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  21:47:30
+   Duration  54.20s (transform 385ms, setup 442ms, collect 253ms, tests 45.89s, environment 0ms, prepare 143ms)
+

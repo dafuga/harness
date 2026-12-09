@@ -1,0 +1,289 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/4f1ccd0f93370acd5c3ea4bb5500daedb8e79256188b6a57b0ebbe1e56501a88/tmp/harness-snapshot-EZayB0/source
+
+ ❯ test/commands/build-command/build-task-waves.test.ts (6 tests | 6 failed) 33ms
+   × parallel build waves > each wave runs together and lands before the parts that compose it start 15ms
+     → expected [ 'feature build-zv81my49pj', …(15) ] to deeply equal [ 'feature build-zv81my49pj', …(15) ]
+   × parallel build waves > a wide wave runs up to the concurrency limit, 12 unless set 4ms
+     → expected undefined to be 12 // Object.is equality
+   × parallel build budget > each attempt reserves its spend before dispatch, so a wave cannot overrun the cap 1ms
+     → expected 1 to be 2 // Object.is equality
+   × parallel build budget > a part waits for reserved spend to come back before it is refused 1ms
+     → expected 1 to be 2 // Object.is equality
+   × parallel build record > the receipt and wave notes do not depend on which part finishes first 9ms
+     → expected [] to have a length of 4 but got +0
+   × parallel build record > a part that fails twice blocks only the parts that compose it 1ms
+     → expected [ 'hub.Pill', 'hub.Pill' ] to deeply equal [ 'hub.HubListsHeader', …(2) ]
+ ❯ test/commands/build-command/build-task-stages.test.ts (7 tests | 5 failed) 25ms
+   × bottom-up task build > every part gets its own contract, Haiku code turn and tester, leaves first 15ms
+     → expected [ 'feature build-zv81my49pj', …(2) ] to deeply equal [ 'feature build-zv81my49pj', …(2) ]
+   ✓ bottom-up task build > a reused component is skipped 1ms
+   ✓ bottom-up task build retry > a failed tester gets one automatic Haiku retry before the parts that use it 1ms
+   × bottom-up task build stops > a refused task stops before any model is called 2ms
+     → expected [ Array(1) ] to deeply equal [ …(2) ]
+   × bottom-up task build stops > a second tester failure blocks the build and names the contract or test as the cause 1ms
+     → expected [ 'hub.Pill', 'hub.Pill' ] to deeply equal [ 'hub.HubListsHeader', …(2) ]
+   × bottom-up task build stops > the budget stops the build before the next wave starts 1ms
+     → expected [ 'hub.Pill', 'hub.ListRow' ] to deeply equal [ 'hub.Pill', 'hub.HubListsHeader' ]
+   × task build continue > continue retries the blocked part and keeps the parts that passed 1ms
+     → expected [ 'hub.ListRow', …(3) ] to deeply equal [ 'hub.ListRow', …(2) ]
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-task-stages.test.ts > bottom-up task build > every part gets its own contract, Haiku code turn and tester, leaves first
+AssertionError: expected [ 'feature build-zv81my49pj', …(2) ] to deeply equal [ 'feature build-zv81my49pj', …(2) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "feature build-zv81my49pj",[22m
+[32m-   "register Pill,ListRow,HubListsHeader,HubListsListsTable,HubListsPage",[39m
+[31m+   "register Pill",[39m
+[2m    "add build-zv81my49pj-pill",[22m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-task-stages.test.ts:24:34
+     22|   const fake = fakePorts();
+     23|   const { result, saved, stages } = await run(receiptFixture(), fake);
+     24|   expect(fake.calls.slice(0, 3)).toEqual([
+       |                                  ^
+     25|    'feature build-zv81my49pj',
+     26|    'register Pill,ListRow,HubListsHeader,HubListsListsTable,HubListsPa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  test/commands/build-command/build-task-stages.test.ts > bottom-up task build stops > a refused task stops before any model is called
+AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "Pill: contracts fail harness task add",[22m
+[32m-   "HubListsHeader: contracts fail harness task add",[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-task-stages.test.ts:88:18
+     86|   const { result, stages } = await run(receiptFixture(), fake);
+     87|   expect(works(fake.calls)).toEqual([]);
+     88|   expect(stages).toEqual([
+       |                  ^
+     89|    'Pill: contracts fail harness task add',
+     90|    'HubListsHeader: contracts fail harness task add'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  test/commands/build-command/build-task-stages.test.ts > bottom-up task build stops > a second tester failure blocks the build and names the contract or test as the cause
+AssertionError: expected [ 'hub.Pill', 'hub.Pill' ] to deeply equal [ 'hub.HubListsHeader', …(2) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "hub.HubListsHeader",[39m
+[2m    "hub.Pill",[22m
+[2m    "hub.Pill",[22m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-task-stages.test.ts:99:36
+     97|   const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.P…
+     98|   const { result } = await run(receiptFixture(), fake);
+     99|   expect(works(fake.calls).sort()).toEqual(['hub.HubListsHeader', 'hub…
+       |                                    ^
+    100|   expect(result.status).toBe('build-blocked');
+    101|   expect(result.taskBuild!.parts[0].stages.at(-1)).toMatchObject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  test/commands/build-command/build-task-stages.test.ts > bottom-up task build stops > the budget stops the build before the next wave starts
+AssertionError: expected [ 'hub.Pill', 'hub.ListRow' ] to deeply equal [ 'hub.Pill', 'hub.HubListsHeader' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "hub.Pill",[22m
+[32m-   "hub.HubListsHeader",[39m
+[31m+   "hub.ListRow",[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-task-stages.test.ts:113:29
+    111|   const fake = fakePorts();
+    112|   const { result } = await run(receipt, fake);
+    113|   expect(works(fake.calls)).toEqual(['hub.Pill', 'hub.HubListsHeader']…
+       |                             ^
+    114|   expect(result).toMatchObject({ status: 'build-blocked', costUsd: 1 }…
+    115|   expect(result.taskBuild!.parts[1].stages[0]).toMatchObject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  test/commands/build-command/build-task-stages.test.ts > task build continue > continue retries the blocked part and keeps the parts that passed
+AssertionError: expected [ 'hub.ListRow', …(3) ] to deeply equal [ 'hub.ListRow', …(2) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "hub.ListRow",[22m
+[31m+   "hub.HubListsHeader",[39m
+[2m    "hub.HubListsListsTable",[22m
+[2m    "hub.HubListsPage",[22m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-task-stages.test.ts:135:30
+    133|    'work build-zv81my49pj hub.ListRow packages/hub/test/components/sha…
+    134|   ]);
+    135|   expect(works(again.calls)).toEqual([
+       |                              ^
+    136|    'hub.ListRow',
+    137|    'hub.HubListsListsTable',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  test/commands/build-command/build-task-waves.test.ts > parallel build waves > each wave runs together and lands before the parts that compose it start
+AssertionError: expected [ 'feature build-zv81my49pj', …(15) ] to deeply equal [ 'feature build-zv81my49pj', …(15) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "feature build-zv81my49pj",[22m
+[32m-   "register Pill,ListRow,HubListsHeader,HubListsListsTable,HubListsPage",[39m
+[31m+   "register Pill",[39m
+[2m    "add build-zv81my49pj-pill",[22m
+[32m-   "add build-zv81my49pj-hub-lists-header",[39m
+[2m    "work hub.Pill",[22m
+[32m-   "work hub.HubListsHeader",[39m
+[32m-   "land Pill,HubListsHeader",[39m
+[31m+   "register ListRow",[39m
+[2m    "add build-zv81my49pj-list-row",[22m
+[2m    "work hub.ListRow",[22m
+[32m-   "land ListRow",[39m
+[31m+   "register HubListsHeader",[39m
+[31m+   "add build-zv81my49pj-hub-lists-header",[39m
+[31m+   "work hub.HubListsHeader",[39m
+[31m+   "register HubListsListsTable",[39m
+[2m    "add build-zv81my49pj-hub-lists-lists-table",[22m
+[2m    "work hub.HubListsListsTable",[22m
+[32m-   "land HubListsListsTable",[39m
+[31m+   "register HubListsPage",[39m
+[2m    "add build-zv81my49pj-hub-lists-page",[22m
+[2m    "work hub.HubListsPage",[22m
+[32m-   "land HubListsPage",[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-task-waves.test.ts:45:29
+     43|   const fake = fakePorts();
+     44|   const { result } = await run(receiptFixture(), buildPlanFixture(), f…
+     45|   expect(short(fake.calls)).toEqual([
+       |                             ^
+     46|    'feature build-zv81my49pj',
+     47|    'register Pill,ListRow,HubListsHeader,HubListsListsTable,HubListsPa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  test/commands/build-command/build-task-waves.test.ts > parallel build waves > a wide wave runs up to the concurrency limit, 12 unless set
+AssertionError: expected undefined to be 12 // Object.is equality
+
+[32m- Expected:[39m 
+12
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-task-waves.test.ts:72:41
+     70|   const fake = fakePorts();
+     71|   const { result } = await run(receipt, plan, fake);
+     72|   expect(result.taskBuild!.concurrency).toBe(12);
+       |                                         ^
+     73|   expect(fake.peak()).toBe(12);
+     74|   const order = works(fake.calls);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  test/commands/build-command/build-task-waves.test.ts > parallel build budget > each attempt reserves its spend before dispatch, so a wave cannot overrun the cap
+AssertionError: expected 1 to be 2 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 1[39m
+
+ ❯ test/commands/build-command/build-task-waves.test.ts:95:23
+     93|   const fake = fakePorts();
+     94|   const { result } = await run(receipt, plan, fake);
+     95|   expect(fake.peak()).toBe(2);
+       |                       ^
+     96|   expect(works(fake.calls)).toEqual(['hub.Part1', 'hub.Part2']);
+     97|   expect(result).toMatchObject({ status: 'build-blocked', costUsd: 1 }…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  test/commands/build-command/build-task-waves.test.ts > parallel build budget > a part waits for reserved spend to come back before it is refused
+AssertionError: expected 1 to be 2 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 1[39m
+
+ ❯ test/commands/build-command/build-task-waves.test.ts:110:23
+    108|   const fake = fakePorts({ costUsd: 0.1 });
+    109|   const { result } = await run(receipt, plan, fake);
+    110|   expect(fake.peak()).toBe(2);
+       |                       ^
+    111|   expect(works(fake.calls)).toHaveLength(6);
+    112|   expect(result.status).toBe('built');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  test/commands/build-command/build-task-waves.test.ts > parallel build record > the receipt and wave notes do not depend on which part finishes first
+AssertionError: expected [] to have a length of 4 but got +0
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 4[39m
+[31m+ 0[39m
+
+ ❯ test/commands/build-command/build-task-waves.test.ts:131:25
+    129|   expect(first.overlapped || second.overlapped).toBe(false);
+    130|   expect(timeless(backward.notes)).toEqual(timeless(forward.notes));
+    131|   expect(forward.notes).toHaveLength(4);
+       |                         ^
+    132|   expect(forward.notes[0]).toMatch(/^\[build:zv81my49pj\] registered 3…
+    133|   const [head, ...rows] = forward.notes[1].split('\n');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  test/commands/build-command/build-task-waves.test.ts > parallel build record > a part that fails twice blocks only the parts that compose it
+AssertionError: expected [ 'hub.Pill', 'hub.Pill' ] to deeply equal [ 'hub.HubListsHeader', …(2) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "hub.HubListsHeader",[39m
+[2m    "hub.Pill",[22m
+[2m    "hub.Pill",[22m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-task-waves.test.ts:148:36
+    146|   const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.P…
+    147|   const { result } = await run(receiptFixture(), buildPlanFixture(), f…
+    148|   expect(works(fake.calls).sort()).toEqual(['hub.HubListsHeader', 'hub…
+       |                                    ^
+    149|   expect(short(fake.calls)).toContain('land HubListsHeader');
+    150|   expect(result.status).toBe('build-blocked');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  11 failed | 2 passed (13)
+   Start at  23:13:57
+   Duration  6.71s (transform 190ms, setup 354ms, collect 44ms, tests 57ms, environment 0ms, prepare 110ms)
+

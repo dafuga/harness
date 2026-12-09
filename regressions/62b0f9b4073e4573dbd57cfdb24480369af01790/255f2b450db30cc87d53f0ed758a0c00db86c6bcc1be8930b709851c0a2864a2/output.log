@@ -1,0 +1,117 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/44385bd3764b6c9415f5eeb0bc69357ec4f517fd52d8853cc19ff7ba494b57be/tmp-icons/harness-snapshot-BsbTsJ/source
+
+ ❯ test/adapters/agents-providers/task-process-start.test.ts (3 tests | 2 failed) 282ms
+   × task process start > relaunches a worker the queue never admits twice, then fails as never started 118ms
+     → expected [Function] to throw error matching /^Worker never started: 3 launches wai…/ but got 'Bun is not defined'
+   ✓ task process start > keeps the interruption of a turn that is stopped while it waits 70ms
+   × task process start > says how long a worker waited once the queue admits it 89ms
+     → expected [] to deeply equal [ 'waiting', 'waiting', 'started' ]
+ ❯ test/commands/build-command/build-part-start.test.ts (2 tests | 2 failed) 145ms
+   × bottom-up task build worker start > the part limit counts work, not the wait for a start, and the row says the wait 81ms
+     → expected [ true, true ] to deeply equal [ false, false ]
+   × bottom-up task build worker start > a worker that was never started fails with that cause, in its row and wave note 57ms
+     → expected { stage: 'code', …(6) } to match object { stage: 'code', result: 'fail', …(2) }
+(3 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/adapters/agents-providers/task-process-start.test.ts > task process start > relaunches a worker the queue never admits twice, then fails as never started
+AssertionError: expected [Function] to throw error matching /^Worker never started: 3 launches wai…/ but got 'Bun is not defined'
+
+[32m- Expected:[39m 
+/^Worker never started: 3 launches waited \d+ s for admission \(Resource queue wait timed out: Waiting for CPU and memory reservations\)$/
+
+[31m+ Received:[39m 
+"Bun is not defined"
+
+ ❯ test/adapters/agents-providers/task-process-start.test.ts:50:3
+     48|   const waits: number[] = [];
+     49|   const events: LaunchEvent[] = [];
+     50|   await expect(start(['true'], launchInput(events), neverAdmits(waits)…
+       |   ^
+     51|    /^Worker never started: 3 launches waited \d+ s for admission \(Res…
+     52|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/adapters/agents-providers/task-process-start.test.ts > task process start > says how long a worker waited once the queue admits it
+AssertionError: expected [] to deeply equal [ 'waiting', 'waiting', 'started' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "waiting",[39m
+[32m-   "waiting",[39m
+[32m-   "started",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/adapters/agents-providers/task-process-start.test.ts:80:46
+     78|   };
+     79|   await start(['true'], launchInput(events), late).catch(() => undefin…
+     80|   expect(events.map((event) => event.state)).toEqual(['waiting', 'wait…
+       |                                              ^
+     81|   expect(events[1]).toMatchObject({ launch: 1, reason: notice });
+     82|   expect(events[2].waitedMs).toBeGreaterThanOrEqual(25);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/commands/build-command/build-part-start.test.ts > bottom-up task build worker start > the part limit counts work, not the wait for a start, and the row says the wait
+AssertionError: expected [ true, true ] to deeply equal [ false, false ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   false,[39m
+[32m-   false,[39m
+[31m+   true,[39m
+[31m+   true,[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-part-start.test.ts:53:52
+     51|   for (const turn of turns) turn.launch({ state: 'started', launch: 1,…
+     52|   await vi.advanceTimersByTimeAsync(minutes(2));
+     53|   expect(turns.map((turn) => turn.signal.aborted)).toEqual([false, fal…
+       |                                                    ^
+     54|   await vi.advanceTimersByTimeAsync(minutes(15));
+     55|   expect(turns.map((turn) => turn.signal.aborted)).toEqual([true, true…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/commands/build-command/build-part-start.test.ts > bottom-up task build worker start > a worker that was never started fails with that cause, in its row and wave note
+AssertionError: expected { stage: 'code', …(6) } to match object { stage: 'code', result: 'fail', …(2) }
+(3 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "cause": "start",[39m
+[32m-   "detail": "worker failed: Worker never started: 3 launches waited 360 s for admission (Resource queue wait timed out: Waiting for CPU and memory reservations); waited 6.0 min for a start",[39m
+[31m+   "cause": "code",[39m
+[31m+   "detail": "worker failed: Worker never started: 3 launches waited 360 s for admission (Resource queue wait timed out: Waiting for CPU and memory reservations)",[39m
+[2m    "result": "fail",[22m
+[2m    "stage": "code",[22m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-part-start.test.ts:70:30
+     68|   const part = (await building).taskBuild!.parts[0];
+     69|   expect(turns.map((turn) => turn.signal.aborted)).toEqual([false, fal…
+     70|   expect(part.stages.at(-1)).toMatchObject({
+       |                              ^
+     71|    ...{ stage: 'code', result: 'fail', cause: 'start' },
+     72|    detail: `worker failed: ${neverStarted}; waited 6.0 min for a start`
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 1 passed (5)
+   Start at  17:02:38
+   Duration  12.73s (transform 2.47s, setup 587ms, collect 4.07s, tests 427ms, environment 0ms, prepare 151ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

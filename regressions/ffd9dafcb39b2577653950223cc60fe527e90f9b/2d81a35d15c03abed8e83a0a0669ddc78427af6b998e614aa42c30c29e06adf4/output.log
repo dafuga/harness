@@ -1,0 +1,621 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/45b7d6503eab823b00261efcaf79339531f1ef1057a534609409fdb0d8f0d86a/tmp/harness-snapshot-qzHlPK/source
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck
+PART TESTER PASS: Completed items (6 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass
+PART TESTER PASS: Agents card (10 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER PASS: Progress bar (0 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it
+PART TESTER PASS: Progress card (4 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+PART TESTER PASS: Agents card (10 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+PART TESTER PASS: Toggle switch (1 rows)
+
+ ❯ test/commands/build-command/part-tester-look.e2e.test.ts (5 tests | 5 failed) 4249ms
+   × the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck 1149ms
+     → expected +0 to be 1 // Object.is equality
+   × the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass 719ms
+     → expected +0 to be 1 // Object.is equality
+   × the look of a part against the approved artboard > green the design paints cannot be built in the primary colour 616ms
+     → expected { exit: +0, failures: [], notes: [] } to match object { exit: 1, failures: [ { …(4) } ] }
+(1 matching property omitted from actual)
+   × the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it 624ms
+     → expected +0 to be 1 // Object.is equality
+   × rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report 1097ms
+     → expected { exit: +0, failures: [], notes: [] } to match object { exit: +0, failures: [], …(1) }
+ ❯ test/commands/build-command/part-tester-stage.e2e.test.ts (5 tests | 1 failed) 8780ms
+   ✓ the tester stage of a part, on the real Item row of build 9b01f29ba > fails the row whose item name no person can see, on both attempts 3ms
+   ✓ the tester stage of a part, on the real Item row of build 9b01f29ba > reports only what is wrong: the note and the badge of that row are visible 1ms
+   ✓ the tester stage of a part, on the real Item row of build 9b01f29ba > passes a row that shows the same rows and takes them from its props 0ms
+   × the tester stage of a part, on the real Item row of build 9b01f29ba > a build whose approved design cannot be read again says its look was not judged 11ms
+     → expected 'PART TESTER PASS: Shown item row (5 r…' to contain 'note: look not judged: No approved de…'
+   ✓ the tester stage of a part, on the real Item row of build 9b01f29ba > the receipt names the fixed rows and the hash of rows and tester 1ms
+ ❯ test/commands/build-command/build-judge.e2e.test.ts (6 tests | 3 failed) 6096ms
+   × fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once 1009ms
+     → the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+   ✓ fixing the judge of a build > a "used by" the design does not bear out is fixed with the rows as not required  988ms
+   ✓ fixing the judge of a build > a plan without a design tree, or a project without the tester, gets no judge 62ms
+   ✓ fixing the judge of a build > a computer that cannot start Chromium stops the build before any paid turn  1160ms
+   × the look facts of a build, read again from the approved artboard > each row, the colours a crop paints, its boxes and its struck texts are written 1684ms
+     → expected [ [ 'e2', 'text', undefined ], …(6) ] to deeply equal [ [ 'e2', 'text', …(1) ], …(6) ]
+   × the guard of the look facts > a plan element the artboard no longer draws at the same place stops the reading 1190ms
+     → .toMatch() expects to receive a string, but got undefined
+ ❯ test/commands/build-command/part-tester-look.test.ts (11 tests | 10 failed) 27ms
+   × struck text against the approved artboard > a text is struck in the build when the design strikes it, and only then 14ms
+     → expected [] to deeply equal [ [ 'e181', …(2) ], [ 'e92', …(2) ] ]
+   ✓ struck text against the approved artboard > a row shown twice, a row without a look and a look not seen are left alone 1ms
+   × struck text against the approved artboard > a struck text that is no row is judged only when the part shows it once 1ms
+     → expected [] to deeply equal [ [ 'e181', …(2) ] ]
+   × the border and fill of a control against the approved artboard > dashed in the design is dashed in the build, and the reverse 1ms
+     → expected [] to deeply equal [ [ 'e237', …(2) ] ]
+   × the border and fill of a control against the approved artboard > a filled control shows a colour of the same family, 45 degrees either way 1ms
+     → expected [] to deeply equal [ [ 'e237', …(2) ] ]
+   × the border and fill of a control against the approved artboard > an unfilled control shows no strong colour; a tint is not one 1ms
+     → expected [] to deeply equal [ [ 'e237', …(2) ] ]
+   × the colours a crop paints > each is painted somewhere in the part, in the same family of hues 1ms
+     → expected [] to deeply equal [ [ 'e205', …(2) ] ]
+   × the colours a crop paints > a painted control that already failed as a row is told once 2ms
+     → expected [] to have a length of 1 but got +0
+   × the boxes the design draws around rows > a built box holds the first row and nothing from outside; the others lie in one too 1ms
+     → expected [] to deeply equal [ [ 'e75:e168', …(2) ] ]
+   × the boxes the design draws around rows > a box that also holds a row from outside is not that box 1ms
+     → expected [] to deeply equal [ [ 'e75', …(2) ] ]
+   × the boxes the design draws around rows > at most twelve are told 1ms
+     → expected [] to have a length of 12 but got +0
+ ❯ test/commands/build-command/build-look-brief.test.ts (2 tests | 1 failed) 55ms
+   × what a worker is told of the look the shared tester judges > struck texts, dashed and filled controls, painted colours and boxes, in plain words 52ms
+     → expected 'Build the component Pill ("Pill") in …' to contain 'Look, read from the approved design b…'
+   ✓ what a worker is told of the look the shared tester judges > a part with nothing struck, dashed, painted or boxed, or an older plan, is told nothing 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge.e2e.test.ts > fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ ❯ test/commands/build-command/build-judge.e2e.test.ts:37:28
+     35|   expect(fixed.parts.find((part) => part.part === 'Item row')?.rows).t…
+     36|   // This workspace records no approved design: the rows are fixed, th…
+     37|   expect(fixedRows().look).toContain('No approved design is available …
+       |                            ^
+     38|   expect(JSON.stringify(fixed.parts)).not.toMatch(/"(look|paints|surfa…
+     39|   const log = execFileSync('git', ['log', '-1', '--format=%s', '--', r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/20]⎯
+
+ FAIL  test/commands/build-command/build-judge.e2e.test.ts > the look facts of a build, read again from the approved artboard > each row, the colours a crop paints, its boxes and its struck texts are written
+AssertionError: expected [ [ 'e2', 'text', undefined ], …(6) ] to deeply equal [ [ 'e2', 'text', …(1) ], …(6) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    [[22m
+[2m      "e2",[22m
+[2m      "text",[22m
+[32m-     {[39m
+[32m-       "struck": false,[39m
+[32m-     },[39m
+[31m+     undefined,[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e5",[22m
+[2m      "text",[22m
+[32m-     {[39m
+[32m-       "struck": true,[39m
+[32m-     },[39m
+[31m+     undefined,[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e6",[22m
+[2m      "text",[22m
+[32m-     {[39m
+[32m-       "struck": false,[39m
+[32m-     },[39m
+[31m+     undefined,[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e6",[22m
+[2m      "control",[22m
+[32m-     {[39m
+[32m-       "border": "dashed",[39m
+[32m-       "fill": "none",[39m
+[32m-     },[39m
+[31m+     undefined,[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e7",[22m
+[2m      "control",[22m
+[32m-     {[39m
+[32m-       "border": "none",[39m
+[32m-       "fill": {[39m
+[32m-         "hue": 158,[39m
+[32m-       },[39m
+[32m-     },[39m
+[31m+     undefined,[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e9",[22m
+[2m      "text",[22m
+[32m-     {[39m
+[32m-       "struck": false,[39m
+[32m-     },[39m
+[31m+     undefined,[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e9",[22m
+[2m      "control",[22m
+[32m-     {[39m
+[32m-       "border": "none",[39m
+[32m-       "fill": "none",[39m
+[32m-     },[39m
+[31m+     undefined,[39m
+[2m    ],[22m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-judge.e2e.test.ts:100:17
+     98|    ({ id, kind, look }) => [id, kind, look]
+     99|   );
+    100|   expect(looks).toEqual([
+       |                 ^
+    101|    ['e2', 'text', { struck: false }],
+    102|    ['e5', 'text', { struck: true }],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/20]⎯
+
+ FAIL  test/commands/build-command/build-judge.e2e.test.ts > the guard of the look facts > a plan element the artboard no longer draws at the same place stops the reading
+TypeError: .toMatch() expects to receive a string, but got undefined
+ ❯ test/commands/build-command/build-judge.e2e.test.ts:138:22
+    136|   expect(judge?.rows).toBe(rows);
+    137|   const fixed = fixedRows();
+    138|   expect(fixed.look).toMatch(
+       |                      ^
+    139|    /^e2 is at \d+,\d+ \d+x\d+ in the plan and at \d+,\d+ \d+x\d+ in th…
+    140|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/20]⎯
+
+ FAIL  test/commands/build-command/build-look-brief.test.ts > what a worker is told of the look the shared tester judges > struck texts, dashed and filled controls, painted colours and boxes, in plain words
+AssertionError: expected 'Build the component Pill ("Pill") in …' to contain 'Look, read from the approved design b…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Look, read from the approved design by script and judged by the shared tester:[39m
+[32m- - text "Bread" (e181): struck through[39m
+[32m- - link "Add an agent" (e237): a dashed border, no colour fill[39m
+[32m- - switch "Show on Home" (e216): filled green (hue 163)[39m
+[32m- - text "Eggs" (e192): struck through[39m
+[32m- - e205, about 154x8px: painted green (hue 163)[39m
+[32m- - one box (e75) around the 3 rows from text "To do" (e77) to link "Add an agent" (e237)[39m
+[32m- The tester fails a mismatch both ways[39m
+[31m+ Build the component Pill ("Pill") in packages/hub/src/components/shared-primitives/Pill.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: Status chip[39m
+[31m+[39m
+[31m+ Design crop: output/build-plans/HubListsPage/run-test/shared-1.png[39m
+[31m+ This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).[39m
+[31m+[39m
+[31m+ Composes: none[39m
+[31m+[39m
+[31m+ Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.[39m
+[31m+[39m
+[31m+ Contract rows, fixed by the build before you started (design element, kind, example value):[39m
+[31m+ - e77 text "To do"[39m
+[31m+ - e181 text "Bread"[39m
+[31m+ - e237 link "Add an agent"[39m
+[31m+ - e216 switch "Show on Home"[39m
+[31m+ - e68 link "Edit list"[39m
+[31m+[39m
+[31m+ After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.[39m
+[31m+[39m
+[31m+ Example props: export the props that reproduce the design crop from packages/hub/src/components/shared-primitives/Pill.svelte itself, as plain data: <script module lang="ts">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/components/shared-primitives/pill.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ Write only packages/hub/src/components/shared-primitives/Pill.svelte and packages/hub/test/components/shared-primitives/pill.test.ts; the task refuses any other file.[39m
+
+ ❯ test/commands/build-command/build-look-brief.test.ts:44:16
+     42|    surfaces: [{ id: 'e75', box, rows: ['e77', 'e181', 'e237'] }]
+     43|   });
+     44|   expect(told).toContain(
+       |                ^
+     45|    [
+     46|     'Look, read from the approved design by script and judged by the s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck
+AssertionError: expected +0 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/commands/build-command/part-tester-look.e2e.test.ts:80:22
+     78|   // Run 113: Bread and Eggs under Done were plain text; no row judged…
+     79|   const plain = await judged('done', 'done-plain', { unstruck: true });
+     80|   expect(plain.exit).toBe(1);
+       |                      ^
+     81|   expect(plain.failures).toMatchObject([
+     82|    { ...look, row: 'e181', expected: `"Bread" struck through, ${asDesi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass
+AssertionError: expected +0 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/commands/build-command/part-tester-look.e2e.test.ts:92:23
+     90|   // Run 113: "Add an agent" was a filled primary button; the design h…
+     91|   const filled = await judged('agents', 'add-filled', { filledAdd: tru…
+     92|   expect(filled.exit).toBe(1);
+       |                       ^
+     93|   const add = 'link "Add an agent"';
+     94|   expect(filled.failures).toMatchObject([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+AssertionError: expected { exit: +0, failures: [], notes: [] } to match object { exit: 1, failures: [ { …(4) } ] }
+(1 matching property omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 1,[39m
+[32m-   "failures": [[39m
+[32m-     {[39m
+[32m-       "check": "look",[39m
+[32m-       "expected": "something painted green (hue 163), as the design paints this element",[39m
+[32m-       "row": "e205",[39m
+[32m-       "viewport": "1440x900",[39m
+[32m-     },[39m
+[32m-   ],[39m
+[31m+   "exit": 0,[39m
+[31m+   "failures": [],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-look.e2e.test.ts:109:15
+    107|   const bar = await judged('bar', 'bar-brown', { brown: true });
+    108|   const painted = 'something painted green (hue 163), as the design pa…
+    109|   expect(bar).toMatchObject({ exit: 1, failures: [{ ...look, row: 'e20…
+       |               ^
+    110|   expect(bar.failures[0].seen).toBe('painted here: yellow (hue 42)');
+    111|   const toggle = await judged('toggle', 'toggle-brown', { brown: true …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it
+AssertionError: expected +0 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/commands/build-command/part-tester-look.e2e.test.ts:126:24
+    124|   // Run 113: the page drew Done outside the To do card; here the figu…
+    125|   const outside = await judged('card', 'card-outside', { outside: true…
+    126|   expect(outside.exit).toBe(1);
+       |                        ^
+    127|   expect(outside.failures.map(({ row, check }) => [row, check])).toEqu…
+    128|    ['e197:e201', 'surface'],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+AssertionError: expected { exit: +0, failures: [], notes: [] } to match object { exit: +0, failures: [], …(1) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "exit": 0,[22m
+[2m    "failures": [],[22m
+[32m-   "notes": [[39m
+[32m-     "look not judged: e83 is at 253,261 738x55 in the plan and at 253,262 738x55 in the artboard",[39m
+[32m-   ],[39m
+[31m+   "notes": [],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-look.e2e.test.ts:149:17
+    147|   writeFileSync(join(workspace.root, rows), JSON.stringify({ ...fixed,…
+    148|   const noted = await judged('toggle', 'noted-brown', { brown: true });
+    149|   expect(noted).toMatchObject({ ...passed, notes: [`look not judged: $…
+       |                 ^
+    150|  }, 180_000);
+    151| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.test.ts > struck text against the approved artboard > a text is struck in the build when the design strikes it, and only then
+AssertionError: expected [] to deeply equal [ [ 'e181', …(2) ], [ 'e92', …(2) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "e181",[39m
+[32m-     "\"Bread\" struck through, as the design has it",[39m
+[32m-     "no line through it",[39m
+[32m-   ],[39m
+[32m-   [[39m
+[32m-     "e92",[39m
+[32m-     "\"Oat milk\" with no line through it, as the design has it",[39m
+[32m-     "struck through",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-look.test.ts:47:43
+     45|   const rows = [bread, milk];
+     46|   const swapped = { rows: [seen({ struck: false }), seen({ struck: tru…
+     47|   expect(await judged({ rows }, swapped)).toEqual([
+       |                                           ^
+     48|    ['e181', `"Bread" struck through, ${asDesigned}`, 'no line through …
+     49|    ['e92', `"Oat milk" with no line through it, ${asDesigned}`, 'struc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.test.ts > struck text against the approved artboard > a struck text that is no row is judged only when the part shows it once
+AssertionError: expected [] to deeply equal [ [ 'e181', …(2) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "e181",[39m
+[32m-     "\"Bread\" struck through, as the design has it",[39m
+[32m-     "no line through it",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-look.test.ts:69:73
+     67|    { id: 'e192', value: 'Eggs' }
+     68|   ];
+     69|   expect(await judged({ struck }, { rows: [], struck: [false, null] })…
+       |                                                                         ^
+     70|    ['e181', `"Bread" struck through, ${asDesigned}`, 'no line through …
+     71|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.test.ts > the border and fill of a control against the approved artboard > dashed in the design is dashed in the build, and the reverse
+AssertionError: expected [] to deeply equal [ [ 'e237', …(2) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "e237",[39m
+[32m-     "link \"Add an agent\" with a dashed border, as the design has it",[39m
+[32m-     "a solid border",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-look.test.ts:84:71
+     82|   const solid = { rows: [seen({ border: 'solid' })] };
+     83|   const dashed = { rows: [seen({ border: 'dashed' })] };
+     84|   expect(await judged({ rows: [link({ border: 'dashed' })] }, solid)).…
+       |                                                                       ^
+     85|    ['e237', `${add} with a dashed border, ${asDesigned}`, 'a solid bor…
+     86|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.test.ts > the border and fill of a control against the approved artboard > a filled control shows a colour of the same family, 45 degrees either way
+AssertionError: expected [] to deeply equal [ [ 'e237', …(2) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "e237",[39m
+[32m-     "link \"Add an agent\" filled yellow (hue 44), as the design has it",[39m
+[32m-     "filled green (hue 163), green (hue 90)",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-look.test.ts:100:81
+     98|   expect(await judged({ rows: yellow }, { rows: [seen({ hues: [42] })]…
+     99|   expect(await judged({ rows: yellow }, { rows: [seen({ hues: [200, 89…
+    100|   expect(await judged({ rows: yellow }, { rows: [seen({ hues: [163, 90…
+       |                                                                                 ^
+    101|    [
+    102|     'e237',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.test.ts > the border and fill of a control against the approved artboard > an unfilled control shows no strong colour; a tint is not one
+AssertionError: expected [] to deeply equal [ [ 'e237', …(2) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "e237",[39m
+[32m-     "link \"Add an agent\" not filled with a colour, as the design has it",[39m
+[32m-     "filled yellow (hue 42)",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-look.test.ts:115:49
+    113|   const plain = [link({ fill: 'none' })];
+    114|   const filled = { rows: [seen({ fill: { hue: 42 }, hues: [42] })] };
+    115|   expect(await judged({ rows: plain }, filled)).toEqual([
+       |                                                 ^
+    116|    ['e237', `${add} not filled with a colour, ${asDesigned}`, 'filled …
+    117|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.test.ts > the colours a crop paints > each is painted somewhere in the part, in the same family of hues
+AssertionError: expected [] to deeply equal [ [ 'e205', …(2) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "e205",[39m
+[32m-     "something painted green (hue 163), as the design paints this element",[39m
+[32m-     "painted here: yellow (hue 42)",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-look.test.ts:128:63
+    126| 
+    127|  test('each is painted somewhere in the part, in the same family of hu…
+    128|   expect(await judged({ paints }, { rows: [], fills: [42] })).toEqual([
+       |                                                               ^
+    129|    ['e205', painted, 'painted here: yellow (hue 42)']
+    130|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.test.ts > the colours a crop paints > a painted control that already failed as a row is told once
+AssertionError: expected [] to have a length of 1 but got +0
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/commands/build-command/part-tester-look.test.ts:142:37
+    140|   const part = { rows: [toggle], paints: [{ id: 'e216', hue: 163, box …
+    141|   const brown = { rows: [seen({ hues: [42] })], fills: [42] };
+    142|   expect(await judged(part, brown)).toHaveLength(1);
+       |                                     ^
+    143|  });
+    144| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.test.ts > the boxes the design draws around rows > a built box holds the first row and nothing from outside; the others lie in one too
+AssertionError: expected [] to deeply equal [ [ 'e75:e168', …(2) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "e75:e168",[39m
+[32m-     "\"Done\" inside the same box as \"To do\", as the design draws e75",[39m
+[32m-     "drawn outside that box",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-look.test.ts:166:51
+    164|    ]
+    165|   };
+    166|   expect(await judged({ rows, surfaces }, split)).toEqual([
+       |                                                   ^
+    167|    ['e75:e168', `"Done" inside the same box as "To do", ${card}`, 'dra…
+    168|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.test.ts > the boxes the design draws around rows > a box that also holds a row from outside is not that box
+AssertionError: expected [] to deeply equal [ [ 'e75', …(2) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "e75",[39m
+[32m-     "a box drawn around \"To do\" and the rows the design boxes with it, as the design draws e75",[39m
+[32m-     "no border, shadow or background holds it without rows from outside that box",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-look.test.ts:173:50
+    171|  test('a box that also holds a row from outside is not that box', asyn…
+    172|   const page = { rows: [...at, beside], surfaces: [[0, 0, 1440, 900]] …
+    173|   expect(await judged({ rows, surfaces }, page)).toEqual([
+       |                                                  ^
+    174|    [
+    175|     'e75',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.test.ts > the boxes the design draws around rows > at most twelve are told
+AssertionError: expected [] to have a length of 12 but got +0
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 12[39m
+[31m+ 0[39m
+
+ ❯ test/commands/build-command/part-tester-look.test.ts:188:60
+    186|   const one = { rows: sights, surfaces: [[0, 0, 60, 20]] };
+    187|   const all = [{ id: 'e99', box, rows: many.map((row) => row.id) }];
+    188|   expect(await judged({ rows: many, surfaces: all }, one)).toHaveLengt…
+       |                                                            ^
+    189|  });
+    190| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/20]⎯
+
+ FAIL  test/commands/build-command/part-tester-stage.e2e.test.ts > the tester stage of a part, on the real Item row of build 9b01f29ba > a build whose approved design cannot be read again says its look was not judged
+AssertionError: expected 'PART TESTER PASS: Shown item row (5 r…' to contain 'note: look not judged: No approved de…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- note: look not judged: No approved design is available for HubListDetailPage[39m
+[31m+ PART TESTER PASS: Shown item row (5 rows)[39m
+[31m+[39m
+[31m+[39m
+
+ ❯ test/commands/build-command/part-tester-stage.e2e.test.ts:110:42
+    108|  test('a build whose approved design cannot be read again says its loo…
+    109|   // The contract stage ran inside the build: this workspace records n…
+    110|   expect(output.get('hub.ShownItemRow')).toContain(
+       |                                          ^
+    111|    'note: look not judged: No approved design is available for HubList…
+    112|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/20]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  20 failed | 9 passed (29)
+   Start at  08:34:38
+   Duration  30.31s (transform 1.75s, setup 733ms, collect 3.36s, tests 19.21s, environment 1ms, prepare 279ms)
+

@@ -1,0 +1,120 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-pixel/harness-snapshot-p3W0Mz/source
+
+ ❯ test/commands/build-command/part-tester-layout-use.e2e.test.ts (3 tests | 3 failed) 348ms
+   × a page that must use a shared layout part > a page that imports and renders the shared sidebar, and draws no other, passes 4ms
+     → Unknown option '--layouts'
+   × a page that must use a shared layout part > a page that draws the sidebar itself fails: by its source and by what it renders 1ms
+     → Unknown option '--layouts'
+   × a page that must use a shared layout part > a page that uses the shared sidebar and draws a copy of it beside it fails too 1ms
+     → Unknown option '--layouts'
+ ❯ test/commands/build-command/build-layout-use.test.ts (2 tests | 2 failed) 29ms
+   × the check of a part that uses a shared layout part > every user is told to use the one shared component, and none else is 20ms
+     → expected 'bun' to be '[["Sidebar","packages/hub/src/compone…' // Object.is equality
+   × a shared layout part in the source and in the rendered page > a source that does not import and render it is told which shared component it is 4ms
+     → expected [ { …(5) } ] to deeply equal [ { …(5) } ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-layout-use.test.ts > the check of a part that uses a shared layout part > every user is told to use the one shared component, and none else is
+AssertionError: expected 'bun' to be '[["Sidebar","packages/hub/src/compone…' // Object.is equality
+
+Expected: [32m"[["Sidebar","packages/hub/src/components/shared-primitives/Sidebar.svelte"]]"[39m
+Received: [31m"bun"[39m
+
+ ❯ test/commands/build-command/build-layout-use.test.ts:45:38
+     43|   for (const user of ['hub-lists-header', 'hub-lists-lists-table']) {
+     44|    const check = argv.get(`build-zv81my49pj-${user}`)!;
+     45|    expect(after(check, '--layouts')).toBe(named);
+       |                                      ^
+     46|    expect(after(check, '--uses').split(',')).toContain(sidebar);
+     47|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/commands/build-command/build-layout-use.test.ts > a shared layout part in the source and in the rendered page > a source that does not import and render it is told which shared component it is
+AssertionError: expected [ { …(5) } ] to deeply equal [ { …(5) } ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[2m      "check": "compose",[22m
+[32m-     "expected": "the shared layout component Sidebar.svelte is imported and rendered: every page uses the same one and none draws its own",[39m
+[31m+     "expected": "Sidebar.svelte is imported and rendered: the plan builds this part from it",[39m
+[2m      "row": "packages/hub/src/components/shared-primitives/Sidebar.svelte",[22m
+[2m      "seen": "no import of it: drawn again inline or left out",[22m
+[2m      "viewport": "source",[22m
+[2m    },[22m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-layout-use.test.ts:60:60
+     58|  test('a source that does not import and render it is told which share…
+     59|   const own = '<nav><a href="#home">Home</a></nav>';
+     60|   expect(composeFailures(own, page, [sidebar], [sidebar])).toEqual([
+       |                                                            ^
+     61|    {
+     62|     ...{ row: sidebar, check: 'compose', viewport: 'source' },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/commands/build-command/part-tester-layout-use.e2e.test.ts > a page that must use a shared layout part > a page that imports and renders the shared sidebar, and draws no other, passes
+TypeError: Unknown option '--layouts'
+ ❯ partTesterCheck src/commands/development-tooling/build-command/part-tester/partTesterCheck.ts:41:21
+     39|  const { values } = parseArgs({ args: argv, options });
+     40|  const { part, target, rows, hash, test } = values;
+     41|  if (values.selftest) return selftest(values.libs);
+       |                     ^
+     42|  if (!part || !target || !rows) return refuse('Give --part, --target a…
+     43|  if (hash && (await partTesterHash(repo, rows)) !== hash)
+ ❯ call src/adapters/verification-evidence/source-profile-adapter/profileRuntime.ts:42:31
+ ❯ PerformanceProfileService.observeAsync src/services/verification-evidence/PerformanceProfileService.ts:70:24
+ ❯ Object.apply src/adapters/verification-evidence/source-profile-adapter/profileRuntime.ts:47:8
+ ❯ judged test/commands/build-command/part-tester-layout-use.e2e.test.ts:19:21
+ ❯ test/commands/build-command/part-tester-layout-use.e2e.test.ts:34:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/commands/build-command/part-tester-layout-use.e2e.test.ts > a page that must use a shared layout part > a page that draws the sidebar itself fails: by its source and by what it renders
+TypeError: Unknown option '--layouts'
+ ❯ partTesterCheck src/commands/development-tooling/build-command/part-tester/partTesterCheck.ts:41:21
+     39|  const { values } = parseArgs({ args: argv, options });
+     40|  const { part, target, rows, hash, test } = values;
+     41|  if (values.selftest) return selftest(values.libs);
+       |                     ^
+     42|  if (!part || !target || !rows) return refuse('Give --part, --target a…
+     43|  if (hash && (await partTesterHash(repo, rows)) !== hash)
+ ❯ call src/adapters/verification-evidence/source-profile-adapter/profileRuntime.ts:42:31
+ ❯ PerformanceProfileService.observeAsync src/services/verification-evidence/PerformanceProfileService.ts:70:24
+ ❯ Object.apply src/adapters/verification-evidence/source-profile-adapter/profileRuntime.ts:47:8
+ ❯ judged test/commands/build-command/part-tester-layout-use.e2e.test.ts:19:21
+ ❯ test/commands/build-command/part-tester-layout-use.e2e.test.ts:39:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/commands/build-command/part-tester-layout-use.e2e.test.ts > a page that must use a shared layout part > a page that uses the shared sidebar and draws a copy of it beside it fails too
+TypeError: Unknown option '--layouts'
+ ❯ partTesterCheck src/commands/development-tooling/build-command/part-tester/partTesterCheck.ts:41:21
+     39|  const { values } = parseArgs({ args: argv, options });
+     40|  const { part, target, rows, hash, test } = values;
+     41|  if (values.selftest) return selftest(values.libs);
+       |                     ^
+     42|  if (!part || !target || !rows) return refuse('Give --part, --target a…
+     43|  if (hash && (await partTesterHash(repo, rows)) !== hash)
+ ❯ call src/adapters/verification-evidence/source-profile-adapter/profileRuntime.ts:42:31
+ ❯ PerformanceProfileService.observeAsync src/services/verification-evidence/PerformanceProfileService.ts:70:24
+ ❯ Object.apply src/adapters/verification-evidence/source-profile-adapter/profileRuntime.ts:47:8
+ ❯ judged test/commands/build-command/part-tester-layout-use.e2e.test.ts:19:21
+ ❯ test/commands/build-command/part-tester-layout-use.e2e.test.ts:63:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed (5)
+   Start at  23:12:41
+   Duration  10.34s (transform 754ms, setup 406ms, collect 1.99s, tests 377ms, environment 0ms, prepare 133ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

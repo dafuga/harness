@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"record": "466de4390ee1ea9a23126bb847b9ddf2f73589d7d11885e560c628ad8819a85e",
+	"source": {
+		"commit": "f610800e8833c7720e9dd7fe4c39dd3efa98b0e4",
+		"tree": "05c637bae9e127dd3a7354d6e28067715f8fcfde"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "6663809a6585c7cc6a7ae916dc87454385d550bf3409420b3189fc789fd58ea3",
+			"bytes": 8979,
+			"storage": "git"
+		},
+		{
+			"path": "evidence/f610800e8833c7720e9dd7fe4c39dd3efa98b0e4/component-catalog-previews/previews/hub-component-shared-primitives-topic-and-age-pair-desktop.png",
+			"sha256": "0966a1110f8cdccda08da5a19e65bb4d25fa0bd6542e598af18aab218e3ea095",
+			"bytes": 3679,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/f610800e8833c7720e9dd7fe4c39dd3efa98b0e4/component-catalog-previews/previews/hub-component-shared-primitives-topic-and-age-pair-profile.json",
+			"sha256": "5b9f008e3cc6ebca7eb90fc92f6aa512d212d94e0d8920546b46b97dcbefb74a",
+			"bytes": 770,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/f610800e8833c7720e9dd7fe4c39dd3efa98b0e4/component-catalog-previews/previews/hub-component-shared-primitives-topic-and-age-pair-tablet.png",
+			"sha256": "15953ebb3277bcef866dc534aa2c5ad5dc67325181a35cec1a57450307fded0c",
+			"bytes": 3648,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/f610800e8833c7720e9dd7fe4c39dd3efa98b0e4/component-catalog-previews/previews/hub-component-shared-primitives-topic-and-age-pair-mobile.png",
+			"sha256": "68d0c586c95665f9bb305c9a7084afeea2811d3538c1d8f6696b6470e9591604",
+			"bytes": 3507,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "logs/component-catalog-previews-previews.log",
+			"sha256": "09a7148e100a150b8817a34e476088e8a8f56add38b81c01b049d139ac58ab60",
+			"bytes": 465,
+			"storage": "git"
+		}
+	]
+}

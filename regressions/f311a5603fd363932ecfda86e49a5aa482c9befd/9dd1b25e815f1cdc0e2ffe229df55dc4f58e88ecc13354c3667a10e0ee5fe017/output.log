@@ -1,0 +1,186 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp/harness-snapshot-6kJezW/source
+
+ ❯ test/design-references.test.ts (13 tests | 2 failed) 119187ms
+   ✓ harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first  7649ms
+   ✓ harness design page starts at the asked model and climbs when a drawn artboard fails a check  7293ms
+   ✓ harness design page climbs when a region of the drawing differs from its reference  8010ms
+   ✓ harness design page climbs when a drawing uses a property it never defines or text runs out of its box  6919ms
+   ✓ harness design page takes the look from style pictures and only the content from the old screen  7700ms
+   ✓ harness design page gives both layouts the colour tokens of the saved designs it takes its style from  6427ms
+   ✓ harness design page refuses a wrong reference, style, content or model before any model call  30461ms
+   ✓ harness design page counts a call limit from when the model starts, not while the call is queued  20481ms
+   ✓ harness design page tries no dearer model when a call never starts  5111ms
+   ✓ harness design page prints a blocked receipt as JSON when no drawing is made  4892ms
+   ✓ harness design page keeps the near-square bars of a chart and still refuses empty icon boxes  7367ms
+   × harness design page takes a name and its value joined by a dash as shown when each is, apart 6859ms
+     → expected [ …(2) ] to deeply equal [ Array(1) ]
+     → expected 'List what the page UsageSharesPage ho…' to contain 'Never join two texts in one item'
+     → expected 'List what the page UsageSharesPage ho…' to contain 'how full a bar is) goes only in the n…'
+     → expected [ 'content haiku passed', …(2) ] to deeply equal [ 'content haiku passed', …(3) ]
+   × harness design page takes apart only a text joined by a spaced dash, and needs each part shown 16ms
+     → expected [ …(2) ] to deeply equal []
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-references.test.ts > harness design page takes a name and its value joined by a dash as shown when each is, apart
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "phone haiku: the drawing lacks 1 of 10 content items: \"Harness builder — 31% of this week\": show each with its exact text.",[39m
+[31m+   "desktop sonnet: the drawing lacks 1 of 10 content items: \"Harness builder — 31% of this week\": show each with its exact text.",[39m
+[31m+   "desktop opus: the drawing lacks 1 of 10 content items: \"Harness builder — 31% of this week\": show each with its exact text.",[39m
+[2m  ][22m
+
+ ❯ joinedTexts test/support/design-check-cases.ts:55:31
+     53|  const lacked =
+     54|   'phone haiku: the drawing lacks 1 of 10 content items: "Harness buil…
+     55|  expect.soft(refused(result)).toEqual([lacked]);
+       |                               ^
+     56|  const read = JSON.parse(await readFile(join(root, result.run, 'step-c…
+     57|  expect.soft(read.inputs.prompt).toContain('Never join two texts in on…
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/design-references.test.ts > harness design page takes a name and its value joined by a dash as shown when each is, apart
+AssertionError: expected 'List what the page UsageSharesPage ho…' to contain 'Never join two texts in one item'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [7mNever join two texts [27min o[7mne item[27m[39m
+[31m+ List what the page UsageSharesPage holds, as a content inventory for a designer who will never see these files.[39m
+[31m+[39m
+[31m+ The attached pictures show the screen as it is today, in this order: 1. OldQuota.png.[39m
+[31m+[39m
+[31m+ Its source as it is today follows at the end.[39m
+[31m+[39m
+[31m+ The look of the screen is being replaced. Report no colour, font, size, spacing or position: only what a person reads and uses.[39m
+[31m+[39m
+[31m+ Give its purpose in one or two sentences. Then list everything on it in reading order: headings, texts, actions (buttons and links), fields by their labels, options, statuses and data values (for a chart: its title, its axis labels and each value it names). Copy each text exactly as it is shown; for a control without text give its accessible name. Name the section an item sits in as its group. Where the text alone does not say what to draw, add a short note: a progress bar and how full it is, a chart with its kind and each value, a switch and its state.[39m
+[31m+[39m
+[31m+ From source, list the screen in its usual filled state, with the values a person would see; leave out loading, empty and error variants and anything never shown.[39m
+[31m+[39m
+[31m+ List only what belongs to the page UsageSharesPage: leave out the app navigation and, for a dialog, drawer or sheet, the page dimmed behind it.[39m
+[31m+[39m
+[31m+ [7mWhen the page UsageSharesPage is a dialog, drawer or sheet shown over a page, report that page apart as "over": {"page": its name as shown, "items": up to 12 of its headings and main texts in read[27min[7mg[27m o[7mrder, copied exactly}. Leave "over" out when it is a page of its own.[27m[39m
+[31m+[39m
+[31m+ Return {"purpose","over","items":[{"kind","text","group","note"}]}.[39m
+[31m+[39m
+[31m+ --- refs/QuotaDialog.svelte ---[39m
+[31m+ <!-- quota-source-marker --><h2>Quota for this week</h2><button>Raise limit</button>[39m
+[31m+[39m
+
+ ❯ joinedTexts test/support/design-check-cases.ts:57:34
+     55|  expect.soft(refused(result)).toEqual([lacked]);
+     56|  const read = JSON.parse(await readFile(join(root, result.run, 'step-c…
+     57|  expect.soft(read.inputs.prompt).toContain('Never join two texts in on…
+       |                                  ^
+     58|  expect.soft(read.inputs.prompt).toContain('how full a bar is) goes on…
+     59|  expect(tried(result)).toEqual([
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/design-references.test.ts > harness design page takes a name and its value joined by a dash as shown when each is, apart
+AssertionError: expected 'List what the page UsageSharesPage ho…' to contain 'how full a bar is) goes only in the n…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- how full a bar is) goes only in the note[39m
+[31m+ List what the page UsageSharesPage holds, as a content inventory for a designer who will never see these files.[39m
+[31m+[39m
+[31m+ The attached pictures show the screen as it is today, in this order: 1. OldQuota.png.[39m
+[31m+[39m
+[31m+ Its source as it is today follows at the end.[39m
+[31m+[39m
+[31m+ The look of the screen is being replaced. Report no colour, font, size, spacing or position: only what a person reads and uses.[39m
+[31m+[39m
+[31m+ Give its purpose in one or two sentences. Then list everything on it in reading order: headings, texts, actions (buttons and links), fields by their labels, options, statuses and data values (for a chart: its title, its axis labels and each value it names). Copy each text exactly as it is shown; for a control without text give its accessible name. Name the section an item sits in as its group. Where the text alone does not say what to draw, add a short note: a progress bar and how full it is, a chart with its kind and each value, a switch and its state.[39m
+[31m+[39m
+[31m+ From source, list the screen in its usual filled state, with the values a person would see; leave out loading, empty and error variants and anything never shown.[39m
+[31m+[39m
+[31m+ List only what belongs to the page UsageSharesPage: leave out the app navigation and, for a dialog, drawer or sheet, the page dimmed behind it.[39m
+[31m+[39m
+[31m+ When the page UsageSharesPage is a dialog, drawer or sheet shown over a page, report that page apart as "over": {"page": its name as shown, "items": up to 12 of its headings and main texts in reading order, copied exactly}. Leave "over" out when it is a page of its own.[39m
+[31m+[39m
+[31m+ Return {"purpose","over","items":[{"kind","text","group","note"}]}.[39m
+[31m+[39m
+[31m+ --- refs/QuotaDialog.svelte ---[39m
+[31m+ <!-- quota-source-marker --><h2>Quota for this week</h2><button>Raise limit</button>[39m
+[31m+[39m
+
+ ❯ joinedTexts test/support/design-check-cases.ts:58:34
+     56|  const read = JSON.parse(await readFile(join(root, result.run, 'step-c…
+     57|  expect.soft(read.inputs.prompt).toContain('Never join two texts in on…
+     58|  expect.soft(read.inputs.prompt).toContain('how full a bar is) goes on…
+       |                                  ^
+     59|  expect(tried(result)).toEqual([
+     60|   'content haiku passed',
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/design-references.test.ts > harness design page takes a name and its value joined by a dash as shown when each is, apart
+AssertionError: expected [ 'content haiku passed', …(2) ] to deeply equal [ 'content haiku passed', …(3) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "content haiku passed",[22m
+[32m-   "desktop sonnet passed",[39m
+[32m-   "phone haiku check failed",[39m
+[32m-   "phone sonnet passed",[39m
+[31m+   "desktop sonnet check failed",[39m
+[31m+   "desktop opus check failed",[39m
+[2m  ][22m
+
+ ❯ joinedTexts test/support/design-check-cases.ts:59:24
+     57|  expect.soft(read.inputs.prompt).toContain('Never join two texts in on…
+     58|  expect.soft(read.inputs.prompt).toContain('how full a bar is) goes on…
+     59|  expect(tried(result)).toEqual([
+       |                        ^
+     60|   'content haiku passed',
+     61|   'desktop sonnet passed',
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/design-references.test.ts > harness design page takes apart only a text joined by a spaced dash, and needs each part shown
+AssertionError: expected [ …(2) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "Harness builder — 31% of this week",[39m
+[31m+   "Mon – Sun",[39m
+[31m+ ][39m
+
+ ❯ dashJoins test/support/design-check-cases.ts:71:83
+     69| function dashJoins() {
+     70|  const shown = 'Harness builder\n31% of this week\nSun\nMon';
+     71|  expect(missingTexts(shown, ['Harness builder — 31% of this week', 'Mo…
+       |                                                                                   ^
+     72|  const whole = [
+     73|   'Harness builder — 9% of this week',
+ ❯ test/support/temporary.ts:44:10
+ ❯ withTempDir test/support/temporary.ts:18:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  18:03:18
+   Duration  126.85s (transform 481ms, setup 290ms, collect 403ms, tests 119.19s, environment 0ms, prepare 81ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

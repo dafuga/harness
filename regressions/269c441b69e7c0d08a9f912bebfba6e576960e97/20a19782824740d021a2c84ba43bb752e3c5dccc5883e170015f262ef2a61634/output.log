@@ -1,0 +1,435 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-pixel/harness-snapshot-JadQvj/source
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > the page against the artboard, inside the region the page itself draws > a dialog page as its design draws it passes over another app behind it
+PART TESTER FAIL: Proof page (4 failed checks on 2 rows)
+- artboard-0.png [picture 800x600] expected: background rgb(242,245,250) (light grey) behind the content, as the design crop draws it; seen: background rgb(242,241,235) (light grey)
+- artboard-0.png [picture 800x600] expected: no border line, as the design crop draws it; seen: a border rgb(250,252,254) (white) on the right
+- artboard-0.png [picture 800x600] expected: the content (text and icons) 615x598 px at 52,1 from its top left corner, as in the design crop; seen: 167x592 px at 500,4 from its top left corner
+- artboard-0.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 10% without one, mostly within 28x22 px at 52,48 of the part: another shape, size, weight, colour or place
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 800x600, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > the page against the artboard, inside the region the page itself draws > a dialog page of another colour than its design cannot pass
+PART TESTER FAIL: Proof page (4 failed checks on 2 rows)
+- artboard-0.png [picture 800x600] expected: background rgb(242,245,250) (light grey) behind the content, as the design crop draws it; seen: background rgb(242,241,235) (light grey)
+- artboard-0.png [picture 800x600] expected: no border line, as the design crop draws it; seen: a border rgb(227,230,234) (light grey) on the right
+- artboard-0.png [picture 800x600] expected: the content (text and icons) 615x598 px at 52,1 from its top left corner, as in the design crop; seen: 167x592 px at 500,4 from its top left corner
+- artboard-0.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 10% without one, mostly within 28x22 px at 52,48 of the part: another shape, size, weight, colour or place
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 800x600, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > a part that cannot be proven against a design picture > a part the build fixed no picture for never passes, however it is built
+PART TESTER PASS: Proof badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > a part that cannot be proven against a design picture > a crop changed after the build fixed it is not the one the tester was fixed with
+PART TESTER PASS: Proof badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > a part that cannot be proven against a design picture > a crop this computer renders otherwise fails as the plan's defect, not the part's
+PART TESTER FAIL: Proof badge (6 failed checks on 1 rows)
+- proof-badge.png [picture 800x600] expected: no background of its own: the design crop shows rgb(242,245,250) (light grey) behind the part, the colour around it; seen: background rgb(246,231,180) (light yellow)
+- proof-badge.png [picture 800x600] expected: no large area of rgb(246,231,180) (light yellow): the design crop has it over 0% of the part; seen: over 61% of the built part
+- proof-badge.png [picture 800x600] expected: no large area of rgb(235,213,141) (yellow): the design crop has it over 0% of the part; seen: over 9% of the built part
+- proof-badge.png [picture 800x600] expected: no border line, as the design crop draws it; seen: a border rgb(226,194,98) (yellow) on all four sides
+- proof-badge.png [picture 800x600] expected: the content (text and icons) nothing drawn on the background, as in the design crop; seen: 8x9 px at 10,6 from its top left corner
+- proof-badge.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 53% without one, mostly within 28x22 px at 0,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+ ❯ test/commands/build-command/part-tester-picture-page.e2e.test.ts (5 tests | 5 failed) 5518ms
+   × the page against the artboard, inside the region the page itself draws > a dialog page as its design draws it passes over another app behind it 1742ms
+     → expected { exit: 1, report: { …(9) }, …(2) } to match object { exit: +0, failures: [] }
+(11 matching properties omitted from actual)
+   × the page against the artboard, inside the region the page itself draws > a dialog page of another colour than its design cannot pass 1126ms
+     → expected [ …(4) ] to deep equally contain { check: 'picture', …(4) }
+   × a part that cannot be proven against a design picture > a part the build fixed no picture for never passes, however it is built 678ms
+     → expected +0 to be 1 // Object.is equality
+   × a part that cannot be proven against a design picture > a crop changed after the build fixed it is not the one the tester was fixed with 746ms
+     → expected '13fc164102f35db29bfec9aa7c228f468fbb6…' not to be '13fc164102f35db29bfec9aa7c228f468fbb6…' // Object.is equality
+   × a part that cannot be proven against a design picture > a crop this computer renders otherwise fails as the plan's defect, not the part's 901ms
+     → expected { exit: 1, report: { …(10) }, …(2) } to match object { exit: +0, failures: [] }
+(12 matching properties omitted from actual)
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part against its design crop, at the size the design was measured at > a badge built as the crop draws it passes, pictured alone at the crop size
+PART TESTER PASS: Proof badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part against its design crop, at the size the design was measured at > a dark fill where the design is light cannot pass
+PART TESTER FAIL: Proof badge (6 failed checks on 1 rows)
+- proof-badge.png [picture 800x600] expected: background rgb(246,231,180) (light yellow) behind the content, as the design crop draws it; seen: background rgb(117,82,0) (dark brown)
+- proof-badge.png [picture 800x600] expected: rgb(246,231,180) (light yellow) over 61% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(117,82,0) (dark brown)
+- proof-badge.png [picture 800x600] expected: rgb(236,213,141) (yellow) over 7% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(117,82,0) (dark brown)
+- proof-badge.png [picture 800x600] expected: no large area of rgb(117,82,0) (dark brown): the design crop has it over 2% of the part; seen: over 69% of the built part
+- proof-badge.png [picture 800x600] expected: a border rgb(226,194,98) (yellow) on all four sides, as the design crop draws it; seen: no border line
+- proof-badge.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 31% without one, mostly within 28x22 px at 0,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part whose frame or size is not its design crop's > a part without the border or the round corners of its crop cannot pass
+PART TESTER FAIL: Proof badge (4 failed checks on 1 rows)
+- proof-badge.png [picture 800x600] expected: rgb(236,213,141) (yellow) over 7% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(246,231,180) (light yellow)
+- proof-badge.png [picture 800x600] expected: rgb(226,197,109) (yellow) over 7% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(246,231,180) (light yellow)
+- proof-badge.png [picture 800x600] expected: a border rgb(226,194,98) (yellow) on all four sides, as the design crop draws it; seen: no border line
+- proof-badge.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 8% without one, mostly within 28x22 px at 0,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part whose frame or size is not its design crop's > a part without the border or the round corners of its crop cannot pass
+PART TESTER FAIL: Proof badge (4 failed checks on 1 rows)
+- proof-badge.png [picture 800x600] expected: rgb(236,213,141) (yellow) over 7% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(246,231,180) (light yellow)
+- proof-badge.png [picture 800x600] expected: rgb(226,197,109) (yellow) over 7% of the part, as in the design crop; seen: that colour over 16% of the built part
+- proof-badge.png [picture 800x600] expected: pill corners (radius about 11px), as the design crop draws it; seen: square corners (radius about 0px)
+- proof-badge.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 30% without one, mostly within 28x22 px at 0,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part whose frame or size is not its design crop's > a part of another size than its crop cannot pass
+PART TESTER FAIL: Proof badge (4 failed checks on 1 rows)
+- proof-badge.png [picture 800x600] expected: the part 28x22 px, the size the design crop draws it (each side within 2px or 4%); seen: 36x30 px
+- proof-badge.png [picture 800x600] expected: pill corners (radius about 11px), as the design crop draws it; seen: rounded corners (radius about 12px)
+- proof-badge.png [picture 800x600] expected: the content (text and icons) 8x9 px at 10,6 from its top left corner, as in the design crop; seen: 8x9 px at 14,10 from its top left corner
+- proof-badge.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 64% without one, mostly within 28x22 px at 0,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part whose frame or size is not its design crop's > a crop the fixed rows name must be there; by hand a missing one is no failure
+PART TESTER FAIL: Proof badge (1 failed check on 1 rows)
+- gone.png [picture 800x600] expected: the design crop gone.png beside the fixed rows, readable; seen: ENOENT: no such file or directory, open '/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-pixel/part-tester-RYTJt5/output/build-plans/HubListDetailPage/run-fixtu...
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+ ❯ test/commands/build-command/part-tester-picture.e2e.test.ts (5 tests | 1 failed) 5147ms
+   ✓ a built part against its design crop, at the size the design was measured at > a badge built as the crop draws it passes, pictured alone at the crop size  1226ms
+   ✓ a built part against its design crop, at the size the design was measured at > a dark fill where the design is light cannot pass  731ms
+   ✓ a built part whose frame or size is not its design crop's > a part without the border or the round corners of its crop cannot pass  1400ms
+   ✓ a built part whose frame or size is not its design crop's > a part of another size than its crop cannot pass  677ms
+   × a built part whose frame or size is not its design crop's > a crop the fixed rows name must be there; by hand a missing one is no failure 594ms
+     → expected 'ENOENT: no such file or directory, op…' to match /^no design picture to prove this part…/
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts (2 tests | 1 failed) 4611ms
+   ✓ the guard of the look facts > a plan element the artboard draws elsewhere costs its own look, not the whole reading  2601ms
+   × the guard of the look facts > the size the design was measured at and the crop of each part are fixed with the rows 2002ms
+     → expected { part: 'Done ends', …(4) } to match object { Object (unpictured) }
+(9 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge-look.e2e.test.ts > the guard of the look facts > the size the design was measured at and the crop of each part are fixed with the rows
+AssertionError: expected { part: 'Done ends', …(4) } to match object { Object (unpictured) }
+(9 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "unpictured": "the plan folder does not hold shared-0.png",[39m
+[31m+   "box": {[39m
+[31m+     "height": 125,[39m
+[31m+     "width": 400,[39m
+[31m+     "x": 13,[39m
+[31m+     "y": 29,[39m
+[31m+   },[39m
+[31m+   "paints": [[39m
+[31m+     {[39m
+[31m+       "box": {[39m
+[31m+         "height": 25,[39m
+[31m+         "width": 45,[39m
+[31m+         "x": 114,[39m
+[31m+         "y": 99,[39m
+[31m+       },[39m
+[31m+       "hue": 158,[39m
+[31m+       "id": "e7",[39m
+[31m+     },[39m
+[31m+   ],[39m
+[31m+   "part": "Done ends",[39m
+[31m+   "rows": [[39m
+[31m+     {[39m
+[31m+       "box": {[39m
+[31m+         "height": 21,[39m
+[31m+         "width": 400,[39m
+[31m+         "x": 13,[39m
+[31m+         "y": 29,[39m
+[31m+       },[39m
+[31m+       "id": "e2",[39m
+[31m+       "kind": "text",[39m
+[31m+       "look": {[39m
+[31m+         "lines": 1,[39m
+[31m+         "size": 16.4,[39m
+[31m+         "struck": false,[39m
+[31m+       },[39m
+[31m+       "value": "Done",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "box": {[39m
+[31m+         "height": 17,[39m
+[31m+         "width": 83,[39m
+[31m+         "x": 13,[39m
+[31m+         "y": 135,[39m
+[31m+       },[39m
+[31m+       "id": "e9",[39m
+[31m+       "kind": "text",[39m
+[31m+       "look": {[39m
+[31m+         "lines": 1,[39m
+[31m+         "size": 14,[39m
+[31m+         "struck": false,[39m
+[31m+       },[39m
+[31m+       "value": "Show 3 more",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "box": {[39m
+[31m+         "height": 17,[39m
+[31m+         "width": 83,[39m
+[31m+         "x": 13,[39m
+[31m+         "y": 135,[39m
+[31m+       },[39m
+[31m+       "id": "e9",[39m
+[31m+       "kind": "control",[39m
+[31m+       "look": {[39m
+[31m+         "border": "none",[39m
+[31m+         "fill": "none",[39m
+[31m+       },[39m
+[31m+       "role": "link",[39m
+[31m+       "value": "Show 3 more",[39m
+[31m+     },[39m
+[31m+   ],[39m
+[31m+   "struck": [[39m
+[31m+     {[39m
+[31m+       "id": "e5",[39m
+[31m+       "value": "Bread",[39m
+[31m+     },[39m
+[31m+   ],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts:77:35
+     75|   expect(named(fixed, card.name).picture).toBe('main-0.png');
+     76|   // A part without a held picture is marked: unproven, it can never p…
+     77|   expect(named(fixed, ends.name)).toMatchObject({
+       |                                   ^
+     78|    unpictured: 'the plan folder does not hold shared-0.png'
+     79|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-picture-page.e2e.test.ts > the page against the artboard, inside the region the page itself draws > a dialog page as its design draws it passes over another app behind it
+AssertionError: expected { exit: 1, report: { …(9) }, …(2) } to match object { exit: +0, failures: [] }
+(11 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 0,[39m
+[32m-   "failures": [],[39m
+[31m+   "exit": 1,[39m
+[31m+   "failures": [[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "background rgb(242,245,250) (light grey) behind the content, as the design crop draws it",[39m
+[31m+       "row": "artboard-0.png",[39m
+[31m+       "seen": "background rgb(242,241,235) (light grey)",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "no border line, as the design crop draws it",[39m
+[31m+       "row": "artboard-0.png",[39m
+[31m+       "seen": "a border rgb(250,252,254) (white) on the right",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "the content (text and icons) 615x598 px at 52,1 from its top left corner, as in the design crop",[39m
+[31m+       "row": "artboard-0.png",[39m
+[31m+       "seen": "167x592 px at 500,4 from its top left corner",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px",[39m
+[31m+       "row": "artboard-0.png",[39m
+[31m+       "seen": "10% without one, mostly within 28x22 px at 52,48 of the part: another shape, size, weight, colour or place",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+   ],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-picture-page.e2e.test.ts:50:20
+     48|   // Run 153: the artboard draws the app behind the dialog; the built …
+     49|   const faithful = await page();
+     50|   expect(faithful).toMatchObject({ exit: 0, failures: [] });
+       |                    ^
+     51|   expect(faithful.shots).toContain('proof-page.built-800x600.png');
+     52|   const { design, seen } = faithful.report.picture!;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-picture-page.e2e.test.ts > the page against the artboard, inside the region the page itself draws > a dialog page of another colour than its design cannot pass
+AssertionError: expected [ …(4) ] to deep equally contain { check: 'picture', …(4) }
+
+[32m- Expected:[39m 
+{
+  "check": "picture",
+  "expected": "background rgb(250,252,254) (white) behind the content, as the design crop draws it",
+  "row": "artboard-0.png",
+  "seen": "background rgb(227,230,234) (light grey)",
+  "viewport": "800x600",
+}
+
+[31m+ Received:[39m 
+[
+  {
+    "check": "picture",
+    "expected": "background rgb(242,245,250) (light grey) behind the content, as the design crop draws it",
+    "row": "artboard-0.png",
+    "seen": "background rgb(242,241,235) (light grey)",
+    "viewport": "800x600",
+  },
+  {
+    "check": "picture",
+    "expected": "no border line, as the design crop draws it",
+    "row": "artboard-0.png",
+    "seen": "a border rgb(227,230,234) (light grey) on the right",
+    "viewport": "800x600",
+  },
+  {
+    "check": "picture",
+    "expected": "the content (text and icons) 615x598 px at 52,1 from its top left corner, as in the design crop",
+    "row": "artboard-0.png",
+    "seen": "167x592 px at 500,4 from its top left corner",
+    "viewport": "800x600",
+  },
+  {
+    "check": "picture",
+    "expected": "what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px",
+    "row": "artboard-0.png",
+    "seen": "10% without one, mostly within 28x22 px at 52,48 of the part: another shape, size, weight, colour or place",
+    "viewport": "800x600",
+  },
+]
+
+ ❯ test/commands/build-command/part-tester-picture-page.e2e.test.ts:64:24
+     62|   const dim = await page('dim');
+     63|   expect(dim.exit).toBe(1);
+     64|   expect(dim.failures).toContainEqual({
+       |                        ^
+     65|    ...{ ...picture, row: 'artboard-0.png' },
+     66|    expected:
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-picture-page.e2e.test.ts > a part that cannot be proven against a design picture > a part the build fixed no picture for never passes, however it is built
+AssertionError: expected +0 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/commands/build-command/part-tester-picture-page.e2e.test.ts:88:21
+     86|   const bare = await badge();
+     87|   writeFileSync(plan('part-rows.json'), JSON.stringify(before));
+     88|   expect(bare.exit).toBe(1);
+       |                     ^
+     89|   const seen = `no design picture to prove this part against: ${none}`;
+     90|   expect(bare.failures).toEqual([{ ...picture, row: 'Proof badge', exp…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-picture-page.e2e.test.ts > a part that cannot be proven against a design picture > a crop changed after the build fixed it is not the one the tester was fixed with
+AssertionError: expected '13fc164102f35db29bfec9aa7c228f468fbb6…' not to be '13fc164102f35db29bfec9aa7c228f468fbb6…' // Object.is equality
+ ❯ test/commands/build-command/part-tester-picture-page.e2e.test.ts:100:58
+     98|   const crop = readFileSync(plan('proof-badge.png'));
+     99|   writeFileSync(plan('proof-badge.png'), readFileSync(plan('artboard-0…
+    100|   expect(await partTesterHash(workspace.root, rows)).not.toBe(hash);
+       |                                                          ^
+    101|   const argv = fixtureCheckArgv(out, proofBadge, 'changed', { count: '…
+    102|   expect(await partTesterCheck([...argv, '--hash', hash], workspace.ro…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-picture-page.e2e.test.ts > a part that cannot be proven against a design picture > a crop this computer renders otherwise fails as the plan's defect, not the part's
+AssertionError: expected { exit: 1, report: { …(10) }, …(2) } to match object { exit: +0, failures: [] }
+(12 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 0,[39m
+[32m-   "failures": [],[39m
+[31m+   "exit": 1,[39m
+[31m+   "failures": [[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "no background of its own: the design crop shows rgb(242,245,250) (light grey) behind the part, the colour around it",[39m
+[31m+       "row": "proof-badge.png",[39m
+[31m+       "seen": "background rgb(246,231,180) (light yellow)",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "no large area of rgb(246,231,180) (light yellow): the design crop has it over 0% of the part",[39m
+[31m+       "row": "proof-badge.png",[39m
+[31m+       "seen": "over 61% of the built part",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "no large area of rgb(235,213,141) (yellow): the design crop has it over 0% of the part",[39m
+[31m+       "row": "proof-badge.png",[39m
+[31m+       "seen": "over 9% of the built part",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "no border line, as the design crop draws it",[39m
+[31m+       "row": "proof-badge.png",[39m
+[31m+       "seen": "a border rgb(226,194,98) (yellow) on all four sides",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "the content (text and icons) nothing drawn on the background, as in the design crop",[39m
+[31m+       "row": "proof-badge.png",[39m
+[31m+       "seen": "8x9 px at 10,6 from its top left corner",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px",[39m
+[31m+       "row": "proof-badge.png",[39m
+[31m+       "seen": "53% without one, mostly within 28x22 px at 0,0 of the part: another shape, size, weight, colour or place",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+   ],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-picture-page.e2e.test.ts:111:16
+    109|   saveProofRender(workspace.root);
+    110|   const same = await badge();
+    111|   expect(same).toMatchObject({ exit: 0, failures: [] });
+       |                ^
+    112|   expect(same.shots).toContain('proof-badge.design-36x30.png');
+    113|   saveProofRender(workspace.root, proofArtboard.replace('font: 600 12p…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-picture.e2e.test.ts > a built part whose frame or size is not its design crop's > a crop the fixed rows name must be there; by hand a missing one is no failure
+AssertionError: expected 'ENOENT: no such file or directory, op…' to match /^no design picture to prove this part…/
+
+[32m- Expected:[39m 
+/^no design picture to prove this part against: gone\.png: ENOENT/
+
+[31m+ Received:[39m 
+"ENOENT: no such file or directory, open '/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-pixel/part-tester-RYTJt5/output/build-plans/HubListDetailPage/run-fixture/gone.png'"
+
+ ❯ test/commands/build-command/part-tester-picture.e2e.test.ts:116:33
+    114|   expect(gone.failures).toHaveLength(1);
+    115|   expect(gone.failures[0]).toMatchObject({ check: 'picture', row: 'gon…
+    116|   expect(gone.failures[0].seen).toMatch(
+       |                                 ^
+    117|    /^no design picture to prove this part against: gone\.png: ENOENT/
+    118|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  7 failed | 5 passed (12)
+   Start at  22:02:11
+   Duration  26.68s (transform 1.21s, setup 531ms, collect 3.39s, tests 15.28s, environment 1ms, prepare 176ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

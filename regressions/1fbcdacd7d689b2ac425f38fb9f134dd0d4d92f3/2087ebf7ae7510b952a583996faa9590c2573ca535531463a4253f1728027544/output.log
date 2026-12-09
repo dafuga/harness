@@ -1,0 +1,15 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-OnUXQq/source
+
+ ✓ test/commands/build-command/build-runtime.e2e.test.ts (2 tests) 5019ms
+   ✓ the build under the Bun runtime its CLI runs in > a child command started after a design was read in this process is still watched  2149ms
+   ✓ the build under the Bun runtime its CLI runs in > the sheet a build ends with is drawn in this process, and the next child is still watched  2868ms
+ ✓ test/commands/build-command/build-sheet.test.ts (7 tests) 32ms
+ ✓ test/commands/build-command/build-sheet-folders.test.ts (1 test) 23ms
+
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Start at  22:01:49
+   Duration  15.12s (transform 589ms, setup 527ms, collect 1.88s, tests 5.07s, environment 1ms, prepare 201ms)
+

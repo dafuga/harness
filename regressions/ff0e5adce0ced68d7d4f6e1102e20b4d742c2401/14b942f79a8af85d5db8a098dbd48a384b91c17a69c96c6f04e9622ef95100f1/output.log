@@ -1,0 +1,46 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp/harness-snapshot-Q8k2ug/source
+
+ ❯ test/design-change.test.ts (6 tests | 1 failed) 143582ms
+   ✓ harness design page --change redraws every approved artboard with only the asked change, climbing on each failed check  14938ms
+   ✓ harness design page --change lets a named text go; approval keeps the lineage and the review gets old|new pictures  14983ms
+   ✓ harness design page --change refuses a page with no approved design or other drawing inputs before any model call  42746ms
+   ✓ harness design page --change replays a recording in mock mode with no model call; a mock drawing is never approved  23779ms
+   ✓ harness design page --change finds a change that adds and removes no part by its pixels  14474ms
+   × harness design page --change is forgotten by review and approval once its artboards are drawn again 32656ms
+     → expected [ …(3) ] to deeply equal []
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-change.test.ts > harness design page --change is forgotten by review and approval once its artboards are drawn again
+AssertionError: expected [ …(3) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "Lists · old | new: ListsDesktop",[39m
+[31m+   "Lists · old | new: ListsTablet",[39m
+[31m+   "Lists · old | new: ListsPhone",[39m
+[31m+ ][39m
+
+ ❯ forgetsReplacedChange test/support/design-change-edge-cases.ts:78:90
+     76|  const pending = JSON.parse(await readFile(join(root, 'designs/lists/c…
+     77|  expect(pending.change).toBe(removal);
+     78|  expect((await attachedLinks(root, git)).filter((label) => label.inclu…
+       |                                                                                          ^
+     79|   []
+     80|  );
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  14:39:12
+   Duration  152.89s (transform 430ms, setup 367ms, collect 274ms, tests 143.58s, environment 0ms, prepare 95ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false

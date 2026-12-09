@@ -1,0 +1,177 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/d945e84f5cd7341b263cb7573b47e6da9e7ece33d5b72c310e843c210774d3e6/tmp-m3/harness-snapshot-sWuHwO/source
+
+ ❯ test/commands/build-command/build-task-change.test.ts (5 tests | 5 failed) 68ms
+   × an edit task of a change build > is a task the queue accepts, checked by the build with every existing and user test 30ms
+     → expected { id: 'build-zv81my49pj-pill', …(12) } to match object { title: 'Edit component Pill', …(1) }
+(17 matching properties omitted from actual)
+   × an edit task of a change build > briefs the worker to edit the file in place and leave every existing test alone 12ms
+     → expected 'Build the component Pill ("Pill") in …' to contain 'Edit this file in place: packages/hub…'
+   × a change build > edits adapted units, builds new ones, gives kept ones no task and lands only plan files 16ms
+     → expected [ 'feature build-zv81my49pj', …(1) ] to deeply equal [ 'feature build-zv81my49pj', …(1) ]
+   × a change build that must stop > a user test failing after a shared edit stops the build with cause compat and no retry 4ms
+     → expected 'built' to be 'build-blocked' // Object.is equality
+   × a change build that must stop > a shared edit whose plan row lists no users is refused before any model is called 3ms
+     → expected 'built' to be 'build-blocked' // Object.is equality
+ ❯ test/commands/build-command/build-task-order.test.ts (5 tests | 1 failed) 35ms
+   ✓ bottom-up build order > shared components come first, leaves before their users, then sections, then the page 9ms
+   ✓ bottom-up build order > each part has its own file, test and task beside the page package 3ms
+   ✓ bottom-up build order > a component file that already exists is reused and gets no task 1ms
+   ✓ bottom-up build order > a plan without its own page entry still ends with the page 1ms
+   × bottom-up build order of a change plan > a change plan edits existing units where they are, keeps the rest and overwrites no test 17ms
+     → expected [ 'Pill undefined no task', …(5) ] to deeply equal [ 'Pill edit', …(5) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-task-change.test.ts > an edit task of a change build > is a task the queue accepts, checked by the build with every existing and user test
+AssertionError: expected { id: 'build-zv81my49pj-pill', …(12) } to match object { title: 'Edit component Pill', …(1) }
+(17 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "module": "hub.component.pill",[22m
+[32m-   "title": "Edit component Pill",[39m
+[31m+   "title": "Build component Pill",[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-task-change.test.ts:43:17
+     41|    buildTaskInput(plan, build, pill, { module: 'hub.component.pill' })
+     42|   );
+     43|   expect(input).toMatchObject({ title: 'Edit component Pill', module: …
+       |                 ^
+     44|   // The worker may write the unit and one new test file; an existing …
+     45|   expect(input.verificationFiles).toEqual([pillChange]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/commands/build-command/build-task-change.test.ts > an edit task of a change build > briefs the worker to edit the file in place and leave every existing test alone
+AssertionError: expected 'Build the component Pill ("Pill") in …' to contain 'Edit this file in place: packages/hub…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Edit this file in place: packages/hub/src/components/shared-primitives/Pill.svelte[39m
+[31m+ Build the component Pill ("Pill") in packages/hub/src/components/shared-primitives/Pill.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: Status chip[39m
+[31m+[39m
+[31m+ Plan decision: adapt[39m
+[31m+[39m
+[31m+ Design crop: output/build-plans/HubListsPage/run-test/shared-1.png[39m
+[31m+ This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).[39m
+[31m+[39m
+[31m+ Composes: none[39m
+[31m+[39m
+[31m+ Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/components/shared-primitives/pill.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ Write only packages/hub/src/components/shared-primitives/Pill.svelte and packages/hub/test/components/shared-primitives/pill.test.ts; the task refuses any other file.[39m
+
+ ❯ test/commands/build-command/build-task-change.test.ts:62:17
+     60|   const pill = build.parts.find((part) => part.component === 'Pill')!;
+     61|   const brief = buildTaskInput(plan, build, pill, { module: 'hub.compo…
+     62|   expect(brief).toContain(`Edit this file in place: ${pillSource}`);
+       |                 ^
+     63|   expect(brief).toContain('Keep everything the new design does not cha…
+     64|   expect(brief).toContain('A new optional count prop; without it the c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/commands/build-command/build-task-change.test.ts > a change build > edits adapted units, builds new ones, gives kept ones no task and lands only plan files
+AssertionError: expected [ 'feature build-zv81my49pj', …(1) ] to deeply equal [ 'feature build-zv81my49pj', …(1) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "feature build-zv81my49pj",[22m
+[32m-   "register DueChip",[39m
+[31m+   "register DueChip,HubListsHeader,HubListsListsTable,HubListsPage",[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-task-change.test.ts:82:34
+     80|   }));
+     81|   const { result, landed, works, part } = await run(fake);
+     82|   expect(fake.calls.slice(0, 2)).toEqual(['feature build-zv81my49pj', …
+       |                                  ^
+     83|   expect(works).toEqual([
+     84|    'hub.component.pill',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/commands/build-command/build-task-change.test.ts > a change build that must stop > a user test failing after a shared edit stops the build with cause compat and no retry
+AssertionError: expected 'built' to be 'build-blocked' // Object.is equality
+
+Expected: [32m"buil[7md-blocked[27m"[39m
+Received: [31m"buil[7mt[27m"[39m
+
+ ❯ test/commands/build-command/build-task-change.test.ts:120:25
+    118|   );
+    119|   const { result, works, part } = await run(fake);
+    120|   expect(result.status).toBe('build-blocked');
+       |                         ^
+    121|   expect(fake.calls.filter((call) => call.startsWith('retry'))).toEqua…
+    122|   expect(works).toEqual(['hub.component.pill', 'hub.DueChip']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/commands/build-command/build-task-change.test.ts > a change build that must stop > a shared edit whose plan row lists no users is refused before any model is called
+AssertionError: expected 'built' to be 'build-blocked' // Object.is equality
+
+Expected: [32m"buil[7md-blocked[27m"[39m
+Received: [31m"buil[7mt[27m"[39m
+
+ ❯ test/commands/build-command/build-task-change.test.ts:134:25
+    132|   const fake = changePorts();
+    133|   const { result, works, part } = await run(fake, plan);
+    134|   expect(result.status).toBe('build-blocked');
+       |                         ^
+    135|   expect(works).not.toContain('hub.component.pill');
+    136|   expect(part('Pill').stages.at(-1)).toMatchObject({ stage: 'contracts…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/commands/build-command/build-task-order.test.ts > bottom-up build order of a change plan > a change plan edits existing units where they are, keeps the rest and overwrites no test
+AssertionError: expected [ 'Pill undefined no task', …(5) ] to deeply equal [ 'Pill edit', …(5) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "Pill edit",[39m
+[32m-   "ListRow keep no task",[39m
+[32m-   "DueChip new",[39m
+[32m-   "HubListsHeader edit",[39m
+[32m-   "HubListsListsTable keep no task",[39m
+[32m-   "HubListsPage edit",[39m
+[31m+   "Pill undefined no task",[39m
+[31m+   "ListRow undefined no task",[39m
+[31m+   "DueChip undefined",[39m
+[31m+   "HubListsHeader undefined",[39m
+[31m+   "HubListsListsTable undefined",[39m
+[31m+   "HubListsPage undefined",[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-task-order.test.ts:74:5
+     72|   expect(
+     73|    parts.map((part) => `${part.component} ${part.action}${part.reused …
+     74|   ).toEqual([
+       |     ^
+     75|    'Pill edit',
+     76|    'ListRow keep no task',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 4 passed (10)
+   Start at  12:14:45
+   Duration  12.04s (transform 455ms, setup 659ms, collect 320ms, tests 103ms, environment 0ms, prepare 192ms)
+

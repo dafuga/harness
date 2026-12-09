@@ -1,0 +1,15 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp-clip/harness-snapshot-0P4gzk/source
+
+ ✓ test/build-command.test.ts (5 tests) 162721ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  7202ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  3583ms
+   ✓ design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels  111142ms
+   ✓ a plan model call that gives no answer in time is tried once more, then ends the plan with one line and keeps its run folder  14917ms
+   ✓ planning a changed design of an existing page decides keep, adapt, new or replace for every part and changes a shared unit only additively  25872ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  20:07:54
+   Duration  169.72s (transform 381ms, setup 281ms, collect 250ms, tests 162.72s, environment 0ms, prepare 58ms)
+

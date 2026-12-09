@@ -1,0 +1,42 @@
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /tmp/harness-snapshot-XOTfPR/source/packages/hub
+
+ ❯ test/components/shared-primitives/search-input.test.ts (2 tests | 2 failed) 14ms
+   × SearchInput renders an editable search field named Search tasks 11ms
+     → the design label belongs to a native search input: expected undefined to be defined
+   × SearchInput renders an editable search field named Search projects 1ms
+     → the design label belongs to a native search input: expected undefined to be defined
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/components/shared-primitives/search-input.test.ts > SearchInput renders an editable search field named Search tasks
+ FAIL  test/components/shared-primitives/search-input.test.ts > SearchInput renders an editable search field named Search projects
+AssertionError: the design label belongs to a native search input: expected undefined to be defined
+ ❯ test/components/shared-primitives/search-input.test.ts:11:70
+      9|   const input = body.match(/<input\b[^>]*>/)?.[0];
+     10| 
+     11|   expect(input, 'the design label belongs to a native search input').t…
+       |                                                                      ^
+     12|   expect(input).toContain('type="search"');
+     13|   expect(input).toContain(`aria-label="${label}"`);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:21:54
+   Duration  1.50s (transform 736ms, setup 508ms, collect 624ms, tests 14ms, environment 0ms, prepare 115ms)
+

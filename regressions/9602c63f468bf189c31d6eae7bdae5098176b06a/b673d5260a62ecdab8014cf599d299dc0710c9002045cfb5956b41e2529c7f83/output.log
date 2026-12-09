@@ -1,0 +1,42 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/e3942c5a884ce276180340e877c251f489c270901a8cb9ddc389fa8d4814b469/tmp/harness-snapshot-D7QL2Z/source
+
+ ❯ test/build-command.test.ts (3 tests | 1 failed) 85276ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  6952ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  3759ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 74564ms
+     → expected [ 224, 128 ] to deeply equal [ 280, 160 ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected [ 224, 128 ] to deeply equal [ 280, 160 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   280,[39m
+[32m-   160,[39m
+[31m+   224,[39m
+[31m+   128,[39m
+[2m  ][22m
+
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:198:65
+    196|  // A crop of fine detail reaches the reviewer at its design size, not…
+    197|  const detailed = await cropSize(file, visual, 'Detailed card');
+    198|  expect.soft((await reviewPicture(file, 'Detailed card')).size).toEqua…
+       |                                                                 ^
+    199|  // A card that hides its own overflow is cut whole first try: what th…
+    200|  const refused: string = (await read('step-elements-0-1.json')).valida…
+ ❯ test/build-command.test.ts:106:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  10:32:44
+   Duration  92.43s (transform 223ms, setup 273ms, collect 65ms, tests 85.28s, environment 0ms, prepare 61ms)
+

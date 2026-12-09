@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-aTCzXF/source
+
+ ✓ test/commands/build-command/build-task-input.test.ts (3 tests) 12ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  21:19:52
+   Duration  6.01s (transform 184ms, setup 249ms, collect 45ms, tests 12ms, environment 0ms, prepare 54ms)
+

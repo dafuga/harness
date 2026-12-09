@@ -1,0 +1,276 @@
+{
+	"id": "a5ef80ed6f9bb2092755befbc8c2493a24c2b234ee56b4d37a3bf658025cbf2e",
+	"schemaVersion": 1,
+	"componentSchemaVersion": 2,
+	"repository": "/home/harness/.local/state/tracker/managed/41b8de335806855bcd91f2a04679fae33c1330d21335a88d09d099daf984b715/eqgpe2-catalog-proof",
+	"source": {
+		"commit": "f41e97568e14868c234220031d66443c47ea29d6",
+		"tree": "7480d0316cbf2b3d370edf584e75d74d47262d20",
+		"base": null
+	},
+	"profile": {
+		"id": "b1ac200134b5ecb6",
+		"platform": "linux",
+		"arch": "x64",
+		"cpu": "Intel(R) Core(TM) i7-8559U CPU @ 2.70GHz",
+		"cores": 8,
+		"memoryBytes": 67284983808,
+		"runtime": "bun 1.2.18"
+	},
+	"tools": [
+		{
+			"id": "harness",
+			"version": "0.1.5"
+		},
+		{
+			"id": "ffmpeg",
+			"version": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers"
+		},
+		{
+			"id": "ffprobe",
+			"version": "ffprobe version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2007-2024 the FFmpeg developers"
+		},
+		{
+			"id": "node",
+			"version": "v24.22.3"
+		},
+		{
+			"id": "git",
+			"version": "git version 2.53.0"
+		},
+		{
+			"id": "git-lfs",
+			"version": "git-lfs/3.7.1 (GitHub; linux amd64; go 1.25.0)"
+		},
+		{
+			"id": "cargo",
+			"version": "cargo 1.99.0 (5f94df478 2026-08-27)"
+		},
+		{
+			"id": "rustc",
+			"version": "rustc 1.99.0 (b940084d7 2026-09-28)"
+		},
+		{
+			"id": "playwright",
+			"version": "Version 1.63.0"
+		},
+		{
+			"id": "chromium",
+			"version": "chromium 153.0.8010.12 revision 1243"
+		},
+		{
+			"id": "wrangler",
+			"version": "4.149.0"
+		}
+	],
+	"startedAt": "2026-12-04T11:38:35.905Z",
+	"finishedAt": "2026-12-04T11:43:47.647Z",
+	"status": "failed",
+	"tests": [
+		{
+			"id": "component-catalog-previews:previews",
+			"kind": "e2e",
+			"runner": "command",
+			"target": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts explorer-shell-component-catalog.spec.ts",
+			"status": "passed",
+			"durationMs": 17969,
+			"log": {
+				"path": "logs/component-catalog-previews-previews.log",
+				"bytes": 471,
+				"sha256": "9fc1a0d56c9365229edde2446095ea66243a382853b88cc939ed74a76c783f0e"
+			}
+		}
+	],
+	"scenarios": [
+		{
+			"id": "component-catalog-previews",
+			"status": "passed",
+			"testedRevision": "f41e97568e14868c234220031d66443c47ea29d6",
+			"states": [
+				{
+					"id": "hub-component-shared-primitives-filter-option-button",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-shared-primitives-filter-option-button",
+							"viewport": "desktop",
+							"clip": {
+								"x": 12,
+								"y": 56,
+								"width": 65,
+								"height": 48
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-filter-option-button-desktop.png",
+							"sha256": "f7be631e4ab89505e7ea950c8d8709cb91d924df51853f959c79eac40f2ca424",
+							"bytes": 1279,
+							"capturedAt": "2026-12-04T11:43:44.033Z",
+							"server": {
+								"buildId": "5eb262981f1e1a04158e51d32fa27d777b1c791f54713c8d76cac6be4f21a77b",
+								"revision": "f41e97568e14868c234220031d66443c47ea29d6"
+							}
+						},
+						{
+							"evidence": "profiles",
+							"kind": "benchmark",
+							"state": "hub-component-shared-primitives-filter-option-button",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-filter-option-button-profile.json",
+							"sha256": "5f9b6d3ec06d0466cfd6e9a0425d6b112e656897def3e318348b0483bca9e07a",
+							"bytes": 773,
+							"capturedAt": "2026-12-04T11:43:44.034Z"
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-shared-primitives-filter-option-button",
+							"viewport": "tablet",
+							"clip": {
+								"x": 12,
+								"y": 56,
+								"width": 65,
+								"height": 48
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-filter-option-button-tablet.png",
+							"sha256": "f7be631e4ab89505e7ea950c8d8709cb91d924df51853f959c79eac40f2ca424",
+							"bytes": 1279,
+							"capturedAt": "2026-12-04T11:43:44.035Z",
+							"server": {
+								"buildId": "5eb262981f1e1a04158e51d32fa27d777b1c791f54713c8d76cac6be4f21a77b",
+								"revision": "f41e97568e14868c234220031d66443c47ea29d6"
+							}
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-shared-primitives-filter-option-button",
+							"viewport": "mobile",
+							"clip": {
+								"x": 12,
+								"y": 56,
+								"width": 65,
+								"height": 48
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-filter-option-button-mobile.png",
+							"sha256": "f7be631e4ab89505e7ea950c8d8709cb91d924df51853f959c79eac40f2ca424",
+							"bytes": 1279,
+							"capturedAt": "2026-12-04T11:43:44.036Z",
+							"server": {
+								"buildId": "5eb262981f1e1a04158e51d32fa27d777b1c791f54713c8d76cac6be4f21a77b",
+								"revision": "f41e97568e14868c234220031d66443c47ea29d6"
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"gates": {
+		"snapshot": "passed",
+		"registry": "passed",
+		"ledger": "passed",
+		"tests": "passed",
+		"scenarios": "failed",
+		"reasons": "passed",
+		"budgets": "passed"
+	},
+	"failures": [
+		"Scoped to hub.component.shared-primitives-filter-option-button: only its scenario states ran, so this record is partial and never a full pass."
+	],
+	"components": [
+		{
+			"unit": "hub.component.shared-primitives-filter-option-button",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "f5ac9dd5681e4370bc291f788a3782cc87d70ee01cfb600cd6d29dcd7358e970",
+			"source": "e512e50bba22fa2b0092c6a0a8c7401f6a632df7e21a3cb4b2918d3a86fd3ce5",
+			"contract": "894704b55cab57831e22477e16a3a23b78f398fa4377344b60c9cab3ef359c61",
+			"runtime": "9a990dafc4d95eab32636517477de9b58be0135fc8234f79ee4db73e4c5c4b47",
+			"files": [
+				{
+					"path": "packages/hub/src/components/shared-primitives/FilterOptionButton.svelte",
+					"hash": "410103b936813a8f463909de8013794ce00b7e5c"
+				}
+			]
+		}
+	],
+	"measurements": [
+		{
+			"unit": "hub.component.shared-primitives-filter-option-button",
+			"metric": "latency-warm-ms",
+			"unitOfMeasure": "ms",
+			"value": 50.00835499999994,
+			"method": "Median of five real Chromium remounts after one warmup. Includes fixture, settling and browser-protocol overhead; not isolated component latency.",
+			"workload": "representative-browser-mount",
+			"target": "module",
+			"samples": 5,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "f41e97568e14868c234220031d66443c47ea29d6",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.component.shared-primitives-filter-option-button",
+			"metric": "memory-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 27410284,
+			"method": "Chromium used JavaScript heap after the representative render and explicit garbage collection. Includes the fixture and Svelte runtime; not incremental allocation or peak RSS.",
+			"workload": "representative-browser-mount",
+			"target": "module",
+			"samples": 1,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "f41e97568e14868c234220031d66443c47ea29d6",
+			"artifacts": []
+		}
+	],
+	"impact": {
+		"runtime": "module",
+		"expanded": false,
+		"changed": [],
+		"units": {
+			"direct": [],
+			"indirect": [],
+			"added": [],
+			"removed": []
+		},
+		"uncertain": []
+	},
+	"skippedBuilds": [
+		"reports",
+		"hub",
+		"planning",
+		"desktop-renderer",
+		"desktop-main",
+		"entity-preview"
+	],
+	"builds": [
+		{
+			"id": "shell-fixture",
+			"directory": "packages/reports/output/shell-fixture",
+			"buildId": "5eb262981f1e1a04158e51d32fa27d777b1c791f54713c8d76cac6be4f21a77b",
+			"files": 13
+		}
+	],
+	"budgets": {
+		"status": "passed",
+		"findings": []
+	},
+	"reasons": {
+		"status": "passed",
+		"entries": [],
+		"missing": []
+	}
+}

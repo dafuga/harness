@@ -1,0 +1,19 @@
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp-crop/harness-snapshot-rV80KN/source
+
+ ✓ test/build-command.test.ts (4 tests) 146138ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  7417ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  4102ms
+   ✓ design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels  112856ms
+   ✓ planning a changed design of an existing page decides keep, adapt, new or replace for every part and changes a shared unit only additively  21759ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:50:30
+   Duration  154.03s (transform 368ms, setup 305ms, collect 201ms, tests 146.14s, environment 0ms, prepare 68ms)
+

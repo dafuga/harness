@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/harness-snapshot-FlC7hy/source
+
+ ✓ test/build-command.e2e.test.ts (3 tests) 59340ms
+   ✓ build uses the offline tracker across CLI invocations  18320ms
+   ✓ live inventory survives an interrupted tracker note and resumes in another checkout  29155ms
+   ✓ dry run uses the committed registry and lists ambiguous component names  11862ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  09:35:30
+   Duration  66.99s (transform 224ms, setup 322ms, collect 36ms, tests 59.34s, environment 0ms, prepare 64ms)
+

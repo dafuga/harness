@@ -1,0 +1,58 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/02d6ed1a89e130135990b2ed060f92515ac0f149115ff93213619c5b1931ada5/tmp/harness-snapshot-qNzj4J/source
+
+ ❯ test/design-references.test.ts (2 tests | 2 failed) 6649ms
+   × harness design page draws desktop and phone artboards from reference pictures, cheapest model first 3324ms
+     → bun /home/harness/.local/state/tracker/managed/02d6ed1a89e130135990b2ed060f92515ac0f149115ff93213619c5b1931ada5/tmp/harness-snapshot-qNzj4J/source/src/index.ts design page ExamplePage --budget-usd 1 --json --reference refs/ExampleDesktop.png --reference refs/ExamplePhone.png failed with 1
+
+error: unknown option '--reference'
+
+   × harness design page refuses a reference that is not a picture before any model call 3323ms
+     → expected 'error: unknown option \'--reference\'…' to contain 'Reference picture refs/none.png'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-references.test.ts > harness design page draws desktop and phone artboards from reference pictures, cheapest model first
+Error: bun /home/harness/.local/state/tracker/managed/02d6ed1a89e130135990b2ed060f92515ac0f149115ff93213619c5b1931ada5/tmp/harness-snapshot-qNzj4J/source/src/index.ts design page ExamplePage --budget-usd 1 --json --reference refs/ExampleDesktop.png --reference refs/ExamplePhone.png failed with 1
+
+error: unknown option '--reference'
+
+ ❯ runCommand test/support/cli.ts:71:9
+     69| 
+     70|  if (expectSuccess && exitCode !== 0) {
+     71|   throw new Error(`${args.join(' ')} failed with ${exitCode}\n${stdout…
+       |         ^
+     72|  }
+     73| 
+ ❯ test/design-references.test.ts:17:16
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/design-references.test.ts > harness design page refuses a reference that is not a picture before any model call
+AssertionError: expected 'error: unknown option \'--reference\'…' to contain 'Reference picture refs/none.png'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Reference picture refs/none.png[39m
+[31m+ error: unknown option '--reference'[39m
+[31m+[39m
+
+ ❯ test/design-references.test.ts:52:27
+     50|     env
+     51|    );
+     52|    expect(missing.stderr).toContain('Reference picture refs/none.png');
+       |                           ^
+     53|    const [text] = await seedReferences(root, ['notes.png']);
+     54|    await writeFile(join(root, text), 'not a picture');
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  21:59:17
+   Duration  13.35s (transform 222ms, setup 318ms, collect 36ms, tests 6.65s, environment 0ms, prepare 59ms)
+

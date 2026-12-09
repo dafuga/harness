@@ -1,0 +1,13 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp/harness-snapshot-McXdz0/source
+
+ ✓ test/design-references.test.ts (7 tests | 5 skipped) 12627ms
+   ✓ harness design page takes the look from style pictures and only the content from the old screen  6306ms
+   ✓ harness design page gives both layouts the colour tokens of the saved designs it takes its style from  6319ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 5 skipped (7)
+   Start at  12:55:45
+   Duration  19.26s (transform 207ms, setup 257ms, collect 62ms, tests 12.63s, environment 0ms, prepare 58ms)
+

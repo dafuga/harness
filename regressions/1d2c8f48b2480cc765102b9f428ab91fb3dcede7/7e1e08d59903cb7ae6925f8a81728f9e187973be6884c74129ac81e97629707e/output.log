@@ -1,0 +1,305 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/44385bd3764b6c9415f5eeb0bc69357ec4f517fd52d8853cc19ff7ba494b57be/tmp/harness-snapshot-GcvPyK/source
+
+ ❯ test/commands/build-command/build-judge.e2e.test.ts (9 tests | 1 failed) 14752ms
+   ✓ fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once  1163ms
+   ✓ fixing the judge of a build > a "used by" the design does not bear out is fixed with the rows as not required  1140ms
+   ✓ fixing the judge of a build > a plan without a design tree, or a project without the tester, gets no judge 70ms
+   ✓ fixing the judge of a build > a computer that cannot start Chromium stops the build before any paid turn  1277ms
+   ✓ the look facts of a build, read again from the approved artboard > each row, the colours a crop paints, its boxes and its struck texts are written  2390ms
+   × the phone facts of a build, read from the approved phone artboard > the page gets the rows of the approved phone artboard, and what it leaves out 1939ms
+     → expected undefined to match object { width: 390, rows: [ …(2) ], …(1) }
+   ✓ the phone facts of a build, read from the approved phone artboard > a design without a phone artboard fixes no phone rows and says why  2010ms
+   ✓ the fact files of a build > the facts of each part are committed with the rows as a file a long brief names  2345ms
+   ✓ the guard of the look facts > a plan element the artboard no longer draws at the same place stops the reading  2415ms
+ ❯ test/commands/build-command/build-look-brief.test.ts (6 tests | 2 failed) 104ms
+   ✓ what a worker is told of the look the shared tester judges > struck texts, dashed and filled controls, painted colours and boxes, in plain words 8ms
+   ✓ what a worker is told of the look the shared tester judges > a part with nothing struck, dashed, painted or boxed, or an older plan, is told nothing 1ms
+   × what a worker is told of the phone size > the page is told the rows of the phone artboard and what it leaves out 38ms
+     → expected 'Build the page HubListsPage ("HubList…' to contain 'These sections draw rows of it and we…'
+   × what a section is told of the phone size > a section is told its share of the phone artboard, or that the phone shows none of it 36ms
+     → expected 'Build the section HubListsHeader ("He…' to contain 'Phone, read from the approved phone a…'
+   ✓ the brief of a page of the real size > the page of the 36-part plan, with its look and phone facts, is a task the queue accepts 17ms
+   ✓ the brief of a page of the real size > a part whose brief fits keeps its rows in the brief and names no file 0ms
+ ✓ test/commands/build-command/part-tester-phone.test.ts (6 tests) 14ms
+ ❯ test/commands/build-command/build-part-rows.test.ts (18 tests | 4 failed) 29ms
+   ✓ part rows of the real HubListDetailPage plan, read by script > a part holds the visible texts and named controls under its crop root 6ms
+   ✓ part rows of the real HubListDetailPage plan, read by script > a frame several parts compose leaves the crop content to the part it was cropped at 2ms
+   ✓ part rows of the real HubListDetailPage plan, read by script > the tick checkbox has a name and no text, so showing the name is the row above it 0ms
+   ✓ part rows of the real HubListDetailPage plan, read by script > each row carries its design element, its box and the plan data that cites it 1ms
+   ✓ part rows of the real HubListDetailPage plan, read by script > a text is one row: not repeated for its text node, and a lone glyph is an icon 0ms
+   ✓ a part whose crop pieces surround another part > To do list, cropped at its heading and its list, takes the add field between them as a slot 0ms
+   ✓ a part whose crop pieces surround another part > the part that composes both is told to pass one into the other 0ms
+   ✓ a part whose crop pieces surround another part > pieces around a part it composes itself, or around no part, leave no slot 1ms
+   ✓ a frame several parts are built on > Card frame, cropped at the whole Progress card, leaves its whole box open as children 1ms
+   ✓ a frame several parts are built on > each part built on the frame is told to render itself inside it 1ms
+   ✓ a frame several parts are built on > a part cropped at its only user, or shared by parts at other crops, is no frame 0ms
+   ✓ rows that belong to no single crop > the page, cropped at no element, holds the rows of the sections built into it 0ms
+   ✓ rows that belong to no single crop > 28 of the 29 data rows cite an element inside a part; the other stays a page row 0ms
+   ✓ rows that belong to no single crop > a part the crop check does not name has no rows, and nothing is invented for it 1ms
+   × the phone artboard of the real page, shared out to the sections that own its rows > a section holds the phone rows that show its own desktop rows, word for word 8ms
+     → expected [] to deeply equal [ 'text Groceries' ]
+   × the phone artboard of the real page, shared out to the sections that own its rows > a phone row made of one section's words, or cut from one of its rows, is that section's 1ms
+     → expected [] to deeply equal [ 'text 5 of 12 done' ]
+   × what the phone artboard leaves out of a section, and what the page keeps > a section hides the desktop rows the phone leaves out or shows only in another section 1ms
+     → expected undefined to deeply equal ArrayContaining ["e77", "e78", "e131"]
+   × what the phone artboard leaves out of a section, and what the page keeps > the page keeps the whole artboard and names the rows its sections are judged on first 2ms
+     → expected undefined to deeply equal ArrayContaining{…}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge.e2e.test.ts > the phone facts of a build, read from the approved phone artboard > the page gets the rows of the approved phone artboard, and what it leaves out
+AssertionError: expected undefined to match object { width: 390, rows: [ …(2) ], …(1) }
+
+[32m- Expected:[39m 
+{
+  "absent": [
+    "e6",
+    "e7",
+    "e9",
+  ],
+  "rows": [
+    {
+      "id": "p1",
+    },
+    {
+      "id": "p2",
+    },
+  ],
+  "width": 390,
+}
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-judge.e2e.test.ts:159:43
+    157|   // Run 122: the section that draws a row is judged on it first; the …
+    158|   const share = { rows: [{ id: 'p1' }, { id: 'p2' }], absent: ['e6', '…
+    159|   expect(named(fixed, 'Done card').phone).toMatchObject({ width: 390, …
+       |                                           ^
+    160|   expect(phone).toMatchObject({ shares: [{ part: 'Done card', rows: ['…
+    161|  }, 120_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/commands/build-command/build-look-brief.test.ts > what a worker is told of the phone size > the page is told the rows of the phone artboard and what it leaves out
+AssertionError: expected 'Build the page HubListsPage ("HubList…' to contain 'These sections draw rows of it and we…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:[39m
+[32m- - Progress: p1[39m
+[31m+ Build the page HubListsPage ("HubListsPage") in packages/hub/src/routes/lists/+page.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: The Lists page[39m
+[31m+[39m
+[31m+ Design crop: output/build-plans/HubListsPage/run-test/artboard-0.png[39m
+[31m+ This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).[39m
+[31m+[39m
+[31m+ Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).[39m
+[31m+[39m
+[31m+ Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.[39m
+[31m+[39m
+[31m+ Composes: Import each of these files and render it where the design draws it; do not draw one again inline.[39m
+[31m+ - HubListsHeader: packages/hub/src/components/planning-collaboration/HubListsHeader.svelte[39m
+[31m+   Props: not found on the build branch[39m
+[31m+ - HubListsListsTable: packages/hub/src/components/planning-collaboration/HubListsListsTable.svelte[39m
+[31m+   Props: not found on the build branch[39m
+[31m+[39m
+[31m+ Data it shows:[39m
+[31m+ - Open lists: Lists the user can open[39m
+[31m+ - Item count: Items in each list[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.[39m
+[31m+[39m
+[31m+ Contract rows, fixed by the build before you started (design element, kind, example value):[39m
+[31m+ - e77 text "To do"[39m
+[31m+ - e68 link "Edit list"[39m
+[31m+[39m
+[31m+ After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.[39m
+[31m+[39m
+[31m+ If the page takes props, export example props the same way a part does (<script module> export const example); a page without props needs none.[39m
+[31m+[39m
+[31m+ Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):[39m
+[31m+ - text "5 of 12 done" (p1) at 290,110, 60x20px[39m
+[31m+ - button "Add" (p4) at 294,740, 60x20px[39m
+[31m+ It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):[39m
+[31m+ - link "Edit list" (e68)[39m
+[31m+ At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/routes/hub-lists-page.test.ts: render it with svelte/server and assert its visible text.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ Write only packages/hub/src/routes/lists/+page.svelte and packages/hub/test/routes/hub-lists-page.test.ts; the task refuses any other file.[39m
+
+ ❯ test/commands/build-command/build-look-brief.test.ts:112:60
+    110|   // The page is told which rows its sections draw there, so it never …
+    111|   const shares = [{ part: 'Progress', rows: ['p1'] }];
+    112|   expect(pageBrief({ rows, phone: { ...phone, shares } })).toContain(
+       |                                                            ^
+    113|    [
+    114|     'These sections draw rows of it and were judged on them at the pho…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/commands/build-command/build-look-brief.test.ts > what a section is told of the phone size > a section is told its share of the phone artboard, or that the phone shows none of it
+AssertionError: expected 'Build the section HubListsHeader ("He…' to contain 'Phone, read from the approved phone a…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):[39m
+[31m+ Build the section HubListsHeader ("Header") in packages/hub/src/components/planning-collaboration/HubListsHeader.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: Title and New list button[39m
+[31m+[39m
+[31m+ Desktop target: designs/pages/HubListsPage/desktop.html (output/build-plans/HubListsPage/run-test/artboard-0.png).[39m
+[31m+[39m
+[31m+ Phone target: designs/pages/HubListsPage/phone.html is its own layout (output/build-plans/HubListsPage/run-test/artboard-1.png); at widths up to 600px follow it instead of stacking the desktop layout.[39m
+[31m+[39m
+[31m+ Composes: none[39m
+[31m+[39m
+[31m+ Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.[39m
+[31m+[39m
+[31m+ Contract rows, fixed by the build before you started (design element, kind, example value):[39m
+[31m+ - e77 text "To do"[39m
+[31m+ - e92 text "Oat milk"[39m
+[31m+[39m
+[31m+ After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.[39m
+[31m+[39m
+[31m+ Example props: export the props that reproduce the design crop from packages/hub/src/components/planning-collaboration/HubListsHeader.svelte itself, as plain data: <script module lang="ts">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.[39m
+[31m+[39m
+[31m+ Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):[39m
+[2m  - text "Oat milk" (p6) at 56,170, 60x20px[22m
+[2m  It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):[22m
+[2m  - text "To do" (e77)[22m
+[32m- At 390px wide nothing may be wider than the screen[39m
+[31m+ At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/components/planning-collaboration/hub-lists-header.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ Write only packages/hub/src/components/planning-collaboration/HubListsHeader.svelte and packages/hub/test/components/planning-collaboration/hub-lists-header.test.ts; the task refuses any other file.[39m
+
+ ❯ test/commands/build-command/build-look-brief.test.ts:130:48
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/commands/build-command/build-part-rows.test.ts > the phone artboard of the real page, shared out to the sections that own its rows > a section holds the phone rows that show its own desktop rows, word for word
+AssertionError: expected [] to deeply equal [ 'text Groceries' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "text Groceries",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/build-part-rows.test.ts:148:32
+    146|  test('a section holds the phone rows that show its own desktop rows, …
+    147|   // Run 122: only the page had phone rows, so a fault inside a sectio…
+    148|   expect(shown('Page header')).toEqual(['text Groceries']);
+       |                                ^
+    149|   expect(shown('Add item entry')).toEqual([
+    150|    ...['text Add an item', 'text Add'],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/commands/build-command/build-part-rows.test.ts > the phone artboard of the real page, shared out to the sections that own its rows > a phone row made of one section's words, or cut from one of its rows, is that section's
+AssertionError: expected [] to deeply equal [ 'text 5 of 12 done' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "text 5 of 12 done",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/build-part-rows.test.ts:164:29
+    162|  test("a phone row made of one section's words, or cut from one of its…
+    163|   // '5 of 12 done' is the Progress figures in one line, not the Done …
+    164|   expect(shown('Progress')).toEqual(['text 5 of 12 done']);
+       |                             ^
+    165|   // 'On Home' is the phone's short form of the Show on Home setting.
+    166|   expect(shown('Tracking')).toEqual([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/commands/build-command/build-part-rows.test.ts > what the phone artboard leaves out of a section, and what the page keeps > a section hides the desktop rows the phone leaves out or shows only in another section
+AssertionError: expected undefined to deeply equal ArrayContaining ["e77", "e78", "e131"]
+
+[32m- Expected:[39m 
+ArrayContaining [
+  "e77",
+  "e78",
+  "e131",
+]
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-part-rows.test.ts:177:38
+    175| describe('what the phone artboard leaves out of a section, and what th…
+    176|  test('a section hides the desktop rows the phone leaves out or shows …
+    177|   expect(facts('To do list').absent).toEqual(expect.arrayContaining(['…
+       |                                      ^
+    178|   expect(facts('To do list').absent).not.toContain('e92');
+    179|   expect(facts('Completed items').absent).toEqual(['e195']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/commands/build-command/build-part-rows.test.ts > what the phone artboard leaves out of a section, and what the page keeps > the page keeps the whole artboard and names the rows its sections are judged on first
+AssertionError: expected undefined to deeply equal ArrayContaining{…}
+
+[32m- Expected:[39m 
+ArrayContaining [
+  {
+    "part": "Progress",
+    "rows": [
+      "p2",
+    ],
+  },
+  {
+    "part": "Tracking",
+    "rows": [
+      "p3",
+      "p4",
+      "p5",
+    ],
+  },
+  {
+    "part": "Completed items",
+    "rows": [
+      "p10",
+      "p11",
+    ],
+  },
+]
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-part-rows.test.ts:196:23
+    194|   // On the page 'Family' may be seen in an item's line: it is left ou…
+    195|   expect(page.absent).not.toContain('e231');
+    196|   expect(page.shares).toEqual(
+       |                       ^
+    197|    expect.arrayContaining([
+    198|     { part: 'Progress', rows: ['p2'] },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  7 failed | 32 passed (39)
+   Start at  13:44:33
+   Duration  23.63s (transform 544ms, setup 634ms, collect 707ms, tests 14.90s, environment 1ms, prepare 248ms)
+

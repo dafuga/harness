@@ -1,0 +1,10 @@
+
+Running 3 tests using 1 worker
+
+(node:3187954) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.shared-primitives-answer-action at desktop (2.8s)
+  ✓  2 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.shared-primitives-answer-action at tablet (1.9s)
+  ✓  3 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.shared-primitives-answer-action at mobile (2.5s)
+
+  3 passed (12.8s)

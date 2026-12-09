@@ -1,0 +1,41 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-4485Yb/source
+
+ ❯ test/build-command.test.ts (2 tests | 1 failed) 12245ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  5439ms
+   × design saves the approved pictures and page-name-only planning uses three isolated visual inputs 6804ms
+     → expected undefined to deeply equal [ 'ExamplePage', …(2) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning uses three isolated visual inputs
+AssertionError: expected undefined to deeply equal [ 'ExamplePage', …(2) ]
+
+- Expected: 
+[
+  "ExamplePage",
+  "Message actions",
+  "Send button",
+]
+
++ Received: 
+undefined
+
+ ❯ checkVisualReview test/build-command.test.ts:133:61
+    131| async function checkVisualReview(file: (name: string) => string) {
+    132|  const check = JSON.parse(await readFile(file('check.json'), 'utf8'));
+    133|  expect(check.visual?.map((r: { name: string }) => r.name)).toEqual([
+       |                                                             ^
+    134|   'ExamplePage',
+    135|   'Message actions',
+ ❯ test/build-command.test.ts:65:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  15:58:07
+   Duration  17.85s (transform 201ms, setup 266ms, collect 33ms, tests 12.24s, environment 0ms, prepare 53ms)
+

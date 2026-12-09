@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/d945e84f5cd7341b263cb7573b47e6da9e7ece33d5b72c310e843c210774d3e6/tmp-ebadf/harness-snapshot-gBNTPN/source
+
+ ✓ test/adapters/execution-runtimes/bounded-command.test.ts (8 tests | 7 skipped) 13ms
+ ✓ test/commands/build-command/build-task-stages.test.ts (10 tests | 9 skipped) 1127ms
+   ✓ bottom-up task build lost child > an add whose child the runtime lost is tried again; a third loss is not a contract failure  1121ms
+
+ Test Files  2 passed (2)
+      Tests  2 passed | 16 skipped (18)
+   Start at  10:54:46
+   Duration  12.21s (transform 1.96s, setup 477ms, collect 3.19s, tests 1.14s, environment 0ms, prepare 136ms)
+

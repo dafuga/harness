@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"record": "f4e819d23249b988f93167a539e7db04b436cd45f870317f417dad3e829f94aa",
+	"source": {
+		"commit": "aff07366bb99ec7347a11aa179e10bcb7b5d5e37",
+		"tree": "cabc66b90a778833a491372f29124e8338172373"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "1ad7974333b40f6d17e85e1baddcb6905a8e480772ccdfa433a24507d6ef6abe",
+			"bytes": 8923,
+			"storage": "git"
+		},
+		{
+			"path": "evidence/aff07366bb99ec7347a11aa179e10bcb7b5d5e37/component-catalog-previews/previews/hub-component-shared-primitives-due-time-badge-desktop.png",
+			"sha256": "8cf372141519621c935325749bde2136191cbf25f04c3b167c615f747167f37a",
+			"bytes": 1033,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/aff07366bb99ec7347a11aa179e10bcb7b5d5e37/component-catalog-previews/previews/hub-component-shared-primitives-due-time-badge-profile.json",
+			"sha256": "2e1879ba371f1129f5aaabe42150a788963590dea716a39c3b1d52918fe670b5",
+			"bytes": 761,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/aff07366bb99ec7347a11aa179e10bcb7b5d5e37/component-catalog-previews/previews/hub-component-shared-primitives-due-time-badge-tablet.png",
+			"sha256": "8cf372141519621c935325749bde2136191cbf25f04c3b167c615f747167f37a",
+			"bytes": 1033,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/aff07366bb99ec7347a11aa179e10bcb7b5d5e37/component-catalog-previews/previews/hub-component-shared-primitives-due-time-badge-mobile.png",
+			"sha256": "8cf372141519621c935325749bde2136191cbf25f04c3b167c615f747167f37a",
+			"bytes": 1033,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "logs/component-catalog-previews-previews.log",
+			"sha256": "84537ef93eb8ca9a75998e93ec46801c1600791537d5bbf487860410a1b3717b",
+			"bytes": 452,
+			"storage": "git"
+		}
+	]
+}

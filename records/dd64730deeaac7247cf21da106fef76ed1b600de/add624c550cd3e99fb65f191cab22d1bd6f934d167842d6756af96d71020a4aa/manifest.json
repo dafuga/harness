@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"record": "add624c550cd3e99fb65f191cab22d1bd6f934d167842d6756af96d71020a4aa",
+	"source": {
+		"commit": "dd64730deeaac7247cf21da106fef76ed1b600de",
+		"tree": "06e89580753f3a1302550d01b3f070b96b5869db"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "60368dc5c6094613471ee66a42f29553862545cfcd169bea31de10291ac4b324",
+			"bytes": 8872,
+			"storage": "git"
+		},
+		{
+			"path": "evidence/dd64730deeaac7247cf21da106fef76ed1b600de/component-catalog-previews/previews/hub-component-shared-primitives-filter-pill-desktop.png",
+			"sha256": "860be88c45f6b023c7bf18ce709c45086d2148918c539458f8b342d79143426a",
+			"bytes": 2608,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/dd64730deeaac7247cf21da106fef76ed1b600de/component-catalog-previews/previews/hub-component-shared-primitives-filter-pill-profile.json",
+			"sha256": "df2471a32b27dca2d6ec9e36059c5688b32312ec83d09de70e418aa668efa036",
+			"bytes": 756,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/dd64730deeaac7247cf21da106fef76ed1b600de/component-catalog-previews/previews/hub-component-shared-primitives-filter-pill-tablet.png",
+			"sha256": "860be88c45f6b023c7bf18ce709c45086d2148918c539458f8b342d79143426a",
+			"bytes": 2608,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/dd64730deeaac7247cf21da106fef76ed1b600de/component-catalog-previews/previews/hub-component-shared-primitives-filter-pill-mobile.png",
+			"sha256": "860be88c45f6b023c7bf18ce709c45086d2148918c539458f8b342d79143426a",
+			"bytes": 2608,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "logs/component-catalog-previews-previews.log",
+			"sha256": "515b7c5d6c32090ce940b96d5310640c3a43470e3028d766275733ed9d536261",
+			"bytes": 610,
+			"storage": "git"
+		}
+	]
+}

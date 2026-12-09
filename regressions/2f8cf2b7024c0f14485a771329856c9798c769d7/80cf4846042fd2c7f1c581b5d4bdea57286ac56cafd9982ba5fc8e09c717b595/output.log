@@ -1,0 +1,32 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b533ac9094977dd745edf7caad5a6192380c1b8f4e39d50761b0e15fcfb1ded/tmp/harness-snapshot-la7bZB/source
+
+ ❯ test/build-command.test.ts (3 tests | 1 failed) 78819ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  5900ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  3198ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 69718ms
+     → expected 6 to be greater than 6
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected 6 to be greater than 6
+ ❯ checkSectionWrappers test/support/build-plan-crop-checks.ts:79:67
+     77|  expect.soft(selection.validation).not.toContain('Drafts block holds');
+     78|  // Letters that a tight line height lets hang outside a heading's 6 p…
+     79|  expect.soft((await cropSize(file, visual, 'Drafts heading'))[1]).toBe…
+       |                                                                   ^
+     80|  const block = inventory.find((line) => line.includes('|section|'))!.s…
+     81|  const drafts = visual.find((v: Row) => v.name === 'Drafts block');
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:175:2
+ ❯ test/build-command.test.ts:105:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  08:55:49
+   Duration  84.93s (transform 240ms, setup 290ms, collect 62ms, tests 78.82s, environment 0ms, prepare 53ms)
+
