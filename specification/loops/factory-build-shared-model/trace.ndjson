@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-09T01:26:43.569Z","name":"factory-build-shared-model","goal":"Built AI parts call deps.model (shared structuredDesignCall), never a provider API","template":"bug-fix","templateLineage":["bug-fix"]}

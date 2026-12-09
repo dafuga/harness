@@ -11,7 +11,7 @@ import type {
 	FactoryRowSamples,
 	FactoryStepJudgement
 } from './factoryBuild.types';
-import { compileStepCode } from './factoryBuildCode';
+import { compileStepCode, directProviderCall } from './factoryBuildCode';
 import { factoryStepExportName, judgeAiStepReplay } from './factoryBuildJudge';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
@@ -154,11 +154,15 @@ async function replayAiRow(
 	const fields = row.expectedOutputFields?.length
 		? row.expectedOutputFields
 		: part.contract.outputs;
+	let modelCalls = 0;
 	const model = async () => {
+		modelCalls += 1;
 		if (scenario === 'model-failure') throw new Error('scripted model failure');
 		return Object.fromEntries(fields.map((field) => [field, wording]));
 	};
 	const outcome = await settle(() => fn(input, { tools, model }));
+	if (modelCalls === 0)
+		return verdict(row, false, 'Never called deps.model (structuredDesignCall).');
 	if (outcome.error && scenario === 'model-failure') {
 		return verdict(row, true, 'Model failure stopped the step.');
 	}
@@ -181,7 +185,7 @@ export async function judgeFactoryStep(
 ): Promise<FactoryStepJudgement> {
 	const memBefore = process.memoryUsage().heapUsed;
 	const start = performance.now();
-	const fn = await loadStep(part, code);
+	const fn = directProviderCall(code) ?? (await loadStep(part, code));
 	const verdicts: FactoryJudgeRowVerdict[] = [];
 	for (const row of part.judgeRows) {
 		if (typeof fn === 'string') verdicts.push(verdict(row, false, fn));

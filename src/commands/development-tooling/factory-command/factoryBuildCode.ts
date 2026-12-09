@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import ts from 'typescript';
 import type { FactoryBuildModelCaller } from './factoryBuild.types';
-import { aiPartTools, factoryStepExportName } from './factoryBuildJudge';
+import { aiPartTools, factoryStepExportName, isAiPart } from './factoryBuildJudge';
 import type { FactoryPlannedPart } from './factoryPlan.types';
 
 const AI_DEPS =
@@ -20,6 +20,20 @@ export function compileStepCode(
 		return { ok: false, error: ts.flattenDiagnosticMessageText(first.messageText, '\n') };
 	}
 	return { ok: true, js: out.outputText };
+}
+
+const PROVIDER_PATTERNS = [
+	/api\.anthropic\.com/i,
+	/api\.openai\.com/i,
+	/generativelanguage\.googleapis\.com/i,
+	/process\.env\.[A-Z_]*API_KEY/,
+	/@anthropic-ai\/sdk|from ['"]openai['"]/
+];
+
+/** Static check: built parts reach models only through deps.model, never a provider directly. */
+export function directProviderCall(code: string): string | undefined {
+	const hit = PROVIDER_PATTERNS.map((pattern) => code.match(pattern)?.[0]).find(Boolean);
+	return hit ? `direct-provider-call: ${hit}; use deps.model (structuredDesignCall)` : undefined;
 }
 
 function codePartModule(part: FactoryPlannedPart): string[] {
@@ -55,7 +69,7 @@ function aiPartModule(part: FactoryPlannedPart): string[] {
 
 /** The right module for a part: what the --mock fake model replies with (no paid call). */
 export function mockStepCode(part: FactoryPlannedPart): string {
-	const body = aiPartTools(part).length > 0 ? aiPartModule(part) : codePartModule(part);
+	const body = isAiPart(part) ? aiPartModule(part) : codePartModule(part);
 	return [
 		`// ${part.unitId} (${part.unitKind}): ${part.contract.responsibility}`,
 		...body,
