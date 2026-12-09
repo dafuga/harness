@@ -90,7 +90,7 @@ function depsType(part: FactoryPlannedPart, ai: boolean): string {
 const SHARED_MODEL_LINE =
 	'deps.model is the shared structuredDesignCall (host model queue, budget cap, mock mode): the only way to reach a model.';
 const MODEL_SCRIPT_LINE =
-	'For a failure row about the model (bad reply shape, budget cap, mock refusing a paid call), add sample key $model: { reply: <what deps.model returns> } or { error: "<ERROR_CODE>" } (deps.model throws an Error with that code). $model never reaches input.';
+	'Every failure row about the model (bad reply shape, non-object reply, budget cap, mock refusing a paid call) MUST add sample key $model: { reply: <what deps.model returns> } or { error: "<ERROR_CODE>" } (deps.model throws an Error with that code). Without $model the scripted model always replies well, so the row cannot be refused and fails. $model never reaches input.';
 const NO_PROVIDER_LINE =
 	'Never call a model provider yourself: no fetch to provider APIs, no SDK, no API key environment variables.';
 const NO_HOST_LINE =
