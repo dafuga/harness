@@ -202,3 +202,11 @@ it('notes the already-open tracker item for a repeat failure instead of stopping
 	]);
 	expect(opener.opened).toEqual([issue]);
 });
+
+it('reads the new tracker item id from its tag, not a six-letter word in the title', async () => {
+	const opener = createTrackerIssueOpener(async () => ({
+		stdout: 'added: [k3j9x2] Factory DesignFactory part fix-factory failed twice: Row x\n'
+	}));
+	const issue = await opener.open('Factory DesignFactory part fix-factory failed twice', 'Row x');
+	expect(issue.id).toBe('k3j9x2');
+});
