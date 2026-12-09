@@ -2,7 +2,7 @@
 	"name": "factory-run-action-shapes",
 	"goal": "A mock factory run refuses outside-action requests and replies the live adapters would not take or give",
 	"createdAt": "2026-12-09T12:32:25.213Z",
-	"updatedAt": "2026-12-09T12:52:34.302Z",
+	"updatedAt": "2026-12-09T13:00:17.242Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T13:00:17.242Z",
+			"evidence": "siblings-cf3d60f1-b0a2-4a33-ad5c-a7d0bab2d088.json"
 		},
 		{
 			"id": "verify",

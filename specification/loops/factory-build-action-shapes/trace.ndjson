@@ -4,3 +4,4 @@
 {"event":"step.completed","timestamp":"2026-12-09T12:49:22.560Z","loop":"factory-build-action-shapes","step":"red","evidence":"red recorded at 0a44bef1ec: judge passed fs:write-sheet sent with data instead of content"}
 {"event":"step.completed","timestamp":"2026-12-09T12:49:59.925Z","loop":"factory-build-action-shapes","step":"implement","evidence":"factoryActionShapes.ts mirrors factoryRunAdapters request/reply shapes; unscriptedActionReason refuses mismatches; prompt lists each permitted action's shape"}
 {"event":"step.completed","timestamp":"2026-12-09T12:50:38.222Z","loop":"factory-build-action-shapes","step":"green","evidence":"green recorded at 5ad957256e: test/factory-build-actions.test.ts 3/3"}
+{"event":"step.completed","timestamp":"2026-12-09T12:58:05.049Z","loop":"factory-build-action-shapes","step":"siblings","evidence":"siblings-1b32b438-fdb2-4646-aa4b-f67fcdedbf2a.json"}
