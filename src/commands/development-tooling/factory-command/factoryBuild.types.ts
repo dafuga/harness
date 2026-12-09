@@ -135,6 +135,8 @@ export interface FactoryBuildOptions {
 	root?: string;
 	budgetUsd?: number;
 	outDir?: string;
+	/** Build only the first n parts in wave order (a small live run); opens no PR. */
+	parts?: number;
 	mock?: boolean;
 	env?: Record<string, string | undefined>;
 	modelCaller?: FactoryBuildModelCaller;
@@ -144,6 +146,7 @@ export interface FactoryBuildOptions {
 
 export interface FactoryBuildCliOptions {
 	budgetUsd?: string;
+	parts?: string;
 	out?: string;
 	mock?: boolean;
 	json?: boolean;
@@ -154,7 +157,8 @@ export interface FactoryBuildReceipt {
 	name: string;
 	model: FactoryBuildModelId;
 	effort: FactoryBuildEffortLevel;
-	status: 'complete' | 'failed';
+	/** partial: every part built so far passed, but --parts stopped before the last. */
+	status: 'complete' | 'partial' | 'failed';
 	costUsd: number;
 	paidCalls: number;
 	modelCalls: FactoryBuildModelCall[];
