@@ -40,6 +40,8 @@ it('gives each step a kind-specific goal, outputs, and errors without hard-coded
 	const shaped = buildFactoryTaskPrompt(reader);
 	expect(shaped).toContain('factory.json has this shape');
 	expect(shaped).toMatch(/"states":\{"initial":"[^"]+","terminal":\[[^\]]+\],"nodes":\[\{"id"/);
+	expect(shaped).toMatch(/"kind":"ai","ai":\{"model":"[^"]+","effort":/);
+	expect(shaped).toContain('never copy its names or steps');
 });
 
 it('builds the approved plan in dependency order with --mock and 0 paid calls', async () => {
