@@ -29,6 +29,7 @@ const STEP_CODE: Record<string, string> = {
 	check: `export async function executeCheck(input: Record<string, unknown>) {
 	const schema = input['factory-spec-schema'] as any;
 	if (!schema?.properties?.steps) throw Object.assign(new Error('E_NO_SCHEMA'), { code: 'E_NO_SCHEMA' });
+	if (input.budget !== 1) throw Object.assign(new Error('E_NO_BUDGET'), { code: 'E_NO_BUDGET' });
 	return { checked: schema.$schema };
 }`,
 	sneak: `export async function executeSneak(input: Record<string, unknown>, deps: any) {
