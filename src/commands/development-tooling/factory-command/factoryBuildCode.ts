@@ -36,14 +36,21 @@ export function directProviderCall(code: string): string | undefined {
 	return hit ? `direct-provider-call: ${hit}; use deps.model (structuredDesignCall)` : undefined;
 }
 
-function codePartModule(part: FactoryPlannedPart): string[] {
+/** Refuse a missing input with the part's first declared error. */
+function inputCheck(part: FactoryPlannedPart): string[] {
 	const code = JSON.stringify(part.contract.errors[0] ?? 'BAD_INPUT');
+	return [
+		`\tfor (const name of ${JSON.stringify(part.contract.inputs)}) {`,
+		`\t\tif (input[name] === undefined) throw Object.assign(new Error(\`missing input \${name}\`), { code: ${code} });`,
+		'\t}'
+	];
+}
+
+function codePartModule(part: FactoryPlannedPart): string[] {
 	const outputs = part.contract.outputs.map((field) => `\t\t${JSON.stringify(field)}: '${field}',`);
 	return [
 		`export async function ${factoryStepExportName(part)}(input: Record<string, unknown>): Promise<Record<string, unknown>> {`,
-		`\tfor (const name of ${JSON.stringify(part.contract.inputs)}) {`,
-		`\t\tif (input[name] === undefined) throw Object.assign(new Error(\`missing input \${name}\`), { code: ${code} });`,
-		'\t}',
+		...inputCheck(part),
 		'\treturn {',
 		...outputs,
 		'\t};',
@@ -57,6 +64,7 @@ function aiPartModule(part: FactoryPlannedPart): string[] {
 	);
 	return [
 		`export async function ${factoryStepExportName(part)}(input: Record<string, unknown>, ${AI_DEPS}): Promise<Record<string, unknown>> {`,
+		...inputCheck(part),
 		'\tconst facts: Record<string, unknown> = {};',
 		`\tfor (const tool of ${JSON.stringify(aiPartTools(part))}) facts[tool] = await deps.tools[tool]({ ...input });`,
 		`\tconst reply = await deps.model({ prompt: ${JSON.stringify(part.contract.responsibility)}, facts });`,
