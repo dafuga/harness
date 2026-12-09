@@ -60,7 +60,10 @@ function skipped(stepId: string, error?: string): FactoryRunStepReceipt {
 	return { stepId, status: 'skipped', attempts: 0, costUsd: 0, outputs: [], error };
 }
 
-/** Mock swaps every paid or host path for a guard that throws; live uses the given or default ones. */
+/**
+ * Mock swaps every paid or host path for a guard that throws; live uses the given or default ones.
+ * Steps always get `budget`: --budget-usd, else the factory's budget.maxRunUsd.
+ */
 function runContext(cfg: FactoryRunConfig, options: FactoryRunOptions): FactoryRunContext {
 	const tally: FactoryRunTally = { costUsd: 0, paidCalls: 0, modelCalls: 0, actions: [] };
 	const live = options.modelCaller ?? liveModelCaller(cfg.root);
@@ -71,7 +74,8 @@ function runContext(cfg: FactoryRunConfig, options: FactoryRunOptions): FactoryR
 		tally
 	};
 	const host = options.outsideAdapter ?? hostOutsideAdapter(cfg.root, cfg.outDir);
-	const budget = options.budgetUsd === undefined ? {} : { budget: options.budgetUsd };
+	const usd = options.budgetUsd ?? cfg.spec.budget?.maxRunUsd;
+	const budget = usd === undefined ? {} : { budget: usd };
 	return {
 		tally,
 		paid,
