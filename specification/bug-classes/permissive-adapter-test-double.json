@@ -1,0 +1,118 @@
+{
+	"schemaVersion": 1,
+	"revision": "61293e93e8b640eeed38a238fe9404125e2cdac7",
+	"bugClass": {
+		"id": "permissive-adapter-test-double",
+		"title": "Test double accepts shapes the live adapter rejects",
+		"cause": "A test double accepts or returns requests and replies without enforcing the live adapter’s input and output contracts. Code can pass against the double while sending a malformed request to the real adapter, such as using `data` where the adapter requires `content`.",
+		"criteria": "Classify a site when its test double accepts request or reply shapes that the corresponding live adapter rejects, allowing malformed adapter interactions to pass tests. This applies independently to permissive request validation or permissive reply validation.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "fs:write",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "content:",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "data:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "mockImplementation",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "mockResolvedValue",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "vi.fn",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "jest.fn",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "as any",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "Record<string, unknown>",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "mockImplementation",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "mockResolvedValue",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "safeParse",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "parse",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "writeFile",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "write",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"adapter",
+			"mock",
+			"request",
+			"reply",
+			"schema",
+			"content",
+			"data"
+		],
+		"pathHints": [
+			{
+				"contains": "src/adapters/",
+				"weight": 5
+			},
+			{
+				"contains": "test/support/",
+				"weight": 4
+			},
+			{
+				"contains": "test/",
+				"weight": 3
+			},
+			{
+				"contains": "specification/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			}
+		]
+	}
+}

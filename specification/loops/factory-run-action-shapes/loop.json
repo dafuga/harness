@@ -2,7 +2,7 @@
 	"name": "factory-run-action-shapes",
 	"goal": "A mock factory run refuses outside-action requests and replies the live adapters would not take or give",
 	"createdAt": "2026-12-09T12:32:25.213Z",
-	"updatedAt": "2026-12-09T12:33:37.609Z",
+	"updatedAt": "2026-12-09T12:52:34.302Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T12:51:16.960Z",
+			"evidence": "red recorded at 3d527c49eb: mock run passed scribble's misshapen fs:write-sheet"
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T12:51:54.863Z",
+			"evidence": "factoryRunDeps mock refuses E_BAD_ACTION_REQUEST/E_BAD_ACTION_REPLY via factoryActionShapes"
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T12:52:34.302Z",
+			"evidence": "green recorded at 5bd539eab3: test/factory-run.test.ts 7/7"
 		},
 		{
 			"id": "siblings",
