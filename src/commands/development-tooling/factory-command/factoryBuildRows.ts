@@ -12,8 +12,9 @@ import type {
 	FactoryRowSamples,
 	FactoryStepJudgement
 } from './factoryBuild.types';
+import type { FactoryReplayInput } from './factoryBuildDeps.types';
 import { compileStepCode, directProviderCall, hostAccess } from './factoryBuildCode';
-import { scriptedFactoryDeps } from './factoryBuildDeps';
+import { replayDeps, scriptedFactoryDeps } from './factoryBuildDeps';
 import {
 	factoryStepExportName,
 	isAiPart,
@@ -148,29 +149,21 @@ async function judgeAiRow(
 	fn: StepFn,
 	options: { wording: string; samples?: FactoryRowSamples }
 ) {
-	const input = rowInput(row, part.contract.inputs, options.samples);
-	return withSample(await replayAiRow(part, row, fn, { input, wording: options.wording }), input);
+	const { input, script, actions } = splitScripts(
+		rowInput(row, part.contract.inputs, options.samples)
+	);
+	const scripts = { model: script, actions, wording: options.wording };
+	return withSample(await replayAiRow(part, row, fn, { input, ...scripts }), input);
 }
 
 async function replayAiRow(
 	part: FactoryPlannedPart,
 	row: FactoryJudgeRow,
 	fn: StepFn,
-	{ input, wording }: { input: Record<string, unknown>; wording: string }
+	replay: FactoryReplayInput
 ) {
-	const scenario =
-		row.scenario === 'refused-action' || row.scenario === 'model-failure'
-			? row.scenario
-			: 'success';
-	const fields = row.expectedOutputFields?.length
-		? row.expectedOutputFields
-		: part.contract.outputs;
-	const { deps, record } = scriptedFactoryDeps({
-		fields,
-		wording,
-		failModel: scenario === 'model-failure',
-		families: outsideActionFamilies(part)
-	});
+	const { input, wording } = replay;
+	const { scenario, deps, record } = replayDeps(part, row, replay);
 	const { toolsCalled, toolInputs } = record;
 	const outcome = await settle(() => fn(input, deps));
 	if (record.modelCalls === 0)

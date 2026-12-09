@@ -1,6 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryModelScript, FactoryScriptedDeps } from './factoryBuild.types';
-import type { FactoryScriptedDepsOptions } from './factoryBuildDeps.types';
+import type { FactoryReplayInput, FactoryScriptedDepsOptions } from './factoryBuildDeps.types';
+import { outsideActionFamilies } from './factoryBuildJudge';
+import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
 function scripted(script: FactoryModelScript | undefined, fallback: () => unknown) {
 	if (script?.error) throw Object.assign(new Error(script.error), { code: script.error });
@@ -53,4 +55,29 @@ export function scriptedFactoryDeps(options: FactoryScriptedDepsOptions) {
 	};
 	const actions = outsideActions(options.families ?? [], record, options.actions);
 	return { deps: { ...actions, tools, model }, record };
+}
+
+/** An AI-replay row's scenario and deps: the sample's $model reply stands in unless the row is about a model failure. */
+export function replayDeps(
+	part: FactoryPlannedPart,
+	row: FactoryJudgeRow,
+	replay: FactoryReplayInput
+) {
+	const scenario =
+		row.scenario === 'refused-action' || row.scenario === 'model-failure'
+			? row.scenario
+			: ('success' as const);
+	const fields = row.expectedOutputFields?.length
+		? row.expectedOutputFields
+		: part.contract.outputs;
+	const failModel = scenario === 'model-failure';
+	const scripted = scriptedFactoryDeps({
+		fields,
+		wording: replay.wording,
+		failModel,
+		families: outsideActionFamilies(part),
+		model: failModel ? undefined : replay.model,
+		actions: replay.actions
+	});
+	return { scenario, ...scripted };
 }
