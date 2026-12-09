@@ -2,7 +2,7 @@
 	"name": "factory-run-default-budget",
 	"goal": "factory run always supplies the budget step input: --budget-usd, else the factory budget.maxRunUsd",
 	"createdAt": "2026-12-09T13:57:25.989Z",
-	"updatedAt": "2026-12-09T14:02:53.999Z",
+	"updatedAt": "2026-12-09T14:05:53.780Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T14:05:53.780Z",
+			"evidence": "siblings-071257bf-c028-4518-806b-ff85f98b83f2.json"
 		},
 		{
 			"id": "verify",
