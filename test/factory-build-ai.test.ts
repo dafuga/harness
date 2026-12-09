@@ -133,12 +133,15 @@ it('lets a failure row script the model reply or error through the $model sample
 	let reply;
 	try { reply = await deps.model({ prompt: 'p', facts: input }); }
 	catch (error) { throw Object.assign(new Error(error.message), { code: error.code ?? error.message }); }
-	if (!reply || typeof reply.${part.contract.outputs[0]} !== 'string') throw Object.assign(new Error('bad'), { code: 'BAD_SHAPE' });
+	if (!reply || typeof reply.${part.contract.outputs[0]} !== 'object') throw Object.assign(new Error('bad'), { code: 'BAD_SHAPE' });
 	return reply;
 }`;
 	const base = Object.fromEntries(part.contract.inputs.map((name) => [name, `${name}-v`]));
+	const good = Object.fromEntries(part.contract.outputs.map((field) => [field, { ok: true }]));
+	const replays = part.judgeRows.filter((row) => row.lane === 'ai-replay');
 	const judged = await judgeFactoryStep(scripted, code, {
 		samples: {
+			...Object.fromEntries(replays.map((row) => [row.id, { ...base, $model: { reply: good } }])),
 			'decide-unlock:bad-shape': { ...base, $model: { reply: { wrong: 1 } } },
 			'decide-unlock:budget-cap': { ...base, $model: { error: 'BUDGET_CAP' } }
 		}
@@ -147,6 +150,7 @@ it('lets a failure row script the model reply or error through the $model sample
 		['decide-unlock:bad-shape', true, 'Refused the row inputs with BAD_SHAPE.'],
 		['decide-unlock:budget-cap', true, 'Refused the row inputs with BUDGET_CAP.']
 	]);
+	expect(judged.verdicts.filter((v) => !v.passed && !v.rowId.includes('fail'))).toEqual([]);
 	expect(buildFactoryTaskPrompt(scripted)).toContain('$model');
 });
 
