@@ -39,7 +39,7 @@ export function createShellPrRunner(): FactoryPrRunner {
 	};
 }
 
-/** Records calls and answers `gh pr create` with `url`; `fail` makes that command throw. */
+/** Records calls and answers `gh pr create` with `url` (no open PR); `fail` makes that command throw. */
 export function createFakePrRunner(
 	url: string,
 	options: { fail?: 'git' | 'gh' } = {}
@@ -51,16 +51,17 @@ export function createFakePrRunner(
 		async run(_root, call) {
 			calls.push(call);
 			if (options.fail === call.command) throw new Error(`fake ${call.command} failure`);
-			return call.command === 'gh' ? url : '';
+			return call.command === 'gh' && call.args[1] === 'create' ? url : '';
 		}
 	};
 }
 
 /**
  * Commit only `files` onto `branch` (from HEAD) through a private index, so the checkout,
- * its index and any other changes stay untouched.
+ * its index and any other changes stay untouched. A rebuild also parents the pushed
+ * branch tip, so the push fast-forwards the open PR without force.
  */
-function commitFilesToBranch(input: FactoryPrInput): string {
+function commitFilesToBranch(input: FactoryPrInput, pushedTip?: string): string {
 	const { root } = input;
 	const indexPath = resolve(
 		root,
@@ -71,7 +72,8 @@ function commitFilesToBranch(input: FactoryPrInput): string {
 		git(root, ['read-tree', 'HEAD'], env);
 		git(root, ['update-index', '--add', '--', ...input.files], env);
 		const tree = git(root, ['write-tree'], env);
-		const commit = git(root, ['commit-tree', tree, '-p', 'HEAD', '-m', input.title], env);
+		const parents = ['-p', 'HEAD', ...(pushedTip ? ['-p', pushedTip] : [])];
+		const commit = git(root, ['commit-tree', tree, ...parents, '-m', input.title], env);
 		git(root, ['update-ref', `refs/heads/${input.branch}`, commit]);
 		return commit;
 	} finally {
@@ -88,22 +90,48 @@ async function runStep(input: FactoryPrInput, call: FactoryPrCall, error: string
 	}
 }
 
+/** The remote branch tip from an earlier build, fetched so it can parent the rebuild. */
+async function fetchPushedTip(input: FactoryPrInput, remote: string) {
+	const ref = `refs/heads/${input.branch}`;
+	const listed = await runStep(input, gitCall(['ls-remote', '--heads', remote, ref]), 'push-failed');
+	const tip = listed.split(/\s/)[0];
+	if (!tip) return undefined;
+	await runStep(input, gitCall(['fetch', '--quiet', remote, ref]), 'push-failed');
+	return tip;
+}
+
+function gitCall(args: string[]): FactoryPrCall {
+	return { command: 'git', args };
+}
+
+/** Edit the branch's open PR, or create one when none is open. */
+async function createOrEditPr(input: FactoryPrInput) {
+	const { branch, title, body } = input;
+	const list = ['pr', 'list', '--head', branch, '--state', 'open', '--json', 'url'];
+	const query = { command: 'gh' as const, args: [...list, '--jq', '.[0].url // ""'] };
+	const open = await runStep(input, query, 'PR-failed');
+	if (open) {
+		const edit = ['pr', 'edit', open, '--title', title, '--body', body];
+		await runStep(input, { command: 'gh', args: edit }, 'PR-failed');
+		return open;
+	}
+	const args = ['pr', 'create', '--head', branch, '--base', input.base ?? 'main'];
+	const create = { command: 'gh' as const, args: [...args, '--title', title, '--body', body] };
+	return runStep(input, create, 'PR-failed');
+}
+
 /**
- * Open a pull request holding only `files` on `branch`: commit, push, then `gh pr create`.
+ * Open a pull request holding only `files` on `branch`: commit, push, then create the PR,
+ * or edit the one already open for a rebuild.
  * With `mock` it returns the PR it would open and runs nothing. Refuses push-failed, PR-failed.
  */
 export async function openFactoryPr(input: FactoryPrInput): Promise<FactoryPrResult> {
 	const { branch, title, body, files } = input;
 	const planned: FactoryPrResult = { opened: false, branch, title, body, files: [...files] };
 	if (input.mock) return planned;
-	const commit = commitFilesToBranch(input);
 	const remote = input.remote ?? 'origin';
-	await runStep(input, { command: 'git', args: ['push', remote, branch] }, 'push-failed');
-	const args = ['pr', 'create', '--head', branch, '--base', input.base ?? 'main'];
-	const url = await runStep(
-		input,
-		{ command: 'gh', args: [...args, '--title', title, '--body', body] },
-		'PR-failed'
-	);
+	const commit = commitFilesToBranch(input, await fetchPushedTip(input, remote));
+	await runStep(input, gitCall(['push', remote, branch]), 'push-failed');
+	const url = await createOrEditPr(input);
 	return { ...planned, opened: true, commit, url };
 }
