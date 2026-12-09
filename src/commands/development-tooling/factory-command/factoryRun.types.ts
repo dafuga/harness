@@ -1,3 +1,4 @@
+// @harness-uid u_qoyaywfkzk
 import type { z } from 'zod';
 import type { FactoryModelScript } from './factoryBuild.types';
 
