@@ -33,6 +33,7 @@ export function costUsdForInputTokens(inputTokens: number): number {
 
 function estimatePartTokens(part: DecisionInputPart): number {
 	if (typeof part === 'string') return Math.ceil(part.length / CHARS_PER_TOKEN);
+	if ('type' in part && part.type === 'text') return Math.ceil(part.text.length / CHARS_PER_TOKEN);
 	return TOKENS_PER_IMAGE;
 }
 

@@ -93,8 +93,8 @@ export const EYE_CHECK_REPLAY_CASES: readonly EyeCheckCase[] = [
 
 function buildEyeInput(item: EyeCheckCase): DecisionInputPart[] {
 	return [
-		`Kind: ${item.kind}\nCase: ${item.id}\n${item.promptContext}`,
-		{ inlineData: { mimeType: 'image/png', data: item.imageBase64 } }
+		{ type: 'text', text: `Kind: ${item.kind}\nCase: ${item.id}\n${item.promptContext}` },
+		{ type: 'image', data: item.imageBase64, mime_type: 'image/png' }
 	];
 }
 
@@ -113,7 +113,7 @@ async function evaluateEyeCase(
 			fidelity: {
 				type: 'score',
 				instructions: 'Rate visual fidelity against the approved design.',
-				criteria: { '1': 'Broken or misaligned', '2': 'Minor drift', '3': 'Matches design' }
+				criteria: ['Broken or misaligned', 'Minor drift', 'Matches design']
 			}
 		}
 	});

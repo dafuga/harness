@@ -22,7 +22,7 @@ export interface DecisionChoiceQuestion {
 export interface DecisionScoreQuestion {
 	type: 'score';
 	instructions: string;
-	criteria: Record<string, string>;
+	criteria: readonly string[] | Record<string, string>;
 }
 
 export type DecisionQuestion =
@@ -32,6 +32,8 @@ export type DecisionQuestion =
 
 export type DecisionInputPart =
 	| string
+	| { type: 'text'; text: string }
+	| { type: 'image'; data: string; mime_type: string }
 	| { inlineData: { mimeType: string; data: string } };
 
 export interface DecisionAnswer {
