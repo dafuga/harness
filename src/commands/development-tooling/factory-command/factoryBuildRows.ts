@@ -33,8 +33,8 @@ function withSample(result: FactoryJudgeRowVerdict, sample: Record<string, unkno
 	return { ...result, sample };
 }
 
-/** Compile the written code and import its `execute<Name>` export from a private temp folder. */
-async function loadStep(part: FactoryPlannedPart, code: string): Promise<StepFn | string> {
+/** Compile the written code and import its `execute<Name>` export from a private temp folder; a string is the refusal. */
+export async function loadStepExport(code: string, exportName: string): Promise<StepFn | string> {
 	const compiled = compileStepCode(code);
 	if (!compiled.ok) return `does-not-compile: ${compiled.error}`;
 	const dir = mkdtempSync(join(tmpdir(), 'factory-judge-'));
@@ -45,10 +45,8 @@ async function loadStep(part: FactoryPlannedPart, code: string): Promise<StepFn 
 			string,
 			unknown
 		>;
-		const fn = mod[factoryStepExportName(part)];
-		return typeof fn === 'function'
-			? (fn as StepFn)
-			: `missing export ${factoryStepExportName(part)}`;
+		const fn = mod[exportName];
+		return typeof fn === 'function' ? (fn as StepFn) : `missing export ${exportName}`;
 	} catch (error) {
 		return `does-not-load: ${error instanceof Error ? error.message : String(error)}`;
 	} finally {
@@ -196,7 +194,10 @@ export async function judgeFactoryStep(
 ): Promise<FactoryStepJudgement> {
 	const memBefore = process.memoryUsage().heapUsed;
 	const start = performance.now();
-	const fn = directProviderCall(code) ?? hostAccess(code) ?? (await loadStep(part, code));
+	const fn =
+		directProviderCall(code) ??
+		hostAccess(code) ??
+		(await loadStepExport(code, factoryStepExportName(part)));
 	const verdicts: FactoryJudgeRowVerdict[] = [];
 	for (const row of part.judgeRows) {
 		if (typeof fn === 'string') verdicts.push(verdict(row, false, fn));
