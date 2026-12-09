@@ -150,10 +150,8 @@ it('lets a failure row script the model reply or error through the $model sample
 	expect(buildFactoryTaskPrompt(scripted)).toContain('$model');
 });
 
-it('gives parts with outside actions recording deps and refuses code that reaches the host', async () => {
-	const pin = readDoorLockPlan(
-		await approvedPlanRepo(repos.make('factory-build-outside-'))
-	).parts.find((candidate) => candidate.stepId === 'verify-pin')!;
+/** verify-pin with a git:commit outside action and a failure row about the commit failing. */
+function gitCommitPart(pin: FactoryPlannedPart): FactoryPlannedPart {
 	const commitFails = {
 		id: 'verify-pin:commit-fails',
 		lane: 'failure' as const,
@@ -162,12 +160,19 @@ it('gives parts with outside actions recording deps and refuses code that reache
 		checkMode: 'contract' as const,
 		inputs: pin.contract.inputs
 	};
-	const gitPart: FactoryPlannedPart = {
+	return {
 		...pin,
 		contract: { ...pin.contract, errors: [...pin.contract.errors, 'E_COMMIT_FAILED'] },
 		designRowsCovered: [...pin.designRowsCovered, 'permission:git:commit'],
 		judgeRows: [...pin.judgeRows.filter((row) => row.lane !== 'failure'), commitFails]
 	};
+}
+
+it('gives parts with outside actions recording deps and refuses code that reaches the host', async () => {
+	const pin = readDoorLockPlan(
+		await approvedPlanRepo(repos.make('factory-build-outside-'))
+	).parts.find((candidate) => candidate.stepId === 'verify-pin')!;
+	const gitPart = gitCommitPart(pin);
 	const body = `\tconst done = await deps.git('commit', { paths: ['factory.json'] });\n\treturn ${outputs(pin)};`;
 	const host = [
 		`const cp = process.getBuiltinModule('node:child_process');`,
