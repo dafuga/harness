@@ -30,7 +30,7 @@
 			}
 		]
 	},
-	"scenarios": [],
+	"scenarios": ["tracker-relay"],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",
