@@ -1,0 +1,106 @@
+// @harness-uid u_kw7hf3onif
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, isAbsolute, join, normalize, relative, resolve } from 'node:path';
+import type { FactoryOutsideAdapter } from './factoryRun.types';
+import { shootSheetPng } from './factoryPlanTable';
+
+function coded(code: string, message: string): Error {
+	return Object.assign(new Error(`${code}: ${message}`), { code });
+}
+
+function run(cmd: string, args: string[], cwd: string): string {
+	return execFileSync(cmd, args, { cwd, encoding: 'utf8', timeout: 60_000 }).trim();
+}
+
+/** A written path stays inside the run's files folder. */
+function insideFiles(filesDir: string, path: unknown): string {
+	const rel = normalize(String(path ?? ''));
+	if (!rel || isAbsolute(rel) || rel.startsWith('..')) {
+		throw coded('E_PATH_OUTSIDE', `write path ${String(path)} leaves the run folder`);
+	}
+	return join(filesDir, rel);
+}
+
+function bytes(request: Record<string, unknown>): string | Buffer {
+	const { content, encoding } = request;
+	if (typeof content !== 'string') return JSON.stringify(content, null, 2);
+	return encoding === 'base64' || encoding === 'binary' ? Buffer.from(content, 'base64') : content;
+}
+
+function fsAction(
+	root: string,
+	filesDir: string,
+	action: string,
+	request: Record<string, unknown>
+) {
+	if (action.startsWith('read')) {
+		return { content: readFileSync(resolve(root, String(request.path)), 'utf8') };
+	}
+	const path = insideFiles(filesDir, request.path);
+	mkdirSync(dirname(path), { recursive: true });
+	writeFileSync(path, bytes(request));
+	return { ok: true, path };
+}
+
+function gitAction(
+	root: string,
+	filesDir: string,
+	action: string,
+	request: Record<string, unknown>
+) {
+	if (action === 'read') {
+		const staged = run('git', ['diff', '--cached', '--name-only'], root);
+		return { staged: staged ? staged.split('\n') : [] };
+	}
+	if (action !== 'commit') throw coded('E_ACTION_NOT_WIRED', `git:${action} has no live adapter`);
+	const paths = (request.paths as unknown[] | undefined) ?? [];
+	const files = paths.map((p) => relative(root, insideFiles(filesDir, p)));
+	run('git', ['add', '--', ...files], root);
+	run('git', ['commit', '-m', String(request.message ?? 'factory run'), '--', ...files], root);
+	return { commit: run('git', ['rev-parse', 'HEAD'], root) };
+}
+
+function trackerAction(root: string, action: string, request: Record<string, unknown>) {
+	const item = String(request.item ?? request.id ?? request.trackerItem ?? '');
+	if (!item) throw coded('E_NO_TRACKER_ITEM', `tracker:${action} needs an item`);
+	if (action === 'read-item') return { content: run('tracker', ['show', item], root) };
+	if (action !== 'comment') {
+		throw coded('E_ACTION_NOT_WIRED', `tracker:${action} has no live adapter`);
+	}
+	const text = String(request.body ?? request.text ?? JSON.stringify(request));
+	run('tracker', ['note', item, text], root);
+	return { ok: true, item };
+}
+
+async function renderAction(root: string, request: Record<string, unknown>) {
+	const dir = mkdtempSync(join(tmpdir(), 'factory-run-render-'));
+	try {
+		const file = join(dir, 'render.png');
+		await shootSheetPng(root, String(request.html ?? ''), Number(request.width ?? 390), file);
+		return { png: readFileSync(file).toString('base64'), format: 'png' };
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+}
+
+/** What a --mock run hands the host path: any outside call that would reach the host throws. */
+export const mockHostGuard: FactoryOutsideAdapter = async (family, action) => {
+	throw coded('E_HOST_CALL_IN_MOCK', `${family}:${action} tried to reach the host in MOCK`);
+};
+
+/**
+ * Host adapters for a live run: fs reads from the project and writes under `<out>/files`, git
+ * reads the index and commits those files, tracker reads and notes the item, render shoots HTML.
+ */
+export function hostOutsideAdapter(root: string, outDir: string): FactoryOutsideAdapter {
+	const filesDir = join(outDir, 'files');
+	return async (family, action, request) => {
+		if (family === 'fs') return fsAction(root, filesDir, action, request);
+		if (family === 'git') return gitAction(root, filesDir, action, request);
+		if (family === 'tracker') return trackerAction(root, action, request);
+		if (family === 'render') return renderAction(root, request);
+		throw coded('E_ACTION_NOT_WIRED', `${family}:${action} has no live adapter`);
+	};
+}
