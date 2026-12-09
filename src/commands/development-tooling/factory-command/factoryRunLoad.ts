@@ -6,7 +6,7 @@ import { ExpectedCliError } from '../../../core/errors';
 import type { FactoryModelScript } from './factoryBuild.types';
 import type { FactoryLoadedStep } from './factoryRunLoad.types';
 import { directProviderCall, hostAccess } from './factoryBuildCode';
-import { loadStepExport } from './factoryBuildRows';
+import { loadStepExport } from './factoryBuildCode';
 import type { FactoryRunFlow, FactoryRunSpec, FactoryRunStepSpec } from './factoryRun.types';
 
 /** Read the factory plan: `--plan` or designs/factories/<Name>/factory.json. */
