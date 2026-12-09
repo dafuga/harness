@@ -222,5 +222,7 @@ export interface FactoryScriptedDeps {
 	toolsCalled: string[];
 	toolInputs: Record<string, Record<string, unknown>>;
 	modelCalls: number;
+	/** What deps.model returned, in call order, so the build can keep the reply in samples.json. */
+	modelReplies: unknown[];
 	actionsCalled: { action: string; request: Record<string, unknown> }[];
 }

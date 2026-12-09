@@ -34,6 +34,7 @@ export function scriptedFactoryDeps(options: FactoryScriptedDepsOptions) {
 		toolsCalled: [],
 		toolInputs: {},
 		modelCalls: 0,
+		modelReplies: [],
 		actionsCalled: []
 	};
 	const tools = new Proxy<Record<string, unknown>>(
@@ -48,10 +49,12 @@ export function scriptedFactoryDeps(options: FactoryScriptedDepsOptions) {
 	);
 	const model = async () => {
 		record.modelCalls += 1;
-		return scripted(script, () => {
+		const reply = scripted(script, () => {
 			if (failModel) throw new Error('scripted model failure');
 			return Object.fromEntries(fields.map((field) => [field, wording]));
 		});
+		record.modelReplies.push(reply);
+		return reply;
 	};
 	const actions = outsideActions(options.families ?? [], record, options.actions);
 	return { deps: { ...actions, tools, model }, record };
