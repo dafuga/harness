@@ -5,6 +5,7 @@ import type {
 	FactoryFailureSort,
 	FactoryJudgeRowVerdict
 } from './factoryBuild.types';
+import { actionShapeLines } from './factoryActionShapes';
 import { sharedDocShapeLines } from './factoryBuildDocShapes';
 import type { FactoryJudgeLane, FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
@@ -73,7 +74,9 @@ function outsideLines(part: FactoryPlannedPart): string[] {
 	return [
 		`Outside actions (${actions.join(', ')}) go only through deps: deps.<family>(action, request), e.g. deps.git('commit', { paths, message }). Families: ${families.join(', ')}. Each returns a result object or throws an Error with a code.`,
 		'For a failure row about an outside action, add sample key $actions: { "<family>:<action>": { reply: <result> } or { error: "<ERROR_CODE>" } }. $actions never reaches input.',
-		'Every success row whose code calls an outside action must script its realistic reply in $actions, shaped as your code reads it, e.g. { "git:commit": { reply: { commit: "3f2a9c1e7b" } } }. An unscripted call fails the row.'
+		'Every success row whose code calls an outside action must script its realistic reply in $actions, shaped as your code reads it, e.g. { "git:commit": { reply: { commit: "3f2a9c1e7b" } } }. An unscripted call fails the row.',
+		'Live adapters (send exactly these request fields; script replies with only these keys; a mismatch fails the row):',
+		...actionShapeLines(actions)
 	];
 }
 

@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryModelScript, FactoryScriptedDeps } from './factoryBuild.types';
 import type { FactoryReplayInput, FactoryScriptedDepsOptions } from './factoryBuildDeps.types';
+import { actionShapeReason } from './factoryActionShapes';
 import { outsideActionFamilies } from './factoryBuildJudge';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
@@ -27,13 +28,13 @@ function outsideActions(
 	return Object.fromEntries(entries);
 }
 
-/** The refusal for a finishing row whose code got an outside action's generic fallback instead of a scripted reply. */
+/** The refusal for a finishing row whose outside action got no scripted reply, or whose request or reply the live adapter would not take or give. */
 export function unscriptedActionReason(
 	record: FactoryScriptedDeps,
 	scripts: Record<string, FactoryModelScript> = {}
 ): string | undefined {
 	const missing = record.actionsCalled.find(({ action }) => !(action in scripts));
-	if (!missing) return undefined;
+	if (!missing) return actionShapeReason(record.actionsCalled, scripts);
 	return `Called ${missing.action} with no scripted $actions reply in the row sample; script a realistic one.`;
 }
 
