@@ -27,6 +27,16 @@ function outsideActions(
 	return Object.fromEntries(entries);
 }
 
+/** The refusal for a finishing row whose code got an outside action's generic fallback instead of a scripted reply. */
+export function unscriptedActionReason(
+	record: FactoryScriptedDeps,
+	scripts: Record<string, FactoryModelScript> = {}
+): string | undefined {
+	const missing = record.actionsCalled.find(({ action }) => !(action in scripts));
+	if (!missing) return undefined;
+	return `Called ${missing.action} with no scripted $actions reply in the row sample; script a realistic one.`;
+}
+
 /** Recording tools, outside actions and a scripted fake model standing in for structuredDesignCall during judging. */
 export function scriptedFactoryDeps(options: FactoryScriptedDepsOptions) {
 	const { fields, wording = 'Scripted reply.', failModel = false, model: script } = options;
