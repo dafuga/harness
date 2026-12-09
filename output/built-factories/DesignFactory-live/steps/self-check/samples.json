@@ -1,0 +1,138 @@
+{
+	"self-check:call": {
+		"factory.json": {
+			"name": "demo-factory",
+			"initialState": "start",
+			"states": [
+				{
+					"id": "start",
+					"next": [
+						"build"
+					]
+				},
+				{
+					"id": "build",
+					"next": [
+						"done"
+					]
+				},
+				{
+					"id": "done"
+				}
+			],
+			"actions": [
+				{
+					"id": "send-email",
+					"outside": true
+				}
+			],
+			"permissions": [
+				{
+					"action": "send-email",
+					"allow": "operator"
+				}
+			],
+			"failures": [
+				{
+					"action": "send-email",
+					"policy": "stop"
+				}
+			]
+		},
+		"factory-spec-schema": {
+			"type": "object",
+			"required": [
+				"name",
+				"states"
+			],
+			"properties": {
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"states": {
+					"type": "array",
+					"minItems": 1
+				}
+			}
+		}
+	},
+	"self-check:problems-listed": {
+		"factory.json": {
+			"name": "broken-factory",
+			"initialState": "start",
+			"states": [
+				{
+					"id": "start",
+					"next": [
+						"build"
+					]
+				},
+				{
+					"id": "build"
+				},
+				{
+					"id": "orphan"
+				}
+			],
+			"actions": [
+				{
+					"id": "call-api",
+					"outside": true
+				}
+			],
+			"permissions": [],
+			"failures": []
+		},
+		"factory-spec-schema": {
+			"type": "object",
+			"required": [
+				"name",
+				"states",
+				"version"
+			],
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"states": {
+					"type": "array",
+					"minItems": 1
+				},
+				"version": {
+					"type": "string"
+				}
+			}
+		}
+	},
+	"self-check:failure-factory-json": {
+		"factory.json": "{ this is not valid json",
+		"factory-spec-schema": {
+			"type": "object",
+			"required": [
+				"name",
+				"states"
+			],
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"states": {
+					"type": "array"
+				}
+			}
+		}
+	},
+	"self-check:failure-schema": {
+		"factory.json": {
+			"name": "demo-factory",
+			"initialState": "start",
+			"states": [
+				{
+					"id": "start"
+				}
+			]
+		},
+		"factory-spec-schema": "not a schema {"
+	}
+}

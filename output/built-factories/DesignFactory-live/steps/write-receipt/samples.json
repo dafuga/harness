@@ -1,0 +1,38 @@
+{
+	"write-receipt:call": {
+		"step-receipts": [
+			{
+				"step": "plan",
+				"cost_usd": 0.0123,
+				"model_calls": 2,
+				"fix_rounds": 0
+			},
+			{
+				"step": "build",
+				"cost_usd": 0.0456,
+				"model_calls": 5,
+				"fix_rounds": 2
+			},
+			{
+				"step": "review",
+				"cost_usd": 0.0078,
+				"model_calls": 1,
+				"fix_rounds": 1
+			}
+		]
+	},
+	"write-receipt:failure": {
+		"step-receipts": "{not valid json: truncated receipt"
+	},
+	"write-receipt:stop-exit": {
+		"step-receipts": [
+			{
+				"step": "plan",
+				"cost_usd": 0.0123,
+				"model_calls": 2,
+				"fix_rounds": 0
+			},
+			"<<corrupt partial receipt>>"
+		]
+	}
+}

@@ -1,0 +1,36 @@
+{
+	"draw-sheet:call": {
+		"factory.json": {
+			"title": "Design factory: brief to shipped UI",
+			"steps": [
+				{
+					"id": "brief",
+					"name": "Read brief",
+					"kind": "llm",
+					"model": "claude-sonnet-5-5"
+				},
+				{
+					"id": "layout",
+					"name": "Draft layout",
+					"kind": "llm",
+					"model": "claude-opus-4"
+				},
+				{
+					"id": "render",
+					"name": "Render sheet",
+					"kind": "adapter",
+					"model": "none"
+				},
+				{
+					"id": "review",
+					"name": "Review",
+					"kind": "human",
+					"model": "n/a"
+				}
+			]
+		}
+	},
+	"draw-sheet:failure": {
+		"factory.json": "{not valid json"
+	}
+}

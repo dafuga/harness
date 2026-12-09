@@ -1,0 +1,68 @@
+{
+	"read-brief:call": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput is PDF invoices dropped in a folder.\nExtract vendor, date, total and currency.\nFlag any invoice with a missing total.\nWrite results as one CSV per day.\nKeep the run under the budget.",
+		"trackerItem": {
+			"id": "TRK-101",
+			"title": "Invoice factory"
+		},
+		"budget": 25,
+		"mock": false
+	},
+	"read-brief:tools-inputs-shape": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput is PDF invoices dropped in a folder.\nExtract vendor, date, total and currency.\nFlag any invoice with a missing total.\nWrite results as one CSV per day.\nKeep the run under the budget.",
+		"trackerItem": {
+			"id": "TRK-101",
+			"title": "Invoice factory"
+		},
+		"budget": 25,
+		"mock": false
+	},
+	"read-brief:refused-no-tracker-item": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput is PDF invoices dropped in a folder.\nExtract vendor, date, total and currency.\nFlag any invoice with a missing total.\nWrite results as one CSV per day.\nKeep the run under the budget.",
+		"budget": 25,
+		"mock": false
+	},
+	"read-brief:mock-refuses-paid-calls": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput is PDF invoices dropped in a folder.\nExtract vendor, date, total and currency.\nFlag any invoice with a missing total.\nWrite results as one CSV per day.\nKeep the run under the budget.",
+		"trackerItem": {
+			"id": "TRK-101",
+			"title": "Invoice factory"
+		},
+		"budget": 25,
+		"mock": true
+	},
+	"read-brief:failure": {
+		"name": "invoice-factory",
+		"goal": "Build a factory.\nIt is too short.",
+		"trackerItem": {
+			"id": "TRK-101",
+			"title": "Invoice factory"
+		},
+		"budget": 25,
+		"mock": false
+	},
+	"read-brief:invalid-name": {
+		"name": "Bad Name!",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput is PDF invoices dropped in a folder.\nExtract vendor, date, total and currency.\nFlag any invoice with a missing total.\nWrite results as one CSV per day.\nKeep the run under the budget.",
+		"trackerItem": {
+			"id": "TRK-101",
+			"title": "Invoice factory"
+		},
+		"budget": 25,
+		"mock": false
+	},
+	"read-brief:budget-cap": {
+		"name": "invoice-factory",
+		"goal": "Build a factory that turns invoices into ledger entries.\nInput is PDF invoices dropped in a folder.\nExtract vendor, date, total and currency.\nFlag any invoice with a missing total.\nWrite results as one CSV per day.\nKeep the run under the budget.",
+		"trackerItem": {
+			"id": "TRK-101",
+			"title": "Invoice factory"
+		},
+		"budget": 100000,
+		"mock": false
+	}
+}

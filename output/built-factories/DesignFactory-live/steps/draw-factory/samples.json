@@ -1,0 +1,204 @@
+{
+	"draw-factory:ai-success": {
+		"checked-brief": {
+			"title": "Pet adoption portal",
+			"goal": "Let visitors browse and apply to adopt pets",
+			"pages": [
+				"home",
+				"pets",
+				"apply"
+			],
+			"checked": true
+		},
+		"factory-spec-schema": {
+			"$id": "factory.json/v1",
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"units"
+			],
+			"properties": {
+				"version": {
+					"const": 1
+				},
+				"name": {
+					"type": "string"
+				},
+				"units": {
+					"type": "array"
+				}
+			}
+		},
+		"mode": "mock",
+		"fakeModel": {
+			"responses": [
+				{
+					"output": {
+						"version": 1,
+						"name": "pet-adoption-portal",
+						"units": [
+							{
+								"id": "home",
+								"kind": "page"
+							},
+							{
+								"id": "pets",
+								"kind": "page"
+							},
+							{
+								"id": "apply",
+								"kind": "form"
+							}
+						]
+					},
+					"costUsd": 0.02
+				}
+			]
+		}
+	},
+	"draw-factory:ai-refused": {
+		"checked-brief": {
+			"title": "Pet adoption portal",
+			"goal": "Let visitors browse and apply to adopt pets",
+			"pages": [
+				"home",
+				"pets",
+				"apply"
+			],
+			"checked": true
+		},
+		"factory-spec-schema": {
+			"$id": "factory.json/v1",
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"units"
+			]
+		},
+		"mode": "mock",
+		"fakeModel": {
+			"responses": [
+				{
+					"toolCalls": [
+						{
+							"name": "bash",
+							"input": {
+								"command": "rm -rf /"
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"draw-factory:ai-failure": {
+		"checked-brief": {
+			"title": "Pet adoption portal",
+			"goal": "Let visitors browse and apply to adopt pets",
+			"pages": [
+				"home",
+				"pets",
+				"apply"
+			],
+			"checked": true
+		},
+		"factory-spec-schema": {
+			"$id": "factory.json/v1",
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"units"
+			]
+		},
+		"mode": "mock",
+		"fakeModel": {
+			"responses": [
+				{
+					"error": {
+						"code": "E_MODEL_FAILED",
+						"message": "upstream 500"
+					}
+				},
+				{
+					"error": {
+						"code": "E_MODEL_FAILED",
+						"message": "upstream 500"
+					}
+				}
+			]
+		}
+	},
+	"draw-factory:bad-shape": {
+		"checked-brief": {
+			"title": "Pet adoption portal",
+			"goal": "Let visitors browse and apply to adopt pets",
+			"checked": true
+		},
+		"factory-spec-schema": {
+			"$id": "factory.json/v1",
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"units"
+			]
+		},
+		"mode": "mock",
+		"fakeModel": {
+			"responses": [
+				"Sure! Here is the factory you asked for, in prose only."
+			]
+		}
+	},
+	"draw-factory:mock-refuses-paid": {
+		"checked-brief": {
+			"title": "Pet adoption portal",
+			"goal": "Let visitors browse and apply to adopt pets",
+			"checked": true
+		},
+		"factory-spec-schema": {
+			"$id": "factory.json/v1",
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"units"
+			]
+		},
+		"mode": "mock",
+		"paid": true
+	},
+	"draw-factory:budget-cap": {
+		"checked-brief": {
+			"title": "Pet adoption portal",
+			"goal": "Let visitors browse and apply to adopt pets",
+			"checked": true
+		},
+		"factory-spec-schema": {
+			"$id": "factory.json/v1",
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"units"
+			]
+		},
+		"mode": "mock",
+		"fakeModel": {
+			"responses": [
+				{
+					"output": {
+						"version": 1,
+						"name": "pet-adoption-portal",
+						"units": []
+					},
+					"costUsd": 0.95,
+					"minuteSpendUsd": 0.6
+				}
+			]
+		}
+	}
+}

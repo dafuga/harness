@@ -1,0 +1,48 @@
+{
+	"record-approval:call": {
+		"approve-commit": {
+			"commit": "3f2a9c1d7e4b5a60918c2d3e4f5a6b7c8d9e0f12",
+			"factory.json": "{\"name\":\"designfactory\",\"version\":\"1.0.0\",\"steps\":[\"ask-review\",\"record-approval\"]}"
+		},
+		"factory.json": "{\"name\":\"designfactory\",\"version\":\"1.0.0\",\"steps\":[\"ask-review\",\"record-approval\"]}"
+	},
+	"record-approval:commit-mismatch": {
+		"approve-commit": {
+			"commit": "3f2a9c1d7e4b5a60918c2d3e4f5a6b7c8d9e0f12",
+			"factory.json": "{\"name\":\"designfactory\",\"version\":\"0.9.0\",\"steps\":[\"ask-review\"]}"
+		},
+		"factory.json": "{\"name\":\"designfactory\",\"version\":\"1.0.0\",\"steps\":[\"ask-review\",\"record-approval\"]}"
+	},
+	"record-approval:stale": {
+		"approve-commit": {
+			"commit": "3f2a9c1d7e4b5a60918c2d3e4f5a6b7c8d9e0f12",
+			"factory.json": "{\"name\":\"designfactory\",\"version\":\"1.0.0\",\"steps\":[\"ask-review\",\"record-approval\"]}"
+		},
+		"factory.json": "{\"name\":\"designfactory\",\"version\":\"1.0.0\",\"steps\":[\"ask-review\",\"record-approval\"]}",
+		"approved.json": {
+			"commit": "3f2a9c1d7e4b5a60918c2d3e4f5a6b7c8d9e0f12",
+			"sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+		}
+	},
+	"record-approval:failure": {
+		"approve-commit": {
+			"commit": "b7c8d9e0f123456789abcdef0123456789abcdef",
+			"factory.json": "{\"name\":\"designfactory\",\"version\":\"0.1.0\"}"
+		},
+		"factory.json": "{\"name\":\"designfactory\",\"version\":\"1.0.0\",\"steps\":[\"ask-review\",\"record-approval\"]}"
+	},
+	"record-approval:transition": {
+		"approve-commit": {
+			"commit": "9a8b7c6d5e4f30211203f4e5d6c7b8a998877665",
+			"factory.json": "{\"name\":\"designfactory\",\"version\":\"1.2.0\",\"steps\":[\"ask-review\",\"record-approval\"]}"
+		},
+		"factory.json": "{\"name\":\"designfactory\",\"version\":\"1.2.0\",\"steps\":[\"ask-review\",\"record-approval\"]}"
+	},
+	"record-approval:flow-replay": {
+		"approve-commit": {
+			"commit": "c0ffee1234567890abcdef1234567890abcdef12",
+			"factory.json": "{\"name\":\"designfactory\",\"version\":\"2.0.0\",\"steps\":[\"ask-review\",\"record-approval\"]}"
+		},
+		"factory.json": "{\"name\":\"designfactory\",\"version\":\"2.0.0\",\"steps\":[\"ask-review\",\"record-approval\"]}"
+	}
+}

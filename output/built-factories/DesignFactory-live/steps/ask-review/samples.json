@@ -1,0 +1,56 @@
+{
+	"ask-review:call": {
+		"commit": {
+			"sha": "9fceb02d0c1a4e7b8a3d5f6e7c8b9a0d1e2f3a4b",
+			"message": "Fix login redirect loop"
+		},
+		"trackerItem": {
+			"id": "FAKE-101",
+			"title": "Login redirect bug",
+			"url": "fake://tracker/items/FAKE-101"
+		}
+	},
+	"ask-review:mock-fake-tracker": {
+		"mode": "mock",
+		"commit": {
+			"sha": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+			"message": "Add retry to checkout form"
+		},
+		"trackerItem": {
+			"id": "FAKE-202",
+			"title": "Checkout retry",
+			"url": "fake://tracker/items/FAKE-202"
+		}
+	},
+	"ask-review:refused-paid-call": {
+		"mode": "mock",
+		"commit": {
+			"sha": "abcdef0123456789abcdef0123456789abcdef01",
+			"message": "Update billing copy"
+		},
+		"trackerItem": {
+			"id": "PROJ-482",
+			"title": "Billing copy",
+			"url": "https://tracker.example.com/items/PROJ-482"
+		}
+	},
+	"ask-review:missing-tracker-item": {
+		"commit": {
+			"sha": "0123456789abcdef0123456789abcdef01234567",
+			"message": "Refactor session store"
+		}
+	},
+	"ask-review:failure": {
+		"mode": "mock",
+		"commit": {
+			"sha": "fedcba9876543210fedcba9876543210fedcba98",
+			"message": "Tweak navbar spacing"
+		},
+		"trackerItem": {
+			"id": "FAKE-FAIL-500",
+			"title": "Tracker that always errors",
+			"url": "fake://tracker/items/FAKE-FAIL-500",
+			"simulateFailure": true
+		}
+	}
+}

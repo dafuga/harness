@@ -1,0 +1,417 @@
+{
+	"fix-factory:ai-success": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "acme-factory",
+			"units": [
+				{
+					"id": "u1",
+					"kind": "service"
+				},
+				{
+					"id": "u1",
+					"kind": "service"
+				}
+			]
+		},
+		"self-check-problems": [
+			"units[1].id duplicates units[0].id"
+		],
+		"mode": "local-fake",
+		"modelResponses": [
+			{
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "acme-factory",
+					"units": [
+						{
+							"id": "u1",
+							"kind": "service"
+						},
+						{
+							"id": "u2",
+							"kind": "service"
+						}
+					]
+				},
+				"costUsd": 0
+			}
+		],
+		"selfCheckResults": [
+			[]
+		]
+	},
+	"fix-factory:ai-refused": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "acme-factory",
+			"units": [
+				{
+					"id": "u1",
+					"kind": "service"
+				},
+				{
+					"id": "u1",
+					"kind": "service"
+				}
+			]
+		},
+		"self-check-problems": [
+			"units[1].id duplicates units[0].id"
+		],
+		"mode": "local-fake",
+		"modelResponses": [
+			{
+				"toolCalls": [
+					{
+						"name": "bash",
+						"input": {
+							"command": "rm -rf /"
+						}
+					}
+				],
+				"writes": [
+					{
+						"path": "/etc/passwd",
+						"content": "x"
+					}
+				],
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "acme-factory",
+					"units": [
+						{
+							"id": "u1",
+							"kind": "service"
+						},
+						{
+							"id": "u2",
+							"kind": "service"
+						}
+					]
+				},
+				"costUsd": 0
+			}
+		],
+		"selfCheckResults": [
+			[]
+		]
+	},
+	"fix-factory:ai-failure": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "acme-factory",
+			"units": [
+				{
+					"id": "u1",
+					"kind": "service"
+				}
+			]
+		},
+		"self-check-problems": [
+			"units[0] is missing field 'inputs'"
+		],
+		"mode": "local-fake",
+		"modelResponses": [
+			{
+				"error": "upstream 529 overloaded"
+			},
+			{
+				"error": "upstream 529 overloaded"
+			}
+		]
+	},
+	"fix-factory:skip-when-clean": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "acme-factory",
+			"units": [
+				{
+					"id": "u1",
+					"kind": "service",
+					"inputs": [],
+					"outputs": []
+				}
+			]
+		},
+		"self-check-problems": []
+	},
+	"fix-factory:fixed-in-one-round": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "acme-factory",
+			"units": [
+				{
+					"id": "u1",
+					"kind": "service"
+				}
+			]
+		},
+		"self-check-problems": [
+			"units[0] is missing field 'inputs'"
+		],
+		"mode": "local-fake",
+		"modelResponses": [
+			{
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "acme-factory",
+					"units": [
+						{
+							"id": "u1",
+							"kind": "service",
+							"inputs": []
+						}
+					]
+				},
+				"costUsd": 0
+			}
+		],
+		"selfCheckResults": [
+			[]
+		]
+	},
+	"fix-factory:fixed-in-second-round": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "acme-factory",
+			"units": [
+				{
+					"id": "u1",
+					"kind": "service"
+				}
+			]
+		},
+		"self-check-problems": [
+			"units[0] is missing field 'inputs'",
+			"units[0] is missing field 'outputs'"
+		],
+		"mode": "local-fake",
+		"modelResponses": [
+			{
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "acme-factory",
+					"units": [
+						{
+							"id": "u1",
+							"kind": "service",
+							"inputs": []
+						}
+					]
+				},
+				"costUsd": 0
+			},
+			{
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "acme-factory",
+					"units": [
+						{
+							"id": "u1",
+							"kind": "service",
+							"inputs": [],
+							"outputs": []
+						}
+					]
+				},
+				"costUsd": 0
+			}
+		],
+		"selfCheckResults": [
+			[
+				"units[0] is missing field 'outputs'"
+			],
+			[]
+		]
+	},
+	"fix-factory:rounds-exhausted": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "acme-factory",
+			"units": [
+				{
+					"id": "u1",
+					"kind": "service"
+				}
+			]
+		},
+		"self-check-problems": [
+			"units[0] is missing field 'inputs'"
+		],
+		"mode": "local-fake",
+		"modelResponses": [
+			{
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "acme-factory",
+					"units": [
+						{
+							"id": "u1",
+							"kind": "service"
+						}
+					]
+				},
+				"costUsd": 0
+			},
+			{
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "acme-factory",
+					"units": [
+						{
+							"id": "u1",
+							"kind": "service"
+						}
+					]
+				},
+				"costUsd": 0
+			},
+			{
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "acme-factory",
+					"units": [
+						{
+							"id": "u1",
+							"kind": "service",
+							"inputs": []
+						}
+					]
+				},
+				"costUsd": 0
+			}
+		],
+		"selfCheckResults": [
+			[
+				"units[0] is missing field 'inputs'"
+			],
+			[
+				"units[0] is missing field 'inputs'"
+			],
+			[]
+		]
+	},
+	"fix-factory:invalid-model-output": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "acme-factory",
+			"units": [
+				{
+					"id": "u1",
+					"kind": "service"
+				}
+			]
+		},
+		"self-check-problems": [
+			"units[0] is missing field 'inputs'"
+		],
+		"mode": "local-fake",
+		"modelResponses": [
+			{
+				"factory.json": [
+					"not",
+					"a",
+					"factory"
+				],
+				"costUsd": 0
+			},
+			{
+				"factory.json": {
+					"schemaVersion": 7,
+					"name": "acme-factory"
+				},
+				"costUsd": 0
+			}
+		]
+	},
+	"fix-factory:budget-cap": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "acme-factory",
+			"units": [
+				{
+					"id": "u1",
+					"kind": "service"
+				}
+			]
+		},
+		"self-check-problems": [
+			"units[0] is missing field 'inputs'"
+		],
+		"mode": "live",
+		"spentUsd": 0.58,
+		"spentLastMinuteUsd": 0.48,
+		"estimatedCostUsd": 0.05,
+		"modelResponses": [
+			{
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "acme-factory",
+					"units": [
+						{
+							"id": "u1",
+							"kind": "service",
+							"inputs": []
+						}
+					]
+				},
+				"costUsd": 0.05
+			}
+		]
+	},
+	"fix-factory:mock-refuses-paid-call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "acme-factory",
+			"units": [
+				{
+					"id": "u1",
+					"kind": "service"
+				}
+			]
+		},
+		"self-check-problems": [
+			"units[0] is missing field 'inputs'"
+		],
+		"mode": "local-fake",
+		"refusePaidCalls": true,
+		"paidCall": true,
+		"modelId": "claude-sonnet"
+	},
+	"fix-factory:call-contract": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "acme-factory",
+			"units": [
+				{
+					"id": "u1",
+					"kind": "service"
+				}
+			]
+		},
+		"self-check-problems": [
+			"units[0] is missing field 'inputs'"
+		],
+		"mode": "local-fake",
+		"modelResponses": [
+			{
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "acme-factory",
+					"units": [
+						{
+							"id": "u1",
+							"kind": "service",
+							"inputs": []
+						}
+					]
+				},
+				"costUsd": 0
+			}
+		],
+		"selfCheckResults": [
+			[]
+		]
+	}
+}
