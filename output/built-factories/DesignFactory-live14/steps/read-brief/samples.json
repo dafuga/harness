@@ -1,0 +1,57 @@
+{
+	"read-brief:call": {
+		"name": "acme-landing",
+		"spec": "briefs/acme-landing.md",
+		"goal": "Build a landing page factory for Acme.\nIt turns a product brief into a static site.\nTone is friendly and concise.\nOutput is one page with hero, features, pricing.\nShip a first draft within one run.",
+		"trackerItem": "TRK-101",
+		"budget": 5,
+		"mock": false
+	},
+	"read-brief:tools-inputs-shape": {
+		"name": "acme-landing",
+		"spec": "briefs/acme-landing.md",
+		"goal": "Build a landing page factory for Acme.\nIt turns a product brief into a static site.\nTone is friendly and concise.\nOutput is one page with hero, features, pricing.\nShip a first draft within one run.",
+		"trackerItem": "TRK-101",
+		"budget": 5,
+		"mock": false
+	},
+	"read-brief:refused-no-tracker-item": {
+		"name": "acme-landing",
+		"goal": "Build a landing page factory for Acme.\nIt turns a product brief into a static site.\nTone is friendly and concise.\nOutput is one page with hero, features, pricing.\nShip a first draft within one run.",
+		"budget": 5,
+		"mock": false
+	},
+	"read-brief:mock-refuses-paid-calls": {
+		"name": "acme-landing",
+		"goal": "Build a landing page factory for Acme.\nIt turns a product brief into a static site.\nTone is friendly and concise.\nOutput is one page with hero, features, pricing.\nShip a first draft within one run.",
+		"trackerItem": "TRK-101",
+		"budget": 5,
+		"mock": true,
+		"$actions": {
+			"tracker:read-item": {
+				"error": "E_PAID_CALL_IN_MOCK"
+			}
+		}
+	},
+	"read-brief:failure": {
+		"name": "acme-landing",
+		"goal": "Too short.\nOnly two lines.",
+		"trackerItem": "TRK-101",
+		"budget": 5,
+		"mock": false
+	},
+	"read-brief:invalid-name": {
+		"name": "Bad Name!!",
+		"goal": "Build a landing page factory for Acme.\nIt turns a product brief into a static site.\nTone is friendly and concise.\nOutput is one page with hero, features, pricing.\nShip a first draft within one run.",
+		"trackerItem": "TRK-101",
+		"budget": 5,
+		"mock": false
+	},
+	"read-brief:budget-cap": {
+		"name": "acme-landing",
+		"goal": "Build a landing page factory for Acme.\nIt turns a product brief into a static site.\nTone is friendly and concise.\nOutput is one page with hero, features, pricing.\nShip a first draft within one run.",
+		"trackerItem": "TRK-101",
+		"budget": 1000000,
+		"mock": false
+	}
+}

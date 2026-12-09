@@ -1,0 +1,50 @@
+{
+	"commit-design:call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "SheetMaker",
+			"summary": "Draws a character sheet."
+		},
+		"sheet.png": "sheet.png"
+	},
+	"commit-design:refused-unrelated-staged": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "SheetMaker",
+			"summary": "Draws a character sheet."
+		},
+		"sheet.png": "sheet.png",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": [
+						"factory.json",
+						"sheet.png",
+						"notes.txt"
+					]
+				}
+			}
+		}
+	},
+	"commit-design:failure-commit-failed": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "SheetMaker",
+			"summary": "Draws a character sheet."
+		},
+		"sheet.png": "sheet.png",
+		"$actions": {
+			"git:commit": {
+				"error": "E_COMMIT_FAILED"
+			}
+		}
+	},
+	"commit-design:transition-after-draw-sheet": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "SheetMaker",
+			"summary": "Draws a character sheet."
+		},
+		"sheet.png": "sheet.png"
+	}
+}

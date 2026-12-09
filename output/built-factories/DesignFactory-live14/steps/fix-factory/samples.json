@@ -1,0 +1,1124 @@
+{
+	"fix-factory:ai-success": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "check-invoice",
+					"summary": "Check the invoice totals.",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"report"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoice",
+						"type": "string",
+						"description": "Invoice text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "report",
+						"type": "string",
+						"description": "Check report."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "start",
+				"terminal": [
+					"end"
+				],
+				"nodes": [
+					{
+						"id": "start",
+						"description": "Waiting."
+					},
+					{
+						"id": "end",
+						"description": "Checked."
+					}
+				],
+				"transitions": [
+					{
+						"from": "start",
+						"to": "end",
+						"on": "check-invoice"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"check-invoice"
+					],
+					"description": "Invoice to report."
+				}
+			],
+			"failures": [],
+			"data": []
+		},
+		"self-check-problems": [
+			"summary: required non-empty string"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "InvoiceChecker",
+					"summary": "Checks invoice totals and reports mismatches.",
+					"context": {
+						"app": "billing",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"invoice"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [],
+					"steps": [
+						{
+							"id": "check-invoice",
+							"summary": "Check the invoice totals.",
+							"kind": "code",
+							"inputs": [
+								"invoice"
+							],
+							"outputs": [
+								"report"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "invoice",
+								"type": "string",
+								"description": "Invoice text."
+							}
+						],
+						"outputs": [
+							{
+								"name": "report",
+								"type": "string",
+								"description": "Check report."
+							}
+						],
+						"errors": []
+					},
+					"states": {
+						"initial": "start",
+						"terminal": [
+							"end"
+						],
+						"nodes": [
+							{
+								"id": "start",
+								"description": "Waiting."
+							},
+							{
+								"id": "end",
+								"description": "Checked."
+							}
+						],
+						"transitions": [
+							{
+								"from": "start",
+								"to": "end",
+								"on": "check-invoice"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"check-invoice"
+							],
+							"description": "Invoice to report."
+						}
+					],
+					"failures": [],
+					"data": []
+				}
+			}
+		}
+	},
+	"fix-factory:ai-refused": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "check-invoice",
+					"summary": "Check the invoice totals.",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"report"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoice",
+						"type": "string",
+						"description": "Invoice text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "report",
+						"type": "string",
+						"description": "Check report."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "start",
+				"terminal": [
+					"end"
+				],
+				"nodes": [
+					{
+						"id": "start",
+						"description": "Waiting."
+					},
+					{
+						"id": "end",
+						"description": "Checked."
+					}
+				],
+				"transitions": [
+					{
+						"from": "start",
+						"to": "end",
+						"on": "check-invoice"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"check-invoice"
+					],
+					"description": "Invoice to report."
+				}
+			],
+			"failures": [],
+			"data": []
+		},
+		"self-check-problems": [
+			"summary: required non-empty string"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "InvoiceChecker",
+					"summary": "Checks invoice totals and reports mismatches.",
+					"context": {
+						"app": "billing",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"invoice"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [],
+					"steps": [
+						{
+							"id": "check-invoice",
+							"summary": "Check the invoice totals.",
+							"kind": "code",
+							"inputs": [
+								"invoice"
+							],
+							"outputs": [
+								"report"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "invoice",
+								"type": "string",
+								"description": "Invoice text."
+							}
+						],
+						"outputs": [
+							{
+								"name": "report",
+								"type": "string",
+								"description": "Check report."
+							}
+						],
+						"errors": []
+					},
+					"states": {
+						"initial": "start",
+						"terminal": [
+							"end"
+						],
+						"nodes": [
+							{
+								"id": "start",
+								"description": "Waiting."
+							},
+							{
+								"id": "end",
+								"description": "Checked."
+							}
+						],
+						"transitions": [
+							{
+								"from": "start",
+								"to": "end",
+								"on": "check-invoice"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"check-invoice"
+							],
+							"description": "Invoice to report."
+						}
+					],
+					"failures": [],
+					"data": []
+				}
+			}
+		}
+	},
+	"fix-factory:ai-failure": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [],
+			"interface": {
+				"inputs": [],
+				"outputs": [],
+				"errors": []
+			},
+			"states": {
+				"initial": "start",
+				"terminal": [
+					"end"
+				],
+				"nodes": [
+					{
+						"id": "start",
+						"description": "Waiting."
+					},
+					{
+						"id": "end",
+						"description": "Checked."
+					}
+				],
+				"transitions": []
+			},
+			"flows": [],
+			"failures": [],
+			"data": []
+		},
+		"self-check-problems": [
+			"summary: required non-empty string",
+			"steps: required non-empty array"
+		],
+		"$model": {
+			"error": "E_MODEL_FAILED"
+		}
+	},
+	"fix-factory:skip-when-clean": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks invoice totals and reports mismatches.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "check-invoice",
+					"summary": "Check the invoice totals.",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"report"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoice",
+						"type": "string",
+						"description": "Invoice text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "report",
+						"type": "string",
+						"description": "Check report."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "start",
+				"terminal": [
+					"end"
+				],
+				"nodes": [
+					{
+						"id": "start",
+						"description": "Waiting."
+					},
+					{
+						"id": "end",
+						"description": "Checked."
+					}
+				],
+				"transitions": [
+					{
+						"from": "start",
+						"to": "end",
+						"on": "check-invoice"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"check-invoice"
+					],
+					"description": "Invoice to report."
+				}
+			],
+			"failures": [],
+			"data": []
+		},
+		"self-check-problems": []
+	},
+	"fix-factory:fixed-in-one-round": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "sort-receipt",
+					"summary": "Sort the receipt into a category.",
+					"kind": "code",
+					"inputs": [
+						"receipt"
+					],
+					"outputs": [
+						"category"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt",
+						"type": "string",
+						"description": "Receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "category",
+						"type": "string",
+						"description": "Category."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "start",
+				"terminal": [
+					"end"
+				],
+				"nodes": [
+					{
+						"id": "start",
+						"description": "Waiting."
+					},
+					{
+						"id": "end",
+						"description": "Sorted."
+					}
+				],
+				"transitions": [
+					{
+						"from": "start",
+						"to": "end",
+						"on": "sort-receipt"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"sort-receipt"
+					],
+					"description": "Receipt to category."
+				}
+			],
+			"failures": [],
+			"data": []
+		},
+		"self-check-problems": [
+			"summary: required non-empty string"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "ReceiptSorter",
+					"summary": "Sorts a receipt into an expense category.",
+					"context": {
+						"app": "expenses",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"receipt"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [],
+					"steps": [
+						{
+							"id": "sort-receipt",
+							"summary": "Sort the receipt into a category.",
+							"kind": "code",
+							"inputs": [
+								"receipt"
+							],
+							"outputs": [
+								"category"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "receipt",
+								"type": "string",
+								"description": "Receipt text."
+							}
+						],
+						"outputs": [
+							{
+								"name": "category",
+								"type": "string",
+								"description": "Category."
+							}
+						],
+						"errors": []
+					},
+					"states": {
+						"initial": "start",
+						"terminal": [
+							"end"
+						],
+						"nodes": [
+							{
+								"id": "start",
+								"description": "Waiting."
+							},
+							{
+								"id": "end",
+								"description": "Sorted."
+							}
+						],
+						"transitions": [
+							{
+								"from": "start",
+								"to": "end",
+								"on": "sort-receipt"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"sort-receipt"
+							],
+							"description": "Receipt to category."
+						}
+					],
+					"failures": [],
+					"data": []
+				}
+			}
+		}
+	},
+	"fix-factory:fixed-in-second-round": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"summary": "Sorts a receipt into an expense category.",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "sort-receipt",
+					"summary": "Sort the receipt into a category.",
+					"kind": "code",
+					"inputs": [
+						"receipt"
+					],
+					"outputs": [
+						"category"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt",
+						"type": "string",
+						"description": "Receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "category",
+						"type": "string",
+						"description": "Category."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "start",
+				"terminal": [
+					"end"
+				],
+				"nodes": [
+					{
+						"id": "start",
+						"description": "Waiting."
+					},
+					{
+						"id": "end",
+						"description": "Sorted."
+					}
+				],
+				"transitions": [
+					{
+						"from": "start",
+						"to": "end",
+						"on": "sort-receipt"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"sort-receipt"
+					],
+					"description": "Receipt to category."
+				}
+			],
+			"failures": [],
+			"data": []
+		},
+		"self-check-problems": [
+			"budget.reserveBeforeCallUsd: required non-negative number"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "ReceiptSorter",
+					"summary": "Sorts a receipt into an expense category.",
+					"context": {
+						"app": "expenses",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"receipt"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [],
+					"steps": [
+						{
+							"id": "sort-receipt",
+							"summary": "Sort the receipt into a category.",
+							"kind": "code",
+							"inputs": [
+								"receipt"
+							],
+							"outputs": [
+								"category"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "receipt",
+								"type": "string",
+								"description": "Receipt text."
+							}
+						],
+						"outputs": [
+							{
+								"name": "category",
+								"type": "string",
+								"description": "Category."
+							}
+						],
+						"errors": []
+					},
+					"states": {
+						"initial": "start",
+						"terminal": [
+							"end"
+						],
+						"nodes": [
+							{
+								"id": "start",
+								"description": "Waiting."
+							},
+							{
+								"id": "end",
+								"description": "Sorted."
+							}
+						],
+						"transitions": [
+							{
+								"from": "start",
+								"to": "end",
+								"on": "sort-receipt"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"sort-receipt"
+							],
+							"description": "Receipt to category."
+						}
+					],
+					"failures": [],
+					"data": []
+				}
+			}
+		}
+	},
+	"fix-factory:rounds-exhausted": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"context": {
+				"app": "expenses"
+			},
+			"steps": []
+		},
+		"self-check-problems": [
+			"summary: required non-empty string",
+			"context.environment: required non-empty string",
+			"steps: required non-empty array"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "ReceiptSorter",
+					"context": {
+						"app": "expenses"
+					},
+					"steps": []
+				}
+			}
+		}
+	},
+	"fix-factory:invalid-model-output": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"context": {
+				"app": "expenses"
+			},
+			"steps": []
+		},
+		"self-check-problems": [
+			"summary: required non-empty string"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 2,
+					"name": 5,
+					"steps": "none"
+				}
+			}
+		}
+	},
+	"fix-factory:budget-cap": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"context": {
+				"app": "expenses"
+			},
+			"steps": []
+		},
+		"self-check-problems": [
+			"summary: required non-empty string"
+		],
+		"$model": {
+			"error": "E_BUDGET_CAP"
+		}
+	},
+	"fix-factory:mock-refuses-paid-call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"context": {
+				"app": "expenses"
+			},
+			"steps": []
+		},
+		"self-check-problems": [
+			"summary: required non-empty string"
+		],
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"fix-factory:call-contract": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "sort-receipt",
+					"summary": "Sort the receipt into a category.",
+					"kind": "code",
+					"inputs": [
+						"receipt"
+					],
+					"outputs": [
+						"category"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt",
+						"type": "string",
+						"description": "Receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "category",
+						"type": "string",
+						"description": "Category."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "start",
+				"terminal": [
+					"end"
+				],
+				"nodes": [
+					{
+						"id": "start",
+						"description": "Waiting."
+					},
+					{
+						"id": "end",
+						"description": "Sorted."
+					}
+				],
+				"transitions": [
+					{
+						"from": "start",
+						"to": "end",
+						"on": "sort-receipt"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"sort-receipt"
+					],
+					"description": "Receipt to category."
+				}
+			],
+			"failures": [],
+			"data": []
+		},
+		"self-check-problems": [
+			"summary: required non-empty string"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "ReceiptSorter",
+					"summary": "Sorts a receipt into an expense category.",
+					"context": {
+						"app": "expenses",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"receipt"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [],
+					"steps": [
+						{
+							"id": "sort-receipt",
+							"summary": "Sort the receipt into a category.",
+							"kind": "code",
+							"inputs": [
+								"receipt"
+							],
+							"outputs": [
+								"category"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "receipt",
+								"type": "string",
+								"description": "Receipt text."
+							}
+						],
+						"outputs": [
+							{
+								"name": "category",
+								"type": "string",
+								"description": "Category."
+							}
+						],
+						"errors": []
+					},
+					"states": {
+						"initial": "start",
+						"terminal": [
+							"end"
+						],
+						"nodes": [
+							{
+								"id": "start",
+								"description": "Waiting."
+							},
+							{
+								"id": "end",
+								"description": "Sorted."
+							}
+						],
+						"transitions": [
+							{
+								"from": "start",
+								"to": "end",
+								"on": "sort-receipt"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"sort-receipt"
+							],
+							"description": "Receipt to category."
+						}
+					],
+					"failures": [],
+					"data": []
+				}
+			}
+		}
+	}
+}

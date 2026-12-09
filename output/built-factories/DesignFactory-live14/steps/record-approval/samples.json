@@ -1,0 +1,221 @@
+{
+	"record-approval:call": {
+		"approve-commit": "3f9c1a7be2d44c05a6b81f0e9d7c2a4b5e6f7081",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks invoices for totals.",
+			"steps": [
+				{
+					"id": "check-totals",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"report"
+					]
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"content": {
+						"schemaVersion": 1,
+						"name": "InvoiceChecker",
+						"summary": "Checks invoices for totals.",
+						"steps": [
+							{
+								"id": "check-totals",
+								"kind": "code",
+								"inputs": [
+									"invoice"
+								],
+								"outputs": [
+									"report"
+								]
+							}
+						]
+					}
+				}
+			}
+		}
+	},
+	"record-approval:commit-mismatch": {
+		"approve-commit": "0a1b2c3d4e5f60718293a4b5c6d7e8f901234567",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks invoices for totals.",
+			"steps": [
+				{
+					"id": "check-totals",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"report"
+					]
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"content": {
+						"schemaVersion": 1,
+						"name": "OlderChecker",
+						"summary": "An older version.",
+						"steps": []
+					}
+				}
+			}
+		}
+	},
+	"record-approval:stale": {
+		"approve-commit": "3f9c1a7be2d44c05a6b81f0e9d7c2a4b5e6f7081",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks invoices for totals, edited.",
+			"steps": [
+				{
+					"id": "check-totals",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"report"
+					]
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"content": {
+						"schemaVersion": 1,
+						"name": "InvoiceChecker",
+						"summary": "Checks invoices for totals, edited.",
+						"steps": [
+							{
+								"id": "check-totals",
+								"kind": "code",
+								"inputs": [
+									"invoice"
+								],
+								"outputs": [
+									"report"
+								]
+							}
+						]
+					},
+					"approvedSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+				}
+			}
+		}
+	},
+	"record-approval:failure": {
+		"approve-commit": "9e8d7c6b5a4938271605f4e3d2c1b0a998877665",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks invoices for totals.",
+			"steps": [
+				{
+					"id": "check-totals",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"report"
+					]
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"error": "E_APPROVE_COMMIT_MISMATCH"
+			}
+		}
+	},
+	"record-approval:transition": {
+		"approve-commit": "5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks invoices for totals.",
+			"steps": [
+				{
+					"id": "check-totals",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"report"
+					]
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"content": {
+						"schemaVersion": 1,
+						"name": "StaleChecker",
+						"summary": "Different content at this commit.",
+						"steps": []
+					}
+				}
+			}
+		}
+	},
+	"record-approval:flow-replay": {
+		"approve-commit": "c0ffee1234567890abcdef1234567890abcdef12",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks invoices for totals.",
+			"steps": [
+				{
+					"id": "check-totals",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"report"
+					]
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"content": {
+						"schemaVersion": 1,
+						"name": "InvoiceChecker",
+						"summary": "Checks invoices for totals.",
+						"steps": [
+							{
+								"id": "check-totals",
+								"kind": "code",
+								"inputs": [
+									"invoice"
+								],
+								"outputs": [
+									"report"
+								]
+							}
+						]
+					}
+				}
+			}
+		}
+	}
+}

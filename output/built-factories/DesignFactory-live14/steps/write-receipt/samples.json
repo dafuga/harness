@@ -1,0 +1,48 @@
+{
+	"write-receipt:call": {
+		"step-receipts": [
+			{
+				"step": "generate-design",
+				"status": "ok",
+				"cost": 0.042,
+				"modelCalls": 3,
+				"fixRounds": 0
+			},
+			{
+				"step": "review-design",
+				"status": "ok",
+				"cost": 0.018,
+				"modelCalls": 2,
+				"fixRounds": 1
+			}
+		]
+	},
+	"write-receipt:failure": {
+		"step-receipts": "{not valid json[",
+		"$actions": {
+			"fs:write-design-dir": {
+				"error": "WRITE_FAILED"
+			}
+		}
+	},
+	"write-receipt:stop-exit": {
+		"step-receipts": [
+			{
+				"step": "generate-design",
+				"status": "ok",
+				"cost": 0.042,
+				"modelCalls": 3,
+				"fixRounds": 0
+			},
+			{
+				"step": "review-design",
+				"status": "failed"
+			}
+		],
+		"$actions": {
+			"fs:write-design-dir": {
+				"error": "WRITE_FAILED"
+			}
+		}
+	}
+}

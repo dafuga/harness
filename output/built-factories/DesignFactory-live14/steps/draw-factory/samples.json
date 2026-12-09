@@ -1,0 +1,309 @@
+{
+	"draw-factory:ai-success": {
+		"checked-brief": "Build a factory called TicketSorter that reads a support ticket text, classifies its urgency with an AI step, and saves the label to the owner's ticket store. Environment is mock; the owner is the actor.",
+		"factory-spec-schema": {
+			"schemaVersion": 1,
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "TicketSorter",
+					"summary": "Classifies support tickets by urgency.",
+					"context": {
+						"app": "tickets",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"ticket"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "fs:write-labels",
+							"scope": "ticket-store",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "classify-ticket",
+							"summary": "Classify ticket urgency.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "low",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/classify-ticket.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.5,
+									"perMinuteUsd": 0.5
+								},
+								"timeoutMs": 60000,
+								"validationCheck": {
+									"name": "label-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"ticket"
+							],
+							"outputs": [
+								"label"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "store-label",
+							"summary": "Save the urgency label.",
+							"kind": "code",
+							"inputs": [
+								"label"
+							],
+							"outputs": [
+								"stored-label"
+							],
+							"after": [
+								"classify-ticket"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"fs:write-labels"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "ticket",
+								"type": "string",
+								"description": "Support ticket text."
+							}
+						],
+						"outputs": [
+							{
+								"name": "stored-label",
+								"type": "string",
+								"description": "The saved urgency label."
+							}
+						],
+						"errors": [
+							{
+								"code": "EMPTY_TICKET",
+								"when": "The ticket text is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"labelled"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting for a ticket."
+							},
+							{
+								"id": "labelled",
+								"description": "Label saved."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "labelled",
+								"on": "store-label"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"classify-ticket",
+								"store-label"
+							],
+							"description": "Ticket to saved label."
+						}
+					],
+					"failures": [
+						{
+							"action": "fs:write-labels",
+							"failure": "store unavailable",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "stored-label",
+							"owner": "owner",
+							"fields": [
+								"label"
+							],
+							"persistence": "file"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"draw-factory:ai-refused": {
+		"checked-brief": "Build a factory called TicketSorter that reads a support ticket text, classifies its urgency with an AI step, and saves the label.",
+		"factory-spec-schema": {
+			"schemaVersion": 1,
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"draw-factory:ai-failure": {
+		"checked-brief": "Build a factory called TicketSorter that reads a support ticket text, classifies its urgency with an AI step, and saves the label.",
+		"factory-spec-schema": {
+			"schemaVersion": 1,
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"error": "E_MODEL_FAILED"
+		}
+	},
+	"draw-factory:bad-shape": {
+		"checked-brief": "Build a factory called TicketSorter that classifies support tickets by urgency.",
+		"factory-spec-schema": {
+			"schemaVersion": 1,
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"reply": {
+				"factory.json": [
+					"not",
+					"a",
+					"json",
+					"object"
+				]
+			}
+		}
+	},
+	"draw-factory:mock-refuses-paid": {
+		"checked-brief": "Build a factory called TicketSorter that classifies support tickets by urgency.",
+		"factory-spec-schema": {
+			"schemaVersion": 1,
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"draw-factory:budget-cap": {
+		"checked-brief": "Build a factory called TicketSorter that classifies support tickets by urgency.",
+		"factory-spec-schema": {
+			"schemaVersion": 1,
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"error": "E_BUDGET_CAP"
+		}
+	}
+}

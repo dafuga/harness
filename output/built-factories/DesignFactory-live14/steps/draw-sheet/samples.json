@@ -1,0 +1,243 @@
+{
+	"draw-sheet:call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks invoices against orders.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "extract-fields",
+					"summary": "Pull fields from the invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "low",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/extract-fields.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.3,
+							"perMinuteUsd": 0.3
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "fields-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"fields"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "match-order",
+					"summary": "Match fields to an order.",
+					"kind": "code",
+					"inputs": [
+						"fields"
+					],
+					"outputs": [
+						"verdict"
+					],
+					"after": [
+						"extract-fields"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoice",
+						"type": "string",
+						"description": "Invoice text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "verdict",
+						"type": "string",
+						"description": "Match result."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_INVOICE",
+						"when": "The invoice is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "start",
+				"terminal": [
+					"end"
+				],
+				"nodes": [
+					{
+						"id": "start",
+						"description": "Waiting."
+					},
+					{
+						"id": "end",
+						"description": "Checked."
+					}
+				],
+				"transitions": [
+					{
+						"from": "start",
+						"to": "end",
+						"on": "match-order"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"extract-fields",
+						"match-order"
+					],
+					"description": "Invoice to verdict."
+				}
+			],
+			"failures": [],
+			"data": []
+		}
+	},
+	"draw-sheet:failure": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "TicketSorter",
+			"summary": "Sorts tickets by urgency.",
+			"context": {
+				"app": "support",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"ticket"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "rank-ticket",
+					"summary": "Rank the ticket.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "low",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/rank-ticket.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.3,
+							"perMinuteUsd": 0.3
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "rank-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"ticket"
+					],
+					"outputs": [
+						"rank"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "ticket",
+						"type": "string",
+						"description": "Ticket text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rank",
+						"type": "string",
+						"description": "Urgency rank."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "start",
+				"terminal": [
+					"end"
+				],
+				"nodes": [
+					{
+						"id": "start",
+						"description": "Waiting."
+					},
+					{
+						"id": "end",
+						"description": "Ranked."
+					}
+				],
+				"transitions": [
+					{
+						"from": "start",
+						"to": "end",
+						"on": "rank-ticket"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"rank-ticket"
+					],
+					"description": "Ticket to rank."
+				}
+			],
+			"failures": [],
+			"data": []
+		},
+		"$actions": {
+			"render:headless-browser": {
+				"error": "E_SHEET_RENDER"
+			}
+		}
+	}
+}

@@ -1,0 +1,25 @@
+[
+	{
+		"id": "draw-sheet:call",
+		"lane": "call",
+		"description": "Given a valid factory.json, draw-sheet returns the declared output sheet.png.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json"
+		],
+		"expectedOutputFields": [
+			"sheet.png"
+		]
+	},
+	{
+		"id": "draw-sheet:failure",
+		"lane": "failure",
+		"description": "When the sheet render fails for factory.json, draw-sheet retries up to 2 attempts, then stops (failurePolicy stop) with E_SHEET_RENDER and produces no sheet.png.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json"
+		]
+	}
+]
