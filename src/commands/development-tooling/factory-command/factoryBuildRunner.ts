@@ -20,6 +20,7 @@ import { readBuiltFactoriesCount, recordBuiltFactory } from './factoryBuildStatu
 import { buildSingleStep } from './factoryBuildStep';
 import type { FactoryPlanReceipt, FactoryPlannedPart } from './factoryPlan.types';
 import { readApprovedFactoryDesign, readApprovedFactoryPlan } from './factoryPlanApproval';
+import { renderFactoryBuildSheet } from './factoryBuildSheet';
 import {
 	createFakePrRunner,
 	createShellPrRunner,
@@ -180,18 +181,30 @@ export async function runFactoryBuild(
 	const allPassed = status === 'complete';
 	const run = await recordFactoryRun({ root, spec, mode: mock ? 'mock' : 'live', steps });
 	const pr = allPassed ? await openBuildPr(name, root, steps, { ...options, mock }) : undefined;
-	return writeReceipt(outDir, {
-		mode: mock ? 'MOCK' : 'LIVE',
-		name,
-		model: FACTORY_BUILD_MODEL,
-		effort: FACTORY_BUILD_EFFORT,
+	const sheetRun = {
+		mode: mock ? ('MOCK' as const) : ('LIVE' as const),
 		status,
 		costUsd: modelCalls.reduce((sum, call) => sum + call.costUsd, 0),
 		paidCalls: modelCalls.filter((call) => call.paid).length,
+		steps
+	};
+	const sheet = await renderFactoryBuildSheet({
+		root,
+		outDir,
+		factoryName: name,
+		parts: plan.parts,
+		run: sheetRun,
+		png: options.sheetPng === true
+	});
+	return writeReceipt(outDir, {
+		...sheetRun,
+		name,
+		model: FACTORY_BUILD_MODEL,
+		effort: FACTORY_BUILD_EFFORT,
 		modelCalls,
 		judgeHash: computeJudgeHash(plan.parts),
 		waves: waves.map((wave) => wave.map((part) => part.stepId)),
-		steps,
+		sheet,
 		factoriesBuilt: allPassed ? recordBuiltFactory(root, name) : readBuiltFactoriesCount(root),
 		run,
 		...(pr ? { pr } : {})

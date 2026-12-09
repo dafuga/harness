@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { FactoryBuildSheetPaths } from './factoryBuildSheet.types';
 import type { z } from 'zod';
 import type { FactoryRunSummary } from '../../../../packages/factory-runtime/src';
 import type { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
@@ -142,6 +143,8 @@ export interface FactoryBuildOptions {
 	modelCaller?: FactoryBuildModelCaller;
 	issueOpener?: FactoryIssueOpener;
 	prRunner?: FactoryPrRunner;
+	/** Also render build-sheet.png and build-sheet.phone.png (the CLI does; tests keep HTML only). */
+	sheetPng?: boolean;
 }
 
 export interface FactoryBuildCliOptions {
@@ -170,6 +173,8 @@ export interface FactoryBuildReceipt {
 	run: FactoryRunSummary;
 	/** Set only when every part passed. */
 	pr?: FactoryPrResult;
+	/** The build sheet: each plan tile beside the part built from it. */
+	sheet: FactoryBuildSheetPaths;
 }
 
 export interface FactoryBuildStatusStore {
