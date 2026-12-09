@@ -1,0 +1,67 @@
+{
+	"name": "factory-run-unscripted-action",
+	"goal": "Mock run-factory refuses an outside action with no scripted $actions reply instead of returning a generic {action,ok,mock} object",
+	"createdAt": "2026-12-09T11:57:59.631Z",
+	"updatedAt": "2026-12-09T12:04:43.697Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:00:51.994Z",
+			"evidence": "factoryRunDeps.ts outsideCall: in mock an action with no $actions script returns {action,ok,mock}; live14 mock run wrote 'commit [object Object]' and a reply object as sheet.png. Expected: E_UNSCRIPTED_ACTION. Repro: Relay flow unscripted."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:01:27.249Z",
+			"evidence": "test/factory-run.test.ts mock-run cases only used fixture steps whose code ignored the reply shape and had no $actions samples; no case asserted an unscripted action. Added Relay stamp step + unscripted flow, scripted brief/publish."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:02:04.095Z",
+			"evidence": "red 5489b59aab: bun x vitest run test/factory-run.test.ts -> stamp passed; expected { name: 'Relay', …(10) } to match object { Object (status, stoppedAt) }"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:04:06.738Z",
+			"evidence": "46c3233128 factoryRunDeps.ts outsideCall throws E_UNSCRIPTED_ACTION in mock when no $actions script exists"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:04:43.697Z",
+			"evidence": "green 46c3233128: bun x vitest run test/factory-run.test.ts 5/5"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
