@@ -9,6 +9,7 @@ import { manageBuild, startBuild } from './build-command/mockBuild';
 import type { BuildKind, BuildOptions } from './build-command/buildStages.types';
 import { readBuiltFactoriesCount } from './factory-command/factoryBuildStatus';
 import { registerFactoryBuild } from './factory-command/registerFactoryBuild';
+import { registerFactoryRun } from './factory-command/registerFactoryRun';
 import { registerFactoryPlan } from './factory-command/registerFactoryPlan';
 
 export class BuildCommand {
@@ -49,6 +50,7 @@ export class BuildCommand {
 	}
 
 	private registerActions(build: Command) {
+		registerFactoryRun(build);
 		for (const action of ['status', 'continue', 'cancel']) {
 			const step = build.command(action + ' <item>').option('--mock', 'Use the offline tracker.');
 			if (action === 'status') step.option('--json', 'Print the build receipt as JSON.');
@@ -113,7 +115,9 @@ export class BuildCommand {
 	}
 
 	private print(
-		result: Awaited<ReturnType<BuildCommand['start']>> | { status?: string; factoriesBuilt?: number }
+		result:
+			| Awaited<ReturnType<BuildCommand['start']>>
+			| { status?: string; factoriesBuilt?: number }
 	) {
 		if (typeof result === 'string') console.log(result);
 		else {
