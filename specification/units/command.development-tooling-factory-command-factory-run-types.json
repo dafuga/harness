@@ -19,6 +19,7 @@
 			"FactoryRunOptions",
 			"FactoryRecordedAction",
 			"FactoryRunStepStatus",
+			"FactoryRunRungRecord",
 			"FactoryRunStepReceipt",
 			"FactoryRunReceipt",
 			"FactoryRunTally",
@@ -38,6 +39,11 @@
 	"dependencies": [
 		{
 			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.entry.index",
 			"via": "import",
 			"origin": "derived"
 		}

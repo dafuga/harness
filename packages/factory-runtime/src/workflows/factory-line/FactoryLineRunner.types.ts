@@ -1,5 +1,10 @@
 // @harness-uid u_rqeozlznyx
-import type { FactorySpec, FactoryStep } from '../../validators/factory-spec/FactorySpec.types';
+import type {
+	FactoryAiEffort,
+	FactoryAiLadderRung,
+	FactorySpec,
+	FactoryStep
+} from '../../validators/factory-spec/FactorySpec.types';
 
 /** Named values a step reads (its declared `inputs`) and writes (its declared `outputs`). */
 export type FactoryDataBag = Record<string, unknown>;
@@ -49,6 +54,8 @@ export interface FactoryStepContext {
 	branches: FactoryBranchView[];
 	attempt: number;
 	round: number;
+	rung?: FactoryAiLadderRung;
+	rungIndex?: number;
 	feedback?: string;
 	signal: AbortSignal;
 	actions: Record<string, unknown>;
@@ -70,6 +77,16 @@ export type FactoryExitCheck = (output: FactoryDataBag) => true | string | Promi
 
 export type FactoryReceiptResult = 'passed' | 'failed' | 'cancelled';
 
+/** Record of one model ladder rung tried during an AI step execution. */
+export interface FactoryRungAttemptRecord {
+	rungIndex: number;
+	model: string;
+	effort: FactoryAiEffort;
+	status: 'passed' | 'failed';
+	costUsd: number;
+	error?: string;
+}
+
 /** The durable record of one step branch; a resumed run reuses passed receipts with the same inputs hash. */
 export interface FactoryRunStepReceipt {
 	runId: string;
@@ -81,6 +98,9 @@ export interface FactoryRunStepReceipt {
 	output: FactoryDataBag;
 	costUsd: number;
 	attempts: number;
+	passedRung?: FactoryAiLadderRung;
+	passedRungIndex?: number;
+	rungHistory?: FactoryRungAttemptRecord[];
 	startedAt: number;
 	finishedAt: number;
 	durationMs: number;

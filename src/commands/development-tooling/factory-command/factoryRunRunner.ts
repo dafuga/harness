@@ -66,7 +66,7 @@ function skipped(stepId: string, error?: string): FactoryRunStepReceipt {
  */
 function runContext(cfg: FactoryRunConfig, options: FactoryRunOptions): FactoryRunContext {
 	const tally: FactoryRunTally = { costUsd: 0, paidCalls: 0, modelCalls: 0, actions: [] };
-	const live = options.modelCaller ?? liveModelCaller(cfg.root);
+	const live = options.modelCaller ?? liveModelCaller(cfg.root, options.museAdapter);
 	const paid: FactoryPaidModelContext = {
 		spec: cfg.spec,
 		ledger: runLedger(cfg.spec, options.budgetUsd),
@@ -90,17 +90,19 @@ async function runFlowStep(
 	cfg: FactoryRunConfig,
 	ctx: FactoryRunContext,
 	step: FactoryRunStepSpec,
-	fixture: FactoryRunOptions['fixture']
+	options: FactoryRunOptions
 ) {
 	const loaded = await loadRunStep(cfg.stepsDir, step);
 	const result = await runFactoryRunStep({
-		loaded: { ...loaded, model: fixture?.[step.id] ?? loaded.model },
+		loaded: { ...loaded, model: options.fixture?.[step.id] ?? loaded.model },
 		deps: {
 			step,
 			mock: cfg.mock,
 			tally: ctx.tally,
+			ladder: options.ladderFixture?.[step.id],
 			outsideAdapter: ctx.outsideAdapter,
-			paidModel: paidStepModel(ctx.paid, step)
+			paidModel: paidStepModel(ctx.paid, step),
+			paidModelForRung: (rung) => paidStepModel(ctx.paid, step, rung)
 		},
 		input: factoryStepInput(ctx.bag, step, ctx.receipts),
 		sleep: ctx.sleep
@@ -120,7 +122,7 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 		const step = cfg.spec.steps.find((s) => s.id === id);
 		if (!step) throw new ExpectedCliError(`Flow ${flow.name} names unknown step ${id}.`);
 		if (stoppedAt) ctx.receipts.push(skipped(id, `not run: ${stoppedAt} stopped the run`));
-		else if (await runFlowStep(cfg, ctx, step, options.fixture)) stoppedAt = id;
+		else if (await runFlowStep(cfg, ctx, step, options)) stoppedAt = id;
 	}
 	for (const step of cfg.spec.steps.filter((s) => !flow.steps.includes(s.id))) {
 		ctx.receipts.push(skipped(step.id, `not in flow ${flow.name}`));

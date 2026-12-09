@@ -29,6 +29,7 @@
 			"FactoryStepImplementation",
 			"FactoryExitCheck",
 			"FactoryReceiptResult",
+			"FactoryRungAttemptRecord",
 			"FactoryRunStepReceipt",
 			"FactoryReceiptStore",
 			"FactoryLineRunnerOptions",

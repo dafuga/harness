@@ -1,5 +1,11 @@
 // @harness-uid u_qoyaywfkzk
 import type { z } from 'zod';
+import type {
+	FactoryAiEffort,
+	FactoryAiLadderRung,
+	MockLadderScript,
+	MuseMetaAdapter
+} from '../../../../packages/factory-runtime/src';
 import type { FactoryModelScript } from './factoryBuild.types';
 
 /** One paid structured model call for an AI step (structuredDesignCall by default). */
@@ -25,7 +31,13 @@ export interface FactoryRunStepSpec {
 	outsideActions?: string[];
 	retries?: { maxAttempts?: number; backoffMs?: number };
 	failurePolicy?: string;
-	ai?: { model?: string; effort?: string; spendCap?: { perRunUsd?: number } };
+	ai?: {
+		model?: string;
+		effort?: FactoryAiEffort;
+		fallbackOrder?: string[];
+		modelLadder?: FactoryAiLadderRung[];
+		spendCap?: { perRunUsd?: number };
+	};
 }
 
 export interface FactoryRunFlow {
@@ -62,9 +74,13 @@ export interface FactoryRunOptions {
 	inputs?: Record<string, unknown>;
 	/** Mock model replies keyed by step id; wins over the step's samples.json `$model`. */
 	fixture?: Record<string, FactoryModelScript>;
+	/** Mock per-rung ladder scripts keyed by step id; used in mock mode to exercise ladder climbing. */
+	ladderFixture?: Record<string, MockLadderScript>;
 	env?: Record<string, string | undefined>;
-	/** Live structured model call; default structuredDesignCall. Never called in mock. */
+	/** Live structured model call; default structuredDesignCall / MuseMetaAdapter. Never called in mock. */
 	modelCaller?: FactoryRunModelCaller;
+	/** Optional Muse/Meta adapter for muse-* models in live mode. */
+	museAdapter?: MuseMetaAdapter;
 	/** Live outside actions; default the host adapters. Never called in mock. */
 	outsideAdapter?: FactoryOutsideAdapter;
 	sleep?: (ms: number) => Promise<void>;
@@ -79,12 +95,24 @@ export interface FactoryRecordedAction {
 
 export type FactoryRunStepStatus = 'passed' | 'failed' | 'skipped';
 
+export interface FactoryRunRungRecord {
+	rungIndex: number;
+	model: string;
+	effort: string;
+	status: 'passed' | 'failed';
+	costUsd: number;
+	error?: string;
+}
+
 export interface FactoryRunStepReceipt {
 	stepId: string;
 	status: FactoryRunStepStatus;
 	attempts: number;
 	costUsd: number;
 	outputs: string[];
+	passedRung?: { model: string; effort: string };
+	passedRungIndex?: number;
+	rungHistory?: FactoryRunRungRecord[];
 	error?: string;
 	errorCode?: string;
 }
@@ -118,8 +146,16 @@ export interface FactoryStepDepsContext {
 	tally: FactoryRunTally;
 	/** The step's own scripted `$model` and `$actions` from samples.json or the fixture. */
 	model?: FactoryModelScript;
+	/** Optional per-rung mock ladder script for AI steps in mock mode. */
+	ladder?: MockLadderScript;
+	/** Active ladder rung for the current AI step call. */
+	rung?: FactoryAiLadderRung;
+	rungIndex?: number;
 	actions: Record<string, FactoryModelScript>;
 	paidModel: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<unknown>;
+	paidModelForRung?: (
+		rung?: FactoryAiLadderRung
+	) => (request: { prompt: string; facts: Record<string, unknown> }) => Promise<unknown>;
 	outsideAdapter: FactoryOutsideAdapter;
 }
 

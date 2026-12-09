@@ -12,7 +12,7 @@
 	},
 	"owns": {
 		"source": ["src/configs/agents-providers/factoryAiModelConfig.ts"],
-		"symbols": ["factoryAiModelConfig"]
+		"symbols": ["factoryAiModelConfig", "factoryAiModelLadder"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -29,7 +29,13 @@
 		"operations": [],
 		"initialization": []
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "factory-runtime.entry.index",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "src/configs/agents-providers/factoryAiModelConfig.ts",

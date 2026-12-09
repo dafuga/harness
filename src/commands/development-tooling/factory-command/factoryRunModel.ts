@@ -1,5 +1,10 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
+import {
+	MuseMetaAdapter,
+	isMuseModel,
+	type FactoryAiLadderRung
+} from '../../../../packages/factory-runtime/src';
 import { FactorySpendLedger } from '../../../../packages/factory-runtime/src/workflows/factory-line/FactorySpendLedger';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
@@ -12,9 +17,21 @@ function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
 }
 
-/** The live model path: structuredDesignCall on the step's model and effort, capped per call. */
-export function liveModelCaller(cwd: string): FactoryRunModelCaller {
+/** The live model path: routes `muse-*` to MuseMetaAdapter and `claude-*` to structuredDesignCall. */
+export function liveModelCaller(cwd: string, museAdapter?: MuseMetaAdapter): FactoryRunModelCaller {
+	let cachedMuse = museAdapter;
 	return async (request) => {
+		if (isMuseModel(request.model)) {
+			cachedMuse ??= new MuseMetaAdapter();
+			const res = await cachedMuse.callStructured({
+				model: request.model,
+				prompt: request.prompt,
+				schema: request.schema,
+				maxBudgetUsd: request.maxBudgetUsd,
+				signal: AbortSignal.timeout(300_000)
+			});
+			return { model: res.model, costUsd: res.costUsd, data: res.data };
+		}
 		const res = await structuredDesignCall(cwd, {
 			model: request.model,
 			effort: request.effort,
@@ -38,9 +55,14 @@ export function runLedger(spec: FactoryRunSpec, budgetUsd?: number): FactorySpen
 	return new FactorySpendLedger({ maxRunUsd, reserveBeforeCallUsd: DEFAULT_RESERVE_USD });
 }
 
-function reserve(ctx: FactoryPaidModelContext, step: FactoryRunStepSpec): number {
-	const amount =
+function reserve(
+	ctx: FactoryPaidModelContext,
+	step: FactoryRunStepSpec,
+	rung?: FactoryAiLadderRung
+): number {
+	const base =
 		step.ai?.spendCap?.perRunUsd ?? ctx.spec.budget?.reserveBeforeCallUsd ?? DEFAULT_RESERVE_USD;
+	const amount = rung?.maxBudgetUsd !== undefined ? Math.min(base, rung.maxBudgetUsd) : base;
 	try {
 		return ctx.ledger.reserve(amount);
 	} catch (error) {
@@ -49,15 +71,19 @@ function reserve(ctx: FactoryPaidModelContext, step: FactoryRunStepSpec): number
 }
 
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
-export function paidStepModel(ctx: FactoryPaidModelContext, step: FactoryRunStepSpec) {
+export function paidStepModel(
+	ctx: FactoryPaidModelContext,
+	step: FactoryRunStepSpec,
+	rung?: FactoryAiLadderRung
+) {
 	const schema = z.object(Object.fromEntries((step.outputs ?? []).map((o) => [o, z.unknown()])));
 	return async (request: { prompt: string; facts: Record<string, unknown> }) => {
-		const held = reserve(ctx, step);
+		const held = reserve(ctx, step, rung);
 		try {
 			const res = await ctx.caller({
 				stepId: step.id,
-				model: step.ai?.model ?? factoryAiModelConfig.model,
-				effort: step.ai?.effort ?? factoryAiModelConfig.effort,
+				model: rung?.model ?? step.ai?.model ?? factoryAiModelConfig.model,
+				effort: rung?.effort ?? step.ai?.effort ?? factoryAiModelConfig.effort,
 				prompt: `${request.prompt}\n\nFacts:\n${JSON.stringify(request.facts, null, 2)}`,
 				schema,
 				maxBudgetUsd: held

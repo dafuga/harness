@@ -16,7 +16,9 @@
 			"FactoryLinePlan",
 			"FactoryCallContext",
 			"FactoryAttemptResult",
-			"FactoryReceiptTiming"
+			"FactoryReceiptTiming",
+			"FactoryRungRunState",
+			"FactorySingleRungResult"
 		]
 	},
 	"contract": {

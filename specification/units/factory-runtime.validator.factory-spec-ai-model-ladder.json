@@ -1,0 +1,179 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.validator.factory-spec-ai-model-ladder",
+	"uid": "u_tld7vb5eo6",
+	"kind": "validator",
+	"title": "aiModelLadder",
+	"responsibility": "Owns the aiModelLadder input validation.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/validators/factory-spec/aiModelLadder.ts"],
+		"symbols": [
+			"DEFAULT_AI_MODEL_LADDER",
+			"parseLadderRungString",
+			"resolveAiModelLadder",
+			"formatAiLadderRung",
+			"formatAiModelLadder"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "parseLadderRungString.entry",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "parseLadderRungString.defaultEffort",
+				"type": "FactoryAiEffort",
+				"required": false,
+				"default": "medium"
+			},
+			{
+				"name": "resolveAiModelLadder.ai",
+				"type": "AiLadderSource",
+				"required": false
+			},
+			{
+				"name": "formatAiLadderRung.rung",
+				"type": "FactoryAiLadderRung",
+				"required": true
+			},
+			{
+				"name": "formatAiModelLadder.ai",
+				"type": "AiLadderSource",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "DEFAULT_AI_MODEL_LADDER",
+				"type": "readonly FactoryAiLadderRung[]"
+			},
+			{
+				"name": "parseLadderRungString",
+				"type": "FactoryAiLadderRung"
+			},
+			{
+				"name": "resolveAiModelLadder",
+				"type": "FactoryAiLadderRung[]"
+			},
+			{
+				"name": "formatAiLadderRung",
+				"type": "string"
+			},
+			{
+				"name": "formatAiModelLadder",
+				"type": "string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "parseLadderRungString",
+				"inputs": [
+					{
+						"name": "parseLadderRungString.entry",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "parseLadderRungString.defaultEffort",
+						"type": "FactoryAiEffort",
+						"required": false,
+						"default": "medium"
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseLadderRungString",
+						"type": "FactoryAiLadderRung"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveAiModelLadder",
+				"inputs": [
+					{
+						"name": "resolveAiModelLadder.ai",
+						"type": "AiLadderSource",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveAiModelLadder",
+						"type": "FactoryAiLadderRung[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatAiLadderRung",
+				"inputs": [
+					{
+						"name": "formatAiLadderRung.rung",
+						"type": "FactoryAiLadderRung",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatAiLadderRung",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatAiModelLadder",
+				"inputs": [
+					{
+						"name": "formatAiModelLadder.ai",
+						"type": "AiLadderSource",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatAiModelLadder",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/validators/factory-spec/aiModelLadder.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/validators/factory-spec/aiModelLadder.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

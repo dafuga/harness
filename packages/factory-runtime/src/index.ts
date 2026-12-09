@@ -11,9 +11,50 @@ export {
 	FAILURE_POLICY_PATTERN,
 	MILESTONE_2_RESERVED_KEYS,
 	PLACEMENT_PATTERN,
+	aiLadderRungSchema,
 	factorySpecSchema,
 	factoryStepSchema
 } from './validators/factory-spec/factorySpecSchema';
+export {
+	DEFAULT_AI_MODEL_LADDER,
+	formatAiLadderRung,
+	formatAiModelLadder,
+	parseLadderRungString,
+	resolveAiModelLadder
+} from './validators/factory-spec/aiModelLadder';
+export {
+	DEFAULT_MUSE_API_BASE_URL,
+	MuseMetaAdapter,
+	defaultMuseKeyPath,
+	isMuseModel
+} from './workflows/factory-line/MuseMetaAdapter';
+export { MuseMetaError } from './workflows/factory-line/MuseMetaError';
+export {
+	DEFAULT_MUSE_META_CAP_USD,
+	MUSE_CAP_WARNING_RATIO,
+	MUSE_MODEL_PRICING,
+	MuseSpendCapTracker,
+	estimateMuseCostUsd
+} from './workflows/factory-line/MuseSpendCap';
+export { createMockLadderCaller } from './workflows/factory-line/MockModelLadder';
+export type {
+	MockLadderCallRecord,
+	MockLadderCallerResult,
+	MockLadderHarness,
+	MockLadderRungOutcome,
+	MockLadderScript
+} from './workflows/factory-line/MockModelLadder.types';
+export type {
+	MuseMetaAdapterOptions,
+	MuseMetaErrorCode,
+	MuseModelPricing,
+	MuseSpendCapOptions,
+	MuseSpendCapTrackerLike,
+	MuseSpendStatus,
+	MuseStructuredRequest,
+	MuseStructuredResponse,
+	MuseTokenUsage
+} from './workflows/factory-line/MuseMeta.types';
 export {
 	FactoryLineRunner,
 	openFactoryStepGuard
@@ -69,14 +110,17 @@ export type {
 	FactoryRunResult,
 	FactoryRunStatus,
 	FactoryRunStepReceipt,
+	FactoryRungAttemptRecord,
 	FactoryStepContext,
 	FactoryStepGuard,
 	FactoryStepImplementation,
 	FactoryStepOutcome
 } from './workflows/factory-line/FactoryLineRunner.types';
 export type {
+	AiLadderSource,
 	FactoryAiConfig,
 	FactoryAiEffort,
+	FactoryAiLadderRung,
 	FactoryAiSpendCap,
 	FactoryAiStep,
 	FactoryAiValidationCheck,
