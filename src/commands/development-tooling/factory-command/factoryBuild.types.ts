@@ -210,3 +210,10 @@ export interface FactoryRowOutcome {
 	value?: unknown;
 	error?: { message: string; code?: unknown };
 }
+
+/** What a judged AI part did with its scripted deps. */
+export interface FactoryScriptedDeps {
+	toolsCalled: string[];
+	toolInputs: Record<string, Record<string, unknown>>;
+	modelCalls: number;
+}

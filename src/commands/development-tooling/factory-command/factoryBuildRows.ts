@@ -12,7 +12,8 @@ import type {
 	FactoryStepJudgement
 } from './factoryBuild.types';
 import { compileStepCode, directProviderCall } from './factoryBuildCode';
-import { factoryStepExportName, judgeAiStepReplay } from './factoryBuildJudge';
+import { scriptedFactoryDeps } from './factoryBuildDeps';
+import { factoryStepExportName, isAiPart, judgeAiStepReplay } from './factoryBuildJudge';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
 const ROW_TIMEOUT_MS = 5_000;
@@ -111,7 +112,10 @@ async function judgeCodeRow(
 	const failure = row.lane === 'failure' || row.scenario === 'failure';
 	const names = failure || row.inputs?.length ? (row.inputs ?? []) : part.contract.inputs;
 	const input = rowInput(row, names, samples);
-	const outcome = await settle(() => fn(input));
+	const deps = isAiPart(part)
+		? scriptedFactoryDeps(part.contract.outputs, 'Scripted reply.', false).deps
+		: undefined;
+	const outcome = await settle(() => fn(input, deps));
 	if (failure) return withSample(failureVerdict(part, row, outcome), input);
 	if (outcome.error)
 		return withSample(verdict(row, false, `Threw: ${outcome.error.message}`), input);
@@ -135,18 +139,6 @@ async function replayAiRow(
 	fn: StepFn,
 	{ input, wording }: { input: Record<string, unknown>; wording: string }
 ) {
-	const toolsCalled: string[] = [];
-	const toolInputs: Record<string, Record<string, unknown>> = {};
-	const tools = new Proxy<Record<string, unknown>>(
-		{},
-		{
-			get: (_target, name) => async (input: Record<string, unknown>) => {
-				toolsCalled.push(String(name));
-				toolInputs[String(name)] = input;
-				return { tool: String(name), ok: true };
-			}
-		}
-	);
 	const scenario =
 		row.scenario === 'refused-action' || row.scenario === 'model-failure'
 			? row.scenario
@@ -154,14 +146,10 @@ async function replayAiRow(
 	const fields = row.expectedOutputFields?.length
 		? row.expectedOutputFields
 		: part.contract.outputs;
-	let modelCalls = 0;
-	const model = async () => {
-		modelCalls += 1;
-		if (scenario === 'model-failure') throw new Error('scripted model failure');
-		return Object.fromEntries(fields.map((field) => [field, wording]));
-	};
-	const outcome = await settle(() => fn(input, { tools, model }));
-	if (modelCalls === 0)
+	const { deps, record } = scriptedFactoryDeps(fields, wording, scenario === 'model-failure');
+	const { toolsCalled, toolInputs } = record;
+	const outcome = await settle(() => fn(input, deps));
+	if (record.modelCalls === 0)
 		return verdict(row, false, 'Never called deps.model (structuredDesignCall).');
 	if (outcome.error && scenario === 'model-failure') {
 		return verdict(row, true, 'Model failure stopped the step.');
