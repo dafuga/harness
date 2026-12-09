@@ -87,6 +87,7 @@
 			"src/commands/development-tooling/factory-command/factoryRunStep.ts",
 			"src/commands/development-tooling/factory-command/factoryRunStep.types.ts",
 			"src/commands/development-tooling/factory-command/factorySharedCatalog.ts",
+			"src/commands/development-tooling/factory-command/factorySharedInputs.ts",
 			"src/commands/development-tooling/factory-command/recordFactoryRun.ts",
 			"src/commands/development-tooling/factory-command/registerFactoryBuild.ts",
 			"src/commands/development-tooling/factory-command/registerFactoryPlan.ts",
@@ -350,6 +351,9 @@
 			"runFactoryRunStep",
 			"FactoryStepRun",
 			"FACTORY_SHARED_CATALOG",
+			"factorySharedInputs",
+			"withSharedInputs",
+			"sharedInputLines",
 			"recordFactoryRun",
 			"registerFactoryBuild",
 			"registerFactoryPlan",
@@ -1818,6 +1822,21 @@
 			{
 				"name": "runFactoryRunStep.run",
 				"type": "FactoryStepRun",
+				"required": true
+			},
+			{
+				"name": "withSharedInputs.row",
+				"type": "FactoryJudgeRow",
+				"required": true
+			},
+			{
+				"name": "withSharedInputs.sample",
+				"type": "Record<string, unknown>",
+				"required": true
+			},
+			{
+				"name": "sharedInputLines.inputs",
+				"type": "string[]",
 				"required": true
 			},
 			{
@@ -5446,6 +5465,59 @@
 					{
 						"name": "runFactoryRunStep",
 						"type": "Promise<{ receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "factorySharedInputs",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "factorySharedInputs",
+						"type": "Record<string, unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withSharedInputs",
+				"inputs": [
+					{
+						"name": "withSharedInputs.row",
+						"type": "FactoryJudgeRow",
+						"required": true
+					},
+					{
+						"name": "withSharedInputs.sample",
+						"type": "Record<string, unknown>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withSharedInputs",
+						"type": "Record<string, unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sharedInputLines",
+				"inputs": [
+					{
+						"name": "sharedInputLines.inputs",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedInputLines",
+						"type": "string[]"
 					}
 				],
 				"errors": [],
