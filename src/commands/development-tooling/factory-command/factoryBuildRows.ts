@@ -8,16 +8,22 @@ import type {
 	FactoryRowOutcome as Outcome,
 	FactoryStepFn as StepFn,
 	FactoryJudgeRowVerdict,
+	FactoryRowSamples,
 	FactoryStepJudgement
 } from './factoryBuild.types';
-import { compileStepCode } from './factoryBuildCode';
-import { factoryStepExportName, judgeAiStepReplay } from './factoryBuildJudge';
+import { compileStepCode, directProviderCall } from './factoryBuildCode';
+import { scriptedFactoryDeps } from './factoryBuildDeps';
+import { factoryStepExportName, isAiPart, judgeAiStepReplay } from './factoryBuildJudge';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
 const ROW_TIMEOUT_MS = 5_000;
 
 function verdict(row: FactoryJudgeRow, passed: boolean, reason: string): FactoryJudgeRowVerdict {
 	return { rowId: row.id, lane: row.lane, passed, reason };
+}
+
+function withSample(result: FactoryJudgeRowVerdict, sample: Record<string, unknown>) {
+	return { ...result, sample };
 }
 
 /** Compile the written code and import its `execute<Name>` export from a private temp folder. */
@@ -65,6 +71,12 @@ function sampleInput(names: string[]): Record<string, unknown> {
 	return Object.fromEntries(names.map((name) => [name, `${name}-sample`]));
 }
 
+/** The build model's sample for the row when it wrote one; otherwise name placeholders. */
+function rowInput(row: FactoryJudgeRow, names: string[], samples?: FactoryRowSamples) {
+	const written = samples?.[row.id];
+	return isRecord(written) ? written : sampleInput(names);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -81,23 +93,33 @@ function shapeVerdict(part: FactoryPlannedPart, row: FactoryJudgeRow, value: unk
 
 function failureVerdict(part: FactoryPlannedPart, row: FactoryJudgeRow, outcome: Outcome) {
 	if (!outcome.error)
-		return verdict(row, false, 'Accepted missing inputs without a declared error.');
+		return verdict(row, false, 'Accepted the row inputs without a declared error.');
 	const declared = part.contract.errors;
 	const code = String(outcome.error.code);
 	if (declared.length > 0 && !declared.includes(code)) {
 		return verdict(row, false, `Undeclared error code: ${code}`);
 	}
-	return verdict(row, true, `Refused missing inputs with ${code}.`);
+	return verdict(row, true, `Refused the row inputs with ${code}.`);
 }
 
 /** Code parts: call the export with the row's inputs and compare the outputs to the contract. */
-async function judgeCodeRow(part: FactoryPlannedPart, row: FactoryJudgeRow, fn: StepFn) {
-	const failure = row.scenario === 'failure';
+async function judgeCodeRow(
+	part: FactoryPlannedPart,
+	row: FactoryJudgeRow,
+	fn: StepFn,
+	samples?: FactoryRowSamples
+) {
+	const failure = row.lane === 'failure' || row.scenario === 'failure';
 	const names = failure || row.inputs?.length ? (row.inputs ?? []) : part.contract.inputs;
-	const outcome = await settle(() => fn(sampleInput(names)));
-	if (failure) return failureVerdict(part, row, outcome);
-	if (outcome.error) return verdict(row, false, `Threw: ${outcome.error.message}`);
-	return shapeVerdict(part, row, outcome.value);
+	const input = rowInput(row, names, samples);
+	const deps = isAiPart(part)
+		? scriptedFactoryDeps(part.contract.outputs, 'Scripted reply.', false).deps
+		: undefined;
+	const outcome = await settle(() => fn(input, deps));
+	if (failure) return withSample(failureVerdict(part, row, outcome), input);
+	if (outcome.error)
+		return withSample(verdict(row, false, `Threw: ${outcome.error.message}`), input);
+	return withSample(shapeVerdict(part, row, outcome.value), input);
 }
 
 /** AI parts: run the code with recording tools and a scripted fake model; wording is never compared. */
@@ -105,20 +127,18 @@ async function judgeAiRow(
 	part: FactoryPlannedPart,
 	row: FactoryJudgeRow,
 	fn: StepFn,
-	wording: string
+	options: { wording: string; samples?: FactoryRowSamples }
 ) {
-	const toolsCalled: string[] = [];
-	const toolInputs: Record<string, Record<string, unknown>> = {};
-	const tools = new Proxy<Record<string, unknown>>(
-		{},
-		{
-			get: (_target, name) => async (input: Record<string, unknown>) => {
-				toolsCalled.push(String(name));
-				toolInputs[String(name)] = input;
-				return { tool: String(name), ok: true };
-			}
-		}
-	);
+	const input = rowInput(row, part.contract.inputs, options.samples);
+	return withSample(await replayAiRow(part, row, fn, { input, wording: options.wording }), input);
+}
+
+async function replayAiRow(
+	part: FactoryPlannedPart,
+	row: FactoryJudgeRow,
+	fn: StepFn,
+	{ input, wording }: { input: Record<string, unknown>; wording: string }
+) {
 	const scenario =
 		row.scenario === 'refused-action' || row.scenario === 'model-failure'
 			? row.scenario
@@ -126,11 +146,11 @@ async function judgeAiRow(
 	const fields = row.expectedOutputFields?.length
 		? row.expectedOutputFields
 		: part.contract.outputs;
-	const model = async () => {
-		if (scenario === 'model-failure') throw new Error('scripted model failure');
-		return Object.fromEntries(fields.map((field) => [field, wording]));
-	};
-	const outcome = await settle(() => fn(sampleInput(part.contract.inputs), { tools, model }));
+	const { deps, record } = scriptedFactoryDeps(fields, wording, scenario === 'model-failure');
+	const { toolsCalled, toolInputs } = record;
+	const outcome = await settle(() => fn(input, deps));
+	if (record.modelCalls === 0)
+		return verdict(row, false, 'Never called deps.model (structuredDesignCall).');
 	if (outcome.error && scenario === 'model-failure') {
 		return verdict(row, true, 'Model failure stopped the step.');
 	}
@@ -153,13 +173,18 @@ export async function judgeFactoryStep(
 ): Promise<FactoryStepJudgement> {
 	const memBefore = process.memoryUsage().heapUsed;
 	const start = performance.now();
-	const fn = await loadStep(part, code);
+	const fn = directProviderCall(code) ?? (await loadStep(part, code));
 	const verdicts: FactoryJudgeRowVerdict[] = [];
 	for (const row of part.judgeRows) {
 		if (typeof fn === 'string') verdicts.push(verdict(row, false, fn));
 		else if (row.lane === 'ai-replay')
-			verdicts.push(await judgeAiRow(part, row, fn, options.wording ?? 'Scripted reply.'));
-		else verdicts.push(await judgeCodeRow(part, row, fn));
+			verdicts.push(
+				await judgeAiRow(part, row, fn, {
+					wording: options.wording ?? 'Scripted reply.',
+					samples: options.samples
+				})
+			);
+		else verdicts.push(await judgeCodeRow(part, row, fn, options.samples));
 	}
 	const durationMs = Math.max(0, Number((performance.now() - start).toFixed(3)));
 	const memoryBytes = Math.max(0, process.memoryUsage().heapUsed - memBefore);

@@ -20,6 +20,7 @@ import { readBuiltFactoriesCount, recordBuiltFactory } from './factoryBuildStatu
 import { buildSingleStep } from './factoryBuildStep';
 import type { FactoryPlanReceipt, FactoryPlannedPart } from './factoryPlan.types';
 import { readApprovedFactoryDesign, readApprovedFactoryPlan } from './factoryPlanApproval';
+import { renderFactoryBuildSheet } from './factoryBuildSheet';
 import {
 	createFakePrRunner,
 	createShellPrRunner,
@@ -50,6 +51,20 @@ function defaultLiveCaller(cwd: string): FactoryBuildModelCaller {
 	};
 }
 
+function parsePartsLimit(parts?: number) {
+	if (parts !== undefined && (!Number.isInteger(parts) || parts < 1)) {
+		throw new ExpectedCliError('--parts must be a whole number of at least 1.');
+	}
+	return parts;
+}
+
+/** complete: every planned part passed; partial: --parts stopped early with no failure. */
+function buildStatus(steps: FactoryBuiltStepResult[], planned: number, parts?: number) {
+	if (!steps.every((s) => s.status === 'passed')) return 'failed' as const;
+	if (steps.length === planned) return 'complete' as const;
+	return parts === undefined ? ('failed' as const) : ('partial' as const);
+}
+
 function parseBuildConfig(options: FactoryBuildOptions) {
 	const root = resolve(options.root ?? process.cwd());
 	const env = options.env ?? process.env;
@@ -58,8 +73,21 @@ function parseBuildConfig(options: FactoryBuildOptions) {
 	if (!Number.isFinite(budgetUsd) || budgetUsd <= 0) {
 		throw new ExpectedCliError('Factory build budget must be positive.');
 	}
+	const parts = parsePartsLimit(options.parts);
 	if (mock) assertOfflineEnvironment(env);
-	return { root, mock, budgetUsd };
+	return { root, mock, budgetUsd, parts };
+}
+
+/** Keep only the first `limit` parts in wave order, dropping waves left empty. */
+function limitWaves(waves: FactoryPlannedPart[][], limit?: number) {
+	if (limit === undefined) return waves;
+	let left = limit;
+	const kept = waves.map((wave) => {
+		const slice = wave.slice(0, Math.max(0, left));
+		left -= slice.length;
+		return slice;
+	});
+	return kept.filter((wave) => wave.length > 0);
 }
 
 /** Build wave by wave; a wave with a twice-failed part stops the build there. */
@@ -86,7 +114,7 @@ function openBuildPr(
 	options: FactoryBuildOptions & { mock: boolean }
 ) {
 	const files = steps
-		.flatMap((step) => [step.modulePath, step.judgeRowsPath])
+		.flatMap((step) => [step.modulePath, step.judgeRowsPath, step.samplesPath])
 		.map((file) => relative(root, file));
 	if (files.some((file) => file.startsWith('..') || isAbsolute(file))) {
 		throw new ExpectedCliError(`out-outside-repo: --out must be inside ${root} to open the PR.`);
@@ -140,7 +168,7 @@ export async function runFactoryBuild(
 	name: string,
 	options: FactoryBuildOptions = {}
 ): Promise<FactoryBuildReceipt> {
-	const { root, mock, budgetUsd } = parseBuildConfig(options);
+	const { root, mock, budgetUsd, parts } = parseBuildConfig(options);
 	const plan = readApprovedFactoryPlan(name, root);
 	const { spec } = readApprovedFactoryDesign(root, name);
 	const waves = computeDependencyWaves(plan.parts);
@@ -148,22 +176,35 @@ export async function runFactoryBuild(
 	mkdirSync(outDir, { recursive: true });
 	const deps = buildDeps(plan, { root, mock }, options);
 	const base = { root, outDir, factoryName: name, budgetUsd, paid: !mock, ...deps };
-	const { steps, modelCalls } = await runWaves(waves, base);
-	const allPassed = steps.length === plan.parts.length && steps.every((s) => s.status === 'passed');
+	const { steps, modelCalls } = await runWaves(limitWaves(waves, parts), base);
+	const status = buildStatus(steps, plan.parts.length, parts);
+	const allPassed = status === 'complete';
 	const run = await recordFactoryRun({ root, spec, mode: mock ? 'mock' : 'live', steps });
 	const pr = allPassed ? await openBuildPr(name, root, steps, { ...options, mock }) : undefined;
+	const sheetRun = {
+		mode: mock ? ('MOCK' as const) : ('LIVE' as const),
+		status,
+		costUsd: modelCalls.reduce((sum, call) => sum + call.costUsd, 0),
+		paidCalls: modelCalls.filter((call) => call.paid).length,
+		steps
+	};
+	const sheet = await renderFactoryBuildSheet({
+		root,
+		outDir,
+		factoryName: name,
+		parts: plan.parts,
+		run: sheetRun,
+		png: options.sheetPng === true
+	});
 	return writeReceipt(outDir, {
-		mode: mock ? 'MOCK' : 'LIVE',
+		...sheetRun,
 		name,
 		model: FACTORY_BUILD_MODEL,
 		effort: FACTORY_BUILD_EFFORT,
-		status: allPassed ? 'complete' : 'failed',
-		costUsd: modelCalls.reduce((sum, call) => sum + call.costUsd, 0),
-		paidCalls: modelCalls.filter((call) => call.paid).length,
 		modelCalls,
 		judgeHash: computeJudgeHash(plan.parts),
 		waves: waves.map((wave) => wave.map((part) => part.stepId)),
-		steps,
+		sheet,
 		factoriesBuilt: allPassed ? recordBuiltFactory(root, name) : readBuiltFactoriesCount(root),
 		run,
 		...(pr ? { pr } : {})

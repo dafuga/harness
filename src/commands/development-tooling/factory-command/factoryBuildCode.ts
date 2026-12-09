@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import ts from 'typescript';
 import type { FactoryBuildModelCaller } from './factoryBuild.types';
-import { aiPartTools, factoryStepExportName } from './factoryBuildJudge';
+import { aiPartTools, factoryStepExportName, isAiPart } from './factoryBuildJudge';
 import type { FactoryPlannedPart } from './factoryPlan.types';
 
 const AI_DEPS =
@@ -20,6 +20,20 @@ export function compileStepCode(
 		return { ok: false, error: ts.flattenDiagnosticMessageText(first.messageText, '\n') };
 	}
 	return { ok: true, js: out.outputText };
+}
+
+const PROVIDER_PATTERNS = [
+	/api\.anthropic\.com/i,
+	/api\.openai\.com/i,
+	/generativelanguage\.googleapis\.com/i,
+	/process\.env\.[A-Z_]*API_KEY/,
+	/@anthropic-ai\/sdk|from ['"]openai['"]/
+];
+
+/** Static check: built parts reach models only through deps.model, never a provider directly. */
+export function directProviderCall(code: string): string | undefined {
+	const hit = PROVIDER_PATTERNS.map((pattern) => code.match(pattern)?.[0]).find(Boolean);
+	return hit ? `direct-provider-call: ${hit}; use deps.model (structuredDesignCall)` : undefined;
 }
 
 function codePartModule(part: FactoryPlannedPart): string[] {
@@ -55,7 +69,7 @@ function aiPartModule(part: FactoryPlannedPart): string[] {
 
 /** The right module for a part: what the --mock fake model replies with (no paid call). */
 export function mockStepCode(part: FactoryPlannedPart): string {
-	const body = aiPartTools(part).length > 0 ? aiPartModule(part) : codePartModule(part);
+	const body = isAiPart(part) ? aiPartModule(part) : codePartModule(part);
 	return [
 		`// ${part.unitId} (${part.unitKind}): ${part.contract.responsibility}`,
 		...body,
@@ -63,11 +77,26 @@ export function mockStepCode(part: FactoryPlannedPart): string {
 	].join('\n');
 }
 
+/** Samples the --mock fake model writes: no inputs for failure rows, placeholders for the rest. */
+export function mockStepSamples(part: FactoryPlannedPart): Record<string, Record<string, unknown>> {
+	const placeholders = Object.fromEntries(part.contract.inputs.map((n) => [n, `${n}-sample`]));
+	return Object.fromEntries(
+		part.judgeRows.map((row) => [
+			row.id,
+			row.lane === 'failure' || row.scenario === 'failure' ? {} : placeholders
+		])
+	);
+}
+
 /** Fake model for --mock: answers through the live caller path with each part's right code, at no cost. */
 export function createMockBuildCaller(parts: FactoryPlannedPart[]): FactoryBuildModelCaller {
 	return async (request) => {
 		const part = parts.find((candidate) => candidate.unitId === request.unitId);
 		if (!part) throw new Error(`mock model has no part ${request.unitId}`);
-		return { model: request.model, costUsd: 0, data: { code: mockStepCode(part) } };
+		return {
+			model: request.model,
+			costUsd: 0,
+			data: { code: mockStepCode(part), samples: mockStepSamples(part) }
+		};
 	};
 }

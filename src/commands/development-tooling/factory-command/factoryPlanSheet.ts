@@ -2,7 +2,7 @@
 import type { FactoryPlanCoverage, FactoryPlannedPart } from './factoryPlan.types';
 import type { FactorySharedModule, FactorySharedStatus } from './factoryPlanShared.types';
 
-const SHEET_CSS = `*{box-sizing:border-box}body{margin:0;background:#f6f5f2;color:#1d1d1f;font:15px/1.35 'Inter',system-ui,sans-serif}
+export const SHEET_CSS = `*{box-sizing:border-box}body{margin:0;background:#f6f5f2;color:#1d1d1f;font:15px/1.35 'Inter',system-ui,sans-serif}
 .w{padding:28px 32px 32px;max-width:1440px}h1{font-size:26px;margin:0 0 4px}.sum{font-size:14px;color:#5b5b60;margin:0}
 .lbl{font:700 13px system-ui;letter-spacing:.04em;text-transform:uppercase;color:#5b5b60;margin:24px 0 10px}
 .line{display:grid;grid-template-columns:repeat(var(--n),minmax(0,180px));gap:12px}
@@ -20,7 +20,7 @@ const SHEET_CSS = `*{box-sizing:border-box}body{margin:0;background:#f6f5f2;colo
 .cov{font-size:13px;color:#1f5e43;margin-top:4px}.cov.gap{color:#b42318}
 @media (max-width:760px){.w{padding:20px 16px}.tile{aspect-ratio:auto}.line{grid-template-columns:repeat(2,1fr)}.groups{display:block}.grp{grid-template-columns:repeat(2,1fr);margin-bottom:16px}}`;
 
-function escapeHtml(text: string): string {
+export function escapeHtml(text: string): string {
 	return text
 		.replace(/&/g, '&amp;')
 		.replace(/</g, '&lt;')
@@ -61,7 +61,7 @@ function jobLine(text: string): string {
 	return text.split(/(?<=[.;])\s/)[0] ?? text;
 }
 
-function stepTile(part: FactoryPlannedPart, index: number): string {
+export function stepTile(part: FactoryPlannedPart, index: number): string {
 	const ai = isAiPart(part);
 	const chip = ai ? '<span class="chip ai">AI</span>' : '<span class="chip code">Code</span>';
 	return `<section class="tile step ${ai ? 'ai' : 'code'}" data-step="${escapeHtml(part.stepId)}">

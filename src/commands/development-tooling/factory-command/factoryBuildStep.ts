@@ -6,8 +6,10 @@ import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryA
 import type {
 	FactoryBuildModelCall,
 	FactoryJudgeRowVerdict,
+	FactoryRowSamples,
 	FactoryStepBuildContext,
 	FactoryStepBuildOutcome,
+	FactoryStepReply as StepReply,
 	FactoryStepJudgement
 } from './factoryBuild.types';
 import { compileStepCode } from './factoryBuildCode';
@@ -16,7 +18,10 @@ import { judgeFactoryStep } from './factoryBuildRows';
 import type { FactoryPlannedPart } from './factoryPlan.types';
 import { publishBuiltFactoryPart } from './factoryPlanRegistry';
 
-const codeSchema = z.object({ code: z.string() });
+const codeSchema = z.object({
+	code: z.string(),
+	samples: z.record(z.string(), z.record(z.string(), z.unknown())).optional()
+});
 
 function retryPrompt(ctx: FactoryStepBuildContext, code: string, failed: FactoryJudgeRowVerdict[]) {
 	return [
@@ -31,7 +36,7 @@ async function produceStepCode(
 	ctx: FactoryStepBuildContext,
 	attempt: 1 | 2,
 	previous?: { code: string; failed: FactoryJudgeRowVerdict[] }
-): Promise<{ code: string; problem?: string; call: FactoryBuildModelCall }> {
+): Promise<StepReply & { problem?: string; call: FactoryBuildModelCall }> {
 	const { model, effort } = factoryAiModelConfig;
 	const request = {
 		role: attempt === 1 ? ('code' as const) : ('retry' as const),
@@ -50,11 +55,12 @@ async function produceStepCode(
 	const call = { ...request, costUsd: res.costUsd, paid: ctx.paid };
 	const parsed = codeSchema.safeParse(res.data);
 	const code = parsed.success ? parsed.data.code : '';
+	const samples = parsed.success ? parsed.data.samples : undefined;
 	if (code.trim() === '') return { code, call, problem: 'no-code: the model reply held no code' };
 	const compiled = compileStepCode(code);
 	return compiled.ok
-		? { code, call }
-		: { code, call, problem: `does-not-compile: ${compiled.error}` };
+		? { code, samples, call }
+		: { code, samples, call, problem: `does-not-compile: ${compiled.error}` };
 }
 
 function failAll(part: FactoryPlannedPart, reason: string): FactoryStepJudgement {
@@ -72,6 +78,7 @@ async function runStepAttempts(ctx: FactoryStepBuildContext) {
 	const modelCalls: FactoryBuildModelCall[] = [];
 	let previous: { code: string; failed: FactoryJudgeRowVerdict[] } | undefined;
 	let code = '';
+	let samples: FactoryRowSamples | undefined;
 	let judged = failAll(ctx.part, 'not attempted');
 	let attempts = 0;
 	for (const turn of [1, 2] as const) {
@@ -79,24 +86,44 @@ async function runStepAttempts(ctx: FactoryStepBuildContext) {
 		const produced = await produceStepCode(ctx, turn, previous);
 		modelCalls.push(produced.call);
 		code = produced.code;
+		samples = produced.samples;
 		judged = produced.problem
 			? failAll(ctx.part, produced.problem)
-			: await judgeFactoryStep(ctx.part, code);
+			: await judgeFactoryStep(ctx.part, code, { samples });
 		const failed = judged.verdicts.filter((v) => !v.passed);
 		if (failed.length === 0) break;
 		previous = { code, failed };
 	}
-	return { modelCalls, attempts, code, judged };
+	return { modelCalls, attempts, code, samples, judged };
 }
 
-function writeStepFiles(outDir: string, part: FactoryPlannedPart, code: string) {
+/** The values each row ran with, kept for review: the model's own or the placeholders used. */
+function rowSamples(
+	part: FactoryPlannedPart,
+	judged: FactoryStepJudgement,
+	written?: FactoryRowSamples
+) {
+	const used = Object.fromEntries(judged.verdicts.map((v) => [v.rowId, v.sample]));
+	return Object.fromEntries(
+		part.judgeRows.map((row) => [row.id, used[row.id] ?? written?.[row.id] ?? {}])
+	);
+}
+
+function writeStepFiles(
+	outDir: string,
+	part: FactoryPlannedPart,
+	code: string,
+	samples: FactoryRowSamples
+) {
 	const stepDir = join(outDir, 'steps', part.stepId);
 	mkdirSync(stepDir, { recursive: true });
 	const modulePath = join(stepDir, `${part.stepId}.ts`);
 	const judgeRowsPath = join(stepDir, 'judge-rows.json');
 	writeFileSync(modulePath, code);
+	const samplesPath = join(stepDir, 'samples.json');
 	writeFileSync(judgeRowsPath, `${JSON.stringify(part.judgeRows, null, '\t')}\n`);
-	return { modulePath, judgeRowsPath };
+	writeFileSync(samplesPath, `${JSON.stringify(samples, null, '\t')}\n`);
+	return { modulePath, judgeRowsPath, samplesPath };
 }
 
 /** Write, judge and retry one part; a second failure opens one tracker item. */
@@ -105,7 +132,8 @@ export async function buildSingleStep(
 ): Promise<FactoryStepBuildOutcome> {
 	const startedAt = Date.now();
 	const run = await runStepAttempts(ctx);
-	const paths = writeStepFiles(ctx.outDir, ctx.part, run.code);
+	const samples = rowSamples(ctx.part, run.judged, run.samples);
+	const paths = writeStepFiles(ctx.outDir, ctx.part, run.code, samples);
 	const failedRow = run.judged.verdicts.find((v) => !v.passed);
 	const step = {
 		wave: ctx.wave,

@@ -49,10 +49,26 @@ export function aiPartTools(part: FactoryPlannedPart): string[] {
 	return [...new Set(rows.flatMap((row) => row.expectedTools ?? []))];
 }
 
+/** A part with any ai-replay row is an AI part, even when its rows name no tools. */
+export function isAiPart(part: FactoryPlannedPart): boolean {
+	return part.judgeRows.some((row) => row.lane === 'ai-replay');
+}
+
+const SHARED_MODEL_LINE =
+	'deps.model is the shared structuredDesignCall (host model queue, budget cap, mock mode): the only way to reach a model.';
+const NO_PROVIDER_LINE =
+	'Never call a model provider yourself: no fetch to provider APIs, no SDK, no API key environment variables.';
+
+function toolLine(tools: string[]): string {
+	return tools.length > 0
+		? `Call each tool once with an input object: ${tools.join(', ')}. Then call deps.model once with the tool results and return the outputs from its reply. Rethrow a model failure.`
+		: 'Call deps.model once with the inputs as facts and return the outputs from its reply. Rethrow a model failure.';
+}
+
 function signatureLines(part: FactoryPlannedPart): string[] {
 	const fn = factoryStepExportName(part);
 	const tools = aiPartTools(part);
-	if (tools.length === 0) {
+	if (!isAiPart(part)) {
 		return [
 			`Export: export async function ${fn}(input: Record<string, unknown>): Promise<Record<string, unknown>>`,
 			'Return exactly the outputs. When a required input is missing, throw an Error whose `code` is one of the errors.'
@@ -60,7 +76,8 @@ function signatureLines(part: FactoryPlannedPart): string[] {
 	}
 	return [
 		`Export: export async function ${fn}(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>>`,
-		`Call each tool once with an input object: ${tools.join(', ')}. Then call deps.model once with the tool results and return the outputs from its reply. Rethrow a model failure.`
+		toolLine(tools),
+		SHARED_MODEL_LINE
 	];
 }
 
@@ -74,7 +91,9 @@ export function buildFactoryTaskPrompt(part: FactoryPlannedPart): string {
 		`Errors: ${part.contract.errors.join(', ') || 'none'}`,
 		...signatureLines(part),
 		`Test rows it must pass:\n${JSON.stringify(part.judgeRows)}`,
-		'Write fresh module code from the contract alone, with no imports. Reply with { code }.'
+		'Also write samples: for each test row id, the input object that row runs with. A failure row gets values the code must refuse; the others get realistic valid values.',
+		NO_PROVIDER_LINE,
+		'Write fresh module code from the contract alone and import nothing; shared modules arrive through deps. Reply with { code, samples }.'
 	].join('\n');
 }
 
