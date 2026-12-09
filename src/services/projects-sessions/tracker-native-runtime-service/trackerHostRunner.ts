@@ -72,7 +72,7 @@ export function trackerHostRunner(
 				if (automaticHostHold(store, item, reservation.run, { now, automaticEnabled, paused }))
 					return automaticLaunchBlocked;
 				const result = await launchApprovedItem(
-					{ driver, node, routeFor, store },
+					{ driver, node, routeFor, store, launchClock: { now: now(), limits: options.limits } },
 					{ item, reservation, instructions },
 					signal
 				);
@@ -166,7 +166,7 @@ function activeTrackerSessionKeys(
 }
 
 async function launchApprovedItem(
-	{ driver, node, routeFor, store }: TrackerHostLaunchContext,
+	{ driver, node, routeFor, store, launchClock }: TrackerHostLaunchContext,
 	{
 		item,
 		reservation,
@@ -191,9 +191,10 @@ async function launchApprovedItem(
 			resume: trackerHostResume(store, item, reservation.run),
 			sessionName: trackerRouteSessionName(item, route),
 			brief: formatTrackerHostBrief(item, instructions, {
-				launch: trackerLaunchContext(store, item, reservation.run, route),
+				launch: trackerLaunchContext(store, item, reservation.run, { route, ...launchClock }),
 				recovery: reservation.run.launch_source === 'recovery',
-				cpuBudget
+				cpuBudget,
+				node
 			})
 		},
 		signal

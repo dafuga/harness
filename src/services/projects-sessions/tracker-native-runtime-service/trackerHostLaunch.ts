@@ -75,7 +75,8 @@ export function trackerHostLaunch(
 			[...repositories.values()].find(({ repo }) => repo === run.source_repo)?.verify,
 		now,
 		automaticEnabled,
-		paused
+		paused,
+		limits: { maxRunMinutes: config.maxRunMinutes, stallMinutes: config.stallMinutes }
 	});
 	return {
 		runner: trackerCapacityRunner(host, store, config, {
