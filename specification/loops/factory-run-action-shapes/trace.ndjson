@@ -4,3 +4,4 @@
 {"event":"step.completed","timestamp":"2026-12-09T12:51:16.960Z","loop":"factory-run-action-shapes","step":"red","evidence":"red recorded at 3d527c49eb: mock run passed scribble's misshapen fs:write-sheet"}
 {"event":"step.completed","timestamp":"2026-12-09T12:51:54.863Z","loop":"factory-run-action-shapes","step":"implement","evidence":"factoryRunDeps mock refuses E_BAD_ACTION_REQUEST/E_BAD_ACTION_REPLY via factoryActionShapes"}
 {"event":"step.completed","timestamp":"2026-12-09T12:52:34.302Z","loop":"factory-run-action-shapes","step":"green","evidence":"green recorded at 5bd539eab3: test/factory-run.test.ts 7/7"}
+{"event":"step.completed","timestamp":"2026-12-09T13:00:17.242Z","loop":"factory-run-action-shapes","step":"siblings","evidence":"siblings-cf3d60f1-b0a2-4a33-ad5c-a7d0bab2d088.json"}

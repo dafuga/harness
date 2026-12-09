@@ -1,3 +1,4 @@
+// @harness-uid u_kw7hf3onif
 /** What a live outside-action adapter reads from a request and returns (`?` marks an optional field). */
 export interface FactoryActionShape {
 	takes: string[];

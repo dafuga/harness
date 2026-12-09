@@ -2,7 +2,7 @@
 	"name": "factory-build-action-shapes",
 	"goal": "Built factory steps send outside-action requests and script replies shaped like the live adapters",
 	"createdAt": "2026-12-09T12:21:05.083Z",
-	"updatedAt": "2026-12-09T12:50:38.222Z",
+	"updatedAt": "2026-12-09T12:58:05.049Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T12:58:05.049Z",
+			"evidence": "siblings-1b32b438-fdb2-4646-aa4b-f67fcdedbf2a.json"
 		},
 		{
 			"id": "verify",
