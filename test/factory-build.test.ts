@@ -35,6 +35,11 @@ it('gives each step a kind-specific goal, outputs, and errors without hard-coded
 	expect(prompt).toContain('executeVerifyPin');
 	expect(prompt.toLowerCase()).not.toContain('markup');
 	expect(prompt).toContain('samples');
+	const pin = part(await approved('factory-build-doc-'), 'verify-pin');
+	const reader = { ...pin, contract: { ...pin.contract, inputs: ['factory.json'] } };
+	const shaped = buildFactoryTaskPrompt(reader);
+	expect(shaped).toContain('factory.json has this shape');
+	expect(shaped).toMatch(/"states":\{"initial":"[^"]+","terminal":\[[^\]]+\],"nodes":\[\{"id"/);
 });
 
 it('builds the approved plan in dependency order with --mock and 0 paid calls', async () => {

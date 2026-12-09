@@ -5,6 +5,7 @@ import type {
 	FactoryFailureSort,
 	FactoryJudgeRowVerdict
 } from './factoryBuild.types';
+import { sharedDocShapeLines } from './factoryBuildDocShapes';
 import type { FactoryJudgeLane, FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
 /** Fix the judge rows by SHA-256 hash before any worker starts. */
@@ -123,6 +124,7 @@ export function buildFactoryTaskPrompt(part: FactoryPlannedPart): string {
 		`Implement ${part.unitKind} unit "${part.unitId}" (${part.name}) as one TypeScript module.`,
 		`Goal: ${part.contract.responsibility}`,
 		`Inputs: ${part.contract.inputs.join(', ') || 'none'}`,
+		...sharedDocShapeLines([...part.contract.inputs, ...part.contract.outputs]),
 		`Outputs: ${part.contract.outputs.join(', ') || 'none'}`,
 		`Errors: ${part.contract.errors.join(', ') || 'none'}`,
 		...signatureLines(part),

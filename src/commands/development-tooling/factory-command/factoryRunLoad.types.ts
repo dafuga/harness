@@ -1,3 +1,4 @@
+// @harness-uid u_kw7hf3onif
 import type { FactoryModelScript, FactoryStepFn } from './factoryBuild.types';
 
 export interface FactoryLoadedStep {
