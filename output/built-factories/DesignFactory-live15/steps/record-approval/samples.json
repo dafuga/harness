@@ -1,0 +1,197 @@
+{
+	"record-approval:call": {
+		"approve-commit": "9b1d4e7a20",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "Alpha",
+			"summary": "Sample design.",
+			"steps": [
+				{
+					"id": "s1",
+					"kind": "code"
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"content": {
+						"schemaVersion": 1,
+						"name": "Alpha",
+						"summary": "Sample design.",
+						"steps": [
+							{
+								"id": "s1",
+								"kind": "code"
+							}
+						]
+					}
+				}
+			},
+			"fs:write-design-dir": {
+				"reply": {
+					"written": true
+				}
+			}
+		}
+	},
+	"record-approval:commit-mismatch": {
+		"approve-commit": "1a2b3c4d5e",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "Alpha",
+			"summary": "Sample design.",
+			"steps": [
+				{
+					"id": "s1",
+					"kind": "code"
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"content": {
+						"schemaVersion": 1,
+						"name": "Alpha",
+						"summary": "Older design.",
+						"steps": []
+					}
+				}
+			}
+		}
+	},
+	"record-approval:stale": {
+		"approve-commit": "9b1d4e7a20",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "Alpha",
+			"summary": "Edited after approval.",
+			"steps": [
+				{
+					"id": "s1",
+					"kind": "code"
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"error": "E_APPROVAL_STALE"
+			}
+		}
+	},
+	"record-approval:failure": {
+		"approve-commit": "9b1d4e7a20",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "Alpha",
+			"summary": "Sample design.",
+			"steps": [
+				{
+					"id": "s1",
+					"kind": "code"
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"content": {
+						"schemaVersion": 1,
+						"name": "Alpha",
+						"summary": "Sample design.",
+						"steps": [
+							{
+								"id": "s1",
+								"kind": "code"
+							}
+						]
+					}
+				}
+			},
+			"fs:write-design-dir": {
+				"error": "E_APPROVAL_STALE"
+			}
+		}
+	},
+	"record-approval:transition": {
+		"approve-commit": "4c5d6e7f80",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "Beta",
+			"summary": "Another design.",
+			"steps": [
+				{
+					"id": "a",
+					"kind": "code"
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"content": {
+						"schemaVersion": 1,
+						"name": "Beta",
+						"summary": "Another design.",
+						"steps": [
+							{
+								"id": "a",
+								"kind": "code"
+							}
+						]
+					}
+				}
+			},
+			"fs:write-design-dir": {
+				"reply": {
+					"written": true
+				}
+			}
+		}
+	},
+	"record-approval:flow-replay": {
+		"approve-commit": "7e8f9a0b12",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "Gamma",
+			"summary": "Flow replay design.",
+			"steps": [
+				{
+					"id": "x",
+					"kind": "ai"
+				},
+				{
+					"id": "y",
+					"kind": "code"
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"content": {
+						"schemaVersion": 1,
+						"name": "Gamma",
+						"summary": "Flow replay design.",
+						"steps": [
+							{
+								"id": "x",
+								"kind": "ai"
+							},
+							{
+								"id": "y",
+								"kind": "code"
+							}
+						]
+					}
+				}
+			},
+			"fs:write-design-dir": {
+				"reply": {
+					"written": true
+				}
+			}
+		}
+	}
+}

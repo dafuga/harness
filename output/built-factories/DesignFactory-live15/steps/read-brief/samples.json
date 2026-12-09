@@ -1,0 +1,118 @@
+{
+	"read-brief:call": {
+		"name": "invoice-tracker",
+		"spec": "briefs/invoice-tracker.md",
+		"trackerItem": "TRK-142",
+		"budget": 20,
+		"mock": false,
+		"$actions": {
+			"tracker:read-item": {
+				"reply": {
+					"item": {
+						"id": "TRK-142",
+						"title": "Build invoice tracker factory",
+						"status": "open",
+						"body": "x"
+					}
+				}
+			},
+			"fs:read-brief": {
+				"reply": {
+					"content": "Build a small factory that tracks invoices.\nIt ingests invoices from a shared folder.\nIt flags overdue invoices every morning.\nIt posts a weekly summary to the team channel.\nIt must never send emails to customers.\nBudget stays under the stated cap."
+				}
+			}
+		}
+	},
+	"read-brief:tools-inputs-shape": {
+		"name": "invoice-tracker",
+		"spec": "briefs/invoice-tracker.md",
+		"trackerItem": "TRK-142",
+		"budget": 20,
+		"mock": false,
+		"$actions": {
+			"tracker:read-item": {
+				"reply": {
+					"item": {
+						"id": "TRK-142",
+						"title": "Build invoice tracker factory",
+						"status": "open",
+						"body": "x"
+					}
+				}
+			},
+			"fs:read-brief": {
+				"reply": {
+					"content": "Build a small factory that tracks invoices.\nIt ingests invoices from a shared folder.\nIt flags overdue invoices every morning.\nIt posts a weekly summary to the team channel.\nIt must never send emails to customers.\nBudget stays under the stated cap."
+				}
+			}
+		}
+	},
+	"read-brief:refused-no-tracker-item": {
+		"name": "invoice-tracker",
+		"goal": "Build a factory.\nIt tracks invoices.\nIt flags overdue ones.\nIt posts summaries.\nIt never emails customers.",
+		"budget": 20,
+		"mock": false
+	},
+	"read-brief:mock-refuses-paid-calls": {
+		"name": "invoice-tracker",
+		"spec": "briefs/invoice-tracker.md",
+		"trackerItem": "TRK-142",
+		"budget": 20,
+		"mock": true,
+		"$actions": {
+			"tracker:read-item": {
+				"reply": {
+					"item": {
+						"id": "TRK-142",
+						"title": "Build invoice tracker factory",
+						"status": "open",
+						"body": "x"
+					}
+				}
+			},
+			"fs:read-brief": {
+				"reply": {
+					"content": "Build a small factory that tracks invoices.\nIt ingests invoices from a shared folder.\nIt flags overdue invoices every morning.\nIt posts a weekly summary to the team channel.\nIt must never send emails to customers."
+				}
+			}
+		}
+	},
+	"read-brief:failure": {
+		"name": "invoice-tracker",
+		"spec": "briefs/short.md",
+		"trackerItem": "TRK-142",
+		"budget": 20,
+		"mock": false,
+		"$actions": {
+			"tracker:read-item": {
+				"reply": {
+					"item": {
+						"id": "TRK-142",
+						"title": "Build invoice tracker factory",
+						"status": "open",
+						"body": "x"
+					}
+				}
+			},
+			"fs:read-brief": {
+				"reply": {
+					"content": "Build an invoice factory.\nKeep it small."
+				}
+			}
+		}
+	},
+	"read-brief:invalid-name": {
+		"name": "Bad Name!",
+		"spec": "briefs/invoice-tracker.md",
+		"trackerItem": "TRK-142",
+		"budget": 20,
+		"mock": false
+	},
+	"read-brief:budget-cap": {
+		"name": "invoice-tracker",
+		"spec": "briefs/invoice-tracker.md",
+		"trackerItem": "TRK-142",
+		"budget": 99999,
+		"mock": false
+	}
+}

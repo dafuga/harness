@@ -1,0 +1,52 @@
+[
+	{
+		"id": "self-check:call",
+		"lane": "call",
+		"description": "A factory.json that conforms to factory-spec-schema, has all states reachable, and has permission/failure rows for outside actions returns self-check-problems as an empty list (pass).",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"factory-spec-schema"
+		],
+		"expectedOutputFields": [
+			"self-check-problems"
+		]
+	},
+	{
+		"id": "self-check:problems-listed",
+		"lane": "call",
+		"description": "A factory.json with a schema violation, an unreachable state, or an outside action missing a permission/failure row returns a non-empty self-check-problems list. Finding problems is a normal output, not an error.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"factory-spec-schema"
+		],
+		"expectedOutputFields": [
+			"self-check-problems"
+		]
+	},
+	{
+		"id": "self-check:failure-factory-json",
+		"lane": "failure",
+		"description": "A factory.json that is missing or not parseable raises E_FACTORY_JSON_INVALID. The failurePolicy (stop) halts the run and no self-check-problems output is produced.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"factory-spec-schema"
+		]
+	},
+	{
+		"id": "self-check:failure-schema",
+		"lane": "failure",
+		"description": "A factory-spec-schema that is missing or not a valid schema raises E_SPEC_SCHEMA_INVALID. The failurePolicy (stop) halts the run and no self-check-problems output is produced.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"factory-spec-schema"
+		]
+	}
+]

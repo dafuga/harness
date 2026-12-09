@@ -1,0 +1,697 @@
+{
+	"self-check:call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "LeadTriage",
+			"summary": "Sorts incoming leads and logs them to the CRM.",
+			"context": {
+				"app": "sales",
+				"environment": "mock",
+				"actsFor": "sales-team",
+				"readableData": [
+					"lead"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 2,
+				"reserveBeforeCallUsd": 0.2
+			},
+			"permissions": [
+				{
+					"action": "crm:write",
+					"scope": "leads",
+					"limits": {
+						"maxPerRun": 5
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "classify-lead",
+					"summary": "Classify the lead by fit.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "low",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/classify-lead.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.5,
+							"perMinuteUsd": 0.5
+						},
+						"timeoutMs": 30000,
+						"validationCheck": {
+							"name": "label-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"lead"
+					],
+					"outputs": [
+						"label"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "log-lead",
+					"summary": "Write the labelled lead to the CRM.",
+					"kind": "code",
+					"inputs": [
+						"label"
+					],
+					"outputs": [
+						"record"
+					],
+					"after": [
+						"classify-lead"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"crm:write"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "lead",
+						"type": "string",
+						"description": "Raw lead text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "record",
+						"type": "string",
+						"description": "CRM record id."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_LEAD",
+						"when": "The lead text is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"logged"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting for a lead."
+					},
+					{
+						"id": "classified",
+						"description": "Lead has a label."
+					},
+					{
+						"id": "logged",
+						"description": "Lead is in the CRM."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "classified",
+						"on": "classify-lead"
+					},
+					{
+						"from": "classified",
+						"to": "logged",
+						"on": "log-lead"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "triage",
+					"steps": [
+						"classify-lead",
+						"log-lead"
+					],
+					"description": "Lead to CRM record."
+				}
+			],
+			"failures": [
+				{
+					"action": "crm:write",
+					"failure": "CRM rejected the write",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "record",
+					"owner": "sales-team",
+					"fields": [
+						"id",
+						"label"
+					],
+					"persistence": "crm"
+				}
+			]
+		},
+		"factory-spec-schema": {
+			"$schema": "http://json-schema.org/draft-07/schema#",
+			"type": "object",
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			],
+			"properties": {
+				"schemaVersion": {
+					"type": "integer",
+					"const": 1
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"summary": {
+					"type": "string"
+				},
+				"context": {
+					"type": "object",
+					"required": [
+						"app",
+						"environment",
+						"actsFor",
+						"readableData"
+					],
+					"properties": {
+						"app": {
+							"type": "string"
+						},
+						"environment": {
+							"type": "string",
+							"enum": [
+								"mock",
+								"live"
+							]
+						},
+						"actsFor": {
+							"type": "string"
+						},
+						"readableData": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						}
+					}
+				},
+				"budget": {
+					"type": "object",
+					"required": [
+						"maxRunUsd",
+						"reserveBeforeCallUsd"
+					],
+					"properties": {
+						"maxRunUsd": {
+							"type": "number",
+							"minimum": 0
+						},
+						"reserveBeforeCallUsd": {
+							"type": "number",
+							"minimum": 0
+						}
+					}
+				},
+				"permissions": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": [
+							"action",
+							"scope"
+						],
+						"properties": {
+							"action": {
+								"type": "string"
+							},
+							"scope": {
+								"type": "string"
+							},
+							"limits": {
+								"type": "object"
+							}
+						}
+					}
+				},
+				"steps": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"type": "object",
+						"required": [
+							"id",
+							"summary",
+							"kind",
+							"inputs",
+							"outputs",
+							"placement",
+							"mock"
+						],
+						"properties": {
+							"id": {
+								"type": "string",
+								"pattern": "^[a-z0-9-]+$"
+							},
+							"summary": {
+								"type": "string"
+							},
+							"kind": {
+								"type": "string",
+								"enum": [
+									"ai",
+									"code"
+								]
+							},
+							"ai": {
+								"type": "object",
+								"required": [
+									"model",
+									"promptFile"
+								],
+								"properties": {
+									"model": {
+										"type": "string"
+									},
+									"effort": {
+										"type": "string"
+									},
+									"fallbackOrder": {
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									},
+									"promptFile": {
+										"type": "string"
+									},
+									"tools": {
+										"type": "array"
+									},
+									"spendCap": {
+										"type": "object"
+									},
+									"timeoutMs": {
+										"type": "integer",
+										"minimum": 1
+									},
+									"validationCheck": {
+										"type": "object"
+									}
+								}
+							},
+							"inputs": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"outputs": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"after": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"placement": {
+								"type": "string"
+							},
+							"outsideActions": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"mock": {
+								"type": "object",
+								"required": [
+									"mode"
+								],
+								"properties": {
+									"mode": {
+										"type": "string",
+										"enum": [
+											"fixture",
+											"local-fake"
+										]
+									}
+								}
+							}
+						}
+					}
+				},
+				"interface": {
+					"type": "object",
+					"required": [
+						"inputs",
+						"outputs",
+						"errors"
+					],
+					"properties": {
+						"inputs": {
+							"type": "array"
+						},
+						"outputs": {
+							"type": "array"
+						},
+						"errors": {
+							"type": "array"
+						}
+					}
+				},
+				"states": {
+					"type": "object",
+					"required": [
+						"initial",
+						"terminal",
+						"nodes",
+						"transitions"
+					],
+					"properties": {
+						"initial": {
+							"type": "string"
+						},
+						"terminal": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						},
+						"nodes": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"required": [
+									"id",
+									"description"
+								]
+							}
+						},
+						"transitions": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"required": [
+									"from",
+									"to",
+									"on"
+								]
+							}
+						}
+					}
+				},
+				"flows": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": [
+							"name",
+							"steps",
+							"description"
+						]
+					}
+				},
+				"failures": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": [
+							"action",
+							"failure",
+							"handling"
+						]
+					}
+				},
+				"data": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": [
+							"name",
+							"owner",
+							"fields",
+							"persistence"
+						]
+					}
+				}
+			}
+		}
+	},
+	"self-check:problems-listed": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "LeadTriage",
+			"summary": "Sorts incoming leads and logs them to the CRM.",
+			"context": {
+				"app": "sales",
+				"environment": "mock",
+				"actsFor": "sales-team",
+				"readableData": [
+					"lead"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 2,
+				"reserveBeforeCallUsd": 0.2
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "log-lead",
+					"summary": "Write the lead to the CRM.",
+					"kind": "code",
+					"inputs": [
+						"lead"
+					],
+					"outputs": [
+						"record"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"crm:write"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "lead",
+						"type": "string",
+						"description": "Raw lead text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "record",
+						"type": "string",
+						"description": "CRM record id."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"logged"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting for a lead."
+					},
+					{
+						"id": "logged",
+						"description": "Lead is in the CRM."
+					},
+					{
+						"id": "orphan",
+						"description": "Never entered."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "logged",
+						"on": "log-lead"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "triage",
+					"steps": [
+						"log-lead"
+					],
+					"description": "Lead to CRM record."
+				}
+			],
+			"failures": [],
+			"data": [
+				{
+					"name": "record",
+					"owner": "sales-team",
+					"fields": [
+						"id"
+					],
+					"persistence": "crm"
+				}
+			]
+		},
+		"factory-spec-schema": {
+			"$schema": "http://json-schema.org/draft-07/schema#",
+			"type": "object",
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			],
+			"properties": {
+				"schemaVersion": {
+					"type": "integer",
+					"const": 1
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"summary": {
+					"type": "string"
+				},
+				"context": {
+					"type": "object"
+				},
+				"budget": {
+					"type": "object"
+				},
+				"permissions": {
+					"type": "array"
+				},
+				"steps": {
+					"type": "array",
+					"minItems": 1
+				},
+				"interface": {
+					"type": "object"
+				},
+				"states": {
+					"type": "object"
+				},
+				"flows": {
+					"type": "array"
+				},
+				"failures": {
+					"type": "array"
+				},
+				"data": {
+					"type": "array"
+				}
+			}
+		}
+	},
+	"self-check:failure-factory-json": {
+		"factory.json": "{ this is not valid json,",
+		"factory-spec-schema": {
+			"$schema": "http://json-schema.org/draft-07/schema#",
+			"type": "object",
+			"required": [
+				"schemaVersion",
+				"name"
+			],
+			"properties": {
+				"schemaVersion": {
+					"type": "integer"
+				},
+				"name": {
+					"type": "string"
+				}
+			}
+		}
+	},
+	"self-check:failure-schema": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "LeadTriage",
+			"summary": "Sorts incoming leads and logs them to the CRM.",
+			"context": {
+				"app": "sales",
+				"environment": "mock",
+				"actsFor": "sales-team",
+				"readableData": [
+					"lead"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 2,
+				"reserveBeforeCallUsd": 0.2
+			},
+			"permissions": [],
+			"steps": [],
+			"interface": {
+				"inputs": [],
+				"outputs": [],
+				"errors": []
+			},
+			"states": {
+				"initial": "a",
+				"terminal": [
+					"a"
+				],
+				"nodes": [
+					{
+						"id": "a",
+						"description": "Only state."
+					}
+				],
+				"transitions": []
+			},
+			"flows": [],
+			"failures": [],
+			"data": []
+		},
+		"factory-spec-schema": "this is not a schema {"
+	}
+}

@@ -1,0 +1,529 @@
+{
+	"draw-factory:ai-success": {
+		"checked-brief": {
+			"title": "Release notes drafter",
+			"goal": "Turn a list of merged changes into customer-facing release notes and save them to the repo docs folder.",
+			"inputs": [
+				"changes"
+			],
+			"outputs": [
+				"release-notes"
+			],
+			"constraints": [
+				"No network calls",
+				"One commit per run"
+			]
+		},
+		"factory-spec-schema": {
+			"schemaVersion": 1,
+			"required": [
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "ReleaseNotesDrafter",
+					"summary": "Turns merged changes into customer-facing release notes.",
+					"context": {
+						"app": "release-docs",
+						"environment": "mock",
+						"actsFor": "maintainer",
+						"readableData": [
+							"changes"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 0.8,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "fs:write-docs",
+							"scope": "docs",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "draft-notes",
+							"summary": "Draft release notes from the changes.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "medium",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/draft-notes.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.5,
+									"perMinuteUsd": 0.5
+								},
+								"timeoutMs": 60000,
+								"validationCheck": {
+									"name": "notes-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"changes"
+							],
+							"outputs": [
+								"draft"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "store-notes",
+							"summary": "Save the notes to the docs folder.",
+							"kind": "code",
+							"inputs": [
+								"draft"
+							],
+							"outputs": [
+								"release-notes"
+							],
+							"after": [
+								"draft-notes"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"fs:write-docs"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "changes",
+								"type": "string",
+								"description": "Merged changes to describe."
+							}
+						],
+						"outputs": [
+							{
+								"name": "release-notes",
+								"type": "string",
+								"description": "The release notes."
+							}
+						],
+						"errors": [
+							{
+								"code": "NO_CHANGES",
+								"when": "The list of changes is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"saved"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting for changes."
+							},
+							{
+								"id": "saved",
+								"description": "Release notes saved."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "saved",
+								"on": "store-notes"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"draft-notes",
+								"store-notes"
+							],
+							"description": "Changes to saved release notes."
+						}
+					],
+					"failures": [
+						{
+							"action": "fs:write-docs",
+							"failure": "docs folder not writable",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "release-notes",
+							"owner": "maintainer",
+							"fields": [
+								"text"
+							],
+							"persistence": "repo"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"path": "factory.json",
+					"written": true
+				}
+			}
+		}
+	},
+	"draw-factory:ai-refused": {
+		"checked-brief": {
+			"title": "Release notes drafter",
+			"goal": "Turn a list of merged changes into customer-facing release notes and save them to the repo docs folder.",
+			"inputs": [
+				"changes"
+			],
+			"outputs": [
+				"release-notes"
+			],
+			"constraints": [
+				"No network calls",
+				"One commit per run"
+			]
+		},
+		"factory-spec-schema": {
+			"schemaVersion": 1,
+			"required": [
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "ReleaseNotesDrafter",
+					"summary": "Turns merged changes into customer-facing release notes.",
+					"context": {
+						"app": "release-docs",
+						"environment": "mock",
+						"actsFor": "maintainer",
+						"readableData": [
+							"changes"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 0.8,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "fs:write-docs",
+							"scope": "docs",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "draft-notes",
+							"summary": "Draft release notes from the changes.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "medium",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/draft-notes.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.5,
+									"perMinuteUsd": 0.5
+								},
+								"timeoutMs": 60000,
+								"validationCheck": {
+									"name": "notes-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"changes"
+							],
+							"outputs": [
+								"draft"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "store-notes",
+							"summary": "Save the notes to the docs folder.",
+							"kind": "code",
+							"inputs": [
+								"draft"
+							],
+							"outputs": [
+								"release-notes"
+							],
+							"after": [
+								"draft-notes"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"fs:write-docs"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "changes",
+								"type": "string",
+								"description": "Merged changes to describe."
+							}
+						],
+						"outputs": [
+							{
+								"name": "release-notes",
+								"type": "string",
+								"description": "The release notes."
+							}
+						],
+						"errors": [
+							{
+								"code": "NO_CHANGES",
+								"when": "The list of changes is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"saved"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting for changes."
+							},
+							{
+								"id": "saved",
+								"description": "Release notes saved."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "saved",
+								"on": "store-notes"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"draft-notes",
+								"store-notes"
+							],
+							"description": "Changes to saved release notes."
+						}
+					],
+					"failures": [
+						{
+							"action": "fs:write-docs",
+							"failure": "docs folder not writable",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "release-notes",
+							"owner": "maintainer",
+							"fields": [
+								"text"
+							],
+							"persistence": "repo"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"path": "factory.json",
+					"written": true
+				}
+			}
+		}
+	},
+	"draw-factory:ai-failure": {
+		"checked-brief": {
+			"title": "Release notes drafter",
+			"goal": "Turn a list of merged changes into customer-facing release notes.",
+			"inputs": [
+				"changes"
+			],
+			"outputs": [
+				"release-notes"
+			]
+		},
+		"factory-spec-schema": {
+			"schemaVersion": 1,
+			"required": [
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"error": "E_MODEL_FAILED"
+		}
+	},
+	"draw-factory:bad-shape": {
+		"checked-brief": {
+			"title": "Release notes drafter",
+			"goal": "Turn a list of merged changes into customer-facing release notes.",
+			"inputs": [
+				"changes"
+			],
+			"outputs": [
+				"release-notes"
+			]
+		},
+		"factory-spec-schema": {
+			"schemaVersion": 1,
+			"required": [
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"reply": {
+				"factory.json": [
+					"not",
+					"a",
+					"json",
+					"object"
+				]
+			}
+		}
+	},
+	"draw-factory:mock-refuses-paid": {
+		"checked-brief": {
+			"title": "Release notes drafter",
+			"goal": "Turn a list of merged changes into customer-facing release notes.",
+			"inputs": [
+				"changes"
+			],
+			"outputs": [
+				"release-notes"
+			]
+		},
+		"factory-spec-schema": {
+			"schemaVersion": 1,
+			"required": [
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"draw-factory:budget-cap": {
+		"checked-brief": {
+			"title": "Release notes drafter",
+			"goal": "Turn a list of merged changes into customer-facing release notes.",
+			"inputs": [
+				"changes"
+			],
+			"outputs": [
+				"release-notes"
+			]
+		},
+		"factory-spec-schema": {
+			"schemaVersion": 1,
+			"required": [
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			]
+		},
+		"$model": {
+			"error": "E_BUDGET_CAP"
+		}
+	}
+}

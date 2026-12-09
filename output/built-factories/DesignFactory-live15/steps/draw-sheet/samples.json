@@ -1,0 +1,241 @@
+{
+	"draw-sheet:call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks supplier invoices against orders.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "extract-fields",
+					"summary": "Pull totals and line items from the invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "low",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/extract-fields.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.4,
+							"perMinuteUsd": 0.4
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "fields-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"fields"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "compare-order",
+					"summary": "Compare fields with the order.",
+					"kind": "code",
+					"inputs": [
+						"fields"
+					],
+					"outputs": [
+						"verdict"
+					],
+					"after": [
+						"extract-fields"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoice",
+						"type": "string",
+						"description": "Invoice text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "verdict",
+						"type": "string",
+						"description": "Match or mismatch."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_INVOICE",
+						"when": "The invoice is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Checked."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "compare-order"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"extract-fields",
+						"compare-order"
+					],
+					"description": "Invoice to verdict."
+				}
+			],
+			"failures": [],
+			"data": [
+				{
+					"name": "verdict",
+					"owner": "owner",
+					"fields": [
+						"result"
+					],
+					"persistence": "none"
+				}
+			]
+		},
+		"$actions": {
+			"render:headless-browser": {
+				"reply": {
+					"png": "iVBORw0KGgoAAAANSUhEUgAAAYYAAAB"
+				}
+			},
+			"fs:write-design-dir": {
+				"reply": {
+					"path": "sheet.png"
+				}
+			}
+		}
+	},
+	"draw-sheet:failure": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks supplier invoices against orders.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "extract-fields",
+					"summary": "Pull totals and line items from the invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "low",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/extract-fields.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.4,
+							"perMinuteUsd": 0.4
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "fields-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"fields"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "compare-order",
+					"summary": "Compare fields with the order.",
+					"kind": "code",
+					"inputs": [
+						"fields"
+					],
+					"outputs": [
+						"verdict"
+					],
+					"after": [
+						"extract-fields"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"extract-fields",
+						"compare-order"
+					],
+					"description": "Invoice to verdict."
+				}
+			]
+		},
+		"$actions": {
+			"render:headless-browser": {
+				"error": "E_SHEET_RENDER"
+			}
+		}
+	}
+}

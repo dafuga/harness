@@ -1,0 +1,49 @@
+{
+	"ask-review:call": {
+		"commit": "3f2a9c1e7b",
+		"trackerItem": "TRK-142",
+		"$actions": {
+			"tracker:comment": {
+				"reply": {
+					"id": "cmt-1001",
+					"url": "https://tracker.example/TRK-142#cmt-1001"
+				}
+			}
+		}
+	},
+	"ask-review:mock-fake-tracker": {
+		"commit": "3f2a9c1e7b",
+		"trackerItem": "FAKE-7",
+		"mock": true,
+		"$actions": {
+			"tracker:comment": {
+				"reply": {
+					"id": "fake-cmt-1",
+					"url": "http://localhost/fake-tracker/FAKE-7#fake-cmt-1"
+				}
+			}
+		}
+	},
+	"ask-review:refused-paid-call": {
+		"commit": "3f2a9c1e7b",
+		"trackerItem": "TRK-142",
+		"mock": true,
+		"$actions": {
+			"tracker:comment": {
+				"error": "E_PAID_CALL_IN_MOCK"
+			}
+		}
+	},
+	"ask-review:missing-tracker-item": {
+		"commit": "3f2a9c1e7b"
+	},
+	"ask-review:failure": {
+		"commit": "3f2a9c1e7b",
+		"trackerItem": "TRK-142",
+		"$actions": {
+			"tracker:comment": {
+				"error": "E_REVIEW_REQUEST_FAILED"
+			}
+		}
+	}
+}

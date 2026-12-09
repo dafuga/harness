@@ -1,0 +1,38 @@
+[
+	{
+		"id": "write-receipt:call",
+		"lane": "call",
+		"description": "Given valid step-receipts, write-receipt returns the declared output receipt.json summarizing cost, model calls and fix rounds.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"step-receipts"
+		],
+		"expectedOutputFields": [
+			"receipt.json"
+		]
+	},
+	{
+		"id": "write-receipt:failure",
+		"lane": "failure",
+		"description": "When step-receipts is unreadable or malformed, write-receipt honors failurePolicy (continue): the failure is recorded and the run is not aborted.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"step-receipts"
+		]
+	},
+	{
+		"id": "write-receipt:stop-exit",
+		"lane": "failure",
+		"description": "On a stop or failure exit the runner still runs write-receipt with partial step-receipts, and receipt.json is written from the receipts that exist.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"step-receipts"
+		],
+		"expectedOutputFields": [
+			"receipt.json"
+		]
+	}
+]
