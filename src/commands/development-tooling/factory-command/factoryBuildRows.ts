@@ -1,8 +1,4 @@
 // @harness-uid u_kw7hf3onif
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import type {
 	FactoryJudgeOptions,
 	FactoryRowOutcome as Outcome,
@@ -13,7 +9,7 @@ import type {
 	FactoryStepJudgement
 } from './factoryBuild.types';
 import type { FactoryReplayInput } from './factoryBuildDeps.types';
-import { compileStepCode, directProviderCall, hostAccess } from './factoryBuildCode';
+import { directProviderCall, hostAccess, loadStepExport } from './factoryBuildCode';
 import { copiedDocShape } from './factoryBuildDocShapes';
 import { replayDeps, scriptedFactoryDeps } from './factoryBuildDeps';
 import { isRecord, keptSample, rowInput, splitScripts } from './factoryBuildRowSamples';
@@ -33,27 +29,6 @@ function verdict(row: FactoryJudgeRow, passed: boolean, reason: string): Factory
 
 function withSample(result: FactoryJudgeRowVerdict, sample: Record<string, unknown>) {
 	return { ...result, sample };
-}
-
-/** Compile the written code and import its `execute<Name>` export from a private temp folder; a string is the refusal. */
-export async function loadStepExport(code: string, exportName: string): Promise<StepFn | string> {
-	const compiled = compileStepCode(code);
-	if (!compiled.ok) return `does-not-compile: ${compiled.error}`;
-	const dir = mkdtempSync(join(tmpdir(), 'factory-judge-'));
-	try {
-		const file = join(dir, 'step.mjs');
-		writeFileSync(file, compiled.js);
-		const mod = (await import(/* @vite-ignore */ pathToFileURL(file).href)) as Record<
-			string,
-			unknown
-		>;
-		const fn = mod[exportName];
-		return typeof fn === 'function' ? (fn as StepFn) : `missing export ${exportName}`;
-	} catch (error) {
-		return `does-not-load: ${error instanceof Error ? error.message : String(error)}`;
-	} finally {
-		rmSync(dir, { recursive: true, force: true });
-	}
 }
 
 async function settle(run: () => Promise<unknown>): Promise<Outcome> {
