@@ -111,3 +111,41 @@ it('runs every row of a mixed AI part with the shared model call, plain rows inc
 		passed: true
 	});
 });
+
+it('lets a failure row script the model reply or error through the $model sample key', async () => {
+	const part = toolless(await decidePart('factory-build-ai-model-rows-'));
+	const fn = 'executeDecideUnlock';
+	const failureRow = (id: string) => ({
+		id: `decide-unlock:${id}`,
+		lane: 'failure' as const,
+		description: `Refuses when the model ${id}.`,
+		scenario: 'failure' as const,
+		checkMode: 'contract' as const,
+		inputs: part.contract.inputs
+	});
+	const scripted: FactoryPlannedPart = {
+		...part,
+		contract: { ...part.contract, errors: ['BAD_SHAPE', 'BUDGET_CAP'] },
+		judgeRows: [failureRow('bad-shape'), failureRow('budget-cap')]
+	};
+	const code = `export async function ${fn}(input, deps) {
+	if ('$model' in input) throw Object.assign(new Error('leaked'), { code: 'LEAKED' });
+	let reply;
+	try { reply = await deps.model({ prompt: 'p', facts: input }); }
+	catch (error) { throw Object.assign(new Error(error.message), { code: error.code ?? error.message }); }
+	if (!reply || typeof reply.${part.contract.outputs[0]} !== 'string') throw Object.assign(new Error('bad'), { code: 'BAD_SHAPE' });
+	return reply;
+}`;
+	const base = Object.fromEntries(part.contract.inputs.map((name) => [name, `${name}-v`]));
+	const judged = await judgeFactoryStep(scripted, code, {
+		samples: {
+			'decide-unlock:bad-shape': { ...base, $model: { reply: { wrong: 1 } } },
+			'decide-unlock:budget-cap': { ...base, $model: { error: 'BUDGET_CAP' } }
+		}
+	});
+	expect(judged.verdicts.map((v) => [v.rowId, v.passed, v.reason])).toEqual([
+		['decide-unlock:bad-shape', true, 'Refused the row inputs with BAD_SHAPE.'],
+		['decide-unlock:budget-cap', true, 'Refused the row inputs with BUDGET_CAP.']
+	]);
+	expect(buildFactoryTaskPrompt(scripted)).toContain('$model');
+});
