@@ -28,10 +28,3 @@ export function scriptedFactoryDeps(
 	};
 	return { deps: { tools, model }, record };
 }
-
-/** Split a row sample's reserved `$model` key (a scripted reply or error code) from its inputs. */
-export function splitModelScript(sample: Record<string, unknown>) {
-	const { $model, ...input } = sample;
-	const isScript = typeof $model === 'object' && $model !== null && !Array.isArray($model);
-	return { input, script: isScript ? ($model as FactoryModelScript) : undefined };
-}

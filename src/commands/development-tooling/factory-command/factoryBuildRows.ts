@@ -8,11 +8,12 @@ import type {
 	FactoryRowOutcome as Outcome,
 	FactoryStepFn as StepFn,
 	FactoryJudgeRowVerdict,
+	FactoryModelScript,
 	FactoryRowSamples,
 	FactoryStepJudgement
 } from './factoryBuild.types';
 import { compileStepCode, directProviderCall } from './factoryBuildCode';
-import { scriptedFactoryDeps, splitModelScript } from './factoryBuildDeps';
+import { scriptedFactoryDeps } from './factoryBuildDeps';
 import { factoryStepExportName, isAiPart, judgeAiStepReplay } from './factoryBuildJudge';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
@@ -75,6 +76,13 @@ function sampleInput(names: string[]): Record<string, unknown> {
 function rowInput(row: FactoryJudgeRow, names: string[], samples?: FactoryRowSamples) {
 	const written = samples?.[row.id];
 	return isRecord(written) ? written : sampleInput(names);
+}
+
+/** Split a row sample's reserved `$model` key (a scripted reply or error code) from its inputs. */
+function splitModelScript(sample: Record<string, unknown>) {
+	const { $model, ...input } = sample;
+	const isScript = typeof $model === 'object' && $model !== null && !Array.isArray($model);
+	return { input, script: isScript ? ($model as FactoryModelScript) : undefined };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
