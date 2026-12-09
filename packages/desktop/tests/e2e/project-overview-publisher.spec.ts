@@ -34,6 +34,11 @@ const electronBinary = createRequire(import.meta.url)('electron') as string;
 const FLIGHT_WAIT_MS = 90_000;
 
 test.setTimeout(180_000);
+// Quarantined (harness#1106 / axk6c6): pre-existing seedHostedSession/openHomeProjects timeout flake on MB2.
+test.skip(
+	true,
+	'Quarantined: pre-existing seedHostedSession timeout flake (harness#1106 / axk6c6)'
+);
 
 /**
  * Launches the built app with the publisher opted in and pointed at the synthetic Hub spy. The

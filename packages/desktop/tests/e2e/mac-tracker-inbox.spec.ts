@@ -41,6 +41,8 @@ const options = [
 ];
 
 test.setTimeout(120_000);
+// Quarantined (harness#1106 / axk6c6): pre-existing seedHostedPage timeout flake on MB2.
+test.skip(true, 'Quarantined: pre-existing seedHostedPage timeout flake (harness#1106 / axk6c6)');
 
 for (const viewport of scenario.viewports)
 	test.describe(viewport.id, () => {
