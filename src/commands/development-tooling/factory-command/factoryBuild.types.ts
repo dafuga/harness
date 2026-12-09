@@ -212,6 +212,12 @@ export interface FactoryRowOutcome {
 }
 
 /** What a judged AI part did with its scripted deps. */
+/** A failure row's scripted model answer: the reply deps.model returns, or the error code it throws. */
+export interface FactoryModelScript {
+	reply?: unknown;
+	error?: string;
+}
+
 export interface FactoryScriptedDeps {
 	toolsCalled: string[];
 	toolInputs: Record<string, Record<string, unknown>>;
