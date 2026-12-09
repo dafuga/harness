@@ -12,7 +12,7 @@ import type {
 	FactoryStepJudgement
 } from './factoryBuild.types';
 import { compileStepCode, directProviderCall } from './factoryBuildCode';
-import { scriptedFactoryDeps } from './factoryBuildDeps';
+import { scriptedFactoryDeps, splitModelScript } from './factoryBuildDeps';
 import { factoryStepExportName, isAiPart, judgeAiStepReplay } from './factoryBuildJudge';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
@@ -111,9 +111,9 @@ async function judgeCodeRow(
 ) {
 	const failure = row.lane === 'failure' || row.scenario === 'failure';
 	const names = failure || row.inputs?.length ? (row.inputs ?? []) : part.contract.inputs;
-	const input = rowInput(row, names, samples);
+	const { input, script } = splitModelScript(rowInput(row, names, samples));
 	const deps = isAiPart(part)
-		? scriptedFactoryDeps(part.contract.outputs, 'Scripted reply.', false).deps
+		? scriptedFactoryDeps(part.contract.outputs, 'Scripted reply.', false, script).deps
 		: undefined;
 	const outcome = await settle(() => fn(input, deps));
 	if (failure) return withSample(failureVerdict(part, row, outcome), input);

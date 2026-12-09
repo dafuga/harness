@@ -56,6 +56,8 @@ export function isAiPart(part: FactoryPlannedPart): boolean {
 
 const SHARED_MODEL_LINE =
 	'deps.model is the shared structuredDesignCall (host model queue, budget cap, mock mode): the only way to reach a model.';
+const MODEL_SCRIPT_LINE =
+	'For a failure row about the model (bad reply shape, budget cap, mock refusing a paid call), add sample key $model: { reply: <what deps.model returns> } or { error: "<ERROR_CODE>" } (deps.model throws an Error with that code). $model never reaches input.';
 const NO_PROVIDER_LINE =
 	'Never call a model provider yourself: no fetch to provider APIs, no SDK, no API key environment variables.';
 
@@ -77,7 +79,8 @@ function signatureLines(part: FactoryPlannedPart): string[] {
 	return [
 		`Export: export async function ${fn}(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>>`,
 		toolLine(tools),
-		SHARED_MODEL_LINE
+		SHARED_MODEL_LINE,
+		MODEL_SCRIPT_LINE
 	];
 }
 
