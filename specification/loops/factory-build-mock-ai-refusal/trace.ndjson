@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-09T01:39:21.389Z","name":"factory-build-mock-ai-refusal","goal":"Mock AI part code refuses missing inputs like code parts","template":"bug-fix","templateLineage":["bug-fix"]}
