@@ -1,0 +1,45 @@
+{
+	"record-approval:call": {
+		"approve-commit": "3f9c2a7d1e5b4a60c8d9e0f1a2b3c4d5e6f70812",
+		"factory.json": "{\"name\":\"designfactory\",\"steps\":[\"brief\",\"design\",\"ask-review\",\"record-approval\"]}"
+	},
+	"record-approval:commit-mismatch": {
+		"approve-commit": "0badc0de0badc0de0badc0de0badc0de0badc0d",
+		"factory.json": "{\"name\":\"designfactory\",\"steps\":[\"brief\",\"design\",\"ask-review\",\"record-approval\"]}",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"content": "{\"name\":\"designfactory\",\"steps\":[\"brief\"]}"
+				}
+			}
+		}
+	},
+	"record-approval:stale": {
+		"approve-commit": "3f9c2a7d1e5b4a60c8d9e0f1a2b3c4d5e6f70812",
+		"factory.json": "{\"name\":\"designfactory\",\"steps\":[\"brief\",\"design\",\"ask-review\",\"record-approval\"]}",
+		"$actions": {
+			"fs:read-brief": {
+				"reply": {
+					"content": "{\"name\":\"designfactory\",\"steps\":[\"brief\",\"design\",\"ask-review\",\"record-approval\",\"extra\"]}"
+				}
+			}
+		}
+	},
+	"record-approval:failure": {
+		"approve-commit": "3f9c2a7d1e5b4a60c8d9e0f1a2b3c4d5e6f70812",
+		"factory.json": "{\"name\":\"designfactory\",\"steps\":[\"brief\",\"design\",\"ask-review\",\"record-approval\"]}",
+		"$actions": {
+			"fs:write-design-dir": {
+				"error": "E_APPROVAL_STALE"
+			}
+		}
+	},
+	"record-approval:transition": {
+		"approve-commit": "3f9c2a7d1e5b4a60c8d9e0f1a2b3c4d5e6f70812",
+		"factory.json": "{\"name\":\"designfactory\",\"steps\":[\"brief\",\"design\",\"ask-review\",\"record-approval\"]}"
+	},
+	"record-approval:flow-replay": {
+		"approve-commit": "3f9c2a7d1e5b4a60c8d9e0f1a2b3c4d5e6f70812",
+		"factory.json": "{\"name\":\"designfactory\",\"steps\":[\"brief\",\"design\",\"ask-review\",\"record-approval\"]}"
+	}
+}

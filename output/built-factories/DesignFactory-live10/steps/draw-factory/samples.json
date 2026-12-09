@@ -1,0 +1,189 @@
+{
+	"draw-factory:ai-success": {
+		"checked-brief": {
+			"title": "Pet adoption landing page",
+			"goal": "Let visitors browse adoptable pets and start an application",
+			"audience": "Families looking to adopt",
+			"screens": [
+				"home",
+				"pet-list",
+				"pet-detail",
+				"apply"
+			],
+			"constraints": [
+				"mobile first",
+				"accessible"
+			]
+		},
+		"factory-spec-schema": {
+			"version": 1,
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"steps"
+			],
+			"properties": {
+				"version": {
+					"const": 1
+				},
+				"name": {
+					"type": "string"
+				},
+				"steps": {
+					"type": "array",
+					"items": {
+						"type": "object"
+					}
+				}
+			}
+		},
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"version": 1,
+					"name": "pet-adoption-landing",
+					"steps": [
+						{
+							"id": "draw-home",
+							"kind": "design",
+							"screen": "home"
+						},
+						{
+							"id": "draw-pet-list",
+							"kind": "design",
+							"screen": "pet-list"
+						},
+						{
+							"id": "draw-pet-detail",
+							"kind": "design",
+							"screen": "pet-detail"
+						},
+						{
+							"id": "draw-apply",
+							"kind": "design",
+							"screen": "apply"
+						}
+					]
+				}
+			}
+		}
+	},
+	"draw-factory:ai-refused": {
+		"checked-brief": {
+			"title": "Pet adoption landing page",
+			"goal": "Let visitors browse adoptable pets",
+			"audience": "Families",
+			"screens": [
+				"home"
+			]
+		},
+		"factory-spec-schema": {
+			"version": 1,
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"steps"
+			]
+		},
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"draw-factory:ai-failure": {
+		"checked-brief": {
+			"title": "Pet adoption landing page",
+			"goal": "Let visitors browse adoptable pets",
+			"audience": "Families",
+			"screens": [
+				"home"
+			]
+		},
+		"factory-spec-schema": {
+			"version": 1,
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"steps"
+			]
+		},
+		"$model": {
+			"error": "E_MODEL_FAILED"
+		}
+	},
+	"draw-factory:bad-shape": {
+		"checked-brief": {
+			"title": "Pet adoption landing page",
+			"goal": "Let visitors browse adoptable pets",
+			"audience": "Families",
+			"screens": [
+				"home"
+			]
+		},
+		"factory-spec-schema": {
+			"version": 1,
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"steps"
+			]
+		},
+		"$model": {
+			"reply": {
+				"factory.json": [
+					"not",
+					"a",
+					"json",
+					"object"
+				]
+			}
+		}
+	},
+	"draw-factory:mock-refuses-paid": {
+		"checked-brief": {
+			"title": "Pet adoption landing page",
+			"goal": "Let visitors browse adoptable pets",
+			"audience": "Families",
+			"screens": [
+				"home"
+			]
+		},
+		"factory-spec-schema": {
+			"version": 1,
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"steps"
+			]
+		},
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"draw-factory:budget-cap": {
+		"checked-brief": {
+			"title": "Pet adoption landing page",
+			"goal": "Let visitors browse adoptable pets",
+			"audience": "Families",
+			"screens": [
+				"home"
+			]
+		},
+		"factory-spec-schema": {
+			"version": 1,
+			"type": "object",
+			"required": [
+				"version",
+				"name",
+				"steps"
+			]
+		},
+		"$model": {
+			"error": "E_BUDGET_CAP"
+		}
+	}
+}

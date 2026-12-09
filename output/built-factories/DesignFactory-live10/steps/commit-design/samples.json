@@ -1,0 +1,34 @@
+{
+	"commit-design:call": {
+		"factory.json": "{\"name\":\"design-factory\",\"version\":1}",
+		"sheet.png": "sheet.png"
+	},
+	"commit-design:refused-unrelated-staged": {
+		"factory.json": "{\"name\":\"design-factory\",\"version\":1}",
+		"sheet.png": "sheet.png",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": [
+						"factory.json",
+						"sheet.png",
+						"notes.txt"
+					]
+				}
+			}
+		}
+	},
+	"commit-design:failure-commit-failed": {
+		"factory.json": "{\"name\":\"design-factory\",\"version\":1}",
+		"sheet.png": "sheet.png",
+		"$actions": {
+			"git:commit": {
+				"error": "E_COMMIT_FAILED"
+			}
+		}
+	},
+	"commit-design:transition-after-draw-sheet": {
+		"factory.json": "{\"name\":\"design-factory\",\"version\":2}",
+		"sheet.png": "sheet.png"
+	}
+}

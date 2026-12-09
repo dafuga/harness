@@ -1,0 +1,265 @@
+{
+	"fix-factory:ai-success": {
+		"factory.json": {
+			"version": 1,
+			"name": "design-factory",
+			"steps": [
+				{
+					"id": "intake",
+					"kind": "service"
+				},
+				{
+					"id": "build",
+					"kind": "service"
+				}
+			]
+		},
+		"self-check-problems": [
+			"steps[1].kind: expected one of service|ai|flow"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"version": 1,
+					"name": "design-factory",
+					"steps": [
+						{
+							"id": "intake",
+							"kind": "service"
+						},
+						{
+							"id": "build",
+							"kind": "service"
+						}
+					]
+				}
+			}
+		}
+	},
+	"fix-factory:ai-refused": {
+		"factory.json": {
+			"version": 1,
+			"name": "design-factory",
+			"steps": [
+				{
+					"id": "intake",
+					"kind": "service"
+				}
+			]
+		},
+		"self-check-problems": [
+			"name: must not be empty string"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"version": 1,
+					"name": "design-factory",
+					"steps": [
+						{
+							"id": "intake",
+							"kind": "service"
+						}
+					]
+				}
+			}
+		}
+	},
+	"fix-factory:ai-failure": {
+		"factory.json": {
+			"version": 1,
+			"name": "design-factory",
+			"steps": []
+		},
+		"self-check-problems": [
+			"steps: must have at least one step"
+		],
+		"$model": {
+			"error": "E_MODEL_FAILED"
+		}
+	},
+	"fix-factory:skip-when-clean": {
+		"factory.json": {
+			"version": 1,
+			"name": "design-factory",
+			"steps": [
+				{
+					"id": "intake",
+					"kind": "service"
+				}
+			]
+		},
+		"self-check-problems": []
+	},
+	"fix-factory:fixed-in-one-round": {
+		"factory.json": {
+			"version": 1,
+			"name": "design-factory",
+			"steps": [
+				{
+					"id": "intake"
+				}
+			]
+		},
+		"self-check-problems": [
+			"steps[0].kind: required field missing"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"version": 1,
+					"name": "design-factory",
+					"steps": [
+						{
+							"id": "intake",
+							"kind": "service"
+						}
+					]
+				}
+			}
+		}
+	},
+	"fix-factory:fixed-in-second-round": {
+		"factory.json": {
+			"version": 1,
+			"name": "design-factory",
+			"steps": [
+				{
+					"id": "intake"
+				},
+				{
+					"id": "build",
+					"kind": "bogus"
+				}
+			]
+		},
+		"self-check-problems": [
+			"steps[0].kind: required field missing",
+			"steps[1].kind: invalid value bogus"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"version": 1,
+					"name": "design-factory",
+					"steps": [
+						{
+							"id": "intake",
+							"kind": "service"
+						},
+						{
+							"id": "build",
+							"kind": "service"
+						}
+					]
+				}
+			}
+		}
+	},
+	"fix-factory:rounds-exhausted": {
+		"factory.json": {
+			"version": 1,
+			"name": "design-factory",
+			"steps": [
+				{
+					"id": "intake"
+				}
+			]
+		},
+		"self-check-problems": [
+			"steps[0].kind: required field missing",
+			"steps[0].id: duplicate"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": "still broken { not json"
+			}
+		}
+	},
+	"fix-factory:invalid-model-output": {
+		"factory.json": {
+			"version": 1,
+			"name": "design-factory",
+			"steps": [
+				{
+					"id": "intake"
+				}
+			]
+		},
+		"self-check-problems": [
+			"steps[0].kind: required field missing"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": [
+					"this",
+					"is",
+					"an",
+					"array"
+				]
+			}
+		}
+	},
+	"fix-factory:budget-cap": {
+		"factory.json": {
+			"version": 1,
+			"name": "design-factory",
+			"steps": [
+				{
+					"id": "intake"
+				}
+			]
+		},
+		"self-check-problems": [
+			"steps[0].kind: required field missing"
+		],
+		"$model": {
+			"error": "E_BUDGET_CAP"
+		}
+	},
+	"fix-factory:mock-refuses-paid-call": {
+		"factory.json": {
+			"version": 1,
+			"name": "design-factory",
+			"steps": [
+				{
+					"id": "intake"
+				}
+			]
+		},
+		"self-check-problems": [
+			"steps[0].kind: required field missing"
+		],
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"fix-factory:call-contract": {
+		"factory.json": {
+			"version": 1,
+			"name": "design-factory",
+			"steps": [
+				{
+					"id": "intake"
+				}
+			]
+		},
+		"self-check-problems": [
+			"steps[0].kind: required field missing"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"version": 1,
+					"name": "design-factory",
+					"steps": [
+						{
+							"id": "intake",
+							"kind": "service"
+						}
+					]
+				}
+			}
+		}
+	}
+}

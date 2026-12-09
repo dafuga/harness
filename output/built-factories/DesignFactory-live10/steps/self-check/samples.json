@@ -1,0 +1,140 @@
+{
+	"self-check:call": {
+		"factory.json": {
+			"name": "designfactory",
+			"version": "1.0.0",
+			"states": [
+				{
+					"id": "draft"
+				},
+				{
+					"id": "ready"
+				},
+				{
+					"id": "done"
+				}
+			],
+			"initial": "draft",
+			"transitions": [
+				{
+					"from": "draft",
+					"to": "ready"
+				},
+				{
+					"from": "ready",
+					"to": "done"
+				}
+			],
+			"outsideActions": [
+				{
+					"id": "publish",
+					"permission": "deploy:write",
+					"failure": "retry-then-stop"
+				}
+			]
+		},
+		"factory-spec-schema": {
+			"type": "object",
+			"required": [
+				"name",
+				"states"
+			],
+			"properties": {
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"version": {
+					"type": "string"
+				},
+				"states": {
+					"type": "array",
+					"minItems": 1
+				},
+				"transitions": {
+					"type": "array"
+				},
+				"outsideActions": {
+					"type": "array"
+				}
+			}
+		}
+	},
+	"self-check:problems-listed": {
+		"factory.json": {
+			"name": "",
+			"states": [
+				{
+					"id": "draft"
+				},
+				{
+					"id": "ready"
+				},
+				{
+					"id": "orphan"
+				}
+			],
+			"initial": "draft",
+			"transitions": [
+				{
+					"from": "draft",
+					"to": "ready"
+				}
+			],
+			"outsideActions": [
+				{
+					"id": "publish"
+				}
+			]
+		},
+		"factory-spec-schema": {
+			"type": "object",
+			"required": [
+				"name",
+				"states",
+				"version"
+			],
+			"properties": {
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"version": {
+					"type": "string"
+				},
+				"states": {
+					"type": "array",
+					"minItems": 1
+				}
+			}
+		}
+	},
+	"self-check:failure-factory-json": {
+		"factory.json": "{ this is not valid json",
+		"factory-spec-schema": {
+			"type": "object",
+			"required": [
+				"name"
+			],
+			"properties": {
+				"name": {
+					"type": "string"
+				}
+			}
+		}
+	},
+	"self-check:failure-schema": {
+		"factory.json": {
+			"name": "designfactory",
+			"states": [
+				{
+					"id": "draft"
+				}
+			]
+		},
+		"factory-spec-schema": {
+			"type": "not-a-real-type",
+			"required": "name"
+		}
+	}
+}

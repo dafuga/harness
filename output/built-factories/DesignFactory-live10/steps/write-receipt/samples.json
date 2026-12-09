@@ -1,0 +1,58 @@
+{
+	"write-receipt:call": {
+		"step-receipts": [
+			{
+				"id": "generate",
+				"status": "ok",
+				"costUsd": 0.0421,
+				"modelCalls": 3,
+				"fixRounds": 0
+			},
+			{
+				"id": "review",
+				"status": "ok",
+				"costUsd": 0.0187,
+				"modelCalls": 2,
+				"fixRounds": 1
+			},
+			{
+				"id": "fix",
+				"status": "ok",
+				"costUsd": 0.0305,
+				"modelCalls": 2,
+				"fixRounds": 2
+			}
+		]
+	},
+	"write-receipt:failure": {
+		"step-receipts": "{not valid json",
+		"$actions": {
+			"fs:write-design-dir": {
+				"error": "WRITE_FAILED"
+			}
+		}
+	},
+	"write-receipt:stop-exit": {
+		"step-receipts": [
+			{
+				"id": "generate",
+				"status": "ok",
+				"costUsd": 0.0421,
+				"modelCalls": 3,
+				"fixRounds": 0
+			},
+			{
+				"id": "review",
+				"status": "failed",
+				"costUsd": 0.0092,
+				"modelCalls": 1,
+				"fixRounds": 0
+			}
+		],
+		"$actions": {
+			"fs:write-design-dir": {
+				"error": "WRITE_FAILED"
+			}
+		}
+	}
+}

@@ -1,0 +1,51 @@
+{
+	"draw-sheet:call": {
+		"factory.json": {
+			"title": "Design factory line",
+			"steps": [
+				{
+					"name": "Brief",
+					"kind": "input",
+					"model": "none"
+				},
+				{
+					"name": "Draft",
+					"kind": "llm",
+					"model": "claude-sonnet"
+				},
+				{
+					"name": "Review",
+					"kind": "llm",
+					"model": "claude-opus"
+				},
+				{
+					"name": "Render",
+					"kind": "render",
+					"model": "headless-browser"
+				}
+			]
+		}
+	},
+	"draw-sheet:failure": {
+		"factory.json": {
+			"title": "Design factory line",
+			"steps": [
+				{
+					"name": "Brief",
+					"kind": "input",
+					"model": "none"
+				},
+				{
+					"name": "Draft",
+					"kind": "llm",
+					"model": "claude-sonnet"
+				}
+			]
+		},
+		"$actions": {
+			"render:headless-browser": {
+				"error": "E_SHEET_RENDER"
+			}
+		}
+	}
+}
