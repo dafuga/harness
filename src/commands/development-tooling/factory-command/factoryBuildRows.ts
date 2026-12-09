@@ -156,6 +156,11 @@ async function judgeAiRow(
 	return withSample(await replayAiRow(part, row, fn, { input, ...scripts }), input);
 }
 
+/** A model-failure row, or a row whose $model sample scripts the error the step stopped with. */
+function stoppedOnModelFailure(scenario: string, code: unknown, script: unknown, tools: string[]) {
+	return scenario === 'model-failure' || (Boolean(script) && code === script && !tools.length);
+}
+
 async function replayAiRow(
 	part: FactoryPlannedPart,
 	row: FactoryJudgeRow,
@@ -168,7 +173,8 @@ async function replayAiRow(
 	const outcome = await settle(() => fn(input, deps));
 	if (record.modelCalls === 0)
 		return verdict(row, false, 'Never called deps.model (structuredDesignCall).');
-	if (outcome.error && scenario === 'model-failure') {
+	const code = outcome.error && (outcome.error.code ?? outcome.error.message);
+	if (outcome.error && stoppedOnModelFailure(scenario, code, replay.model?.error, toolsCalled)) {
 		return verdict(row, true, 'Model failure stopped the step.');
 	}
 	if (outcome.error) return verdict(row, false, `Threw: ${outcome.error.message}`);
