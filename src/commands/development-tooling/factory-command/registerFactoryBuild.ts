@@ -21,7 +21,8 @@ export function registerFactoryBuild(build: Command): void {
 				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
 				outDir: options.out,
 				parts: options.parts ? Number(options.parts) : undefined,
-				mock: options.mock
+				mock: options.mock,
+				sheetPng: true
 			});
 			if (receipt.status === 'failed') process.exitCode = 1;
 			if (options.json) {
@@ -39,6 +40,7 @@ export function registerFactoryBuild(build: Command): void {
 					receipt.pr
 						? `PR ${receipt.pr.opened ? `opened: ${receipt.pr.url}` : `(not opened): ${receipt.pr.branch} — ${receipt.pr.title} — ${receipt.pr.files.length} files`}`
 						: `PR: none (${receipt.status === 'partial' ? 'partial run' : 'build failed'})`,
+					`Build sheet: ${receipt.sheet.desktopPng ?? receipt.sheet.htmlPath}`,
 					`Receipt: ${receipt.receiptPath}`
 				].join('\n')
 			);

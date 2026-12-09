@@ -56,7 +56,13 @@ export function formatPlanReviewTable(parts: FactoryPlannedPart[]): string {
 	return [header, sep, ...rows.map((row) => `| ${row} |`)].join('\n');
 }
 
-async function shoot(root: string, html: string, width: number, path: string): Promise<void> {
+/** Render sheet HTML offline (no network, no JS) to a full-page PNG at the given width. */
+export async function shootSheetPng(
+	root: string,
+	html: string,
+	width: number,
+	path: string
+): Promise<void> {
 	const browser = await (await loadChromium(root)).launch();
 	try {
 		const context = await browser.newContext({
@@ -98,8 +104,8 @@ export async function renderPlanReviewTable(options: {
 
 	const tablePngPath = join(options.outDir, 'plan-table.png');
 	const phonePngPath = join(options.outDir, 'plan-table.phone.png');
-	await shoot(options.root, html, 1440, tablePngPath);
-	await shoot(options.root, html, 390, phonePngPath);
+	await shootSheetPng(options.root, html, 1440, tablePngPath);
+	await shootSheetPng(options.root, html, 390, phonePngPath);
 	return { tableHtmlPath, tablePngPath, phonePngPath };
 }
 
