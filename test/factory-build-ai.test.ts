@@ -163,6 +163,7 @@ it('lets a failure row script the model reply or error through the $model sample
 	]);
 	expect(judged.verdicts.filter((v) => !v.passed && !v.rowId.includes('fail'))).toEqual([]);
 	expect(buildFactoryTaskPrompt(scripted)).toContain('$model');
+	expect(buildFactoryTaskPrompt(scripted)).toContain('realistic reply with every output field');
 });
 
 it('gives parts with outside actions recording deps and refuses code that reaches the host', async () => {
