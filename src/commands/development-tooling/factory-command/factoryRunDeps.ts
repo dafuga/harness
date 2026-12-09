@@ -1,0 +1,65 @@
+// @harness-uid u_kw7hf3onif
+import type { FactoryModelScript } from './factoryBuild.types';
+import type { FactoryStepDepsContext } from './factoryRun.types';
+
+/** Every outside-action family a built step may name; only the step's declared `family:action` pairs answer. */
+export const FACTORY_OUTSIDE_FAMILIES = ['fs', 'git', 'tracker', 'render'];
+
+function coded(code: string, message: string): Error {
+	return Object.assign(new Error(`${code}: ${message}`), { code });
+}
+
+function scripted(script: FactoryModelScript, name: string): Record<string, unknown> {
+	if (script.error) throw coded(script.error, `scripted ${name} error`);
+	return script.reply as Record<string, unknown>;
+}
+
+/** Placeholder reply for a mock model with no `$model` sample or fixture: one text per declared output. */
+function placeholderReply(outputs: string[]): Record<string, unknown> {
+	return Object.fromEntries(outputs.map((field) => [field, `${field} (MOCK)`]));
+}
+
+function outsideCall(ctx: FactoryStepDepsContext, family: string) {
+	const declared = new Set(ctx.step.outsideActions ?? []);
+	return async (action: string, request: Record<string, unknown> = {}) => {
+		const name = `${family}:${action}`;
+		if (!declared.has(name)) {
+			throw coded(
+				'E_UNDECLARED_ACTION',
+				`step ${ctx.step.id} did not declare outside action ${name} (declared: ${[...declared].join(', ') || 'none'})`
+			);
+		}
+		ctx.tally.actions.push({ stepId: ctx.step.id, action: name, request, mock: ctx.mock });
+		if (!ctx.mock) return ctx.outsideAdapter(family, action, request);
+		const script = ctx.actions[name];
+		return script ? scripted(script, name) : { action: name, ok: true, mock: true };
+	};
+}
+
+function modelCall(ctx: FactoryStepDepsContext) {
+	return async (request: { prompt: string; facts: Record<string, unknown> }) => {
+		const declared = (ctx.step.outsideActions ?? []).some((a) => a.startsWith('model-call:'));
+		if (!declared && ctx.step.kind !== 'ai') {
+			throw coded('E_UNDECLARED_ACTION', `step ${ctx.step.id} did not declare a model call`);
+		}
+		ctx.tally.modelCalls += 1;
+		if (!ctx.mock) return ctx.paidModel(request);
+		if (ctx.model) return scripted(ctx.model, 'model');
+		return placeholderReply(ctx.step.outputs ?? []);
+	};
+}
+
+/**
+ * The deps a built step runs with: `deps.<family>(action, request)` for fs, git, tracker and render
+ * (refusing undeclared actions), `deps.model` and an empty `deps.tools`. In mock every call is a
+ * recorded fake answered from the step's scripts; nothing reaches the host or a paid model.
+ */
+export function factoryRunDeps(ctx: FactoryStepDepsContext): Record<string, unknown> {
+	const families = new Set([
+		...FACTORY_OUTSIDE_FAMILIES,
+		...(ctx.step.outsideActions ?? []).map((a) => a.split(':')[0])
+	]);
+	families.delete('model-call');
+	const actions = Object.fromEntries([...families].map((f) => [f, outsideCall(ctx, f)]));
+	return { ...actions, tools: {}, model: modelCall(ctx) };
+}
