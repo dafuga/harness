@@ -2,7 +2,7 @@
 	"name": "factory-build-action-replies",
 	"goal": "Success rows that call an outside action must script a realistic $actions reply; the judge refuses generic fallbacks",
 	"createdAt": "2026-12-09T11:28:50.369Z",
-	"updatedAt": "2026-12-09T12:09:16.395Z",
+	"updatedAt": "2026-12-09T12:13:00.294Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-09T12:13:00.294Z",
+			"evidence": "siblings-d9762d5b-a74a-40ab-a486-3e80b0d83868.json"
 		},
 		{
 			"id": "verify",
