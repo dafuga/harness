@@ -20,6 +20,7 @@ import type {
 	FactoryRunReceiptParts
 } from './factoryRunRunner.types';
 import { runFactoryRunStep } from './factoryRunStep';
+import { factorySharedInputs } from './factorySharedInputs';
 
 /**
  * A step's input: the run inputs merged with every earlier step's outputs (later outputs win),
@@ -75,7 +76,7 @@ function runContext(cfg: FactoryRunConfig, options: FactoryRunOptions): FactoryR
 		tally,
 		paid,
 		outsideAdapter: cfg.mock ? mockHostGuard : host,
-		bag: { ...budget, ...options.inputs, mock: cfg.mock },
+		bag: { ...factorySharedInputs(), ...budget, ...options.inputs, mock: cfg.mock },
 		receipts: [],
 		sleep: options.sleep ?? ((ms) => new Promise<void>((done) => setTimeout(done, ms)))
 	};

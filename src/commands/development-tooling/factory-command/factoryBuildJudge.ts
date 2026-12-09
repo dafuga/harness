@@ -7,6 +7,7 @@ import type {
 } from './factoryBuild.types';
 import { actionShapeLines } from './factoryActionShapes';
 import { sharedDocShapeLines } from './factoryBuildDocShapes';
+import { sharedInputLines } from './factorySharedInputs';
 import type { FactoryJudgeLane, FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
 /** Fix the judge rows by SHA-256 hash before any worker starts. */
@@ -129,6 +130,7 @@ export function buildFactoryTaskPrompt(part: FactoryPlannedPart): string {
 		`Goal: ${part.contract.responsibility}`,
 		`Inputs: ${part.contract.inputs.join(', ') || 'none'}`,
 		...sharedDocShapeLines([...part.contract.inputs, ...part.contract.outputs]),
+		...sharedInputLines(part.contract.inputs),
 		`Outputs: ${part.contract.outputs.join(', ') || 'none'}`,
 		`Errors: ${part.contract.errors.join(', ') || 'none'}`,
 		...signatureLines(part),
