@@ -48,6 +48,7 @@ it('mock run chains outputs from samples, makes zero paid calls and writes the r
 		['draft', 'passed', ['draft']],
 		['publish', 'passed', ['published']],
 		['explode', 'skipped', []],
+		['stamp', 'skipped', []],
 		['sneak', 'skipped', []]
 	]);
 	expect(receipt.paidCalls).toBe(0);
@@ -94,6 +95,16 @@ it('refuses an outside action the step did not declare', async () => {
 	expect(receipt.steps[1]).toMatchObject({ stepId: 'sneak', status: 'failed', attempts: 1 });
 	expect(receipt.steps[1].errorCode).toBe('E_UNDECLARED_ACTION');
 	expect(receipt.steps[1].error).toContain('git:push');
+	expect(outsideAdapter).not.toHaveBeenCalled();
+});
+
+it('mock run refuses an outside action with no scripted $actions reply', async () => {
+	const { run, outsideAdapter } = relay('unscripted', { mock: true });
+	const receipt = await run();
+	expect(receipt).toMatchObject({ status: 'failed', stoppedAt: 'stamp' });
+	expect(receipt.steps[1]).toMatchObject({ stepId: 'stamp', status: 'failed', attempts: 1 });
+	expect(receipt.steps[1].errorCode).toBe('E_UNSCRIPTED_ACTION');
+	expect(receipt.steps[1].error).toContain('git:commit');
 	expect(outsideAdapter).not.toHaveBeenCalled();
 });
 

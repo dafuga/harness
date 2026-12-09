@@ -32,7 +32,13 @@ function outsideCall(ctx: FactoryStepDepsContext, family: string) {
 		ctx.tally.actions.push({ stepId: ctx.step.id, action: name, request, mock: ctx.mock });
 		if (!ctx.mock) return ctx.outsideAdapter(family, action, request);
 		const script = ctx.actions[name];
-		return script ? scripted(script, name) : { action: name, ok: true, mock: true };
+		if (!script) {
+			throw coded(
+				'E_UNSCRIPTED_ACTION',
+				`step ${ctx.step.id} called ${name} in MOCK, but no success sample scripts its $actions reply`
+			);
+		}
+		return scripted(script, name);
 	};
 }
 
@@ -52,7 +58,8 @@ function modelCall(ctx: FactoryStepDepsContext) {
 /**
  * The deps a built step runs with: `deps.<family>(action, request)` for fs, git, tracker and render
  * (refusing undeclared actions), `deps.model` and an empty `deps.tools`. In mock every call is a
- * recorded fake answered from the step's scripts; nothing reaches the host or a paid model.
+ * recorded fake answered from the step's scripts (an unscripted outside action is refused);
+ * nothing reaches the host or a paid model.
  */
 export function factoryRunDeps(ctx: FactoryStepDepsContext): Record<string, unknown> {
 	const families = new Set([
