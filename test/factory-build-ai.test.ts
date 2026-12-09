@@ -76,3 +76,26 @@ it('gives a tool-less AI part the shared model call and refuses code that skips 
 		true
 	);
 });
+
+it('runs every row of a mixed AI part with the shared model call, plain rows included', async () => {
+	const part = toolless(await decidePart('factory-build-ai-mixed-'));
+	const mixed: FactoryPlannedPart = {
+		...part,
+		judgeRows: [
+			...part.judgeRows,
+			{
+				id: 'decide-unlock:call',
+				lane: 'call',
+				description: 'Returns the contract outputs for valid inputs.',
+				scenario: 'success',
+				checkMode: 'contract'
+			}
+		]
+	};
+	const judged = await judgeFactoryStep(mixed, mockStepCode(mixed));
+	expect(judged.verdicts.map((v) => [v.rowId, v.passed, v.reason])).toContainEqual([
+		'decide-unlock:call',
+		true,
+		expect.any(String)
+	]);
+});
