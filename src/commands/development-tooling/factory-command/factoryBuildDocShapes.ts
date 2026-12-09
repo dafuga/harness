@@ -1,3 +1,4 @@
+// @harness-uid u_kw7hf3onif
 import type { FactorySpec } from '../../../../packages/factory-runtime/src';
 
 /** A minimal factory.json; typed so the prompt's shape follows the factory spec. */
