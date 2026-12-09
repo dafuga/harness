@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
-import { trackerRunSchema } from '../../../src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import { trackerContextHandoffs } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerContextHandoff';
 import { trackerWatchdogPort } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort';
@@ -19,8 +18,12 @@ import type {
 } from '../../../src/services/projects-sessions/WatchdogPaneService.types';
 import { measureWorkload } from '../../support/measureWorkload';
 import { withTempDir } from '../../support/temporary';
-import { persistDispatchRun } from '../../../src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows';
-import { proveContinuation } from '../../support/trackerContextContinuation';
+import {
+	proveContinuation,
+	seedHandoffItem,
+	seedHandoffRun
+} from '../../support/trackerContextContinuation';
+import { proveManagedHostHandoff } from '../../support/trackerManagedHostHandoff';
 
 const itemId = 'abc123def4';
 const host = 'harbor-mbp-2';
@@ -110,13 +113,15 @@ test('requests a handoff once and closes only the idle owned attempt after its n
 		}
 	));
 
+const codexRun = { cli: 'codex', model: 'gpt-6.2-sol', effort: 'high' } as const;
+
 async function proveHandoff(sampled: boolean) {
 	let now = createdAt + 11 * minute;
 	const db = new DatabaseSync(':memory:');
 	try {
 		const store = new TrackerPersistenceService(db, host, { now: () => now });
-		seedHandoffItem(store);
-		const attempt = seedHandoffRun(store);
+		seedHandoffItem(store, itemId, 'gpt-6.1-terra:medium');
+		const attempt = seedHandoffRun(store, { ...codexRun, itemId, tmux: pane.name, createdAt });
 		const repo = new TrackerItemReadRepository(store.database);
 		const scan = (activity: number): WatchdogScan & { canRelaunch: boolean } => ({
 			host,
@@ -161,55 +166,11 @@ async function proveHandoff(sampled: boolean) {
 	}
 }
 
-function seedHandoffItem(store: TrackerPersistenceService) {
-	store.appendLocal({
-		itemId,
-		fields: {
-			status: 'in_progress',
-			computer: host,
-			model: 'gpt-6.1-terra:medium',
-			title: 'Handoff item',
-			kind: 'task',
-			schedule_off: true,
-			needs_daniel: 1,
-			question: 'Please review the proposed wording when convenient.'
-		}
-	});
-}
-
-function seedHandoffRun(store: TrackerPersistenceService) {
-	const attempt = 'a'.repeat(64);
-	store.database.exec(trackerRunSchema);
-	persistDispatchRun(
-		store,
-		{
-			node: host,
-			id: 9,
-			item_id: itemId,
-			auto_token: 'fixture-auto',
-			launch_source: 'manual',
-			attempt: 1,
-			escalated_from: null,
-			rung: 'manual',
-			cli: 'codex',
-			model: 'gpt-6.2-sol',
-			effort: 'high',
-			pinned: false,
-			kind: 'task',
-			project: null,
-			reason: null,
-			state: 'running',
-			outcome: null,
-			failure_reason: null,
-			queued_at: createdAt,
-			started_at: createdAt,
-			ended_at: null,
-			eta_at: null,
-			session_id: attempt,
-			tmux: pane.name,
-			revision: 0
-		},
-		host
-	);
-	return attempt;
-}
+// Runs 490-507 of 2fchm0 on dcnuc3: a managed-launch host with no watchdog block, a Claude
+// session that wrote its own handoff note and sat idle while its run stayed running.
+test('a managed-launch host settles a self-written Claude handoff and relaunches the same model', () =>
+	measureWorkload(
+		'service.projects-sessions-tracker-native-runtime',
+		'watchdog-managed-host-handoff',
+		() => proveManagedHostHandoff({ itemId, host: 'dcnuc3', createdAt, pane })
+	));
