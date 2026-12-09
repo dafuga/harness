@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"HubTrackerOverviewPage\",\"Sidebar\",\"Page header\",\"Project filter tabs\",\"Projects grid\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AddressField\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MemberListRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageHeaderVaultBackup\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SegmentedControl\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\",\"WorkItemListRow\"]\nRegion 1/2 (div):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x600\ne51|e1|main||||1224x600\ne57|e51|div||||1224x40\ne58|e57|div|tablist|||120x40\ne59|e58|div|tab||All|48x32\ne60|e58|div|tab||Active|64x32\ne61|e51|ul||||1224x472\ne62|e61|li||||216x216\ne63|e62|span|||H|40x40\ne64|e62|div||||184x40\ne65|e64|span|||Harness|184x16\ne66|e64|span|||Active|184x16\nt49|e66|text|||Active|40x16\ne67|e66|i||||8x8\ne68|e61|li||||216x216\ne69|e68|span|||F|40x40\ne70|e68|div||||184x40\ne71|e70|span|||Fluora|184x16\ne72|e70|span|||Active|184x16\nt56|e72|text|||Active|40x16\ne73|e72|i||||8x8\ne74|e61|li||||224x216\ne75|e74|span|||B|40x40\ne76|e74|div||||184x40\ne77|e76|span|||BuildFlexity|184x16\ne78|e76|span|||Active|184x16\nt63|e78|text|||Active|40x16\ne79|e78|i||||8x8\ne80|e61|li||||216x216\ne81|e80|span|||E|40x40\ne82|e80|div||||184x16\ne83|e82|span|||Elan|184x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "muse-ember-1.1",
+    "effort": "max",
+    "costUsd": 0.0018500299999999997,
+    "minutes": 0.2788463381833334,
+    "usage": {
+      "input_tokens": 1294,
+      "output_tokens": 5027,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "StatusFilterChip",
+        "description": "Filter tab chip for All and Active project filters",
+        "usedBy": [
+          "Project filter tabs"
+        ],
+        "decision": "reuse",
+        "library": "StatusFilterChip"
+      },
+      {
+        "name": "CardFrame",
+        "description": "Square project card frame in the projects grid",
+        "usedBy": [
+          "Projects grid"
+        ],
+        "decision": "reuse",
+        "library": "CardFrame"
+      },
+      {
+        "name": "IconTile",
+        "description": "40x40 letter tile showing the project initial",
+        "usedBy": [
+          "Projects grid"
+        ],
+        "decision": "reuse",
+        "library": "IconTile"
+      },
+      {
+        "name": "StatusChip",
+        "description": "Active status label with dot indicator shown on project cards",
+        "usedBy": [
+          "Projects grid"
+        ],
+        "decision": "reuse",
+        "library": "StatusChip"
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,41 @@
+{
+  "components": [
+    {
+      "name": "StatusFilterChip",
+      "description": "Filter tab chip for All and Active project filters",
+      "usedBy": [
+        "Project filter tabs"
+      ],
+      "decision": "reuse",
+      "library": "StatusFilterChip"
+    },
+    {
+      "name": "CardFrame",
+      "description": "Square project card frame in the projects grid",
+      "usedBy": [
+        "Projects grid"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "IconTile",
+      "description": "40x40 letter tile showing the project initial",
+      "usedBy": [
+        "Projects grid"
+      ],
+      "decision": "reuse",
+      "library": "IconTile"
+    },
+    {
+      "name": "StatusChip",
+      "description": "Active status label with dot indicator shown on project cards",
+      "usedBy": [
+        "Projects grid"
+      ],
+      "decision": "reuse",
+      "library": "StatusChip"
+    }
+  ],
+  "notes": []
+}

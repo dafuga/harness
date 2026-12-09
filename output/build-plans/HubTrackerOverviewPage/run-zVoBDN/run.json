@@ -1,0 +1,939 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubTrackerOverviewPage",
+    "designRevision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+    "approvalItem": "7w7j783617",
+    "imageFolder": "output/build-plans/HubTrackerOverviewPage/run-zVoBDN",
+    "pictures": [
+      {
+        "name": "HubTrackerOverviewPage",
+        "file": "artboard-0.png",
+        "sha256": "66fa88ae797b59c388f35893312c059ec20e09d3d25abdc27a044bfffb355fe4",
+        "width": 1440,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671",
+        "width": 1440,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "layout-1.png",
+        "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a",
+        "width": 1220,
+        "height": 76,
+        "x": 220,
+        "y": 0
+      },
+      {
+        "name": "Projects grid",
+        "file": "main-1.png",
+        "sha256": "7d7f27d0d3ff73625bdf3288cdbc529302b1d5a55f1dcecd95b01a89ba4a4128",
+        "width": 1220,
+        "height": 477,
+        "x": 220,
+        "y": 114
+      },
+      {
+        "name": "CardFrame",
+        "file": "shared-1.png",
+        "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+        "width": 227,
+        "height": 227,
+        "x": 248,
+        "y": 130
+      },
+      {
+        "name": "IconTile",
+        "file": "shared-2.png",
+        "sha256": "eeaa4b1678eaca9b7696ddba4730cd52c4ee2a5ff0118c34d39ee5eeef25edde",
+        "width": 44,
+        "height": 44,
+        "x": 265,
+        "y": 147
+      },
+      {
+        "name": "StatusChip",
+        "file": "shared-3.png",
+        "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+        "width": 193,
+        "height": 23,
+        "x": 265,
+        "y": 221
+      },
+      {
+        "name": "SegmentedControl",
+        "file": "shared-4.png",
+        "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+        "width": 129,
+        "height": 46,
+        "x": 248,
+        "y": 72
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00076916,
+          "minutes": 0.12579582291666666,
+          "usage": {
+            "input_tokens": 948,
+            "output_tokens": 2008,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "data-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00056476,
+          "minutes": 0.08547138125000002,
+          "usage": {
+            "input_tokens": 903,
+            "output_tokens": 1433,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00147679,
+          "minutes": 0.24202704653333335,
+          "usage": {
+            "input_tokens": 867,
+            "output_tokens": 4046,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "main-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00100317,
+          "minutes": 0.16486696458333336,
+          "usage": {
+            "input_tokens": 946,
+            "output_tokens": 2677,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "main-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00024807999999999997,
+          "minutes": 0.0665401104166666,
+          "usage": {
+            "input_tokens": 924,
+            "output_tokens": 524,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.0018500299999999997,
+          "minutes": 0.2788463381833334,
+          "usage": {
+            "input_tokens": 1294,
+            "output_tokens": 5027,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "shared-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00242935,
+          "minutes": 0.38988193333333326,
+          "usage": {
+            "input_tokens": 1290,
+            "output_tokens": 6683,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.0029292899999999998,
+          "minutes": 0.46646341179999995,
+          "usage": {
+            "input_tokens": 1592,
+            "output_tokens": 8051,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.0009294599999999999,
+          "minutes": 0.12220806666666661,
+          "usage": {
+            "input_tokens": 1563,
+            "output_tokens": 2343,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00079156,
+          "minutes": 0.09951609653333338,
+          "usage": {
+            "input_tokens": 1518,
+            "output_tokens": 1958,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00066451,
+          "minutes": 0.07409193056666676,
+          "usage": {
+            "input_tokens": 1913,
+            "output_tokens": 1516,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "vision-check-0-4",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00107779,
+          "minutes": 0.15281497500000016,
+          "usage": {
+            "input_tokens": 1202,
+            "output_tokens": 2839,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "vision-check-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "muse-ember-1.1",
+          "effort": "max",
+          "costUsd": 0.00136255,
+          "minutes": 0.2498387840333334,
+          "usage": {
+            "input_tokens": 1860,
+            "output_tokens": 3521,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        },
+        {
+          "stage": "parts-sheet-review",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.011394999999999999,
+          "minutes": 1.5010800757,
+          "queuedMinutes": 0.00010133541666679473,
+          "usage": {
+            "input_tokens": 3100,
+            "output_tokens": 22170,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 4.019442937516667,
+      "costUsd": 0.0274915,
+      "artboard": "designs/hub-tracker-overview-page/Desktop.html",
+      "artboardBlob": "b6e6ff2b195465142b30e52878758b0a7a918860"
+    },
+    "main": [
+      {
+        "name": "HubTrackerOverviewPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Projects grid",
+        "description": "List of repeated project cards in a grid, each showing a single-letter marker, a project name (Harness, Fluora, BuildFlexity, Elan) and an Active status label with a dot indicator.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "CardFrame",
+        "description": "Square project card frame in the projects grid",
+        "usedBy": [
+          "Projects grid"
+        ],
+        "decision": "reuse",
+        "designMatch": "CardFrame",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "IconTile",
+        "description": "40x40 letter tile showing the project initial",
+        "usedBy": [
+          "Projects grid"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconTile",
+        "image": "shared-2.png"
+      },
+      {
+        "name": "StatusChip",
+        "description": "Active status label with dot indicator shown on project cards",
+        "usedBy": [
+          "Projects grid"
+        ],
+        "decision": "reuse",
+        "designMatch": "StatusChip",
+        "image": "shared-3.png"
+      },
+      {
+        "name": "SegmentedControl",
+        "description": "Segmented control switching between options (All / Active).",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "SegmentedControl",
+        "image": "shared-4.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Projects Store",
+        "description": "Loads and holds the project collection displayed in the overview grid.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Project Filter Controller",
+        "description": "Tracks the selected status filter and provides the matching project subset.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 600
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 600
+        },
+        "artboard": "designs/hub-tracker-overview-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 600
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e52",
+        "rect": {
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 72
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 600
+        },
+        "artboard": "designs/hub-tracker-overview-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ],
+    "sizes": {
+      "views": [
+        {
+          "size": "desktop",
+          "theme": "light",
+          "artboard": "designs/hub-tracker-overview-page/Desktop.html",
+          "viewport": "1440x600",
+          "image": "artboard-0.png"
+        },
+        {
+          "size": "desktop",
+          "theme": "dark",
+          "artboard": "designs/hub-tracker-overview-page/Desktop.html",
+          "viewport": "1440x600",
+          "image": "artboard-0.dark.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "light",
+          "why": "the approved design has no tablet artboard"
+        },
+        {
+          "size": "tablet",
+          "theme": "dark",
+          "why": "the approved design has no tablet artboard"
+        },
+        {
+          "size": "phone",
+          "theme": "light",
+          "artboard": "designs/hub-tracker-overview-page/Phone.html",
+          "viewport": "390x760",
+          "image": "artboard-1.png"
+        },
+        {
+          "size": "phone",
+          "theme": "dark",
+          "artboard": "designs/hub-tracker-overview-page/Phone.html",
+          "viewport": "390x760",
+          "image": "artboard-1.dark.png"
+        }
+      ],
+      "parts": [
+        {
+          "part": "HubTrackerOverviewPage",
+          "images": {
+            "desktop": {
+              "light": "artboard-0.png",
+              "dark": "artboard-0.dark.png"
+            },
+            "phone": {
+              "light": "artboard-1.png",
+              "dark": "artboard-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Projects grid",
+          "images": {
+            "desktop": {
+              "light": "main-1.png",
+              "dark": "main-1.dark.png"
+            },
+            "phone": {
+              "light": "main-0.phone.png",
+              "dark": "main-0.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "CardFrame",
+          "images": {
+            "desktop": {
+              "light": "shared-1.png",
+              "dark": "shared-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "IconTile",
+          "images": {
+            "desktop": {
+              "light": "shared-2.png",
+              "dark": "shared-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "StatusChip",
+          "images": {
+            "desktop": {
+              "light": "shared-3.png",
+              "dark": "shared-3.dark.png"
+            }
+          }
+        },
+        {
+          "part": "SegmentedControl",
+          "images": {
+            "desktop": {
+              "light": "shared-4.png",
+              "dark": "shared-4.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Sidebar",
+          "images": {
+            "desktop": {
+              "light": "layout-0.png",
+              "dark": "layout-0.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Page header",
+          "images": {
+            "desktop": {
+              "light": "layout-1.png",
+              "dark": "layout-1.dark.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubTrackerOverviewPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The image shows the entire primary page with the Harness Hub sidebar navigation, Projects heading, New project button, All and Active tabs, and the full grid of project cards, with no part cut off or unrelated content.",
+        "model": "muse-ember-1.1",
+        "sha256": "66fa88ae797b59c388f35893312c059ec20e09d3d25abdc27a044bfffb355fe4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e52.",
+        "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a"
+      },
+      {
+        "name": "Projects grid",
+        "image": "main-1.png",
+        "elementIds": [
+          "e61"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete grid container with all repeated project cards intact in two rows, each card fully visible with its marker and name and Active label where drawn, and no neighbouring content.",
+        "model": "muse-ember-1.1",
+        "sha256": "7d7f27d0d3ff73625bdf3288cdbc529302b1d5a55f1dcecd95b01a89ba4a4128",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "CardFrame",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e62"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Complete square rounded card is visible with the H tile, Harness title and Active status inside it, with nothing cut off or beside the card.",
+        "model": "muse-ember-1.1",
+        "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "IconTile",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e63"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole pale yellow rounded tile is visible with the centered H fully shown; pixelation is from enlargement and no other content appears.",
+        "model": "muse-ember-1.1",
+        "sha256": "eeaa4b1678eaca9b7696ddba4730cd52c4ee2a5ff0118c34d39ee5eeef25edde",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "StatusChip",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The green dot and Active text are fully visible and unclipped; as drawn this plain dot-and-text label is complete, with no other part shown.",
+        "model": "muse-ember-1.1",
+        "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "SegmentedControl",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The magnified crop shows the complete tab list container with both the All and Active tabs fully visible and intact, and no neighbouring content included.",
+        "model": "muse-ember-1.1",
+        "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 8,
+    "layout": 2,
+    "main": 2,
+    "shared": 4,
+    "behaviors": 2,
+    "chargedAttempts": 14
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubTrackerOverviewPage.json",
+    "artboards": [
+      {
+        "name": "Projects overview: desktop",
+        "path": "designs/hub-tracker-overview-page/Desktop.html",
+        "blob": "b6e6ff2b195465142b30e52878758b0a7a918860"
+      },
+      {
+        "name": "Projects: phone",
+        "path": "designs/hub-tracker-overview-page/Phone.html",
+        "blob": "9413de00983f7c126a0f3989882a3ef2b2920b90"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Projects Store",
+          "description": "Loads and holds the project collection displayed in the overview grid.",
+          "usedBy": [
+            "HubTrackerOverviewPage"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Project Filter Controller",
+          "description": "Tracks the selected status filter and provides the matching project subset.",
+          "usedBy": [
+            "HubTrackerOverviewPage"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Projects grid",
+          "description": "List of repeated project cards in a grid, each showing a single-letter marker, a project name (Harness, Fluora, BuildFlexity, Elan) and an Active status label with a dot indicator."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "CardFrame",
+          "description": "Square project card frame in the projects grid",
+          "usedBy": [
+            "Projects grid"
+          ],
+          "decision": "reuse",
+          "library": "CardFrame"
+        },
+        {
+          "name": "IconTile",
+          "description": "40x40 letter tile showing the project initial",
+          "usedBy": [
+            "Projects grid"
+          ],
+          "decision": "reuse",
+          "library": "IconTile"
+        },
+        {
+          "name": "StatusChip",
+          "description": "Active status label with dot indicator shown on project cards",
+          "usedBy": [
+            "Projects grid"
+          ],
+          "decision": "reuse",
+          "library": "StatusChip"
+        },
+        {
+          "name": "SegmentedControl",
+          "description": "Segmented control switching between options (All / Active).",
+          "usedBy": [
+            "HubTrackerOverviewPage"
+          ],
+          "decision": "reuse",
+          "library": "SegmentedControl"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubTrackerOverviewPage",
+      "file": "artboard-0.png",
+      "sha256": "66fa88ae797b59c388f35893312c059ec20e09d3d25abdc27a044bfffb355fe4",
+      "width": 1440,
+      "height": 600,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671",
+      "width": 1440,
+      "height": 600,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "layout-1.png",
+      "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a",
+      "width": 1220,
+      "height": 76,
+      "x": 220,
+      "y": 0
+    },
+    {
+      "name": "Projects grid",
+      "file": "main-1.png",
+      "sha256": "7d7f27d0d3ff73625bdf3288cdbc529302b1d5a55f1dcecd95b01a89ba4a4128",
+      "width": 1220,
+      "height": 477,
+      "x": 220,
+      "y": 114
+    },
+    {
+      "name": "CardFrame",
+      "file": "shared-1.png",
+      "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+      "width": 227,
+      "height": 227,
+      "x": 248,
+      "y": 130
+    },
+    {
+      "name": "IconTile",
+      "file": "shared-2.png",
+      "sha256": "eeaa4b1678eaca9b7696ddba4730cd52c4ee2a5ff0118c34d39ee5eeef25edde",
+      "width": 44,
+      "height": 44,
+      "x": 265,
+      "y": 147
+    },
+    {
+      "name": "StatusChip",
+      "file": "shared-3.png",
+      "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+      "width": 193,
+      "height": 23,
+      "x": 265,
+      "y": 221
+    },
+    {
+      "name": "SegmentedControl",
+      "file": "shared-4.png",
+      "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+      "width": 129,
+      "height": 46,
+      "x": 248,
+      "y": 72
+    }
+  ]
+}
