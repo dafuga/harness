@@ -13,11 +13,32 @@ const FACTORY_JSON_SHAPE: FactorySpec = {
 		{
 			id: 'write-notes',
 			summary: 'Write notes from the brief.',
-			kind: 'code',
+			kind: 'ai',
+			ai: {
+				model: 'claude-sonnet-5-5',
+				effort: 'medium',
+				fallbackOrder: ['claude-sonnet-5-5'],
+				promptFile: 'prompts/write-notes.md',
+				tools: [],
+				spendCap: { perRunUsd: 0.5, perMinuteUsd: 0.5 },
+				timeoutMs: 60000,
+				validationCheck: { name: 'notes-present', mode: 'shape' }
+			},
 			inputs: ['brief'],
-			outputs: ['notes'],
+			outputs: ['draft'],
 			placement: 'server',
 			mock: { mode: 'fixture' }
+		},
+		{
+			id: 'save-notes',
+			summary: 'Commit the notes.',
+			kind: 'code',
+			inputs: ['draft'],
+			outputs: ['notes'],
+			after: ['write-notes'],
+			placement: 'host:local',
+			outsideActions: ['git:commit'],
+			mock: { mode: 'local-fake' }
 		}
 	],
 	interface: {
@@ -32,9 +53,9 @@ const FACTORY_JSON_SHAPE: FactorySpec = {
 			{ id: 'idle', description: 'Waiting.' },
 			{ id: 'done', description: 'Notes written.' }
 		],
-		transitions: [{ from: 'idle', to: 'done', on: 'write-notes' }]
+		transitions: [{ from: 'idle', to: 'done', on: 'save-notes' }]
 	},
-	flows: [{ name: 'main', steps: ['write-notes'], description: 'Brief to notes.' }],
+	flows: [{ name: 'main', steps: ['write-notes', 'save-notes'], description: 'Brief to notes.' }],
 	failures: [{ action: 'git:commit', failure: 'push refused', handling: 'stop' }],
 	data: [{ name: 'notes', owner: 'owner', fields: ['text'], persistence: 'git' }]
 };
@@ -47,6 +68,22 @@ export function sharedDocShapeLines(names: string[]): string[] {
 		.filter((name) => Object.hasOwn(DOC_SHAPES, name))
 		.map(
 			(name) =>
-				`${name} has this shape (a small example; read its fields by these names): ${JSON.stringify(DOC_SHAPES[name])}`
+				`${name} has this shape (a small example; read its fields by these names, an ai step's model is ai.model; the example is only a shape, so never copy its names or steps into samples or outputs): ${JSON.stringify(DOC_SHAPES[name])}`
 		);
+}
+
+const stepIds = (value: unknown): string =>
+	JSON.stringify(Array.isArray(value) ? value.map((step) => (step as { id?: unknown })?.id) : null);
+
+/** Name of the shared document example a model reply copies (same name and step ids), if any. */
+export function copiedDocShape(reply: unknown): string | undefined {
+	if (!reply || typeof reply !== 'object') return undefined;
+	const values = [reply, ...Object.values(reply)];
+	return Object.entries(DOC_SHAPES).find(([, shape]) => {
+		const example = shape as { name: string; steps: unknown };
+		return values.some((value) => {
+			const doc = value as { name?: unknown; steps?: unknown } | null;
+			return doc?.name === example.name && stepIds(doc.steps) === stepIds(example.steps);
+		});
+	})?.[0];
 }
