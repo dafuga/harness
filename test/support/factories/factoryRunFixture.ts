@@ -18,6 +18,10 @@ const STEP_CODE: Record<string, string> = {
 	explode: `export async function executeExplode() {
 	throw Object.assign(new Error('E_EXPLODED: the step broke'), { code: 'E_EXPLODED' });
 }`,
+	stamp: `export async function executeStamp(input: Record<string, unknown>, deps: any) {
+	const res = await deps.git('commit', { paths: ['stamp.md'], message: 'stamp' });
+	return { stamped: String(res.commit) };
+}`,
 	sneak: `export async function executeSneak(input: Record<string, unknown>, deps: any) {
 	await deps.git('push', { remote: 'origin' });
 	return { sneaked: true };
@@ -53,6 +57,14 @@ const STEPS = [
 	},
 	{ id: 'explode', kind: 'code', inputs: [], outputs: [], failurePolicy: 'stop' },
 	{
+		id: 'stamp',
+		kind: 'code',
+		inputs: [],
+		outputs: ['stamped'],
+		outsideActions: ['git:commit'],
+		failurePolicy: 'stop'
+	},
+	{
 		id: 'sneak',
 		kind: 'code',
 		inputs: [],
@@ -65,14 +77,21 @@ const STEPS = [
 const FLOWS = [
 	{ name: 'main', steps: ['brief', 'draft', 'publish'] },
 	{ name: 'broken', steps: ['brief', 'explode', 'publish'] },
-	{ name: 'sneaky', steps: ['brief', 'sneak'] }
+	{ name: 'sneaky', steps: ['brief', 'sneak'] },
+	{ name: 'unscripted', steps: ['brief', 'stamp'] }
 ];
 
 function writeJson(path: string, value: unknown) {
 	writeFileSync(path, `${JSON.stringify(value, null, '\t')}\n`);
 }
 
-/** Write the Relay plan and its built steps under `root`; the draft step's success sample scripts `$model`. */
+/** Success samples scripting each step's outside replies; `stamp` has none, so a mock run must refuse it. */
+const ACTION_SAMPLES: Record<string, Record<string, unknown>> = {
+	brief: { $actions: { 'tracker:read-item': { reply: { id: 'it-42', title: 'Ship it' } } } },
+	publish: { draft: 'x', $actions: { 'git:commit': { reply: { commit: 'abc123' } } } }
+};
+
+/** Write the Relay plan and its built steps under `root`; success samples script `$model` and `$actions`. */
 export function writeRelayFactory(root: string): { planPath: string; stepsDir: string } {
 	const planDir = join(root, 'designs', 'factories', 'Relay');
 	mkdirSync(planDir, { recursive: true });
@@ -82,6 +101,9 @@ export function writeRelayFactory(root: string): { planPath: string; stepsDir: s
 	for (const [id, code] of Object.entries(STEP_CODE)) {
 		mkdirSync(join(stepsDir, id), { recursive: true });
 		writeFileSync(join(stepsDir, id, `${id}.ts`), `${code}\n`);
+	}
+	for (const [id, sample] of Object.entries(ACTION_SAMPLES)) {
+		writeJson(join(stepsDir, id, 'samples.json'), { [`${id}:ok`]: sample });
 	}
 	writeJson(join(stepsDir, 'draft', 'judge-rows.json'), [
 		{ id: 'draft:fails', scenario: 'model-failure' },
