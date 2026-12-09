@@ -13,6 +13,7 @@
 			"MILESTONE_2_RESERVED_KEYS",
 			"PLACEMENT_PATTERN",
 			"FAILURE_POLICY_PATTERN",
+			"aiLadderRungSchema",
 			"factoryStepSchema",
 			"factorySpecSchema"
 		]
@@ -32,6 +33,10 @@
 			{
 				"name": "FAILURE_POLICY_PATTERN",
 				"type": "RegExp"
+			},
+			{
+				"name": "aiLadderRungSchema",
+				"type": "unknown"
 			},
 			{
 				"name": "factoryStepSchema",

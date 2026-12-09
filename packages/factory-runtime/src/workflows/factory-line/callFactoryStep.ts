@@ -12,9 +12,10 @@ export async function callFactoryStep(
 ): Promise<FactoryStepOutcome> {
 	const implementation = run.steps[step.id];
 	if (!implementation) throw new FactoryLineError(`no implementation for step "${step.id}"`);
-	const reservation = run.ledger.reserve(
-		step.kind === 'ai' ? run.spec.budget.reserveBeforeCallUsd : 0
-	);
+	const baseReserve = step.kind === 'ai' ? run.spec.budget.reserveBeforeCallUsd : 0;
+	const rungCap = context.rung?.maxBudgetUsd;
+	const reserveAmount = rungCap !== undefined ? Math.min(baseReserve, rungCap) : baseReserve;
+	const reservation = run.ledger.reserve(reserveAmount);
 	const { controller, unlink } = linkedController(run.controller.signal);
 	try {
 		const work = Promise.resolve().then(() =>

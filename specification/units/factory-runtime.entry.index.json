@@ -17,8 +17,39 @@
 			"FAILURE_POLICY_PATTERN",
 			"MILESTONE_2_RESERVED_KEYS",
 			"PLACEMENT_PATTERN",
+			"aiLadderRungSchema",
 			"factorySpecSchema",
 			"factoryStepSchema",
+			"DEFAULT_AI_MODEL_LADDER",
+			"formatAiLadderRung",
+			"formatAiModelLadder",
+			"parseLadderRungString",
+			"resolveAiModelLadder",
+			"DEFAULT_MUSE_API_BASE_URL",
+			"MuseMetaAdapter",
+			"defaultMuseKeyPath",
+			"isMuseModel",
+			"MuseMetaError",
+			"DEFAULT_MUSE_META_CAP_USD",
+			"MUSE_CAP_WARNING_RATIO",
+			"MUSE_MODEL_PRICING",
+			"MuseSpendCapTracker",
+			"estimateMuseCostUsd",
+			"createMockLadderCaller",
+			"MockLadderCallRecord",
+			"MockLadderCallerResult",
+			"MockLadderHarness",
+			"MockLadderRungOutcome",
+			"MockLadderScript",
+			"MuseMetaAdapterOptions",
+			"MuseMetaErrorCode",
+			"MuseModelPricing",
+			"MuseSpendCapOptions",
+			"MuseSpendCapTrackerLike",
+			"MuseSpendStatus",
+			"MuseStructuredRequest",
+			"MuseStructuredResponse",
+			"MuseTokenUsage",
 			"FactoryLineRunner",
 			"openFactoryStepGuard",
 			"MemoryFactoryReceiptStore",
@@ -67,12 +98,15 @@
 			"FactoryRunResult",
 			"FactoryRunStatus",
 			"FactoryRunStepReceipt",
+			"FactoryRungAttemptRecord",
 			"FactoryStepContext",
 			"FactoryStepGuard",
 			"FactoryStepImplementation",
 			"FactoryStepOutcome",
+			"AiLadderSource",
 			"FactoryAiConfig",
 			"FactoryAiEffort",
+			"FactoryAiLadderRung",
 			"FactoryAiSpendCap",
 			"FactoryAiStep",
 			"FactoryAiValidationCheck",
@@ -131,6 +165,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "factory-runtime.validator.factory-spec-ai-model-ladder",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
 			"unit": "factory-runtime.validator.factory-spec-factory-spec",
 			"via": "reexport",
 			"origin": "derived"
@@ -157,6 +196,31 @@
 		},
 		{
 			"unit": "factory-runtime.workflow.factory-line-memory-factory-receipt-store",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-mock-model-ladder",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-muse-meta-adapter",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-muse-meta-error",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-muse-meta-types",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-muse-spend-cap",
 			"via": "reexport",
 			"origin": "derived"
 		},

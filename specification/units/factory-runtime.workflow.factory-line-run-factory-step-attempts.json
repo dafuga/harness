@@ -72,6 +72,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "factory-runtime.validator.factory-spec-ai-model-ladder",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
 			"via": "import",
 			"origin": "derived"

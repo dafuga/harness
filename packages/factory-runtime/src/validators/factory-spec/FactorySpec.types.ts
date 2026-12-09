@@ -57,41 +57,46 @@ export interface FactoryAiValidationCheck {
 	schema?: string;
 }
 
+export interface FactoryAiLadderRung {
+	model: string;
+	effort: FactoryAiEffort;
+	maxBudgetUsd?: number;
+}
 export interface FactoryAiConfig {
 	model: string;
 	effort: FactoryAiEffort;
 	modelRoute?: FactoryModelRoute;
 	fallbackOrder: string[];
+	modelLadder?: FactoryAiLadderRung[];
 	promptFile: string;
 	tools: string[];
 	spendCap: FactoryAiSpendCap;
 	timeoutMs: number;
 	validationCheck: FactoryAiValidationCheck;
 }
+export type AiLadderSource = Partial<
+	Pick<FactoryAiConfig, 'model' | 'effort' | 'fallbackOrder' | 'modelLadder'>
+>;
 
 export interface FactoryStepRetries {
 	maxAttempts: number;
 	backoffMs?: number;
 	retryInfrastructure?: boolean;
 }
-
 export interface FactoryStepFixLoop {
 	maxRounds: number;
 	exitCheck: string;
 }
-
 export interface FactoryStepMock {
 	mode: FactoryMockMode;
 	fixture?: string;
 	refusePaidCalls?: boolean;
 }
-
 export interface FactoryPlacementDetails {
 	mode?: FactoryPlacementMode;
 	resourceLease?: boolean;
 	mockLocalFallback?: boolean;
 }
-
 export interface FactoryStepReceipt {
 	recordCost?: boolean;
 	recordInputsHash?: boolean;

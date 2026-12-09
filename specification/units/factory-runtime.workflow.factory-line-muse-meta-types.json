@@ -1,0 +1,50 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-muse-meta-types",
+	"uid": "u_nt5bzb473t",
+	"kind": "workflow",
+	"title": "MuseMeta",
+	"responsibility": "Owns the MuseMeta command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-line/MuseMeta.types.ts"],
+		"symbols": [
+			"MuseMetaErrorCode",
+			"MuseModelPricing",
+			"MuseTokenUsage",
+			"MuseSpendStatus",
+			"MuseSpendCapOptions",
+			"MuseStructuredRequest",
+			"MuseStructuredResponse",
+			"MuseMetaAdapterOptions",
+			"MuseSpendCapTrackerLike"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/MuseMeta.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/MuseMeta.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

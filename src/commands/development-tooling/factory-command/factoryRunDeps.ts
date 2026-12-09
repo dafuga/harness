@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { createMockLadderCaller } from '../../../../packages/factory-runtime/src';
 import { actionReplyReason, actionRequestReason } from './factoryActionShapes';
 import type { FactoryModelScript } from './factoryBuild.types';
 import type { FactoryStepDepsContext } from './factoryRun.types';
@@ -55,6 +56,14 @@ function modelCall(ctx: FactoryStepDepsContext) {
 		}
 		ctx.tally.modelCalls += 1;
 		if (!ctx.mock) return ctx.paidModel(request);
+		if (ctx.ladder && ctx.rung) {
+			const mockRes = await createMockLadderCaller(ctx.ladder).call({
+				rung: ctx.rung,
+				rungIndex: ctx.rungIndex ?? 0,
+				prompt: request.prompt
+			});
+			return mockRes.data;
+		}
 		if (ctx.model) return scripted(ctx.model, 'model');
 		return placeholderReply(ctx.step.outputs ?? []);
 	};

@@ -81,6 +81,24 @@ function checkStepRefs(step: FactoryStep, index: number, ctx: SemanticCheckConte
 	}
 }
 
+function checkStepLadderBudgets(
+	step: Extract<FactoryStep, { kind: 'ai' }>,
+	index: number,
+	ctx: SemanticCheckContext
+): void {
+	const ladder = step.ai.modelLadder ?? [];
+	for (let r = 0; r < ladder.length; r += 1) {
+		const rung = ladder[r];
+		if (rung.maxBudgetUsd !== undefined && rung.maxBudgetUsd > step.ai.spendCap.perRunUsd) {
+			ctx.issues.push({
+				rule: 'ladder-rung-budget',
+				path: `steps[${index}].ai.modelLadder[${r}].maxBudgetUsd`,
+				message: `AI step "${step.id}" ladder rung "${rung.model}" maxBudgetUsd cannot exceed spendCap.perRunUsd.`
+			});
+		}
+	}
+}
+
 function checkStepToolsAndPermissions(
 	step: FactoryStep,
 	index: number,
@@ -97,6 +115,7 @@ function checkStepToolsAndPermissions(
 				});
 			}
 		}
+		checkStepLadderBudgets(step, index, ctx);
 	}
 	for (const action of step.outsideActions ?? []) {
 		if (!ctx.permittedActions.has(action)) {

@@ -1770,6 +1770,11 @@
 				"required": true
 			},
 			{
+				"name": "liveModelCaller.museAdapter",
+				"type": "MuseMetaAdapter",
+				"required": false
+			},
+			{
 				"name": "mockPaidCallGuard.request",
 				"type": "unknown",
 				"required": true
@@ -1793,6 +1798,11 @@
 				"name": "paidStepModel.step",
 				"type": "FactoryRunStepSpec",
 				"required": true
+			},
+			{
+				"name": "paidStepModel.rung",
+				"type": "FactoryAiLadderRung",
+				"required": false
 			},
 			{
 				"name": "factoryStepInput.bag",
@@ -5321,6 +5331,11 @@
 						"name": "liveModelCaller.cwd",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "liveModelCaller.museAdapter",
+						"type": "MuseMetaAdapter",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -5385,6 +5400,11 @@
 						"name": "paidStepModel.step",
 						"type": "FactoryRunStepSpec",
 						"required": true
+					},
+					{
+						"name": "paidStepModel.rung",
+						"type": "FactoryAiLadderRung",
+						"required": false
 					}
 				],
 				"outputs": [

@@ -11,6 +11,7 @@ import {
 	renderFactoryDesignDiagrams,
 	runFactoryDesign
 } from '../src/commands/planning-collaboration/design-command/factoryDesignRunner';
+import { buildFactoryReviewSheetHtml } from '../src/commands/planning-collaboration/design-command/factoryDesignSheet';
 import { designCanvasGuide } from '../src/guides/development-tooling/designCanvas';
 import { loadDoorLockFixture } from './support/factories/doorLockFixture';
 import {
@@ -216,4 +217,25 @@ it('refuses production destinations in mock mode and documents factory in harnes
 	].join('\n');
 	expect(text).toContain('harness design factory');
 	expect(text).toContain('designs/factories/<Name>/factory.json');
+});
+
+it('renders the full AI model ladder in design sheet AI boxes and wraps long ladders cleanly', () => {
+	const spec = loadDoorLockFixture();
+	const aiStep = spec.steps.find((s) => s.kind === 'ai')!;
+	aiStep.ai.model = 'muse-ember-1.1';
+	aiStep.ai.effort = 'medium';
+	aiStep.ai.fallbackOrder = ['muse-ember-1.1', 'claude-haiku-5-5:max', 'claude-sonnet-5-5:medium'];
+	aiStep.ai.modelLadder = [
+		{ model: 'muse-ember-1.1', effort: 'medium', maxBudgetUsd: 0.05 },
+		{ model: 'claude-haiku-5-5', effort: 'max', maxBudgetUsd: 0.25 },
+		{ model: 'claude-sonnet-5-5', effort: 'medium', maxBudgetUsd: 0.5 }
+	];
+	const html = buildFactoryReviewSheetHtml(spec);
+	expect(html).toContain('AI · Ember 1.1 → Haiku max → Sonnet med');
+
+	// Verify wrapping for an extra-long ladder so box height expands and stays inside 320px width.
+	aiStep.ai.modelLadder.push({ model: 'claude-opus-5-5', effort: 'high' });
+	const wrapped = buildFactoryReviewSheetHtml(spec);
+	expect(wrapped).toContain('→ Opus high');
+	expect(wrapped).toContain('height="82"');
 });
