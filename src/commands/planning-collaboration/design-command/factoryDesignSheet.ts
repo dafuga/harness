@@ -5,6 +5,7 @@ import type { FactorySpec, FactoryStep } from '../../../../packages/factory-runt
 import { ExpectedCliError } from '../../../core/errors';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import type { FactoryDesignDiagrams } from './factoryDesign.types';
+import { formatDesignSheetAiLadder, wrapDesignSheetBadgeLines } from './factoryDesignSheetLadder';
 
 const SHEET_CSS = `:root{--bg:#f8fafc;--ink:#0f172a}
 *{box-sizing:border-box}
@@ -22,26 +23,46 @@ function escapeHtml(text: string): string {
 }
 
 const BOX_W = 320;
-const BOX_H = 64;
+const BOX_BASE_H = 46;
+const BOX_LINE_H = 18;
 const GAP = 32;
 
-function renderStepBox(step: FactoryStep, index: number, last: boolean): string {
-	const y = 4 + index * (BOX_H + GAP);
+function renderStepBox(
+	step: FactoryStep,
+	y: number,
+	last: boolean
+): { svg: string; height: number } {
 	const ai = step.kind === 'ai';
-	const badge = ai ? `AI · ${step.ai.model}` : 'CODE';
+	const lines = wrapDesignSheetBadgeLines(
+		ai ? `AI · ${formatDesignSheetAiLadder(step.ai)}` : 'CODE'
+	);
+	const boxH = BOX_BASE_H + lines.length * BOX_LINE_H;
 	const arrow = last
 		? ''
-		: `<line x1="180" y1="${y + BOX_H}" x2="180" y2="${y + BOX_H + GAP - 4}" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>`;
-	return `<rect x="20" y="${y}" width="${BOX_W}" height="${BOX_H}" rx="10" fill="${ai ? '#eef2ff' : '#ffffff'}" stroke="${ai ? '#4f46e5' : '#475569'}" stroke-width="1.5"/>
+		: `<line x1="180" y1="${y + boxH}" x2="180" y2="${y + boxH + GAP - 4}" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>`;
+	const font = lines.length > 1 ? 12 : 13;
+	const badgeLines = lines
+		.map(
+			(line, idx) =>
+				`<text x="34" y="${y + 48 + idx * BOX_LINE_H}" font-size="${font}" fill="${ai ? '#4338ca' : '#334155'}">${escapeHtml(line)}</text>`
+		)
+		.join('\n');
+	const svg = `<rect x="20" y="${y}" width="${BOX_W}" height="${boxH}" rx="10" fill="${ai ? '#eef2ff' : '#ffffff'}" stroke="${ai ? '#4f46e5' : '#475569'}" stroke-width="1.5"/>
 <text x="34" y="${y + 26}" font-size="15" font-weight="600" fill="#0f172a">${escapeHtml(step.id)}</text>
-<text x="34" y="${y + 48}" font-size="13" fill="${ai ? '#4338ca' : '#334155'}">${escapeHtml(badge)}</text>${arrow}`;
+${badgeLines}${arrow}`;
+	return { svg, height: boxH };
 }
 
 /** The factory line, top to bottom, so every box stays readable at phone width. */
 function renderStepSvg(steps: FactoryStep[]): string {
-	const height = steps.length * (BOX_H + GAP) - GAP + 8;
-	const boxes = steps.map((step, i) => renderStepBox(step, i, i === steps.length - 1));
-	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 ${height}" width="360" role="img" aria-label="Factory line diagram">
+	let y = 4;
+	const boxes: string[] = [];
+	for (let i = 0; i < steps.length; i += 1) {
+		const rendered = renderStepBox(steps[i], y, i === steps.length - 1);
+		boxes.push(rendered.svg);
+		y += rendered.height + (i === steps.length - 1 ? 4 : GAP);
+	}
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 ${y}" width="360" role="img" aria-label="Factory line diagram">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs>
 ${boxes.join('\n')}</svg>`;
 }
