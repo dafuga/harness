@@ -126,7 +126,7 @@ it('lets a failure row script the model reply or error through the $model sample
 	const scripted: FactoryPlannedPart = {
 		...part,
 		contract: { ...part.contract, errors: ['BAD_SHAPE', 'BUDGET_CAP'] },
-		judgeRows: [failureRow('bad-shape'), failureRow('budget-cap')]
+		judgeRows: [...part.judgeRows, failureRow('bad-shape'), failureRow('budget-cap')]
 	};
 	const code = `export async function ${fn}(input, deps) {
 	if ('$model' in input) throw Object.assign(new Error('leaked'), { code: 'LEAKED' });
@@ -143,7 +143,7 @@ it('lets a failure row script the model reply or error through the $model sample
 			'decide-unlock:budget-cap': { ...base, $model: { error: 'BUDGET_CAP' } }
 		}
 	});
-	expect(judged.verdicts.map((v) => [v.rowId, v.passed, v.reason])).toEqual([
+	expect(judged.verdicts.slice(-2).map((v) => [v.rowId, v.passed, v.reason])).toEqual([
 		['decide-unlock:bad-shape', true, 'Refused the row inputs with BAD_SHAPE.'],
 		['decide-unlock:budget-cap', true, 'Refused the row inputs with BUDGET_CAP.']
 	]);
