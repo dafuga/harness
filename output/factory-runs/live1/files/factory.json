@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "name": "note-taker",
+  "summary": "Builds a calm, friendly one-page landing page for a note-taking app, aimed at students and busy professionals, with hero, three features, pricing and sign-up sections in phone and desktop layouts.",
+  "context": {
+    "app": "note-taker",
+    "environment": "mock",
+    "actsFor": "the note-taker design owner",
+    "readableData": [
+      "checked-brief"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 1,
+    "reserveBeforeCallUsd": 0.1,
+    "onCap": "stop"
+  },
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "checked-brief",
+      "limits": {
+        "readOnly": true,
+        "maxPerRun": 10
+      }
+    },
+    {
+      "action": "write",
+      "scope": "landing-page-output",
+      "limits": {
+        "maxPerRun": 5
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "plan-layout",
+      "summary": "Turn the brief into a section plan: hero, three features, pricing, sign-up, with phone and desktop layouts.",
+      "inputs": [
+        "checked-brief"
+      ],
+      "outputs": [
+        "layout-plan"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture",
+        "fixture": "layout-plan.json",
+        "refusePaidCalls": true
+      },
+      "kind": "code",
+      "failurePolicy": "stop"
+    },
+    {
+      "id": "write-page",
+      "summary": "Draft the one-page landing page in a calm, friendly tone for students and busy professionals.",
+      "inputs": [
+        "checked-brief",
+        "layout-plan"
+      ],
+      "outputs": [
+        "landing-page"
+      ],
+      "after": [
+        "plan-layout"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture",
+        "fixture": "landing-page.html",
+        "refusePaidCalls": true
+      },
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "modelRoute": "fixed",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/write-page.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 120000,
+        "validationCheck": {
+          "name": "has-all-sections",
+          "mode": "shape"
+        }
+      },
+      "retries": {
+        "maxAttempts": 2,
+        "backoffMs": 1000
+      },
+      "failurePolicy": "stop",
+      "receipt": {
+        "recordCost": true,
+        "recordInputsHash": true,
+        "resumable": true
+      }
+    },
+    {
+      "id": "check-page",
+      "summary": "Check the page has all required sections and works in phone and desktop layouts.",
+      "inputs": [
+        "landing-page"
+      ],
+      "outputs": [
+        "check-report"
+      ],
+      "after": [
+        "write-page"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "kind": "code",
+      "fixLoop": {
+        "maxRounds": 2,
+        "exitCheck": "all sections present and both layouts pass"
+      },
+      "failurePolicy": "stop"
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "checked-brief",
+        "type": "object",
+        "description": "The checked brief describing the landing page."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "landing-page",
+        "type": "string",
+        "description": "The finished one-page landing page."
+      },
+      {
+        "name": "check-report",
+        "type": "object",
+        "description": "Result of the section and layout checks."
+      }
+    ],
+    "errors": [
+      {
+        "code": "BRIEF_INVALID",
+        "when": "The brief is missing required lines."
+      },
+      {
+        "code": "CHECK_FAILED",
+        "when": "The page still fails checks after the fix rounds."
+      },
+      {
+        "code": "BUDGET_CAP",
+        "when": "The run reaches its spend cap."
+      }
+    ]
+  },
+  "states": {
+    "initial": "planning",
+    "terminal": [
+      "done",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "planning",
+        "description": "Planning the sections and layouts."
+      },
+      {
+        "id": "writing",
+        "description": "Drafting the landing page."
+      },
+      {
+        "id": "checking",
+        "description": "Checking sections and layouts."
+      },
+      {
+        "id": "done",
+        "description": "Landing page is ready."
+      },
+      {
+        "id": "failed",
+        "description": "The run stopped with an error."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "planning",
+        "to": "writing",
+        "on": "plan ready"
+      },
+      {
+        "from": "writing",
+        "to": "checking",
+        "on": "page drafted"
+      },
+      {
+        "from": "checking",
+        "to": "done",
+        "on": "checks pass"
+      },
+      {
+        "from": "checking",
+        "to": "failed",
+        "on": "checks fail after fix rounds"
+      },
+      {
+        "from": "planning",
+        "to": "failed",
+        "on": "error"
+      },
+      {
+        "from": "writing",
+        "to": "failed",
+        "on": "error or budget cap"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "build-landing-page",
+      "steps": [
+        "plan-layout",
+        "write-page",
+        "check-page"
+      ],
+      "description": "Plan the sections, write the page, then check sections and layouts."
+    }
+  ],
+  "failures": [
+    {
+      "action": "write-page",
+      "failure": "Model call fails or times out",
+      "handling": "Retry once, then stop the run."
+    },
+    {
+      "action": "check-page",
+      "failure": "A section or layout is missing",
+      "handling": "Run up to two fix rounds, then stop with CHECK_FAILED."
+    }
+  ],
+  "data": [
+    {
+      "name": "landing-page",
+      "owner": "write-page",
+      "fields": [
+        "hero",
+        "features",
+        "pricing",
+        "sign-up",
+        "phone layout",
+        "desktop layout"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
