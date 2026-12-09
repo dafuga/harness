@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-09T04:57:04.512Z","name":"factory-build-model-reply-samples","goal":"Build writes each AI step's $model reply into samples.json so run-factory --mock needs no --fixture","template":"bug-fix","templateLineage":["bug-fix"]}

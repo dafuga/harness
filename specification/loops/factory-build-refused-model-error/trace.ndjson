@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-09T04:08:10.447Z","name":"factory-build-refused-model-error","goal":"An AI-replay row whose $model sample is an error passes when the step stops on it","template":"bug-fix","templateLineage":["bug-fix"]}

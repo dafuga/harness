@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"revision": "5154f4d172d38310288917dbf080b165a6bcc8e1",
+	"bugClass": {
+		"id": "prompt-omits-document-schema",
+		"title": "Prompts reference structured documents without describing their schema",
+		"cause": "A prompt names or passes a structured document without explaining its shape or field semantics, so generated steps infer the structure incorrectly and may confuse keys with identifier values.",
+		"criteria": "Classify another site when a prompt references a structured document by name or handle but omits its schema or field meanings, and generated instructions must infer how to interpret its contents. This applies whether the document is supplied as a file or through a shared input. Look for prompt construction and document-handling runtime code.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "factory.json",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "states",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "schema",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "JSON.stringify(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "${",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "JSON.stringify",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "readFile",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "prompt",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "JSON",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"prompt",
+			"schema",
+			"states",
+			"state",
+			"json"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "test/services/",
+				"weight": -2
+			},
+			{
+				"contains": "test/support/",
+				"weight": -2
+			}
+		]
+	}
+}
