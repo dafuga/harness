@@ -89,6 +89,14 @@ it('runs every row of a mixed AI part with the shared model call, plain rows inc
 				description: 'Returns the contract outputs for valid inputs.',
 				scenario: 'success',
 				checkMode: 'contract'
+			},
+			{
+				id: 'decide-unlock:missing-input',
+				lane: 'failure',
+				description: 'Refuses a request with no inputs.',
+				scenario: 'failure',
+				checkMode: 'contract',
+				inputs: []
 			}
 		]
 	};
@@ -98,4 +106,8 @@ it('runs every row of a mixed AI part with the shared model call, plain rows inc
 		true,
 		expect.any(String)
 	]);
+	expect(judged.verdicts.at(-1)).toMatchObject({
+		rowId: 'decide-unlock:missing-input',
+		passed: true
+	});
 });
