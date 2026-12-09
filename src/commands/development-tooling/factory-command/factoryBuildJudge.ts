@@ -74,7 +74,8 @@ export function buildFactoryTaskPrompt(part: FactoryPlannedPart): string {
 		`Errors: ${part.contract.errors.join(', ') || 'none'}`,
 		...signatureLines(part),
 		`Test rows it must pass:\n${JSON.stringify(part.judgeRows)}`,
-		'Write fresh module code from the contract alone, with no imports. Reply with { code }.'
+		'Also write samples: for each test row id, the input object that row runs with. A failure row gets values the code must refuse; the others get realistic valid values.',
+		'Write fresh module code from the contract alone, with no imports. Reply with { code, samples }.'
 	].join('\n');
 }
 
