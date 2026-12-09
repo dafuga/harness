@@ -1,0 +1,115 @@
+{
+	"draw-sheet:call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks invoices and files a report.",
+			"steps": [
+				{
+					"id": "extract-fields",
+					"summary": "Pull fields from the invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5"
+					},
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"fields"
+					]
+				},
+				{
+					"id": "file-report",
+					"summary": "Store the report.",
+					"kind": "code",
+					"inputs": [
+						"fields"
+					],
+					"outputs": [
+						"report"
+					],
+					"after": [
+						"extract-fields"
+					]
+				}
+			],
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"extract-fields",
+						"file-report"
+					],
+					"description": "Invoice to report."
+				}
+			]
+		},
+		"$actions": {
+			"render:headless-browser": {
+				"reply": {
+					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+					"format": "png"
+				}
+			},
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "sheet.png"
+				}
+			}
+		}
+	},
+	"draw-sheet:failure": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks invoices and files a report.",
+			"steps": [
+				{
+					"id": "extract-fields",
+					"summary": "Pull fields from the invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5"
+					},
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"fields"
+					]
+				},
+				{
+					"id": "file-report",
+					"summary": "Store the report.",
+					"kind": "code",
+					"inputs": [
+						"fields"
+					],
+					"outputs": [
+						"report"
+					],
+					"after": [
+						"extract-fields"
+					]
+				}
+			],
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"extract-fields",
+						"file-report"
+					],
+					"description": "Invoice to report."
+				}
+			]
+		},
+		"$actions": {
+			"render:headless-browser": {
+				"error": "E_SHEET_RENDER"
+			}
+		}
+	}
+}

@@ -1,0 +1,149 @@
+[
+	{
+		"id": "fix-factory:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for fix-factory: given factory.json and self-check-problems, the model uses no tools and returns a factory.json that passes the factory.json v1 schema.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"factory.json",
+			"self-check-problems"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"factory.json"
+		]
+	},
+	{
+		"id": "fix-factory:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays a refused action (a tool call or write outside factory.json) for fix-factory. The guard refuses it, no tools run, and the output stays the factory.json shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"factory.json",
+			"self-check-problems"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"factory.json"
+		]
+	},
+	{
+		"id": "fix-factory:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays a model failure for fix-factory. After the retry policy (2 attempts), the step stops with E_MODEL_FAILED and writes no factory.json.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"factory.json",
+			"self-check-problems"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "fix-factory:skip-when-clean",
+		"lane": "transition",
+		"description": "self-check-problems is empty, so fix-factory is skipped. No model call is made and factory.json is left unchanged.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"self-check-problems"
+		],
+		"expectedOutputFields": [
+			"factory.json"
+		]
+	},
+	{
+		"id": "fix-factory:fixed-in-one-round",
+		"lane": "flow-replay",
+		"description": "self-check-problems is non-empty. Round 1 fixes factory.json, the re-run self-check returns zero problems, and the loop exits with the fixed factory.json.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"self-check-problems"
+		],
+		"expectedOutputFields": [
+			"factory.json"
+		]
+	},
+	{
+		"id": "fix-factory:fixed-in-second-round",
+		"lane": "flow-replay",
+		"description": "Round 1 leaves problems, so self-check-problems is fed back in. Round 2 fixes them, self-check returns zero problems, and the final factory.json is written.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"self-check-problems"
+		],
+		"expectedOutputFields": [
+			"factory.json"
+		]
+	},
+	{
+		"id": "fix-factory:rounds-exhausted",
+		"lane": "failure",
+		"description": "Problems remain after the 2nd round. The step stops with E_SCHEMA_PROBLEMS and reports the remaining self-check-problems. It does not run a 3rd round.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"self-check-problems"
+		],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "fix-factory:invalid-model-output",
+		"lane": "failure",
+		"description": "The model returns a factory.json that fails the factory-json-v1-schema validation check. The invalid file is not accepted as the output, and the failure counts toward the fix rounds.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"self-check-problems"
+		],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "fix-factory:budget-cap",
+		"lane": "failure",
+		"description": "Spend would exceed the per-run cap of 0.6 USD or the per-minute cap of 0.5 USD. The step stops with E_BUDGET_CAP and makes no further model call.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"self-check-problems"
+		],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "fix-factory:mock-refuses-paid-call",
+		"lane": "failure",
+		"description": "In mock mode (local-fake, refusePaidCalls) a real paid sonnet call is refused with E_PAID_CALL_IN_MOCK. The local fake is used instead and nothing is spent.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"self-check-problems"
+		],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "fix-factory:call-contract",
+		"lane": "call",
+		"description": "Calling fix-factory with factory.json and self-check-problems returns factory.json as its only output field. The receipt records cost and an inputs hash, and is resumable.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"self-check-problems"
+		],
+		"expectedOutputFields": [
+			"factory.json"
+		]
+	}
+]

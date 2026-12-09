@@ -1,0 +1,106 @@
+{
+	"record-approval:call": {
+		"approve-commit": "3f2a9c1e7b",
+		"factory.json": "{\"schemaVersion\":1,\"name\":\"ReceiptSorter\",\"summary\":\"Sorts receipts into folders.\"}",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": {
+						"3f2a9c1e7b": {
+							"factory.json": "{\"schemaVersion\":1,\"name\":\"ReceiptSorter\",\"summary\":\"Sorts receipts into folders.\"}"
+						}
+					}
+				}
+			},
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "approved.json"
+				}
+			}
+		}
+	},
+	"record-approval:commit-mismatch": {
+		"approve-commit": "9b1d4e07aa",
+		"factory.json": "{\"schemaVersion\":1,\"name\":\"ReceiptSorter\",\"summary\":\"Sorts receipts into folders.\"}",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": {
+						"5c8e21d0f3": {
+							"factory.json": "{\"schemaVersion\":1,\"name\":\"ReceiptSorter\",\"summary\":\"Sorts receipts into folders.\"}"
+						}
+					}
+				}
+			}
+		}
+	},
+	"record-approval:stale": {
+		"approve-commit": "3f2a9c1e7b",
+		"factory.json": "{\"schemaVersion\":1,\"name\":\"ReceiptSorter\",\"summary\":\"Sorts receipts and invoices into folders.\"}",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": {
+						"3f2a9c1e7b": {
+							"factory.json": "{\"schemaVersion\":1,\"name\":\"ReceiptSorter\",\"summary\":\"Sorts receipts into folders.\"}"
+						}
+					}
+				}
+			}
+		}
+	},
+	"record-approval:failure": {
+		"approve-commit": "c7d90a41e2",
+		"factory.json": "{\"schemaVersion\":1,\"name\":\"ReceiptSorter\",\"summary\":\"Sorts receipts into folders.\"}",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": {}
+				}
+			}
+		}
+	},
+	"record-approval:transition": {
+		"approve-commit": "3f2a9c1e7b",
+		"factory.json": "{\"schemaVersion\":1,\"name\":\"ReceiptSorter\",\"summary\":\"Sorts receipts into folders.\"}",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": {
+						"3f2a9c1e7b": {
+							"factory.json": "{\"schemaVersion\":1,\"name\":\"ReceiptSorter\",\"summary\":\"Sorts receipts into folders.\"}"
+						}
+					}
+				}
+			},
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "approved.json"
+				}
+			}
+		}
+	},
+	"record-approval:flow-replay": {
+		"approve-commit": "3f2a9c1e7b",
+		"factory.json": "{\"schemaVersion\":1,\"name\":\"ReceiptSorter\",\"summary\":\"Sorts receipts into folders.\"}",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": {
+						"3f2a9c1e7b": {
+							"factory.json": "{\"schemaVersion\":1,\"name\":\"ReceiptSorter\",\"summary\":\"Sorts receipts into folders.\"}"
+						}
+					}
+				}
+			},
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "approved.json"
+				}
+			}
+		}
+	}
+}
