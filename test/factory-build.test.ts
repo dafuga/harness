@@ -184,6 +184,14 @@ it('judges failure-lane rows as refusals and feeds the sample values the build w
 	expect(`${declared.passed} ${declared.reason}`).toBe(
 		`true Refused the row inputs with ${pin.contract.errors[0]}.`
 	);
+	const stop = {
+		...pin,
+		judgeRows: [{ ...refused, lane: 'transition' as const, scenario: 'transition' as const }]
+	};
+	const [stopped] = (await judgeFactoryStep(stop, strict, { samples })).verdicts;
+	expect(`${stopped.passed} ${stopped.reason}`).toBe(
+		`true Refused the row inputs with ${pin.contract.errors[0]}.`
+	);
 });
 
 it('stops after a second failure with one tracker item and no third attempt', async () => {
