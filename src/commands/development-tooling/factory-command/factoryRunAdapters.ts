@@ -25,6 +25,9 @@ function insideFiles(filesDir: string, path: unknown): string {
 
 function bytes(request: Record<string, unknown>): string | Buffer {
 	const { content, encoding } = request;
+	if (content === undefined) {
+		throw coded('E_BAD_ACTION_REQUEST', `write ${String(request.path)} has no content`);
+	}
 	if (typeof content !== 'string') return JSON.stringify(content, null, 2);
 	return encoding === 'base64' || encoding === 'binary' ? Buffer.from(content, 'base64') : content;
 }
