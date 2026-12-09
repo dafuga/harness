@@ -1,0 +1,72 @@
+{
+	"commit-design:call": {
+		"factory.json": "{\"schemaVersion\":1,\"name\":\"TaskPlanner\"}",
+		"sheet.png": "sheet.png",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": [
+						"factory.json",
+						"sheet.png"
+					]
+				}
+			},
+			"git:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b"
+				}
+			}
+		}
+	},
+	"commit-design:refused-unrelated-staged": {
+		"factory.json": "{\"schemaVersion\":1,\"name\":\"TaskPlanner\"}",
+		"sheet.png": "sheet.png",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": [
+						"factory.json",
+						"sheet.png",
+						"README.md"
+					]
+				}
+			}
+		}
+	},
+	"commit-design:failure-commit-failed": {
+		"factory.json": "{\"schemaVersion\":1,\"name\":\"TaskPlanner\"}",
+		"sheet.png": "sheet.png",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": [
+						"factory.json",
+						"sheet.png"
+					]
+				}
+			},
+			"git:commit": {
+				"error": "E_COMMIT_FAILED"
+			}
+		}
+	},
+	"commit-design:transition-after-draw-sheet": {
+		"factory.json": "{\"schemaVersion\":1,\"name\":\"TaskPlanner\"}",
+		"sheet.png": "sheet.png",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": [
+						"factory.json",
+						"sheet.png"
+					]
+				}
+			},
+			"git:commit": {
+				"reply": {
+					"commit": "8b41d0c6a2"
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,198 @@
+{
+	"draw-sheet:call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks invoices against orders.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "extract-fields",
+					"summary": "Pull fields from the invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "low",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/extract-fields.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.3,
+							"perMinuteUsd": 0.3
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "fields-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"fields"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "match-order",
+					"summary": "Match fields to an order.",
+					"kind": "code",
+					"inputs": [
+						"fields"
+					],
+					"outputs": [
+						"verdict"
+					],
+					"after": [
+						"extract-fields"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoice",
+						"type": "string",
+						"description": "Invoice text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "verdict",
+						"type": "string",
+						"description": "Match result."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_INVOICE",
+						"when": "The invoice is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "idle",
+				"terminal": [
+					"done"
+				],
+				"nodes": [
+					{
+						"id": "idle",
+						"description": "Waiting."
+					},
+					{
+						"id": "done",
+						"description": "Checked."
+					}
+				],
+				"transitions": [
+					{
+						"from": "idle",
+						"to": "done",
+						"on": "match-order"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"extract-fields",
+						"match-order"
+					],
+					"description": "Invoice to verdict."
+				}
+			],
+			"failures": [],
+			"data": []
+		},
+		"$actions": {
+			"render:headless-browser": {
+				"reply": {
+					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+					"format": "png"
+				}
+			},
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "sheet.png"
+				}
+			}
+		}
+	},
+	"draw-sheet:failure": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChecker",
+			"summary": "Checks invoices against orders.",
+			"steps": [
+				{
+					"id": "extract-fields",
+					"summary": "Pull fields from the invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5"
+					},
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"fields"
+					]
+				},
+				{
+					"id": "match-order",
+					"summary": "Match fields to an order.",
+					"kind": "code",
+					"inputs": [
+						"fields"
+					],
+					"outputs": [
+						"verdict"
+					],
+					"after": [
+						"extract-fields"
+					]
+				}
+			],
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"extract-fields",
+						"match-order"
+					],
+					"description": "Invoice to verdict."
+				}
+			]
+		},
+		"$actions": {
+			"render:headless-browser": {
+				"error": "E_SHEET_RENDER"
+			}
+		}
+	}
+}

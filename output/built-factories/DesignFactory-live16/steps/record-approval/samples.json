@@ -1,0 +1,562 @@
+{
+	"record-approval:call": {
+		"approve-commit": "3f2a9c1e7b",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceSummarizer",
+			"summary": "Summarizes an invoice.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "summarize",
+					"summary": "Summarize the invoice.",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"summary"
+					],
+					"placement": "host:local",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"summarize"
+					],
+					"description": "Invoice to summary."
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": {
+						"commit": "3f2a9c1e7b",
+						"files": {
+							"factory.json": {
+								"schemaVersion": 1,
+								"name": "InvoiceSummarizer",
+								"summary": "Summarizes an invoice.",
+								"context": {
+									"app": "billing",
+									"environment": "mock",
+									"actsFor": "owner",
+									"readableData": [
+										"invoice"
+									]
+								},
+								"budget": {
+									"maxRunUsd": 1,
+									"reserveBeforeCallUsd": 0.1
+								},
+								"permissions": [],
+								"steps": [
+									{
+										"id": "summarize",
+										"summary": "Summarize the invoice.",
+										"kind": "code",
+										"inputs": [
+											"invoice"
+										],
+										"outputs": [
+											"summary"
+										],
+										"placement": "host:local",
+										"mock": {
+											"mode": "local-fake"
+										}
+									}
+								],
+								"flows": [
+									{
+										"name": "main",
+										"steps": [
+											"summarize"
+										],
+										"description": "Invoice to summary."
+									}
+								]
+							}
+						}
+					}
+				}
+			},
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "approved.json"
+				}
+			}
+		}
+	},
+	"record-approval:commit-mismatch": {
+		"approve-commit": "b7e41d09c2",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceSummarizer",
+			"summary": "Summarizes an invoice.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "summarize",
+					"summary": "Summarize the invoice.",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"summary"
+					],
+					"placement": "host:local",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"summarize"
+					],
+					"description": "Invoice to summary."
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": {
+						"commit": "3f2a9c1e7b",
+						"files": {
+							"factory.json": {
+								"schemaVersion": 1,
+								"name": "InvoiceSummarizer",
+								"summary": "An older summary.",
+								"context": {
+									"app": "billing",
+									"environment": "mock",
+									"actsFor": "owner",
+									"readableData": [
+										"invoice"
+									]
+								},
+								"budget": {
+									"maxRunUsd": 1,
+									"reserveBeforeCallUsd": 0.1
+								},
+								"permissions": [],
+								"steps": [],
+								"flows": []
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"record-approval:stale": {
+		"approve-commit": "3f2a9c1e7b",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceSummarizer",
+			"summary": "Summarizes an invoice.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "summarize",
+					"summary": "Summarize the invoice.",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"summary"
+					],
+					"placement": "host:local",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"summarize"
+					],
+					"description": "Invoice to summary."
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": {
+						"commit": "3f2a9c1e7b",
+						"files": {
+							"factory.json": {
+								"schemaVersion": 1,
+								"name": "InvoiceSummarizer",
+								"summary": "Summarizes an invoice.",
+								"context": {
+									"app": "billing",
+									"environment": "mock",
+									"actsFor": "owner",
+									"readableData": [
+										"invoice"
+									]
+								},
+								"budget": {
+									"maxRunUsd": 1,
+									"reserveBeforeCallUsd": 0.1
+								},
+								"permissions": [],
+								"steps": [
+									{
+										"id": "summarize",
+										"summary": "Summarize the invoice.",
+										"kind": "code",
+										"inputs": [
+											"invoice"
+										],
+										"outputs": [
+											"summary"
+										],
+										"placement": "host:local",
+										"mock": {
+											"mode": "local-fake"
+										}
+									}
+								],
+								"flows": [
+									{
+										"name": "main",
+										"steps": [
+											"summarize"
+										],
+										"description": "Invoice to summary."
+									}
+								]
+							}
+						},
+						"approved": {
+							"commit": "3f2a9c1e7b",
+							"sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+						}
+					}
+				}
+			}
+		}
+	},
+	"record-approval:failure": {
+		"approve-commit": "3f2a9c1e7b",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceSummarizer",
+			"summary": "Summarizes an invoice.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "summarize",
+					"summary": "Summarize the invoice.",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"summary"
+					],
+					"placement": "host:local",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"summarize"
+					],
+					"description": "Invoice to summary."
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"error": "E_APPROVE_COMMIT_MISMATCH"
+			}
+		}
+	},
+	"record-approval:transition": {
+		"approve-commit": "5d0c8a4e19",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceSummarizer",
+			"summary": "Summarizes an invoice.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "summarize",
+					"summary": "Summarize the invoice.",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"summary"
+					],
+					"placement": "host:local",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"summarize"
+					],
+					"description": "Invoice to summary."
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": {
+						"commit": "5d0c8a4e19",
+						"files": {
+							"factory.json": {
+								"schemaVersion": 1,
+								"name": "InvoiceSummarizer",
+								"summary": "Summarizes an invoice.",
+								"context": {
+									"app": "billing",
+									"environment": "mock",
+									"actsFor": "owner",
+									"readableData": [
+										"invoice"
+									]
+								},
+								"budget": {
+									"maxRunUsd": 1,
+									"reserveBeforeCallUsd": 0.1
+								},
+								"permissions": [],
+								"steps": [
+									{
+										"id": "summarize",
+										"summary": "Summarize the invoice.",
+										"kind": "code",
+										"inputs": [
+											"invoice"
+										],
+										"outputs": [
+											"summary"
+										],
+										"placement": "host:local",
+										"mock": {
+											"mode": "local-fake"
+										}
+									}
+								],
+								"flows": [
+									{
+										"name": "main",
+										"steps": [
+											"summarize"
+										],
+										"description": "Invoice to summary."
+									}
+								]
+							}
+						}
+					}
+				}
+			},
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "approved.json"
+				}
+			}
+		}
+	},
+	"record-approval:flow-replay": {
+		"approve-commit": "8c1e6f20ab",
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceSummarizer",
+			"summary": "Summarizes an invoice.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoice"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [],
+			"steps": [
+				{
+					"id": "summarize",
+					"summary": "Summarize the invoice.",
+					"kind": "code",
+					"inputs": [
+						"invoice"
+					],
+					"outputs": [
+						"summary"
+					],
+					"placement": "host:local",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"summarize"
+					],
+					"description": "Invoice to summary."
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": {
+						"commit": "8c1e6f20ab",
+						"files": {
+							"factory.json": {
+								"schemaVersion": 1,
+								"name": "InvoiceSummarizer",
+								"summary": "Summarizes an invoice.",
+								"context": {
+									"app": "billing",
+									"environment": "mock",
+									"actsFor": "owner",
+									"readableData": [
+										"invoice"
+									]
+								},
+								"budget": {
+									"maxRunUsd": 1,
+									"reserveBeforeCallUsd": 0.1
+								},
+								"permissions": [],
+								"steps": [
+									{
+										"id": "summarize",
+										"summary": "Summarize the invoice.",
+										"kind": "code",
+										"inputs": [
+											"invoice"
+										],
+										"outputs": [
+											"summary"
+										],
+										"placement": "host:local",
+										"mock": {
+											"mode": "local-fake"
+										}
+									}
+								],
+								"flows": [
+									{
+										"name": "main",
+										"steps": [
+											"summarize"
+										],
+										"description": "Invoice to summary."
+									}
+								]
+							}
+						}
+					}
+				}
+			},
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "approved.json"
+				}
+			}
+		}
+	}
+}

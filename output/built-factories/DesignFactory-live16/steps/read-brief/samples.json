@@ -1,0 +1,86 @@
+{
+	"read-brief:call": {
+		"name": "invoice-factory",
+		"spec": "briefs/invoice.md",
+		"trackerItem": "TRK-12",
+		"budget": 25,
+		"mock": false,
+		"$actions": {
+			"tracker:read-item": {
+				"reply": {
+					"content": "TRK-12: Build the invoice factory"
+				}
+			},
+			"fs:read-brief": {
+				"reply": {
+					"content": "Goal: build an invoice factory.\nIt reads orders from the queue.\nIt renders a PDF per order.\nIt stores PDFs in the archive.\nIt notifies the billing team.\nIt reports daily totals."
+				}
+			}
+		}
+	},
+	"read-brief:tools-inputs-shape": {
+		"name": "invoice-factory",
+		"spec": "briefs/invoice.md",
+		"trackerItem": "TRK-12",
+		"budget": 25,
+		"mock": false,
+		"$actions": {
+			"tracker:read-item": {
+				"reply": {
+					"content": "TRK-12: Build the invoice factory"
+				}
+			},
+			"fs:read-brief": {
+				"reply": {
+					"content": "Goal: build an invoice factory.\nIt reads orders from the queue.\nIt renders a PDF per order.\nIt stores PDFs in the archive.\nIt notifies the billing team.\nIt reports daily totals."
+				}
+			}
+		}
+	},
+	"read-brief:refused-no-tracker-item": {
+		"name": "invoice-factory",
+		"spec": "briefs/invoice.md",
+		"budget": 25,
+		"mock": false
+	},
+	"read-brief:mock-refuses-paid-calls": {
+		"name": "invoice-factory",
+		"spec": "briefs/invoice.md",
+		"trackerItem": "TRK-12",
+		"budget": 25,
+		"mock": true
+	},
+	"read-brief:failure": {
+		"name": "invoice-factory",
+		"spec": "briefs/short.md",
+		"trackerItem": "TRK-12",
+		"budget": 25,
+		"mock": false,
+		"$actions": {
+			"tracker:read-item": {
+				"reply": {
+					"content": "TRK-12: Build the invoice factory"
+				}
+			},
+			"fs:read-brief": {
+				"reply": {
+					"content": "Goal: build an invoice factory.\nIt is too short."
+				}
+			}
+		}
+	},
+	"read-brief:invalid-name": {
+		"name": "Bad Name!",
+		"spec": "briefs/invoice.md",
+		"trackerItem": "TRK-12",
+		"budget": 25,
+		"mock": false
+	},
+	"read-brief:budget-cap": {
+		"name": "invoice-factory",
+		"spec": "briefs/invoice.md",
+		"trackerItem": "TRK-12",
+		"budget": 100000,
+		"mock": false
+	}
+}

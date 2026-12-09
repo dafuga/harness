@@ -1,0 +1,47 @@
+{
+	"ask-review:call": {
+		"commit": "3f2a9c1e7b",
+		"trackerItem": "TRK-142",
+		"$actions": {
+			"tracker:comment": {
+				"reply": {
+					"ok": true,
+					"item": "TRK-142"
+				}
+			}
+		}
+	},
+	"ask-review:mock-fake-tracker": {
+		"commit": "9b1d4e6a20",
+		"trackerItem": "FAKE-7",
+		"$actions": {
+			"tracker:comment": {
+				"reply": {
+					"ok": true,
+					"item": "FAKE-7"
+				}
+			}
+		}
+	},
+	"ask-review:refused-paid-call": {
+		"commit": "3f2a9c1e7b",
+		"trackerItem": "TRK-142",
+		"$actions": {
+			"tracker:comment": {
+				"error": "E_PAID_CALL_IN_MOCK"
+			}
+		}
+	},
+	"ask-review:missing-tracker-item": {
+		"commit": "3f2a9c1e7b"
+	},
+	"ask-review:failure": {
+		"commit": "3f2a9c1e7b",
+		"trackerItem": "TRK-142",
+		"$actions": {
+			"tracker:comment": {
+				"error": "E_REVIEW_REQUEST_FAILED"
+			}
+		}
+	}
+}

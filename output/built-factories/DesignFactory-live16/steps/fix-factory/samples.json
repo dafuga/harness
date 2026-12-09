@@ -1,0 +1,2756 @@
+{
+	"fix-factory:ai-success": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChaser",
+			"summary": "Drafts payment reminders for overdue invoices.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoices"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "email:send",
+					"scope": "customer",
+					"limits": {
+						"maxPerRun": 20
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "draft-reminders",
+					"summary": "Draft a reminder per overdue invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "medium",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/draft-reminders.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.5,
+							"perMinuteUsd": 0.5
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "reminders-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoices"
+					],
+					"outputs": [
+						"reminders"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "send-reminders",
+					"summary": "Send the drafted reminders.",
+					"kind": "code",
+					"inputs": [
+						"reminders"
+					],
+					"outputs": [
+						"sent"
+					],
+					"after": [
+						"draft-reminders"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"email:send"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoices",
+						"type": "string",
+						"description": "Overdue invoices."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sent",
+						"type": "string",
+						"description": "Send report."
+					}
+				],
+				"errors": [
+					{
+						"code": "NO_INVOICES",
+						"when": "No overdue invoices."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Reminders sent."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "send-reminders"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"draft-reminders",
+						"send-reminder"
+					],
+					"description": "Invoices to sent reminders."
+				}
+			],
+			"failures": [
+				{
+					"action": "email:send",
+					"failure": "mailbox rejected",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "sent",
+					"owner": "owner",
+					"fields": [
+						"count"
+					],
+					"persistence": "none"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps[1]: unknown step \"send-reminder\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "InvoiceChaser",
+					"summary": "Drafts payment reminders for overdue invoices.",
+					"context": {
+						"app": "billing",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"invoices"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "email:send",
+							"scope": "customer",
+							"limits": {
+								"maxPerRun": 20
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "draft-reminders",
+							"summary": "Draft a reminder per overdue invoice.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "medium",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/draft-reminders.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.5,
+									"perMinuteUsd": 0.5
+								},
+								"timeoutMs": 60000,
+								"validationCheck": {
+									"name": "reminders-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"invoices"
+							],
+							"outputs": [
+								"reminders"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "send-reminders",
+							"summary": "Send the drafted reminders.",
+							"kind": "code",
+							"inputs": [
+								"reminders"
+							],
+							"outputs": [
+								"sent"
+							],
+							"after": [
+								"draft-reminders"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"email:send"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "invoices",
+								"type": "string",
+								"description": "Overdue invoices."
+							}
+						],
+						"outputs": [
+							{
+								"name": "sent",
+								"type": "string",
+								"description": "Send report."
+							}
+						],
+						"errors": [
+							{
+								"code": "NO_INVOICES",
+								"when": "No overdue invoices."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"finished"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting."
+							},
+							{
+								"id": "finished",
+								"description": "Reminders sent."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "finished",
+								"on": "send-reminders"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"draft-reminders",
+								"send-reminders"
+							],
+							"description": "Invoices to sent reminders."
+						}
+					],
+					"failures": [
+						{
+							"action": "email:send",
+							"failure": "mailbox rejected",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "sent",
+							"owner": "owner",
+							"fields": [
+								"count"
+							],
+							"persistence": "none"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "factory.json"
+				}
+			}
+		}
+	},
+	"fix-factory:ai-refused": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChaser",
+			"summary": "Drafts payment reminders for overdue invoices.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoices"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "email:send",
+					"scope": "customer",
+					"limits": {
+						"maxPerRun": 20
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "draft-reminders",
+					"summary": "Draft a reminder per overdue invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "medium",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/draft-reminders.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.5,
+							"perMinuteUsd": 0.5
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "reminders-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoices"
+					],
+					"outputs": [
+						"reminders"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "send-reminders",
+					"summary": "Send the drafted reminders.",
+					"kind": "code",
+					"inputs": [
+						"reminders"
+					],
+					"outputs": [
+						"sent"
+					],
+					"after": [
+						"draft-reminders"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"email:send"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoices",
+						"type": "string",
+						"description": "Overdue invoices."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sent",
+						"type": "string",
+						"description": "Send report."
+					}
+				],
+				"errors": [
+					{
+						"code": "NO_INVOICES",
+						"when": "No overdue invoices."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Reminders sent."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "send-reminders"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"draft-reminders",
+						"send-reminder"
+					],
+					"description": "Invoices to sent reminders."
+				}
+			],
+			"failures": [
+				{
+					"action": "email:send",
+					"failure": "mailbox rejected",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "sent",
+					"owner": "owner",
+					"fields": [
+						"count"
+					],
+					"persistence": "none"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps[1]: unknown step \"send-reminder\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "InvoiceChaser",
+					"summary": "Drafts payment reminders for overdue invoices.",
+					"context": {
+						"app": "billing",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"invoices"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "email:send",
+							"scope": "customer",
+							"limits": {
+								"maxPerRun": 20
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "draft-reminders",
+							"summary": "Draft a reminder per overdue invoice.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "medium",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/draft-reminders.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.5,
+									"perMinuteUsd": 0.5
+								},
+								"timeoutMs": 60000,
+								"validationCheck": {
+									"name": "reminders-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"invoices"
+							],
+							"outputs": [
+								"reminders"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "send-reminders",
+							"summary": "Send the drafted reminders.",
+							"kind": "code",
+							"inputs": [
+								"reminders"
+							],
+							"outputs": [
+								"sent"
+							],
+							"after": [
+								"draft-reminders"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"email:send"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "invoices",
+								"type": "string",
+								"description": "Overdue invoices."
+							}
+						],
+						"outputs": [
+							{
+								"name": "sent",
+								"type": "string",
+								"description": "Send report."
+							}
+						],
+						"errors": [
+							{
+								"code": "NO_INVOICES",
+								"when": "No overdue invoices."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"finished"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting."
+							},
+							{
+								"id": "finished",
+								"description": "Reminders sent."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "finished",
+								"on": "send-reminders"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"draft-reminders",
+								"send-reminders"
+							],
+							"description": "Invoices to sent reminders."
+						}
+					],
+					"failures": [
+						{
+							"action": "email:send",
+							"failure": "mailbox rejected",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "sent",
+							"owner": "owner",
+							"fields": [
+								"count"
+							],
+							"persistence": "none"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "factory.json"
+				}
+			}
+		}
+	},
+	"fix-factory:ai-failure": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChaser",
+			"summary": "Drafts payment reminders for overdue invoices.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoices"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "email:send",
+					"scope": "customer",
+					"limits": {
+						"maxPerRun": 20
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "draft-reminders",
+					"summary": "Draft a reminder per overdue invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "medium",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/draft-reminders.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.5,
+							"perMinuteUsd": 0.5
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "reminders-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoices"
+					],
+					"outputs": [
+						"reminders"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "send-reminders",
+					"summary": "Send the drafted reminders.",
+					"kind": "code",
+					"inputs": [
+						"reminders"
+					],
+					"outputs": [
+						"sent"
+					],
+					"after": [
+						"draft-reminders"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"email:send"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoices",
+						"type": "string",
+						"description": "Overdue invoices."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sent",
+						"type": "string",
+						"description": "Send report."
+					}
+				],
+				"errors": [
+					{
+						"code": "NO_INVOICES",
+						"when": "No overdue invoices."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Reminders sent."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "send-reminders"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"draft-reminders",
+						"send-reminder"
+					],
+					"description": "Invoices to sent reminders."
+				}
+			],
+			"failures": [
+				{
+					"action": "email:send",
+					"failure": "mailbox rejected",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "sent",
+					"owner": "owner",
+					"fields": [
+						"count"
+					],
+					"persistence": "none"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps[1]: unknown step \"send-reminder\""
+		],
+		"$model": {
+			"error": "E_MODEL_FAILED"
+		}
+	},
+	"fix-factory:skip-when-clean": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChaser",
+			"summary": "Drafts payment reminders for overdue invoices.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoices"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "email:send",
+					"scope": "customer",
+					"limits": {
+						"maxPerRun": 20
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "draft-reminders",
+					"summary": "Draft a reminder per overdue invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "medium",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/draft-reminders.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.5,
+							"perMinuteUsd": 0.5
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "reminders-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoices"
+					],
+					"outputs": [
+						"reminders"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "send-reminders",
+					"summary": "Send the drafted reminders.",
+					"kind": "code",
+					"inputs": [
+						"reminders"
+					],
+					"outputs": [
+						"sent"
+					],
+					"after": [
+						"draft-reminders"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"email:send"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoices",
+						"type": "string",
+						"description": "Overdue invoices."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sent",
+						"type": "string",
+						"description": "Send report."
+					}
+				],
+				"errors": [
+					{
+						"code": "NO_INVOICES",
+						"when": "No overdue invoices."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Reminders sent."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "send-reminders"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"draft-reminders",
+						"send-reminders"
+					],
+					"description": "Invoices to sent reminders."
+				}
+			],
+			"failures": [
+				{
+					"action": "email:send",
+					"failure": "mailbox rejected",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "sent",
+					"owner": "owner",
+					"fields": [
+						"count"
+					],
+					"persistence": "none"
+				}
+			]
+		},
+		"self-check-problems": []
+	},
+	"fix-factory:fixed-in-one-round": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChaser",
+			"summary": "Drafts payment reminders for overdue invoices.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoices"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "email:send",
+					"scope": "customer",
+					"limits": {
+						"maxPerRun": 20
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "draft-reminders",
+					"summary": "Draft a reminder per overdue invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "medium",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/draft-reminders.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.5,
+							"perMinuteUsd": 0.5
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "reminders-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoices"
+					],
+					"outputs": [
+						"reminders"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "send-reminders",
+					"summary": "Send the drafted reminders.",
+					"kind": "code",
+					"inputs": [
+						"reminders"
+					],
+					"outputs": [
+						"sent"
+					],
+					"after": [
+						"draft-reminders"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"email:send"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoices",
+						"type": "string",
+						"description": "Overdue invoices."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sent",
+						"type": "string",
+						"description": "Send report."
+					}
+				],
+				"errors": [
+					{
+						"code": "NO_INVOICES",
+						"when": "No overdue invoices."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Reminders sent."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "send-reminders"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"draft-reminders",
+						"send-reminder"
+					],
+					"description": "Invoices to sent reminders."
+				}
+			],
+			"failures": [
+				{
+					"action": "email:send",
+					"failure": "mailbox rejected",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "sent",
+					"owner": "owner",
+					"fields": [
+						"count"
+					],
+					"persistence": "none"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps[1]: unknown step \"send-reminder\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "InvoiceChaser",
+					"summary": "Drafts payment reminders for overdue invoices.",
+					"context": {
+						"app": "billing",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"invoices"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "email:send",
+							"scope": "customer",
+							"limits": {
+								"maxPerRun": 20
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "draft-reminders",
+							"summary": "Draft a reminder per overdue invoice.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "medium",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/draft-reminders.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.5,
+									"perMinuteUsd": 0.5
+								},
+								"timeoutMs": 60000,
+								"validationCheck": {
+									"name": "reminders-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"invoices"
+							],
+							"outputs": [
+								"reminders"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "send-reminders",
+							"summary": "Send the drafted reminders.",
+							"kind": "code",
+							"inputs": [
+								"reminders"
+							],
+							"outputs": [
+								"sent"
+							],
+							"after": [
+								"draft-reminders"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"email:send"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "invoices",
+								"type": "string",
+								"description": "Overdue invoices."
+							}
+						],
+						"outputs": [
+							{
+								"name": "sent",
+								"type": "string",
+								"description": "Send report."
+							}
+						],
+						"errors": [
+							{
+								"code": "NO_INVOICES",
+								"when": "No overdue invoices."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"finished"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting."
+							},
+							{
+								"id": "finished",
+								"description": "Reminders sent."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "finished",
+								"on": "send-reminders"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"draft-reminders",
+								"send-reminders"
+							],
+							"description": "Invoices to sent reminders."
+						}
+					],
+					"failures": [
+						{
+							"action": "email:send",
+							"failure": "mailbox rejected",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "sent",
+							"owner": "owner",
+							"fields": [
+								"count"
+							],
+							"persistence": "none"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "factory.json"
+				}
+			}
+		}
+	},
+	"fix-factory:fixed-in-second-round": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChaser",
+			"summary": "Drafts payment reminders for overdue invoices.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoices"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "email:send",
+					"scope": "customer",
+					"limits": {
+						"maxPerRun": 20
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "draft-reminders",
+					"summary": "Draft a reminder per overdue invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "medium",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/draft-reminders.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.5,
+							"perMinuteUsd": 0.5
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "reminders-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoices"
+					],
+					"outputs": [
+						"reminders"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "send-reminders",
+					"summary": "Send the drafted reminders.",
+					"kind": "code",
+					"inputs": [
+						"reminders"
+					],
+					"outputs": [
+						"sent"
+					],
+					"after": [
+						"draft-reminders"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"email:send"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoices",
+						"type": "string",
+						"description": "Overdue invoices."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sent",
+						"type": "string",
+						"description": "Send report."
+					}
+				],
+				"errors": [
+					{
+						"code": "NO_INVOICES",
+						"when": "No overdue invoices."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Reminders sent."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "send-reminders"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"draft-reminders",
+						"send-reminder"
+					],
+					"description": "Invoices to sent reminders."
+				}
+			],
+			"failures": [
+				{
+					"action": "email:send",
+					"failure": "mailbox rejected",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "sent",
+					"owner": "owner",
+					"fields": [
+						"count"
+					],
+					"persistence": "none"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps[1]: unknown step \"send-reminder\"",
+			"states.transitions[0].on does not match any step id"
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "InvoiceChaser",
+					"summary": "Drafts payment reminders for overdue invoices.",
+					"context": {
+						"app": "billing",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"invoices"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "email:send",
+							"scope": "customer",
+							"limits": {
+								"maxPerRun": 20
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "draft-reminders",
+							"summary": "Draft a reminder per overdue invoice.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "medium",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/draft-reminders.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.5,
+									"perMinuteUsd": 0.5
+								},
+								"timeoutMs": 60000,
+								"validationCheck": {
+									"name": "reminders-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"invoices"
+							],
+							"outputs": [
+								"reminders"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "send-reminders",
+							"summary": "Send the drafted reminders.",
+							"kind": "code",
+							"inputs": [
+								"reminders"
+							],
+							"outputs": [
+								"sent"
+							],
+							"after": [
+								"draft-reminders"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"email:send"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "invoices",
+								"type": "string",
+								"description": "Overdue invoices."
+							}
+						],
+						"outputs": [
+							{
+								"name": "sent",
+								"type": "string",
+								"description": "Send report."
+							}
+						],
+						"errors": [
+							{
+								"code": "NO_INVOICES",
+								"when": "No overdue invoices."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"finished"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting."
+							},
+							{
+								"id": "finished",
+								"description": "Reminders sent."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "finished",
+								"on": "send-reminders"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"draft-reminders",
+								"send-reminders"
+							],
+							"description": "Invoices to sent reminders."
+						}
+					],
+					"failures": [
+						{
+							"action": "email:send",
+							"failure": "mailbox rejected",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "sent",
+							"owner": "owner",
+							"fields": [
+								"count"
+							],
+							"persistence": "none"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "factory.json"
+				}
+			}
+		}
+	},
+	"fix-factory:rounds-exhausted": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChaser",
+			"summary": "Drafts payment reminders for overdue invoices.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoices"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "email:send",
+					"scope": "customer",
+					"limits": {
+						"maxPerRun": 20
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "draft-reminders",
+					"summary": "Draft a reminder per overdue invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "medium",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/draft-reminders.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.5,
+							"perMinuteUsd": 0.5
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "reminders-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoices"
+					],
+					"outputs": [
+						"reminders"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "send-reminders",
+					"summary": "Send the drafted reminders.",
+					"kind": "code",
+					"inputs": [
+						"reminders"
+					],
+					"outputs": [
+						"sent"
+					],
+					"after": [
+						"draft-reminders"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"email:send"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoices",
+						"type": "string",
+						"description": "Overdue invoices."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sent",
+						"type": "string",
+						"description": "Send report."
+					}
+				],
+				"errors": [
+					{
+						"code": "NO_INVOICES",
+						"when": "No overdue invoices."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Reminders sent."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "send-reminders"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"draft-reminders",
+						"send-reminder"
+					],
+					"description": "Invoices to sent reminders."
+				}
+			],
+			"failures": [
+				{
+					"action": "email:send",
+					"failure": "mailbox rejected",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "sent",
+					"owner": "owner",
+					"fields": [
+						"count"
+					],
+					"persistence": "none"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps[1]: unknown step \"send-reminder\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "InvoiceChaser",
+					"summary": "Drafts payment reminders for overdue invoices.",
+					"context": {
+						"app": "billing",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"invoices"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "email:send",
+							"scope": "customer",
+							"limits": {
+								"maxPerRun": 20
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "draft-reminders",
+							"summary": "Draft a reminder per overdue invoice.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "medium",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/draft-reminders.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.5,
+									"perMinuteUsd": 0.5
+								},
+								"timeoutMs": 60000,
+								"validationCheck": {
+									"name": "reminders-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"invoices"
+							],
+							"outputs": [
+								"reminders"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "send-reminders",
+							"summary": "Send the drafted reminders.",
+							"kind": "code",
+							"inputs": [
+								"reminders"
+							],
+							"outputs": [
+								"sent"
+							],
+							"after": [
+								"draft-reminders"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"email:send"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "invoices",
+								"type": "string",
+								"description": "Overdue invoices."
+							}
+						],
+						"outputs": [
+							{
+								"name": "sent",
+								"type": "string",
+								"description": "Send report."
+							}
+						],
+						"errors": [
+							{
+								"code": "NO_INVOICES",
+								"when": "No overdue invoices."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"finished"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting."
+							},
+							{
+								"id": "finished",
+								"description": "Reminders sent."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "finished",
+								"on": "send-reminders"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"draft-reminders",
+								"send-reminder"
+							],
+							"description": "Invoices to sent reminders."
+						}
+					],
+					"failures": [
+						{
+							"action": "email:send",
+							"failure": "mailbox rejected",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "sent",
+							"owner": "owner",
+							"fields": [
+								"count"
+							],
+							"persistence": "none"
+						}
+					]
+				}
+			}
+		}
+	},
+	"fix-factory:invalid-model-output": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChaser",
+			"summary": "Drafts payment reminders for overdue invoices.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoices"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "email:send",
+					"scope": "customer",
+					"limits": {
+						"maxPerRun": 20
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "draft-reminders",
+					"summary": "Draft a reminder per overdue invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "medium",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/draft-reminders.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.5,
+							"perMinuteUsd": 0.5
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "reminders-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoices"
+					],
+					"outputs": [
+						"reminders"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "send-reminders",
+					"summary": "Send the drafted reminders.",
+					"kind": "code",
+					"inputs": [
+						"reminders"
+					],
+					"outputs": [
+						"sent"
+					],
+					"after": [
+						"draft-reminders"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"email:send"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoices",
+						"type": "string",
+						"description": "Overdue invoices."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sent",
+						"type": "string",
+						"description": "Send report."
+					}
+				],
+				"errors": [
+					{
+						"code": "NO_INVOICES",
+						"when": "No overdue invoices."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Reminders sent."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "send-reminders"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"draft-reminders",
+						"send-reminder"
+					],
+					"description": "Invoices to sent reminders."
+				}
+			],
+			"failures": [
+				{
+					"action": "email:send",
+					"failure": "mailbox rejected",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "sent",
+					"owner": "owner",
+					"fields": [
+						"count"
+					],
+					"persistence": "none"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps[1]: unknown step \"send-reminder\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 2,
+					"name": "",
+					"steps": "none"
+				}
+			}
+		}
+	},
+	"fix-factory:budget-cap": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChaser",
+			"summary": "Drafts payment reminders for overdue invoices.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoices"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "email:send",
+					"scope": "customer",
+					"limits": {
+						"maxPerRun": 20
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "draft-reminders",
+					"summary": "Draft a reminder per overdue invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "medium",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/draft-reminders.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.5,
+							"perMinuteUsd": 0.5
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "reminders-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoices"
+					],
+					"outputs": [
+						"reminders"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "send-reminders",
+					"summary": "Send the drafted reminders.",
+					"kind": "code",
+					"inputs": [
+						"reminders"
+					],
+					"outputs": [
+						"sent"
+					],
+					"after": [
+						"draft-reminders"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"email:send"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoices",
+						"type": "string",
+						"description": "Overdue invoices."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sent",
+						"type": "string",
+						"description": "Send report."
+					}
+				],
+				"errors": [
+					{
+						"code": "NO_INVOICES",
+						"when": "No overdue invoices."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Reminders sent."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "send-reminders"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"draft-reminders",
+						"send-reminder"
+					],
+					"description": "Invoices to sent reminders."
+				}
+			],
+			"failures": [
+				{
+					"action": "email:send",
+					"failure": "mailbox rejected",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "sent",
+					"owner": "owner",
+					"fields": [
+						"count"
+					],
+					"persistence": "none"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps[1]: unknown step \"send-reminder\""
+		],
+		"$model": {
+			"error": "E_BUDGET_CAP"
+		}
+	},
+	"fix-factory:mock-refuses-paid-call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChaser",
+			"summary": "Drafts payment reminders for overdue invoices.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoices"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "email:send",
+					"scope": "customer",
+					"limits": {
+						"maxPerRun": 20
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "draft-reminders",
+					"summary": "Draft a reminder per overdue invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "medium",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/draft-reminders.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.5,
+							"perMinuteUsd": 0.5
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "reminders-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoices"
+					],
+					"outputs": [
+						"reminders"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "send-reminders",
+					"summary": "Send the drafted reminders.",
+					"kind": "code",
+					"inputs": [
+						"reminders"
+					],
+					"outputs": [
+						"sent"
+					],
+					"after": [
+						"draft-reminders"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"email:send"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoices",
+						"type": "string",
+						"description": "Overdue invoices."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sent",
+						"type": "string",
+						"description": "Send report."
+					}
+				],
+				"errors": [
+					{
+						"code": "NO_INVOICES",
+						"when": "No overdue invoices."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Reminders sent."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "send-reminders"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"draft-reminders",
+						"send-reminder"
+					],
+					"description": "Invoices to sent reminders."
+				}
+			],
+			"failures": [
+				{
+					"action": "email:send",
+					"failure": "mailbox rejected",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "sent",
+					"owner": "owner",
+					"fields": [
+						"count"
+					],
+					"persistence": "none"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps[1]: unknown step \"send-reminder\""
+		],
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"fix-factory:call-contract": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "InvoiceChaser",
+			"summary": "Drafts payment reminders for overdue invoices.",
+			"context": {
+				"app": "billing",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"invoices"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 1,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "email:send",
+					"scope": "customer",
+					"limits": {
+						"maxPerRun": 20
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "draft-reminders",
+					"summary": "Draft a reminder per overdue invoice.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "medium",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/draft-reminders.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.5,
+							"perMinuteUsd": 0.5
+						},
+						"timeoutMs": 60000,
+						"validationCheck": {
+							"name": "reminders-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"invoices"
+					],
+					"outputs": [
+						"reminders"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "send-reminders",
+					"summary": "Send the drafted reminders.",
+					"kind": "code",
+					"inputs": [
+						"reminders"
+					],
+					"outputs": [
+						"sent"
+					],
+					"after": [
+						"draft-reminders"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"email:send"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "invoices",
+						"type": "string",
+						"description": "Overdue invoices."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sent",
+						"type": "string",
+						"description": "Send report."
+					}
+				],
+				"errors": [
+					{
+						"code": "NO_INVOICES",
+						"when": "No overdue invoices."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Reminders sent."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "send-reminders"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"draft-reminders",
+						"send-reminder"
+					],
+					"description": "Invoices to sent reminders."
+				}
+			],
+			"failures": [
+				{
+					"action": "email:send",
+					"failure": "mailbox rejected",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "sent",
+					"owner": "owner",
+					"fields": [
+						"count"
+					],
+					"persistence": "none"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps[1]: unknown step \"send-reminder\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "InvoiceChaser",
+					"summary": "Drafts payment reminders for overdue invoices.",
+					"context": {
+						"app": "billing",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"invoices"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "email:send",
+							"scope": "customer",
+							"limits": {
+								"maxPerRun": 20
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "draft-reminders",
+							"summary": "Draft a reminder per overdue invoice.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "medium",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/draft-reminders.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.5,
+									"perMinuteUsd": 0.5
+								},
+								"timeoutMs": 60000,
+								"validationCheck": {
+									"name": "reminders-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"invoices"
+							],
+							"outputs": [
+								"reminders"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "send-reminders",
+							"summary": "Send the drafted reminders.",
+							"kind": "code",
+							"inputs": [
+								"reminders"
+							],
+							"outputs": [
+								"sent"
+							],
+							"after": [
+								"draft-reminders"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"email:send"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "invoices",
+								"type": "string",
+								"description": "Overdue invoices."
+							}
+						],
+						"outputs": [
+							{
+								"name": "sent",
+								"type": "string",
+								"description": "Send report."
+							}
+						],
+						"errors": [
+							{
+								"code": "NO_INVOICES",
+								"when": "No overdue invoices."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"finished"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting."
+							},
+							{
+								"id": "finished",
+								"description": "Reminders sent."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "finished",
+								"on": "send-reminders"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"draft-reminders",
+								"send-reminders"
+							],
+							"description": "Invoices to sent reminders."
+						}
+					],
+					"failures": [
+						{
+							"action": "email:send",
+							"failure": "mailbox rejected",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "sent",
+							"owner": "owner",
+							"fields": [
+								"count"
+							],
+							"persistence": "none"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "factory.json"
+				}
+			}
+		}
+	}
+}
