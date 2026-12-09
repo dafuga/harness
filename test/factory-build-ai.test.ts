@@ -7,7 +7,11 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryBuildRunner';
 import type { FactoryPlannedPart } from '../src/commands/development-tooling/factory-command/factoryPlan.types';
 import { factoryRepos } from './support/factories/factoryDesignRepo';
-import { approvedPlanRepo, readDoorLockPlan } from './support/factories/factoryBuildRepo';
+import {
+	approvedPlanRepo,
+	gitCommitPart,
+	readDoorLockPlan
+} from './support/factories/factoryBuildRepo';
 
 const repos = factoryRepos();
 afterEach(() => repos.cleanup());
@@ -115,18 +119,23 @@ it('runs every row of a mixed AI part with the shared model call, plain rows inc
 it('lets a failure row script the model reply or error through the $model sample key', async () => {
 	const part = toolless(await decidePart('factory-build-ai-model-rows-'));
 	const fn = 'executeDecideUnlock';
-	const failureRow = (id: string) => ({
+	const failureRow = (id: string, replay = false) => ({
 		id: `decide-unlock:${id}`,
-		lane: 'failure' as const,
+		...(replay
+			? { lane: 'ai-replay' as const, scenario: 'refused-action' as const }
+			: { lane: 'failure' as const, scenario: 'failure' as const }),
 		description: `Refuses when the model ${id}.`,
-		scenario: 'failure' as const,
 		checkMode: 'contract' as const,
 		inputs: part.contract.inputs
 	});
 	const scripted: FactoryPlannedPart = {
 		...part,
-		contract: { ...part.contract, errors: ['BAD_SHAPE', 'BUDGET_CAP'] },
-		judgeRows: [...part.judgeRows, failureRow('bad-shape'), failureRow('budget-cap')]
+		contract: { ...part.contract, errors: ['BAD_SHAPE', 'BUDGET_CAP', 'E_PAID_CALL_IN_MOCK'] },
+		judgeRows: [
+			...part.judgeRows,
+			...['bad-shape', 'budget-cap'].map((id) => failureRow(id)),
+			failureRow('paid-refused', true)
+		]
 	};
 	const code = `export async function ${fn}(input, deps) {
 	if ('$model' in input) throw Object.assign(new Error('leaked'), { code: 'LEAKED' });
@@ -143,34 +152,18 @@ it('lets a failure row script the model reply or error through the $model sample
 		samples: {
 			...Object.fromEntries(replays.map((row) => [row.id, { ...base, $model: { reply: good } }])),
 			'decide-unlock:bad-shape': { ...base, $model: { reply: { wrong: 1 } } },
-			'decide-unlock:budget-cap': { ...base, $model: { error: 'BUDGET_CAP' } }
+			'decide-unlock:budget-cap': { ...base, $model: { error: 'BUDGET_CAP' } },
+			'decide-unlock:paid-refused': { ...base, $model: { error: 'E_PAID_CALL_IN_MOCK' } }
 		}
 	});
-	expect(judged.verdicts.slice(-2).map((v) => [v.rowId, v.passed, v.reason])).toEqual([
+	expect(judged.verdicts.slice(-3).map((v) => [v.rowId, v.passed, v.reason])).toEqual([
 		['decide-unlock:bad-shape', true, 'Refused the row inputs with BAD_SHAPE.'],
-		['decide-unlock:budget-cap', true, 'Refused the row inputs with BUDGET_CAP.']
+		['decide-unlock:budget-cap', true, 'Refused the row inputs with BUDGET_CAP.'],
+		['decide-unlock:paid-refused', true, 'Model failure stopped the step.']
 	]);
 	expect(judged.verdicts.filter((v) => !v.passed && !v.rowId.includes('fail'))).toEqual([]);
 	expect(buildFactoryTaskPrompt(scripted)).toContain('$model');
 });
-
-/** verify-pin with a git:commit outside action and a failure row about the commit failing. */
-function gitCommitPart(pin: FactoryPlannedPart): FactoryPlannedPart {
-	const commitFails = {
-		id: 'verify-pin:commit-fails',
-		lane: 'failure' as const,
-		description: 'A failed git commit stops the step.',
-		scenario: 'failure' as const,
-		checkMode: 'contract' as const,
-		inputs: pin.contract.inputs
-	};
-	return {
-		...pin,
-		contract: { ...pin.contract, errors: [...pin.contract.errors, 'E_COMMIT_FAILED'] },
-		designRowsCovered: [...pin.designRowsCovered, 'permission:git:commit'],
-		judgeRows: [...pin.judgeRows.filter((row) => row.lane !== 'failure'), commitFails]
-	};
-}
 
 it('gives parts with outside actions recording deps and refuses code that reaches the host', async () => {
 	const pin = readDoorLockPlan(
