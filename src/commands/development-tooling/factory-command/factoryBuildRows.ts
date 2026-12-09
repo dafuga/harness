@@ -14,6 +14,7 @@ import type {
 } from './factoryBuild.types';
 import type { FactoryReplayInput } from './factoryBuildDeps.types';
 import { compileStepCode, directProviderCall, hostAccess } from './factoryBuildCode';
+import { copiedDocShape } from './factoryBuildDocShapes';
 import { replayDeps, scriptedFactoryDeps } from './factoryBuildDeps';
 import { isRecord, keptSample, rowInput, splitScripts } from './factoryBuildRowSamples';
 import {
@@ -132,7 +133,15 @@ async function judgeAiRow(
 	const replayed = await replayAiRow(part, row, fn, { input, ...scripts });
 	const passedSuccess = replayed.verdict.passed && row.scenario === 'success';
 	const kept = script ?? (passedSuccess ? { reply: replayed.reply } : undefined);
-	return withSample(replayed.verdict, keptSample(input, kept, actions));
+	const copied = copiedDocShape(script?.reply);
+	const judged = copied
+		? verdict(
+				row,
+				false,
+				`The $model sample copies the ${copied} shape example; write a reply for this row's inputs.`
+			)
+		: replayed.verdict;
+	return withSample(judged, keptSample(input, kept, actions));
 }
 
 /** A model-failure row, or a row whose $model sample scripts the error the step stopped with. */

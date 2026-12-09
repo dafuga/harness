@@ -162,6 +162,14 @@ it('lets a failure row script the model reply or error through the $model sample
 		['decide-unlock:paid-refused', true, 'Model failure stopped the step.']
 	]);
 	expect(judged.verdicts.filter((v) => !v.passed && !v.rowId.includes('fail'))).toEqual([]);
+	const reader = { ...scripted, contract: { ...scripted.contract, inputs: ['factory.json'] } };
+	const shape = buildFactoryTaskPrompt(reader).match(/factory\.json has this shape[^:]*: (\{.*\})$/m)!;
+	const copied = { ...good, [part.contract.outputs[0]]: JSON.parse(shape[1]) };
+	const copy = await judgeFactoryStep(scripted, code, {
+		samples: { [replays[0].id]: { ...base, $model: { reply: copied } } }
+	});
+	expect(copy.verdicts[0]).toMatchObject({ rowId: replays[0].id, passed: false });
+	expect(copy.verdicts[0].reason).toContain('copies the factory.json shape example');
 	expect(buildFactoryTaskPrompt(scripted)).toContain('$model');
 	expect(buildFactoryTaskPrompt(scripted)).toContain('realistic reply with every output field');
 });
