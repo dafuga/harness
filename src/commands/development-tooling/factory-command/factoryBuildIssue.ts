@@ -19,14 +19,15 @@ export function createFakeIssueOpener(): FactoryIssueOpener {
 	};
 }
 
-/** The id tracker names when it refuses `add` because a similar item is already open. */
-function openDuplicateId(error: unknown): string | undefined {
+/** The open item tracker names when it refuses `add` as similar; `same` only when its title starts with ours. */
+function openDuplicate(error: unknown, title: string): { id: string; same: boolean } | undefined {
 	const stderr = String((error as { stderr?: unknown })?.stderr ?? '');
 	if (!stderr.includes('similar item is already open')) return undefined;
-	return stderr.match(/\[([a-z0-9]{6})\]/)?.[1];
+	const match = stderr.match(/\[([a-z0-9]{6})\] ([^\n]*)/);
+	return match ? { id: match[1], same: match[2].startsWith(`${title}:`) } : undefined;
 }
 
-/** Opens a tracker item with `tracker add "<title>: <text>"`, or notes the open duplicate tracker names; returns the id. */
+/** Opens a tracker item with `tracker add "<title>: <text>"`, or notes the open duplicate for the same part; returns the id. */
 export function createTrackerIssueOpener(
 	run: (args: string[]) => Promise<{ stdout: string }> = (args) =>
 		execFileAsync('tracker', args, { timeout: 60_000 })
@@ -44,15 +45,17 @@ export function createTrackerIssueOpener(
 				'--agent',
 				'harness'
 			]).catch(async (error: unknown) => {
-				const existing = openDuplicateId(error);
+				const existing = openDuplicate(error, title);
 				if (!existing) throw error;
-				await run(['note', existing, `${title}: ${text}`]);
-				return { stdout: existing };
+				if (!existing.same) return { stdout: 'not-filed', unrelated: existing.id };
+				await run(['note', existing.id, `${title}: ${text}`]);
+				return { stdout: existing.id };
 			});
-			const { stdout } = await add;
+			const { stdout, unrelated } = (await add) as { stdout: string; unrelated?: string };
 			const out = stdout.trim();
 			const id = out.match(/\[([a-z0-9]{6})\]/)?.[1] ?? out;
-			const issue = { id, title, text };
+			const note = unrelated ? ` (tracker refused it as similar to unrelated [${unrelated}])` : '';
+			const issue = { id, title, text: `${text}${note}` };
 			opened.push(issue);
 			return issue;
 		}

@@ -95,6 +95,8 @@ function failureVerdict(part: FactoryPlannedPart, row: FactoryJudgeRow, outcome:
 	return verdict(row, true, `Refused the row inputs with ${code}.`);
 }
 
+const STOP_SCENARIOS = new Set<string>(['refused-action', 'transition']);
+
 /** Code parts: call the export with the row's inputs and compare the outputs to the contract. */
 async function judgeCodeRow(
 	part: FactoryPlannedPart,
@@ -116,14 +118,14 @@ async function judgeCodeRow(
 	return withSample(codeRowVerdict(part, row, outcome, failure), kept);
 }
 
-/** A refused-action row passes with a declared refusal on any lane. */
+/** A refused-action or transition row passes with a declared refusal (a stop), on any lane. */
 function codeRowVerdict(
 	part: FactoryPlannedPart,
 	row: FactoryJudgeRow,
 	outcome: Outcome,
 	failure: boolean
 ) {
-	if (failure || (outcome.error && row.scenario === 'refused-action'))
+	if (failure || (outcome.error && STOP_SCENARIOS.has(row.scenario)))
 		return failureVerdict(part, row, outcome);
 	if (outcome.error) return verdict(row, false, `Threw: ${outcome.error.message}`);
 	return shapeVerdict(part, row, outcome.value);

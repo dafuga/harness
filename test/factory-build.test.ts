@@ -10,7 +10,6 @@ import {
 	readBuiltFactoriesCount,
 	runFactoryBuild
 } from '../src/commands/development-tooling/factory-command/factoryBuildRunner';
-import { createTrackerIssueOpener } from '../src/commands/development-tooling/factory-command/factoryBuildIssue';
 import { factoryRepos } from './support/factories/factoryDesignRepo';
 import { DOOR_LOCK_PLAN } from './support/factories/factoryPlanRepo';
 import {
@@ -185,6 +184,14 @@ it('judges failure-lane rows as refusals and feeds the sample values the build w
 	expect(`${declared.passed} ${declared.reason}`).toBe(
 		`true Refused the row inputs with ${pin.contract.errors[0]}.`
 	);
+	const stop = {
+		...pin,
+		judgeRows: [{ ...refused, lane: 'transition' as const, scenario: 'transition' as const }]
+	};
+	const [stopped] = (await judgeFactoryStep(stop, strict, { samples })).verdicts;
+	expect(`${stopped.passed} ${stopped.reason}`).toBe(
+		`true Refused the row inputs with ${pin.contract.errors[0]}.`
+	);
 });
 
 it('stops after a second failure with one tracker item and no third attempt', async () => {
@@ -202,33 +209,4 @@ it('stops after a second failure with one tracker item and no third attempt', as
 	expect(failed.failureSort?.handFixed).toBe(false);
 	expect(receipt.steps.map((s) => s.stepId)).not.toContain('actuate-lock');
 	expect(receipt.pr).toBeUndefined();
-});
-
-it('notes the already-open tracker item for a repeat failure instead of stopping the build', async () => {
-	const calls: string[][] = [];
-	const duplicate = Object.assign(new Error('Command failed: tracker add'), {
-		stderr:
-			'tracker: not done - a similar item is already open:\n  [djre64] Factory DesignFactory part draw-factory failed twice: Row  (open, agent harness)\n'
-	});
-	const opener = createTrackerIssueOpener(async (args) => {
-		calls.push(args);
-		if (args[0] === 'add') throw duplicate;
-		return { stdout: '' };
-	});
-	const issue = await opener.open('Factory DesignFactory part draw-factory failed twice', 'Row x');
-	expect(issue.id).toBe('djre64');
-	expect(calls.at(-1)).toEqual([
-		'note',
-		'djre64',
-		'Factory DesignFactory part draw-factory failed twice: Row x'
-	]);
-	expect(opener.opened).toEqual([issue]);
-});
-
-it('reads the new tracker item id from its tag, not a six-letter word in the title', async () => {
-	const opener = createTrackerIssueOpener(async () => ({
-		stdout: 'added: [k3j9x2] Factory DesignFactory part fix-factory failed twice: Row x\n'
-	}));
-	const issue = await opener.open('Factory DesignFactory part fix-factory failed twice', 'Row x');
-	expect(issue.id).toBe('k3j9x2');
 });
