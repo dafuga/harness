@@ -1,6 +1,6 @@
 // @harness-uid u_sbz3zzk4fx
 import { randomUUID } from 'node:crypto';
-import { unlinkSync } from 'node:fs';
+import { existsSync, unlinkSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { ExpectedCliError } from '../../src/core/errors';
 import type { ResourceContext } from '../../src/core/execution-runtimes/resourceTypes';
@@ -68,10 +68,11 @@ export async function invokeCheck(
 	const env = checkEnvironment(context.env);
 	if (isRootUnitCheck(check) || check.id === 'test:e2e')
 		env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
+	const commandArgs = displayArguments(args, check.browser, env);
 	try {
 		return await runIsolated({
 			command: '/usr/bin/nice',
-			args: backgroundArguments(args),
+			args: backgroundArguments(commandArgs),
 			cwd,
 			env,
 			signal: snapshot.signal,
@@ -83,4 +84,24 @@ export async function invokeCheck(
 	} finally {
 		if (config) unlinkSync(config);
 	}
+}
+
+function displayArguments(
+	args: string[],
+	browser: boolean | undefined,
+	env: Record<string, string | undefined>
+): string[] {
+	if (!browser || process.platform !== 'linux' || env.DISPLAY) return args;
+	const xvfbRun = findExecutable('xvfb-run', env);
+	if (!xvfbRun) return args;
+	return [xvfbRun, '-a', '-s', '-screen 0 1920x1080x24', '--', ...args];
+}
+
+function findExecutable(name: string, env: Record<string, string | undefined>): string | undefined {
+	for (const dir of (env.PATH ?? '/usr/bin:/bin').split(':')) {
+		if (!dir) continue;
+		const candidate = join(dir, name);
+		if (existsSync(candidate)) return candidate;
+	}
+	return undefined;
 }

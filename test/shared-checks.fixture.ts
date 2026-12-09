@@ -112,6 +112,15 @@ export function holdCheckWorker({ home }: Fixture): () => void {
 	return () => lock.close();
 }
 
+function browserSetupCommand(): string {
+	const needsDisplay = process.platform === 'linux' && existsSync('/usr/bin/xvfb-run');
+	return [
+		'test "${PLAYWRIGHT_BROWSERS_PATH##*/}" = playwright-browsers',
+		'test -f "$PLAYWRIGHT_BROWSERS_PATH/chromium"',
+		...(needsDisplay ? ['test -n "$DISPLAY"'] : [])
+	].join(' && ');
+}
+
 function writeFixtureRepo(
 	repo: string,
 	client: string,
@@ -122,22 +131,9 @@ function writeFixtureRepo(
 	git(repo, 'init', '-q', '-b', 'main');
 	git(repo, 'config', 'user.name', 'Check proof');
 	git(repo, 'config', 'user.email', 'check-proof@example.invalid');
-	const needsDisplay = process.platform === 'linux' && existsSync('/usr/bin/xvfb-run');
-	const browserSetup = [
-		'test "${PLAYWRIGHT_BROWSERS_PATH##*/}" = playwright-browsers',
-		'test -f "$PLAYWRIGHT_BROWSERS_PATH/chromium"',
-		...(needsDisplay ? ['test -n "$DISPLAY"'] : [])
-	].join(' && ');
 	const config = {
 		schemaVersion: 1,
-		setup: browser
-			? [
-					{
-						fullOnly: true,
-						command: browserSetup
-					}
-				]
-			: [],
+		setup: browser ? [{ fullOnly: true, command: browserSetupCommand() }] : [],
 		link: [],
 		runners: { vitest: 'bun {target}' },
 		timeouts: { test: 20_000 }

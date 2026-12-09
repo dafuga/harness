@@ -1,8 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import { resourceConfigSchema, mib } from '../src/core/execution-runtimes/resourceTypes';
 import type { IsolatedResult } from '../src/utils/reports-media/run-isolated/runIsolated';
+import { invokeCheck } from '../scripts/shared-checks/checkInvocation';
 import {
 	primaryShardBootstrap,
 	runSplitUnitCheck
@@ -88,6 +91,52 @@ describe('primary shard results', () => {
 			expect(result.status).toBe(status);
 			expect(local).toHaveBeenCalledOnce();
 			expect(result.shardLogs).toEqual(['local', 'primary']);
+		}
+	);
+});
+
+describe('headless Linux display wrapper', () => {
+	const hasXvfb = process.platform === 'linux' && existsSync('/usr/bin/xvfb-run');
+
+	test.skipIf(!hasXvfb)(
+		'wraps browser checks with xvfb-run on Linux when DISPLAY is unset and leaves others alone',
+		async () => {
+			const folder = mkdtempSync(join(tmpdir(), 'harness-check-display-'));
+			const run = (browser: boolean, env: Record<string, string | undefined>) =>
+				invokeCheck(
+					{
+						candidate: { repo: folder, base: 'a', commit: 'b', tree: 'c' },
+						directory: folder,
+						queue: { home: folder } as never,
+						signal: new AbortController().signal,
+						env: {},
+						resources: {} as never,
+						beforeStart: async () => {}
+					},
+					{ env, track: () => {} } as never,
+					{ id: 'display-probe', command: ['/bin/sh', '-c', 'printf "%s" "$DISPLAY"'], browser },
+					1
+				);
+			try {
+				const wrapped = await run(true, { PATH: process.env.PATH });
+				expect(wrapped.status).toBe('passed');
+				expect(readFileSync(wrapped.log.path, 'utf8')).toMatch(/^:\d+$/);
+
+				const nonBrowser = await run(false, { PATH: process.env.PATH });
+				expect(nonBrowser.status).toBe('passed');
+				expect(readFileSync(nonBrowser.log.path, 'utf8')).toBe('');
+
+				const existing = await run(true, { PATH: process.env.PATH, DISPLAY: ':42' });
+				expect(existing.status).toBe('passed');
+				expect(readFileSync(existing.log.path, 'utf8')).toBe(':42');
+
+				symlinkSync('/bin/sh', join(folder, 'sh'));
+				const noXvfb = await run(true, { PATH: folder });
+				expect(noXvfb.status).toBe('passed');
+				expect(readFileSync(noXvfb.log.path, 'utf8')).toBe('');
+			} finally {
+				rmSync(folder, { recursive: true, force: true });
+			}
 		}
 	);
 });
