@@ -50,11 +50,8 @@ export function createTrackerIssueOpener(
 				return { stdout: existing };
 			});
 			const { stdout } = await add;
-			const id =
-				stdout
-					.trim()
-					.split(/\s+/)
-					.find((word) => /^[a-z0-9]{6}$/.test(word)) ?? stdout.trim();
+			const out = stdout.trim();
+			const id = out.match(/\[([a-z0-9]{6})\]/)?.[1] ?? out;
 			const issue = { id, title, text };
 			opened.push(issue);
 			return issue;
