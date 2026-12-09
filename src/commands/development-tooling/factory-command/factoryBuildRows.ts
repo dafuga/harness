@@ -113,10 +113,20 @@ async function judgeCodeRow(
 					.deps
 			: undefined;
 	const outcome = await settle(() => fn(input, deps));
-	if (failure) return withSample(failureVerdict(part, row, outcome), kept);
-	if (outcome.error)
-		return withSample(verdict(row, false, `Threw: ${outcome.error.message}`), kept);
-	return withSample(shapeVerdict(part, row, outcome.value), kept);
+	return withSample(codeRowVerdict(part, row, outcome, failure), kept);
+}
+
+/** A refused-action row passes with a declared refusal on any lane. */
+function codeRowVerdict(
+	part: FactoryPlannedPart,
+	row: FactoryJudgeRow,
+	outcome: Outcome,
+	failure: boolean
+) {
+	if (failure || (outcome.error && row.scenario === 'refused-action'))
+		return failureVerdict(part, row, outcome);
+	if (outcome.error) return verdict(row, false, `Threw: ${outcome.error.message}`);
+	return shapeVerdict(part, row, outcome.value);
 }
 
 /** AI parts: run the code with recording tools and a scripted fake model; wording is never compared. */
