@@ -49,6 +49,7 @@ it('mock run chains outputs from samples, makes zero paid calls and writes the r
 		['publish', 'passed', ['published']],
 		['explode', 'skipped', []],
 		['stamp', 'skipped', []],
+		['scribble', 'skipped', []],
 		['sneak', 'skipped', []]
 	]);
 	expect(receipt.paidCalls).toBe(0);
@@ -105,6 +106,16 @@ it('mock run refuses an outside action with no scripted $actions reply', async (
 	expect(receipt.steps[1]).toMatchObject({ stepId: 'stamp', status: 'failed', attempts: 1 });
 	expect(receipt.steps[1].errorCode).toBe('E_UNSCRIPTED_ACTION');
 	expect(receipt.steps[1].error).toContain('git:commit');
+	expect(outsideAdapter).not.toHaveBeenCalled();
+});
+
+it('mock run refuses an outside request the live adapter would not take', async () => {
+	const { run, outsideAdapter } = relay('misshapen', { mock: true });
+	const receipt = await run();
+	expect(receipt).toMatchObject({ status: 'failed', stoppedAt: 'scribble' });
+	expect(receipt.steps[1]).toMatchObject({ stepId: 'scribble', status: 'failed', attempts: 1 });
+	expect(receipt.steps[1].errorCode).toBe('E_BAD_ACTION_REQUEST');
+	expect(receipt.steps[1].error).toContain('fs:write-sheet without content');
 	expect(outsideAdapter).not.toHaveBeenCalled();
 });
 
