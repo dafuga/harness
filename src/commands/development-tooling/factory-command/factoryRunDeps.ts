@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { actionReplyReason, actionRequestReason } from './factoryActionShapes';
 import type { FactoryModelScript } from './factoryBuild.types';
 import type { FactoryStepDepsContext } from './factoryRun.types';
 
@@ -38,6 +39,10 @@ function outsideCall(ctx: FactoryStepDepsContext, family: string) {
 				`step ${ctx.step.id} called ${name} in MOCK, but no success sample scripts its $actions reply`
 			);
 		}
+		const bad = actionRequestReason({ action: name, request });
+		if (bad) throw coded('E_BAD_ACTION_REQUEST', `step ${ctx.step.id}: ${bad}`);
+		const reply = actionReplyReason(name, script);
+		if (reply) throw coded('E_BAD_ACTION_REPLY', `step ${ctx.step.id}: ${reply}`);
 		return scripted(script, name);
 	};
 }
