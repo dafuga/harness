@@ -6,6 +6,7 @@ import { closeChromium } from '../../../services/planning-collaboration/design-c
 import { drawSources } from './designDrawSources';
 import { runDesignWave } from './designConcurrency';
 import { boardName, drawLayout, saveArtboards } from './designFromReferences';
+import { measuredBoxesSummary } from './designOverlaySkeleton';
 import { referenceLayouts } from './designReferenceArtboards';
 import { extractPageContent } from './designSharedShell';
 import { DesignBudgetExceededError } from './designReferenceDrawing';
@@ -17,18 +18,17 @@ import type { DesignProblem } from './designSelfCheck.types';
 /** A design is corrected at most this many times before a person hears it failed. */
 export const maxFixRounds = 2;
 
-/** The correction of one layout: what the check found, and the drawing it found it in. */
-function correction(
-	drawn: Drawn,
-	layout: keyof Drawn,
-	problems: DesignProblem[],
-	hasShell?: boolean
-) {
+/** The correction of one layout: what the check found, measured boxes, and the last drawing. */
+function correction(state: RoundsState, layout: keyof Drawn, problems: DesignProblem[]) {
 	const found = problems.map((p) => '- ' + (p.theme ? p.theme + ' theme: ' : '') + p.problem);
-	const prev = hasShell ? extractPageContent(drawn[layout]!.html) : drawn[layout]!.html;
+	const hasShell = Boolean(state.sources.sharedShell);
+	const prev = hasShell ? extractPageContent(state.drawn[layout]!.html) : state.drawn[layout]!.html;
+	const snap = state.checks.at(-1)?.snapshots?.find((s) => s.artboard === boardName(layout));
+	const measured = measuredBoxesSummary(snap);
 	return [
 		'A self-check of your last artboard found these problems; correct each and keep the rest:',
 		found.join('\n'),
+		...(measured ? [measured] : []),
 		'Your last ' +
 			(hasShell ? 'page content (to sit inside .hub-shell-content)' : 'artboard') +
 			':\n' +
@@ -36,11 +36,12 @@ function correction(
 	].join('\n\n');
 }
 
-/** With no non-rework reference pictures, later layouts take their content and tokens from desktop. */
+/** With no external reference pictures (or on approved redraw), later layouts take content from desktop. */
 export function layoutBrief(state: RoundsState, layout: keyof Drawn): string {
 	const { sources, drawn } = state;
-	if ((sources.pictures.length && !sources.hasRework) || layout === 'desktop' || !drawn.desktop)
-		return sources.brief;
+	const externalRefs =
+		sources.pictures.length > 0 && !sources.hasRework && !sources.fromApprovedRedraw;
+	if (externalRefs || layout === 'desktop' || !drawn.desktop) return sources.brief;
 	const same =
 		layout === 'tablet'
 			? 'Keep the exact content, list structure (tiles stay tiles, rows stay rows), selected-item detail panel/card, colour tokens, type, full-height sidebar and top-bar status chips of this desktop artboard (never move chips to the bottom or draw designer/explanatory notes):'
@@ -83,7 +84,7 @@ async function drawOneLayout(
 	const problems = state.checks.at(-1)?.problems;
 	const own = problems?.filter((p) => p.artboard === boardName(layout));
 	if (own && !own.length) return;
-	const fix = own && correction(state.drawn, layout, own, Boolean(state.sources.sharedShell));
+	const fix = own && correction(state, layout, own);
 	const { root, target, compare } = ask;
 	const brief = layoutBrief(state, layout);
 	const { pictures, reworkHtml, reworkFeedback, sharedShell } = state.sources;

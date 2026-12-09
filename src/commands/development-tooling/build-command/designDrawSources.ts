@@ -17,9 +17,12 @@ import type { ReferenceLayout } from './designReferenceArtboards.types';
 import type { DrawSources, SourceAsk } from './designDrawSources.types';
 
 const layoutFromFile = (file: string): ReferenceLayout | undefined => {
-	const name = file.replace(/\.html$/i, '').toLowerCase();
-	if (name === 'desktop' || name === 'tablet' || name === 'phone') return name;
-	return undefined;
+	const clean = file
+		.replace(/\.html$/i, '')
+		.trim()
+		.toLowerCase();
+	const match = /(?:^|:\s*)(desktop|tablet|phone)$/.exec(clean);
+	return (match?.[1] as ReferenceLayout | undefined) ?? undefined;
 };
 
 /** The saved approved design of a page; undefined when none was ever saved. */

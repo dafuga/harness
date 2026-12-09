@@ -4,6 +4,7 @@ import type { ArtboardTheme } from '../../../../packages/reports/src/utils/plann
 import type { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import type { ReferenceLayout } from './designReferenceArtboards.types';
 import type { DrawSession } from './designReferenceDrawing.types';
+import type { BoardSnapshot } from './designSelfCheckDefects.types';
 
 export interface SelfCheckAsk {
 	session: DrawSession;
@@ -43,4 +44,5 @@ export interface CheckRound {
 	problems: DesignProblem[];
 	pictures: string[];
 	sheet?: string;
+	snapshots?: BoardSnapshot[];
 }

@@ -56,20 +56,31 @@ async function inspectArtboard(
 	artboard: string,
 	size: ArtboardSize
 ): Promise<BoardSnapshot> {
-	const [notes, sidebar, cards, header, chips, badges, shell, extras, scale, codeInputs, topHeader] =
-		await Promise.all([
-			findDesignerNotes(page),
-			findSidebar(page),
-			findCards(page),
-			findHeaderMeta(page),
-			findStatusChips(page),
-			findTopIconBadges(page),
-			findShellMeta(page, size.height),
-			findContentParityExtras(page),
-			findScaleMetrics(page),
-			findCodeInputs(page),
-			findTopHeaderBox(page)
-		]);
+	const [
+		notes,
+		sidebar,
+		cards,
+		header,
+		chips,
+		badges,
+		shell,
+		extras,
+		scale,
+		codeInputs,
+		topHeader
+	] = await Promise.all([
+		findDesignerNotes(page),
+		findSidebar(page),
+		findCards(page),
+		findHeaderMeta(page),
+		findStatusChips(page),
+		findTopIconBadges(page),
+		findShellMeta(page, size.height),
+		findContentParityExtras(page),
+		findScaleMetrics(page),
+		findCodeInputs(page),
+		findTopHeaderBox(page)
+	]);
 	return {
 		artboard,
 		...size,
@@ -175,6 +186,7 @@ export async function selfCheck(ask: SelfCheckAsk): Promise<CheckRound> {
 		round,
 		problems: uniqueProblems([...code, ...reviewed]),
 		pictures: made.map((shot) => shot.path),
-		...(sheet ? { sheet } : {})
+		...(sheet ? { sheet } : {}),
+		snapshots
 	};
 }
