@@ -1,3 +1,4 @@
+// @harness-uid u_kw7hf3onif
 import type { FactoryModelScript } from './factoryBuild.types';
 export interface FactoryScriptedDepsOptions {
 	fields: string[];

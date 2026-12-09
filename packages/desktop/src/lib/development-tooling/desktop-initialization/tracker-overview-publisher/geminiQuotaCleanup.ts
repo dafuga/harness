@@ -1,3 +1,4 @@
+// @harness-uid u_e5xpgghmq4
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readdir, rm, stat } from 'node:fs/promises';

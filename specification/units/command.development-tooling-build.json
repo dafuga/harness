@@ -51,10 +51,15 @@
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts",
 			"src/commands/development-tooling/factory-command/factoryBuild.types.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildCode.ts",
+			"src/commands/development-tooling/factory-command/factoryBuildDeps.ts",
+			"src/commands/development-tooling/factory-command/factoryBuildDeps.types.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildIssue.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildJudge.ts",
+			"src/commands/development-tooling/factory-command/factoryBuildRowSamples.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildRows.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildRunner.ts",
+			"src/commands/development-tooling/factory-command/factoryBuildSheet.ts",
+			"src/commands/development-tooling/factory-command/factoryBuildSheet.types.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildStatus.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildStep.ts",
 			"src/commands/development-tooling/factory-command/factoryPlan.types.ts",
@@ -63,11 +68,26 @@
 			"src/commands/development-tooling/factory-command/factoryPlanCoverage.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanRegistry.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanRunner.ts",
+			"src/commands/development-tooling/factory-command/factoryPlanShared.ts",
+			"src/commands/development-tooling/factory-command/factoryPlanShared.types.ts",
+			"src/commands/development-tooling/factory-command/factoryPlanSheet.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanSynthesis.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanTable.ts",
+			"src/commands/development-tooling/factory-command/factoryRunAdapters.ts",
+			"src/commands/development-tooling/factory-command/factoryRunDeps.ts",
+			"src/commands/development-tooling/factory-command/factoryRunLoad.ts",
+			"src/commands/development-tooling/factory-command/factoryRunLoad.types.ts",
+			"src/commands/development-tooling/factory-command/factoryRunModel.ts",
+			"src/commands/development-tooling/factory-command/factoryRunModel.types.ts",
+			"src/commands/development-tooling/factory-command/factoryRunRunner.ts",
+			"src/commands/development-tooling/factory-command/factoryRunRunner.types.ts",
+			"src/commands/development-tooling/factory-command/factoryRunStep.ts",
+			"src/commands/development-tooling/factory-command/factoryRunStep.types.ts",
+			"src/commands/development-tooling/factory-command/factorySharedCatalog.ts",
 			"src/commands/development-tooling/factory-command/recordFactoryRun.ts",
 			"src/commands/development-tooling/factory-command/registerFactoryBuild.ts",
-			"src/commands/development-tooling/factory-command/registerFactoryPlan.ts"
+			"src/commands/development-tooling/factory-command/registerFactoryPlan.ts",
+			"src/commands/development-tooling/factory-command/registerFactoryRun.ts"
 		],
 		"symbols": [
 			"BuildCommand",
@@ -161,6 +181,8 @@
 			"FactoryBuildModelRole",
 			"FactoryAiReplayTranscript",
 			"FactoryJudgeRowVerdict",
+			"FactoryRowSamples",
+			"FactoryStepReply",
 			"FactoryWorkloadEvidence",
 			"FactoryStepJudgement",
 			"FactoryJudgeOptions",
@@ -181,18 +203,34 @@
 			"FactoryWaveBase",
 			"FactoryStepFn",
 			"FactoryRowOutcome",
+			"FactoryModelScript",
+			"FactoryScriptedDeps",
 			"compileStepCode",
+			"directProviderCall",
+			"hostAccess",
 			"mockStepCode",
+			"mockStepSamples",
 			"createMockBuildCaller",
+			"scriptedFactoryDeps",
+			"replayDeps",
+			"FactoryScriptedDepsOptions",
+			"FactoryReplayInput",
 			"createFakeIssueOpener",
 			"createTrackerIssueOpener",
 			"computeJudgeHash",
 			"computeDependencyWaves",
 			"factoryStepExportName",
 			"aiPartTools",
+			"isAiPart",
+			"outsideActionFamilies",
 			"buildFactoryTaskPrompt",
 			"judgeAiStepReplay",
 			"sortFactoryBuildFailure",
+			"rowInput",
+			"splitScripts",
+			"keptSample",
+			"isRecord",
+			"loadStepExport",
 			"judgeFactoryStep",
 			"FACTORY_BUILD_MODEL",
 			"FACTORY_BUILD_EFFORT",
@@ -205,6 +243,10 @@
 			"judgeFactoryStep",
 			"readBuiltFactoriesCount",
 			"runFactoryBuild",
+			"buildFactoryBuildSheetHtml",
+			"renderFactoryBuildSheet",
+			"FactoryBuildSheetRun",
+			"FactoryBuildSheetPaths",
 			"recordBuiltFactory",
 			"readBuiltFactoriesCount",
 			"buildSingleStep",
@@ -259,14 +301,46 @@
 			"readApprovedFactoryDesign",
 			"readApprovedFactoryPlan",
 			"runFactoryPlan",
+			"planSharedModules",
+			"FactorySharedStatus",
+			"FactorySharedModule",
+			"FactorySharedCatalogEntry",
+			"SHEET_CSS",
+			"escapeHtml",
+			"orderPartsForBuild",
+			"stepTile",
+			"buildPlanSheetHtml",
 			"synthesizeFactoryParts",
 			"sortPartsForReview",
 			"formatPlanReviewTable",
+			"shootSheetPng",
 			"renderPlanReviewTable",
 			"emitFactoryPlan",
+			"mockHostGuard",
+			"hostOutsideAdapter",
+			"FACTORY_OUTSIDE_FAMILIES",
+			"factoryRunDeps",
+			"readRunSpec",
+			"pickFlow",
+			"loadRunStep",
+			"FactoryLoadedStep",
+			"liveModelCaller",
+			"mockPaidCallGuard",
+			"runLedger",
+			"paidStepModel",
+			"FactoryPaidModelContext",
+			"factoryStepInput",
+			"runFactory",
+			"FactoryRunConfig",
+			"FactoryRunContext",
+			"FactoryRunReceiptParts",
+			"runFactoryRunStep",
+			"FactoryStepRun",
+			"FACTORY_SHARED_CATALOG",
 			"recordFactoryRun",
 			"registerFactoryBuild",
-			"registerFactoryPlan"
+			"registerFactoryPlan",
+			"registerFactoryRun"
 		]
 	},
 	"contract": {
@@ -1061,16 +1135,56 @@
 				"description": "TypeScript module text a model wrote for one factory part."
 			},
 			{
+				"name": "directProviderCall.code",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hostAccess.code",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "mockStepCode.part",
 				"type": "FactoryPlannedPart",
 				"required": true,
 				"description": "Planned part whose right module the --mock fake model replies with."
 			},
 			{
+				"name": "mockStepSamples.part",
+				"type": "FactoryPlannedPart",
+				"required": true
+			},
+			{
 				"name": "createMockBuildCaller.parts",
 				"type": "FactoryPlannedPart[]",
 				"required": true,
 				"description": "Approved plan parts the fake model writes code for."
+			},
+			{
+				"name": "scriptedFactoryDeps.options",
+				"type": "FactoryScriptedDepsOptions",
+				"required": true
+			},
+			{
+				"name": "replayDeps.part",
+				"type": "FactoryPlannedPart",
+				"required": true
+			},
+			{
+				"name": "replayDeps.row",
+				"type": "FactoryJudgeRow",
+				"required": true
+			},
+			{
+				"name": "replayDeps.replay",
+				"type": "FactoryReplayInput",
+				"required": true
+			},
+			{
+				"name": "createTrackerIssueOpener.run",
+				"type": "(args: string[]) => Promise<{ stdout: string }>",
+				"required": false
 			},
 			{
 				"name": "computeJudgeHash.parts",
@@ -1095,6 +1209,16 @@
 				"description": "Planned part whose ai-replay rows name the tools it must call."
 			},
 			{
+				"name": "isAiPart.part",
+				"type": "FactoryPlannedPart",
+				"required": true
+			},
+			{
+				"name": "outsideActionFamilies.part",
+				"type": "FactoryPlannedPart",
+				"required": true
+			},
+			{
 				"name": "buildFactoryTaskPrompt.part",
 				"type": "FactoryPlannedPart",
 				"required": true
@@ -1112,6 +1236,56 @@
 			{
 				"name": "sortFactoryBuildFailure.lane",
 				"type": "FactoryJudgeLane",
+				"required": true
+			},
+			{
+				"name": "rowInput.row",
+				"type": "FactoryJudgeRow",
+				"required": true
+			},
+			{
+				"name": "rowInput.names",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "rowInput.samples",
+				"type": "FactoryRowSamples",
+				"required": false
+			},
+			{
+				"name": "splitScripts.sample",
+				"type": "Record<string, unknown>",
+				"required": true
+			},
+			{
+				"name": "keptSample.input",
+				"type": "Record<string, unknown>",
+				"required": true
+			},
+			{
+				"name": "keptSample.model",
+				"type": "FactoryModelScript",
+				"required": false
+			},
+			{
+				"name": "keptSample.actions",
+				"type": "Record<string, FactoryModelScript>",
+				"required": false
+			},
+			{
+				"name": "isRecord.value",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "loadStepExport.code",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "loadStepExport.exportName",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -1143,6 +1317,26 @@
 				"type": "FactoryBuildOptions",
 				"required": false,
 				"default": {}
+			},
+			{
+				"name": "buildFactoryBuildSheetHtml.factoryName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "buildFactoryBuildSheetHtml.parts",
+				"type": "FactoryPlannedPart[]",
+				"required": true
+			},
+			{
+				"name": "buildFactoryBuildSheetHtml.run",
+				"type": "FactoryBuildSheetRun",
+				"required": true
+			},
+			{
+				"name": "renderFactoryBuildSheet.options",
+				"type": "{ root: string; outDir: string; factoryName: string; parts: FactoryPlannedPart[]; run: FactoryBuildSheetRun; png: boolean; }",
+				"required": true
 			},
 			{
 				"name": "recordBuiltFactory.root",
@@ -1336,6 +1530,47 @@
 				"default": {}
 			},
 			{
+				"name": "planSharedModules.spec",
+				"type": "FactorySpec",
+				"required": true
+			},
+			{
+				"name": "escapeHtml.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "orderPartsForBuild.parts",
+				"type": "FactoryPlannedPart[]",
+				"required": true
+			},
+			{
+				"name": "stepTile.part",
+				"type": "FactoryPlannedPart",
+				"required": true
+			},
+			{
+				"name": "stepTile.index",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "buildPlanSheetHtml.factoryName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "buildPlanSheetHtml.parts",
+				"type": "FactoryPlannedPart[]",
+				"required": true
+			},
+			{
+				"name": "buildPlanSheetHtml.extra",
+				"type": "{ coverage?: FactoryPlanCoverage; sharedModules?: FactorySharedModule[] }",
+				"required": false,
+				"default": {}
+			},
+			{
 				"name": "synthesizeFactoryParts.spec",
 				"type": "FactorySpec",
 				"required": true
@@ -1351,8 +1586,28 @@
 				"required": true
 			},
 			{
+				"name": "shootSheetPng.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "shootSheetPng.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "shootSheetPng.width",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "shootSheetPng.path",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "renderPlanReviewTable.options",
-				"type": "{ root: string; outDir: string; factoryName: string; parts: FactoryPlannedPart[]; skipPngRender?: boolean; }",
+				"type": "{ root: string; outDir: string; factoryName: string; parts: FactoryPlannedPart[]; coverage?: FactoryPlanCoverage; sharedModules?: FactorySharedModule[]; skipPngRender?: boolean; }",
 				"required": true
 			},
 			{
@@ -1376,6 +1631,126 @@
 				"required": true
 			},
 			{
+				"name": "mockHostGuard.family",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "mockHostGuard.action",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "hostOutsideAdapter.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hostOutsideAdapter.outDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "factoryRunDeps.ctx",
+				"type": "FactoryStepDepsContext",
+				"required": true
+			},
+			{
+				"name": "readRunSpec.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readRunSpec.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readRunSpec.planPath",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "pickFlow.spec",
+				"type": "FactoryRunSpec",
+				"required": true
+			},
+			{
+				"name": "pickFlow.flow",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "loadRunStep.stepsDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "loadRunStep.step",
+				"type": "FactoryRunStepSpec",
+				"required": true
+			},
+			{
+				"name": "liveModelCaller.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "mockPaidCallGuard.request",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "runLedger.spec",
+				"type": "FactoryRunSpec",
+				"required": true
+			},
+			{
+				"name": "runLedger.budgetUsd",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "paidStepModel.ctx",
+				"type": "FactoryPaidModelContext",
+				"required": true
+			},
+			{
+				"name": "paidStepModel.step",
+				"type": "FactoryRunStepSpec",
+				"required": true
+			},
+			{
+				"name": "factoryStepInput.bag",
+				"type": "Record<string, unknown>",
+				"required": true
+			},
+			{
+				"name": "factoryStepInput.step",
+				"type": "FactoryRunStepSpec",
+				"required": true
+			},
+			{
+				"name": "factoryStepInput.receipts",
+				"type": "FactoryRunStepReceipt[]",
+				"required": true
+			},
+			{
+				"name": "runFactory.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runFactory.options",
+				"type": "FactoryRunOptions",
+				"required": true
+			},
+			{
+				"name": "runFactoryRunStep.run",
+				"type": "FactoryStepRun",
+				"required": true
+			},
+			{
 				"name": "recordFactoryRun.input",
 				"type": "{ root: string; spec: FactorySpec; mode: 'mock' | 'live'; steps: FactoryBuiltStepResult[]; }",
 				"required": true,
@@ -1388,6 +1763,11 @@
 			},
 			{
 				"name": "registerFactoryPlan.plan",
+				"type": "Command",
+				"required": true
+			},
+			{
+				"name": "registerFactoryRun.build",
 				"type": "Command",
 				"required": true
 			}
@@ -3258,6 +3638,42 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "directProviderCall",
+				"inputs": [
+					{
+						"name": "directProviderCall.code",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "directProviderCall",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hostAccess",
+				"inputs": [
+					{
+						"name": "hostAccess.code",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hostAccess",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "mockStepCode",
 				"inputs": [
 					{
@@ -3271,6 +3687,24 @@
 					{
 						"name": "mockStepCode",
 						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mockStepSamples",
+				"inputs": [
+					{
+						"name": "mockStepSamples.part",
+						"type": "FactoryPlannedPart",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockStepSamples",
+						"type": "Record<string, Record<string, unknown>>"
 					}
 				],
 				"errors": [],
@@ -3296,6 +3730,52 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "scriptedFactoryDeps",
+				"inputs": [
+					{
+						"name": "scriptedFactoryDeps.options",
+						"type": "FactoryScriptedDepsOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "scriptedFactoryDeps",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "replayDeps",
+				"inputs": [
+					{
+						"name": "replayDeps.part",
+						"type": "FactoryPlannedPart",
+						"required": true
+					},
+					{
+						"name": "replayDeps.row",
+						"type": "FactoryJudgeRow",
+						"required": true
+					},
+					{
+						"name": "replayDeps.replay",
+						"type": "FactoryReplayInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "replayDeps",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "createFakeIssueOpener",
 				"inputs": [],
 				"outputs": [
@@ -3309,7 +3789,13 @@
 			},
 			{
 				"name": "createTrackerIssueOpener",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "createTrackerIssueOpener.run",
+						"type": "(args: string[]) => Promise<{ stdout: string }>",
+						"required": false
+					}
+				],
 				"outputs": [
 					{
 						"name": "createTrackerIssueOpener",
@@ -3394,6 +3880,42 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "isAiPart",
+				"inputs": [
+					{
+						"name": "isAiPart.part",
+						"type": "FactoryPlannedPart",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isAiPart",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "outsideActionFamilies",
+				"inputs": [
+					{
+						"name": "outsideActionFamilies.part",
+						"type": "FactoryPlannedPart",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "outsideActionFamilies",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "buildFactoryTaskPrompt",
 				"inputs": [
 					{
@@ -3453,6 +3975,121 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "rowInput",
+				"inputs": [
+					{
+						"name": "rowInput.row",
+						"type": "FactoryJudgeRow",
+						"required": true
+					},
+					{
+						"name": "rowInput.names",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "rowInput.samples",
+						"type": "FactoryRowSamples",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "rowInput",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "splitScripts",
+				"inputs": [
+					{
+						"name": "splitScripts.sample",
+						"type": "Record<string, unknown>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "splitScripts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "keptSample",
+				"inputs": [
+					{
+						"name": "keptSample.input",
+						"type": "Record<string, unknown>",
+						"required": true
+					},
+					{
+						"name": "keptSample.model",
+						"type": "FactoryModelScript",
+						"required": false
+					},
+					{
+						"name": "keptSample.actions",
+						"type": "Record<string, FactoryModelScript>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "keptSample",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "isRecord",
+				"inputs": [
+					{
+						"name": "isRecord.value",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isRecord",
+						"type": "value is Record<string, unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "loadStepExport",
+				"inputs": [
+					{
+						"name": "loadStepExport.code",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "loadStepExport.exportName",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadStepExport",
+						"type": "Promise<StepFn | string>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "judgeFactoryStep",
 				"inputs": [
 					{
@@ -3503,6 +4140,52 @@
 					{
 						"name": "runFactoryBuild",
 						"type": "Promise<FactoryBuildReceipt>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildFactoryBuildSheetHtml",
+				"inputs": [
+					{
+						"name": "buildFactoryBuildSheetHtml.factoryName",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "buildFactoryBuildSheetHtml.parts",
+						"type": "FactoryPlannedPart[]",
+						"required": true
+					},
+					{
+						"name": "buildFactoryBuildSheetHtml.run",
+						"type": "FactoryBuildSheetRun",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildFactoryBuildSheetHtml",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderFactoryBuildSheet",
+				"inputs": [
+					{
+						"name": "renderFactoryBuildSheet.options",
+						"type": "{ root: string; outDir: string; factoryName: string; parts: FactoryPlannedPart[]; run: FactoryBuildSheetRun; png: boolean; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderFactoryBuildSheet",
+						"type": "Promise<FactoryBuildSheetPaths>"
 					}
 				],
 				"errors": [],
@@ -3985,6 +4668,112 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "planSharedModules",
+				"inputs": [
+					{
+						"name": "planSharedModules.spec",
+						"type": "FactorySpec",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planSharedModules",
+						"type": "FactorySharedModule[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "escapeHtml",
+				"inputs": [
+					{
+						"name": "escapeHtml.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "escapeHtml",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "orderPartsForBuild",
+				"inputs": [
+					{
+						"name": "orderPartsForBuild.parts",
+						"type": "FactoryPlannedPart[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "orderPartsForBuild",
+						"type": "FactoryPlannedPart[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "stepTile",
+				"inputs": [
+					{
+						"name": "stepTile.part",
+						"type": "FactoryPlannedPart",
+						"required": true
+					},
+					{
+						"name": "stepTile.index",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "stepTile",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildPlanSheetHtml",
+				"inputs": [
+					{
+						"name": "buildPlanSheetHtml.factoryName",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "buildPlanSheetHtml.parts",
+						"type": "FactoryPlannedPart[]",
+						"required": true
+					},
+					{
+						"name": "buildPlanSheetHtml.extra",
+						"type": "{ coverage?: FactoryPlanCoverage; sharedModules?: FactorySharedModule[] }",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildPlanSheetHtml",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "synthesizeFactoryParts",
 				"inputs": [
 					{
@@ -4039,18 +4828,51 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "shootSheetPng",
+				"inputs": [
+					{
+						"name": "shootSheetPng.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "shootSheetPng.html",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "shootSheetPng.width",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "shootSheetPng.path",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shootSheetPng",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "renderPlanReviewTable",
 				"inputs": [
 					{
 						"name": "renderPlanReviewTable.options",
-						"type": "{ root: string; outDir: string; factoryName: string; parts: FactoryPlannedPart[]; skipPngRender?: boolean; }",
+						"type": "{ root: string; outDir: string; factoryName: string; parts: FactoryPlannedPart[]; coverage?: FactoryPlanCoverage; sharedModules?: FactorySharedModule[]; skipPngRender?: boolean; }",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
 						"name": "renderPlanReviewTable",
-						"type": "Promise<{ tableHtmlPath: string; tablePngPath: string | null }>"
+						"type": "Promise<{ tableHtmlPath: string; tablePngPath: string | null; phonePngPath: string | null }>"
 					}
 				],
 				"errors": [],
@@ -4084,6 +4906,315 @@
 					{
 						"name": "emitFactoryPlan",
 						"type": "Promise<FactoryPlanReceipt>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mockHostGuard",
+				"inputs": [
+					{
+						"name": "mockHostGuard.family",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "mockHostGuard.action",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockHostGuard",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hostOutsideAdapter",
+				"inputs": [
+					{
+						"name": "hostOutsideAdapter.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "hostOutsideAdapter.outDir",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hostOutsideAdapter",
+						"type": "FactoryOutsideAdapter"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "factoryRunDeps",
+				"inputs": [
+					{
+						"name": "factoryRunDeps.ctx",
+						"type": "FactoryStepDepsContext",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "factoryRunDeps",
+						"type": "Record<string, unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readRunSpec",
+				"inputs": [
+					{
+						"name": "readRunSpec.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readRunSpec.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readRunSpec.planPath",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "readRunSpec",
+						"type": "FactoryRunSpec"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pickFlow",
+				"inputs": [
+					{
+						"name": "pickFlow.spec",
+						"type": "FactoryRunSpec",
+						"required": true
+					},
+					{
+						"name": "pickFlow.flow",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "pickFlow",
+						"type": "FactoryRunFlow"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "loadRunStep",
+				"inputs": [
+					{
+						"name": "loadRunStep.stepsDir",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "loadRunStep.step",
+						"type": "FactoryRunStepSpec",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadRunStep",
+						"type": "Promise<FactoryLoadedStep>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "liveModelCaller",
+				"inputs": [
+					{
+						"name": "liveModelCaller.cwd",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "liveModelCaller",
+						"type": "FactoryRunModelCaller"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "mockPaidCallGuard",
+				"inputs": [
+					{
+						"name": "mockPaidCallGuard.request",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockPaidCallGuard",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runLedger",
+				"inputs": [
+					{
+						"name": "runLedger.spec",
+						"type": "FactoryRunSpec",
+						"required": true
+					},
+					{
+						"name": "runLedger.budgetUsd",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "runLedger",
+						"type": "FactorySpendLedger"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "paidStepModel",
+				"inputs": [
+					{
+						"name": "paidStepModel.ctx",
+						"type": "FactoryPaidModelContext",
+						"required": true
+					},
+					{
+						"name": "paidStepModel.step",
+						"type": "FactoryRunStepSpec",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "paidStepModel",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "factoryStepInput",
+				"inputs": [
+					{
+						"name": "factoryStepInput.bag",
+						"type": "Record<string, unknown>",
+						"required": true
+					},
+					{
+						"name": "factoryStepInput.step",
+						"type": "FactoryRunStepSpec",
+						"required": true
+					},
+					{
+						"name": "factoryStepInput.receipts",
+						"type": "FactoryRunStepReceipt[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "factoryStepInput",
+						"type": "Record<string, unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runFactory",
+				"inputs": [
+					{
+						"name": "runFactory.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runFactory.options",
+						"type": "FactoryRunOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runFactory",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runFactoryRunStep",
+				"inputs": [
+					{
+						"name": "runFactoryRunStep.run",
+						"type": "FactoryStepRun",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runFactoryRunStep",
+						"type": "Promise<{ receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> }>"
 					}
 				],
 				"errors": [],
@@ -4148,6 +5279,24 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "registerFactoryRun",
+				"inputs": [
+					{
+						"name": "registerFactoryRun.build",
+						"type": "Command",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "registerFactoryRun",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
@@ -4194,12 +5343,27 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.development-tooling-factory-command-factory-run-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "config.agents-providers-factory-ai-model",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "factory-runtime.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-plan",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-spend-ledger",
 			"via": "import",
 			"origin": "derived"
 		},
