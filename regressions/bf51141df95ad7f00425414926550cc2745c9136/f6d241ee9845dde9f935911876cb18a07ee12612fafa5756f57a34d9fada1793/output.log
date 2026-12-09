@@ -1,0 +1,43 @@
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-FXrof9/source/packages/reports
+
+ ❯ test/examples/reports.config.shell-vite.test.ts (3 tests | 1 failed) 30305ms
+   ✓ Resolves the default navbar fixture 218ms
+   ✓ Resolves the selected fixture page and output 80ms
+   × Fails the catalog build when its data child hangs 30005ms
+     → Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/examples/reports.config.shell-vite.test.ts > Fails the catalog build when its data child hangs
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ test/examples/reports.config.shell-vite.test.ts:165:1
+    163| });
+    164| 
+    165| test('Fails the catalog build when its data child hangs', { timeout: 3…
+       | ^
+    166|  const state = 'fails-the-catalog-build-when-its-data-child-hangs';
+    167|  const folder = mkdtempSync(join(tmpdir(), 'shell-catalog-hang-'));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  16:53:17
+   Duration  30.69s (transform 129ms, setup 153ms, collect 44ms, tests 30.31s, environment 0ms, prepare 39ms)
+
