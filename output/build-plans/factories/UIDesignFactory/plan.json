@@ -1,0 +1,1661 @@
+{
+	"mode": "LIVE",
+	"name": "UIDesignFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelLadder": [
+		{
+			"model": "muse-ember-1.1",
+			"effort": "medium"
+		}
+	],
+	"designPath": "designs/factories/UIDesignFactory/factory.json",
+	"costUsd": 0.02466569,
+	"parts": [
+		{
+			"name": "AiVisionReview",
+			"stepId": "ai-vision-review",
+			"unitId": "service.uidesignfactory-ai-vision-review",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "AI vision review of all rendered artboard PNGs as part of self-check.",
+				"inputs": [
+					"rendered-artboards",
+					"structural-problems"
+				],
+				"outputs": [
+					"self-check-report"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAID_CALL_REFUSED_IN_MOCK",
+					"PREFLIGHT_FAILED",
+					"BUDGET_CAP_HIT",
+					"SELF_CHECK_NOT_CLEAN"
+				]
+			},
+			"dependsOn": [
+				"run-self-check"
+			],
+			"designRowsCovered": [
+				"step:ai-vision-review",
+				"flow:main-design-and-publish",
+				"flow:self-check-fix-loop",
+				"flow:follow-approval-handoff"
+			],
+			"judgeRows": [
+				{
+					"id": "ai-vision-review:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for ai-vision-review; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"rendered-artboards",
+						"structural-problems"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"self-check-report"
+					]
+				},
+				{
+					"id": "ai-vision-review:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for ai-vision-review; verifies guard refusal and no output.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"rendered-artboards",
+						"structural-problems"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "ai-vision-review:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for ai-vision-review; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"rendered-artboards",
+						"structural-problems"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "CheckExistingApprovedDesign",
+			"stepId": "check-existing-approved-design",
+			"unitId": "adapter.uidesignfactory-check-existing-approved-design",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Check for an existing approved design on tracker unless `--redraw`, `--feedback`, `--shell-only`, or tracker rework feedback is present; if approved, keep manifest/artboards and stop.",
+				"inputs": [
+					"validated-request",
+					"tracker-item"
+				],
+				"outputs": [
+					"existing-design-decision"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAID_CALL_REFUSED_IN_MOCK",
+					"PREFLIGHT_FAILED",
+					"BUDGET_CAP_HIT",
+					"SELF_CHECK_NOT_CLEAN",
+					"PUBLISH_FAILED"
+				]
+			},
+			"dependsOn": [
+				"validate-request"
+			],
+			"designRowsCovered": [
+				"step:check-existing-approved-design",
+				"permission:tracker:read",
+				"failure:tracker:read",
+				"flow:existing-approved-keep",
+				"flow:main-design-and-publish",
+				"flow:follow-approval-handoff"
+			],
+			"judgeRows": [
+				{
+					"id": "check-existing-approved-design:call",
+					"lane": "call",
+					"description": "Verify check-existing-approved-design returns declared outputs [existing-design-decision] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"tracker-item"
+					],
+					"expectedOutputFields": [
+						"existing-design-decision"
+					]
+				},
+				{
+					"id": "check-existing-approved-design:failure",
+					"lane": "failure",
+					"description": "Verify check-existing-approved-design honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"tracker-item"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "DrawDesktopArtboard",
+			"stepId": "draw-desktop-artboard",
+			"unitId": "service.uidesignfactory-draw-desktop-artboard",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Draw the desktop artboard first (up to 3 tries with validation feedback, 15m call timeout), or re-render shared shell only when `--shell-only` is set.",
+				"inputs": [
+					"loaded-assets",
+					"review-feedback",
+					"previous-commit",
+					"validated-request"
+				],
+				"outputs": [
+					"desktop-artboard",
+					"desktop-html"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAID_CALL_REFUSED_IN_MOCK",
+					"PREFLIGHT_FAILED",
+					"BUDGET_CAP_HIT",
+					"SELF_CHECK_NOT_CLEAN",
+					"PUBLISH_FAILED"
+				]
+			},
+			"dependsOn": [
+				"resolve-feedback-and-load-assets"
+			],
+			"designRowsCovered": [
+				"step:draw-desktop-artboard",
+				"flow:main-design-and-publish",
+				"flow:follow-approval-handoff"
+			],
+			"judgeRows": [
+				{
+					"id": "draw-desktop-artboard:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for draw-desktop-artboard; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"loaded-assets",
+						"review-feedback",
+						"previous-commit",
+						"validated-request"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"desktop-artboard",
+						"desktop-html"
+					]
+				},
+				{
+					"id": "draw-desktop-artboard:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for draw-desktop-artboard; verifies guard refusal and output shape with no output produced.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"loaded-assets",
+						"review-feedback",
+						"previous-commit",
+						"validated-request"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "draw-desktop-artboard:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for draw-desktop-artboard; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"loaded-assets",
+						"review-feedback",
+						"previous-commit",
+						"validated-request"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "DrawPhoneArtboard",
+			"stepId": "draw-phone-artboard",
+			"unitId": "service.uidesignfactory-draw-phone-artboard",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Draw phone artboard in parallel, inheriting desktop HTML, content, colour tokens, and shared shell (up to 3 tries each).",
+				"inputs": [
+					"desktop-artboard",
+					"desktop-html",
+					"loaded-assets"
+				],
+				"outputs": [
+					"phone-artboard",
+					"phone-html"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAID_CALL_REFUSED_IN_MOCK",
+					"PREFLIGHT_FAILED",
+					"BUDGET_CAP_HIT",
+					"SELF_CHECK_NOT_CLEAN",
+					"PUBLISH_FAILED"
+				]
+			},
+			"dependsOn": [
+				"draw-desktop-artboard"
+			],
+			"designRowsCovered": [
+				"step:draw-phone-artboard",
+				"flow:main-design-and-publish",
+				"flow:follow-approval-handoff"
+			],
+			"judgeRows": [
+				{
+					"id": "draw-phone-artboard:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for draw-phone-artboard; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"desktop-artboard",
+						"desktop-html",
+						"loaded-assets"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"phone-artboard",
+						"phone-html"
+					]
+				},
+				{
+					"id": "draw-phone-artboard:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for draw-phone-artboard; verifies guard refusal and no output fields are produced.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"desktop-artboard",
+						"desktop-html",
+						"loaded-assets"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "draw-phone-artboard:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for draw-phone-artboard; verifies failure policy handling and no output fields are produced.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"desktop-artboard",
+						"desktop-html",
+						"loaded-assets"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "DrawTabletArtboard",
+			"stepId": "draw-tablet-artboard",
+			"unitId": "service.uidesignfactory-draw-tablet-artboard",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Draw tablet artboard in parallel, inheriting desktop HTML, content, colour tokens, and shared shell (up to 3 tries each).",
+				"inputs": [
+					"desktop-artboard",
+					"desktop-html",
+					"loaded-assets"
+				],
+				"outputs": [
+					"tablet-artboard",
+					"tablet-html"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAID_CALL_REFUSED_IN_MOCK",
+					"PREFLIGHT_FAILED",
+					"BUDGET_CAP_HIT",
+					"SELF_CHECK_NOT_CLEAN",
+					"PUBLISH_FAILED"
+				]
+			},
+			"dependsOn": [
+				"draw-desktop-artboard"
+			],
+			"designRowsCovered": [
+				"step:draw-tablet-artboard",
+				"flow:main-design-and-publish",
+				"flow:follow-approval-handoff"
+			],
+			"judgeRows": [
+				{
+					"id": "draw-tablet-artboard:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for draw-tablet-artboard; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"desktop-artboard",
+						"desktop-html",
+						"loaded-assets"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"tablet-artboard",
+						"tablet-html"
+					]
+				},
+				{
+					"id": "draw-tablet-artboard:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for draw-tablet-artboard; verifies guard refusal and output shape.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"desktop-artboard",
+						"desktop-html",
+						"loaded-assets"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"tablet-artboard",
+						"tablet-html"
+					]
+				},
+				{
+					"id": "draw-tablet-artboard:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for draw-tablet-artboard; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"desktop-artboard",
+						"desktop-html",
+						"loaded-assets"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "PollTrackerForApproval",
+			"stepId": "poll-tracker-for-approval",
+			"unitId": "adapter.uidesignfactory-poll-tracker-for-approval",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Poll tracker every 2s for pinned Approve on that commit, then hand off to plan and build; otherwise stop in awaiting-review.",
+				"inputs": [
+					"published-commit",
+					"tracker-item",
+					"validated-request"
+				],
+				"outputs": [
+					"review-outcome"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAID_CALL_REFUSED_IN_MOCK",
+					"PREFLIGHT_FAILED",
+					"BUDGET_CAP_HIT",
+					"SELF_CHECK_NOT_CLEAN",
+					"PUBLISH_FAILED"
+				]
+			},
+			"dependsOn": [
+				"publish-design"
+			],
+			"designRowsCovered": [
+				"step:poll-tracker-for-approval",
+				"permission:tracker:read",
+				"failure:tracker:read",
+				"flow:follow-approval-handoff",
+				"transition:waiting->validating",
+				"transition:validating->checking-existing-design",
+				"transition:validating->failed",
+				"transition:checking-existing-design->existing-approved",
+				"transition:checking-existing-design->preflight",
+				"transition:preflight->loading-assets",
+				"transition:preflight->failed",
+				"transition:loading-assets->drawing",
+				"transition:drawing->self-checking",
+				"transition:drawing->budget-capped",
+				"transition:drawing->failed",
+				"transition:self-checking->saving-run",
+				"transition:self-checking->fixing",
+				"transition:self-checking->budget-capped",
+				"transition:fixing->self-checking",
+				"transition:fixing->budget-capped",
+				"transition:fixing->failed",
+				"transition:saving-run->publishing",
+				"transition:publishing->awaiting-review",
+				"transition:publishing->polling-for-approval",
+				"transition:publishing->budget-capped",
+				"transition:publishing->failed",
+				"transition:polling-for-approval->approved-handoff",
+				"transition:polling-for-approval->awaiting-review",
+				"failure:validate-request",
+				"failure:preflight-inventory-and-git",
+				"failure:draw-desktop-artboard",
+				"failure:draw-tablet-artboard",
+				"failure:draw-phone-artboard",
+				"failure:redraw-problem-layouts",
+				"failure:publish-design",
+				"failure:git:read",
+				"failure:playwright:launch",
+				"failure:git:commit",
+				"failure:git:push",
+				"failure:tracker:write",
+				"permission:model:call",
+				"permission:tracker:write",
+				"permission:git:read",
+				"permission:git:commit",
+				"permission:git:push",
+				"permission:playwright:launch"
+			],
+			"judgeRows": [
+				{
+					"id": "poll-tracker-for-approval:call",
+					"lane": "call",
+					"description": "Verify poll-tracker-for-approval returns declared outputs [review-outcome] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"published-commit",
+						"tracker-item",
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"review-outcome"
+					]
+				},
+				{
+					"id": "poll-tracker-for-approval:failure",
+					"lane": "failure",
+					"description": "Verify poll-tracker-for-approval honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"published-commit",
+						"tracker-item",
+						"validated-request"
+					]
+				},
+				{
+					"id": "poll-tracker-for-approval:transition",
+					"lane": "transition",
+					"description": "Verify state machine transitions reach terminal states [awaiting-review, approved-handoff, existing-approved, budget-capped, failed].",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"published-commit",
+						"tracker-item",
+						"validated-request"
+					]
+				},
+				{
+					"id": "poll-tracker-for-approval:flow-replay",
+					"lane": "flow-replay",
+					"description": "Replay declared factory flows end-to-end against UIDesignFactory.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"published-commit",
+						"tracker-item",
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"review-outcome"
+					]
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
+		},
+		{
+			"name": "PreflightInventoryAndGit",
+			"stepId": "preflight-inventory-and-git",
+			"unitId": "adapter.uidesignfactory-preflight-inventory-and-git",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Preflight page inventory (duplicate/pairing name checks) and verify git publish readiness (`origin` remote and pushed `HEAD`) unless `--no-publish`.",
+				"inputs": [
+					"validated-request",
+					"existing-design-decision"
+				],
+				"outputs": [
+					"preflight-result"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAID_CALL_REFUSED_IN_MOCK",
+					"PREFLIGHT_FAILED",
+					"BUDGET_CAP_HIT",
+					"SELF_CHECK_NOT_CLEAN",
+					"PUBLISH_FAILED"
+				]
+			},
+			"dependsOn": [
+				"check-existing-approved-design"
+			],
+			"designRowsCovered": [
+				"step:preflight-inventory-and-git",
+				"permission:git:read",
+				"failure:git:read",
+				"flow:main-design-and-publish",
+				"flow:follow-approval-handoff"
+			],
+			"judgeRows": [
+				{
+					"id": "preflight-inventory-and-git:call",
+					"lane": "call",
+					"description": "Verify preflight-inventory-and-git returns declared outputs [preflight-result] for valid inputs, performing duplicate/pairing name checks and verifying git publish readiness (origin remote and pushed HEAD).",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"existing-design-decision"
+					],
+					"expectedOutputFields": [
+						"preflight-result"
+					]
+				},
+				{
+					"id": "preflight-inventory-and-git:cli",
+					"lane": "cli",
+					"description": "Verify preflight-inventory-and-git with --no-publish returns declared outputs [preflight-result] after duplicate/pairing name checks while skipping git publish readiness verification.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"existing-design-decision"
+					],
+					"expectedOutputFields": [
+						"preflight-result"
+					]
+				},
+				{
+					"id": "preflight-inventory-and-git:failure",
+					"lane": "failure",
+					"description": "Verify preflight-inventory-and-git honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"existing-design-decision"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "PublishDesign",
+			"stepId": "publish-design",
+			"unitId": "adapter.uidesignfactory-publish-design",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "On pass, commit canvas and push `design/<canvas>-<commit>` to origin, attach design and flag human review on tracker; on budget cap hit, flag budget choices; on other failure, open one failure tracker item.",
+				"inputs": [
+					"run-json",
+					"revised-artboards",
+					"revised-html"
+				],
+				"outputs": [
+					"published-design",
+					"published-commit"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAID_CALL_REFUSED_IN_MOCK",
+					"PREFLIGHT_FAILED",
+					"BUDGET_CAP_HIT",
+					"SELF_CHECK_NOT_CLEAN",
+					"PUBLISH_FAILED"
+				]
+			},
+			"dependsOn": [
+				"save-run-json"
+			],
+			"designRowsCovered": [
+				"step:publish-design",
+				"permission:git:commit",
+				"failure:git:commit",
+				"permission:git:push",
+				"failure:git:push",
+				"permission:tracker:write",
+				"failure:tracker:write",
+				"flow:main-design-and-publish",
+				"flow:follow-approval-handoff"
+			],
+			"judgeRows": [
+				{
+					"id": "publish-design:call",
+					"lane": "call",
+					"description": "On pass, verify publish-design commits the canvas, pushes design/<canvas>-<commit> to origin, attaches the design and flags human review on the tracker, returning published-design and published-commit.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"run-json",
+						"revised-artboards",
+						"revised-html"
+					],
+					"expectedTools": [
+						"git:commit",
+						"git:push",
+						"tracker:write"
+					],
+					"expectedOutputFields": [
+						"published-design",
+						"published-commit"
+					]
+				},
+				{
+					"id": "publish-design:tools-inputs-shape",
+					"lane": "call",
+					"description": "Verify publish-design calls git:commit, git:push and tracker:write with shapes derived only from run-json, revised-artboards and revised-html.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"run-json",
+						"revised-artboards",
+						"revised-html"
+					],
+					"expectedTools": [
+						"git:commit",
+						"git:push",
+						"tracker:write"
+					],
+					"expectedOutputFields": [
+						"published-design",
+						"published-commit"
+					]
+				},
+				{
+					"id": "publish-design:refused-action",
+					"lane": "call",
+					"description": "Verify in local-fake mock mode a paid call is refused with PAID_CALL_REFUSED_IN_MOCK and publish-design stops without publishing.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"run-json",
+						"revised-artboards",
+						"revised-html"
+					]
+				},
+				{
+					"id": "publish-design:budget-cap",
+					"lane": "failure",
+					"description": "Verify on BUDGET_CAP_HIT publish-design stops and flags budget choices on the tracker without committing or pushing a published design.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"run-json",
+						"revised-artboards",
+						"revised-html"
+					],
+					"expectedTools": [
+						"tracker:write"
+					]
+				},
+				{
+					"id": "publish-design:failure",
+					"lane": "failure",
+					"description": "Verify on other publish failure publish-design honors failurePolicy stop, returns no published outputs, and opens exactly one failure tracker item via tracker:write.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"run-json",
+						"revised-artboards",
+						"revised-html"
+					],
+					"expectedTools": [
+						"tracker:write"
+					]
+				},
+				{
+					"id": "publish-design:transition",
+					"lane": "transition",
+					"description": "Verify publish-design transitions after save-run-json and, on pass, publishes the design returning published-design and published-commit.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"run-json",
+						"revised-artboards",
+						"revised-html"
+					],
+					"expectedTools": [
+						"git:commit",
+						"git:push",
+						"tracker:write"
+					],
+					"expectedOutputFields": [
+						"published-design",
+						"published-commit"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "RedrawProblemLayouts",
+			"stepId": "redraw-problem-layouts",
+			"unitId": "service.uidesignfactory-redraw-problem-layouts",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Redraw only layouts with self-check problems using the problem list and previous HTML, then re-run self-check until clean or cap/limit reached (bounded fix loop, max 2 rounds).",
+				"inputs": [
+					"self-check-report",
+					"rendered-artboards",
+					"desktop-html",
+					"tablet-html",
+					"phone-html"
+				],
+				"outputs": [
+					"revised-artboards",
+					"revised-html"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAID_CALL_REFUSED_IN_MOCK",
+					"PREFLIGHT_FAILED",
+					"BUDGET_CAP_HIT",
+					"SELF_CHECK_NOT_CLEAN"
+				]
+			},
+			"dependsOn": [
+				"ai-vision-review"
+			],
+			"designRowsCovered": [
+				"step:redraw-problem-layouts",
+				"flow:main-design-and-publish",
+				"flow:self-check-fix-loop",
+				"flow:follow-approval-handoff"
+			],
+			"judgeRows": [
+				{
+					"id": "redraw-problem-layouts:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for redraw-problem-layouts; redraws only layouts with self-check problems within the bounded fix loop and verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"self-check-report",
+						"rendered-artboards",
+						"desktop-html",
+						"tablet-html",
+						"phone-html"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"revised-artboards",
+						"revised-html"
+					]
+				},
+				{
+					"id": "redraw-problem-layouts:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for redraw-problem-layouts; verifies guard refusal and output shape.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"self-check-report",
+						"rendered-artboards",
+						"desktop-html",
+						"tablet-html",
+						"phone-html"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"revised-artboards",
+						"revised-html"
+					]
+				},
+				{
+					"id": "redraw-problem-layouts:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for redraw-problem-layouts; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"self-check-report",
+						"rendered-artboards",
+						"desktop-html",
+						"tablet-html",
+						"phone-html"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "ResolveFeedbackAndLoadAssets",
+			"stepId": "resolve-feedback-and-load-assets",
+			"unitId": "adapter.uidesignfactory-resolve-feedback-and-load-assets",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Resolve any pinned review rework feedback and previous commit from tracker, load brief/reference PNGs/shared shell/existing HTML, and launch one shared Playwright Chromium browser.",
+				"inputs": [
+					"preflight-result",
+					"tracker-item"
+				],
+				"outputs": [
+					"loaded-assets",
+					"review-feedback",
+					"previous-commit",
+					"shared-browser"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAID_CALL_REFUSED_IN_MOCK",
+					"PREFLIGHT_FAILED",
+					"BUDGET_CAP_HIT"
+				]
+			},
+			"dependsOn": [
+				"preflight-inventory-and-git"
+			],
+			"designRowsCovered": [
+				"step:resolve-feedback-and-load-assets",
+				"permission:tracker:read",
+				"failure:tracker:read",
+				"permission:playwright:launch",
+				"failure:playwright:launch",
+				"flow:main-design-and-publish",
+				"flow:follow-approval-handoff"
+			],
+			"judgeRows": [
+				{
+					"id": "resolve-feedback-and-load-assets:call",
+					"lane": "call",
+					"description": "Verify resolve-feedback-and-load-assets loads brief/reference PNGs/shared shell/existing HTML assets, resolves pinned review feedback and previous commit from tracker-item, launches one shared Playwright Chromium browser, and returns loaded-assets, review-feedback, previous-commit, and shared-browser for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"preflight-result",
+						"tracker-item"
+					],
+					"expectedOutputFields": [
+						"loaded-assets",
+						"review-feedback",
+						"previous-commit",
+						"shared-browser"
+					]
+				},
+				{
+					"id": "resolve-feedback-and-load-assets:tools",
+					"lane": "call",
+					"description": "Verify resolve-feedback-and-load-assets uses only declared outside actions tracker:read and playwright:launch in local-fake mock mode to resolve feedback and launch the shared browser.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"preflight-result",
+						"tracker-item"
+					],
+					"expectedTools": [
+						"tracker:read",
+						"playwright:launch"
+					],
+					"expectedOutputFields": [
+						"loaded-assets",
+						"review-feedback",
+						"previous-commit",
+						"shared-browser"
+					]
+				},
+				{
+					"id": "resolve-feedback-and-load-assets:transition",
+					"lane": "transition",
+					"description": "Verify loaded-assets, review-feedback, previous-commit, and shared-browser outputs are complete and ready for downstream steps consuming the resolved tracker and preflight state.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"preflight-result",
+						"tracker-item"
+					],
+					"expectedOutputFields": [
+						"loaded-assets",
+						"review-feedback",
+						"previous-commit",
+						"shared-browser"
+					]
+				},
+				{
+					"id": "resolve-feedback-and-load-assets:failure",
+					"lane": "failure",
+					"description": "Verify resolve-feedback-and-load-assets stops on PREFLIGHT_FAILED or INVALID_REQUEST when preflight-result reports failure or tracker-item/preflight-result fields are missing or malformed, without loading assets or launching the shared browser.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"preflight-result",
+						"tracker-item"
+					]
+				},
+				{
+					"id": "resolve-feedback-and-load-assets:refused-paid-call",
+					"lane": "failure",
+					"description": "Verify resolve-feedback-and-load-assets refuses paid tracker or browser calls in local-fake mock mode with PAID_CALL_REFUSED_IN_MOCK instead of making a real call.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"preflight-result",
+						"tracker-item"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "RunSelfCheck",
+			"stepId": "run-self-check",
+			"unitId": "service.uidesignfactory-run-self-check",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Run self-check: `design list` problems, light and dark Playwright renders, structural and shell-pixel/reference checks.",
+				"inputs": [
+					"desktop-artboard",
+					"tablet-artboard",
+					"phone-artboard",
+					"desktop-html",
+					"tablet-html",
+					"phone-html",
+					"shared-browser"
+				],
+				"outputs": [
+					"rendered-artboards",
+					"structural-problems"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAID_CALL_REFUSED_IN_MOCK",
+					"PREFLIGHT_FAILED",
+					"BUDGET_CAP_HIT",
+					"SELF_CHECK_NOT_CLEAN"
+				]
+			},
+			"dependsOn": [
+				"draw-tablet-artboard",
+				"draw-phone-artboard"
+			],
+			"designRowsCovered": [
+				"step:run-self-check",
+				"flow:main-design-and-publish",
+				"flow:self-check-fix-loop",
+				"flow:follow-approval-handoff"
+			],
+			"judgeRows": [
+				{
+					"id": "run-self-check:call",
+					"lane": "call",
+					"description": "Verify run-self-check returns declared outputs [rendered-artboards, structural-problems] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"desktop-artboard",
+						"tablet-artboard",
+						"phone-artboard",
+						"desktop-html",
+						"tablet-html",
+						"phone-html",
+						"shared-browser"
+					],
+					"expectedOutputFields": [
+						"rendered-artboards",
+						"structural-problems"
+					]
+				},
+				{
+					"id": "run-self-check:refused-action",
+					"lane": "call",
+					"description": "Verify run-self-check refuses paid calls in local-fake mock mode due to refusePaidCalls and returns PAID_CALL_REFUSED_IN_MOCK.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"desktop-artboard",
+						"tablet-artboard",
+						"phone-artboard",
+						"desktop-html",
+						"tablet-html",
+						"phone-html",
+						"shared-browser"
+					]
+				},
+				{
+					"id": "run-self-check:failure",
+					"lane": "failure",
+					"description": "Verify run-self-check honors failurePolicy continue on error and reports structural problems without blocking the downstream join.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"desktop-artboard",
+						"tablet-artboard",
+						"phone-artboard",
+						"desktop-html",
+						"tablet-html",
+						"phone-html",
+						"shared-browser"
+					]
+				},
+				{
+					"id": "run-self-check:transition",
+					"lane": "transition",
+					"description": "Verify run-self-check completes after draw-tablet-artboard and draw-phone-artboard join and produces rendered-artboards and structural-problems.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"desktop-artboard",
+						"tablet-artboard",
+						"phone-artboard",
+						"desktop-html",
+						"tablet-html",
+						"phone-html",
+						"shared-browser"
+					],
+					"expectedOutputFields": [
+						"rendered-artboards",
+						"structural-problems"
+					]
+				},
+				{
+					"id": "run-self-check:flow-replay",
+					"lane": "flow-replay",
+					"description": "Replay run-self-check with desktop, tablet, and phone artboards and html plus shared-browser inputs and verify rendered-artboards and structural-problems are reproduced.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"desktop-artboard",
+						"tablet-artboard",
+						"phone-artboard",
+						"desktop-html",
+						"tablet-html",
+						"phone-html",
+						"shared-browser"
+					],
+					"expectedOutputFields": [
+						"rendered-artboards",
+						"structural-problems"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "SaveRunJson",
+			"stepId": "save-run-json",
+			"unitId": "service.uidesignfactory-save-run-json",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Save `run.json` locally before any tracker or git side effects so paid work is never lost.",
+				"inputs": [
+					"self-check-report",
+					"rendered-artboards",
+					"revised-artboards",
+					"revised-html"
+				],
+				"outputs": [
+					"run-json"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAID_CALL_REFUSED_IN_MOCK",
+					"PREFLIGHT_FAILED",
+					"BUDGET_CAP_HIT",
+					"SELF_CHECK_NOT_CLEAN",
+					"PUBLISH_FAILED"
+				]
+			},
+			"dependsOn": [
+				"redraw-problem-layouts"
+			],
+			"designRowsCovered": [
+				"step:save-run-json",
+				"flow:main-design-and-publish",
+				"flow:follow-approval-handoff"
+			],
+			"judgeRows": [
+				{
+					"id": "save-run-json:call",
+					"lane": "call",
+					"description": "Verify save-run-json returns declared outputs [run-json] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"self-check-report",
+						"rendered-artboards",
+						"revised-artboards",
+						"revised-html"
+					],
+					"expectedOutputFields": [
+						"run-json"
+					]
+				},
+				{
+					"id": "save-run-json:failure",
+					"lane": "failure",
+					"description": "Verify save-run-json fails without producing run-json on error for the fed inputs.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"self-check-report",
+						"rendered-artboards",
+						"revised-artboards",
+						"revised-html"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ValidateRequest",
+			"stepId": "validate-request",
+			"unitId": "service.uidesignfactory-validate-request",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Validate page name, canvas name, budget, and mock switch; refuse paid calls when `--mock` or `HARNESS_BUILD_MOCK=1` is active.",
+				"inputs": [
+					"page-name",
+					"canvas-name",
+					"budget-usd",
+					"mock"
+				],
+				"outputs": [
+					"validated-request"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAID_CALL_REFUSED_IN_MOCK",
+					"BUDGET_CAP_HIT"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:validate-request",
+				"flow:existing-approved-keep",
+				"flow:main-design-and-publish",
+				"flow:follow-approval-handoff"
+			],
+			"judgeRows": [
+				{
+					"id": "validate-request:call",
+					"lane": "call",
+					"description": "Verify validate-request returns declared output validated-request for valid page-name, canvas-name, budget-usd, and mock inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"page-name",
+						"canvas-name",
+						"budget-usd",
+						"mock"
+					],
+					"expectedOutputFields": [
+						"validated-request"
+					]
+				},
+				{
+					"id": "validate-request:cli:mock",
+					"lane": "cli",
+					"description": "Verify validate-request returns validated-request for valid inputs when mock is active via --mock or HARNESS_BUILD_MOCK=1 and no paid calls are made.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"page-name",
+						"canvas-name",
+						"budget-usd",
+						"mock"
+					],
+					"expectedOutputFields": [
+						"validated-request"
+					]
+				},
+				{
+					"id": "validate-request:failure:invalid-request",
+					"lane": "failure",
+					"description": "Verify validate-request stops with INVALID_REQUEST when page-name, canvas-name, or budget-usd is missing or invalid.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"page-name",
+						"canvas-name",
+						"budget-usd",
+						"mock"
+					]
+				},
+				{
+					"id": "validate-request:failure:paid-call-refused-in-mock",
+					"lane": "failure",
+					"description": "Verify validate-request stops with PAID_CALL_REFUSED_IN_MOCK when mock is active via --mock or HARNESS_BUILD_MOCK=1 and a paid call would be required.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"page-name",
+						"canvas-name",
+						"budget-usd",
+						"mock"
+					]
+				},
+				{
+					"id": "validate-request:failure:budget-cap-hit",
+					"lane": "failure",
+					"description": "Verify validate-request stops with BUDGET_CAP_HIT when budget-usd exceeds the permitted budget cap.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"page-name",
+						"canvas-name",
+						"budget-usd",
+						"mock"
+					]
+				}
+			],
+			"proof": "call, failure"
+		}
+	],
+	"sharedModules": [
+		{
+			"id": "factory-line-runner",
+			"name": "FactoryLineRunner",
+			"does": "Runs the steps in order with guards and step receipts",
+			"status": "exists",
+			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "model-call",
+			"name": "structuredDesignCall",
+			"does": "One structured model call with a budget cap and timeout",
+			"status": "exists",
+			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
+			"covers": [],
+			"usedBy": [
+				"draw-desktop-artboard",
+				"draw-tablet-artboard",
+				"draw-phone-artboard",
+				"ai-vision-review",
+				"redraw-problem-layouts"
+			]
+		},
+		{
+			"id": "commit-and-ask",
+			"name": "commitAndAsk",
+			"does": "Commits only the named files and asks Chief of Staff to review that commit",
+			"status": "exists",
+			"where": "src/services/planning-collaboration/factory-review-service/commitAndAsk.ts",
+			"covers": [
+				"git:read",
+				"git:commit",
+				"git:push"
+			],
+			"usedBy": [
+				"preflight-inventory-and-git",
+				"publish-design"
+			]
+		},
+		{
+			"id": "record-approval",
+			"name": "recordApproval",
+			"does": "Records an approval pinned to one commit and checks it later",
+			"status": "exists",
+			"where": "src/services/planning-collaboration/factory-review-service/recordApproval.ts",
+			"covers": [],
+			"usedBy": [
+				"check-existing-approved-design",
+				"poll-tracker-for-approval"
+			]
+		},
+		{
+			"id": "mock-model",
+			"name": "Mock model",
+			"does": "Scripted fake model so --mock runs make 0 paid calls",
+			"status": "move",
+			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
+			"covers": [],
+			"usedBy": [
+				"draw-desktop-artboard",
+				"draw-tablet-artboard",
+				"draw-phone-artboard",
+				"ai-vision-review",
+				"redraw-problem-layouts"
+			]
+		},
+		{
+			"id": "tracker-item",
+			"name": "trackerItem",
+			"does": "Reads a tracker item with its answer and notes",
+			"status": "move",
+			"where": "src/commands/development-tooling/build-command/buildTracker.ts",
+			"covers": [
+				"tracker:read"
+			],
+			"usedBy": [
+				"check-existing-approved-design",
+				"resolve-feedback-and-load-assets",
+				"poll-tracker-for-approval"
+			]
+		},
+		{
+			"id": "run-log",
+			"name": "recordFactoryRun",
+			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
+			"status": "move",
+			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "playwright:launch",
+			"name": "playwright:launch",
+			"does": "Handles the outside action playwright:launch; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"playwright:launch"
+			],
+			"usedBy": [
+				"resolve-feedback-and-load-assets"
+			]
+		},
+		{
+			"id": "tracker:write",
+			"name": "tracker:write",
+			"does": "Handles the outside action tracker:write; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"tracker:write"
+			],
+			"usedBy": [
+				"publish-design"
+			]
+		}
+	],
+	"coverage": {
+		"complete": true,
+		"requiredRows": [
+			"step:validate-request",
+			"step:check-existing-approved-design",
+			"step:preflight-inventory-and-git",
+			"step:resolve-feedback-and-load-assets",
+			"step:draw-desktop-artboard",
+			"step:draw-tablet-artboard",
+			"step:draw-phone-artboard",
+			"step:run-self-check",
+			"step:ai-vision-review",
+			"step:redraw-problem-layouts",
+			"step:save-run-json",
+			"step:publish-design",
+			"step:poll-tracker-for-approval",
+			"transition:waiting->validating",
+			"transition:validating->checking-existing-design",
+			"transition:validating->failed",
+			"transition:checking-existing-design->existing-approved",
+			"transition:checking-existing-design->preflight",
+			"transition:preflight->loading-assets",
+			"transition:preflight->failed",
+			"transition:loading-assets->drawing",
+			"transition:drawing->self-checking",
+			"transition:drawing->budget-capped",
+			"transition:drawing->failed",
+			"transition:self-checking->saving-run",
+			"transition:self-checking->fixing",
+			"transition:self-checking->budget-capped",
+			"transition:fixing->self-checking",
+			"transition:fixing->budget-capped",
+			"transition:fixing->failed",
+			"transition:saving-run->publishing",
+			"transition:publishing->awaiting-review",
+			"transition:publishing->polling-for-approval",
+			"transition:publishing->budget-capped",
+			"transition:publishing->failed",
+			"transition:polling-for-approval->approved-handoff",
+			"transition:polling-for-approval->awaiting-review",
+			"flow:existing-approved-keep",
+			"flow:main-design-and-publish",
+			"flow:self-check-fix-loop",
+			"flow:follow-approval-handoff",
+			"failure:validate-request",
+			"failure:preflight-inventory-and-git",
+			"failure:draw-desktop-artboard",
+			"failure:draw-tablet-artboard",
+			"failure:draw-phone-artboard",
+			"failure:redraw-problem-layouts",
+			"failure:publish-design",
+			"failure:tracker:read",
+			"failure:git:read",
+			"failure:playwright:launch",
+			"failure:git:commit",
+			"failure:git:push",
+			"failure:tracker:write",
+			"permission:model:call",
+			"permission:tracker:read",
+			"permission:tracker:write",
+			"permission:git:read",
+			"permission:git:commit",
+			"permission:git:push",
+			"permission:playwright:launch"
+		],
+		"coveredRows": [
+			"step:validate-request",
+			"step:check-existing-approved-design",
+			"step:preflight-inventory-and-git",
+			"step:resolve-feedback-and-load-assets",
+			"step:draw-desktop-artboard",
+			"step:draw-tablet-artboard",
+			"step:draw-phone-artboard",
+			"step:run-self-check",
+			"step:ai-vision-review",
+			"step:redraw-problem-layouts",
+			"step:save-run-json",
+			"step:publish-design",
+			"step:poll-tracker-for-approval",
+			"transition:waiting->validating",
+			"transition:validating->checking-existing-design",
+			"transition:validating->failed",
+			"transition:checking-existing-design->existing-approved",
+			"transition:checking-existing-design->preflight",
+			"transition:preflight->loading-assets",
+			"transition:preflight->failed",
+			"transition:loading-assets->drawing",
+			"transition:drawing->self-checking",
+			"transition:drawing->budget-capped",
+			"transition:drawing->failed",
+			"transition:self-checking->saving-run",
+			"transition:self-checking->fixing",
+			"transition:self-checking->budget-capped",
+			"transition:fixing->self-checking",
+			"transition:fixing->budget-capped",
+			"transition:fixing->failed",
+			"transition:saving-run->publishing",
+			"transition:publishing->awaiting-review",
+			"transition:publishing->polling-for-approval",
+			"transition:publishing->budget-capped",
+			"transition:publishing->failed",
+			"transition:polling-for-approval->approved-handoff",
+			"transition:polling-for-approval->awaiting-review",
+			"flow:existing-approved-keep",
+			"flow:main-design-and-publish",
+			"flow:self-check-fix-loop",
+			"flow:follow-approval-handoff",
+			"failure:validate-request",
+			"failure:preflight-inventory-and-git",
+			"failure:draw-desktop-artboard",
+			"failure:draw-tablet-artboard",
+			"failure:draw-phone-artboard",
+			"failure:redraw-problem-layouts",
+			"failure:publish-design",
+			"failure:tracker:read",
+			"failure:git:read",
+			"failure:playwright:launch",
+			"failure:git:commit",
+			"failure:git:push",
+			"failure:tracker:write",
+			"permission:model:call",
+			"permission:tracker:read",
+			"permission:tracker:write",
+			"permission:git:read",
+			"permission:git:commit",
+			"permission:git:push",
+			"permission:playwright:launch"
+		],
+		"uncoveredRows": []
+	},
+	"approvalHash": "21e2e765b875616803442c26249fbd9ccbd8d1a95f931a00ee04283a9d195fe6",
+	"judgeContentHash": "bf382112c915340218dd36c88089d16fd1d10b31f67ad58a76857fec73e059a1",
+	"approvalDiff": null,
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| AiVisionReview | service | factory-specific | AI vision review of all rendered artboard PNGs as part of self-check. | run-self-check | step:ai-vision-review, flow:main-design-and-publish, flow:self-check-fix-loop, flow:follow-approval-handoff | ai-replay |\n| CheckExistingApprovedDesign | adapter | factory-specific | Check for an existing approved design on tracker unless `--redraw`, `--feedback`, `--shell-only`, or tracker rework feedback is present; if approved, keep manifest/artboards and stop. | validate-request | step:check-existing-approved-design, permission:tracker:read, failure:tracker:read, flow:existing-approved-keep, flow:main-design-and-publish, flow:follow-approval-handoff | call, failure |\n| DrawDesktopArtboard | service | factory-specific | Draw the desktop artboard first (up to 3 tries with validation feedback, 15m call timeout), or re-render shared shell only when `--shell-only` is set. | resolve-feedback-and-load-assets | step:draw-desktop-artboard, flow:main-design-and-publish, flow:follow-approval-handoff | ai-replay |\n| DrawPhoneArtboard | service | factory-specific | Draw phone artboard in parallel, inheriting desktop HTML, content, colour tokens, and shared shell (up to 3 tries each). | draw-desktop-artboard | step:draw-phone-artboard, flow:main-design-and-publish, flow:follow-approval-handoff | ai-replay |\n| DrawTabletArtboard | service | factory-specific | Draw tablet artboard in parallel, inheriting desktop HTML, content, colour tokens, and shared shell (up to 3 tries each). | draw-desktop-artboard | step:draw-tablet-artboard, flow:main-design-and-publish, flow:follow-approval-handoff | ai-replay |\n| PollTrackerForApproval | adapter | factory-specific | Poll tracker every 2s for pinned Approve on that commit, then hand off to plan and build; otherwise stop in awaiting-review. | publish-design | step:poll-tracker-for-approval, permission:tracker:read, failure:tracker:read, flow:follow-approval-handoff, transition:waiting->validating, transition:validating->checking-existing-design, transition:validating->failed, transition:checking-existing-design->existing-approved, transition:checking-existing-design->preflight, transition:preflight->loading-assets, transition:preflight->failed, transition:loading-assets->drawing, transition:drawing->self-checking, transition:drawing->budget-capped, transition:drawing->failed, transition:self-checking->saving-run, transition:self-checking->fixing, transition:self-checking->budget-capped, transition:fixing->self-checking, transition:fixing->budget-capped, transition:fixing->failed, transition:saving-run->publishing, transition:publishing->awaiting-review, transition:publishing->polling-for-approval, transition:publishing->budget-capped, transition:publishing->failed, transition:polling-for-approval->approved-handoff, transition:polling-for-approval->awaiting-review, failure:validate-request, failure:preflight-inventory-and-git, failure:draw-desktop-artboard, failure:draw-tablet-artboard, failure:draw-phone-artboard, failure:redraw-problem-layouts, failure:publish-design, failure:git:read, failure:playwright:launch, failure:git:commit, failure:git:push, failure:tracker:write, permission:model:call, permission:tracker:write, permission:git:read, permission:git:commit, permission:git:push, permission:playwright:launch | call, failure, transition, flow-replay |\n| PreflightInventoryAndGit | adapter | factory-specific | Preflight page inventory (duplicate/pairing name checks) and verify git publish readiness (`origin` remote and pushed `HEAD`) unless `--no-publish`. | check-existing-approved-design | step:preflight-inventory-and-git, permission:git:read, failure:git:read, flow:main-design-and-publish, flow:follow-approval-handoff | call, failure |\n| PublishDesign | adapter | factory-specific | On pass, commit canvas and push `design/<canvas>-<commit>` to origin, attach design and flag human review on tracker; on budget cap hit, flag budget choices; on other failure, open one failure tracker item. | save-run-json | step:publish-design, permission:git:commit, failure:git:commit, permission:git:push, failure:git:push, permission:tracker:write, failure:tracker:write, flow:main-design-and-publish, flow:follow-approval-handoff | call, failure |\n| RedrawProblemLayouts | service | factory-specific | Redraw only layouts with self-check problems using the problem list and previous HTML, then re-run self-check until clean or cap/limit reached (bounded fix loop, max 2 rounds). | ai-vision-review | step:redraw-problem-layouts, flow:main-design-and-publish, flow:self-check-fix-loop, flow:follow-approval-handoff | ai-replay |\n| ResolveFeedbackAndLoadAssets | adapter | factory-specific | Resolve any pinned review rework feedback and previous commit from tracker, load brief/reference PNGs/shared shell/existing HTML, and launch one shared Playwright Chromium browser. | preflight-inventory-and-git | step:resolve-feedback-and-load-assets, permission:tracker:read, failure:tracker:read, permission:playwright:launch, failure:playwright:launch, flow:main-design-and-publish, flow:follow-approval-handoff | call, failure |\n| RunSelfCheck | service | factory-specific | Run self-check: `design list` problems, light and dark Playwright renders, structural and shell-pixel/reference checks. | draw-tablet-artboard, draw-phone-artboard | step:run-self-check, flow:main-design-and-publish, flow:self-check-fix-loop, flow:follow-approval-handoff | call, failure |\n| SaveRunJson | service | factory-specific | Save `run.json` locally before any tracker or git side effects so paid work is never lost. | redraw-problem-layouts | step:save-run-json, flow:main-design-and-publish, flow:follow-approval-handoff | call, failure |\n| ValidateRequest | service | factory-specific | Validate page name, canvas name, budget, and mock switch; refuse paid calls when `--mock` or `HARNESS_BUILD_MOCK=1` is active. | — | step:validate-request, flow:existing-approved-keep, flow:main-design-and-publish, flow:follow-approval-handoff | call, failure |",
+	"planPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/a514b25c0c898154d52f85bf77c1078474fbd7099e002aac43fc60bf97abb002/worktree/output/build-plans/factories/UIDesignFactory/plan.json",
+	"tableHtmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/a514b25c0c898154d52f85bf77c1078474fbd7099e002aac43fc60bf97abb002/worktree/output/build-plans/factories/UIDesignFactory/plan-table.html",
+	"tablePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/a514b25c0c898154d52f85bf77c1078474fbd7099e002aac43fc60bf97abb002/worktree/output/build-plans/factories/UIDesignFactory/plan-table.png",
+	"phonePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/a514b25c0c898154d52f85bf77c1078474fbd7099e002aac43fc60bf97abb002/worktree/output/build-plans/factories/UIDesignFactory/plan-table.phone.png",
+	"review": {
+		"question": "Review the plan (21e2e765b875)?",
+		"approvalHash": "21e2e765b875616803442c26249fbd9ccbd8d1a95f931a00ee04283a9d195fe6",
+		"mode": "LIVE"
+	},
+	"modelCalls": [
+		{
+			"role": "part-contract",
+			"unitId": "service.uidesignfactory-validate-request",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00175714,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uidesignfactory-check-existing-approved-design",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00085484,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uidesignfactory-preflight-inventory-and-git",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00126196,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uidesignfactory-resolve-feedback-and-load-assets",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00229194,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uidesignfactory-draw-desktop-artboard",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00359926,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uidesignfactory-draw-tablet-artboard",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00257033,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uidesignfactory-draw-phone-artboard",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.0019866,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uidesignfactory-run-self-check",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00162547,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uidesignfactory-ai-vision-review",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00182994,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uidesignfactory-redraw-problem-layouts",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00187796,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uidesignfactory-save-run-json",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00144417,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uidesignfactory-publish-design",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00233695,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uidesignfactory-poll-tracker-for-approval",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00122913,
+			"paid": true
+		}
+	],
+	"paidCalls": 13
+}

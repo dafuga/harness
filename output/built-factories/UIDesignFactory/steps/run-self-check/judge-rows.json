@@ -1,0 +1,94 @@
+[
+	{
+		"id": "run-self-check:call",
+		"lane": "call",
+		"description": "Verify run-self-check returns declared outputs [rendered-artboards, structural-problems] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"desktop-artboard",
+			"tablet-artboard",
+			"phone-artboard",
+			"desktop-html",
+			"tablet-html",
+			"phone-html",
+			"shared-browser"
+		],
+		"expectedOutputFields": [
+			"rendered-artboards",
+			"structural-problems"
+		]
+	},
+	{
+		"id": "run-self-check:refused-action",
+		"lane": "call",
+		"description": "Verify run-self-check refuses paid calls in local-fake mock mode due to refusePaidCalls and returns PAID_CALL_REFUSED_IN_MOCK.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"desktop-artboard",
+			"tablet-artboard",
+			"phone-artboard",
+			"desktop-html",
+			"tablet-html",
+			"phone-html",
+			"shared-browser"
+		]
+	},
+	{
+		"id": "run-self-check:failure",
+		"lane": "failure",
+		"description": "Verify run-self-check honors failurePolicy continue on error and reports structural problems without blocking the downstream join.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"desktop-artboard",
+			"tablet-artboard",
+			"phone-artboard",
+			"desktop-html",
+			"tablet-html",
+			"phone-html",
+			"shared-browser"
+		]
+	},
+	{
+		"id": "run-self-check:transition",
+		"lane": "transition",
+		"description": "Verify run-self-check completes after draw-tablet-artboard and draw-phone-artboard join and produces rendered-artboards and structural-problems.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"desktop-artboard",
+			"tablet-artboard",
+			"phone-artboard",
+			"desktop-html",
+			"tablet-html",
+			"phone-html",
+			"shared-browser"
+		],
+		"expectedOutputFields": [
+			"rendered-artboards",
+			"structural-problems"
+		]
+	},
+	{
+		"id": "run-self-check:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay run-self-check with desktop, tablet, and phone artboards and html plus shared-browser inputs and verify rendered-artboards and structural-problems are reproduced.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"desktop-artboard",
+			"tablet-artboard",
+			"phone-artboard",
+			"desktop-html",
+			"tablet-html",
+			"phone-html",
+			"shared-browser"
+		],
+		"expectedOutputFields": [
+			"rendered-artboards",
+			"structural-problems"
+		]
+	}
+]

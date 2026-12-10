@@ -1,0 +1,67 @@
+{
+	"poll-tracker-for-approval:call": {
+		"published-commit": "3f2a9c1e7b4a5d6c8e9f0a1b2c3d4e5f6a7b8c9d",
+		"tracker-item": "issue-142",
+		"validated-request": {
+			"validated": true,
+			"preflightOk": true,
+			"selfCheckClean": true,
+			"pollIntervalMs": 2000,
+			"maxPolls": 1
+		},
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": "📌 pinned Approve 3f2a9c1e7b4a5d6c8e9f0a1b2c3d4e5f6a7b8c9d\nApproved and ready for plan and build."
+				}
+			}
+		}
+	},
+	"poll-tracker-for-approval:failure": {
+		"published-commit": "",
+		"tracker-item": "issue-142",
+		"validated-request": {
+			"validated": true,
+			"preflightOk": true,
+			"selfCheckClean": true,
+			"pollIntervalMs": 2000,
+			"maxPolls": 1
+		}
+	},
+	"poll-tracker-for-approval:transition": {
+		"published-commit": "3f2a9c1e7b4a5d6c8e9f0a1b2c3d4e5f6a7b8c9d",
+		"tracker-item": "issue-142",
+		"validated-request": {
+			"validated": true,
+			"preflightOk": true,
+			"selfCheckClean": true,
+			"pollIntervalMs": 2000,
+			"maxPolls": 1
+		},
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": "issue-142 awaiting review for 3f2a9c1e7b4a5d6c8e9f0a1b2c3d4e5f6a7b8c9d\nNo decision recorded yet."
+				}
+			}
+		}
+	},
+	"poll-tracker-for-approval:flow-replay": {
+		"published-commit": "3f2a9c1e7b4a5d6c8e9f0a1b2c3d4e5f6a7b8c9d",
+		"tracker-item": "issue-142",
+		"validated-request": {
+			"validated": true,
+			"preflightOk": true,
+			"selfCheckClean": true,
+			"pollIntervalMs": 2000,
+			"maxPolls": 1
+		},
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": "📌 pinned Approve 3f2a9c1e7b4a5d6c8e9f0a1b2c3d4e5f6a7b8c9d\nApproved and ready for plan and build."
+				}
+			}
+		}
+	}
+}

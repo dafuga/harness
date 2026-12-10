@@ -1,0 +1,1040 @@
+{
+	"schemaVersion": 1,
+	"name": "UIDesignFactory",
+	"summary": "UIDesignFactory rebuilds `harness design ui` (`harness design page <name>`) as a factory with a $2.00 default spend cap and full `--mock` mode (0 paid calls, fake model/tracker/publisher).",
+	"context": {
+		"app": "harness",
+		"environment": "live",
+		"actsFor": "owner",
+		"readableData": [
+			"tracker-item-98nznynv41",
+			"brief",
+			"reference-pngs",
+			"shared-shell",
+			"existing-html"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.1,
+		"onCap": "flag"
+	},
+	"permissions": [
+		{
+			"action": "model:call",
+			"scope": "muse-ember-1.1",
+			"limits": {
+				"maxSpendUsd": 2
+			}
+		},
+		{
+			"action": "tracker:read",
+			"scope": "tracker-item-98nznynv41",
+			"limits": {
+				"readOnly": true
+			}
+		},
+		{
+			"action": "tracker:write",
+			"scope": "tracker-item-98nznynv41",
+			"limits": {
+				"maxPerRun": 2
+			}
+		},
+		{
+			"action": "git:read",
+			"scope": "repo",
+			"limits": {
+				"readOnly": true
+			}
+		},
+		{
+			"action": "git:commit",
+			"scope": "repo",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "git:push",
+			"scope": "origin",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "playwright:launch",
+			"scope": "local-browser",
+			"limits": {
+				"maxPerRun": 1
+			}
+		}
+	],
+	"parallelGroups": [
+		{
+			"id": "tablet-phone-artboards",
+			"fanOut": "static",
+			"concurrencyLimit": 2,
+			"joinStep": "run-self-check"
+		}
+	],
+	"steps": [
+		{
+			"id": "validate-request",
+			"summary": "Validate page name, canvas name, budget, and mock switch; refuse paid calls when `--mock` or `HARNESS_BUILD_MOCK=1` is active.",
+			"inputs": [
+				"page-name",
+				"canvas-name",
+				"budget-usd",
+				"mock"
+			],
+			"outputs": [
+				"validated-request"
+			],
+			"placement": "host:local",
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "check-existing-approved-design",
+			"summary": "Check for an existing approved design on tracker unless `--redraw`, `--feedback`, `--shell-only`, or tracker rework feedback is present; if approved, keep manifest/artboards and stop.",
+			"inputs": [
+				"validated-request",
+				"tracker-item"
+			],
+			"outputs": [
+				"existing-design-decision"
+			],
+			"after": [
+				"validate-request"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"tracker:read"
+			],
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "preflight-inventory-and-git",
+			"summary": "Preflight page inventory (duplicate/pairing name checks) and verify git publish readiness (`origin` remote and pushed `HEAD`) unless `--no-publish`.",
+			"inputs": [
+				"validated-request",
+				"existing-design-decision"
+			],
+			"outputs": [
+				"preflight-result"
+			],
+			"after": [
+				"check-existing-approved-design"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"git:read"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "resolve-feedback-and-load-assets",
+			"summary": "Resolve any pinned review rework feedback and previous commit from tracker, load brief/reference PNGs/shared shell/existing HTML, and launch one shared Playwright Chromium browser.",
+			"inputs": [
+				"preflight-result",
+				"tracker-item"
+			],
+			"outputs": [
+				"loaded-assets",
+				"review-feedback",
+				"previous-commit",
+				"shared-browser"
+			],
+			"after": [
+				"preflight-inventory-and-git"
+			],
+			"placement": "host:local",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": true,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"tracker:read",
+				"playwright:launch"
+			],
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "draw-desktop-artboard",
+			"summary": "Draw the desktop artboard first (up to 3 tries with validation feedback, 15m call timeout), or re-render shared shell only when `--shell-only` is set.",
+			"inputs": [
+				"loaded-assets",
+				"review-feedback",
+				"previous-commit",
+				"validated-request"
+			],
+			"outputs": [
+				"desktop-artboard",
+				"desktop-html"
+			],
+			"after": [
+				"resolve-feedback-and-load-assets"
+			],
+			"placement": "server",
+			"retries": {
+				"maxAttempts": 3
+			},
+			"mock": {
+				"mode": "fixture",
+				"refusePaidCalls": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "high",
+				"fallbackOrder": [
+					"muse-ember-1.1"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "high"
+					}
+				],
+				"promptFile": "prompts/draw-desktop-artboard.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.7,
+					"perMinuteUsd": 0.7
+				},
+				"timeoutMs": 900000,
+				"validationCheck": {
+					"name": "desktop-artboard-validation",
+					"mode": "code"
+				}
+			}
+		},
+		{
+			"id": "draw-tablet-artboard",
+			"summary": "Draw tablet artboard in parallel, inheriting desktop HTML, content, colour tokens, and shared shell (up to 3 tries each).",
+			"inputs": [
+				"desktop-artboard",
+				"desktop-html",
+				"loaded-assets"
+			],
+			"outputs": [
+				"tablet-artboard",
+				"tablet-html"
+			],
+			"after": [
+				"draw-desktop-artboard"
+			],
+			"parallelGroup": "tablet-phone-artboards",
+			"placement": "server",
+			"retries": {
+				"maxAttempts": 3
+			},
+			"mock": {
+				"mode": "fixture",
+				"refusePaidCalls": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "high",
+				"fallbackOrder": [
+					"muse-ember-1.1"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "high"
+					}
+				],
+				"promptFile": "prompts/draw-tablet-artboard.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.3,
+					"perMinuteUsd": 0.3
+				},
+				"timeoutMs": 900000,
+				"validationCheck": {
+					"name": "tablet-artboard-validation",
+					"mode": "code"
+				}
+			}
+		},
+		{
+			"id": "draw-phone-artboard",
+			"summary": "Draw phone artboard in parallel, inheriting desktop HTML, content, colour tokens, and shared shell (up to 3 tries each).",
+			"inputs": [
+				"desktop-artboard",
+				"desktop-html",
+				"loaded-assets"
+			],
+			"outputs": [
+				"phone-artboard",
+				"phone-html"
+			],
+			"after": [
+				"draw-desktop-artboard"
+			],
+			"parallelGroup": "tablet-phone-artboards",
+			"placement": "server",
+			"retries": {
+				"maxAttempts": 3
+			},
+			"mock": {
+				"mode": "fixture",
+				"refusePaidCalls": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "high",
+				"fallbackOrder": [
+					"muse-ember-1.1"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "high"
+					}
+				],
+				"promptFile": "prompts/draw-phone-artboard.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.3,
+					"perMinuteUsd": 0.3
+				},
+				"timeoutMs": 900000,
+				"validationCheck": {
+					"name": "phone-artboard-validation",
+					"mode": "code"
+				}
+			}
+		},
+		{
+			"id": "run-self-check",
+			"summary": "Run self-check: `design list` problems, light and dark Playwright renders, structural and shell-pixel/reference checks.",
+			"inputs": [
+				"desktop-artboard",
+				"tablet-artboard",
+				"phone-artboard",
+				"desktop-html",
+				"tablet-html",
+				"phone-html",
+				"shared-browser"
+			],
+			"outputs": [
+				"rendered-artboards",
+				"structural-problems"
+			],
+			"after": [
+				"draw-tablet-artboard",
+				"draw-phone-artboard"
+			],
+			"join": [
+				"draw-tablet-artboard",
+				"draw-phone-artboard"
+			],
+			"placement": "host:local",
+			"failurePolicy": "continue",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "ai-vision-review",
+			"summary": "AI vision review of all rendered artboard PNGs as part of self-check.",
+			"inputs": [
+				"rendered-artboards",
+				"structural-problems"
+			],
+			"outputs": [
+				"self-check-report"
+			],
+			"after": [
+				"run-self-check"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "fixture",
+				"refusePaidCalls": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"fallbackOrder": [
+					"muse-ember-1.1"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/ai-vision-review.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.2,
+					"perMinuteUsd": 0.2
+				},
+				"timeoutMs": 900000,
+				"validationCheck": {
+					"name": "vision-review-complete",
+					"mode": "shape"
+				}
+			}
+		},
+		{
+			"id": "redraw-problem-layouts",
+			"summary": "Redraw only layouts with self-check problems using the problem list and previous HTML, then re-run self-check until clean or cap/limit reached (bounded fix loop, max 2 rounds).",
+			"inputs": [
+				"self-check-report",
+				"rendered-artboards",
+				"desktop-html",
+				"tablet-html",
+				"phone-html"
+			],
+			"outputs": [
+				"revised-artboards",
+				"revised-html"
+			],
+			"after": [
+				"ai-vision-review"
+			],
+			"placement": "server",
+			"fixLoop": {
+				"maxRounds": 2,
+				"exitCheck": "self-check-clean"
+			},
+			"mock": {
+				"mode": "fixture",
+				"refusePaidCalls": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "high",
+				"fallbackOrder": [
+					"muse-ember-1.1"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "high"
+					}
+				],
+				"promptFile": "prompts/redraw-problem-layouts.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.5,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 900000,
+				"validationCheck": {
+					"name": "redraw-validation",
+					"mode": "code"
+				}
+			}
+		},
+		{
+			"id": "save-run-json",
+			"summary": "Save `run.json` locally before any tracker or git side effects so paid work is never lost.",
+			"inputs": [
+				"self-check-report",
+				"rendered-artboards",
+				"revised-artboards",
+				"revised-html"
+			],
+			"outputs": [
+				"run-json"
+			],
+			"after": [
+				"redraw-problem-layouts"
+			],
+			"placement": "host:local",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "publish-design",
+			"summary": "On pass, commit canvas and push `design/<canvas>-<commit>` to origin, attach design and flag human review on tracker; on budget cap hit, flag budget choices; on other failure, open one failure tracker item.",
+			"inputs": [
+				"run-json",
+				"revised-artboards",
+				"revised-html"
+			],
+			"outputs": [
+				"published-design",
+				"published-commit"
+			],
+			"after": [
+				"save-run-json"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"git:commit",
+				"git:push",
+				"tracker:write"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "poll-tracker-for-approval",
+			"summary": "Poll tracker every 2s for pinned Approve on that commit, then hand off to plan and build; otherwise stop in awaiting-review.",
+			"inputs": [
+				"published-commit",
+				"tracker-item",
+				"validated-request"
+			],
+			"outputs": [
+				"review-outcome"
+			],
+			"after": [
+				"publish-design"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"tracker:read"
+			],
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "page-name",
+				"type": "string",
+				"description": "Page name for `harness design page <name>`."
+			},
+			{
+				"name": "canvas-name",
+				"type": "string",
+				"description": "Canvas name for the design."
+			},
+			{
+				"name": "budget-usd",
+				"type": "number",
+				"description": "Run budget in USD; the default spend cap is $2.00."
+			},
+			{
+				"name": "mock",
+				"type": "boolean",
+				"description": "Full mock mode (`--mock` or `HARNESS_BUILD_MOCK=1`): 0 paid calls with fake model, tracker, and publisher."
+			},
+			{
+				"name": "redraw",
+				"type": "boolean",
+				"description": "Force a redraw despite an existing approved design (`--redraw`)."
+			},
+			{
+				"name": "feedback",
+				"type": "string",
+				"description": "Feedback forcing a redraw instead of keeping an approved design (`--feedback`)."
+			},
+			{
+				"name": "shell-only",
+				"type": "boolean",
+				"description": "Re-render the shared shell only (`--shell-only`)."
+			},
+			{
+				"name": "no-publish",
+				"type": "boolean",
+				"description": "Skip git publish readiness verification (`--no-publish`)."
+			},
+			{
+				"name": "follow",
+				"type": "boolean",
+				"description": "After publishing, poll tracker for pinned Approve and hand off to plan and build (`--follow`)."
+			},
+			{
+				"name": "tracker-item",
+				"type": "string",
+				"description": "Tracker item 98nznynv41 holding approved designs, pinned feedback, and review state."
+			}
+		],
+		"outputs": [
+			{
+				"name": "run-json",
+				"type": "string",
+				"description": "Local `run.json` saved before tracker or git side effects so paid work is never lost."
+			},
+			{
+				"name": "published-design",
+				"type": "string",
+				"description": "Canvas committed and pushed as `design/<canvas>-<commit>`, attached to tracker with human review flagged."
+			},
+			{
+				"name": "published-commit",
+				"type": "string",
+				"description": "Commit pushed to origin for the published design branch `design/<canvas>-<commit>`."
+			},
+			{
+				"name": "review-outcome",
+				"type": "string",
+				"description": "Pinned Approve handoff to plan and build, or awaiting-review when approval is not received."
+			}
+		],
+		"errors": [
+			{
+				"code": "INVALID_REQUEST",
+				"when": "Page name, canvas name, budget, or mock switch validation fails."
+			},
+			{
+				"code": "PAID_CALL_REFUSED_IN_MOCK",
+				"when": "`--mock` or `HARNESS_BUILD_MOCK=1` is active and a paid call would be made."
+			},
+			{
+				"code": "PREFLIGHT_FAILED",
+				"when": "Page inventory duplicate/pairing checks fail, or git publish readiness cannot be verified (`origin` remote missing or `HEAD` not pushed) without `--no-publish`."
+			},
+			{
+				"code": "BUDGET_CAP_HIT",
+				"when": "The $2.00 default spend cap is reached during drawing, vision review, or fix rounds."
+			},
+			{
+				"code": "SELF_CHECK_NOT_CLEAN",
+				"when": "Self-check problems remain when the bounded fix loop reaches max 2 rounds or the cap/limit."
+			},
+			{
+				"code": "PUBLISH_FAILED",
+				"when": "Committing the canvas or pushing `design/<canvas>-<commit>` to origin fails."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"awaiting-review",
+			"approved-handoff",
+			"existing-approved",
+			"budget-capped",
+			"failed"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Waiting for a page and canvas design request."
+			},
+			{
+				"id": "validating",
+				"description": "Validating page name, canvas name, budget, and mock switch."
+			},
+			{
+				"id": "checking-existing-design",
+				"description": "Checking tracker for an existing approved design."
+			},
+			{
+				"id": "existing-approved",
+				"description": "Existing approved design kept (manifest/artboards); run stopped."
+			},
+			{
+				"id": "preflight",
+				"description": "Preflighting page inventory and git publish readiness."
+			},
+			{
+				"id": "loading-assets",
+				"description": "Resolving pinned feedback and previous commit, loading assets, and launching one shared Playwright Chromium browser."
+			},
+			{
+				"id": "drawing",
+				"description": "Drawing desktop first, then tablet and phone artboards in parallel, or re-rendering shared shell only with `--shell-only`."
+			},
+			{
+				"id": "self-checking",
+				"description": "Running `design list`, light/dark renders, structural and shell-pixel/reference checks, and AI vision review."
+			},
+			{
+				"id": "fixing",
+				"description": "Redrawing only layouts with self-check problems for at most 2 rounds."
+			},
+			{
+				"id": "saving-run",
+				"description": "Saving `run.json` locally before tracker or git side effects."
+			},
+			{
+				"id": "publishing",
+				"description": "Committing and pushing the canvas, then attaching it and flagging human review on tracker."
+			},
+			{
+				"id": "polling-for-approval",
+				"description": "Polling tracker every 2s for pinned Approve on the published commit."
+			},
+			{
+				"id": "awaiting-review",
+				"description": "Published design is awaiting human review on tracker; run stops here without a pinned Approve."
+			},
+			{
+				"id": "approved-handoff",
+				"description": "Pinned Approve received; handed off to plan and build."
+			},
+			{
+				"id": "budget-capped",
+				"description": "Budget cap hit; budget choices flagged on tracker."
+			},
+			{
+				"id": "failed",
+				"description": "Run failed; one failure tracker item opened for non-budget failures."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "validating",
+				"on": "request-received"
+			},
+			{
+				"from": "validating",
+				"to": "checking-existing-design",
+				"on": "request-valid"
+			},
+			{
+				"from": "validating",
+				"to": "failed",
+				"on": "validation-failed-or-paid-call-refused-in-mock"
+			},
+			{
+				"from": "checking-existing-design",
+				"to": "existing-approved",
+				"on": "approved-design-present-without-redraw-feedback-shell-only-or-rework"
+			},
+			{
+				"from": "checking-existing-design",
+				"to": "preflight",
+				"on": "redraw-requested-or-no-approved-design"
+			},
+			{
+				"from": "preflight",
+				"to": "loading-assets",
+				"on": "preflight-passed"
+			},
+			{
+				"from": "preflight",
+				"to": "failed",
+				"on": "preflight-failed"
+			},
+			{
+				"from": "loading-assets",
+				"to": "drawing",
+				"on": "assets-loaded-and-shared-browser-launched"
+			},
+			{
+				"from": "drawing",
+				"to": "self-checking",
+				"on": "artboards-drawn"
+			},
+			{
+				"from": "drawing",
+				"to": "budget-capped",
+				"on": "budget-cap-hit"
+			},
+			{
+				"from": "drawing",
+				"to": "failed",
+				"on": "drawing-failed-after-3-tries"
+			},
+			{
+				"from": "self-checking",
+				"to": "saving-run",
+				"on": "self-check-clean"
+			},
+			{
+				"from": "self-checking",
+				"to": "fixing",
+				"on": "self-check-problems-found"
+			},
+			{
+				"from": "self-checking",
+				"to": "budget-capped",
+				"on": "budget-cap-hit"
+			},
+			{
+				"from": "fixing",
+				"to": "self-checking",
+				"on": "redraw-complete-re-run-self-check"
+			},
+			{
+				"from": "fixing",
+				"to": "budget-capped",
+				"on": "budget-cap-hit-or-limit-reached"
+			},
+			{
+				"from": "fixing",
+				"to": "failed",
+				"on": "fix-limit-reached-with-problems-remaining"
+			},
+			{
+				"from": "saving-run",
+				"to": "publishing",
+				"on": "run-json-saved"
+			},
+			{
+				"from": "publishing",
+				"to": "awaiting-review",
+				"on": "published-without-follow"
+			},
+			{
+				"from": "publishing",
+				"to": "polling-for-approval",
+				"on": "follow-set"
+			},
+			{
+				"from": "publishing",
+				"to": "budget-capped",
+				"on": "budget-cap-hit"
+			},
+			{
+				"from": "publishing",
+				"to": "failed",
+				"on": "publish-or-tracker-failure"
+			},
+			{
+				"from": "polling-for-approval",
+				"to": "approved-handoff",
+				"on": "pinned-approve-received"
+			},
+			{
+				"from": "polling-for-approval",
+				"to": "awaiting-review",
+				"on": "no-pinned-approve-received"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "existing-approved-keep",
+			"steps": [
+				"validate-request",
+				"check-existing-approved-design"
+			],
+			"description": "Unless `--redraw`, `--feedback`, `--shell-only`, or tracker rework feedback is present, an existing approved design is kept (manifest/artboards) and the run stops."
+		},
+		{
+			"name": "main-design-and-publish",
+			"steps": [
+				"validate-request",
+				"check-existing-approved-design",
+				"preflight-inventory-and-git",
+				"resolve-feedback-and-load-assets",
+				"draw-desktop-artboard",
+				"draw-tablet-artboard",
+				"draw-phone-artboard",
+				"run-self-check",
+				"ai-vision-review",
+				"redraw-problem-layouts",
+				"save-run-json",
+				"publish-design"
+			],
+			"description": "Validate, check tracker, preflight, load assets, draw desktop then tablet/phone in parallel, self-check and redraw problem layouts up to 2 rounds, save `run.json`, then commit/push and flag human review."
+		},
+		{
+			"name": "self-check-fix-loop",
+			"steps": [
+				"run-self-check",
+				"ai-vision-review",
+				"redraw-problem-layouts"
+			],
+			"description": "Run code and AI vision self-checks, redraw only problem layouts using the problem list and previous HTML, and re-run self-check until clean or cap/limit reached (max 2 rounds)."
+		},
+		{
+			"name": "follow-approval-handoff",
+			"steps": [
+				"validate-request",
+				"check-existing-approved-design",
+				"preflight-inventory-and-git",
+				"resolve-feedback-and-load-assets",
+				"draw-desktop-artboard",
+				"draw-tablet-artboard",
+				"draw-phone-artboard",
+				"run-self-check",
+				"ai-vision-review",
+				"redraw-problem-layouts",
+				"save-run-json",
+				"publish-design",
+				"poll-tracker-for-approval"
+			],
+			"description": "With `--follow`, poll tracker every 2s for pinned Approve on that commit, then hand off to plan and build; otherwise stop in awaiting-review."
+		}
+	],
+	"failures": [
+		{
+			"action": "validate-request",
+			"failure": "Invalid page name, canvas name, budget, or mock switch.",
+			"handling": "Stop before any drawing or paid call."
+		},
+		{
+			"action": "validate-request",
+			"failure": "A paid call is attempted while `--mock` or `HARNESS_BUILD_MOCK=1` is active.",
+			"handling": "Refuse the paid call and run with fake model, tracker, and publisher (0 paid calls)."
+		},
+		{
+			"action": "preflight-inventory-and-git",
+			"failure": "Duplicate/pairing page names, missing `origin` remote, or unpushed `HEAD`.",
+			"handling": "Stop at preflight unless `--no-publish` skips git publish readiness verification."
+		},
+		{
+			"action": "draw-desktop-artboard",
+			"failure": "Desktop artboard does not pass validation within 3 tries.",
+			"handling": "Use validation feedback for up to 3 tries with a 15m call timeout; do not treat the artboard as passing."
+		},
+		{
+			"action": "draw-tablet-artboard",
+			"failure": "Tablet artboard does not pass validation within 3 tries.",
+			"handling": "Retry up to 3 tries, inheriting desktop HTML, content, colour tokens, and shared shell."
+		},
+		{
+			"action": "draw-phone-artboard",
+			"failure": "Phone artboard does not pass validation within 3 tries.",
+			"handling": "Retry up to 3 tries, inheriting desktop HTML, content, colour tokens, and shared shell."
+		},
+		{
+			"action": "redraw-problem-layouts",
+			"failure": "Self-check problems remain after max 2 fix rounds or the cap/limit is reached.",
+			"handling": "Stop the redraw loop; only layouts with self-check problems were redrawn using the problem list and previous HTML."
+		},
+		{
+			"action": "publish-design",
+			"failure": "Budget cap hit ($2.00 default spend cap).",
+			"handling": "Flag budget choices on tracker instead of publishing a passing design."
+		},
+		{
+			"action": "publish-design",
+			"failure": "Commit, push to origin, or tracker publish fails for other reasons.",
+			"handling": "Open one failure tracker item."
+		},
+		{
+			"action": "tracker:read",
+			"failure": "Tracker item 98nznynv41, approved design, pinned feedback, or pinned Approve cannot be read.",
+			"handling": "Stop before relying on existing-design, feedback, or approval state; do not treat the design as approved or handed off."
+		},
+		{
+			"action": "git:read",
+			"failure": "Git repository state cannot be read, `origin` remote is missing, or `HEAD` is not pushed.",
+			"handling": "Stop at preflight unless `--no-publish` skips git publish readiness verification."
+		},
+		{
+			"action": "playwright:launch",
+			"failure": "Shared Playwright Chromium browser fails to launch locally.",
+			"handling": "Stop before drawing/self-check renders; do not proceed without the shared browser for light and dark renders."
+		},
+		{
+			"action": "git:commit",
+			"failure": "Committing the canvas for `design/<canvas>-<commit>` fails.",
+			"handling": "Do not publish; open one failure tracker item for non-budget publish failures."
+		},
+		{
+			"action": "git:push",
+			"failure": "Pushing `design/<canvas>-<commit>` to origin fails.",
+			"handling": "Do not attach as published; open one failure tracker item for non-budget publish failures."
+		},
+		{
+			"action": "tracker:write",
+			"failure": "Attaching the design, flagging human review, flagging budget choices, or opening a failure item on tracker fails.",
+			"handling": "Treat publishing as failed and stop; `run.json` saved locally preserves paid work."
+		}
+	],
+	"data": [
+		{
+			"name": "loaded-assets",
+			"owner": "harness",
+			"fields": [
+				"brief",
+				"reference-pngs",
+				"shared-shell",
+				"existing-html"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "tracker-item-98nznynv41",
+			"owner": "tracker",
+			"fields": [
+				"approved-design",
+				"manifest",
+				"artboards",
+				"pinned-review-feedback",
+				"previous-commit",
+				"pinned-approve"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "rendered-artboards",
+			"owner": "harness",
+			"fields": [
+				"desktop-light-png",
+				"desktop-dark-png",
+				"tablet-light-png",
+				"tablet-dark-png",
+				"phone-light-png",
+				"phone-dark-png"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "run-json",
+			"owner": "harness",
+			"fields": [
+				"page-name",
+				"canvas-name",
+				"desktop-artboard",
+				"tablet-artboard",
+				"phone-artboard",
+				"self-check-report",
+				"recorded-cost"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "published-design",
+			"owner": "harness",
+			"fields": [
+				"canvas",
+				"manifest",
+				"artboards",
+				"desktop-html",
+				"tablet-html",
+				"phone-html",
+				"branch",
+				"commit"
+			],
+			"persistence": "git"
+		}
+	]
+}

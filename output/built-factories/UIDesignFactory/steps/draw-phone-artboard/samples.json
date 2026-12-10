@@ -1,0 +1,220 @@
+{
+	"draw-phone-artboard:ai-success": {
+		"desktop-artboard": {
+			"artboardId": "desktop-home",
+			"name": "Desktop Home",
+			"width": 1440,
+			"height": 900,
+			"layout": "desktop",
+			"shell": "shared-shell",
+			"colourTokens": {
+				"primary": "#1d4ed8",
+				"accent": "#f59e0b",
+				"background": "#ffffff",
+				"surface": "#f8fafc",
+				"text": "#0f172a",
+				"textMuted": "#475569",
+				"border": "#e2e8f0"
+			},
+			"content": {
+				"heading": "Manage your projects in one place",
+				"body": "Plan, track and ship work with the whole team from a single shared view.",
+				"primaryAction": "Start free",
+				"secondaryAction": "Watch demo"
+			},
+			"regions": [
+				"header",
+				"hero",
+				"features",
+				"footer"
+			]
+		},
+		"desktop-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Desktop Home</title><style>:root{--primary:#1d4ed8;--accent:#f59e0b;--background:#ffffff;--text:#0f172a}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:var(--background)}header.shell{display:flex;justify-content:space-between;padding:20px 40px}.hero{padding:64px 40px;text-align:center}</style></head><body><header class='shell'><span>Taskflow</span><nav>Product Pricing Sign in</nav></header><main class='hero'><h1>Manage your projects in one place</h1><p>Plan, track and ship work with the whole team from a single shared view.</p><button>Start free</button><button>Watch demo</button></main><footer class='shell'>Copyright 2026 Taskflow</footer></body></html>",
+		"loaded-assets": [
+			{
+				"assetId": "logo-wordmark",
+				"type": "image",
+				"src": "/assets/logo-wordmark.svg",
+				"alt": "Taskflow logo"
+			},
+			{
+				"assetId": "hero-dashboard",
+				"type": "image",
+				"src": "/assets/hero-dashboard.png",
+				"alt": "Project dashboard preview"
+			},
+			{
+				"assetId": "icon-check",
+				"type": "icon",
+				"src": "/assets/icon-check.svg",
+				"alt": "Included feature"
+			},
+			{
+				"assetId": "font-inter",
+				"type": "font",
+				"src": "/assets/inter-var.woff2",
+				"alt": "Inter variable font"
+			}
+		],
+		"$model": {
+			"reply": {
+				"phone-artboard": {
+					"artboardId": "phone-home",
+					"name": "Phone Home",
+					"width": 390,
+					"height": 844,
+					"layout": "phone",
+					"inheritedFrom": "desktop-home",
+					"shell": "shared-shell",
+					"colourTokens": {
+						"primary": "#1d4ed8",
+						"accent": "#f59e0b",
+						"background": "#ffffff",
+						"surface": "#f8fafc",
+						"text": "#0f172a",
+						"textMuted": "#475569",
+						"border": "#e2e8f0"
+					},
+					"content": {
+						"heading": "Manage your projects in one place",
+						"body": "Plan, track and ship work with the whole team from a single shared view.",
+						"primaryAction": "Start free",
+						"secondaryAction": "Watch demo"
+					},
+					"regions": [
+						"header",
+						"hero",
+						"features",
+						"footer"
+					]
+				},
+				"phone-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Phone Home</title><style>:root{--primary:#1d4ed8;--accent:#f59e0b;--background:#ffffff;--text:#0f172a}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:var(--background)}header.shell{display:flex;justify-content:space-between;padding:16px}.hero{padding:32px 20px;text-align:center}</style></head><body><header class='shell'><span>Taskflow</span><nav>Sign in</nav></header><main class='hero'><h1>Manage your projects in one place</h1><p>Plan, track and ship work with the whole team from a single shared view.</p><button>Start free</button><button>Watch demo</button></main><footer class='shell'>Copyright 2026 Taskflow</footer></body></html>"
+			}
+		}
+	},
+	"draw-phone-artboard:ai-refused": {
+		"desktop-artboard": {
+			"artboardId": "desktop-home",
+			"name": "Desktop Home",
+			"width": 1440,
+			"height": 900,
+			"layout": "desktop",
+			"shell": "shared-shell",
+			"colourTokens": {
+				"primary": "#1d4ed8",
+				"accent": "#f59e0b",
+				"background": "#ffffff",
+				"surface": "#f8fafc",
+				"text": "#0f172a",
+				"textMuted": "#475569",
+				"border": "#e2e8f0"
+			},
+			"content": {
+				"heading": "Manage your projects in one place",
+				"body": "Plan, track and ship work with the whole team from a single shared view.",
+				"primaryAction": "Start free",
+				"secondaryAction": "Watch demo"
+			},
+			"regions": [
+				"header",
+				"hero",
+				"features",
+				"footer"
+			]
+		},
+		"desktop-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Desktop Home</title><style>:root{--primary:#1d4ed8;--accent:#f59e0b;--background:#ffffff;--text:#0f172a}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:var(--background)}header.shell{display:flex;justify-content:space-between;padding:20px 40px}.hero{padding:64px 40px;text-align:center}</style></head><body><header class='shell'><span>Taskflow</span><nav>Product Pricing Sign in</nav></header><main class='hero'><h1>Manage your projects in one place</h1><p>Plan, track and ship work with the whole team from a single shared view.</p><button>Start free</button><button>Watch demo</button></main><footer class='shell'>Copyright 2026 Taskflow</footer></body></html>",
+		"loaded-assets": [
+			{
+				"assetId": "logo-wordmark",
+				"type": "image",
+				"src": "/assets/logo-wordmark.svg",
+				"alt": "Taskflow logo"
+			},
+			{
+				"assetId": "hero-dashboard",
+				"type": "image",
+				"src": "/assets/hero-dashboard.png",
+				"alt": "Project dashboard preview"
+			},
+			{
+				"assetId": "icon-check",
+				"type": "icon",
+				"src": "/assets/icon-check.svg",
+				"alt": "Included feature"
+			},
+			{
+				"assetId": "font-inter",
+				"type": "font",
+				"src": "/assets/inter-var.woff2",
+				"alt": "Inter variable font"
+			}
+		],
+		"$model": {
+			"reply": {
+				"refused": true,
+				"error": "PAID_CALL_REFUSED_IN_MOCK"
+			}
+		}
+	},
+	"draw-phone-artboard:ai-failure": {
+		"desktop-artboard": {
+			"artboardId": "desktop-home",
+			"name": "Desktop Home",
+			"width": 1440,
+			"height": 900,
+			"layout": "desktop",
+			"shell": "shared-shell",
+			"colourTokens": {
+				"primary": "#1d4ed8",
+				"accent": "#f59e0b",
+				"background": "#ffffff",
+				"surface": "#f8fafc",
+				"text": "#0f172a",
+				"textMuted": "#475569",
+				"border": "#e2e8f0"
+			},
+			"content": {
+				"heading": "Manage your projects in one place",
+				"body": "Plan, track and ship work with the whole team from a single shared view.",
+				"primaryAction": "Start free",
+				"secondaryAction": "Watch demo"
+			},
+			"regions": [
+				"header",
+				"hero",
+				"features",
+				"footer"
+			]
+		},
+		"desktop-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Desktop Home</title><style>:root{--primary:#1d4ed8;--accent:#f59e0b;--background:#ffffff;--text:#0f172a}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:var(--background)}header.shell{display:flex;justify-content:space-between;padding:20px 40px}.hero{padding:64px 40px;text-align:center}</style></head><body><header class='shell'><span>Taskflow</span><nav>Product Pricing Sign in</nav></header><main class='hero'><h1>Manage your projects in one place</h1><p>Plan, track and ship work with the whole team from a single shared view.</p><button>Start free</button><button>Watch demo</button></main><footer class='shell'>Copyright 2026 Taskflow</footer></body></html>",
+		"loaded-assets": [
+			{
+				"assetId": "logo-wordmark",
+				"type": "image",
+				"src": "/assets/logo-wordmark.svg",
+				"alt": "Taskflow logo"
+			},
+			{
+				"assetId": "hero-dashboard",
+				"type": "image",
+				"src": "/assets/hero-dashboard.png",
+				"alt": "Project dashboard preview"
+			},
+			{
+				"assetId": "icon-check",
+				"type": "icon",
+				"src": "/assets/icon-check.svg",
+				"alt": "Included feature"
+			},
+			{
+				"assetId": "font-inter",
+				"type": "font",
+				"src": "/assets/inter-var.woff2",
+				"alt": "Inter variable font"
+			}
+		],
+		"$model": {
+			"error": "BUDGET_CAP_HIT"
+		}
+	}
+}

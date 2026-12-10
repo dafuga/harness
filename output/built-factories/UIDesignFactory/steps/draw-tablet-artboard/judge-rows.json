@@ -1,0 +1,50 @@
+[
+	{
+		"id": "draw-tablet-artboard:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for draw-tablet-artboard; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"desktop-artboard",
+			"desktop-html",
+			"loaded-assets"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"tablet-artboard",
+			"tablet-html"
+		]
+	},
+	{
+		"id": "draw-tablet-artboard:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for draw-tablet-artboard; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"desktop-artboard",
+			"desktop-html",
+			"loaded-assets"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"tablet-artboard",
+			"tablet-html"
+		]
+	},
+	{
+		"id": "draw-tablet-artboard:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for draw-tablet-artboard; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"desktop-artboard",
+			"desktop-html",
+			"loaded-assets"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	}
+]

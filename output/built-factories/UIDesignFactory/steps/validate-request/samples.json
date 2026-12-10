@@ -1,0 +1,33 @@
+{
+	"validate-request:call": {
+		"page-name": "HomePage",
+		"canvas-name": "MainCanvas",
+		"budget-usd": 25,
+		"mock": false
+	},
+	"validate-request:cli:mock": {
+		"page-name": "LandingPage",
+		"canvas-name": "HeroCanvas",
+		"budget-usd": 25,
+		"mock": true
+	},
+	"validate-request:failure:invalid-request": {
+		"page-name": "",
+		"canvas-name": "MainCanvas",
+		"budget-usd": 25,
+		"mock": false
+	},
+	"validate-request:failure:paid-call-refused-in-mock": {
+		"page-name": "HomePage",
+		"canvas-name": "MainCanvas",
+		"budget-usd": 25,
+		"mock": true,
+		"paid-call": true
+	},
+	"validate-request:failure:budget-cap-hit": {
+		"page-name": "HomePage",
+		"canvas-name": "MainCanvas",
+		"budget-usd": 250,
+		"mock": false
+	}
+}
