@@ -44,13 +44,17 @@ export async function verifyManualLaunchWithBlockedPane(hub: TrackerSlotFixture)
 }
 
 /** A one-slot hub with a scripted tmux server. Time and pane activity are explicit. */
-export function trackerSlotFixture(root: string, start: number): TrackerSlotFixture {
+export function trackerSlotFixture(
+	root: string,
+	start: number,
+	transcriptRoots?: string[]
+): TrackerSlotFixture {
 	const state = join(root, 'panes.json');
 	writeFileSync(state, protectedState(start));
 	const database = new DatabaseSync(':memory:');
 	let clock = start;
 	const runtime = new TrackerNativeRuntimeService(database, {
-		...trackerNodeRuntime(slotConfig(root)),
+		...trackerNodeRuntime(slotConfig(root, transcriptRoots)),
 		now: () => clock,
 		automaticEnabled: () => true
 	});
@@ -153,7 +157,7 @@ function queueSlotItem(runtime: TrackerNativeRuntimeService, itemId: string, mod
 	});
 }
 
-function slotConfig(root: string) {
+function slotConfig(root: string, transcriptRoots?: string[]) {
 	const executable = (name: string, source: string) => {
 		const path = join(root, name);
 		writeFileSync(path, `#!${process.execPath}\n${source}`, { mode: 0o700 });
@@ -176,10 +180,7 @@ function slotConfig(root: string) {
 			hostEffects: {
 				mode: 'active',
 				checkpoint: 'fixture',
-				watchdog: {
-					tmux: executable('tmux-fixture', tmuxProgram),
-					transcriptRoots: [join(root, 'transcripts')]
-				},
+				watchdog: { tmux: executable('tmux-fixture', tmuxProgram), transcriptRoots },
 				launch: {
 					driver: executable('driver', driverProgram),
 					maxConcurrent: 1,

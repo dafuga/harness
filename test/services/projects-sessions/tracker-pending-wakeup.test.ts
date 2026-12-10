@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
 import { lastWakeupAt } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerWakeupRecord';
 import { composer, trackerSlotFixture } from '../../support/trackerSlotFixture';
@@ -16,7 +17,9 @@ vi.setConfig({ testTimeout: 90_000 });
 const wakeupCase = (name: string, prove: (hub: TrackerSlotFixture) => Promise<void>) =>
 	measureWorkload('service.projects-sessions-tracker-native-runtime', name, () =>
 		withTempDir('hnt-wake-', async (root) => {
-			const hub = trackerSlotFixture(root, noon);
+			// Context sampling also reads the home folder's Gemini sessions.
+			vi.stubEnv('HOME', root);
+			const hub = trackerSlotFixture(root, noon, [join(root, 'transcripts')]);
 			try {
 				hub.queue(id);
 				await hub.advance(0);
@@ -25,6 +28,7 @@ const wakeupCase = (name: string, prove: (hub: TrackerSlotFixture) => Promise<vo
 				await prove(hub);
 			} finally {
 				hub.database.close();
+				vi.unstubAllEnvs();
 			}
 		})
 	);
