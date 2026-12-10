@@ -25,10 +25,6 @@ function verdict(row: FactoryJudgeRow, passed: boolean, reason: string): Factory
 	return { rowId: row.id, lane: row.lane, passed, reason };
 }
 
-function withSample(result: FactoryJudgeRowVerdict, sample: Record<string, unknown>) {
-	return { ...result, sample };
-}
-
 function shapeVerdict(part: FactoryPlannedPart, row: FactoryJudgeRow, value: unknown) {
 	if (!isRecord(value)) return verdict(row, false, 'Returned no output object.');
 	const expected = row.expectedOutputFields ?? part.contract.outputs;
@@ -43,10 +39,14 @@ function failureVerdict(part: FactoryPlannedPart, row: FactoryJudgeRow, outcome:
 	if (!outcome.error)
 		return verdict(row, false, 'Accepted the row inputs without a declared error.');
 	const declared = part.contract.errors;
-	const code = String(outcome.error.code);
-	if (declared.length > 0 && !declared.includes(code)) {
-		return verdict(row, false, `Undeclared error code: ${code}`);
+	const raw = outcome.error.code;
+	if (declared.length > 0 && (raw === undefined || raw === null || raw === '')) {
+		const msg = `Threw an error with no code: ${outcome.error.message}. Set error.code to one of ${declared.join(', ')}.`;
+		return verdict(row, false, msg);
 	}
+	const code = String(raw);
+	if (declared.length > 0 && !declared.includes(code))
+		return verdict(row, false, `Undeclared error code: ${code}`);
 	return verdict(row, true, `Refused the row inputs with ${code}.`);
 }
 
@@ -72,10 +72,10 @@ async function judgeCodeRow(
 			: undefined;
 	const outcome = await settle(() => fn(input, scripted?.deps));
 	const missing = scripted && unscriptedActionReason(scripted.record, actions);
-	const judged = withSample(
-		codeRowVerdict(part, row, outcome, { failure, missing }),
-		keptSample(input, script, actions)
-	);
+	const judged = {
+		...codeRowVerdict(part, row, outcome, { failure, missing }),
+		sample: keptSample(input, script, actions)
+	};
 	return { verdict: judged, output: passingOutput(judged.passed, failure, outcome.value) };
 }
 
@@ -124,7 +124,7 @@ async function judgeAiRow(
 		: replayed.verdict;
 	const output =
 		passedSuccess && !copied && isRecord(replayed.output) ? replayed.output : undefined;
-	return { verdict: withSample(judged, keptSample(input, kept, actions)), output };
+	return { verdict: { ...judged, sample: keptSample(input, kept, actions) }, output };
 }
 
 /** A model-failure row, or a row whose $model sample scripts the error the step stopped with. */
@@ -148,16 +148,21 @@ async function replayAiRow(
 	return { verdict: result, reply: record.modelReplies.at(-1), output: outcome.value };
 }
 
+type ReplayRun = {
+	scenario: ReturnType<typeof replayDeps>['scenario'];
+	record: FactoryScriptedDeps;
+	outcome: Outcome;
+};
+
 function replayErrorVerdict(
 	part: FactoryPlannedPart,
 	row: FactoryJudgeRow,
 	replay: FactoryReplayInput,
-	run: { scenario: ReturnType<typeof replayDeps>['scenario']; record: FactoryScriptedDeps; outcome: Outcome }
+	run: ReplayRun
 ) {
 	const code = run.outcome.error && (run.outcome.error.code ?? run.outcome.error.message);
-	if (stoppedOnModelFailure(run.scenario, code, replay.model?.error, run.record.toolsCalled)) {
+	if (stoppedOnModelFailure(run.scenario, code, replay.model?.error, run.record.toolsCalled))
 		return verdict(row, true, 'Model failure stopped the step.');
-	}
 	if (run.scenario === 'refused-action') return failureVerdict(part, row, run.outcome);
 	return verdict(row, false, `Threw: ${run.outcome.error?.message}`);
 }
@@ -166,11 +171,7 @@ function replayVerdict(
 	part: FactoryPlannedPart,
 	row: FactoryJudgeRow,
 	replay: FactoryReplayInput,
-	run: {
-		scenario: ReturnType<typeof replayDeps>['scenario'];
-		record: FactoryScriptedDeps;
-		outcome: Outcome;
-	}
+	run: ReplayRun
 ) {
 	if (run.record.modelCalls === 0)
 		return verdict(row, false, 'Never called deps.model (structuredDesignCall).');
@@ -212,9 +213,8 @@ async function evaluateRows(
 		const res = await judgeRow(part, row, fn, options);
 		verdicts.push(res.verdict);
 		sampleOutputs ??= res.output;
-		if (!firstSuccessSample && isPassingSuccessSample(row, res.verdict)) {
+		if (!firstSuccessSample && isPassingSuccessSample(row, res.verdict))
 			firstSuccessSample = res.verdict.sample;
-		}
 	}
 	return { verdicts, sampleOutputs, firstSuccessSample };
 }
