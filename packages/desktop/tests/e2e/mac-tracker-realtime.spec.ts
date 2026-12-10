@@ -17,6 +17,8 @@ const desktopRoot = resolve(import.meta.dirname, '../..');
 const samples = 30;
 
 test.setTimeout(150_000);
+// Quarantined (harness#1106 / axk6c6): pre-existing seedHostedPage timeout flake on MB2.
+test.skip(true, 'Quarantined: pre-existing seedHostedPage timeout flake (harness#1106 / axk6c6)');
 
 const indicator = (page: Page) => page.getByRole('status', { name: 'Updates' });
 

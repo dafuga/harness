@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -112,6 +112,15 @@ export function holdCheckWorker({ home }: Fixture): () => void {
 	return () => lock.close();
 }
 
+function browserSetupCommand(): string {
+	const needsDisplay = process.platform === 'linux' && existsSync('/usr/bin/xvfb-run');
+	return [
+		'test "${PLAYWRIGHT_BROWSERS_PATH##*/}" = playwright-browsers',
+		'test -f "$PLAYWRIGHT_BROWSERS_PATH/chromium"',
+		...(needsDisplay ? ['test -n "$DISPLAY"'] : [])
+	].join(' && ');
+}
+
 function writeFixtureRepo(
 	repo: string,
 	client: string,
@@ -124,15 +133,7 @@ function writeFixtureRepo(
 	git(repo, 'config', 'user.email', 'check-proof@example.invalid');
 	const config = {
 		schemaVersion: 1,
-		setup: browser
-			? [
-					{
-						fullOnly: true,
-						command:
-							'test "${PLAYWRIGHT_BROWSERS_PATH##*/}" = playwright-browsers && test -f "$PLAYWRIGHT_BROWSERS_PATH/chromium"'
-					}
-				]
-			: [],
+		setup: browser ? [{ fullOnly: true, command: browserSetupCommand() }] : [],
 		link: [],
 		runners: { vitest: 'bun {target}' },
 		timeouts: { test: 20_000 }
@@ -201,6 +202,7 @@ export function runCheckCommand(
 		env: {
 			...process.env,
 			GITHUB_ACTIONS: undefined,
+			DISPLAY: '',
 			HOME: fixture.folder,
 			PLAYWRIGHT_BROWSERS_PATH: join(fixture.folder, 'other-project-browser-cache'),
 			HARNESS_PROOF_CHECK_QUEUE: join(home, 'checks'),
