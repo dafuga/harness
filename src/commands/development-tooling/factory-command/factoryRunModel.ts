@@ -128,15 +128,25 @@ function stepModelTarget(step: FactoryRunStepSpec, rung?: FactoryAiLadderRung) {
 	return { model, effort, maxTries };
 }
 
+function shapeHint(shapeExample: unknown): string {
+	if (shapeExample === undefined) return '';
+	const json = JSON.stringify(shapeExample);
+	if (!json) return '';
+	const preview = json.length > 1500 ? `${json.slice(0, 1500)}...` : json;
+	return `\n\nExpected output JSON shape (preserve these exact field names and array/object types, populated with real values from Facts):\n${preview}`;
+}
+
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
 export function paidStepModel(
 	ctx: FactoryPaidModelContext,
 	step: FactoryRunStepSpec,
-	rung?: FactoryAiLadderRung
+	rung?: FactoryAiLadderRung,
+	shapeExample?: unknown
 ) {
 	const outputs = step.outputs ?? [];
 	const schema = z.object(Object.fromEntries(outputs.map((o) => [o, z.unknown()])));
 	const { model, effort, maxTries } = stepModelTarget(step, rung);
+	const hint = shapeHint(shapeExample);
 	return async (request: {
 		prompt: string;
 		systemPrompt?: string;
@@ -145,7 +155,7 @@ export function paidStepModel(
 		maxTokens?: number;
 		outputMode?: MuseOutputMode;
 	}) => {
-		const basePrompt = `${request.prompt}\n\nFacts:\n${JSON.stringify(request.facts, null, 2)}`;
+		const basePrompt = `${request.prompt}${hint}\n\nFacts:\n${JSON.stringify(request.facts, null, 2)}`;
 		let prompt = basePrompt;
 		for (let attempt = 1; attempt <= maxTries; attempt += 1) {
 			try {
