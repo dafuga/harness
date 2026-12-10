@@ -23,16 +23,26 @@ export function redirectTrackerRung(
 	options: TrackerModelSelectionOptions
 ): TrackerModelSelection | null {
 	if (hasExplicitModel(item)) return explicitRedirect(item, choice, options);
-	if (choice.cli !== 'codex') return null;
-	if (options.codexExhausted)
+	if (options.codexExhausted && choice.cli === 'codex')
 		return replaced(choice, pickTrackerModel({ ...item, model: undefined }, options));
-	const until =
-		activePreferenceEnd(options.claudePreferredUntil, options.now) ??
-		activePreferenceEnd(options.geminiPreferredUntil, options.now);
-	if (!until || trackerTaskType(item) === 'computer-use') return null;
+	return preferenceRedirect(item, choice, options);
+}
+
+function preferenceRedirect(
+	item: TrackerModelItem,
+	choice: TrackerEarlierChoice,
+	options: TrackerModelSelectionOptions
+) {
+	const claudeUntil = activePreferenceEnd(options.claudePreferredUntil, options.now);
+	const geminiUntil = activePreferenceEnd(options.geminiPreferredUntil, options.now);
+	if ((!claudeUntil && !geminiUntil) || trackerTaskType(item) === 'computer-use') return null;
+	if (claudeUntil ? choice.cli !== 'codex' : choice.cli === 'gemini') return null;
 	const named = { since: options.claudePreferredSince, ladder: ladderFrom(options.cfg) };
 	if (namedDuringPreference(item, choice.model, named)) return null;
-	return replaced(choice, pickTrackerModel({ ...item, model: undefined }, options));
+	const picked = pickTrackerModel({ ...item, model: undefined }, options);
+	return picked.rung.cli === choice.cli && picked.rung.model === choice.model
+		? null
+		: replaced(choice, picked);
 }
 
 function explicitRedirect(

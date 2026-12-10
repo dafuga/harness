@@ -10,6 +10,7 @@ import { trackerWatchdogSessionName } from '../WatchdogPaneService';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { isCodexRateLimitExhausted, watchCodexRateLimits } from './trackerCodexRateLimits';
+import { trackerClaudePause } from './trackerClaudePause';
 import {
 	antigravityClaudePool,
 	trackerAntigravityRemaining,
@@ -58,6 +59,13 @@ export function clearTrackerQuotaHold(store: TrackerPersistenceService, cli: str
 
 const codexPauseKey = 'tracker_codex_paused_until';
 
+export {
+	observeTrackerClaudePause,
+	readTrackerClaudePause,
+	trackerClaudePause,
+	writeTrackerClaudePause
+} from './trackerClaudePause';
+
 /** The launcher records its configured pause so every reader on this computer agrees. */
 export function configuredTrackerProviderHold(
 	store: TrackerPersistenceService,
@@ -89,6 +97,14 @@ export function trackerProviderHold(
 		return `claude quota exhausted on ${store.node}`;
 	if (cli === 'gemini' || cli === antigravityClaudePool)
 		return antigravityQuotaHold(store, cli, now);
+	return providerPauseHold(store, cli, now);
+}
+
+function providerPauseHold(store: TrackerPersistenceService, cli: string, now: number) {
+	if (cli === 'claude') {
+		const pause = trackerClaudePause(store, now);
+		return pause.claude_paused ? `Claude paused until ${pause.claude_paused_until}` : null;
+	}
 	const pause = trackerCodexPause(store, now);
 	return cli === 'codex' && pause.codex_paused
 		? `Codex paused until ${pause.codex_paused_until}`

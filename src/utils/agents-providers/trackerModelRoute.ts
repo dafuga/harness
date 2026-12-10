@@ -86,10 +86,10 @@ export function trackerModelRoute(
 ): ClaudeRoute {
 	const restricted = context.restrictions.length > 0;
 	const type = trackerTaskType(item);
-	const allowance = allowanceRoute(item, ladder, type, context.allowanceOrder);
-	if (allowance) return allowance;
 	const preferredRoute = preferredProviderRoute(item, ladder, restricted, context);
 	if (preferredRoute) return preferredRoute;
+	const allowance = allowanceRoute(item, ladder, type, context.allowanceOrder);
+	if (allowance) return allowance;
 	const chosen =
 		configuredTaskRoute(ladder, type, { cfg: context.cfg, claudeOnly: context.claude }) ??
 		fixedTaskRoute(item, ladder, type, context.table);

@@ -80,4 +80,35 @@ test('prefer gemini redirects earlier Codex picks and Codex pins to Neon medium 
 		model: 'gemini-4-neon',
 		effort: 'medium'
 	});
+
+	const claudeChoice = { cli: 'claude', model: 'claude-sonnet-5-5', effort: 'medium' };
+	const claudeToGemini = redirectTrackerRung(item, claudeChoice, {
+		now,
+		geminiPreferredUntil: until
+	});
+	expect(claudeToGemini?.rung).toMatchObject({
+		cli: 'gemini',
+		model: 'gemini-4-neon',
+		effort: 'medium'
+	});
+});
+
+test('prefer gemini wins over subscription allowance order for simple and default tasks', () => {
+	const allowanceOrder = { partner: true, codex: true, claude: true, gemini: true };
+	for (const item of [
+		{ title: 'Fix typo in README', project: 'harness', status: 'open', type: 'simple' as const },
+		{ title: 'Add pause claude switch', project: 'harness', status: 'open' }
+	]) {
+		const picked = pickTrackerModel(item, {
+			now,
+			geminiPreferredUntil: until,
+			allowanceOrder
+		});
+		expect(picked.rung).toMatchObject({
+			cli: 'gemini',
+			model: 'gemini-4-neon',
+			effort: 'medium'
+		});
+		expect(picked.reason).toContain('Gemini preferred until');
+	}
 });

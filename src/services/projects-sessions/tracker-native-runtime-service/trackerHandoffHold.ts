@@ -20,8 +20,6 @@ export function trackerHandoffHold(
 ): string | null {
 	const claudePreferredUntil = trackerClaudePreferredUntil(store, now);
 	const geminiPreferredUntil = trackerGeminiPreferredUntil(store, now);
-	const quotaFallback = allowanceHandoff(store, { item, run, now });
-	if (quotaFallback) return trackerProviderHold(store, quotaFallback, now);
 	const next = redirectTrackerRung(item, run, {
 		now,
 		claudePreferredUntil,
@@ -30,11 +28,10 @@ export function trackerHandoffHold(
 		codexExhausted: isCodexRateLimitExhausted(store, now),
 		claudePreferredSince: trackerClaudePreferredSince(store, now)
 	})?.rung;
-	return trackerProviderHold(
-		store,
-		trackerRunQuotaPool(next?.cli ?? run.cli, next?.model ?? run.model),
-		now
-	);
+	if (next) return trackerProviderHold(store, trackerRunQuotaPool(next.cli, next.model), now);
+	const quotaFallback = allowanceHandoff(store, { item, run, now });
+	if (quotaFallback) return trackerProviderHold(store, quotaFallback, now);
+	return trackerProviderHold(store, trackerRunQuotaPool(run.cli, run.model), now);
 }
 
 function allowanceHandoff(
