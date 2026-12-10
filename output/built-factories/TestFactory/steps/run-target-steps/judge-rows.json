@@ -1,0 +1,74 @@
+[
+	{
+		"id": "run-target-steps:call",
+		"lane": "call",
+		"description": "Verify run-target-steps executes the target factory flow step by step via factoryRunRunner and returns declared outputs [stepResults, targetOutputs] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"targetContract",
+			"sampleInput",
+			"environmentGuard"
+		],
+		"expectedOutputFields": [
+			"stepResults",
+			"targetOutputs"
+		]
+	},
+	{
+		"id": "run-target-steps:judge-rows",
+		"lane": "call",
+		"description": "Verify run-target-steps executes a single module's judge rows via factoryBuildRows and factoryBuildJudge without duplicating them and returns stepResults and targetOutputs for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"targetContract",
+			"sampleInput",
+			"environmentGuard"
+		],
+		"expectedOutputFields": [
+			"stepResults",
+			"targetOutputs"
+		]
+	},
+	{
+		"id": "run-target-steps:transition",
+		"lane": "transition",
+		"description": "Verify run-target-steps runs after prepare-env when environmentGuard is satisfied and returns stepResults and targetOutputs.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"targetContract",
+			"sampleInput",
+			"environmentGuard"
+		],
+		"expectedOutputFields": [
+			"stepResults",
+			"targetOutputs"
+		]
+	},
+	{
+		"id": "run-target-steps:failure",
+		"lane": "failure",
+		"description": "Verify run-target-steps honors failurePolicy (stop) and reports TARGET_LOAD_FAILED or CONTRACT_VALIDATION_FAILED when targetContract cannot be loaded or validated.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"targetContract",
+			"sampleInput",
+			"environmentGuard"
+		]
+	},
+	{
+		"id": "run-target-steps:mock-guard",
+		"lane": "failure",
+		"description": "Verify run-target-steps refuses paid or external calls under environmentGuard with local-fake and refusePaidCalls, reporting MOCK_GUARD_VIOLATION or BUDGET_CAP_EXCEEDED.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"targetContract",
+			"sampleInput",
+			"environmentGuard"
+		]
+	}
+]

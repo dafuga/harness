@@ -1,0 +1,70 @@
+[
+	{
+		"id": "gate-exit:call",
+		"lane": "call",
+		"description": "Verify gate-exit returns exitCode 0 and a passing gateResult only when all steps, seam checks, and baseline comparisons pass.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"stepResults",
+			"seamChecks",
+			"seamFailures",
+			"baselinePassed",
+			"stepSummary"
+		],
+		"expectedOutputFields": [
+			"exitCode",
+			"gateResult"
+		]
+	},
+	{
+		"id": "gate-exit:failure",
+		"lane": "failure",
+		"description": "Verify gate-exit returns a non-zero exitCode and a failed gateResult when any step result fails, a seam failure is present, or baselinePassed is false.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"stepResults",
+			"seamChecks",
+			"seamFailures",
+			"baselinePassed",
+			"stepSummary"
+		]
+	},
+	{
+		"id": "gate-exit:transition",
+		"lane": "transition",
+		"description": "Verify gate-exit transitions to passed with exitCode 0 only when all steps, seam checks, and baseline comparisons pass, and to failed with non-zero exitCode otherwise.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"stepResults",
+			"seamChecks",
+			"seamFailures",
+			"baselinePassed",
+			"stepSummary"
+		],
+		"expectedOutputFields": [
+			"exitCode",
+			"gateResult"
+		]
+	},
+	{
+		"id": "gate-exit:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay the TestFactory flow ending at gate-exit and verify exitCode and gateResult reflect the aggregated stepResults, seamChecks, seamFailures, baselinePassed, and stepSummary.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"stepResults",
+			"seamChecks",
+			"seamFailures",
+			"baselinePassed",
+			"stepSummary"
+		],
+		"expectedOutputFields": [
+			"exitCode",
+			"gateResult"
+		]
+	}
+]

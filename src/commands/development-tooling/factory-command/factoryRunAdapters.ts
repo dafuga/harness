@@ -104,7 +104,9 @@ function gitPushAction(root: string, request: Record<string, unknown>) {
 const FAMILY_ALIASES: Record<string, [string, string]> = {
 	'read-recorded-replies': ['fs', 'read'],
 	'read-design': ['fs', 'read'],
+	'read-target-files': ['fs', 'read'],
 	'write-plan-files': ['fs', 'write'],
+	'write-test-artifacts': ['fs', 'write'],
 	'git-commit-local': ['git', 'commit'],
 	'git-commit': ['git', 'commit'],
 	'registry-push': ['git', 'push'],
@@ -124,6 +126,12 @@ const EXTENDED_HANDLERS: Record<
 	'git-push-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
 	'registry-git-push': (root) => ({ ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) }),
 	'ssh-dcnuc3': () => ({ ok: true, stdout: '' }),
+	'run-baseline-command': (root, req) => {
+		const command = String(req.command ?? '').trim();
+		if (!command) throw coded('E_BAD_ACTION_REQUEST', 'run-baseline-command requires a command');
+		const cwd = req.cwd ? resolve(root, String(req.cwd)) : root;
+		return { ok: true, stdout: run('sh', ['-lc', command], cwd) };
+	},
 	'model-spend': (_root, req) => ({ ok: true, reservedUsd: Number(req.amountUsd ?? 0) })
 };
 

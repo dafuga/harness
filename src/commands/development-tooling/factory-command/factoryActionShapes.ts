@@ -19,7 +19,9 @@ const FIXED: Record<string, FactoryActionShape> = {
 const FAMILY_SHAPES: Record<string, FactoryActionShape> = {
 	'read-recorded-replies': FS_READ,
 	'read-design': FS_READ,
+	'read-target-files': FS_READ,
 	'write-plan-files': FS_WRITE,
+	'write-test-artifacts': FS_WRITE,
 	'playwright-capture': RENDER,
 	'git-commit-local': GIT_COMMIT,
 	'git-commit': GIT_COMMIT,
@@ -33,6 +35,7 @@ const FAMILY_SHAPES: Record<string, FactoryActionShape> = {
 	'git-push-build-branch': shape(['branch', 'remote?'], ['ok', 'branch']),
 	'registry-git-push': shape(['paths?', 'message?'], ['ok', 'commit']),
 	'ssh-dcnuc3': shape(['command', 'cwd?'], ['ok', 'stdout']),
+	'run-baseline-command': shape(['command', 'cwd?'], ['ok', 'stdout']),
 	'model-spend': shape(['amountUsd', 'stepId?'], ['ok', 'reservedUsd'])
 };
 

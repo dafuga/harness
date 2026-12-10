@@ -1,0 +1,37 @@
+[
+	{
+		"id": "render-result-sheet:call",
+		"lane": "call",
+		"description": "Verify render-result-sheet returns declared outputs [resultSheetPng, testReceiptJson, stepSummary, costUsd, paidCalls] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"stepResults",
+			"seamChecks",
+			"baselineDiff",
+			"diagnosis",
+			"budgetLedger"
+		],
+		"expectedOutputFields": [
+			"resultSheetPng",
+			"testReceiptJson",
+			"stepSummary",
+			"costUsd",
+			"paidCalls"
+		]
+	},
+	{
+		"id": "render-result-sheet:failure",
+		"lane": "failure",
+		"description": "Verify render-result-sheet fails on supplied inputs instead of returning resultSheetPng, testReceiptJson, stepSummary, costUsd, and paidCalls.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"stepResults",
+			"seamChecks",
+			"baselineDiff",
+			"diagnosis",
+			"budgetLedger"
+		]
+	}
+]
