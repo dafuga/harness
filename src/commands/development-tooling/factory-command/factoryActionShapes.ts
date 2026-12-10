@@ -5,11 +5,28 @@ import type { FactoryActionCall, FactoryActionShape } from './factoryActionShape
 const shape = (takes: string[], returns: string[]): FactoryActionShape => ({ takes, returns });
 const FS_READ = shape(['path'], ['content']);
 const FS_WRITE = shape(['path', 'content', 'encoding?'], ['ok', 'path']);
+const RENDER = shape(['html', 'width?'], ['png', 'format']);
+const GIT_COMMIT = shape(['paths', 'message?'], ['commit']);
+const GIT_PUSH = shape(['ref', 'remote?'], ['ok', 'ref']);
+const TRACKER_READ = shape(['item'], ['content']);
+const TRACKER_COMMENT = shape(['item', 'body'], ['ok', 'item']);
 const FIXED: Record<string, FactoryActionShape> = {
 	'git:read': shape([], ['staged']),
-	'git:commit': shape(['paths', 'message?'], ['commit']),
-	'tracker:read-item': shape(['item'], ['content']),
-	'tracker:comment': shape(['item', 'body'], ['ok', 'item'])
+	'git:commit': GIT_COMMIT,
+	'tracker:read-item': TRACKER_READ,
+	'tracker:comment': TRACKER_COMMENT
+};
+const FAMILY_SHAPES: Record<string, FactoryActionShape> = {
+	'read-recorded-replies': FS_READ,
+	'read-design': FS_READ,
+	'write-plan-files': FS_WRITE,
+	'playwright-capture': RENDER,
+	'git-commit-local': GIT_COMMIT,
+	'tracker-read': TRACKER_READ,
+	'tracker-follow': TRACKER_READ,
+	'tracker-flag': TRACKER_COMMENT,
+	'registry-push': GIT_PUSH,
+	'review-ref-push': GIT_PUSH
 };
 
 /**
@@ -20,8 +37,8 @@ const FIXED: Record<string, FactoryActionShape> = {
 export function liveActionShape(name: string): FactoryActionShape | undefined {
 	const [family, action = ''] = name.split(':');
 	if (family === 'fs') return action.startsWith('read') ? FS_READ : FS_WRITE;
-	if (family === 'render') return shape(['html', 'width?'], ['png', 'format']);
-	return FIXED[name];
+	if (family === 'render') return RENDER;
+	return FIXED[name] ?? FAMILY_SHAPES[family];
 }
 
 const braces = (fields: string[]) => (fields.length ? `{ ${fields.join(', ')} }` : '{}');

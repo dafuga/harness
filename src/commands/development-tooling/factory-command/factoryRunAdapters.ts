@@ -93,6 +93,27 @@ export const mockHostGuard: FactoryOutsideAdapter = async (family, action) => {
 	throw coded('E_HOST_CALL_IN_MOCK', `${family}:${action} tried to reach the host in MOCK`);
 };
 
+function gitPushAction(root: string, request: Record<string, unknown>) {
+	const ref = String(request.ref ?? '').trim();
+	if (!ref) throw coded('E_BAD_ACTION_REQUEST', 'git push requires a ref');
+	const remote = request.remote ? String(request.remote).trim() : '';
+	if (remote) run('git', ['push', remote, ref], root);
+	return { ok: true, ref };
+}
+
+const FAMILY_ALIASES: Record<string, [string, string]> = {
+	'read-recorded-replies': ['fs', 'read'],
+	'read-design': ['fs', 'read'],
+	'write-plan-files': ['fs', 'write'],
+	'git-commit-local': ['git', 'commit'],
+	'registry-push': ['git', 'push'],
+	'review-ref-push': ['git', 'push'],
+	'tracker-read': ['tracker', 'read-item'],
+	'tracker-follow': ['tracker', 'read-item'],
+	'tracker-flag': ['tracker', 'comment'],
+	'playwright-capture': ['render', 'capture']
+};
+
 /**
  * Host adapters for a live run: fs reads from the project and writes under `<out>/files`, git
  * reads the index and commits those files, tracker reads and notes the item, render shoots HTML.
@@ -100,10 +121,15 @@ export const mockHostGuard: FactoryOutsideAdapter = async (family, action) => {
 export function hostOutsideAdapter(root: string, outDir: string): FactoryOutsideAdapter {
 	const filesDir = join(outDir, 'files');
 	return async (family, action, request) => {
-		if (family === 'fs') return fsAction(root, filesDir, action, request);
-		if (family === 'git') return gitAction(root, filesDir, action, request);
-		if (family === 'tracker') return trackerAction(root, action, request);
-		if (family === 'render') return renderAction(root, request);
+		const [target, mappedAction] = FAMILY_ALIASES[family] ?? [family, action];
+		if (target === 'fs') return fsAction(root, filesDir, mappedAction, request);
+		if (target === 'git') {
+			return mappedAction === 'push'
+				? gitPushAction(root, request)
+				: gitAction(root, filesDir, mappedAction, request);
+		}
+		if (target === 'tracker') return trackerAction(root, mappedAction, request);
+		if (target === 'render') return renderAction(root, request);
 		throw coded('E_ACTION_NOT_WIRED', `${family}:${action} has no live adapter`);
 	};
 }
