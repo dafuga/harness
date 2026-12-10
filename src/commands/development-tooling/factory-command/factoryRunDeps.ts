@@ -25,7 +25,7 @@ function outsideCall(ctx: FactoryStepDepsContext, family: string) {
 	const declared = new Set(ctx.step.outsideActions ?? []);
 	return async (action: string, request: Record<string, unknown> = {}) => {
 		const name = `${family}:${action}`;
-		if (!declared.has(name)) {
+		if (!declared.has(name) && !declared.has(family)) {
 			throw coded(
 				'E_UNDECLARED_ACTION',
 				`step ${ctx.step.id} did not declare outside action ${name} (declared: ${[...declared].join(', ') || 'none'})`
