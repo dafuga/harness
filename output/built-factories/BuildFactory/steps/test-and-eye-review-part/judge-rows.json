@@ -2,51 +2,45 @@
 	{
 		"id": "test-and-eye-review-part:ai-success",
 		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for test-and-eye-review-part; verifies prepare-judge tool use, inputs, and part-test-result output shape.",
+		"description": "Scripted fake model replays success for test-and-eye-review-part; verifies tools, inputs, and output shape.",
 		"scenario": "success",
 		"checkMode": "tools-inputs-shape",
 		"inputs": [
 			"generated-part",
-			"judge-ready"
+			"module-unit-test-result",
+			"eye"
 		],
-		"expectedTools": [
-			"prepare-judge"
-		],
+		"expectedTools": [],
 		"expectedOutputFields": [
-			"part-test-result"
-		],
-		"fixture": "fixtures/build/part-test-result.json"
+			"part-review"
+		]
 	},
 	{
 		"id": "test-and-eye-review-part:ai-refused",
 		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for test-and-eye-review-part; verifies prepare-judge guard refusal, inputs, and output shape.",
+		"description": "Scripted fake model replays refused action for test-and-eye-review-part; verifies guard refusal and output shape.",
 		"scenario": "refused-action",
 		"checkMode": "tools-inputs-shape",
 		"inputs": [
 			"generated-part",
-			"judge-ready"
+			"module-unit-test-result",
+			"eye"
 		],
-		"expectedTools": [
-			"prepare-judge"
-		],
-		"expectedOutputFields": [
-			"part-test-result"
-		],
-		"fixture": "fixtures/build/part-test-result.json"
+		"expectedTools": [],
+		"expectedOutputFields": []
 	},
 	{
 		"id": "test-and-eye-review-part:ai-failure",
 		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for test-and-eye-review-part; verifies failure policy handling with no tool calls or output.",
+		"description": "Scripted fake model replays model failure for test-and-eye-review-part; verifies failure policy handling.",
 		"scenario": "model-failure",
 		"checkMode": "tools-inputs-shape",
 		"inputs": [
 			"generated-part",
-			"judge-ready"
+			"module-unit-test-result",
+			"eye"
 		],
 		"expectedTools": [],
-		"expectedOutputFields": [],
-		"fixture": "fixtures/build/part-test-result.json"
+		"expectedOutputFields": []
 	}
 ]

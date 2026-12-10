@@ -1,148 +1,67 @@
 {
 	"note-wave:call": {
-		"landed-parts": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"status": "landed",
-			"landed": true,
+		"landed-wave-parts": {
 			"ok": true,
-			"existing": true,
-			"registryStatus": "EXISTING",
-			"branch": "build/TRK-1042",
-			"buildBranch": "build/TRK-1042",
-			"pushed": true,
-			"commit": "a4b8c91e2d7f",
-			"registryCommit": "5e6f7a8b9c0d",
-			"paths": [
-				"INV-302"
-			],
-			"parts": [
-				"INV-302"
-			],
-			"partIds": [
-				"INV-302"
-			],
-			"landedParts": [
-				"INV-302"
-			],
-			"items": [
-				"INV-302"
-			],
-			"markedExisting": [
-				"INV-302"
-			],
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3"
-		},
-		"part-test-result": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"status": "passed",
+			"status": "landed",
 			"passed": true,
-			"ready": true,
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"checks": [
-				{
-					"name": "prepare-judge",
-					"passed": true,
-					"summary": "prepare-judge confirmed INV-302 is judge-ready on dcnuc3."
-				},
-				{
-					"name": "code-checks",
-					"passed": true,
-					"summary": "Part tester code checks passed on dcnuc3."
-				},
-				{
-					"name": "eye-review",
-					"passed": true,
-					"summary": "AI eye review found no tier-1 visual issues for INV-302 on dcnuc3."
-				}
-			]
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"branch": "build/part-registry-adapter",
+			"paths": [
+				"parts/part-registry-adapter.ts"
+			],
+			"path": "parts/part-registry-adapter.ts",
+			"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+			"message": "Land reviewed wave parts for wave-0:part-registry-adapter"
+		},
+		"build-receipt": {
+			"path": "build.json",
+			"project": "buildfactory",
+			"buildId": "build-001",
+			"status": "in-progress",
+			"currentWaveId": "wave-0",
+			"landedWaves": [],
+			"artifacts": []
 		},
 		"$actions": {
-			"tracker-claim-note:note": {
+			"fs:write-build-json": {
 				"reply": {
 					"ok": true,
-					"item": "PLAN-1042"
+					"path": "build.json"
 				}
 			}
 		}
 	},
 	"note-wave:failure": {
-		"landed-parts": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"status": "landed",
-			"landed": true,
+		"landed-wave-parts": {
 			"ok": true,
-			"existing": true,
-			"registryStatus": "EXISTING",
-			"branch": "build/TRK-1042",
-			"buildBranch": "build/TRK-1042",
-			"pushed": true,
-			"commit": "a4b8c91e2d7f",
-			"registryCommit": "5e6f7a8b9c0d",
+			"status": "landed",
+			"passed": true,
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"branch": "build/part-registry-adapter",
 			"paths": [
-				"INV-302"
+				"parts/part-registry-adapter.ts"
 			],
-			"parts": [
-				"INV-302"
-			],
-			"partIds": [
-				"INV-302"
-			],
-			"landedParts": [
-				"INV-302"
-			],
-			"items": [
-				"INV-302"
-			],
-			"markedExisting": [
-				"INV-302"
-			],
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3"
+			"path": "parts/part-registry-adapter.ts",
+			"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+			"message": "Land reviewed wave parts for wave-0:part-registry-adapter"
 		},
-		"part-test-result": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"status": "failed",
-			"passed": false,
-			"ready": false,
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"checks": [
-				{
-					"name": "prepare-judge",
-					"passed": true,
-					"summary": "prepare-judge confirmed INV-302 is judge-ready on dcnuc3."
-				},
-				{
-					"name": "code-checks",
-					"passed": true,
-					"summary": "Part tester code checks passed on dcnuc3."
-				},
-				{
-					"name": "eye-review",
-					"passed": false,
-					"summary": "AI eye review found a tier-1 visual issue for INV-302 on dcnuc3."
-				}
-			]
+		"build-receipt": {
+			"path": "build.json",
+			"project": "buildfactory",
+			"buildId": "build-001",
+			"status": "in-progress",
+			"currentWaveId": "wave-0",
+			"landedWaves": [],
+			"artifacts": []
+		},
+		"$actions": {
+			"fs:write-build-json": {
+				"error": "ITEM_NOT_FOUND"
+			}
 		}
 	}
 }

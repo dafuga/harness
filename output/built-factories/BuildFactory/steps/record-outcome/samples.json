@@ -1,515 +1,259 @@
 {
 	"record-outcome:call": {
-		"requeue-decision": {
+		"test-factory-result": {
 			"ok": true,
-			"action": "requeue-blamed-children",
-			"shouldRequeue": true,
-			"requeue": true,
-			"retryOnce": true,
-			"retry": true,
-			"reason": "requeue-blamed-children",
-			"pageTestFailed": false,
-			"blamedChildren": [
-				"INV-302"
+			"passed": true,
+			"target": "part-registry-adapter",
+			"modes": [
+				"unit"
 			],
-			"blamedParts": [
-				"INV-302"
-			],
-			"blamedPartIds": [
-				"INV-302"
-			],
-			"requeuedParts": [
-				"INV-302"
-			],
-			"requeueParts": [
-				"INV-302"
-			],
-			"childPartIds": [
-				"INV-302"
-			],
-			"children": [
-				"INV-302"
-			],
-			"partIds": [
-				"INV-302"
-			],
-			"parts": [
-				"INV-302"
-			],
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"branch": "build/TRK-1042",
-			"trackerItemId": "TRK-1042"
-		},
-		"landed-parts": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"status": "landed",
-			"landed": true,
-			"ok": true,
-			"existing": true,
-			"registryStatus": "EXISTING",
-			"branch": "build/TRK-1042",
-			"buildBranch": "build/TRK-1042",
-			"pushed": true,
-			"commit": "a4b8c91e2d7f",
-			"registryCommit": "5e6f7a8b9c0d",
-			"paths": [
-				"INV-302"
-			],
-			"parts": [
-				"INV-302"
-			],
-			"partIds": [
-				"INV-302"
-			],
-			"landedParts": [
-				"INV-302"
-			],
-			"items": [
-				"INV-302"
-			],
-			"markedExisting": [
-				"INV-302"
-			],
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"trackerItemId": "TRK-1042"
+			"budgetUsd": 10
 		},
 		"build-receipt": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"branch": "build/TRK-1042",
-			"item": "TRK-1042",
-			"file": "build.json",
-			"path": "build.json",
-			"paths": [
-				"INV-301",
-				"INV-302"
-			],
-			"claimedPaths": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "written",
+			"item": "part-registry-adapter",
+			"kind": "adapter",
+			"target": "part-registry-adapter",
 			"ok": true,
-			"pushed": true,
-			"trackerNoted": true
+			"passed": true,
+			"branch": "build/part-registry-adapter",
+			"files": [
+				"build/adapter/part-registry-adapter/build-outcome.json",
+				"build/adapter/part-registry-adapter/build-sheet.json",
+				"build/adapter/part-registry-adapter/build.json"
+			],
+			"budgetUsd": 10,
+			"spentUsd": 1.25
 		},
+		"item": {
+			"id": "part-registry-adapter",
+			"name": "part-registry-adapter"
+		},
+		"kind": "adapter",
 		"$actions": {
-			"git-push-build-branch:push": {
+			"fs:write-build-outcome": {
 				"reply": {
 					"ok": true,
-					"branch": "build/TRK-1042"
+					"path": "build/adapter/part-registry-adapter/build-outcome.json"
 				}
 			},
-			"tracker-claim-note:claim-note": {
+			"fs:write-build-sheet": {
 				"reply": {
 					"ok": true,
-					"item": "TRK-1042"
+					"path": "build/adapter/part-registry-adapter/build-sheet.json"
+				}
+			},
+			"fs:write-build-json": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build.json"
+				}
+			},
+			"git:push-build-branch": {
+				"reply": {
+					"ok": true,
+					"branch": "build/part-registry-adapter"
+				}
+			}
+		}
+	},
+	"record-outcome:cli": {
+		"test-factory-result": {
+			"ok": true,
+			"passed": true,
+			"target": "part-registry-adapter",
+			"modes": [
+				"unit"
+			],
+			"budgetUsd": 10
+		},
+		"build-receipt": {
+			"item": "part-registry-adapter",
+			"kind": "adapter",
+			"target": "part-registry-adapter",
+			"ok": true,
+			"passed": true,
+			"branch": "build/part-registry-adapter",
+			"files": [
+				"build/adapter/part-registry-adapter/build-outcome.json",
+				"build/adapter/part-registry-adapter/build-sheet.json",
+				"build/adapter/part-registry-adapter/build.json"
+			],
+			"budgetUsd": 10,
+			"spentUsd": 1.25
+		},
+		"item": {
+			"id": "part-registry-adapter",
+			"name": "part-registry-adapter"
+		},
+		"kind": "adapter",
+		"$actions": {
+			"fs:write-build-outcome": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build-outcome.json"
+				}
+			},
+			"fs:write-build-sheet": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build-sheet.json"
+				}
+			},
+			"fs:write-build-json": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build.json"
+				}
+			},
+			"git:push-build-branch": {
+				"reply": {
+					"ok": true,
+					"branch": "build/part-registry-adapter"
 				}
 			}
 		}
 	},
 	"record-outcome:failure": {
-		"requeue-decision": {
-			"ok": true,
-			"action": "requeue-blamed-children",
-			"shouldRequeue": true,
-			"requeue": true,
-			"retryOnce": true,
-			"retry": true,
-			"reason": "requeue-blamed-children",
-			"pageTestFailed": false,
-			"blamedChildren": [
-				"INV-302"
+		"test-factory-result": {
+			"ok": false,
+			"passed": false,
+			"target": "part-registry-adapter",
+			"modes": [
+				"unit"
 			],
-			"blamedParts": [
-				"INV-302"
-			],
-			"blamedPartIds": [
-				"INV-302"
-			],
-			"requeuedParts": [
-				"INV-302"
-			],
-			"requeueParts": [
-				"INV-302"
-			],
-			"childPartIds": [
-				"INV-302"
-			],
-			"children": [
-				"INV-302"
-			],
-			"partIds": [
-				"INV-302"
-			],
-			"parts": [
-				"INV-302"
-			],
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"branch": "build/TRK-1042",
-			"trackerItemId": "TRK-1042"
-		},
-		"landed-parts": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"status": "landed",
-			"landed": true,
-			"ok": true,
-			"existing": true,
-			"registryStatus": "EXISTING",
-			"branch": "build/TRK-1042",
-			"buildBranch": "build/TRK-1042",
-			"pushed": true,
-			"commit": "a4b8c91e2d7f",
-			"registryCommit": "5e6f7a8b9c0d",
-			"paths": [
-				"INV-302"
-			],
-			"parts": [
-				"INV-302"
-			],
-			"partIds": [
-				"INV-302"
-			],
-			"landedParts": [
-				"INV-302"
-			],
-			"items": [
-				"INV-302"
-			],
-			"markedExisting": [
-				"INV-302"
-			],
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"trackerItemId": "TRK-1042"
+			"budgetUsd": 10
 		},
 		"build-receipt": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"branch": "build/TRK-1042",
-			"item": "TRK-1042",
-			"file": "build.json",
-			"path": "build.json",
-			"paths": [
-				"INV-301",
-				"INV-302"
-			],
-			"claimedPaths": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "written",
+			"item": "part-registry-adapter",
+			"kind": "adapter",
+			"target": "part-registry-adapter",
 			"ok": true,
-			"pushed": true,
-			"trackerNoted": true
+			"passed": true,
+			"branch": "build/part-registry-adapter",
+			"files": [
+				"build/adapter/part-registry-adapter/build-outcome.json",
+				"build/adapter/part-registry-adapter/build-sheet.json",
+				"build/adapter/part-registry-adapter/build.json"
+			],
+			"budgetUsd": 10,
+			"spentUsd": 1.25
 		},
-		"$actions": {
-			"git-push-build-branch:push": {
-				"error": "PUSH_REJECTED"
-			}
-		}
+		"item": {
+			"id": "part-registry-adapter",
+			"name": "part-registry-adapter"
+		},
+		"kind": "adapter"
 	},
 	"record-outcome:transition": {
-		"requeue-decision": {
+		"test-factory-result": {
 			"ok": true,
-			"action": "requeue-blamed-children",
-			"shouldRequeue": true,
-			"requeue": true,
-			"retryOnce": true,
-			"retry": true,
-			"reason": "requeue-blamed-children",
-			"pageTestFailed": false,
-			"blamedChildren": [
-				"INV-302"
+			"passed": true,
+			"target": "part-registry-adapter",
+			"modes": [
+				"unit"
 			],
-			"blamedParts": [
-				"INV-302"
-			],
-			"blamedPartIds": [
-				"INV-302"
-			],
-			"requeuedParts": [
-				"INV-302"
-			],
-			"requeueParts": [
-				"INV-302"
-			],
-			"childPartIds": [
-				"INV-302"
-			],
-			"children": [
-				"INV-302"
-			],
-			"partIds": [
-				"INV-302"
-			],
-			"parts": [
-				"INV-302"
-			],
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"branch": "build/TRK-1042",
-			"trackerItemId": "TRK-1042"
-		},
-		"landed-parts": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"status": "landed",
-			"landed": true,
-			"ok": true,
-			"existing": true,
-			"registryStatus": "EXISTING",
-			"branch": "build/TRK-1042",
-			"buildBranch": "build/TRK-1042",
-			"pushed": true,
-			"commit": "a4b8c91e2d7f",
-			"registryCommit": "5e6f7a8b9c0d",
-			"paths": [
-				"INV-302"
-			],
-			"parts": [
-				"INV-302"
-			],
-			"partIds": [
-				"INV-302"
-			],
-			"landedParts": [
-				"INV-302"
-			],
-			"items": [
-				"INV-302"
-			],
-			"markedExisting": [
-				"INV-302"
-			],
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"trackerItemId": "TRK-1042"
+			"budgetUsd": 10
 		},
 		"build-receipt": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"branch": "build/TRK-1042",
-			"item": "TRK-1042",
-			"file": "build.json",
-			"path": "build.json",
-			"paths": [
-				"INV-301",
-				"INV-302"
-			],
-			"claimedPaths": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "written",
+			"item": "part-registry-adapter",
+			"kind": "adapter",
+			"target": "part-registry-adapter",
 			"ok": true,
-			"pushed": true,
-			"trackerNoted": true
+			"passed": true,
+			"branch": "build/part-registry-adapter",
+			"files": [
+				"build/adapter/part-registry-adapter/build-outcome.json",
+				"build/adapter/part-registry-adapter/build-sheet.json",
+				"build/adapter/part-registry-adapter/build.json"
+			],
+			"budgetUsd": 10,
+			"spentUsd": 1.25
 		},
+		"item": {
+			"id": "part-registry-adapter",
+			"name": "part-registry-adapter"
+		},
+		"kind": "adapter",
 		"$actions": {
-			"git-push-build-branch:push": {
+			"fs:write-build-outcome": {
 				"reply": {
 					"ok": true,
-					"branch": "build/TRK-1042"
+					"path": "build/adapter/part-registry-adapter/build-outcome.json"
 				}
 			},
-			"tracker-claim-note:claim-note": {
+			"fs:write-build-sheet": {
 				"reply": {
 					"ok": true,
-					"item": "TRK-1042"
+					"path": "build/adapter/part-registry-adapter/build-sheet.json"
+				}
+			},
+			"fs:write-build-json": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build.json"
+				}
+			},
+			"git:push-build-branch": {
+				"reply": {
+					"ok": true,
+					"branch": "build/part-registry-adapter"
 				}
 			}
 		}
 	},
 	"record-outcome:flow-replay": {
-		"requeue-decision": {
+		"test-factory-result": {
 			"ok": true,
-			"action": "requeue-blamed-children",
-			"shouldRequeue": true,
-			"requeue": true,
-			"retryOnce": true,
-			"retry": true,
-			"reason": "requeue-blamed-children",
-			"pageTestFailed": false,
-			"blamedChildren": [
-				"INV-302"
+			"passed": true,
+			"target": "part-registry-adapter",
+			"modes": [
+				"unit"
 			],
-			"blamedParts": [
-				"INV-302"
-			],
-			"blamedPartIds": [
-				"INV-302"
-			],
-			"requeuedParts": [
-				"INV-302"
-			],
-			"requeueParts": [
-				"INV-302"
-			],
-			"childPartIds": [
-				"INV-302"
-			],
-			"children": [
-				"INV-302"
-			],
-			"partIds": [
-				"INV-302"
-			],
-			"parts": [
-				"INV-302"
-			],
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"branch": "build/TRK-1042",
-			"trackerItemId": "TRK-1042"
-		},
-		"landed-parts": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"status": "landed",
-			"landed": true,
-			"ok": true,
-			"existing": true,
-			"registryStatus": "EXISTING",
-			"branch": "build/TRK-1042",
-			"buildBranch": "build/TRK-1042",
-			"pushed": true,
-			"commit": "a4b8c91e2d7f",
-			"registryCommit": "5e6f7a8b9c0d",
-			"paths": [
-				"INV-302"
-			],
-			"parts": [
-				"INV-302"
-			],
-			"partIds": [
-				"INV-302"
-			],
-			"landedParts": [
-				"INV-302"
-			],
-			"items": [
-				"INV-302"
-			],
-			"markedExisting": [
-				"INV-302"
-			],
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"trackerItemId": "TRK-1042"
+			"budgetUsd": 10
 		},
 		"build-receipt": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"branch": "build/TRK-1042",
-			"item": "TRK-1042",
-			"file": "build.json",
-			"path": "build.json",
-			"paths": [
-				"INV-301",
-				"INV-302"
-			],
-			"claimedPaths": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "written",
+			"item": "part-registry-adapter",
+			"kind": "adapter",
+			"target": "part-registry-adapter",
 			"ok": true,
-			"pushed": true,
-			"trackerNoted": true
+			"passed": true,
+			"branch": "build/part-registry-adapter",
+			"files": [
+				"build/adapter/part-registry-adapter/build-outcome.json",
+				"build/adapter/part-registry-adapter/build-sheet.json",
+				"build/adapter/part-registry-adapter/build.json"
+			],
+			"budgetUsd": 10,
+			"spentUsd": 1.25
 		},
+		"item": {
+			"id": "part-registry-adapter",
+			"name": "part-registry-adapter"
+		},
+		"kind": "adapter",
 		"$actions": {
-			"git-push-build-branch:push": {
+			"fs:write-build-outcome": {
 				"reply": {
 					"ok": true,
-					"branch": "build/TRK-1042"
+					"path": "build/adapter/part-registry-adapter/build-outcome.json"
 				}
 			},
-			"tracker-claim-note:claim-note": {
+			"fs:write-build-sheet": {
 				"reply": {
 					"ok": true,
-					"item": "TRK-1042"
+					"path": "build/adapter/part-registry-adapter/build-sheet.json"
+				}
+			},
+			"fs:write-build-json": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build.json"
+				}
+			},
+			"git:push-build-branch": {
+				"reply": {
+					"ok": true,
+					"branch": "build/part-registry-adapter"
 				}
 			}
 		}

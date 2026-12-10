@@ -2,14 +2,34 @@
 	{
 		"id": "settle-registry-parts:call",
 		"lane": "call",
-		"description": "Verify settle-registry-parts returns declared outputs [settled-parts] for valid inputs.",
+		"description": "Verify settle-registry-parts returns settled-parts for valid build-receipt, resolved-plan, and parts inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"task-build",
 			"build-receipt",
-			"component-registry",
-			"published-plan"
+			"resolved-plan",
+			"parts"
+		],
+		"expectedTools": [
+			"registry:settle-parts"
+		],
+		"expectedOutputFields": [
+			"settled-parts"
+		]
+	},
+	{
+		"id": "settle-registry-parts:tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify settle-registry-parts calls registry:settle-parts with build-receipt, resolved-plan, and parts inputs in the expected shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"build-receipt",
+			"resolved-plan",
+			"parts"
+		],
+		"expectedTools": [
+			"registry:settle-parts"
 		],
 		"expectedOutputFields": [
 			"settled-parts"
@@ -18,14 +38,13 @@
 	{
 		"id": "settle-registry-parts:failure",
 		"lane": "failure",
-		"description": "Verify settle-registry-parts honors failurePolicy (stop) on error.",
+		"description": "Verify settle-registry-parts fails without settled-parts when registry:settle-parts cannot settle the supplied build-receipt, resolved-plan, and parts.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
-			"task-build",
 			"build-receipt",
-			"component-registry",
-			"published-plan"
+			"resolved-plan",
+			"parts"
 		]
 	}
 ]

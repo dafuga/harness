@@ -7,50 +7,25 @@
 		"checkMode": "contract",
 		"inputs": [
 			"task-build",
-			"tracker-build-item"
+			"item",
+			"kind",
+			"environment"
 		],
 		"expectedOutputFields": [
 			"build-receipt"
-		]
-	},
-	{
-		"id": "write-receipt:tools-inputs-shape",
-		"lane": "call",
-		"description": "Verify write-receipt invokes git-push-build-branch and tracker-claim-note with task-build and tracker-build-item to push build.json to build/<item> and claim paths.",
-		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [
-			"task-build",
-			"tracker-build-item"
-		],
-		"expectedTools": [
-			"git-push-build-branch",
-			"tracker-claim-note"
-		],
-		"expectedOutputFields": [
-			"build-receipt"
-		]
-	},
-	{
-		"id": "write-receipt:refused",
-		"lane": "failure",
-		"description": "Verify write-receipt refuses on PLAN_NOT_APPROVED or RECEIPT_EXISTS and does not emit build-receipt.",
-		"scenario": "refused-action",
-		"checkMode": "contract",
-		"inputs": [
-			"task-build",
-			"tracker-build-item"
 		]
 	},
 	{
 		"id": "write-receipt:failure",
 		"lane": "failure",
-		"description": "Verify write-receipt honors failurePolicy (stop) on PUSH_REJECTED or HOST_UNAVAILABLE and does not emit build-receipt.",
+		"description": "Verify write-receipt fails with a declared error on invalid inputs.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
 			"task-build",
-			"tracker-build-item"
+			"item",
+			"kind",
+			"environment"
 		]
 	}
 ]
