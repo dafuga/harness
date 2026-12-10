@@ -1,1 +1,60 @@
-export async function executeDrawTabletArtboard(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> { const isObj = (v: unknown): boolean => typeof v === 'object' && v !== null && !Array.isArray(v); const fail = (code: string, msg: string): never => { const e = new Error(code + ': ' + msg) as Error & { code: string }; e.code = code; throw e; }; if (!isObj(input)) fail('INVALID_REQUEST', 'input must be an object'); const desktopArtboard = input['desktop-artboard']; const desktopHtml = input['desktop-html']; const loadedAssets = input['loaded-assets']; if (!isObj(desktopArtboard)) fail('INVALID_REQUEST', 'desktop-artboard must be an object'); if (typeof desktopHtml !== 'string' || desktopHtml.trim() === '') fail('INVALID_REQUEST', 'desktop-html must be a non-empty string'); if (loadedAssets === undefined || loadedAssets === null) fail('INVALID_REQUEST', 'loaded-assets is required'); const prompt = 'Draw the tablet artboard inheriting desktop HTML, content, colour tokens and shared shell from the desktop artboard. Adapt layout to tablet width 834, keep header and footer shell, use loaded assets, and return tablet-artboard and tablet-html.'; const reply = await deps.model({ prompt: prompt, facts: { 'desktop-artboard': desktopArtboard, 'desktop-html': desktopHtml, 'loaded-assets': loadedAssets } }); if (!isObj(reply)) fail('SELF_CHECK_NOT_CLEAN', 'model reply must be an object'); const tabletArtboard = reply['tablet-artboard']; const tabletHtml = reply['tablet-html']; if (!isObj(tabletArtboard) || Object.keys(tabletArtboard as Record<string, unknown>).length === 0) fail('SELF_CHECK_NOT_CLEAN', 'tablet-artboard must be a non-empty object'); if (typeof tabletHtml !== 'string' || tabletHtml.trim() === '') fail('SELF_CHECK_NOT_CLEAN', 'tablet-html must be a non-empty string'); return { 'tablet-artboard': tabletArtboard, 'tablet-html': tabletHtml }; }
+export async function executeDrawTabletArtboard(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
+  function fail(code: string, message: string): never {
+    const err = new Error(code + ': ' + message) as Error & { code: string };
+    err.code = code;
+    throw err;
+  }
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    fail('INVALID_REQUEST', 'input must be an object');
+  }
+  const desktopArtboard = input['desktop-artboard'];
+  const desktopHtml = input['desktop-html'];
+  const loadedAssets = input['loaded-assets'];
+  if (typeof desktopArtboard !== 'string' || desktopArtboard.trim().length === 0) {
+    fail('INVALID_REQUEST', 'desktop-artboard must be a non-empty string');
+  }
+  if (typeof desktopHtml !== 'string' || desktopHtml.trim().length === 0) {
+    fail('INVALID_REQUEST', 'desktop-html must be a non-empty string');
+  }
+  if (!loadedAssets || typeof loadedAssets !== 'object' || Array.isArray(loadedAssets)) {
+    fail('INVALID_REQUEST', 'loaded-assets must be an object');
+  }
+  const assetsObj = loadedAssets as Record<string, unknown>;
+  if (Object.keys(assetsObj).length === 0) {
+    fail('INVALID_REQUEST', 'loaded-assets must not be empty');
+  }
+  if (!deps || typeof deps !== 'object' || typeof deps.model !== 'function') {
+    fail('INVALID_REQUEST', 'deps.model must be a function');
+  }
+  const prompt = 'Draw tablet artboard in parallel inheriting desktop HTML content colour tokens and shared shell. Adapt desktop artboard 1440x900 to tablet canvas 768x1024 keeping header nav with CTA hero section and pricing cards. Use a 2-column pricing grid for tablet stacking hero content and preserving shared shell structure. Return tablet-artboard describing tablet layout and tablet-html with complete tablet HTML inheriting desktop content and tokens.';
+  const facts: Record<string, unknown> = {
+    'desktop-artboard': desktopArtboard,
+    'desktop-html': desktopHtml,
+    'loaded-assets': loadedAssets
+  };
+  let reply: Record<string, unknown>;
+  try {
+    reply = await deps.model({ prompt: prompt, facts: facts });
+  } catch (e) {
+    throw e;
+  }
+  if (!reply || typeof reply !== 'object' || Array.isArray(reply)) {
+    fail('SELF_CHECK_NOT_CLEAN', 'model reply must be an object');
+  }
+  const replyObj = reply as Record<string, unknown>;
+  if (replyObj['refused'] === true || replyObj['error'] !== undefined || replyObj['status'] === 'refused') {
+    fail('SELF_CHECK_NOT_CLEAN', 'model reply indicates refusal');
+  }
+  const tabletArtboard = replyObj['tablet-artboard'];
+  const tabletHtml = replyObj['tablet-html'];
+  if (typeof tabletArtboard !== 'string' || tabletArtboard.trim().length === 0) {
+    fail('SELF_CHECK_NOT_CLEAN', 'tablet-artboard must be a non-empty string in model reply');
+  }
+  if (typeof tabletHtml !== 'string' || tabletHtml.trim().length === 0) {
+    fail('SELF_CHECK_NOT_CLEAN', 'tablet-html must be a non-empty string in model reply');
+  }
+  return {
+    'tablet-artboard': tabletArtboard,
+    'tablet-html': tabletHtml
+  };
+}

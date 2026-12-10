@@ -1,36 +1,41 @@
 {
 	"resolve-feedback-and-load-assets:call": {
 		"preflight-result": {
-			"status": "ok",
-			"brief": {
-				"path": "brief/settings-dashboard.md",
-				"content": "# Settings dashboard brief\nBuild a responsive settings dashboard with a sidebar, account form, billing section, and danger zone."
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"inventory-checked": true,
+			"duplicate-check": "passed",
+			"pairing-check": "passed",
+			"checked-count": 1,
+			"inventory-count": 1,
+			"budget-usd": 10,
+			"mock": false,
+			"no-publish": false,
+			"publish-ready": true,
+			"git": {
+				"publish-skipped": false,
+				"publish-ready": true,
+				"origin-ready": true,
+				"head-pushed": true,
+				"staged": [],
+				"staged-count": 0,
+				"remote": "origin"
 			},
-			"referencePngs": [
-				"references/settings-desktop.png",
-				"references/settings-mobile.png"
-			],
-			"sharedShell": "<!doctype html><html><head><meta charset='utf-8'><title>UI Design Factory</title></head><body><main id='app'></main></body></html>",
-			"existingHtml": "<!doctype html><html><head><meta charset='utf-8'><title>Settings</title></head><body><main id='app'><h1>Settings</h1><form><label>Email<input value='user@example.com'></label><button>Save</button></form></main></body></html>",
-			"width": 1280,
-			"budget": {
-				"spent": 4,
-				"cap": 100
-			}
+			"existing-decision": "keep-existing",
+			"keep-existing": true,
+			"preflight-passed": true
 		},
-		"tracker-item": {
-			"id": "UIDF-142",
-			"title": "Settings dashboard rework"
-		},
+		"tracker-item": "landing-page-desktop-home",
 		"$actions": {
 			"tracker:read": {
 				"reply": {
-					"content": "# UIDF-142 Settings dashboard\nPinned review feedback: Sidebar overlaps the account form below 900px; add spacing and stack the danger zone actions.\nPrevious commit: 3f2a9c1e7b4d"
+					"content": "# landing-page-desktop-home\nBrief: briefs/landing-page.md\nReference PNG: references/landing-page-desktop-home.png\nShared shell: shared/shell.html\nExisting HTML: pages/landing-page.html\n\nPinned review rework feedback:\n- Header nav overlaps hero on desktop-home canvas; increase top padding and fix CTA contrast.\n- Align pricing cards in a 3-column grid.\n\nPrevious commit: 3f2a9c1e7b4a5d6e8f9012345678abcdef012345"
 				}
 			},
 			"playwright:launch": {
 				"reply": {
-					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
 					"format": "png"
 				}
 			}
@@ -38,35 +43,41 @@
 	},
 	"resolve-feedback-and-load-assets:tools": {
 		"preflight-result": {
-			"status": "ok",
-			"brief": {
-				"path": "brief/pricing-page.md",
-				"content": "# Pricing page brief\nDesign pricing tiers with a monthly and annual toggle, a highlighted popular plan, and an FAQ section."
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"inventory-checked": true,
+			"duplicate-check": "passed",
+			"pairing-check": "passed",
+			"checked-count": 1,
+			"inventory-count": 1,
+			"budget-usd": 10,
+			"mock": false,
+			"no-publish": false,
+			"publish-ready": true,
+			"git": {
+				"publish-skipped": false,
+				"publish-ready": true,
+				"origin-ready": true,
+				"head-pushed": true,
+				"staged": [],
+				"staged-count": 0,
+				"remote": "origin"
 			},
-			"referencePngs": [
-				"references/pricing-desktop.png"
-			],
-			"sharedShell": "<!doctype html><html><head><meta charset='utf-8'><title>Shared shell</title></head><body><div id='root'></div></body></html>",
-			"existingHtml": "<!doctype html><html><head><meta charset='utf-8'><title>Pricing</title></head><body><div id='root'><h1>Pricing</h1><p>Starter</p></div></body></html>",
-			"width": 1440,
-			"budget": {
-				"spent": 7,
-				"cap": 100
-			}
+			"existing-decision": "keep-existing",
+			"keep-existing": true,
+			"preflight-passed": true
 		},
-		"tracker-item": {
-			"id": "UIDF-207",
-			"title": "Pricing page contrast fix"
-		},
+		"tracker-item": "landing-page-desktop-home",
 		"$actions": {
 			"tracker:read": {
 				"reply": {
-					"content": "Pinned review feedback: CTA button contrast is too low against the hero background; darken the button and keep focus visible.\nPrevious commit: 9a8b7c6d5e4f"
+					"content": "# landing-page-desktop-home\nBrief: briefs/landing-page.md\nReference PNG: references/landing-page-desktop-home.png\nShared shell: shared/shell.html\nExisting HTML: pages/landing-page.html\n\nPinned review rework feedback:\n- Header nav overlaps hero on desktop-home canvas; increase top padding and fix CTA contrast.\n- Align pricing cards in a 3-column grid.\n\nPrevious commit: 3f2a9c1e7b4a5d6e8f9012345678abcdef012345"
 				}
 			},
 			"playwright:launch": {
 				"reply": {
-					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
 					"format": "png"
 				}
 			}
@@ -74,37 +85,41 @@
 	},
 	"resolve-feedback-and-load-assets:transition": {
 		"preflight-result": {
-			"status": "ok",
-			"brief": {
-				"path": "brief/onboarding.md",
-				"content": "# Onboarding flow brief\nThree-step onboarding with a progress indicator, name and workspace fields, and a completion screen."
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"inventory-checked": true,
+			"duplicate-check": "passed",
+			"pairing-check": "passed",
+			"checked-count": 1,
+			"inventory-count": 1,
+			"budget-usd": 10,
+			"mock": false,
+			"no-publish": false,
+			"publish-ready": true,
+			"git": {
+				"publish-skipped": false,
+				"publish-ready": true,
+				"origin-ready": true,
+				"head-pushed": true,
+				"staged": [],
+				"staged-count": 0,
+				"remote": "origin"
 			},
-			"referencePngs": [
-				"references/onboarding-step1.png",
-				"references/onboarding-step2.png",
-				"references/onboarding-step3.png"
-			],
-			"sharedShell": "<!doctype html><html><head><meta charset='utf-8'><title>Shared shell</title></head><body><main id='app'></main></body></html>",
-			"existingHtml": "<!doctype html><html><head><meta charset='utf-8'><title>Onboarding</title></head><body><main id='app'><h1>Welcome</h1><p>Step 1 of 3</p></main></body></html>",
-			"width": 1024,
-			"budget": {
-				"spent": 3,
-				"cap": 100
-			}
+			"existing-decision": "keep-existing",
+			"keep-existing": true,
+			"preflight-passed": true
 		},
-		"tracker-item": {
-			"id": "UIDF-318",
-			"title": "Onboarding drawer rework"
-		},
+		"tracker-item": "landing-page-desktop-home",
 		"$actions": {
 			"tracker:read": {
 				"reply": {
-					"content": "Review feedback: Mobile navigation drawer covers the content; constrain its width and add a clear close affordance.\nPrevious commit: a1b2c3d4e5f6"
+					"content": "# landing-page-desktop-home\nBrief: briefs/landing-page.md\nReference PNG: references/landing-page-desktop-home.png\nShared shell: shared/shell.html\nExisting HTML: pages/landing-page.html\n\nPinned review rework feedback:\n- Header nav overlaps hero on desktop-home canvas; increase top padding and fix CTA contrast.\n- Align pricing cards in a 3-column grid.\n\nPrevious commit: 3f2a9c1e7b4a5d6e8f9012345678abcdef012345"
 				}
 			},
 			"playwright:launch": {
 				"reply": {
-					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8+3wAAwMCAO+ip1sAAAAASUVORK5CYII=",
+					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
 					"format": "png"
 				}
 			}
@@ -112,37 +127,61 @@
 	},
 	"resolve-feedback-and-load-assets:failure": {
 		"preflight-result": {
-			"status": "failed",
-			"ok": false,
-			"error": "Reference PNGs could not be loaded"
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"inventory-checked": true,
+			"duplicate-check": "passed",
+			"pairing-check": "passed",
+			"checked-count": 1,
+			"inventory-count": 1,
+			"budget-usd": 10,
+			"mock": false,
+			"no-publish": false,
+			"publish-ready": true,
+			"git": {
+				"publish-skipped": false,
+				"publish-ready": true,
+				"origin-ready": true,
+				"head-pushed": true,
+				"staged": [],
+				"staged-count": 0,
+				"remote": "origin"
+			},
+			"existing-decision": "keep-existing",
+			"keep-existing": true,
+			"preflight-passed": false
 		},
-		"tracker-item": {
-			"id": "UIDF-142",
-			"title": "Settings dashboard rework"
-		}
+		"tracker-item": "landing-page-desktop-home"
 	},
 	"resolve-feedback-and-load-assets:refused-paid-call": {
 		"preflight-result": {
-			"status": "ok",
-			"brief": {
-				"path": "brief/checkout.md",
-				"content": "# Checkout brief\nCheckout form with order summary, payment fields, and a sticky total."
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"inventory-checked": true,
+			"duplicate-check": "passed",
+			"pairing-check": "passed",
+			"checked-count": 1,
+			"inventory-count": 1,
+			"budget-usd": 10,
+			"mock": true,
+			"no-publish": false,
+			"publish-ready": true,
+			"git": {
+				"publish-skipped": false,
+				"publish-ready": true,
+				"origin-ready": true,
+				"head-pushed": true,
+				"staged": [],
+				"staged-count": 0,
+				"remote": "origin"
 			},
-			"referencePngs": [
-				"references/checkout-desktop.png"
-			],
-			"sharedShell": "<!doctype html><html><head><meta charset='utf-8'><title>Shared shell</title></head><body><main id='app'></main></body></html>",
-			"existingHtml": "<!doctype html><html><head><meta charset='utf-8'><title>Checkout</title></head><body><main id='app'><h1>Checkout</h1><p>Order total</p></main></body></html>",
-			"width": 1280,
-			"budget": {
-				"spent": 5,
-				"cap": 100
-			}
+			"existing-decision": "keep-existing",
+			"keep-existing": true,
+			"preflight-passed": true
 		},
-		"tracker-item": {
-			"id": "UIDF-309",
-			"title": "Checkout rework"
-		},
+		"tracker-item": "landing-page-desktop-home",
 		"$actions": {
 			"tracker:read": {
 				"error": "PAID_CALL_REFUSED_IN_MOCK"

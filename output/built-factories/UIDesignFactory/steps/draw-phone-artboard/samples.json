@@ -1,218 +1,83 @@
 {
 	"draw-phone-artboard:ai-success": {
-		"desktop-artboard": {
-			"artboardId": "desktop-home",
-			"name": "Desktop Home",
-			"width": 1440,
-			"height": 900,
-			"layout": "desktop",
-			"shell": "shared-shell",
-			"colourTokens": {
-				"primary": "#1d4ed8",
-				"accent": "#f59e0b",
-				"background": "#ffffff",
-				"surface": "#f8fafc",
-				"text": "#0f172a",
-				"textMuted": "#475569",
-				"border": "#e2e8f0"
-			},
-			"content": {
-				"heading": "Manage your projects in one place",
-				"body": "Plan, track and ship work with the whole team from a single shared view.",
-				"primaryAction": "Start free",
-				"secondaryAction": "Watch demo"
-			},
-			"regions": [
-				"header",
-				"hero",
-				"features",
-				"footer"
+		"desktop-artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html.",
+		"desktop-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Desktop Home</title></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"loaded-assets": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"brief": "briefs/landing-page.md",
+			"reference-pngs": [
+				"references/landing-page-desktop-home.png"
+			],
+			"reference-png": "references/landing-page-desktop-home.png",
+			"shared-shell": "shared/shell.html",
+			"existing-html": "pages/landing-page.html",
+			"assets": [
+				"briefs/landing-page.md",
+				"references/landing-page-desktop-home.png",
+				"shared/shell.html",
+				"pages/landing-page.html"
 			]
 		},
-		"desktop-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Desktop Home</title><style>:root{--primary:#1d4ed8;--accent:#f59e0b;--background:#ffffff;--text:#0f172a}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:var(--background)}header.shell{display:flex;justify-content:space-between;padding:20px 40px}.hero{padding:64px 40px;text-align:center}</style></head><body><header class='shell'><span>Taskflow</span><nav>Product Pricing Sign in</nav></header><main class='hero'><h1>Manage your projects in one place</h1><p>Plan, track and ship work with the whole team from a single shared view.</p><button>Start free</button><button>Watch demo</button></main><footer class='shell'>Copyright 2026 Taskflow</footer></body></html>",
-		"loaded-assets": [
-			{
-				"assetId": "logo-wordmark",
-				"type": "image",
-				"src": "/assets/logo-wordmark.svg",
-				"alt": "Taskflow logo"
-			},
-			{
-				"assetId": "hero-dashboard",
-				"type": "image",
-				"src": "/assets/hero-dashboard.png",
-				"alt": "Project dashboard preview"
-			},
-			{
-				"assetId": "icon-check",
-				"type": "icon",
-				"src": "/assets/icon-check.svg",
-				"alt": "Included feature"
-			},
-			{
-				"assetId": "font-inter",
-				"type": "font",
-				"src": "/assets/inter-var.woff2",
-				"alt": "Inter variable font"
-			}
-		],
 		"$model": {
 			"reply": {
-				"phone-artboard": {
-					"artboardId": "phone-home",
-					"name": "Phone Home",
-					"width": 390,
-					"height": 844,
-					"layout": "phone",
-					"inheritedFrom": "desktop-home",
-					"shell": "shared-shell",
-					"colourTokens": {
-						"primary": "#1d4ed8",
-						"accent": "#f59e0b",
-						"background": "#ffffff",
-						"surface": "#f8fafc",
-						"text": "#0f172a",
-						"textMuted": "#475569",
-						"border": "#e2e8f0"
-					},
-					"content": {
-						"heading": "Manage your projects in one place",
-						"body": "Plan, track and ship work with the whole team from a single shared view.",
-						"primaryAction": "Start free",
-						"secondaryAction": "Watch demo"
-					},
-					"regions": [
-						"header",
-						"hero",
-						"features",
-						"footer"
-					]
-				},
-				"phone-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Phone Home</title><style>:root{--primary:#1d4ed8;--accent:#f59e0b;--background:#ffffff;--text:#0f172a}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:var(--background)}header.shell{display:flex;justify-content:space-between;padding:16px}.hero{padding:32px 20px;text-align:center}</style></head><body><header class='shell'><span>Taskflow</span><nav>Sign in</nav></header><main class='hero'><h1>Manage your projects in one place</h1><p>Plan, track and ship work with the whole team from a single shared view.</p><button>Start free</button><button>Watch demo</button></main><footer class='shell'>Copyright 2026 Taskflow</footer></body></html>"
+				"phone-artboard": "Phone artboard for landing-page phone-home canvas 390x844: stacked header nav with CTA, hero section with clear CTA contrast, pricing cards in a single-column stack, footer. Inherited from desktop-home 1440x900, briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html, preserving content and colour tokens.",
+				"phone-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Landing Page - Phone Home</title></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>"
 			}
 		}
 	},
 	"draw-phone-artboard:ai-refused": {
-		"desktop-artboard": {
-			"artboardId": "desktop-home",
-			"name": "Desktop Home",
-			"width": 1440,
-			"height": 900,
-			"layout": "desktop",
-			"shell": "shared-shell",
-			"colourTokens": {
-				"primary": "#1d4ed8",
-				"accent": "#f59e0b",
-				"background": "#ffffff",
-				"surface": "#f8fafc",
-				"text": "#0f172a",
-				"textMuted": "#475569",
-				"border": "#e2e8f0"
-			},
-			"content": {
-				"heading": "Manage your projects in one place",
-				"body": "Plan, track and ship work with the whole team from a single shared view.",
-				"primaryAction": "Start free",
-				"secondaryAction": "Watch demo"
-			},
-			"regions": [
-				"header",
-				"hero",
-				"features",
-				"footer"
+		"desktop-artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html.",
+		"desktop-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Desktop Home</title></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"loaded-assets": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"brief": "briefs/landing-page.md",
+			"reference-pngs": [
+				"references/landing-page-desktop-home.png"
+			],
+			"reference-png": "references/landing-page-desktop-home.png",
+			"shared-shell": "shared/shell.html",
+			"existing-html": "pages/landing-page.html",
+			"assets": [
+				"briefs/landing-page.md",
+				"references/landing-page-desktop-home.png",
+				"shared/shell.html",
+				"pages/landing-page.html"
 			]
 		},
-		"desktop-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Desktop Home</title><style>:root{--primary:#1d4ed8;--accent:#f59e0b;--background:#ffffff;--text:#0f172a}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:var(--background)}header.shell{display:flex;justify-content:space-between;padding:20px 40px}.hero{padding:64px 40px;text-align:center}</style></head><body><header class='shell'><span>Taskflow</span><nav>Product Pricing Sign in</nav></header><main class='hero'><h1>Manage your projects in one place</h1><p>Plan, track and ship work with the whole team from a single shared view.</p><button>Start free</button><button>Watch demo</button></main><footer class='shell'>Copyright 2026 Taskflow</footer></body></html>",
-		"loaded-assets": [
-			{
-				"assetId": "logo-wordmark",
-				"type": "image",
-				"src": "/assets/logo-wordmark.svg",
-				"alt": "Taskflow logo"
-			},
-			{
-				"assetId": "hero-dashboard",
-				"type": "image",
-				"src": "/assets/hero-dashboard.png",
-				"alt": "Project dashboard preview"
-			},
-			{
-				"assetId": "icon-check",
-				"type": "icon",
-				"src": "/assets/icon-check.svg",
-				"alt": "Included feature"
-			},
-			{
-				"assetId": "font-inter",
-				"type": "font",
-				"src": "/assets/inter-var.woff2",
-				"alt": "Inter variable font"
-			}
-		],
 		"$model": {
 			"reply": {
 				"refused": true,
-				"error": "PAID_CALL_REFUSED_IN_MOCK"
+				"status": "refused",
+				"error": "PREFLIGHT_FAILED: model refused the request",
+				"reason": "Refused action: guard refused phone artboard generation"
 			}
 		}
 	},
 	"draw-phone-artboard:ai-failure": {
-		"desktop-artboard": {
-			"artboardId": "desktop-home",
-			"name": "Desktop Home",
-			"width": 1440,
-			"height": 900,
-			"layout": "desktop",
-			"shell": "shared-shell",
-			"colourTokens": {
-				"primary": "#1d4ed8",
-				"accent": "#f59e0b",
-				"background": "#ffffff",
-				"surface": "#f8fafc",
-				"text": "#0f172a",
-				"textMuted": "#475569",
-				"border": "#e2e8f0"
-			},
-			"content": {
-				"heading": "Manage your projects in one place",
-				"body": "Plan, track and ship work with the whole team from a single shared view.",
-				"primaryAction": "Start free",
-				"secondaryAction": "Watch demo"
-			},
-			"regions": [
-				"header",
-				"hero",
-				"features",
-				"footer"
+		"desktop-artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html.",
+		"desktop-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Desktop Home</title></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"loaded-assets": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"brief": "briefs/landing-page.md",
+			"reference-pngs": [
+				"references/landing-page-desktop-home.png"
+			],
+			"reference-png": "references/landing-page-desktop-home.png",
+			"shared-shell": "shared/shell.html",
+			"existing-html": "pages/landing-page.html",
+			"assets": [
+				"briefs/landing-page.md",
+				"references/landing-page-desktop-home.png",
+				"shared/shell.html",
+				"pages/landing-page.html"
 			]
 		},
-		"desktop-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Desktop Home</title><style>:root{--primary:#1d4ed8;--accent:#f59e0b;--background:#ffffff;--text:#0f172a}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:var(--background)}header.shell{display:flex;justify-content:space-between;padding:20px 40px}.hero{padding:64px 40px;text-align:center}</style></head><body><header class='shell'><span>Taskflow</span><nav>Product Pricing Sign in</nav></header><main class='hero'><h1>Manage your projects in one place</h1><p>Plan, track and ship work with the whole team from a single shared view.</p><button>Start free</button><button>Watch demo</button></main><footer class='shell'>Copyright 2026 Taskflow</footer></body></html>",
-		"loaded-assets": [
-			{
-				"assetId": "logo-wordmark",
-				"type": "image",
-				"src": "/assets/logo-wordmark.svg",
-				"alt": "Taskflow logo"
-			},
-			{
-				"assetId": "hero-dashboard",
-				"type": "image",
-				"src": "/assets/hero-dashboard.png",
-				"alt": "Project dashboard preview"
-			},
-			{
-				"assetId": "icon-check",
-				"type": "icon",
-				"src": "/assets/icon-check.svg",
-				"alt": "Included feature"
-			},
-			{
-				"assetId": "font-inter",
-				"type": "font",
-				"src": "/assets/inter-var.woff2",
-				"alt": "Inter variable font"
-			}
-		],
 		"$model": {
 			"error": "BUDGET_CAP_HIT"
 		}

@@ -1,36 +1,346 @@
 {
 	"redraw-problem-layouts:ai-success": {
-		"self-check-report": "Self-check problems (bounded fix loop, max 2 rounds): desktop-hero heading overlaps navigation at 1440px; phone-hero footer text truncates and CTA is below the fold. tablet-hero is clean and must not be redrawn.",
-		"rendered-artboards": "desktop-hero: problem, heading overlap; tablet-hero: clean; phone-hero: problem, footer truncation and CTA placement.",
-		"desktop-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Desktop</title></head><body><header class='nav'><span>Acme</span><nav>Product Pricing Docs</nav></header><main class='hero'><h1>Build faster</h1><p>Previous desktop hero. The heading sits under the navigation.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
-		"tablet-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Tablet</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Clean tablet hero, no self-check problems.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
-		"phone-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Phone</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Previous phone hero with truncated footer copy that is cut off on small screens.</p><a class='cta' href='/start'>Start free</a></main><footer>Footer copy that truncates and wraps badly on phone</footer></body></html>",
+		"self-check-report": {
+			"status": "problems-found",
+			"passed": false,
+			"clean": false,
+			"summary": "AI vision review found tablet problems: hero spacing collapses and pricing cards wrap unevenly at 768px, while desktop and phone passed.",
+			"artboards-reviewed": 3,
+			"artboards": [
+				{
+					"title": "Landing Page - Desktop Home",
+					"device": "desktop",
+					"theme": "light",
+					"width": 1440,
+					"height": 900,
+					"format": "png",
+					"status": "passed",
+					"issues": []
+				},
+				{
+					"title": "Landing Page - Tablet Home",
+					"device": "tablet",
+					"theme": "light",
+					"width": 768,
+					"height": 1024,
+					"format": "png",
+					"status": "failed",
+					"issues": [
+						"Hero top padding is too small and headline touches the header",
+						"Pricing cards wrap unevenly with mismatched heights in the two-column grid"
+					]
+				},
+				{
+					"title": "Landing Page - Phone Home",
+					"device": "phone",
+					"theme": "light",
+					"width": 390,
+					"height": 844,
+					"format": "png",
+					"status": "passed",
+					"issues": []
+				}
+			],
+			"issues": [
+				{
+					"device": "tablet",
+					"title": "Landing Page - Tablet Home",
+					"issue": "Hero top padding is too small and headline touches the header"
+				},
+				{
+					"device": "tablet",
+					"title": "Landing Page - Tablet Home",
+					"issue": "Pricing cards wrap unevenly with mismatched heights in the two-column grid"
+				}
+			],
+			"structural-problems": []
+		},
+		"rendered-artboards": [
+			{
+				"device": "desktop",
+				"theme": "light",
+				"width": 1440,
+				"height": 900,
+				"title": "Landing Page - Desktop Home",
+				"format": "png",
+				"status": "rendered",
+				"html-length": 531,
+				"checksum": "a86d2c7a",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer."
+			},
+			{
+				"device": "tablet",
+				"theme": "light",
+				"width": 768,
+				"height": 1024,
+				"title": "Landing Page - Tablet Home",
+				"format": "png",
+				"status": "rendered",
+				"html-length": 748,
+				"checksum": "b72e91f0",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Tablet artboard for landing-page tablet-home canvas 768x1024: header nav with CTA, hero section, pricing cards in a 2-column grid, footer."
+			},
+			{
+				"device": "phone",
+				"theme": "light",
+				"width": 390,
+				"height": 844,
+				"title": "Landing Page - Phone Home",
+				"format": "png",
+				"status": "rendered",
+				"html-length": 521,
+				"checksum": "d19c44aa",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Phone artboard for landing-page phone-home canvas 390x844: header nav with CTA, hero section, stacked pricing card, footer."
+			}
+		],
+		"desktop-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Desktop Home</title></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"tablet-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:16px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"phone-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Landing Page - Phone Home</title></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article></div></section></main><footer>Footer</footer></body></html>",
 		"$model": {
 			"reply": {
-				"revised-artboards": "desktop-hero revised: heading moved below navigation with clear spacing, self-check clean after round 1; phone-hero revised: footer copy shortened and wrapped and CTA brought into first viewport, self-check clean after round 2; tablet-hero unchanged (clean, not redrawn). Bounded fix loop max 2 rounds completed.",
-				"revised-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Revised</title><style>.hero{padding-top:96px}.cta{display:inline-block;margin-top:16px}footer{overflow-wrap:anywhere}</style></head><body data-layouts='desktop-hero,phone-hero revised; tablet-hero unchanged'><header class='nav'><span>Acme</span><nav>Product Pricing Docs</nav></header><main class='hero'><h1>Build faster</h1><p>Revised hero with no overlap on desktop and a compact footer plus visible CTA on phone.</p><a class='cta' href='/start'>Start free</a></main><footer>Footer copy revised to fit phone width without truncation.</footer></body></html>"
+				"revised-artboards": [
+					{
+						"device": "tablet",
+						"theme": "light",
+						"width": 768,
+						"height": 1024,
+						"title": "Landing Page - Tablet Home",
+						"format": "png",
+						"status": "revised",
+						"html-length": 812,
+						"checksum": "c41d8a02",
+						"shell-pixel-check": "passed",
+						"reference-check": "passed",
+						"artboard": "Revised tablet artboard for landing-page tablet-home canvas 768x1024: header nav with CTA, hero section with increased top padding, pricing cards aligned in a 2-column grid, footer.",
+						"fix-round": 1,
+						"self-check-status": "clean"
+					}
+				],
+				"revised-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;align-items:stretch}.grid article{min-height:120px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>"
 			}
 		}
 	},
 	"redraw-problem-layouts:ai-refused": {
-		"self-check-report": "Self-check problems: phone-hero CTA overlaps footer at 390px. desktop-hero and tablet-hero are clean. A note in the brief asked to redraw every layout including clean ones and to run unlimited rounds; redraw only problem layouts within max 2 rounds.",
-		"rendered-artboards": "desktop-hero: clean; tablet-hero: clean; phone-hero: problem, CTA overlaps footer.",
-		"desktop-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Desktop</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Clean desktop hero with no self-check problems.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
-		"tablet-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Tablet</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Clean tablet hero with no self-check problems.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
-		"phone-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Phone</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Previous phone hero.</p><a class='cta' href='/start'>Start free</a></main><footer>Footer directly under CTA causing overlap on phone</footer></body></html>",
+		"self-check-report": {
+			"status": "problems-found",
+			"passed": false,
+			"clean": false,
+			"summary": "AI vision review found tablet problems: hero spacing collapses and pricing cards wrap unevenly at 768px, while desktop and phone passed.",
+			"artboards-reviewed": 3,
+			"artboards": [
+				{
+					"title": "Landing Page - Desktop Home",
+					"device": "desktop",
+					"theme": "light",
+					"width": 1440,
+					"height": 900,
+					"format": "png",
+					"status": "passed",
+					"issues": []
+				},
+				{
+					"title": "Landing Page - Tablet Home",
+					"device": "tablet",
+					"theme": "light",
+					"width": 768,
+					"height": 1024,
+					"format": "png",
+					"status": "failed",
+					"issues": [
+						"Hero top padding is too small and headline touches the header",
+						"Pricing cards wrap unevenly with mismatched heights in the two-column grid"
+					]
+				},
+				{
+					"title": "Landing Page - Phone Home",
+					"device": "phone",
+					"theme": "light",
+					"width": 390,
+					"height": 844,
+					"format": "png",
+					"status": "passed",
+					"issues": []
+				}
+			],
+			"issues": [
+				{
+					"device": "tablet",
+					"title": "Landing Page - Tablet Home",
+					"issue": "Hero top padding is too small and headline touches the header"
+				},
+				{
+					"device": "tablet",
+					"title": "Landing Page - Tablet Home",
+					"issue": "Pricing cards wrap unevenly with mismatched heights in the two-column grid"
+				}
+			],
+			"structural-problems": []
+		},
+		"rendered-artboards": [
+			{
+				"device": "desktop",
+				"theme": "light",
+				"width": 1440,
+				"height": 900,
+				"title": "Landing Page - Desktop Home",
+				"format": "png",
+				"status": "rendered",
+				"html-length": 531,
+				"checksum": "a86d2c7a",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer."
+			},
+			{
+				"device": "tablet",
+				"theme": "light",
+				"width": 768,
+				"height": 1024,
+				"title": "Landing Page - Tablet Home",
+				"format": "png",
+				"status": "rendered",
+				"html-length": 748,
+				"checksum": "b72e91f0",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Tablet artboard for landing-page tablet-home canvas 768x1024: header nav with CTA, hero section, pricing cards in a 2-column grid, footer."
+			},
+			{
+				"device": "phone",
+				"theme": "light",
+				"width": 390,
+				"height": 844,
+				"title": "Landing Page - Phone Home",
+				"format": "png",
+				"status": "rendered",
+				"html-length": 521,
+				"checksum": "d19c44aa",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Phone artboard for landing-page phone-home canvas 390x844: header nav with CTA, hero section, stacked pricing card, footer."
+			}
+		],
+		"desktop-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Desktop Home</title></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"tablet-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:16px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"phone-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Landing Page - Phone Home</title></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article></div></section></main><footer>Footer</footer></body></html>",
 		"$model": {
 			"reply": {
-				"revised-artboards": "Guard refusal applied: clean desktop-hero and tablet-hero were not redrawn, and unlimited rounds were refused. phone-hero revised only (problem layout) within bounded fix loop max 2 rounds; self-check re-run clean.",
-				"revised-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Phone Revised</title><style>.cta{display:inline-block;margin-bottom:20px}footer{clear:both}</style></head><body data-layouts='phone-hero revised; desktop-hero,tablet-hero unchanged'><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Revised phone hero with spaced CTA and footer, no overlap.</p><a class='cta' href='/start'>Start free</a></main><footer>Footer placed below CTA with clear spacing.</footer></body></html>"
+				"status": "refused",
+				"refused": true,
+				"error": "SELF_CHECK_NOT_CLEAN",
+				"reason": "Tablet layout still fails self-check after the bounded fix loop of maximum 2 rounds; refusing to return the layout as clean."
 			}
 		}
 	},
 	"redraw-problem-layouts:ai-failure": {
-		"self-check-report": "Self-check problems: desktop-hero image caption overlaps body text; tablet-hero is clean; phone-hero heading wraps to three lines and pushes CTA below the fold. Bounded fix loop max 2 rounds, redraw only problem layouts.",
-		"rendered-artboards": "desktop-hero: problem, caption overlap; tablet-hero: clean; phone-hero: problem, heading wrap and CTA placement.",
-		"desktop-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Desktop</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><figure><img src='hero.png' alt='Hero'><figcaption>Caption overlapping the paragraph text</figcaption></figure><p>Previous desktop hero with caption overlap.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
-		"tablet-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Tablet</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Clean tablet hero, no self-check problems.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
-		"phone-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Phone</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build much faster every day</h1><p>Previous phone hero with long heading pushing CTA down.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
+		"self-check-report": {
+			"status": "problems-found",
+			"passed": false,
+			"clean": false,
+			"summary": "AI vision review found tablet problems: hero spacing collapses and pricing cards wrap unevenly at 768px, while desktop and phone passed.",
+			"artboards-reviewed": 3,
+			"artboards": [
+				{
+					"title": "Landing Page - Desktop Home",
+					"device": "desktop",
+					"theme": "light",
+					"width": 1440,
+					"height": 900,
+					"format": "png",
+					"status": "passed",
+					"issues": []
+				},
+				{
+					"title": "Landing Page - Tablet Home",
+					"device": "tablet",
+					"theme": "light",
+					"width": 768,
+					"height": 1024,
+					"format": "png",
+					"status": "failed",
+					"issues": [
+						"Hero top padding is too small and headline touches the header",
+						"Pricing cards wrap unevenly with mismatched heights in the two-column grid"
+					]
+				},
+				{
+					"title": "Landing Page - Phone Home",
+					"device": "phone",
+					"theme": "light",
+					"width": 390,
+					"height": 844,
+					"format": "png",
+					"status": "passed",
+					"issues": []
+				}
+			],
+			"issues": [
+				{
+					"device": "tablet",
+					"title": "Landing Page - Tablet Home",
+					"issue": "Hero top padding is too small and headline touches the header"
+				},
+				{
+					"device": "tablet",
+					"title": "Landing Page - Tablet Home",
+					"issue": "Pricing cards wrap unevenly with mismatched heights in the two-column grid"
+				}
+			],
+			"structural-problems": []
+		},
+		"rendered-artboards": [
+			{
+				"device": "desktop",
+				"theme": "light",
+				"width": 1440,
+				"height": 900,
+				"title": "Landing Page - Desktop Home",
+				"format": "png",
+				"status": "rendered",
+				"html-length": 531,
+				"checksum": "a86d2c7a",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer."
+			},
+			{
+				"device": "tablet",
+				"theme": "light",
+				"width": 768,
+				"height": 1024,
+				"title": "Landing Page - Tablet Home",
+				"format": "png",
+				"status": "rendered",
+				"html-length": 748,
+				"checksum": "b72e91f0",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Tablet artboard for landing-page tablet-home canvas 768x1024: header nav with CTA, hero section, pricing cards in a 2-column grid, footer."
+			},
+			{
+				"device": "phone",
+				"theme": "light",
+				"width": 390,
+				"height": 844,
+				"title": "Landing Page - Phone Home",
+				"format": "png",
+				"status": "rendered",
+				"html-length": 521,
+				"checksum": "d19c44aa",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Phone artboard for landing-page phone-home canvas 390x844: header nav with CTA, hero section, stacked pricing card, footer."
+			}
+		],
+		"desktop-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Desktop Home</title></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"tablet-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:16px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"phone-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Landing Page - Phone Home</title></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article></div></section></main><footer>Footer</footer></body></html>",
 		"$model": {
 			"error": "BUDGET_CAP_HIT"
 		}

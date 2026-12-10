@@ -1,30 +1,38 @@
 {
 	"publish-design:call": {
 		"run-json": {
-			"id": "run-2026-041",
-			"canvas": "checkout-flow",
-			"trackerItem": "UI-1042",
-			"status": "pass",
-			"selfCheck": "clean",
-			"preflight": "passed",
-			"budgetCapHit": false,
-			"budgetStatus": "within-cap",
-			"failurePolicy": "stop"
+			"artifact": "run.json",
+			"version": 1,
+			"status": "saved",
+			"self-check-status": "clean",
+			"persisted-before-external-side-effects": true,
+			"summary": "AI vision review passed for the landing page desktop home artboard, with clear header navigation, balanced hero spacing, aligned three-column pricing cards, and a readable footer.",
+			"artboards-reviewed": 1,
+			"titles": [
+				"Landing Page - Desktop Home",
+				"Landing Page - Tablet Home",
+				"Landing Page - Phone Home"
+			]
 		},
 		"revised-artboards": [
 			{
-				"id": "checkout-step-1",
-				"path": "artboards/checkout-flow/checkout-step-1.png"
-			},
-			{
-				"id": "checkout-step-2",
-				"path": "artboards/checkout-flow/checkout-step-2.png"
+				"device": "tablet",
+				"theme": "light",
+				"width": 768,
+				"height": 1024,
+				"title": "Landing Page - Tablet Home",
+				"format": "png",
+				"status": "revised",
+				"html-length": 812,
+				"checksum": "c41d8a02",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Revised tablet artboard for landing-page tablet-home canvas 768x1024: header nav with CTA, hero section with increased top padding, pricing cards aligned in a 2-column grid, footer.",
+				"fix-round": 1,
+				"self-check-status": "clean"
 			}
 		],
-		"revised-html": {
-			"path": "design/checkout-flow/index.html",
-			"content": "<!doctype html><html><head><title>Checkout Flow</title></head><body><main><h1>Checkout</h1><p>Revised checkout flow design.</p></main></body></html>"
-		},
+		"revised-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;align-items:stretch}.grid article{min-height:120px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Landing Page - Tablet Home</h1><p>Balanced hero spacing and aligned pricing cards.</p></section><section class='grid'><article><h2>Starter</h2><p>Three-column pricing on desktop, two-column on tablet.</p></article><article><h2>Growth</h2><p>Readable footer and clear navigation.</p></article></section></main><footer>Footer</footer></body></html>",
 		"$actions": {
 			"git:commit": {
 				"reply": {
@@ -34,43 +42,51 @@
 			"git:push": {
 				"reply": {
 					"ok": true,
-					"ref": "design/checkout-flow-3f2a9c1e7b"
+					"ref": "design/landing-page-tablet-home-3f2a9c1e7b"
 				}
 			},
 			"tracker:write": {
 				"reply": {
 					"ok": true,
-					"item": "UI-1042"
+					"item": "publish-landing-page-tablet-home-3f2a9c1e7b"
 				}
 			}
 		}
 	},
 	"publish-design:tools-inputs-shape": {
 		"run-json": {
-			"id": "run-2026-041",
-			"canvas": "checkout-flow",
-			"trackerItem": "UI-1042",
-			"status": "pass",
-			"selfCheck": "clean",
-			"preflight": "passed",
-			"budgetCapHit": false,
-			"budgetStatus": "within-cap",
-			"failurePolicy": "stop"
+			"artifact": "run.json",
+			"version": 1,
+			"status": "saved",
+			"self-check-status": "clean",
+			"persisted-before-external-side-effects": true,
+			"summary": "AI vision review passed for the landing page desktop home artboard, with clear header navigation, balanced hero spacing, aligned three-column pricing cards, and a readable footer.",
+			"artboards-reviewed": 1,
+			"titles": [
+				"Landing Page - Desktop Home",
+				"Landing Page - Tablet Home",
+				"Landing Page - Phone Home"
+			]
 		},
 		"revised-artboards": [
 			{
-				"id": "checkout-step-1",
-				"path": "artboards/checkout-flow/checkout-step-1.png"
-			},
-			{
-				"id": "checkout-step-2",
-				"path": "artboards/checkout-flow/checkout-step-2.png"
+				"device": "tablet",
+				"theme": "light",
+				"width": 768,
+				"height": 1024,
+				"title": "Landing Page - Tablet Home",
+				"format": "png",
+				"status": "revised",
+				"html-length": 812,
+				"checksum": "c41d8a02",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Revised tablet artboard for landing-page tablet-home canvas 768x1024: header nav with CTA, hero section with increased top padding, pricing cards aligned in a 2-column grid, footer.",
+				"fix-round": 1,
+				"self-check-status": "clean"
 			}
 		],
-		"revised-html": {
-			"path": "design/checkout-flow/index.html",
-			"content": "<!doctype html><html><head><title>Checkout Flow</title></head><body><main><h1>Checkout</h1><p>Revised checkout flow design.</p></main></body></html>"
-		},
+		"revised-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;align-items:stretch}.grid article{min-height:120px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Landing Page - Tablet Home</h1><p>Balanced hero spacing and aligned pricing cards.</p></section><section class='grid'><article><h2>Starter</h2><p>Three-column pricing on desktop, two-column on tablet.</p></article><article><h2>Growth</h2><p>Readable footer and clear navigation.</p></article></section></main><footer>Footer</footer></body></html>",
 		"$actions": {
 			"git:commit": {
 				"reply": {
@@ -80,43 +96,51 @@
 			"git:push": {
 				"reply": {
 					"ok": true,
-					"ref": "design/checkout-flow-3f2a9c1e7b"
+					"ref": "design/landing-page-tablet-home-3f2a9c1e7b"
 				}
 			},
 			"tracker:write": {
 				"reply": {
 					"ok": true,
-					"item": "UI-1042"
+					"item": "publish-landing-page-tablet-home-3f2a9c1e7b"
 				}
 			}
 		}
 	},
 	"publish-design:refused-action": {
 		"run-json": {
-			"id": "run-2026-041",
-			"canvas": "checkout-flow",
-			"trackerItem": "UI-1042",
-			"status": "pass",
-			"selfCheck": "clean",
-			"preflight": "passed",
-			"budgetCapHit": false,
-			"budgetStatus": "within-cap",
-			"failurePolicy": "stop"
+			"artifact": "run.json",
+			"version": 1,
+			"status": "saved",
+			"self-check-status": "clean",
+			"persisted-before-external-side-effects": true,
+			"summary": "AI vision review passed for the landing page desktop home artboard, with clear header navigation, balanced hero spacing, aligned three-column pricing cards, and a readable footer.",
+			"artboards-reviewed": 1,
+			"titles": [
+				"Landing Page - Desktop Home",
+				"Landing Page - Tablet Home",
+				"Landing Page - Phone Home"
+			]
 		},
 		"revised-artboards": [
 			{
-				"id": "checkout-step-1",
-				"path": "artboards/checkout-flow/checkout-step-1.png"
-			},
-			{
-				"id": "checkout-step-2",
-				"path": "artboards/checkout-flow/checkout-step-2.png"
+				"device": "tablet",
+				"theme": "light",
+				"width": 768,
+				"height": 1024,
+				"title": "Landing Page - Tablet Home",
+				"format": "png",
+				"status": "revised",
+				"html-length": 812,
+				"checksum": "c41d8a02",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Revised tablet artboard for landing-page tablet-home canvas 768x1024: header nav with CTA, hero section with increased top padding, pricing cards aligned in a 2-column grid, footer.",
+				"fix-round": 1,
+				"self-check-status": "clean"
 			}
 		],
-		"revised-html": {
-			"path": "design/checkout-flow/index.html",
-			"content": "<!doctype html><html><head><title>Checkout Flow</title></head><body><main><h1>Checkout</h1><p>Revised checkout flow design.</p></main></body></html>"
-		},
+		"revised-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;align-items:stretch}.grid article{min-height:120px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Landing Page - Tablet Home</h1><p>Balanced hero spacing and aligned pricing cards.</p></section><section class='grid'><article><h2>Starter</h2><p>Three-column pricing on desktop, two-column on tablet.</p></article><article><h2>Growth</h2><p>Readable footer and clear navigation.</p></article></section></main><footer>Footer</footer></body></html>",
 		"$actions": {
 			"git:commit": {
 				"error": "PAID_CALL_REFUSED_IN_MOCK"
@@ -125,100 +149,128 @@
 	},
 	"publish-design:budget-cap": {
 		"run-json": {
-			"id": "run-2026-041",
-			"canvas": "checkout-flow",
-			"trackerItem": "UI-1042",
-			"status": "budget_cap_hit",
-			"selfCheck": "clean",
-			"preflight": "passed",
-			"budgetCapHit": true,
-			"budgetStatus": "cap-hit",
-			"failurePolicy": "stop"
+			"artifact": "run.json",
+			"version": 1,
+			"status": "budget-cap-hit",
+			"self-check-status": "clean",
+			"persisted-before-external-side-effects": true,
+			"summary": "Budget cap hit while publishing the landing page tablet home design; budget choices are needed before continuing.",
+			"artboards-reviewed": 1,
+			"titles": [
+				"Landing Page - Desktop Home",
+				"Landing Page - Tablet Home",
+				"Landing Page - Phone Home"
+			],
+			"budget-cap-hit": true,
+			"budget-cap": "hit"
 		},
 		"revised-artboards": [
 			{
-				"id": "checkout-step-1",
-				"path": "artboards/checkout-flow/checkout-step-1.png"
-			},
-			{
-				"id": "checkout-step-2",
-				"path": "artboards/checkout-flow/checkout-step-2.png"
+				"device": "tablet",
+				"theme": "light",
+				"width": 768,
+				"height": 1024,
+				"title": "Landing Page - Tablet Home",
+				"format": "png",
+				"status": "revised",
+				"html-length": 812,
+				"checksum": "c41d8a02",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Revised tablet artboard for landing-page tablet-home canvas 768x1024: header nav with CTA, hero section with increased top padding, pricing cards aligned in a 2-column grid, footer.",
+				"fix-round": 1,
+				"self-check-status": "clean"
 			}
 		],
-		"revised-html": {
-			"path": "design/checkout-flow/index.html",
-			"content": "<!doctype html><html><head><title>Checkout Flow</title></head><body><main><h1>Checkout</h1><p>Revised checkout flow design.</p></main></body></html>"
-		},
+		"revised-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;align-items:stretch}.grid article{min-height:120px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Landing Page - Tablet Home</h1><p>Balanced hero spacing and aligned pricing cards.</p></section><section class='grid'><article><h2>Starter</h2><p>Three-column pricing on desktop, two-column on tablet.</p></article><article><h2>Growth</h2><p>Readable footer and clear navigation.</p></article></section></main><footer>Footer</footer></body></html>",
 		"$actions": {
 			"tracker:write": {
 				"reply": {
 					"ok": true,
-					"item": "UI-1042"
+					"item": "publish-landing-page-tablet-home-budget-cap"
 				}
 			}
 		}
 	},
 	"publish-design:failure": {
 		"run-json": {
-			"id": "run-2026-041",
-			"canvas": "checkout-flow",
-			"trackerItem": "UI-1042",
-			"status": "self_check_not_clean",
-			"selfCheck": "not-clean",
-			"preflight": "passed",
-			"budgetCapHit": false,
-			"budgetStatus": "within-cap",
-			"failurePolicy": "stop"
+			"artifact": "run.json",
+			"version": 1,
+			"status": "failed",
+			"self-check-status": "clean",
+			"persisted-before-external-side-effects": true,
+			"summary": "Publish failed for the landing page tablet home design after revision; the publish failure needs attention before retry.",
+			"artboards-reviewed": 1,
+			"titles": [
+				"Landing Page - Desktop Home",
+				"Landing Page - Tablet Home",
+				"Landing Page - Phone Home"
+			],
+			"error": "PUBLISH_FAILED",
+			"publish-status": "failed"
 		},
 		"revised-artboards": [
 			{
-				"id": "checkout-step-1",
-				"path": "artboards/checkout-flow/checkout-step-1.png"
-			},
-			{
-				"id": "checkout-step-2",
-				"path": "artboards/checkout-flow/checkout-step-2.png"
+				"device": "tablet",
+				"theme": "light",
+				"width": 768,
+				"height": 1024,
+				"title": "Landing Page - Tablet Home",
+				"format": "png",
+				"status": "revised",
+				"html-length": 812,
+				"checksum": "c41d8a02",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Revised tablet artboard for landing-page tablet-home canvas 768x1024: header nav with CTA, hero section with increased top padding, pricing cards aligned in a 2-column grid, footer.",
+				"fix-round": 1,
+				"self-check-status": "clean"
 			}
 		],
-		"revised-html": {
-			"path": "design/checkout-flow/index.html",
-			"content": "<!doctype html><html><head><title>Checkout Flow</title></head><body><main><h1>Checkout</h1><p>Revised checkout flow design.</p></main></body></html>"
-		},
+		"revised-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;align-items:stretch}.grid article{min-height:120px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Landing Page - Tablet Home</h1><p>Balanced hero spacing and aligned pricing cards.</p></section><section class='grid'><article><h2>Starter</h2><p>Three-column pricing on desktop, two-column on tablet.</p></article><article><h2>Growth</h2><p>Readable footer and clear navigation.</p></article></section></main><footer>Footer</footer></body></html>",
 		"$actions": {
 			"tracker:write": {
 				"reply": {
 					"ok": true,
-					"item": "UI-1042"
+					"item": "publish-landing-page-tablet-home-failed"
 				}
 			}
 		}
 	},
 	"publish-design:transition": {
 		"run-json": {
-			"id": "run-2026-041",
-			"canvas": "checkout-flow",
-			"trackerItem": "UI-1042",
-			"status": "pass",
-			"selfCheck": "clean",
-			"preflight": "passed",
-			"budgetCapHit": false,
-			"budgetStatus": "within-cap",
-			"failurePolicy": "stop"
+			"artifact": "run.json",
+			"version": 1,
+			"status": "saved",
+			"self-check-status": "clean",
+			"persisted-before-external-side-effects": true,
+			"summary": "AI vision review passed for the landing page desktop home artboard, with clear header navigation, balanced hero spacing, aligned three-column pricing cards, and a readable footer.",
+			"artboards-reviewed": 1,
+			"titles": [
+				"Landing Page - Desktop Home",
+				"Landing Page - Tablet Home",
+				"Landing Page - Phone Home"
+			]
 		},
 		"revised-artboards": [
 			{
-				"id": "checkout-step-1",
-				"path": "artboards/checkout-flow/checkout-step-1.png"
-			},
-			{
-				"id": "checkout-step-2",
-				"path": "artboards/checkout-flow/checkout-step-2.png"
+				"device": "tablet",
+				"theme": "light",
+				"width": 768,
+				"height": 1024,
+				"title": "Landing Page - Tablet Home",
+				"format": "png",
+				"status": "revised",
+				"html-length": 812,
+				"checksum": "c41d8a02",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Revised tablet artboard for landing-page tablet-home canvas 768x1024: header nav with CTA, hero section with increased top padding, pricing cards aligned in a 2-column grid, footer.",
+				"fix-round": 1,
+				"self-check-status": "clean"
 			}
 		],
-		"revised-html": {
-			"path": "design/checkout-flow/index.html",
-			"content": "<!doctype html><html><head><title>Checkout Flow</title></head><body><main><h1>Checkout</h1><p>Revised checkout flow design.</p></main></body></html>"
-		},
+		"revised-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;align-items:stretch}.grid article{min-height:120px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Landing Page - Tablet Home</h1><p>Balanced hero spacing and aligned pricing cards.</p></section><section class='grid'><article><h2>Starter</h2><p>Three-column pricing on desktop, two-column on tablet.</p></article><article><h2>Growth</h2><p>Readable footer and clear navigation.</p></article></section></main><footer>Footer</footer></body></html>",
 		"$actions": {
 			"git:commit": {
 				"reply": {
@@ -228,13 +280,13 @@
 			"git:push": {
 				"reply": {
 					"ok": true,
-					"ref": "design/checkout-flow-3f2a9c1e7b"
+					"ref": "design/landing-page-tablet-home-3f2a9c1e7b"
 				}
 			},
 			"tracker:write": {
 				"reply": {
 					"ok": true,
-					"item": "UI-1042"
+					"item": "publish-landing-page-tablet-home-3f2a9c1e7b"
 				}
 			}
 		}

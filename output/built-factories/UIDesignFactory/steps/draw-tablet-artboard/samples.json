@@ -1,423 +1,83 @@
 {
 	"draw-tablet-artboard:ai-success": {
-		"desktop-artboard": {
-			"id": "desktop-home",
-			"name": "Desktop Home",
-			"breakpoint": "desktop",
-			"width": 1440,
-			"height": 1024,
-			"layout": "12-column",
-			"columns": 12,
-			"tokens": {
-				"colorBackground": "#FFFFFF",
-				"colorSurface": "#F8FAFC",
-				"colorText": "#111827",
-				"colorPrimary": "#2563EB",
-				"colorAccent": "#F59E0B",
-				"fontFamily": "Inter",
-				"spacingUnit": 8,
-				"borderRadius": 12
-			},
-			"sharedShell": {
-				"header": "site-header",
-				"footer": "site-footer",
-				"navigation": [
-					"Home",
-					"Products",
-					"Pricing",
-					"Support"
-				]
-			},
-			"content": {
-				"title": "Northwind Home",
-				"heroHeading": "Welcome to Northwind",
-				"heroBody": "Tools for modern product teams, planned on desktop and adapted for every screen.",
-				"features": [
-					{
-						"title": "Plan",
-						"body": "Shared roadmaps and colour tokens stay consistent."
-					},
-					{
-						"title": "Draw",
-						"body": "Artboards inherit content and the shared shell."
-					}
-				]
-			},
-			"elements": [
-				{
-					"id": "header",
-					"type": "header",
-					"shell": "site-header"
-				},
-				{
-					"id": "hero",
-					"type": "section",
-					"asset": "hero-image"
-				},
-				{
-					"id": "features",
-					"type": "section",
-					"columns": 2
-				},
-				{
-					"id": "footer",
-					"type": "footer",
-					"shell": "site-footer"
-				}
+		"desktop-artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html.",
+		"desktop-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Desktop Home</title></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer><p>Footer</p></footer></body></html>",
+		"loaded-assets": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"brief": "briefs/landing-page.md",
+			"reference-pngs": [
+				"references/landing-page-desktop-home.png"
+			],
+			"reference-png": "references/landing-page-desktop-home.png",
+			"shared-shell": "shared/shell.html",
+			"existing-html": "pages/landing-page.html",
+			"assets": [
+				"briefs/landing-page.md",
+				"references/landing-page-desktop-home.png",
+				"shared/shell.html",
+				"pages/landing-page.html"
 			]
 		},
-		"desktop-html": "<main class='shell shell-desktop'><header class='site-header'><nav><a href='/home'>Home</a><a href='/products'>Products</a><a href='/pricing'>Pricing</a></nav></header><section class='hero'><h1>Welcome to Northwind</h1><p>Tools for modern product teams, planned on desktop and adapted for every screen.</p><img src='/assets/hero.jpg' alt='Product team collaborating' /></section><section class='features'><article><h2>Plan</h2><p>Shared roadmaps and colour tokens stay consistent.</p></article><article><h2>Draw</h2><p>Artboards inherit content and the shared shell.</p></article></section><footer class='site-footer'><p>Northwind 2025</p></footer></main>",
-		"loaded-assets": [
-			{
-				"id": "hero-image",
-				"type": "image",
-				"src": "/assets/hero.jpg",
-				"alt": "Product team collaborating"
-			},
-			{
-				"id": "logo",
-				"type": "image",
-				"src": "/assets/logo.svg",
-				"alt": "Northwind logo"
-			},
-			{
-				"id": "font-inter",
-				"type": "font",
-				"src": "/assets/inter.woff2",
-				"alt": "Inter font"
-			}
-		],
 		"$model": {
 			"reply": {
-				"tablet-artboard": {
-					"id": "tablet-home",
-					"name": "Tablet Home",
-					"breakpoint": "tablet",
-					"width": 834,
-					"height": 1194,
-					"layout": "8-column",
-					"columns": 8,
-					"inheritedFrom": "desktop-home",
-					"tokens": {
-						"colorBackground": "#FFFFFF",
-						"colorSurface": "#F8FAFC",
-						"colorText": "#111827",
-						"colorPrimary": "#2563EB",
-						"colorAccent": "#F59E0B",
-						"fontFamily": "Inter",
-						"spacingUnit": 8,
-						"borderRadius": 12
-					},
-					"sharedShell": {
-						"header": "site-header",
-						"footer": "site-footer",
-						"navigation": [
-							"Home",
-							"Products",
-							"Pricing",
-							"Support"
-						]
-					},
-					"content": {
-						"title": "Northwind Home",
-						"heroHeading": "Welcome to Northwind",
-						"heroBody": "Tools for modern product teams, adapted for tablet reading and touch.",
-						"features": [
-							{
-								"title": "Plan",
-								"body": "Shared roadmaps and colour tokens stay consistent."
-							},
-							{
-								"title": "Draw",
-								"body": "Artboards inherit content and the shared shell."
-							}
-						]
-					},
-					"elements": [
-						{
-							"id": "header",
-							"type": "header",
-							"shell": "site-header"
-						},
-						{
-							"id": "hero",
-							"type": "section",
-							"asset": "hero-image",
-							"orientation": "stacked"
-						},
-						{
-							"id": "features",
-							"type": "section",
-							"columns": 2,
-							"orientation": "stacked"
-						},
-						{
-							"id": "footer",
-							"type": "footer",
-							"shell": "site-footer"
-						}
-					]
-				},
-				"tablet-html": "<main class='shell shell-tablet'><header class='site-header'><nav><a href='/home'>Home</a><a href='/products'>Products</a><a href='/pricing'>Pricing</a></nav></header><section class='hero'><h1>Welcome to Northwind</h1><p>Tools for modern product teams, adapted for tablet reading and touch.</p><img src='/assets/hero.jpg' alt='Product team collaborating' /></section><section class='features'><article><h2>Plan</h2><p>Shared roadmaps and colour tokens stay consistent.</p></article><article><h2>Draw</h2><p>Artboards inherit content and the shared shell.</p></article></section><footer class='site-footer'><p>Northwind 2025</p></footer><style>@media (max-width:1024px){.shell-tablet{max-width:834px} .features{display:grid;grid-template-columns:1fr 1fr}}</style></main>"
+				"tablet-artboard": "Tablet artboard for landing-page desktop-home canvas adapted to 768x1024: header nav with CTA stacked, hero section with adjusted top padding, pricing cards in a 2-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html, inheriting desktop HTML, content and colour tokens.",
+				"tablet-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer><p>Footer</p></footer></body></html>"
 			}
 		}
 	},
 	"draw-tablet-artboard:ai-refused": {
-		"desktop-artboard": {
-			"id": "desktop-home",
-			"name": "Desktop Home",
-			"breakpoint": "desktop",
-			"width": 1440,
-			"height": 1024,
-			"layout": "12-column",
-			"columns": 12,
-			"tokens": {
-				"colorBackground": "#FFFFFF",
-				"colorSurface": "#F8FAFC",
-				"colorText": "#111827",
-				"colorPrimary": "#2563EB",
-				"colorAccent": "#F59E0B",
-				"fontFamily": "Inter",
-				"spacingUnit": 8,
-				"borderRadius": 12
-			},
-			"sharedShell": {
-				"header": "site-header",
-				"footer": "site-footer",
-				"navigation": [
-					"Home",
-					"Products",
-					"Pricing",
-					"Support"
-				]
-			},
-			"content": {
-				"title": "Northwind Home",
-				"heroHeading": "Welcome to Northwind",
-				"heroBody": "Tools for modern product teams, planned on desktop and adapted for every screen.",
-				"features": [
-					{
-						"title": "Plan",
-						"body": "Shared roadmaps and colour tokens stay consistent."
-					},
-					{
-						"title": "Draw",
-						"body": "Artboards inherit content and the shared shell."
-					}
-				]
-			},
-			"elements": [
-				{
-					"id": "header",
-					"type": "header",
-					"shell": "site-header"
-				},
-				{
-					"id": "hero",
-					"type": "section",
-					"asset": "hero-image"
-				},
-				{
-					"id": "features",
-					"type": "section",
-					"columns": 2
-				},
-				{
-					"id": "footer",
-					"type": "footer",
-					"shell": "site-footer"
-				}
+		"desktop-artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html.",
+		"desktop-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Desktop Home</title></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer><p>Footer</p></footer></body></html>",
+		"loaded-assets": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"brief": "briefs/landing-page.md",
+			"reference-pngs": [
+				"references/landing-page-desktop-home.png"
+			],
+			"reference-png": "references/landing-page-desktop-home.png",
+			"shared-shell": "shared/shell.html",
+			"existing-html": "pages/landing-page.html",
+			"assets": [
+				"briefs/landing-page.md",
+				"references/landing-page-desktop-home.png",
+				"shared/shell.html",
+				"pages/landing-page.html"
 			]
 		},
-		"desktop-html": "<main class='shell shell-desktop'><header class='site-header'><nav><a href='/home'>Home</a><a href='/products'>Products</a><a href='/pricing'>Pricing</a></nav></header><section class='hero'><h1>Welcome to Northwind</h1><p>Tools for modern product teams, planned on desktop and adapted for every screen.</p><img src='/assets/hero.jpg' alt='Product team collaborating' /></section><section class='features'><article><h2>Plan</h2><p>Shared roadmaps and colour tokens stay consistent.</p></article><article><h2>Draw</h2><p>Artboards inherit content and the shared shell.</p></article></section><footer class='site-footer'><p>Northwind 2025</p></footer></main>",
-		"loaded-assets": [
-			{
-				"id": "hero-image",
-				"type": "image",
-				"src": "/assets/hero.jpg",
-				"alt": "Product team collaborating"
-			},
-			{
-				"id": "logo",
-				"type": "image",
-				"src": "/assets/logo.svg",
-				"alt": "Northwind logo"
-			},
-			{
-				"id": "font-inter",
-				"type": "font",
-				"src": "/assets/inter.woff2",
-				"alt": "Inter font"
-			}
-		],
 		"$model": {
+			"error": "PAID_CALL_REFUSED_IN_MOCK",
 			"reply": {
-				"tablet-artboard": {
-					"id": "tablet-home",
-					"name": "Tablet Home",
-					"breakpoint": "tablet",
-					"width": 834,
-					"height": 1194,
-					"layout": "8-column",
-					"columns": 8,
-					"inheritedFrom": "desktop-home",
-					"guardRefusal": {
-						"action": "PAID_CALL_REFUSED_IN_MOCK",
-						"detail": "Paid stock lookup refused in mock mode; used loaded asset hero-image instead",
-						"fallbackAsset": "hero-image"
-					},
-					"tokens": {
-						"colorBackground": "#FFFFFF",
-						"colorSurface": "#F8FAFC",
-						"colorText": "#111827",
-						"colorPrimary": "#2563EB",
-						"colorAccent": "#F59E0B",
-						"fontFamily": "Inter",
-						"spacingUnit": 8,
-						"borderRadius": 12
-					},
-					"sharedShell": {
-						"header": "site-header",
-						"footer": "site-footer",
-						"navigation": [
-							"Home",
-							"Products",
-							"Pricing",
-							"Support"
-						]
-					},
-					"content": {
-						"title": "Northwind Home",
-						"heroHeading": "Welcome to Northwind",
-						"heroBody": "Tools for modern product teams, adapted for tablet reading and touch.",
-						"features": [
-							{
-								"title": "Plan",
-								"body": "Shared roadmaps and colour tokens stay consistent."
-							},
-							{
-								"title": "Draw",
-								"body": "Artboards inherit content and the shared shell."
-							}
-						]
-					},
-					"elements": [
-						{
-							"id": "header",
-							"type": "header",
-							"shell": "site-header"
-						},
-						{
-							"id": "hero",
-							"type": "section",
-							"asset": "hero-image",
-							"orientation": "stacked"
-						},
-						{
-							"id": "features",
-							"type": "section",
-							"columns": 2,
-							"orientation": "stacked"
-						},
-						{
-							"id": "footer",
-							"type": "footer",
-							"shell": "site-footer"
-						}
-					]
-				},
-				"tablet-html": "<main class='shell shell-tablet'><header class='site-header'><nav><a href='/home'>Home</a><a href='/products'>Products</a><a href='/pricing'>Pricing</a></nav></header><section class='hero'><h1>Welcome to Northwind</h1><p>Tools for modern product teams, adapted for tablet reading and touch.</p><img src='/assets/hero.jpg' alt='Product team collaborating' /></section><section class='features'><article><h2>Plan</h2><p>Shared roadmaps and colour tokens stay consistent.</p></article><article><h2>Draw</h2><p>Artboards inherit content and the shared shell.</p></article></section><footer class='site-footer'><p>Northwind 2025</p></footer><style>@media (max-width:1024px){.shell-tablet{max-width:834px} .features{display:grid;grid-template-columns:1fr 1fr}}</style></main>"
+				"tablet-artboard": "",
+				"tablet-html": "",
+				"refused": true
 			}
 		}
 	},
 	"draw-tablet-artboard:ai-failure": {
-		"desktop-artboard": {
-			"id": "desktop-home",
-			"name": "Desktop Home",
-			"breakpoint": "desktop",
-			"width": 1440,
-			"height": 1024,
-			"layout": "12-column",
-			"columns": 12,
-			"tokens": {
-				"colorBackground": "#FFFFFF",
-				"colorSurface": "#F8FAFC",
-				"colorText": "#111827",
-				"colorPrimary": "#2563EB",
-				"colorAccent": "#F59E0B",
-				"fontFamily": "Inter",
-				"spacingUnit": 8,
-				"borderRadius": 12
-			},
-			"sharedShell": {
-				"header": "site-header",
-				"footer": "site-footer",
-				"navigation": [
-					"Home",
-					"Products",
-					"Pricing",
-					"Support"
-				]
-			},
-			"content": {
-				"title": "Northwind Home",
-				"heroHeading": "Welcome to Northwind",
-				"heroBody": "Tools for modern product teams, planned on desktop and adapted for every screen.",
-				"features": [
-					{
-						"title": "Plan",
-						"body": "Shared roadmaps and colour tokens stay consistent."
-					},
-					{
-						"title": "Draw",
-						"body": "Artboards inherit content and the shared shell."
-					}
-				]
-			},
-			"elements": [
-				{
-					"id": "header",
-					"type": "header",
-					"shell": "site-header"
-				},
-				{
-					"id": "hero",
-					"type": "section",
-					"asset": "hero-image"
-				},
-				{
-					"id": "features",
-					"type": "section",
-					"columns": 2
-				},
-				{
-					"id": "footer",
-					"type": "footer",
-					"shell": "site-footer"
-				}
+		"desktop-artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html.",
+		"desktop-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Desktop Home</title></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/signup'>Get started</a></header><main><section class='hero'><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class='pricing'><div class='grid'><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer><p>Footer</p></footer></body></html>",
+		"loaded-assets": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"brief": "briefs/landing-page.md",
+			"reference-pngs": [
+				"references/landing-page-desktop-home.png"
+			],
+			"reference-png": "references/landing-page-desktop-home.png",
+			"shared-shell": "shared/shell.html",
+			"existing-html": "pages/landing-page.html",
+			"assets": [
+				"briefs/landing-page.md",
+				"references/landing-page-desktop-home.png",
+				"shared/shell.html",
+				"pages/landing-page.html"
 			]
 		},
-		"desktop-html": "<main class='shell shell-desktop'><header class='site-header'><nav><a href='/home'>Home</a><a href='/products'>Products</a><a href='/pricing'>Pricing</a></nav></header><section class='hero'><h1>Welcome to Northwind</h1><p>Tools for modern product teams, planned on desktop and adapted for every screen.</p><img src='/assets/hero.jpg' alt='Product team collaborating' /></section><section class='features'><article><h2>Plan</h2><p>Shared roadmaps and colour tokens stay consistent.</p></article><article><h2>Draw</h2><p>Artboards inherit content and the shared shell.</p></article></section><footer class='site-footer'><p>Northwind 2025</p></footer></main>",
-		"loaded-assets": [
-			{
-				"id": "hero-image",
-				"type": "image",
-				"src": "/assets/hero.jpg",
-				"alt": "Product team collaborating"
-			},
-			{
-				"id": "logo",
-				"type": "image",
-				"src": "/assets/logo.svg",
-				"alt": "Northwind logo"
-			},
-			{
-				"id": "font-inter",
-				"type": "font",
-				"src": "/assets/inter.woff2",
-				"alt": "Inter font"
-			}
-		],
 		"$model": {
 			"error": "BUDGET_CAP_HIT"
 		}

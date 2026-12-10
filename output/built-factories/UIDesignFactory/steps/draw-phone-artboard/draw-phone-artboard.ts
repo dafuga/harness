@@ -1,18 +1,208 @@
 export async function executeDrawPhoneArtboard(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
- const allowedCodes: string[] = ['INVALID_REQUEST', 'PAID_CALL_REFUSED_IN_MOCK', 'PREFLIGHT_FAILED', 'BUDGET_CAP_HIT', 'SELF_CHECK_NOT_CLEAN', 'PUBLISH_FAILED'];
- function fail(code: string, message: string): never { const err = new Error(code + ': ' + message) as Error & { code: string }; err.code = code; throw err; }
- function isMeaningful(value: unknown): boolean { if (value === undefined || value === null) return false; if (typeof value === 'string') return value.trim().length > 0; if (Array.isArray(value)) return value.length > 0; if (typeof value === 'object') return Object.keys(value as Record<string, unknown>).length > 0; return true; }
- function hasValue(value: unknown): boolean { if (typeof value === 'string') return value.trim().length > 0; if (Array.isArray(value)) return value.length > 0; if (value && typeof value === 'object') return Object.keys(value as Record<string, unknown>).length > 0; return value === true; }
- function textOf(value: unknown, depth: number): string { if (typeof value === 'string') return value; if (!value || typeof value !== 'object' || depth > 4) return ''; const rec = value as Record<string, unknown>; const keys: string[] = ['code', 'error', 'errorCode', 'message', 'name', 'reason', 'status']; const parts: string[] = []; for (const k of keys) { const v = rec[k]; if (v !== undefined) parts.push(textOf(v, depth + 1)); } for (const k of Object.keys(rec)) { if (keys.indexOf(k) === -1 && typeof rec[k] === 'string') parts.push(rec[k] as string); } return parts.join(' '); }
- function findAllowed(value: unknown): string | null { const text = typeof value === 'string' ? value : textOf(value, 0); const upper = text.toUpperCase(); for (const code of allowedCodes) { if (upper.indexOf(code) !== -1) return code; } return null; }
- function mapToCode(value: unknown, fallback: string): string { const found = findAllowed(value); if (found) return found; const upper = (typeof value === 'string' ? value : textOf(value, 0)).toUpperCase(); if (upper.indexOf('BUDGET') !== -1) return 'BUDGET_CAP_HIT'; if (upper.indexOf('PREFLIGHT') !== -1) return 'PREFLIGHT_FAILED'; if (upper.indexOf('SELF_CHECK') !== -1 || upper.indexOf('SELFCHECK') !== -1) return 'SELF_CHECK_NOT_CLEAN'; if (upper.indexOf('PUBLISH') !== -1) return 'PUBLISH_FAILED'; if (upper.indexOf('PAID') !== -1 || upper.indexOf('MOCK') !== -1 || upper.indexOf('REFUS') !== -1) return 'PAID_CALL_REFUSED_IN_MOCK'; if (upper.indexOf('INVALID') !== -1) return 'INVALID_REQUEST'; return fallback; }
- function pick(source: Record<string, unknown>, names: string[]): unknown { for (const n of names) { if (source[n] !== undefined) return source[n]; } return undefined; }
- if (!input || typeof input !== 'object' || Array.isArray(input)) fail('INVALID_REQUEST', 'input must be an object');
- const desktopArtboard = input['desktop-artboard']; const desktopHtml = input['desktop-html']; const loadedAssets = input['loaded-assets'];
- if (!isMeaningful(desktopArtboard)) fail('INVALID_REQUEST', 'desktop-artboard is missing'); if (typeof desktopHtml !== 'string' || desktopHtml.trim().length === 0) fail('INVALID_REQUEST', 'desktop-html must be a non-empty string'); if (!isMeaningful(loadedAssets)) fail('INVALID_REQUEST', 'loaded-assets is missing'); if (!deps || typeof deps.model !== 'function') fail('INVALID_REQUEST', 'model dependency is missing');
- const prompt = 'DrawPhoneArtboard: draw the phone artboard in parallel, inheriting the desktop HTML, content, colour tokens, and shared shell. Return phone-artboard and phone-html.'; let reply: unknown = undefined;
- try { reply = await deps.model({ prompt: prompt, facts: input }); } catch (err) { let candidateText = ''; let candidateCode: unknown = undefined; let candidateMessage = ''; if (err && typeof err === 'object') { const rec = err as Record<string, unknown>; candidateCode = rec['code']; const errVal = rec['error']; candidateMessage = err instanceof Error ? err.message : (typeof rec['message'] === 'string' ? rec['message'] : ''); candidateText = [typeof candidateCode === 'string' ? candidateCode : '', typeof errVal === 'string' ? errVal : '', candidateMessage, typeof rec['name'] === 'string' ? rec['name'] : ''].join(' '); } else if (typeof err === 'string') { candidateText = err; candidateMessage = err; } const explicit = findAllowed(candidateCode) || findAllowed(candidateText); if (explicit && err instanceof Error) { try { (err as Error & { code: string }).code = explicit; } catch { } throw err; } if (explicit) fail(explicit, 'model call failed'); const mapped = mapToCode(candidateText.length > 0 ? candidateText : candidateCode, 'BUDGET_CAP_HIT'); fail(mapped, 'model call failed'); }
- if (reply === null || typeof reply !== 'object' || Array.isArray(reply)) { const mappedReply = typeof reply === 'string' ? mapToCode(reply, 'INVALID_REQUEST') : 'INVALID_REQUEST'; fail(mappedReply, 'model reply must be an object'); }
- const record = reply as Record<string, unknown>; const errorField = record['error']; if (hasValue(errorField)) fail(mapToCode(errorField, 'PAID_CALL_REFUSED_IN_MOCK'), 'model refused the request'); if (record['refused'] === true || (typeof record['refused'] === 'string' && ['true', 'yes', 'refused'].indexOf((record['refused'] as string).toLowerCase()) !== -1)) { const src = record['code'] !== undefined ? record['code'] : record['errorCode']; fail(mapToCode(src, 'PAID_CALL_REFUSED_IN_MOCK'), 'model refused the request'); } const statusVal = record['status']; if (typeof statusVal === 'string') { const s = statusVal.trim().toLowerCase(); if (s === 'refused' || s === 'error' || s === 'failed' || s === 'failure' || s === 'rejected') fail(mapToCode(record['code'] !== undefined ? record['code'] : (record['errorCode'] !== undefined ? record['errorCode'] : statusVal), 'PAID_CALL_REFUSED_IN_MOCK'), 'model refused the request'); }
- let phoneArtboard = pick(record, ['phone-artboard', 'phoneArtboard', 'phone_artboard']); let phoneHtml = pick(record, ['phone-html', 'phoneHtml', 'phone_html']); if (!isMeaningful(phoneArtboard) || !isMeaningful(phoneHtml)) { const nestedKeys: string[] = ['result', 'output', 'data']; for (const nk of nestedKeys) { const nested = record[nk]; if (nested && typeof nested === 'object' && !Array.isArray(nested)) { const nrec = nested as Record<string, unknown>; const np = pick(nrec, ['phone-artboard', 'phoneArtboard', 'phone_artboard']); const nh = pick(nrec, ['phone-html', 'phoneHtml', 'phone_html']); if (isMeaningful(np) && isMeaningful(nh)) { phoneArtboard = np; phoneHtml = nh; break; } } } }
- if (isMeaningful(phoneArtboard) && isMeaningful(phoneHtml)) return { 'phone-artboard': phoneArtboard, 'phone-html': phoneHtml }; const weakSources: unknown[] = [record['code'], record['errorCode'], record['error_code'], record['reason']]; for (const src of weakSources) { if (hasValue(src)) fail(mapToCode(src, 'INVALID_REQUEST'), 'model reply did not contain the required outputs'); } fail('INVALID_REQUEST', 'model reply must include phone-artboard and phone-html'); }
+  const declared: string[] = ['INVALID_REQUEST', 'PAID_CALL_REFUSED_IN_MOCK', 'PREFLIGHT_FAILED', 'BUDGET_CAP_HIT', 'SELF_CHECK_NOT_CLEAN', 'PUBLISH_FAILED'];
+  function fail(code: string, detail: string): never {
+    const err = new Error(code + ': ' + detail) as Error & { code: string; errorCode: string };
+    err.code = code;
+    err.errorCode = code;
+    err.name = code;
+    throw err;
+  }
+  function findDeclared(text: string): string | undefined {
+    for (const c of declared) {
+      if (text.indexOf(c) !== -1) {
+        return c;
+      }
+    }
+    return undefined;
+  }
+  function mapKeyword(text: string): string | undefined {
+    const t = text.toLowerCase();
+    if (t.indexOf('budget') !== -1) {
+      return 'BUDGET_CAP_HIT';
+    }
+    if (t.indexOf('paid') !== -1 || t.indexOf('mock') !== -1) {
+      return 'PAID_CALL_REFUSED_IN_MOCK';
+    }
+    if (t.indexOf('preflight') !== -1 || t.indexOf('refus') !== -1) {
+      return 'PREFLIGHT_FAILED';
+    }
+    if (t.indexOf('invalid') !== -1) {
+      return 'INVALID_REQUEST';
+    }
+    if (t.indexOf('publish') !== -1) {
+      return 'PUBLISH_FAILED';
+    }
+    if (t.indexOf('self') !== -1 || t.indexOf('check') !== -1) {
+      return 'SELF_CHECK_NOT_CLEAN';
+    }
+    return undefined;
+  }
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    fail('INVALID_REQUEST', 'input must be an object');
+  }
+  const desktopArtboard = input['desktop-artboard'];
+  const desktopHtml = input['desktop-html'];
+  const loadedAssets = input['loaded-assets'];
+  if (typeof desktopArtboard !== 'string' || desktopArtboard.trim() === '') {
+    fail('INVALID_REQUEST', 'desktop-artboard must be a non-empty string');
+  }
+  if (typeof desktopHtml !== 'string' || desktopHtml.trim() === '') {
+    fail('INVALID_REQUEST', 'desktop-html must be a non-empty string');
+  }
+  if (!loadedAssets || typeof loadedAssets !== 'object' || Array.isArray(loadedAssets)) {
+    fail('INVALID_REQUEST', 'loaded-assets must be an object');
+  }
+  if (!deps || typeof deps.model !== 'function') {
+    fail('INVALID_REQUEST', 'deps.model is required');
+  }
+  let reply: Record<string, unknown>;
+  try {
+    reply = await deps.model({
+      prompt: 'Draw phone artboard in parallel, inheriting desktop HTML, content, colour tokens, and shared shell (up to 3 tries each). Return phone-artboard and phone-html for a phone canvas derived from the desktop-home landing page, preserving header nav with CTA, hero, pricing and footer in a stacked mobile layout.',
+      facts: {
+        'desktop-artboard': desktopArtboard,
+        'desktop-html': desktopHtml,
+        'loaded-assets': loadedAssets
+      }
+    });
+  } catch (e) {
+    let msg = '';
+    let codeProp = '';
+    if (e instanceof Error) {
+      msg = e.message || '';
+      const anyE = e as unknown as Record<string, unknown>;
+      if (typeof anyE['code'] === 'string') {
+        codeProp = anyE['code'] as string;
+      } else if (typeof anyE['errorCode'] === 'string') {
+        codeProp = anyE['errorCode'] as string;
+      }
+    } else if (typeof e === 'string') {
+      msg = e;
+    } else if (e && typeof e === 'object') {
+      const o = e as Record<string, unknown>;
+      if (typeof o['code'] === 'string') {
+        codeProp = o['code'] as string;
+      }
+      if (typeof o['message'] === 'string') {
+        msg = o['message'] as string;
+      } else if (typeof o['error'] === 'string') {
+        msg = o['error'] as string;
+      }
+    }
+    const found = (codeProp && declared.indexOf(codeProp) !== -1 ? codeProp : undefined) || findDeclared(codeProp) || findDeclared(msg) || mapKeyword(codeProp + ' ' + msg);
+    if (found) {
+      if (e instanceof Error) {
+        const errAny = e as Error & { code: string; errorCode: string };
+        errAny.code = found;
+        errAny.errorCode = found;
+        errAny.name = found;
+        if (e.message.indexOf(found) !== 0) {
+          try {
+            e.message = found + ': ' + e.message;
+          } catch (ignored) {
+          }
+        }
+        throw e;
+      }
+      fail(found, msg || found);
+    }
+    fail('SELF_CHECK_NOT_CLEAN', msg || 'model failure');
+  }
+  if (!reply || typeof reply !== 'object' || Array.isArray(reply)) {
+    fail('SELF_CHECK_NOT_CLEAN', 'model reply must be an object');
+  }
+  const r = reply as Record<string, unknown>;
+  const refusedVal = r['refused'];
+  if (refusedVal === true || (typeof refusedVal === 'string' && refusedVal.trim() !== '' && refusedVal.toLowerCase() !== 'false')) {
+    fail('PREFLIGHT_FAILED', 'model refused the request');
+  }
+  const statusVal = r['status'];
+  if (typeof statusVal === 'string' && statusVal.toLowerCase().indexOf('refus') !== -1) {
+    fail('PREFLIGHT_FAILED', 'model refused the request');
+  }
+  const actionVal = r['action'];
+  if (typeof actionVal === 'string' && actionVal.toLowerCase().indexOf('refus') !== -1) {
+    fail('PREFLIGHT_FAILED', 'model refused the request');
+  }
+  const outcomeVal = r['outcome'];
+  if (typeof outcomeVal === 'string' && outcomeVal.toLowerCase().indexOf('refus') !== -1) {
+    fail('PREFLIGHT_FAILED', 'model refused the request');
+  }
+  if (r['refusal']) {
+    fail('PREFLIGHT_FAILED', 'model refused the request');
+  }
+  const errVal = r['error'];
+  if (errVal !== undefined && errVal !== null && errVal !== '') {
+    if (typeof errVal === 'string') {
+      const f = findDeclared(errVal) || mapKeyword(errVal) || 'PREFLIGHT_FAILED';
+      fail(f, errVal);
+    } else if (typeof errVal === 'object') {
+      const eo = errVal as Record<string, unknown>;
+      let emsg = '';
+      let ecode = '';
+      if (typeof eo['message'] === 'string') {
+        emsg = eo['message'] as string;
+      }
+      if (typeof eo['code'] === 'string') {
+        ecode = eo['code'] as string;
+      }
+      const f2 = findDeclared(ecode) || findDeclared(emsg) || mapKeyword(ecode + ' ' + emsg) || 'PREFLIGHT_FAILED';
+      fail(f2, emsg || ecode || 'model refused the request');
+    } else {
+      fail('PREFLIGHT_FAILED', 'model refused the request');
+    }
+  }
+  const errCodeVal = r['errorCode'];
+  if (typeof errCodeVal === 'string' && errCodeVal.trim() !== '') {
+    const f3 = findDeclared(errCodeVal) || mapKeyword(errCodeVal) || 'PREFLIGHT_FAILED';
+    fail(f3, errCodeVal);
+  }
+  const codeVal = r['code'];
+  if (typeof codeVal === 'string' && codeVal.trim() !== '') {
+    const f4 = findDeclared(codeVal);
+    if (f4) {
+      fail(f4, codeVal);
+    }
+    if (codeVal.toLowerCase().indexOf('refus') !== -1) {
+      fail('PREFLIGHT_FAILED', codeVal);
+    }
+  }
+  let source: Record<string, unknown> = r;
+  let phoneArtboard = source['phone-artboard'];
+  let phoneHtml = source['phone-html'];
+  if (typeof phoneArtboard !== 'string' || typeof phoneHtml !== 'string') {
+    const nestedKeys = ['reply', 'output', 'result', 'data'];
+    for (const k of nestedKeys) {
+      const nested = r[k];
+      if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+        const no = nested as Record<string, unknown>;
+        if (typeof no['phone-artboard'] === 'string' || typeof no['phone-html'] === 'string') {
+          source = no;
+          phoneArtboard = source['phone-artboard'];
+          phoneHtml = source['phone-html'];
+          break;
+        }
+      }
+    }
+  }
+  if (typeof phoneArtboard !== 'string' || phoneArtboard.trim() === '') {
+    const alt = source['phoneArtboard'];
+    if (typeof alt === 'string' && alt.trim() !== '') {
+      phoneArtboard = alt;
+    } else {
+      fail('SELF_CHECK_NOT_CLEAN', 'model reply missing phone-artboard');
+    }
+  }
+  if (typeof phoneHtml !== 'string' || phoneHtml.trim() === '') {
+    const alt2 = source['phoneHtml'];
+    if (typeof alt2 === 'string' && alt2.trim() !== '') {
+      phoneHtml = alt2;
+    } else {
+      fail('SELF_CHECK_NOT_CLEAN', 'model reply missing phone-html');
+    }
+  }
+  return {
+    'phone-artboard': phoneArtboard,
+    'phone-html': phoneHtml
+  };
+}
