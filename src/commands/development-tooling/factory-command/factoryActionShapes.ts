@@ -12,6 +12,17 @@ const FIXED: Record<string, FactoryActionShape> = {
 	'tracker:comment': shape(['item', 'body'], ['ok', 'item'])
 };
 
+const FAMILY_SHAPES: Record<string, FactoryActionShape> = {
+	'tracker-read': shape(['item'], ['content']),
+	'tracker-check-add': shape(['title', 'body?'], ['id', 'ok']),
+	'tracker-claim-note': shape(['item', 'body?', 'paths?'], ['ok', 'item']),
+	'git-commit': shape(['paths', 'message?'], ['commit']),
+	'git-push-build-branch': shape(['branch', 'remote?'], ['ok', 'branch']),
+	'registry-git-push': shape(['paths?', 'message?'], ['ok', 'commit']),
+	'ssh-dcnuc3': shape(['command', 'cwd?'], ['ok', 'stdout']),
+	'model-spend': shape(['amountUsd', 'stepId?'], ['ok', 'reservedUsd'])
+};
+
 /**
  * @pure
  * The request and reply shape of the live adapter (factoryRunAdapters) behind `family:action`,
@@ -21,7 +32,7 @@ export function liveActionShape(name: string): FactoryActionShape | undefined {
 	const [family, action = ''] = name.split(':');
 	if (family === 'fs') return action.startsWith('read') ? FS_READ : FS_WRITE;
 	if (family === 'render') return shape(['html', 'width?'], ['png', 'format']);
-	return FIXED[name];
+	return FIXED[name] ?? FAMILY_SHAPES[family];
 }
 
 const braces = (fields: string[]) => (fields.length ? `{ ${fields.join(', ')} }` : '{}');
