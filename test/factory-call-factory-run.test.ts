@@ -1,0 +1,92 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
+
+function writeTempFactory(
+	root: string,
+	name: string,
+	spec: Record<string, unknown>,
+	stepCode: Record<string, string>
+) {
+	const designDir = join(root, 'designs', 'factories', name);
+	const stepsDir = join(root, 'output', 'built-factories', name, 'steps');
+	mkdirSync(designDir, { recursive: true });
+	mkdirSync(stepsDir, { recursive: true });
+	writeFileSync(join(designDir, 'factory.json'), JSON.stringify(spec, null, 2));
+	for (const [stepId, code] of Object.entries(stepCode)) {
+		const dir = join(stepsDir, stepId);
+		mkdirSync(dir, { recursive: true });
+		writeFileSync(join(dir, `${stepId}.ts`), code);
+		writeFileSync(join(dir, 'samples.json'), JSON.stringify({}));
+	}
+}
+
+function setupDemoWorkspace(): string {
+	const root = mkdtempSync(join(tmpdir(), 'harness-call-factory-'));
+	writeTempFactory(
+		root,
+		'TestFactory',
+		{
+			name: 'TestFactory',
+			budget: { maxRunUsd: 1, reserveBeforeCallUsd: 0.05 },
+			steps: [{ id: 'gate-exit', kind: 'code', inputs: ['mode'], outputs: ['gateResult'] }],
+			flows: [{ name: 'mock-test', steps: ['gate-exit'] }, { name: 'ai-test', steps: ['gate-exit'] }]
+		},
+		{ 'gate-exit': `export async function executeGateExit(input: Record<string, unknown>) { if (input.forceFail === true) throw Object.assign(new Error('forced test failure'), { code: 'E_TEST_FAIL' }); return { gateResult: 'passed-' + String(input.mode ?? 'mock') }; }` }
+	);
+	writeTempFactory(
+		root,
+		'DemoBuild',
+		{
+			name: 'DemoBuild',
+			budget: { maxRunUsd: 5, reserveBeforeCallUsd: 0.25 },
+			steps: [
+				{
+					id: 'run-module-unit-tests',
+					kind: 'call-factory',
+					callFactory: { factory: 'ModuleUnitTestFactory', modes: ['mock'], budgetUsd: 0 },
+					inputs: ['part'],
+					outputs: ['module-result']
+				},
+				{
+					id: 'run-test-factory',
+					kind: 'call-factory',
+					callFactory: { factory: 'TestFactory', modes: ['mock', 'live'], budgetUsd: 0.5 },
+					inputs: ['module-result'],
+					outputs: ['test-result'],
+					failurePolicy: 'stop'
+				}
+			],
+			flows: [{ name: 'main', steps: ['run-module-unit-tests', 'run-test-factory'] }]
+		},
+		{
+			'run-module-unit-tests': `export async function executeRunModuleUnitTests(input: Record<string, unknown>, deps: any) {
+				return { 'module-result': await deps.callFactory({ inputs: input }) };
+			}`,
+			'run-test-factory': `export async function executeRunTestFactory(input: Record<string, unknown>, deps: any) {
+				return { 'test-result': await deps.callFactory({ inputs: input }) };
+			}`
+		}
+	);
+	return root;
+}
+
+describe('runFactory call-factory composition', () => {
+	it('runs ModuleUnitTestFactory and TestFactory in live/mock and fails parent when child fails', async () => {
+		const root = setupDemoWorkspace();
+		try {
+			const live = await runFactory('DemoBuild', { root, outDir: join(root, 'out-live'), mock: false, inputs: { part: 'Button' } });
+			expect(live.status).toBe('passed');
+			const mock = await runFactory('DemoBuild', { root, outDir: join(root, 'out-mock'), mock: true, inputs: { part: 'Button' } });
+			expect(mock.status).toBe('passed');
+			expect(mock.paidCalls).toBe(0);
+			const fail = await runFactory('DemoBuild', { root, outDir: join(root, 'out-fail'), mock: false, inputs: { part: 'Button', forceFail: true } });
+			expect(fail.status).toBe('failed');
+			expect(fail.stoppedAt).toBe('run-test-factory');
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+});

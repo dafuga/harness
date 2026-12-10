@@ -56,11 +56,13 @@ function buildAiStepJudgeRows(step: Extract<FactoryStep, { kind: 'ai' }>): Facto
 
 function buildStepJudgeRows(step: FactoryStep): FactoryJudgeRow[] {
 	if (step.kind === 'ai') return buildAiStepJudgeRows(step);
+	const targetDesc =
+		step.kind === 'call-factory' ? ` (calls ${step.callFactory.factory})` : '';
 	return [
 		{
 			id: `${step.id}:call`,
 			lane: 'call',
-			description: `Verify ${step.id} returns declared outputs [${step.outputs.join(', ')}] for valid inputs.`,
+			description: `Verify ${step.id}${targetDesc} returns declared outputs [${step.outputs.join(', ')}] for valid inputs.`,
 			scenario: 'success',
 			checkMode: 'contract',
 			expectedOutputFields: [...step.outputs],
@@ -69,7 +71,7 @@ function buildStepJudgeRows(step: FactoryStep): FactoryJudgeRow[] {
 		{
 			id: `${step.id}:failure`,
 			lane: 'failure',
-			description: `Verify ${step.id} honors failurePolicy (${step.failurePolicy ?? 'stop'}) on error.`,
+			description: `Verify ${step.id}${targetDesc} honors failurePolicy (${step.failurePolicy ?? 'stop'}) on error.`,
 			scenario: 'failure',
 			checkMode: 'contract',
 			fixture: step.mock.fixture

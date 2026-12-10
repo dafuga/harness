@@ -79,10 +79,31 @@ function declaredTools(ctx: FactoryStepDepsContext) {
 	);
 }
 
+function subFactoryCall(ctx: FactoryStepDepsContext) {
+	const spec = ctx.step.callFactory;
+	return async (request: {
+		factory?: string;
+		flow?: string;
+		modes?: Array<'mock' | 'live'>;
+		budgetUsd?: number;
+		inputs?: Record<string, unknown>;
+	}) => {
+		const factory = request.factory ?? spec?.factory;
+		if (!factory) throw coded('E_UNDECLARED_ACTION', `step ${ctx.step.id} did not declare a call-factory target`);
+		if (!ctx.callFactory) throw coded('E_NO_SUB_FACTORY_CALLER', `step ${ctx.step.id} has no callFactory handler`);
+		return ctx.callFactory({
+			...spec,
+			...request,
+			factory,
+			inputs: request.inputs ?? {}
+		});
+	};
+}
+
 /**
  * The deps a built step runs with: `deps.<family>(action, request)` for fs, git, tracker and render
- * (refusing undeclared actions), `deps.model` and declared `deps.tools`. In mock every call is a
- * recorded fake answered from the step's scripts (an unscripted outside action is refused);
+ * (refusing undeclared actions), `deps.model`, `deps.callFactory` and declared `deps.tools`. In mock
+ * every call is a recorded fake answered from the step's scripts (an unscripted outside action is refused);
  * nothing reaches the host or a paid model.
  */
 export function factoryRunDeps(ctx: FactoryStepDepsContext): Record<string, unknown> {
@@ -92,5 +113,5 @@ export function factoryRunDeps(ctx: FactoryStepDepsContext): Record<string, unkn
 	]);
 	families.delete('model-call');
 	const actions = Object.fromEntries([...families].map((f) => [f, outsideCall(ctx, f)]));
-	return { ...actions, tools: declaredTools(ctx), model: modelCall(ctx) };
+	return { ...actions, tools: declaredTools(ctx), model: modelCall(ctx), callFactory: subFactoryCall(ctx) };
 }
