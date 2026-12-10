@@ -1,0 +1,54 @@
+[
+	{
+		"id": "generate-part:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for generate-part; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"wave-contracts",
+			"reusable-parts"
+		],
+		"expectedTools": [
+			"queue-wave-contracts",
+			"prepare-judge"
+		],
+		"expectedOutputFields": [
+			"generated-part"
+		],
+		"fixture": "fixtures/build/generated-part.json"
+	},
+	{
+		"id": "generate-part:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for generate-part; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"wave-contracts",
+			"reusable-parts"
+		],
+		"expectedTools": [
+			"queue-wave-contracts",
+			"prepare-judge"
+		],
+		"expectedOutputFields": [
+			"generated-part"
+		],
+		"fixture": "fixtures/build/generated-part.json"
+	},
+	{
+		"id": "generate-part:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for generate-part; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"wave-contracts",
+			"reusable-parts"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [],
+		"fixture": "fixtures/build/generated-part.json"
+	}
+]

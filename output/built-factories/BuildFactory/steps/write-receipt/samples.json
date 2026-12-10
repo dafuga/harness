@@ -1,0 +1,135 @@
+{
+	"write-receipt:call": {
+		"task-build": {
+			"id": "task-build-widget-42",
+			"item": "widget-42",
+			"title": "Initial build receipt for widget-42",
+			"planApproved": true,
+			"approved": true,
+			"status": "approved",
+			"receiptExists": false,
+			"branch": "build/widget-42",
+			"paths": [
+				"build.json",
+				"inventory.json"
+			],
+			"inventory": [
+				"build.json",
+				"inventory.json"
+			]
+		},
+		"tracker-build-item": {
+			"id": "widget-42",
+			"item": "widget-42",
+			"title": "Tracker build item widget-42"
+		},
+		"$actions": {
+			"git-push-build-branch:push-build-branch": {
+				"reply": {
+					"ok": true,
+					"branch": "build/widget-42"
+				}
+			},
+			"tracker-claim-note:claim-note": {
+				"reply": {
+					"ok": true,
+					"item": "widget-42"
+				}
+			}
+		}
+	},
+	"write-receipt:tools-inputs-shape": {
+		"task-build": {
+			"id": "task-build-widget-42",
+			"item": "widget-42",
+			"title": "Initial build receipt for widget-42",
+			"planApproved": true,
+			"approved": true,
+			"status": "approved",
+			"receiptExists": false,
+			"branch": "build/widget-42",
+			"paths": [
+				"build.json",
+				"inventory.json"
+			],
+			"inventory": [
+				"build.json",
+				"inventory.json"
+			]
+		},
+		"tracker-build-item": {
+			"id": "widget-42",
+			"item": "widget-42",
+			"title": "Tracker build item widget-42"
+		},
+		"$actions": {
+			"git-push-build-branch:push-build-branch": {
+				"reply": {
+					"ok": true,
+					"branch": "build/widget-42"
+				}
+			},
+			"tracker-claim-note:claim-note": {
+				"reply": {
+					"ok": true,
+					"item": "widget-42"
+				}
+			}
+		}
+	},
+	"write-receipt:refused": {
+		"task-build": {
+			"id": "task-build-widget-42",
+			"item": "widget-42",
+			"title": "Initial build receipt for widget-42",
+			"planApproved": false,
+			"approved": false,
+			"status": "pending-approval",
+			"receiptExists": false,
+			"branch": "build/widget-42",
+			"paths": [
+				"build.json",
+				"inventory.json"
+			],
+			"inventory": [
+				"build.json",
+				"inventory.json"
+			]
+		},
+		"tracker-build-item": {
+			"id": "widget-42",
+			"item": "widget-42",
+			"title": "Tracker build item widget-42"
+		}
+	},
+	"write-receipt:failure": {
+		"task-build": {
+			"id": "task-build-widget-42",
+			"item": "widget-42",
+			"title": "Initial build receipt for widget-42",
+			"planApproved": true,
+			"approved": true,
+			"status": "approved",
+			"receiptExists": false,
+			"branch": "build/widget-42",
+			"paths": [
+				"build.json",
+				"inventory.json"
+			],
+			"inventory": [
+				"build.json",
+				"inventory.json"
+			]
+		},
+		"tracker-build-item": {
+			"id": "widget-42",
+			"item": "widget-42",
+			"title": "Tracker build item widget-42"
+		},
+		"$actions": {
+			"git-push-build-branch:push-build-branch": {
+				"error": "PUSH_REJECTED"
+			}
+		}
+	}
+}

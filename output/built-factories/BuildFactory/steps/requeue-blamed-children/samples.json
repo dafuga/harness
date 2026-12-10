@@ -1,0 +1,122 @@
+{
+	"requeue-blamed-children:call": {
+		"landed-parts": [
+			{
+				"id": "child-auth",
+				"name": "auth-page",
+				"status": "landed"
+			},
+			{
+				"id": "child-dashboard",
+				"name": "dashboard-page",
+				"status": "landed"
+			},
+			{
+				"id": "child-settings",
+				"name": "settings-page",
+				"status": "landed"
+			}
+		],
+		"wave-plan": {
+			"planId": "wave-42",
+			"approved": true,
+			"status": "approved",
+			"budgetRemaining": 3,
+			"budgetCap": 5,
+			"budgetUsed": 2,
+			"children": [
+				"child-auth",
+				"child-dashboard",
+				"child-settings"
+			],
+			"retryCount": 0
+		},
+		"build-receipt": {
+			"receiptId": "build-receipt-1042",
+			"status": "failed",
+			"pageTestFailed": true,
+			"blamedChildren": [
+				"child-dashboard",
+				"child-auth"
+			],
+			"retryCount": 0,
+			"pageTest": {
+				"status": "failed",
+				"passed": false,
+				"blamedChildren": [
+					"child-dashboard",
+					"child-auth"
+				],
+				"retryCount": 0,
+				"error": "dashboard page overflow and auth redirect mismatch"
+			}
+		},
+		"$actions": {
+			"ssh-dcnuc3:exec": {
+				"reply": {
+					"ok": true,
+					"stdout": "requeued child-dashboard,child-auth for wave-42; retry 1 started"
+				}
+			},
+			"tracker-check-add:add": {
+				"reply": {
+					"id": "check-9021",
+					"ok": true
+				}
+			}
+		}
+	},
+	"requeue-blamed-children:failure": {
+		"landed-parts": [
+			{
+				"id": "child-auth",
+				"name": "auth-page",
+				"status": "landed"
+			},
+			{
+				"id": "child-dashboard",
+				"name": "dashboard-page",
+				"status": "landed"
+			},
+			{
+				"id": "child-settings",
+				"name": "settings-page",
+				"status": "landed"
+			}
+		],
+		"wave-plan": {
+			"planId": "wave-42",
+			"approved": false,
+			"status": "pending",
+			"budgetRemaining": 3,
+			"budgetCap": 5,
+			"budgetUsed": 2,
+			"children": [
+				"child-auth",
+				"child-dashboard",
+				"child-settings"
+			],
+			"retryCount": 0
+		},
+		"build-receipt": {
+			"receiptId": "build-receipt-1042",
+			"status": "failed",
+			"pageTestFailed": true,
+			"blamedChildren": [
+				"child-dashboard",
+				"child-auth"
+			],
+			"retryCount": 0,
+			"pageTest": {
+				"status": "failed",
+				"passed": false,
+				"blamedChildren": [
+					"child-dashboard",
+					"child-auth"
+				],
+				"retryCount": 0,
+				"error": "dashboard page overflow and auth redirect mismatch"
+			}
+		}
+	}
+}

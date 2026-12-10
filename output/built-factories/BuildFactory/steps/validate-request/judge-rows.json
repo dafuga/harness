@@ -1,0 +1,26 @@
+[
+	{
+		"id": "validate-request:call",
+		"lane": "call",
+		"description": "Verify validate-request returns validated-request for a valid build-request with an approved plan, or when --from is given.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"build-request"
+		],
+		"expectedOutputFields": [
+			"validated-request"
+		],
+		"fixture": "fixtures/build/validated-request.json"
+	},
+	{
+		"id": "validate-request:failure",
+		"lane": "failure",
+		"description": "Verify validate-request stops on PLAN_NOT_APPROVED when the plan is not approved and --from is not given.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"build-request"
+		]
+	}
+]

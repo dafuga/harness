@@ -1,0 +1,31 @@
+[
+	{
+		"id": "settle-registry-parts:call",
+		"lane": "call",
+		"description": "Verify settle-registry-parts returns declared outputs [settled-parts] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"task-build",
+			"build-receipt",
+			"component-registry",
+			"published-plan"
+		],
+		"expectedOutputFields": [
+			"settled-parts"
+		]
+	},
+	{
+		"id": "settle-registry-parts:failure",
+		"lane": "failure",
+		"description": "Verify settle-registry-parts honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"task-build",
+			"build-receipt",
+			"component-registry",
+			"published-plan"
+		]
+	}
+]

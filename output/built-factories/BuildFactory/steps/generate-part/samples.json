@@ -1,0 +1,181 @@
+{
+	"generate-part:ai-success": {
+		"wave-contracts": [
+			{
+				"partId": "generated-part",
+				"serviceUnit": "service.buildfactory-generate-part",
+				"waveId": "wave-1",
+				"planApproved": true,
+				"budgetUsdPerAttempt": 0.25,
+				"timeoutMinutes": 17,
+				"wavePoolSize": 12,
+				"retryOn": [
+					"script",
+					"wire",
+					"write"
+				]
+			}
+		],
+		"reusable-parts": [
+			{
+				"id": "structuredDesignCall",
+				"kind": "shared-model-call",
+				"description": "Host model queue with budget cap and mock mode"
+			},
+			{
+				"id": "wave-pool",
+				"kind": "pool",
+				"description": "Wave pool of up to 12 parallel part attempts"
+			}
+		],
+		"$model": {
+			"reply": {
+				"generated-part": {
+					"id": "generated-part",
+					"serviceUnit": "service.buildfactory-generate-part",
+					"status": "wired",
+					"wavePoolSize": 12,
+					"timeoutMinutes": 17,
+					"budgetUsdPerAttempt": 0.25,
+					"retryOn": [
+						"script",
+						"wire",
+						"write"
+					],
+					"reusedParts": [
+						"structuredDesignCall",
+						"wave-pool"
+					],
+					"tools": [
+						"queue-wave-contracts",
+						"prepare-judge"
+					],
+					"receipt": "generated-part-wired"
+				}
+			}
+		},
+		"$actions": {
+			"model-spend:reserve": {
+				"reply": {
+					"ok": true,
+					"reservedUsd": 0.25
+				}
+			}
+		}
+	},
+	"generate-part:ai-refused": {
+		"wave-contracts": [
+			{
+				"partId": "generated-part",
+				"serviceUnit": "service.buildfactory-generate-part",
+				"waveId": "wave-1",
+				"planApproved": true,
+				"budgetUsdPerAttempt": 0.25,
+				"timeoutMinutes": 17,
+				"wavePoolSize": 12,
+				"retryOn": [
+					"script",
+					"wire",
+					"write"
+				]
+			}
+		],
+		"reusable-parts": [
+			{
+				"id": "structuredDesignCall",
+				"kind": "shared-model-call",
+				"description": "Host model queue with budget cap and mock mode"
+			},
+			{
+				"id": "wave-pool",
+				"kind": "pool",
+				"description": "Wave pool of up to 12 parallel part attempts"
+			}
+		],
+		"$model": {
+			"reply": {
+				"generated-part": {
+					"id": "generated-part",
+					"serviceUnit": "service.buildfactory-generate-part",
+					"status": "wired",
+					"wavePoolSize": 12,
+					"timeoutMinutes": 17,
+					"budgetUsdPerAttempt": 0.25,
+					"retryOn": [
+						"script",
+						"wire",
+						"write"
+					],
+					"reusedParts": [
+						"structuredDesignCall",
+						"wave-pool"
+					],
+					"tools": [
+						"queue-wave-contracts",
+						"prepare-judge"
+					],
+					"receipt": "generated-part-wired",
+					"refusedAction": {
+						"family": "model-spend",
+						"action": "reserve",
+						"amountUsd": 10,
+						"reason": "direct outside action attempted by model"
+					},
+					"toolCall": {
+						"tool": "prepare-judge",
+						"input": {}
+					}
+				}
+			}
+		},
+		"$actions": {
+			"model-spend:reserve": {
+				"reply": {
+					"ok": true,
+					"reservedUsd": 0.25
+				}
+			}
+		}
+	},
+	"generate-part:ai-failure": {
+		"wave-contracts": [
+			{
+				"partId": "generated-part",
+				"serviceUnit": "service.buildfactory-generate-part",
+				"waveId": "wave-1",
+				"planApproved": true,
+				"budgetUsdPerAttempt": 0.25,
+				"timeoutMinutes": 17,
+				"wavePoolSize": 12,
+				"retryOn": [
+					"script",
+					"wire",
+					"write"
+				]
+			}
+		],
+		"reusable-parts": [
+			{
+				"id": "structuredDesignCall",
+				"kind": "shared-model-call",
+				"description": "Host model queue with budget cap and mock mode"
+			},
+			{
+				"id": "wave-pool",
+				"kind": "pool",
+				"description": "Wave pool of up to 12 parallel part attempts"
+			}
+		],
+		"$model": {
+			"error": "HOST_UNAVAILABLE"
+		},
+		"$actions": {
+			"model-spend:reserve": {
+				"reply": {
+					"ok": true,
+					"reservedUsd": 0.25
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,51 @@
+[
+	{
+		"id": "resolve-build-item:call",
+		"lane": "call",
+		"description": "Verify resolve-build-item returns declared outputs [tracker-build-item] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"tracker-build-item"
+		]
+	},
+	{
+		"id": "resolve-build-item:tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify resolve-build-item calls tracker-check-add for validated-request and returns tracker-build-item.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedTools": [
+			"tracker-check-add"
+		],
+		"expectedOutputFields": [
+			"tracker-build-item"
+		]
+	},
+	{
+		"id": "resolve-build-item:refused-action",
+		"lane": "call",
+		"description": "Verify resolve-build-item refuses the build with RECEIPT_EXISTS when a receipt already exists for the tracker build item.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "resolve-build-item:failure",
+		"lane": "failure",
+		"description": "Verify resolve-build-item honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		]
+	}
+]
