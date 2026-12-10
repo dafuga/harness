@@ -69,6 +69,7 @@
 			"src/commands/development-tooling/factory-command/factoryPlanApproval.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanContracts.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanCoverage.ts",
+			"src/commands/development-tooling/factory-command/factoryPlanNormalize.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanRegistry.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanRunner.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanShared.ts",
@@ -304,6 +305,15 @@
 			"planApprovalVersion",
 			"computeJudgeContentHash",
 			"compareFactoryPlanApproval",
+			"TEST_ROW_LANES",
+			"TEST_ROW_SCENARIOS",
+			"TEST_ROW_CHECK_MODES",
+			"looseMuseReplySchema",
+			"partContractReplySchema",
+			"parsePartContractReply",
+			"contractPromptGuidance",
+			"buildSchemaRetryPrompt",
+			"isRetryableSchemaError",
 			"registerFactoryPartsInRegistry",
 			"publishBuiltFactoryPart",
 			"FACTORY_PLAN_MODEL_LADDER",
@@ -1568,6 +1578,31 @@
 			{
 				"name": "compareFactoryPlanApproval.current",
 				"type": "FactoryPlanReceipt",
+				"required": true
+			},
+			{
+				"name": "parsePartContractReply.part",
+				"type": "FactoryPlannedPart",
+				"required": true
+			},
+			{
+				"name": "parsePartContractReply.data",
+				"type": "object | string | number | boolean | null | undefined",
+				"required": true
+			},
+			{
+				"name": "buildSchemaRetryPrompt.basePrompt",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "buildSchemaRetryPrompt.validationErrors",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isRetryableSchemaError.error",
+				"type": "Error | { code?: string; message?: string } | string | null | undefined",
 				"required": true
 			},
 			{
@@ -4878,6 +4913,87 @@
 					{
 						"name": "compareFactoryPlanApproval",
 						"type": "FactoryPlanApprovalDiff"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parsePartContractReply",
+				"inputs": [
+					{
+						"name": "parsePartContractReply.part",
+						"type": "FactoryPlannedPart",
+						"required": true
+					},
+					{
+						"name": "parsePartContractReply.data",
+						"type": "object | string | number | boolean | null | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parsePartContractReply",
+						"type": "FactoryPartContractReply"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "contractPromptGuidance",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "contractPromptGuidance",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildSchemaRetryPrompt",
+				"inputs": [
+					{
+						"name": "buildSchemaRetryPrompt.basePrompt",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "buildSchemaRetryPrompt.validationErrors",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildSchemaRetryPrompt",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isRetryableSchemaError",
+				"inputs": [
+					{
+						"name": "isRetryableSchemaError.error",
+						"type": "Error | { code?: string; message?: string } | string | null | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isRetryableSchemaError",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
