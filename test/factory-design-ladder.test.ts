@@ -44,7 +44,7 @@ it('defaults harness design factory to the Ember -> Haiku max -> Sonnet medium l
 
 it('resolves --max-model, --model, and HARNESS_FACTORY_MAX_MODEL caps cleanly', () => {
 	expect(resolveDesignModelLadder({ maxModel: 'muse-ember-1.1' })).toEqual([
-		{ model: 'muse-ember-1.1', effort: 'medium', maxBudgetUsd: 0.05 }
+		{ model: 'muse-ember-1.1', effort: 'medium' }
 	]);
 	expect(
 		resolveDesignModelLadder({ env: { HARNESS_FACTORY_MAX_MODEL: 'muse-ember-1.1' } }).map(
@@ -131,7 +131,8 @@ it('climbs from Ember to Haiku max when Ember fails and succeeds on the next run
 	]);
 	expect(receipt.model).toBe('claude-haiku-5-5');
 	expect(receipt.effort).toBe('max');
-	expect(receipt.paidCalls).toBe(1);
+	expect(receipt.costUsd).toBe(0.04);
+	expect(receipt.modelCalls).toHaveLength(1);
 });
 
 it('includes the factory.json schema in Muse prompts and lets self-fix repair an Ember draft', async () => {

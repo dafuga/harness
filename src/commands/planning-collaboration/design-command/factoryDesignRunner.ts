@@ -1,26 +1,28 @@
 // @harness-uid u_mivrfzcqpq
 import { resolve } from 'node:path';
-import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
+import type { MuseMetaAdapter } from '../../../../packages/factory-runtime/src';
+import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { ExpectedCliError } from '../../../core/errors';
+import {
+	createFakeAskNotifier,
+	createTrackerAskNotifier
+} from '../../../services/planning-collaboration/factory-review-service/commitAndAsk';
+import { liveModelCaller } from '../../development-tooling/factory-command/factoryRunModel';
 import type {
 	FactoryDesignModelCaller,
 	FactoryDesignOptions,
 	FactoryDesignReceipt
 } from './factoryDesign.types';
-import {
-	createFakeAskNotifier,
-	createTrackerAskNotifier
-} from '../../../services/planning-collaboration/factory-review-service/commitAndAsk';
-import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { readFactoryBrief, validateFactoryName } from './factoryDesignBrief';
-import { drawFactoryJson } from './factoryDesignDraw';
+import { drawFactoryJson, resolveDesignModelLadder } from './factoryDesignDraw';
 import { assertMockFactoryDesignSafe, createMockFactoryDesignCaller } from './factoryDesignMock';
 import { emitAndAskFactoryDesign } from './factoryDesignReview';
 
-export const FACTORY_DESIGN_MODEL = factoryAiModelConfig.model;
-export const FACTORY_DESIGN_EFFORT = factoryAiModelConfig.effort;
+export const FACTORY_DESIGN_MODEL_LADDER = factoryAiModelLadder;
+export const FACTORY_DESIGN_MODEL = factoryAiModelLadder[0].model;
+export const FACTORY_DESIGN_EFFORT = factoryAiModelLadder[0].effort;
 
-export { FACTORY_DESIGN_MAX_FIX_ROUNDS } from './factoryDesignDraw';
+export { FACTORY_DESIGN_MAX_FIX_ROUNDS, resolveDesignModelLadder } from './factoryDesignDraw';
 export { checkFactoryDesign } from './factoryDesignCheck';
 export { renderFactoryDesignDiagrams } from './factoryDesignDiagrams';
 export { readFactoryBrief } from './factoryDesignBrief';
@@ -30,18 +32,21 @@ export {
 } from '../../../services/planning-collaboration/factory-review-service/commitAndAsk';
 export { approveFactoryDesign, checkFactoryDesignApproval } from './factoryDesignReview';
 
-function liveCaller(cwd: string): FactoryDesignModelCaller {
-	return async (request) => {
-		const res = await structuredDesignCall(cwd, {
+/** Live caller for design-factory AI calls: routes `muse-*` to MuseMetaAdapter and `claude-*` to structuredDesignCall. */
+export function createDesignLiveCaller(
+	cwd: string,
+	museAdapter?: MuseMetaAdapter
+): FactoryDesignModelCaller {
+	const callLive = liveModelCaller(cwd, museAdapter);
+	return (request) =>
+		callLive({
+			stepId: `design-${request.role}`,
 			model: request.model,
 			effort: request.effort,
 			prompt: request.prompt,
 			schema: request.schema,
-			budget: request.maxBudgetUsd,
-			signal: AbortSignal.timeout(300_000)
+			maxBudgetUsd: request.maxBudgetUsd
 		});
-		return { model: res.model, costUsd: res.costUsd, data: res.data };
-	};
 }
 
 function validateArgs(name: string, options: FactoryDesignOptions) {
@@ -56,25 +61,32 @@ function validateArgs(name: string, options: FactoryDesignOptions) {
 	if (!options.item?.trim()) {
 		throw new ExpectedCliError('no item: pass --item <tracker id> for the review question.');
 	}
-	return { root: resolve(options.root ?? process.cwd()), mock, budgetUsd };
+	const modelLadder = resolveDesignModelLadder({
+		modelLadder: options.modelLadder,
+		model: options.model,
+		maxModel: options.maxModel,
+		env
+	});
+	return { root: resolve(options.root ?? process.cwd()), mock, budgetUsd, modelLadder };
 }
 
-/** Run `harness design factory <Name>`: brief, draw, self-check, fix, sheet, commit and ask. */
+/** Run `harness design factory <Name>`: brief, draw along ladder, self-check, fix, sheet, commit and ask. */
 export async function runFactoryDesign(
 	name: string,
 	options: FactoryDesignOptions = {}
 ): Promise<FactoryDesignReceipt> {
-	const { root, mock, budgetUsd } = validateArgs(name, options);
+	const { root, mock, budgetUsd, modelLadder } = validateArgs(name, options);
 	const brief = readFactoryBrief(root, options);
 	const drawn = await drawFactoryJson({
 		name,
 		brief,
 		budgetUsd,
+		ladder: modelLadder,
 		examples: options.examples,
 		paid: !mock && !options.modelCaller,
 		caller: mock
 			? createMockFactoryDesignCaller(root, name, brief)
-			: (options.modelCaller ?? liveCaller(root))
+			: (options.modelCaller ?? createDesignLiveCaller(root, options.museAdapter))
 	});
 	const notifier =
 		options.notifier ?? (mock ? createFakeAskNotifier() : createTrackerAskNotifier());
@@ -87,8 +99,9 @@ export async function runFactoryDesign(
 	return {
 		mode: mock ? 'MOCK' : 'LIVE',
 		name,
-		model: factoryAiModelConfig.model,
-		effort: factoryAiModelConfig.effort,
+		model: drawn.model,
+		effort: drawn.effort,
+		modelLadder,
 		factoryPath: out.factoryPath,
 		blob: out.blob,
 		costUsd: drawn.costUsd,
