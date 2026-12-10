@@ -33,7 +33,16 @@ const FAMILY_SHAPES: Record<string, FactoryActionShape> = {
 	'git-push-build-branch': shape(['branch', 'remote?'], ['ok', 'branch']),
 	'registry-git-push': shape(['paths?', 'message?'], ['ok', 'commit']),
 	'ssh-dcnuc3': shape(['command', 'cwd?'], ['ok', 'stdout']),
-	'model-spend': shape(['amountUsd', 'stepId?'], ['ok', 'reservedUsd'])
+	'model-spend': shape(['amountUsd', 'stepId?'], ['ok', 'reservedUsd']),
+	'tracker.read-review': TRACKER_READ,
+	'filesystem.read-design-manifest': FS_READ,
+	'playwright.launch': RENDER,
+	'ai.call': shape(['prompt', 'model?', 'budgetUsd?'], ['ok', 'output', 'costUsd']),
+	'filesystem.write-plan': FS_WRITE,
+	'git.commit': GIT_COMMIT,
+	'git.push-registry': GIT_PUSH,
+	'git.push-build-plans': GIT_PUSH,
+	'tracker.flag-review': TRACKER_COMMENT
 };
 
 /**

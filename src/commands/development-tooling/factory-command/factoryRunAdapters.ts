@@ -113,7 +113,15 @@ const FAMILY_ALIASES: Record<string, [string, string]> = {
 	'tracker-follow': ['tracker', 'read-item'],
 	'tracker-flag': ['tracker', 'comment'],
 	'tracker-claim-note': ['tracker', 'comment'],
-	'playwright-capture': ['render', 'capture']
+	'playwright-capture': ['render', 'capture'],
+	'tracker.read-review': ['tracker', 'read-item'],
+	'filesystem.read-design-manifest': ['fs', 'read'],
+	'playwright.launch': ['render', 'capture'],
+	'filesystem.write-plan': ['fs', 'write'],
+	'git.commit': ['git', 'commit'],
+	'git.push-registry': ['git', 'push'],
+	'git.push-build-plans': ['git', 'push'],
+	'tracker.flag-review': ['tracker', 'comment']
 };
 
 const EXTENDED_HANDLERS: Record<
@@ -124,7 +132,12 @@ const EXTENDED_HANDLERS: Record<
 	'git-push-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
 	'registry-git-push': (root) => ({ ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) }),
 	'ssh-dcnuc3': () => ({ ok: true, stdout: '' }),
-	'model-spend': (_root, req) => ({ ok: true, reservedUsd: Number(req.amountUsd ?? 0) })
+	'model-spend': (_root, req) => ({ ok: true, reservedUsd: Number(req.amountUsd ?? 0) }),
+	'ai.call': (_root, req) => ({
+		ok: true,
+		output: String(req.prompt ?? ''),
+		costUsd: Number(req.budgetUsd ?? 0)
+	})
 };
 
 /**
