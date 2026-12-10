@@ -27,3 +27,15 @@ it('writes fs requests under the run files and refuses a write without content',
 		outside('fs', 'write-sheet', { path: '../escape.txt', content: 'x' })
 	).rejects.toMatchObject({ code: 'E_PATH_OUTSIDE' });
 });
+
+it('wires colon-less factory permission families to their live host adapters', async () => {
+	const out = mkdtempSync(join(tmpdir(), 'factory-run-adapters-alias-'));
+	dirs.push(out);
+	const outside = hostOutsideAdapter(out, out);
+	const wrote = await outside('write-plan-files', 'write', { path: 'plan.txt', content: 'ok' });
+	expect(wrote).toEqual({ ok: true, path: join(out, 'files', 'plan.txt') });
+	const read = await outside('read-design', 'read', { path: 'files/plan.txt' });
+	expect(read).toEqual({ content: 'ok' });
+	const pushed = await outside('review-ref-push', 'push', { ref: 'refs/harness/build-plans/abc' });
+	expect(pushed).toEqual({ ok: true, ref: 'refs/harness/build-plans/abc' });
+});
