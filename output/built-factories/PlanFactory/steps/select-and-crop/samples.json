@@ -1,240 +1,292 @@
 {
 	"select-and-crop:ai-success": {
 		"section-plan": {
-			"sectionPlanId": "section-plan-landing-v3",
-			"designId": "design-landing-page-v3",
-			"status": "approved",
-			"sections": [
+			"format": "section-plan",
+			"plan-name": "check-inputs",
+			"artboards": [
 				{
-					"partId": "hero",
-					"title": "Hero",
-					"order": 1
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"sections": [
+						{
+							"id": "login-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Login",
+							"order": 1,
+							"purpose": "Brand header and welcome message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Welcome back"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						},
+						{
+							"id": "login-hero",
+							"name": "Hero",
+							"crop": "Hero",
+							"artboard": "Login",
+							"order": 2,
+							"purpose": "Main hero message and primary action",
+							"elements": [
+								{
+									"element": "Hero",
+									"component": "Hero",
+									"role": "main",
+									"label": "Hero",
+									"text": "Build faster"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 240,
+								"width": 1440,
+								"height": 480
+							}
+						}
+					]
 				},
 				{
-					"partId": "feature-grid",
-					"title": "Feature grid",
-					"order": 2
-				},
-				{
-					"partId": "cta-footer",
-					"title": "Call to action footer",
-					"order": 3
+					"id": "signup",
+					"name": "Signup",
+					"artboard": "Signup",
+					"sections": [
+						{
+							"id": "signup-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Signup",
+							"order": 1,
+							"purpose": "Brand header and welcome message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Welcome back"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						}
+					]
 				}
 			]
 		},
 		"shared-plan": {
-			"sharedPlanId": "shared-plan-landing-v3",
-			"designId": "design-landing-page-v3",
-			"approvalStatus": "approved",
-			"designStatus": "approved",
-			"approved": true,
-			"sharedTokens": {
-				"colorPrimary": "#2563EB",
-				"fontFamily": "Inter",
-				"spacingUnit": 8
-			}
+			"format": "shared-plan",
+			"plan-name": "check-inputs",
+			"components": [
+				{
+					"component": "Header",
+					"name": "Header",
+					"libraryEntry": "header",
+					"entryId": "header",
+					"file": "captures/shared-library/header.png",
+					"format": "png",
+					"width": 1200,
+					"status": "matched",
+					"role": "banner",
+					"label": "Acme",
+					"usedIn": [
+						{
+							"artboard": "Login",
+							"section": "login-header",
+							"sectionName": "Header"
+						},
+						{
+							"artboard": "Signup",
+							"section": "signup-header",
+							"sectionName": "Header"
+						}
+					],
+					"sections": [
+						"login-header",
+						"signup-header"
+					],
+					"artboards": [
+						"Login",
+						"Signup"
+					]
+				},
+				{
+					"component": "Hero",
+					"name": "Hero",
+					"libraryEntry": "hero",
+					"entryId": "hero",
+					"file": "captures/shared-library/hero.png",
+					"format": "png",
+					"width": 1200,
+					"status": "matched",
+					"role": "main",
+					"label": "Hero",
+					"usedIn": [
+						{
+							"artboard": "Login",
+							"section": "login-hero",
+							"sectionName": "Hero"
+						}
+					],
+					"sections": [
+						"login-hero"
+					],
+					"artboards": [
+						"Login"
+					]
+				}
+			]
 		},
 		"artboard-captures": [
 			{
-				"artboardId": "artboard-main",
-				"captureId": "capture-main-v3",
+				"id": "login",
+				"name": "Login",
+				"artboard": "Login",
+				"file": "captures/check-inputs/login.png",
+				"format": "png",
 				"width": 1440,
-				"height": 900,
-				"elements": [
-					{
-						"elementId": "hero-title",
-						"partId": "hero",
-						"bounds": {
-							"x": 120,
-							"y": 80,
-							"width": 640,
-							"height": 96
-						}
-					},
-					{
-						"elementId": "hero-subtitle",
-						"partId": "hero",
-						"bounds": {
-							"x": 120,
-							"y": 192,
-							"width": 520,
-							"height": 64
-						}
-					},
-					{
-						"elementId": "hero-cta-primary",
-						"partId": "hero",
-						"bounds": {
-							"x": 120,
-							"y": 280,
-							"width": 180,
-							"height": 52
-						}
-					},
-					{
-						"elementId": "hero-cta-secondary",
-						"partId": "hero",
-						"bounds": {
-							"x": 316,
-							"y": 280,
-							"width": 160,
-							"height": 52
-						}
-					},
-					{
-						"elementId": "hero-image",
-						"partId": "hero",
-						"bounds": {
-							"x": 820,
-							"y": 72,
-							"width": 500,
-							"height": 360
-						}
-					},
-					{
-						"elementId": "feature-card-1",
-						"partId": "feature-grid",
-						"bounds": {
-							"x": 120,
-							"y": 480,
-							"width": 360,
-							"height": 180
-						}
-					},
-					{
-						"elementId": "feature-card-2",
-						"partId": "feature-grid",
-						"bounds": {
-							"x": 520,
-							"y": 480,
-							"width": 360,
-							"height": 180
-						}
-					},
-					{
-						"elementId": "feature-card-3",
-						"partId": "feature-grid",
-						"bounds": {
-							"x": 920,
-							"y": 480,
-							"width": 360,
-							"height": 180
-						}
-					},
-					{
-						"elementId": "footer-cta-title",
-						"partId": "cta-footer",
-						"bounds": {
-							"x": 120,
-							"y": 700,
-							"width": 480,
-							"height": 64
-						}
-					},
-					{
-						"elementId": "footer-cta-button",
-						"partId": "cta-footer",
-						"bounds": {
-							"x": 120,
-							"y": 784,
-							"width": 220,
-							"height": 56
-						}
-					},
-					{
-						"elementId": "footer-note",
-						"partId": "cta-footer",
-						"bounds": {
-							"x": 360,
-							"y": 796,
-							"width": 420,
-							"height": 32
-						}
-					}
-				]
+				"order": 1
+			},
+			{
+				"id": "signup",
+				"name": "Signup",
+				"artboard": "Signup",
+				"file": "captures/check-inputs/signup.png",
+				"format": "png",
+				"width": 1440,
+				"order": 2
 			}
 		],
 		"layout-crops": [
 			{
-				"cropId": "layout-crop-hero",
-				"partId": "hero",
-				"bounds": {
-					"x": 104,
-					"y": 56,
-					"width": 1232,
-					"height": 392
-				}
+				"id": "login-header",
+				"name": "Header",
+				"crop": "Header",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/header.png",
+				"format": "png",
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"order": 1
 			},
 			{
-				"cropId": "layout-crop-feature-grid",
-				"partId": "feature-grid",
-				"bounds": {
-					"x": 104,
-					"y": 464,
-					"width": 1192,
-					"height": 212
-				}
+				"id": "login-hero",
+				"name": "Hero",
+				"crop": "Hero",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/hero.png",
+				"format": "png",
+				"x": 0,
+				"y": 240,
+				"width": 1440,
+				"height": 480,
+				"order": 2
 			},
 			{
-				"cropId": "layout-crop-cta-footer",
-				"partId": "cta-footer",
-				"bounds": {
-					"x": 104,
-					"y": 684,
-					"width": 692,
-					"height": 172
-				}
+				"id": "signup-header",
+				"name": "Header",
+				"crop": "Header",
+				"artboard": "Signup",
+				"source": "captures/check-inputs/signup.png",
+				"file": "captures/check-inputs/signup/header.png",
+				"format": "png",
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"order": 1
 			}
 		],
 		"$model": {
 			"reply": {
 				"part-crops": [
 					{
-						"partId": "hero",
-						"artboardId": "artboard-main",
-						"selectedElementIds": [
-							"hero-title",
-							"hero-subtitle",
-							"hero-cta-primary",
-							"hero-cta-secondary",
-							"hero-image"
+						"id": "login-header-part",
+						"part": "Header",
+						"name": "Header",
+						"component": "Header",
+						"artboard": "Login",
+						"section": "login-header",
+						"sections": [
+							"login-header"
 						],
-						"crop": {
-							"x": 120,
-							"y": 72,
-							"width": 1200,
-							"height": 360
-						}
+						"elements": [
+							"Header"
+						],
+						"layoutCrops": [
+							"login-header"
+						],
+						"x": 0,
+						"y": 0,
+						"width": 1440,
+						"height": 240,
+						"file": "captures/check-inputs/login/header.png",
+						"format": "png"
 					},
 					{
-						"partId": "feature-grid",
-						"artboardId": "artboard-main",
-						"selectedElementIds": [
-							"feature-card-1",
-							"feature-card-2",
-							"feature-card-3"
+						"id": "login-hero-part",
+						"part": "Hero",
+						"name": "Hero",
+						"component": "Hero",
+						"artboard": "Login",
+						"section": "login-hero",
+						"sections": [
+							"login-hero"
 						],
-						"crop": {
-							"x": 120,
-							"y": 480,
-							"width": 1160,
-							"height": 180
-						}
+						"elements": [
+							"Hero"
+						],
+						"layoutCrops": [
+							"login-hero"
+						],
+						"x": 0,
+						"y": 240,
+						"width": 1440,
+						"height": 480,
+						"file": "captures/check-inputs/login/hero.png",
+						"format": "png"
 					},
 					{
-						"partId": "cta-footer",
-						"artboardId": "artboard-main",
-						"selectedElementIds": [
-							"footer-cta-title",
-							"footer-cta-button",
-							"footer-note"
+						"id": "signup-header-part",
+						"part": "Header",
+						"name": "Header",
+						"component": "Header",
+						"artboard": "Signup",
+						"section": "signup-header",
+						"sections": [
+							"signup-header"
 						],
-						"crop": {
-							"x": 120,
-							"y": 700,
-							"width": 660,
-							"height": 140
-						}
+						"elements": [
+							"Header"
+						],
+						"layoutCrops": [
+							"signup-header"
+						],
+						"x": 0,
+						"y": 0,
+						"width": 1440,
+						"height": 240,
+						"file": "captures/check-inputs/signup/header.png",
+						"format": "png"
 					}
 				]
 			}
@@ -242,386 +294,444 @@
 	},
 	"select-and-crop:ai-refused": {
 		"section-plan": {
-			"sectionPlanId": "section-plan-landing-v3",
-			"designId": "design-landing-page-v3",
-			"status": "pending_approval",
-			"sections": [
+			"format": "section-plan",
+			"plan-name": "check-inputs",
+			"artboards": [
 				{
-					"partId": "hero",
-					"title": "Hero",
-					"order": 1
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"sections": [
+						{
+							"id": "login-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Login",
+							"order": 1,
+							"purpose": "Brand header and welcome message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Welcome back"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						},
+						{
+							"id": "login-hero",
+							"name": "Hero",
+							"crop": "Hero",
+							"artboard": "Login",
+							"order": 2,
+							"purpose": "Main hero message and primary action",
+							"elements": [
+								{
+									"element": "Hero",
+									"component": "Hero",
+									"role": "main",
+									"label": "Hero",
+									"text": "Build faster"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 240,
+								"width": 1440,
+								"height": 480
+							}
+						}
+					]
 				},
 				{
-					"partId": "feature-grid",
-					"title": "Feature grid",
-					"order": 2
-				},
-				{
-					"partId": "cta-footer",
-					"title": "Call to action footer",
-					"order": 3
+					"id": "signup",
+					"name": "Signup",
+					"artboard": "Signup",
+					"sections": [
+						{
+							"id": "signup-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Signup",
+							"order": 1,
+							"purpose": "Brand header and welcome message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Welcome back"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						}
+					]
 				}
 			]
 		},
 		"shared-plan": {
-			"sharedPlanId": "shared-plan-landing-v3",
-			"designId": "design-landing-page-v3",
-			"approvalStatus": "pending_approval",
-			"designStatus": "not_approved",
-			"approved": false,
-			"sharedTokens": {
-				"colorPrimary": "#2563EB",
-				"fontFamily": "Inter",
-				"spacingUnit": 8
-			}
+			"format": "shared-plan",
+			"plan-name": "check-inputs",
+			"components": [
+				{
+					"component": "Header",
+					"name": "Header",
+					"libraryEntry": "header",
+					"entryId": "header",
+					"file": "captures/shared-library/header.png",
+					"format": "png",
+					"width": 1200,
+					"status": "matched",
+					"role": "banner",
+					"label": "Acme",
+					"usedIn": [
+						{
+							"artboard": "Login",
+							"section": "login-header",
+							"sectionName": "Header"
+						},
+						{
+							"artboard": "Signup",
+							"section": "signup-header",
+							"sectionName": "Header"
+						}
+					],
+					"sections": [
+						"login-header",
+						"signup-header"
+					],
+					"artboards": [
+						"Login",
+						"Signup"
+					]
+				},
+				{
+					"component": "Hero",
+					"name": "Hero",
+					"libraryEntry": "hero",
+					"entryId": "hero",
+					"file": "captures/shared-library/hero.png",
+					"format": "png",
+					"width": 1200,
+					"status": "matched",
+					"role": "main",
+					"label": "Hero",
+					"usedIn": [
+						{
+							"artboard": "Login",
+							"section": "login-hero",
+							"sectionName": "Hero"
+						}
+					],
+					"sections": [
+						"login-hero"
+					],
+					"artboards": [
+						"Login"
+					]
+				}
+			]
 		},
 		"artboard-captures": [
 			{
-				"artboardId": "artboard-main",
-				"captureId": "capture-main-v3",
+				"id": "login",
+				"name": "Login",
+				"artboard": "Login",
+				"file": "captures/check-inputs/login.png",
+				"format": "png",
 				"width": 1440,
-				"height": 900,
-				"elements": [
-					{
-						"elementId": "hero-title",
-						"partId": "hero",
-						"bounds": {
-							"x": 120,
-							"y": 80,
-							"width": 640,
-							"height": 96
-						}
-					},
-					{
-						"elementId": "hero-subtitle",
-						"partId": "hero",
-						"bounds": {
-							"x": 120,
-							"y": 192,
-							"width": 520,
-							"height": 64
-						}
-					},
-					{
-						"elementId": "hero-cta-primary",
-						"partId": "hero",
-						"bounds": {
-							"x": 120,
-							"y": 280,
-							"width": 180,
-							"height": 52
-						}
-					},
-					{
-						"elementId": "hero-cta-secondary",
-						"partId": "hero",
-						"bounds": {
-							"x": 316,
-							"y": 280,
-							"width": 160,
-							"height": 52
-						}
-					},
-					{
-						"elementId": "hero-image",
-						"partId": "hero",
-						"bounds": {
-							"x": 820,
-							"y": 72,
-							"width": 500,
-							"height": 360
-						}
-					},
-					{
-						"elementId": "feature-card-1",
-						"partId": "feature-grid",
-						"bounds": {
-							"x": 120,
-							"y": 480,
-							"width": 360,
-							"height": 180
-						}
-					},
-					{
-						"elementId": "feature-card-2",
-						"partId": "feature-grid",
-						"bounds": {
-							"x": 520,
-							"y": 480,
-							"width": 360,
-							"height": 180
-						}
-					},
-					{
-						"elementId": "feature-card-3",
-						"partId": "feature-grid",
-						"bounds": {
-							"x": 920,
-							"y": 480,
-							"width": 360,
-							"height": 180
-						}
-					},
-					{
-						"elementId": "footer-cta-title",
-						"partId": "cta-footer",
-						"bounds": {
-							"x": 120,
-							"y": 700,
-							"width": 480,
-							"height": 64
-						}
-					},
-					{
-						"elementId": "footer-cta-button",
-						"partId": "cta-footer",
-						"bounds": {
-							"x": 120,
-							"y": 784,
-							"width": 220,
-							"height": 56
-						}
-					},
-					{
-						"elementId": "footer-note",
-						"partId": "cta-footer",
-						"bounds": {
-							"x": 360,
-							"y": 796,
-							"width": 420,
-							"height": 32
-						}
-					}
-				]
+				"order": 1
+			},
+			{
+				"id": "signup",
+				"name": "Signup",
+				"artboard": "Signup",
+				"file": "captures/check-inputs/signup.png",
+				"format": "png",
+				"width": 1440,
+				"order": 2
 			}
 		],
 		"layout-crops": [
 			{
-				"cropId": "layout-crop-hero",
-				"partId": "hero",
-				"bounds": {
-					"x": 104,
-					"y": 56,
-					"width": 1232,
-					"height": 392
-				}
+				"id": "login-header",
+				"name": "Header",
+				"crop": "Header",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/header.png",
+				"format": "png",
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"order": 1
 			},
 			{
-				"cropId": "layout-crop-feature-grid",
-				"partId": "feature-grid",
-				"bounds": {
-					"x": 104,
-					"y": 464,
-					"width": 1192,
-					"height": 212
-				}
+				"id": "login-hero",
+				"name": "Hero",
+				"crop": "Hero",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/hero.png",
+				"format": "png",
+				"x": 0,
+				"y": 240,
+				"width": 1440,
+				"height": 480,
+				"order": 2
 			},
 			{
-				"cropId": "layout-crop-cta-footer",
-				"partId": "cta-footer",
-				"bounds": {
-					"x": 104,
-					"y": 684,
-					"width": 692,
-					"height": 172
-				}
+				"id": "signup-header",
+				"name": "Header",
+				"crop": "Header",
+				"artboard": "Signup",
+				"source": "captures/check-inputs/signup.png",
+				"file": "captures/check-inputs/signup/header.png",
+				"format": "png",
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"order": 1
 			}
 		],
 		"$model": {
 			"reply": {
 				"refused": true,
-				"status": "refused",
-				"error": "DESIGN_NOT_APPROVED",
-				"reason": "Design is not approved in shared-plan, so elements cannot be selected yet.",
+				"reason": "Design not approved for part cropping",
 				"part-crops": []
 			}
 		}
 	},
 	"select-and-crop:ai-failure": {
 		"section-plan": {
-			"sectionPlanId": "section-plan-landing-v3",
-			"designId": "design-landing-page-v3",
-			"status": "approved",
-			"sections": [
+			"format": "section-plan",
+			"plan-name": "check-inputs",
+			"artboards": [
 				{
-					"partId": "hero",
-					"title": "Hero",
-					"order": 1
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"sections": [
+						{
+							"id": "login-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Login",
+							"order": 1,
+							"purpose": "Brand header and welcome message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Welcome back"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						},
+						{
+							"id": "login-hero",
+							"name": "Hero",
+							"crop": "Hero",
+							"artboard": "Login",
+							"order": 2,
+							"purpose": "Main hero message and primary action",
+							"elements": [
+								{
+									"element": "Hero",
+									"component": "Hero",
+									"role": "main",
+									"label": "Hero",
+									"text": "Build faster"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 240,
+								"width": 1440,
+								"height": 480
+							}
+						}
+					]
 				},
 				{
-					"partId": "feature-grid",
-					"title": "Feature grid",
-					"order": 2
-				},
-				{
-					"partId": "cta-footer",
-					"title": "Call to action footer",
-					"order": 3
+					"id": "signup",
+					"name": "Signup",
+					"artboard": "Signup",
+					"sections": [
+						{
+							"id": "signup-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Signup",
+							"order": 1,
+							"purpose": "Brand header and welcome message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Welcome back"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						}
+					]
 				}
 			]
 		},
 		"shared-plan": {
-			"sharedPlanId": "shared-plan-landing-v3",
-			"designId": "design-landing-page-v3",
-			"approvalStatus": "approved",
-			"designStatus": "approved",
-			"approved": true,
-			"sharedTokens": {
-				"colorPrimary": "#2563EB",
-				"fontFamily": "Inter",
-				"spacingUnit": 8
-			}
+			"format": "shared-plan",
+			"plan-name": "check-inputs",
+			"components": [
+				{
+					"component": "Header",
+					"name": "Header",
+					"libraryEntry": "header",
+					"entryId": "header",
+					"file": "captures/shared-library/header.png",
+					"format": "png",
+					"width": 1200,
+					"status": "matched",
+					"role": "banner",
+					"label": "Acme",
+					"usedIn": [
+						{
+							"artboard": "Login",
+							"section": "login-header",
+							"sectionName": "Header"
+						},
+						{
+							"artboard": "Signup",
+							"section": "signup-header",
+							"sectionName": "Header"
+						}
+					],
+					"sections": [
+						"login-header",
+						"signup-header"
+					],
+					"artboards": [
+						"Login",
+						"Signup"
+					]
+				},
+				{
+					"component": "Hero",
+					"name": "Hero",
+					"libraryEntry": "hero",
+					"entryId": "hero",
+					"file": "captures/shared-library/hero.png",
+					"format": "png",
+					"width": 1200,
+					"status": "matched",
+					"role": "main",
+					"label": "Hero",
+					"usedIn": [
+						{
+							"artboard": "Login",
+							"section": "login-hero",
+							"sectionName": "Hero"
+						}
+					],
+					"sections": [
+						"login-hero"
+					],
+					"artboards": [
+						"Login"
+					]
+				}
+			]
 		},
 		"artboard-captures": [
 			{
-				"artboardId": "artboard-main",
-				"captureId": "capture-main-v3",
+				"id": "login",
+				"name": "Login",
+				"artboard": "Login",
+				"file": "captures/check-inputs/login.png",
+				"format": "png",
 				"width": 1440,
-				"height": 900,
-				"elements": [
-					{
-						"elementId": "hero-title",
-						"partId": "hero",
-						"bounds": {
-							"x": 120,
-							"y": 80,
-							"width": 640,
-							"height": 96
-						}
-					},
-					{
-						"elementId": "hero-subtitle",
-						"partId": "hero",
-						"bounds": {
-							"x": 120,
-							"y": 192,
-							"width": 520,
-							"height": 64
-						}
-					},
-					{
-						"elementId": "hero-cta-primary",
-						"partId": "hero",
-						"bounds": {
-							"x": 120,
-							"y": 280,
-							"width": 180,
-							"height": 52
-						}
-					},
-					{
-						"elementId": "hero-cta-secondary",
-						"partId": "hero",
-						"bounds": {
-							"x": 316,
-							"y": 280,
-							"width": 160,
-							"height": 52
-						}
-					},
-					{
-						"elementId": "hero-image",
-						"partId": "hero",
-						"bounds": {
-							"x": 820,
-							"y": 72,
-							"width": 500,
-							"height": 360
-						}
-					},
-					{
-						"elementId": "feature-card-1",
-						"partId": "feature-grid",
-						"bounds": {
-							"x": 120,
-							"y": 480,
-							"width": 360,
-							"height": 180
-						}
-					},
-					{
-						"elementId": "feature-card-2",
-						"partId": "feature-grid",
-						"bounds": {
-							"x": 520,
-							"y": 480,
-							"width": 360,
-							"height": 180
-						}
-					},
-					{
-						"elementId": "feature-card-3",
-						"partId": "feature-grid",
-						"bounds": {
-							"x": 920,
-							"y": 480,
-							"width": 360,
-							"height": 180
-						}
-					},
-					{
-						"elementId": "footer-cta-title",
-						"partId": "cta-footer",
-						"bounds": {
-							"x": 120,
-							"y": 700,
-							"width": 480,
-							"height": 64
-						}
-					},
-					{
-						"elementId": "footer-cta-button",
-						"partId": "cta-footer",
-						"bounds": {
-							"x": 120,
-							"y": 784,
-							"width": 220,
-							"height": 56
-						}
-					},
-					{
-						"elementId": "footer-note",
-						"partId": "cta-footer",
-						"bounds": {
-							"x": 360,
-							"y": 796,
-							"width": 420,
-							"height": 32
-						}
-					}
-				]
+				"order": 1
+			},
+			{
+				"id": "signup",
+				"name": "Signup",
+				"artboard": "Signup",
+				"file": "captures/check-inputs/signup.png",
+				"format": "png",
+				"width": 1440,
+				"order": 2
 			}
 		],
 		"layout-crops": [
 			{
-				"cropId": "layout-crop-hero",
-				"partId": "hero",
-				"bounds": {
-					"x": 104,
-					"y": 56,
-					"width": 1232,
-					"height": 392
-				}
+				"id": "login-header",
+				"name": "Header",
+				"crop": "Header",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/header.png",
+				"format": "png",
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"order": 1
 			},
 			{
-				"cropId": "layout-crop-feature-grid",
-				"partId": "feature-grid",
-				"bounds": {
-					"x": 104,
-					"y": 464,
-					"width": 1192,
-					"height": 212
-				}
+				"id": "login-hero",
+				"name": "Hero",
+				"crop": "Hero",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/hero.png",
+				"format": "png",
+				"x": 0,
+				"y": 240,
+				"width": 1440,
+				"height": 480,
+				"order": 2
 			},
 			{
-				"cropId": "layout-crop-cta-footer",
-				"partId": "cta-footer",
-				"bounds": {
-					"x": 104,
-					"y": 684,
-					"width": 692,
-					"height": 172
-				}
+				"id": "signup-header",
+				"name": "Header",
+				"crop": "Header",
+				"artboard": "Signup",
+				"source": "captures/check-inputs/signup.png",
+				"file": "captures/check-inputs/signup/header.png",
+				"format": "png",
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"order": 1
 			}
 		],
 		"$model": {

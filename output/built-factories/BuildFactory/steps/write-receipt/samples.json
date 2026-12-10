@@ -1,130 +1,228 @@
 {
 	"write-receipt:call": {
 		"task-build": {
-			"id": "task-build-widget-42",
-			"item": "widget-42",
-			"title": "Initial build receipt for widget-42",
-			"planApproved": true,
-			"approved": true,
-			"status": "approved",
-			"receiptExists": false,
-			"branch": "build/widget-42",
-			"paths": [
-				"build.json",
-				"inventory.json"
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"status": "prepared",
+			"parts": [
+				{
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
+				},
+				{
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
+				}
+			],
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"partsSelection": [
+				"INV-301",
+				"INV-302"
 			],
 			"inventory": [
-				"build.json",
-				"inventory.json"
-			]
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"coder": {
+				"mode": "default",
+				"enabled": true
+			}
 		},
 		"tracker-build-item": {
-			"id": "widget-42",
-			"item": "widget-42",
-			"title": "Tracker build item widget-42"
+			"id": "TRK-1042",
+			"title": "Build customer inventory dashboard",
+			"planId": "PLAN-1042",
+			"buildId": "build-2026-001"
 		},
 		"$actions": {
 			"git-push-build-branch:push-build-branch": {
 				"reply": {
 					"ok": true,
-					"branch": "build/widget-42"
+					"branch": "build/TRK-1042"
 				}
 			},
 			"tracker-claim-note:claim-note": {
 				"reply": {
 					"ok": true,
-					"item": "widget-42"
+					"item": "TRK-1042"
 				}
 			}
 		}
 	},
 	"write-receipt:tools-inputs-shape": {
 		"task-build": {
-			"id": "task-build-widget-42",
-			"item": "widget-42",
-			"title": "Initial build receipt for widget-42",
-			"planApproved": true,
-			"approved": true,
-			"status": "approved",
-			"receiptExists": false,
-			"branch": "build/widget-42",
-			"paths": [
-				"build.json",
-				"inventory.json"
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"status": "prepared",
+			"parts": [
+				{
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
+				},
+				{
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
+				}
+			],
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"partsSelection": [
+				"INV-301",
+				"INV-302"
 			],
 			"inventory": [
-				"build.json",
-				"inventory.json"
-			]
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"coder": {
+				"mode": "default",
+				"enabled": true
+			}
 		},
 		"tracker-build-item": {
-			"id": "widget-42",
-			"item": "widget-42",
-			"title": "Tracker build item widget-42"
+			"id": "TRK-1042",
+			"title": "Build customer inventory dashboard",
+			"planId": "PLAN-1042",
+			"buildId": "build-2026-001"
 		},
 		"$actions": {
 			"git-push-build-branch:push-build-branch": {
 				"reply": {
 					"ok": true,
-					"branch": "build/widget-42"
+					"branch": "build/TRK-1042"
 				}
 			},
 			"tracker-claim-note:claim-note": {
 				"reply": {
 					"ok": true,
-					"item": "widget-42"
+					"item": "TRK-1042"
 				}
 			}
 		}
 	},
 	"write-receipt:refused": {
 		"task-build": {
-			"id": "task-build-widget-42",
-			"item": "widget-42",
-			"title": "Initial build receipt for widget-42",
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"status": "draft",
+			"planStatus": "draft",
 			"planApproved": false,
-			"approved": false,
-			"status": "pending-approval",
-			"receiptExists": false,
-			"branch": "build/widget-42",
-			"paths": [
-				"build.json",
-				"inventory.json"
+			"parts": [
+				{
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
+				},
+				{
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
+				}
+			],
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"partsSelection": [
+				"INV-301",
+				"INV-302"
 			],
 			"inventory": [
-				"build.json",
-				"inventory.json"
-			]
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"coder": {
+				"mode": "default",
+				"enabled": true
+			}
 		},
 		"tracker-build-item": {
-			"id": "widget-42",
-			"item": "widget-42",
-			"title": "Tracker build item widget-42"
+			"id": "TRK-1042",
+			"title": "Build customer inventory dashboard",
+			"planId": "PLAN-1042",
+			"buildId": "build-2026-001"
 		}
 	},
 	"write-receipt:failure": {
 		"task-build": {
-			"id": "task-build-widget-42",
-			"item": "widget-42",
-			"title": "Initial build receipt for widget-42",
-			"planApproved": true,
-			"approved": true,
-			"status": "approved",
-			"receiptExists": false,
-			"branch": "build/widget-42",
-			"paths": [
-				"build.json",
-				"inventory.json"
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"status": "prepared",
+			"parts": [
+				{
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
+				},
+				{
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
+				}
+			],
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"partsSelection": [
+				"INV-301",
+				"INV-302"
 			],
 			"inventory": [
-				"build.json",
-				"inventory.json"
-			]
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"coder": {
+				"mode": "default",
+				"enabled": true
+			}
 		},
 		"tracker-build-item": {
-			"id": "widget-42",
-			"item": "widget-42",
-			"title": "Tracker build item widget-42"
+			"id": "TRK-1042",
+			"title": "Build customer inventory dashboard",
+			"planId": "PLAN-1042",
+			"buildId": "build-2026-001"
 		},
 		"$actions": {
 			"git-push-build-branch:push-build-branch": {

@@ -2,127 +2,145 @@
 	"plan-change-fit:ai-success": {
 		"part-crops": [
 			{
-				"part-id": "part-header",
-				"name": "Site header",
-				"crop-ref": "crops/part-header.png",
-				"bounds": {
-					"x": 0,
-					"y": 0,
-					"width": 1280,
-					"height": 96
-				},
-				"reviewed-text": "Acme Studio - Plan your next campaign"
+				"id": "login-header-part",
+				"part": "Header",
+				"name": "Header",
+				"component": "Header",
+				"artboard": "Login",
+				"section": "login-header",
+				"sections": [
+					"login-header"
+				],
+				"elements": [
+					"Header"
+				],
+				"layoutCrops": [
+					"login-header"
+				],
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"file": "captures/check-inputs/login/header.png",
+				"format": "png"
 			},
 			{
-				"part-id": "part-hero",
-				"name": "Hero section",
-				"crop-ref": "crops/part-hero.png",
-				"bounds": {
-					"x": 0,
-					"y": 96,
-					"width": 1280,
-					"height": 520
-				},
-				"reviewed-text": "Launch faster with a calmer planning board"
+				"id": "login-hero-part",
+				"part": "Hero",
+				"name": "Hero",
+				"component": "Hero",
+				"artboard": "Login",
+				"section": "login-hero",
+				"sections": [
+					"login-hero"
+				],
+				"elements": [
+					"Hero"
+				],
+				"layoutCrops": [
+					"login-hero"
+				],
+				"x": 0,
+				"y": 240,
+				"width": 1440,
+				"height": 360,
+				"file": "captures/check-inputs/login/hero.png",
+				"format": "png"
 			},
 			{
-				"part-id": "part-pricing",
-				"name": "Pricing tiers",
-				"crop-ref": "crops/part-pricing.png",
-				"bounds": {
-					"x": 0,
-					"y": 616,
-					"width": 1280,
-					"height": 420
-				},
-				"reviewed-text": "Starter, Studio and Enterprise pricing"
-			},
-			{
-				"part-id": "part-footer",
-				"name": "Site footer",
-				"crop-ref": "crops/part-footer.png",
-				"bounds": {
-					"x": 0,
-					"y": 1036,
-					"width": 1280,
-					"height": 144
-				},
-				"reviewed-text": "Contact, legal links and office address"
+				"id": "login-benefits-part",
+				"part": "Benefits",
+				"name": "Benefits",
+				"component": "Benefits",
+				"artboard": "Login",
+				"section": "login-benefits",
+				"sections": [
+					"login-benefits"
+				],
+				"elements": [
+					"Benefits"
+				],
+				"layoutCrops": [
+					"login-benefits"
+				],
+				"x": 0,
+				"y": 600,
+				"width": 1440,
+				"height": 320,
+				"file": "captures/check-inputs/login/benefits.png",
+				"format": "png"
 			}
 		],
 		"crop-review-results": [
 			{
-				"part-id": "part-header",
-				"crop-ref": "crops/part-header.png",
-				"status": "reviewed",
-				"verdict": "Matches the earlier board header with an updated strapline",
-				"confidence": 0.92
+				"id": "login-header-part",
+				"part": "Header",
+				"file": "captures/check-inputs/login/header.png",
+				"batch": 1,
+				"status": "approved",
+				"verdict": "pass",
+				"score": 98,
+				"confidence": 0.98,
+				"issues": []
 			},
 			{
-				"part-id": "part-hero",
-				"crop-ref": "crops/part-hero.png",
-				"status": "reviewed",
-				"verdict": "Same layout and imagery as the earlier approved hero",
-				"confidence": 0.88
+				"id": "login-hero-part",
+				"part": "Hero",
+				"file": "captures/check-inputs/login/hero.png",
+				"batch": 1,
+				"status": "approved",
+				"verdict": "pass",
+				"score": 96,
+				"confidence": 0.96,
+				"issues": []
 			},
 			{
-				"part-id": "part-pricing",
-				"crop-ref": "crops/part-pricing.png",
-				"status": "reviewed",
-				"verdict": "New pricing section not present on the earlier board",
-				"confidence": 0.95
-			},
-			{
-				"part-id": "part-footer",
-				"crop-ref": "crops/part-footer.png",
-				"status": "reviewed",
-				"verdict": "Footer artwork and links are obsolete and need replacement",
-				"confidence": 0.9
+				"id": "login-benefits-part",
+				"part": "Benefits",
+				"file": "captures/check-inputs/login/benefits.png",
+				"batch": 1,
+				"status": "approved",
+				"verdict": "pass",
+				"score": 94,
+				"confidence": 0.94,
+				"issues": []
 			}
 		],
 		"earlier-approved-board": {
-			"board-id": "board-approved-2024-118",
-			"page-id": "page-home",
+			"id": "login-earlier-approved-board",
+			"artboard": "Login",
 			"status": "approved",
+			"verdict": "pass",
 			"approved": true,
-			"approved-at": "2024-11-02T10:15:00Z",
 			"parts": [
-				{
-					"part-id": "part-header",
-					"name": "Site header"
-				},
-				{
-					"part-id": "part-hero",
-					"name": "Hero section"
-				},
-				{
-					"part-id": "part-footer",
-					"name": "Site footer"
-				}
+				"Header",
+				"Hero"
+			],
+			"sections": [
+				"login-header",
+				"login-hero"
 			]
 		},
 		"$model": {
 			"reply": {
 				"part-classification": [
 					{
-						"part-id": "part-header",
-						"classification": "adapt",
-						"reason": "Keep the earlier header layout but update the strapline to the reviewed wording."
-					},
-					{
-						"part-id": "part-hero",
+						"id": "login-header-part",
+						"part": "Header",
 						"classification": "keep",
-						"reason": "The reviewed hero matches the earlier approved board layout and imagery."
+						"reason": "Header matches the earlier approved board and needs no change."
 					},
 					{
-						"part-id": "part-pricing",
+						"id": "login-hero-part",
+						"part": "Hero",
+						"classification": "adapt",
+						"reason": "Hero keeps the earlier layout but adapts spacing and copy to the new crop."
+					},
+					{
+						"id": "login-benefits-part",
+						"part": "Benefits",
 						"classification": "new",
-						"reason": "Pricing tiers were not present on the earlier approved board."
-					},
-					{
-						"part-id": "part-footer",
-						"classification": "replace",
-						"reason": "The earlier footer artwork and links are obsolete according to the crop review."
+						"reason": "Benefits was not present on the earlier approved board."
 					}
 				]
 			}
@@ -131,102 +149,123 @@
 	"plan-change-fit:ai-refused": {
 		"part-crops": [
 			{
-				"part-id": "part-header",
-				"name": "Site header",
-				"crop-ref": "crops/part-header.png",
-				"bounds": {
-					"x": 0,
-					"y": 0,
-					"width": 1280,
-					"height": 96
-				},
-				"reviewed-text": "Acme Studio - Plan your next campaign"
+				"id": "login-header-part",
+				"part": "Header",
+				"name": "Header",
+				"component": "Header",
+				"artboard": "Login",
+				"section": "login-header",
+				"sections": [
+					"login-header"
+				],
+				"elements": [
+					"Header"
+				],
+				"layoutCrops": [
+					"login-header"
+				],
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"file": "captures/check-inputs/login/header.png",
+				"format": "png"
 			},
 			{
-				"part-id": "part-hero",
-				"name": "Hero section",
-				"crop-ref": "crops/part-hero.png",
-				"bounds": {
-					"x": 0,
-					"y": 96,
-					"width": 1280,
-					"height": 520
-				},
-				"reviewed-text": "Launch faster with a calmer planning board"
+				"id": "login-hero-part",
+				"part": "Hero",
+				"name": "Hero",
+				"component": "Hero",
+				"artboard": "Login",
+				"section": "login-hero",
+				"sections": [
+					"login-hero"
+				],
+				"elements": [
+					"Hero"
+				],
+				"layoutCrops": [
+					"login-hero"
+				],
+				"x": 0,
+				"y": 240,
+				"width": 1440,
+				"height": 360,
+				"file": "captures/check-inputs/login/hero.png",
+				"format": "png"
 			},
 			{
-				"part-id": "part-pricing",
-				"name": "Pricing tiers",
-				"crop-ref": "crops/part-pricing.png",
-				"bounds": {
-					"x": 0,
-					"y": 616,
-					"width": 1280,
-					"height": 420
-				},
-				"reviewed-text": "Starter, Studio and Enterprise pricing"
-			},
-			{
-				"part-id": "part-footer",
-				"name": "Site footer",
-				"crop-ref": "crops/part-footer.png",
-				"bounds": {
-					"x": 0,
-					"y": 1036,
-					"width": 1280,
-					"height": 144
-				},
-				"reviewed-text": "Contact, legal links and office address"
+				"id": "login-benefits-part",
+				"part": "Benefits",
+				"name": "Benefits",
+				"component": "Benefits",
+				"artboard": "Login",
+				"section": "login-benefits",
+				"sections": [
+					"login-benefits"
+				],
+				"elements": [
+					"Benefits"
+				],
+				"layoutCrops": [
+					"login-benefits"
+				],
+				"x": 0,
+				"y": 600,
+				"width": 1440,
+				"height": 320,
+				"file": "captures/check-inputs/login/benefits.png",
+				"format": "png"
 			}
 		],
 		"crop-review-results": [
 			{
-				"part-id": "part-header",
-				"crop-ref": "crops/part-header.png",
-				"status": "reviewed",
-				"verdict": "Matches the earlier board header with an updated strapline",
-				"confidence": 0.92
+				"id": "login-header-part",
+				"part": "Header",
+				"file": "captures/check-inputs/login/header.png",
+				"batch": 1,
+				"status": "approved",
+				"verdict": "pass",
+				"score": 98,
+				"confidence": 0.98,
+				"issues": []
 			},
 			{
-				"part-id": "part-hero",
-				"crop-ref": "crops/part-hero.png",
-				"status": "reviewed",
-				"verdict": "Same layout and imagery as the earlier approved hero",
-				"confidence": 0.88
+				"id": "login-hero-part",
+				"part": "Hero",
+				"file": "captures/check-inputs/login/hero.png",
+				"batch": 1,
+				"status": "approved",
+				"verdict": "pass",
+				"score": 96,
+				"confidence": 0.96,
+				"issues": []
 			},
 			{
-				"part-id": "part-pricing",
-				"crop-ref": "crops/part-pricing.png",
-				"status": "reviewed",
-				"verdict": "New pricing section not present on the earlier board",
-				"confidence": 0.95
-			},
-			{
-				"part-id": "part-footer",
-				"crop-ref": "crops/part-footer.png",
-				"status": "reviewed",
-				"verdict": "Footer artwork and links are obsolete and need replacement",
-				"confidence": 0.9
+				"id": "login-benefits-part",
+				"part": "Benefits",
+				"file": "captures/check-inputs/login/benefits.png",
+				"batch": 1,
+				"status": "approved",
+				"verdict": "pass",
+				"score": 94,
+				"confidence": 0.94,
+				"issues": []
 			}
 		],
 		"earlier-approved-board": {
-			"board-id": "board-draft-2024-204",
-			"page-id": "page-home",
-			"status": "draft",
-			"approved": false,
+			"id": "login-earlier-approved-board",
+			"artboard": "Login",
+			"status": "approved",
+			"verdict": "pass",
+			"approved": true,
 			"parts": [
-				{
-					"part-id": "part-header",
-					"name": "Site header"
-				},
-				{
-					"part-id": "part-hero",
-					"name": "Hero section"
-				},
-				{
-					"part-id": "part-footer",
-					"name": "Site footer"
-				}
+				"Header",
+				"Hero"
+			],
+			"sections": [
+				"login-header",
+				"login-hero"
 			]
 		},
 		"$model": {
@@ -234,110 +273,130 @@
 				"refused": true,
 				"status": "refused",
 				"error": "DESIGN_NOT_APPROVED",
-				"reason": "The earlier board supplied for comparison is still a draft and has not been approved, so parts cannot be classified against it."
+				"reason": "Design is not approved for change-fit classification."
 			}
 		}
 	},
 	"plan-change-fit:ai-failure": {
 		"part-crops": [
 			{
-				"part-id": "part-header",
-				"name": "Site header",
-				"crop-ref": "crops/part-header.png",
-				"bounds": {
-					"x": 0,
-					"y": 0,
-					"width": 1280,
-					"height": 96
-				},
-				"reviewed-text": "Acme Studio - Plan your next campaign"
+				"id": "login-header-part",
+				"part": "Header",
+				"name": "Header",
+				"component": "Header",
+				"artboard": "Login",
+				"section": "login-header",
+				"sections": [
+					"login-header"
+				],
+				"elements": [
+					"Header"
+				],
+				"layoutCrops": [
+					"login-header"
+				],
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"file": "captures/check-inputs/login/header.png",
+				"format": "png"
 			},
 			{
-				"part-id": "part-hero",
-				"name": "Hero section",
-				"crop-ref": "crops/part-hero.png",
-				"bounds": {
-					"x": 0,
-					"y": 96,
-					"width": 1280,
-					"height": 520
-				},
-				"reviewed-text": "Launch faster with a calmer planning board"
+				"id": "login-hero-part",
+				"part": "Hero",
+				"name": "Hero",
+				"component": "Hero",
+				"artboard": "Login",
+				"section": "login-hero",
+				"sections": [
+					"login-hero"
+				],
+				"elements": [
+					"Hero"
+				],
+				"layoutCrops": [
+					"login-hero"
+				],
+				"x": 0,
+				"y": 240,
+				"width": 1440,
+				"height": 360,
+				"file": "captures/check-inputs/login/hero.png",
+				"format": "png"
 			},
 			{
-				"part-id": "part-pricing",
-				"name": "Pricing tiers",
-				"crop-ref": "crops/part-pricing.png",
-				"bounds": {
-					"x": 0,
-					"y": 616,
-					"width": 1280,
-					"height": 420
-				},
-				"reviewed-text": "Starter, Studio and Enterprise pricing"
-			},
-			{
-				"part-id": "part-footer",
-				"name": "Site footer",
-				"crop-ref": "crops/part-footer.png",
-				"bounds": {
-					"x": 0,
-					"y": 1036,
-					"width": 1280,
-					"height": 144
-				},
-				"reviewed-text": "Contact, legal links and office address"
+				"id": "login-benefits-part",
+				"part": "Benefits",
+				"name": "Benefits",
+				"component": "Benefits",
+				"artboard": "Login",
+				"section": "login-benefits",
+				"sections": [
+					"login-benefits"
+				],
+				"elements": [
+					"Benefits"
+				],
+				"layoutCrops": [
+					"login-benefits"
+				],
+				"x": 0,
+				"y": 600,
+				"width": 1440,
+				"height": 320,
+				"file": "captures/check-inputs/login/benefits.png",
+				"format": "png"
 			}
 		],
 		"crop-review-results": [
 			{
-				"part-id": "part-header",
-				"crop-ref": "crops/part-header.png",
-				"status": "reviewed",
-				"verdict": "Matches the earlier board header with an updated strapline",
-				"confidence": 0.92
+				"id": "login-header-part",
+				"part": "Header",
+				"file": "captures/check-inputs/login/header.png",
+				"batch": 1,
+				"status": "approved",
+				"verdict": "pass",
+				"score": 98,
+				"confidence": 0.98,
+				"issues": []
 			},
 			{
-				"part-id": "part-hero",
-				"crop-ref": "crops/part-hero.png",
-				"status": "reviewed",
-				"verdict": "Same layout and imagery as the earlier approved hero",
-				"confidence": 0.88
+				"id": "login-hero-part",
+				"part": "Hero",
+				"file": "captures/check-inputs/login/hero.png",
+				"batch": 1,
+				"status": "approved",
+				"verdict": "pass",
+				"score": 96,
+				"confidence": 0.96,
+				"issues": []
 			},
 			{
-				"part-id": "part-pricing",
-				"crop-ref": "crops/part-pricing.png",
-				"status": "reviewed",
-				"verdict": "New pricing section not present on the earlier board",
-				"confidence": 0.95
-			},
-			{
-				"part-id": "part-footer",
-				"crop-ref": "crops/part-footer.png",
-				"status": "reviewed",
-				"verdict": "Footer artwork and links are obsolete and need replacement",
-				"confidence": 0.9
+				"id": "login-benefits-part",
+				"part": "Benefits",
+				"file": "captures/check-inputs/login/benefits.png",
+				"batch": 1,
+				"status": "approved",
+				"verdict": "pass",
+				"score": 94,
+				"confidence": 0.94,
+				"issues": []
 			}
 		],
 		"earlier-approved-board": {
-			"board-id": "board-approved-2024-118",
-			"page-id": "page-home",
+			"id": "login-earlier-approved-board",
+			"artboard": "Login",
 			"status": "approved",
+			"verdict": "pass",
 			"approved": true,
-			"approved-at": "2024-11-02T10:15:00Z",
 			"parts": [
-				{
-					"part-id": "part-header",
-					"name": "Site header"
-				},
-				{
-					"part-id": "part-hero",
-					"name": "Hero section"
-				},
-				{
-					"part-id": "part-footer",
-					"name": "Site footer"
-				}
+				"Header",
+				"Hero"
+			],
+			"sections": [
+				"login-header",
+				"login-hero"
 			]
 		},
 		"$model": {

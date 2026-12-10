@@ -1,671 +1,427 @@
 {
 	"plan-sections:ai-success": {
-		"element-inventory": [
-			{
-				"id": "site-header",
-				"tag": "header",
-				"role": "banner",
-				"text": "Northwind",
-				"bbox": {
-					"x": 0,
-					"y": 0,
-					"width": 1440,
-					"height": 72
+		"element-inventory": {
+			"format": "text-only-dom-element-inventory",
+			"plan-name": "check-inputs",
+			"artboards": [
+				{
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"elements": [
+						{
+							"element": "Header",
+							"component": "Header",
+							"role": "banner",
+							"label": "Acme",
+							"text": "Welcome back"
+						},
+						{
+							"element": "Card",
+							"component": "Card",
+							"role": "main",
+							"label": "Sign in card",
+							"text": "Sign in"
+						},
+						{
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Email",
+							"text": "Email address"
+						},
+						{
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Password",
+							"text": "Password"
+						},
+						{
+							"element": "Button",
+							"component": "Button",
+							"role": "button",
+							"label": "Sign in",
+							"text": "Sign in"
+						},
+						{
+							"element": "Link",
+							"component": "Link",
+							"role": "link",
+							"label": "Forgot password",
+							"text": "Forgot password?"
+						}
+					]
 				}
-			},
-			{
-				"id": "nav-home",
-				"tag": "a",
-				"role": "navigation-link",
-				"text": "Home",
-				"bbox": {
-					"x": 980,
-					"y": 24,
-					"width": 64,
-					"height": 24
-				}
-			},
-			{
-				"id": "nav-features",
-				"tag": "a",
-				"role": "navigation-link",
-				"text": "Features",
-				"bbox": {
-					"x": 1060,
-					"y": 24,
-					"width": 80,
-					"height": 24
-				}
-			},
-			{
-				"id": "nav-pricing",
-				"tag": "a",
-				"role": "navigation-link",
-				"text": "Pricing",
-				"bbox": {
-					"x": 1156,
-					"y": 24,
-					"width": 72,
-					"height": 24
-				}
-			},
-			{
-				"id": "cta-header",
-				"tag": "a",
-				"role": "button",
-				"text": "Get started",
-				"bbox": {
-					"x": 1248,
-					"y": 18,
-					"width": 140,
-					"height": 36
-				}
-			},
-			{
-				"id": "hero-heading",
-				"tag": "h1",
-				"role": "heading",
-				"text": "Turn raw product data into clear decisions",
-				"bbox": {
-					"x": 120,
-					"y": 180,
-					"width": 640,
-					"height": 96
-				}
-			},
-			{
-				"id": "hero-subheading",
-				"tag": "p",
-				"role": "paragraph",
-				"text": "Northwind Analytics brings live metrics, alerts and reports together in one calm workspace.",
-				"bbox": {
-					"x": 120,
-					"y": 292,
-					"width": 580,
-					"height": 72
-				}
-			},
-			{
-				"id": "hero-cta-primary",
-				"tag": "a",
-				"role": "button",
-				"text": "Start free trial",
-				"bbox": {
-					"x": 120,
-					"y": 384,
-					"width": 180,
-					"height": 52
-				}
-			},
-			{
-				"id": "hero-cta-secondary",
-				"tag": "a",
-				"role": "button",
-				"text": "Watch demo",
-				"bbox": {
-					"x": 316,
-					"y": 384,
-					"width": 160,
-					"height": 52
-				}
-			},
-			{
-				"id": "hero-image",
-				"tag": "img",
-				"role": "image",
-				"text": "Product dashboard preview",
-				"bbox": {
-					"x": 820,
-					"y": 160,
-					"width": 540,
-					"height": 360
-				}
-			},
-			{
-				"id": "feature-card-reports",
-				"tag": "article",
-				"role": "card",
-				"text": "Live reports - Dashboards that update as your product changes.",
-				"bbox": {
-					"x": 120,
-					"y": 620,
-					"width": 360,
-					"height": 180
-				}
-			},
-			{
-				"id": "feature-card-alerts",
-				"tag": "article",
-				"role": "card",
-				"text": "Smart alerts - Be notified when a metric moves outside its normal range.",
-				"bbox": {
-					"x": 520,
-					"y": 620,
-					"width": 360,
-					"height": 180
-				}
-			},
-			{
-				"id": "feature-card-sharing",
-				"tag": "article",
-				"role": "card",
-				"text": "Shared notebooks - Comment on findings with your whole team.",
-				"bbox": {
-					"x": 920,
-					"y": 620,
-					"width": 360,
-					"height": 180
-				}
-			},
-			{
-				"id": "pricing-heading",
-				"tag": "h2",
-				"role": "heading",
-				"text": "Simple pricing for growing teams",
-				"bbox": {
-					"x": 120,
-					"y": 880,
-					"width": 600,
-					"height": 48
-				}
-			},
-			{
-				"id": "pricing-card-starter",
-				"tag": "article",
-				"role": "card",
-				"text": "Starter - $19 per month for small teams.",
-				"bbox": {
-					"x": 120,
-					"y": 960,
-					"width": 360,
-					"height": 220
-				}
-			},
-			{
-				"id": "pricing-card-growth",
-				"tag": "article",
-				"role": "card",
-				"text": "Growth - $49 per month with unlimited dashboards.",
-				"bbox": {
-					"x": 520,
-					"y": 960,
-					"width": 360,
-					"height": 220
-				}
-			},
-			{
-				"id": "pricing-card-enterprise",
-				"tag": "article",
-				"role": "card",
-				"text": "Enterprise - Custom plan with dedicated support.",
-				"bbox": {
-					"x": 920,
-					"y": 960,
-					"width": 360,
-					"height": 220
-				}
-			},
-			{
-				"id": "footer-note",
-				"tag": "p",
-				"role": "contentinfo",
-				"text": "Copyright 2026 Northwind Analytics. All rights reserved.",
-				"bbox": {
-					"x": 120,
-					"y": 1280,
-					"width": 480,
-					"height": 24
-				}
-			},
-			{
-				"id": "footer-links",
-				"tag": "nav",
-				"role": "navigation",
-				"text": "Privacy Terms Contact",
-				"bbox": {
-					"x": 1040,
-					"y": 1280,
-					"width": 280,
-					"height": 24
-				}
-			}
-		],
+			]
+		},
 		"layout-crops": [
 			{
-				"id": "crop-header-hero",
-				"bbox": {
-					"x": 0,
-					"y": 0,
-					"width": 1440,
-					"height": 560
-				},
-				"description": "Header and hero region across the top of the page"
+				"id": "login-header",
+				"name": "Header",
+				"crop": "Header",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/header.png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+				"format": "png",
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"order": 1
 			},
 			{
-				"id": "crop-features",
-				"bbox": {
-					"x": 0,
-					"y": 560,
-					"width": 1440,
-					"height": 320
-				},
-				"description": "Three feature cards in a row"
+				"id": "login-hero",
+				"name": "Hero",
+				"crop": "Hero",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/hero.png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+				"format": "png",
+				"x": 0,
+				"y": 240,
+				"width": 1440,
+				"height": 600,
+				"order": 2
 			},
 			{
-				"id": "crop-pricing",
-				"bbox": {
-					"x": 0,
-					"y": 860,
-					"width": 1440,
-					"height": 360
-				},
-				"description": "Pricing heading and three pricing cards"
-			},
-			{
-				"id": "crop-footer",
-				"bbox": {
-					"x": 0,
-					"y": 1260,
-					"width": 1440,
-					"height": 80
-				},
-				"description": "Footer strip with note and links"
+				"id": "login-signin-card",
+				"name": "Sign in card",
+				"crop": "Sign in card",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/signin-card.png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+				"format": "png",
+				"x": 320,
+				"y": 280,
+				"width": 800,
+				"height": 520,
+				"order": 3
 			}
 		],
 		"$model": {
 			"reply": {
-				"section-plan": [
-					{
-						"id": "header",
-						"name": "Header",
-						"title": "Header",
-						"purpose": "Brand and primary navigation with a call to action",
-						"elementIds": [
-							"site-header",
-							"nav-home",
-							"nav-features",
-							"nav-pricing",
-							"cta-header"
-						],
-						"bbox": {
-							"x": 0,
-							"y": 0,
-							"width": 1440,
-							"height": 72
-						},
-						"order": 1
-					},
-					{
-						"id": "hero",
-						"name": "Hero",
-						"title": "Hero",
-						"purpose": "Main message, supporting copy, primary actions and product preview",
-						"elementIds": [
-							"hero-heading",
-							"hero-subheading",
-							"hero-cta-primary",
-							"hero-cta-secondary",
-							"hero-image"
-						],
-						"bbox": {
-							"x": 0,
-							"y": 72,
-							"width": 1440,
-							"height": 488
-						},
-						"order": 2
-					},
-					{
-						"id": "features",
-						"name": "Features",
-						"title": "Features",
-						"purpose": "Present the three key product capabilities",
-						"elementIds": [
-							"feature-card-reports",
-							"feature-card-alerts",
-							"feature-card-sharing"
-						],
-						"bbox": {
-							"x": 0,
-							"y": 560,
-							"width": 1440,
-							"height": 320
-						},
-						"order": 3
-					},
-					{
-						"id": "pricing",
-						"name": "Pricing",
-						"title": "Pricing",
-						"purpose": "Introduce pricing tiers for growing teams",
-						"elementIds": [
-							"pricing-heading",
-							"pricing-card-starter",
-							"pricing-card-growth",
-							"pricing-card-enterprise"
-						],
-						"bbox": {
-							"x": 0,
-							"y": 860,
-							"width": 1440,
-							"height": 400
-						},
-						"order": 4
-					},
-					{
-						"id": "footer",
-						"name": "Footer",
-						"title": "Footer",
-						"purpose": "Legal note and secondary navigation",
-						"elementIds": [
-							"footer-note",
-							"footer-links"
-						],
-						"bbox": {
-							"x": 0,
-							"y": 1260,
-							"width": 1440,
-							"height": 80
-						},
-						"order": 5
-					}
-				]
+				"section-plan": {
+					"format": "section-plan",
+					"plan-name": "check-inputs",
+					"artboards": [
+						{
+							"id": "login",
+							"name": "Login",
+							"artboard": "Login",
+							"sections": [
+								{
+									"id": "login-header",
+									"name": "Header",
+									"crop": "Header",
+									"artboard": "Login",
+									"order": 1,
+									"purpose": "Brand header and welcome message",
+									"elements": [
+										{
+											"element": "Header",
+											"component": "Header",
+											"role": "banner",
+											"label": "Acme",
+											"text": "Welcome back"
+										}
+									],
+									"layout": {
+										"x": 0,
+										"y": 0,
+										"width": 1440,
+										"height": 240
+									}
+								},
+								{
+									"id": "login-hero",
+									"name": "Hero",
+									"crop": "Hero",
+									"artboard": "Login",
+									"order": 2,
+									"purpose": "Introductory hero section for the sign in page",
+									"elements": [
+										{
+											"element": "Card",
+											"component": "Card",
+											"role": "main",
+											"label": "Sign in card",
+											"text": "Sign in"
+										}
+									],
+									"layout": {
+										"x": 0,
+										"y": 240,
+										"width": 1440,
+										"height": 600
+									}
+								},
+								{
+									"id": "login-signin-card",
+									"name": "Sign in card",
+									"crop": "Sign in card",
+									"artboard": "Login",
+									"order": 3,
+									"purpose": "Email and password form with submit action and password recovery link",
+									"elements": [
+										{
+											"element": "Input",
+											"component": "Input",
+											"role": "textbox",
+											"label": "Email",
+											"text": "Email address"
+										},
+										{
+											"element": "Input",
+											"component": "Input",
+											"role": "textbox",
+											"label": "Password",
+											"text": "Password"
+										},
+										{
+											"element": "Button",
+											"component": "Button",
+											"role": "button",
+											"label": "Sign in",
+											"text": "Sign in"
+										},
+										{
+											"element": "Link",
+											"component": "Link",
+											"role": "link",
+											"label": "Forgot password",
+											"text": "Forgot password?"
+										}
+									],
+									"layout": {
+										"x": 320,
+										"y": 280,
+										"width": 800,
+										"height": 520
+									}
+								}
+							]
+						}
+					]
+				}
 			}
 		}
 	},
 	"plan-sections:ai-refused": {
-		"element-inventory": [
-			{
-				"id": "site-header",
-				"tag": "header",
-				"role": "banner",
-				"text": "Northwind",
-				"bbox": {
-					"x": 0,
-					"y": 0,
-					"width": 1440,
-					"height": 72
+		"element-inventory": {
+			"format": "text-only-dom-element-inventory",
+			"plan-name": "check-inputs",
+			"artboards": [
+				{
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"elements": [
+						{
+							"element": "Header",
+							"component": "Header",
+							"role": "banner",
+							"label": "Acme",
+							"text": "Welcome back"
+						},
+						{
+							"element": "Card",
+							"component": "Card",
+							"role": "main",
+							"label": "Sign in card",
+							"text": "Sign in"
+						},
+						{
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Email",
+							"text": "Email address"
+						},
+						{
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Password",
+							"text": "Password"
+						},
+						{
+							"element": "Button",
+							"component": "Button",
+							"role": "button",
+							"label": "Sign in",
+							"text": "Sign in"
+						},
+						{
+							"element": "Link",
+							"component": "Link",
+							"role": "link",
+							"label": "Forgot password",
+							"text": "Forgot password?"
+						}
+					]
 				}
-			},
-			{
-				"id": "nav-primary",
-				"tag": "nav",
-				"role": "navigation",
-				"text": "Home Features Pricing",
-				"bbox": {
-					"x": 980,
-					"y": 24,
-					"width": 320,
-					"height": 24
-				}
-			},
-			{
-				"id": "hero-heading",
-				"tag": "h1",
-				"role": "heading",
-				"text": "Turn raw product data into clear decisions",
-				"bbox": {
-					"x": 120,
-					"y": 180,
-					"width": 640,
-					"height": 96
-				}
-			},
-			{
-				"id": "hero-subheading",
-				"tag": "p",
-				"role": "paragraph",
-				"text": "Northwind Analytics brings live metrics, alerts and reports together in one calm workspace.",
-				"bbox": {
-					"x": 120,
-					"y": 292,
-					"width": 580,
-					"height": 72
-				}
-			},
-			{
-				"id": "hero-cta-primary",
-				"tag": "a",
-				"role": "button",
-				"text": "Start free trial",
-				"bbox": {
-					"x": 120,
-					"y": 384,
-					"width": 180,
-					"height": 52
-				}
-			},
-			{
-				"id": "hero-image",
-				"tag": "img",
-				"role": "image",
-				"text": "Product dashboard preview",
-				"bbox": {
-					"x": 820,
-					"y": 160,
-					"width": 540,
-					"height": 360
-				}
-			},
-			{
-				"id": "feature-card-reports",
-				"tag": "article",
-				"role": "card",
-				"text": "Live reports - Dashboards that update as your product changes.",
-				"bbox": {
-					"x": 120,
-					"y": 620,
-					"width": 360,
-					"height": 180
-				}
-			},
-			{
-				"id": "pricing-heading",
-				"tag": "h2",
-				"role": "heading",
-				"text": "Simple pricing for growing teams",
-				"bbox": {
-					"x": 120,
-					"y": 880,
-					"width": 600,
-					"height": 48
-				}
-			},
-			{
-				"id": "footer-note",
-				"tag": "p",
-				"role": "contentinfo",
-				"text": "Copyright 2026 Northwind Analytics. All rights reserved.",
-				"bbox": {
-					"x": 120,
-					"y": 1280,
-					"width": 480,
-					"height": 24
-				}
-			}
-		],
+			]
+		},
 		"layout-crops": [
 			{
-				"id": "crop-header-hero",
-				"bbox": {
-					"x": 0,
-					"y": 0,
-					"width": 1440,
-					"height": 560
-				},
-				"description": "Header and hero region across the top of the page"
+				"id": "login-header",
+				"name": "Header",
+				"crop": "Header",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/header.png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+				"format": "png",
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"order": 1
 			},
 			{
-				"id": "crop-features",
-				"bbox": {
-					"x": 0,
-					"y": 560,
-					"width": 1440,
-					"height": 320
-				},
-				"description": "Feature cards in a row"
+				"id": "login-hero",
+				"name": "Hero",
+				"crop": "Hero",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/hero.png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+				"format": "png",
+				"x": 0,
+				"y": 240,
+				"width": 1440,
+				"height": 600,
+				"order": 2
 			},
 			{
-				"id": "crop-pricing-footer",
-				"bbox": {
-					"x": 0,
-					"y": 860,
-					"width": 1440,
-					"height": 460
-				},
-				"description": "Pricing area followed by the footer strip"
+				"id": "login-signin-card",
+				"name": "Sign in card",
+				"crop": "Sign in card",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/signin-card.png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+				"format": "png",
+				"x": 320,
+				"y": 280,
+				"width": 800,
+				"height": 520,
+				"order": 3
 			}
 		],
 		"$model": {
 			"reply": {
 				"refused": true,
 				"status": "refused",
-				"action": "refused-action",
-				"reason": "Unable to plan page sections from the provided inventory and layout crops."
+				"reason": "Refused to plan sections from the supplied inventory and crops."
 			}
 		}
 	},
 	"plan-sections:ai-failure": {
-		"element-inventory": [
-			{
-				"id": "site-header",
-				"tag": "header",
-				"role": "banner",
-				"text": "Northwind",
-				"bbox": {
-					"x": 0,
-					"y": 0,
-					"width": 1440,
-					"height": 72
+		"element-inventory": {
+			"format": "text-only-dom-element-inventory",
+			"plan-name": "check-inputs",
+			"artboards": [
+				{
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"elements": [
+						{
+							"element": "Header",
+							"component": "Header",
+							"role": "banner",
+							"label": "Acme",
+							"text": "Welcome back"
+						},
+						{
+							"element": "Card",
+							"component": "Card",
+							"role": "main",
+							"label": "Sign in card",
+							"text": "Sign in"
+						},
+						{
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Email",
+							"text": "Email address"
+						},
+						{
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Password",
+							"text": "Password"
+						},
+						{
+							"element": "Button",
+							"component": "Button",
+							"role": "button",
+							"label": "Sign in",
+							"text": "Sign in"
+						},
+						{
+							"element": "Link",
+							"component": "Link",
+							"role": "link",
+							"label": "Forgot password",
+							"text": "Forgot password?"
+						}
+					]
 				}
-			},
-			{
-				"id": "nav-primary",
-				"tag": "nav",
-				"role": "navigation",
-				"text": "Home Features Pricing",
-				"bbox": {
-					"x": 980,
-					"y": 24,
-					"width": 320,
-					"height": 24
-				}
-			},
-			{
-				"id": "hero-heading",
-				"tag": "h1",
-				"role": "heading",
-				"text": "Turn raw product data into clear decisions",
-				"bbox": {
-					"x": 120,
-					"y": 180,
-					"width": 640,
-					"height": 96
-				}
-			},
-			{
-				"id": "hero-subheading",
-				"tag": "p",
-				"role": "paragraph",
-				"text": "Northwind Analytics brings live metrics, alerts and reports together in one calm workspace.",
-				"bbox": {
-					"x": 120,
-					"y": 292,
-					"width": 580,
-					"height": 72
-				}
-			},
-			{
-				"id": "hero-cta-primary",
-				"tag": "a",
-				"role": "button",
-				"text": "Start free trial",
-				"bbox": {
-					"x": 120,
-					"y": 384,
-					"width": 180,
-					"height": 52
-				}
-			},
-			{
-				"id": "hero-image",
-				"tag": "img",
-				"role": "image",
-				"text": "Product dashboard preview",
-				"bbox": {
-					"x": 820,
-					"y": 160,
-					"width": 540,
-					"height": 360
-				}
-			},
-			{
-				"id": "feature-card-reports",
-				"tag": "article",
-				"role": "card",
-				"text": "Live reports - Dashboards that update as your product changes.",
-				"bbox": {
-					"x": 120,
-					"y": 620,
-					"width": 360,
-					"height": 180
-				}
-			},
-			{
-				"id": "pricing-heading",
-				"tag": "h2",
-				"role": "heading",
-				"text": "Simple pricing for growing teams",
-				"bbox": {
-					"x": 120,
-					"y": 880,
-					"width": 600,
-					"height": 48
-				}
-			},
-			{
-				"id": "footer-note",
-				"tag": "p",
-				"role": "contentinfo",
-				"text": "Copyright 2026 Northwind Analytics. All rights reserved.",
-				"bbox": {
-					"x": 120,
-					"y": 1280,
-					"width": 480,
-					"height": 24
-				}
-			}
-		],
+			]
+		},
 		"layout-crops": [
 			{
-				"id": "crop-header-hero",
-				"bbox": {
-					"x": 0,
-					"y": 0,
-					"width": 1440,
-					"height": 560
-				},
-				"description": "Header and hero region across the top of the page"
+				"id": "login-header",
+				"name": "Header",
+				"crop": "Header",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/header.png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+				"format": "png",
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"order": 1
 			},
 			{
-				"id": "crop-features",
-				"bbox": {
-					"x": 0,
-					"y": 560,
-					"width": 1440,
-					"height": 320
-				},
-				"description": "Feature cards in a row"
+				"id": "login-hero",
+				"name": "Hero",
+				"crop": "Hero",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/hero.png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+				"format": "png",
+				"x": 0,
+				"y": 240,
+				"width": 1440,
+				"height": 600,
+				"order": 2
 			},
 			{
-				"id": "crop-pricing-footer",
-				"bbox": {
-					"x": 0,
-					"y": 860,
-					"width": 1440,
-					"height": 460
-				},
-				"description": "Pricing area followed by the footer strip"
+				"id": "login-signin-card",
+				"name": "Sign in card",
+				"crop": "Sign in card",
+				"artboard": "Login",
+				"source": "captures/check-inputs/login.png",
+				"file": "captures/check-inputs/login/signin-card.png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+				"format": "png",
+				"x": 320,
+				"y": 280,
+				"width": 800,
+				"height": 520,
+				"order": 3
 			}
 		],
 		"$model": {

@@ -1,82 +1,389 @@
 {
 	"save-plan:call": {
 		"section-plan": {
-			"id": "auth-session",
-			"title": "Auth session handling",
-			"summary": "Add session refresh and logout handling to the auth section.",
-			"owner": "platform-team",
-			"estimatedCost": 2500,
-			"tasks": [
-				"refresh-token-flow",
-				"logout-cleanup",
-				"session-expiry-tests"
+			"format": "section-plan",
+			"plan-name": "check-inputs",
+			"artboards": [
+				{
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"sections": [
+						{
+							"id": "login-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Login",
+							"order": 1,
+							"purpose": "Brand header and welcome message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Welcome back"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						},
+						{
+							"id": "login-hero",
+							"name": "Hero",
+							"crop": "Hero",
+							"artboard": "Login",
+							"order": 2,
+							"purpose": "Introduce the product and primary call to action",
+							"elements": [
+								{
+									"element": "Hero",
+									"component": "Hero",
+									"role": "main",
+									"label": "Hero",
+									"text": "Welcome back"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 240,
+								"width": 1440,
+								"height": 480
+							}
+						},
+						{
+							"id": "login-benefits",
+							"name": "Benefits",
+							"crop": "Benefits",
+							"artboard": "Login",
+							"order": 3,
+							"purpose": "List the main benefits for signing in",
+							"elements": [
+								{
+									"element": "Benefits",
+									"component": "Benefits",
+									"role": "region",
+									"label": "Benefits",
+									"text": "Faster onboarding"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 720,
+								"width": 1440,
+								"height": 360
+							}
+						}
+					]
+				},
+				{
+					"id": "signup",
+					"name": "Signup",
+					"artboard": "Signup",
+					"sections": [
+						{
+							"id": "signup-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Signup",
+							"order": 1,
+							"purpose": "Brand header and welcome message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Create your account"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						}
+					]
+				}
 			]
 		},
 		"shared-plan": {
-			"id": "shared-foundation",
-			"title": "Shared foundation",
-			"summary": "Shared configuration, logging, and error handling for all sections.",
-			"designPath": "docs/design.md",
-			"approvalStatus": "approved",
-			"budgetCap": 10000
+			"format": "shared-plan",
+			"plan-name": "check-inputs",
+			"components": [
+				{
+					"component": "Header",
+					"name": "Header",
+					"libraryEntry": "header",
+					"entryId": "header",
+					"file": "captures/shared-library/header.png",
+					"format": "png",
+					"width": 1200,
+					"status": "matched",
+					"role": "banner",
+					"label": "Acme",
+					"usedIn": [
+						{
+							"artboard": "Login",
+							"section": "login-header",
+							"sectionName": "Header"
+						},
+						{
+							"artboard": "Signup",
+							"section": "signup-header",
+							"sectionName": "Header"
+						}
+					],
+					"sections": [
+						"login-header",
+						"signup-header"
+					],
+					"artboards": [
+						"Login",
+						"Signup"
+					],
+					"occurrences": 2
+				},
+				{
+					"component": "Hero",
+					"name": "Hero",
+					"libraryEntry": "hero",
+					"entryId": "hero",
+					"file": "captures/shared-library/hero.png",
+					"format": "png",
+					"width": 1200,
+					"status": "matched",
+					"role": "main",
+					"label": "Hero",
+					"usedIn": [
+						{
+							"artboard": "Login",
+							"section": "login-hero",
+							"sectionName": "Hero"
+						}
+					],
+					"sections": [
+						"login-hero"
+					],
+					"artboards": [
+						"Login"
+					],
+					"occurrences": 1
+				}
+			]
 		},
 		"part-crops": [
 			{
-				"id": "crop-auth-controller",
-				"label": "Auth controller crop",
-				"source": "src/auth/controller.ts"
+				"id": "login-header-part",
+				"part": "Header",
+				"name": "Header",
+				"component": "Header",
+				"artboard": "Login",
+				"section": "login-header",
+				"sections": [
+					"login-header"
+				],
+				"elements": [
+					"Header"
+				],
+				"layoutCrops": [
+					"login-header"
+				],
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"file": "captures/check-inputs/login/header.png",
+				"format": "png"
 			},
 			{
-				"id": "crop-session-store",
-				"label": "Session store crop",
-				"source": "src/auth/session.ts"
+				"id": "login-hero-part",
+				"part": "Hero",
+				"name": "Hero",
+				"component": "Hero",
+				"artboard": "Login",
+				"section": "login-hero",
+				"sections": [
+					"login-hero"
+				],
+				"elements": [
+					"Hero"
+				],
+				"layoutCrops": [
+					"login-hero"
+				],
+				"x": 0,
+				"y": 240,
+				"width": 1440,
+				"height": 480,
+				"file": "captures/check-inputs/login/hero.png",
+				"format": "png"
 			},
 			{
-				"id": "crop-config",
-				"label": "Config crop",
-				"source": "src/shared/config.ts"
+				"id": "login-benefits-part",
+				"part": "Benefits",
+				"name": "Benefits",
+				"component": "Benefits",
+				"artboard": "Login",
+				"section": "login-benefits",
+				"sections": [
+					"login-benefits"
+				],
+				"elements": [
+					"Benefits"
+				],
+				"layoutCrops": [
+					"login-benefits"
+				],
+				"x": 0,
+				"y": 720,
+				"width": 1440,
+				"height": 360,
+				"file": "captures/check-inputs/login/benefits.png",
+				"format": "png"
+			},
+			{
+				"id": "signup-header-part",
+				"part": "Header",
+				"name": "Header",
+				"component": "Header",
+				"artboard": "Signup",
+				"section": "signup-header",
+				"sections": [
+					"signup-header"
+				],
+				"elements": [
+					"Header"
+				],
+				"layoutCrops": [
+					"signup-header"
+				],
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"file": "captures/check-inputs/signup/header.png",
+				"format": "png"
 			}
 		],
-		"part-classification": {
-			"kind": "existing-module-extension",
-			"categories": [
-				"auth",
-				"session"
-			],
-			"confidence": 0.92
-		},
-		"other-plans": [
+		"part-classification": [
 			{
-				"id": "billing-plan",
-				"title": "Billing plan",
-				"status": "settled"
+				"id": "login-header-part",
+				"part": "Header",
+				"classification": "keep",
+				"reason": "Header matches the earlier approved board and needs no change."
 			},
 			{
-				"id": "reporting-plan",
-				"title": "Reporting plan",
-				"status": "settled"
+				"id": "login-hero-part",
+				"part": "Hero",
+				"classification": "adapt",
+				"reason": "Hero keeps the earlier layout but adapts spacing and copy to the new crop."
+			},
+			{
+				"id": "login-benefits-part",
+				"part": "Benefits",
+				"classification": "new",
+				"reason": "Benefits was not present on the earlier approved board."
+			},
+			{
+				"id": "signup-header-part",
+				"part": "Header",
+				"classification": "keep",
+				"reason": "Header matches the shared library entry used on Login."
+			}
+		],
+		"other-plans": [
+			{
+				"format": "section-plan",
+				"plan-name": "previous-approved",
+				"artboards": [
+					{
+						"id": "login",
+						"name": "Login",
+						"artboard": "Login",
+						"sections": [
+							{
+								"id": "login-header",
+								"name": "Header",
+								"crop": "Header",
+								"artboard": "Login",
+								"order": 1,
+								"purpose": "Brand header and welcome message",
+								"elements": [
+									{
+										"element": "Header",
+										"component": "Header"
+									}
+								],
+								"layout": {
+									"x": 0,
+									"y": 0,
+									"width": 1440,
+									"height": 240
+								}
+							},
+							{
+								"id": "login-hero",
+								"name": "Hero",
+								"crop": "Hero",
+								"artboard": "Login",
+								"order": 2,
+								"purpose": "Introduce the product",
+								"elements": [
+									{
+										"element": "Hero",
+										"component": "Hero"
+									}
+								],
+								"layout": {
+									"x": 0,
+									"y": 240,
+									"width": 1440,
+									"height": 480
+								}
+							}
+						]
+					}
+				]
+			},
+			{
+				"format": "shared-plan",
+				"plan-name": "marketing-landing",
+				"components": [
+					{
+						"component": "Header",
+						"name": "Header"
+					},
+					{
+						"component": "Footer",
+						"name": "Footer"
+					}
+				]
 			}
 		],
 		"repo-modules": [
 			{
-				"name": "auth-controller",
-				"path": "src/auth/controller.ts"
+				"name": "Header",
+				"component": "Header",
+				"path": "src/components/Header.tsx"
 			},
 			{
-				"name": "session-store",
-				"path": "src/auth/session.ts"
+				"name": "Hero",
+				"component": "Hero",
+				"path": "src/components/Hero.tsx"
 			},
 			{
-				"name": "shared-config",
-				"path": "src/shared/config.ts"
+				"name": "Footer",
+				"component": "Footer",
+				"path": "src/components/Footer.tsx"
 			}
 		],
 		"$actions": {
-			"read-design:read": {
-				"reply": {
-					"content": "# Design\nStatus: APPROVED\nThe auth session design is approved for planning.\n"
-				}
-			},
 			"write-plan-files:write": {
 				"reply": {
 					"ok": true,
@@ -87,81 +394,140 @@
 	},
 	"save-plan:failure": {
 		"section-plan": {
-			"id": "auth-session",
-			"title": "Auth session handling",
-			"summary": "Add session refresh and logout handling to the auth section.",
-			"estimatedCost": 2500,
-			"tasks": [
-				"refresh-token-flow",
-				"logout-cleanup"
+			"format": "section-plan",
+			"plan-name": "check-inputs",
+			"artboards": [
+				{
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"sections": [
+						{
+							"id": "login-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Login",
+							"order": 1,
+							"purpose": "Brand header and welcome message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Welcome back"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						}
+					]
+				}
 			]
 		},
 		"shared-plan": {
-			"id": "shared-foundation",
-			"title": "Shared foundation",
-			"summary": "Shared configuration, logging, and error handling for all sections.",
-			"designPath": "docs/design.md",
-			"approvalStatus": "draft",
-			"approved": false,
-			"budgetCap": 10000
+			"format": "shared-plan",
+			"plan-name": "check-inputs",
+			"components": [
+				{
+					"component": "Header",
+					"name": "Header",
+					"libraryEntry": "header",
+					"entryId": "header",
+					"file": "captures/shared-library/header.png",
+					"format": "png",
+					"width": 1200,
+					"status": "matched",
+					"role": "banner",
+					"label": "Acme",
+					"usedIn": [
+						{
+							"artboard": "Login",
+							"section": "login-header",
+							"sectionName": "Header"
+						}
+					],
+					"sections": [
+						"login-header"
+					],
+					"artboards": [
+						"Login"
+					],
+					"occurrences": 1
+				}
+			]
 		},
 		"part-crops": [
 			{
-				"id": "crop-auth-controller",
-				"label": "Auth controller crop",
-				"source": "src/auth/controller.ts"
-			},
-			{
-				"id": "crop-session-store",
-				"label": "Session store crop",
-				"source": "src/auth/session.ts"
-			},
-			{
-				"id": "crop-config",
-				"label": "Config crop",
-				"source": "src/shared/config.ts"
+				"id": "login-header-part",
+				"part": "Header",
+				"name": "Header",
+				"component": "Header",
+				"artboard": "Login",
+				"section": "login-header",
+				"sections": [
+					"login-header"
+				],
+				"elements": [
+					"Header"
+				],
+				"layoutCrops": [
+					"login-header"
+				],
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 240,
+				"file": "captures/check-inputs/login/header.png",
+				"format": "png"
 			}
 		],
-		"part-classification": {
-			"kind": "existing-module-extension",
-			"categories": [
-				"auth",
-				"session"
-			],
-			"confidence": 0.92
-		},
+		"part-classification": null,
 		"other-plans": [
 			{
-				"id": "billing-plan",
-				"title": "Billing plan",
-				"status": "settled"
-			},
-			{
-				"id": "reporting-plan",
-				"title": "Reporting plan",
-				"status": "settled"
+				"format": "section-plan",
+				"plan-name": "previous-approved",
+				"artboards": [
+					{
+						"id": "login",
+						"name": "Login",
+						"artboard": "Login",
+						"sections": [
+							{
+								"id": "login-header",
+								"name": "Header",
+								"crop": "Header",
+								"artboard": "Login",
+								"order": 1,
+								"purpose": "Brand header and welcome message",
+								"elements": [
+									{
+										"element": "Header",
+										"component": "Header"
+									}
+								],
+								"layout": {
+									"x": 0,
+									"y": 0,
+									"width": 1440,
+									"height": 240
+								}
+							}
+						]
+					}
+				]
 			}
 		],
 		"repo-modules": [
 			{
-				"name": "auth-controller",
-				"path": "src/auth/controller.ts"
-			},
-			{
-				"name": "session-store",
-				"path": "src/auth/session.ts"
-			},
-			{
-				"name": "shared-config",
-				"path": "src/shared/config.ts"
+				"name": "Header",
+				"component": "Header",
+				"path": "src/components/Header.tsx"
 			}
-		],
-		"$actions": {
-			"read-design:read": {
-				"reply": {
-					"content": "# Design\nStatus: DRAFT\nThis design is not approved yet.\n"
-				}
-			}
-		}
+		]
 	}
 }

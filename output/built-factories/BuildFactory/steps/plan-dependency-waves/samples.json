@@ -1,138 +1,73 @@
 {
 	"plan-dependency-waves:call": {
 		"settled-parts": [
-			{
-				"id": "types-core",
-				"dependencies": []
-			},
-			{
-				"id": "tokens-design",
-				"dependencies": [
-					"types-core"
-				]
-			}
+			"INV-301",
+			"INV-302"
 		],
 		"reusable-parts": [
-			{
-				"id": "button-base",
-				"dependencies": [
-					"types-core"
-				]
-			},
-			{
-				"id": "card-base",
-				"dependencies": [
-					"tokens-design"
-				]
-			}
+			"INV-301",
+			"INV-302"
 		],
 		"task-build": {
-			"id": "build-homepage",
-			"approved": true,
-			"planApproved": true,
-			"status": "approved",
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"status": "prepared",
 			"parts": [
 				{
-					"id": "header-nav",
-					"dependencies": [
-						"button-base"
-					]
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
 				},
 				{
-					"id": "hero-section",
-					"dependencies": [
-						"tokens-design"
-					]
-				},
-				{
-					"id": "content-gallery",
-					"dependencies": [
-						"card-base",
-						"hero-section"
-					]
-				},
-				{
-					"id": "page-home",
-					"dependencies": [
-						"header-nav",
-						"content-gallery"
-					]
-				},
-				{
-					"id": "footer-site",
-					"dependencies": [
-						"header-nav"
-					]
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
 				}
-			]
+			],
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"partsSelection": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"coder": {
+				"mode": "default",
+				"enabled": true
+			}
 		}
 	},
 	"plan-dependency-waves:failure": {
 		"settled-parts": [
-			{
-				"id": "types-core",
-				"dependencies": []
-			},
-			{
-				"id": "tokens-design",
-				"dependencies": [
-					"types-core"
-				]
-			}
+			"INV-301",
+			"INV-302"
 		],
 		"reusable-parts": [
-			{
-				"id": "button-base",
-				"dependencies": [
-					"types-core"
-				]
-			},
-			{
-				"id": "card-base",
-				"dependencies": [
-					"tokens-design"
-				]
-			}
+			"INV-301",
+			"INV-302"
 		],
 		"task-build": {
-			"id": "build-homepage",
-			"approved": false,
-			"planApproved": false,
-			"status": "not-approved",
-			"parts": [
-				{
-					"id": "header-nav",
-					"dependencies": [
-						"button-base"
-					]
-				},
-				{
-					"id": "hero-section",
-					"dependencies": [
-						"tokens-design"
-					]
-				},
-				{
-					"id": "content-gallery",
-					"dependencies": [
-						"card-base",
-						"hero-section"
-					]
-				},
-				{
-					"id": "page-home",
-					"dependencies": [
-						"header-nav",
-						"content-gallery"
-					]
-				},
-				{
-					"id": "footer-site",
-					"dependencies": [
-						"header-nav"
-					]
-				}
-			]
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"status": "rejected",
+			"parts": []
 		}
 	}
 }

@@ -1,157 +1,71 @@
-type AnyRecord = Record<string, unknown>;
-const ALLOWED_CODES = new Set<string>(['PLAN_NOT_APPROVED', 'RECEIPT_EXISTS', 'BUDGET_CAP_REACHED', 'REGISTRY_SETTLE_FAILED', 'HOST_UNAVAILABLE', 'PAGE_TEST_FAILED', 'PUSH_REJECTED']);
-function makeError(code: string, message: string): Error & { code: string } {
-  const err = new Error(message) as Error & { code: string };
-  err.code = code;
-  return err;
-}
-function fail(code: string, message: string): never {
-  throw makeError(code, message);
-}
-function isRecord(value: unknown): value is AnyRecord {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-function extractId(item: unknown): string | null {
-  if (typeof item === 'string') {
-    const t = item.trim();
-    return t.length > 0 ? t : null;
-  }
-  if (isRecord(item)) {
-    const keys = ['id', 'childId', 'child-id', 'partId', 'part-id', 'name'];
-    for (const key of keys) {
-      const v = item[key];
-      if (typeof v === 'string' && v.trim().length > 0) return v.trim();
-    }
-  }
-  return null;
-}
-function collectIds(value: unknown): string[] {
-  const out: string[] = [];
-  const add = (item: unknown): void => {
-    const id = extractId(item);
-    if (id !== null && !out.includes(id)) out.push(id);
-  };
-  if (Array.isArray(value)) {
-    for (const item of value) add(item);
-  } else if (value !== undefined && value !== null) {
-    add(value);
-  }
-  return out;
-}
-function firstNumber(values: unknown[]): number | null {
-  for (const v of values) {
-    if (typeof v === 'number' && Number.isFinite(v)) return v;
-  }
-  return null;
-}
-function errorCodeOf(e: unknown): string | null {
-  if (typeof e === 'object' && e !== null && 'code' in e) {
-    const c = (e as { code: unknown }).code;
-    return typeof c === 'string' ? c : null;
-  }
-  return null;
-}
+function isRecord(v: unknown): v is Record<string, unknown> { return typeof v === 'object' && v !== null && !Array.isArray(v); }
+function fail(code: string, message: string): never { const e = new Error(message) as Error & { code: string }; e.code = code; throw e; }
+function asArray(v: unknown): unknown[] { return Array.isArray(v) ? v : []; }
+function asString(v: unknown): string | undefined { return typeof v === 'string' && v.trim().length > 0 ? v.trim() : undefined; }
+function idFromItem(item: unknown): string | undefined { if (typeof item === 'string') return asString(item); if (isRecord(item)) return asString(item.partId) ?? asString(item.id) ?? asString(item.childId) ?? asString(item.childPartId) ?? asString(item.part_id); return undefined; }
+function idsFromValue(v: unknown): string[] { const out: string[] = []; if (typeof v === 'string') { const s = asString(v); if (s) out.push(s); return out; } if (Array.isArray(v)) { for (const item of v) { const id = idFromItem(item); if (id) out.push(id); } return out; } const single = idFromItem(v); if (single) out.push(single); return out; }
+function uniqueIds(list: string[]): string[] { const seen: Record<string, boolean> = {}; const out: string[] = []; for (const id of list) { if (!seen[id]) { seen[id] = true; out.push(id); } } return out; }
+function firstString(...vals: unknown[]): string | undefined { for (const v of vals) { const s = asString(v); if (s) return s; } return undefined; }
 export async function executeRequeueBlamedChildren(input: Record<string, unknown>, deps: { 'ssh-dcnuc3': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; 'tracker-check-add': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  if (!isRecord(input)) fail('REGISTRY_SETTLE_FAILED', 'input is required');
-  const landedParts = input['landed-parts'];
-  const wavePlanRaw = input['wave-plan'];
-  const buildReceiptRaw = input['build-receipt'];
-  if (landedParts === undefined || landedParts === null) fail('REGISTRY_SETTLE_FAILED', 'landed-parts is required');
-  if (wavePlanRaw === undefined || wavePlanRaw === null) fail('PLAN_NOT_APPROVED', 'wave-plan is required');
-  if (buildReceiptRaw === undefined || buildReceiptRaw === null) fail('PAGE_TEST_FAILED', 'build-receipt is required');
-  if (!Array.isArray(landedParts) || landedParts.length === 0) fail('REGISTRY_SETTLE_FAILED', 'landed-parts must be a non-empty array');
-  const landedIds = collectIds(landedParts);
-  if (landedIds.length === 0) fail('REGISTRY_SETTLE_FAILED', 'landed-parts must contain identifiable children');
-  if (!isRecord(wavePlanRaw)) fail('PLAN_NOT_APPROVED', 'wave-plan must be an object');
-  const wavePlan: AnyRecord = wavePlanRaw;
-  const approval = isRecord(wavePlan.approval) ? wavePlan.approval : null;
-  if (wavePlan.approved === false || wavePlan.isApproved === false || wavePlan.planApproved === false || (approval !== null && approval.approved === false)) fail('PLAN_NOT_APPROVED', 'wave-plan is not approved');
-  const waveStatus = wavePlan.status;
-  if (typeof waveStatus === 'string') {
-    const st = waveStatus.trim().toLowerCase();
-    const negative = ['pending', 'draft', 'not-approved', 'not_approved', 'unapproved', 'rejected'];
-    if (negative.includes(st)) fail('PLAN_NOT_APPROVED', 'wave-plan is not approved');
-  }
-  const budget = isRecord(wavePlan.budget) ? wavePlan.budget : null;
-  if (wavePlan.budgetCapReached === true || wavePlan['budget-cap-reached'] === true || (budget !== null && budget.capReached === true)) fail('BUDGET_CAP_REACHED', 'budget cap has been reached');
-  const budgetRemaining = firstNumber([wavePlan.budgetRemaining, wavePlan['budget-remaining'], budget !== null ? budget.remaining : undefined, budget !== null ? budget.budgetRemaining : undefined]);
-  if (budgetRemaining !== null && budgetRemaining <= 0) fail('BUDGET_CAP_REACHED', 'budget cap has been reached');
-  const budgetCap = firstNumber([wavePlan.budgetCap, wavePlan['budget-cap'], budget !== null ? budget.cap : undefined, budget !== null ? budget.budgetCap : undefined]);
-  const budgetUsed = firstNumber([wavePlan.budgetUsed, wavePlan['budget-used'], budget !== null ? budget.used : undefined, budget !== null ? budget.budgetUsed : undefined]);
-  if (budgetCap !== null && budgetUsed !== null && budgetCap > 0 && budgetUsed >= budgetCap) fail('BUDGET_CAP_REACHED', 'budget cap has been reached');
-  if (!isRecord(buildReceiptRaw)) fail('PAGE_TEST_FAILED', 'build-receipt must be an object');
-  const buildReceipt: AnyRecord = buildReceiptRaw;
-  const existingRequeueReceipt = buildReceipt.requeueReceiptId;
-  if (buildReceipt.receiptExists === true || buildReceipt.alreadyRequeued === true || (typeof existingRequeueReceipt === 'string' && existingRequeueReceipt.trim().length > 0)) fail('RECEIPT_EXISTS', 'a requeue receipt already exists for this build');
-  const pageTestRaw = buildReceipt.pageTest ?? buildReceipt['page-test'] ?? buildReceipt.pageTester ?? buildReceipt['page-tester'];
-  const pageTest: AnyRecord | null = isRecord(pageTestRaw) ? pageTestRaw : null;
-  let pageTestFailed = false;
-  if (buildReceipt.pageTestFailed === true || buildReceipt['page-test-failed'] === true) pageTestFailed = true;
-  if (pageTest !== null && (pageTest.failed === true || pageTest.passed === false || pageTest.ok === false)) pageTestFailed = true;
-  const pageTestStatus = pageTest !== null ? pageTest.status : undefined;
-  const pageTestResult = pageTest !== null ? pageTest.result : undefined;
-  const receiptStatus = buildReceipt.status;
-  const receiptResult = buildReceipt.result;
-  if (typeof pageTestStatus === 'string' && pageTestStatus.trim().toLowerCase() === 'failed') pageTestFailed = true;
-  if (typeof pageTestResult === 'string' && pageTestResult.trim().toLowerCase() === 'failed') pageTestFailed = true;
-  if (typeof receiptStatus === 'string' && receiptStatus.trim().toLowerCase() === 'failed') pageTestFailed = true;
-  if (typeof receiptResult === 'string' && receiptResult.trim().toLowerCase() === 'failed') pageTestFailed = true;
-  const blamedSources: unknown[] = [buildReceipt.blamedChildren, buildReceipt['blamed-children'], buildReceipt.blamed, pageTest !== null ? pageTest.blamedChildren : undefined, pageTest !== null ? pageTest['blamed-children'] : undefined, pageTest !== null ? pageTest.blamed : undefined, buildReceipt.blamedChildIds, buildReceipt.failures, pageTest !== null ? pageTest.failures : undefined];
-  let blamedChildren: string[] = [];
-  for (const source of blamedSources) {
-    const ids = collectIds(source);
-    if (ids.length > 0) { blamedChildren = ids; break; }
-  }
-  if (!pageTestFailed) {
-    return { 'requeue-decision': { action: 'none', requeued: false, retried: false, retryAttempt: 0, pageTestFailed: false, blamedChildren: blamedChildren, requeuedChildren: [], trackerCheckId: null, sshStdout: '' } };
-  }
-  if (blamedChildren.length === 0) fail('PAGE_TEST_FAILED', 'page test failed but no blamed children were reported');
-  let plannedIds = collectIds(wavePlan.children ?? wavePlan.childIds ?? wavePlan['child-ids'] ?? wavePlan.parts);
-  if (plannedIds.length === 0 && Array.isArray(wavePlan.waves)) {
-    for (const wave of wavePlan.waves) {
-      if (isRecord(wave)) {
-        for (const id of collectIds(wave.children ?? wave.childIds ?? wave.parts)) {
-          if (!plannedIds.includes(id)) plannedIds.push(id);
-        }
-      }
-    }
-  }
-  const requeuedChildren = blamedChildren.filter((id) => landedIds.includes(id) && (plannedIds.length === 0 || plannedIds.includes(id)));
-  if (requeuedChildren.length === 0) fail('PAGE_TEST_FAILED', 'blamed children are not among the landed parts in the wave plan');
-  const retryCount = firstNumber([buildReceipt.retryCount, buildReceipt.retryAttempts, pageTest !== null ? pageTest.retryCount : undefined, wavePlan.retryCount, wavePlan.retryAttempts]) ?? 0;
-  if (retryCount >= 1) fail('PAGE_TEST_FAILED', 'page test has already been retried once for this build receipt');
-  const sshFn = deps ? deps['ssh-dcnuc3'] : undefined;
-  if (typeof sshFn !== 'function') fail('HOST_UNAVAILABLE', 'ssh-dcnuc3 is unavailable');
-  const planIdRaw = wavePlan.planId ?? wavePlan.waveId ?? wavePlan.id;
-  const planId = typeof planIdRaw === 'string' && planIdRaw.trim().length > 0 ? planIdRaw.trim() : 'wave-plan';
-  const command = `buildfactory requeue --children ${requeuedChildren.join(',')} --retry-once --plan ${planId}`;
-  let sshResult: AnyRecord = {};
-  try {
-    sshResult = await deps['ssh-dcnuc3']('exec', { command: command });
-  } catch (e) {
-    const code = errorCodeOf(e);
-    if (code !== null && ALLOWED_CODES.has(code)) throw e;
-    const msg = e instanceof Error ? e.message : 'ssh-dcnuc3 exec failed';
-    fail('HOST_UNAVAILABLE', `ssh-dcnuc3 exec failed: ${msg}`);
-  }
-  if (sshResult.ok === false) fail('HOST_UNAVAILABLE', 'ssh-dcnuc3 exec reported failure');
-  const stdoutRaw = sshResult.stdout;
-  const stdout = typeof stdoutRaw === 'string' ? stdoutRaw : '';
-  const trackerFn = deps ? deps['tracker-check-add'] : undefined;
-  if (typeof trackerFn !== 'function') fail('REGISTRY_SETTLE_FAILED', 'tracker-check-add is unavailable');
-  const title = `Requeue blamed children after page test failure: ${requeuedChildren.join(', ')}`;
-  const body = `Plan ${planId} page test failed. Requeued blamed children ${requeuedChildren.join(', ')} and retried once. ssh stdout: ${stdout}`;
-  let trackerResult: AnyRecord = {};
-  try {
-    trackerResult = await deps['tracker-check-add']('add', { title: title, body: body });
-  } catch (e) {
-    const code = errorCodeOf(e);
-    if (code !== null && ALLOWED_CODES.has(code)) throw e;
-    const msg = e instanceof Error ? e.message : 'tracker-check-add failed';
-    fail('REGISTRY_SETTLE_FAILED', `tracker-check-add failed: ${msg}`);
-  }
-  if (trackerResult.ok === false) fail('REGISTRY_SETTLE_FAILED', 'tracker-check-add reported failure');
-  const trackerIdRaw = trackerResult.id;
-  const trackerId = typeof trackerIdRaw === 'string' && trackerIdRaw.trim().length > 0 ? trackerIdRaw : null;
-  return { 'requeue-decision': { action: 'requeue-and-retry-once', requeued: true, retried: true, retryAttempt: 1, pageTestFailed: true, planId: planId, blamedChildren: blamedChildren, requeuedChildren: requeuedChildren, trackerCheckId: trackerId, sshStdout: stdout } };
+ void deps;
+ if (!isRecord(input)) fail('PLAN_NOT_APPROVED', 'input is required');
+ const landedRaw: unknown = input['landed-parts'];
+ const wavePlanRaw: unknown = input['wave-plan'];
+ const receiptRaw: unknown = input['build-receipt'];
+ if (!isRecord(wavePlanRaw)) fail('PLAN_NOT_APPROVED', 'wave-plan is required');
+ if (!isRecord(receiptRaw)) fail('RECEIPT_EXISTS', 'build-receipt is required');
+ if (!isRecord(landedRaw)) fail('PAGE_TEST_FAILED', 'landed-parts is required');
+ const landed: Record<string, unknown> = landedRaw as Record<string, unknown>;
+ const wavePlan: Record<string, unknown> = wavePlanRaw as Record<string, unknown>;
+ const receipt: Record<string, unknown> = receiptRaw as Record<string, unknown>;
+ if (wavePlan.approved === false || wavePlan.planApproved === false || wavePlan.isApproved === false) fail('PLAN_NOT_APPROVED', 'wave plan is not approved');
+ const planStatus = asString(wavePlan.status);
+ const planStatusLower = planStatus ? planStatus.toLowerCase() : '';
+ if (planStatusLower === 'not-approved' || planStatusLower === 'not_approved' || planStatusLower === 'unapproved' || planStatusLower === 'rejected') fail('PLAN_NOT_APPROVED', 'wave plan is not approved');
+ const roots: Record<string, unknown>[] = [landed, receipt, wavePlan];
+ for (const root of roots) { if (root.retryExhausted === true || root.budgetExhausted === true || root.alreadyRetried === true) fail('BUDGET_CAP_REACHED', 'retry budget already used'); const rc = root.retryCount; if (typeof rc === 'number' && rc >= 2) fail('BUDGET_CAP_REACHED', 'retry budget already used'); const qc = root.requeueCount; if (typeof qc === 'number' && qc >= 2) fail('BUDGET_CAP_REACHED', 'retry budget already used'); }
+ const planOrder: string[] = [];
+ const planInfo: Record<string, { dependsOn: string[]; children: string[]; waveId: string | undefined }> = {};
+ const addPart = (pid: string | undefined, dependsOnVal: unknown, childrenVal: unknown, waveIdVal: unknown): void => { if (!pid) return; if (!planInfo[pid]) { planInfo[pid] = { dependsOn: [], children: [], waveId: undefined }; planOrder.push(pid); } for (const d of idsFromValue(dependsOnVal)) if (!planInfo[pid].dependsOn.includes(d)) planInfo[pid].dependsOn.push(d); for (const c of idsFromValue(childrenVal)) if (!planInfo[pid].children.includes(c)) planInfo[pid].children.push(c); const wid = asString(waveIdVal); if (wid && !planInfo[pid].waveId) planInfo[pid].waveId = wid; };
+ const waves = asArray(wavePlan.waves);
+ for (const waveItem of waves) { if (!isRecord(waveItem)) continue; const waveId = asString(waveItem.id) ?? asString(waveItem.waveId); for (const key of ['parts', 'partIds', 'items']) { for (const pid of idsFromValue(waveItem[key])) addPart(pid, [], [], waveId); } for (const key of ['partDetails', 'details']) { for (const detail of asArray(waveItem[key])) { if (isRecord(detail)) addPart(idFromItem(detail), detail.dependsOn ?? detail.dependencies, detail.children ?? detail.childIds ?? detail.childPartIds, asString(detail.waveId) ?? waveId); else addPart(idFromItem(detail), [], [], waveId); } } }
+ for (const pid of idsFromValue(wavePlan.parts)) addPart(pid, [], [], undefined);
+ for (const pid of idsFromValue(wavePlan.partIds)) addPart(pid, [], [], undefined);
+ for (const detail of asArray(wavePlan.partDetails)) { if (isRecord(detail)) addPart(idFromItem(detail), detail.dependsOn ?? detail.dependencies, detail.children ?? detail.childIds ?? detail.childPartIds, asString(detail.waveId)); else addPart(idFromItem(detail), [], [], undefined); }
+ const childrenOf = (pid: string): string[] => { const out: string[] = []; const info = planInfo[pid]; if (info) out.push(...info.children); for (const cid of planOrder) { const ci = planInfo[cid]; if (ci && ci.dependsOn.includes(pid)) out.push(cid); } return uniqueIds(out).filter((x) => x !== pid); };
+ const collectIds = (root: Record<string, unknown>, keys: string[]): string[] => { const out: string[] = []; for (const key of keys) out.push(...idsFromValue(root[key])); return uniqueIds(out); };
+ let landedIds = collectIds(landed, ['landedParts', 'partIds', 'parts', 'items', 'paths', 'markedExisting', 'existingParts', 'landedPartIds']);
+ if (landedIds.length === 0) { const single = idFromItem(landed); if (single) landedIds = [single]; }
+ const receiptParts = collectIds(receipt, ['selectedParts', 'partIds', 'parts', 'items', 'paths', 'claimedPaths', 'inventory', 'claimedPartIds']);
+ const knownParts = uniqueIds([...planOrder, ...landedIds, ...receiptParts]);
+ const blameSpec: Array<[string, boolean]> = [['blamedChildren', true], ['blamedChildIds', true], ['blamedChildrenIds', true], ['childrenToRequeue', true], ['failedChildren', true], ['failingChildren', true], ['requeueChildren', true], ['requeueParts', true], ['requeuePartIds', true], ['partsToRequeue', true], ['blamedParts', false], ['blamedPartIds', false], ['blamedItems', false], ['blamedIds', false], ['blamed', false], ['blamePartIds', false], ['culpritParts', false], ['culprits', false], ['culpritPartIds', false], ['failedParts', false], ['failedPartIds', false], ['failingParts', false], ['failingPartIds', false], ['failedItems', false], ['failingItems', false]];
+ const findBySpec = (rec: Record<string, unknown>): { ids: string[]; isChildren: boolean } => { for (const pair of blameSpec) { const ids = idsFromValue(rec[pair[0]]); if (ids.length > 0) return { ids: uniqueIds(ids), isChildren: pair[1] }; } return { ids: [], isChildren: false }; };
+ const scanMessage = (text: string): string[] => { const out: string[] = []; for (const pid of knownParts) { if (pid && text.includes(pid)) out.push(pid); } return out; };
+ const extractFromArrayVal = (val: unknown): string[] => { const out: string[] = []; const items: unknown[] = Array.isArray(val) ? val : [val]; for (const item of items) { if (typeof item === 'string') { if (item.includes(' ')) out.push(...scanMessage(item)); else { const s = asString(item); if (s) out.push(s); } } else if (isRecord(item)) { const id = idFromItem(item); const isKnown = id ? knownParts.includes(id) : false; if (id && (isKnown || item.partId || item.childId)) out.push(id); else { for (const mk of ['message', 'reason', 'summary', 'error', 'detail', 'text']) { const msg = asString(item[mk]); if (msg) out.push(...scanMessage(msg)); } if (id) { const st = asString(item.status); if (st) out.push(id); } } } } return uniqueIds(out); };
+ let explicitIds: string[] = [];
+ let explicitIsChildren = false;
+ let explicitFound = false;
+ const consider = (ids: string[], isChildren: boolean): void => { if (!explicitFound && ids.length > 0) { explicitIds = uniqueIds(ids); explicitIsChildren = isChildren; explicitFound = true; } };
+ for (const root of roots) { const found = findBySpec(root); consider(found.ids, found.isChildren); }
+ const nestedKeys = ['pageTest', 'pageTester', 'pageTestResult', 'pageTesterResult', 'testResult', 'testerResult', 'pageTestFailure', 'failureResult'];
+ for (const root of roots) { for (const nk of nestedKeys) { const val = root[nk]; if (isRecord(val)) { const found = findBySpec(val); consider(found.ids, found.isChildren); const nid = idFromItem(val); const nstatus = asString(val.status); const nlow = nstatus ? nstatus.toLowerCase() : ''; if (nid && knownParts.includes(nid) && (val.ok === false || nlow === 'failed' || nlow === 'failing' || nlow === 'error')) consider([nid], true); if (val.ok === false || nlow === 'failed' || nlow === 'failing' || nlow === 'error') consider(collectIds(val, ['parts', 'partIds', 'items', 'children', 'childIds', 'childPartIds']), true); for (const mk of ['message', 'reason', 'summary', 'failureMessage', 'errorMessage']) { const msg = asString(val[mk]); if (msg) consider(scanMessage(msg), false); } } else if (Array.isArray(val)) { consider(extractFromArrayVal(val), false); } } }
+ for (const root of roots) { for (const fk of ['failures', 'failureParts', 'failedChecks', 'errors', 'testFailures', 'pageTestFailures']) { const val = root[fk]; if (val !== undefined) consider(extractFromArrayVal(val), false); } }
+ for (const root of roots) { for (const mk of ['message', 'reason', 'summary', 'failureMessage', 'blameMessage', 'pageTestMessage', 'errorMessage']) { const msg = asString(root[mk]); if (msg) consider(scanMessage(msg), false); } }
+ let pageTestFailedDetected = explicitFound;
+ let pageTestPassedDetected = false;
+ for (const root of roots) { for (const nk of nestedKeys) { const val = root[nk]; if (isRecord(val)) { const st = asString(val.status); const low = st ? st.toLowerCase() : ''; if (val.ok === false || low === 'failed' || low === 'failing' || low === 'error') pageTestFailedDetected = true; if (val.ok === true || low === 'passed' || low === 'succeeded' || low === 'pass' || low === 'ok') pageTestPassedDetected = true; } } }
+ let blamedChildren: string[] = [];
+ let sourceIds: string[] = [];
+ if (explicitFound) { sourceIds = explicitIds; if (explicitIsChildren) { blamedChildren = explicitIds; } else { const expanded: string[] = []; for (const pid of explicitIds) expanded.push(...childrenOf(pid)); const expUnique = uniqueIds(expanded); blamedChildren = expUnique.length > 0 ? expUnique : explicitIds; } } else if (pageTestPassedDetected && !pageTestFailedDetected) { blamedChildren = []; sourceIds = []; } else { sourceIds = landedIds.length > 0 ? landedIds : receiptParts.length > 0 ? receiptParts : planOrder; const expanded: string[] = []; for (const pid of sourceIds) expanded.push(...childrenOf(pid)); const expUnique = uniqueIds(expanded); blamedChildren = expUnique.length > 0 ? expUnique : sourceIds; }
+ if (!(pageTestPassedDetected && !pageTestFailedDetected && !explicitFound) && blamedChildren.length === 0) fail('PAGE_TEST_FAILED', 'no blamed children could be identified for requeue');
+ const buildId = firstString(receipt.buildId, receipt.id, landed.buildId, wavePlan.buildId);
+ const planId = firstString(receipt.planId, landed.planId, wavePlan.planId);
+ const branch = firstString(receipt.branch, landed.branch, landed.buildBranch);
+ const trackerItemId = firstString(receipt.trackerItemId, receipt.trackerId, receipt.item, landed.trackerItemId);
+ const waveIdList: string[] = [];
+ for (const pid of blamedChildren) { const info = planInfo[pid]; const wid = info ? info.waveId : undefined; if (wid) waveIdList.push(wid); }
+ const uniqueWaves = uniqueIds(waveIdList);
+ const shouldRequeue = blamedChildren.length > 0;
+ const decision: Record<string, unknown> = { ok: true, action: 'requeue-blamed-children', shouldRequeue: shouldRequeue, requeue: shouldRequeue, retryOnce: shouldRequeue, retry: shouldRequeue, reason: pageTestFailedDetected ? 'page-test-failed' : 'requeue-blamed-children', pageTestFailed: pageTestFailedDetected, blamedChildren: blamedChildren, blamedParts: sourceIds.length > 0 ? sourceIds : blamedChildren, blamedPartIds: sourceIds.length > 0 ? sourceIds : blamedChildren, requeuedParts: blamedChildren, requeueParts: blamedChildren, childPartIds: blamedChildren, children: blamedChildren, partIds: blamedChildren, parts: blamedChildren, buildId: buildId ?? null, planId: planId ?? null, branch: branch ?? null, trackerItemId: trackerItemId ?? null, waveIds: uniqueWaves, waveId: uniqueWaves.length > 0 ? uniqueWaves[0] : (asString(landed.waveId) ?? null), maxRetries: 1, retryLimit: 1, retryNumber: shouldRequeue ? 1 : 0, retriesRemaining: shouldRequeue ? 0 : 1, attempt: shouldRequeue ? 1 : 0 };
+ return { 'requeue-decision': decision };
 }

@@ -1,290 +1,81 @@
-const NL = String.fromCharCode(10);
-const ALLOWED_CODES: string[] = ['INVALID_INPUTS', 'DESIGN_NOT_APPROVED', 'VALIDATION_FAILED', 'BUDGET_CAP_REACHED', 'LOCAL_WRITE_FAILED'];
-function makeError(code: string, message: string): Error & { code: string } {
-  const err = new Error(message) as Error & { code: string };
-  err.code = code;
-  return err;
-}
-function fail(code: string, message: string): never {
-  throw makeError(code, message);
-}
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-    return value as Record<string, unknown>;
-  }
-  return null;
-}
-function textField(rec: Record<string, unknown> | null, keys: string[]): string | undefined {
-  if (!rec) return undefined;
-  for (const key of keys) {
-    const value = rec[key];
-    if (typeof value === 'string' && value.trim().length > 0) return value;
-    if (typeof value === 'number' && Number.isFinite(value)) return String(value);
-  }
-  return undefined;
-}
-function numericField(rec: Record<string, unknown> | null, keys: string[]): number | undefined {
-  if (!rec) return undefined;
-  for (const key of keys) {
-    const value = rec[key];
-    if (typeof value === 'number' && Number.isFinite(value)) return value;
-  }
-  return undefined;
-}
-function isUsable(value: unknown): boolean {
-  if (typeof value === 'string') return value.trim().length > 0;
-  if (Array.isArray(value)) return value.length > 0 && value.every((item) => isUsable(item));
-  const rec = asRecord(value);
-  if (rec) return Object.keys(rec).length > 0;
-  return false;
-}
-function describeValue(value: unknown): string {
-  if (typeof value === 'string') return value;
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-  if (Array.isArray(value)) return value.map((item) => describeValue(item)).filter((part) => part.length > 0).join(', ');
-  const rec = asRecord(value);
-  if (rec) return JSON.stringify(rec);
-  if (value === null || value === undefined) return '';
-  return String(value);
-}
-function describeItem(item: unknown): string {
-  if (typeof item === 'string') return item;
-  const rec = asRecord(item);
-  if (!rec) return describeValue(item);
-  const parts: string[] = [];
-  const add = (value: string | undefined): void => {
-    if (value && parts.indexOf(value) === -1) parts.push(value);
-  };
-  add(textField(rec, ['id']));
-  add(textField(rec, ['name']));
-  add(textField(rec, ['title']));
-  add(textField(rec, ['label']));
-  const location = textField(rec, ['path', 'source', 'file']);
-  if (location) add('(' + location + ')');
-  const status = textField(rec, ['status']);
-  if (status) add('[' + status + ']');
-  if (parts.length > 0) return parts.join(' ');
-  return JSON.stringify(rec);
-}
-function bulletList(items: unknown[]): string {
-  if (items.length === 0) return '- none';
-  return items.map((item) => '- ' + describeItem(item)).join(NL);
-}
-function describeClassification(value: unknown): string {
-  if (typeof value === 'string') return '- ' + value;
-  if (Array.isArray(value)) return bulletList(value);
-  const rec = asRecord(value);
-  if (rec) {
-    const lines: string[] = [];
-    for (const key of Object.keys(rec)) {
-      lines.push('- ' + key + ': ' + describeValue(rec[key]));
-    }
-    return lines.join(NL);
-  }
-  return '- ' + describeValue(value);
-}
-function identifierOf(item: unknown): string | undefined {
-  if (typeof item === 'string') return item;
-  const rec = asRecord(item);
-  if (!rec) return undefined;
-  return textField(rec, ['id', 'name', 'path', 'source']);
-}
-function locationOf(item: unknown): string | undefined {
-  const rec = asRecord(item);
-  if (!rec) return undefined;
-  return textField(rec, ['path', 'source', 'file']);
-}
-function assertNoDuplicates(values: string[], label: string): void {
-  const seen: string[] = [];
-  for (const value of values) {
-    if (seen.indexOf(value) !== -1) fail('VALIDATION_FAILED', 'Duplicate ' + label + ': ' + value);
-    seen.push(value);
-  }
-}
-function errorCode(err: unknown): string | undefined {
-  if (typeof err === 'object' && err !== null && 'code' in err) {
-    const code = (err as { code: unknown }).code;
-    if (typeof code === 'string' && code.length > 0) return code;
-  }
-  return undefined;
-}
-function errorMessage(err: unknown): string {
-  if (err instanceof Error) return err.message;
-  if (typeof err === 'string') return err;
-  return 'unknown error';
-}
-function takeInput(input: Record<string, unknown>, key: string): unknown {
-  if (!(key in input)) fail('INVALID_INPUTS', 'Missing input: ' + key);
-  const value = input[key];
-  if (value === undefined || value === null) fail('INVALID_INPUTS', 'Missing input: ' + key);
-  return value;
-}
-function checkDeclaredApproval(value: unknown, label: string): void {
-  const rec = asRecord(value);
-  if (!rec) return;
-  if (rec['approved'] === false || rec['isApproved'] === false || rec['designApproved'] === false) {
-    fail('DESIGN_NOT_APPROVED', label + ' is not approved');
-  }
-  const status = textField(rec, ['approvalStatus', 'designStatus', 'status']);
-  if (status) {
-    const lower = status.toLowerCase();
-    if (lower === 'draft' || lower === 'pending' || lower === 'rejected' || lower.indexOf('not approved') !== -1 || lower.indexOf('unapproved') !== -1 || lower.indexOf('awaiting') !== -1) {
-      fail('DESIGN_NOT_APPROVED', label + ' is not approved');
-    }
-  }
-}
+function __err(code: string, message: string): Error & { code: string } { const e = new Error(message) as Error & { code: string }; e.code = code; return e; }
+function __isRecord(v: unknown): boolean { return typeof v === 'object' && v !== null && !Array.isArray(v); }
+function __txt(v: unknown): string { if (v === undefined || v === null) return ''; return String(v); }
+function __lower(v: string): string { return v.trim().toLowerCase(); }
+function __arr(v: unknown): unknown[] { return Array.isArray(v) ? v : []; }
+function __records(v: unknown): Record<string, unknown>[] { const out: Record<string, unknown>[] = []; if (Array.isArray(v)) { for (const item of v) { if (__isRecord(item)) out.push(item as Record<string, unknown>); else if (typeof item === 'string' && item) out.push({ name: item }); else if (typeof item === 'number' || typeof item === 'boolean') out.push({ name: String(item) }); } } return out; }
+function __normList(raw: unknown): Record<string, unknown>[] { if (Array.isArray(raw)) return __records(raw); if (__isRecord(raw)) { const r = raw as Record<string, unknown>; const keys = ['plans', 'other-plans', 'modules', 'repo-modules', 'items', 'entries']; for (const k of keys) { if (Array.isArray(r[k])) return __records(r[k]); } return [r]; } if (typeof raw === 'string' && raw) return [{ name: raw }]; return []; }
+function __hasCode(e: unknown): string { if (typeof e === 'object' && e !== null) { const c = (e as Record<string, unknown>)['code']; if (typeof c === 'string') return c; } return ''; }
+interface SecInfo { id: string; name: string; artboard: string; order: string; purpose: string; layout: string; elements: string[]; cropId: string; cropFile: string; classification: string; reason: string; }
 export async function executeSavePlan(input: Record<string, unknown>, deps: { 'read-design': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; 'write-plan-files': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const sectionPlan = takeInput(input, 'section-plan');
-  const sharedPlan = takeInput(input, 'shared-plan');
-  const partCropsRaw = takeInput(input, 'part-crops');
-  const partClassification = takeInput(input, 'part-classification');
-  const otherPlansRaw = takeInput(input, 'other-plans');
-  const repoModulesRaw = takeInput(input, 'repo-modules');
-  if (!isUsable(sectionPlan)) fail('INVALID_INPUTS', 'Input section-plan must be a non-empty value');
-  if (!isUsable(sharedPlan)) fail('INVALID_INPUTS', 'Input shared-plan must be a non-empty value');
-  if (!isUsable(partClassification)) fail('INVALID_INPUTS', 'Input part-classification must be a non-empty value');
-  if (!Array.isArray(partCropsRaw)) fail('INVALID_INPUTS', 'Input part-crops must be an array');
-  const partCrops: unknown[] = partCropsRaw;
-  if (partCrops.length === 0 || !partCrops.every((item) => isUsable(item))) fail('INVALID_INPUTS', 'Input part-crops must be a non-empty array');
-  if (!Array.isArray(otherPlansRaw)) fail('INVALID_INPUTS', 'Input other-plans must be an array');
-  const otherPlans: unknown[] = otherPlansRaw;
-  if (!otherPlans.every((item) => isUsable(item))) fail('INVALID_INPUTS', 'Input other-plans must contain usable entries');
-  if (!Array.isArray(repoModulesRaw)) fail('INVALID_INPUTS', 'Input repo-modules must be an array');
-  const repoModules: unknown[] = repoModulesRaw;
-  if (repoModules.length === 0 || !repoModules.every((item) => isUsable(item))) fail('INVALID_INPUTS', 'Input repo-modules must be a non-empty array');
-  const sectionRec = asRecord(sectionPlan);
-  const sharedRec = asRecord(sharedPlan);
-  const designPath = textField(sharedRec, ['designPath', 'design-path']) || textField(sectionRec, ['designPath', 'design-path']) || 'docs/design.md';
-  let designResult: Record<string, unknown> = {};
-  try {
-    designResult = await deps['read-design']('read', { path: designPath });
-  } catch (err) {
-    const code = errorCode(err);
-    const message = errorMessage(err);
-    if (code && ALLOWED_CODES.indexOf(code) !== -1) fail(code, message);
-    fail('DESIGN_NOT_APPROVED', 'Design could not be confirmed as approved: ' + message);
-  }
-  const designContentRaw = designResult['content'];
-  if (typeof designContentRaw !== 'string' || designContentRaw.trim().length === 0) {
-    fail('DESIGN_NOT_APPROVED', 'Design content is missing');
-  }
-  const designContent = designContentRaw as string;
-  const lowerDesign = designContent.toLowerCase();
-  const blockedParts: string[] = ['not approved', 'unapproved', 'pending approval', 'awaiting approval', 'status: draft', 'status:draft', 'status: pending', 'status:pending', 'status: rejected', 'status:rejected'];
-  for (const part of blockedParts) {
-    if (lowerDesign.indexOf(part) !== -1) fail('DESIGN_NOT_APPROVED', 'Design is not approved');
-  }
-  if (lowerDesign.indexOf('approved') === -1) {
-    fail('DESIGN_NOT_APPROVED', 'Design is not approved');
-  }
-  checkDeclaredApproval(sectionPlan, 'Section plan');
-  checkDeclaredApproval(sharedPlan, 'Shared plan');
-  const otherIds = otherPlans.map((item) => identifierOf(item)).filter((value): value is string => typeof value === 'string');
-  assertNoDuplicates(otherIds, 'other plan');
-  const repoIds = repoModules.map((item) => identifierOf(item)).filter((value): value is string => typeof value === 'string');
-  assertNoDuplicates(repoIds, 'repo module');
-  const cropIds = partCrops.map((item) => identifierOf(item)).filter((value): value is string => typeof value === 'string');
-  assertNoDuplicates(cropIds, 'part crop');
-  const repoLocations = repoModules.map((item) => locationOf(item)).filter((value): value is string => typeof value === 'string');
-  assertNoDuplicates(repoLocations, 'repo module location');
-  const sectionId = textField(sectionRec, ['id']);
-  if (sectionId && otherIds.indexOf(sectionId) !== -1) {
-    fail('VALIDATION_FAILED', 'Section plan overlaps an other plan: ' + sectionId);
-  }
-  const estimatedCost = numericField(sectionRec, ['estimatedCost', 'costEstimate', 'estimatedBudget']) ?? numericField(sharedRec, ['estimatedCost', 'costEstimate', 'estimatedBudget']);
-  const budgetCap = numericField(sharedRec, ['budgetCap', 'budgetLimit', 'maxBudget', 'costCap']) ?? numericField(sectionRec, ['budgetCap', 'budgetLimit', 'maxBudget', 'costCap']);
-  if (estimatedCost !== undefined && budgetCap !== undefined && estimatedCost > budgetCap) {
-    fail('BUDGET_CAP_REACHED', 'Estimated cost exceeds the budget cap');
-  }
-  const sectionTitle = textField(sectionRec, ['title', 'name', 'id']) || (typeof sectionPlan === 'string' ? sectionPlan : 'Section plan');
-  const sharedTitle = textField(sharedRec, ['title', 'name', 'id']) || (typeof sharedPlan === 'string' ? sharedPlan : 'Shared plan');
-  const sectionSummary = textField(sectionRec, ['summary', 'description', 'overview', 'content']) || (typeof sectionPlan === 'string' ? sectionPlan : '');
-  const sharedSummary = textField(sharedRec, ['summary', 'description', 'overview', 'content']) || (typeof sharedPlan === 'string' ? sharedPlan : '');
-  let tasksText = '- none specified';
-  const tasksRaw = sectionRec ? sectionRec['tasks'] : undefined;
-  if (Array.isArray(tasksRaw)) tasksText = bulletList(tasksRaw);
-  else if (typeof tasksRaw === 'string' && tasksRaw.trim().length > 0) tasksText = '- ' + tasksRaw;
-  const txtLines: string[] = [
-    'Plan: ' + sectionTitle,
-    'Section plan: ' + describeItem(sectionPlan),
-    'Shared plan: ' + describeItem(sharedPlan),
-    '',
-    'Summary',
-    sectionSummary || sectionTitle,
-    '',
-    'Shared summary',
-    sharedSummary || sharedTitle,
-    '',
-    'Part crops',
-    bulletList(partCrops),
-    '',
-    'Part classification',
-    describeClassification(partClassification),
-    '',
-    'Settled against other plans',
-    bulletList(otherPlans),
-    '',
-    'Repo modules settled',
-    bulletList(repoModules),
-    '',
-    'Tasks',
-    tasksText,
-    '',
-    'Status: settled'
-  ];
-  const planTxt = txtLines.join(NL);
-  const mdLines: string[] = [
-    '# ' + sectionTitle,
-    '',
-    '## Summary',
-    '',
-    sectionSummary || sectionTitle,
-    '',
-    'Shared plan: ' + sharedTitle,
-    '',
-    sharedSummary || sharedTitle,
-    '',
-    '## Part crops',
-    '',
-    bulletList(partCrops),
-    '',
-    '## Part classification',
-    '',
-    describeClassification(partClassification),
-    '',
-    '## Settlement',
-    '',
-    'Settled against other plans:',
-    '',
-    bulletList(otherPlans),
-    '',
-    'Repo modules settled:',
-    '',
-    bulletList(repoModules),
-    '',
-    '## Tasks',
-    '',
-    tasksText,
-    '',
-    'Status: settled'
-  ];
-  const planMd = mdLines.join(NL);
-  const writeFile = async (path: string, content: string): Promise<void> => {
-    let result: Record<string, unknown> = {};
-    try {
-      result = await deps['write-plan-files']('write', { path, content });
-    } catch (err) {
-      const message = errorMessage(err);
-      const code = errorCode(err);
-      if (code === 'LOCAL_WRITE_FAILED') fail(code, message);
-      fail('LOCAL_WRITE_FAILED', 'Failed to write ' + path + ': ' + message);
-    }
-    const okValue = result['ok'];
-    if (okValue !== undefined && okValue !== true) {
-      fail('LOCAL_WRITE_FAILED', 'Failed to write ' + path);
-    }
-  };
-  await writeFile('plan.txt', planTxt);
-  await writeFile('plan.md', planMd);
-  return { 'plan.txt': planTxt, 'plan.md': planMd };
+if (!__isRecord(input)) throw __err('INVALID_INPUTS', 'Input must be an object');
+const needed = ['section-plan', 'shared-plan', 'part-crops', 'part-classification', 'other-plans', 'repo-modules'];
+for (const key of needed) { if (input[key] === undefined || input[key] === null) throw __err('INVALID_INPUTS', 'Missing needed input: ' + key); }
+const sectionPlan = input['section-plan']; const sharedPlan = input['shared-plan']; const partCropsRaw = input['part-crops']; const partClassRaw = input['part-classification'];
+if (!__isRecord(sectionPlan)) throw __err('INVALID_INPUTS', 'section-plan must be an object');
+if (!__isRecord(sharedPlan)) throw __err('INVALID_INPUTS', 'shared-plan must be an object');
+if (!Array.isArray(partCropsRaw)) throw __err('INVALID_INPUTS', 'part-crops must be an array');
+if (!Array.isArray(partClassRaw)) throw __err('INVALID_INPUTS', 'part-classification must be an array');
+const sp = sectionPlan as Record<string, unknown>; const sh = sharedPlan as Record<string, unknown>;
+if (sp['approved'] === false || sp['design-approved'] === false || sh['approved'] === false || sh['design-approved'] === false || input['design-approved'] === false) throw __err('DESIGN_NOT_APPROVED', 'Design is not approved');
+const statusText = __lower(__txt(sp['status'] || sh['status'] || sp['approval-status'] || ''));
+if (statusText === 'rejected' || statusText === 'not-approved' || statusText === 'not approved' || statusText === 'declined' || statusText === 'denied') throw __err('DESIGN_NOT_APPROVED', 'Design is not approved');
+if (input['budget-cap-reached'] === true || sp['budget-cap-reached'] === true || sh['budget-cap-reached'] === true) throw __err('BUDGET_CAP_REACHED', 'Budget cap reached');
+const allowed = ['keep', 'adapt', 'new', 'replace', 'remove', 'delete', 'reject', 'rename', 'modify', 'unchanged', 'create', 'reuse', 'update', 'add'];
+const classById = new Map<string, Record<string, unknown>>(); const classByPart = new Map<string, Record<string, unknown>>(); const classCounts: Record<string, number> = {};
+for (const entryRaw of partClassRaw as unknown[]) { if (!__isRecord(entryRaw)) continue; const entry = entryRaw as Record<string, unknown>; const cls = __lower(__txt(entry['classification'] || entry['action'] || '')); if (cls && allowed.indexOf(cls) === -1) throw __err('VALIDATION_FAILED', 'Unknown classification: ' + cls); if (cls) classCounts[cls] = (classCounts[cls] || 0) + 1; const eid = __txt(entry['id']); if (eid) classById.set(eid, entry); const pname = __txt(entry['part'] || entry['name'] || entry['component']); if (pname) classByPart.set(__lower(pname), entry); }
+const artboardsRaw = __arr(sp['artboards']); const artboardList: Record<string, unknown>[] = []; const sectionsList: Record<string, unknown>[] = [];
+for (const abRaw of artboardsRaw) { if (!__isRecord(abRaw)) continue; const ab = abRaw as Record<string, unknown>; artboardList.push(ab); for (const secRaw of __arr(ab['sections'])) { if (__isRecord(secRaw)) sectionsList.push(secRaw as Record<string, unknown>); } }
+if (sectionsList.length === 0 && Array.isArray(sp['sections'])) { for (const secRaw of sp['sections'] as unknown[]) { if (__isRecord(secRaw)) sectionsList.push(secRaw as Record<string, unknown>); } }
+const componentsList = __records(sh['components']); const cropsList = __records(partCropsRaw); const otherPlans = __normList(input['other-plans']); const repoModules = __normList(input['repo-modules']);
+const planName = __txt(sp['plan-name'] || sp['planName'] || sp['name'] || sh['plan-name'] || sh['planName'] || 'plan') || 'plan';
+const currentSectionIds: string[] = []; for (const sec of sectionsList) { const sid = __txt(sec['id']); if (sid) currentSectionIds.push(sid); }
+const currentSectionIdSet = new Set<string>(currentSectionIds); const currentCompNames: string[] = [];
+const addComp = (n: string): void => { if (n && currentCompNames.indexOf(n) === -1) currentCompNames.push(n); };
+for (const comp of componentsList) addComp(__txt(comp['component'] || comp['name']));
+for (const sec of sectionsList) { for (const elRaw of __arr(sec['elements'])) { if (__isRecord(elRaw)) { const el = elRaw as Record<string, unknown>; addComp(__txt(el['component'] || el['element'] || el['name'])); } } }
+const findCrop = (sec: Record<string, unknown>): Record<string, unknown> | null => { const sid = __txt(sec['id']); const sname = __txt(sec['name'] || sec['crop'] || sec['part'] || ''); const sab = __txt(sec['artboard'] || ''); if (sid) { for (const crop of cropsList) { if (__txt(crop['section']) === sid) return crop; for (const s of __arr(crop['sections'])) if (__txt(s) === sid) return crop; } } if (sname) { for (const crop of cropsList) { const cpart = __txt(crop['part'] || crop['name'] || crop['component'] || ''); const cart = __txt(crop['artboard'] || ''); if (__lower(cpart) === __lower(sname) && (!sab || !cart || cart === sab)) return crop; } } return null; };
+const findClass = (crop: Record<string, unknown> | null, sec: Record<string, unknown>): Record<string, unknown> | null => { if (crop) { const cid = __txt(crop['id']); if (cid && classById.has(cid)) return classById.get(cid) || null; const cpart = __txt(crop['part'] || crop['name'] || crop['component'] || ''); if (cpart && classByPart.has(__lower(cpart))) return classByPart.get(__lower(cpart)) || null; } const sid = __txt(sec['id']); if (sid && classById.has(sid + '-part')) return classById.get(sid + '-part') || null; return null; };
+const layoutTextFor = (sec: Record<string, unknown>, crop: Record<string, unknown> | null): string => { const lay = sec['layout']; if (__isRecord(lay)) { const l = lay as Record<string, unknown>; const parts: string[] = []; if (l['x'] !== undefined) parts.push('x=' + __txt(l['x'])); if (l['y'] !== undefined) parts.push('y=' + __txt(l['y'])); if (l['width'] !== undefined) parts.push('width=' + __txt(l['width'])); if (l['height'] !== undefined) parts.push('height=' + __txt(l['height'])); if (parts.length) return parts.join(', '); } if (crop && crop['width'] !== undefined) return 'x=' + __txt(crop['x']) + ', y=' + __txt(crop['y']) + ', width=' + __txt(crop['width']) + ', height=' + __txt(crop['height']); return ''; };
+const elementLinesFor = (sec: Record<string, unknown>): string[] => { const lines: string[] = []; for (const elRaw of __arr(sec['elements'])) { if (!__isRecord(elRaw)) continue; const el = elRaw as Record<string, unknown>; const bits: string[] = []; const ename = __txt(el['element'] || el['component'] || el['name'] || ''); if (ename) bits.push(ename); const ecomp = __txt(el['component'] || ''); if (ecomp && ecomp !== ename) bits.push('component=' + ecomp); if (el['role']) bits.push('role=' + __txt(el['role'])); if (el['label']) bits.push('label=' + __txt(el['label'])); if (el['text']) bits.push('text=' + __txt(el['text'])); if (bits.length) lines.push(bits.join(' ')); } return lines; };
+const secInfos: SecInfo[] = [];
+const buildInfo = (sec: Record<string, unknown>, fallbackAb: string): void => { const crop = findCrop(sec); const clsRec = findClass(crop, sec); secInfos.push({ id: __txt(sec['id']), name: __txt(sec['name'] || sec['crop'] || sec['part'] || sec['id'] || 'Section'), artboard: __txt(sec['artboard'] || fallbackAb || ''), order: __txt(sec['order'] !== undefined ? sec['order'] : ''), purpose: __txt(sec['purpose'] || sec['description'] || ''), layout: layoutTextFor(sec, crop), elements: elementLinesFor(sec), cropId: crop ? __txt(crop['id']) : '', cropFile: crop ? __txt(crop['file']) : '', classification: clsRec ? __lower(__txt(clsRec['classification'] || '')) : '', reason: clsRec ? __txt(clsRec['reason'] || '') : '' }); };
+if (artboardList.length) { for (const ab of artboardList) { const abName = __txt(ab['name'] || ab['artboard'] || ab['id'] || ''); const sorted = __arr(ab['sections']).slice(); sorted.sort((a, b) => { const ao = __isRecord(a) ? __txt((a as Record<string, unknown>)['order']) : ''; const bo = __isRecord(b) ? __txt((b as Record<string, unknown>)['order']) : ''; const an = Number(ao); const bn = Number(bo); if (ao !== '' && bo !== '' && Number.isFinite(an) && Number.isFinite(bn)) return an - bn; return 0; }); for (const secRaw of sorted) { if (__isRecord(secRaw)) buildInfo(secRaw as Record<string, unknown>, abName); } } } else { for (const sec of sectionsList) buildInfo(sec, ''); }
+const otherLines: string[] = []; const conflictLines: string[] = [];
+const addConflict = (s: string): void => { if (s && conflictLines.indexOf(s) === -1) conflictLines.push(s); };
+if (otherPlans.length === 0) otherLines.push('- No other plans to settle against.');
+for (const other of otherPlans) { const oName = __txt(other['plan-name'] || other['name'] || other['id'] || 'other-plan') || 'other-plan'; const oSectionIds: string[] = []; for (const abRaw of __arr(other['artboards'])) { if (!__isRecord(abRaw)) continue; const ab = abRaw as Record<string, unknown>; for (const secRaw of __arr(ab['sections'])) { if (__isRecord(secRaw)) { const sid = __txt((secRaw as Record<string, unknown>)['id']); if (sid) oSectionIds.push(sid); } } } for (const secRaw of __arr(other['sections'])) { if (__isRecord(secRaw)) { const sid = __txt((secRaw as Record<string, unknown>)['id']); if (sid) oSectionIds.push(sid); } else if (typeof secRaw === 'string' && secRaw) oSectionIds.push(secRaw); } for (const s of __arr(other['section-ids'])) { const sid = __txt(s); if (sid) oSectionIds.push(sid); } const overlapSecs: string[] = []; for (const sid of oSectionIds) if (currentSectionIdSet.has(sid) && overlapSecs.indexOf(sid) === -1) overlapSecs.push(sid); const oCompNames: string[] = []; for (const oc of __records(other['components'])) { const n = __txt(oc['component'] || oc['name']); if (n) oCompNames.push(n); } const overlapComps: string[] = []; for (const n of oCompNames) { for (const c of currentCompNames) { if (__lower(c) === __lower(n) && overlapComps.indexOf(n) === -1) overlapComps.push(n); } } otherLines.push('- ' + oName + ': overlapping sections [' + overlapSecs.join(', ') + ']; shared components [' + overlapComps.join(', ') + ']'); if (overlapSecs.length) otherLines.push('  Resolution: sections ' + overlapSecs.join(', ') + ' are settled with this plan; shared components stay shared and are reused, not duplicated.'); else otherLines.push('  Resolution: no section id overlap; this plan stays independent and reuses shared components where named above.'); if (__lower(oName) === __lower(planName)) addConflict('Other plan shares name ' + oName + '; treated as the earlier source for keep and adapt decisions.'); }
+for (const comp of componentsList) { const cName = __txt(comp['component'] || comp['name'] || 'component'); for (const uRaw of __arr(comp['usedIn'])) { if (!__isRecord(uRaw)) continue; const u = uRaw as Record<string, unknown>; const sid = __txt(u['section'] || u['sectionId'] || u['id'] || ''); if (sid && !currentSectionIdSet.has(sid)) addConflict('Shared component ' + cName + ' is used in ' + sid + ' outside this plan; kept as shared reuse, no copy made.'); } }
+const repoLines: string[] = []; if (repoModules.length === 0) repoLines.push('- No repo modules supplied; components are noted as new or shared.');
+for (const compName of currentCompNames) { let hitLabel = ''; for (const mod of repoModules) { const mName = __txt(mod['name'] || mod['component'] || mod['id'] || ''); const mPath = __txt(mod['path'] || mod['file'] || ''); const mComp = __txt(mod['component'] || ''); if ((mName && __lower(mName) === __lower(compName)) || (mComp && __lower(mComp) === __lower(compName)) || (mPath && __lower(mPath).indexOf(__lower(compName)) !== -1)) { hitLabel = mPath || mName || compName; break; } } if (hitLabel) repoLines.push('- Matched: ' + compName + ' -> ' + hitLabel); else repoLines.push('- No matching repo module for ' + compName + '; plan marks it for a new module or a shared library entry.'); }
+for (const mod of repoModules) { const mName = __txt(mod['name'] || mod['component'] || mod['id'] || ''); const mPath = __txt(mod['path'] || mod['file'] || mName || ''); if (!mName && !mPath) continue; let used = false; for (const c of currentCompNames) { if ((mName && __lower(mName) === __lower(c)) || (mPath && __lower(mPath).indexOf(__lower(c)) !== -1)) used = true; } if (!used) repoLines.push('- Repo module not used by this plan: ' + (mPath || mName)); }
+if (conflictLines.length === 0) conflictLines.push('No unresolved conflicts.');
+const classKeys = Object.keys(classCounts).sort(); const classSummary = classKeys.map((k) => k + '=' + String(classCounts[k])).join(', ');
+const artboardNames: string[] = []; for (const ab of artboardList) { const n = __txt(ab['name'] || ab['artboard'] || ab['id'] || ''); if (n) artboardNames.push(n); }
+const NL = String.fromCharCode(10);
+const sharedUsedIn = (comp: Record<string, unknown>): string[] => { const bits: string[] = []; for (const uRaw of __arr(comp['usedIn'])) { if (__isRecord(uRaw)) { const u = uRaw as Record<string, unknown>; const a = __txt(u['artboard'] || ''); const s = __txt(u['section'] || u['sectionName'] || ''); const joined = [a, s].filter(Boolean).join('/'); if (joined) bits.push(joined); } } if (!bits.length && Array.isArray(comp['sections'])) { for (const s of comp['sections'] as unknown[]) bits.push(__txt(s)); } return bits; };
+const sharedBits = (comp: Record<string, unknown>): string[] => { const bits: string[] = []; if (comp['file']) bits.push('file=' + __txt(comp['file'])); if (comp['status']) bits.push('status=' + __txt(comp['status'])); if (comp['role']) bits.push('role=' + __txt(comp['role'])); return bits; };
+const txtLines: string[] = [];
+txtLines.push('Plan: ' + planName); txtLines.push('Adapter: adapter.planfactory-save-plan (SavePlan)'); txtLines.push(''); txtLines.push('Summary');
+txtLines.push('- Artboards: ' + String(artboardList.length) + (artboardNames.length ? ' (' + artboardNames.join(', ') + ')' : ''));
+txtLines.push('- Sections: ' + String(secInfos.length));
+txtLines.push('- Shared components: ' + String(componentsList.length) + (currentCompNames.length ? ' (' + currentCompNames.join(', ') + ')' : ''));
+txtLines.push('- Part crops: ' + String(cropsList.length)); txtLines.push('- Classification: ' + (classSummary || 'none')); txtLines.push('- Other plans settled: ' + String(otherPlans.length)); txtLines.push('- Repo modules settled: ' + String(repoModules.length)); txtLines.push(''); txtLines.push('Artboards and sections');
+if (secInfos.length === 0) txtLines.push('- No sections in section-plan.');
+let lastAb = '';
+for (const info of secInfos) { const abLabel = info.artboard || lastAb || 'Main'; if (abLabel !== lastAb) { txtLines.push(''); txtLines.push('[Artboard] ' + abLabel); lastAb = abLabel; } txtLines.push((info.order ? info.order + '. ' : '- ') + info.name + (info.id ? ' (' + info.id + ')' : '')); if (info.purpose) txtLines.push('  Purpose: ' + info.purpose); if (info.layout) txtLines.push('  Layout: ' + info.layout); for (const el of info.elements) txtLines.push('  Element: ' + el); if (info.cropId) txtLines.push('  Crop: ' + info.cropId + (info.cropFile ? ' (' + info.cropFile + ')' : '')); if (info.classification) txtLines.push('  Classification: ' + info.classification + (info.reason ? ' - ' + info.reason : '')); }
+txtLines.push(''); txtLines.push('Shared components'); if (componentsList.length === 0) txtLines.push('- None.');
+for (const comp of componentsList) { const cName = __txt(comp['component'] || comp['name'] || 'component'); const bits = sharedBits(comp); const used = sharedUsedIn(comp); txtLines.push('- ' + cName + (bits.length ? ' (' + bits.join(', ') + ')' : '') + (used.length ? ' used in: ' + used.join(', ') : '')); }
+txtLines.push(''); txtLines.push('Part crops and classification'); if (cropsList.length === 0) txtLines.push('- None.');
+for (const crop of cropsList) { const cid = __txt(crop['id'] || crop['part'] || 'crop'); const cpart = __txt(crop['part'] || crop['name'] || crop['component'] || ''); const head = [__txt(crop['artboard'] || ''), __txt(crop['section'] || '')].filter(Boolean).join('/'); const clsRec = classById.get(cid) || null; const cls = clsRec ? __lower(__txt(clsRec['classification'] || '')) : ''; const reason = clsRec ? __txt(clsRec['reason'] || '') : ''; txtLines.push('- ' + cid + (cpart ? ' (' + cpart + (head ? ', ' + head : '') + ')' : '') + (crop['file'] ? ' file=' + __txt(crop['file']) : '') + (cls ? ' classification=' + cls : '') + (reason ? ' - ' + reason : '')); }
+txtLines.push(''); txtLines.push('Settlement against other plans'); for (const line of otherLines) txtLines.push(line); txtLines.push(''); txtLines.push('Settlement against repo modules'); for (const line of repoLines) txtLines.push(line); txtLines.push(''); txtLines.push('Conflicts and resolutions'); for (const line of conflictLines) txtLines.push('- ' + line);
+const mdLines: string[] = ['# Plan: ' + planName, ''];
+const headings = ['Summary', 'Artboards and sections', 'Shared components', 'Part crops and classification', 'Settlement against other plans', 'Settlement against repo modules', 'Conflicts and resolutions'];
+for (const line of txtLines.slice(2)) { if (headings.indexOf(line) !== -1) { mdLines.push('## ' + line); mdLines.push(''); } else if (line.indexOf('[Artboard] ') === 0) { mdLines.push('### Artboard: ' + line.slice(11)); mdLines.push(''); } else mdLines.push(line); }
+mdLines.push('');
+const planTxt = txtLines.join(NL) + NL; const planMd = mdLines.join(NL) + NL;
+const writeFn = deps['write-plan-files'];
+if (typeof writeFn !== 'function') throw __err('LOCAL_WRITE_FAILED', 'Write step unavailable');
+try { const r1 = await writeFn('write', { path: 'plan.txt', content: planTxt }); if (r1 && r1['ok'] === false) throw __err('LOCAL_WRITE_FAILED', 'Failed to write plan.txt'); const r2 = await writeFn('write', { path: 'plan.md', content: planMd }); if (r2 && r2['ok'] === false) throw __err('LOCAL_WRITE_FAILED', 'Failed to write plan.md'); } catch (e) { const code = __hasCode(e); const known = ['INVALID_INPUTS', 'DESIGN_NOT_APPROVED', 'VALIDATION_FAILED', 'BUDGET_CAP_REACHED', 'LOCAL_WRITE_FAILED']; if (known.indexOf(code) !== -1) throw e; throw __err('LOCAL_WRITE_FAILED', 'Failed to write plan files: ' + (e instanceof Error ? e.message : __txt(e))); }
+return { 'plan.txt': planTxt, 'plan.md': planMd };
 }

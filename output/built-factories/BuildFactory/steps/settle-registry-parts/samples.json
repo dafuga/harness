@@ -1,126 +1,328 @@
 {
 	"settle-registry-parts:call": {
 		"task-build": {
-			"id": "task-build-2025-042",
-			"trackerItem": "tracker-item-8841",
-			"item": "tracker-item-8841",
-			"title": "Settle marked parts for checkout page",
-			"budgetCap": 5000,
-			"estimatedCost": 1200,
-			"markedParts": [
-				"part-header",
-				"part-footer",
-				"part-checkout-form"
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"status": "prepared",
+			"parts": [
+				{
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
+				},
+				{
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
+				}
 			],
-			"paths": [
-				"registry/components/part-header",
-				"registry/components/part-footer",
-				"registry/components/part-checkout-form"
-			]
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"partsSelection": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"coder": {
+				"mode": "default",
+				"enabled": true
+			}
 		},
 		"build-receipt": {
-			"id": "receipt-2025-042",
-			"status": "built",
-			"settled": false,
-			"commit": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b"
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"title": "Build customer inventory dashboard",
+			"branch": "build/TRK-1042",
+			"item": "TRK-1042",
+			"file": "build.json",
+			"path": "build.json",
+			"paths": [
+				"INV-301",
+				"INV-302"
+			],
+			"claimedPaths": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"status": "written",
+			"ok": true,
+			"pushed": true,
+			"trackerNoted": true
 		},
 		"component-registry": {
-			"id": "shared-component-registry",
-			"repo": "org/component-registry",
+			"id": "component-registry",
+			"registryId": "component-registry",
+			"name": "shared-component-registry",
+			"status": "active",
 			"branch": "main",
-			"paths": [
-				"registry/components/part-header",
-				"registry/components/part-footer",
-				"registry/components/part-checkout-form"
-			]
+			"path": "registry/components.json",
+			"components": [
+				{
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder",
+					"path": "components/inventory-list-view"
+				},
+				{
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder",
+					"path": "components/inventory-detail-view"
+				}
+			],
+			"parts": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"settledParts": [],
+			"ok": true
 		},
 		"published-plan": {
-			"id": "plan-2025-042",
-			"planId": "plan-2025-042",
-			"trackerItem": "tracker-item-8841",
-			"item": "tracker-item-8841",
-			"status": "approved",
+			"id": "PLAN-1042",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"status": "published",
 			"approved": true,
-			"current": true,
-			"version": 3,
-			"approval": {
-				"status": "approved",
-				"approved": true,
-				"current": true,
-				"approvedBy": "plan-reviewer-7",
-				"planId": "plan-2025-042"
-			}
+			"approvalStatus": "approved",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"item": "TRK-1042",
+			"parts": [
+				{
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
+				},
+				{
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
+				}
+			],
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			]
 		},
 		"$actions": {
 			"tracker-read:read": {
 				"reply": {
-					"content": "APPROVED current: plan-2025-042 approved in tracker-item-8841. Approval is current for version 3."
+					"content": "PLAN-1042 approved and published for TRK-1042: approval is current."
 				}
 			},
 			"registry-git-push:push": {
 				"reply": {
 					"ok": true,
-					"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c"
+					"commit": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0"
 				}
 			}
 		}
 	},
 	"settle-registry-parts:failure": {
 		"task-build": {
-			"id": "task-build-2025-042",
-			"trackerItem": "tracker-item-8841",
-			"item": "tracker-item-8841",
-			"title": "Settle marked parts for checkout page",
-			"budgetCap": 5000,
-			"estimatedCost": 1200,
-			"markedParts": [
-				"part-header",
-				"part-footer",
-				"part-checkout-form"
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"status": "prepared",
+			"parts": [
+				{
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
+				},
+				{
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
+				}
 			],
-			"paths": [
-				"registry/components/part-header",
-				"registry/components/part-footer",
-				"registry/components/part-checkout-form"
-			]
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"partsSelection": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"coder": {
+				"mode": "default",
+				"enabled": true
+			}
 		},
 		"build-receipt": {
-			"id": "receipt-2025-042",
-			"status": "built",
-			"settled": false,
-			"commit": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b"
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"title": "Build customer inventory dashboard",
+			"branch": "build/TRK-1042",
+			"item": "TRK-1042",
+			"file": "build.json",
+			"path": "build.json",
+			"paths": [
+				"INV-301",
+				"INV-302"
+			],
+			"claimedPaths": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"status": "written",
+			"ok": true,
+			"pushed": true,
+			"trackerNoted": true
 		},
 		"component-registry": {
-			"id": "shared-component-registry",
-			"repo": "org/component-registry",
+			"id": "component-registry",
+			"registryId": "component-registry",
+			"name": "shared-component-registry",
+			"status": "active",
 			"branch": "main",
-			"paths": [
-				"registry/components/part-header",
-				"registry/components/part-footer",
-				"registry/components/part-checkout-form"
-			]
+			"path": "registry/components.json",
+			"components": [
+				{
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder",
+					"path": "components/inventory-list-view"
+				},
+				{
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder",
+					"path": "components/inventory-detail-view"
+				}
+			],
+			"parts": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"settledParts": [],
+			"ok": true
 		},
 		"published-plan": {
-			"id": "plan-2025-042",
-			"planId": "plan-2025-042",
-			"trackerItem": "tracker-item-8841",
-			"item": "tracker-item-8841",
-			"status": "pending",
+			"id": "PLAN-1042",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"status": "published",
 			"approved": false,
-			"current": false,
-			"version": 3,
-			"approval": {
-				"status": "pending",
-				"approved": false,
-				"current": false,
-				"approvedBy": "",
-				"planId": "plan-2025-042"
-			}
+			"approvalStatus": "revoked",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"item": "TRK-1042",
+			"parts": [
+				{
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
+				},
+				{
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
+				}
+			],
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			]
 		},
 		"$actions": {
 			"tracker-read:read": {
 				"reply": {
-					"content": "Plan plan-2025-042 is superseded by plan-2025-043 and is NOT_APPROVED in tracker-item-8841."
+					"content": "PLAN-1042 approval revoked: not approved. Approval is no longer current for TRK-1042."
 				}
 			}
 		}
