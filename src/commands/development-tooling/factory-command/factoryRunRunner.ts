@@ -117,8 +117,8 @@ async function runFlowStep(
 			modelLadder: cfg.modelLadder,
 			pinnedModel: cfg.pinnedModel,
 			outsideAdapter: ctx.outsideAdapter,
-			paidModel: paidStepModel(ctx.paid, step),
-			paidModelForRung: (rung) => paidStepModel(ctx.paid, step, rung)
+			paidModel: paidStepModel(ctx.paid, step, undefined, loaded.model?.reply),
+			paidModelForRung: (rung) => paidStepModel(ctx.paid, step, rung, loaded.model?.reply)
 		},
 		input: factoryStepInput(ctx.bag, step, ctx.receipts),
 		sleep: ctx.sleep
