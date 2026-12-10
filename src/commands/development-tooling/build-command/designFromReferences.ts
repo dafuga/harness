@@ -6,6 +6,7 @@ import { DesignCanvasService } from '../../../services/planning-collaboration/de
 import { hubIcons } from '../../../../packages/reports/src/utils/shared-primitives/hubIcons';
 import { drawArtboard } from './designReferenceDrawing';
 import { sanitizeDrawnHtml } from './designConcurrency';
+import { maybeOverlaySkeleton } from './designOverlaySkeleton';
 import { resolveOverlayDesignTokens } from './designOverlaySplit';
 import {
 	drawSplitLayout,
@@ -119,9 +120,11 @@ async function drawSingleOrSplit(
 ) {
 	const { session, browser } = tools;
 	const compose = shellComposer(ask, ctx.size, !session.call);
-	const fullPrompt = layoutStepPrompt(ctx.prompt, ask.layout, ask, ctx.size);
-	const sourceHtml = ask.fix ?? ask.existingHtml ?? extractEmbeddedHtml(ask.brief).html;
 	const tokenCtx = await resolveOverlayDesignTokens(ask);
+	const fullPrompt =
+		layoutStepPrompt(ctx.prompt, ask.layout, ask, ctx.size) +
+		maybeOverlaySkeleton(ask, ctx.size, tokenCtx.themeTokensCss);
+	const sourceHtml = ask.fix ?? ask.existingHtml ?? extractEmbeddedHtml(ask.brief).html;
 	const splitCtx = {
 		size: ctx.size,
 		...tokenCtx,
