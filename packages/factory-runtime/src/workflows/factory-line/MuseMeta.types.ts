@@ -36,6 +36,8 @@ export interface MuseSpendCapOptions {
 	ledgerPath?: string;
 }
 
+export type MuseOutputMode = 'json' | 'text';
+
 export interface MuseStructuredRequest<T = unknown> {
 	model: string;
 	prompt: string;
@@ -43,6 +45,8 @@ export interface MuseStructuredRequest<T = unknown> {
 	schema?: z.ZodType<T>;
 	maxBudgetUsd?: number;
 	maxTokens?: number;
+	temperature?: number;
+	outputMode?: MuseOutputMode;
 	signal?: AbortSignal;
 }
 

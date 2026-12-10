@@ -4,7 +4,8 @@ import type {
 	FactoryAiEffort,
 	FactoryAiLadderRung,
 	MockLadderScript,
-	MuseMetaAdapter
+	MuseMetaAdapter,
+	MuseOutputMode
 } from '../../../../packages/factory-runtime/src';
 import type { FactoryModelScript } from './factoryBuild.types';
 
@@ -14,8 +15,12 @@ export interface FactoryRunModelRequest {
 	model: string;
 	effort: string;
 	prompt: string;
+	systemPrompt?: string;
 	schema: z.ZodType;
 	maxBudgetUsd: number;
+	maxTokens?: number;
+	temperature?: number;
+	outputMode?: MuseOutputMode;
 }
 
 export type FactoryRunModelCaller = (

@@ -24,6 +24,8 @@ export {
 } from './validators/factory-spec/aiModelLadder';
 export {
 	DEFAULT_MUSE_API_BASE_URL,
+	DEFAULT_MUSE_MAX_TOKENS,
+	DESIGN_STEP_MUSE_TEMPERATURE,
 	MuseMetaAdapter,
 	defaultMuseKeyPath,
 	isMuseModel
@@ -48,6 +50,7 @@ export type {
 	MuseMetaAdapterOptions,
 	MuseMetaErrorCode,
 	MuseModelPricing,
+	MuseOutputMode,
 	MuseSpendCapOptions,
 	MuseSpendCapTrackerLike,
 	MuseSpendStatus,
