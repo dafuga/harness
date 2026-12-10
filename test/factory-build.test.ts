@@ -5,8 +5,6 @@ import {
 	FACTORY_BUILD_EFFORT,
 	FACTORY_BUILD_MODEL,
 	buildFactoryTaskPrompt,
-	FACTORY_BUILD_EFFORT,
-	FACTORY_BUILD_MODEL,
 	compileStepCode,
 	judgeFactoryStep,
 	mockStepCode,

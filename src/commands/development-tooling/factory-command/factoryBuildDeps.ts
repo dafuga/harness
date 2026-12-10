@@ -75,7 +75,8 @@ export function scriptedFactoryDeps(options: FactoryScriptedDepsOptions) {
 export function replayDeps(
 	part: FactoryPlannedPart,
 	row: FactoryJudgeRow,
-	replay: FactoryReplayInput
+	replay: FactoryReplayInput,
+	declaredOutsideActions?: string[]
 ) {
 	const scenario =
 		row.scenario === 'refused-action' || row.scenario === 'model-failure'
@@ -89,7 +90,7 @@ export function replayDeps(
 		fields,
 		wording: replay.wording,
 		failModel,
-		families: outsideActionFamilies(part),
+		families: outsideActionFamilies(part, declaredOutsideActions),
 		model: failModel ? undefined : replay.model,
 		actions: replay.actions
 	});

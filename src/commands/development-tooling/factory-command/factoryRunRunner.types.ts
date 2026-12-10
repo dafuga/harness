@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
 import type {
 	FactoryOutsideAdapter,
 	FactoryRunSpec,
@@ -13,6 +14,8 @@ export interface FactoryRunConfig {
 	spec: FactoryRunSpec;
 	stepsDir: string;
 	outDir: string;
+	modelLadder?: FactoryAiLadderRung[];
+	pinnedModel?: boolean;
 }
 
 /** The run's shared state: the data bag every step reads, receipts so far and the paid/host paths. */

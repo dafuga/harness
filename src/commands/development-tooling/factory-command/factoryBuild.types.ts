@@ -51,6 +51,8 @@ export interface FactoryWorkloadEvidence {
 export interface FactoryStepJudgement {
 	verdicts: FactoryJudgeRowVerdict[];
 	workload: FactoryWorkloadEvidence;
+	/** Concrete output object produced by the first passing success row, for downstream wave seam checks. */
+	sampleOutputs?: Record<string, unknown>;
 }
 
 export interface FactoryJudgeOptions {
@@ -58,6 +60,10 @@ export interface FactoryJudgeOptions {
 	wording?: string;
 	/** Sample input values per row id; a row without one gets name placeholders. */
 	samples?: FactoryRowSamples;
+	/** Concrete outputs produced by upstream steps in earlier waves, used to verify inter-step seams. */
+	upstreamOutputs?: Record<string, unknown>;
+	/** Step's declared outsideActions from factory.json (overrides plan coverage rows). */
+	outsideActions?: string[];
 }
 
 export interface FactoryFailureSort {
@@ -141,9 +147,6 @@ export interface FactoryBuildOptions {
 	outDir?: string;
 	/** Build only the first n parts in wave order (a small live run); opens no PR. */
 	parts?: number;
-	model?: string;
-	maxModel?: string;
-	modelLadder?: FactoryAiLadderRung[];
 	mock?: boolean;
 	env?: Record<string, string | undefined>;
 	modelCaller?: FactoryBuildModelCaller;
@@ -207,11 +210,16 @@ export interface FactoryStepBuildContext {
 	issueOpener: FactoryIssueOpener;
 	part: FactoryPlannedPart;
 	wave: number;
+	/** Concrete outputs produced by upstream steps in earlier waves. */
+	upstreamOutputs?: Record<string, unknown>;
+	/** Step's declared outsideActions from factory.json. */
+	outsideActions?: string[];
 }
 
 export interface FactoryStepBuildOutcome {
 	step: FactoryBuiltStepResult;
 	modelCalls: FactoryBuildModelCall[];
+	sampleOutputs?: Record<string, unknown>;
 }
 
 /** Everything a part build needs except the part and its wave. */

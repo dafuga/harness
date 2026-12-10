@@ -70,31 +70,66 @@ function reserve(
 	}
 }
 
+const MAX_MUSE_RUN_RETRIES = 2;
+
+function isMuseBadOutput(error: unknown): boolean {
+	return (error as { code?: unknown } | null)?.code === 'E_MUSE_BAD_OUTPUT';
+}
+
+function retryHint(basePrompt: string, outputs: string[], error: unknown): string {
+	const detail = error instanceof Error ? error.message : String(error);
+	return `${basePrompt}\n\nPrevious JSON failed validation (${detail}). Return ONLY a valid JSON object containing these exact top-level keys: ${outputs.join(', ')}.`;
+}
+
+async function callModelOnce(
+	ctx: FactoryPaidModelContext,
+	step: FactoryRunStepSpec,
+	rung: FactoryAiLadderRung | undefined,
+	params: { model: string; effort: string; prompt: string; schema: z.ZodType }
+) {
+	const held = reserve(ctx, step, rung);
+	try {
+		const res = await ctx.caller({ stepId: step.id, ...params, maxBudgetUsd: held });
+		ctx.ledger.settle(held, res.costUsd);
+		ctx.tally.paidCalls += 1;
+		ctx.tally.costUsd += res.costUsd;
+		return res.data;
+	} catch (error) {
+		ctx.ledger.release(held);
+		throw error;
+	}
+}
+
+function stepModelTarget(step: FactoryRunStepSpec, rung?: FactoryAiLadderRung) {
+	const model = rung?.model ?? step.ai?.model ?? factoryAiModelConfig.model;
+	const effort = rung?.effort ?? step.ai?.effort ?? factoryAiModelConfig.effort;
+	const maxTries = isMuseModel(model) ? MAX_MUSE_RUN_RETRIES + 1 : 1;
+	return { model, effort, maxTries };
+}
+
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
 export function paidStepModel(
 	ctx: FactoryPaidModelContext,
 	step: FactoryRunStepSpec,
 	rung?: FactoryAiLadderRung
 ) {
-	const schema = z.object(Object.fromEntries((step.outputs ?? []).map((o) => [o, z.unknown()])));
+	const outputs = step.outputs ?? [];
+	const schema = z.object(Object.fromEntries(outputs.map((o) => [o, z.unknown()])));
+	const { model, effort, maxTries } = stepModelTarget(step, rung);
 	return async (request: { prompt: string; facts: Record<string, unknown> }) => {
-		const held = reserve(ctx, step, rung);
-		try {
-			const res = await ctx.caller({
-				stepId: step.id,
-				model: rung?.model ?? step.ai?.model ?? factoryAiModelConfig.model,
-				effort: rung?.effort ?? step.ai?.effort ?? factoryAiModelConfig.effort,
-				prompt: `${request.prompt}\n\nFacts:\n${JSON.stringify(request.facts, null, 2)}`,
-				schema,
-				maxBudgetUsd: held
-			});
-			ctx.ledger.settle(held, res.costUsd);
-			ctx.tally.paidCalls += 1;
-			ctx.tally.costUsd += res.costUsd;
-			return res.data;
-		} catch (error) {
-			ctx.ledger.release(held);
-			throw error;
+		const basePrompt = `${request.prompt}\n\nFacts:\n${JSON.stringify(request.facts, null, 2)}`;
+		let prompt = basePrompt;
+		for (let attempt = 1; attempt <= maxTries; attempt += 1) {
+			try {
+				return await callModelOnce(ctx, step, rung, { model, effort, prompt, schema });
+			} catch (error) {
+				if (attempt < maxTries && isMuseBadOutput(error)) {
+					prompt = retryHint(basePrompt, outputs, error);
+					continue;
+				}
+				throw error;
+			}
 		}
+		throw coded('E_MUSE_BAD_OUTPUT', `step ${step.id} exhausted Muse retries`);
 	};
 }
