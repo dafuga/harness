@@ -1,108 +1,140 @@
-// PollTrackerForApproval checks the tracker for a pinned Approve on the published commit.
-type TerminalState = "awaiting-review" | "approved-handoff" | "existing-approved" | "budget-capped" | "failed";
-type AllowedErrorCode = "INVALID_REQUEST" | "PAID_CALL_REFUSED_IN_MOCK" | "PREFLIGHT_FAILED" | "BUDGET_CAP_HIT" | "SELF_CHECK_NOT_CLEAN" | "PUBLISH_FAILED";
 const POLL_INTERVAL_MS = 2000;
+const MAX_POLLS = 3;
+const KNOWN_ERROR_CODES: readonly string[] = ['INVALID_REQUEST', 'PAID_CALL_REFUSED_IN_MOCK', 'PREFLIGHT_FAILED', 'BUDGET_CAP_HIT', 'SELF_CHECK_NOT_CLEAN', 'PUBLISH_FAILED'];
+
+type CodedError = Error & { code: string; state?: string };
+
+function makeCodedError(code: string, message: string, state?: string): CodedError {
+  const err = new Error(message) as CodedError;
+  err.code = code;
+  if (state !== undefined) {
+    err.state = state;
+  }
+  return err;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-function isAllowedErrorCode(value: string): value is AllowedErrorCode {
-  return value === "INVALID_REQUEST" || value === "PAID_CALL_REFUSED_IN_MOCK" || value === "PREFLIGHT_FAILED" || value === "BUDGET_CAP_HIT" || value === "SELF_CHECK_NOT_CLEAN" || value === "PUBLISH_FAILED";
+
+function textValue(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
 }
-function makeError(code: AllowedErrorCode, message: string): Error & { code: AllowedErrorCode; state: TerminalState } {
-  const error = new Error(message) as Error & { code: AllowedErrorCode; state: TerminalState };
-  error.code = code;
-  error.state = code === "BUDGET_CAP_HIT" ? "budget-capped" : "failed";
-  return error;
-}
-function fail(code: AllowedErrorCode, message: string): never {
-  throw makeError(code, message);
-}
-function textField(value: unknown, keys: string[]): string {
-  if (typeof value === "string") return value.trim();
-  if (typeof value === "number" && Number.isFinite(value)) return String(value);
-  if (!isRecord(value)) return "";
-  for (const key of keys) {
-    const candidate = value[key];
-    if (typeof candidate === "string" && candidate.trim() !== "") return candidate.trim();
-    if (typeof candidate === "number" && Number.isFinite(candidate)) return String(candidate);
+
+async function sleep(ms: number): Promise<void> {
+  if (typeof setTimeout !== 'function') {
+    return;
   }
-  return "";
+  await new Promise<void>((resolve) => {
+    setTimeout(() => resolve(), ms);
+  });
 }
-function numberField(record: Record<string, unknown>, keys: string[]): number | undefined {
-  for (const key of keys) {
-    const candidate = record[key];
-    if (typeof candidate === "number" && Number.isFinite(candidate)) return candidate;
+
+export async function executePollTrackerForApproval(input: Record<string, unknown>, deps: { tracker: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
+  if (!isRecord(input)) {
+    throw makeCodedError('INVALID_REQUEST', 'Input must be an object.');
   }
-  return undefined;
-}
-function isPinnedApproval(content: string, publishedCommit: string): boolean {
-  if (content.trim() === "" || publishedCommit === "") return false;
-  const wanted = publishedCommit.toLowerCase();
-  const lines = content.split("\n");
-  // A pinned approval line names Approve and the published commit on the same line.
-  for (const line of lines) {
-    const lower = line.toLowerCase();
-    if (!lower.includes("approve")) continue;
-    if (!lower.includes(wanted)) continue;
-    if (lower.includes("not approve") || lower.includes("not approved") || lower.includes("no approval") || lower.includes("awaiting approval") || lower.includes("approval pending") || lower.includes("revoked") || lower.includes("withdrawn")) continue;
-    return true;
+  const publishedCommit = textValue(input['published-commit']);
+  if (publishedCommit.length === 0) {
+    throw makeCodedError('INVALID_REQUEST', 'published-commit must be a non-empty string.');
   }
-  return false;
-}
-export async function executePollTrackerForApproval(input: Record<string, unknown>, deps: { git: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; model: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; playwright: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; tracker: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  if (!isRecord(input)) fail("INVALID_REQUEST", "Input object with published-commit, tracker-item and validated-request is missing.");
-  const publishedCommit = textField(input["published-commit"], ["commit", "hash", "sha", "published-commit", "id"]);
-  const trackerItem = textField(input["tracker-item"], ["item", "tracker-item", "id", "key"]);
-  const validatedRaw = input["validated-request"];
-  if (publishedCommit === "") fail("INVALID_REQUEST", "published-commit is missing.");
-  if (trackerItem === "") fail("INVALID_REQUEST", "tracker-item is missing.");
-  if (validatedRaw === undefined || validatedRaw === null || validatedRaw === false || (typeof validatedRaw === "string" && validatedRaw.trim() === "")) fail("INVALID_REQUEST", "validated-request is missing.");
-  const validatedRequest: Record<string, unknown> = isRecord(validatedRaw) ? validatedRaw : {};
-  if (validatedRequest["validated"] === false || validatedRequest["valid"] === false || validatedRequest["isValidated"] === false) fail("INVALID_REQUEST", "validated-request does not mark the request as validated.");
-  if (validatedRequest["preflightOk"] === false || validatedRequest["preflight"] === "failed") fail("PREFLIGHT_FAILED", "Preflight check failed before polling.");
-  if (validatedRequest["selfCheckClean"] === false || validatedRequest["selfCheck"] === "not-clean" || validatedRequest["selfCheck"] === "failed") fail("SELF_CHECK_NOT_CLEAN", "Self check is not clean.");
-  if (validatedRequest["paidCallRequested"] === true || validatedRequest["paidCall"] === true) fail("PAID_CALL_REFUSED_IN_MOCK", "Paid model calls are refused in mock; this unit only polls the tracker.");
-  const budgetRecord: Record<string, unknown> = isRecord(validatedRequest["budget"]) ? validatedRequest["budget"] : {};
-  const spent = numberField(validatedRequest, ["budgetSpentUsd", "spentUsd", "budgetSpent", "spent"]) ?? numberField(budgetRecord, ["spentUsd", "spent", "usedUsd"]);
-  const cap = numberField(validatedRequest, ["budgetCapUsd", "capUsd", "budgetCap", "cap"]) ?? numberField(budgetRecord, ["capUsd", "cap", "budgetCapUsd"]);
-  if (validatedRequest["budgetCapHit"] === true || validatedRequest["budgetCapped"] === true || validatedRequest["budgetCapReached"] === true || (spent !== undefined && cap !== undefined && cap > 0 && spent >= cap)) fail("BUDGET_CAP_HIT", "Budget cap has been reached.");
-  if (validatedRequest["publishFailed"] === true) fail("PUBLISH_FAILED", "Publish step failed before polling.");
-  if (!deps || typeof deps.tracker !== "function") fail("PREFLIGHT_FAILED", "Tracker dependency is unavailable.");
-  const requestedInterval = numberField(validatedRequest, ["pollIntervalMs", "intervalMs"]);
-  const pollIntervalMs = requestedInterval !== undefined && requestedInterval > 0 ? requestedInterval : POLL_INTERVAL_MS;
-  const requestedPolls = numberField(validatedRequest, ["maxPolls", "pollAttempts", "polls"]);
-  const maxPolls = requestedPolls !== undefined ? Math.max(1, Math.min(3, Math.floor(requestedPolls))) : 1;
-  let content = "";
-  let polls = 0;
-  let approved = false;
-  // Poll at pollIntervalMs, 2000 ms by default; each invocation polls at most maxPolls times.
-  try {
-    for (let attempt = 0; attempt < maxPolls; attempt += 1) {
-      polls += 1;
-      const reply = await deps.tracker("read", { item: trackerItem });
-      const replyContent = isRecord(reply) ? reply["content"] : undefined;
-      content = typeof replyContent === "string" ? replyContent : "";
-      approved = isPinnedApproval(content, publishedCommit);
-      if (approved) break;
-    }
-  } catch (caught) {
-    const candidate = typeof caught === "object" && caught !== null ? (caught as { code?: unknown }).code : undefined;
-    if (typeof candidate === "string" && isAllowedErrorCode(candidate)) throw caught;
-    throw makeError("PREFLIGHT_FAILED", "Tracker read failed while polling for approval.");
+  const trackerItem = textValue(input['tracker-item']);
+  if (trackerItem.length === 0) {
+    throw makeCodedError('INVALID_REQUEST', 'tracker-item must be a non-empty string.');
   }
-  const lowerContent = content.toLowerCase();
-  const existingApproved = validatedRequest["existingApproved"] === true || validatedRequest["alreadyApproved"] === true || lowerContent.includes("already approved") || lowerContent.includes("previously approved");
-  const state: TerminalState = approved ? (existingApproved ? "existing-approved" : "approved-handoff") : "awaiting-review";
-  return {
-    "review-outcome": {
+  const validatedRequestRaw = input['validated-request'];
+  if (!isRecord(validatedRequestRaw)) {
+    throw makeCodedError('INVALID_REQUEST', 'validated-request must be an object.');
+  }
+  const pageName = textValue(validatedRequestRaw['page-name']);
+  if (pageName.length === 0) {
+    throw makeCodedError('INVALID_REQUEST', 'validated-request page-name must be a non-empty string.');
+  }
+  const canvasName = textValue(validatedRequestRaw['canvas-name']);
+  if (canvasName.length === 0) {
+    throw makeCodedError('INVALID_REQUEST', 'validated-request canvas-name must be a non-empty string.');
+  }
+  const budgetRaw = validatedRequestRaw['budget-usd'];
+  if (typeof budgetRaw !== 'number' || !Number.isFinite(budgetRaw) || budgetRaw < 0) {
+    throw makeCodedError('INVALID_REQUEST', 'validated-request budget-usd must be a finite non-negative number.');
+  }
+  const budgetUsd: number = budgetRaw;
+  // A true mock flag in validated-request is normal here. The tracker read goes through deps, and mock guards belong to the deps adapters.
+  const buildReviewOutcome = (state: string, approved: boolean, attemptsCount: number, contentText: string, reason: string, errorCode?: string): Record<string, unknown> => {
+    const reviewOutcome: Record<string, unknown> = {
       state: state,
+      status: state,
+      'published-commit': publishedCommit,
+      commit: publishedCommit,
+      'tracker-item': trackerItem,
       approved: approved,
-      pinnedApprove: approved,
-      "published-commit": publishedCommit,
-      "tracker-item": trackerItem,
-      polls: polls,
-      pollIntervalMs: pollIntervalMs,
-      handoff: approved ? "plan-and-build" : null
+      'handoff-to': approved ? 'plan-and-build' : null,
+      attempts: attemptsCount,
+      'poll-interval-ms': POLL_INTERVAL_MS,
+      'page-name': pageName,
+      'canvas-name': canvasName,
+      'budget-usd': budgetUsd,
+      reason: reason,
+    };
+    if (contentText.length > 0) {
+      reviewOutcome['tracker-content'] = contentText;
     }
+    if (errorCode !== undefined) {
+      reviewOutcome['error'] = errorCode;
+    }
+    return { 'review-outcome': reviewOutcome };
   };
+  if (budgetUsd <= 0) {
+    return buildReviewOutcome('budget-capped', false, 0, '', 'Budget cap hit before hand-off to plan-and-build.', 'BUDGET_CAP_HIT');
+  }
+  const commitLower = publishedCommit.toLowerCase();
+  let lastContent = '';
+  for (let attemptIndex = 0; attemptIndex < MAX_POLLS; attemptIndex += 1) {
+    const attemptsCount = attemptIndex + 1;
+    let reply: Record<string, unknown>;
+    try {
+      reply = await deps.tracker('read', { item: trackerItem });
+    } catch (caught) {
+      let rawCode: unknown = undefined;
+      if (typeof caught === 'object' && caught !== null) {
+        rawCode = (caught as { code?: unknown }).code;
+      }
+      const code = typeof rawCode === 'string' && KNOWN_ERROR_CODES.includes(rawCode) ? rawCode : 'PREFLIGHT_FAILED';
+      const message = caught instanceof Error && caught.message.length > 0 ? caught.message : 'Tracker read failed.';
+      throw makeCodedError(code, message, 'failed');
+    }
+    if (!isRecord(reply)) {
+      throw makeCodedError('PREFLIGHT_FAILED', 'Tracker read returned no text content.', 'failed');
+    }
+    const rawContent: unknown = reply.content;
+    if (typeof rawContent !== 'string') {
+      throw makeCodedError('PREFLIGHT_FAILED', 'Tracker read returned no text content.', 'failed');
+    }
+    const contentText: string = rawContent;
+    lastContent = contentText;
+    const lower = contentText.toLowerCase();
+    const mentionsCommit = commitLower.length > 0 && lower.includes(commitLower);
+    const mentionsPinned = lower.includes('pinned');
+    const mentionsApproval = lower.includes('approv');
+    const approvalNegated = lower.includes('not approved') || lower.includes('no approval') || lower.includes('awaiting approval') || lower.includes('pending approval') || lower.includes('approval pending') || lower.includes('unapproved');
+    const alreadyRecordedApproval = lower.includes('existing-approved') || lower.includes('existing approved') || lower.includes('already approved') || lower.includes('previously approved') || lower.includes('pre-approved');
+    const budgetCappedText = lower.includes('budget-capped') || lower.includes('budget cap hit') || lower.includes('budget-cap-hit') || lower.includes('budget exceeded');
+    const hexTokens = lower.match(/[0-9a-f]{7,40}/g) ?? [];
+    const hasForeignCommitToken = hexTokens.some((token) => token !== commitLower && !token.includes(commitLower) && !commitLower.includes(token));
+    const approvalForThisCommit = !approvalNegated && mentionsApproval && (mentionsCommit || (mentionsPinned && !hasForeignCommitToken));
+    const existingApprovalForThisCommit = !approvalNegated && alreadyRecordedApproval && mentionsApproval && (mentionsCommit || mentionsPinned || lower.includes('existing'));
+    if (budgetCappedText) {
+      return buildReviewOutcome('budget-capped', false, attemptsCount, contentText, 'Tracker reported a budget cap before hand-off to plan-and-build.', 'BUDGET_CAP_HIT');
+    }
+    if (existingApprovalForThisCommit) {
+      return buildReviewOutcome('existing-approved', true, attemptsCount, contentText, 'Tracker already records approval for the published commit.');
+    }
+    if (approvalForThisCommit) {
+      return buildReviewOutcome('approved-handoff', true, attemptsCount, contentText, 'Pinned approval for the published commit found in tracker; hand off to plan and build.');
+    }
+    if (attemptIndex < MAX_POLLS - 1) {
+      await sleep(POLL_INTERVAL_MS);
+    }
+  }
+  return buildReviewOutcome('awaiting-review', false, MAX_POLLS, lastContent, 'No pinned approval for the published commit was found while polling; stopping in awaiting-review.');
 }

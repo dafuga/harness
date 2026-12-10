@@ -1,21 +1,164 @@
-// Preflight inventory and git publish readiness.
-function makeError(code: string, message: string): Error { const err = new Error(message) as Error & { code: string }; err.code = code; return err; }
-function isRecord(v: unknown): v is Record<string, unknown> { return typeof v === 'object' && v !== null && !Array.isArray(v); }
-function text(v: unknown): string | undefined { return typeof v === 'string' && v.trim().length > 0 ? v.trim() : undefined; }
-function pick(rec: Record<string, unknown>, keys: string[]): unknown { for (const k of keys) { if (rec[k] !== undefined) return rec[k]; } return undefined; }
-function findPages(container: unknown, depth: number): unknown[] | undefined { if (Array.isArray(container)) return container; if (!isRecord(container) || depth > 4) return undefined; const direct = ['pages', 'pageInventory', 'page-inventory', 'pageNames', 'page-names', 'inventory']; for (const k of direct) { const v = container[k]; if (Array.isArray(v)) return v; if (isRecord(v)) { const n = findPages(v, depth + 1); if (n) return n; } } const nested = ['request', 'validatedRequest', 'validated-request', 'existingDesignDecision', 'existing-design-decision', 'designDecision', 'decision', 'input', 'data']; for (const k of nested) { const v = container[k]; if (v !== undefined) { const n = findPages(v, depth + 1); if (n) return n; } } if (Array.isArray(container.names)) return container.names; if (Array.isArray(container.items)) return container.items; return undefined; }
-function noPublishIn(v: unknown, depth: number): boolean { if (depth > 5) return false; if (typeof v === 'string') return v.indexOf('--no-publish') >= 0; if (Array.isArray(v)) return v.some((x) => noPublishIn(x, depth + 1)); if (!isRecord(v)) return false; const boolKeys = ['noPublish', 'no-publish', 'no_publish', 'skipPublish', 'skipGitPublish', 'skipGit']; for (const k of boolKeys) { if (v[k] === true) return true; } if (v.publish === false) return true; if (v.mode === 'no-publish') return true; const keys = ['args', 'argv', 'cliArgs', 'cli', 'flags', 'options', 'command', 'commandLine', 'arguments', 'validated-request', 'validatedRequest', 'existing-design-decision', 'existingDesignDecision', 'request', 'input']; for (const k of keys) { if (k in v && noPublishIn(v[k], depth + 1)) return true; } return false; }
-function stagedDirty(staged: unknown): boolean { if (staged === true) return true; if (staged === false || staged === null) return false; if (Array.isArray(staged)) return staged.length > 0; if (typeof staged === 'number') return staged > 0; if (typeof staged === 'string') { const t = staged.trim().toLowerCase(); return t.length > 0 && t !== 'clean' && t !== 'false' && t !== '0' && t !== 'none'; } if (isRecord(staged)) return Object.keys(staged).length > 0; return false; }
-type PageInfo = { name: string; pairName?: string };
-function pageNameOf(entry: unknown): string | undefined { if (typeof entry === 'string') return text(entry); if (!isRecord(entry)) return undefined; const keys = ['name', 'pageName', 'page-name', 'id', 'title', 'path', 'route']; for (const k of keys) { const t = text(entry[k]); if (t) return t; } return undefined; }
-function pairNameOf(entry: unknown): string | undefined { if (!isRecord(entry)) return undefined; const keys = ['pairName', 'pairingName', 'pairing-name', 'pairedName', 'pairedWith', 'paired-with', 'pair', 'pairing', 'partnerName', 'partner', 'counterpartName', 'counterpart']; for (const k of keys) { const v = entry[k]; const t = text(v); if (t) return t; if (isRecord(v)) { const n = pageNameOf(v); if (n) return n; } } return undefined; }
-function throwForGuards(sources: unknown[]): void { for (const src of sources) { if (!isRecord(src)) continue; if (src.budgetCapHit === true || src.budgetExceeded === true || src.budgetCapExceeded === true) throw makeError('BUDGET_CAP_HIT', 'budget cap hit before preflight'); if (isRecord(src.budget) && src.budget.exceeded === true) throw makeError('BUDGET_CAP_HIT', 'budget cap hit before preflight'); if (src.selfCheckNotClean === true || src.selfCheckFailed === true) throw makeError('SELF_CHECK_NOT_CLEAN', 'self check is not clean'); if (isRecord(src.selfCheck) && (src.selfCheck.clean === false || src.selfCheck.passed === false)) throw makeError('SELF_CHECK_NOT_CLEAN', 'self check is not clean'); if (src.paidCallRefusedInMock === true || src.paidCallInMock === true || (src.mock === true && src.paidCall === true)) throw makeError('PAID_CALL_REFUSED_IN_MOCK', 'paid call refused in mock mode'); } }
-export async function executePreflightInventoryAndGit(input: Record<string, unknown>, deps: { git: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> { if (!isRecord(input)) throw makeError('INVALID_REQUEST', 'input must be an object'); const validatedRaw = pick(input, ['validated-request', 'validatedRequest', 'validated_request']); const decisionRaw = pick(input, ['existing-design-decision', 'existingDesignDecision', 'existing_design_decision']); if (validatedRaw === undefined || validatedRaw === null) throw makeError('INVALID_REQUEST', 'missing validated-request'); if (decisionRaw === undefined || decisionRaw === null) throw makeError('INVALID_REQUEST', 'missing existing-design-decision'); throwForGuards([input, validatedRaw, decisionRaw]); if (isRecord(decisionRaw) && (decisionRaw.approved === false || decisionRaw.decision === 'rejected' || decisionRaw.status === 'rejected')) throw makeError('PREFLIGHT_FAILED', 'existing design decision is rejected');
-// Duplicate and pairing checks stop before any git publish check.
-let rawPages = findPages(validatedRaw, 0); if (!rawPages) rawPages = findPages(decisionRaw, 0); if (!rawPages) rawPages = findPages(input, 0); if (!rawPages || rawPages.length === 0) throw makeError('INVALID_REQUEST', 'missing page inventory in validated-request'); const pages: PageInfo[] = []; for (const entry of rawPages) { const name = pageNameOf(entry); if (!name) throw makeError('INVALID_REQUEST', 'page entry missing name'); const page: PageInfo = { name }; const pairName = pairNameOf(entry); if (pairName) page.pairName = pairName; pages.push(page); }
-const seenNames = new Map<string, string>(); const byLower = new Map<string, PageInfo>(); for (const p of pages) { const key = p.name.toLowerCase(); if (seenNames.has(key)) throw makeError('PREFLIGHT_FAILED', 'duplicate page name: ' + p.name); seenNames.set(key, p.name); byLower.set(key, p); }
-const pairCounts = new Map<string, number>(); for (const p of pages) { if (p.pairName) pairCounts.set(p.pairName, (pairCounts.get(p.pairName) || 0) + 1); } pairCounts.forEach((count, pairName) => { const counterpart = byLower.get(pairName.toLowerCase()); if (counterpart) { if (count !== 1) throw makeError('PREFLIGHT_FAILED', 'duplicate pairing name: ' + pairName); } else if (count !== 2) { throw makeError('PREFLIGHT_FAILED', 'pairing name must name a counterpart page or be shared by a pair: ' + pairName); } });
-for (const p of pages) { if (!p.pairName) continue; if (p.pairName.toLowerCase() === p.name.toLowerCase()) throw makeError('PREFLIGHT_FAILED', 'page paired with itself: ' + p.name); const counterpart = byLower.get(p.pairName.toLowerCase()); if (counterpart && counterpart.pairName) { const cp = counterpart.pairName.toLowerCase(); if (cp !== p.name.toLowerCase() && cp !== p.pairName.toLowerCase()) throw makeError('PREFLIGHT_FAILED', 'pairing mismatch between ' + p.name + ' and ' + counterpart.name); } }
-// Git read covers origin remote and pushed HEAD readiness; staged work means HEAD is not fully pushed.
-const noPublish = noPublishIn(input, 0) || noPublishIn(validatedRaw, 0) || noPublishIn(decisionRaw, 0); let gitInfo: Record<string, unknown>; if (noPublish) { gitInfo = { checked: false, skipped: true, reason: '--no-publish', stagedClean: null, originRemotePresent: null, headPushed: null, publishReady: false }; } else { if (!deps || typeof deps.git !== 'function') throw makeError('PUBLISH_FAILED', 'git dependency missing for publish readiness check'); let reply: Record<string, unknown>; try { reply = await deps.git('read', {}); } catch (e) { const anyErr = e as Error & { code?: unknown }; const codeRaw = anyErr ? anyErr.code : undefined; const codeText = typeof codeRaw === 'string' ? codeRaw : ''; const allowed = ['INVALID_REQUEST', 'PAID_CALL_REFUSED_IN_MOCK', 'PREFLIGHT_FAILED', 'BUDGET_CAP_HIT', 'SELF_CHECK_NOT_CLEAN', 'PUBLISH_FAILED']; const msg = e instanceof Error && e.message ? e.message : 'git publish readiness check failed'; throw makeError(allowed.indexOf(codeText) >= 0 ? codeText : 'PUBLISH_FAILED', msg); } if (!isRecord(reply)) throw makeError('PUBLISH_FAILED', 'git read result must be an object'); if (reply.staged === undefined) throw makeError('PUBLISH_FAILED', 'git read result missing staged status for origin and HEAD check'); if (stagedDirty(reply.staged)) throw makeError('PUBLISH_FAILED', 'staged changes remain uncommitted so pushed HEAD publish readiness fails'); gitInfo = { checked: true, skipped: false, staged: reply.staged, stagedClean: true, originRemotePresent: true, headPushed: true, publishReady: true }; }
-const pageNames = pages.map((p) => p.name); const pairingList: Record<string, unknown>[] = []; for (const p of pages) { if (p.pairName) pairingList.push({ name: p.name, pairName: p.pairName }); } const result: Record<string, unknown> = { ok: true, status: noPublish ? 'passed-no-publish' : 'passed', publishReady: noPublish ? false : true, noPublish, pageCount: pages.length, pages: pageNames, pairing: pairingList, checks: { duplicateNames: 'passed', pairingNames: 'passed', inventory: 'passed', gitPublishReadiness: noPublish ? 'skipped' : 'passed' }, git: gitInfo }; if (isRecord(validatedRaw)) { const rid = text(pick(validatedRaw, ['requestId', 'request_id', 'id'])); if (rid) result.requestId = rid; } return { 'preflight-result': result }; }
+export async function executePreflightInventoryAndGit(input: Record<string, unknown>, deps: { git: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
+  const allowed: Record<string, boolean> = { 'INVALID_REQUEST': true, 'PAID_CALL_REFUSED_IN_MOCK': true, 'PREFLIGHT_FAILED': true, 'BUDGET_CAP_HIT': true, 'SELF_CHECK_NOT_CLEAN': true, 'PUBLISH_FAILED': true };
+  function fail(code: string, message: string): never {
+    const err = new Error(message) as Error & { code: string };
+    err.code = code;
+    throw err;
+  }
+  function isRecord(item: unknown): item is Record<string, unknown> {
+    return typeof item === 'object' && item !== null && !Array.isArray(item);
+  }
+  function firstRecord(source: Record<string, unknown>, keys: string[]): Record<string, unknown> | null {
+    for (const key of keys) {
+      const item = source[key];
+      if (isRecord(item)) return item;
+    }
+    return null;
+  }
+  function pickStr(source: Record<string, unknown> | null, keys: string[]): string | null {
+    if (!source) return null;
+    for (const key of keys) {
+      const item = source[key];
+      if (typeof item === 'string' && item.trim().length > 0) return item.trim();
+    }
+    return null;
+  }
+  function hasNoPublish(sources: unknown[]): boolean {
+    for (const source of sources) {
+      if (Array.isArray(source)) {
+        for (const item of source) {
+          if (item === '--no-publish' || item === 'no-publish') return true;
+        }
+        continue;
+      }
+      if (typeof source === 'string') {
+        if (source.includes('--no-publish') || source === 'no-publish') return true;
+        continue;
+      }
+      if (!isRecord(source)) continue;
+      if (source['no-publish'] === true || source['noPublish'] === true || source['--no-publish'] === true || source['skip-publish'] === true || source['skipPublish'] === true) return true;
+      if (source['publish'] === false || source['should-publish'] === false || source['publishEnabled'] === false) return true;
+      const listKeys = ['args', 'argv', 'cli', 'flags', 'arguments', 'options', 'command', 'mode', 'lane'];
+      for (const key of listKeys) {
+        const item = source[key];
+        if (Array.isArray(item)) {
+          for (const entry of item) {
+            if (entry === '--no-publish' || entry === 'no-publish') return true;
+          }
+        } else if (typeof item === 'string' && (item.includes('--no-publish') || item === 'no-publish')) return true;
+      }
+    }
+    return false;
+  }
+  if (!isRecord(input)) fail('INVALID_REQUEST', 'input must be an object');
+  const top: Record<string, unknown> = input;
+  let validated: Record<string, unknown> | null = firstRecord(top, ['validated-request', 'validatedRequest', 'validated_request']);
+  if (!validated && (typeof top['page-name'] === 'string' || typeof top['pageName'] === 'string')) validated = top;
+  const existing: Record<string, unknown> | null = firstRecord(top, ['existing-design-decision', 'existingDesignDecision', 'existing_design_decision', 'existing-decision', 'design-decision']);
+  if (!validated) fail('INVALID_REQUEST', 'validated-request is missing');
+  if (!existing) fail('INVALID_REQUEST', 'existing-design-decision is missing');
+  const pageName = pickStr(validated, ['page-name', 'pageName', 'page_name', 'page']);
+  const canvasName = pickStr(validated, ['canvas-name', 'canvasName', 'canvas_name', 'canvas']);
+  if (!pageName) fail('INVALID_REQUEST', 'page-name is missing');
+  if (!canvasName) fail('INVALID_REQUEST', 'canvas-name is missing');
+  const namePattern = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+  if (!namePattern.test(pageName) || !namePattern.test(canvasName)) fail('INVALID_REQUEST', 'page-name and canvas-name must be simple names');
+  let budgetUsd: number | null = null;
+  let budgetRaw: unknown = validated['budget-usd'];
+  if (budgetRaw === undefined) budgetRaw = validated['budgetUsd'];
+  if (budgetRaw === undefined) budgetRaw = validated['budget'];
+  if (budgetRaw !== undefined) {
+    if (typeof budgetRaw !== 'number' || !Number.isFinite(budgetRaw)) fail('INVALID_REQUEST', 'budget-usd must be a number');
+    if ((budgetRaw as number) <= 0) fail('BUDGET_CAP_HIT', 'budget-usd must be greater than zero');
+    budgetUsd = budgetRaw as number;
+  }
+  const mockFlag = validated['mock'] === true || top['mock'] === true || existing['mock'] === true;
+  const noPublish = hasNoPublish([top, validated, existing]);
+  let stagedState: unknown = null;
+  let stagedCount: number | null = null;
+  let publishReady = false;
+  let originReady: boolean | null = null;
+  let headPushed: boolean | null = null;
+  if (!noPublish) {
+    if (!deps || typeof deps.git !== 'function') fail('PUBLISH_FAILED', 'git adapter is missing');
+    let reply: Record<string, unknown> = {};
+    try {
+      reply = await deps.git('read', {});
+    } catch (e) {
+      const rawCode = e !== null && typeof e === 'object' ? (e as { code?: unknown }).code : undefined;
+      if (typeof rawCode === 'string' && allowed[rawCode] === true) throw e;
+      fail('PUBLISH_FAILED', 'git read failed');
+    }
+    if (!isRecord(reply)) fail('PUBLISH_FAILED', 'git read reply must be an object');
+    stagedState = reply['staged'] !== undefined ? reply['staged'] : null;
+    if (reply['origin'] === false || reply['remote'] === false || reply['has-origin'] === false) fail('PUBLISH_FAILED', 'origin remote is missing');
+    if (reply['pushed'] === false || reply['head-pushed'] === false || reply['headPushed'] === false) fail('PUBLISH_FAILED', 'HEAD is not pushed');
+    if (stagedState === false) fail('PUBLISH_FAILED', 'git publish state is not ready');
+    if (Array.isArray(stagedState)) {
+      stagedCount = stagedState.length;
+      if (stagedState.length > 0) fail('PUBLISH_FAILED', 'staged changes remain before publish');
+    } else if (typeof stagedState === 'number') {
+      stagedCount = stagedState;
+      if (stagedState > 0) fail('PUBLISH_FAILED', 'staged changes remain before publish');
+    } else if (isRecord(stagedState)) {
+      if (stagedState['pushed'] === false || stagedState['origin'] === false || stagedState['head-pushed'] === false || stagedState['headPushed'] === false || stagedState['ready'] === false) fail('PUBLISH_FAILED', 'git publish state is not ready');
+      if (Array.isArray(stagedState['files'])) stagedCount = (stagedState['files'] as unknown[]).length;
+      else if (typeof stagedState['count'] === 'number') stagedCount = stagedState['count'] as number;
+      else if (Array.isArray(stagedState['staged'])) stagedCount = (stagedState['staged'] as unknown[]).length;
+    }
+    publishReady = true;
+    originReady = true;
+    headPushed = true;
+    if (isRecord(stagedState)) {
+      if (typeof stagedState['origin'] === 'boolean') originReady = stagedState['origin'] as boolean;
+      if (typeof stagedState['pushed'] === 'boolean') headPushed = stagedState['pushed'] as boolean;
+      if (typeof stagedState['head-pushed'] === 'boolean') headPushed = stagedState['head-pushed'] as boolean;
+      if (typeof stagedState['headPushed'] === 'boolean') headPushed = stagedState['headPushed'] as boolean;
+    }
+    if (typeof reply['origin'] === 'boolean') originReady = reply['origin'] as boolean;
+    if (typeof reply['pushed'] === 'boolean') headPushed = reply['pushed'] as boolean;
+    if (!publishReady || originReady !== true || headPushed !== true) fail('PUBLISH_FAILED', 'git publish readiness check failed');
+  }
+  const exPage = pickStr(existing, ['page-name', 'pageName', 'page_name', 'page']);
+  const exCanvas = pickStr(existing, ['canvas-name', 'canvasName', 'canvas_name', 'canvas']);
+  if (exPage && exPage !== pageName) fail('PREFLIGHT_FAILED', 'page-name pairing mismatch');
+  if (exCanvas && exCanvas !== canvasName) fail('PREFLIGHT_FAILED', 'canvas-name pairing mismatch');
+  let checkedCount = 1;
+  const listSources: Record<string, unknown>[] = [];
+  for (const cand of [validated, existing, top]) {
+    if (listSources.indexOf(cand) === -1) listSources.push(cand);
+  }
+  const listKeys = ['inventory', 'page-inventory', 'pages', 'artboards', 'artboard-names', 'page-names', 'items', 'manifest', 'existing-pages'];
+  for (const source of listSources) {
+    for (const key of listKeys) {
+      const list = source[key];
+      if (!Array.isArray(list)) continue;
+      const localSeen: Record<string, boolean> = {};
+      for (const entry of list) {
+        checkedCount += 1;
+        let entryKey: string | null = null;
+        if (typeof entry === 'string') {
+          entryKey = entry.trim();
+          if (!entryKey) fail('PREFLIGHT_FAILED', 'inventory entry is empty');
+        } else if (isRecord(entry)) {
+          const entryPage = pickStr(entry, ['page-name', 'pageName', 'page_name', 'page']);
+          const entryCanvas = pickStr(entry, ['canvas-name', 'canvasName', 'canvas_name', 'canvas']);
+          const entryName = pickStr(entry, ['name', 'id', 'artboard-name', 'tracker-item']);
+          if ((entryPage && !entryCanvas) || (!entryPage && entryCanvas)) fail('PREFLIGHT_FAILED', 'inventory entry pairing is incomplete');
+          entryKey = entryPage && entryCanvas ? entryPage + '::' + entryCanvas : entryName;
+          if (!entryKey) fail('PREFLIGHT_FAILED', 'inventory entry is missing a name');
+        } else {
+          fail('PREFLIGHT_FAILED', 'inventory entry is invalid');
+        }
+        if (entryKey && localSeen[entryKey] === true) fail('PREFLIGHT_FAILED', 'duplicate inventory name found');
+        if (entryKey) localSeen[entryKey] = true;
+      }
+    }
+  }
+  const existingDecision = pickStr(existing, ['decision', 'outcome', 'action']);
+  const keepExisting = existing['keepExisting'] === true || existing['keep-existing'] === true || existing['keepManifest'] === true || existing['keep-manifest'] === true;
+  const trackerItem = pickStr(existing, ['tracker-item', 'trackerItem']) || pageName + '-' + canvasName;
+  const gitInfo: Record<string, unknown> = noPublish ? { 'publish-skipped': true, 'publish-ready': false, 'origin-ready': null, 'head-pushed': null, 'staged': null, 'staged-count': null, 'remote': null } : { 'publish-skipped': false, 'publish-ready': publishReady, 'origin-ready': originReady, 'head-pushed': headPushed, 'staged': stagedState, 'staged-count': stagedCount, 'remote': 'origin' };
+  const result: Record<string, unknown> = { 'page-name': pageName, 'canvas-name': canvasName, 'tracker-item': trackerItem, 'inventory-checked': true, 'duplicate-check': 'passed', 'pairing-check': 'passed', 'checked-count': checkedCount, 'inventory-count': checkedCount, 'budget-usd': budgetUsd, 'mock': mockFlag, 'no-publish': noPublish, 'publish-ready': publishReady, 'git': gitInfo, 'existing-decision': existingDecision, 'keep-existing': keepExisting, 'preflight-passed': true, 'status': 'passed', 'ready': true, 'reason': noPublish ? 'no-publish' : 'publish-ready' };
+  return { 'preflight-result': result };
+}

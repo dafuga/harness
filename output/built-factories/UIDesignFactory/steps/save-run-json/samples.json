@@ -1,173 +1,126 @@
 {
 	"save-run-json:call": {
 		"self-check-report": {
-			"clean": true,
-			"status": "passed",
+			"status": "clean",
 			"passed": true,
-			"errors": [],
-			"issues": [],
-			"warnings": [
-				"home hero image has empty alt text"
+			"clean": true,
+			"summary": "AI vision review passed for the landing page desktop home artboard, with clear header navigation, balanced hero spacing, aligned three-column pricing cards, and a readable footer.",
+			"artboards-reviewed": 1,
+			"artboards": [
+				{
+					"title": "Landing Page - Desktop Home",
+					"device": "desktop",
+					"theme": "light",
+					"width": 1440,
+					"height": 900,
+					"format": "png",
+					"status": "passed",
+					"issues": []
+				}
 			],
-			"summary": "All 3 artboards passed layout overflow, contrast, and accessibility checks.",
-			"checkedAt": "2026-01-15T10:30:00.000Z",
-			"checkedArtboards": 3
+			"issues": [],
+			"structural-problems": []
 		},
 		"rendered-artboards": [
 			{
-				"id": "artboard-home",
-				"name": "Home",
+				"device": "desktop",
+				"theme": "light",
 				"width": 1440,
 				"height": 900,
+				"title": "Landing Page - Desktop Home",
+				"format": "png",
 				"status": "rendered",
-				"previewPath": "rendered/home-1440x900.png",
-				"html": "<section class='hero'><h1>Design faster</h1><p>Ship polished product pages.</p></section>"
-			},
-			{
-				"id": "artboard-pricing",
-				"name": "Pricing",
-				"width": 1440,
-				"height": 900,
-				"status": "rendered",
-				"previewPath": "rendered/pricing-1440x900.png",
-				"html": "<main><h1>Pricing</h1><p>Plans for every team.</p></main>"
-			},
-			{
-				"id": "artboard-dashboard",
-				"name": "Dashboard",
-				"width": 1440,
-				"height": 900,
-				"status": "rendered",
-				"previewPath": "rendered/dashboard-1440x900.png",
-				"html": "<main><h1>Dashboard</h1><p>Overview of recent activity.</p></main>"
+				"html-length": 531,
+				"checksum": "a86d2c7a",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.css and the approved reference image."
 			}
 		],
 		"revised-artboards": [
 			{
-				"id": "artboard-home",
-				"name": "Home",
-				"width": 1440,
-				"height": 900,
+				"device": "tablet",
+				"theme": "light",
+				"width": 768,
+				"height": 1024,
+				"title": "Landing Page - Tablet Home",
+				"format": "png",
 				"status": "revised",
-				"previewPath": "revised/home-1440x900.png",
-				"revisions": [
-					"increased hero heading size to 56px",
-					"raised primary button contrast to 7.2:1",
-					"tightened section spacing"
-				]
-			},
-			{
-				"id": "artboard-pricing",
-				"name": "Pricing",
-				"width": 1440,
-				"height": 900,
-				"status": "revised",
-				"previewPath": "revised/pricing-1440x900.png",
-				"revisions": [
-					"aligned plan cards on a shared baseline",
-					"fixed body text contrast"
-				]
-			},
-			{
-				"id": "artboard-dashboard",
-				"name": "Dashboard",
-				"width": 1440,
-				"height": 900,
-				"status": "revised",
-				"previewPath": "revised/dashboard-1440x900.png",
-				"revisions": [
-					"removed table overflow at 1280px",
-					"added visible focus outlines"
-				]
+				"html-length": 812,
+				"checksum": "c41d8a02",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Revised tablet artboard for landing-page tablet-home canvas 768x1024: header nav with CTA, hero section with increased top padding, pricing cards aligned in a 2-column grid, footer.",
+				"fix-round": 1,
+				"self-check-status": "clean"
 			}
 		],
-		"revised-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>UI Design Factory</title><style>body{font-family:system-ui,sans-serif;margin:0;color:#111827}.hero{padding:64px 24px}h1{font-size:56px}</style></head><body><header><strong>Northwind</strong></header><main><section class='hero'><h1>Design faster</h1><p>Ship polished product pages.</p><a href='#pricing'>See pricing</a></section><section id='pricing'><h2>Pricing</h2><p>Plans for every team.</p></section></main></body></html>"
+		"revised-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;align-items:stretch}.grid article{min-height:120px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/start'>Start</a></header><main><section class='hero'><h1>Simple pricing for every team</h1><p>Clear plans with room to grow.</p></section><section class='grid'><article><h2>Starter</h2><p>For small launches.</p></article><article><h2>Growth</h2><p>For growing teams.</p></article><article><h2>Scale</h2><p>For larger organisations.</p></article></section></main><footer>Copyright 2025 Example</footer></body></html>"
 	},
 	"save-run-json:failure": {
 		"self-check-report": {
-			"clean": false,
 			"status": "failed",
 			"passed": false,
-			"errors": [
-				"pricing: body text contrast 3.1:1 is below the 4.5:1 minimum",
-				"dashboard: table overflows at 1280px width"
+			"clean": false,
+			"summary": "AI vision review found misaligned pricing cards and overlapping hero text on the landing page desktop home artboard.",
+			"artboards-reviewed": 1,
+			"artboards": [
+				{
+					"title": "Landing Page - Desktop Home",
+					"device": "desktop",
+					"theme": "light",
+					"width": 1440,
+					"height": 900,
+					"format": "png",
+					"status": "failed",
+					"issues": [
+						"Pricing cards are misaligned",
+						"Hero text overlaps the header"
+					]
+				}
 			],
 			"issues": [
-				"dashboard: table overflows at 1280px width"
+				"Pricing cards are misaligned",
+				"Hero text overlaps the header"
 			],
-			"warnings": [],
-			"summary": "Self-check failed: 2 blocking issues must be fixed before this run can be saved as clean.",
-			"checkedAt": "2026-01-15T10:31:00.000Z",
-			"checkedArtboards": 3
+			"structural-problems": [
+				"Pricing grid columns are uneven"
+			]
 		},
 		"rendered-artboards": [
 			{
-				"id": "artboard-home",
-				"name": "Home",
+				"device": "desktop",
+				"theme": "light",
 				"width": 1440,
 				"height": 900,
+				"title": "Landing Page - Desktop Home",
+				"format": "png",
 				"status": "rendered",
-				"previewPath": "rendered/home-1440x900.png",
-				"html": "<section class='hero'><h1>Design faster</h1><p>Ship polished product pages.</p></section>"
-			},
-			{
-				"id": "artboard-pricing",
-				"name": "Pricing",
-				"width": 1440,
-				"height": 900,
-				"status": "rendered",
-				"previewPath": "rendered/pricing-1440x900.png",
-				"html": "<main><h1>Pricing</h1><p>Plans for every team.</p></main>"
-			},
-			{
-				"id": "artboard-dashboard",
-				"name": "Dashboard",
-				"width": 1440,
-				"height": 900,
-				"status": "rendered",
-				"previewPath": "rendered/dashboard-1440x900.png",
-				"html": "<main><h1>Dashboard</h1><p>Overview of recent activity.</p></main>"
+				"html-length": 531,
+				"checksum": "a86d2c7a",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.css and the approved reference image."
 			}
 		],
 		"revised-artboards": [
 			{
-				"id": "artboard-home",
-				"name": "Home",
-				"width": 1440,
-				"height": 900,
+				"device": "tablet",
+				"theme": "light",
+				"width": 768,
+				"height": 1024,
+				"title": "Landing Page - Tablet Home",
+				"format": "png",
 				"status": "revised",
-				"previewPath": "revised/home-1440x900.png",
-				"revisions": [
-					"increased hero heading size to 56px",
-					"raised primary button contrast to 7.2:1",
-					"tightened section spacing"
-				]
-			},
-			{
-				"id": "artboard-pricing",
-				"name": "Pricing",
-				"width": 1440,
-				"height": 900,
-				"status": "revised",
-				"previewPath": "revised/pricing-1440x900.png",
-				"revisions": [
-					"aligned plan cards on a shared baseline",
-					"fixed body text contrast"
-				]
-			},
-			{
-				"id": "artboard-dashboard",
-				"name": "Dashboard",
-				"width": 1440,
-				"height": 900,
-				"status": "revised",
-				"previewPath": "revised/dashboard-1440x900.png",
-				"revisions": [
-					"removed table overflow at 1280px",
-					"added visible focus outlines"
-				]
+				"html-length": 812,
+				"checksum": "c41d8a02",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Revised tablet artboard for landing-page tablet-home canvas 768x1024: header nav with CTA, hero section with increased top padding, pricing cards aligned in a 2-column grid, footer.",
+				"fix-round": 1,
+				"self-check-status": "clean"
 			}
 		],
-		"revised-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>UI Design Factory</title><style>body{font-family:system-ui,sans-serif;margin:0;color:#111827}.hero{padding:64px 24px}h1{font-size:56px}</style></head><body><header><strong>Northwind</strong></header><main><section class='hero'><h1>Design faster</h1><p>Ship polished product pages.</p><a href='#pricing'>See pricing</a></section><section id='pricing'><h2>Pricing</h2><p>Plans for every team.</p></section></main></body></html>"
+		"revised-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;align-items:stretch}.grid article{min-height:120px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/start'>Start</a></header><main><section class='hero'><h1>Simple pricing for every team</h1><p>Clear plans with room to grow.</p></section><section class='grid'><article><h2>Starter</h2><p>For small launches.</p></article><article><h2>Growth</h2><p>For growing teams.</p></article><article><h2>Scale</h2><p>For larger organisations.</p></article></section></main><footer>Copyright 2025 Example</footer></body></html>"
 	}
 }

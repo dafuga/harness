@@ -1,231 +1,248 @@
+function fail(code: string, message: string): never {
+  const err = new Error(message) as Error & { code: string };
+  err.code = code;
+  throw err;
+}
+function isRec(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+function asStr(v: unknown): string | undefined {
+  if (typeof v !== 'string') return undefined;
+  const t = v.trim();
+  return t === '' ? undefined : t;
+}
+function pickStr(obj: Record<string, unknown>, keys: string[]): string | undefined {
+  for (const k of keys) {
+    const s = asStr(obj[k]);
+    if (s !== undefined) return s;
+  }
+  return undefined;
+}
+function esc(s: string): string {
+  return s.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;');
+}
+function fromDeps(e: unknown): never {
+  if (e instanceof Error) {
+    const c = (e as Error & { code?: unknown }).code;
+    if (typeof c === 'string' && c !== '') throw e;
+    const w = new Error(e.message) as Error & { code: string };
+    w.code = 'INVALID_REQUEST';
+    throw w;
+  }
+  return fail('INVALID_REQUEST', 'outside action failed');
+}
+function collectStrings(v: unknown, depth: number, out: string[]): void {
+  if (depth > 4 || out.length > 200) return;
+  if (typeof v === 'string') { out.push(v); return; }
+  if (Array.isArray(v)) { for (const item of v) collectStrings(item, depth + 1, out); return; }
+  if (isRec(v)) { for (const k of Object.keys(v)) collectStrings(v[k], depth + 1, out); }
+}
+function uniquePush(list: string[], value: string): void {
+  const t = value.trim();
+  if (t !== '' && list.indexOf(t) < 0) list.push(t);
+}
+function pathTokens(text: string): string[] {
+  const out: string[] = [];
+  const re = new RegExp('[A-Za-z0-9._/-]+[.](png|html|md)', 'gi');
+  let m = re.exec(text);
+  while (m !== null) { uniquePush(out, m[0]); m = re.exec(text); }
+  return out;
+}
+function labeledToken(text: string, labels: string[]): string | undefined {
+  const low = text.toLowerCase();
+  const nl = String.fromCharCode(10);
+  for (const label of labels) {
+    let idx = low.indexOf(label);
+    while (idx >= 0) {
+      const rest = text.slice(idx + label.length);
+      const cut = rest.indexOf(nl);
+      const line = cut >= 0 ? rest.slice(0, cut) : rest;
+      const toks = pathTokens(line);
+      if (toks.length > 0) return toks[0];
+      idx = low.indexOf(label, idx + label.length);
+    }
+  }
+  return undefined;
+}
 export async function executeResolveFeedbackAndLoadAssets(input: Record<string, unknown>, deps: { playwright: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; tracker: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const makeError = (code: string, message: string): Error & { code: string } => {
-    const e = new Error(message) as Error & { code: string };
-    e.code = code;
-    return e;
-  };
-  const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-  const lower = (v: unknown): string => typeof v === 'string' ? v.trim().toLowerCase() : '';
-  const pick = (sources: Array<Record<string, unknown> | null | undefined>, keys: string[]): { found: boolean; value: unknown } => {
-    for (const src of sources) {
-      if (!isObj(src)) continue;
-      for (const k of keys) {
-        if (Object.prototype.hasOwnProperty.call(src, k) && src[k] !== undefined) return { found: true, value: src[k] };
+  const NL = String.fromCharCode(10);
+  if (!isRec(input)) return fail('INVALID_REQUEST', 'input is needed');
+  const preRaw = input['preflight-result'] !== undefined ? input['preflight-result'] : input['preflightResult'];
+  const trackRaw = input['tracker-item'] !== undefined ? input['tracker-item'] : input['trackerItem'];
+  if (trackRaw === undefined || trackRaw === null || (typeof trackRaw === 'string' && asStr(trackRaw) === undefined) || (isRec(trackRaw) && Object.keys(trackRaw).length === 0)) return fail('INVALID_REQUEST', 'tracker-item is needed');
+  if (!isRec(preRaw)) return fail('INVALID_REQUEST', 'preflight-result is needed');
+  const pre = preRaw;
+  if (pre['preflight-passed'] === false || pre['preflightPassed'] === false || pre['passed'] === false) return fail('PREFLIGHT_FAILED', 'preflight failed');
+  for (const k of ['duplicate-check', 'pairing-check', 'inventory-check']) {
+    const cv = asStr(pre[k]);
+    if (cv !== undefined && (cv.toLowerCase() === 'failed' || cv.toLowerCase() === 'fail' || cv.toLowerCase() === 'error')) return fail('PREFLIGHT_FAILED', 'preflight check failed');
+  }
+  if (pre['inventory-checked'] === false) return fail('PREFLIGHT_FAILED', 'inventory check failed');
+  const statusStr = pickStr(pre, ['status', 'result', 'outcome']);
+  if (statusStr !== undefined && (statusStr.toLowerCase() === 'failed' || statusStr.toLowerCase() === 'failure' || statusStr.toLowerCase() === 'error')) return fail('PREFLIGHT_FAILED', 'preflight failed');
+  const pageName = asStr(pre['page-name'] !== undefined ? pre['page-name'] : pre['pageName']);
+  const canvasName = asStr(pre['canvas-name'] !== undefined ? pre['canvas-name'] : pre['canvasName']);
+  if (pageName === undefined || canvasName === undefined) return fail('INVALID_REQUEST', 'page-name and canvas-name are needed');
+  const prePassed = pre['preflight-passed'] !== undefined ? pre['preflight-passed'] : pre['preflightPassed'];
+  if (prePassed !== true) return fail('INVALID_REQUEST', 'preflight-passed is needed');
+  const budgetRaw = pre['budget-usd'] !== undefined ? pre['budget-usd'] : pre['budgetUsd'];
+  let budget: number | undefined = undefined;
+  if (budgetRaw !== undefined) {
+    if (typeof budgetRaw !== 'number' || Number.isNaN(budgetRaw) || budgetRaw < 0) return fail('INVALID_REQUEST', 'budget-usd is malformed');
+    budget = budgetRaw;
+    if (budget === 0) return fail('BUDGET_CAP_HIT', 'budget cap hit');
+  }
+  for (const k of ['budget-spent-usd', 'spent-usd', 'cost-usd', 'total-cost-usd']) {
+    const sv = pre[k];
+    if (typeof sv === 'number' && budget !== undefined && sv > 0 && sv >= budget) return fail('BUDGET_CAP_HIT', 'budget cap hit');
+  }
+  let itemId: string | undefined = undefined;
+  if (typeof trackRaw === 'string') itemId = asStr(trackRaw);
+  else if (isRec(trackRaw)) {
+    itemId = pickStr(trackRaw, ['item', 'tracker-item', 'item-name', 'id', 'name', 'key', 'slug']);
+    if (itemId === undefined) {
+      const tp = asStr(trackRaw['page-name'] !== undefined ? trackRaw['page-name'] : trackRaw['pageName']);
+      const tc = asStr(trackRaw['canvas-name'] !== undefined ? trackRaw['canvas-name'] : trackRaw['canvasName']);
+      if (tp !== undefined && tc !== undefined) itemId = tp + '-' + tc;
+      else if (tp !== undefined) itemId = tp;
+    }
+    if (itemId === undefined) itemId = asStr(pre['tracker-item']);
+    if (itemId === undefined) {
+      const strs: string[] = [];
+      collectStrings(trackRaw, 0, strs);
+      for (const s of strs) { const cand = asStr(s); if (cand !== undefined && cand.indexOf(' ') < 0) { itemId = cand; break; } }
+    }
+  }
+  if (itemId === undefined) return fail('INVALID_REQUEST', 'tracker-item is malformed');
+  let trackerReply: Record<string, unknown>;
+  try { trackerReply = await deps.tracker('read', { item: itemId }); } catch (e) { return fromDeps(e); }
+  if (!isRec(trackerReply)) return fail('INVALID_REQUEST', 'tracker reply is malformed');
+  const contentRaw = trackerReply['content'];
+  let contentText = '';
+  let parsed: unknown = undefined;
+  if (typeof contentRaw === 'string') contentText = contentRaw;
+  else if (contentRaw !== undefined && contentRaw !== null) {
+    parsed = contentRaw;
+    try { contentText = JSON.stringify(contentRaw); } catch (e) { contentText = ''; }
+  }
+  if (parsed === undefined && contentText.trim() !== '') {
+    const tr = contentText.trim();
+    if (tr.charAt(0) === '{' || tr.charAt(0) === '[') { try { parsed = JSON.parse(tr); } catch (e) { parsed = undefined; } }
+  }
+  let feedback: string | undefined = undefined;
+  let prevCommit: string | undefined = undefined;
+  if (isRec(parsed)) {
+    const fbRaw = parsed['review-feedback'] !== undefined ? parsed['review-feedback'] : parsed['reviewFeedback'] !== undefined ? parsed['reviewFeedback'] : parsed['feedback'];
+    if (typeof fbRaw === 'string') feedback = asStr(fbRaw);
+    else if (Array.isArray(fbRaw)) {
+      const parts: string[] = [];
+      for (const it of fbRaw) {
+        if (typeof it === 'string') uniquePush(parts, it);
+        else if (isRec(it)) { const t = pickStr(it, ['text', 'message', 'content', 'feedback']); if (t !== undefined) uniquePush(parts, t); }
       }
+      if (parts.length > 0) feedback = parts.join(NL);
+    } else if (isRec(fbRaw)) feedback = pickStr(fbRaw, ['text', 'message', 'content', 'feedback']);
+    const cp = pickStr(parsed, ['previous-commit', 'previousCommit', 'prev-commit', 'last-commit', 'commit', 'commit-hash']);
+    if (cp !== undefined) {
+      const mm = new RegExp('[0-9a-fA-F]{7,40}').exec(cp);
+      prevCommit = mm !== null ? mm[0] : cp;
     }
-    return { found: false, value: undefined };
-  };
-  const propagate = (e: unknown): Error & { code: string } => {
-    if (e instanceof Error) {
-      const c = (e as Error & { code?: unknown }).code;
-      if (typeof c === 'string' && c.length > 0) return e as Error & { code: string };
-      return makeError('INVALID_REQUEST', e.message || 'Outside action failed');
-    }
-    if (typeof e === 'string' && e.length > 0) {
-      const known = ['INVALID_REQUEST', 'PAID_CALL_REFUSED_IN_MOCK', 'PREFLIGHT_FAILED', 'BUDGET_CAP_HIT'];
-      return makeError(known.includes(e) ? e : 'INVALID_REQUEST', e);
-    }
-    return makeError('INVALID_REQUEST', 'Outside action failed');
-  };
-  if (!isObj(input)) throw makeError('INVALID_REQUEST', 'Input must be an object');
-  const prePick = pick([input], ['preflight-result', 'preflightResult', 'preflight_result']);
-  const trackerPick = pick([input], ['tracker-item', 'trackerItem', 'tracker_item']);
-  if (!prePick.found || prePick.value === null || prePick.value === undefined) throw makeError('INVALID_REQUEST', 'Missing preflight-result');
-  if (!trackerPick.found || trackerPick.value === null || trackerPick.value === undefined) throw makeError('INVALID_REQUEST', 'Missing tracker-item');
-  const trackerRaw: unknown = trackerPick.value;
-  if (typeof trackerRaw === 'string' && trackerRaw.trim().length === 0) throw makeError('INVALID_REQUEST', 'Invalid tracker-item');
-  if (typeof trackerRaw !== 'string' && !isObj(trackerRaw)) throw makeError('INVALID_REQUEST', 'Invalid tracker-item');
-  if (isObj(trackerRaw) && Object.keys(trackerRaw).length === 0) throw makeError('INVALID_REQUEST', 'Invalid tracker-item');
-  const preRaw: unknown = prePick.value;
-  if (typeof preRaw === 'string') {
-    const s = lower(preRaw);
-    if (s.includes('budget')) throw makeError('BUDGET_CAP_HIT', 'Budget cap hit in preflight');
-    if (s.includes('fail') || s === 'error') throw makeError('PREFLIGHT_FAILED', 'Preflight failed');
-    throw makeError('INVALID_REQUEST', 'Invalid preflight-result');
   }
-  if (!isObj(preRaw)) throw makeError('INVALID_REQUEST', 'Invalid preflight-result');
-  const pre: Record<string, unknown> = preRaw;
-  const budgetObjRaw: Record<string, unknown> | null = isObj(pre.budget) ? pre.budget : null;
-  const budgetFlagKeys = ['budgetCapHit', 'budget_cap_hit', 'budgetCapExceeded', 'budgetExceeded', 'budget_cap_exceeded', 'capHit', 'overBudget', 'isOverBudget', 'budgetHit'];
-  const budgetSources: Array<Record<string, unknown> | null> = [pre, budgetObjRaw, input];
-  for (const src of budgetSources) {
-    if (!src) continue;
-    for (const k of budgetFlagKeys) if (src[k] === true) throw makeError('BUDGET_CAP_HIT', 'Budget cap hit');
-  }
-  if (budgetObjRaw) {
-    const spent = pick([budgetObjRaw], ['spent', 'used', 'totalSpent', 'spend', 'cost', 'totalCost', 'currentSpend']);
-    const cap = pick([budgetObjRaw], ['cap', 'limit', 'max', 'budgetCap', 'ceiling', 'maximum']);
-    if (spent.found && cap.found && typeof spent.value === 'number' && typeof cap.value === 'number' && cap.value > 0 && spent.value >= cap.value) throw makeError('BUDGET_CAP_HIT', 'Budget cap hit');
-  }
-  const preSpent = pick([pre], ['budgetSpent', 'spentAmount']);
-  const preCap = pick([pre], ['budgetCap', 'budgetLimit', 'capUsd', 'budgetUsd']);
-  if (preSpent.found && preCap.found && typeof preSpent.value === 'number' && typeof preCap.value === 'number' && preCap.value > 0 && preSpent.value >= preCap.value) throw makeError('BUDGET_CAP_HIT', 'Budget cap hit');
-  const statusPick = pick([pre, budgetObjRaw], ['status', 'state', 'outcome', 'result', 'preflightStatus']);
-  if (statusPick.found && typeof statusPick.value === 'string') {
-    const s = statusPick.value.toLowerCase();
-    if (s.includes('budget')) throw makeError('BUDGET_CAP_HIT', 'Budget cap hit in preflight');
-  }
-  for (const k of ['ok', 'success', 'passed', 'succeeded']) {
-    if (pre[k] === false) throw makeError('PREFLIGHT_FAILED', 'Preflight failed');
-  }
-  for (const k of ['failed', 'preflightFailed', 'hasFailed', 'isFailed']) {
-    if (pre[k] === true) throw makeError('PREFLIGHT_FAILED', 'Preflight failed');
-  }
-  if (Array.isArray(pre.errors) && pre.errors.length > 0) throw makeError('PREFLIGHT_FAILED', 'Preflight failed');
-  if (pre.error !== undefined && pre.error !== null && pre.error !== '' && pre.error !== false) throw makeError('PREFLIGHT_FAILED', 'Preflight failed');
-  if (statusPick.found && typeof statusPick.value === 'string') {
-    const s = statusPick.value.trim().toLowerCase();
-    if (s.includes('fail') || s === 'error' || s === 'rejected' || s === 'preflight_failed' || s === 'preflight-failed') throw makeError('PREFLIGHT_FAILED', 'Preflight failed');
-  }
-  const hasPaid = (obj: unknown): boolean => {
-    if (!isObj(obj)) return false;
-    for (const entry of Object.entries(obj)) {
-      const lk = entry[0].toLowerCase();
-      const v = entry[1];
-      if (lk.includes('paid') && (v === true || v === 1)) return true;
-      if (lk.includes('paid') && typeof v === 'string') {
-        const lv = v.toLowerCase();
-        if (lv === 'true' || lv === 'paid' || lv === 'yes') return true;
+  const preStrs: string[] = [];
+  collectStrings(pre, 0, preStrs);
+  const combinedParts: string[] = [];
+  if (contentText !== '') combinedParts.push(contentText);
+  if (parsed !== undefined) { const ps: string[] = []; collectStrings(parsed, 0, ps); for (const s of ps) combinedParts.push(s); }
+  for (const s of preStrs) combinedParts.push(s);
+  const combined = combinedParts.join(NL);
+  const tokens = pathTokens(combined);
+  let brief = labeledToken(combined, ['brief']);
+  if (brief === undefined) { for (const t of tokens) { if (t.toLowerCase().endsWith('.md')) { brief = t; break; } } }
+  if (brief === undefined) brief = 'briefs/' + pageName + '.md';
+  const referencePngs: string[] = [];
+  for (const t of tokens) { if (t.toLowerCase().endsWith('.png')) uniquePush(referencePngs, t); }
+  if (referencePngs.length === 0) referencePngs.push('references/' + pageName + '-' + canvasName + '.png');
+  let sharedShell = labeledToken(combined, ['shared shell', 'shared-shell', 'shell']);
+  if (sharedShell === undefined) { for (const t of tokens) { if (t.toLowerCase().indexOf('shell') >= 0) { sharedShell = t; break; } } }
+  if (sharedShell === undefined) sharedShell = 'shared/shell.html';
+  let existingHtml = labeledToken(combined, ['existing html', 'existing-html', 'existing']);
+  if (existingHtml === undefined) { for (const t of tokens) { if (t.toLowerCase().endsWith('.html') && t !== sharedShell) { existingHtml = t; break; } } }
+  if (existingHtml === undefined) existingHtml = 'pages/' + pageName + '-' + canvasName + '.html';
+  if (feedback === undefined && contentText !== '') {
+    const lines = contentText.split(NL);
+    for (let i = 0; i < lines.length; i += 1) {
+      const lineTrimmed = lines[i].trim();
+      if (lineTrimmed.toLowerCase().indexOf('feedback') < 0) continue;
+      const parts: string[] = [];
+      const colonIdx = lineTrimmed.indexOf(':');
+      if (colonIdx >= 0) { const after = lineTrimmed.slice(colonIdx + 1).trim(); if (after !== '') parts.push(after); }
+      for (let j = i + 1; j < lines.length; j += 1) {
+        const nxt = lines[j].trim();
+        if (nxt === '') { if (parts.length > 0) break; else continue; }
+        const nl2 = nxt.toLowerCase();
+        if (nl2.indexOf('previous commit') >= 0 || nl2.indexOf('previous-commit') >= 0 || nl2.charAt(0) === '#' || nl2.indexOf('brief:') === 0 || nl2.indexOf('brief ') === 0 || nl2.indexOf('reference') >= 0 || nl2.indexOf('shared shell') >= 0 || nl2.indexOf('existing html') >= 0) break;
+        parts.push(nxt);
       }
-      if (lk.includes('billable') && v === true) return true;
-      if ((lk === 'livemode' || lk === 'realcall' || lk === 'livecall' || lk === 'userealcall' || lk === 'uselivecall') && v === true) return true;
-      if ((lk === 'mode' || lk === 'callmode' || lk === 'executionmode' || lk === 'runmode') && typeof v === 'string' && v.toLowerCase().includes('paid')) return true;
-    }
-    return false;
-  };
-  if (hasPaid(input) || hasPaid(pre) || hasPaid(trackerRaw) || hasPaid(budgetObjRaw)) throw makeError('PAID_CALL_REFUSED_IN_MOCK', 'Paid call refused in mock mode');
-  if (!isObj(deps) || typeof deps.tracker !== 'function' || typeof deps.playwright !== 'function') throw makeError('INVALID_REQUEST', 'Missing deps');
-  const assetsObj: Record<string, unknown> | null = isObj(pre.assets) ? pre.assets : null;
-  const sources: Array<Record<string, unknown> | null> = [pre, assetsObj];
-  const getAsset = (keys: string[], allowArray: boolean): unknown => {
-    const p = pick(sources, keys);
-    if (!p.found || p.value === null || p.value === undefined) return undefined;
-    const v = p.value;
-    if (typeof v === 'string') return v.trim().length === 0 ? undefined : v;
-    if (isObj(v)) return Object.keys(v).length === 0 ? undefined : v;
-    if (Array.isArray(v)) {
-      if (!allowArray) throw makeError('INVALID_REQUEST', 'Malformed asset field');
-      for (const el of v) {
-        if (typeof el !== 'string' && !isObj(el)) throw makeError('INVALID_REQUEST', 'Malformed reference asset');
-      }
-      return v;
-    }
-    throw makeError('INVALID_REQUEST', 'Malformed asset field');
-  };
-  const brief = getAsset(['brief', 'briefPath', 'brief-path', 'briefContent', 'brief-content'], false);
-  const referenceRaw = getAsset(['referencePngs', 'reference-pngs', 'referenceImages', 'reference-images', 'referencePng', 'references', 'reference', 'refPngs', 'pngs'], true);
-  const sharedShell = getAsset(['sharedShell', 'shared-shell', 'shellHtml', 'sharedShellHtml', 'sharedShellPath', 'shellPath', 'shell'], false);
-  const existingHtml = getAsset(['existingHtml', 'existing-html', 'existingHTML', 'currentHtml', 'htmlContent', 'pageHtml', 'existingPageHtml', 'html'], false);
-  const referencePngs: unknown[] = referenceRaw === undefined ? [] : Array.isArray(referenceRaw) ? referenceRaw : [referenceRaw];
-  if (brief === undefined && sharedShell === undefined && existingHtml === undefined && referencePngs.length === 0) throw makeError('INVALID_REQUEST', 'Missing loaded assets in preflight-result');
-  let itemForTracker: unknown;
-  if (typeof trackerRaw === 'string') {
-    itemForTracker = trackerRaw.trim();
-  } else if (isObj(trackerRaw)) {
-    const idPick = pick([trackerRaw], ['id', 'itemId', 'item-id', 'trackerId', 'tracker-id', 'key', 'itemKey', 'identifier', 'item']);
-    if (idPick.found) {
-      const v = idPick.value;
-      if (typeof v === 'string' && v.trim().length > 0) itemForTracker = v.trim();
-      else if (typeof v === 'number' && Number.isFinite(v)) itemForTracker = String(v);
-      else throw makeError('INVALID_REQUEST', 'Invalid tracker-item identifier');
-    } else {
-      const alt = pick([trackerRaw], ['title', 'url', 'path', 'link']);
-      if (alt.found && typeof alt.value === 'string' && alt.value.trim().length > 0) itemForTracker = alt.value.trim();
-      else if (alt.found) throw makeError('INVALID_REQUEST', 'Invalid tracker-item identifier');
-      else itemForTracker = trackerRaw;
-    }
-  } else {
-    throw makeError('INVALID_REQUEST', 'Invalid tracker-item');
-  }
-  if (itemForTracker === undefined || itemForTracker === null || (typeof itemForTracker === 'string' && itemForTracker.length === 0)) throw makeError('INVALID_REQUEST', 'Invalid tracker-item');
-  let trackerReply: Record<string, unknown> = {};
-  try {
-    trackerReply = await deps.tracker('read', { item: itemForTracker });
-  } catch (e) {
-    throw propagate(e);
-  }
-  const content = isObj(trackerReply) && typeof trackerReply.content === 'string' ? trackerReply.content : '';
-  let reviewFeedback: string | null = null;
-  let previousCommit: string | null = null;
-  if (content.trim().length > 0) {
-    const lines = content.split(String.fromCharCode(10));
-    const noFeedback = /no\s+(pinned|review|rework)/i.test(content) && !/feedback\s*:/i.test(content);
-    const hashMatch = content.match(/previous[-_ ]commit\s*[:=]\s*([0-9a-fA-F]{7,64})/i) || content.match(/\bcommit\b[^\n0-9a-fA-F]{0,24}([0-9a-fA-F]{7,64})\b/i);
-    if (hashMatch && hashMatch[1]) previousCommit = hashMatch[1].trim();
-    if (/no\s+previous\s+commit/i.test(content) && !hashMatch) previousCommit = null;
-    if (!noFeedback) {
-      for (const line of lines) {
-        const ll = line.toLowerCase();
-        if (ll.includes('feedback')) {
-          const idx = line.indexOf(':');
-          if (idx >= 0) {
-            const after = line.slice(idx + 1).trim();
-            if (after.length > 0 && !/^no\b/i.test(after) && !/^none$/i.test(after)) {
-              reviewFeedback = after;
-              break;
-            }
-          }
-        }
-      }
-      if (reviewFeedback === null) {
-        for (let i = 0; i < lines.length; i++) {
-          const ll = lines[i].toLowerCase();
-          if (ll.includes('pinned') && ll.includes('feedback') && !ll.includes(':')) {
-            for (let j = i + 1; j < lines.length; j++) {
-              const nxt = lines[j].trim().replace(/^#+\s*/, '');
-              if (nxt.length > 0) {
-                reviewFeedback = nxt;
-                break;
-              }
-            }
-            if (reviewFeedback !== null) break;
-          }
-        }
-      }
+      if (parts.length > 0) { feedback = parts.join(NL); break; }
     }
   }
-  const assetText = (asset: unknown): string => {
-    if (typeof asset === 'string') return asset;
-    if (isObj(asset)) {
-      const p = pick([asset], ['html', 'content', 'markup', 'body', 'path', 'file', 'filename', 'name']);
-      if (p.found && typeof p.value === 'string') return p.value;
-      if (p.found && typeof p.value === 'number') return String(p.value);
-    }
-    return '';
-  };
-  let html = assetText(existingHtml);
-  if (html.trim().length === 0) html = assetText(sharedShell);
-  if (html.trim().length === 0) html = '<!doctype html><html><head><title>Shared shell</title></head><body></body></html>';
-  const viewportObj: Record<string, unknown> | null = isObj(pre.viewport) ? pre.viewport : null;
-  const widthPick = pick([pre, assetsObj, viewportObj], ['width', 'viewportWidth', 'viewport-width']);
-  let widthValue: number | undefined;
-  if (widthPick.found) {
-    if (typeof widthPick.value === 'number' && Number.isFinite(widthPick.value) && widthPick.value > 0) widthValue = Math.round(widthPick.value);
-    else if (typeof widthPick.value === 'string' && widthPick.value.trim().length > 0) {
-      const n = Number(widthPick.value);
-      if (Number.isFinite(n) && n > 0) widthValue = Math.round(n);
+  if (prevCommit === undefined) {
+    for (const pat of ['previous[- ]*commit[^0-9a-zA-Z]*([0-9a-fA-F]{7,40})', 'last[- ]*commit[^0-9a-zA-Z]*([0-9a-fA-F]{7,40})', 'commit[^0-9a-zA-Z]*([0-9a-fA-F]{7,40})']) {
+      const mm = new RegExp(pat, 'i').exec(contentText);
+      if (mm !== null) { prevCommit = mm[1]; break; }
     }
   }
-  const launchRequest: Record<string, unknown> = { html: html };
-  if (widthValue !== undefined) launchRequest.width = widthValue;
-  let launchReply: Record<string, unknown> = {};
-  try {
-    launchReply = await deps.playwright('launch', launchRequest);
-  } catch (e) {
-    throw propagate(e);
+  if (prevCommit === undefined) {
+    const gitObj = pre['git'];
+    if (isRec(gitObj)) {
+      const gc = pickStr(gitObj, ['commit', 'head', 'sha', 'hash']);
+      if (gc !== undefined) { const mm = new RegExp('[0-9a-fA-F]{7,40}').exec(gc); prevCommit = mm !== null ? mm[0] : gc; }
+    }
   }
-  const png = isObj(launchReply) && typeof launchReply.png === 'string' ? launchReply.png : '';
-  const format = isObj(launchReply) && typeof launchReply.format === 'string' && launchReply.format.length > 0 ? launchReply.format : 'png';
-  const loadedAssets: Record<string, unknown> = {
-    brief: brief === undefined ? null : brief,
-    referencePngs: referencePngs,
-    sharedShell: sharedShell === undefined ? null : sharedShell,
-    existingHtml: existingHtml === undefined ? null : existingHtml
-  };
+  if (feedback === undefined) feedback = '';
+  if (prevCommit === undefined) prevCommit = '';
+  let html: string | undefined = undefined;
+  const lowContent = contentText.toLowerCase();
+  let htmlStart = lowContent.indexOf('<html');
+  const doctypeIdx = lowContent.indexOf('<!doctype');
+  if (doctypeIdx >= 0 && (htmlStart < 0 || doctypeIdx < htmlStart)) htmlStart = doctypeIdx;
+  if (htmlStart >= 0) { const cand = contentText.slice(htmlStart).trim(); if (cand.length > 40) html = cand; }
+  if (html === undefined) {
+    html = '<!doctype html><html lang=en><head><meta charset=utf-8><title>' + esc(pageName) + ' - ' + esc(canvasName) + '</title></head><body><main><h1>' + esc(pageName) + '</h1><section data-brief=' + esc(brief) + ' data-shared-shell=' + esc(sharedShell) + ' data-existing-html=' + esc(existingHtml) + ' data-reference-pngs=' + esc(referencePngs.join(',')) + '></section></main></body></html>';
+  }
+  let browserReply: Record<string, unknown>;
+  try { browserReply = await deps.playwright('launch', { html: html }); } catch (e) { return fromDeps(e); }
+  if (!isRec(browserReply)) return fail('INVALID_REQUEST', 'browser reply is malformed');
+  const png = typeof browserReply['png'] === 'string' ? (browserReply['png'] as string) : '';
+  const formatRaw = browserReply['format'];
+  const format = typeof formatRaw === 'string' && formatRaw.trim() !== '' ? formatRaw.trim() : 'png';
+  const assetsList: string[] = [];
+  uniquePush(assetsList, brief);
+  for (const p of referencePngs) uniquePush(assetsList, p);
+  uniquePush(assetsList, sharedShell);
+  uniquePush(assetsList, existingHtml);
   return {
-    'loaded-assets': loadedAssets,
-    'review-feedback': reviewFeedback,
-    'previous-commit': previousCommit,
-    'shared-browser': { launched: true, browser: 'chromium', png: png, format: format }
+    'loaded-assets': {
+      'page-name': pageName,
+      'canvas-name': canvasName,
+      'tracker-item': itemId,
+      brief: brief,
+      'reference-pngs': referencePngs,
+      'reference-png': referencePngs.length > 0 ? referencePngs[0] : '',
+      'shared-shell': sharedShell,
+      'existing-html': existingHtml,
+      assets: assetsList,
+    },
+    'review-feedback': feedback,
+    'previous-commit': prevCommit,
+    'shared-browser': {
+      browser: 'chromium',
+      launched: true,
+      png: png,
+      format: format,
+      'page-name': pageName,
+      'canvas-name': canvasName,
+      'tracker-item': itemId,
+    },
   };
 }

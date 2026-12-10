@@ -1,314 +1,168 @@
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+function makeError(code: string, message: string): Error & { code: string } { const error = new Error(message) as Error & { code: string };
+error.code = code;
+return error;
 }
-function toRecord(value: unknown): Record<string, unknown> {
-  return isRecord(value) ? value : {};
+function fail(code: string, message: string): never { throw makeError(code, message);
 }
-function toList(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : [];
+function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-function textValue(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim().length > 0 ? value : undefined;
+function pickString(source: Record<string, unknown>, keys: string[]): string | undefined { for (const key of keys) { const value = source[key];
+if (typeof value === 'string' && value.trim() !== '') return value;
+} return undefined;
 }
-function pickText(record: Record<string, unknown>, keys: string[]): string | undefined {
-  for (const key of keys) {
-    const found = textValue(record[key]);
-    if (found !== undefined) return found;
-  }
-  return undefined;
+function pickNumber(source: Record<string, unknown>, keys: string[]): number | undefined { for (const key of keys) { const value = source[key];
+if (typeof value === 'number' && isFinite(value)) return value;
+} return undefined;
 }
-function pickNumber(record: Record<string, unknown>, keys: string[]): number | undefined {
-  for (const key of keys) {
-    const raw = record[key];
-    if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
-    if (typeof raw === 'string' && raw.trim().length > 0) {
-      const parsed = Number(raw);
-      if (Number.isFinite(parsed)) return parsed;
-    }
-  }
-  return undefined;
+function listFrom(source: Record<string, unknown>, keys: string[]): unknown[] { for (const key of keys) { const value = source[key];
+if (Array.isArray(value)) return value;
+} return [];
 }
-function pickBool(record: Record<string, unknown>, keys: string[]): boolean | undefined {
-  for (const key of keys) {
-    const raw = record[key];
-    if (typeof raw === 'boolean') return raw;
-    if (raw === 'true') return true;
-    if (raw === 'false') return false;
-  }
-  return undefined;
+function stringList(value: unknown): string[] { if (Array.isArray(value)) return value.filter((entry): entry is string => typeof entry === 'string' && entry !== '');
+if (typeof value === 'string' && value !== '') return [value];
+return [];
 }
-function errorWithCode(code: string, message: string): Error & { code: string } {
-  const err = new Error(message) as Error & { code: string };
-  err.code = code;
-  return err;
+function lowerText(value: unknown): string { return typeof value === 'string' ? value.toLowerCase() : '';
 }
-function textList(value: unknown): string[] {
-  const out: string[] = [];
-  for (const item of toList(value)) {
-    const found = textValue(item);
-    if (found !== undefined) out.push(found);
-  }
-  return out;
-}
-export async function executeFinishBuild(input: Record<string, unknown>, deps: { budget: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; git: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; inventory: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; plan: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; registry: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; spend: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; ssh: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; task: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; tester: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; tracker: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  if (!isRecord(input)) {
-    throw errorWithCode('INVALID_BUILD_REQUEST', 'Finish-build input is missing.');
-  }
-  const landedRaw = input['landed-wave'];
-  const registryRaw = input['updated-registry'];
-  const initialRaw = input['initial-receipt'];
-  const testedRaw = input['tested-part'];
-  if (landedRaw === undefined || registryRaw === undefined || initialRaw === undefined || testedRaw === undefined) {
-    throw errorWithCode('INVALID_BUILD_REQUEST', 'Finish-build needs landed-wave, updated-registry, initial-receipt and tested-part.');
-  }
-  if ((!isRecord(landedRaw) && !Array.isArray(landedRaw)) || (!isRecord(registryRaw) && !Array.isArray(registryRaw)) || !isRecord(initialRaw) || !isRecord(testedRaw)) {
-    throw errorWithCode('INVALID_BUILD_REQUEST', 'Finish-build inputs must be objects with the declared shapes.');
-  }
-  const landedWave: Record<string, unknown> = Array.isArray(landedRaw) ? { children: landedRaw } : toRecord(landedRaw);
-  const registryRecord: Record<string, unknown> = Array.isArray(registryRaw) ? { entries: registryRaw } : toRecord(registryRaw);
-  const initialReceipt: Record<string, unknown> = toRecord(initialRaw);
-  const testedPart: Record<string, unknown> = toRecord(testedRaw);
-  const initialStatus = (pickText(initialReceipt, ['status', 'state', 'receiptStatus']) ?? '').toLowerCase();
-  if (initialStatus === 'cancelled' || initialStatus === 'canceled') {
-    const terminalStatus = 'cancelled';
-    throw errorWithCode('INVALID_BUILD_REQUEST', `Finish-build ${terminalStatus}: initial receipt is cancelled.`);
-  }
-  if (pickBool(initialReceipt, ['live', 'isLive', 'hasLiveReceipt']) === true || initialReceipt['finalReceipt'] !== undefined || pickText(initialReceipt, ['finalReceiptId']) !== undefined || ['live', 'final', 'finalized', 'pushed', 'completed'].includes(initialStatus)) {
-    const terminalStatus = 'refused';
-    throw errorWithCode('LIVE_RECEIPT_EXISTS', `Finish-build ${terminalStatus}: a live final receipt already exists.`);
-  }
-  const waveId = pickText(landedWave, ['waveId', 'wave']) ?? pickText(initialReceipt, ['waveId']) ?? pickText(landedWave, ['id']) ?? 'unknown-wave';
-  const pageId = pickText(landedWave, ['pageId']) ?? pickText(initialReceipt, ['pageId']) ?? pickText(testedPart, ['pageId']) ?? pickText(landedWave, ['name', 'pageName']) ?? pickText(initialReceipt, ['name']) ?? 'unknown-page';
-  const planId = pickText(initialReceipt, ['planId']) ?? pickText(landedWave, ['planId']) ?? pickText(registryRecord, ['planId']) ?? pickText(testedPart, ['planId']);
-  const planName = pickText(initialReceipt, ['planName', 'name']) ?? pickText(landedWave, ['planName', 'name']);
-  const landedPlanId = pickText(landedWave, ['planId']);
-  const registryPlanId = pickText(registryRecord, ['planId', 'basePlanId']);
-  const initialPlanVersion = pickText(initialReceipt, ['planVersion']);
-  const registryPlanVersion = pickText(registryRecord, ['planVersion']);
-  if ((planId !== undefined && landedPlanId !== undefined && planId !== landedPlanId) || (planId !== undefined && registryPlanId !== undefined && planId !== registryPlanId) || (initialPlanVersion !== undefined && registryPlanVersion !== undefined && initialPlanVersion !== registryPlanVersion) || pickBool(registryRecord, ['stale', 'planStale']) === true || pickBool(initialReceipt, ['planStale']) === true) {
-    const terminalStatus = 'refused';
-    throw errorWithCode('PLAN_STALE', `Finish-build ${terminalStatus}: the plan no longer matches the landed wave or updated registry.`);
-  }
-  const childrenRaw = toList(landedWave['children'] ?? landedWave['items'] ?? landedWave['parts'] ?? landedWave['childIds']);
-  if (childrenRaw.length === 0) {
-    throw errorWithCode('ITEM_NOT_FOUND', 'Finish-build refused: landed-wave has no children to finish.');
-  }
-  type ChildRow = { id: string; title: string; paths: string[]; sizeKb: number; lines: number; status: string; requeuedOnce: boolean };
-  const children: ChildRow[] = [];
-  for (let index = 0; index < childrenRaw.length; index += 1) {
-    const rawChild = childrenRaw[index];
-    if (typeof rawChild === 'string') {
-      children.push({ id: rawChild, title: rawChild, paths: [], sizeKb: 0, lines: 0, status: 'landed', requeuedOnce: false });
-      continue;
-    }
-    const childRecord = toRecord(rawChild);
-    const childId = pickText(childRecord, ['id', 'childId', 'itemId', 'partId', 'name']) ?? `child-${index + 1}`;
-    let childPaths = textList(childRecord['paths'] ?? childRecord['files']);
-    if (childPaths.length === 0) {
-      const singlePath = textValue(childRecord['path']);
-      if (singlePath !== undefined) childPaths = [singlePath];
-    }
-    children.push({ id: childId, title: pickText(childRecord, ['title', 'name']) ?? childId, paths: childPaths, sizeKb: pickNumber(childRecord, ['sizeKb', 'sizeKB']) ?? 0, lines: pickNumber(childRecord, ['lines', 'lineCount']) ?? 0, status: pickText(childRecord, ['status', 'state']) ?? 'landed', requeuedOnce: pickBool(childRecord, ['requeuedOnce', 'alreadyRequeued']) ?? false });
-  }
-  const childById = new Map<string, ChildRow>();
-  for (const child of children) childById.set(child.id, child);
-  const registryEntriesRaw = toList(registryRecord['entries'] ?? registryRecord['items'] ?? registryRecord['children']);
-  const registryEntryIds: string[] = [];
-  for (const entry of registryEntriesRaw) {
-    if (typeof entry === 'string') {
-      registryEntryIds.push(entry);
-      continue;
-    }
-    const entryRecord = toRecord(entry);
-    const entryId = pickText(entryRecord, ['id', 'entryId', 'path', 'name']);
-    if (entryId !== undefined) registryEntryIds.push(entryId);
-  }
-  let totalSizeKb = 0;
-  let totalLines = 0;
-  for (const child of children) {
-    totalSizeKb += child.sizeKb;
-    totalLines += child.lines;
-  }
-  if (totalSizeKb === 0 && totalLines > 0) totalSizeKb = Math.round(totalLines * 0.15);
-  const sizeLimitKb = pickNumber(initialReceipt, ['maxPageSizeKb', 'pageSizeLimitKb', 'sizeLimitKb', 'maxSizeKb']) ?? pickNumber(registryRecord, ['maxPageSizeKb', 'pageSizeLimitKb', 'sizeLimitKb']) ?? pickNumber(landedWave, ['maxPageSizeKb', 'pageSizeLimitKb', 'sizeLimitKb']) ?? 500;
-  const pageSizeJudgment = totalSizeKb <= sizeLimitKb ? 'within-limit' : 'oversize';
-  const nestedTester = toRecord(testedPart['tester'] ?? testedPart['pageTester'] ?? testedPart['result']);
-  const failuresRaw = toList(testedPart['failures'] ?? testedPart['failure'] ?? nestedTester['failures']);
-  const failureRecords: Record<string, unknown>[] = [];
-  const failureKinds: string[] = [];
-  for (const failure of failuresRaw) {
-    const failureRecord = toRecord(failure);
-    failureRecords.push(failureRecord);
-    const kind = pickText(failureRecord, ['kind', 'failureKind', 'type', 'fault', 'faultType']);
-    if (kind !== undefined) failureKinds.push(kind.toLowerCase());
-  }
-  const blamedIds: string[] = [];
-  const addBlamed = (candidate: string | undefined): void => {
-    if (candidate !== undefined && !blamedIds.includes(candidate)) blamedIds.push(candidate);
-  };
-  const addBlamedList = (value: unknown): void => {
-    const single = textValue(value);
-    if (single !== undefined) {
-      addBlamed(single);
-      return;
-    }
-    for (const item of textList(value)) addBlamed(item);
-  };
-  addBlamedList(testedPart['blamedChildren']);
-  addBlamedList(testedPart['blamedChildIds']);
-  addBlamedList(testedPart['blamed']);
-  addBlamedList(testedPart['blame']);
-  addBlamed(pickText(testedPart, ['blamedChildId', 'childId']));
-  for (const failureRecord of failureRecords) addBlamed(pickText(failureRecord, ['childId', 'child', 'itemId']));
-  for (const failure of failuresRaw) {
-    if (typeof failure === 'string') addBlamed(failure);
-  }
-  let initialPassed = pickBool(testedPart, ['passed', 'pass']) ?? pickBool(nestedTester, ['passed', 'pass']);
-  const initialOkValue = pickBool(testedPart, ['ok']) ?? pickBool(nestedTester, ['ok']);
-  if (initialPassed === undefined) initialPassed = failuresRaw.length === 0 && initialOkValue !== false;
-  const faultText = pickText(testedPart, ['fault', 'faultType', 'failureFault', 'faultKind']) ?? pickText(nestedTester, ['fault', 'faultType']);
-  const faultLower = (faultText ?? '').toLowerCase();
-  const remedyText = pickText(testedPart, ['remedy', 'settlement', 'resolution']) ?? '';
-  const remedyLower = remedyText.toLowerCase();
-  if (!initialPassed) {
-    for (const blamedId of blamedIds) {
-      if (!childById.has(blamedId)) {
-        const terminalStatus = 'refused';
-        throw errorWithCode('ITEM_NOT_FOUND', `Finish-build ${terminalStatus}: blamed child ${blamedId} is not in the landed wave.`);
-      }
-    }
-    if (blamedIds.length === 0 && faultLower !== 'tester' && faultLower !== 'host' && remedyLower !== 'rejudge' && remedyLower !== 'free-rejudge') {
-      const terminalStatus = 'failed';
-      throw errorWithCode('PAGE_TEST_FAILED', `Finish-build ${terminalStatus}: page tester failed with no blamed child to requeue.`);
-    }
-  }
-  if (planId !== undefined || planName !== undefined) {
-    const verifyRequest: Record<string, unknown> = {};
-    if (planId !== undefined) verifyRequest['planId'] = planId;
-    else if (planName !== undefined) verifyRequest['name'] = planName;
-    const verifyReply = await deps.plan('verify', verifyRequest);
-    if (verifyReply['approved'] === false || verifyReply['ok'] === false) {
-      const terminalStatus = 'refused';
-      throw errorWithCode('PLAN_NOT_APPROVED', `Finish-build ${terminalStatus}: plan ${planId ?? planName ?? ''} is not approved.`);
-    }
-  }
-  const amountUsd = pickNumber(initialReceipt, ['amountUsd', 'estimatedCostUsd', 'costUsd', 'estimatedUsd']) ?? pickNumber(landedWave, ['amountUsd', 'costUsd']) ?? pickNumber(testedPart, ['amountUsd', 'costUsd']);
-  const budgetUsd = pickNumber(initialReceipt, ['budgetUsd', 'maxBudgetUsd', 'budget']) ?? pickNumber(registryRecord, ['budgetUsd']);
-  if (amountUsd !== undefined || budgetUsd !== undefined) {
-    const budgetRequest: Record<string, unknown> = {};
-    if (amountUsd !== undefined) budgetRequest['amountUsd'] = amountUsd;
-    if (budgetUsd !== undefined) budgetRequest['budgetUsd'] = budgetUsd;
-    const budgetReply = await deps.budget('check', budgetRequest);
-    if (budgetReply['affordable'] === false || budgetReply['ok'] === false) {
-      const terminalStatus = 'refused';
-      throw errorWithCode('BUDGET_EXHAUSTED', `Finish-build ${terminalStatus}: the budget check did not allow this finish-build.`);
-    }
-  }
-  let reservedUsd: number | undefined;
-  if (amountUsd !== undefined) {
-    const stepId = pickText(initialReceipt, ['stepId']) ?? 'finish-build';
-    const spendReply = await deps.spend('reserve', { amountUsd, stepId });
-    if (spendReply['ok'] === false) {
-      const terminalStatus = 'refused';
-      throw errorWithCode('BUDGET_EXHAUSTED', `Finish-build ${terminalStatus}: spend could not be reserved for finish-build.`);
-    }
-    reservedUsd = pickNumber(spendReply, ['reservedUsd']) ?? amountUsd;
-  }
-  let testerPassed = initialPassed;
-  const requeuedChildren: string[] = [];
-  const requeueTaskIds: string[] = [];
-  let rejudgeCount = 0;
-  let settlement: Record<string, unknown> | null = null;
-  let toolFixTrackerId: string | undefined;
-  let splitTaskId: string | undefined;
-  const commandText = pickText(testedPart, ['command', 'testCommand']) ?? pickText(nestedTester, ['command']) ?? 'npm run test:page';
-  const makeTesterRequest = (): Record<string, unknown> => {
-    const request: Record<string, unknown> = { command: commandText };
-    request['target'] = pageId;
-    return request;
-  };
-  if (!testerPassed && blamedIds.length > 0) {
-    for (const blamedId of blamedIds) {
-      const child = childById.get(blamedId);
-      if (child !== undefined && child.requeuedOnce) continue;
-      const taskReply = await deps.task('add', { title: `Requeue ${blamedId} for ${pageId}`, body: `Page tester failed for ${blamedId} on ${pageId}. Requeue this child once before finish-build settlement.` });
-      if (taskReply['ok'] === false) {
-        throw errorWithCode('PAGE_TEST_FAILED', `Finish-build failed: requeue task for ${blamedId} was not accepted.`);
-      }
-      const taskId = pickText(taskReply, ['id', 'taskId']);
-      if (taskId !== undefined) requeueTaskIds.push(taskId);
-      requeuedChildren.push(blamedId);
-    }
-    const rerunReply = await deps.tester('run', makeTesterRequest());
-    rejudgeCount += 1;
-    if (rerunReply['passed'] === true) testerPassed = true;
-    else if (rerunReply['passed'] === false) testerPassed = false;
-    else testerPassed = rerunReply['ok'] === true;
-  }
-  if (!testerPassed) {
-    const isTesterFault = faultLower === 'tester' || faultLower === 'host' || remedyLower === 'rejudge' || remedyLower === 'free-rejudge' || failureKinds.includes('tester') || failureKinds.includes('host');
-    const isSplitRemedy = remedyLower === 'split' || remedyLower === 'variant' || remedyLower === 'split-variant';
-    const isSizeFailure = faultLower === 'size' || pageSizeJudgment === 'oversize' || failureKinds.includes('size');
-    if (isSplitRemedy || (!isTesterFault && isSizeFailure)) {
-      const splitReply = await deps.task('add', { title: `Split/variant request for ${pageId}`, body: `Remaining page failures for ${pageId} need a split or variant. Page size judgment: ${pageSizeJudgment}.` });
-      if (splitReply['ok'] === false) {
-        throw errorWithCode('PAGE_TEST_FAILED', 'Finish-build failed: split/variant request was not accepted.');
-      }
-      splitTaskId = pickText(splitReply, ['id', 'taskId']);
-      settlement = { type: 'split-variant', taskId: splitTaskId ?? null, fault: faultLower || 'size', pageSizeJudgment };
-    } else if (isTesterFault) {
-      const rejudgeReply = await deps.tester('run', makeTesterRequest());
-      rejudgeCount += 1;
-      const rejudgePassed = rejudgeReply['passed'] === true || (rejudgeReply['passed'] === undefined && rejudgeReply['ok'] === true);
-      settlement = { type: 'free-rejudge', fault: faultLower || 'tester', chargeUsd: 0, rejudgeCount, passed: rejudgePassed };
-      if (rejudgePassed) testerPassed = true;
-    } else {
-      const trackerReply = await deps.tracker('add', { title: `Tool fix for ${pageId} page test failure`, body: `Remaining page failures: ${blamedIds.join(', ') || 'unknown'}. Open one tool-fix item for ${pageId}.` });
-      if (trackerReply['ok'] === false) {
-        throw errorWithCode('PAGE_TEST_FAILED', 'Finish-build failed: tool-fix tracker item was not accepted.');
-      }
-      toolFixTrackerId = pickText(trackerReply, ['id', 'trackerId']);
-      settlement = { type: 'tool-fix', trackerId: toolFixTrackerId ?? null, fault: faultLower || 'tool' };
-    }
-  }
-  if (testerPassed && pageSizeJudgment === 'oversize' && settlement === null) {
-    const splitReply = await deps.task('add', { title: `Split/variant request for oversize page ${pageId}`, body: `Page ${pageId} is oversize at ${totalSizeKb}kb over a ${sizeLimitKb}kb limit. Request a split or variant.` });
-    if (splitReply['ok'] === false) {
-      throw errorWithCode('PAGE_TEST_FAILED', 'Finish-build failed: split/variant request for the oversize page was not accepted.');
-    }
-    splitTaskId = pickText(splitReply, ['id', 'taskId']);
-    settlement = { type: 'split-variant', taskId: splitTaskId ?? null, reason: 'oversize', pageSizeJudgment };
-  }
-  const failuresRemaining: string[] = [];
-  if (!testerPassed) {
-    for (const blamedId of blamedIds) failuresRemaining.push(blamedId);
-    if (blamedIds.length === 0) failuresRemaining.push('page-tester');
-  }
-  if (pageSizeJudgment === 'oversize') failuresRemaining.push('page-size');
-  if (failuresRemaining.length > 0 && settlement === null) {
-    const terminalStatus = 'failed';
-    throw errorWithCode('PAGE_TEST_FAILED', `Finish-build ${terminalStatus}: remaining failures had no settlement.`);
-  }
-  const terminalStatus: string = failuresRemaining.length > 0 ? 'failed' : 'built';
-  const buildSheet: Record<string, unknown> = { adapter: 'adapter.uibuildfactory-finish-build', pageId, waveId, planId: planId ?? null, status: terminalStatus, outcome: terminalStatus, testerPassed, initialTesterPassed: initialPassed, rejudgeCount, reservedUsd: reservedUsd ?? null, requeuedChildren, requeueTaskIds, settlement, toolFixTrackerId: toolFixTrackerId ?? null, splitTaskId: splitTaskId ?? null, pageSizeJudgment, sizeJudgment: pageSizeJudgment, pageSize: { totalSizeKb, totalLines, sizeLimitKb, judgment: pageSizeJudgment, pageSizeJudgment }, totalSizeKb, totalLines, childCount: children.length, children: children.map((child) => ({ id: child.id, title: child.title, paths: child.paths, sizeKb: child.sizeKb, lines: child.lines, landedStatus: child.status, status: requeuedChildren.includes(child.id) ? 'requeued' : child.status, requeued: requeuedChildren.includes(child.id) })), registryEntryIds, failuresRemaining, failureCount: failuresRemaining.length };
-  const initialReceiptId = pickText(initialReceipt, ['receiptId', 'initialReceiptId', 'id']) ?? null;
-  const receiptId = initialReceiptId !== null ? `final-${initialReceiptId}` : `final-${pageId}`;
-  const buildJsonPath = pickText(initialReceipt, ['buildJsonPath', 'receiptPath']) ?? pickText(landedWave, ['buildJsonPath']) ?? 'build.json';
-  const commitReply = await deps.git('commit', { paths: [buildJsonPath], message: `Finish build ${pageId}: ${terminalStatus}` });
-  const commitRef = pickText(commitReply, ['commit', 'id', 'hash']) ?? pickText(registryRecord, ['ref']) ?? 'main';
-  const pushReply = await deps.git('push', { ref: commitRef });
-  if (pushReply['ok'] === false) {
-    const failedStatus = 'refused';
-    throw errorWithCode('INVALID_BUILD_REQUEST', `Finish-build ${failedStatus}: pushing the build.json receipt failed.`);
-  }
-  const pushedRef = pickText(pushReply, ['ref']) ?? commitRef;
-  const registryPushReply = await deps.registry('push', { ref: pushedRef });
-  if (registryPushReply['ok'] === false) {
-    const failedStatus = 'refused';
-    throw errorWithCode('INVALID_BUILD_REQUEST', `Finish-build ${failedStatus}: publishing the final receipt ref failed.`);
-  }
-  const registryRef = pickText(registryPushReply, ['ref']) ?? pushedRef;
-  const finalReceipt: Record<string, unknown> = { receiptId, initialReceiptId, pageId, waveId, planId: planId ?? null, status: terminalStatus, outcome: terminalStatus, testerPassed, initialTesterPassed: initialPassed, pageSizeJudgment, sizeJudgment: pageSizeJudgment, totalSizeKb, totalLines, reservedUsd: reservedUsd ?? null, buildJsonPath, commit: commitRef, pushedRef, registryRef, requeuedChildren, requeueTaskIds, settlement, toolFixTrackerId: toolFixTrackerId ?? null, splitTaskId: splitTaskId ?? null, failuresRemaining, failureCount: failuresRemaining.length, buildSheet };
-  const pageOutcome: Record<string, unknown> = { pageId, waveId, planId: planId ?? null, status: terminalStatus, outcome: terminalStatus, terminalStatus, passed: failuresRemaining.length === 0, testerPassed, initialTesterPassed: initialPassed, pageSizeJudgment, sizeJudgment: pageSizeJudgment, requeuedChildren, requeueTaskIds, rejudgeCount, settlement, toolFixTrackerId: toolFixTrackerId ?? null, splitTaskId: splitTaskId ?? null, failuresRemaining, failureCount: failuresRemaining.length, totalSizeKb, totalLines, childCount: children.length, receiptId, buildJsonPath, commit: commitRef, registryRef };
-  return { 'final-receipt': finalReceipt, 'build-sheet': buildSheet, 'page-outcome': pageOutcome };
+export async function executeFinishBuild(input: Record<string, unknown>, deps: { git: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>;
+ssh: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>;
+task: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>;
+tester: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>;
+tracker: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> { if (!isRecord(input)) fail('INVALID_BUILD_REQUEST', 'FinishBuild input must be provided.');
+const landedRaw = input['landed-wave'] ?? input['landedWave'];
+const registryRaw = input['updated-registry'] ?? input['updatedRegistry'];
+const initialRaw = input['initial-receipt'] ?? input['initialReceipt'];
+const testedRaw = input['tested-part'] ?? input['testedPart'];
+if (!isRecord(landedRaw)) fail('INVALID_BUILD_REQUEST', 'Input landed-wave must be provided as an object.');
+if (!isRecord(registryRaw)) fail('INVALID_BUILD_REQUEST', 'Input updated-registry must be provided as an object.');
+let initialReceipt = '';
+if (typeof initialRaw === 'string' && initialRaw.trim() !== '') initialReceipt = initialRaw;
+else if (isRecord(initialRaw)) initialReceipt = pickString(initialRaw, ['receipt', 'path', 'target', 'finalReceipt']) || '';
+if (initialReceipt === '') fail('INVALID_BUILD_REQUEST', 'Input initial-receipt must be provided as a non-empty string.');
+let testedList: unknown[] = [];
+if (Array.isArray(testedRaw)) testedList = testedRaw;
+else if (isRecord(testedRaw)) { const inner = listFrom(testedRaw, ['parts', 'items', 'results', 'testedParts']);
+testedList = inner.length > 0 ? inner : [testedRaw];
+} else fail('INVALID_BUILD_REQUEST', 'Input tested-part must be provided as an array.');
+const landed = landedRaw as Record<string, unknown>;
+const registry = registryRaw as Record<string, unknown>;
+const firstTested = testedList.length > 0 && isRecord(testedList[0]) ? (testedList[0] as Record<string, unknown>) : null;
+const page = pickString(landed, ['page', 'pageId', 'page_id', 'name']) || pickString(registry, ['page', 'pageId', 'page_id', 'name']) || (firstTested ? pickString(firstTested, ['page', 'pageId']) : undefined) || '';
+if (page === '') fail('INVALID_BUILD_REQUEST', 'A page name must be provided.');
+const approvedValues = [landed['approved'], landed['planApproved'], landed['isApproved'], registry['approved'], registry['planApproved'], registry['isApproved']];
+if (approvedValues.some((value) => value === false)) fail('PLAN_NOT_APPROVED', 'The build plan is not approved.');
+const refusedText = lowerText(landed['status']) + ' ' + lowerText(registry['status']) + ' ' + lowerText(registry['registryStatus']);
+if (refusedText.includes('not-approved') || refusedText.includes('unapproved') || refusedText.includes('pending-approval') || refusedText.includes('plan-refused')) fail('PLAN_NOT_APPROVED', 'The build plan is not approved.');
+if (landed['liveReceiptExists'] === true || registry['liveReceiptExists'] === true || landed['live-receipt-exists'] === true || registry['live-receipt-exists'] === true) fail('LIVE_RECEIPT_EXISTS', 'A live final receipt already exists for this page.');
+const budgetRemaining = pickNumber(input, ['budgetRemaining', 'remainingBudget']) ?? pickNumber(landed, ['budgetRemaining', 'remainingBudget', 'budgetLeft']) ?? pickNumber(registry, ['budgetRemaining', 'remainingBudget', 'budgetLeft']);
+if (budgetRemaining !== undefined && budgetRemaining <= 0) fail('BUDGET_EXHAUSTED', 'The build budget is exhausted.');
+const branch = pickString(landed, ['branch']) || pickString(registry, ['branch']) || '';
+const ref = pickString(landed, ['ref', 'pushedRef', 'branch']) || pickString(registry, ['ref', 'pushedRef', 'branch']) || (branch !== '' ? branch : 'build/' + page);
+const landedCommit = pickString(landed, ['commit', 'sha', 'commitSha']) || '';
+const registryCommit = pickString(registry, ['commit', 'sha', 'commitSha']) || '';
+if (landedCommit !== '' && registryCommit !== '' && landedCommit !== registryCommit) fail('PLAN_STALE', 'The registry commit does not match the landed wave commit.');
+const merged = new Map<string, Record<string, unknown>>();
+const order: string[] = [];
+const addPart = (raw: unknown): void => { if (!isRecord(raw)) return;
+const key = pickString(raw, ['item', 'part', 'id', 'taskId', 'target', 'receipt', 'path']) || '';
+if (key === '') return;
+const existing = merged.get(key);
+if (!existing) { merged.set(key, { ...raw });
+order.push(key);
+} else { const next: Record<string, unknown> = { ...existing };
+for (const field of Object.keys(raw)) { if (raw[field] !== undefined) next[field] = raw[field];
+} merged.set(key, next);
+} };
+for (const entry of listFrom(landed, ['parts', 'items', 'children', 'results'])) addPart(entry);
+for (const entry of listFrom(registry, ['items', 'parts', 'entries', 'results'])) addPart(entry);
+for (const entry of testedList) addPart(entry);
+if (merged.size === 0) fail('ITEM_NOT_FOUND', 'No landed, registered, or tested parts were found for this page.');
+const rawParts: Array<Record<string, unknown>> = order.map((key) => merged.get(key) || {});
+const normalizedParts = rawParts.map((raw) => { const item = pickString(raw, ['item', 'part', 'id', 'taskId']) || pickString(raw, ['target', 'receipt']) || 'unknown';
+let passedValue: boolean | null = null;
+if (typeof raw['passed'] === 'boolean') passedValue = raw['passed'] as boolean;
+else if (typeof raw['ok'] === 'boolean') passedValue = raw['ok'] as boolean;
+else { const verdictText = lowerText(raw['verdict']);
+const statusText = lowerText(raw['status']) + ' ' + lowerText(raw['sourceStatus']);
+if (verdictText.includes('fail') || statusText.includes('failed') || statusText.includes('error')) passedValue = false;
+else if (verdictText.includes('pass') || statusText.includes('tested') || statusText.includes('landed') || statusText.includes('existing')) passedValue = true;
+} const verdict = pickString(raw, ['verdict']) || (passedValue === true ? 'pass' : passedValue === false ? 'fail' : 'unknown');
+const target = pickString(raw, ['target', 'path', 'receipt']) || '';
+const receipt = pickString(raw, ['receipt', 'target', 'path']) || '';
+let files = stringList(raw['files']);
+if (files.length === 0 && target !== '') files = [target];
+const sizeAmount = pickNumber(raw, ['size', 'bytes', 'fileSize', 'sizeBytes', 'contentSize', 'approxSize', 'byteSize']);
+return { part: item, item: item, title: pickString(raw, ['title', 'name']) || ('Build ' + item), page: pickString(raw, ['page', 'pageId']) || page, target: target, receipt: receipt, taskId: pickString(raw, ['taskId', 'task_id']) || pickString(raw, ['id']) || item, id: pickString(raw, ['id']) || pickString(raw, ['taskId']) || item, status: pickString(raw, ['status']) || pickString(raw, ['sourceStatus']) || 'unknown', sourceStatus: pickString(raw, ['sourceStatus']) || pickString(raw, ['status']) || 'unknown', passed: passedValue, verdict: verdict, files: files, host: pickString(raw, ['host', 'hostname']) || null, summary: pickString(raw, ['summary']) || '', size: sizeAmount === undefined ? null : sizeAmount };
+});
+const sizeLimit = 10000000;
+let totalSize: number | null = null;
+let knownSizeTotal = 0;
+let hasKnownSize = false;
+for (const part of normalizedParts) { if (typeof part.size === 'number') { hasKnownSize = true;
+knownSizeTotal += part.size;
+} } if (hasKnownSize) totalSize = knownSizeTotal;
+const explicitOversized = rawParts.some((raw) => raw['oversized'] === true || lowerText(raw['sizeJudgment']).includes('over') || lowerText(raw['pageSizeJudgment']).includes('over'));
+const oversized = explicitOversized || (totalSize !== null && totalSize > sizeLimit) || normalizedParts.length > 50;
+const sizeJudgment = { status: oversized ? 'oversized' : 'within-limit', judgment: oversized ? 'oversized' : 'within-limit', pageSizeJudgment: oversized ? 'oversized' : 'within-limit', passed: !oversized, ok: !oversized, verdict: oversized ? 'fail' : 'pass', totalParts: normalizedParts.length, partCount: normalizedParts.length, totalSize: totalSize, size: totalSize, sizeLimit: sizeLimit, limit: sizeLimit, reason: oversized ? 'Page size exceeds the finish-build limit.' : 'Page size is within the finish-build limit.' };
+const requeued: Array<Record<string, unknown>> = [];
+const settlements: Array<Record<string, unknown>> = [];
+const runTester = async (): Promise<{ ok: boolean; passed: boolean }> => { const reply = await deps.tester('run', { target: page, command: 'page-test ' + page });
+const record: Record<string, unknown> = isRecord(reply) ? reply : {};
+const okValue = typeof record['ok'] === 'boolean' ? (record['ok'] as boolean) : typeof record['passed'] === 'boolean' ? (record['passed'] as boolean) : false;
+const passedValue = typeof record['passed'] === 'boolean' ? (record['passed'] as boolean) : okValue;
+return { ok: okValue, passed: passedValue };
+};
+let testerResult = await runTester();
+if (!testerResult.ok || !testerResult.passed) { let diagnostics = '';
+try { const sshReply = await deps.ssh('dcnuc3', { command: 'page-test-diagnostics ' + page });
+diagnostics = pickString(sshReply, ['stdout', 'output', 'text']) || '';
+} catch { diagnostics = '';
+} const diagnosticsLower = diagnostics.toLowerCase();
+const hostFaultFirst = !testerResult.ok || diagnosticsLower.includes('tester fault') || diagnosticsLower.includes('host fault') || diagnosticsLower.includes('host unreachable') || diagnosticsLower.includes('infrastructure') || diagnosticsLower.includes('timeout');
+const sizeFaultFirst = oversized || diagnosticsLower.includes('oversized') || diagnosticsLower.includes('too large') || diagnosticsLower.includes('page size') || diagnosticsLower.includes('split') || diagnosticsLower.includes('variant');
+if (!hostFaultFirst) { const explicitlyFailed = normalizedParts.filter((part) => part.passed === false || lowerText(part.verdict).includes('fail'));
+const namedParts = normalizedParts.filter((part) => part.item !== '' && (diagnostics.includes(part.item) || diagnosticsLower.includes(part.item.toLowerCase())));
+let blamed = explicitlyFailed.length > 0 ? explicitlyFailed : namedParts;
+if (blamed.length === 0) blamed = normalizedParts.slice();
+for (const part of blamed) { const taskReply = await deps.task('add', { title: 'Rebuild ' + part.item + ' for ' + page, body: 'Page tester failed for ' + page + '. Requeue ' + part.item + ' once. Target: ' + (part.target || part.receipt || part.item) + '. Diagnostics: ' + diagnostics.slice(0, 600) });
+requeued.push({ part: part.item, item: part.item, title: 'Rebuild ' + part.item + ' for ' + page, taskId: pickString(taskReply, ['id']) || null, id: pickString(taskReply, ['id']) || null, status: 'requeued' });
+} testerResult = await runTester();
+} if (!testerResult.ok || !testerResult.passed) { if (hostFaultFirst || !testerResult.ok) { const taskReply = await deps.task('add', { title: 'Free rejudge ' + page, body: 'Tester or host fault while testing ' + page + '. Request a free rejudge and do not blame the built parts. Diagnostics: ' + diagnostics.slice(0, 600) });
+const rejudgeId = pickString(taskReply, ['id']) || null;
+settlements.push({ kind: 'free-rejudge', type: 'free-rejudge', fault: 'tester-host', page: page, taskId: rejudgeId, id: rejudgeId });
+fail('PAGE_TEST_FAILED', 'Page test failed for ' + page + ' due to a tester or host fault, and a free rejudge was requested' + (rejudgeId ? ' (' + rejudgeId + ')' : '') + '.');
+} if (sizeFaultFirst || oversized) { const taskReply = await deps.task('add', { title: 'Split or variant request for ' + page, body: 'Page test or page size judgment failed for ' + page + '. Request a split or a variant instead of rebuilding the same page. Diagnostics: ' + diagnostics.slice(0, 600) });
+const splitId = pickString(taskReply, ['id']) || null;
+settlements.push({ kind: 'split-variant-request', type: 'split-variant-request', fault: 'page-size', page: page, taskId: splitId, id: splitId });
+fail('PAGE_TEST_FAILED', 'Page test failed for ' + page + ' and the page size judgment requires a split or variant, and the request was filed' + (splitId ? ' (' + splitId + ')' : '') + '.');
+} const trackerReply = await deps.tracker('add', { title: 'Tool fix: page tester failure for ' + page, body: 'Page tester failed for ' + page + ' after one requeue of blamed parts. Open one tool-fix item for the remaining failure. Requeued: ' + requeued.map((entry) => String(entry['item'] || entry['part'] || '')).join(', ') + '. Diagnostics: ' + diagnostics.slice(0, 600) });
+const trackerId = pickString(trackerReply, ['id']) || null;
+settlements.push({ kind: 'tool-fix', type: 'tool-fix', fault: 'page-test', page: page, trackerId: trackerId, id: trackerId });
+fail('PAGE_TEST_FAILED', 'Page test failed for ' + page + ' after one requeue, and one tool-fix tracker item was opened' + (trackerId ? ' (' + trackerId + ')' : '') + '.');
+} } if (oversized) { const taskReply = await deps.task('add', { title: 'Split or variant request for ' + page, body: 'Page size judgment is oversized for ' + page + '. Request a split or a variant. Total parts: ' + String(normalizedParts.length) + '.' });
+const splitId = pickString(taskReply, ['id']) || null;
+settlements.push({ kind: 'split-variant-request', type: 'split-variant-request', fault: 'page-size', page: page, taskId: splitId, id: splitId, sizeJudgment: sizeJudgment.status });
+fail('PAGE_TEST_FAILED', 'Page size judgment is oversized for ' + page + ', and a split or variant was requested' + (splitId ? ' (' + splitId + ')' : '') + '.');
+} const finalReceipt = 'build/' + page + ':build.json';
+const initialCommit = landedCommit || registryCommit || null;
+const commonHost = normalizedParts.map((part) => part.host).find((value) => typeof value === 'string' && value !== '') || 'dcnuc3';
+const buildSheet: Record<string, unknown> = { page: page, status: 'built', outcome: 'built', passed: true, ok: true, verdict: 'pass', branch: branch, ref: ref, pushedRef: ref, commit: initialCommit, initialReceipt: initialReceipt, finalReceipt: finalReceipt, receipt: finalReceipt, parts: normalizedParts, items: normalizedParts, partCount: normalizedParts.length, count: normalizedParts.length, registryStatus: pickString(registry, ['registryStatus', 'status']) || null, landedStatus: pickString(landed, ['status']) || null, wave: pickNumber(landed, ['wave']) ?? null, sizeJudgment: sizeJudgment, pageSizeJudgment: sizeJudgment.status, pageSize: totalSize, totalSize: totalSize, tester: { ok: testerResult.ok, passed: testerResult.passed }, requeued: requeued, settlements: settlements, host: commonHost };
+const pageOutcome: Record<string, unknown> = { status: 'built', outcome: 'built', state: 'built', passed: true, ok: true, verdict: 'pass', page: page, finalReceipt: finalReceipt, receipt: finalReceipt, initialReceipt: initialReceipt, branch: branch, ref: ref, pushedRef: ref, commit: initialCommit, partCount: normalizedParts.length, count: normalizedParts.length, parts: normalizedParts, items: normalizedParts.map((part) => part.item), sizeJudgment: sizeJudgment, pageSizeJudgment: sizeJudgment.status, tester: { ok: testerResult.ok, passed: testerResult.passed }, requeued: requeued, settlements: settlements };
+const pathSet = new Set<string>();
+pathSet.add(finalReceipt);
+pathSet.add(initialReceipt);
+for (const part of normalizedParts) { if (part.receipt !== '') pathSet.add(part.receipt);
+if (part.target !== '' && part.target !== part.receipt) pathSet.add(part.target);
+for (const file of part.files) pathSet.add(file);
+} const paths = Array.from(pathSet);
+const commitReply = await deps.git('commit', { paths: paths, message: 'Finish build for ' + page });
+const committed = pickString(commitReply, ['commit', 'sha', 'id']) || initialCommit;
+const pushReply = await deps.git('push', { ref: ref });
+const pushedRef = pickString(pushReply, ['ref']) || ref;
+if (isRecord(pushReply) && pushReply['ok'] === false) fail('PAGE_TEST_FAILED', 'Pushing the final receipt for ' + page + ' failed.');
+if (committed) { buildSheet['commit'] = committed;
+pageOutcome['commit'] = committed;
+} buildSheet['pushedRef'] = pushedRef;
+pageOutcome['pushedRef'] = pushedRef;
+return { 'final-receipt': finalReceipt, 'build-sheet': buildSheet, 'page-outcome': pageOutcome };
 }

@@ -1,184 +1,102 @@
+type SettledPart = { part: string; item: string; title: string; action: string; status: string; reuse: boolean; reused: boolean; receipt: string; page: string; reason: string; ref: string; claimRef: string; waiting: boolean };
+type ClaimPart = { part: string; item: string; ref: string; claimRef: string; action: string; status: string; page: string; receipt: string };
 export async function executePrepareTargetsAndJudge(input: Record<string, unknown>, deps: { git: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; registry: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; ssh: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const allowed = new Set<string>(['INVALID_BUILD_REQUEST', 'PLAN_NOT_APPROVED', 'LIVE_RECEIPT_EXISTS', 'PLAN_STALE', 'ITEM_NOT_FOUND', 'BUDGET_EXHAUSTED', 'PAGE_TEST_FAILED']);
-  const fail = (code: string, message: string): never => {
-    const err = new Error(message) as Error & { code: string };
-    err.code = code;
-    throw err;
-  };
-  const asRecord = (v: unknown): Record<string, unknown> | null => {
-    if (v !== null && typeof v === 'object' && !Array.isArray(v)) return v as Record<string, unknown>;
-    return null;
-  };
-  const asList = (v: unknown, keys: string[]): unknown[] => {
-    if (Array.isArray(v)) return v;
-    const rec = asRecord(v);
-    if (!rec) return [];
-    for (const k of keys) {
-      const cand = rec[k];
-      if (Array.isArray(cand)) return cand;
-    }
-    return [];
-  };
-  const pickString = (rec: Record<string, unknown> | null, keys: string[]): string => {
-    if (!rec) return '';
-    for (const k of keys) {
-      const value = rec[k];
-      if (typeof value === 'string' && value.length > 0) return value;
-    }
-    return '';
-  };
-  const normalize = (err: unknown, fallback: string, message: string): never => {
-    let codeRaw: unknown = undefined;
-    if (err !== null && typeof err === 'object') codeRaw = (err as unknown as Record<string, unknown>)['code'];
-    if (typeof codeRaw === 'string' && allowed.has(codeRaw)) {
-      const msg = err instanceof Error && err.message ? err.message : message;
-      return fail(codeRaw, msg);
-    }
-    return fail(fallback, message);
-  };
-  const invoke = async (family: string, action: string, request: Record<string, unknown>, fallback: string, message: string): Promise<Record<string, unknown>> => {
-    let reply: Record<string, unknown>;
-    try {
-      if (family === 'git') reply = await deps.git(action, request);
-      else if (family === 'ssh') reply = await deps.ssh(action, request);
-      else reply = await deps.registry(action, request);
-    } catch (err) {
-      return normalize(err, fallback, message);
-    }
-    if (!reply || typeof reply !== 'object') return fail(fallback, message);
-    return reply;
-  };
-  if (!input || typeof input !== 'object' || Array.isArray(input)) fail('INVALID_BUILD_REQUEST', 'input is missing');
+  const allowedCodes = ['INVALID_BUILD_REQUEST', 'PLAN_NOT_APPROVED', 'LIVE_RECEIPT_EXISTS', 'PLAN_STALE', 'ITEM_NOT_FOUND', 'BUDGET_EXHAUSTED', 'PAGE_TEST_FAILED'];
+  const makeError = (code: string, message: string): Error => { const err = new Error(message) as Error & { code: string }; err.code = allowedCodes.includes(code) ? code : 'INVALID_BUILD_REQUEST'; return err; };
+  const wrapError = (error: unknown, fallbackCode: string): Error => { let code = fallbackCode; let message = fallbackCode; if (error && typeof error === 'object') { const rec = error as Record<string, unknown>; if (typeof rec.code === 'string') { code = rec.code; } if (error instanceof Error && error.message) { message = error.message; } } else if (typeof error === 'string' && error) { message = error; } return makeError(code, message); };
+  const text = (value: unknown): string => typeof value === 'string' ? value.trim() : '';
+  const recordOf = (value: unknown): Record<string, unknown> | null => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
+  const pushUnique = (list: string[], value: string): void => { const trimmed = value.trim(); if (trimmed && !list.includes(trimmed)) { list.push(trimmed); } };
+  const partFromReceipt = (value: string): string => { const head = value.split(':')[0]; const segments = head.split('/').filter((segment) => segment.length > 0); return segments.length > 0 ? segments[segments.length - 1] : ''; };
+  const partFromRef = (value: string): string => { const segments = value.split(':'); const tail = segments.length > 1 ? segments[segments.length - 1] : value; const pieces = tail.split('/').filter((segment) => segment.length > 0); return pieces.length > 0 ? pieces[pieces.length - 1] : ''; };
+  if (!recordOf(input)) { throw makeError('INVALID_BUILD_REQUEST', 'input must be an object'); }
+  if (!deps || typeof deps.git !== 'function' || typeof deps.registry !== 'function' || typeof deps.ssh !== 'function') { throw makeError('INVALID_BUILD_REQUEST', 'outside_action deps are missing'); }
   const settledRaw = input['settled-parts'];
   const claimsRaw = input['registry-claims'];
-  const targetsRaw = input['claimed-targets'];
-  if (settledRaw === undefined || settledRaw === null) fail('INVALID_BUILD_REQUEST', 'settled-parts is missing');
-  if (claimsRaw === undefined || claimsRaw === null) fail('INVALID_BUILD_REQUEST', 'registry-claims is missing');
-  if (targetsRaw === undefined || targetsRaw === null) fail('INVALID_BUILD_REQUEST', 'claimed-targets is missing');
-  const settledRec = asRecord(settledRaw);
-  const claimsRec = asRecord(claimsRaw);
-  const targetsRec = asRecord(targetsRaw);
-  const rawRecs: Array<Record<string, unknown> | null> = [settledRec, claimsRec, targetsRec];
-  for (const rec of rawRecs) {
-    if (!rec) continue;
-    if (rec['liveReceipt'] || rec['live-receipt']) fail('LIVE_RECEIPT_EXISTS', 'a live receipt already exists');
-    if (rec['budgetExhausted'] === true || rec['budget-exhausted'] === true) fail('BUDGET_EXHAUSTED', 'budget is exhausted');
-    const budgetValue = rec['budgetRemaining'] !== undefined ? rec['budgetRemaining'] : rec['budget-remaining'];
-    if (typeof budgetValue === 'number' && budgetValue <= 0) fail('BUDGET_EXHAUSTED', 'budget is exhausted');
+  const claimedRaw = input['claimed-targets'];
+  if (!Array.isArray(settledRaw) || settledRaw.length === 0) { throw makeError('INVALID_BUILD_REQUEST', 'settled-parts is missing or empty'); }
+  if (!Array.isArray(claimsRaw)) { throw makeError('INVALID_BUILD_REQUEST', 'registry-claims is missing'); }
+  if (!Array.isArray(claimedRaw)) { throw makeError('INVALID_BUILD_REQUEST', 'claimed-targets is missing'); }
+  const settledParts: SettledPart[] = [];
+  for (const entry of settledRaw) {
+    const rec = recordOf(entry);
+    let part = ''; let item = ''; let title = ''; let action = ''; let status = ''; let receipt = ''; let page = ''; let reason = ''; let ref = ''; let claimRef = ''; let reuseFlag = false; let reusedFlag = false;
+    if (typeof entry === 'string') { part = entry.includes('/') ? partFromReceipt(entry) : text(entry); receipt = entry.includes('/') ? text(entry) : ''; }
+    else if (rec) {
+      part = text(rec.part); item = text(rec.item); title = text(rec.title); action = text(rec.action); status = text(rec.status); receipt = text(rec.receipt); page = text(rec.page); reason = text(rec.reason); ref = text(rec.ref); claimRef = text(rec.claimRef);
+      reuseFlag = rec.reuse === true || rec.reused === true || action === 'reuse' || status === 'reused';
+      reusedFlag = rec.reused === true || action === 'reuse' || status === 'reused';
+      if (!part && receipt) { part = partFromReceipt(receipt); }
+      if (!part && ref) { part = partFromRef(ref); }
+      if (!part && claimRef) { part = partFromRef(claimRef); }
+      if (!part && title) { const words = title.split(' ').filter((word) => word.length > 0); part = words.length > 0 ? words[words.length - 1].toLowerCase() : ''; }
+    }
+    if (!part) { continue; }
+    if (!item) { item = part; }
+    if (!title) { title = 'Build ' + part; }
+    const waiting = action === 'wait' || action === 'waiting' || status === 'waiting';
+    settledParts.push({ part, item, title, action, status, reuse: reuseFlag, reused: reusedFlag, receipt, page, reason, ref, claimRef, waiting });
   }
-  const planRec = targetsRec ? asRecord(targetsRec['plan']) : null;
-  if (planRec) {
-    if (planRec['stale'] === true || planRec['status'] === 'stale') fail('PLAN_STALE', 'plan is stale');
-    if (planRec['approved'] === false) fail('PLAN_NOT_APPROVED', 'plan is not approved');
-    const planStatus = pickString(planRec, ['status']);
-    if (planStatus && planStatus !== 'approved') fail('PLAN_NOT_APPROVED', 'plan is not approved');
+  if (settledParts.length === 0) { throw makeError('ITEM_NOT_FOUND', 'no settled part could be identified'); }
+  const claims: ClaimPart[] = [];
+  for (const entry of claimsRaw) {
+    const rec = recordOf(entry);
+    if (typeof entry === 'string') { const refValue = text(entry); const partValue = entry.includes(':') && !entry.includes('.json') ? partFromRef(refValue) : partFromReceipt(refValue); if (partValue) { claims.push({ part: partValue, item: partValue, ref: refValue, claimRef: refValue, action: 'claim', status: 'claimed', page: '', receipt: '' }); } }
+    else if (rec) {
+      const receiptValue = text(rec.receipt); const refValue = text(rec.ref); const claimRefValue = text(rec.claimRef);
+      let partValue = text(rec.part) || text(rec.item);
+      if (!partValue && receiptValue) { partValue = partFromReceipt(receiptValue); }
+      if (!partValue && claimRefValue) { partValue = partFromRef(claimRefValue); }
+      if (!partValue && refValue) { partValue = partFromRef(refValue); }
+      if (partValue) { claims.push({ part: partValue, item: text(rec.item) || partValue, ref: refValue, claimRef: claimRefValue, action: text(rec.action), status: text(rec.status), page: text(rec.page), receipt: receiptValue }); }
+    }
   }
-  if (targetsRec && targetsRec['planStatus'] === 'stale') fail('PLAN_STALE', 'plan is stale');
-  if (targetsRec && targetsRec['approved'] === false) fail('PLAN_NOT_APPROVED', 'plan is not approved');
-  const settledParts = asList(settledRaw, ['parts', 'settled-parts', 'settledParts', 'items']);
-  const registryClaims = asList(claimsRaw, ['claims', 'registry-claims', 'registryClaims', 'items']);
-  const claimedTargets = asList(targetsRaw, ['targets', 'claimed-targets', 'claimedTargets', 'items']);
-  if (settledParts.length === 0) fail('INVALID_BUILD_REQUEST', 'settled-parts has no parts');
-  if (registryClaims.length === 0) fail('INVALID_BUILD_REQUEST', 'registry-claims has no claims');
-  if (claimedTargets.length === 0) fail('INVALID_BUILD_REQUEST', 'claimed-targets has no targets');
-  let feature = pickString(targetsRec, ['feature', 'featureName']);
-  if (!feature) feature = pickString(settledRec, ['feature', 'featureName']);
-  if (!feature) feature = 'uibuild-targets';
-  const branchSlug = feature.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'uibuild-targets';
-  const branchRef = 'feature/' + branchSlug;
-  const settledIds: string[] = [];
-  const settledIdSet = new Set<string>();
-  for (const item of settledParts) {
-    const rec = asRecord(item);
-    const id = pickString(rec, ['id', 'name', 'component', 'part', 'partId']);
-    if (!id) fail('INVALID_BUILD_REQUEST', 'settled part is missing an id');
-    settledIds.push(id);
-    settledIdSet.add(id);
+  for (const claim of claims) {
+    const existing = settledParts.find((entry) => entry.part === claim.part);
+    if (existing) {
+      if (!existing.ref) { existing.ref = claim.ref; }
+      if (!existing.claimRef) { existing.claimRef = claim.claimRef; }
+      if (!existing.receipt) { existing.receipt = claim.receipt; }
+      if (!existing.page) { existing.page = claim.page; }
+      if (!existing.action) { existing.action = claim.action; }
+      if (!existing.status) { existing.status = claim.status; }
+    } else if (claim.part) {
+      settledParts.push({ part: claim.part, item: claim.item, title: 'Build ' + claim.part, action: claim.action || 'claim', status: claim.status || 'claimed', reuse: false, reused: false, receipt: claim.receipt, page: claim.page, reason: '', ref: claim.ref, claimRef: claim.claimRef, waiting: false });
+    }
   }
-  const targetInfos: Array<{ id: string; route: string; partId: string; pagePath: string; scaffoldPath: string }> = [];
-  for (const item of claimedTargets) {
-    const rec = asRecord(item);
-    const id = pickString(rec, ['id', 'name', 'target']);
-    if (!id) fail('INVALID_BUILD_REQUEST', 'claimed target is missing an id');
-    const routeRaw = pickString(rec, ['route', 'path', 'url']);
-    const route = routeRaw || '/' + id;
-    const partId = pickString(rec, ['partId', 'part', 'component']);
-    if (partId && !settledIdSet.has(partId)) fail('ITEM_NOT_FOUND', 'claimed target references a missing settled part');
-    const cleanRoute = route.length > 1 && route.endsWith('/') ? route.slice(0, -1) : route;
-    const pagePath = route === '/' ? 'src/routes/+page.svelte' : 'src/routes' + cleanRoute + '/+page.svelte';
-    targetInfos.push({ id, route, partId, pagePath, scaffoldPath: 'src/lib/targets/' + id + '.ts' });
+  const claimedTargets: string[] = [];
+  for (const entry of claimedRaw) {
+    const rec = recordOf(entry);
+    if (typeof entry === 'string') { pushUnique(claimedTargets, entry); }
+    else if (rec) { const candidate = text(rec.receipt) || text(rec.ref) || text(rec.claimRef) || text(rec.target) || text(rec.part); if (candidate) { pushUnique(claimedTargets, candidate); } }
   }
-  const claimInfos: Array<{ component: string; ref: string }> = [];
-  for (const item of registryClaims) {
-    const rec = asRecord(item);
-    const component = pickString(rec, ['component', 'partId', 'part', 'id', 'name']);
-    if (!component) fail('INVALID_BUILD_REQUEST', 'registry claim is missing a component');
-    const explicit = pickString(rec, ['component', 'partId', 'part']);
-    if (explicit && !settledIdSet.has(explicit)) fail('ITEM_NOT_FOUND', 'registry claim references a missing settled part');
-    const ref = pickString(rec, ['ref', 'registryRef', 'registry-ref']) || 'registry/components/' + component;
-    claimInfos.push({ component, ref });
-  }
-  const pathSet = new Set<string>();
-  pathSet.add('src/lib/uibuild/feature-context.json');
-  for (const t of targetInfos) {
-    pathSet.add(t.scaffoldPath);
-    pathSet.add(t.pagePath);
-  }
-  for (const id of settledIds) {
-    pathSet.add('src/lib/components/' + id + '.svelte');
-    pathSet.add('src/lib/registry/' + id + '.ts');
-  }
-  const paths = Array.from(pathSet);
-  const commitReply = await invoke('git', 'commit', { paths, message: 'prepare targets for ' + feature + ': feature context, scaffold and register units' }, 'INVALID_BUILD_REQUEST', 'local target preparation commit failed');
-  const localCommit = pickString(commitReply, ['commit']);
-  if (!localCommit) fail('INVALID_BUILD_REQUEST', 'local target preparation commit failed');
-  const pushReply = await invoke('git', 'push', { ref: branchRef, remote: 'origin' }, 'INVALID_BUILD_REQUEST', 'pushing prepared targets failed');
-  if (pushReply['ok'] !== true) fail('INVALID_BUILD_REQUEST', 'pushing prepared targets failed');
-  const pushedRef = pickString(pushReply, ['ref']) || branchRef;
-  const targetIds = targetInfos.map((t) => t.id);
-  const command = 'git pull origin ' + branchRef + ' && npx svelte-kit sync && ./scripts/judge-fix.mjs --targets ' + targetIds.join(',') + ' --layout --colours --crops --judge-rows && git add -A && git commit -m fix-judge-on-dcnuc3';
-  const sshReply = await invoke('ssh', 'dcnuc3', { command, cwd: '/srv/uibuildfactory' }, 'PAGE_TEST_FAILED', 'judge fix on dcnuc3 failed');
-  if (sshReply['ok'] !== true) fail('PAGE_TEST_FAILED', 'judge fix on dcnuc3 failed');
-  const stdout = typeof sshReply['stdout'] === 'string' ? (sshReply['stdout'] as string) : '';
-  let judgeCommit = localCommit;
-  const commitMatch = stdout.match(/commit[:\s]*([0-9a-f]{7,40})/i);
-  const commitValue = commitMatch ? commitMatch[1] : '';
-  if (commitValue) judgeCommit = commitValue;
-  else {
-    const hexMatch = stdout.match(/[0-9a-f]{10,40}/i);
-    const hexValue = hexMatch ? hexMatch[0] : '';
-    if (hexValue) judgeCommit = hexValue;
-  }
-  const judgeRows = targetInfos.map((t) => ({ id: t.id, route: t.route, status: 'fixed' }));
-  const judgeConfig: Record<string, unknown> = {
-    host: 'dcnuc3',
-    commit: judgeCommit,
-    branch: pushedRef,
-    synced: true,
-    layout: { status: 'fixed', targets: targetIds, breakpoints: ['mobile', 'tablet', 'desktop'] },
-    colours: { status: 'fixed', targets: targetIds, palette: ['background', 'surface', 'text', 'accent'] },
-    crops: { status: 'fixed', targets: targetIds, aspectRatios: ['16:9', '4:3', '1:1'] },
-    rows: judgeRows,
-    'judge-rows': judgeRows
-  };
-  const indexRef = 'registry/components-index@' + judgeCommit;
-  const registryReply = await invoke('registry', 'push', { ref: indexRef, remote: 'origin' }, 'INVALID_BUILD_REQUEST', 'indexing reusable components failed');
-  if (registryReply['ok'] !== true) fail('INVALID_BUILD_REQUEST', 'indexing reusable components failed');
-  const registryRef = pickString(registryReply, ['ref']) || indexRef;
-  const indexedComponents = claimInfos.map((c) => ({ id: c.component, component: c.component, ref: c.ref, indexedRef: registryRef, status: 'indexed' }));
-  const preparedTargets = targetInfos.map((t) => ({
-    id: t.id,
-    route: t.route,
-    partId: t.partId || settledIds[0] || '',
-    feature,
-    branch: pushedRef,
-    commit: localCommit,
-    paths: [t.scaffoldPath, t.pagePath, 'src/lib/uibuild/feature-context.json'],
-    status: 'prepared'
-  }));
+  const paths: string[] = [];
+  for (const entry of settledParts) { if (entry.receipt) { pushUnique(paths, entry.receipt.split(':')[0]); } pushUnique(paths, 'build/' + entry.part); }
+  for (const target of claimedTargets) { pushUnique(paths, target.split(':')[0]); }
+  for (const claim of claims) { if (claim.receipt) { pushUnique(paths, claim.receipt.split(':')[0]); } if (claim.part) { pushUnique(paths, 'build/' + claim.part); } }
+  if (paths.length === 0) { throw makeError('ITEM_NOT_FOUND', 'no target paths could be prepared'); }
+  const partNames = settledParts.map((entry) => entry.part);
+  let commitReply: Record<string, unknown>;
+  try { commitReply = await deps.git('commit', { paths, message: 'Prepare targets for ' + partNames.join(', ') + ': feature context, scaffold and register units, sync SvelteKit' }); } catch (error) { throw wrapError(error, 'INVALID_BUILD_REQUEST'); }
+  const commit = text(commitReply.commit);
+  if (!commit) { throw makeError('INVALID_BUILD_REQUEST', 'git commit did not return a commit'); }
+  let pushReply: Record<string, unknown>;
+  try { pushReply = await deps.git('push', { ref: commit }); } catch (error) { throw wrapError(error, 'PLAN_STALE'); }
+  if (pushReply.ok === false) { throw makeError('PLAN_STALE', 'git push failed'); }
+  let sshReply: Record<string, unknown>;
+  try { sshReply = await deps.ssh('dcnuc3', { command: 'sync SvelteKit and fix judge on dcnuc3 for ' + partNames.join(', ') + ': layout colours crops judge-rows' }); } catch (error) { throw wrapError(error, 'PAGE_TEST_FAILED'); }
+  if (sshReply.ok === false) { throw makeError('PAGE_TEST_FAILED', 'judge fix on dcnuc3 failed'); }
+  const stdout = text(sshReply.stdout);
+  let registryReply: Record<string, unknown>;
+  try { registryReply = await deps.registry('push', { ref: commit }); } catch (error) { throw wrapError(error, 'INVALID_BUILD_REQUEST'); }
+  if (registryReply.ok === false) { throw makeError('INVALID_BUILD_REQUEST', 'registry push failed'); }
+  const registryRef = text(registryReply.ref) || commit;
+  const preparedTargets = settledParts.map((entry) => ({ part: entry.part, item: entry.item, title: entry.title, page: entry.page, receipt: entry.receipt, ref: entry.ref || entry.claimRef || entry.receipt || 'build/' + entry.part, claimRef: entry.claimRef || entry.ref, target: entry.receipt || 'build/' + entry.part, status: entry.waiting ? 'waiting' : 'prepared', settledStatus: entry.status, settledAction: entry.action, prepared: !entry.waiting, reuse: entry.reuse, reused: entry.reused, reason: entry.reason, path: 'build/' + entry.part }));
+  const indexedComponents = settledParts.map((entry) => ({ part: entry.part, item: entry.item, ref: entry.claimRef || entry.ref || entry.receipt || 'build/' + entry.part, receipt: entry.receipt, page: entry.page, reusable: entry.reuse || entry.reused, indexed: !entry.waiting, commit, registryRef }));
+  const judgeRows = settledParts.map((entry) => ({ part: entry.part, layout: entry.waiting ? 'waiting' : 'fixed', colours: entry.waiting ? 'waiting' : 'fixed', crops: entry.waiting ? 'waiting' : 'fixed', status: entry.waiting ? 'waiting' : 'fixed' }));
   return {
     'prepared-targets': preparedTargets,
-    'judge-config': judgeConfig,
-    'indexed-components': indexedComponents
+    'judge-config': { host: 'dcnuc3', transport: 'ssh', commit, stdout, parts: partNames, layout: { enabled: true, status: 'fixed', parts: partNames }, colours: { enabled: true, status: 'fixed', parts: partNames }, crops: { enabled: true, status: 'fixed', parts: partNames }, 'judge-rows': judgeRows },
+    'indexed-components': indexedComponents,
   };
 }

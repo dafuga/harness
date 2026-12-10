@@ -1,33 +1,37 @@
 {
 	"validate-request:call": {
-		"page-name": "HomePage",
-		"canvas-name": "MainCanvas",
-		"budget-usd": 25,
-		"mock": false
+		"page-name": "landing-page",
+		"canvas-name": "desktop-home",
+		"budget-usd": 10,
+		"mock": false,
+		"paid-call-needed": false
 	},
 	"validate-request:cli:mock": {
-		"page-name": "LandingPage",
-		"canvas-name": "HeroCanvas",
-		"budget-usd": 25,
-		"mock": true
+		"page-name": "landing-page",
+		"canvas-name": "desktop-home",
+		"budget-usd": 10,
+		"mock": true,
+		"paid-call-needed": false
 	},
 	"validate-request:failure:invalid-request": {
 		"page-name": "",
-		"canvas-name": "MainCanvas",
-		"budget-usd": 25,
-		"mock": false
+		"canvas-name": "desktop-home",
+		"budget-usd": 10,
+		"mock": false,
+		"paid-call-needed": false
 	},
 	"validate-request:failure:paid-call-refused-in-mock": {
-		"page-name": "HomePage",
-		"canvas-name": "MainCanvas",
-		"budget-usd": 25,
+		"page-name": "landing-page",
+		"canvas-name": "desktop-home",
+		"budget-usd": 10,
 		"mock": true,
-		"paid-call": true
+		"paid-call-needed": true
 	},
 	"validate-request:failure:budget-cap-hit": {
-		"page-name": "HomePage",
-		"canvas-name": "MainCanvas",
-		"budget-usd": 250,
-		"mock": false
+		"page-name": "landing-page",
+		"canvas-name": "desktop-home",
+		"budget-usd": 500,
+		"mock": false,
+		"paid-call-needed": false
 	}
 }
