@@ -1,0 +1,56 @@
+[
+	{
+		"id": "select-and-crop:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for select-and-crop; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"plan-sections output",
+			"plan-shared output",
+			"DOM element inventory",
+			"rendered artboard"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"selected DOM elements per main section and shared component",
+			"union bounding box crops"
+		],
+		"fixture": "mock/replies/select-and-crop"
+	},
+	{
+		"id": "select-and-crop:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for select-and-crop; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"plan-sections output",
+			"plan-shared output",
+			"DOM element inventory",
+			"rendered artboard"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"selected DOM elements per main section and shared component",
+			"union bounding box crops"
+		],
+		"fixture": "mock/replies/select-and-crop"
+	},
+	{
+		"id": "select-and-crop:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for select-and-crop; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"plan-sections output",
+			"plan-shared output",
+			"DOM element inventory",
+			"rendered artboard"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [],
+		"fixture": "mock/replies/select-and-crop"
+	}
+]

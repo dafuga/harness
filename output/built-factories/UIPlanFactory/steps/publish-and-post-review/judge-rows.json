@@ -1,0 +1,145 @@
+[
+	{
+		"id": "publish-and-post-review:call",
+		"lane": "call",
+		"description": "Verify when not mock, publish-and-post-review commits the plan run locally, pushes shared component marks to the registry branch, pushes refs/harness/build-plans/<commit>, flags Review plan: <name> on the tracker, and returns publish result with non-fatal mark/post warnings.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"check.json",
+			"run.json",
+			"shared component marks"
+		],
+		"expectedTools": [
+			"git.commit",
+			"git.push-registry",
+			"git.push-build-plans",
+			"tracker.flag-review"
+		],
+		"expectedOutputFields": [
+			"local commit",
+			"registry branch shared-component marks",
+			"refs/harness/build-plans/<commit>",
+			"tracker flag Review plan: <name>",
+			"publish result with non-fatal mark/post warnings"
+		]
+	},
+	{
+		"id": "publish-and-post-review:cli",
+		"lane": "cli",
+		"description": "Verify the optional --follow CLI flag waits for approval after publishing and otherwise produces local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, and publish result with non-fatal mark/post warnings.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"check.json",
+			"run.json",
+			"shared component marks",
+			"--follow"
+		],
+		"expectedTools": [
+			"git.commit",
+			"git.push-registry",
+			"git.push-build-plans",
+			"tracker.flag-review"
+		],
+		"expectedOutputFields": [
+			"local commit",
+			"registry branch shared-component marks",
+			"refs/harness/build-plans/<commit>",
+			"tracker flag Review plan: <name>",
+			"publish result with non-fatal mark/post warnings"
+		]
+	},
+	{
+		"id": "publish-and-post-review:call-tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify the tools-inputs shape for git.commit, git.push-registry, git.push-build-plans, and tracker.flag-review fed by plan.txt, plan.md, check.json, run.json, and shared component marks, producing local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, and publish result with non-fatal mark/post warnings.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"check.json",
+			"run.json",
+			"shared component marks"
+		],
+		"expectedTools": [
+			"git.commit",
+			"git.push-registry",
+			"git.push-build-plans",
+			"tracker.flag-review"
+		],
+		"expectedOutputFields": [
+			"local commit",
+			"registry branch shared-component marks",
+			"refs/harness/build-plans/<commit>",
+			"tracker flag Review plan: <name>",
+			"publish result with non-fatal mark/post warnings"
+		]
+	},
+	{
+		"id": "publish-and-post-review:failure",
+		"lane": "failure",
+		"description": "Verify a shared-component mark or tracker post failure is non-fatal under failurePolicy continue so a paid plan is never lost, while local commit and refs/harness/build-plans/<commit> are retained and publish result with non-fatal mark/post warnings is returned.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"check.json",
+			"run.json",
+			"shared component marks"
+		],
+		"expectedOutputFields": [
+			"local commit",
+			"refs/harness/build-plans/<commit>",
+			"publish result with non-fatal mark/post warnings"
+		]
+	},
+	{
+		"id": "publish-and-post-review:call-refused-action",
+		"lane": "call",
+		"description": "Verify in mock mode publish-and-post-review is a noop with refusePaidCalls and performs no git.commit, git.push-registry, git.push-build-plans, or tracker.flag-review outside actions.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"check.json",
+			"run.json",
+			"shared component marks"
+		],
+		"expectedTools": []
+	},
+	{
+		"id": "publish-and-post-review:transition",
+		"lane": "transition",
+		"description": "Verify after check-tables-and-pictures, publish-and-post-review consumes plan.txt, plan.md, check.json, run.json, and shared component marks and produces local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, and publish result with non-fatal mark/post warnings.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"check.json",
+			"run.json",
+			"shared component marks"
+		],
+		"expectedTools": [
+			"git.commit",
+			"git.push-registry",
+			"git.push-build-plans",
+			"tracker.flag-review"
+		],
+		"expectedOutputFields": [
+			"local commit",
+			"registry branch shared-component marks",
+			"refs/harness/build-plans/<commit>",
+			"tracker flag Review plan: <name>",
+			"publish result with non-fatal mark/post warnings"
+		]
+	}
+]

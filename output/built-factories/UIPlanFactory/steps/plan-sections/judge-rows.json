@@ -1,0 +1,54 @@
+[
+	{
+		"id": "plan-sections:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for plan-sections; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"infer-data output",
+			"artboard context",
+			"DOM element inventory",
+			"rework feedback"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"plan-sections output: page main sections"
+		],
+		"fixture": "mock/replies/plan-sections"
+	},
+	{
+		"id": "plan-sections:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for plan-sections; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"infer-data output",
+			"artboard context",
+			"DOM element inventory",
+			"rework feedback"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"plan-sections output: page main sections"
+		],
+		"fixture": "mock/replies/plan-sections"
+	},
+	{
+		"id": "plan-sections:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for plan-sections; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"infer-data output",
+			"artboard context",
+			"DOM element inventory",
+			"rework feedback"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [],
+		"fixture": "mock/replies/plan-sections"
+	}
+]

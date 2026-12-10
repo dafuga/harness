@@ -1,0 +1,71 @@
+{
+	"load-and-capture:call": {
+		"approved page or module design manifest": "design/checkout-page.manifest.json",
+		"latest plan review item": {
+			"id": "review-42",
+			"status": "approved",
+			"approved": true,
+			"reviewer": "design-lead",
+			"page": "checkout-page"
+		},
+		"rework feedback": [],
+		"$actions": {
+			"filesystem.read-design-manifest:read-design-manifest": {
+				"reply": {
+					"content": "{\"approved\":true,\"status\":\"approved\",\"page\":\"checkout-page\",\"artboards\":[{\"id\":\"desktop\",\"name\":\"Desktop Checkout\",\"width\":1440,\"height\":900,\"html\":\"<main id='checkout' class='page'><header class='topbar'>Checkout</header><section class='cart-summary'>Cart</section><button id='pay-now'>Pay now</button></main>\"},{\"id\":\"mobile\",\"name\":\"Mobile Checkout\",\"width\":390,\"height\":844,\"html\":\"<main id='checkout-mobile' class='page mobile'><header class='topbar'>Checkout</header><section class='cart-summary'>Cart</section><button id='pay-now-mobile'>Pay now</button></main>\"}],\"libraryPictures\":[{\"id\":\"hero-banner\",\"name\":\"Hero Banner\",\"src\":\"library/hero-banner.png\",\"width\":1200,\"height\":480,\"html\":\"<img src='library/hero-banner.png' alt='Hero Banner'>\"},{\"id\":\"promo-card\",\"name\":\"Promo Card\",\"src\":\"library/promo-card.png\",\"width\":600,\"height\":300,\"html\":\"<img src='library/promo-card.png' alt='Promo Card'>\"}],\"sharedLibrary\":[{\"name\":\"Button\",\"path\":\"shared/button\",\"kind\":\"component\"},{\"name\":\"TopBar\",\"path\":\"shared/top-bar\",\"kind\":\"component\"},{\"name\":\"CartSummary\",\"path\":\"shared/cart-summary\",\"kind\":\"component\"}],\"repoModules\":[{\"name\":\"checkout-page\",\"path\":\"src/pages/checkout-page\",\"kind\":\"page\"},{\"name\":\"cart-store\",\"path\":\"src/cart/cart-store\",\"kind\":\"store\"}]}"
+				}
+			},
+			"playwright.launch:launch": {
+				"reply": {
+					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+					"format": "png"
+				}
+			}
+		}
+	},
+	"load-and-capture:call-tools-inputs-shape": {
+		"approved page or module design manifest": "design/checkout-page.manifest.json",
+		"latest plan review item": {
+			"id": "review-42",
+			"status": "approved",
+			"approved": true,
+			"reviewer": "design-lead",
+			"page": "checkout-page"
+		},
+		"rework feedback": [],
+		"$actions": {
+			"filesystem.read-design-manifest:read-design-manifest": {
+				"reply": {
+					"content": "{\"approved\":true,\"status\":\"approved\",\"page\":\"checkout-page\",\"artboards\":[{\"id\":\"desktop\",\"name\":\"Desktop Checkout\",\"width\":1440,\"height\":900,\"html\":\"<main id='checkout' class='page'><header class='topbar'>Checkout</header><section class='cart-summary'>Cart</section><button id='pay-now'>Pay now</button></main>\"},{\"id\":\"mobile\",\"name\":\"Mobile Checkout\",\"width\":390,\"height\":844,\"html\":\"<main id='checkout-mobile' class='page mobile'><header class='topbar'>Checkout</header><section class='cart-summary'>Cart</section><button id='pay-now-mobile'>Pay now</button></main>\"}],\"libraryPictures\":[{\"id\":\"hero-banner\",\"name\":\"Hero Banner\",\"src\":\"library/hero-banner.png\",\"width\":1200,\"height\":480,\"html\":\"<img src='library/hero-banner.png' alt='Hero Banner'>\"},{\"id\":\"promo-card\",\"name\":\"Promo Card\",\"src\":\"library/promo-card.png\",\"width\":600,\"height\":300,\"html\":\"<img src='library/promo-card.png' alt='Promo Card'>\"}],\"sharedLibrary\":[{\"name\":\"Button\",\"path\":\"shared/button\",\"kind\":\"component\"},{\"name\":\"TopBar\",\"path\":\"shared/top-bar\",\"kind\":\"component\"},{\"name\":\"CartSummary\",\"path\":\"shared/cart-summary\",\"kind\":\"component\"}],\"repoModules\":[{\"name\":\"checkout-page\",\"path\":\"src/pages/checkout-page\",\"kind\":\"page\"},{\"name\":\"cart-store\",\"path\":\"src/cart/cart-store\",\"kind\":\"store\"}]}"
+				}
+			},
+			"playwright.launch:launch": {
+				"reply": {
+					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+					"format": "png"
+				}
+			}
+		}
+	},
+	"load-and-capture:failure": {
+		"approved page or module design manifest": "design/checkout-page.manifest.json",
+		"latest plan review item": {
+			"id": "review-42",
+			"status": "approved",
+			"approved": true,
+			"reviewer": "design-lead",
+			"page": "checkout-page"
+		},
+		"rework feedback": [],
+		"$actions": {
+			"filesystem.read-design-manifest:read-design-manifest": {
+				"reply": {
+					"content": "{\"approved\":true,\"status\":\"approved\",\"page\":\"checkout-page\",\"artboards\":[{\"id\":\"desktop\",\"name\":\"Desktop Checkout\",\"width\":1440,\"height\":900,\"html\":\"<main id='checkout' class='page'><header class='topbar'>Checkout</header><section class='cart-summary'>Cart</section><button id='pay-now'>Pay now</button></main>\"},{\"id\":\"mobile\",\"name\":\"Mobile Checkout\",\"width\":390,\"height\":844,\"html\":\"<main id='checkout-mobile' class='page mobile'><header class='topbar'>Checkout</header><section class='cart-summary'>Cart</section><button id='pay-now-mobile'>Pay now</button></main>\"}],\"libraryPictures\":[{\"id\":\"hero-banner\",\"name\":\"Hero Banner\",\"src\":\"library/hero-banner.png\",\"width\":1200,\"height\":480,\"html\":\"<img src='library/hero-banner.png' alt='Hero Banner'>\"},{\"id\":\"promo-card\",\"name\":\"Promo Card\",\"src\":\"library/promo-card.png\",\"width\":600,\"height\":300,\"html\":\"<img src='library/promo-card.png' alt='Promo Card'>\"}],\"sharedLibrary\":[{\"name\":\"Button\",\"path\":\"shared/button\",\"kind\":\"component\"},{\"name\":\"TopBar\",\"path\":\"shared/top-bar\",\"kind\":\"component\"},{\"name\":\"CartSummary\",\"path\":\"shared/cart-summary\",\"kind\":\"component\"}],\"repoModules\":[{\"name\":\"checkout-page\",\"path\":\"src/pages/checkout-page\",\"kind\":\"page\"},{\"name\":\"cart-store\",\"path\":\"src/cart/cart-store\",\"kind\":\"store\"}]}"
+				}
+			},
+			"playwright.launch:launch": {
+				"error": "CAPTURE_FAILED"
+			}
+		}
+	}
+}
