@@ -150,11 +150,26 @@ async function replayAiRow(
 	const missing = scenario === 'success' && unscriptedActionReason(record, replay.actions);
 	const result = missing
 		? verdict(row, false, missing)
-		: replayVerdict(row, replay, { scenario, record, outcome });
+		: replayVerdict(part, row, replay, { scenario, record, outcome });
 	return { verdict: result, reply: record.modelReplies.at(-1) };
 }
 
+function replayErrorVerdict(
+	part: FactoryPlannedPart,
+	row: FactoryJudgeRow,
+	replay: FactoryReplayInput,
+	run: { scenario: ReturnType<typeof replayDeps>['scenario']; record: FactoryScriptedDeps; outcome: Outcome }
+) {
+	const code = run.outcome.error && (run.outcome.error.code ?? run.outcome.error.message);
+	if (stoppedOnModelFailure(run.scenario, code, replay.model?.error, run.record.toolsCalled)) {
+		return verdict(row, true, 'Model failure stopped the step.');
+	}
+	if (run.scenario === 'refused-action') return failureVerdict(part, row, run.outcome);
+	return verdict(row, false, `Threw: ${run.outcome.error?.message}`);
+}
+
 function replayVerdict(
+	part: FactoryPlannedPart,
 	row: FactoryJudgeRow,
 	replay: FactoryReplayInput,
 	run: {
@@ -163,21 +178,15 @@ function replayVerdict(
 		outcome: Outcome;
 	}
 ) {
-	const { scenario, record, outcome } = run;
-	const { toolsCalled, toolInputs } = record;
-	if (record.modelCalls === 0)
+	if (run.record.modelCalls === 0)
 		return verdict(row, false, 'Never called deps.model (structuredDesignCall).');
-	const code = outcome.error && (outcome.error.code ?? outcome.error.message);
-	if (outcome.error && stoppedOnModelFailure(scenario, code, replay.model?.error, toolsCalled)) {
-		return verdict(row, true, 'Model failure stopped the step.');
-	}
-	if (outcome.error) return verdict(row, false, `Threw: ${outcome.error.message}`);
-	if (!isRecord(outcome.value)) return verdict(row, false, 'Returned no output object.');
+	if (run.outcome.error) return replayErrorVerdict(part, row, replay, run);
+	if (!isRecord(run.outcome.value)) return verdict(row, false, 'Returned no output object.');
 	return judgeAiStepReplay(row, {
-		scenario,
-		toolsCalled,
-		toolInputs,
-		output: outcome.value,
+		scenario: run.scenario,
+		toolsCalled: run.record.toolsCalled,
+		toolInputs: run.record.toolInputs,
+		output: run.outcome.value,
 		wording: replay.wording
 	});
 }
