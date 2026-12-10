@@ -177,3 +177,41 @@ it('lets a failure row script the model reply or error through the $model sample
 	expect(buildFactoryTaskPrompt(scripted)).toContain('$model');
 	expect(buildFactoryTaskPrompt(scripted)).toContain('realistic reply with every output field');
 });
+
+it('reports the message and declared codes when a refusal throws without error.code and tells AI prompts to set code', async () => {
+	const part = toolless(await decidePart('factory-build-ai-nocode-'));
+	const refused: FactoryPlannedPart = {
+		...part,
+		contract: { ...part.contract, errors: ['SELF_CHECK_NOT_CLEAN', 'BAD_SHAPE'] },
+		judgeRows: [
+			{
+				id: 'decide-unlock:ai-refused',
+				lane: 'ai-replay',
+				scenario: 'refused-action',
+				description: 'Refuses when the model self-check fails.',
+				checkMode: 'contract',
+				inputs: part.contract.inputs
+			},
+			{
+				id: 'decide-unlock:bad-input',
+				lane: 'failure',
+				scenario: 'failure',
+				description: 'Refuses invalid inputs.',
+				checkMode: 'contract',
+				inputs: []
+			}
+		]
+	};
+	const code = `export async function executeDecideUnlock(input, deps) {
+	await deps.model({ prompt: 'p', facts: input });
+	throw new Error('self-check failed');
+}`;
+	const judged = await judgeFactoryStep(refused, code);
+	const expected =
+		'Threw an error with no code: self-check failed. Set error.code to one of SELF_CHECK_NOT_CLEAN, BAD_SHAPE.';
+	expect(judged.verdicts.map((v) => [v.rowId, v.passed, v.reason])).toEqual([
+		['decide-unlock:ai-refused', false, expected],
+		['decide-unlock:bad-input', false, expected]
+	]);
+	expect(buildFactoryTaskPrompt(refused)).toContain('throw an Error whose `code`');
+});
