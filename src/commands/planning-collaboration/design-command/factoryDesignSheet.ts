@@ -31,17 +31,18 @@ const BOX_BASE_H = 46;
 const BADGE_MAX_CHARS = 42;
 const GAP = 32;
 
-/** Wrap a ladder badge at ` → ` boundaries so every line fits inside the 320px phone box. */
+/** Wrap a badge at ` → ` or ` · ` boundaries so every line fits inside the 320px phone box. */
 function wrapBadgeLines(badge: string): string[] {
 	if (badge.length <= BADGE_MAX_CHARS) return [badge];
-	const parts = badge.split(' → ');
+	const sep = badge.includes(' → ') ? ' → ' : ' · ';
+	const parts = badge.split(sep);
 	const lines: string[] = [];
 	let current = '';
 	for (const part of parts) {
-		const next = current ? `${current} → ${part}` : part;
+		const next = current ? `${current}${sep}${part}` : part;
 		if (current && next.length > BADGE_MAX_CHARS) {
 			lines.push(current);
-			current = `→ ${part}`;
+			current = `${sep.trim()} ${part}`;
 		} else {
 			current = next;
 		}
