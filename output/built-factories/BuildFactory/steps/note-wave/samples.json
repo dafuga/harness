@@ -1,0 +1,30 @@
+{
+	"note-wave:call": {
+		"landed-parts": [
+			"adapter.buildfactory-ledger-sync",
+			"adapter.buildfactory-wave-note"
+		],
+		"part-test-result": {
+			"ok": true,
+			"status": "passed"
+		},
+		"$actions": {
+			"tracker-claim-note:note": {
+				"reply": {
+					"ok": true,
+					"item": "wave:adapter.buildfactory-ledger-sync,adapter.buildfactory-wave-note"
+				}
+			}
+		}
+	},
+	"note-wave:failure": {
+		"landed-parts": [
+			"adapter.buildfactory-ledger-sync",
+			"adapter.buildfactory-wave-note"
+		],
+		"part-test-result": {
+			"ok": false,
+			"status": "failed"
+		}
+	}
+}

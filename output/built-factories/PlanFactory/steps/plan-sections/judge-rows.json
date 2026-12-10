@@ -1,0 +1,46 @@
+[
+	{
+		"id": "plan-sections:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for plan-sections; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"element-inventory",
+			"layout-crops"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"section-plan"
+		],
+		"fixture": "fixtures/plan/replies/plan-sections.json"
+	},
+	{
+		"id": "plan-sections:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for plan-sections; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"element-inventory",
+			"layout-crops"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [],
+		"fixture": "fixtures/plan/replies/plan-sections.json"
+	},
+	{
+		"id": "plan-sections:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for plan-sections; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"element-inventory",
+			"layout-crops"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [],
+		"fixture": "fixtures/plan/replies/plan-sections.json"
+	}
+]

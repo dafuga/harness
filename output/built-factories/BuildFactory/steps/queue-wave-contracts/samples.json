@@ -1,0 +1,854 @@
+{
+	"queue-wave-contracts:call": {
+		"wave-plan": {
+			"id": "wave-plan-001",
+			"planId": "wave-plan-001",
+			"approved": true,
+			"status": "approved",
+			"waves": [
+				{
+					"id": "wave-pages-1",
+					"name": "Journey pages",
+					"type": "page",
+					"kind": "page",
+					"budget": 3.5,
+					"estimatedCost": 3.5,
+					"pageBudget": 3.5,
+					"modules": [
+						{
+							"id": "mod-home-page",
+							"name": "Home page",
+							"type": "page",
+							"estimatedCost": 3.5,
+							"parts": [
+								"part-header",
+								"part-hero"
+							]
+						}
+					]
+				},
+				{
+					"id": "wave-features-1",
+					"name": "Checkout features",
+					"type": "feature",
+					"kind": "feature",
+					"budget": 8,
+					"estimatedCost": 8,
+					"featureBudget": 8,
+					"modules": [
+						{
+							"id": "mod-checkout-form",
+							"name": "Checkout form",
+							"type": "feature",
+							"estimatedCost": 8,
+							"parts": [
+								"part-form-shell",
+								"part-validation"
+							]
+						}
+					]
+				}
+			]
+		},
+		"judge-ready": {
+			"ready": true,
+			"approved": true,
+			"status": "ready",
+			"results": [
+				{
+					"partId": "part-header",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-hero",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-form-shell",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-validation",
+					"verdict": "build"
+				}
+			]
+		},
+		"reusable-parts": {
+			"parts": [
+				{
+					"id": "part-header",
+					"name": "Header",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-hero",
+					"name": "Hero",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-form-shell",
+					"name": "Form shell",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-validation",
+					"name": "Validation rules",
+					"reusable": false,
+					"status": "build"
+				}
+			]
+		},
+		"build-receipt": {
+			"id": "build-receipt-001",
+			"receiptId": "build-receipt-001",
+			"status": "pending",
+			"exists": false,
+			"alreadyQueued": false,
+			"contracts": []
+		},
+		"$actions": {
+			"ssh-dcnuc3:exec": {
+				"reply": {
+					"ok": true,
+					"stdout": "ready"
+				}
+			},
+			"tracker-check-add:add": {
+				"reply": {
+					"id": "tracker-1001",
+					"ok": true
+				}
+			}
+		}
+	},
+	"queue-wave-contracts:cli": {
+		"wave-plan": {
+			"id": "wave-plan-001",
+			"planId": "wave-plan-001",
+			"approved": true,
+			"status": "approved",
+			"waves": [
+				{
+					"id": "wave-pages-1",
+					"name": "Journey pages",
+					"type": "page",
+					"kind": "page",
+					"budget": 3.5,
+					"estimatedCost": 3.5,
+					"pageBudget": 3.5,
+					"modules": [
+						{
+							"id": "mod-home-page",
+							"name": "Home page",
+							"type": "page",
+							"estimatedCost": 3.5,
+							"parts": [
+								"part-header",
+								"part-hero"
+							]
+						}
+					]
+				},
+				{
+					"id": "wave-features-1",
+					"name": "Checkout features",
+					"type": "feature",
+					"kind": "feature",
+					"budget": 8,
+					"estimatedCost": 8,
+					"featureBudget": 8,
+					"modules": [
+						{
+							"id": "mod-checkout-form",
+							"name": "Checkout form",
+							"type": "feature",
+							"estimatedCost": 8,
+							"parts": [
+								"part-form-shell",
+								"part-validation"
+							]
+						}
+					]
+				}
+			]
+		},
+		"judge-ready": {
+			"ready": true,
+			"approved": true,
+			"status": "ready",
+			"results": [
+				{
+					"partId": "part-header",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-hero",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-form-shell",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-validation",
+					"verdict": "build"
+				}
+			]
+		},
+		"reusable-parts": {
+			"parts": [
+				{
+					"id": "part-header",
+					"name": "Header",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-hero",
+					"name": "Hero",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-form-shell",
+					"name": "Form shell",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-validation",
+					"name": "Validation rules",
+					"reusable": false,
+					"status": "build"
+				}
+			]
+		},
+		"build-receipt": {
+			"id": "build-receipt-001",
+			"receiptId": "build-receipt-001",
+			"status": "pending",
+			"exists": false,
+			"alreadyQueued": false,
+			"contracts": []
+		},
+		"$actions": {
+			"ssh-dcnuc3:exec": {
+				"reply": {
+					"ok": true,
+					"stdout": "ready"
+				}
+			},
+			"tracker-check-add:add": {
+				"reply": {
+					"id": "tracker-1001",
+					"ok": true
+				}
+			}
+		}
+	},
+	"queue-wave-contracts:call-tools": {
+		"wave-plan": {
+			"id": "wave-plan-001",
+			"planId": "wave-plan-001",
+			"approved": true,
+			"status": "approved",
+			"waves": [
+				{
+					"id": "wave-pages-1",
+					"name": "Journey pages",
+					"type": "page",
+					"kind": "page",
+					"budget": 3.5,
+					"estimatedCost": 3.5,
+					"pageBudget": 3.5,
+					"modules": [
+						{
+							"id": "mod-home-page",
+							"name": "Home page",
+							"type": "page",
+							"estimatedCost": 3.5,
+							"parts": [
+								"part-header",
+								"part-hero"
+							]
+						}
+					]
+				},
+				{
+					"id": "wave-features-1",
+					"name": "Checkout features",
+					"type": "feature",
+					"kind": "feature",
+					"budget": 8,
+					"estimatedCost": 8,
+					"featureBudget": 8,
+					"modules": [
+						{
+							"id": "mod-checkout-form",
+							"name": "Checkout form",
+							"type": "feature",
+							"estimatedCost": 8,
+							"parts": [
+								"part-form-shell",
+								"part-validation"
+							]
+						}
+					]
+				}
+			]
+		},
+		"judge-ready": {
+			"ready": true,
+			"approved": true,
+			"status": "ready",
+			"results": [
+				{
+					"partId": "part-header",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-hero",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-form-shell",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-validation",
+					"verdict": "build"
+				}
+			]
+		},
+		"reusable-parts": {
+			"parts": [
+				{
+					"id": "part-header",
+					"name": "Header",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-hero",
+					"name": "Hero",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-form-shell",
+					"name": "Form shell",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-validation",
+					"name": "Validation rules",
+					"reusable": false,
+					"status": "build"
+				}
+			]
+		},
+		"build-receipt": {
+			"id": "build-receipt-001",
+			"receiptId": "build-receipt-001",
+			"status": "pending",
+			"exists": false,
+			"alreadyQueued": false,
+			"contracts": []
+		},
+		"$actions": {
+			"ssh-dcnuc3:exec": {
+				"reply": {
+					"ok": true,
+					"stdout": "ready"
+				}
+			},
+			"tracker-check-add:add": {
+				"reply": {
+					"id": "tracker-1001",
+					"ok": true
+				}
+			}
+		}
+	},
+	"queue-wave-contracts:refused-action": {
+		"wave-plan": {
+			"id": "wave-plan-001",
+			"planId": "wave-plan-001",
+			"approved": false,
+			"status": "draft",
+			"waves": [
+				{
+					"id": "wave-pages-1",
+					"name": "Journey pages",
+					"type": "page",
+					"kind": "page",
+					"budget": 3.5,
+					"estimatedCost": 3.5,
+					"pageBudget": 3.5,
+					"modules": [
+						{
+							"id": "mod-home-page",
+							"name": "Home page",
+							"type": "page",
+							"estimatedCost": 3.5,
+							"parts": [
+								"part-header",
+								"part-hero"
+							]
+						}
+					]
+				},
+				{
+					"id": "wave-features-1",
+					"name": "Checkout features",
+					"type": "feature",
+					"kind": "feature",
+					"budget": 8,
+					"estimatedCost": 8,
+					"featureBudget": 8,
+					"modules": [
+						{
+							"id": "mod-checkout-form",
+							"name": "Checkout form",
+							"type": "feature",
+							"estimatedCost": 8,
+							"parts": [
+								"part-form-shell",
+								"part-validation"
+							]
+						}
+					]
+				}
+			]
+		},
+		"judge-ready": {
+			"ready": true,
+			"approved": true,
+			"status": "ready",
+			"results": [
+				{
+					"partId": "part-header",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-hero",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-form-shell",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-validation",
+					"verdict": "build"
+				}
+			]
+		},
+		"reusable-parts": {
+			"parts": [
+				{
+					"id": "part-header",
+					"name": "Header",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-hero",
+					"name": "Hero",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-form-shell",
+					"name": "Form shell",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-validation",
+					"name": "Validation rules",
+					"reusable": false,
+					"status": "build"
+				}
+			]
+		},
+		"build-receipt": {
+			"id": "build-receipt-001",
+			"receiptId": "build-receipt-001",
+			"status": "pending",
+			"exists": false,
+			"alreadyQueued": false,
+			"contracts": []
+		}
+	},
+	"queue-wave-contracts:transition": {
+		"wave-plan": {
+			"id": "wave-plan-001",
+			"planId": "wave-plan-001",
+			"approved": true,
+			"status": "approved",
+			"waves": [
+				{
+					"id": "wave-pages-1",
+					"name": "Journey pages",
+					"type": "page",
+					"kind": "page",
+					"budget": 3.5,
+					"estimatedCost": 3.5,
+					"pageBudget": 3.5,
+					"modules": [
+						{
+							"id": "mod-home-page",
+							"name": "Home page",
+							"type": "page",
+							"estimatedCost": 3.5,
+							"parts": [
+								"part-header",
+								"part-hero"
+							]
+						}
+					]
+				},
+				{
+					"id": "wave-features-1",
+					"name": "Checkout features",
+					"type": "feature",
+					"kind": "feature",
+					"budget": 8,
+					"estimatedCost": 8,
+					"featureBudget": 8,
+					"modules": [
+						{
+							"id": "mod-checkout-form",
+							"name": "Checkout form",
+							"type": "feature",
+							"estimatedCost": 8,
+							"parts": [
+								"part-form-shell",
+								"part-validation"
+							]
+						}
+					]
+				}
+			]
+		},
+		"judge-ready": {
+			"ready": true,
+			"approved": true,
+			"status": "ready",
+			"results": [
+				{
+					"partId": "part-header",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-hero",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-form-shell",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-validation",
+					"verdict": "build"
+				}
+			]
+		},
+		"reusable-parts": {
+			"parts": [
+				{
+					"id": "part-header",
+					"name": "Header",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-hero",
+					"name": "Hero",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-form-shell",
+					"name": "Form shell",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-validation",
+					"name": "Validation rules",
+					"reusable": false,
+					"status": "build"
+				}
+			]
+		},
+		"build-receipt": {
+			"id": "build-receipt-001",
+			"receiptId": "build-receipt-001",
+			"status": "pending",
+			"exists": false,
+			"alreadyQueued": false,
+			"contracts": []
+		},
+		"$actions": {
+			"ssh-dcnuc3:exec": {
+				"reply": {
+					"ok": true,
+					"stdout": "ready"
+				}
+			},
+			"tracker-check-add:add": {
+				"reply": {
+					"id": "tracker-1001",
+					"ok": true
+				}
+			}
+		}
+	},
+	"queue-wave-contracts:flow-replay": {
+		"wave-plan": {
+			"id": "wave-plan-001",
+			"planId": "wave-plan-001",
+			"approved": true,
+			"status": "approved",
+			"waves": [
+				{
+					"id": "wave-pages-1",
+					"name": "Journey pages",
+					"type": "page",
+					"kind": "page",
+					"budget": 3.5,
+					"estimatedCost": 3.5,
+					"pageBudget": 3.5,
+					"modules": [
+						{
+							"id": "mod-home-page",
+							"name": "Home page",
+							"type": "page",
+							"estimatedCost": 3.5,
+							"parts": [
+								"part-header",
+								"part-hero"
+							]
+						}
+					]
+				},
+				{
+					"id": "wave-features-1",
+					"name": "Checkout features",
+					"type": "feature",
+					"kind": "feature",
+					"budget": 8,
+					"estimatedCost": 8,
+					"featureBudget": 8,
+					"modules": [
+						{
+							"id": "mod-checkout-form",
+							"name": "Checkout form",
+							"type": "feature",
+							"estimatedCost": 8,
+							"parts": [
+								"part-form-shell",
+								"part-validation"
+							]
+						}
+					]
+				}
+			]
+		},
+		"judge-ready": {
+			"ready": true,
+			"approved": true,
+			"status": "ready",
+			"results": [
+				{
+					"partId": "part-header",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-hero",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-form-shell",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-validation",
+					"verdict": "build"
+				}
+			]
+		},
+		"reusable-parts": {
+			"parts": [
+				{
+					"id": "part-header",
+					"name": "Header",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-hero",
+					"name": "Hero",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-form-shell",
+					"name": "Form shell",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-validation",
+					"name": "Validation rules",
+					"reusable": false,
+					"status": "build"
+				}
+			]
+		},
+		"build-receipt": {
+			"id": "build-receipt-001",
+			"receiptId": "build-receipt-001",
+			"status": "pending",
+			"exists": false,
+			"alreadyQueued": false,
+			"contracts": []
+		},
+		"$actions": {
+			"ssh-dcnuc3:exec": {
+				"reply": {
+					"ok": true,
+					"stdout": "ready"
+				}
+			},
+			"tracker-check-add:add": {
+				"reply": {
+					"id": "tracker-1001",
+					"ok": true
+				}
+			}
+		}
+	},
+	"queue-wave-contracts:failure": {
+		"wave-plan": {
+			"id": "wave-plan-001",
+			"planId": "wave-plan-001",
+			"approved": true,
+			"status": "approved",
+			"waves": [
+				{
+					"id": "wave-pages-1",
+					"name": "Journey pages",
+					"type": "page",
+					"kind": "page",
+					"budget": 3.5,
+					"estimatedCost": 3.5,
+					"pageBudget": 3.5,
+					"modules": [
+						{
+							"id": "mod-home-page",
+							"name": "Home page",
+							"type": "page",
+							"estimatedCost": 3.5,
+							"parts": [
+								"part-header",
+								"part-hero"
+							]
+						}
+					]
+				},
+				{
+					"id": "wave-features-1",
+					"name": "Checkout features",
+					"type": "feature",
+					"kind": "feature",
+					"budget": 8,
+					"estimatedCost": 8,
+					"featureBudget": 8,
+					"modules": [
+						{
+							"id": "mod-checkout-form",
+							"name": "Checkout form",
+							"type": "feature",
+							"estimatedCost": 8,
+							"parts": [
+								"part-form-shell",
+								"part-validation"
+							]
+						}
+					]
+				}
+			]
+		},
+		"judge-ready": {
+			"ready": true,
+			"approved": true,
+			"status": "ready",
+			"results": [
+				{
+					"partId": "part-header",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-hero",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-form-shell",
+					"verdict": "reuse"
+				},
+				{
+					"partId": "part-validation",
+					"verdict": "build"
+				}
+			]
+		},
+		"reusable-parts": {
+			"parts": [
+				{
+					"id": "part-header",
+					"name": "Header",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-hero",
+					"name": "Hero",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-form-shell",
+					"name": "Form shell",
+					"reusable": true,
+					"status": "reusable"
+				},
+				{
+					"id": "part-validation",
+					"name": "Validation rules",
+					"reusable": false,
+					"status": "build"
+				}
+			]
+		},
+		"build-receipt": {
+			"id": "build-receipt-001",
+			"receiptId": "build-receipt-001",
+			"status": "pending",
+			"exists": false,
+			"alreadyQueued": false,
+			"contracts": []
+		},
+		"$actions": {
+			"ssh-dcnuc3:exec": {
+				"error": "HOST_UNAVAILABLE"
+			}
+		}
+	}
+}

@@ -1,0 +1,86 @@
+[
+	{
+		"id": "land-wave-parts:call",
+		"lane": "call",
+		"description": "Verify land-wave-parts returns landed-parts for valid part-test-result, generated-part, and build-receipt inputs after landing passed parts in one commit on the build branch and marking them EXISTING in the registry.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"part-test-result",
+			"generated-part",
+			"build-receipt"
+		],
+		"expectedTools": [
+			"git-commit",
+			"git-push-build-branch",
+			"registry-git-push"
+		],
+		"expectedOutputFields": [
+			"landed-parts"
+		]
+	},
+	{
+		"id": "land-wave-parts:cli",
+		"lane": "cli",
+		"description": "Verify git-commit, git-push-build-branch, and registry-git-push receive tool inputs derived only from part-test-result, generated-part, and build-receipt and produce landed-parts.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"part-test-result",
+			"generated-part",
+			"build-receipt"
+		],
+		"expectedTools": [
+			"git-commit",
+			"git-push-build-branch",
+			"registry-git-push"
+		],
+		"expectedOutputFields": [
+			"landed-parts"
+		]
+	},
+	{
+		"id": "land-wave-parts:transition",
+		"lane": "transition",
+		"description": "Verify that after the generate-part and test-and-eye-review-part join, part-test-result, generated-part, and build-receipt transition to landed-parts on the build branch.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"part-test-result",
+			"generated-part",
+			"build-receipt"
+		],
+		"expectedTools": [
+			"git-commit",
+			"git-push-build-branch",
+			"registry-git-push"
+		],
+		"expectedOutputFields": [
+			"landed-parts"
+		]
+	},
+	{
+		"id": "land-wave-parts:call-refused-action",
+		"lane": "call",
+		"description": "Verify land-wave-parts refuses to land parts when part-test-result does not indicate passed parts or build-receipt is invalid, producing no landed-parts and honoring failurePolicy stop.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"part-test-result",
+			"generated-part",
+			"build-receipt"
+		]
+	},
+	{
+		"id": "land-wave-parts:failure",
+		"lane": "failure",
+		"description": "Verify land-wave-parts honors failurePolicy stop and infrastructure retries (maxAttempts 2) on PUSH_REJECTED, REGISTRY_SETTLE_FAILED, or HOST_UNAVAILABLE, without producing landed-parts.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"part-test-result",
+			"generated-part",
+			"build-receipt"
+		]
+	}
+]

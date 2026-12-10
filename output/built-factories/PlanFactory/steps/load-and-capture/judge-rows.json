@@ -1,0 +1,34 @@
+[
+	{
+		"id": "load-and-capture:call",
+		"lane": "call",
+		"description": "Verify load-and-capture returns declared outputs [artboard-captures, library-captures, layout-crops, shared-library-index] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-inputs",
+			"review-item",
+			"rework-feedback"
+		],
+		"expectedOutputFields": [
+			"artboard-captures",
+			"library-captures",
+			"layout-crops",
+			"shared-library-index"
+		],
+		"fixture": "fixtures/plan/captures"
+	},
+	{
+		"id": "load-and-capture:failure",
+		"lane": "failure",
+		"description": "Verify load-and-capture honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-inputs",
+			"review-item",
+			"rework-feedback"
+		],
+		"fixture": "fixtures/plan/captures"
+	}
+]

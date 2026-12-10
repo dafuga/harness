@@ -1,0 +1,31 @@
+[
+	{
+		"id": "prepare-task-build:call",
+		"lane": "call",
+		"description": "Verify prepare-task-build returns declared outputs [task-build] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"tracker-build-item",
+			"published-plan"
+		],
+		"expectedOutputFields": [
+			"task-build"
+		],
+		"fixture": "fixtures/build/task-build.json"
+	},
+	{
+		"id": "prepare-task-build:failure",
+		"lane": "failure",
+		"description": "Verify prepare-task-build honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"tracker-build-item",
+			"published-plan"
+		],
+		"fixture": "fixtures/build/task-build.json"
+	}
+]

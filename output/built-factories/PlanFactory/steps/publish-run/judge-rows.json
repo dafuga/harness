@@ -1,0 +1,60 @@
+[
+	{
+		"id": "publish-run:call",
+		"lane": "call",
+		"description": "Verify publish-run returns declared outputs [plan-commit] for valid inputs when mock-flag is false.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"final-check-report",
+			"mock-flag"
+		],
+		"expectedOutputFields": [
+			"plan-commit"
+		]
+	},
+	{
+		"id": "publish-run:call-mock",
+		"lane": "call",
+		"description": "Verify publish-run is refused/skipped when mock-flag is true in mock mode and does not perform the local git commit.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"final-check-report",
+			"mock-flag"
+		]
+	},
+	{
+		"id": "publish-run:transition",
+		"lane": "transition",
+		"description": "Verify publish-run transitions after check-tables-and-pictures using final-check-report and returns plan-commit.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"final-check-report",
+			"mock-flag"
+		],
+		"expectedOutputFields": [
+			"plan-commit"
+		]
+	},
+	{
+		"id": "publish-run:failure",
+		"lane": "failure",
+		"description": "Verify publish-run honors failurePolicy (stop) on error and does not return plan-commit.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"final-check-report",
+			"mock-flag"
+		]
+	}
+]

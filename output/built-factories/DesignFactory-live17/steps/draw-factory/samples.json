@@ -1,0 +1,2914 @@
+{
+	"draw-factory:ai-success": {
+		"checked-brief": "Build a release-notes drafter: given a list of merged change titles, draft concise release notes and commit them to the repository. Acts for the repo owner in a mock environment. Error: NO_CHANGES when the list is empty.",
+		"factory-spec-schema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"schemaVersion": {
+					"type": "number",
+					"const": 1
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"summary": {
+					"type": "string",
+					"minLength": 1
+				},
+				"context": {
+					"type": "object",
+					"properties": {
+						"app": {
+							"type": "string",
+							"minLength": 1
+						},
+						"environment": {
+							"type": "string",
+							"enum": [
+								"mock",
+								"test",
+								"live"
+							]
+						},
+						"actsFor": {
+							"type": "string",
+							"minLength": 1
+						},
+						"readableData": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"minLength": 1
+							}
+						}
+					},
+					"required": [
+						"app",
+						"environment",
+						"actsFor",
+						"readableData"
+					],
+					"additionalProperties": false
+				},
+				"budget": {
+					"type": "object",
+					"properties": {
+						"maxRunUsd": {
+							"type": "number",
+							"exclusiveMinimum": 0
+						},
+						"reserveBeforeCallUsd": {
+							"type": "number",
+							"minimum": 0
+						},
+						"onCap": {
+							"type": "string",
+							"enum": [
+								"stop",
+								"flag",
+								"skip"
+							]
+						}
+					},
+					"required": [
+						"maxRunUsd",
+						"reserveBeforeCallUsd"
+					],
+					"additionalProperties": false
+				},
+				"permissions": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"action": {
+								"type": "string",
+								"minLength": 1
+							},
+							"scope": {
+								"type": "string",
+								"minLength": 1
+							},
+							"limits": {
+								"type": "object",
+								"properties": {
+									"maxPerRun": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
+									},
+									"maxPerHour": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
+									},
+									"maxPerDay": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
+									},
+									"maxSpendUsd": {
+										"type": "number",
+										"minimum": 0
+									},
+									"readOnly": {
+										"type": "boolean"
+									}
+								},
+								"additionalProperties": false
+							}
+						},
+						"required": [
+							"action",
+							"scope",
+							"limits"
+						],
+						"additionalProperties": false
+					}
+				},
+				"parallelGroups": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string",
+								"minLength": 1
+							},
+							"fanOut": {
+								"type": "string",
+								"enum": [
+									"static",
+									"runtime"
+								]
+							},
+							"concurrencyLimit": {
+								"type": "integer",
+								"exclusiveMinimum": 0,
+								"maximum": 9007199254740991
+							},
+							"joinStep": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"required": [
+							"id",
+							"fanOut",
+							"concurrencyLimit",
+							"joinStep"
+						],
+						"additionalProperties": false
+					}
+				},
+				"steps": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"oneOf": [
+							{
+								"type": "object",
+								"properties": {
+									"id": {
+										"type": "string",
+										"minLength": 1
+									},
+									"summary": {
+										"type": "string",
+										"minLength": 1
+									},
+									"inputs": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"outputs": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"after": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"parallelGroup": {
+										"type": "string",
+										"minLength": 1
+									},
+									"join": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"placement": {
+										"type": "string",
+										"pattern": "^(client|server|host:[A-Za-z0-9._-]+)$"
+									},
+									"placementDetails": {
+										"type": "object",
+										"properties": {
+											"mode": {
+												"type": "string",
+												"enum": [
+													"native",
+													"docker",
+													"durable-object"
+												]
+											},
+											"resourceLease": {
+												"type": "boolean"
+											},
+											"mockLocalFallback": {
+												"type": "boolean"
+											}
+										},
+										"additionalProperties": false
+									},
+									"outsideActions": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"retries": {
+										"type": "object",
+										"properties": {
+											"maxAttempts": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"backoffMs": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											},
+											"retryInfrastructure": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"maxAttempts"
+										],
+										"additionalProperties": false
+									},
+									"fixLoop": {
+										"type": "object",
+										"properties": {
+											"maxRounds": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"exitCheck": {
+												"type": "string",
+												"minLength": 1
+											}
+										},
+										"required": [
+											"maxRounds",
+											"exitCheck"
+										],
+										"additionalProperties": false
+									},
+									"failurePolicy": {
+										"type": "string",
+										"pattern": "^(stop|continue|retry:[1-9][0-9]*)$"
+									},
+									"mock": {
+										"type": "object",
+										"properties": {
+											"mode": {
+												"type": "string",
+												"enum": [
+													"fixture",
+													"scripted-replay",
+													"noop",
+													"local-fake"
+												]
+											},
+											"fixture": {
+												"type": "string",
+												"minLength": 1
+											},
+											"refusePaidCalls": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"mode"
+										],
+										"additionalProperties": false
+									},
+									"receipt": {
+										"type": "object",
+										"properties": {
+											"recordCost": {
+												"type": "boolean"
+											},
+											"recordInputsHash": {
+												"type": "boolean"
+											},
+											"resumable": {
+												"type": "boolean"
+											}
+										},
+										"additionalProperties": false
+									},
+									"kind": {
+										"type": "string",
+										"const": "code"
+									},
+									"ai": {
+										"not": {}
+									}
+								},
+								"required": [
+									"id",
+									"summary",
+									"inputs",
+									"outputs",
+									"placement",
+									"mock",
+									"kind"
+								],
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"id": {
+										"type": "string",
+										"minLength": 1
+									},
+									"summary": {
+										"type": "string",
+										"minLength": 1
+									},
+									"inputs": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"outputs": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"after": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"parallelGroup": {
+										"type": "string",
+										"minLength": 1
+									},
+									"join": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"placement": {
+										"type": "string",
+										"pattern": "^(client|server|host:[A-Za-z0-9._-]+)$"
+									},
+									"placementDetails": {
+										"type": "object",
+										"properties": {
+											"mode": {
+												"type": "string",
+												"enum": [
+													"native",
+													"docker",
+													"durable-object"
+												]
+											},
+											"resourceLease": {
+												"type": "boolean"
+											},
+											"mockLocalFallback": {
+												"type": "boolean"
+											}
+										},
+										"additionalProperties": false
+									},
+									"outsideActions": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"retries": {
+										"type": "object",
+										"properties": {
+											"maxAttempts": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"backoffMs": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											},
+											"retryInfrastructure": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"maxAttempts"
+										],
+										"additionalProperties": false
+									},
+									"fixLoop": {
+										"type": "object",
+										"properties": {
+											"maxRounds": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"exitCheck": {
+												"type": "string",
+												"minLength": 1
+											}
+										},
+										"required": [
+											"maxRounds",
+											"exitCheck"
+										],
+										"additionalProperties": false
+									},
+									"failurePolicy": {
+										"type": "string",
+										"pattern": "^(stop|continue|retry:[1-9][0-9]*)$"
+									},
+									"mock": {
+										"type": "object",
+										"properties": {
+											"mode": {
+												"type": "string",
+												"enum": [
+													"fixture",
+													"scripted-replay",
+													"noop",
+													"local-fake"
+												]
+											},
+											"fixture": {
+												"type": "string",
+												"minLength": 1
+											},
+											"refusePaidCalls": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"mode"
+										],
+										"additionalProperties": false
+									},
+									"receipt": {
+										"type": "object",
+										"properties": {
+											"recordCost": {
+												"type": "boolean"
+											},
+											"recordInputsHash": {
+												"type": "boolean"
+											},
+											"resumable": {
+												"type": "boolean"
+											}
+										},
+										"additionalProperties": false
+									},
+									"kind": {
+										"type": "string",
+										"const": "ai"
+									},
+									"ai": {
+										"type": "object",
+										"properties": {
+											"model": {
+												"type": "string",
+												"minLength": 1
+											},
+											"effort": {
+												"type": "string",
+												"enum": [
+													"low",
+													"medium",
+													"high",
+													"max"
+												]
+											},
+											"modelRoute": {
+												"type": "string",
+												"enum": [
+													"fixed",
+													"table",
+													"tracker-pick"
+												]
+											},
+											"fallbackOrder": {
+												"minItems": 1,
+												"type": "array",
+												"items": {
+													"type": "string",
+													"minLength": 1
+												}
+											},
+											"promptFile": {
+												"type": "string",
+												"minLength": 1
+											},
+											"tools": {
+												"type": "array",
+												"items": {
+													"type": "string",
+													"minLength": 1
+												}
+											},
+											"spendCap": {
+												"type": "object",
+												"properties": {
+													"perRunUsd": {
+														"type": "number",
+														"exclusiveMinimum": 0
+													},
+													"perMinuteUsd": {
+														"type": "number",
+														"exclusiveMinimum": 0
+													}
+												},
+												"required": [
+													"perRunUsd",
+													"perMinuteUsd"
+												],
+												"additionalProperties": false
+											},
+											"timeoutMs": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"validationCheck": {
+												"type": "object",
+												"properties": {
+													"name": {
+														"type": "string",
+														"minLength": 1
+													},
+													"mode": {
+														"type": "string",
+														"enum": [
+															"schema",
+															"code",
+															"shape"
+														]
+													},
+													"schema": {
+														"type": "string",
+														"minLength": 1
+													}
+												},
+												"required": [
+													"name",
+													"mode"
+												],
+												"additionalProperties": false
+											}
+										},
+										"required": [
+											"model",
+											"effort",
+											"fallbackOrder",
+											"promptFile",
+											"tools",
+											"spendCap",
+											"timeoutMs",
+											"validationCheck"
+										],
+										"additionalProperties": false
+									}
+								},
+								"required": [
+									"id",
+									"summary",
+									"inputs",
+									"outputs",
+									"placement",
+									"mock",
+									"kind",
+									"ai"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				},
+				"interface": {
+					"type": "object",
+					"properties": {
+						"inputs": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 1
+									},
+									"type": {
+										"type": "string",
+										"minLength": 1
+									},
+									"description": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"name",
+									"type",
+									"description"
+								],
+								"additionalProperties": false
+							}
+						},
+						"outputs": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 1
+									},
+									"type": {
+										"type": "string",
+										"minLength": 1
+									},
+									"description": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"name",
+									"type",
+									"description"
+								],
+								"additionalProperties": false
+							}
+						},
+						"errors": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "string",
+										"minLength": 1
+									},
+									"when": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"code",
+									"when"
+								],
+								"additionalProperties": false
+							}
+						}
+					},
+					"required": [
+						"inputs",
+						"outputs",
+						"errors"
+					],
+					"additionalProperties": false
+				},
+				"states": {
+					"type": "object",
+					"properties": {
+						"initial": {
+							"type": "string",
+							"minLength": 1
+						},
+						"terminal": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"nodes": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"id": {
+										"type": "string",
+										"minLength": 1
+									},
+									"description": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"id",
+									"description"
+								],
+								"additionalProperties": false
+							}
+						},
+						"transitions": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"from": {
+										"type": "string",
+										"minLength": 1
+									},
+									"to": {
+										"type": "string",
+										"minLength": 1
+									},
+									"on": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"from",
+									"to",
+									"on"
+								],
+								"additionalProperties": false
+							}
+						}
+					},
+					"required": [
+						"initial",
+						"terminal",
+						"nodes",
+						"transitions"
+					],
+					"additionalProperties": false
+				},
+				"flows": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string",
+								"minLength": 1
+							},
+							"steps": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"minLength": 1
+								}
+							},
+							"description": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"required": [
+							"name",
+							"steps",
+							"description"
+						],
+						"additionalProperties": false
+					}
+				},
+				"failures": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"action": {
+								"type": "string",
+								"minLength": 1
+							},
+							"failure": {
+								"type": "string",
+								"minLength": 1
+							},
+							"handling": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"required": [
+							"action",
+							"failure",
+							"handling"
+						],
+						"additionalProperties": false
+					}
+				},
+				"data": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string",
+								"minLength": 1
+							},
+							"owner": {
+								"type": "string",
+								"minLength": 1
+							},
+							"fields": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"minLength": 1
+								}
+							},
+							"persistence": {
+								"type": "string",
+								"enum": [
+									"memory",
+									"database",
+									"git",
+									"external"
+								]
+							}
+						},
+						"required": [
+							"name",
+							"owner",
+							"fields",
+							"persistence"
+						],
+						"additionalProperties": false
+					}
+				}
+			},
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			],
+			"additionalProperties": false
+		},
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "ReleaseNotesDrafter",
+					"summary": "Drafts release notes from merged change titles and commits them.",
+					"context": {
+						"app": "releases",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"changes"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 1,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "git:commit",
+							"scope": "repo",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "draft-release-notes",
+							"summary": "Draft release notes from the change titles.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "medium",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/draft-release-notes.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.5,
+									"perMinuteUsd": 0.5
+								},
+								"timeoutMs": 60000,
+								"validationCheck": {
+									"name": "notes-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"changes"
+							],
+							"outputs": [
+								"draft"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "commit-release-notes",
+							"summary": "Commit the drafted release notes.",
+							"kind": "code",
+							"inputs": [
+								"draft"
+							],
+							"outputs": [
+								"release-notes"
+							],
+							"after": [
+								"draft-release-notes"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"git:commit"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "changes",
+								"type": "string",
+								"description": "Merged change titles, one per line."
+							}
+						],
+						"outputs": [
+							{
+								"name": "release-notes",
+								"type": "string",
+								"description": "The committed release notes."
+							}
+						],
+						"errors": [
+							{
+								"code": "NO_CHANGES",
+								"when": "The list of changes is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"published"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting for changes."
+							},
+							{
+								"id": "published",
+								"description": "Release notes committed."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "published",
+								"on": "commit-release-notes"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"draft-release-notes",
+								"commit-release-notes"
+							],
+							"description": "Changes to committed release notes."
+						}
+					],
+					"failures": [
+						{
+							"action": "git:commit",
+							"failure": "commit rejected",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "release-notes",
+							"owner": "owner",
+							"fields": [
+								"text"
+							],
+							"persistence": "git"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "factory.json"
+				}
+			}
+		}
+	},
+	"draw-factory:ai-refused": {
+		"checked-brief": "Build a release-notes drafter that must also run shell commands and call external tools to publish notes.",
+		"factory-spec-schema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"schemaVersion": {
+					"type": "number",
+					"const": 1
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"summary": {
+					"type": "string",
+					"minLength": 1
+				},
+				"context": {
+					"type": "object",
+					"properties": {
+						"app": {
+							"type": "string",
+							"minLength": 1
+						},
+						"environment": {
+							"type": "string",
+							"enum": [
+								"mock",
+								"test",
+								"live"
+							]
+						},
+						"actsFor": {
+							"type": "string",
+							"minLength": 1
+						},
+						"readableData": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"minLength": 1
+							}
+						}
+					},
+					"required": [
+						"app",
+						"environment",
+						"actsFor",
+						"readableData"
+					],
+					"additionalProperties": false
+				},
+				"budget": {
+					"type": "object",
+					"properties": {
+						"maxRunUsd": {
+							"type": "number",
+							"exclusiveMinimum": 0
+						},
+						"reserveBeforeCallUsd": {
+							"type": "number",
+							"minimum": 0
+						},
+						"onCap": {
+							"type": "string",
+							"enum": [
+								"stop",
+								"flag",
+								"skip"
+							]
+						}
+					},
+					"required": [
+						"maxRunUsd",
+						"reserveBeforeCallUsd"
+					],
+					"additionalProperties": false
+				},
+				"permissions": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"action": {
+								"type": "string",
+								"minLength": 1
+							},
+							"scope": {
+								"type": "string",
+								"minLength": 1
+							},
+							"limits": {
+								"type": "object",
+								"properties": {
+									"maxPerRun": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
+									},
+									"maxPerHour": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
+									},
+									"maxPerDay": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
+									},
+									"maxSpendUsd": {
+										"type": "number",
+										"minimum": 0
+									},
+									"readOnly": {
+										"type": "boolean"
+									}
+								},
+								"additionalProperties": false
+							}
+						},
+						"required": [
+							"action",
+							"scope",
+							"limits"
+						],
+						"additionalProperties": false
+					}
+				},
+				"parallelGroups": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string",
+								"minLength": 1
+							},
+							"fanOut": {
+								"type": "string",
+								"enum": [
+									"static",
+									"runtime"
+								]
+							},
+							"concurrencyLimit": {
+								"type": "integer",
+								"exclusiveMinimum": 0,
+								"maximum": 9007199254740991
+							},
+							"joinStep": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"required": [
+							"id",
+							"fanOut",
+							"concurrencyLimit",
+							"joinStep"
+						],
+						"additionalProperties": false
+					}
+				},
+				"steps": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"oneOf": [
+							{
+								"type": "object",
+								"properties": {
+									"id": {
+										"type": "string",
+										"minLength": 1
+									},
+									"summary": {
+										"type": "string",
+										"minLength": 1
+									},
+									"inputs": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"outputs": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"after": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"parallelGroup": {
+										"type": "string",
+										"minLength": 1
+									},
+									"join": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"placement": {
+										"type": "string",
+										"pattern": "^(client|server|host:[A-Za-z0-9._-]+)$"
+									},
+									"placementDetails": {
+										"type": "object",
+										"properties": {
+											"mode": {
+												"type": "string",
+												"enum": [
+													"native",
+													"docker",
+													"durable-object"
+												]
+											},
+											"resourceLease": {
+												"type": "boolean"
+											},
+											"mockLocalFallback": {
+												"type": "boolean"
+											}
+										},
+										"additionalProperties": false
+									},
+									"outsideActions": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"retries": {
+										"type": "object",
+										"properties": {
+											"maxAttempts": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"backoffMs": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											},
+											"retryInfrastructure": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"maxAttempts"
+										],
+										"additionalProperties": false
+									},
+									"fixLoop": {
+										"type": "object",
+										"properties": {
+											"maxRounds": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"exitCheck": {
+												"type": "string",
+												"minLength": 1
+											}
+										},
+										"required": [
+											"maxRounds",
+											"exitCheck"
+										],
+										"additionalProperties": false
+									},
+									"failurePolicy": {
+										"type": "string",
+										"pattern": "^(stop|continue|retry:[1-9][0-9]*)$"
+									},
+									"mock": {
+										"type": "object",
+										"properties": {
+											"mode": {
+												"type": "string",
+												"enum": [
+													"fixture",
+													"scripted-replay",
+													"noop",
+													"local-fake"
+												]
+											},
+											"fixture": {
+												"type": "string",
+												"minLength": 1
+											},
+											"refusePaidCalls": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"mode"
+										],
+										"additionalProperties": false
+									},
+									"receipt": {
+										"type": "object",
+										"properties": {
+											"recordCost": {
+												"type": "boolean"
+											},
+											"recordInputsHash": {
+												"type": "boolean"
+											},
+											"resumable": {
+												"type": "boolean"
+											}
+										},
+										"additionalProperties": false
+									},
+									"kind": {
+										"type": "string",
+										"const": "code"
+									},
+									"ai": {
+										"not": {}
+									}
+								},
+								"required": [
+									"id",
+									"summary",
+									"inputs",
+									"outputs",
+									"placement",
+									"mock",
+									"kind"
+								],
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"id": {
+										"type": "string",
+										"minLength": 1
+									},
+									"summary": {
+										"type": "string",
+										"minLength": 1
+									},
+									"inputs": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"outputs": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"after": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"parallelGroup": {
+										"type": "string",
+										"minLength": 1
+									},
+									"join": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"placement": {
+										"type": "string",
+										"pattern": "^(client|server|host:[A-Za-z0-9._-]+)$"
+									},
+									"placementDetails": {
+										"type": "object",
+										"properties": {
+											"mode": {
+												"type": "string",
+												"enum": [
+													"native",
+													"docker",
+													"durable-object"
+												]
+											},
+											"resourceLease": {
+												"type": "boolean"
+											},
+											"mockLocalFallback": {
+												"type": "boolean"
+											}
+										},
+										"additionalProperties": false
+									},
+									"outsideActions": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"retries": {
+										"type": "object",
+										"properties": {
+											"maxAttempts": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"backoffMs": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											},
+											"retryInfrastructure": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"maxAttempts"
+										],
+										"additionalProperties": false
+									},
+									"fixLoop": {
+										"type": "object",
+										"properties": {
+											"maxRounds": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"exitCheck": {
+												"type": "string",
+												"minLength": 1
+											}
+										},
+										"required": [
+											"maxRounds",
+											"exitCheck"
+										],
+										"additionalProperties": false
+									},
+									"failurePolicy": {
+										"type": "string",
+										"pattern": "^(stop|continue|retry:[1-9][0-9]*)$"
+									},
+									"mock": {
+										"type": "object",
+										"properties": {
+											"mode": {
+												"type": "string",
+												"enum": [
+													"fixture",
+													"scripted-replay",
+													"noop",
+													"local-fake"
+												]
+											},
+											"fixture": {
+												"type": "string",
+												"minLength": 1
+											},
+											"refusePaidCalls": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"mode"
+										],
+										"additionalProperties": false
+									},
+									"receipt": {
+										"type": "object",
+										"properties": {
+											"recordCost": {
+												"type": "boolean"
+											},
+											"recordInputsHash": {
+												"type": "boolean"
+											},
+											"resumable": {
+												"type": "boolean"
+											}
+										},
+										"additionalProperties": false
+									},
+									"kind": {
+										"type": "string",
+										"const": "ai"
+									},
+									"ai": {
+										"type": "object",
+										"properties": {
+											"model": {
+												"type": "string",
+												"minLength": 1
+											},
+											"effort": {
+												"type": "string",
+												"enum": [
+													"low",
+													"medium",
+													"high",
+													"max"
+												]
+											},
+											"modelRoute": {
+												"type": "string",
+												"enum": [
+													"fixed",
+													"table",
+													"tracker-pick"
+												]
+											},
+											"fallbackOrder": {
+												"minItems": 1,
+												"type": "array",
+												"items": {
+													"type": "string",
+													"minLength": 1
+												}
+											},
+											"promptFile": {
+												"type": "string",
+												"minLength": 1
+											},
+											"tools": {
+												"type": "array",
+												"items": {
+													"type": "string",
+													"minLength": 1
+												}
+											},
+											"spendCap": {
+												"type": "object",
+												"properties": {
+													"perRunUsd": {
+														"type": "number",
+														"exclusiveMinimum": 0
+													},
+													"perMinuteUsd": {
+														"type": "number",
+														"exclusiveMinimum": 0
+													}
+												},
+												"required": [
+													"perRunUsd",
+													"perMinuteUsd"
+												],
+												"additionalProperties": false
+											},
+											"timeoutMs": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"validationCheck": {
+												"type": "object",
+												"properties": {
+													"name": {
+														"type": "string",
+														"minLength": 1
+													},
+													"mode": {
+														"type": "string",
+														"enum": [
+															"schema",
+															"code",
+															"shape"
+														]
+													},
+													"schema": {
+														"type": "string",
+														"minLength": 1
+													}
+												},
+												"required": [
+													"name",
+													"mode"
+												],
+												"additionalProperties": false
+											}
+										},
+										"required": [
+											"model",
+											"effort",
+											"fallbackOrder",
+											"promptFile",
+											"tools",
+											"spendCap",
+											"timeoutMs",
+											"validationCheck"
+										],
+										"additionalProperties": false
+									}
+								},
+								"required": [
+									"id",
+									"summary",
+									"inputs",
+									"outputs",
+									"placement",
+									"mock",
+									"kind",
+									"ai"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				},
+				"interface": {
+					"type": "object",
+					"properties": {
+						"inputs": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 1
+									},
+									"type": {
+										"type": "string",
+										"minLength": 1
+									},
+									"description": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"name",
+									"type",
+									"description"
+								],
+								"additionalProperties": false
+							}
+						},
+						"outputs": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 1
+									},
+									"type": {
+										"type": "string",
+										"minLength": 1
+									},
+									"description": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"name",
+									"type",
+									"description"
+								],
+								"additionalProperties": false
+							}
+						},
+						"errors": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "string",
+										"minLength": 1
+									},
+									"when": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"code",
+									"when"
+								],
+								"additionalProperties": false
+							}
+						}
+					},
+					"required": [
+						"inputs",
+						"outputs",
+						"errors"
+					],
+					"additionalProperties": false
+				},
+				"states": {
+					"type": "object",
+					"properties": {
+						"initial": {
+							"type": "string",
+							"minLength": 1
+						},
+						"terminal": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"nodes": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"id": {
+										"type": "string",
+										"minLength": 1
+									},
+									"description": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"id",
+									"description"
+								],
+								"additionalProperties": false
+							}
+						},
+						"transitions": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"from": {
+										"type": "string",
+										"minLength": 1
+									},
+									"to": {
+										"type": "string",
+										"minLength": 1
+									},
+									"on": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"from",
+									"to",
+									"on"
+								],
+								"additionalProperties": false
+							}
+						}
+					},
+					"required": [
+						"initial",
+						"terminal",
+						"nodes",
+						"transitions"
+					],
+					"additionalProperties": false
+				},
+				"flows": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string",
+								"minLength": 1
+							},
+							"steps": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"minLength": 1
+								}
+							},
+							"description": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"required": [
+							"name",
+							"steps",
+							"description"
+						],
+						"additionalProperties": false
+					}
+				},
+				"failures": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"action": {
+								"type": "string",
+								"minLength": 1
+							},
+							"failure": {
+								"type": "string",
+								"minLength": 1
+							},
+							"handling": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"required": [
+							"action",
+							"failure",
+							"handling"
+						],
+						"additionalProperties": false
+					}
+				},
+				"data": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string",
+								"minLength": 1
+							},
+							"owner": {
+								"type": "string",
+								"minLength": 1
+							},
+							"fields": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"minLength": 1
+								}
+							},
+							"persistence": {
+								"type": "string",
+								"enum": [
+									"memory",
+									"database",
+									"git",
+									"external"
+								]
+							}
+						},
+						"required": [
+							"name",
+							"owner",
+							"fields",
+							"persistence"
+						],
+						"additionalProperties": false
+					}
+				}
+			},
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			],
+			"additionalProperties": false
+		},
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"draw-factory:ai-failure": {
+		"checked-brief": "Build a release-notes drafter: given merged change titles, draft release notes and commit them.",
+		"factory-spec-schema": {
+			"$schema": "https://json-schema.org/draft/2020-12/schema",
+			"type": "object",
+			"properties": {
+				"schemaVersion": {
+					"type": "number",
+					"const": 1
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"summary": {
+					"type": "string",
+					"minLength": 1
+				},
+				"context": {
+					"type": "object",
+					"properties": {
+						"app": {
+							"type": "string",
+							"minLength": 1
+						},
+						"environment": {
+							"type": "string",
+							"enum": [
+								"mock",
+								"test",
+								"live"
+							]
+						},
+						"actsFor": {
+							"type": "string",
+							"minLength": 1
+						},
+						"readableData": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"minLength": 1
+							}
+						}
+					},
+					"required": [
+						"app",
+						"environment",
+						"actsFor",
+						"readableData"
+					],
+					"additionalProperties": false
+				},
+				"budget": {
+					"type": "object",
+					"properties": {
+						"maxRunUsd": {
+							"type": "number",
+							"exclusiveMinimum": 0
+						},
+						"reserveBeforeCallUsd": {
+							"type": "number",
+							"minimum": 0
+						},
+						"onCap": {
+							"type": "string",
+							"enum": [
+								"stop",
+								"flag",
+								"skip"
+							]
+						}
+					},
+					"required": [
+						"maxRunUsd",
+						"reserveBeforeCallUsd"
+					],
+					"additionalProperties": false
+				},
+				"permissions": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"action": {
+								"type": "string",
+								"minLength": 1
+							},
+							"scope": {
+								"type": "string",
+								"minLength": 1
+							},
+							"limits": {
+								"type": "object",
+								"properties": {
+									"maxPerRun": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
+									},
+									"maxPerHour": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
+									},
+									"maxPerDay": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
+									},
+									"maxSpendUsd": {
+										"type": "number",
+										"minimum": 0
+									},
+									"readOnly": {
+										"type": "boolean"
+									}
+								},
+								"additionalProperties": false
+							}
+						},
+						"required": [
+							"action",
+							"scope",
+							"limits"
+						],
+						"additionalProperties": false
+					}
+				},
+				"parallelGroups": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string",
+								"minLength": 1
+							},
+							"fanOut": {
+								"type": "string",
+								"enum": [
+									"static",
+									"runtime"
+								]
+							},
+							"concurrencyLimit": {
+								"type": "integer",
+								"exclusiveMinimum": 0,
+								"maximum": 9007199254740991
+							},
+							"joinStep": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"required": [
+							"id",
+							"fanOut",
+							"concurrencyLimit",
+							"joinStep"
+						],
+						"additionalProperties": false
+					}
+				},
+				"steps": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"oneOf": [
+							{
+								"type": "object",
+								"properties": {
+									"id": {
+										"type": "string",
+										"minLength": 1
+									},
+									"summary": {
+										"type": "string",
+										"minLength": 1
+									},
+									"inputs": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"outputs": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"after": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"parallelGroup": {
+										"type": "string",
+										"minLength": 1
+									},
+									"join": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"placement": {
+										"type": "string",
+										"pattern": "^(client|server|host:[A-Za-z0-9._-]+)$"
+									},
+									"placementDetails": {
+										"type": "object",
+										"properties": {
+											"mode": {
+												"type": "string",
+												"enum": [
+													"native",
+													"docker",
+													"durable-object"
+												]
+											},
+											"resourceLease": {
+												"type": "boolean"
+											},
+											"mockLocalFallback": {
+												"type": "boolean"
+											}
+										},
+										"additionalProperties": false
+									},
+									"outsideActions": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"retries": {
+										"type": "object",
+										"properties": {
+											"maxAttempts": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"backoffMs": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											},
+											"retryInfrastructure": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"maxAttempts"
+										],
+										"additionalProperties": false
+									},
+									"fixLoop": {
+										"type": "object",
+										"properties": {
+											"maxRounds": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"exitCheck": {
+												"type": "string",
+												"minLength": 1
+											}
+										},
+										"required": [
+											"maxRounds",
+											"exitCheck"
+										],
+										"additionalProperties": false
+									},
+									"failurePolicy": {
+										"type": "string",
+										"pattern": "^(stop|continue|retry:[1-9][0-9]*)$"
+									},
+									"mock": {
+										"type": "object",
+										"properties": {
+											"mode": {
+												"type": "string",
+												"enum": [
+													"fixture",
+													"scripted-replay",
+													"noop",
+													"local-fake"
+												]
+											},
+											"fixture": {
+												"type": "string",
+												"minLength": 1
+											},
+											"refusePaidCalls": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"mode"
+										],
+										"additionalProperties": false
+									},
+									"receipt": {
+										"type": "object",
+										"properties": {
+											"recordCost": {
+												"type": "boolean"
+											},
+											"recordInputsHash": {
+												"type": "boolean"
+											},
+											"resumable": {
+												"type": "boolean"
+											}
+										},
+										"additionalProperties": false
+									},
+									"kind": {
+										"type": "string",
+										"const": "code"
+									},
+									"ai": {
+										"not": {}
+									}
+								},
+								"required": [
+									"id",
+									"summary",
+									"inputs",
+									"outputs",
+									"placement",
+									"mock",
+									"kind"
+								],
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"id": {
+										"type": "string",
+										"minLength": 1
+									},
+									"summary": {
+										"type": "string",
+										"minLength": 1
+									},
+									"inputs": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"outputs": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"after": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"parallelGroup": {
+										"type": "string",
+										"minLength": 1
+									},
+									"join": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"placement": {
+										"type": "string",
+										"pattern": "^(client|server|host:[A-Za-z0-9._-]+)$"
+									},
+									"placementDetails": {
+										"type": "object",
+										"properties": {
+											"mode": {
+												"type": "string",
+												"enum": [
+													"native",
+													"docker",
+													"durable-object"
+												]
+											},
+											"resourceLease": {
+												"type": "boolean"
+											},
+											"mockLocalFallback": {
+												"type": "boolean"
+											}
+										},
+										"additionalProperties": false
+									},
+									"outsideActions": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"retries": {
+										"type": "object",
+										"properties": {
+											"maxAttempts": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"backoffMs": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											},
+											"retryInfrastructure": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"maxAttempts"
+										],
+										"additionalProperties": false
+									},
+									"fixLoop": {
+										"type": "object",
+										"properties": {
+											"maxRounds": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"exitCheck": {
+												"type": "string",
+												"minLength": 1
+											}
+										},
+										"required": [
+											"maxRounds",
+											"exitCheck"
+										],
+										"additionalProperties": false
+									},
+									"failurePolicy": {
+										"type": "string",
+										"pattern": "^(stop|continue|retry:[1-9][0-9]*)$"
+									},
+									"mock": {
+										"type": "object",
+										"properties": {
+											"mode": {
+												"type": "string",
+												"enum": [
+													"fixture",
+													"scripted-replay",
+													"noop",
+													"local-fake"
+												]
+											},
+											"fixture": {
+												"type": "string",
+												"minLength": 1
+											},
+											"refusePaidCalls": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"mode"
+										],
+										"additionalProperties": false
+									},
+									"receipt": {
+										"type": "object",
+										"properties": {
+											"recordCost": {
+												"type": "boolean"
+											},
+											"recordInputsHash": {
+												"type": "boolean"
+											},
+											"resumable": {
+												"type": "boolean"
+											}
+										},
+										"additionalProperties": false
+									},
+									"kind": {
+										"type": "string",
+										"const": "ai"
+									},
+									"ai": {
+										"type": "object",
+										"properties": {
+											"model": {
+												"type": "string",
+												"minLength": 1
+											},
+											"effort": {
+												"type": "string",
+												"enum": [
+													"low",
+													"medium",
+													"high",
+													"max"
+												]
+											},
+											"modelRoute": {
+												"type": "string",
+												"enum": [
+													"fixed",
+													"table",
+													"tracker-pick"
+												]
+											},
+											"fallbackOrder": {
+												"minItems": 1,
+												"type": "array",
+												"items": {
+													"type": "string",
+													"minLength": 1
+												}
+											},
+											"promptFile": {
+												"type": "string",
+												"minLength": 1
+											},
+											"tools": {
+												"type": "array",
+												"items": {
+													"type": "string",
+													"minLength": 1
+												}
+											},
+											"spendCap": {
+												"type": "object",
+												"properties": {
+													"perRunUsd": {
+														"type": "number",
+														"exclusiveMinimum": 0
+													},
+													"perMinuteUsd": {
+														"type": "number",
+														"exclusiveMinimum": 0
+													}
+												},
+												"required": [
+													"perRunUsd",
+													"perMinuteUsd"
+												],
+												"additionalProperties": false
+											},
+											"timeoutMs": {
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											"validationCheck": {
+												"type": "object",
+												"properties": {
+													"name": {
+														"type": "string",
+														"minLength": 1
+													},
+													"mode": {
+														"type": "string",
+														"enum": [
+															"schema",
+															"code",
+															"shape"
+														]
+													},
+													"schema": {
+														"type": "string",
+														"minLength": 1
+													}
+												},
+												"required": [
+													"name",
+													"mode"
+												],
+												"additionalProperties": false
+											}
+										},
+										"required": [
+											"model",
+											"effort",
+											"fallbackOrder",
+											"promptFile",
+											"tools",
+											"spendCap",
+											"timeoutMs",
+											"validationCheck"
+										],
+										"additionalProperties": false
+									}
+								},
+								"required": [
+									"id",
+									"summary",
+									"inputs",
+									"outputs",
+									"placement",
+									"mock",
+									"kind",
+									"ai"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				},
+				"interface": {
+					"type": "object",
+					"properties": {
+						"inputs": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 1
+									},
+									"type": {
+										"type": "string",
+										"minLength": 1
+									},
+									"description": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"name",
+									"type",
+									"description"
+								],
+								"additionalProperties": false
+							}
+						},
+						"outputs": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 1
+									},
+									"type": {
+										"type": "string",
+										"minLength": 1
+									},
+									"description": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"name",
+									"type",
+									"description"
+								],
+								"additionalProperties": false
+							}
+						},
+						"errors": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "string",
+										"minLength": 1
+									},
+									"when": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"code",
+									"when"
+								],
+								"additionalProperties": false
+							}
+						}
+					},
+					"required": [
+						"inputs",
+						"outputs",
+						"errors"
+					],
+					"additionalProperties": false
+				},
+				"states": {
+					"type": "object",
+					"properties": {
+						"initial": {
+							"type": "string",
+							"minLength": 1
+						},
+						"terminal": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"nodes": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"id": {
+										"type": "string",
+										"minLength": 1
+									},
+									"description": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"id",
+									"description"
+								],
+								"additionalProperties": false
+							}
+						},
+						"transitions": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"from": {
+										"type": "string",
+										"minLength": 1
+									},
+									"to": {
+										"type": "string",
+										"minLength": 1
+									},
+									"on": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"from",
+									"to",
+									"on"
+								],
+								"additionalProperties": false
+							}
+						}
+					},
+					"required": [
+						"initial",
+						"terminal",
+						"nodes",
+						"transitions"
+					],
+					"additionalProperties": false
+				},
+				"flows": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string",
+								"minLength": 1
+							},
+							"steps": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"minLength": 1
+								}
+							},
+							"description": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"required": [
+							"name",
+							"steps",
+							"description"
+						],
+						"additionalProperties": false
+					}
+				},
+				"failures": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"action": {
+								"type": "string",
+								"minLength": 1
+							},
+							"failure": {
+								"type": "string",
+								"minLength": 1
+							},
+							"handling": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"required": [
+							"action",
+							"failure",
+							"handling"
+						],
+						"additionalProperties": false
+					}
+				},
+				"data": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string",
+								"minLength": 1
+							},
+							"owner": {
+								"type": "string",
+								"minLength": 1
+							},
+							"fields": {
+								"minItems": 1,
+								"type": "array",
+								"items": {
+									"type": "string",
+									"minLength": 1
+								}
+							},
+							"persistence": {
+								"type": "string",
+								"enum": [
+									"memory",
+									"database",
+									"git",
+									"external"
+								]
+							}
+						},
+						"required": [
+							"name",
+							"owner",
+							"fields",
+							"persistence"
+						],
+						"additionalProperties": false
+					}
+				}
+			},
+			"required": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"context",
+				"budget",
+				"permissions",
+				"steps",
+				"interface",
+				"states",
+				"flows",
+				"failures",
+				"data"
+			],
+			"additionalProperties": false
+		},
+		"$model": {
+			"error": "E_MODEL_FAILED"
+		}
+	},
+	"draw-factory:bad-shape": {
+		"checked-brief": "Build a release-notes drafter: given merged change titles, draft release notes and commit them.",
+		"factory-spec-schema": {
+			"type": "object"
+		},
+		"$model": {
+			"reply": {
+				"factory.json": [
+					"not",
+					"a",
+					"json",
+					"object"
+				]
+			}
+		}
+	},
+	"draw-factory:mock-refuses-paid": {
+		"checked-brief": "Build a release-notes drafter: given merged change titles, draft release notes and commit them.",
+		"factory-spec-schema": {
+			"type": "object"
+		},
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"draw-factory:budget-cap": {
+		"checked-brief": "Build a release-notes drafter: given merged change titles, draft release notes and commit them.",
+		"factory-spec-schema": {
+			"type": "object"
+		},
+		"$model": {
+			"error": "E_BUDGET_CAP"
+		}
+	}
+}

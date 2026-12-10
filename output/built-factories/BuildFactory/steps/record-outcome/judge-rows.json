@@ -1,0 +1,60 @@
+[
+	{
+		"id": "record-outcome:call",
+		"lane": "call",
+		"description": "Verify record-outcome returns build-outcome, build-sheet, and final-receipt for valid requeue-decision, landed-parts, and build-receipt inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"requeue-decision",
+			"landed-parts",
+			"build-receipt"
+		],
+		"expectedOutputFields": [
+			"build-outcome",
+			"build-sheet",
+			"final-receipt"
+		]
+	},
+	{
+		"id": "record-outcome:failure",
+		"lane": "failure",
+		"description": "Verify record-outcome honors failurePolicy stop on error when recording the outcome or pushing the final receipt fails.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"requeue-decision",
+			"landed-parts",
+			"build-receipt"
+		]
+	},
+	{
+		"id": "record-outcome:transition",
+		"lane": "transition",
+		"description": "Verify record-outcome state transitions reach a terminal state, producing build-outcome, build-sheet, and final-receipt on success.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"requeue-decision",
+			"landed-parts",
+			"build-receipt"
+		]
+	},
+	{
+		"id": "record-outcome:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay the BuildFactory flow through record-outcome end-to-end using requeue-decision, landed-parts, and build-receipt.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"requeue-decision",
+			"landed-parts",
+			"build-receipt"
+		],
+		"expectedOutputFields": [
+			"build-outcome",
+			"build-sheet",
+			"final-receipt"
+		]
+	}
+]
