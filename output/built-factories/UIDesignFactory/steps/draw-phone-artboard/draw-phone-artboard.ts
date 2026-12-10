@@ -55,10 +55,13 @@ export async function executeDrawPhoneArtboard(input: Record<string, unknown>, d
   if (!deps || typeof deps.model !== 'function') {
     fail('INVALID_REQUEST', 'deps.model is required');
   }
+  const assetsObj = loadedAssets as Record<string, unknown>;
+  const pageName = typeof assetsObj['page-name'] === 'string' ? assetsObj['page-name'] : 'target page';
+  const canvasName = typeof assetsObj['canvas-name'] === 'string' ? assetsObj['canvas-name'] : 'target canvas';
   let reply: Record<string, unknown>;
   try {
     reply = await deps.model({
-      prompt: 'Draw phone artboard in parallel, inheriting desktop HTML, content, colour tokens, and shared shell (up to 3 tries each). Return phone-artboard and phone-html for a phone canvas derived from the desktop-home landing page, preserving header nav with CTA, hero, pricing and footer in a stacked mobile layout.',
+      prompt: `Draw the phone artboard (390px wide) for page "${pageName}" on canvas "${canvasName}", inheriting desktop-html content, colour tokens, and shared shell from loaded-assets (up to 3 tries). Adapt the layout cleanly to a 390px stacked mobile viewport with >=44px touch targets and zero horizontal overflow. Return phone-artboard and phone-html.`,
       facts: {
         'desktop-artboard': desktopArtboard,
         'desktop-html': desktopHtml,

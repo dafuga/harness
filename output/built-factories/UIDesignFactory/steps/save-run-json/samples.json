@@ -55,7 +55,15 @@
 				"self-check-status": "clean"
 			}
 		],
-		"revised-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;align-items:stretch}.grid article{min-height:120px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/start'>Start</a></header><main><section class='hero'><h1>Simple pricing for every team</h1><p>Clear plans with room to grow.</p></section><section class='grid'><article><h2>Starter</h2><p>For small launches.</p></article><article><h2>Growth</h2><p>For growing teams.</p></article><article><h2>Scale</h2><p>For larger organisations.</p></article></section></main><footer>Copyright 2025 Example</footer></body></html>"
+		"revised-html": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;align-items:stretch}.grid article{min-height:120px}footer{padding:24px}</style></head><body><header class='site-header'><nav><a href='/'>Home</a><a href='/pricing'>Pricing</a></nav><a class='cta' href='/start'>Start</a></header><main><section class='hero'><h1>Simple pricing for every team</h1><p>Clear plans with room to grow.</p></section><section class='grid'><article><h2>Starter</h2><p>For small launches.</p></article><article><h2>Growth</h2><p>For growing teams.</p></article><article><h2>Scale</h2><p>For larger organisations.</p></article></section></main><footer>Copyright 2025 Example</footer></body></html>",
+		"$actions": {
+			"fs:write": {
+				"reply": {
+					"ok": true,
+					"path": "run.json"
+				}
+			}
+		}
 	},
 	"save-run-json:failure": {
 		"self-check-report": {
