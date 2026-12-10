@@ -23,6 +23,7 @@ import {
 } from '../../../utils/projects-sessions/trackerMachineStatus';
 import { trackerAntigravityRemaining } from './trackerQuotaReading';
 import { trackerTaskTable } from './trackerTaskTable';
+import { trackerCapabilityAdmissionHold } from '../tracker-machine-service/trackerLaunchCapabilities';
 
 export const trackerHostCapacityHold = 'Tracker host is at session capacity';
 
@@ -33,12 +34,14 @@ export function trackerHostAdmission(
 		adapter,
 		routeFor,
 		hostResources,
+		capabilities,
 		now = Date.now
 	}: {
 		config: TrackerHostLaunchConfig;
 		adapter?: TrackerHostAdapterConfig;
 		routeFor: TrackerHostRoute;
 		hostResources?: TrackerHostResources;
+		capabilities?: () => readonly string[];
 		now?: () => number;
 	}
 ): TrackerDispatchPolicy['admit'] {
@@ -51,6 +54,8 @@ export function trackerHostAdmission(
 		const route = routeFor(item);
 		if (!route || !configuredLane(config, route))
 			return 'no approved Tracker repository or platform for this node';
+		const missingCapability = trackerCapabilityAdmissionHold(store.database, item, capabilities);
+		if (missingCapability) return missingCapability;
 		if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
 		const unavailable = providerAdmissionHold(store, rung, now(), { config, route, item });
 		if (unavailable) return unavailable;

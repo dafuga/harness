@@ -30,6 +30,7 @@ import { clearTrackerQuotaHold, configuredTrackerProviderHold } from './trackerP
 import { trackerHostRunner } from './trackerHostRunner';
 import { guardStartResources } from './trackerStartResourceGuard';
 import { antigravityClaudePool, trackerAntigravityQuotaRefresh } from './trackerQuotaReading';
+import { localTrackerCapabilities } from '../tracker-machine-service/trackerLaunchCapabilities';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 
 const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
@@ -47,6 +48,7 @@ export function trackerHostLaunch(
 		now?: () => number;
 		ladderConfig?: TrackerLadderConfig;
 		hostResources?: TrackerHostResources;
+		capabilities?: () => readonly string[];
 	} = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
 	const { adapter } = effects;
@@ -70,7 +72,7 @@ export function trackerHostLaunch(
 	});
 	return {
 		runner: trackerCapacityRunner(host, store, config, {
-			...{ repositories, hostResources, routeFor },
+			...{ repositories, hostResources, routeFor, capabilities: effects.capabilities },
 			now: effects.now
 		}),
 		sessions: host.sessions,
@@ -110,11 +112,13 @@ function trackerCapacityRunner(
 		repositories,
 		hostResources,
 		routeFor,
+		capabilities = localTrackerCapabilities,
 		now = Date.now
 	}: {
 		repositories: ReadonlyMap<string, TrackerHostRepository>;
 		routeFor: TrackerHostRoute;
 		hostResources?: TrackerHostResources;
+		capabilities?: () => readonly string[];
 		now?: () => number;
 	}
 ) {
@@ -138,7 +142,8 @@ function trackerCapacityRunner(
 		},
 		capacity: () => ({
 			freeSlots: freeHostSessionSlots(store, config, hostResources),
-			projects: adapterProjectCapacity(config, repositories)
+			projects: adapterProjectCapacity(config, repositories),
+			capabilities: [...capabilities()]
 		})
 	};
 }

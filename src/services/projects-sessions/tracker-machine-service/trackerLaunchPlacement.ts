@@ -13,6 +13,8 @@ import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerMod
 import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
 import type { TrackerWorkKind } from '../../../utils/projects-sessions/trackerMachine.types';
 import { trackerMachineSample } from '../tracker-native-runtime-service/trackerFleetSampleSchema';
+import { hostHasCapabilities, trackerRequiredCapabilities } from './trackerLaunchCapabilities';
+import type { TrackerCapabilitySubject } from './trackerLaunchCapabilities.types';
 
 const runnerAge = 120_000;
 const lightKinds = new Set(['docs', 'chore', 'triage']);
@@ -36,7 +38,7 @@ export function trackerDesktopLaunchHost(item: TrackerModelItem): string | undef
  * Returns undefined when none is known to fit, or when the task names a local checkout.
  */
 export function trackerLaunchPlacement(
-	item: TrackerModelItem & { repo?: string | null },
+	item: TrackerModelItem & TrackerCapabilitySubject & { repo?: string | null },
 	view: TrackerFleetView,
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): TrackerPlacedLaunch | undefined {
@@ -45,7 +47,11 @@ export function trackerLaunchPlacement(
 	if (!project) return undefined;
 	const sessionSlots = launcherNodes(
 		view,
-		{ project, onlyNode: trackerDesktopLaunchHost(item) },
+		{
+			project,
+			onlyNode: trackerDesktopLaunchHost(item),
+			required: trackerRequiredCapabilities(item)
+		},
 		reserved
 	);
 	if (!sessionSlots.size) return undefined;
@@ -68,6 +74,34 @@ export function trackerLaunchPlacement(
 	};
 }
 
+/** A fresh, enabled computer that maps the project and advertises every required capability. */
+export function trackerCapableLaunchHost(
+	item: TrackerModelItem & TrackerCapabilitySubject & { repo?: string | null },
+	view: TrackerFleetView
+): string | undefined {
+	if (item.repo) return undefined;
+	const filter = {
+		project: (item.project ?? item.agent)?.toLowerCase(),
+		onlyNode: trackerDesktopLaunchHost(item),
+		required: trackerRequiredCapabilities(item)
+	};
+	const now = view.now();
+	return parsedSamples(view).find((sample) => runnerMatches(sample, filter, now))?.node;
+}
+
+/** Fresh capability list reported by a specific computer, or undefined when no fresh sample exists. */
+export function reportedHostCapabilities(
+	view: TrackerFleetView,
+	node: string
+): readonly string[] | undefined {
+	const now = view.now();
+	const sample = parsedSamples(view).find(
+		(entry) => entry.node === node && isFreshTimestamp(entry.at, now)
+	);
+	if (!sample?.runner.capacity) return undefined;
+	return sample.runner.capacity.capabilities ?? [];
+}
+
 function pickedCli(item: TrackerModelItem, now: number): string | undefined {
 	try {
 		return pickTrackerModel(item, { now }).rung.cli;
@@ -78,24 +112,52 @@ function pickedCli(item: TrackerModelItem, now: number): string | undefined {
 
 function launcherNodes(
 	view: TrackerFleetView,
-	{ project, onlyNode }: { project: string; onlyNode?: string },
+	filter: { project: string; onlyNode?: string; required?: readonly string[] },
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): Map<string, number> {
 	const now = view.now();
-	const fresh = (at?: string | null) => Boolean(at) && Math.abs(now - Date.parse(at!)) <= runnerAge;
 	return new Map(
-		view
-			.samples()
-			.map((value) => trackerMachineSample.safeParse(value).data)
-			.filter((sample) => sample !== undefined)
-			.filter(({ node, at }) => fresh(at) && (!onlyNode || node === onlyNode))
-			.flatMap(({ node, runner: { enabled, last_error, last_tick_at, capacity } }) => {
-				if (!capacity?.projects[project] || !enabled || last_error || !fresh(last_tick_at))
-					return [];
-				const slots = capacity.freeSlots - (reserved?.get(node)?.sessions ?? 0);
+		parsedSamples(view)
+			.filter((sample) => runnerMatches(sample, filter, now))
+			.flatMap(({ node, runner: { capacity } }) => {
+				const slots = (capacity?.freeSlots ?? 0) - (reserved?.get(node)?.sessions ?? 0);
 				return slots > 0 ? [[node, slots] as const] : [];
 			})
 	);
+}
+
+function parsedSamples(view: TrackerFleetView) {
+	return view
+		.samples()
+		.map((value) => trackerMachineSample.safeParse(value).data)
+		.filter((sample) => sample !== undefined);
+}
+
+function isFreshTimestamp(at: string | null | undefined, now: number): boolean {
+	return Boolean(at) && Math.abs(now - Date.parse(at!)) <= runnerAge;
+}
+
+function isHealthyRunner(sample: ReturnType<typeof parsedSamples>[number], now: number): boolean {
+	const { at, runner } = sample;
+	return (
+		isFreshTimestamp(at, now) &&
+		Boolean(runner.enabled) &&
+		!runner.last_error &&
+		isFreshTimestamp(runner.last_tick_at, now) &&
+		Boolean(runner.capacity)
+	);
+}
+
+function runnerMatches(
+	sample: ReturnType<typeof parsedSamples>[number],
+	filter: { project?: string; onlyNode?: string; required?: readonly string[] },
+	now: number
+): boolean {
+	if (!isHealthyRunner(sample, now)) return false;
+	if (filter.onlyNode && sample.node !== filter.onlyNode) return false;
+	const capacity = sample.runner.capacity!;
+	if (filter.project && !capacity.projects[filter.project]) return false;
+	return hostHasCapabilities(capacity.capabilities, filter.required ?? []);
 }
 
 function workShape(item: TrackerModelItem, cli: string) {

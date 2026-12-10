@@ -6,6 +6,10 @@ import type {
 import type { z } from 'zod';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import { trackerMachineSample, type trackerRunnerSample } from './nativeTrackerLinks';
+import {
+	hostHasCapabilities,
+	trackerRequiredCapabilities
+} from '../tracker-machine-service/trackerLaunchCapabilities';
 
 export function adapterFailover(options: TrackerNativeRuntimeOptions, now: () => number) {
 	const machines = options.syncResponder?.machines;
@@ -14,6 +18,7 @@ export function adapterFailover(options: TrackerNativeRuntimeOptions, now: () =>
 		if (!machines || !delegatableAdapterItem(item, intent)) return undefined;
 		const project = (item.project ?? item.agent)?.toLowerCase();
 		if (!project) return undefined;
+		const required = trackerRequiredCapabilities(item);
 
 		return machines
 			.latestSamples()
@@ -22,6 +27,7 @@ export function adapterFailover(options: TrackerNativeRuntimeOptions, now: () =>
 				(host) =>
 					host &&
 					currentAdapterHost(host, options.node, now()) &&
+					hostHasCapabilities(host.runner.capacity?.capabilities, required) &&
 					adapterDiskFits(host.runner.capacity, project, thresholds)
 			)?.node;
 	};

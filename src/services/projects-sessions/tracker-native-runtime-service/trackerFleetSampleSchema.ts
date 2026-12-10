@@ -17,7 +17,8 @@ export const trackerRunnerSample = z.object({
 			projects: z.record(
 				z.string(),
 				z.object({ freeGB: z.number().nonnegative(), freePct: z.number().min(0).max(100) })
-			)
+			),
+			capabilities: z.array(z.string().min(1).max(64)).optional()
 		})
 		.nullish(),
 	waiting: z.record(z.string(), z.string()).optional(),
