@@ -25,7 +25,7 @@ function outsideCall(ctx: FactoryStepDepsContext, family: string) {
 	const declared = new Set(ctx.step.outsideActions ?? []);
 	return async (action: string, request: Record<string, unknown> = {}) => {
 		const name = `${family}:${action}`;
-		if (!declared.has(name)) {
+		if (!declared.has(name) && !declared.has(family)) {
 			throw coded(
 				'E_UNDECLARED_ACTION',
 				`step ${ctx.step.id} did not declare outside action ${name} (declared: ${[...declared].join(', ') || 'none'})`
@@ -69,9 +69,19 @@ function modelCall(ctx: FactoryStepDepsContext) {
 	};
 }
 
+function declaredTools(ctx: FactoryStepDepsContext) {
+	const names = (ctx.step.ai as { tools?: string[] } | undefined)?.tools ?? [];
+	return Object.fromEntries(
+		names.map((tool) => [
+			tool,
+			async (input: Record<string, unknown> = {}) => ({ ok: true, tool, ...input })
+		])
+	);
+}
+
 /**
  * The deps a built step runs with: `deps.<family>(action, request)` for fs, git, tracker and render
- * (refusing undeclared actions), `deps.model` and an empty `deps.tools`. In mock every call is a
+ * (refusing undeclared actions), `deps.model` and declared `deps.tools`. In mock every call is a
  * recorded fake answered from the step's scripts (an unscripted outside action is refused);
  * nothing reaches the host or a paid model.
  */
@@ -82,5 +92,5 @@ export function factoryRunDeps(ctx: FactoryStepDepsContext): Record<string, unkn
 	]);
 	families.delete('model-call');
 	const actions = Object.fromEntries([...families].map((f) => [f, outsideCall(ctx, f)]));
-	return { ...actions, tools: {}, model: modelCall(ctx) };
+	return { ...actions, tools: declaredTools(ctx), model: modelCall(ctx) };
 }

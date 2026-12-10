@@ -93,27 +93,33 @@ export const mockHostGuard: FactoryOutsideAdapter = async (family, action) => {
 	throw coded('E_HOST_CALL_IN_MOCK', `${family}:${action} tried to reach the host in MOCK`);
 };
 
+type ExtendedHandler = (
+	root: string,
+	filesDir: string,
+	request: Record<string, unknown>
+) => Record<string, unknown>;
+
+const EXTENDED_HANDLERS: Record<string, ExtendedHandler> = {
+	'tracker-read': (root, _filesDir, req) => trackerAction(root, 'read-item', req),
+	'tracker-claim-note': (root, _filesDir, req) => trackerAction(root, 'comment', req),
+	'tracker-check-add': (_root, _filesDir, req) => ({ id: String(req.item ?? 'pending'), ok: true }),
+	'git-commit': (root, filesDir, req) => gitAction(root, filesDir, 'commit', req),
+	'git-push-build-branch': (_root, _filesDir, req) => ({
+		ok: true,
+		branch: String(req.branch ?? 'HEAD')
+	}),
+	'registry-git-push': (root) => ({ ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) }),
+	'ssh-dcnuc3': () => ({ ok: true, stdout: '' }),
+	'model-spend': (_root, _filesDir, req) => ({ ok: true, reservedUsd: Number(req.amountUsd ?? 0) })
+};
+
 function extendedAction(
 	root: string,
 	filesDir: string,
 	family: string,
 	request: Record<string, unknown>
 ): Record<string, unknown> | undefined {
-	if (family === 'tracker-read') return trackerAction(root, 'read-item', request);
-	if (family === 'tracker-claim-note') return trackerAction(root, 'comment', request);
-	if (family === 'tracker-check-add') {
-		return { id: String(request.item ?? 'pending'), ok: true };
-	}
-	if (family === 'git-commit') return gitAction(root, filesDir, 'commit', request);
-	if (family === 'git-push-build-branch') {
-		return { ok: true, branch: String(request.branch ?? 'HEAD') };
-	}
-	if (family === 'registry-git-push') {
-		return { ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) };
-	}
-	if (family === 'ssh-dcnuc3') return { ok: true, stdout: '' };
-	if (family === 'model-spend') return { ok: true, reservedUsd: Number(request.amountUsd ?? 0) };
-	return undefined;
+	return EXTENDED_HANDLERS[family]?.(root, filesDir, request);
 }
 
 /**
