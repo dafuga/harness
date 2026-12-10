@@ -50,14 +50,32 @@ function wrapBadgeLines(badge: string): string[] {
 	return lines;
 }
 
+function stepStyle(step: FactoryStep) {
+	if (step.kind === 'ai') {
+		return { badge: `AI · ${formatAiModelLadder(step.ai)}`, fill: '#eef2ff', stroke: '#4f46e5', badgeColor: '#4338ca' };
+	}
+	const rework = step.fixLoop ? ` · rework ≤${step.fixLoop.maxRounds}` : '';
+	if (step.kind === 'call-factory') {
+		const modes = step.callFactory.modes?.join('+') ?? '';
+		const cap = step.callFactory.budgetUsd ? `$${step.callFactory.budgetUsd}` : '';
+		const meta = [modes, cap].filter(Boolean).join(', ');
+		return {
+			badge: `FACTORY · ${step.callFactory.factory}${meta ? ` (${meta})` : ''}${rework}`,
+			fill: '#ecfdf5',
+			stroke: '#059669',
+			badgeColor: '#047857'
+		};
+	}
+	return { badge: `CODE${rework}`, fill: '#ffffff', stroke: '#475569', badgeColor: '#334155' };
+}
+
 function renderStepBox(
 	step: FactoryStep,
 	y: number,
 	last: boolean
 ): { svg: string; height: number } {
-	const ai = step.kind === 'ai';
-	const badge = ai ? `AI · ${formatAiModelLadder(step.ai)}` : 'CODE';
-	const lines = wrapBadgeLines(badge);
+	const style = stepStyle(step);
+	const lines = wrapBadgeLines(style.badge);
 	const boxH = BOX_BASE_H + lines.length * BOX_LINE_H;
 	const arrow = last
 		? ''
@@ -66,10 +84,10 @@ function renderStepBox(
 	const badgeLines = lines
 		.map(
 			(line, idx) =>
-				`<text x="34" y="${y + 48 + idx * BOX_LINE_H}" font-size="${badgeFont}" fill="${ai ? '#4338ca' : '#334155'}">${escapeHtml(line)}</text>`
+				`<text x="34" y="${y + 48 + idx * BOX_LINE_H}" font-size="${badgeFont}" fill="${style.badgeColor}">${escapeHtml(line)}</text>`
 		)
 		.join('\n');
-	const svg = `<rect x="20" y="${y}" width="${BOX_W}" height="${boxH}" rx="10" fill="${ai ? '#eef2ff' : '#ffffff'}" stroke="${ai ? '#4f46e5' : '#475569'}" stroke-width="1.5"/>
+	const svg = `<rect x="20" y="${y}" width="${BOX_W}" height="${boxH}" rx="10" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1.5"/>
 <text x="34" y="${y + 26}" font-size="15" font-weight="600" fill="#0f172a">${escapeHtml(step.id)}</text>
 ${badgeLines}${arrow}`;
 	return { svg, height: boxH };

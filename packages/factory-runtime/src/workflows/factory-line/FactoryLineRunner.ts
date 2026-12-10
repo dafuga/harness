@@ -45,6 +45,7 @@ export class FactoryLineRunner {
 			runId,
 			spec: options.spec,
 			steps: options.steps,
+			callFactory: options.callFactory,
 			guard: options.guard ?? openFactoryStepGuard,
 			clock: options.clock ?? systemFactoryClock,
 			checks: options.checks ?? {},

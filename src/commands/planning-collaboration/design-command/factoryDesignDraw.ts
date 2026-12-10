@@ -18,7 +18,7 @@ import { checkFactoryDesign } from './factoryDesignCheck';
 export const FACTORY_DESIGN_MAX_FIX_ROUNDS = 2;
 
 const V1_RULES =
-	'Follow factory.json v1 (schemaVersion 1). Every state is reachable and has a way out; every outside action has a permission and a failure row.';
+	'Follow factory.json v1 (schemaVersion 1). Steps may have kind "code", "ai", or "call-factory" (with callFactory: { factory, flow?, modes?: ["mock"|"live"], budgetUsd?, timeoutMs?, inputMap? }). Every state is reachable and has a way out; every outside action has a permission and a failure row.';
 
 function listProblems(issues: FactoryValidationIssue[]): string {
 	return issues.map((issue) => `- ${issue.rule} at ${issue.path}: ${issue.message}`).join('\n');

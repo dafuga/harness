@@ -1,7 +1,9 @@
 // @harness-uid u_d3qxdhzvh2
+import type { FactoryCallFactoryConfig } from './FactoryCallFactory.types';
+export type { FactoryCallFactoryConfig, FactoryCallFactoryMode } from './FactoryCallFactory.types';
 export type FactoryEnvironment = 'mock' | 'test' | 'live';
 export type FactoryBudgetCapPolicy = 'stop' | 'flag' | 'skip';
-export type FactoryStepKind = 'code' | 'ai';
+export type FactoryStepKind = 'code' | 'ai' | 'call-factory';
 export type FactoryAiEffort = 'low' | 'medium' | 'high' | 'max';
 export type FactoryModelRoute = 'fixed' | 'table' | 'tracker-pick';
 export type FactoryFanOutMode = 'static' | 'runtime';
@@ -18,13 +20,11 @@ export interface FactoryContext {
 	actsFor: string;
 	readableData: string[];
 }
-
 export interface FactoryBudget {
 	maxRunUsd: number;
 	reserveBeforeCallUsd: number;
 	onCap?: FactoryBudgetCapPolicy;
 }
-
 export interface FactoryPermissionLimits {
 	maxPerRun?: number;
 	maxPerHour?: number;
@@ -32,25 +32,21 @@ export interface FactoryPermissionLimits {
 	maxSpendUsd?: number;
 	readOnly?: boolean;
 }
-
 export interface FactoryPermission {
 	action: string;
 	scope: string;
 	limits: FactoryPermissionLimits;
 }
-
 export interface FactoryParallelGroup {
 	id: string;
 	fanOut: FactoryFanOutMode;
 	concurrencyLimit: number;
 	joinStep: string;
 }
-
 export interface FactoryAiSpendCap {
 	perRunUsd: number;
 	perMinuteUsd: number;
 }
-
 export interface FactoryAiValidationCheck {
 	name: string;
 	mode: FactoryValidationMode;
@@ -125,13 +121,16 @@ export interface FactoryCodeStep extends FactoryStepBase {
 	kind: 'code';
 	ai?: undefined;
 }
-
 export interface FactoryAiStep extends FactoryStepBase {
 	kind: 'ai';
 	ai: FactoryAiConfig;
 }
-
-export type FactoryStep = FactoryCodeStep | FactoryAiStep;
+export interface FactoryCallFactoryStep extends FactoryStepBase {
+	kind: 'call-factory';
+	callFactory: FactoryCallFactoryConfig;
+	ai?: undefined;
+}
+export type FactoryStep = FactoryCodeStep | FactoryAiStep | FactoryCallFactoryStep;
 
 export interface FactoryFieldSpec {
 	name: string;
@@ -214,5 +213,6 @@ export interface SemanticCheckContext {
 	stepById: Map<string, FactoryStep>;
 	groupIds: Set<string>;
 	permittedActions: Set<string>;
+	maxRunUsd: number;
 	issues: FactoryValidationIssue[];
 }

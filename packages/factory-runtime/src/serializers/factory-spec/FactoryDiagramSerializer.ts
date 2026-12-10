@@ -15,9 +15,15 @@ function escapeLabel(text: string): string {
 
 function renderStepNode(step: FactoryStep): string {
 	const nodeId = sanitizeId(step.id);
-	const kindLabel = step.kind === 'ai' ? `ai: ${step.ai.model}` : 'code';
+	const kindLabel =
+		step.kind === 'ai'
+			? `ai: ${step.ai.model}`
+			: step.kind === 'call-factory'
+				? `factory: ${step.callFactory.factory}`
+				: 'code';
 	const label = escapeLabel(`${step.id} (${kindLabel}) · ${step.placement}`);
 	if (step.kind === 'ai') return `${nodeId}(["${label}"])`;
+	if (step.kind === 'call-factory') return `${nodeId}[["${label}"]]`;
 	return `${nodeId}["${label}"]`;
 }
 
