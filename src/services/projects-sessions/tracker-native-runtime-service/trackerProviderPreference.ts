@@ -127,7 +127,7 @@ function hostGeminiUnavailable(
 	return (
 		!configured ||
 		Boolean(trackerProviderHold(store, 'gemini', now)) ||
-		(platform === 'darwin' && trackerQuotaRemaining('gemini', now) === null)
+		(platform === 'darwin' && trackerAntigravityRemaining(store, 'gemini', now) === null)
 	);
 }
 
@@ -144,7 +144,8 @@ function localGeminiPlacement(
 	if (trackerProviderHold(store, 'gemini', now)) return undefined;
 	if (defaultGemini) {
 		// Only the Mac app publishes a reading. Elsewhere the launch preflight and quota hold decide.
-		const unread = platform === 'darwin' && trackerQuotaRemaining('gemini', now) === null;
+		const unread =
+			platform === 'darwin' && trackerAntigravityRemaining(store, 'gemini', now) === null;
 		return unread ? undefined : 'neon';
 	}
 	const low = (provider: 'claude' | 'codex') =>

@@ -30,14 +30,25 @@ async function runTrackerAutolaunchCommand(
 	{ admin }: TrackerNativeRuntimeService
 ): Promise<Response> {
 	try {
-		if (path === '/autolaunch/pause' || path === '/autolaunch/resume')
-			return Response.json(admin.pauseDue(path === '/autolaunch/pause'));
 		const body = (await request.json().catch(() => null)) as { provider?: unknown } | null;
-		if (path === '/autolaunch/prefer') return Response.json(admin.prefer(body));
-		return Response.json(admin.clearQuota(body?.provider));
+		return Response.json(autolaunchCommandResult(path, body, admin));
 	} catch (error) {
 		if (error instanceof Error && 'status' in error && typeof error.status === 'number')
 			return Response.json({ error: error.message }, { status: error.status });
 		throw error;
 	}
+}
+
+function autolaunchCommandResult(
+	path: string,
+	body: { provider?: unknown } | null,
+	admin: TrackerNativeRuntimeService['admin']
+) {
+	if (path === '/autolaunch/pause' || path === '/autolaunch/resume') {
+		const paused = path === '/autolaunch/pause';
+		return body?.provider !== undefined
+			? admin.pauseProvider(body, paused)
+			: admin.pauseDue(paused);
+	}
+	return path === '/autolaunch/prefer' ? admin.prefer(body) : admin.clearQuota(body?.provider);
 }

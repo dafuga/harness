@@ -6,6 +6,7 @@ import { ladderFrom } from '../../../utils/agents-providers/parseTrackerModelSpe
 import { trackerNodeNames } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { readTrackerDuePreview } from '../tracker-native-runtime-service/readTrackerDuePreview';
 import {
+	trackerClaudePause,
 	trackerCodexPause,
 	trackerQuotaHold,
 	trackerQuotaPools
@@ -64,6 +65,7 @@ function autolaunchStatus(
 			trackerQuotaPools.map((pool) => [pool, trackerQuotaHold(store, pool)])
 		),
 		...trackerCodexPause(store, runtime.now()),
+		...trackerClaudePause(store, runtime.now()),
 		provider_preference: activeTrackerProviderPreference(store, runtime.now()),
 		task_table: trackerTaskTable(store, undefined, runtime.now()) ?? null,
 		scheduler: readTrackerDuePreview(runtime),

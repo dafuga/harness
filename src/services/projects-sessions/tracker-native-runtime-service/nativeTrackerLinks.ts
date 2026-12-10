@@ -8,6 +8,7 @@ import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { TrackerSpokeLoopService } from '../TrackerSpokeLoopService';
 import { observeTrackerDuePolicy } from './nativeTrackerDuePolicy';
+import { observeTrackerClaudePause } from './trackerProviderHolds';
 import { observeTrackerProviderPreference } from './trackerProviderPreference';
 import { observeTrackerTaskTable } from './trackerTaskTable';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
@@ -28,6 +29,7 @@ export function composeTrackerLinks(
 					if ((link.link ?? 'hub') === 'hub') {
 						observeTrackerDuePolicy(store, value);
 						observeTrackerProviderPreference(store, value);
+						observeTrackerClaudePause(store, value);
 						observeTrackerTaskTable(store, value);
 					}
 					link.onDuePolicy?.(value);
