@@ -1,14 +1,14 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
+import { createTempDirectory } from './support/temporary';
 
 const dirs: string[] = [];
 afterEach(() => dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })));
 
 it('writes fs requests under the run files and refuses a write without content', async () => {
-	const out = mkdtempSync(join(tmpdir(), 'factory-run-adapters-'));
+	const out = await createTempDirectory('factory-run-adapters-');
 	dirs.push(out);
 	const outside = hostOutsideAdapter(out, out);
 	const started = performance.now();
@@ -29,7 +29,7 @@ it('writes fs requests under the run files and refuses a write without content',
 });
 
 it('wires colon-less factory permission families to their live host adapters', async () => {
-	const out = mkdtempSync(join(tmpdir(), 'factory-run-adapters-alias-'));
+	const out = await createTempDirectory('factory-run-adapters-alias-');
 	dirs.push(out);
 	const outside = hostOutsideAdapter(out, out);
 	const wrote = await outside('write-plan-files', 'write', { path: 'plan.txt', content: 'ok' });
