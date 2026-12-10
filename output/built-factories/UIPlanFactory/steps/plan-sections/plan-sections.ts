@@ -47,17 +47,20 @@ export async function executePlanSections(input: Record<string, unknown>, deps: 
     "Plan the main sections of the page using infer-data output and artboard context.",
     "Use the DOM element inventory to ground the section order in elements present on the page.",
     "Use rework feedback, when provided, to revise a previously refused or weak section plan instead of repeating it.",
-    "Return one field named \"plan-sections output: page main sections\" with sections listed in page order, each with a short purpose and key content.",
+    "Return valid JSON only (no prose) with one field named \"plan-sections output: page main sections\" containing a non-empty array of structured section objects: [{\"id\": string, \"title\": string, \"content\": string}].",
     "Keep the plan to main sections only, in reading order, aligned to the approved artboard.",
     "AI ladder starting on muse-ember-1.1."
   ].join("\n");
   const reply = await deps.model({ prompt: prompt, facts: input });
   if (reply === null || typeof reply !== "object" || Array.isArray(reply)) {
-    throw makeError("AI_VALIDATION_FAILED", "model reply must be an object containing the page main sections");
+    throw makeError("E_CHECK_FAILED", "model reply must be a structured JSON object containing the page main sections");
   }
   const sections = (reply as Record<string, unknown>)[OUTPUT_KEY];
+  if (typeof sections === "string") {
+    throw makeError("E_CHECK_FAILED", "plan-sections must return structured JSON sections (array or object), not plain prose");
+  }
   if (!isSubstantive(sections)) {
-    throw makeError("AI_VALIDATION_FAILED", "model reply is missing a non-empty page main sections value");
+    throw makeError("E_CHECK_FAILED", "model reply is missing a non-empty structured page main sections value");
   }
   return { "plan-sections output: page main sections": sections };
 }

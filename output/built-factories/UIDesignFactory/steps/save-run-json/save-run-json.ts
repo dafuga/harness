@@ -117,6 +117,7 @@ export async function executeSaveRunJson(input: Record<string, unknown>): Promis
   if (typeof reviewedRaw === 'number' && reviewedRaw >= 0) {
     reviewedCount = reviewedRaw;
   }
+  const effectiveArtboards = revisedArtboards.length > 0 ? revisedArtboards : renderedArtboards;
   const core: Record<string, unknown> = {
     'artifact': 'run.json',
     'version': 1,
@@ -130,11 +131,13 @@ export async function executeSaveRunJson(input: Record<string, unknown>): Promis
     'counts': {
       'rendered-artboards': renderedArtboards.length,
       'revised-artboards': revisedArtboards.length,
+      'effective-artboards': effectiveArtboards.length,
       'total-artboards': renderedArtboards.length + revisedArtboards.length
     },
     'self-check-report': selfCheckReport,
     'rendered-artboards': renderedArtboards,
     'revised-artboards': revisedArtboards,
+    'effective-artboards': effectiveArtboards,
     'revised-html': revisedHtml,
     'revised-html-length': revisedHtml.length
   };

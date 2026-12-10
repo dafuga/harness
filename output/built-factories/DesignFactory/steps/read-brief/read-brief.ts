@@ -33,8 +33,8 @@ export async function executeReadBrief(
     throw fail("E_NAME_INVALID", "factory name is missing or not a string");
   }
   const name = rawName.trim();
-  if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name) || name.length < 3 || name.length > 40) {
-    throw fail("E_NAME_INVALID", "factory name must be 3-40 chars of lowercase letters, digits and single hyphens");
+  if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(name)) {
+    throw fail("E_NAME_INVALID", "factory name must start with a letter and use letters, digits, dashes or underscores (max 64 chars)");
   }
 
   // budget
