@@ -1,8 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { z } from 'zod';
-import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
+import { isMuseModel, type FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
 import type {
 	FactoryBuildModelCall,
 	FactoryJudgeRowVerdict,
@@ -14,14 +13,19 @@ import type {
 } from './factoryBuild.types';
 import { compileStepCode } from './factoryBuildCode';
 import { buildFactoryTaskPrompt, sortFactoryBuildFailure } from './factoryBuildJudge';
+import {
+	buildCodeRetryPrompt,
+	codeSchema,
+	isPaidInMockError,
+	looseMuseCodeSchema,
+	normalizeStepReply,
+	shouldRetryMuseCodeError
+} from './factoryBuildNormalize';
 import { judgeFactoryStep } from './factoryBuildRows';
 import type { FactoryPlannedPart } from './factoryPlan.types';
 import { publishBuiltFactoryPart } from './factoryPlanRegistry';
 
-const codeSchema = z.object({
-	code: z.string(),
-	samples: z.record(z.string(), z.record(z.string(), z.unknown())).optional()
-});
+const MAX_MUSE_SCHEMA_RETRIES = 2;
 
 function retryPrompt(ctx: FactoryStepBuildContext, code: string, failed: FactoryJudgeRowVerdict[]) {
 	return [
@@ -31,36 +35,81 @@ function retryPrompt(ctx: FactoryStepBuildContext, code: string, failed: Factory
 	].join('\n');
 }
 
-/** Step 2: Sonnet 5.5 high writes the code; an empty reply or a syntax error fails the attempt. */
+function validateReply(reply: StepReply, calls: FactoryBuildModelCall[]) {
+	if (reply.code.trim() === '') {
+		return { code: '', calls, problem: 'no-code: the model reply held no code' };
+	}
+	const compiled = compileStepCode(reply.code);
+	return compiled.ok
+		? { ...reply, calls }
+		: { ...reply, calls, problem: `does-not-compile: ${compiled.error}` };
+}
+
+async function callForCodeOnce(
+	ctx: FactoryStepBuildContext,
+	request: Omit<FactoryBuildModelCall, 'costUsd' | 'paid'>,
+	prompt: string,
+	muse: boolean
+) {
+	const res = await ctx.caller({
+		...request,
+		prompt,
+		schema: muse ? looseMuseCodeSchema : codeSchema,
+		maxBudgetUsd: Math.max(0.01, ctx.budgetUsd * 0.15)
+	});
+	return {
+		call: { ...request, costUsd: res.costUsd, paid: ctx.paid },
+		reply: normalizeStepReply(res.data)
+	};
+}
+
+function nextPromptOnError(error: unknown, basePrompt: string, muse: boolean, hasMore: boolean) {
+	if (isPaidInMockError(error)) throw error;
+	const detail = error instanceof Error ? error.message : String(error);
+	const problem = `model-error: ${detail}`;
+	const retry = shouldRetryMuseCodeError(error, muse, hasMore)
+		? buildCodeRetryPrompt(basePrompt, detail)
+		: undefined;
+	return { problem, retry };
+}
+
+/** Step 2: ladder rung writes the code; an empty reply, schema error, or syntax error fails the attempt. */
 async function produceStepCode(
 	ctx: FactoryStepBuildContext,
+	rung: FactoryAiLadderRung,
 	attempt: 1 | 2,
 	previous?: { code: string; failed: FactoryJudgeRowVerdict[] }
-): Promise<StepReply & { problem?: string; call: FactoryBuildModelCall }> {
-	const { model, effort } = factoryAiModelConfig;
+): Promise<StepReply & { problem?: string; calls: FactoryBuildModelCall[] }> {
 	const request = {
 		role: attempt === 1 ? ('code' as const) : ('retry' as const),
 		unitId: ctx.part.unitId,
-		model,
-		effort
+		model: rung.model,
+		effort: rung.effort
 	};
-	const res = await ctx.caller({
-		...request,
-		prompt: previous
-			? retryPrompt(ctx, previous.code, previous.failed)
-			: buildFactoryTaskPrompt(ctx.part),
-		schema: codeSchema,
-		maxBudgetUsd: Math.max(0.01, ctx.budgetUsd * 0.15)
-	});
-	const call = { ...request, costUsd: res.costUsd, paid: ctx.paid };
-	const parsed = codeSchema.safeParse(res.data);
-	const code = parsed.success ? parsed.data.code : '';
-	const samples = parsed.success ? parsed.data.samples : undefined;
-	if (code.trim() === '') return { code, call, problem: 'no-code: the model reply held no code' };
-	const compiled = compileStepCode(code);
-	return compiled.ok
-		? { code, samples, call }
-		: { code, samples, call, problem: `does-not-compile: ${compiled.error}` };
+	const basePrompt = previous
+		? retryPrompt(ctx, previous.code, previous.failed)
+		: buildFactoryTaskPrompt(ctx.part);
+	const muse = isMuseModel(rung.model);
+	const maxSchemaTries = muse ? MAX_MUSE_SCHEMA_RETRIES + 1 : 1;
+	const calls: FactoryBuildModelCall[] = [];
+	let currentPrompt = basePrompt;
+	let lastProblem = 'no-code: the model reply held no code';
+	for (let schemaTry = 1; schemaTry <= maxSchemaTries; schemaTry += 1) {
+		const hasMore = schemaTry < maxSchemaTries;
+		try {
+			const { call, reply } = await callForCodeOnce(ctx, request, currentPrompt, muse);
+			calls.push(call);
+			if (reply) return validateReply(reply, calls);
+			if (!muse || !hasMore) return { code: '', calls, problem: lastProblem };
+			currentPrompt = buildCodeRetryPrompt(basePrompt, lastProblem);
+		} catch (error) {
+			const next = nextPromptOnError(error, basePrompt, muse, hasMore);
+			lastProblem = next.problem;
+			if (!next.retry) return { code: '', calls, problem: lastProblem };
+			currentPrompt = next.retry;
+		}
+	}
+	return { code: '', calls, problem: lastProblem };
 }
 
 function failAll(part: FactoryPlannedPart, reason: string): FactoryStepJudgement {
@@ -83,8 +132,9 @@ async function runStepAttempts(ctx: FactoryStepBuildContext) {
 	let attempts = 0;
 	for (const turn of [1, 2] as const) {
 		attempts = turn;
-		const produced = await produceStepCode(ctx, turn, previous);
-		modelCalls.push(produced.call);
+		const rung = ctx.modelLadder[Math.min(turn - 1, ctx.modelLadder.length - 1)];
+		const produced = await produceStepCode(ctx, rung, turn, previous);
+		modelCalls.push(...produced.calls);
 		code = produced.code;
 		samples = produced.samples;
 		judged = produced.problem

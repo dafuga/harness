@@ -1,16 +1,19 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryBuildSheetPaths } from './factoryBuildSheet.types';
 import type { z } from 'zod';
-import type { FactoryRunSummary } from '../../../../packages/factory-runtime/src';
-import type { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
+import type {
+	FactoryAiEffort,
+	FactoryAiLadderRung,
+	FactoryRunSummary
+} from '../../../../packages/factory-runtime/src';
 import type { FactoryJudgeLane, FactoryPlannedPart } from './factoryPlan.types';
 import type {
 	FactoryPrResult,
 	FactoryPrRunner
 } from '../../../services/development-tooling/factory-pr-service/openFactoryPr.types';
 
-export type FactoryBuildModelId = (typeof factoryAiModelConfig)['model'];
-export type FactoryBuildEffortLevel = (typeof factoryAiModelConfig)['effort'];
+export type FactoryBuildModelId = string;
+export type FactoryBuildEffortLevel = FactoryAiEffort;
 export type FactoryBuildModelRole = 'code' | 'retry';
 
 export interface FactoryAiReplayTranscript {
@@ -145,12 +148,20 @@ export interface FactoryBuildOptions {
 	prRunner?: FactoryPrRunner;
 	/** Also render build-sheet.png and build-sheet.phone.png (the CLI does; tests keep HTML only). */
 	sheetPng?: boolean;
+	/** Ordered AI model ladder override (defaults to factoryAiModelLadder). */
+	modelLadder?: FactoryAiLadderRung[];
+	/** Single AI model rung override (`model` or `model:effort`). */
+	model?: string;
+	/** Cap the model ladder at this model (e.g. `muse-ember-1.1` disables Claude fallback). */
+	maxModel?: string;
 }
 
 export interface FactoryBuildCliOptions {
 	budgetUsd?: string;
 	parts?: string;
 	out?: string;
+	maxModel?: string;
+	model?: string;
 	mock?: boolean;
 	json?: boolean;
 }
@@ -188,6 +199,7 @@ export interface FactoryStepBuildContext {
 	factoryName: string;
 	budgetUsd: number;
 	paid: boolean;
+	modelLadder: FactoryAiLadderRung[];
 	caller: FactoryBuildModelCaller;
 	issueOpener: FactoryIssueOpener;
 	part: FactoryPlannedPart;

@@ -1,8 +1,9 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
-import { factoryAiModelConfig } from '../src/configs/agents-providers/factoryAiModelConfig';
 import {
+	FACTORY_BUILD_EFFORT,
+	FACTORY_BUILD_MODEL,
 	buildFactoryTaskPrompt,
 	compileStepCode,
 	judgeFactoryStep,
@@ -82,7 +83,7 @@ it('refuses changed rows, a missing plan and an unapproved plan, and never re-pl
 	);
 });
 
-it('asks Sonnet 5.5 high for each part and accepts compiling code', async () => {
+it('starts on the first ladder rung (muse-ember-1.1) for each part and accepts compiling code', async () => {
 	const root = await approved('factory-build-sonnet-');
 	const { run, calls } = liveBuild(root);
 	const receipt = await run;
@@ -91,8 +92,8 @@ it('asks Sonnet 5.5 high for each part and accepts compiling code', async () => 
 	for (const call of calls) {
 		expect([call.role, call.model, call.effort]).toEqual([
 			'code',
-			factoryAiModelConfig.model,
-			factoryAiModelConfig.effort
+			FACTORY_BUILD_MODEL,
+			FACTORY_BUILD_EFFORT
 		]);
 	}
 	expect(receipt.paidCalls).toBe(5);
