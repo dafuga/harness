@@ -1,7 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
-import type { FactorySpec } from '../../../../packages/factory-runtime/src';
-import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
+import {
+	parseLadderRungString,
+	type FactoryAiLadderRung,
+	type FactorySpec
+} from '../../../../packages/factory-runtime/src';
+import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { ExpectedCliError } from '../../../core/errors';
 import type {
 	FactoryJudgeRow,
@@ -90,6 +94,7 @@ function contractPrompt(spec: FactorySpec, part: FactoryPlannedPart): string {
 	return [
 		`Write the contract and test rows for part ${part.unitId} of factory "${spec.name}".`,
 		'Use only the step inputs and outputs. Every test row names the inputs it feeds in.',
+		'Return ONLY valid JSON with exact keys: inputs, outputs, errors, testRows.',
 		`Step:\n${JSON.stringify(step)}`,
 		`Code-only draft:\n${JSON.stringify(partContractReply(part))}`
 	].join('\n');
@@ -108,29 +113,95 @@ function applyReply(part: FactoryPlannedPart, reply: PartContractReply): Factory
 	};
 }
 
-/** Step 3: one Sonnet 5.5 high call per part, all in parallel; refuses bad replies. */
+function basePlanModelLadder(options: {
+	modelLadder?: FactoryAiLadderRung[];
+	model?: string;
+}): FactoryAiLadderRung[] {
+	if (options.model) return [parseLadderRungString(options.model)];
+	if (options.modelLadder && options.modelLadder.length > 0) {
+		return options.modelLadder.map((rung) => ({ ...rung }));
+	}
+	return factoryAiModelLadder.map((rung) => ({ ...rung }));
+}
+
+/** Resolve the ordered model ladder for plan-factory AI calls, applying optional single-model or max-model cap. */
+export function resolvePlanModelLadder(options: {
+	modelLadder?: FactoryAiLadderRung[];
+	model?: string;
+	maxModel?: string;
+	env?: Record<string, string | undefined>;
+}): FactoryAiLadderRung[] {
+	const base = basePlanModelLadder(options);
+	const cap = (options.maxModel ?? options.env?.HARNESS_FACTORY_MAX_MODEL)?.trim();
+	if (!cap) return base;
+	const capModel = parseLadderRungString(cap).model;
+	const capIndex = base.findIndex((rung) => rung.model === capModel);
+	if (capIndex < 0) {
+		const valid = base.map((rung) => rung.model).join(' -> ');
+		throw new ExpectedCliError(
+			`invalid-max-model: "${cap}" is not in the plan model ladder (${valid}).`
+		);
+	}
+	return base.slice(0, capIndex + 1);
+}
+
+async function writeSinglePartContract(
+	spec: FactorySpec,
+	part: FactoryPlannedPart,
+	opts: {
+		ladder: FactoryAiLadderRung[];
+		maxBudgetUsd: number;
+		caller: FactoryPlanModelCaller;
+		paid: boolean;
+	}
+): Promise<{ part: FactoryPlannedPart; calls: FactoryPlanModelCall[] }> {
+	const prompt = contractPrompt(spec, part);
+	const calls: FactoryPlanModelCall[] = [];
+	let lastError: unknown;
+	for (const rung of opts.ladder) {
+		const req = { role: 'part-contract' as const, unitId: part.unitId, ...rung };
+		try {
+			const res = await opts.caller({
+				...req,
+				prompt,
+				schema: partContractReplySchema,
+				maxBudgetUsd: opts.maxBudgetUsd
+			});
+			calls.push({ ...req, costUsd: res.costUsd, paid: opts.paid });
+			return { part: applyReply(part, parseReply(part, res.data)), calls };
+		} catch (error) {
+			lastError = error;
+			if ((error as { code?: string } | null)?.code === 'E_PAID_CALL_IN_MOCK') throw error;
+		}
+	}
+	throw lastError;
+}
+
+/** Step 3: one ladder-routed contract call per part, all in parallel; refuses bad replies. */
 export async function writePartContracts(
 	spec: FactorySpec,
 	parts: FactoryPlannedPart[],
-	options: { budgetUsd: number; caller: FactoryPlanModelCaller; paid: boolean }
+	options: {
+		budgetUsd: number;
+		caller: FactoryPlanModelCaller;
+		paid: boolean;
+		ladder?: FactoryAiLadderRung[];
+	}
 ): Promise<{ parts: FactoryPlannedPart[]; costUsd: number; modelCalls: FactoryPlanModelCall[] }> {
-	const { model, effort } = factoryAiModelConfig;
+	const ladder =
+		options.ladder && options.ladder.length > 0 ? options.ladder : [...factoryAiModelLadder];
 	const maxBudgetUsd = Math.max(0.01, options.budgetUsd / Math.max(1, parts.length));
 	const replies = await Promise.all(
-		parts.map(async (part) => {
-			const prompt = contractPrompt(spec, part);
-			const request = { role: 'part-contract' as const, unitId: part.unitId, model, effort };
-			const res = await options.caller({
-				...request,
-				prompt,
-				schema: partContractReplySchema,
-				maxBudgetUsd
-			});
-			const call = { ...request, costUsd: res.costUsd, paid: options.paid };
-			return { part: applyReply(part, parseReply(part, res.data)), call };
-		})
+		parts.map((part) =>
+			writeSinglePartContract(spec, part, {
+				ladder,
+				maxBudgetUsd,
+				caller: options.caller,
+				paid: options.paid
+			})
+		)
 	);
-	const modelCalls = replies.map((reply) => reply.call);
+	const modelCalls = replies.flatMap((reply) => reply.calls);
 	const costUsd = modelCalls.reduce((sum, call) => sum + call.costUsd, 0);
 	if (costUsd > options.budgetUsd) {
 		throw new ExpectedCliError(
