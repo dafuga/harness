@@ -153,6 +153,9 @@ export interface FactoryBuildOptions {
 	prRunner?: FactoryPrRunner;
 	/** Also render build-sheet.png and build-sheet.phone.png (the CLI does; tests keep HTML only). */
 	sheetPng?: boolean;
+	modelLadder?: FactoryAiLadderRung[];
+	model?: string;
+	maxModel?: string;
 }
 
 export interface FactoryBuildCliOptions {
