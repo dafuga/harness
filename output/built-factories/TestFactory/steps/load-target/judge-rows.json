@@ -1,0 +1,28 @@
+[
+	{
+		"id": "load-target:call",
+		"lane": "call",
+		"description": "Verify load-target returns declared outputs [targetContract, declaredSchemas] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"targetType",
+			"targetPath"
+		],
+		"expectedOutputFields": [
+			"targetContract",
+			"declaredSchemas"
+		]
+	},
+	{
+		"id": "load-target:failure",
+		"lane": "failure",
+		"description": "Verify load-target fails on error for targetType at targetPath without returning targetContract or declaredSchemas.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"targetType",
+			"targetPath"
+		]
+	}
+]

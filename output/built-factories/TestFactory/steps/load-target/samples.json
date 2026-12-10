@@ -1,0 +1,22 @@
+{
+	"load-target:call": {
+		"targetType": "factory",
+		"targetPath": "factory.json",
+		"$actions": {
+			"read-target-files:read": {
+				"reply": {
+					"content": "{\"name\":\"example-factory\",\"targetType\":\"factory\",\"version\":\"1.0.0\",\"inputs\":[\"targetType\",\"targetPath\"],\"outputs\":[\"targetContract\",\"declaredSchemas\"],\"declaredSchemas\":{\"input.targetType\":{\"type\":\"string\",\"minLength\":1},\"input.targetPath\":{\"type\":\"string\",\"minLength\":1},\"output.targetContract\":{\"type\":\"object\",\"required\":[\"name\",\"inputs\",\"outputs\"]},\"output.declaredSchemas\":{\"type\":\"object\"},\"step.load.to.validate\":{\"type\":\"object\",\"properties\":{\"content\":{\"type\":\"string\"}},\"required\":[\"content\"]}}}"
+				}
+			}
+		}
+	},
+	"load-target:failure": {
+		"targetType": "factory",
+		"targetPath": "missing/factory.json",
+		"$actions": {
+			"read-target-files:read": {
+				"error": "TARGET_LOAD_FAILED"
+			}
+		}
+	}
+}
