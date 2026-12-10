@@ -176,7 +176,7 @@ it('defaults temperature=0.2 on redraw steps and validates outputMode=text as st
 		fetchImpl: fetchImpl as unknown as typeof globalThis.fetch,
 		env: {}
 	});
-	const spec = { id: 'UIDesignFactory', budget: { maxRunUsd: 2 }, steps: [] };
+	const spec = { name: 'UIDesignFactory', budget: { maxRunUsd: 2 }, steps: [] };
 	const step = {
 		id: 'redraw-problem-layouts',
 		outputs: ['revised-html'],
@@ -187,7 +187,7 @@ it('defaults temperature=0.2 on redraw steps and validates outputMode=text as st
 			spec,
 			ledger: runLedger(spec),
 			caller: liveModelCaller(root, adapter),
-			tally: { paidCalls: 0, costUsd: 0 }
+			tally: { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] }
 		},
 		step
 	);

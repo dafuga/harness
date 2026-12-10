@@ -1,8 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import {
-	DESIGN_STEP_MUSE_TEMPERATURE,
-	MuseMetaAdapter
-} from '../packages/factory-runtime/src';
+import { DESIGN_STEP_MUSE_TEMPERATURE, MuseMetaAdapter } from '../packages/factory-runtime/src';
 import { structuredDesignCall } from '../src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 import {
 	createFakeAskNotifier,
@@ -50,7 +47,14 @@ it('passes DESIGN_STEP_MUSE_TEMPERATURE (0.2) to MuseMetaAdapter in live design 
 		rawText: '{}',
 		usage: { inputTokens: 10, cachedInputTokens: 0, outputTokens: 10 },
 		costUsd: 0.01,
-		spend: { spentUsd: 0.01, capUsd: 10, remainingUsd: 9.99, warningReached: false }
+		spend: {
+			spentUsd: 0.01,
+			capUsd: 10,
+			remainingUsd: 9.99,
+			warningThresholdUsd: 8,
+			capWarning: false,
+			capReached: false
+		}
 	});
 	try {
 		await runFactoryDesign('DoorLock', {

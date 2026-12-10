@@ -1,6 +1,10 @@
 // @harness-uid u_mivrfzcqpq
 import { resolve } from 'node:path';
-import { MuseMetaAdapter, isMuseModel } from '../../../../packages/factory-runtime/src';
+import {
+	DESIGN_STEP_MUSE_TEMPERATURE,
+	MuseMetaAdapter,
+	isMuseModel
+} from '../../../../packages/factory-runtime/src';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 import { ExpectedCliError } from '../../../core/errors';
 import { resolvePlanModelLadder } from '../../development-tooling/factory-command/factoryPlanContracts';
@@ -41,6 +45,7 @@ function liveCaller(cwd: string): FactoryDesignModelCaller {
 				model: request.model,
 				prompt: request.prompt,
 				maxBudgetUsd: request.maxBudgetUsd,
+				temperature: DESIGN_STEP_MUSE_TEMPERATURE,
 				signal: AbortSignal.timeout(300_000)
 			});
 			return { model: res.model, costUsd: res.costUsd, data: res.data };
@@ -57,7 +62,10 @@ function liveCaller(cwd: string): FactoryDesignModelCaller {
 	};
 }
 
-function resolveDesignModel(options: FactoryDesignOptions, env: Record<string, string | undefined>) {
+function resolveDesignModel(
+	options: FactoryDesignOptions,
+	env: Record<string, string | undefined>
+) {
 	if (!options.model && !options.maxModel && !env.HARNESS_FACTORY_MAX_MODEL) {
 		return { model: factoryAiModelConfig.model, effort: factoryAiModelConfig.effort };
 	}
