@@ -10,7 +10,7 @@
 		}
 	],
 	"designPath": "designs/factories/BuildFactory/factory.json",
-	"costUsd": 0.02919161,
+	"costUsd": 0.03539585,
 	"parts": [
 		{
 			"name": "GeneratePart",
@@ -19,22 +19,21 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Generate and wire one part from its module task contract. Parts run in the wave pool of up to 12 and each attempt is capped at 17 minutes with a $0.25 reservation. Script, wire and write failures are retried.",
+				"responsibility": "Generate and wire one module or part from its wave contract.",
 				"inputs": [
 					"wave-contracts",
-					"reusable-parts"
+					"item",
+					"coder"
 				],
 				"outputs": [
 					"generated-part"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
 				]
 			},
 			"dependsOn": [
@@ -42,12 +41,9 @@
 			],
 			"designRowsCovered": [
 				"step:generate-part",
-				"permission:model-spend",
-				"failure:model-spend",
-				"flow:main-build",
-				"flow:wave-loop",
-				"flow:blamed-children-retry",
-				"flow:resume-from-receipt"
+				"permission:fs:write-part",
+				"failure:fs:write-part",
+				"flow:main"
 			],
 			"judgeRows": [
 				{
@@ -58,16 +54,13 @@
 					"checkMode": "tools-inputs-shape",
 					"inputs": [
 						"wave-contracts",
-						"reusable-parts"
+						"item",
+						"coder"
 					],
-					"expectedTools": [
-						"queue-wave-contracts",
-						"prepare-judge"
-					],
+					"expectedTools": [],
 					"expectedOutputFields": [
 						"generated-part"
-					],
-					"fixture": "fixtures/build/generated-part.json"
+					]
 				},
 				{
 					"id": "generate-part:ai-refused",
@@ -77,16 +70,11 @@
 					"checkMode": "tools-inputs-shape",
 					"inputs": [
 						"wave-contracts",
-						"reusable-parts"
+						"item",
+						"coder"
 					],
-					"expectedTools": [
-						"queue-wave-contracts",
-						"prepare-judge"
-					],
-					"expectedOutputFields": [
-						"generated-part"
-					],
-					"fixture": "fixtures/build/generated-part.json"
+					"expectedTools": [],
+					"expectedOutputFields": []
 				},
 				{
 					"id": "generate-part:ai-failure",
@@ -96,11 +84,11 @@
 					"checkMode": "tools-inputs-shape",
 					"inputs": [
 						"wave-contracts",
-						"reusable-parts"
+						"item",
+						"coder"
 					],
 					"expectedTools": [],
-					"expectedOutputFields": [],
-					"fixture": "fixtures/build/generated-part.json"
+					"expectedOutputFields": []
 				}
 			],
 			"proof": "ai-replay"
@@ -112,125 +100,75 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "After the wave join, land passed parts on the build branch in one commit and mark them EXISTING in the registry.",
+				"responsibility": "Land the reviewed wave parts and commit them on build/<item>.",
 				"inputs": [
-					"part-test-result",
+					"part-review",
 					"generated-part",
-					"build-receipt"
+					"module-unit-test-result"
 				],
 				"outputs": [
-					"landed-parts"
+					"landed-wave-parts"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
 				]
 			},
 			"dependsOn": [
-				"test-and-eye-review-part",
-				"generate-part"
+				"generate-part",
+				"run-module-unit-tests",
+				"test-and-eye-review-part"
 			],
 			"designRowsCovered": [
 				"step:land-wave-parts",
-				"permission:git-commit",
-				"failure:git-commit",
-				"permission:git-push-build-branch",
-				"failure:git-push-build-branch",
-				"permission:registry-git-push",
-				"failure:registry-git-push",
-				"flow:main-build",
-				"flow:wave-loop",
-				"flow:blamed-children-retry",
-				"flow:resume-from-receipt"
+				"permission:git:commit-wave-parts",
+				"failure:git:commit-wave-parts",
+				"flow:main"
 			],
 			"judgeRows": [
 				{
 					"id": "land-wave-parts:call",
 					"lane": "call",
-					"description": "Verify land-wave-parts returns landed-parts for valid part-test-result, generated-part, and build-receipt inputs after landing passed parts in one commit on the build branch and marking them EXISTING in the registry.",
+					"description": "Verify land-wave-parts returns declared outputs [landed-wave-parts] for valid inputs.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"part-test-result",
+						"part-review",
 						"generated-part",
-						"build-receipt"
-					],
-					"expectedTools": [
-						"git-commit",
-						"git-push-build-branch",
-						"registry-git-push"
+						"module-unit-test-result"
 					],
 					"expectedOutputFields": [
-						"landed-parts"
-					]
-				},
-				{
-					"id": "land-wave-parts:cli",
-					"lane": "cli",
-					"description": "Verify git-commit, git-push-build-branch, and registry-git-push receive tool inputs derived only from part-test-result, generated-part, and build-receipt and produce landed-parts.",
-					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"part-test-result",
-						"generated-part",
-						"build-receipt"
-					],
-					"expectedTools": [
-						"git-commit",
-						"git-push-build-branch",
-						"registry-git-push"
-					],
-					"expectedOutputFields": [
-						"landed-parts"
+						"landed-wave-parts"
 					]
 				},
 				{
 					"id": "land-wave-parts:transition",
 					"lane": "transition",
-					"description": "Verify that after the generate-part and test-and-eye-review-part join, part-test-result, generated-part, and build-receipt transition to landed-parts on the build branch.",
+					"description": "Verify land-wave-parts lands reviewed wave parts after its predecessor steps complete and returns [landed-wave-parts].",
 					"scenario": "transition",
 					"checkMode": "contract",
 					"inputs": [
-						"part-test-result",
+						"part-review",
 						"generated-part",
-						"build-receipt"
-					],
-					"expectedTools": [
-						"git-commit",
-						"git-push-build-branch",
-						"registry-git-push"
+						"module-unit-test-result"
 					],
 					"expectedOutputFields": [
-						"landed-parts"
-					]
-				},
-				{
-					"id": "land-wave-parts:call-refused-action",
-					"lane": "call",
-					"description": "Verify land-wave-parts refuses to land parts when part-test-result does not indicate passed parts or build-receipt is invalid, producing no landed-parts and honoring failurePolicy stop.",
-					"scenario": "refused-action",
-					"checkMode": "contract",
-					"inputs": [
-						"part-test-result",
-						"generated-part",
-						"build-receipt"
+						"landed-wave-parts"
 					]
 				},
 				{
 					"id": "land-wave-parts:failure",
 					"lane": "failure",
-					"description": "Verify land-wave-parts honors failurePolicy stop and infrastructure retries (maxAttempts 2) on PUSH_REJECTED, REGISTRY_SETTLE_FAILED, or HOST_UNAVAILABLE, without producing landed-parts.",
+					"description": "Verify land-wave-parts returns an error instead of landed-wave-parts when the provided part-review, generated-part, or module-unit-test-result indicates failure.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"part-test-result",
+						"part-review",
 						"generated-part",
-						"build-receipt"
+						"module-unit-test-result"
 					]
 				}
 			],
@@ -243,22 +181,20 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Note the completed wave on the tracker. Non-fatal.",
+				"responsibility": "Note the landed wave in the resumable build.json receipt.",
 				"inputs": [
-					"landed-parts",
-					"part-test-result"
+					"landed-wave-parts",
+					"build-receipt"
 				],
 				"outputs": [
-					"wave-note"
+					"noted-wave"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
 				]
 			},
 			"dependsOn": [
@@ -266,36 +202,34 @@
 			],
 			"designRowsCovered": [
 				"step:note-wave",
-				"permission:tracker-claim-note",
-				"failure:tracker-claim-note",
-				"flow:main-build",
-				"flow:wave-loop",
-				"flow:blamed-children-retry"
+				"permission:fs:write-build-json",
+				"failure:fs:write-build-json",
+				"flow:main"
 			],
 			"judgeRows": [
 				{
 					"id": "note-wave:call",
 					"lane": "call",
-					"description": "Verify note-wave returns declared outputs [wave-note] for valid inputs.",
+					"description": "Verify note-wave returns declared outputs [noted-wave] for valid inputs.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"landed-parts",
-						"part-test-result"
+						"landed-wave-parts",
+						"build-receipt"
 					],
 					"expectedOutputFields": [
-						"wave-note"
+						"noted-wave"
 					]
 				},
 				{
 					"id": "note-wave:failure",
 					"lane": "failure",
-					"description": "Verify note-wave honors failurePolicy (continue) on error.",
+					"description": "Verify note-wave honors failurePolicy (stop) on error.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"landed-parts",
-						"part-test-result"
+						"landed-wave-parts",
+						"build-receipt"
 					]
 				}
 			],
@@ -304,27 +238,25 @@
 		{
 			"name": "PlanDependencyWaves",
 			"stepId": "plan-dependency-waves",
-			"unitId": "adapter.buildfactory-plan-dependency-waves",
-			"unitKind": "adapter",
+			"unitId": "service.buildfactory-plan-dependency-waves",
+			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Group the parts into dependency waves.",
+				"responsibility": "Plan dependency waves for the settled parts.",
 				"inputs": [
+					"judge-ready",
 					"settled-parts",
-					"reusable-parts",
-					"task-build"
+					"parts"
 				],
 				"outputs": [
-					"wave-plan"
+					"dependency-waves"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
 				]
 			},
 			"dependsOn": [
@@ -332,25 +264,23 @@
 			],
 			"designRowsCovered": [
 				"step:plan-dependency-waves",
-				"flow:main-build",
-				"flow:resume-from-receipt"
+				"flow:main"
 			],
 			"judgeRows": [
 				{
 					"id": "plan-dependency-waves:call",
 					"lane": "call",
-					"description": "Verify plan-dependency-waves returns declared outputs [wave-plan] for valid inputs.",
+					"description": "Verify plan-dependency-waves returns declared outputs [dependency-waves] for valid inputs.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
+						"judge-ready",
 						"settled-parts",
-						"reusable-parts",
-						"task-build"
+						"parts"
 					],
 					"expectedOutputFields": [
-						"wave-plan"
-					],
-					"fixture": "fixtures/build/wave-plan.json"
+						"dependency-waves"
+					]
 				},
 				{
 					"id": "plan-dependency-waves:failure",
@@ -359,11 +289,10 @@
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
+						"judge-ready",
 						"settled-parts",
-						"reusable-parts",
-						"task-build"
-					],
-					"fixture": "fixtures/build/wave-plan.json"
+						"parts"
+					]
 				}
 			],
 			"proof": "call, failure"
@@ -375,23 +304,20 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Runs on dcnuc3 with a client-side commit. Registers target units in one commit, syncs SvelteKit, fixes the judge on dcnuc3 over SSH, and finds reusable parts.",
+				"responsibility": "Prepare the judge for wave planning and part decisions.",
 				"inputs": [
 					"settled-parts",
-					"task-build"
+					"build-receipt"
 				],
 				"outputs": [
-					"judge-ready",
-					"reusable-parts"
+					"judge-ready"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
 				]
 			},
 			"dependsOn": [
@@ -399,71 +325,34 @@
 			],
 			"designRowsCovered": [
 				"step:prepare-judge",
-				"permission:ssh-dcnuc3",
-				"failure:ssh-dcnuc3",
-				"permission:git-commit",
-				"failure:git-commit",
-				"flow:main-build"
+				"permission:judge:prepare",
+				"failure:judge:prepare",
+				"flow:main"
 			],
 			"judgeRows": [
 				{
 					"id": "prepare-judge:call",
 					"lane": "call",
-					"description": "Verify prepare-judge returns declared outputs [judge-ready, reusable-parts] for valid inputs.",
+					"description": "Verify prepare-judge returns declared outputs [judge-ready] for valid inputs.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
 						"settled-parts",
-						"task-build"
+						"build-receipt"
 					],
 					"expectedOutputFields": [
-						"judge-ready",
-						"reusable-parts"
-					]
-				},
-				{
-					"id": "prepare-judge:call-tools",
-					"lane": "call",
-					"description": "Verify prepare-judge uses ssh-dcnuc3 and git-commit with inputs settled-parts and task-build to produce judge-ready and reusable-parts.",
-					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"settled-parts",
-						"task-build"
-					],
-					"expectedTools": [
-						"ssh-dcnuc3",
-						"git-commit"
-					],
-					"expectedOutputFields": [
-						"judge-ready",
-						"reusable-parts"
-					]
-				},
-				{
-					"id": "prepare-judge:transition",
-					"lane": "transition",
-					"description": "Verify prepare-judge transitions settled-parts and task-build to judge-ready and reusable-parts.",
-					"scenario": "transition",
-					"checkMode": "contract",
-					"inputs": [
-						"settled-parts",
-						"task-build"
-					],
-					"expectedOutputFields": [
-						"judge-ready",
-						"reusable-parts"
+						"judge-ready"
 					]
 				},
 				{
 					"id": "prepare-judge:failure",
 					"lane": "failure",
-					"description": "Verify prepare-judge honors failurePolicy stop on error when fed settled-parts and task-build.",
+					"description": "Verify prepare-judge honors failurePolicy (stop) on error.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
 						"settled-parts",
-						"task-build"
+						"build-receipt"
 					]
 				}
 			],
@@ -476,23 +365,19 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Prepare the task build from the published plan: parts, `--parts` selection, and coder/eye options.",
+				"responsibility": "Prepare the build workspace and branch build/<item> from the resolved plan.",
 				"inputs": [
-					"validated-request",
-					"tracker-build-item",
-					"published-plan"
+					"resolved-plan"
 				],
 				"outputs": [
 					"task-build"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
 				]
 			},
 			"dependsOn": [
@@ -500,39 +385,46 @@
 			],
 			"designRowsCovered": [
 				"step:prepare-task-build",
-				"permission:tracker-read",
-				"failure:tracker-read",
-				"flow:main-build"
+				"permission:git:create-build-branch",
+				"failure:git:create-build-branch",
+				"flow:main"
 			],
 			"judgeRows": [
 				{
 					"id": "prepare-task-build:call",
 					"lane": "call",
-					"description": "Verify prepare-task-build returns declared outputs [task-build] for valid inputs.",
+					"description": "Verify prepare-task-build returns declared outputs [task-build] for valid resolved-plan input.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"validated-request",
-						"tracker-build-item",
-						"published-plan"
+						"resolved-plan"
 					],
 					"expectedOutputFields": [
 						"task-build"
+					]
+				},
+				{
+					"id": "prepare-task-build:transition",
+					"lane": "transition",
+					"description": "Verify prepare-task-build transitions from resolve-build-item by consuming resolved-plan and returning declared outputs [task-build].",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"resolved-plan"
 					],
-					"fixture": "fixtures/build/task-build.json"
+					"expectedOutputFields": [
+						"task-build"
+					]
 				},
 				{
 					"id": "prepare-task-build:failure",
 					"lane": "failure",
-					"description": "Verify prepare-task-build honors failurePolicy (stop) on error.",
+					"description": "Verify prepare-task-build honors failurePolicy (stop) on error for resolved-plan input.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"validated-request",
-						"tracker-build-item",
-						"published-plan"
-					],
-					"fixture": "fixtures/build/task-build.json"
+						"resolved-plan"
+					]
 				}
 			],
 			"proof": "call, failure"
@@ -544,24 +436,19 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "For each wave, check the budget ($5 pages, $12 features), judge existing parts, and queue module task contracts.",
+				"responsibility": "Queue the per-wave contracts for parallel part generation.",
 				"inputs": [
-					"wave-plan",
-					"judge-ready",
-					"reusable-parts",
-					"build-receipt"
+					"dependency-waves"
 				],
 				"outputs": [
 					"wave-contracts"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
 				]
 			},
 			"dependsOn": [
@@ -569,108 +456,32 @@
 			],
 			"designRowsCovered": [
 				"step:queue-wave-contracts",
-				"permission:tracker-check-add",
-				"failure:tracker-check-add",
-				"permission:ssh-dcnuc3",
-				"failure:ssh-dcnuc3",
-				"flow:main-build",
-				"flow:wave-loop",
-				"flow:blamed-children-retry",
-				"flow:resume-from-receipt"
+				"permission:fs:write-build-json",
+				"failure:fs:write-build-json",
+				"flow:main"
 			],
 			"judgeRows": [
 				{
 					"id": "queue-wave-contracts:call",
 					"lane": "call",
-					"description": "Verify queue-wave-contracts returns wave-contracts for an approved wave-plan with judge-ready, reusable-parts, and build-receipt, applying the $5 page and $12 feature budgets per wave.",
+					"description": "Verify queue-wave-contracts returns declared outputs [wave-contracts] for valid inputs [dependency-waves].",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"wave-plan",
-						"judge-ready",
-						"reusable-parts",
-						"build-receipt"
+						"dependency-waves"
 					],
 					"expectedOutputFields": [
 						"wave-contracts"
-					]
-				},
-				{
-					"id": "queue-wave-contracts:cli",
-					"lane": "cli",
-					"description": "Verify the client CLI for queue-wave-contracts accepts wave-plan, judge-ready, reusable-parts, and build-receipt and emits wave-contracts.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"wave-plan",
-						"judge-ready",
-						"reusable-parts",
-						"build-receipt"
-					],
-					"expectedOutputFields": [
-						"wave-contracts"
-					]
-				},
-				{
-					"id": "queue-wave-contracts:call-tools",
-					"lane": "call",
-					"description": "Verify queue-wave-contracts uses tracker-check-add and ssh-dcnuc3 as declared outside actions when checking waves and queueing module task contracts.",
-					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"wave-plan",
-						"judge-ready",
-						"reusable-parts",
-						"build-receipt"
-					],
-					"expectedTools": [
-						"tracker-check-add",
-						"ssh-dcnuc3"
-					],
-					"expectedOutputFields": [
-						"wave-contracts"
-					]
-				},
-				{
-					"id": "queue-wave-contracts:refused-action",
-					"lane": "call",
-					"description": "Verify queue-wave-contracts refuses to queue wave-contracts on PLAN_NOT_APPROVED or BUDGET_CAP_REACHED when wave-plan is not approved or a wave exceeds the $5 page or $12 feature budget.",
-					"scenario": "refused-action",
-					"checkMode": "contract",
-					"inputs": [
-						"wave-plan",
-						"judge-ready",
-						"reusable-parts",
-						"build-receipt"
 					]
 				},
 				{
 					"id": "queue-wave-contracts:transition",
 					"lane": "transition",
-					"description": "Verify the transition after plan-dependency-waves hands wave-plan, judge-ready, reusable-parts, and build-receipt to queue-wave-contracts and produces wave-contracts.",
+					"description": "Verify queue-wave-contracts produces [wave-contracts] from [dependency-waves] in the step transition.",
 					"scenario": "transition",
 					"checkMode": "contract",
 					"inputs": [
-						"wave-plan",
-						"judge-ready",
-						"reusable-parts",
-						"build-receipt"
-					],
-					"expectedOutputFields": [
-						"wave-contracts"
-					]
-				},
-				{
-					"id": "queue-wave-contracts:flow-replay",
-					"lane": "flow-replay",
-					"description": "Replay the wave flow and verify queue-wave-contracts reproducibly produces wave-contracts from wave-plan, judge-ready, reusable-parts, and build-receipt.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"wave-plan",
-						"judge-ready",
-						"reusable-parts",
-						"build-receipt"
+						"dependency-waves"
 					],
 					"expectedOutputFields": [
 						"wave-contracts"
@@ -679,14 +490,11 @@
 				{
 					"id": "queue-wave-contracts:failure",
 					"lane": "failure",
-					"description": "Verify queue-wave-contracts honors failurePolicy stop and does not emit wave-contracts on failure such as RECEIPT_EXISTS or HOST_UNAVAILABLE.",
+					"description": "Verify queue-wave-contracts honors failurePolicy (stop) on error when fed invalid [dependency-waves].",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"wave-plan",
-						"judge-ready",
-						"reusable-parts",
-						"build-receipt"
+						"dependency-waves"
 					]
 				}
 			],
@@ -699,141 +507,168 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Record the outcome, page size judgment, and build sheet, then push the final receipt.",
+				"responsibility": "Write the build outcome and build sheet and push the final build.json receipt.",
 				"inputs": [
-					"requeue-decision",
-					"landed-parts",
-					"build-receipt"
+					"test-factory-result",
+					"build-receipt",
+					"item",
+					"kind"
 				],
 				"outputs": [
 					"build-outcome",
 					"build-sheet",
-					"final-receipt"
+					"build-receipt"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
 				]
 			},
 			"dependsOn": [
-				"requeue-blamed-children"
+				"run-test-factory"
 			],
 			"designRowsCovered": [
 				"step:record-outcome",
-				"permission:git-push-build-branch",
-				"failure:git-push-build-branch",
-				"permission:tracker-claim-note",
-				"failure:tracker-claim-note",
-				"flow:main-build",
-				"flow:blamed-children-retry",
-				"flow:resume-from-receipt",
-				"transition:validating->resolving-item",
-				"transition:validating->failed",
-				"transition:resolving-item->preparing-build",
-				"transition:resolving-item->failed",
-				"transition:preparing-build->writing-receipt",
-				"transition:preparing-build->failed",
-				"transition:writing-receipt->settling-registry",
-				"transition:writing-receipt->failed",
-				"transition:settling-registry->preparing-judge",
-				"transition:settling-registry->failed",
-				"transition:preparing-judge->planning-waves",
-				"transition:preparing-judge->failed",
-				"transition:planning-waves->queueing-wave",
-				"transition:planning-waves->failed",
-				"transition:queueing-wave->running-wave",
-				"transition:queueing-wave->budget-stopped",
-				"transition:queueing-wave->failed",
-				"transition:running-wave->landing-wave",
-				"transition:running-wave->budget-stopped",
-				"transition:running-wave->failed",
-				"transition:landing-wave->noting-wave",
+				"permission:fs:write-build-outcome",
+				"failure:fs:write-build-outcome",
+				"permission:fs:write-build-sheet",
+				"failure:fs:write-build-sheet",
+				"permission:fs:write-build-json",
+				"failure:fs:write-build-json",
+				"permission:git:push-build-branch",
+				"failure:git:push-build-branch",
+				"flow:main",
+				"transition:idle->validated",
+				"transition:validated->resolved",
+				"transition:resolved->prepared",
+				"transition:prepared->receipt-written",
+				"transition:receipt-written->registry-settled",
+				"transition:registry-settled->judge-prepared",
+				"transition:judge-prepared->waves-planned",
+				"transition:waves-planned->wave-queued",
+				"transition:wave-queued->generating-parts",
+				"transition:generating-parts->unit-testing-parts",
+				"transition:unit-testing-parts->eye-reviewing-parts",
+				"transition:eye-reviewing-parts->landing-wave",
+				"transition:landing-wave->wave-noted",
+				"transition:wave-noted->requeued",
+				"transition:requeued->test-factory-running",
+				"transition:test-factory-running->done",
+				"transition:idle->failed",
+				"transition:generating-parts->failed",
+				"transition:unit-testing-parts->failed",
+				"transition:eye-reviewing-parts->failed",
 				"transition:landing-wave->failed",
-				"transition:noting-wave->queueing-wave",
-				"transition:noting-wave->requeueing-blamed",
-				"transition:requeueing-blamed->queueing-wave",
-				"transition:requeueing-blamed->recording-outcome",
-				"transition:requeueing-blamed->failed",
-				"transition:recording-outcome->completed",
-				"transition:recording-outcome->failed",
-				"failure:tracker-read",
-				"failure:tracker-check-add",
-				"failure:git-commit",
-				"failure:registry-git-push",
-				"failure:ssh-dcnuc3",
-				"failure:model-spend",
-				"failure:generate-part",
-				"failure:test-and-eye-review-part",
-				"failure:requeue-blamed-children",
-				"permission:tracker-read",
-				"permission:tracker-check-add",
-				"permission:git-commit",
-				"permission:registry-git-push",
-				"permission:ssh-dcnuc3",
-				"permission:model-spend"
+				"transition:test-factory-running->failed",
+				"failure:fs:read-plan",
+				"failure:git:create-build-branch",
+				"failure:registry:settle-parts",
+				"failure:judge:prepare",
+				"failure:fs:write-part",
+				"failure:factory:run-module-unit-tests",
+				"failure:test:run-part-tester",
+				"failure:git:commit-wave-parts",
+				"failure:queue:requeue-blamed-children",
+				"failure:factory:run-test-factory",
+				"permission:fs:read-plan",
+				"permission:git:create-build-branch",
+				"permission:registry:settle-parts",
+				"permission:judge:prepare",
+				"permission:fs:write-part",
+				"permission:factory:run-module-unit-tests",
+				"permission:test:run-part-tester",
+				"permission:git:commit-wave-parts",
+				"permission:queue:requeue-blamed-children",
+				"permission:factory:run-test-factory"
 			],
 			"judgeRows": [
 				{
 					"id": "record-outcome:call",
 					"lane": "call",
-					"description": "Verify record-outcome returns build-outcome, build-sheet, and final-receipt for valid requeue-decision, landed-parts, and build-receipt inputs.",
+					"description": "Verify record-outcome returns declared outputs [build-outcome, build-sheet, build-receipt] for valid inputs.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"requeue-decision",
-						"landed-parts",
-						"build-receipt"
+						"test-factory-result",
+						"build-receipt",
+						"item",
+						"kind"
 					],
 					"expectedOutputFields": [
 						"build-outcome",
 						"build-sheet",
-						"final-receipt"
+						"build-receipt"
+					]
+				},
+				{
+					"id": "record-outcome:cli",
+					"lane": "cli",
+					"description": "Verify record-outcome invokes declared outside actions for valid inputs with correct tool inputs shapes.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"test-factory-result",
+						"build-receipt",
+						"item",
+						"kind"
+					],
+					"expectedTools": [
+						"fs:write-build-outcome",
+						"fs:write-build-sheet",
+						"fs:write-build-json",
+						"git:push-build-branch"
+					],
+					"expectedOutputFields": [
+						"build-outcome",
+						"build-sheet",
+						"build-receipt"
 					]
 				},
 				{
 					"id": "record-outcome:failure",
 					"lane": "failure",
-					"description": "Verify record-outcome honors failurePolicy stop on error when recording the outcome or pushing the final receipt fails.",
+					"description": "Verify record-outcome honors failurePolicy (stop) on error.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"requeue-decision",
-						"landed-parts",
-						"build-receipt"
+						"test-factory-result",
+						"build-receipt",
+						"item",
+						"kind"
 					]
 				},
 				{
 					"id": "record-outcome:transition",
 					"lane": "transition",
-					"description": "Verify record-outcome state transitions reach a terminal state, producing build-outcome, build-sheet, and final-receipt on success.",
+					"description": "Verify state machine transitions reach terminal states [done, failed].",
 					"scenario": "transition",
 					"checkMode": "contract",
 					"inputs": [
-						"requeue-decision",
-						"landed-parts",
-						"build-receipt"
+						"test-factory-result",
+						"build-receipt",
+						"item",
+						"kind"
 					]
 				},
 				{
 					"id": "record-outcome:flow-replay",
 					"lane": "flow-replay",
-					"description": "Replay the BuildFactory flow through record-outcome end-to-end using requeue-decision, landed-parts, and build-receipt.",
+					"description": "Replay declared factory flows end-to-end against BuildFactory.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"requeue-decision",
-						"landed-parts",
-						"build-receipt"
+						"test-factory-result",
+						"build-receipt",
+						"item",
+						"kind"
 					],
 					"expectedOutputFields": [
 						"build-outcome",
 						"build-sheet",
-						"final-receipt"
+						"build-receipt"
 					]
 				}
 			],
@@ -846,23 +681,21 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "When the page tester fails, requeue the blamed children and retry once.",
+				"responsibility": "Requeue children blamed by the wave review.",
 				"inputs": [
-					"landed-parts",
-					"wave-plan",
-					"build-receipt"
+					"noted-wave",
+					"build-receipt",
+					"part-review"
 				],
 				"outputs": [
-					"requeue-decision"
+					"requeued-children"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
 				]
 			},
 			"dependsOn": [
@@ -870,39 +703,36 @@
 			],
 			"designRowsCovered": [
 				"step:requeue-blamed-children",
-				"permission:ssh-dcnuc3",
-				"failure:ssh-dcnuc3",
-				"permission:tracker-check-add",
-				"failure:tracker-check-add",
-				"flow:main-build",
-				"flow:blamed-children-retry"
+				"permission:queue:requeue-blamed-children",
+				"failure:queue:requeue-blamed-children",
+				"flow:main"
 			],
 			"judgeRows": [
 				{
 					"id": "requeue-blamed-children:call",
 					"lane": "call",
-					"description": "Verify requeue-blamed-children returns declared outputs [requeue-decision] for valid inputs.",
+					"description": "Verify requeue-blamed-children returns the declared output requeued-children for valid noted-wave, build-receipt, and part-review inputs.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"landed-parts",
-						"wave-plan",
-						"build-receipt"
+						"noted-wave",
+						"build-receipt",
+						"part-review"
 					],
 					"expectedOutputFields": [
-						"requeue-decision"
+						"requeued-children"
 					]
 				},
 				{
 					"id": "requeue-blamed-children:failure",
 					"lane": "failure",
-					"description": "Verify requeue-blamed-children honors failurePolicy (stop) on error.",
+					"description": "Verify requeue-blamed-children reports an error for noted-wave, build-receipt, and part-review inputs without producing requeued-children.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"landed-parts",
-						"wave-plan",
-						"build-receipt"
+						"noted-wave",
+						"build-receipt",
+						"part-review"
 					]
 				}
 			],
@@ -915,21 +745,22 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Resolve or create the tracker build item. Refuse the build if a receipt already exists for it.",
+				"responsibility": "Resolve the approved page or feature plan for the item.",
 				"inputs": [
-					"validated-request"
+					"validated-request",
+					"item",
+					"kind",
+					"from"
 				],
 				"outputs": [
-					"tracker-build-item"
+					"resolved-plan"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
 				]
 			},
 			"dependsOn": [
@@ -937,49 +768,25 @@
 			],
 			"designRowsCovered": [
 				"step:resolve-build-item",
-				"permission:tracker-check-add",
-				"failure:tracker-check-add",
-				"flow:main-build",
-				"flow:resume-from-receipt"
+				"permission:fs:read-plan",
+				"failure:fs:read-plan",
+				"flow:main"
 			],
 			"judgeRows": [
 				{
 					"id": "resolve-build-item:call",
 					"lane": "call",
-					"description": "Verify resolve-build-item returns declared outputs [tracker-build-item] for valid inputs.",
+					"description": "Verify resolve-build-item returns declared outputs [resolved-plan] for valid inputs.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"validated-request"
+						"validated-request",
+						"item",
+						"kind",
+						"from"
 					],
 					"expectedOutputFields": [
-						"tracker-build-item"
-					]
-				},
-				{
-					"id": "resolve-build-item:tools-inputs-shape",
-					"lane": "call",
-					"description": "Verify resolve-build-item calls tracker-check-add for validated-request and returns tracker-build-item.",
-					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"validated-request"
-					],
-					"expectedTools": [
-						"tracker-check-add"
-					],
-					"expectedOutputFields": [
-						"tracker-build-item"
-					]
-				},
-				{
-					"id": "resolve-build-item:refused-action",
-					"lane": "call",
-					"description": "Verify resolve-build-item refuses the build with RECEIPT_EXISTS when a receipt already exists for the tracker build item.",
-					"scenario": "refused-action",
-					"checkMode": "contract",
-					"inputs": [
-						"validated-request"
+						"resolved-plan"
 					]
 				},
 				{
@@ -989,7 +796,159 @@
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"validated-request"
+						"validated-request",
+						"item",
+						"kind",
+						"from"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "RunModuleUnitTests",
+			"stepId": "run-module-unit-tests",
+			"unitId": "adapter.buildfactory-run-module-unit-tests",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Run the generated module's unit tests through ModuleUnitTestFactory, reworking the part on failure.",
+				"inputs": [
+					"generated-part"
+				],
+				"outputs": [
+					"module-unit-test-result"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
+				]
+			},
+			"dependsOn": [
+				"generate-part"
+			],
+			"designRowsCovered": [
+				"step:run-module-unit-tests",
+				"permission:factory:run-module-unit-tests",
+				"failure:factory:run-module-unit-tests",
+				"flow:main"
+			],
+			"judgeRows": [
+				{
+					"id": "run-module-unit-tests:call",
+					"lane": "call",
+					"description": "Verify run-module-unit-tests (calls ModuleUnitTestFactory) returns declared outputs [module-unit-test-result] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"generated-part"
+					],
+					"expectedOutputFields": [
+						"module-unit-test-result"
+					]
+				},
+				{
+					"id": "run-module-unit-tests:failure",
+					"lane": "failure",
+					"description": "Verify run-module-unit-tests (calls ModuleUnitTestFactory) honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"generated-part"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "RunTestFactory",
+			"stepId": "run-test-factory",
+			"unitId": "adapter.buildfactory-run-test-factory",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Call TestFactory on the built item as the final gate; a TestFactory failure fails the build.",
+				"inputs": [
+					"landed-wave-parts",
+					"requeued-children",
+					"build-receipt",
+					"item",
+					"kind",
+					"environment"
+				],
+				"outputs": [
+					"test-factory-result"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
+				]
+			},
+			"dependsOn": [
+				"requeue-blamed-children"
+			],
+			"designRowsCovered": [
+				"step:run-test-factory",
+				"permission:factory:run-test-factory",
+				"failure:factory:run-test-factory",
+				"flow:main"
+			],
+			"judgeRows": [
+				{
+					"id": "run-test-factory:call",
+					"lane": "call",
+					"description": "Verify run-test-factory (calls TestFactory) returns declared outputs [test-factory-result] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"landed-wave-parts",
+						"requeued-children",
+						"build-receipt",
+						"item",
+						"kind",
+						"environment"
+					],
+					"expectedOutputFields": [
+						"test-factory-result"
+					]
+				},
+				{
+					"id": "run-test-factory:call-tools-inputs-shape",
+					"lane": "call",
+					"description": "Verify run-test-factory (calls TestFactory) invokes factory:run-test-factory with the declared inputs shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"landed-wave-parts",
+						"requeued-children",
+						"build-receipt",
+						"item",
+						"kind",
+						"environment"
+					],
+					"expectedTools": [
+						"factory:run-test-factory"
+					]
+				},
+				{
+					"id": "run-test-factory:failure",
+					"lane": "failure",
+					"description": "Verify run-test-factory (calls TestFactory) honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"landed-wave-parts",
+						"requeued-children",
+						"build-receipt",
+						"item",
+						"kind",
+						"environment"
 					]
 				}
 			],
@@ -1002,24 +961,21 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Check that plan approval is still current, then settle the marked parts against the shared component registry.",
+				"responsibility": "Settle the registry parts required by the approved plan.",
 				"inputs": [
-					"task-build",
 					"build-receipt",
-					"component-registry",
-					"published-plan"
+					"resolved-plan",
+					"parts"
 				],
 				"outputs": [
 					"settled-parts"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
 				]
 			},
 			"dependsOn": [
@@ -1027,24 +983,42 @@
 			],
 			"designRowsCovered": [
 				"step:settle-registry-parts",
-				"permission:tracker-read",
-				"failure:tracker-read",
-				"permission:registry-git-push",
-				"failure:registry-git-push",
-				"flow:main-build"
+				"permission:registry:settle-parts",
+				"failure:registry:settle-parts",
+				"flow:main"
 			],
 			"judgeRows": [
 				{
 					"id": "settle-registry-parts:call",
 					"lane": "call",
-					"description": "Verify settle-registry-parts returns declared outputs [settled-parts] for valid inputs.",
+					"description": "Verify settle-registry-parts returns settled-parts for valid build-receipt, resolved-plan, and parts inputs.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"task-build",
 						"build-receipt",
-						"component-registry",
-						"published-plan"
+						"resolved-plan",
+						"parts"
+					],
+					"expectedTools": [
+						"registry:settle-parts"
+					],
+					"expectedOutputFields": [
+						"settled-parts"
+					]
+				},
+				{
+					"id": "settle-registry-parts:tools-inputs-shape",
+					"lane": "call",
+					"description": "Verify settle-registry-parts calls registry:settle-parts with build-receipt, resolved-plan, and parts inputs in the expected shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"build-receipt",
+						"resolved-plan",
+						"parts"
+					],
+					"expectedTools": [
+						"registry:settle-parts"
 					],
 					"expectedOutputFields": [
 						"settled-parts"
@@ -1053,14 +1027,13 @@
 				{
 					"id": "settle-registry-parts:failure",
 					"lane": "failure",
-					"description": "Verify settle-registry-parts honors failurePolicy (stop) on error.",
+					"description": "Verify settle-registry-parts fails without settled-parts when registry:settle-parts cannot settle the supplied build-receipt, resolved-plan, and parts.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"task-build",
 						"build-receipt",
-						"component-registry",
-						"published-plan"
+						"resolved-plan",
+						"parts"
 					]
 				}
 			],
@@ -1073,88 +1046,76 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Inside the wave pool on dcnuc3. Run the part tester's code checks, then an AI eye review of tier-1 failures ($0.50 cap, 150s timeout).",
+				"responsibility": "Run the part tester and AI eye review for one part.",
 				"inputs": [
 					"generated-part",
-					"judge-ready"
+					"module-unit-test-result",
+					"eye"
 				],
 				"outputs": [
-					"part-test-result"
+					"part-review"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED"
 				]
 			},
 			"dependsOn": [
-				"generate-part"
+				"run-module-unit-tests"
 			],
 			"designRowsCovered": [
 				"step:test-and-eye-review-part",
-				"permission:model-spend",
-				"failure:model-spend",
-				"permission:ssh-dcnuc3",
-				"failure:ssh-dcnuc3",
-				"flow:main-build",
-				"flow:wave-loop",
-				"flow:blamed-children-retry",
-				"flow:resume-from-receipt"
+				"permission:test:run-part-tester",
+				"failure:test:run-part-tester",
+				"flow:main"
 			],
 			"judgeRows": [
 				{
 					"id": "test-and-eye-review-part:ai-success",
 					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for test-and-eye-review-part; verifies prepare-judge tool use, inputs, and part-test-result output shape.",
+					"description": "Scripted fake model replays success for test-and-eye-review-part; verifies tools, inputs, and output shape.",
 					"scenario": "success",
 					"checkMode": "tools-inputs-shape",
 					"inputs": [
 						"generated-part",
-						"judge-ready"
+						"module-unit-test-result",
+						"eye"
 					],
-					"expectedTools": [
-						"prepare-judge"
-					],
+					"expectedTools": [],
 					"expectedOutputFields": [
-						"part-test-result"
-					],
-					"fixture": "fixtures/build/part-test-result.json"
+						"part-review"
+					]
 				},
 				{
 					"id": "test-and-eye-review-part:ai-refused",
 					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for test-and-eye-review-part; verifies prepare-judge guard refusal, inputs, and output shape.",
+					"description": "Scripted fake model replays refused action for test-and-eye-review-part; verifies guard refusal and output shape.",
 					"scenario": "refused-action",
 					"checkMode": "tools-inputs-shape",
 					"inputs": [
 						"generated-part",
-						"judge-ready"
+						"module-unit-test-result",
+						"eye"
 					],
-					"expectedTools": [
-						"prepare-judge"
-					],
-					"expectedOutputFields": [
-						"part-test-result"
-					],
-					"fixture": "fixtures/build/part-test-result.json"
+					"expectedTools": [],
+					"expectedOutputFields": []
 				},
 				{
 					"id": "test-and-eye-review-part:ai-failure",
 					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for test-and-eye-review-part; verifies failure policy handling with no tool calls or output.",
+					"description": "Scripted fake model replays model failure for test-and-eye-review-part; verifies failure policy handling.",
 					"scenario": "model-failure",
 					"checkMode": "tools-inputs-shape",
 					"inputs": [
 						"generated-part",
-						"judge-ready"
+						"module-unit-test-result",
+						"eye"
 					],
 					"expectedTools": [],
-					"expectedOutputFields": [],
-					"fixture": "fixtures/build/part-test-result.json"
+					"expectedOutputFields": []
 				}
 			],
 			"proof": "ai-replay"
@@ -1162,58 +1123,68 @@
 		{
 			"name": "ValidateRequest",
 			"stepId": "validate-request",
-			"unitId": "adapter.buildfactory-validate-request",
-			"unitKind": "adapter",
+			"unitId": "service.buildfactory-validate-request",
+			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Validate the request and inventory. Require an approved plan unless `--from` is given.",
+				"responsibility": "Validate the build item, kind, source, parts, coder, eye, and environment.",
 				"inputs": [
-					"build-request"
+					"item",
+					"kind",
+					"from",
+					"parts",
+					"coder",
+					"eye",
+					"environment"
 				],
 				"outputs": [
 					"validated-request"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:validate-request",
-				"permission:tracker-read",
-				"failure:tracker-read",
-				"flow:main-build",
-				"flow:resume-from-receipt"
+				"flow:main"
 			],
 			"judgeRows": [
 				{
 					"id": "validate-request:call",
 					"lane": "call",
-					"description": "Verify validate-request returns validated-request for a valid build-request with an approved plan, or when --from is given.",
+					"description": "Verify validate-request returns declared outputs [validated-request] for valid inputs.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"build-request"
+						"item",
+						"kind",
+						"from",
+						"parts",
+						"coder",
+						"eye",
+						"environment"
 					],
 					"expectedOutputFields": [
 						"validated-request"
-					],
-					"fixture": "fixtures/build/validated-request.json"
+					]
 				},
 				{
 					"id": "validate-request:failure",
 					"lane": "failure",
-					"description": "Verify validate-request stops on PLAN_NOT_APPROVED when the plan is not approved and --from is not given.",
+					"description": "Verify validate-request rejects invalid or missing inputs with a declared error and does not return validated-request.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"build-request"
+						"item",
+						"kind",
+						"from",
+						"parts",
+						"coder",
+						"eye",
+						"environment"
 					]
 				}
 			],
@@ -1226,22 +1197,18 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Push the initial build.json receipt to build/<item>, claim paths, and note inventory on the tracker.",
+				"responsibility": "Write the initial resumable build.json receipt for this run.",
 				"inputs": [
 					"task-build",
-					"tracker-build-item"
+					"item",
+					"kind",
+					"environment"
 				],
 				"outputs": [
 					"build-receipt"
 				],
 				"errors": [
-					"PLAN_NOT_APPROVED",
-					"RECEIPT_EXISTS",
-					"BUDGET_CAP_REACHED",
-					"REGISTRY_SETTLE_FAILED",
-					"HOST_UNAVAILABLE",
-					"PAGE_TEST_FAILED",
-					"PUSH_REJECTED"
+					"INVALID_REQUEST"
 				]
 			},
 			"dependsOn": [
@@ -1249,11 +1216,9 @@
 			],
 			"designRowsCovered": [
 				"step:write-receipt",
-				"permission:git-push-build-branch",
-				"failure:git-push-build-branch",
-				"permission:tracker-claim-note",
-				"failure:tracker-claim-note",
-				"flow:main-build"
+				"permission:fs:write-build-json",
+				"failure:fs:write-build-json",
+				"flow:main"
 			],
 			"judgeRows": [
 				{
@@ -1264,50 +1229,25 @@
 					"checkMode": "contract",
 					"inputs": [
 						"task-build",
-						"tracker-build-item"
+						"item",
+						"kind",
+						"environment"
 					],
 					"expectedOutputFields": [
 						"build-receipt"
-					]
-				},
-				{
-					"id": "write-receipt:tools-inputs-shape",
-					"lane": "call",
-					"description": "Verify write-receipt invokes git-push-build-branch and tracker-claim-note with task-build and tracker-build-item to push build.json to build/<item> and claim paths.",
-					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"task-build",
-						"tracker-build-item"
-					],
-					"expectedTools": [
-						"git-push-build-branch",
-						"tracker-claim-note"
-					],
-					"expectedOutputFields": [
-						"build-receipt"
-					]
-				},
-				{
-					"id": "write-receipt:refused",
-					"lane": "failure",
-					"description": "Verify write-receipt refuses on PLAN_NOT_APPROVED or RECEIPT_EXISTS and does not emit build-receipt.",
-					"scenario": "refused-action",
-					"checkMode": "contract",
-					"inputs": [
-						"task-build",
-						"tracker-build-item"
 					]
 				},
 				{
 					"id": "write-receipt:failure",
 					"lane": "failure",
-					"description": "Verify write-receipt honors failurePolicy (stop) on PUSH_REJECTED or HOST_UNAVAILABLE and does not emit build-receipt.",
+					"description": "Verify write-receipt fails with a declared error on invalid inputs.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
 						"task-build",
-						"tracker-build-item"
+						"item",
+						"kind",
+						"environment"
 					]
 				}
 			],
@@ -1337,6 +1277,23 @@
 			]
 		},
 		{
+			"id": "commit-and-ask",
+			"name": "commitAndAsk",
+			"does": "Commits only the named files and asks Chief of Staff to review that commit",
+			"status": "exists",
+			"where": "src/services/planning-collaboration/factory-review-service/commitAndAsk.ts",
+			"covers": [
+				"git:create-build-branch",
+				"git:commit-wave-parts",
+				"git:push-build-branch"
+			],
+			"usedBy": [
+				"prepare-task-build",
+				"land-wave-parts",
+				"record-outcome"
+			]
+		},
+		{
 			"id": "mock-model",
 			"name": "Mock model",
 			"does": "Scripted fake model so --mock runs make 0 paid calls",
@@ -1358,121 +1315,114 @@
 			"usedBy": []
 		},
 		{
-			"id": "tracker-read",
-			"name": "tracker-read",
-			"does": "Handles the outside action tracker-read; no shared module does yet",
+			"id": "output-folder",
+			"name": "Output folder writer",
+			"does": "Writes files only inside the factory's own folder",
 			"status": "new",
 			"where": null,
 			"covers": [
-				"tracker-read"
+				"fs:write-build-json",
+				"fs:write-part",
+				"fs:write-build-outcome",
+				"fs:write-build-sheet"
 			],
 			"usedBy": [
-				"validate-request",
-				"prepare-task-build",
-				"settle-registry-parts"
-			]
-		},
-		{
-			"id": "tracker-check-add",
-			"name": "tracker-check-add",
-			"does": "Handles the outside action tracker-check-add; no shared module does yet",
-			"status": "new",
-			"where": null,
-			"covers": [
-				"tracker-check-add"
-			],
-			"usedBy": [
-				"resolve-build-item",
+				"write-receipt",
 				"queue-wave-contracts",
-				"requeue-blamed-children"
-			]
-		},
-		{
-			"id": "git-push-build-branch",
-			"name": "git-push-build-branch",
-			"does": "Handles the outside action git-push-build-branch; no shared module does yet",
-			"status": "new",
-			"where": null,
-			"covers": [
-				"git-push-build-branch"
-			],
-			"usedBy": [
-				"write-receipt",
-				"land-wave-parts",
-				"record-outcome"
-			]
-		},
-		{
-			"id": "tracker-claim-note",
-			"name": "tracker-claim-note",
-			"does": "Handles the outside action tracker-claim-note; no shared module does yet",
-			"status": "new",
-			"where": null,
-			"covers": [
-				"tracker-claim-note"
-			],
-			"usedBy": [
-				"write-receipt",
+				"generate-part",
 				"note-wave",
 				"record-outcome"
 			]
 		},
 		{
-			"id": "registry-git-push",
-			"name": "registry-git-push",
-			"does": "Handles the outside action registry-git-push; no shared module does yet",
+			"id": "fs:read-plan",
+			"name": "fs:read-plan",
+			"does": "Handles the outside action fs:read-plan; no shared module does yet",
 			"status": "new",
 			"where": null,
 			"covers": [
-				"registry-git-push"
+				"fs:read-plan"
 			],
 			"usedBy": [
-				"settle-registry-parts",
-				"land-wave-parts"
+				"resolve-build-item"
 			]
 		},
 		{
-			"id": "ssh-dcnuc3",
-			"name": "ssh-dcnuc3",
-			"does": "Handles the outside action ssh-dcnuc3; no shared module does yet",
+			"id": "registry:settle-parts",
+			"name": "registry:settle-parts",
+			"does": "Handles the outside action registry:settle-parts; no shared module does yet",
 			"status": "new",
 			"where": null,
 			"covers": [
-				"ssh-dcnuc3"
+				"registry:settle-parts"
 			],
 			"usedBy": [
-				"prepare-judge",
-				"queue-wave-contracts",
-				"test-and-eye-review-part",
+				"settle-registry-parts"
+			]
+		},
+		{
+			"id": "judge:prepare",
+			"name": "judge:prepare",
+			"does": "Handles the outside action judge:prepare; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"judge:prepare"
+			],
+			"usedBy": [
+				"prepare-judge"
+			]
+		},
+		{
+			"id": "factory:run-module-unit-tests",
+			"name": "factory:run-module-unit-tests",
+			"does": "Handles the outside action factory:run-module-unit-tests; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"factory:run-module-unit-tests"
+			],
+			"usedBy": [
+				"run-module-unit-tests"
+			]
+		},
+		{
+			"id": "test:run-part-tester",
+			"name": "test:run-part-tester",
+			"does": "Handles the outside action test:run-part-tester; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"test:run-part-tester"
+			],
+			"usedBy": [
+				"test-and-eye-review-part"
+			]
+		},
+		{
+			"id": "queue:requeue-blamed-children",
+			"name": "queue:requeue-blamed-children",
+			"does": "Handles the outside action queue:requeue-blamed-children; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"queue:requeue-blamed-children"
+			],
+			"usedBy": [
 				"requeue-blamed-children"
 			]
 		},
 		{
-			"id": "git-commit",
-			"name": "git-commit",
-			"does": "Handles the outside action git-commit; no shared module does yet",
+			"id": "factory:run-test-factory",
+			"name": "factory:run-test-factory",
+			"does": "Handles the outside action factory:run-test-factory; no shared module does yet",
 			"status": "new",
 			"where": null,
 			"covers": [
-				"git-commit"
+				"factory:run-test-factory"
 			],
 			"usedBy": [
-				"prepare-judge",
-				"land-wave-parts"
-			]
-		},
-		{
-			"id": "model-spend",
-			"name": "model-spend",
-			"does": "Handles the outside action model-spend; no shared module does yet",
-			"status": "new",
-			"where": null,
-			"covers": [
-				"model-spend"
-			],
-			"usedBy": [
-				"generate-part",
-				"test-and-eye-review-part"
+				"run-test-factory"
 			]
 		}
 	],
@@ -1488,63 +1438,64 @@
 			"step:plan-dependency-waves",
 			"step:queue-wave-contracts",
 			"step:generate-part",
+			"step:run-module-unit-tests",
 			"step:test-and-eye-review-part",
 			"step:land-wave-parts",
 			"step:note-wave",
 			"step:requeue-blamed-children",
+			"step:run-test-factory",
 			"step:record-outcome",
-			"transition:validating->resolving-item",
-			"transition:validating->failed",
-			"transition:resolving-item->preparing-build",
-			"transition:resolving-item->failed",
-			"transition:preparing-build->writing-receipt",
-			"transition:preparing-build->failed",
-			"transition:writing-receipt->settling-registry",
-			"transition:writing-receipt->failed",
-			"transition:settling-registry->preparing-judge",
-			"transition:settling-registry->failed",
-			"transition:preparing-judge->planning-waves",
-			"transition:preparing-judge->failed",
-			"transition:planning-waves->queueing-wave",
-			"transition:planning-waves->failed",
-			"transition:queueing-wave->running-wave",
-			"transition:queueing-wave->budget-stopped",
-			"transition:queueing-wave->failed",
-			"transition:running-wave->landing-wave",
-			"transition:running-wave->budget-stopped",
-			"transition:running-wave->failed",
-			"transition:landing-wave->noting-wave",
+			"transition:idle->validated",
+			"transition:validated->resolved",
+			"transition:resolved->prepared",
+			"transition:prepared->receipt-written",
+			"transition:receipt-written->registry-settled",
+			"transition:registry-settled->judge-prepared",
+			"transition:judge-prepared->waves-planned",
+			"transition:waves-planned->wave-queued",
+			"transition:wave-queued->generating-parts",
+			"transition:generating-parts->unit-testing-parts",
+			"transition:unit-testing-parts->eye-reviewing-parts",
+			"transition:eye-reviewing-parts->landing-wave",
+			"transition:landing-wave->wave-noted",
+			"transition:wave-noted->requeued",
+			"transition:requeued->test-factory-running",
+			"transition:test-factory-running->done",
+			"transition:idle->failed",
+			"transition:generating-parts->failed",
+			"transition:unit-testing-parts->failed",
+			"transition:eye-reviewing-parts->failed",
 			"transition:landing-wave->failed",
-			"transition:noting-wave->queueing-wave",
-			"transition:noting-wave->requeueing-blamed",
-			"transition:requeueing-blamed->queueing-wave",
-			"transition:requeueing-blamed->recording-outcome",
-			"transition:requeueing-blamed->failed",
-			"transition:recording-outcome->completed",
-			"transition:recording-outcome->failed",
-			"flow:main-build",
-			"flow:wave-loop",
-			"flow:blamed-children-retry",
-			"flow:resume-from-receipt",
-			"failure:tracker-read",
-			"failure:tracker-check-add",
-			"failure:tracker-claim-note",
-			"failure:git-push-build-branch",
-			"failure:git-commit",
-			"failure:registry-git-push",
-			"failure:ssh-dcnuc3",
-			"failure:model-spend",
-			"failure:generate-part",
-			"failure:test-and-eye-review-part",
-			"failure:requeue-blamed-children",
-			"permission:tracker-read",
-			"permission:tracker-check-add",
-			"permission:tracker-claim-note",
-			"permission:git-push-build-branch",
-			"permission:git-commit",
-			"permission:registry-git-push",
-			"permission:ssh-dcnuc3",
-			"permission:model-spend"
+			"transition:test-factory-running->failed",
+			"flow:main",
+			"failure:fs:read-plan",
+			"failure:git:create-build-branch",
+			"failure:fs:write-build-json",
+			"failure:registry:settle-parts",
+			"failure:judge:prepare",
+			"failure:fs:write-part",
+			"failure:factory:run-module-unit-tests",
+			"failure:test:run-part-tester",
+			"failure:git:commit-wave-parts",
+			"failure:queue:requeue-blamed-children",
+			"failure:factory:run-test-factory",
+			"failure:fs:write-build-outcome",
+			"failure:fs:write-build-sheet",
+			"failure:git:push-build-branch",
+			"permission:fs:read-plan",
+			"permission:git:create-build-branch",
+			"permission:fs:write-build-json",
+			"permission:registry:settle-parts",
+			"permission:judge:prepare",
+			"permission:fs:write-part",
+			"permission:factory:run-module-unit-tests",
+			"permission:test:run-part-tester",
+			"permission:git:commit-wave-parts",
+			"permission:queue:requeue-blamed-children",
+			"permission:factory:run-test-factory",
+			"permission:fs:write-build-outcome",
+			"permission:fs:write-build-sheet",
+			"permission:git:push-build-branch"
 		],
 		"coveredRows": [
 			"step:validate-request",
@@ -1556,86 +1507,87 @@
 			"step:plan-dependency-waves",
 			"step:queue-wave-contracts",
 			"step:generate-part",
+			"step:run-module-unit-tests",
 			"step:test-and-eye-review-part",
 			"step:land-wave-parts",
 			"step:note-wave",
 			"step:requeue-blamed-children",
+			"step:run-test-factory",
 			"step:record-outcome",
-			"transition:validating->resolving-item",
-			"transition:validating->failed",
-			"transition:resolving-item->preparing-build",
-			"transition:resolving-item->failed",
-			"transition:preparing-build->writing-receipt",
-			"transition:preparing-build->failed",
-			"transition:writing-receipt->settling-registry",
-			"transition:writing-receipt->failed",
-			"transition:settling-registry->preparing-judge",
-			"transition:settling-registry->failed",
-			"transition:preparing-judge->planning-waves",
-			"transition:preparing-judge->failed",
-			"transition:planning-waves->queueing-wave",
-			"transition:planning-waves->failed",
-			"transition:queueing-wave->running-wave",
-			"transition:queueing-wave->budget-stopped",
-			"transition:queueing-wave->failed",
-			"transition:running-wave->landing-wave",
-			"transition:running-wave->budget-stopped",
-			"transition:running-wave->failed",
-			"transition:landing-wave->noting-wave",
+			"transition:idle->validated",
+			"transition:validated->resolved",
+			"transition:resolved->prepared",
+			"transition:prepared->receipt-written",
+			"transition:receipt-written->registry-settled",
+			"transition:registry-settled->judge-prepared",
+			"transition:judge-prepared->waves-planned",
+			"transition:waves-planned->wave-queued",
+			"transition:wave-queued->generating-parts",
+			"transition:generating-parts->unit-testing-parts",
+			"transition:unit-testing-parts->eye-reviewing-parts",
+			"transition:eye-reviewing-parts->landing-wave",
+			"transition:landing-wave->wave-noted",
+			"transition:wave-noted->requeued",
+			"transition:requeued->test-factory-running",
+			"transition:test-factory-running->done",
+			"transition:idle->failed",
+			"transition:generating-parts->failed",
+			"transition:unit-testing-parts->failed",
+			"transition:eye-reviewing-parts->failed",
 			"transition:landing-wave->failed",
-			"transition:noting-wave->queueing-wave",
-			"transition:noting-wave->requeueing-blamed",
-			"transition:requeueing-blamed->queueing-wave",
-			"transition:requeueing-blamed->recording-outcome",
-			"transition:requeueing-blamed->failed",
-			"transition:recording-outcome->completed",
-			"transition:recording-outcome->failed",
-			"flow:main-build",
-			"flow:wave-loop",
-			"flow:blamed-children-retry",
-			"flow:resume-from-receipt",
-			"failure:tracker-read",
-			"failure:tracker-check-add",
-			"failure:tracker-claim-note",
-			"failure:git-push-build-branch",
-			"failure:git-commit",
-			"failure:registry-git-push",
-			"failure:ssh-dcnuc3",
-			"failure:model-spend",
-			"failure:generate-part",
-			"failure:test-and-eye-review-part",
-			"failure:requeue-blamed-children",
-			"permission:tracker-read",
-			"permission:tracker-check-add",
-			"permission:tracker-claim-note",
-			"permission:git-push-build-branch",
-			"permission:git-commit",
-			"permission:registry-git-push",
-			"permission:ssh-dcnuc3",
-			"permission:model-spend"
+			"transition:test-factory-running->failed",
+			"flow:main",
+			"failure:fs:read-plan",
+			"failure:git:create-build-branch",
+			"failure:fs:write-build-json",
+			"failure:registry:settle-parts",
+			"failure:judge:prepare",
+			"failure:fs:write-part",
+			"failure:factory:run-module-unit-tests",
+			"failure:test:run-part-tester",
+			"failure:git:commit-wave-parts",
+			"failure:queue:requeue-blamed-children",
+			"failure:factory:run-test-factory",
+			"failure:fs:write-build-outcome",
+			"failure:fs:write-build-sheet",
+			"failure:git:push-build-branch",
+			"permission:fs:read-plan",
+			"permission:git:create-build-branch",
+			"permission:fs:write-build-json",
+			"permission:registry:settle-parts",
+			"permission:judge:prepare",
+			"permission:fs:write-part",
+			"permission:factory:run-module-unit-tests",
+			"permission:test:run-part-tester",
+			"permission:git:commit-wave-parts",
+			"permission:queue:requeue-blamed-children",
+			"permission:factory:run-test-factory",
+			"permission:fs:write-build-outcome",
+			"permission:fs:write-build-sheet",
+			"permission:git:push-build-branch"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "d9d67ad5f81f3a2f44988ea14a24152c48e7a0fdf19a2e3c1e089bc1c32ffd08",
-	"judgeContentHash": "f2858e06b195c4770e37f5b0168a9bf07976af3d451d76de0994f503440e2c2b",
+	"approvalHash": "200329a0c328b6b6567b71eaa9cfba4e0316b0c7c0b99e54a9e26d46227fecdd",
+	"judgeContentHash": "2b195006cd725d8b456636624893c69d865e44837b1a197ef2a5d702d5b148dd",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| GeneratePart | service | factory-specific | Generate and wire one part from its module task contract. Parts run in the wave pool of up to 12 and each attempt is capped at 17 minutes with a $0.25 reservation. Script, wire and write failures are retried. | queue-wave-contracts | step:generate-part, permission:model-spend, failure:model-spend, flow:main-build, flow:wave-loop, flow:blamed-children-retry, flow:resume-from-receipt | ai-replay |\n| LandWaveParts | adapter | factory-specific | After the wave join, land passed parts on the build branch in one commit and mark them EXISTING in the registry. | test-and-eye-review-part, generate-part | step:land-wave-parts, permission:git-commit, failure:git-commit, permission:git-push-build-branch, failure:git-push-build-branch, permission:registry-git-push, failure:registry-git-push, flow:main-build, flow:wave-loop, flow:blamed-children-retry, flow:resume-from-receipt | call, failure |\n| NoteWave | adapter | factory-specific | Note the completed wave on the tracker. Non-fatal. | land-wave-parts | step:note-wave, permission:tracker-claim-note, failure:tracker-claim-note, flow:main-build, flow:wave-loop, flow:blamed-children-retry | call, failure |\n| PlanDependencyWaves | adapter | factory-specific | Group the parts into dependency waves. | prepare-judge | step:plan-dependency-waves, flow:main-build, flow:resume-from-receipt | call, failure |\n| PrepareJudge | adapter | factory-specific | Runs on dcnuc3 with a client-side commit. Registers target units in one commit, syncs SvelteKit, fixes the judge on dcnuc3 over SSH, and finds reusable parts. | settle-registry-parts | step:prepare-judge, permission:ssh-dcnuc3, failure:ssh-dcnuc3, permission:git-commit, failure:git-commit, flow:main-build | call, failure |\n| PrepareTaskBuild | adapter | factory-specific | Prepare the task build from the published plan: parts, `--parts` selection, and coder/eye options. | resolve-build-item | step:prepare-task-build, permission:tracker-read, failure:tracker-read, flow:main-build | call, failure |\n| QueueWaveContracts | adapter | factory-specific | For each wave, check the budget ($5 pages, $12 features), judge existing parts, and queue module task contracts. | plan-dependency-waves | step:queue-wave-contracts, permission:tracker-check-add, failure:tracker-check-add, permission:ssh-dcnuc3, failure:ssh-dcnuc3, flow:main-build, flow:wave-loop, flow:blamed-children-retry, flow:resume-from-receipt | call, failure |\n| RecordOutcome | adapter | factory-specific | Record the outcome, page size judgment, and build sheet, then push the final receipt. | requeue-blamed-children | step:record-outcome, permission:git-push-build-branch, failure:git-push-build-branch, permission:tracker-claim-note, failure:tracker-claim-note, flow:main-build, flow:blamed-children-retry, flow:resume-from-receipt, transition:validating->resolving-item, transition:validating->failed, transition:resolving-item->preparing-build, transition:resolving-item->failed, transition:preparing-build->writing-receipt, transition:preparing-build->failed, transition:writing-receipt->settling-registry, transition:writing-receipt->failed, transition:settling-registry->preparing-judge, transition:settling-registry->failed, transition:preparing-judge->planning-waves, transition:preparing-judge->failed, transition:planning-waves->queueing-wave, transition:planning-waves->failed, transition:queueing-wave->running-wave, transition:queueing-wave->budget-stopped, transition:queueing-wave->failed, transition:running-wave->landing-wave, transition:running-wave->budget-stopped, transition:running-wave->failed, transition:landing-wave->noting-wave, transition:landing-wave->failed, transition:noting-wave->queueing-wave, transition:noting-wave->requeueing-blamed, transition:requeueing-blamed->queueing-wave, transition:requeueing-blamed->recording-outcome, transition:requeueing-blamed->failed, transition:recording-outcome->completed, transition:recording-outcome->failed, failure:tracker-read, failure:tracker-check-add, failure:git-commit, failure:registry-git-push, failure:ssh-dcnuc3, failure:model-spend, failure:generate-part, failure:test-and-eye-review-part, failure:requeue-blamed-children, permission:tracker-read, permission:tracker-check-add, permission:git-commit, permission:registry-git-push, permission:ssh-dcnuc3, permission:model-spend | call, failure, transition, flow-replay |\n| RequeueBlamedChildren | adapter | factory-specific | When the page tester fails, requeue the blamed children and retry once. | note-wave | step:requeue-blamed-children, permission:ssh-dcnuc3, failure:ssh-dcnuc3, permission:tracker-check-add, failure:tracker-check-add, flow:main-build, flow:blamed-children-retry | call, failure |\n| ResolveBuildItem | adapter | factory-specific | Resolve or create the tracker build item. Refuse the build if a receipt already exists for it. | validate-request | step:resolve-build-item, permission:tracker-check-add, failure:tracker-check-add, flow:main-build, flow:resume-from-receipt | call, failure |\n| SettleRegistryParts | adapter | factory-specific | Check that plan approval is still current, then settle the marked parts against the shared component registry. | write-receipt | step:settle-registry-parts, permission:tracker-read, failure:tracker-read, permission:registry-git-push, failure:registry-git-push, flow:main-build | call, failure |\n| TestAndEyeReviewPart | service | factory-specific | Inside the wave pool on dcnuc3. Run the part tester's code checks, then an AI eye review of tier-1 failures ($0.50 cap, 150s timeout). | generate-part | step:test-and-eye-review-part, permission:model-spend, failure:model-spend, permission:ssh-dcnuc3, failure:ssh-dcnuc3, flow:main-build, flow:wave-loop, flow:blamed-children-retry, flow:resume-from-receipt | ai-replay |\n| ValidateRequest | adapter | factory-specific | Validate the request and inventory. Require an approved plan unless `--from` is given. | — | step:validate-request, permission:tracker-read, failure:tracker-read, flow:main-build, flow:resume-from-receipt | call, failure |\n| WriteReceipt | adapter | factory-specific | Push the initial build.json receipt to build/<item>, claim paths, and note inventory on the tracker. | prepare-task-build | step:write-receipt, permission:git-push-build-branch, failure:git-push-build-branch, permission:tracker-claim-note, failure:tracker-claim-note, flow:main-build | call, failure |",
-	"planPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/ec690069b391b635ee22169c5637e329b6d4aca00b285d8cecbf9a6c7a8ab51e/worktree/output/build-plans/factories/BuildFactory/plan.json",
-	"tableHtmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/ec690069b391b635ee22169c5637e329b6d4aca00b285d8cecbf9a6c7a8ab51e/worktree/output/build-plans/factories/BuildFactory/plan-table.html",
-	"tablePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/ec690069b391b635ee22169c5637e329b6d4aca00b285d8cecbf9a6c7a8ab51e/worktree/output/build-plans/factories/BuildFactory/plan-table.png",
-	"phonePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/ec690069b391b635ee22169c5637e329b6d4aca00b285d8cecbf9a6c7a8ab51e/worktree/output/build-plans/factories/BuildFactory/plan-table.phone.png",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| GeneratePart | service | factory-specific | Generate and wire one module or part from its wave contract. | queue-wave-contracts | step:generate-part, permission:fs:write-part, failure:fs:write-part, flow:main | ai-replay |\n| LandWaveParts | adapter | factory-specific | Land the reviewed wave parts and commit them on build/<item>. | generate-part, run-module-unit-tests, test-and-eye-review-part | step:land-wave-parts, permission:git:commit-wave-parts, failure:git:commit-wave-parts, flow:main | call, failure |\n| NoteWave | adapter | factory-specific | Note the landed wave in the resumable build.json receipt. | land-wave-parts | step:note-wave, permission:fs:write-build-json, failure:fs:write-build-json, flow:main | call, failure |\n| PlanDependencyWaves | service | factory-specific | Plan dependency waves for the settled parts. | prepare-judge | step:plan-dependency-waves, flow:main | call, failure |\n| PrepareJudge | adapter | factory-specific | Prepare the judge for wave planning and part decisions. | settle-registry-parts | step:prepare-judge, permission:judge:prepare, failure:judge:prepare, flow:main | call, failure |\n| PrepareTaskBuild | adapter | factory-specific | Prepare the build workspace and branch build/<item> from the resolved plan. | resolve-build-item | step:prepare-task-build, permission:git:create-build-branch, failure:git:create-build-branch, flow:main | call, failure |\n| QueueWaveContracts | adapter | factory-specific | Queue the per-wave contracts for parallel part generation. | plan-dependency-waves | step:queue-wave-contracts, permission:fs:write-build-json, failure:fs:write-build-json, flow:main | call, failure |\n| RecordOutcome | adapter | factory-specific | Write the build outcome and build sheet and push the final build.json receipt. | run-test-factory | step:record-outcome, permission:fs:write-build-outcome, failure:fs:write-build-outcome, permission:fs:write-build-sheet, failure:fs:write-build-sheet, permission:fs:write-build-json, failure:fs:write-build-json, permission:git:push-build-branch, failure:git:push-build-branch, flow:main, transition:idle->validated, transition:validated->resolved, transition:resolved->prepared, transition:prepared->receipt-written, transition:receipt-written->registry-settled, transition:registry-settled->judge-prepared, transition:judge-prepared->waves-planned, transition:waves-planned->wave-queued, transition:wave-queued->generating-parts, transition:generating-parts->unit-testing-parts, transition:unit-testing-parts->eye-reviewing-parts, transition:eye-reviewing-parts->landing-wave, transition:landing-wave->wave-noted, transition:wave-noted->requeued, transition:requeued->test-factory-running, transition:test-factory-running->done, transition:idle->failed, transition:generating-parts->failed, transition:unit-testing-parts->failed, transition:eye-reviewing-parts->failed, transition:landing-wave->failed, transition:test-factory-running->failed, failure:fs:read-plan, failure:git:create-build-branch, failure:registry:settle-parts, failure:judge:prepare, failure:fs:write-part, failure:factory:run-module-unit-tests, failure:test:run-part-tester, failure:git:commit-wave-parts, failure:queue:requeue-blamed-children, failure:factory:run-test-factory, permission:fs:read-plan, permission:git:create-build-branch, permission:registry:settle-parts, permission:judge:prepare, permission:fs:write-part, permission:factory:run-module-unit-tests, permission:test:run-part-tester, permission:git:commit-wave-parts, permission:queue:requeue-blamed-children, permission:factory:run-test-factory | call, failure, transition, flow-replay |\n| RequeueBlamedChildren | adapter | factory-specific | Requeue children blamed by the wave review. | note-wave | step:requeue-blamed-children, permission:queue:requeue-blamed-children, failure:queue:requeue-blamed-children, flow:main | call, failure |\n| ResolveBuildItem | adapter | factory-specific | Resolve the approved page or feature plan for the item. | validate-request | step:resolve-build-item, permission:fs:read-plan, failure:fs:read-plan, flow:main | call, failure |\n| RunModuleUnitTests | adapter | factory-specific | Run the generated module's unit tests through ModuleUnitTestFactory, reworking the part on failure. | generate-part | step:run-module-unit-tests, permission:factory:run-module-unit-tests, failure:factory:run-module-unit-tests, flow:main | call, failure |\n| RunTestFactory | adapter | factory-specific | Call TestFactory on the built item as the final gate; a TestFactory failure fails the build. | requeue-blamed-children | step:run-test-factory, permission:factory:run-test-factory, failure:factory:run-test-factory, flow:main | call, failure |\n| SettleRegistryParts | adapter | factory-specific | Settle the registry parts required by the approved plan. | write-receipt | step:settle-registry-parts, permission:registry:settle-parts, failure:registry:settle-parts, flow:main | call, failure |\n| TestAndEyeReviewPart | service | factory-specific | Run the part tester and AI eye review for one part. | run-module-unit-tests | step:test-and-eye-review-part, permission:test:run-part-tester, failure:test:run-part-tester, flow:main | ai-replay |\n| ValidateRequest | service | factory-specific | Validate the build item, kind, source, parts, coder, eye, and environment. | — | step:validate-request, flow:main | call, failure |\n| WriteReceipt | adapter | factory-specific | Write the initial resumable build.json receipt for this run. | prepare-task-build | step:write-receipt, permission:fs:write-build-json, failure:fs:write-build-json, flow:main | call, failure |",
+	"planPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/build-plans/factories/BuildFactory/plan.json",
+	"tableHtmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/build-plans/factories/BuildFactory/plan-table.html",
+	"tablePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/build-plans/factories/BuildFactory/plan-table.png",
+	"phonePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/build-plans/factories/BuildFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (d9d67ad5f81f)?",
-		"approvalHash": "d9d67ad5f81f3a2f44988ea14a24152c48e7a0fdf19a2e3c1e089bc1c32ffd08",
+		"question": "Review the plan (200329a0c328)?",
+		"approvalHash": "200329a0c328b6b6567b71eaa9cfba4e0316b0c7c0b99e54a9e26d46227fecdd",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
 		{
 			"role": "part-contract",
-			"unitId": "adapter.buildfactory-validate-request",
+			"unitId": "service.buildfactory-validate-request",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00100975,
+			"costUsd": 0.00140728,
 			"paid": true
 		},
 		{
@@ -1643,7 +1595,7 @@
 			"unitId": "adapter.buildfactory-resolve-build-item",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00254765,
+			"costUsd": 0.00219219,
 			"paid": true
 		},
 		{
@@ -1651,7 +1603,7 @@
 			"unitId": "adapter.buildfactory-prepare-task-build",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00102452,
+			"costUsd": 0.00291928,
 			"paid": true
 		},
 		{
@@ -1659,7 +1611,7 @@
 			"unitId": "adapter.buildfactory-write-receipt",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00136143,
+			"costUsd": 0.00226331,
 			"paid": true
 		},
 		{
@@ -1667,7 +1619,7 @@
 			"unitId": "adapter.buildfactory-settle-registry-parts",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00115423,
+			"costUsd": 0.002513,
 			"paid": true
 		},
 		{
@@ -1675,15 +1627,15 @@
 			"unitId": "adapter.buildfactory-prepare-judge",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00141918,
+			"costUsd": 0.00173817,
 			"paid": true
 		},
 		{
 			"role": "part-contract",
-			"unitId": "adapter.buildfactory-plan-dependency-waves",
+			"unitId": "service.buildfactory-plan-dependency-waves",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00413294,
+			"costUsd": 0.00108955,
 			"paid": true
 		},
 		{
@@ -1691,7 +1643,7 @@
 			"unitId": "adapter.buildfactory-queue-wave-contracts",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00192108,
+			"costUsd": 0.00246225,
 			"paid": true
 		},
 		{
@@ -1699,7 +1651,15 @@
 			"unitId": "service.buildfactory-generate-part",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00466781,
+			"costUsd": 0.00272608,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.buildfactory-run-module-unit-tests",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00141169,
 			"paid": true
 		},
 		{
@@ -1707,7 +1667,7 @@
 			"unitId": "service.buildfactory-test-and-eye-review-part",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00266707,
+			"costUsd": 0.00204638,
 			"paid": true
 		},
 		{
@@ -1715,7 +1675,7 @@
 			"unitId": "adapter.buildfactory-land-wave-parts",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00345674,
+			"costUsd": 0.00154322,
 			"paid": true
 		},
 		{
@@ -1723,7 +1683,7 @@
 			"unitId": "adapter.buildfactory-note-wave",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00114177,
+			"costUsd": 0.00197855,
 			"paid": true
 		},
 		{
@@ -1731,7 +1691,15 @@
 			"unitId": "adapter.buildfactory-requeue-blamed-children",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00088557,
+			"costUsd": 0.0028168,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.buildfactory-run-test-factory",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00214949,
 			"paid": true
 		},
 		{
@@ -1739,9 +1707,9 @@
 			"unitId": "adapter.buildfactory-record-outcome",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00180187,
+			"costUsd": 0.00413861,
 			"paid": true
 		}
 	],
-	"paidCalls": 14
+	"paidCalls": 16
 }
