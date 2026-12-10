@@ -147,6 +147,8 @@ export interface FactoryBuildOptions {
 	/** Build only the first n parts in wave order (a small live run); opens no PR. */
 	parts?: number;
 	mock?: boolean;
+	/** Reuse already-built steps in outDir that still pass every judge row right now. */
+	resume?: boolean;
 	env?: Record<string, string | undefined>;
 	modelCaller?: FactoryBuildModelCaller;
 	issueOpener?: FactoryIssueOpener;
@@ -165,6 +167,7 @@ export interface FactoryBuildCliOptions {
 	model?: string;
 	maxModel?: string;
 	mock?: boolean;
+	resume?: boolean;
 	json?: boolean;
 }
 
@@ -201,6 +204,7 @@ export interface FactoryStepBuildContext {
 	factoryName: string;
 	budgetUsd: number;
 	paid: boolean;
+	resume?: boolean;
 	modelLadder: FactoryAiLadderRung[];
 	caller: FactoryBuildModelCaller;
 	issueOpener: FactoryIssueOpener;

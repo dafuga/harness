@@ -1,0 +1,2114 @@
+{
+	"mode": "LIVE",
+	"name": "UIPlanFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelLadder": [
+		{
+			"model": "muse-ember-1.1",
+			"effort": "medium"
+		}
+	],
+	"designPath": "designs/factories/UIPlanFactory/factory.json",
+	"costUsd": 0.03331181,
+	"parts": [
+		{
+			"name": "CheckInputs",
+			"stepId": "check-inputs",
+			"unitId": "adapter.uiplanfactory-check-inputs",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Validate target name, positive budget ($5 default), --mock/--replies/--shared-only flags, and reject disallowed flags (--goal, --design-tier, --video); --shared-only routes directly to registry marking and review re-posting on the latest published plan.",
+				"inputs": [
+					"target name",
+					"budget USD",
+					"--mock",
+					"--replies",
+					"--shared-only",
+					"--from",
+					"--follow",
+					"--goal",
+					"--design-tier",
+					"--video"
+				],
+				"outputs": [
+					"validated target name",
+					"resolved positive budget",
+					"routing decision: normal, mock, or shared-only"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"DISALLOWED_FLAG"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:check-inputs",
+				"flow:plan-ui",
+				"flow:plan-ui-mock",
+				"flow:plan-ui-shared-only"
+			],
+			"judgeRows": [
+				{
+					"id": "check-inputs:valid-normal",
+					"lane": "call",
+					"description": "Verify a valid target name with an explicit positive budget USD produces validated target name, resolved positive budget, and routing decision normal.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"target name",
+						"budget USD"
+					],
+					"expectedOutputFields": [
+						"validated target name",
+						"resolved positive budget",
+						"routing decision: normal, mock, or shared-only"
+					]
+				},
+				{
+					"id": "check-inputs:default-budget",
+					"lane": "cli",
+					"description": "Verify a valid target name with budget USD omitted resolves to the $5 default positive budget, producing validated target name, resolved positive budget, and routing decision normal.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"target name"
+					],
+					"expectedOutputFields": [
+						"validated target name",
+						"resolved positive budget",
+						"routing decision: normal, mock, or shared-only"
+					]
+				},
+				{
+					"id": "check-inputs:mock-routing",
+					"lane": "cli",
+					"description": "Verify --mock with a valid target name and explicit positive budget USD produces validated target name, resolved positive budget, and routing decision mock.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"target name",
+						"budget USD",
+						"--mock"
+					],
+					"expectedOutputFields": [
+						"validated target name",
+						"resolved positive budget",
+						"routing decision: normal, mock, or shared-only"
+					]
+				},
+				{
+					"id": "check-inputs:replies-allowed",
+					"lane": "cli",
+					"description": "Verify --replies is accepted with --mock, a valid target name, and an explicit positive budget USD, producing validated target name, resolved positive budget, and routing decision mock rather than a disallowed-flag rejection.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"target name",
+						"budget USD",
+						"--mock",
+						"--replies"
+					],
+					"expectedOutputFields": [
+						"validated target name",
+						"resolved positive budget",
+						"routing decision: normal, mock, or shared-only"
+					]
+				},
+				{
+					"id": "check-inputs:from-follow-allowed",
+					"lane": "transition",
+					"description": "Verify --from and --follow continuation inputs are accepted with a valid target name and explicit positive budget USD, producing validated target name, resolved positive budget, and routing decision normal.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"target name",
+						"budget USD",
+						"--from",
+						"--follow"
+					],
+					"expectedOutputFields": [
+						"validated target name",
+						"resolved positive budget",
+						"routing decision: normal, mock, or shared-only"
+					]
+				},
+				{
+					"id": "check-inputs:shared-only-routing",
+					"lane": "cli",
+					"description": "Verify --shared-only with a valid target name and explicit positive budget USD produces validated target name, resolved positive budget, and routing decision shared-only, routing directly to registry marking and review re-posting on the latest published plan.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"target name",
+						"budget USD",
+						"--shared-only"
+					],
+					"expectedOutputFields": [
+						"validated target name",
+						"resolved positive budget",
+						"routing decision: normal, mock, or shared-only"
+					]
+				},
+				{
+					"id": "check-inputs:missing-target",
+					"lane": "failure",
+					"description": "Verify a missing or empty target name is rejected with INVALID_INPUT under failurePolicy stop, producing no validated outputs.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"budget USD"
+					]
+				},
+				{
+					"id": "check-inputs:zero-budget",
+					"lane": "failure",
+					"description": "Verify budget USD of zero is not a positive budget and is rejected with INVALID_INPUT under failurePolicy stop, producing no resolved positive budget.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"target name",
+						"budget USD"
+					]
+				},
+				{
+					"id": "check-inputs:negative-budget",
+					"lane": "failure",
+					"description": "Verify a negative budget USD is not a positive budget and is rejected with INVALID_INPUT under failurePolicy stop, producing no resolved positive budget.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"target name",
+						"budget USD"
+					]
+				},
+				{
+					"id": "check-inputs:disallowed-goal",
+					"lane": "cli",
+					"description": "Verify --goal is rejected with DISALLOWED_FLAG under failurePolicy stop even with a valid target name and explicit positive budget USD, producing no outputs.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"target name",
+						"budget USD",
+						"--goal"
+					]
+				},
+				{
+					"id": "check-inputs:disallowed-design-tier",
+					"lane": "cli",
+					"description": "Verify --design-tier is rejected with DISALLOWED_FLAG under failurePolicy stop even with a valid target name and explicit positive budget USD, producing no outputs.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"target name",
+						"budget USD",
+						"--design-tier"
+					]
+				},
+				{
+					"id": "check-inputs:disallowed-video",
+					"lane": "cli",
+					"description": "Verify --video is rejected with DISALLOWED_FLAG under failurePolicy stop even with a valid target name and explicit positive budget USD, producing no outputs.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"target name",
+						"budget USD",
+						"--video"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "CheckTablesAndPictures",
+			"stepId": "check-tables-and-pictures",
+			"unitId": "service.uiplanfactory-check-tables-and-pictures",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Run deterministic plan and change-plan checks plus vision verification of final tables and pictures; write check.json and run.json.",
+				"inputs": [
+					"plan.txt",
+					"plan.md",
+					"change-plan",
+					"parts sheet review verdict",
+					"final tables",
+					"final pictures"
+				],
+				"outputs": [
+					"check.json",
+					"run.json"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"DISALLOWED_FLAG",
+					"DESIGN_NOT_APPROVED",
+					"CAPTURE_FAILED",
+					"AI_VALIDATION_FAILED",
+					"BUDGET_EXCEEDED",
+					"SAVE_FAILED",
+					"CHECK_FAILED",
+					"PUBLISH_WARNING_NONFATAL"
+				]
+			},
+			"dependsOn": [
+				"review-parts-sheet"
+			],
+			"designRowsCovered": [
+				"step:check-tables-and-pictures",
+				"permission:ai.call",
+				"failure:ai.call",
+				"permission:filesystem.write-plan",
+				"failure:filesystem.write-plan",
+				"flow:plan-ui",
+				"flow:plan-ui-mock"
+			],
+			"judgeRows": [
+				{
+					"id": "check-tables-and-pictures:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for check-tables-and-pictures; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"plan.txt",
+						"plan.md",
+						"change-plan",
+						"parts sheet review verdict",
+						"final tables",
+						"final pictures"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"check.json",
+						"run.json"
+					],
+					"fixture": "mock/replies/check-tables-and-pictures"
+				},
+				{
+					"id": "check-tables-and-pictures:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for check-tables-and-pictures; verifies guard refusal and output shape.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"plan.txt",
+						"plan.md",
+						"change-plan",
+						"parts sheet review verdict",
+						"final tables",
+						"final pictures"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"check.json",
+						"run.json"
+					],
+					"fixture": "mock/replies/check-tables-and-pictures"
+				},
+				{
+					"id": "check-tables-and-pictures:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for check-tables-and-pictures; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"plan.txt",
+						"plan.md",
+						"change-plan",
+						"parts sheet review verdict",
+						"final tables",
+						"final pictures"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [],
+					"fixture": "mock/replies/check-tables-and-pictures"
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "FindRework",
+			"stepId": "find-rework",
+			"unitId": "adapter.uiplanfactory-find-rework",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Read the tracker for the latest plan review item and rework feedback (--from or latest review item; skipped in mock unless --from).",
+				"inputs": [
+					"validated target name",
+					"--from",
+					"tracker plan review items"
+				],
+				"outputs": [
+					"latest plan review item",
+					"rework feedback"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"DISALLOWED_FLAG",
+					"CAPTURE_FAILED"
+				]
+			},
+			"dependsOn": [
+				"check-inputs"
+			],
+			"designRowsCovered": [
+				"step:find-rework",
+				"permission:tracker.read-review",
+				"failure:tracker.read-review",
+				"flow:plan-ui",
+				"flow:plan-ui-mock"
+			],
+			"judgeRows": [
+				{
+					"id": "find-rework:call",
+					"lane": "call",
+					"description": "Verify find-rework reads tracker plan review items for the validated target name and returns the latest plan review item and rework feedback when --from is not supplied.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated target name",
+						"tracker plan review items"
+					],
+					"expectedTools": [
+						"tracker.read-review"
+					],
+					"expectedOutputFields": [
+						"latest plan review item",
+						"rework feedback"
+					]
+				},
+				{
+					"id": "find-rework:cli",
+					"lane": "cli",
+					"description": "Verify find-rework accepts --from to select the review source for the validated target name and returns the latest plan review item and rework feedback from tracker plan review items.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"validated target name",
+						"--from",
+						"tracker plan review items"
+					],
+					"expectedTools": [
+						"tracker.read-review"
+					],
+					"expectedOutputFields": [
+						"latest plan review item",
+						"rework feedback"
+					]
+				},
+				{
+					"id": "find-rework:transition",
+					"lane": "transition",
+					"description": "Verify the transition from check-inputs passes the validated target name to find-rework, which reads tracker plan review items (selected by --from when supplied) and emits the latest plan review item and rework feedback.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"validated target name",
+						"--from",
+						"tracker plan review items"
+					],
+					"expectedTools": [
+						"tracker.read-review"
+					],
+					"expectedOutputFields": [
+						"latest plan review item",
+						"rework feedback"
+					]
+				},
+				{
+					"id": "find-rework:flow-replay",
+					"lane": "flow-replay",
+					"description": "Verify replay of the flow through find-rework with the validated target name, --from, and tracker plan review items reproduces the latest plan review item and rework feedback.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated target name",
+						"--from",
+						"tracker plan review items"
+					],
+					"expectedTools": [
+						"tracker.read-review"
+					],
+					"expectedOutputFields": [
+						"latest plan review item",
+						"rework feedback"
+					]
+				},
+				{
+					"id": "find-rework:failure",
+					"lane": "failure",
+					"description": "Verify find-rework honors failurePolicy continue when reading tracker plan review items for the validated target name (with --from when supplied) fails, without producing the declared outputs as a successful result.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated target name",
+						"--from",
+						"tracker plan review items"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "InferData",
+			"stepId": "infer-data",
+			"unitId": "service.uiplanfactory-infer-data",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Infer non-visual data and behaviour needs from the DOM element inventory (text-only; up to 2 tries with validation feedback; AI ladder starting on muse-ember-1.1).",
+				"inputs": [
+					"DOM element inventory"
+				],
+				"outputs": [
+					"infer-data output: non-visual data and behaviour needs"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"DISALLOWED_FLAG",
+					"DESIGN_NOT_APPROVED",
+					"CAPTURE_FAILED",
+					"AI_VALIDATION_FAILED",
+					"BUDGET_EXCEEDED",
+					"SAVE_FAILED",
+					"CHECK_FAILED",
+					"PUBLISH_WARNING_NONFATAL"
+				]
+			},
+			"dependsOn": [
+				"load-and-capture"
+			],
+			"designRowsCovered": [
+				"step:infer-data",
+				"permission:ai.call",
+				"failure:ai.call",
+				"flow:plan-ui",
+				"flow:plan-ui-mock"
+			],
+			"judgeRows": [
+				{
+					"id": "infer-data:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for infer-data; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"DOM element inventory"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"infer-data output: non-visual data and behaviour needs"
+					],
+					"fixture": "mock/replies/infer-data"
+				},
+				{
+					"id": "infer-data:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for infer-data; verifies guard refusal and output shape.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"DOM element inventory"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"infer-data output: non-visual data and behaviour needs"
+					],
+					"fixture": "mock/replies/infer-data"
+				},
+				{
+					"id": "infer-data:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for infer-data; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"DOM element inventory"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [],
+					"fixture": "mock/replies/infer-data"
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "LoadAndCapture",
+			"stepId": "load-and-capture",
+			"unitId": "adapter.uiplanfactory-load-and-capture",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Load the approved page design manifest, launch local Playwright to capture artboards and library pictures, prepare layout crops, and discover the shared library and repo modules.",
+				"inputs": [
+					"approved page or module design manifest",
+					"latest plan review item",
+					"rework feedback"
+				],
+				"outputs": [
+					"DOM element inventory",
+					"artboard captures",
+					"library pictures",
+					"layout crops",
+					"shared library index",
+					"repo modules index"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"DESIGN_NOT_APPROVED",
+					"CAPTURE_FAILED"
+				]
+			},
+			"dependsOn": [
+				"find-rework"
+			],
+			"designRowsCovered": [
+				"step:load-and-capture",
+				"permission:filesystem.read-design-manifest",
+				"failure:filesystem.read-design-manifest",
+				"permission:playwright.launch",
+				"failure:playwright.launch",
+				"flow:plan-ui",
+				"flow:plan-ui-mock"
+			],
+			"judgeRows": [
+				{
+					"id": "load-and-capture:call",
+					"lane": "call",
+					"description": "Verify load-and-capture returns declared outputs [DOM element inventory, artboard captures, library pictures, layout crops, shared library index, repo modules index] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"approved page or module design manifest",
+						"latest plan review item",
+						"rework feedback"
+					],
+					"expectedOutputFields": [
+						"DOM element inventory",
+						"artboard captures",
+						"library pictures",
+						"layout crops",
+						"shared library index",
+						"repo modules index"
+					],
+					"fixture": "mock/fixtures/load-and-capture"
+				},
+				{
+					"id": "load-and-capture:call-tools-inputs-shape",
+					"lane": "call",
+					"description": "Verify load-and-capture invokes filesystem.read-design-manifest and playwright.launch with the declared inputs for valid inputs.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"approved page or module design manifest",
+						"latest plan review item",
+						"rework feedback"
+					],
+					"expectedTools": [
+						"filesystem.read-design-manifest",
+						"playwright.launch"
+					],
+					"fixture": "mock/fixtures/load-and-capture"
+				},
+				{
+					"id": "load-and-capture:failure",
+					"lane": "failure",
+					"description": "Verify load-and-capture honors failurePolicy retry:1 when capture fails for the declared inputs.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"approved page or module design manifest",
+						"latest plan review item",
+						"rework feedback"
+					],
+					"fixture": "mock/fixtures/load-and-capture"
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "PlanChangeFit",
+			"stepId": "plan-change-fit",
+			"unitId": "service.uiplanfactory-plan-change-fit",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "When the page already exists, compare against the earlier approved board and classify each part as keep, adapt, new, or replace (AI classification plus code comparison support).",
+				"inputs": [
+					"vision-checked crops",
+					"plan-sections output",
+					"plan-shared output",
+					"earlier approved board"
+				],
+				"outputs": [
+					"change-fit classification per part: keep/adapt/new/replace",
+					"change-plan"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"DISALLOWED_FLAG",
+					"DESIGN_NOT_APPROVED",
+					"CAPTURE_FAILED",
+					"AI_VALIDATION_FAILED",
+					"BUDGET_EXCEEDED",
+					"SAVE_FAILED",
+					"CHECK_FAILED",
+					"PUBLISH_WARNING_NONFATAL"
+				]
+			},
+			"dependsOn": [
+				"review-crops"
+			],
+			"designRowsCovered": [
+				"step:plan-change-fit",
+				"permission:ai.call",
+				"failure:ai.call",
+				"flow:plan-ui",
+				"flow:plan-ui-mock"
+			],
+			"judgeRows": [
+				{
+					"id": "plan-change-fit:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for plan-change-fit; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"vision-checked crops",
+						"plan-sections output",
+						"plan-shared output",
+						"earlier approved board"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"change-fit classification per part: keep/adapt/new/replace",
+						"change-plan"
+					],
+					"fixture": "mock/replies/plan-change-fit"
+				},
+				{
+					"id": "plan-change-fit:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for plan-change-fit; verifies guard refusal and output shape.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"vision-checked crops",
+						"plan-sections output",
+						"plan-shared output",
+						"earlier approved board"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"change-fit classification per part: keep/adapt/new/replace",
+						"change-plan"
+					],
+					"fixture": "mock/replies/plan-change-fit"
+				},
+				{
+					"id": "plan-change-fit:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for plan-change-fit; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"vision-checked crops",
+						"plan-sections output",
+						"plan-shared output",
+						"earlier approved board"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [],
+					"fixture": "mock/replies/plan-change-fit"
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "PlanSections",
+			"stepId": "plan-sections",
+			"unitId": "service.uiplanfactory-plan-sections",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Plan page main sections using infer-data output and artboard context (up to 2 tries with validation feedback; AI ladder starting on muse-ember-1.1).",
+				"inputs": [
+					"infer-data output",
+					"artboard context",
+					"DOM element inventory",
+					"rework feedback"
+				],
+				"outputs": [
+					"plan-sections output: page main sections"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"DISALLOWED_FLAG",
+					"DESIGN_NOT_APPROVED",
+					"CAPTURE_FAILED",
+					"AI_VALIDATION_FAILED",
+					"BUDGET_EXCEEDED",
+					"SAVE_FAILED",
+					"CHECK_FAILED",
+					"PUBLISH_WARNING_NONFATAL"
+				]
+			},
+			"dependsOn": [
+				"infer-data",
+				"load-and-capture"
+			],
+			"designRowsCovered": [
+				"step:plan-sections",
+				"permission:ai.call",
+				"failure:ai.call",
+				"flow:plan-ui",
+				"flow:plan-ui-mock"
+			],
+			"judgeRows": [
+				{
+					"id": "plan-sections:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for plan-sections; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"infer-data output",
+						"artboard context",
+						"DOM element inventory",
+						"rework feedback"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"plan-sections output: page main sections"
+					],
+					"fixture": "mock/replies/plan-sections"
+				},
+				{
+					"id": "plan-sections:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for plan-sections; verifies guard refusal and output shape.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"infer-data output",
+						"artboard context",
+						"DOM element inventory",
+						"rework feedback"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"plan-sections output: page main sections"
+					],
+					"fixture": "mock/replies/plan-sections"
+				},
+				{
+					"id": "plan-sections:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for plan-sections; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"infer-data output",
+						"artboard context",
+						"DOM element inventory",
+						"rework feedback"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [],
+					"fixture": "mock/replies/plan-sections"
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "PlanShared",
+			"stepId": "plan-shared",
+			"unitId": "service.uiplanfactory-plan-shared",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Identify shared components compared with the shared library using infer-data and plan-sections outputs (up to 2 tries with validation feedback; AI ladder starting on muse-ember-1.1).",
+				"inputs": [
+					"infer-data output",
+					"plan-sections output",
+					"shared library index"
+				],
+				"outputs": [
+					"plan-shared output: shared components"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"AI_VALIDATION_FAILED",
+					"BUDGET_EXCEEDED"
+				]
+			},
+			"dependsOn": [
+				"infer-data",
+				"plan-sections"
+			],
+			"designRowsCovered": [
+				"step:plan-shared",
+				"permission:ai.call",
+				"failure:ai.call",
+				"flow:plan-ui",
+				"flow:plan-ui-mock"
+			],
+			"judgeRows": [
+				{
+					"id": "plan-shared:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for plan-shared; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"infer-data output",
+						"plan-sections output",
+						"shared library index"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"plan-shared output: shared components"
+					],
+					"fixture": "mock/replies/plan-shared"
+				},
+				{
+					"id": "plan-shared:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for plan-shared; verifies guard refusal and output shape.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"infer-data output",
+						"plan-sections output",
+						"shared library index"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"plan-shared output: shared components"
+					],
+					"fixture": "mock/replies/plan-shared"
+				},
+				{
+					"id": "plan-shared:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for plan-shared; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"infer-data output",
+						"plan-sections output",
+						"shared library index"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [],
+					"fixture": "mock/replies/plan-shared"
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "PublishAndPostReview",
+			"stepId": "publish-and-post-review",
+			"unitId": "adapter.uiplanfactory-publish-and-post-review",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "When not mock, commit the plan run locally, push shared component marks to the registry branch, push refs/harness/build-plans/<commit>, and flag Review plan: <name> on the tracker (mark/post failures are non-fatal so a paid plan is never lost; optional --follow waits for approval).",
+				"inputs": [
+					"plan.txt",
+					"plan.md",
+					"check.json",
+					"run.json",
+					"shared component marks",
+					"--follow"
+				],
+				"outputs": [
+					"local commit",
+					"registry branch shared-component marks",
+					"refs/harness/build-plans/<commit>",
+					"tracker flag Review plan: <name>",
+					"publish result with non-fatal mark/post warnings"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"DISALLOWED_FLAG",
+					"DESIGN_NOT_APPROVED",
+					"SAVE_FAILED",
+					"CHECK_FAILED",
+					"PUBLISH_WARNING_NONFATAL"
+				]
+			},
+			"dependsOn": [
+				"check-tables-and-pictures"
+			],
+			"designRowsCovered": [
+				"step:publish-and-post-review",
+				"permission:git.commit",
+				"failure:git.commit",
+				"permission:git.push-registry",
+				"failure:git.push-registry",
+				"permission:git.push-build-plans",
+				"failure:git.push-build-plans",
+				"permission:tracker.flag-review",
+				"failure:tracker.flag-review",
+				"flow:plan-ui"
+			],
+			"judgeRows": [
+				{
+					"id": "publish-and-post-review:call",
+					"lane": "call",
+					"description": "Verify when not mock, publish-and-post-review commits the plan run locally, pushes shared component marks to the registry branch, pushes refs/harness/build-plans/<commit>, flags Review plan: <name> on the tracker, and returns publish result with non-fatal mark/post warnings.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"plan.txt",
+						"plan.md",
+						"check.json",
+						"run.json",
+						"shared component marks"
+					],
+					"expectedTools": [
+						"git.commit",
+						"git.push-registry",
+						"git.push-build-plans",
+						"tracker.flag-review"
+					],
+					"expectedOutputFields": [
+						"local commit",
+						"registry branch shared-component marks",
+						"refs/harness/build-plans/<commit>",
+						"tracker flag Review plan: <name>",
+						"publish result with non-fatal mark/post warnings"
+					]
+				},
+				{
+					"id": "publish-and-post-review:cli",
+					"lane": "cli",
+					"description": "Verify the optional --follow CLI flag waits for approval after publishing and otherwise produces local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, and publish result with non-fatal mark/post warnings.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"plan.txt",
+						"plan.md",
+						"check.json",
+						"run.json",
+						"shared component marks",
+						"--follow"
+					],
+					"expectedTools": [
+						"git.commit",
+						"git.push-registry",
+						"git.push-build-plans",
+						"tracker.flag-review"
+					],
+					"expectedOutputFields": [
+						"local commit",
+						"registry branch shared-component marks",
+						"refs/harness/build-plans/<commit>",
+						"tracker flag Review plan: <name>",
+						"publish result with non-fatal mark/post warnings"
+					]
+				},
+				{
+					"id": "publish-and-post-review:call-tools-inputs-shape",
+					"lane": "call",
+					"description": "Verify the tools-inputs shape for git.commit, git.push-registry, git.push-build-plans, and tracker.flag-review fed by plan.txt, plan.md, check.json, run.json, and shared component marks, producing local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, and publish result with non-fatal mark/post warnings.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"plan.txt",
+						"plan.md",
+						"check.json",
+						"run.json",
+						"shared component marks"
+					],
+					"expectedTools": [
+						"git.commit",
+						"git.push-registry",
+						"git.push-build-plans",
+						"tracker.flag-review"
+					],
+					"expectedOutputFields": [
+						"local commit",
+						"registry branch shared-component marks",
+						"refs/harness/build-plans/<commit>",
+						"tracker flag Review plan: <name>",
+						"publish result with non-fatal mark/post warnings"
+					]
+				},
+				{
+					"id": "publish-and-post-review:failure",
+					"lane": "failure",
+					"description": "Verify a shared-component mark or tracker post failure is non-fatal under failurePolicy continue so a paid plan is never lost, while local commit and refs/harness/build-plans/<commit> are retained and publish result with non-fatal mark/post warnings is returned.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"plan.txt",
+						"plan.md",
+						"check.json",
+						"run.json",
+						"shared component marks"
+					],
+					"expectedOutputFields": [
+						"local commit",
+						"refs/harness/build-plans/<commit>",
+						"publish result with non-fatal mark/post warnings"
+					]
+				},
+				{
+					"id": "publish-and-post-review:call-refused-action",
+					"lane": "call",
+					"description": "Verify in mock mode publish-and-post-review is a noop with refusePaidCalls and performs no git.commit, git.push-registry, git.push-build-plans, or tracker.flag-review outside actions.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"plan.txt",
+						"plan.md",
+						"check.json",
+						"run.json",
+						"shared component marks"
+					],
+					"expectedTools": []
+				},
+				{
+					"id": "publish-and-post-review:transition",
+					"lane": "transition",
+					"description": "Verify after check-tables-and-pictures, publish-and-post-review consumes plan.txt, plan.md, check.json, run.json, and shared component marks and produces local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, and publish result with non-fatal mark/post warnings.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"plan.txt",
+						"plan.md",
+						"check.json",
+						"run.json",
+						"shared component marks"
+					],
+					"expectedTools": [
+						"git.commit",
+						"git.push-registry",
+						"git.push-build-plans",
+						"tracker.flag-review"
+					],
+					"expectedOutputFields": [
+						"local commit",
+						"registry branch shared-component marks",
+						"refs/harness/build-plans/<commit>",
+						"tracker flag Review plan: <name>",
+						"publish result with non-fatal mark/post warnings"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ReviewCrops",
+			"stepId": "review-crops",
+			"unitId": "service.uiplanfactory-review-crops",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Vision-check crop batches (2-5 crops each, up to 4 concurrent calls) and capture multi-size responsive pictures.",
+				"inputs": [
+					"union bounding box crops",
+					"rendered artboard"
+				],
+				"outputs": [
+					"vision-checked crops",
+					"crop batch verdicts",
+					"multi-size responsive pictures"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"DISALLOWED_FLAG",
+					"DESIGN_NOT_APPROVED",
+					"CAPTURE_FAILED",
+					"AI_VALIDATION_FAILED",
+					"BUDGET_EXCEEDED",
+					"SAVE_FAILED",
+					"CHECK_FAILED",
+					"PUBLISH_WARNING_NONFATAL"
+				]
+			},
+			"dependsOn": [
+				"select-and-crop"
+			],
+			"designRowsCovered": [
+				"step:review-crops",
+				"permission:ai.call",
+				"failure:ai.call",
+				"permission:playwright.launch",
+				"failure:playwright.launch",
+				"flow:plan-ui",
+				"flow:plan-ui-mock"
+			],
+			"judgeRows": [
+				{
+					"id": "review-crops:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for review-crops; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"union bounding box crops",
+						"rendered artboard"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"vision-checked crops",
+						"crop batch verdicts",
+						"multi-size responsive pictures"
+					],
+					"fixture": "mock/replies/review-crops"
+				},
+				{
+					"id": "review-crops:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for review-crops; verifies guard refusal and output shape.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"union bounding box crops",
+						"rendered artboard"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"vision-checked crops",
+						"crop batch verdicts",
+						"multi-size responsive pictures"
+					],
+					"fixture": "mock/replies/review-crops"
+				},
+				{
+					"id": "review-crops:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for review-crops; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"union bounding box crops",
+						"rendered artboard"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [],
+					"fixture": "mock/replies/review-crops"
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "ReviewPartsSheet",
+			"stepId": "review-parts-sheet",
+			"unitId": "service.uiplanfactory-review-parts-sheet",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Vision-review the generated parts sheet for completeness and accuracy.",
+				"inputs": [
+					"plan.txt",
+					"plan.md",
+					"generated parts sheet",
+					"vision-checked crops"
+				],
+				"outputs": [
+					"parts sheet review verdict",
+					"completeness and accuracy feedback"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"AI_VALIDATION_FAILED",
+					"BUDGET_EXCEEDED"
+				]
+			},
+			"dependsOn": [
+				"save-plan"
+			],
+			"designRowsCovered": [
+				"step:review-parts-sheet",
+				"permission:ai.call",
+				"failure:ai.call",
+				"flow:plan-ui",
+				"flow:plan-ui-mock"
+			],
+			"judgeRows": [
+				{
+					"id": "review-parts-sheet:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for review-parts-sheet; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"plan.txt",
+						"plan.md",
+						"generated parts sheet",
+						"vision-checked crops"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"parts sheet review verdict",
+						"completeness and accuracy feedback"
+					],
+					"fixture": "mock/replies/review-parts-sheet"
+				},
+				{
+					"id": "review-parts-sheet:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for review-parts-sheet; verifies guard refusal and output shape.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"plan.txt",
+						"plan.md",
+						"generated parts sheet",
+						"vision-checked crops"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"parts sheet review verdict",
+						"completeness and accuracy feedback"
+					],
+					"fixture": "mock/replies/review-parts-sheet"
+				},
+				{
+					"id": "review-parts-sheet:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for review-parts-sheet; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"plan.txt",
+						"plan.md",
+						"generated parts sheet",
+						"vision-checked crops"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [],
+					"fixture": "mock/replies/review-parts-sheet"
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "SavePlan",
+			"stepId": "save-plan",
+			"unitId": "adapter.uiplanfactory-save-plan",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Settle shared components and data modules against other plans and repo modules, then write plan.txt and plan.md under output/build-plans/<name>/run-*.",
+				"inputs": [
+					"plan-sections output",
+					"plan-shared output",
+					"change-fit classification per part",
+					"shared library index",
+					"repo modules index",
+					"other build plans"
+				],
+				"outputs": [
+					"plan.txt",
+					"plan.md",
+					"output/build-plans/<name>/run-*"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"SAVE_FAILED"
+				]
+			},
+			"dependsOn": [
+				"plan-change-fit"
+			],
+			"designRowsCovered": [
+				"step:save-plan",
+				"permission:filesystem.write-plan",
+				"failure:filesystem.write-plan",
+				"flow:plan-ui",
+				"flow:plan-ui-mock"
+			],
+			"judgeRows": [
+				{
+					"id": "save-plan:call",
+					"lane": "call",
+					"description": "Verify save-plan settles shared components and data modules against other plans and repo modules and returns plan.txt and plan.md under output/build-plans/<name>/run-* for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"plan-sections output",
+						"plan-shared output",
+						"change-fit classification per part",
+						"shared library index",
+						"repo modules index",
+						"other build plans"
+					],
+					"expectedOutputFields": [
+						"plan.txt",
+						"plan.md",
+						"output/build-plans/<name>/run-*"
+					]
+				},
+				{
+					"id": "save-plan:failure",
+					"lane": "failure",
+					"description": "Verify save-plan honors failurePolicy stop on error and does not produce outputs when settling or writing the plan fails.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"plan-sections output",
+						"plan-shared output",
+						"change-fit classification per part",
+						"shared library index",
+						"repo modules index",
+						"other build plans"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "SelectAndCrop",
+			"stepId": "select-and-crop",
+			"unitId": "service.uiplanfactory-select-and-crop",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Select exact DOM elements for every main section and shared component and crop their union bounding boxes from the rendered artboard (AI selection plus code cropping).",
+				"inputs": [
+					"plan-sections output",
+					"plan-shared output",
+					"DOM element inventory",
+					"rendered artboard"
+				],
+				"outputs": [
+					"selected DOM elements per main section and shared component",
+					"union bounding box crops"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"DISALLOWED_FLAG",
+					"DESIGN_NOT_APPROVED",
+					"CAPTURE_FAILED",
+					"AI_VALIDATION_FAILED",
+					"BUDGET_EXCEEDED",
+					"SAVE_FAILED",
+					"CHECK_FAILED",
+					"PUBLISH_WARNING_NONFATAL"
+				]
+			},
+			"dependsOn": [
+				"plan-sections",
+				"plan-shared"
+			],
+			"designRowsCovered": [
+				"step:select-and-crop",
+				"permission:ai.call",
+				"failure:ai.call",
+				"flow:plan-ui",
+				"flow:plan-ui-mock"
+			],
+			"judgeRows": [
+				{
+					"id": "select-and-crop:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for select-and-crop; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"plan-sections output",
+						"plan-shared output",
+						"DOM element inventory",
+						"rendered artboard"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"selected DOM elements per main section and shared component",
+						"union bounding box crops"
+					],
+					"fixture": "mock/replies/select-and-crop"
+				},
+				{
+					"id": "select-and-crop:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for select-and-crop; verifies guard refusal and output shape.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"plan-sections output",
+						"plan-shared output",
+						"DOM element inventory",
+						"rendered artboard"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"selected DOM elements per main section and shared component",
+						"union bounding box crops"
+					],
+					"fixture": "mock/replies/select-and-crop"
+				},
+				{
+					"id": "select-and-crop:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for select-and-crop; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"plan-sections output",
+						"plan-shared output",
+						"DOM element inventory",
+						"rendered artboard"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [],
+					"fixture": "mock/replies/select-and-crop"
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "SharedOnlyMarkAndRepost",
+			"stepId": "shared-only-mark-and-repost",
+			"unitId": "adapter.uiplanfactory-shared-only-mark-and-repost",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "For --shared-only, mark shared components on the registry branch and re-post the review on the latest published plan, without creating a new plan or making paid AI calls.",
+				"inputs": [
+					"validated target name",
+					"latest published plan",
+					"shared component marks from latest published plan"
+				],
+				"outputs": [
+					"registry branch shared-component marks",
+					"re-posted Review plan: <name>"
+				],
+				"errors": [
+					"INVALID_INPUT",
+					"DISALLOWED_FLAG",
+					"DESIGN_NOT_APPROVED",
+					"SAVE_FAILED",
+					"CHECK_FAILED",
+					"PUBLISH_WARNING_NONFATAL"
+				]
+			},
+			"dependsOn": [
+				"check-inputs"
+			],
+			"designRowsCovered": [
+				"step:shared-only-mark-and-repost",
+				"permission:git.push-registry",
+				"failure:git.push-registry",
+				"permission:tracker.flag-review",
+				"failure:tracker.flag-review",
+				"flow:plan-ui-shared-only",
+				"transition:received->validated",
+				"transition:received->failed",
+				"transition:validated->rework-loaded",
+				"transition:validated->shared-marked",
+				"transition:validated->failed",
+				"transition:validated->budget-stopped",
+				"transition:rework-loaded->captured",
+				"transition:rework-loaded->failed",
+				"transition:captured->data-inferred",
+				"transition:captured->failed",
+				"transition:data-inferred->sections-planned",
+				"transition:data-inferred->failed",
+				"transition:data-inferred->budget-stopped",
+				"transition:sections-planned->shared-planned",
+				"transition:sections-planned->failed",
+				"transition:sections-planned->budget-stopped",
+				"transition:shared-planned->crops-selected",
+				"transition:shared-planned->failed",
+				"transition:shared-planned->budget-stopped",
+				"transition:crops-selected->crops-reviewed",
+				"transition:crops-selected->failed",
+				"transition:crops-reviewed->change-fit-planned",
+				"transition:crops-reviewed->failed",
+				"transition:change-fit-planned->plan-saved",
+				"transition:change-fit-planned->failed",
+				"transition:plan-saved->parts-reviewed",
+				"transition:plan-saved->failed",
+				"transition:parts-reviewed->checked",
+				"transition:parts-reviewed->failed",
+				"transition:checked->published",
+				"transition:checked->completed",
+				"transition:checked->failed",
+				"transition:published->completed",
+				"transition:published->awaiting-approval",
+				"transition:published->failed",
+				"transition:awaiting-approval->completed",
+				"transition:awaiting-approval->failed",
+				"transition:shared-marked->shared-reposted",
+				"transition:shared-marked->failed",
+				"transition:shared-reposted->completed",
+				"transition:shared-reposted->failed",
+				"failure:tracker.read-review",
+				"failure:filesystem.read-design-manifest",
+				"failure:playwright.launch",
+				"failure:ai.call",
+				"failure:filesystem.write-plan",
+				"failure:git.commit",
+				"failure:git.push-build-plans",
+				"permission:tracker.read-review",
+				"permission:filesystem.read-design-manifest",
+				"permission:playwright.launch",
+				"permission:ai.call",
+				"permission:filesystem.write-plan",
+				"permission:git.commit",
+				"permission:git.push-build-plans"
+			],
+			"judgeRows": [
+				{
+					"id": "shared-only-mark-and-repost:call",
+					"lane": "call",
+					"description": "Verify shared-only-mark-and-repost returns registry branch shared-component marks and re-posted Review plan: <name> for the validated target name, latest published plan, and shared component marks from latest published plan, without creating a new plan or making paid AI calls.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated target name",
+						"latest published plan",
+						"shared component marks from latest published plan"
+					],
+					"expectedOutputFields": [
+						"registry branch shared-component marks",
+						"re-posted Review plan: <name>"
+					]
+				},
+				{
+					"id": "shared-only-mark-and-repost:cli",
+					"lane": "cli",
+					"description": "Verify the --shared-only invocation of shared-only-mark-and-repost feeds the validated target name, latest published plan, and shared component marks from latest published plan and returns registry branch shared-component marks and re-posted Review plan: <name>.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated target name",
+						"latest published plan",
+						"shared component marks from latest published plan"
+					],
+					"expectedOutputFields": [
+						"registry branch shared-component marks",
+						"re-posted Review plan: <name>"
+					]
+				},
+				{
+					"id": "shared-only-mark-and-repost:failure",
+					"lane": "failure",
+					"description": "Verify shared-only-mark-and-repost honors failurePolicy stop on failure when feeding the validated target name, latest published plan, and shared component marks from latest published plan, without creating a new plan or making paid AI calls.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated target name",
+						"latest published plan",
+						"shared component marks from latest published plan"
+					]
+				},
+				{
+					"id": "shared-only-mark-and-repost:transition",
+					"lane": "transition",
+					"description": "Verify shared-only-mark-and-repost state machine transitions using the validated target name, latest published plan, and shared component marks from latest published plan reach terminal states completed and failed and produce registry branch shared-component marks and re-posted Review plan: <name>.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"validated target name",
+						"latest published plan",
+						"shared component marks from latest published plan"
+					],
+					"expectedOutputFields": [
+						"registry branch shared-component marks",
+						"re-posted Review plan: <name>"
+					]
+				},
+				{
+					"id": "shared-only-mark-and-repost:flow-replay",
+					"lane": "flow-replay",
+					"description": "Replay the UIPlanFactory flow end-to-end for shared-only-mark-and-repost using the validated target name, latest published plan, and shared component marks from latest published plan to produce registry branch shared-component marks and re-posted Review plan: <name>.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated target name",
+						"latest published plan",
+						"shared component marks from latest published plan"
+					],
+					"expectedOutputFields": [
+						"registry branch shared-component marks",
+						"re-posted Review plan: <name>"
+					]
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
+		}
+	],
+	"sharedModules": [
+		{
+			"id": "factory-line-runner",
+			"name": "FactoryLineRunner",
+			"does": "Runs the steps in order with guards and step receipts",
+			"status": "exists",
+			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "model-call",
+			"name": "structuredDesignCall",
+			"does": "One structured model call with a budget cap and timeout",
+			"status": "exists",
+			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
+			"covers": [],
+			"usedBy": [
+				"infer-data",
+				"plan-sections",
+				"plan-shared",
+				"select-and-crop",
+				"review-crops",
+				"plan-change-fit",
+				"review-parts-sheet",
+				"check-tables-and-pictures"
+			]
+		},
+		{
+			"id": "mock-model",
+			"name": "Mock model",
+			"does": "Scripted fake model so --mock runs make 0 paid calls",
+			"status": "move",
+			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
+			"covers": [],
+			"usedBy": [
+				"infer-data",
+				"plan-sections",
+				"plan-shared",
+				"select-and-crop",
+				"review-crops",
+				"plan-change-fit",
+				"review-parts-sheet",
+				"check-tables-and-pictures"
+			]
+		},
+		{
+			"id": "run-log",
+			"name": "recordFactoryRun",
+			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
+			"status": "move",
+			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "tracker.read-review",
+			"name": "tracker.read-review",
+			"does": "Handles the outside action tracker.read-review; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"tracker.read-review"
+			],
+			"usedBy": [
+				"find-rework"
+			]
+		},
+		{
+			"id": "filesystem.read-design-manifest",
+			"name": "filesystem.read-design-manifest",
+			"does": "Handles the outside action filesystem.read-design-manifest; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"filesystem.read-design-manifest"
+			],
+			"usedBy": [
+				"load-and-capture"
+			]
+		},
+		{
+			"id": "playwright.launch",
+			"name": "playwright.launch",
+			"does": "Handles the outside action playwright.launch; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"playwright.launch"
+			],
+			"usedBy": [
+				"load-and-capture",
+				"review-crops"
+			]
+		},
+		{
+			"id": "ai.call",
+			"name": "ai.call",
+			"does": "Handles the outside action ai.call; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"ai.call"
+			],
+			"usedBy": [
+				"infer-data",
+				"plan-sections",
+				"plan-shared",
+				"select-and-crop",
+				"review-crops",
+				"plan-change-fit",
+				"review-parts-sheet",
+				"check-tables-and-pictures"
+			]
+		},
+		{
+			"id": "filesystem.write-plan",
+			"name": "filesystem.write-plan",
+			"does": "Handles the outside action filesystem.write-plan; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"filesystem.write-plan"
+			],
+			"usedBy": [
+				"save-plan",
+				"check-tables-and-pictures"
+			]
+		},
+		{
+			"id": "git.commit",
+			"name": "git.commit",
+			"does": "Handles the outside action git.commit; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"git.commit"
+			],
+			"usedBy": [
+				"publish-and-post-review"
+			]
+		},
+		{
+			"id": "git.push-registry",
+			"name": "git.push-registry",
+			"does": "Handles the outside action git.push-registry; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"git.push-registry"
+			],
+			"usedBy": [
+				"publish-and-post-review",
+				"shared-only-mark-and-repost"
+			]
+		},
+		{
+			"id": "git.push-build-plans",
+			"name": "git.push-build-plans",
+			"does": "Handles the outside action git.push-build-plans; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"git.push-build-plans"
+			],
+			"usedBy": [
+				"publish-and-post-review"
+			]
+		},
+		{
+			"id": "tracker.flag-review",
+			"name": "tracker.flag-review",
+			"does": "Handles the outside action tracker.flag-review; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"tracker.flag-review"
+			],
+			"usedBy": [
+				"publish-and-post-review",
+				"shared-only-mark-and-repost"
+			]
+		}
+	],
+	"coverage": {
+		"complete": true,
+		"requiredRows": [
+			"step:check-inputs",
+			"step:find-rework",
+			"step:load-and-capture",
+			"step:infer-data",
+			"step:plan-sections",
+			"step:plan-shared",
+			"step:select-and-crop",
+			"step:review-crops",
+			"step:plan-change-fit",
+			"step:save-plan",
+			"step:review-parts-sheet",
+			"step:check-tables-and-pictures",
+			"step:publish-and-post-review",
+			"step:shared-only-mark-and-repost",
+			"transition:received->validated",
+			"transition:received->failed",
+			"transition:validated->rework-loaded",
+			"transition:validated->shared-marked",
+			"transition:validated->failed",
+			"transition:validated->budget-stopped",
+			"transition:rework-loaded->captured",
+			"transition:rework-loaded->failed",
+			"transition:captured->data-inferred",
+			"transition:captured->failed",
+			"transition:data-inferred->sections-planned",
+			"transition:data-inferred->failed",
+			"transition:data-inferred->budget-stopped",
+			"transition:sections-planned->shared-planned",
+			"transition:sections-planned->failed",
+			"transition:sections-planned->budget-stopped",
+			"transition:shared-planned->crops-selected",
+			"transition:shared-planned->failed",
+			"transition:shared-planned->budget-stopped",
+			"transition:crops-selected->crops-reviewed",
+			"transition:crops-selected->failed",
+			"transition:crops-reviewed->change-fit-planned",
+			"transition:crops-reviewed->failed",
+			"transition:change-fit-planned->plan-saved",
+			"transition:change-fit-planned->failed",
+			"transition:plan-saved->parts-reviewed",
+			"transition:plan-saved->failed",
+			"transition:parts-reviewed->checked",
+			"transition:parts-reviewed->failed",
+			"transition:checked->published",
+			"transition:checked->completed",
+			"transition:checked->failed",
+			"transition:published->completed",
+			"transition:published->awaiting-approval",
+			"transition:published->failed",
+			"transition:awaiting-approval->completed",
+			"transition:awaiting-approval->failed",
+			"transition:shared-marked->shared-reposted",
+			"transition:shared-marked->failed",
+			"transition:shared-reposted->completed",
+			"transition:shared-reposted->failed",
+			"flow:plan-ui",
+			"flow:plan-ui-mock",
+			"flow:plan-ui-shared-only",
+			"failure:tracker.read-review",
+			"failure:filesystem.read-design-manifest",
+			"failure:playwright.launch",
+			"failure:ai.call",
+			"failure:filesystem.write-plan",
+			"failure:git.commit",
+			"failure:git.push-registry",
+			"failure:git.push-build-plans",
+			"failure:tracker.flag-review",
+			"permission:tracker.read-review",
+			"permission:filesystem.read-design-manifest",
+			"permission:playwright.launch",
+			"permission:ai.call",
+			"permission:filesystem.write-plan",
+			"permission:git.commit",
+			"permission:git.push-registry",
+			"permission:git.push-build-plans",
+			"permission:tracker.flag-review"
+		],
+		"coveredRows": [
+			"step:check-inputs",
+			"step:find-rework",
+			"step:load-and-capture",
+			"step:infer-data",
+			"step:plan-sections",
+			"step:plan-shared",
+			"step:select-and-crop",
+			"step:review-crops",
+			"step:plan-change-fit",
+			"step:save-plan",
+			"step:review-parts-sheet",
+			"step:check-tables-and-pictures",
+			"step:publish-and-post-review",
+			"step:shared-only-mark-and-repost",
+			"transition:received->validated",
+			"transition:received->failed",
+			"transition:validated->rework-loaded",
+			"transition:validated->shared-marked",
+			"transition:validated->failed",
+			"transition:validated->budget-stopped",
+			"transition:rework-loaded->captured",
+			"transition:rework-loaded->failed",
+			"transition:captured->data-inferred",
+			"transition:captured->failed",
+			"transition:data-inferred->sections-planned",
+			"transition:data-inferred->failed",
+			"transition:data-inferred->budget-stopped",
+			"transition:sections-planned->shared-planned",
+			"transition:sections-planned->failed",
+			"transition:sections-planned->budget-stopped",
+			"transition:shared-planned->crops-selected",
+			"transition:shared-planned->failed",
+			"transition:shared-planned->budget-stopped",
+			"transition:crops-selected->crops-reviewed",
+			"transition:crops-selected->failed",
+			"transition:crops-reviewed->change-fit-planned",
+			"transition:crops-reviewed->failed",
+			"transition:change-fit-planned->plan-saved",
+			"transition:change-fit-planned->failed",
+			"transition:plan-saved->parts-reviewed",
+			"transition:plan-saved->failed",
+			"transition:parts-reviewed->checked",
+			"transition:parts-reviewed->failed",
+			"transition:checked->published",
+			"transition:checked->completed",
+			"transition:checked->failed",
+			"transition:published->completed",
+			"transition:published->awaiting-approval",
+			"transition:published->failed",
+			"transition:awaiting-approval->completed",
+			"transition:awaiting-approval->failed",
+			"transition:shared-marked->shared-reposted",
+			"transition:shared-marked->failed",
+			"transition:shared-reposted->completed",
+			"transition:shared-reposted->failed",
+			"flow:plan-ui",
+			"flow:plan-ui-mock",
+			"flow:plan-ui-shared-only",
+			"failure:tracker.read-review",
+			"failure:filesystem.read-design-manifest",
+			"failure:playwright.launch",
+			"failure:ai.call",
+			"failure:filesystem.write-plan",
+			"failure:git.commit",
+			"failure:git.push-registry",
+			"failure:git.push-build-plans",
+			"failure:tracker.flag-review",
+			"permission:tracker.read-review",
+			"permission:filesystem.read-design-manifest",
+			"permission:playwright.launch",
+			"permission:ai.call",
+			"permission:filesystem.write-plan",
+			"permission:git.commit",
+			"permission:git.push-registry",
+			"permission:git.push-build-plans",
+			"permission:tracker.flag-review"
+		],
+		"uncoveredRows": []
+	},
+	"approvalHash": "0289766887680d4f05ed04f19dcaf9619cbf0210cfb96fddafec955a77d4db85",
+	"judgeContentHash": "1ab09e7641a4c7e01c0b62f8e9ec426c1b50efdab306e45d29d17ce34b255ccb",
+	"approvalDiff": null,
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| CheckInputs | adapter | factory-specific | Validate target name, positive budget ($5 default), --mock/--replies/--shared-only flags, and reject disallowed flags (--goal, --design-tier, --video); --shared-only routes directly to registry marking and review re-posting on the latest published plan. | — | step:check-inputs, flow:plan-ui, flow:plan-ui-mock, flow:plan-ui-shared-only | call, failure |\n| CheckTablesAndPictures | service | factory-specific | Run deterministic plan and change-plan checks plus vision verification of final tables and pictures; write check.json and run.json. | review-parts-sheet | step:check-tables-and-pictures, permission:ai.call, failure:ai.call, permission:filesystem.write-plan, failure:filesystem.write-plan, flow:plan-ui, flow:plan-ui-mock | ai-replay |\n| FindRework | adapter | factory-specific | Read the tracker for the latest plan review item and rework feedback (--from or latest review item; skipped in mock unless --from). | check-inputs | step:find-rework, permission:tracker.read-review, failure:tracker.read-review, flow:plan-ui, flow:plan-ui-mock | call, failure |\n| InferData | service | factory-specific | Infer non-visual data and behaviour needs from the DOM element inventory (text-only; up to 2 tries with validation feedback; AI ladder starting on muse-ember-1.1). | load-and-capture | step:infer-data, permission:ai.call, failure:ai.call, flow:plan-ui, flow:plan-ui-mock | ai-replay |\n| LoadAndCapture | adapter | factory-specific | Load the approved page design manifest, launch local Playwright to capture artboards and library pictures, prepare layout crops, and discover the shared library and repo modules. | find-rework | step:load-and-capture, permission:filesystem.read-design-manifest, failure:filesystem.read-design-manifest, permission:playwright.launch, failure:playwright.launch, flow:plan-ui, flow:plan-ui-mock | call, failure |\n| PlanChangeFit | service | factory-specific | When the page already exists, compare against the earlier approved board and classify each part as keep, adapt, new, or replace (AI classification plus code comparison support). | review-crops | step:plan-change-fit, permission:ai.call, failure:ai.call, flow:plan-ui, flow:plan-ui-mock | ai-replay |\n| PlanSections | service | factory-specific | Plan page main sections using infer-data output and artboard context (up to 2 tries with validation feedback; AI ladder starting on muse-ember-1.1). | infer-data, load-and-capture | step:plan-sections, permission:ai.call, failure:ai.call, flow:plan-ui, flow:plan-ui-mock | ai-replay |\n| PlanShared | service | factory-specific | Identify shared components compared with the shared library using infer-data and plan-sections outputs (up to 2 tries with validation feedback; AI ladder starting on muse-ember-1.1). | infer-data, plan-sections | step:plan-shared, permission:ai.call, failure:ai.call, flow:plan-ui, flow:plan-ui-mock | ai-replay |\n| PublishAndPostReview | adapter | factory-specific | When not mock, commit the plan run locally, push shared component marks to the registry branch, push refs/harness/build-plans/<commit>, and flag Review plan: <name> on the tracker (mark/post failures are non-fatal so a paid plan is never lost; optional --follow waits for approval). | check-tables-and-pictures | step:publish-and-post-review, permission:git.commit, failure:git.commit, permission:git.push-registry, failure:git.push-registry, permission:git.push-build-plans, failure:git.push-build-plans, permission:tracker.flag-review, failure:tracker.flag-review, flow:plan-ui | call, failure |\n| ReviewCrops | service | factory-specific | Vision-check crop batches (2-5 crops each, up to 4 concurrent calls) and capture multi-size responsive pictures. | select-and-crop | step:review-crops, permission:ai.call, failure:ai.call, permission:playwright.launch, failure:playwright.launch, flow:plan-ui, flow:plan-ui-mock | ai-replay |\n| ReviewPartsSheet | service | factory-specific | Vision-review the generated parts sheet for completeness and accuracy. | save-plan | step:review-parts-sheet, permission:ai.call, failure:ai.call, flow:plan-ui, flow:plan-ui-mock | ai-replay |\n| SavePlan | adapter | factory-specific | Settle shared components and data modules against other plans and repo modules, then write plan.txt and plan.md under output/build-plans/<name>/run-*. | plan-change-fit | step:save-plan, permission:filesystem.write-plan, failure:filesystem.write-plan, flow:plan-ui, flow:plan-ui-mock | call, failure |\n| SelectAndCrop | service | factory-specific | Select exact DOM elements for every main section and shared component and crop their union bounding boxes from the rendered artboard (AI selection plus code cropping). | plan-sections, plan-shared | step:select-and-crop, permission:ai.call, failure:ai.call, flow:plan-ui, flow:plan-ui-mock | ai-replay |\n| SharedOnlyMarkAndRepost | adapter | factory-specific | For --shared-only, mark shared components on the registry branch and re-post the review on the latest published plan, without creating a new plan or making paid AI calls. | check-inputs | step:shared-only-mark-and-repost, permission:git.push-registry, failure:git.push-registry, permission:tracker.flag-review, failure:tracker.flag-review, flow:plan-ui-shared-only, transition:received->validated, transition:received->failed, transition:validated->rework-loaded, transition:validated->shared-marked, transition:validated->failed, transition:validated->budget-stopped, transition:rework-loaded->captured, transition:rework-loaded->failed, transition:captured->data-inferred, transition:captured->failed, transition:data-inferred->sections-planned, transition:data-inferred->failed, transition:data-inferred->budget-stopped, transition:sections-planned->shared-planned, transition:sections-planned->failed, transition:sections-planned->budget-stopped, transition:shared-planned->crops-selected, transition:shared-planned->failed, transition:shared-planned->budget-stopped, transition:crops-selected->crops-reviewed, transition:crops-selected->failed, transition:crops-reviewed->change-fit-planned, transition:crops-reviewed->failed, transition:change-fit-planned->plan-saved, transition:change-fit-planned->failed, transition:plan-saved->parts-reviewed, transition:plan-saved->failed, transition:parts-reviewed->checked, transition:parts-reviewed->failed, transition:checked->published, transition:checked->completed, transition:checked->failed, transition:published->completed, transition:published->awaiting-approval, transition:published->failed, transition:awaiting-approval->completed, transition:awaiting-approval->failed, transition:shared-marked->shared-reposted, transition:shared-marked->failed, transition:shared-reposted->completed, transition:shared-reposted->failed, failure:tracker.read-review, failure:filesystem.read-design-manifest, failure:playwright.launch, failure:ai.call, failure:filesystem.write-plan, failure:git.commit, failure:git.push-build-plans, permission:tracker.read-review, permission:filesystem.read-design-manifest, permission:playwright.launch, permission:ai.call, permission:filesystem.write-plan, permission:git.commit, permission:git.push-build-plans | call, failure, transition, flow-replay |",
+	"planPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/build-plans/factories/UIPlanFactory/plan.json",
+	"tableHtmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/build-plans/factories/UIPlanFactory/plan-table.html",
+	"tablePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/build-plans/factories/UIPlanFactory/plan-table.png",
+	"phonePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/build-plans/factories/UIPlanFactory/plan-table.phone.png",
+	"review": {
+		"question": "Review the plan (028976688768)?",
+		"approvalHash": "0289766887680d4f05ed04f19dcaf9619cbf0210cfb96fddafec955a77d4db85",
+		"mode": "LIVE"
+	},
+	"modelCalls": [
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uiplanfactory-check-inputs",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00508942,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uiplanfactory-find-rework",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00202251,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uiplanfactory-load-and-capture",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00218204,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uiplanfactory-infer-data",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00176813,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uiplanfactory-plan-sections",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00153083,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uiplanfactory-plan-shared",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.0039977,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uiplanfactory-select-and-crop",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00240646,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uiplanfactory-review-crops",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.0017192,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uiplanfactory-plan-change-fit",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00104286,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uiplanfactory-save-plan",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00198233,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uiplanfactory-review-parts-sheet",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00157528,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uiplanfactory-check-tables-and-pictures",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00133315,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uiplanfactory-publish-and-post-review",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00371826,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uiplanfactory-shared-only-mark-and-repost",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00294364,
+			"paid": true
+		}
+	],
+	"paidCalls": 14
+}

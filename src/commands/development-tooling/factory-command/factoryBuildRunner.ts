@@ -196,7 +196,16 @@ export async function runFactoryBuild(
 	const outDir = resolve(root, options.outDir ?? join('output', 'built-factories', name));
 	mkdirSync(outDir, { recursive: true });
 	const deps = buildDeps(plan, { root, mock }, options);
-	const base = { root, outDir, factoryName: name, budgetUsd, paid: !mock, modelLadder, ...deps };
+	const base = {
+		root,
+		outDir,
+		factoryName: name,
+		budgetUsd,
+		paid: !mock,
+		resume: options.resume === true,
+		modelLadder,
+		...deps
+	};
 	const outsideByStep = new Map(spec.steps.map((s) => [s.id, s.outsideActions]));
 	const { steps, modelCalls } = await runWaves(limitWaves(waves, parts), base, outsideByStep);
 	const status = buildStatus(steps, plan.parts.length, parts);

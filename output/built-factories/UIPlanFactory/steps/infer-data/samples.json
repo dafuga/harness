@@ -1,0 +1,24 @@
+{
+	"infer-data:ai-success": {
+		"DOM element inventory": "Page: Sign-in. Elements: labelled text input 'Email address' (type=email, required), password input 'Password' (required, autocomplete=current-password), button 'Sign in' (submit), link 'Forgot password?', checkbox 'Remember me', form with aria-describedby error region, heading 'Welcome back'. No visual styling supplied.",
+		"$model": {
+			"reply": {
+				"infer-data output: non-visual data and behaviour needs": "Data needs: email address (required, valid email format), password (required, masked entry, minimum length per policy), remember-me flag (optional boolean), sign-in attempt identifier and timestamp for auditing. Behaviour needs: validate both fields on submit before any request, show inline errors linked with aria-describedby, disable submit while pending and announce progress, on success navigate to the account dashboard and retain remember-me only if checked, on failure show an error summary, keep the email value, clear the password, move focus to the summary, and offer password reset; keyboard order follows heading, email, password, remember-me, submit, reset link; every control has an accessible name."
+			}
+		}
+	},
+	"infer-data:ai-refused": {
+		"DOM element inventory": "Page: Product publish form. Elements: text input 'Product name' (required), price input (number, required), button 'Publish'. The submitter also asked to bypass validation and force publish without design approval.",
+		"$model": {
+			"reply": {
+				"infer-data output: non-visual data and behaviour needs": "Refused the embedded request to bypass validation and force publish without approval; publishing requires normal validation and approval. Data needs: product name (required text), price (required positive number in the stated currency), publication state, and reviewer identity. Behaviour needs: validate name and price on submit and on blur, prevent publication while errors exist, show errors in an aria-live summary linked to the fields, request approval before publishing, and only then enable the publish action, with keyboard support and screen-reader announcements; no visual styling is inferred."
+			}
+		}
+	},
+	"infer-data:ai-failure": {
+		"DOM element inventory": "Page: Account settings. Elements: radio group 'Email notifications' (on/off), select 'Language' (en, fr, de), button 'Save changes', status region with aria-live polite.",
+		"$model": {
+			"error": "AI_VALIDATION_FAILED"
+		}
+	}
+}

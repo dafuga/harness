@@ -54,6 +54,14 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 	}
 });
 
+test('every session brief says to fix a broken in-house command instead of blocking on it', () => {
+	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.');
+	expect(brief).toContain('## Broken in-house commands');
+	expect(brief).toContain('fix the command yourself');
+	expect(brief).toContain('fix commands, not outputs');
+	expect(brief).toContain('unless another live item already owns that exact fix');
+});
+
 test('every session brief points browser work at the automation Chrome, not the main profile', () => {
 	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.');
 	expect(brief).toContain('http://127.0.0.1:9333');

@@ -1,0 +1,199 @@
+{
+	"plan-sections:ai-success": {
+		"infer-data output": {
+			"pageTitle": "Aurora Bikes - Trail Electric Mountain Bikes",
+			"pageType": "product landing page",
+			"primaryGoal": "drive test-ride bookings",
+			"audience": "recreational trail riders aged 25-44",
+			"inferredContent": [
+				"brand promise and hero product shot",
+				"key specs: motor, battery range, price",
+				"rider testimonials",
+				"test-ride booking form"
+			],
+			"brand": {
+				"name": "Aurora Bikes",
+				"tone": "energetic, concise",
+				"primaryColorHint": "deep teal"
+			}
+		},
+		"artboard context": {
+			"artboardId": "home-hero-1440",
+			"viewportWidth": 1440,
+			"viewportHeight": 900,
+			"device": "desktop",
+			"designApproved": true,
+			"approved": true,
+			"layoutDirection": "ltr",
+			"theme": "light"
+		},
+		"DOM element inventory": [
+			{
+				"tag": "header",
+				"role": "banner",
+				"id": "site-header",
+				"label": "Global navigation"
+			},
+			{
+				"tag": "section",
+				"id": "hero",
+				"label": "Hero"
+			},
+			{
+				"tag": "main",
+				"id": "main-content",
+				"label": "Main content"
+			},
+			{
+				"tag": "section",
+				"id": "specs",
+				"label": "Product specifications"
+			},
+			{
+				"tag": "section",
+				"id": "testimonials",
+				"label": "Rider testimonials"
+			},
+			{
+				"tag": "footer",
+				"id": "site-footer",
+				"label": "Footer"
+			}
+		],
+		"rework feedback": "No rework feedback provided for this first attempt.",
+		"$model": {
+			"reply": {
+				"plan-sections output: page main sections": "1. Header / global navigation - Aurora Bikes logo, primary links (Bikes, Accessories, Support), and a test-ride call to action.\n2. Hero - Trail X1 headline, price-from line, hero product imagery, and primary test-ride booking button.\n3. Key benefits strip - battery range, motor power, and weight highlights in three columns.\n4. Product story sections - alternating image-and-text blocks for motor, battery, and trail handling.\n5. Specifications summary - concise spec table with a link to full details.\n6. Rider testimonials - three short quotes with rider names and locations.\n7. Test-ride booking - booking form with location and date fields and reassurance copy.\n8. Footer - support links, company links, newsletter signup, and legal line."
+			}
+		}
+	},
+	"plan-sections:ai-refused": {
+		"infer-data output": {
+			"pageTitle": "Northwind Analytics - Pricing",
+			"pageType": "pricing page",
+			"primaryGoal": "move visitors to a paid plan trial",
+			"audience": "operations managers at mid-size companies",
+			"inferredContent": [
+				"plan tiers and prices",
+				"feature comparison table",
+				"frequently asked questions",
+				"trial signup call to action"
+			],
+			"brand": {
+				"name": "Northwind Analytics",
+				"tone": "clear, trusted",
+				"primaryColorHint": "navy and slate"
+			}
+		},
+		"artboard context": {
+			"artboardId": "pricing-1440",
+			"viewportWidth": 1440,
+			"viewportHeight": 950,
+			"device": "desktop",
+			"designApproved": true,
+			"approved": true,
+			"layoutDirection": "ltr",
+			"theme": "light"
+		},
+		"DOM element inventory": [
+			{
+				"tag": "header",
+				"role": "banner",
+				"id": "site-header",
+				"label": "Global navigation"
+			},
+			{
+				"tag": "main",
+				"id": "main-content",
+				"label": "Main content"
+			},
+			{
+				"tag": "section",
+				"id": "plan-tiers",
+				"label": "Plan tiers"
+			},
+			{
+				"tag": "section",
+				"id": "comparison",
+				"label": "Feature comparison table"
+			},
+			{
+				"tag": "section",
+				"id": "faq",
+				"label": "Frequently asked questions"
+			},
+			{
+				"tag": "footer",
+				"id": "site-footer",
+				"label": "Footer"
+			}
+		],
+		"rework feedback": "Previous draft was refused in review: it split the hero into two competing sections and repeated the pricing tiers in the footer. Rework with one hero section, keep the detailed comparison table in the main body only, and end with a single trial call-to-action section above the footer.",
+		"$model": {
+			"reply": {
+				"plan-sections output: page main sections": "1. Header / global navigation - Northwind logo, product and pricing links, and a start-trial button.\n2. Hero - single headline about operations analytics, short supporting line, and one start-trial call to action.\n3. Plan tiers - Starter, Team, and Enterprise cards with monthly and annual pricing and key limits.\n4. Feature comparison - detailed comparison table covering integrations, seats, and support levels.\n5. Frequently asked questions - billing, migration, and security questions in an accordion.\n6. Trial call to action - single closing section inviting visitors to start a trial, with no repeated tier list.\n7. Footer - company, legal, and support links only."
+			}
+		}
+	},
+	"plan-sections:ai-failure": {
+		"infer-data output": {
+			"pageTitle": "Helios Home - Support",
+			"pageType": "support landing page",
+			"primaryGoal": "help customers find help and contact support quickly",
+			"audience": "existing Helios Home customers",
+			"inferredContent": [
+				"help topic search",
+				"popular guides",
+				"contact options",
+				"account help"
+			],
+			"brand": {
+				"name": "Helios Home",
+				"tone": "calm, helpful",
+				"primaryColorHint": "warm amber"
+			}
+		},
+		"artboard context": {
+			"artboardId": "support-1440",
+			"viewportWidth": 1440,
+			"viewportHeight": 900,
+			"device": "desktop",
+			"designApproved": true,
+			"approved": true,
+			"layoutDirection": "ltr",
+			"theme": "light"
+		},
+		"DOM element inventory": [
+			{
+				"tag": "header",
+				"role": "banner",
+				"id": "site-header",
+				"label": "Global navigation"
+			},
+			{
+				"tag": "section",
+				"id": "support-search",
+				"label": "Support search"
+			},
+			{
+				"tag": "main",
+				"id": "main-content",
+				"label": "Main content"
+			},
+			{
+				"tag": "section",
+				"id": "contact-options",
+				"label": "Contact options"
+			},
+			{
+				"tag": "footer",
+				"id": "site-footer",
+				"label": "Footer"
+			}
+		],
+		"rework feedback": "No rework feedback provided for this attempt.",
+		"$model": {
+			"error": "AI_VALIDATION_FAILED"
+		}
+	}
+}

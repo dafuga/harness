@@ -1,0 +1,56 @@
+[
+	{
+		"id": "review-parts-sheet:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for review-parts-sheet; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"generated parts sheet",
+			"vision-checked crops"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"parts sheet review verdict",
+			"completeness and accuracy feedback"
+		],
+		"fixture": "mock/replies/review-parts-sheet"
+	},
+	{
+		"id": "review-parts-sheet:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for review-parts-sheet; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"generated parts sheet",
+			"vision-checked crops"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"parts sheet review verdict",
+			"completeness and accuracy feedback"
+		],
+		"fixture": "mock/replies/review-parts-sheet"
+	},
+	{
+		"id": "review-parts-sheet:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for review-parts-sheet; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"generated parts sheet",
+			"vision-checked crops"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [],
+		"fixture": "mock/replies/review-parts-sheet"
+	}
+]

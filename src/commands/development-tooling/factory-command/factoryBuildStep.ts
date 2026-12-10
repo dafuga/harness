@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { isMuseModel, type FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
@@ -176,11 +176,56 @@ function writeStepFiles(
 	return { modulePath, judgeRowsPath, samplesPath };
 }
 
+async function tryReusePassedStep(
+	ctx: FactoryStepBuildContext,
+	startedAt: number
+): Promise<FactoryStepBuildOutcome | undefined> {
+	if (!ctx.resume) return undefined;
+	const stepDir = join(ctx.outDir, 'steps', ctx.part.stepId);
+	const modulePath = join(stepDir, `${ctx.part.stepId}.ts`);
+	const samplesPath = join(stepDir, 'samples.json');
+	if (!existsSync(modulePath) || !existsSync(samplesPath)) return undefined;
+	const code = readFileSync(modulePath, 'utf8');
+	if (!compileStepCode(code).ok) return undefined;
+	let written: FactoryRowSamples | undefined;
+	try {
+		written = JSON.parse(readFileSync(samplesPath, 'utf8')) as FactoryRowSamples;
+	} catch {
+		return undefined;
+	}
+	const judged = await judgeFactoryStep(ctx.part, code, { samples: written });
+	if (judged.verdicts.some((v) => !v.passed)) return undefined;
+	const samples = rowSamples(ctx.part, judged, written);
+	const paths = writeStepFiles(ctx.outDir, ctx.part, code, samples);
+	publishBuiltFactoryPart(join(ctx.root, 'harness.build.registry.json'), ctx.factoryName, ctx.part);
+	return {
+		modelCalls: [],
+		step: {
+			wave: ctx.wave,
+			name: ctx.part.name,
+			stepId: ctx.part.stepId,
+			unitId: ctx.part.unitId,
+			attempts: 0,
+			costUsd: 0,
+			startedAt,
+			finishedAt: Date.now(),
+			lanes: [...new Set(ctx.part.judgeRows.map((row) => row.lane))],
+			verdicts: judged.verdicts,
+			workload: judged.workload,
+			...paths,
+			status: 'passed',
+			publishedToRegistry: true
+		}
+	};
+}
+
 /** Write, judge and retry one part; a second failure opens one tracker item. */
 export async function buildSingleStep(
 	ctx: FactoryStepBuildContext
 ): Promise<FactoryStepBuildOutcome> {
 	const startedAt = Date.now();
+	const reused = await tryReusePassedStep(ctx, startedAt);
+	if (reused) return reused;
 	const run = await runStepAttempts(ctx);
 	const samples = rowSamples(ctx.part, run.judged, run.samples);
 	const paths = writeStepFiles(ctx.outDir, ctx.part, run.code, samples);

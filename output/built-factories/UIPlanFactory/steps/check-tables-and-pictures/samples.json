@@ -1,0 +1,146 @@
+{
+	"check-tables-and-pictures:ai-success": {
+		"plan.txt": "Plan text: build the summary dashboard. Verify every final table against the plan and every picture caption against the picture list in plan.md. The change plan updates table t1 headers and picture p1 caption.",
+		"plan.md": "# Plan - Tables: t1 Summary with Metric and Value columns. Pictures: p1 Hero dashboard image with caption Hero dashboard image.",
+		"change-plan": {
+			"changeId": "CHG-1042",
+			"summary": "Update t1 headers and p1 caption",
+			"affectedTables": [
+				"t1"
+			],
+			"affectedPictures": [
+				"p1"
+			]
+		},
+		"parts sheet review verdict": "approved",
+		"final tables": [
+			{
+				"id": "t1",
+				"title": "Summary",
+				"headers": [
+					"Metric",
+					"Value"
+				],
+				"rows": [
+					[
+						"Revenue",
+						"120"
+					],
+					[
+						"Users",
+						"45"
+					]
+				]
+			}
+		],
+		"final pictures": [
+			{
+				"id": "p1",
+				"caption": "Hero dashboard image",
+				"src": "assets/hero.png",
+				"alt": "Dashboard hero image"
+			}
+		],
+		"$model": {
+			"reply": {
+				"check.json": "{\"status\":\"passed\",\"tablesChecked\":1,\"picturesChecked\":1,\"checksPassed\":4}",
+				"run.json": "{\"status\":\"completed\",\"step\":\"check-tables-and-pictures\",\"check\":\"passed\"}"
+			}
+		}
+	},
+	"check-tables-and-pictures:ai-refused": {
+		"plan.txt": "Plan text: build the summary dashboard. Verify every final table against the plan and every picture caption against the picture list in plan.md. The change plan updates table t1 headers and picture p1 caption.",
+		"plan.md": "# Plan - Tables: t1 Summary with Metric and Value columns. Pictures: p1 Hero dashboard image with caption Hero dashboard image.",
+		"change-plan": {
+			"changeId": "CHG-1042",
+			"summary": "Update t1 headers and p1 caption",
+			"affectedTables": [
+				"t1"
+			],
+			"affectedPictures": [
+				"p1"
+			]
+		},
+		"parts sheet review verdict": "not approved",
+		"final tables": [
+			{
+				"id": "t1",
+				"title": "Summary",
+				"headers": [
+					"Metric",
+					"Value"
+				],
+				"rows": [
+					[
+						"Revenue",
+						"120"
+					],
+					[
+						"Users",
+						"45"
+					]
+				]
+			}
+		],
+		"final pictures": [
+			{
+				"id": "p1",
+				"caption": "Hero dashboard image",
+				"src": "assets/hero.png",
+				"alt": "Dashboard hero image"
+			}
+		],
+		"$model": {
+			"reply": {
+				"check.json": "{\"status\":\"refused\",\"reason\":\"parts sheet review verdict not approved\",\"tablesChecked\":1,\"picturesChecked\":1}",
+				"run.json": "{\"status\":\"refused\",\"step\":\"check-tables-and-pictures\",\"reason\":\"not approved\"}"
+			}
+		}
+	},
+	"check-tables-and-pictures:ai-failure": {
+		"plan.txt": "Plan text: build the summary dashboard. Verify every final table against the plan and every picture caption against the picture list in plan.md. The change plan updates table t1 headers and picture p1 caption.",
+		"plan.md": "# Plan - Tables: t1 Summary with Metric and Value columns. Pictures: p1 Hero dashboard image with caption Hero dashboard image.",
+		"change-plan": {
+			"changeId": "CHG-1042",
+			"summary": "Update t1 headers and p1 caption",
+			"affectedTables": [
+				"t1"
+			],
+			"affectedPictures": [
+				"p1"
+			]
+		},
+		"parts sheet review verdict": "approved",
+		"final tables": [
+			{
+				"id": "t1",
+				"title": "Summary",
+				"headers": [
+					"Metric",
+					"Value"
+				],
+				"rows": [
+					[
+						"Revenue",
+						"120"
+					],
+					[
+						"Users",
+						"45"
+					]
+				]
+			}
+		],
+		"final pictures": [
+			{
+				"id": "p1",
+				"caption": "Hero dashboard image",
+				"src": "assets/hero.png",
+				"alt": "Dashboard hero image"
+			}
+		],
+		"$model": {
+			"error": "AI_VALIDATION_FAILED"
+		}
+	}
+}

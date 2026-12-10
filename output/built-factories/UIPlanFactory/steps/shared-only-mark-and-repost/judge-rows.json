@@ -1,0 +1,78 @@
+[
+	{
+		"id": "shared-only-mark-and-repost:call",
+		"lane": "call",
+		"description": "Verify shared-only-mark-and-repost returns registry branch shared-component marks and re-posted Review plan: <name> for the validated target name, latest published plan, and shared component marks from latest published plan, without creating a new plan or making paid AI calls.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"latest published plan",
+			"shared component marks from latest published plan"
+		],
+		"expectedOutputFields": [
+			"registry branch shared-component marks",
+			"re-posted Review plan: <name>"
+		]
+	},
+	{
+		"id": "shared-only-mark-and-repost:cli",
+		"lane": "cli",
+		"description": "Verify the --shared-only invocation of shared-only-mark-and-repost feeds the validated target name, latest published plan, and shared component marks from latest published plan and returns registry branch shared-component marks and re-posted Review plan: <name>.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"latest published plan",
+			"shared component marks from latest published plan"
+		],
+		"expectedOutputFields": [
+			"registry branch shared-component marks",
+			"re-posted Review plan: <name>"
+		]
+	},
+	{
+		"id": "shared-only-mark-and-repost:failure",
+		"lane": "failure",
+		"description": "Verify shared-only-mark-and-repost honors failurePolicy stop on failure when feeding the validated target name, latest published plan, and shared component marks from latest published plan, without creating a new plan or making paid AI calls.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"latest published plan",
+			"shared component marks from latest published plan"
+		]
+	},
+	{
+		"id": "shared-only-mark-and-repost:transition",
+		"lane": "transition",
+		"description": "Verify shared-only-mark-and-repost state machine transitions using the validated target name, latest published plan, and shared component marks from latest published plan reach terminal states completed and failed and produce registry branch shared-component marks and re-posted Review plan: <name>.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"latest published plan",
+			"shared component marks from latest published plan"
+		],
+		"expectedOutputFields": [
+			"registry branch shared-component marks",
+			"re-posted Review plan: <name>"
+		]
+	},
+	{
+		"id": "shared-only-mark-and-repost:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay the UIPlanFactory flow end-to-end for shared-only-mark-and-repost using the validated target name, latest published plan, and shared component marks from latest published plan to produce registry branch shared-component marks and re-posted Review plan: <name>.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"latest published plan",
+			"shared component marks from latest published plan"
+		],
+		"expectedOutputFields": [
+			"registry branch shared-component marks",
+			"re-posted Review plan: <name>"
+		]
+	}
+]

@@ -14,7 +14,7 @@ import type { FactoryRunModelCaller, FactoryRunSpec, FactoryRunStepSpec } from '
 import type { FactoryPaidModelContext } from './factoryRunModel.types';
 
 const DEFAULT_RESERVE_USD = 0.3;
-const DESIGN_STEP_ID_PATTERN = /(?:^|[-_])(design|draw|sheet)(?:[-_]|$)/i;
+const DESIGN_STEP_ID_PATTERN = /(?:^|[-_])(design|draw|redraw|sheet)(?:[-_]|$)/i;
 
 function defaultMuseTemperature(stepId: string, temperature?: number): number | undefined {
 	if (temperature !== undefined) return temperature;
@@ -136,6 +136,11 @@ function shapeHint(shapeExample: unknown): string {
 	return `\n\nExpected output JSON shape (preserve these exact field names and array/object types, populated with real values from Facts):\n${preview}`;
 }
 
+function stepSchema(step: FactoryRunStepSpec, outputMode?: MuseOutputMode) {
+	if (outputMode === 'text') return z.string();
+	return z.object(Object.fromEntries((step.outputs ?? []).map((o) => [o, z.unknown()])));
+}
+
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
 export function paidStepModel(
 	ctx: FactoryPaidModelContext,
@@ -144,7 +149,6 @@ export function paidStepModel(
 	shapeExample?: unknown
 ) {
 	const outputs = step.outputs ?? [];
-	const schema = z.object(Object.fromEntries(outputs.map((o) => [o, z.unknown()])));
 	const { model, effort, maxTries } = stepModelTarget(step, rung);
 	const hint = shapeHint(shapeExample);
 	return async (request: {
@@ -155,7 +159,8 @@ export function paidStepModel(
 		maxTokens?: number;
 		outputMode?: MuseOutputMode;
 	}) => {
-		const basePrompt = `${request.prompt}${hint}\n\nFacts:\n${JSON.stringify(request.facts, null, 2)}`;
+		const schema = stepSchema(step, request.outputMode);
+		const basePrompt = `${request.prompt}${request.outputMode === 'text' ? '' : hint}\n\nFacts:\n${JSON.stringify(request.facts, null, 2)}`;
 		let prompt = basePrompt;
 		for (let attempt = 1; attempt <= maxTries; attempt += 1) {
 			try {
