@@ -4,17 +4,13 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { z } from 'zod';
 import {
-	assertSharedCheckScript,
-	e2eRequiredHost,
 	extractCommandStdout,
 	isCheckTimeoutError,
-	remoteCheckInvocation,
-	repositoryName,
-	runCheckWithResume,
-	verifyCheckReceipt
+	repositoryName
 } from './trackerLandingRemoteCheck';
-
-import { requireSharedChecks } from './trackerLandingMessages';
+import { runLandingCheck } from './trackerLandingCheck';
+import type { LandingOptions } from './trackerLandingRemote.types';
+import { isConnectionLost } from './trackerLandingRemoteRetry';
 import { describeCommandFailure } from './trackerLandingFailure';
 const exec = promisify(execFile);
 const oid = z.string().regex(/^[a-f0-9]{40}$/);
@@ -29,11 +25,7 @@ const pull = z.object({
 	mergeCommit: z.object({ oid }).nullable()
 });
 
-export function trackerLandingGit(
-	cwd: string,
-	signal: AbortSignal,
-	options?: { checkTimeoutMs?: number; maxCheckAttempts?: number }
-) {
+export function trackerLandingGit(cwd: string, signal: AbortSignal, options?: LandingOptions) {
 	const runner = landingRunner(cwd, signal);
 	const git = (...args: string[]) => runner.command('git', args);
 	return {
@@ -107,10 +99,7 @@ function landingGitRefs(git: (...args: string[]) => Promise<string>) {
 	};
 }
 
-function landingCommands(
-	runner: ReturnType<typeof landingRunner>,
-	options?: { checkTimeoutMs?: number; maxCheckAttempts?: number }
-) {
+function landingCommands(runner: ReturnType<typeof landingRunner>, options?: LandingOptions) {
 	return {
 		async pull(repo: string, number: number) {
 			const fields = Object.keys(pull.shape).join(',');
@@ -145,47 +134,6 @@ function landingCommands(
 	};
 }
 
-async function runLandingCheck(
-	runner: ReturnType<typeof landingRunner>,
-	target: { id: string; head: string; base: string },
-	options?: { checkTimeoutMs?: number; maxCheckAttempts?: number }
-) {
-	const { id, head, base } = target;
-	const timeout = options?.checkTimeoutMs ?? 3_600_000;
-	const maxAttempts = options?.maxCheckAttempts ?? 6;
-	await requireSharedChecks(runner.tryCommand, head);
-	assertSharedCheckScript(await runner.command('git', ['show', head + ':package.json']));
-	const expectedTree = await runner.command('git', ['rev-parse', head + '^{tree}']);
-	const local = await runCheckWithResume(
-		() =>
-			runner.tryCommand(
-				'bun',
-				['run', 'check', '--item', id, '--commit', head, '--exact', '--json'],
-				timeout
-			),
-		maxAttempts
-	);
-	if (local.ok) return verifyCheckReceipt(local.stdout, head, base, expectedTree);
-	const remoteHost = e2eRequiredHost(local.stdout);
-	if (!remoteHost) throw new ExpectedCliError(`Landing command failed: bun run${local.reason}`);
-	const repoSlug = repositoryName(await runner.command('git', ['remote', 'get-url', 'origin']));
-	const remote = remoteCheckInvocation(remoteHost, {
-		id,
-		head,
-		tree: expectedTree,
-		repoName: repoSlug.split('/')[1] ?? 'harness'
-	});
-	const remoteRes = await runCheckWithResume(
-		() => runner.tryCommand(remote.bin, remote.args, timeout),
-		maxAttempts
-	);
-	if (!remoteRes.ok)
-		throw new ExpectedCliError(
-			`Landing command failed: ${remote.bin} ${remote.args[0]}${remoteRes.reason}`
-		);
-	return verifyCheckReceipt(remoteRes.stdout, head, base, expectedTree);
-}
-
 function landingRunner(cwd: string, signal: AbortSignal) {
 	const options = (timeout: number) => ({
 		cwd,
@@ -195,6 +143,11 @@ function landingRunner(cwd: string, signal: AbortSignal) {
 		env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GH_PROMPT_DISABLED: '1' }
 	});
 	return {
+		signal,
+		/** Runs without the aborted signal so a cancelled landing can still stop its check. */
+		async cancel({ bin, args }: { bin: string; args: string[] }) {
+			await exec(bin, args, { cwd, timeout: 30_000 }).catch(() => {});
+		},
 		async command(bin: string, args: string[], timeout = 60000) {
 			try {
 				return (await exec(bin, args, options(timeout))).stdout.trim();
@@ -215,7 +168,8 @@ function landingRunner(cwd: string, signal: AbortSignal) {
 					ok: false as const,
 					stdout: extractCommandStdout(error),
 					reason: describeCommandFailure(error),
-					timedOut: isCheckTimeoutError(error, signal)
+					timedOut: isCheckTimeoutError(error, signal),
+					disconnected: isConnectionLost(typeof error === 'object' ? error : null)
 				};
 			}
 		}
