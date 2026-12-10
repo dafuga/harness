@@ -6,6 +6,7 @@ import { ExpectedCliError } from '../../src/core/errors';
 import type { ResourceContext } from '../../src/core/execution-runtimes/resourceTypes';
 import { runIsolated } from '../../src/utils/reports-media/run-isolated/runIsolated';
 import type { CheckSnapshot } from './checkExecution.types';
+import { assignBrowserTestPorts } from './checkPorts';
 import { runUnitAcrossHosts } from './checkPrimaryDispatch';
 import { backgroundArguments, checkEnvironment, checkTypeConfig } from './checkScheduling';
 import {
@@ -68,6 +69,7 @@ export async function invokeCheck(
 	const env = checkEnvironment(context.env);
 	if (isRootUnitCheck(check) || check.id === 'test:e2e')
 		env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
+	if (check.browser) await assignBrowserTestPorts(env);
 	const commandArgs = displayArguments(args, check.browser, env);
 	try {
 		return await runIsolated({
