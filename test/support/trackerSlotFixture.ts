@@ -176,7 +176,10 @@ function slotConfig(root: string) {
 			hostEffects: {
 				mode: 'active',
 				checkpoint: 'fixture',
-				watchdog: { tmux: executable('tmux-fixture', tmuxProgram) },
+				watchdog: {
+					tmux: executable('tmux-fixture', tmuxProgram),
+					transcriptRoots: [join(root, 'transcripts')]
+				},
 				launch: {
 					driver: executable('driver', driverProgram),
 					maxConcurrent: 1,
