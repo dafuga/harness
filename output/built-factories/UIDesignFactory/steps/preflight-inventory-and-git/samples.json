@@ -1,0 +1,145 @@
+{
+	"preflight-inventory-and-git:call": {
+		"validated-request": {
+			"requestId": "req-preflight-001",
+			"project": "ui-design-factory-demo",
+			"failurePolicy": "stop",
+			"pages": [
+				{
+					"name": "home",
+					"pairName": "home-mobile"
+				},
+				{
+					"name": "home-mobile",
+					"pairName": "home"
+				},
+				{
+					"name": "settings",
+					"pairName": "settings-mobile"
+				},
+				{
+					"name": "settings-mobile",
+					"pairName": "settings"
+				}
+			]
+		},
+		"existing-design-decision": {
+			"decisionId": "decision-001",
+			"decision": "approved",
+			"approved": true,
+			"pages": [
+				{
+					"name": "home",
+					"pairName": "home-mobile"
+				},
+				{
+					"name": "home-mobile",
+					"pairName": "home"
+				},
+				{
+					"name": "settings",
+					"pairName": "settings-mobile"
+				},
+				{
+					"name": "settings-mobile",
+					"pairName": "settings"
+				}
+			]
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": false
+				}
+			}
+		}
+	},
+	"preflight-inventory-and-git:cli": {
+		"validated-request": {
+			"requestId": "req-preflight-002",
+			"project": "ui-design-factory-demo",
+			"failurePolicy": "stop",
+			"args": [
+				"--no-publish"
+			],
+			"noPublish": true,
+			"pages": [
+				{
+					"name": "dashboard",
+					"pairName": "dashboard-mobile"
+				},
+				{
+					"name": "dashboard-mobile",
+					"pairName": "dashboard"
+				},
+				{
+					"name": "profile",
+					"pairName": "profile-mobile"
+				},
+				{
+					"name": "profile-mobile",
+					"pairName": "profile"
+				}
+			]
+		},
+		"existing-design-decision": {
+			"decisionId": "decision-002",
+			"decision": "approved",
+			"approved": true,
+			"pages": [
+				{
+					"name": "dashboard",
+					"pairName": "dashboard-mobile"
+				},
+				{
+					"name": "dashboard-mobile",
+					"pairName": "dashboard"
+				},
+				{
+					"name": "profile",
+					"pairName": "profile-mobile"
+				},
+				{
+					"name": "profile-mobile",
+					"pairName": "profile"
+				}
+			]
+		}
+	},
+	"preflight-inventory-and-git:failure": {
+		"validated-request": {
+			"requestId": "req-preflight-003",
+			"project": "ui-design-factory-demo",
+			"failurePolicy": "stop",
+			"pages": [
+				{
+					"name": "home",
+					"pairName": "home-mobile"
+				},
+				{
+					"name": "home",
+					"pairName": "home-mobile"
+				},
+				{
+					"name": "home-mobile",
+					"pairName": "home"
+				}
+			]
+		},
+		"existing-design-decision": {
+			"decisionId": "decision-003",
+			"decision": "approved",
+			"approved": true,
+			"pages": [
+				{
+					"name": "home",
+					"pairName": "home-mobile"
+				},
+				{
+					"name": "home-mobile",
+					"pairName": "home"
+				}
+			]
+		}
+	}
+}

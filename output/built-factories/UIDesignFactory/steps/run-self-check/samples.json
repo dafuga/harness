@@ -1,0 +1,436 @@
+{
+	"run-self-check:call": {
+		"desktop-artboard": {
+			"id": "desktop-home",
+			"width": 1440,
+			"height": 900,
+			"elements": [
+				{
+					"id": "desktop-nav",
+					"type": "header",
+					"width": 1440,
+					"height": 72
+				},
+				{
+					"id": "desktop-hero",
+					"type": "section",
+					"width": 1440,
+					"height": 600
+				},
+				{
+					"id": "desktop-cta",
+					"type": "button",
+					"width": 220,
+					"height": 52
+				}
+			]
+		},
+		"tablet-artboard": {
+			"id": "tablet-home",
+			"width": 768,
+			"height": 1024,
+			"elements": [
+				{
+					"id": "tablet-nav",
+					"type": "header",
+					"width": 768,
+					"height": 64
+				},
+				{
+					"id": "tablet-hero",
+					"type": "section",
+					"width": 768,
+					"height": 520
+				},
+				{
+					"id": "tablet-cta",
+					"type": "button",
+					"width": 200,
+					"height": 48
+				}
+			]
+		},
+		"phone-artboard": {
+			"id": "phone-home",
+			"width": 390,
+			"height": 844,
+			"elements": [
+				{
+					"id": "phone-nav",
+					"type": "header",
+					"width": 390,
+					"height": 56
+				},
+				{
+					"id": "phone-hero",
+					"type": "section",
+					"width": 390,
+					"height": 420
+				},
+				{
+					"id": "phone-cta",
+					"type": "button",
+					"width": 180,
+					"height": 48
+				}
+			]
+		},
+		"desktop-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='desktop' data-artboard-id='desktop-home'><header>Site nav</header><main><h1>Welcome</h1><button>Get started</button></main></body></html>",
+		"tablet-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='tablet' data-artboard-id='tablet-home'><header>Site nav</header><main><h1>Welcome</h1><button>Get started</button></main></body></html>",
+		"phone-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='phone' data-artboard-id='phone-home'><header>Site nav</header><main><h1>Welcome</h1><button>Get started</button></main></body></html>",
+		"shared-browser": {
+			"id": "shared-browser-1",
+			"kind": "playwright-chromium",
+			"headless": true,
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			}
+		}
+	},
+	"run-self-check:refused-action": {
+		"desktop-artboard": {
+			"id": "desktop-home",
+			"width": 1440,
+			"height": 900,
+			"elements": [
+				{
+					"id": "desktop-nav",
+					"type": "header",
+					"width": 1440,
+					"height": 72
+				},
+				{
+					"id": "desktop-hero",
+					"type": "section",
+					"width": 1440,
+					"height": 600
+				},
+				{
+					"id": "desktop-cta",
+					"type": "button",
+					"width": 220,
+					"height": 52
+				}
+			]
+		},
+		"tablet-artboard": {
+			"id": "tablet-home",
+			"width": 768,
+			"height": 1024,
+			"elements": [
+				{
+					"id": "tablet-nav",
+					"type": "header",
+					"width": 768,
+					"height": 64
+				},
+				{
+					"id": "tablet-hero",
+					"type": "section",
+					"width": 768,
+					"height": 520
+				},
+				{
+					"id": "tablet-cta",
+					"type": "button",
+					"width": 200,
+					"height": 48
+				}
+			]
+		},
+		"phone-artboard": {
+			"id": "phone-home",
+			"width": 390,
+			"height": 844,
+			"elements": [
+				{
+					"id": "phone-nav",
+					"type": "header",
+					"width": 390,
+					"height": 56
+				},
+				{
+					"id": "phone-hero",
+					"type": "section",
+					"width": 390,
+					"height": 420
+				},
+				{
+					"id": "phone-cta",
+					"type": "button",
+					"width": 180,
+					"height": 48
+				}
+			]
+		},
+		"desktop-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='desktop' data-artboard-id='desktop-home'><header>Site nav</header><main><h1>Welcome</h1><button>Get started</button></main></body></html>",
+		"tablet-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='tablet' data-artboard-id='tablet-home'><header>Site nav</header><main><h1>Welcome</h1><button>Get started</button></main></body></html>",
+		"phone-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='phone' data-artboard-id='phone-home'><header>Site nav</header><main><h1>Welcome</h1><button>Get started</button></main></body></html>",
+		"shared-browser": {
+			"id": "shared-browser-1",
+			"kind": "playwright-chromium",
+			"headless": true,
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			}
+		},
+		"mockMode": "local-fake",
+		"mode": "local-fake",
+		"isMock": true,
+		"refusePaidCalls": true,
+		"paidCall": true
+	},
+	"run-self-check:failure": {
+		"desktop-artboard": {
+			"id": "desktop-home",
+			"width": 1440,
+			"height": 900,
+			"elements": [
+				{
+					"id": "desktop-nav",
+					"type": "header",
+					"width": 1440,
+					"height": 72
+				},
+				{
+					"id": "",
+					"type": "section",
+					"width": 0,
+					"height": 600
+				},
+				{}
+			]
+		},
+		"tablet-artboard": {
+			"id": "tablet-home",
+			"width": 768,
+			"height": 1024,
+			"elements": [
+				{
+					"id": "tablet-nav",
+					"type": "header",
+					"width": 768,
+					"height": 64
+				},
+				{
+					"id": "tablet-nav",
+					"type": "section",
+					"width": -5,
+					"height": 520
+				}
+			]
+		},
+		"phone-artboard": {
+			"id": "desktop-home",
+			"width": 390,
+			"height": 844,
+			"elements": [
+				{
+					"id": "phone-nav",
+					"type": "header",
+					"width": 390,
+					"height": 56
+				},
+				{
+					"id": "phone-hero",
+					"type": "section",
+					"width": 390,
+					"height": 420
+				}
+			]
+		},
+		"desktop-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='desktop' data-artboard-id='desktop-home'><header>Site nav</header><main><h1>Welcome</h1></main></body></html>",
+		"tablet-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='tablet' data-artboard-id='tablet-home'><header>Site nav</header><main><h1>Welcome</h1></main></body></html>",
+		"phone-html": "<html><head><title>Home</title><body data-device='desktop' data-artboard-id='phone-home'><main>Broken</main>",
+		"shared-browser": {
+			"id": "shared-browser-1",
+			"kind": "playwright-chromium",
+			"headless": true,
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			}
+		},
+		"failurePolicy": "throw"
+	},
+	"run-self-check:transition": {
+		"desktop-artboard": {
+			"id": "desktop-home",
+			"width": 1440,
+			"height": 900,
+			"elements": [
+				{
+					"id": "desktop-nav",
+					"type": "header",
+					"width": 1440,
+					"height": 72
+				},
+				{
+					"id": "desktop-hero",
+					"type": "section",
+					"width": 1440,
+					"height": 600
+				},
+				{
+					"id": "desktop-cta",
+					"type": "button",
+					"width": 220,
+					"height": 52
+				}
+			]
+		},
+		"tablet-artboard": {
+			"id": "tablet-home",
+			"width": 768,
+			"height": 1024,
+			"elements": [
+				{
+					"id": "tablet-nav",
+					"type": "header",
+					"width": 768,
+					"height": 64
+				},
+				{
+					"id": "tablet-hero",
+					"type": "section",
+					"width": 768,
+					"height": 520
+				},
+				{
+					"id": "tablet-cta",
+					"type": "button",
+					"width": 200,
+					"height": 48
+				}
+			]
+		},
+		"phone-artboard": {
+			"id": "phone-home",
+			"width": 390,
+			"height": 844,
+			"elements": [
+				{
+					"id": "phone-nav",
+					"type": "header",
+					"width": 390,
+					"height": 56
+				},
+				{
+					"id": "phone-hero",
+					"type": "section",
+					"width": 390,
+					"height": 420
+				},
+				{
+					"id": "phone-cta",
+					"type": "button",
+					"width": 180,
+					"height": 48
+				}
+			]
+		},
+		"desktop-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='desktop' data-artboard-id='desktop-home'><header>Site nav</header><main><h1>Welcome</h1><button>Get started</button></main></body></html>",
+		"tablet-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='tablet' data-artboard-id='tablet-home'><header>Site nav</header><main><h1>Welcome</h1><button>Get started</button></main></body></html>",
+		"phone-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='phone' data-artboard-id='phone-home'><header>Site nav</header><main><h1>Welcome</h1><button>Get started</button></main></body></html>",
+		"shared-browser": {
+			"id": "shared-browser-1",
+			"kind": "playwright-chromium",
+			"headless": true,
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			}
+		}
+	},
+	"run-self-check:flow-replay": {
+		"desktop-artboard": {
+			"id": "desktop-home",
+			"width": 1440,
+			"height": 900,
+			"elements": [
+				{
+					"id": "desktop-nav",
+					"type": "header",
+					"width": 1440,
+					"height": 72
+				},
+				{
+					"id": "desktop-hero",
+					"type": "section",
+					"width": 1440,
+					"height": 600
+				},
+				{
+					"id": "desktop-cta",
+					"type": "button",
+					"width": 220,
+					"height": 52
+				}
+			]
+		},
+		"tablet-artboard": {
+			"id": "tablet-home",
+			"width": 768,
+			"height": 1024,
+			"elements": [
+				{
+					"id": "tablet-nav",
+					"type": "header",
+					"width": 768,
+					"height": 64
+				},
+				{
+					"id": "tablet-hero",
+					"type": "section",
+					"width": 768,
+					"height": 520
+				},
+				{
+					"id": "tablet-cta",
+					"type": "button",
+					"width": 200,
+					"height": 48
+				}
+			]
+		},
+		"phone-artboard": {
+			"id": "phone-home",
+			"width": 390,
+			"height": 844,
+			"elements": [
+				{
+					"id": "phone-nav",
+					"type": "header",
+					"width": 390,
+					"height": 56
+				},
+				{
+					"id": "phone-hero",
+					"type": "section",
+					"width": 390,
+					"height": 420
+				},
+				{
+					"id": "phone-cta",
+					"type": "button",
+					"width": 180,
+					"height": 48
+				}
+			]
+		},
+		"desktop-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='desktop' data-artboard-id='desktop-home'><header>Site nav</header><main><h1>Welcome</h1><button>Get started</button></main></body></html>",
+		"tablet-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='tablet' data-artboard-id='tablet-home'><header>Site nav</header><main><h1>Welcome</h1><button>Get started</button></main></body></html>",
+		"phone-html": "<!DOCTYPE html><html><head><title>Home</title></head><body data-device='phone' data-artboard-id='phone-home'><header>Site nav</header><main><h1>Welcome</h1><button>Get started</button></main></body></html>",
+		"shared-browser": {
+			"id": "shared-browser-1",
+			"kind": "playwright-chromium",
+			"headless": true,
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			}
+		}
+	}
+}
