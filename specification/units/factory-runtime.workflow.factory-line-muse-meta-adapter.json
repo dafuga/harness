@@ -11,12 +11,15 @@
 		"source": ["packages/factory-runtime/src/workflows/factory-line/MuseMetaAdapter.ts"],
 		"symbols": [
 			"DEFAULT_MUSE_API_BASE_URL",
+			"DEFAULT_MUSE_MAX_TOKENS",
+			"DESIGN_STEP_MUSE_TEMPERATURE",
 			"isMuseModel",
 			"defaultMuseKeyPath",
 			"MuseMetaAdapter",
 			"MuseMetaAdapter.constructor",
 			"MuseMetaAdapter.spendStatus",
-			"MuseMetaAdapter.callStructured"
+			"MuseMetaAdapter.callStructured",
+			"MuseMetaAdapter.callText"
 		]
 	},
 	"contract": {
@@ -42,11 +45,24 @@
 				"name": "MuseMetaAdapter.callStructured.request",
 				"type": "MuseStructuredRequest<T>",
 				"required": true
+			},
+			{
+				"name": "MuseMetaAdapter.callText.request",
+				"type": "Omit<MuseStructuredRequest<string>, 'outputMode' | 'schema'>",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "DEFAULT_MUSE_API_BASE_URL",
+				"type": "unknown"
+			},
+			{
+				"name": "DEFAULT_MUSE_MAX_TOKENS",
+				"type": "unknown"
+			},
+			{
+				"name": "DESIGN_STEP_MUSE_TEMPERATURE",
 				"type": "unknown"
 			},
 			{
@@ -64,6 +80,10 @@
 			{
 				"name": "MuseMetaAdapter.callStructured",
 				"type": "Promise<MuseStructuredResponse<T>>"
+			},
+			{
+				"name": "MuseMetaAdapter.callText",
+				"type": "Promise<MuseStructuredResponse<string>>"
 			}
 		],
 		"errors": [
@@ -143,6 +163,24 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MuseMetaAdapter.callText",
+				"inputs": [
+					{
+						"name": "MuseMetaAdapter.callText.request",
+						"type": "Omit<MuseStructuredRequest<string>, 'outputMode' | 'schema'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "MuseMetaAdapter.callText",
+						"type": "Promise<MuseStructuredResponse<string>>"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			}
 		],
