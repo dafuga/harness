@@ -7,6 +7,7 @@ import type {
 	FactoryRunReceipt
 } from './factoryRun.types';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
+import { runModuleUnitTestFactory } from './moduleUnitTestFactory';
 
 type RunFactoryFn = (name: string, options: FactoryRunOptions) => Promise<FactoryRunReceipt>;
 
@@ -42,16 +43,6 @@ function buildSubFactoryInputs(
 		budgetUsd: mode === 'live' ? (request.budgetUsd ?? 0.5) : 0,
 		...request.inputs
 	};
-}
-
-function runModuleContractFactory(
-	request: FactoryCallFactoryRequest,
-	modes: Array<'mock' | 'live'>
-): Record<string, unknown> {
-	if (request.inputs.moduleTestFailed === true) {
-		throw coded('E_MODULE_TESTS_FAILED', `${request.factory} reported failing unit tests`);
-	}
-	return { status: 'passed', factory: request.factory, passed: true, modes, costUsd: 0, paidCalls: 0 };
 }
 
 async function runSingleSubMode(
@@ -102,7 +93,9 @@ export function createSubFactoryCaller(
 	return async (request) => {
 		const requested: Array<'mock' | 'live'> = request.modes?.length ? request.modes : ['live'];
 		const modes: Array<'mock' | 'live'> = cfg.mock ? ['mock'] : requested;
-		if (!subFactoryExists(cfg.root, request.factory)) return runModuleContractFactory(request, modes);
+		if (!subFactoryExists(cfg.root, request.factory)) {
+			return runModuleUnitTestFactory(request, modes);
+		}
 		const receipts: Record<string, FactoryRunReceipt> = {};
 		let costUsd = 0;
 		let paidCalls = 0;
