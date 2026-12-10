@@ -1,0 +1,1645 @@
+{
+	"schemaVersion": 1,
+	"name": "UIPlanFactory",
+	"summary": "Implements `harness plan ui`: turns an approved UI page or module design into a buildable part plan (`plan.txt`, `plan.md`, `check.json`, `run.json`) on the client checkout under a $5 default budget; `--mock` replays recorded replies with zero paid calls and skips publish/push/flag.",
+	"context": {
+		"app": "harness",
+		"environment": "live",
+		"actsFor": "developer requesting a buildable UI part plan on the client checkout",
+		"readableData": [
+			"approved page or module design manifest",
+			"DOM element inventory",
+			"tracker latest plan review item and rework feedback",
+			"shared library index",
+			"repo modules index",
+			"earlier approved board",
+			"other build plans",
+			"latest published plan for --shared-only"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 5,
+		"reserveBeforeCallUsd": 0.25,
+		"onCap": "stop"
+	},
+	"permissions": [
+		{
+			"action": "tracker.read-review",
+			"scope": "tracker plan review items for the target",
+			"limits": {
+				"maxPerRun": 5,
+				"maxPerHour": 60,
+				"maxPerDay": 500,
+				"readOnly": true
+			}
+		},
+		{
+			"action": "filesystem.read-design-manifest",
+			"scope": "approved UI design manifest in the client checkout",
+			"limits": {
+				"maxPerRun": 10,
+				"maxPerHour": 60,
+				"maxPerDay": 500,
+				"readOnly": true
+			}
+		},
+		{
+			"action": "playwright.launch",
+			"scope": "local Playwright browser on the client checkout",
+			"limits": {
+				"maxPerRun": 10,
+				"maxPerHour": 60,
+				"maxPerDay": 500,
+				"readOnly": false
+			}
+		},
+		{
+			"action": "ai.call",
+			"scope": "AI model ladder muse-ember-1.1, claude-haiku-5-5, claude-sonnet-5-5 for plan inference and vision checks",
+			"limits": {
+				"maxPerRun": 100,
+				"maxPerHour": 500,
+				"maxPerDay": 5000,
+				"maxSpendUsd": 5,
+				"readOnly": false
+			}
+		},
+		{
+			"action": "filesystem.write-plan",
+			"scope": "output/build-plans/<name>/run-* in the client checkout",
+			"limits": {
+				"maxPerRun": 20,
+				"maxPerHour": 100,
+				"maxPerDay": 1000,
+				"readOnly": false
+			}
+		},
+		{
+			"action": "git.commit",
+			"scope": "local commit of the plan run in the client checkout",
+			"limits": {
+				"maxPerRun": 1,
+				"maxPerHour": 20,
+				"maxPerDay": 200,
+				"readOnly": false
+			}
+		},
+		{
+			"action": "git.push-registry",
+			"scope": "registry branch shared component marks",
+			"limits": {
+				"maxPerRun": 2,
+				"maxPerHour": 20,
+				"maxPerDay": 200,
+				"readOnly": false
+			}
+		},
+		{
+			"action": "git.push-build-plans",
+			"scope": "refs/harness/build-plans/<commit>",
+			"limits": {
+				"maxPerRun": 1,
+				"maxPerHour": 20,
+				"maxPerDay": 200,
+				"readOnly": false
+			}
+		},
+		{
+			"action": "tracker.flag-review",
+			"scope": "tracker item Review plan: <name>",
+			"limits": {
+				"maxPerRun": 2,
+				"maxPerHour": 20,
+				"maxPerDay": 200,
+				"readOnly": false
+			}
+		}
+	],
+	"parallelGroups": [
+		{
+			"id": "review-crops",
+			"fanOut": "runtime",
+			"concurrencyLimit": 4,
+			"joinStep": "plan-change-fit"
+		}
+	],
+	"steps": [
+		{
+			"id": "check-inputs",
+			"summary": "Validate target name, positive budget ($5 default), --mock/--replies/--shared-only flags, and reject disallowed flags (--goal, --design-tier, --video); --shared-only routes directly to registry marking and review re-posting on the latest published plan.",
+			"inputs": [
+				"target name",
+				"budget USD",
+				"--mock",
+				"--replies",
+				"--shared-only",
+				"--from",
+				"--follow",
+				"--goal",
+				"--design-tier",
+				"--video"
+			],
+			"outputs": [
+				"validated target name",
+				"resolved positive budget",
+				"routing decision: normal, mock, or shared-only"
+			],
+			"after": [],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": false,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "find-rework",
+			"summary": "Read the tracker for the latest plan review item and rework feedback (--from or latest review item; skipped in mock unless --from).",
+			"inputs": [
+				"validated target name",
+				"--from",
+				"tracker plan review items"
+			],
+			"outputs": [
+				"latest plan review item",
+				"rework feedback"
+			],
+			"after": [
+				"check-inputs"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"tracker.read-review"
+			],
+			"failurePolicy": "continue",
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": false,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "load-and-capture",
+			"summary": "Load the approved page design manifest, launch local Playwright to capture artboards and library pictures, prepare layout crops, and discover the shared library and repo modules.",
+			"inputs": [
+				"approved page or module design manifest",
+				"latest plan review item",
+				"rework feedback"
+			],
+			"outputs": [
+				"DOM element inventory",
+				"artboard captures",
+				"library pictures",
+				"layout crops",
+				"shared library index",
+				"repo modules index"
+			],
+			"after": [
+				"find-rework"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": true,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"filesystem.read-design-manifest",
+				"playwright.launch"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 1000
+			},
+			"failurePolicy": "retry:1",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "mock/fixtures/load-and-capture",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": false,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "infer-data",
+			"summary": "Infer non-visual data and behaviour needs from the DOM element inventory (text-only; up to 2 tries with validation feedback; AI ladder starting on muse-ember-1.1).",
+			"inputs": [
+				"DOM element inventory"
+			],
+			"outputs": [
+				"infer-data output: non-visual data and behaviour needs"
+			],
+			"after": [
+				"load-and-capture"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"ai.call"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 500
+			},
+			"fixLoop": {
+				"maxRounds": 2,
+				"exitCheck": "infer-data validationCheck passes"
+			},
+			"failurePolicy": "retry:1",
+			"mock": {
+				"mode": "scripted-replay",
+				"fixture": "mock/replies/infer-data",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"muse-ember-1.1",
+					"claude-haiku-5-5",
+					"claude-sonnet-5-5"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					},
+					{
+						"model": "claude-haiku-5-5",
+						"effort": "max"
+					},
+					{
+						"model": "claude-sonnet-5-5",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/infer-data.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.75,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 120000,
+				"validationCheck": {
+					"name": "infer-data-schema",
+					"mode": "schema",
+					"schema": "schemas/infer-data.json"
+				}
+			}
+		},
+		{
+			"id": "plan-sections",
+			"summary": "Plan page main sections using infer-data output and artboard context (up to 2 tries with validation feedback; AI ladder starting on muse-ember-1.1).",
+			"inputs": [
+				"infer-data output",
+				"artboard context",
+				"DOM element inventory",
+				"rework feedback"
+			],
+			"outputs": [
+				"plan-sections output: page main sections"
+			],
+			"after": [
+				"infer-data",
+				"load-and-capture"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"ai.call"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 500
+			},
+			"fixLoop": {
+				"maxRounds": 2,
+				"exitCheck": "plan-sections validationCheck passes"
+			},
+			"failurePolicy": "retry:1",
+			"mock": {
+				"mode": "scripted-replay",
+				"fixture": "mock/replies/plan-sections",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"muse-ember-1.1",
+					"claude-haiku-5-5",
+					"claude-sonnet-5-5"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					},
+					{
+						"model": "claude-haiku-5-5",
+						"effort": "max"
+					},
+					{
+						"model": "claude-sonnet-5-5",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/plan-sections.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.75,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 120000,
+				"validationCheck": {
+					"name": "plan-sections-schema",
+					"mode": "schema",
+					"schema": "schemas/plan-sections.json"
+				}
+			}
+		},
+		{
+			"id": "plan-shared",
+			"summary": "Identify shared components compared with the shared library using infer-data and plan-sections outputs (up to 2 tries with validation feedback; AI ladder starting on muse-ember-1.1).",
+			"inputs": [
+				"infer-data output",
+				"plan-sections output",
+				"shared library index"
+			],
+			"outputs": [
+				"plan-shared output: shared components"
+			],
+			"after": [
+				"infer-data",
+				"plan-sections"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"ai.call"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 500
+			},
+			"fixLoop": {
+				"maxRounds": 2,
+				"exitCheck": "plan-shared validationCheck passes"
+			},
+			"failurePolicy": "retry:1",
+			"mock": {
+				"mode": "scripted-replay",
+				"fixture": "mock/replies/plan-shared",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"muse-ember-1.1",
+					"claude-haiku-5-5",
+					"claude-sonnet-5-5"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					},
+					{
+						"model": "claude-haiku-5-5",
+						"effort": "max"
+					},
+					{
+						"model": "claude-sonnet-5-5",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/plan-shared.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.75,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 120000,
+				"validationCheck": {
+					"name": "plan-shared-schema",
+					"mode": "schema",
+					"schema": "schemas/plan-shared.json"
+				}
+			}
+		},
+		{
+			"id": "select-and-crop",
+			"summary": "Select exact DOM elements for every main section and shared component and crop their union bounding boxes from the rendered artboard (AI selection plus code cropping).",
+			"inputs": [
+				"plan-sections output",
+				"plan-shared output",
+				"DOM element inventory",
+				"rendered artboard"
+			],
+			"outputs": [
+				"selected DOM elements per main section and shared component",
+				"union bounding box crops"
+			],
+			"after": [
+				"plan-sections",
+				"plan-shared"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": true,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"ai.call"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 500
+			},
+			"failurePolicy": "retry:1",
+			"mock": {
+				"mode": "scripted-replay",
+				"fixture": "mock/replies/select-and-crop",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"muse-ember-1.1",
+					"claude-haiku-5-5",
+					"claude-sonnet-5-5"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					},
+					{
+						"model": "claude-haiku-5-5",
+						"effort": "max"
+					},
+					{
+						"model": "claude-sonnet-5-5",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/select-and-crop.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.75,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 120000,
+				"validationCheck": {
+					"name": "select-and-crop-coverage",
+					"mode": "code"
+				}
+			}
+		},
+		{
+			"id": "review-crops",
+			"summary": "Vision-check crop batches (2-5 crops each, up to 4 concurrent calls) and capture multi-size responsive pictures.",
+			"inputs": [
+				"union bounding box crops",
+				"rendered artboard"
+			],
+			"outputs": [
+				"vision-checked crops",
+				"crop batch verdicts",
+				"multi-size responsive pictures"
+			],
+			"after": [
+				"select-and-crop"
+			],
+			"parallelGroup": "review-crops",
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": true,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"ai.call",
+				"playwright.launch"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 500
+			},
+			"failurePolicy": "retry:1",
+			"mock": {
+				"mode": "scripted-replay",
+				"fixture": "mock/replies/review-crops",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"muse-ember-1.1",
+					"claude-haiku-5-5",
+					"claude-sonnet-5-5"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					},
+					{
+						"model": "claude-haiku-5-5",
+						"effort": "max"
+					},
+					{
+						"model": "claude-sonnet-5-5",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/review-crops.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 1,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 180000,
+				"validationCheck": {
+					"name": "review-crops-batch-check",
+					"mode": "code"
+				}
+			}
+		},
+		{
+			"id": "plan-change-fit",
+			"summary": "When the page already exists, compare against the earlier approved board and classify each part as keep, adapt, new, or replace (AI classification plus code comparison support).",
+			"inputs": [
+				"vision-checked crops",
+				"plan-sections output",
+				"plan-shared output",
+				"earlier approved board"
+			],
+			"outputs": [
+				"change-fit classification per part: keep/adapt/new/replace",
+				"change-plan"
+			],
+			"after": [
+				"review-crops"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"ai.call"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 500
+			},
+			"failurePolicy": "retry:1",
+			"mock": {
+				"mode": "scripted-replay",
+				"fixture": "mock/replies/plan-change-fit",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"muse-ember-1.1",
+					"claude-haiku-5-5",
+					"claude-sonnet-5-5"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					},
+					{
+						"model": "claude-haiku-5-5",
+						"effort": "max"
+					},
+					{
+						"model": "claude-sonnet-5-5",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/plan-change-fit.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.75,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 120000,
+				"validationCheck": {
+					"name": "plan-change-fit-schema",
+					"mode": "schema",
+					"schema": "schemas/plan-change-fit.json"
+				}
+			}
+		},
+		{
+			"id": "save-plan",
+			"summary": "Settle shared components and data modules against other plans and repo modules, then write plan.txt and plan.md under output/build-plans/<name>/run-*.",
+			"inputs": [
+				"plan-sections output",
+				"plan-shared output",
+				"change-fit classification per part",
+				"shared library index",
+				"repo modules index",
+				"other build plans"
+			],
+			"outputs": [
+				"plan.txt",
+				"plan.md",
+				"output/build-plans/<name>/run-*"
+			],
+			"after": [
+				"plan-change-fit"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"filesystem.write-plan"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "review-parts-sheet",
+			"summary": "Vision-review the generated parts sheet for completeness and accuracy.",
+			"inputs": [
+				"plan.txt",
+				"plan.md",
+				"generated parts sheet",
+				"vision-checked crops"
+			],
+			"outputs": [
+				"parts sheet review verdict",
+				"completeness and accuracy feedback"
+			],
+			"after": [
+				"save-plan"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"ai.call"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 500
+			},
+			"failurePolicy": "retry:1",
+			"mock": {
+				"mode": "scripted-replay",
+				"fixture": "mock/replies/review-parts-sheet",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"muse-ember-1.1",
+					"claude-haiku-5-5",
+					"claude-sonnet-5-5"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					},
+					{
+						"model": "claude-haiku-5-5",
+						"effort": "max"
+					},
+					{
+						"model": "claude-sonnet-5-5",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/review-parts-sheet.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.75,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 180000,
+				"validationCheck": {
+					"name": "review-parts-sheet-vision-review",
+					"mode": "code"
+				}
+			}
+		},
+		{
+			"id": "check-tables-and-pictures",
+			"summary": "Run deterministic plan and change-plan checks plus vision verification of final tables and pictures; write check.json and run.json.",
+			"inputs": [
+				"plan.txt",
+				"plan.md",
+				"change-plan",
+				"parts sheet review verdict",
+				"final tables",
+				"final pictures"
+			],
+			"outputs": [
+				"check.json",
+				"run.json"
+			],
+			"after": [
+				"review-parts-sheet"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"ai.call",
+				"filesystem.write-plan"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 500
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "scripted-replay",
+				"fixture": "mock/replies/check-tables-and-pictures",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"muse-ember-1.1",
+					"claude-haiku-5-5",
+					"claude-sonnet-5-5"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					},
+					{
+						"model": "claude-haiku-5-5",
+						"effort": "max"
+					},
+					{
+						"model": "claude-sonnet-5-5",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/check-tables-and-pictures.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.75,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 180000,
+				"validationCheck": {
+					"name": "check-tables-and-pictures-checks",
+					"mode": "code"
+				}
+			}
+		},
+		{
+			"id": "publish-and-post-review",
+			"summary": "When not mock, commit the plan run locally, push shared component marks to the registry branch, push refs/harness/build-plans/<commit>, and flag Review plan: <name> on the tracker (mark/post failures are non-fatal so a paid plan is never lost; optional --follow waits for approval).",
+			"inputs": [
+				"plan.txt",
+				"plan.md",
+				"check.json",
+				"run.json",
+				"shared component marks",
+				"--follow"
+			],
+			"outputs": [
+				"local commit",
+				"registry branch shared-component marks",
+				"refs/harness/build-plans/<commit>",
+				"tracker flag Review plan: <name>",
+				"publish result with non-fatal mark/post warnings"
+			],
+			"after": [
+				"check-tables-and-pictures"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"git.commit",
+				"git.push-registry",
+				"git.push-build-plans",
+				"tracker.flag-review"
+			],
+			"failurePolicy": "continue",
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "shared-only-mark-and-repost",
+			"summary": "For --shared-only, mark shared components on the registry branch and re-post the review on the latest published plan, without creating a new plan or making paid AI calls.",
+			"inputs": [
+				"validated target name",
+				"latest published plan",
+				"shared component marks from latest published plan"
+			],
+			"outputs": [
+				"registry branch shared-component marks",
+				"re-posted Review plan: <name>"
+			],
+			"after": [
+				"check-inputs"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"git.push-registry",
+				"tracker.flag-review"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": false,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "target",
+				"type": "string",
+				"description": "Approved UI page or module target name to plan."
+			},
+			{
+				"name": "budgetUsd",
+				"type": "number",
+				"description": "Positive run budget in USD; defaults to 5."
+			},
+			{
+				"name": "mock",
+				"type": "boolean",
+				"description": "Replay recorded replies with zero paid calls and skip publish, push, and tracker flagging."
+			},
+			{
+				"name": "replies",
+				"type": "string",
+				"description": "Recorded replies source used for --mock replay."
+			},
+			{
+				"name": "sharedOnly",
+				"type": "boolean",
+				"description": "Route directly to registry marking and review re-posting on the latest published plan instead of creating a new plan."
+			},
+			{
+				"name": "from",
+				"type": "string",
+				"description": "Specific tracker review item or rework reference to read in find-rework."
+			},
+			{
+				"name": "follow",
+				"type": "boolean",
+				"description": "After publishing, wait for tracker approval of Review plan: <name>."
+			}
+		],
+		"outputs": [
+			{
+				"name": "plan.txt",
+				"type": "string",
+				"description": "Text buildable part plan written under output/build-plans/<name>/run-*."
+			},
+			{
+				"name": "plan.md",
+				"type": "string",
+				"description": "Markdown buildable part plan written under output/build-plans/<name>/run-*."
+			},
+			{
+				"name": "check.json",
+				"type": "string",
+				"description": "Deterministic plan/change-plan checks and vision verification result."
+			},
+			{
+				"name": "run.json",
+				"type": "string",
+				"description": "Run record including cost, inputs hash, outputs, and publish warnings."
+			}
+		],
+		"errors": [
+			{
+				"code": "INVALID_INPUT",
+				"when": "Target name is missing, budget is not positive (default $5), or a flag combination is invalid."
+			},
+			{
+				"code": "DISALLOWED_FLAG",
+				"when": "--goal, --design-tier, or --video is supplied."
+			},
+			{
+				"code": "DESIGN_NOT_APPROVED",
+				"when": "The approved page or module design manifest cannot be loaded."
+			},
+			{
+				"code": "CAPTURE_FAILED",
+				"when": "Local Playwright cannot capture artboards or library pictures."
+			},
+			{
+				"code": "AI_VALIDATION_FAILED",
+				"when": "infer-data, plan-sections, or plan-shared output remains invalid after up to 2 tries with validation feedback."
+			},
+			{
+				"code": "BUDGET_EXCEEDED",
+				"when": "The next AI call cannot be made within the run budget reserve."
+			},
+			{
+				"code": "SAVE_FAILED",
+				"when": "plan.txt or plan.md cannot be written under output/build-plans/<name>/run-*."
+			},
+			{
+				"code": "CHECK_FAILED",
+				"when": "Deterministic plan/change-plan checks or vision verification fail in check-tables-and-pictures."
+			},
+			{
+				"code": "PUBLISH_WARNING_NONFATAL",
+				"when": "Registry mark push or tracker Review plan flag fails after a paid plan has been saved and committed locally."
+			}
+		]
+	},
+	"states": {
+		"initial": "received",
+		"terminal": [
+			"completed",
+			"failed",
+			"budget-stopped"
+		],
+		"nodes": [
+			{
+				"id": "received",
+				"description": "A harness plan ui invocation has been received."
+			},
+			{
+				"id": "validated",
+				"description": "Target, budget, and flags have been validated and a normal, mock, or shared-only route chosen."
+			},
+			{
+				"id": "rework-loaded",
+				"description": "Latest tracker review item and rework feedback have been read, or none applies."
+			},
+			{
+				"id": "captured",
+				"description": "Approved manifest is loaded and artboards, library pictures, layout crops, shared library, and repo modules are available."
+			},
+			{
+				"id": "data-inferred",
+				"description": "Non-visual data and behaviour needs have been inferred and validated."
+			},
+			{
+				"id": "sections-planned",
+				"description": "Page main sections have been planned and validated."
+			},
+			{
+				"id": "shared-planned",
+				"description": "Shared components have been identified against the shared library and validated."
+			},
+			{
+				"id": "crops-selected",
+				"description": "Exact DOM elements are selected and union bounding box crops are ready."
+			},
+			{
+				"id": "crops-reviewed",
+				"description": "Crop batches are vision-checked and multi-size responsive pictures are captured."
+			},
+			{
+				"id": "change-fit-planned",
+				"description": "Parts are classified as keep, adapt, new, or replace against the earlier approved board when applicable."
+			},
+			{
+				"id": "plan-saved",
+				"description": "plan.txt and plan.md are settled and written under output/build-plans/<name>/run-*."
+			},
+			{
+				"id": "parts-reviewed",
+				"description": "The generated parts sheet has been vision-reviewed for completeness and accuracy."
+			},
+			{
+				"id": "checked",
+				"description": "Deterministic checks and vision verification are complete and check.json and run.json are written."
+			},
+			{
+				"id": "published",
+				"description": "The plan run is committed locally and, when not mock, publish/push/flag actions have completed or produced non-fatal warnings."
+			},
+			{
+				"id": "awaiting-approval",
+				"description": "Optional --follow is waiting for tracker approval of Review plan: <name>."
+			},
+			{
+				"id": "shared-marked",
+				"description": "Shared components from the latest published plan are marked on the registry branch."
+			},
+			{
+				"id": "shared-reposted",
+				"description": "The review has been re-posted on the latest published plan."
+			},
+			{
+				"id": "completed",
+				"description": "Terminal state: the plan or shared-only re-post completed successfully."
+			},
+			{
+				"id": "failed",
+				"description": "Terminal state: the run failed before successful completion and local artifacts retained so far are preserved for diagnosis."
+			},
+			{
+				"id": "budget-stopped",
+				"description": "Terminal state: the run stopped before a paid call that would exceed the budget reserve."
+			}
+		],
+		"transitions": [
+			{
+				"from": "received",
+				"to": "validated",
+				"on": "inputs-valid"
+			},
+			{
+				"from": "received",
+				"to": "failed",
+				"on": "invalid-inputs-or-disallowed-flag"
+			},
+			{
+				"from": "validated",
+				"to": "rework-loaded",
+				"on": "normal-plan-route"
+			},
+			{
+				"from": "validated",
+				"to": "shared-marked",
+				"on": "shared-only-flag"
+			},
+			{
+				"from": "validated",
+				"to": "failed",
+				"on": "validation-failed"
+			},
+			{
+				"from": "validated",
+				"to": "budget-stopped",
+				"on": "budget-exhausted-before-ai-call"
+			},
+			{
+				"from": "rework-loaded",
+				"to": "captured",
+				"on": "rework-read-or-no-rework-item"
+			},
+			{
+				"from": "rework-loaded",
+				"to": "failed",
+				"on": "tracker-read-failed-with-from"
+			},
+			{
+				"from": "captured",
+				"to": "data-inferred",
+				"on": "capture-complete"
+			},
+			{
+				"from": "captured",
+				"to": "failed",
+				"on": "capture-failed"
+			},
+			{
+				"from": "data-inferred",
+				"to": "sections-planned",
+				"on": "infer-data-valid"
+			},
+			{
+				"from": "data-inferred",
+				"to": "failed",
+				"on": "infer-data-validation-exhausted"
+			},
+			{
+				"from": "data-inferred",
+				"to": "budget-stopped",
+				"on": "budget-cap-before-next-call"
+			},
+			{
+				"from": "sections-planned",
+				"to": "shared-planned",
+				"on": "plan-sections-valid"
+			},
+			{
+				"from": "sections-planned",
+				"to": "failed",
+				"on": "plan-sections-validation-exhausted"
+			},
+			{
+				"from": "sections-planned",
+				"to": "budget-stopped",
+				"on": "budget-cap-before-next-call"
+			},
+			{
+				"from": "shared-planned",
+				"to": "crops-selected",
+				"on": "plan-shared-valid"
+			},
+			{
+				"from": "shared-planned",
+				"to": "failed",
+				"on": "plan-shared-validation-exhausted"
+			},
+			{
+				"from": "shared-planned",
+				"to": "budget-stopped",
+				"on": "budget-cap-before-next-call"
+			},
+			{
+				"from": "crops-selected",
+				"to": "crops-reviewed",
+				"on": "crop-selection-complete"
+			},
+			{
+				"from": "crops-selected",
+				"to": "failed",
+				"on": "crop-selection-failed"
+			},
+			{
+				"from": "crops-reviewed",
+				"to": "change-fit-planned",
+				"on": "crop-review-complete"
+			},
+			{
+				"from": "crops-reviewed",
+				"to": "failed",
+				"on": "crop-review-failed"
+			},
+			{
+				"from": "change-fit-planned",
+				"to": "plan-saved",
+				"on": "change-fit-complete"
+			},
+			{
+				"from": "change-fit-planned",
+				"to": "failed",
+				"on": "change-fit-failed"
+			},
+			{
+				"from": "plan-saved",
+				"to": "parts-reviewed",
+				"on": "plan-saved"
+			},
+			{
+				"from": "plan-saved",
+				"to": "failed",
+				"on": "save-failed"
+			},
+			{
+				"from": "parts-reviewed",
+				"to": "checked",
+				"on": "parts-review-complete"
+			},
+			{
+				"from": "parts-reviewed",
+				"to": "failed",
+				"on": "parts-review-failed"
+			},
+			{
+				"from": "checked",
+				"to": "published",
+				"on": "checks-passed-live"
+			},
+			{
+				"from": "checked",
+				"to": "completed",
+				"on": "checks-passed-mock-skip-publish"
+			},
+			{
+				"from": "checked",
+				"to": "failed",
+				"on": "checks-failed"
+			},
+			{
+				"from": "published",
+				"to": "completed",
+				"on": "published-and-posted"
+			},
+			{
+				"from": "published",
+				"to": "completed",
+				"on": "publish-complete-with-nonfatal-mark-or-post-warning"
+			},
+			{
+				"from": "published",
+				"to": "awaiting-approval",
+				"on": "follow-flag-wait-for-approval"
+			},
+			{
+				"from": "published",
+				"to": "failed",
+				"on": "local-commit-or-build-plans-push-failed"
+			},
+			{
+				"from": "awaiting-approval",
+				"to": "completed",
+				"on": "approval-received-or-follow-timeout"
+			},
+			{
+				"from": "awaiting-approval",
+				"to": "failed",
+				"on": "approval-rejected"
+			},
+			{
+				"from": "shared-marked",
+				"to": "shared-reposted",
+				"on": "registry-marked"
+			},
+			{
+				"from": "shared-marked",
+				"to": "failed",
+				"on": "registry-mark-failed"
+			},
+			{
+				"from": "shared-reposted",
+				"to": "completed",
+				"on": "review-re-posted"
+			},
+			{
+				"from": "shared-reposted",
+				"to": "failed",
+				"on": "review-repost-failed"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "plan-ui",
+			"steps": [
+				"check-inputs",
+				"find-rework",
+				"load-and-capture",
+				"infer-data",
+				"plan-sections",
+				"plan-shared",
+				"select-and-crop",
+				"review-crops",
+				"plan-change-fit",
+				"save-plan",
+				"review-parts-sheet",
+				"check-tables-and-pictures",
+				"publish-and-post-review"
+			],
+			"description": "Normal live flow from validated inputs through capture, AI planning and vision checks, saving plan.txt/plan.md/check.json/run.json, then local commit, registry marks, build-plans ref push, and tracker Review plan flag when not mock."
+		},
+		{
+			"name": "plan-ui-mock",
+			"steps": [
+				"check-inputs",
+				"find-rework",
+				"load-and-capture",
+				"infer-data",
+				"plan-sections",
+				"plan-shared",
+				"select-and-crop",
+				"review-crops",
+				"plan-change-fit",
+				"save-plan",
+				"review-parts-sheet",
+				"check-tables-and-pictures"
+			],
+			"description": "--mock flow replays recorded replies with zero paid calls, finds rework only when --from is given, writes the plan and check/run records locally, and skips publish, push, and tracker flagging."
+		},
+		{
+			"name": "plan-ui-shared-only",
+			"steps": [
+				"check-inputs",
+				"shared-only-mark-and-repost"
+			],
+			"description": "--shared-only flow routes directly from input validation to registry marking and review re-posting on the latest published plan, without creating a new plan or making paid AI calls."
+		}
+	],
+	"failures": [
+		{
+			"action": "tracker.read-review",
+			"failure": "No latest plan review item exists and no --from reference is given.",
+			"handling": "Continue with no rework feedback and proceed to load-and-capture."
+		},
+		{
+			"action": "tracker.read-review",
+			"failure": "Tracker read fails and --from was explicitly supplied.",
+			"handling": "Stop before paid AI calls and report that the supplied rework reference could not be read."
+		},
+		{
+			"action": "filesystem.read-design-manifest",
+			"failure": "Approved design manifest is missing, unapproved, or the target page/module is not found.",
+			"handling": "Stop before any paid AI call with an invalid-input failure."
+		},
+		{
+			"action": "playwright.launch",
+			"failure": "Playwright launch or artboard/library/responsive capture fails.",
+			"handling": "Retry capture within step retries, then stop to the failed state with no paid AI calls made for the failed capture."
+		},
+		{
+			"action": "ai.call",
+			"failure": "Model call times out, errors, or returns invalid output for infer-data, plan-sections, or plan-shared.",
+			"handling": "Feed validation feedback back for up to 2 tries using the model ladder within the $5 budget; if still invalid, stop to the failed state preserving local inputs and prior outputs."
+		},
+		{
+			"action": "ai.call",
+			"failure": "Next AI call would exceed the run budget reserve.",
+			"handling": "Stop before the call and transition to budget-stopped; do not start a paid call that cannot be reserved."
+		},
+		{
+			"action": "ai.call",
+			"failure": "Vision review of crops, parts sheet, final tables, or final pictures fails or is inconclusive.",
+			"handling": "Retry on a fallback ladder model within budget; if exhausted, stop to the failed state and do not publish."
+		},
+		{
+			"action": "filesystem.write-plan",
+			"failure": "Writing plan, check, or run outputs under output/build-plans/<name>/run-* fails.",
+			"handling": "Stop and report the save failure; do not publish or flag review."
+		},
+		{
+			"action": "git.commit",
+			"failure": "Local commit of the plan run fails in publish-and-post-review when not mock.",
+			"handling": "Stop publish to the failed state while retaining plan.txt, plan.md, check.json, and run.json on local disk so the paid plan is not lost; do not flag review as published."
+		},
+		{
+			"action": "git.push-registry",
+			"failure": "Pushing shared component marks to the registry branch fails during publish-and-post-review.",
+			"handling": "Non-fatal: record a warning, retain the local commit and plan files, and continue so the paid plan is never lost."
+		},
+		{
+			"action": "git.push-registry",
+			"failure": "Pushing shared component marks to the registry branch fails in shared-only mode.",
+			"handling": "Stop the shared-only flow to the failed state and do not re-post review until registry marks succeed."
+		},
+		{
+			"action": "git.push-build-plans",
+			"failure": "Pushing refs/harness/build-plans/<commit> fails.",
+			"handling": "Retry once if safe, then stop to the failed state while retaining the local commit and plan files so the paid plan is not lost; do not present the plan as published."
+		},
+		{
+			"action": "tracker.flag-review",
+			"failure": "Flagging Review plan: <name> fails during publish-and-post-review.",
+			"handling": "Non-fatal: record a warning, retain the local commit, pushed refs, registry marks if succeeded, and plan files so the paid plan is never lost; complete publishing with a warning."
+		},
+		{
+			"action": "tracker.flag-review",
+			"failure": "Re-posting the review fails in shared-only mode.",
+			"handling": "Stop the shared-only flow to the failed state and report that registry marks succeeded but review re-posting needs an idempotent manual retry with the same Review plan: <name> title."
+		}
+	],
+	"data": [
+		{
+			"name": "approved-design-manifest",
+			"owner": "client checkout",
+			"fields": [
+				"target page or module name",
+				"approval status",
+				"artboard references",
+				"library picture references"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "dom-element-inventory",
+			"owner": "UIPlanFactory",
+			"fields": [
+				"element id",
+				"tag",
+				"text",
+				"bounding box",
+				"parent section"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "infer-data-output",
+			"owner": "UIPlanFactory",
+			"fields": [
+				"non-visual data needs",
+				"behaviour needs",
+				"source element ids"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "plan-sections-output",
+			"owner": "UIPlanFactory",
+			"fields": [
+				"main section names",
+				"section element ids",
+				"artboard context references"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "plan-shared-output",
+			"owner": "UIPlanFactory",
+			"fields": [
+				"shared component names",
+				"shared library matches",
+				"section references"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "selected-crops",
+			"owner": "UIPlanFactory",
+			"fields": [
+				"selected DOM element ids",
+				"union bounding boxes",
+				"crop image references",
+				"responsive picture references"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "change-plan",
+			"owner": "UIPlanFactory",
+			"fields": [
+				"part name",
+				"keep/adapt/new/replace classification",
+				"earlier approved board reference"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "build-plan",
+			"owner": "UIPlanFactory",
+			"fields": [
+				"plan.txt",
+				"plan.md",
+				"target name",
+				"run directory"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "check-result",
+			"owner": "UIPlanFactory",
+			"fields": [
+				"check.json",
+				"run.json",
+				"deterministic check results",
+				"vision verification results",
+				"publish warnings"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "shared-component-registry",
+			"owner": "UIPlanFactory",
+			"fields": [
+				"component name",
+				"shared mark",
+				"plan reference",
+				"registry branch"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "tracker-review-item",
+			"owner": "tracker",
+			"fields": [
+				"Review plan: <name>",
+				"review status",
+				"rework feedback",
+				"approval status"
+			],
+			"persistence": "external"
+		}
+	]
+}
