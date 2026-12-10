@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
+import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import type {
 	FactoryPlanCoverage,
@@ -135,11 +135,13 @@ export async function emitFactoryPlan(
 	const mode = ctx.mock ? ('MOCK' as const) : ('LIVE' as const);
 	const question = `Review the plan (${planApprovalVersion(approvalHash)})?`;
 	const planPath = join(outDir, 'plan.json');
+	const firstRung = ctx.modelLadder[0] ?? factoryAiModelLadder[0];
 	const receipt: FactoryPlanReceipt = {
 		mode,
 		name: ctx.name,
-		model: factoryAiModelConfig.model,
-		effort: factoryAiModelConfig.effort,
+		model: firstRung.model,
+		effort: firstRung.effort,
+		modelLadder: ctx.modelLadder,
 		designPath: ctx.designPath,
 		costUsd: ctx.mock ? 0 : ctx.costUsd,
 		parts,

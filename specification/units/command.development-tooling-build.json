@@ -296,6 +296,7 @@
 			"partContractReplySchema",
 			"partContractReply",
 			"createMockPlanCaller",
+			"resolvePlanModelLadder",
 			"writePartContracts",
 			"requiredDesignRows",
 			"checkPlanCoverage",
@@ -305,6 +306,7 @@
 			"compareFactoryPlanApproval",
 			"registerFactoryPartsInRegistry",
 			"publishBuiltFactoryPart",
+			"FACTORY_PLAN_MODEL_LADDER",
 			"FACTORY_PLAN_MODEL",
 			"FACTORY_PLAN_EFFORT",
 			"checkPlanCoverage",
@@ -314,6 +316,7 @@
 			"approveFactoryPlan",
 			"readApprovedFactoryDesign",
 			"readApprovedFactoryPlan",
+			"createPlanLiveCaller",
 			"runFactoryPlan",
 			"planSharedModules",
 			"FactorySharedStatus",
@@ -1505,6 +1508,11 @@
 				"description": "Code-only parts the fake model answers for, by unit id."
 			},
 			{
+				"name": "resolvePlanModelLadder.options",
+				"type": "{ modelLadder?: FactoryAiLadderRung[]; model?: string; maxModel?: string; env?: Record<string, string | undefined>; }",
+				"required": true
+			},
+			{
 				"name": "writePartContracts.spec",
 				"type": "FactorySpec",
 				"required": true,
@@ -1518,7 +1526,7 @@
 			},
 			{
 				"name": "writePartContracts.options",
-				"type": "{ budgetUsd: number; caller: FactoryPlanModelCaller; paid: boolean }",
+				"type": "{ budgetUsd: number; caller: FactoryPlanModelCaller; paid: boolean; ladder?: FactoryAiLadderRung[]; }",
 				"required": true,
 				"description": "Budget in USD, the model caller and whether calls are paid (false for --mock)."
 			},
@@ -1591,6 +1599,16 @@
 				"name": "publishBuiltFactoryPart.part",
 				"type": "FactoryPlannedPart",
 				"required": true
+			},
+			{
+				"name": "createPlanLiveCaller.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "createPlanLiveCaller.museAdapter",
+				"type": "MuseMetaAdapter",
+				"required": false
 			},
 			{
 				"name": "runFactoryPlan.name",
@@ -4689,6 +4707,29 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "resolvePlanModelLadder",
+				"inputs": [
+					{
+						"name": "resolvePlanModelLadder.options",
+						"type": "{ modelLadder?: FactoryAiLadderRung[]; model?: string; maxModel?: string; env?: Record<string, string | undefined>; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolvePlanModelLadder",
+						"type": "FactoryAiLadderRung[]"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "writePartContracts",
 				"inputs": [
 					{
@@ -4705,7 +4746,7 @@
 					},
 					{
 						"name": "writePartContracts.options",
-						"type": "{ budgetUsd: number; caller: FactoryPlanModelCaller; paid: boolean }",
+						"type": "{ budgetUsd: number; caller: FactoryPlanModelCaller; paid: boolean; ladder?: FactoryAiLadderRung[]; }",
 						"required": true,
 						"description": "Budget in USD, the model caller and whether calls are paid (false for --mock)."
 					}
@@ -4893,6 +4934,29 @@
 					{
 						"name": "publishBuiltFactoryPart",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "createPlanLiveCaller",
+				"inputs": [
+					{
+						"name": "createPlanLiveCaller.cwd",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "createPlanLiveCaller.museAdapter",
+						"type": "MuseMetaAdapter",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "createPlanLiveCaller",
+						"type": "FactoryPlanModelCaller"
 					}
 				],
 				"errors": [],

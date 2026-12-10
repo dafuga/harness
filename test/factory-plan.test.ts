@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
-import { factoryAiModelConfig } from '../src/configs/agents-providers/factoryAiModelConfig';
 import {
 	FACTORY_PLAN_EFFORT,
 	FACTORY_PLAN_MODEL,
@@ -105,7 +104,7 @@ it('plans one part per step with the step ids and no split call', () => {
 	expect(parts.map((part) => part.stepId)).toEqual(spec.steps.map((step) => step.id));
 });
 
-it('sends one parallel Sonnet 5.5 high contract call per part and accepts a valid reply', async () => {
+it('sends one parallel ladder-routed contract call per part and accepts a valid reply', async () => {
 	const root = approvedRepo('factory-plan-live-', sixStepDoorLock());
 	const parts = synthesizeFactoryParts(sixStepDoorLock());
 	const { run, scripted } = livePlan(root, (reply) => reply, sixStepDoorLock());
@@ -117,8 +116,8 @@ it('sends one parallel Sonnet 5.5 high contract call per part and accepts a vali
 	expect(scripted.stats.maxInFlight).toBe(6);
 	for (const call of scripted.calls) {
 		expect(call.role).toBe('part-contract');
-		expect(call.model).toBe(factoryAiModelConfig.model);
-		expect(call.effort).toBe(factoryAiModelConfig.effort);
+		expect(call.model).toBe(FACTORY_PLAN_MODEL);
+		expect(call.effort).toBe(FACTORY_PLAN_EFFORT);
 	}
 	expect(receipt.paidCalls).toBe(6);
 	const decide = (list: typeof parts) => list.find((part) => part.stepId === 'decide-unlock')!;
