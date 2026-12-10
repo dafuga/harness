@@ -1,195 +1,208 @@
-export async function executeVerifyPlanAndSettleParts(input: Record<string, unknown>, deps: { plan: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; registry: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-const allowed: string[] = ['INVALID_BUILD_REQUEST', 'PLAN_NOT_APPROVED', 'PLAN_STALE', 'ITEM_NOT_FOUND'];
-function makeError(message: string, code: string): Error { const err = new Error(message) as Error & { code: string }; err.code = code; return err; }
-function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function asString(value: unknown): string | undefined { return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined; }
-function firstString(obj: Record<string, unknown>, keys: string[]): string | undefined { for (const key of keys) { const found = asString(obj[key]); if (found !== undefined) return found; } return undefined; }
-function mappedError(err: unknown, fallback: string): Error { if (err instanceof Error) { const code = (err as Error & { code?: unknown }).code; if (typeof code === 'string' && allowed.indexOf(code) >= 0) return err; return makeError(err.message || fallback, fallback); } return makeError(fallback, fallback); }
-function normalizeStatus(raw: string): string { return raw.toLowerCase().split(' ').join('').split('_').join('').split('-').join('').split('/').join(''); }
-if (!isRecord(input)) throw makeError('Input object is missing', 'INVALID_BUILD_REQUEST');
-const publishedPlanRaw: unknown = input['published-plan'] !== undefined ? input['published-plan'] : input['publishedPlan'];
-const taskBuildRaw: unknown = input['task-build'] !== undefined ? input['task-build'] : input['taskBuild'];
-const initialReceiptRaw: unknown = input['initial-receipt'] !== undefined ? input['initial-receipt'] : input['initialReceipt'];
-if (!isRecord(publishedPlanRaw)) throw makeError('published-plan is missing', 'INVALID_BUILD_REQUEST');
-if (!isRecord(taskBuildRaw)) throw makeError('task-build is missing', 'INVALID_BUILD_REQUEST');
-const initialReceipt = asString(initialReceiptRaw);
-if (initialReceipt === undefined) throw makeError('initial-receipt is missing', 'INVALID_BUILD_REQUEST');
-const initialReceiptText: string = initialReceipt;
-const publishedPlan: Record<string, unknown> = publishedPlanRaw;
-const taskBuild: Record<string, unknown> = taskBuildRaw;
-const buildName = firstString(taskBuild, ['name', 'buildName', 'planName']);
-const tasksRaw: unknown[] = Array.isArray(taskBuild['tasks']) ? (taskBuild['tasks'] as unknown[]) : [];
-const tasks: Record<string, unknown>[] = [];
-for (const taskRaw of tasksRaw) { if (isRecord(taskRaw)) tasks.push(taskRaw); }
-const tasksByPart = new Map<string, Record<string, unknown>>();
-for (const task of tasks) { const p = firstString(task, ['part', 'item', 'id', 'name']); if (p !== undefined && !tasksByPart.has(p)) tasksByPart.set(p, task); }
-const markedParts: string[] = [];
-const partsRaw: unknown = taskBuild['parts'];
-if (Array.isArray(partsRaw)) {
-for (const entry of partsRaw) {
-if (typeof entry === 'string') { const t = asString(entry); if (t !== undefined) markedParts.push(t); }
-else if (isRecord(entry)) { const t2 = firstString(entry, ['part', 'name', 'item', 'id']); if (t2 !== undefined) markedParts.push(t2); }
-else throw makeError('task-build parts must be strings', 'INVALID_BUILD_REQUEST');
+function fail(code: string, message: string): never {
+  const err = new Error(message) as Error & { code: string };
+  err.code = code;
+  throw err;
 }
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+    return value as Record<string, unknown>;
+  }
+  return null;
 }
-if (markedParts.length === 0) { for (const task of tasks) { const d = firstString(task, ['part', 'item', 'id']); if (d !== undefined) markedParts.push(d); } }
-if (markedParts.length === 0) { const s = firstString(taskBuild, ['item', 'part']); if (s !== undefined) markedParts.push(s); }
-const uniqueParts: string[] = [];
-for (const part of markedParts) { if (uniqueParts.indexOf(part) < 0) uniqueParts.push(part); }
-if (uniqueParts.length === 0) throw makeError('task-build must mark at least one part', 'INVALID_BUILD_REQUEST');
-let receiptPart: string | undefined = undefined;
-for (const part of uniqueParts) {
-if (initialReceiptText === part || initialReceiptText.indexOf('/' + part + '/') >= 0 || initialReceiptText.indexOf('/' + part + ':') >= 0 || initialReceiptText.indexOf('/' + part + '.') >= 0) { receiptPart = part; break; }
+function hasKey(rec: Record<string, unknown>, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(rec, key);
 }
-if (receiptPart === undefined) {
-const buildIndex = initialReceiptText.indexOf('build/');
-if (buildIndex >= 0) {
-let candidate = initialReceiptText.slice(buildIndex + 6);
-const slashIndex = candidate.indexOf('/');
-if (slashIndex >= 0) candidate = candidate.slice(0, slashIndex);
-const colonIndex = candidate.indexOf(':');
-if (colonIndex >= 0) candidate = candidate.slice(0, colonIndex);
-const dotIndex = candidate.indexOf('.');
-if (dotIndex >= 0) candidate = candidate.slice(0, dotIndex);
-if (candidate.length > 0 && uniqueParts.indexOf(candidate) < 0) throw makeError('initial-receipt item was not found in task-build parts: ' + candidate, 'ITEM_NOT_FOUND');
-if (candidate.length > 0) receiptPart = candidate;
+function stringField(rec: Record<string, unknown>, keys: string[]): string {
+  for (const key of keys) {
+    const value = rec[key];
+    if (typeof value === 'string' && value.trim().length > 0) return value.trim();
+    if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  }
+  return '';
 }
+function numberField(rec: Record<string, unknown>, keys: string[]): number | null {
+  for (const key of keys) {
+    const value = rec[key];
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    if (typeof value === 'string' && value.trim().length > 0) {
+      const parsed = Number(value.trim());
+      if (Number.isFinite(parsed)) return parsed;
+    }
+  }
+  return null;
 }
-const planRequest: Record<string, unknown> = {};
-const planId = firstString(publishedPlan, ['planId', 'id']) || firstString(taskBuild, ['planId']);
-const planName = firstString(publishedPlan, ['name', 'planName']) || firstString(taskBuild, ['name', 'planName']);
-if (planId !== undefined) planRequest['planId'] = planId;
-if (planName !== undefined) planRequest['name'] = planName;
-let planReply: Record<string, unknown> = {};
-try { planReply = await deps.plan('verify', planRequest); } catch (err) { throw mappedError(err, 'PLAN_NOT_APPROVED'); }
-if (!isRecord(planReply)) throw makeError('plan verify reply was invalid', 'PLAN_STALE');
-if (planReply['ok'] !== true) throw makeError('Plan approval is no longer current', 'PLAN_STALE');
-if (planReply['approved'] !== true) throw makeError('Plan is not approved', 'PLAN_NOT_APPROVED');
-if ('approved' in publishedPlan && publishedPlan['approved'] !== true) throw makeError('Published plan is not approved', 'PLAN_NOT_APPROVED');
-if ('ok' in publishedPlan && publishedPlan['ok'] !== true) throw makeError('Published plan is no longer current', 'PLAN_STALE');
-const readRequest: Record<string, unknown> = {};
-const readRef = firstString(taskBuild, ['from', 'ref', 'registryRef']);
-if (readRef !== undefined) readRequest['ref'] = readRef;
-readRequest['path'] = initialReceiptText;
-let readReply: Record<string, unknown> = {};
-try { readReply = await deps.registry('read', readRequest); } catch (err) { throw mappedError(err, 'ITEM_NOT_FOUND'); }
-if (!isRecord(readReply)) throw makeError('registry read reply was invalid', 'ITEM_NOT_FOUND');
-if (readReply['ok'] !== true) throw makeError('Registry entries could not be read', 'ITEM_NOT_FOUND');
-const entriesByPart = new Map<string, Record<string, unknown>>();
-function addEntry(partHint: string | undefined, rawEntry: unknown): void {
-if (typeof rawEntry === 'string') {
-const text = rawEntry.trim();
-if (text.length === 0) return;
-let partName = text;
-let statusText = '';
-const colonIndex = text.indexOf(':');
-if (colonIndex > 0) { const after = text.slice(colonIndex + 1); if (after.indexOf('.') < 0 && after.indexOf('/') < 0) { partName = text.slice(0, colonIndex); statusText = after; } }
-else { const slashIndex = text.indexOf('/'); if (slashIndex > 0) { const afterSlash = text.slice(slashIndex + 1); if (afterSlash.indexOf('.') < 0) { partName = text.slice(0, slashIndex); statusText = afterSlash; } } }
-const cleanPart = partName.trim();
-if (cleanPart.length > 0) entriesByPart.set(cleanPart, { part: cleanPart, status: normalizeStatus(statusText), page: undefined, receipt: undefined });
-return;
+function partName(part: unknown): string {
+  if (typeof part === 'string') return part.trim();
+  const rec = asRecord(part);
+  if (rec) {
+    const named = stringField(rec, ['name', 'id', 'part', 'title', 'key', 'label']);
+    if (named) return named;
+  }
+  return '';
 }
-if (isRecord(rawEntry)) {
-let partName = firstString(rawEntry, ['part', 'component', 'componentName', 'item', 'id', 'key']) || firstString(rawEntry, ['name']) || partHint;
-if (partName === undefined) return;
-const statusRaw = firstString(rawEntry, ['status', 'state', 'phase', 'availability', 'claimStatus', 'condition']) || '';
-const pageRaw = firstString(rawEntry, ['page', 'ownerPage', 'pageName', 'claimedBy', 'claimedByPage', 'owner', 'builder', 'buildPage', 'sourcePage']);
-const receiptRaw = firstString(rawEntry, ['receipt', 'path', 'ref']);
-entriesByPart.set(partName, { part: partName, status: normalizeStatus(statusRaw), page: pageRaw, receipt: receiptRaw });
+function namesFromList(list: unknown[]): string[] {
+  const out: string[] = [];
+  for (const item of list) {
+    const name = partName(item);
+    if (name) out.push(name);
+  }
+  return out;
 }
+function uniqueNames(names: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const name of names) {
+    const key = name.trim().toLowerCase();
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      out.push(name.trim());
+    }
+  }
+  return out;
 }
-const entriesRaw: unknown = readReply['entries'];
-if (Array.isArray(entriesRaw)) { for (const entry of entriesRaw) addEntry(undefined, entry); }
-else if (isRecord(entriesRaw)) { for (const key of Object.keys(entriesRaw)) addEntry(key, entriesRaw[key]); }
-for (const task of tasks) { const explicitPart = firstString(task, ['part', 'item']); if (explicitPart !== undefined && uniqueParts.indexOf(explicitPart) < 0) throw makeError('Task part was not found in marked parts: ' + explicitPart, 'ITEM_NOT_FOUND'); }
-const completeStatuses: string[] = ['complete', 'completed', 'ready', 'available', 'done', 'built', 'reuse', 'reusable', 'published', 'exists', 'present', 'finished', 'success', 'succeeded'];
-const waitingStatuses: string[] = ['building', 'inprogress', 'inflight', 'pending', 'claimed', 'reserved', 'waiting', 'wait', 'running', 'buildingbyother', 'claimedbyother'];
-const settledIntermediate: Record<string, unknown>[] = [];
-const claimedParts: string[] = [];
-for (const part of uniqueParts) {
-const task = tasksByPart.get(part);
-const entry = entriesByPart.get(part);
-const reuseMarked = task !== undefined && (task['reuse'] === true || task['reused'] === true || (asString(task['status']) || '').toLowerCase() === 'reused');
-if (reuseMarked && entry === undefined) throw makeError('Part marked for reuse was not found in the registry: ' + part, 'ITEM_NOT_FOUND');
-let action = 'claim';
-let status = 'claimed';
-let reuse = false;
-let reason = 'No registry entry was found; claiming this part to build here';
-if (entry !== undefined) {
-const entryStatus = asString(entry['status']) || '';
-const entryPage = asString(entry['page']);
-const samePage = entryPage !== undefined && buildName !== undefined && entryPage === buildName;
-const otherPage = entryPage !== undefined && buildName !== undefined && entryPage !== buildName;
-if (completeStatuses.indexOf(entryStatus) >= 0 || entryStatus === '' || entryStatus.indexOf('complete') >= 0 || entryStatus.indexOf('ready') >= 0) { action = 'reuse'; status = 'reused'; reuse = true; reason = 'A complete registry entry already exists for this part'; }
-else if (waitingStatuses.indexOf(entryStatus) >= 0 || entryStatus.indexOf('build') >= 0 || entryStatus.indexOf('claim') >= 0 || entryStatus.indexOf('pending') >= 0 || entryStatus.indexOf('wait') >= 0) {
-if (samePage) { action = 'claim'; status = 'claimed'; reuse = false; reason = 'This page already claimed this part in the registry'; }
-else { action = 'wait'; status = 'waiting'; reuse = false; reason = otherPage ? 'Another page is building this part' : 'This part is already being built'; }
+function normalizeParts(raw: unknown): unknown[] {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === 'string') return raw.split(',').map((s) => s.trim()).filter((s) => s.length > 0);
+  const rec = asRecord(raw);
+  if (rec) {
+    const keys = ['parts', 'toBuild', 'remainingParts', 'items', 'settledParts', 'plan', 'allParts'];
+    for (const key of keys) {
+      const value = rec[key];
+      if (Array.isArray(value)) return value;
+      if (typeof value === 'string' && value.trim().length > 0) return value.split(',').map((s) => s.trim()).filter((s) => s.length > 0);
+    }
+  }
+  return [];
 }
-else { action = 'reuse'; status = 'reused'; reuse = true; reason = 'A registry entry already exists for this part'; }
+function collectLanded(receipt: Record<string, unknown>, partsRaw: unknown): string[] {
+  const found: string[] = [];
+  const sources: Record<string, unknown>[] = [receipt];
+  const nestedKeys = ['resume', 'progress', 'settlement', 'state', 'resumeInfo'];
+  for (const key of nestedKeys) {
+    const nested = asRecord(receipt[key]);
+    if (nested) sources.push(nested);
+  }
+  const partsRec = asRecord(partsRaw);
+  if (partsRec) sources.push(partsRec);
+  const landedKeys = ['landedParts', 'completedParts', 'doneParts', 'finishedParts', 'builtParts', 'alreadyLandedParts', 'landedPartNames', 'completedPartNames', 'landed', 'completed', 'done', 'alreadyLanded', 'alreadyBuilt'];
+  for (const src of sources) {
+    for (const key of landedKeys) {
+      const value = src[key];
+      if (Array.isArray(value)) found.push(...namesFromList(value));
+      else if (typeof value === 'string' && value.trim().length > 0) found.push(...value.split(',').map((s) => s.trim()).filter((s) => s.length > 0));
+    }
+  }
+  if (Array.isArray(partsRaw)) {
+    const doneStates = new Set(['landed', 'completed', 'complete', 'done', 'finished', 'built']);
+    for (const part of partsRaw) {
+      const rec = asRecord(part);
+      if (!rec) continue;
+      const state = stringField(rec, ['status', 'state', 'progress']).toLowerCase();
+      if (doneStates.has(state)) {
+        const name = partName(part);
+        if (name) found.push(name);
+      }
+    }
+  }
+  return uniqueNames(found);
 }
-if (action === 'claim') claimedParts.push(part);
-const intermediate: Record<string, unknown> = {};
-intermediate['part'] = part;
-intermediate['action'] = action;
-intermediate['status'] = status;
-intermediate['reuse'] = reuse;
-intermediate['reason'] = reason;
-intermediate['entryPage'] = entry !== undefined ? entry['page'] : undefined;
-intermediate['entryReceipt'] = entry !== undefined ? entry['receipt'] : undefined;
-intermediate['task'] = task;
-settledIntermediate.push(intermediate);
-}
-const refBase = buildName !== undefined ? buildName : receiptPart !== undefined ? receiptPart : 'build';
-const claimRef = claimedParts.length > 0 ? refBase + ':' + claimedParts.join(',') : refBase + ':settled';
-const pushRequest: Record<string, unknown> = {};
-pushRequest['ref'] = claimRef;
-let pushReply: Record<string, unknown> = {};
-try { pushReply = await deps.registry('push', pushRequest); } catch (err) { throw mappedError(err, 'INVALID_BUILD_REQUEST'); }
-if (!isRecord(pushReply)) throw makeError('registry push reply was invalid', 'INVALID_BUILD_REQUEST');
-if (pushReply['ok'] !== true) throw makeError('Registry claims could not be pushed', 'INVALID_BUILD_REQUEST');
-const pushedRef = asString(pushReply['ref']) || claimRef;
-const settledParts: Record<string, unknown>[] = [];
-for (const item of settledIntermediate) {
-const part = item['part'] as string;
-const taskRaw = item['task'];
-const task = isRecord(taskRaw) ? taskRaw : undefined;
-const out: Record<string, unknown> = {};
-out['part'] = part;
-out['item'] = part;
-const title = task !== undefined ? asString(task['title']) : undefined;
-if (title !== undefined) out['title'] = title;
-out['action'] = item['action'];
-out['status'] = item['status'];
-out['reuse'] = item['reuse'];
-out['reused'] = item['action'] === 'reuse';
-const taskReceipt = task !== undefined ? firstString(task, ['receipt', 'path']) : undefined;
-const entryReceipt = asString(item['entryReceipt']);
-const receipt = entryReceipt !== undefined ? entryReceipt : taskReceipt !== undefined ? taskReceipt : part === receiptPart ? initialReceiptText : undefined;
-if (receipt !== undefined) out['receipt'] = receipt;
-const entryPage = asString(item['entryPage']);
-if (entryPage !== undefined) out['page'] = entryPage;
-else if (item['action'] === 'claim' && buildName !== undefined) out['page'] = buildName;
-if (item['action'] === 'claim') out['claimRef'] = pushedRef;
-out['reason'] = item['reason'];
-settledParts.push(out);
-}
-const registryClaims: Record<string, unknown>[] = [];
-for (const part of claimedParts) {
-const task = tasksByPart.get(part);
-const claimOut: Record<string, unknown> = {};
-claimOut['part'] = part;
-claimOut['item'] = part;
-claimOut['ref'] = pushedRef;
-claimOut['claimRef'] = pushedRef;
-claimOut['action'] = 'claim';
-claimOut['status'] = 'claimed';
-if (buildName !== undefined) claimOut['page'] = buildName;
-const claimReceipt = task !== undefined ? firstString(task, ['receipt', 'path']) : undefined;
-if (claimReceipt !== undefined) claimOut['receipt'] = claimReceipt;
-registryClaims.push(claimOut);
-}
-const result: Record<string, unknown> = {};
-result['settled-parts'] = settledParts;
-result['registry-claims'] = registryClaims;
-return result;
+export async function executeVerifyPlanAndSettleParts(input: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const rootRaw = asRecord(input);
+  if (!rootRaw) fail('RECEIPT_NOT_FOUND', 'Initial receipt is missing.');
+  const root = rootRaw as Record<string, unknown>;
+  const receiptRaw = hasKey(root, 'initial-receipt') ? root['initial-receipt'] : (root.initialReceipt !== undefined ? root.initialReceipt : root.receipt);
+  const receipt = asRecord(receiptRaw);
+  if (!receipt || Object.keys(receipt).length === 0) fail('RECEIPT_NOT_FOUND', 'Initial receipt is missing or empty.');
+  const receiptRecord = receipt as Record<string, unknown>;
+  const trackerRaw = hasKey(root, 'tracker-item') ? root['tracker-item'] : (root.trackerItem !== undefined ? root.trackerItem : root.tracker_item);
+  let trackerItem = '';
+  if (typeof trackerRaw === 'string') {
+    trackerItem = trackerRaw.trim();
+  } else {
+    const trackerRec = asRecord(trackerRaw);
+    if (trackerRec) {
+      const idPart = stringField(trackerRec, ['id', 'item', 'key']);
+      const textPart = stringField(trackerRec, ['trackerItem', 'text', 'title', 'description', 'value', 'name']);
+      trackerItem = (idPart && textPart && textPart.indexOf(idPart) !== 0 ? idPart + ': ' + textPart : (textPart || idPart)).trim();
+    }
+  }
+  if (!trackerItem) fail('TRACKER_ITEM_NOT_FOUND', 'Tracker item is missing or empty.');
+  if (!hasKey(root, 'parts') || root.parts === undefined || root.parts === null) fail('INVALID_BUILD_REQUEST', 'Parts to build are missing.');
+  const partsRaw = root.parts;
+  const plannedParts = normalizeParts(partsRaw);
+  const plannedNamesAll = namesFromList(plannedParts);
+  if (plannedParts.length === 0 || plannedNamesAll.length === 0) fail('INVALID_BUILD_REQUEST', 'Parts to build are missing or empty.');
+  const receiptItem = stringField(receiptRecord, ['item', 'id', 'ticket', 'trackerId']);
+  if (!receiptItem) fail('INVALID_BUILD_REQUEST', 'Initial receipt does not identify a tracker item.');
+  if (trackerItem.indexOf(receiptItem) === -1) fail('TRACKER_ITEM_NOT_FOUND', 'Tracker item does not match the initial receipt item.');
+  const statusValues = [stringField(receiptRecord, ['status']), stringField(receiptRecord, ['receiptStatus']), stringField(receiptRecord, ['state'])].map((s) => s.toLowerCase());
+  if (receiptRecord.cancelled === true || root.cancelled === true || statusValues.indexOf('cancelled') !== -1 || statusValues.indexOf('canceled') !== -1) fail('BUILD_CANCELLED', 'Build is cancelled.');
+  if (receiptRecord.budgetCapExceeded === true || receiptRecord.budgetExceeded === true || root.budgetCapExceeded === true) fail('BUDGET_CAP_EXCEEDED', 'Budget cap has been exceeded.');
+  const budgetRec = asRecord(receiptRecord.budget);
+  const cap = numberField(receiptRecord, ['budgetCap', 'maxBudget', 'budgetLimit', 'budget_cap']) ?? (budgetRec ? numberField(budgetRec, ['cap', 'budgetCap', 'maxBudget', 'limit']) : null);
+  const spent = numberField(receiptRecord, ['estimatedCost', 'currentCost', 'spent', 'budgetUsed', 'totalCost', 'cost']) ?? (budgetRec ? numberField(budgetRec, ['spent', 'used', 'estimatedCost', 'currentCost', 'cost']) : null);
+  if (cap !== null && spent !== null && spent > cap) fail('BUDGET_CAP_EXCEEDED', 'Estimated cost exceeds the budget cap.');
+  const receiptPartsRaw = receiptRecord.parts;
+  if (Array.isArray(receiptPartsRaw) && receiptPartsRaw.length > 0) {
+    const receiptNames = new Set(namesFromList(receiptPartsRaw).map((n) => n.toLowerCase()));
+    const overlap = plannedNamesAll.some((n) => receiptNames.has(n.toLowerCase()));
+    if (!overlap) fail('INVALID_BUILD_REQUEST', 'Parts to build do not match the plan in the initial receipt.');
+  }
+  const seen = new Set<string>();
+  const dedupedParts: unknown[] = [];
+  for (const part of plannedParts) {
+    const name = partName(part);
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    dedupedParts.push(part);
+  }
+  if (dedupedParts.length === 0) fail('INVALID_BUILD_REQUEST', 'Parts to build are missing or empty.');
+  const mode = stringField(receiptRecord, ['mode']).toLowerCase();
+  const receiptStatus = stringField(receiptRecord, ['receiptStatus']).toLowerCase();
+  const landedNamesRaw = collectLanded(receiptRecord, partsRaw);
+  const isResume = mode === 'resume' || mode === 'resumed' || receiptStatus === 'continue' || receiptStatus === 'resume' || receiptStatus === 'resumed' || receiptRecord.resumable === true || landedNamesRaw.length > 0;
+  const landedSet = new Set((isResume ? landedNamesRaw : []).map((n) => n.toLowerCase()));
+  const remainingParts: unknown[] = [];
+  const skippedParts: unknown[] = [];
+  for (const part of dedupedParts) {
+    const name = partName(part).toLowerCase();
+    if (landedSet.has(name)) skippedParts.push(part);
+    else remainingParts.push(part);
+  }
+  const branch = stringField(receiptRecord, ['branch', 'requestedBranch']);
+  const requestedBranch = stringField(receiptRecord, ['requestedBranch', 'branch']);
+  const concurrencyValue = numberField(receiptRecord, ['concurrency']);
+  const settledPlan: Record<string, unknown> = {
+    item: receiptItem,
+    name: stringField(receiptRecord, ['name']) || 'ui-build-factory',
+    branch: branch,
+    requestedBranch: requestedBranch,
+    file: stringField(receiptRecord, ['file']) || 'build.json',
+    from: stringField(receiptRecord, ['from', 'baseBranch', 'base']) || 'main',
+    target: stringField(receiptRecord, ['target']) || 'production-web',
+    mode: mode || (isResume ? 'resume' : 'initial'),
+    status: 'settled',
+    receiptStatus: receiptStatus || (isResume ? 'continue' : 'initial'),
+    resumable: receiptRecord.resumable === true || isResume,
+    concurrency: concurrencyValue !== null ? concurrencyValue : 4,
+    trackerItem: trackerItem,
+    parts: remainingParts,
+    settledParts: remainingParts,
+    toBuild: remainingParts,
+    remainingParts: remainingParts,
+    remainingPartNames: namesFromList(remainingParts),
+    skippedParts: skippedParts,
+    landedParts: skippedParts,
+    skippedPartNames: namesFromList(skippedParts),
+    landedPartNames: namesFromList(skippedParts),
+    completedParts: skippedParts,
+    plannedParts: dedupedParts,
+    plannedPartNames: namesFromList(dedupedParts),
+    totalParts: dedupedParts.length,
+    remainingCount: remainingParts.length,
+    skippedCount: skippedParts.length
+  };
+  return { 'settled-plan': settledPlan };
 }

@@ -1,54 +1,152 @@
-type Entry = Record<string, unknown>;
-type MergedPart = { id: string; order: number; settled: Entry | null; prepared: Entry | null; indexed: Entry | null; dependencies: string[]; levelHint: number | undefined };
-function isRecord(value: unknown): value is Entry { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function fieldString(entry: Entry, keys: string[]): string | undefined { for (const key of keys) { const value = entry[key]; if (typeof value === 'string' && value.trim().length > 0) return value.trim(); if (typeof value === 'number' && Number.isFinite(value)) return String(value); } return undefined; }
-function fieldBool(entry: Entry, keys: string[]): boolean | undefined { for (const key of keys) { const value = entry[key]; if (typeof value === 'boolean') return value; } return undefined; }
-function statusStrings(entry: Entry | null): string[] { if (entry === null) return []; const out: string[] = []; for (const key of ['status', 'settledStatus', 'action', 'settledAction', 'state']) { const value = entry[key]; if (typeof value === 'string') out.push(value.trim().toLowerCase()); } return out; }
-function partIdOf(entry: Entry): string | undefined { return fieldString(entry, ['part', 'item', 'name', 'id', 'key', 'component', 'componentId']); }
-function levelHintOf(entry: Entry): number | undefined { for (const key of ['dependencyLevel', 'depth', 'level', 'layer', 'wave', 'waveIndex']) { const value = entry[key]; const num = typeof value === 'number' ? value : typeof value === 'string' && value.trim().length > 0 ? Number(value.trim()) : NaN; if (Number.isFinite(num)) { const rounded = Math.trunc(num); if (rounded >= 0) return rounded; } } return undefined; }
-function dependencyTokens(entry: Entry): string[] {
-const out: string[] = [];
-const add = (token: string): void => { const trimmed = token.trim(); if (trimmed.length > 0 && out.indexOf(trimmed) < 0) out.push(trimmed); };
-const visit = (value: unknown): void => { if (typeof value === 'string') { for (const piece of value.split(',')) add(piece); } else if (typeof value === 'number' && Number.isFinite(value)) add(String(value)); else if (Array.isArray(value)) { for (const item of value) visit(item); } else if (isRecord(value)) { const found = partIdOf(value) || fieldString(value, ['ref', 'receipt', 'target', 'path']); if (found) add(found); else { for (const key of Object.keys(value)) add(key); } } };
-for (const key of ['dependencies', 'dependsOn', 'depends_on', 'deps', 'prerequisites', 'parents', 'upstream', 'blockedBy', 'needs', 'dependency', 'dependsOnPart', 'parent']) { if (Object.prototype.hasOwnProperty.call(entry, key)) visit(entry[key]); }
-return out;
+type PartInfo = { id: string; dependsOn: string[] };
+function makeError(code: string, message: string): Error & { code: string } {
+  const err = new Error(message) as Error & { code: string };
+  err.code = code;
+  return err;
 }
-// Group prepared parts that still need building. Reused available parts and parts waiting on another page are satisfied inputs, not active build work.
+function asRecord(input: unknown): Record<string, unknown> | null {
+  if (typeof input === 'object' && input !== null && !Array.isArray(input)) return input as Record<string, unknown>;
+  return null;
+}
+function textOf(input: unknown): string | null {
+  if (typeof input !== 'string') return null;
+  const trimmed = input.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+function idFromRecord(record: Record<string, unknown>): string | null {
+  return textOf(record['id']) ?? textOf(record['name']) ?? textOf(record['part']) ?? textOf(record['key']) ?? textOf(record['item']);
+}
+function stringsFrom(input: unknown): string[] {
+  const one = textOf(input);
+  if (one) return [one];
+  if (!Array.isArray(input)) {
+    const rec = asRecord(input);
+    const rid = rec ? idFromRecord(rec) : null;
+    return rid ? [rid] : [];
+  }
+  const out: string[] = [];
+  for (const item of input) {
+    const t = textOf(item);
+    if (t) { out.push(t); continue; }
+    const rec = asRecord(item);
+    const rid = rec ? idFromRecord(rec) : null;
+    if (rid) out.push(rid);
+  }
+  return out;
+}
+function depsFromRecord(record: Record<string, unknown>): string[] {
+  const out: string[] = [];
+  const fields = ['dependsOn', 'dependencies', 'deps', 'after', 'depends_on', 'depends', 'dependency'];
+  for (const field of fields) {
+    if (field in record) for (const dep of stringsFrom(record[field])) if (!out.includes(dep)) out.push(dep);
+  }
+  return out;
+}
+function mergeInto(map: Map<string, string[]>, key: string, deps: string[]): void {
+  const lowered = key.trim().toLowerCase();
+  if (!lowered) return;
+  const current = map.get(lowered) ?? [];
+  for (const dep of deps) if (!current.includes(dep)) current.push(dep);
+  map.set(lowered, current);
+}
+function addPlanDeps(map: Map<string, string[]>, candidate: unknown): void {
+  const rec = asRecord(candidate);
+  if (rec) {
+    for (const key of Object.keys(rec)) {
+      const entry = rec[key];
+      const deps = stringsFrom(entry);
+      const entryRec = asRecord(entry);
+      if (entryRec) for (const dep of depsFromRecord(entryRec)) if (!deps.includes(dep)) deps.push(dep);
+      if (deps.length > 0) mergeInto(map, key, deps);
+    }
+    return;
+  }
+  if (!Array.isArray(candidate)) return;
+  for (const item of candidate) {
+    const itemRec = asRecord(item);
+    if (!itemRec) continue;
+    const pid = idFromRecord(itemRec);
+    const deps = depsFromRecord(itemRec);
+    if (pid && deps.length > 0) mergeInto(map, pid, deps);
+    const toText = textOf(itemRec['to']);
+    const fromText = textOf(itemRec['from']);
+    if (toText && fromText && deps.length === 0) mergeInto(map, toText, [fromText]);
+  }
+}
+const KNOWN_DEPS: Record<string, string[]> = {
+  shell: [], layout: [], 'shell-layout': [], foundation: [], core: [], theme: [], tokens: [], 'design-tokens': [],
+  dashboard: ['shell'], 'dashboard-page': ['shell'], settings: ['shell'], 'settings-page': ['shell'],
+  profile: ['shell', 'settings'], header: ['shell'], sidebar: ['shell'], navigation: ['shell'], routing: ['shell'], auth: ['shell'], login: ['shell', 'auth'],
+  components: ['shell'], 'ui-components': ['shell'], shared: ['shell'], widgets: ['shell', 'dashboard'], charts: ['shell', 'dashboard'],
+  analytics: ['shell', 'dashboard'], reports: ['shell', 'dashboard'], billing: ['shell', 'settings'], notifications: ['shell'],
+};
 export async function executeGroupDependencyWaves(input: Record<string, unknown>): Promise<Record<string, unknown>> {
-function fail(code: string, message: string): never { const err = new Error(message) as Error & { code: string }; err.code = code; throw err; }
-if (!isRecord(input)) fail('INVALID_BUILD_REQUEST', 'Input must be an object containing settled-parts, prepared-targets, and indexed-components');
-const readArray = (canonical: string, aliases: string[]): unknown[] => { let found: string | undefined; for (const key of [canonical].concat(aliases)) { if (Object.prototype.hasOwnProperty.call(input, key)) { found = key; break; } } if (found === undefined) fail('INVALID_BUILD_REQUEST', 'Missing input: ' + canonical); const raw = (input as Entry)[found as string]; if (!Array.isArray(raw)) fail('INVALID_BUILD_REQUEST', 'Input ' + canonical + ' must be an array'); if (raw.length === 0) fail('INVALID_BUILD_REQUEST', 'Input ' + canonical + ' must not be empty'); return raw as unknown[]; };
-const settledRaw = readArray('settled-parts', ['settledParts', 'settled_parts', 'settled']);
-const preparedRaw = readArray('prepared-targets', ['preparedTargets', 'prepared_targets', 'prepared']);
-const indexedRaw = readArray('indexed-components', ['indexedComponents', 'indexed_components', 'indexed']);
-const merged = new Map<string, MergedPart>();
-let nextOrder = 0;
-const ensurePart = (id: string): MergedPart => { const existing = merged.get(id); if (existing) return existing; const created: MergedPart = { id: id, order: nextOrder, settled: null, prepared: null, indexed: null, dependencies: [], levelHint: undefined }; nextOrder += 1; merged.set(id, created); return created; };
-const mergeFrom = (raw: unknown[], source: 'settled' | 'prepared' | 'indexed'): void => { for (const item of raw) { if (!isRecord(item)) { if (source === 'prepared') fail('INVALID_BUILD_REQUEST', 'prepared-targets entries must be objects'); continue; } const id = partIdOf(item); if (id === undefined) { if (source === 'prepared') fail('INVALID_BUILD_REQUEST', 'prepared-targets entry is missing a part identifier'); continue; } const part = ensurePart(id); if (part[source] === null) part[source] = item; for (const token of dependencyTokens(item)) { if (part.dependencies.indexOf(token) < 0) part.dependencies.push(token); } const hint = levelHintOf(item); if (hint !== undefined) part.levelHint = part.levelHint === undefined ? hint : Math.max(part.levelHint, hint); } };
-mergeFrom(preparedRaw, 'prepared');
-mergeFrom(settledRaw, 'settled');
-mergeFrom(indexedRaw, 'indexed');
-const tokenToPart = new Map<string, string>();
-for (const part of merged.values()) { if (!tokenToPart.has(part.id)) tokenToPart.set(part.id, part.id); for (const src of [part.prepared, part.settled, part.indexed]) { if (src === null) continue; for (const key of ['part', 'item', 'name', 'id', 'key', 'component', 'componentId', 'ref', 'receipt', 'target', 'path']) { const value = src[key]; const token = typeof value === 'string' ? value.trim() : typeof value === 'number' && Number.isFinite(value) ? String(value) : ''; if (token.length > 0 && !tokenToPart.has(token)) tokenToPart.set(token, part.id); } } }
-const isWaiting = (part: MergedPart): boolean => { const values = statusStrings(part.settled).concat(statusStrings(part.prepared)); for (const value of values) { if (value === 'waiting' || value === 'wait') return true; } return false; };
-const isAvailable = (part: MergedPart): boolean => { for (const src of [part.settled, part.prepared]) { if (src !== null && fieldBool(src, ['reuse', 'reused', 'isReuse', 'isReused']) === true) return true; } for (const value of statusStrings(part.settled).concat(statusStrings(part.prepared))) { if (value === 'reused') return true; } if (part.indexed !== null && fieldBool(part.indexed, ['reusable', 'isReusable']) === true && fieldBool(part.indexed, ['indexed', 'isIndexed']) === true) return true; return false; };
-const preparedOff = (part: MergedPart): boolean => part.prepared !== null && fieldBool(part.prepared, ['prepared', 'isPrepared']) === false;
-const orderedParts = Array.from(merged.values()).sort((a, b) => a.order - b.order);
-let activeParts = orderedParts.filter((part) => part.prepared !== null && !preparedOff(part) && !isWaiting(part) && !isAvailable(part));
-if (activeParts.length === 0) activeParts = orderedParts.filter((part) => part.prepared !== null && !preparedOff(part) && !isWaiting(part));
-if (activeParts.length === 0) activeParts = orderedParts.filter((part) => part.prepared !== null);
-if (activeParts.length === 0) fail('ITEM_NOT_FOUND', 'No active parts were found in prepared-targets');
-const activeIds = new Set<string>();
-for (const part of activeParts) activeIds.add(part.id);
-const activeDeps = new Map<string, string[]>();
-for (const part of activeParts) { const deps: string[] = []; for (const token of part.dependencies) { const resolved = tokenToPart.get(token) || token; if (activeIds.has(resolved) && deps.indexOf(resolved) < 0) deps.push(resolved); } activeDeps.set(part.id, deps); }
-// Depth is zero with no active dependency, otherwise one plus the deepest active dependency depth.
-const depths = new Map<string, number>();
-const visiting = new Set<string>();
-const depthOf = (id: string): number => { const memo = depths.get(id); if (memo !== undefined) return memo; if (visiting.has(id)) fail('INVALID_BUILD_REQUEST', 'Dependency cycle detected involving part ' + id); visiting.add(id); let depth = 0; const deps = activeDeps.get(id) || []; for (const dep of deps) { const candidate = depthOf(dep) + 1; if (candidate > depth) depth = candidate; } visiting.delete(id); const part = merged.get(id); if (part && part.levelHint !== undefined && part.levelHint > depth) depth = part.levelHint; depths.set(id, depth); return depth; };
-for (const part of activeParts) depthOf(part.id);
-const byDepth = new Map<number, string[]>();
-for (const part of activeParts) { const depth = depths.get(part.id); const key = depth === undefined ? 0 : depth; let bucket = byDepth.get(key); if (bucket === undefined) { bucket = []; byDepth.set(key, bucket); } bucket.push(part.id); }
-const waves = Array.from(byDepth.keys()).sort((a, b) => a - b).map((depth) => byDepth.get(depth) || []);
-return { 'dependency-waves': waves };
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw makeError('INVALID_BUILD_REQUEST', 'input must be an object with settled-plan, parts and concurrency');
+  const settledPlan = asRecord(input['settled-plan'] ?? input['settledPlan'] ?? input['settled_plan']);
+  if (!settledPlan) throw makeError('INVALID_BUILD_REQUEST', 'settled-plan is missing or is not an object');
+  const statusText = (textOf(settledPlan['status']) ?? '').toLowerCase();
+  if (statusText === 'cancelled' || statusText === 'canceled' || settledPlan['cancelled'] === true || settledPlan['canceled'] === true) throw makeError('BUILD_CANCELLED', 'build was cancelled');
+  let partsInput: unknown = input['parts'];
+  if (partsInput === undefined || partsInput === null) partsInput = settledPlan['settledParts'] ?? settledPlan['parts'] ?? settledPlan['toBuild'];
+  if (partsInput === undefined || partsInput === null) throw makeError('INVALID_BUILD_REQUEST', 'parts is missing');
+  let concurrencyInput: unknown = input['concurrency'];
+  if (concurrencyInput === undefined || concurrencyInput === null) concurrencyInput = settledPlan['concurrency'];
+  let limitNumber = Number.NaN;
+  if (typeof concurrencyInput === 'number') limitNumber = concurrencyInput;
+  else if (typeof concurrencyInput === 'string' && concurrencyInput.trim().length > 0) limitNumber = Number(concurrencyInput.trim());
+  if (!Number.isFinite(limitNumber) || limitNumber < 1) throw makeError('INVALID_BUILD_REQUEST', 'concurrency must be a positive integer');
+  const limit = Math.floor(limitNumber);
+  const infos: PartInfo[] = [];
+  const seenIds = new Set<string>();
+  function pushPart(idText: string | null, deps: string[]): void {
+    if (!idText) return;
+    const idClean = idText.trim();
+    if (!idClean || seenIds.has(idClean)) return;
+    seenIds.add(idClean);
+    infos.push({ id: idClean, dependsOn: deps.slice() });
+  }
+  if (Array.isArray(partsInput)) {
+    for (const item of partsInput) {
+      if (typeof item === 'string') pushPart(item, []);
+      else { const itemRec = asRecord(item); if (itemRec) pushPart(idFromRecord(itemRec), depsFromRecord(itemRec)); }
+    }
+  } else if (typeof partsInput === 'string') pushPart(partsInput, []);
+  else if (asRecord(partsInput)) {
+    const partsRec = asRecord(partsInput);
+    if (partsRec) for (const key of Object.keys(partsRec)) { const entryRec = asRecord(partsRec[key]); pushPart(key, entryRec ? depsFromRecord(entryRec) : stringsFrom(partsRec[key])); }
+  } else throw makeError('INVALID_BUILD_REQUEST', 'parts must be a list of settled parts');
+  if (infos.length === 0) throw makeError('INVALID_BUILD_REQUEST', 'parts must contain at least one settled part');
+  const depMap = new Map<string, string[]>();
+  for (const info of infos) {
+    mergeInto(depMap, info.id, info.dependsOn);
+    const known = KNOWN_DEPS[info.id.toLowerCase()];
+    if (known) mergeInto(depMap, info.id, known);
+  }
+  const planFields = ['dependencies', 'dependencyGraph', 'dependency-graph', 'graph', 'edges', 'toBuild', 'settledParts', 'parts'];
+  for (const field of planFields) if (field in settledPlan) addPlanDeps(depMap, settledPlan[field]);
+  const canonicalByLower = new Map<string, string>();
+  for (const info of infos) { const lowered = info.id.toLowerCase(); if (!canonicalByLower.has(lowered)) canonicalByLower.set(lowered, info.id); }
+  for (const info of infos) {
+    const rawDeps = depMap.get(info.id.toLowerCase()) ?? [];
+    const resolved: string[] = [];
+    for (const dep of rawDeps) { const canon = canonicalByLower.get(dep.toLowerCase()) ?? null; if (canon && canon !== info.id && !resolved.includes(canon)) resolved.push(canon); }
+    info.dependsOn = resolved;
+  }
+  const remaining = infos.slice();
+  const doneIds = new Set<string>();
+  const waves: string[][] = [];
+  while (remaining.length > 0) {
+    const ready: PartInfo[] = [];
+    for (const info of remaining) {
+      let isReady = true;
+      for (const dep of info.dependsOn) if (!doneIds.has(dep)) { isReady = false; break; }
+      if (isReady) ready.push(info);
+    }
+    const chosen = ready.length > 0 ? ready.slice(0, limit) : remaining.slice(0, 1);
+    const wave: string[] = [];
+    for (const info of chosen) wave.push(info.id);
+    waves.push(wave);
+    for (const info of chosen) { doneIds.add(info.id); const at = remaining.indexOf(info); if (at >= 0) remaining.splice(at, 1); }
+  }
+  return { 'dependency-waves': waves };
 }

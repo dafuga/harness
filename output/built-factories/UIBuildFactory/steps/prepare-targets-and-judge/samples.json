@@ -1,232 +1,207 @@
 {
 	"prepare-targets-and-judge:call": {
-		"settled-parts": [
-			{
-				"part": "hero",
-				"item": "hero",
-				"title": "Build hero",
-				"action": "reuse",
-				"status": "reused",
-				"reuse": true,
-				"reused": true,
-				"receipt": "build/hero:build.json",
-				"page": "acme-landing-build",
-				"reason": "A complete registry entry already exists for this part"
-			},
-			{
-				"part": "pricing",
-				"item": "pricing",
-				"title": "Build pricing",
-				"action": "wait",
-				"status": "waiting",
-				"reuse": false,
-				"reused": false,
-				"receipt": "build/pricing:build.json",
-				"page": "acme-pricing-build",
-				"reason": "Another page is building this part"
-			},
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"action": "claim",
-				"status": "claimed",
-				"reuse": false,
-				"reused": false,
-				"receipt": "build/footer:build.json",
-				"page": "acme-landing-build",
-				"reason": "No complete registry entry exists for this part, so this page claims it"
-			}
-		],
-		"registry-claims": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"ref": "acme-landing-build:footer",
-				"claimRef": "acme-landing-build:footer",
-				"action": "claim",
-				"status": "claimed",
-				"page": "acme-landing-build",
-				"receipt": "build/footer:build.json"
-			}
-		],
-		"claimed-targets": [
-			"build/hero:build.json"
-		],
+		"settled-plan": {
+			"item": "UI-1042",
+			"name": "ui-build-factory",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"from": "main",
+			"target": "production-web",
+			"mode": "resume",
+			"status": "settled",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"concurrency": 4,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"settledParts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"toBuild": [
+				"shell",
+				"dashboard",
+				"settings"
+			]
+		},
+		"target": {
+			"host": "dcnuc3",
+			"target": "production-web"
+		},
 		"$actions": {
-			"git:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"git:push": {
+			"target:prepare": {
 				"reply": {
 					"ok": true,
-					"ref": "3f2a9c1e7b"
-				}
-			},
-			"ssh:dcnuc3": {
-				"reply": {
-					"ok": true,
-					"stdout": "SvelteKit synced; judge fixed on dcnuc3: layout colours crops judge-rows for hero, pricing, footer"
-				}
-			},
-			"registry:push": {
-				"reply": {
-					"ok": true,
-					"ref": "3f2a9c1e7b"
+					"prepared": [
+						{
+							"target": "production-web",
+							"host": "dcnuc3",
+							"status": "prepared",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							]
+						}
+					]
 				}
 			}
 		}
 	},
-	"prepare-targets-and-judge:call-tools": {
-		"settled-parts": [
-			{
-				"part": "hero",
-				"item": "hero",
-				"title": "Build hero",
-				"action": "reuse",
-				"status": "reused",
-				"reuse": true,
-				"reused": true,
-				"receipt": "build/hero:build.json",
-				"page": "acme-landing-build",
-				"reason": "A complete registry entry already exists for this part"
-			},
-			{
-				"part": "pricing",
-				"item": "pricing",
-				"title": "Build pricing",
-				"action": "wait",
-				"status": "waiting",
-				"reuse": false,
-				"reused": false,
-				"receipt": "build/pricing:build.json",
-				"page": "acme-pricing-build",
-				"reason": "Another page is building this part"
-			},
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"action": "claim",
-				"status": "claimed",
-				"reuse": false,
-				"reused": false,
-				"receipt": "build/footer:build.json",
-				"page": "acme-landing-build",
-				"reason": "No complete registry entry exists for this part, so this page claims it"
-			}
-		],
-		"registry-claims": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"ref": "acme-landing-build:footer",
-				"claimRef": "acme-landing-build:footer",
-				"action": "claim",
-				"status": "claimed",
-				"page": "acme-landing-build",
-				"receipt": "build/footer:build.json"
-			}
-		],
-		"claimed-targets": [
-			"build/hero:build.json"
-		],
+	"prepare-targets-and-judge:call-tools-inputs-shape": {
+		"settled-plan": {
+			"item": "UI-1042",
+			"name": "ui-build-factory",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"from": "main",
+			"target": "production-web",
+			"mode": "resume",
+			"status": "settled",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"concurrency": 4,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"settledParts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"toBuild": [
+				"shell",
+				"dashboard",
+				"settings"
+			]
+		},
+		"target": {
+			"host": "dcnuc3",
+			"target": "production-web"
+		},
 		"$actions": {
-			"git:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"git:push": {
+			"target:prepare": {
 				"reply": {
 					"ok": true,
-					"ref": "3f2a9c1e7b"
+					"prepared": [
+						{
+							"target": "production-web",
+							"host": "dcnuc3",
+							"status": "prepared",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							]
+						}
+					]
 				}
-			},
-			"ssh:dcnuc3": {
+			}
+		}
+	},
+	"prepare-targets-and-judge:transition": {
+		"settled-plan": {
+			"item": "UI-1042",
+			"name": "ui-build-factory",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"from": "main",
+			"target": "production-web",
+			"mode": "resume",
+			"status": "settled",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"concurrency": 4,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"settledParts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"toBuild": [
+				"shell",
+				"dashboard",
+				"settings"
+			]
+		},
+		"target": {
+			"host": "dcnuc3",
+			"target": "production-web"
+		},
+		"$actions": {
+			"target:prepare": {
 				"reply": {
 					"ok": true,
-					"stdout": "SvelteKit synced; judge fixed on dcnuc3: layout colours crops judge-rows for hero, pricing, footer"
-				}
-			},
-			"registry:push": {
-				"reply": {
-					"ok": true,
-					"ref": "3f2a9c1e7b"
+					"prepared": [
+						{
+							"target": "production-web",
+							"host": "dcnuc3",
+							"status": "prepared",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							]
+						}
+					]
 				}
 			}
 		}
 	},
 	"prepare-targets-and-judge:failure": {
-		"settled-parts": [
-			{
-				"part": "hero",
-				"item": "hero",
-				"title": "Build hero",
-				"action": "reuse",
-				"status": "reused",
-				"reuse": true,
-				"reused": true,
-				"receipt": "build/hero:build.json",
-				"page": "acme-landing-build",
-				"reason": "A complete registry entry already exists for this part"
-			},
-			{
-				"part": "pricing",
-				"item": "pricing",
-				"title": "Build pricing",
-				"action": "wait",
-				"status": "waiting",
-				"reuse": false,
-				"reused": false,
-				"receipt": "build/pricing:build.json",
-				"page": "acme-pricing-build",
-				"reason": "Another page is building this part"
-			},
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"action": "claim",
-				"status": "claimed",
-				"reuse": false,
-				"reused": false,
-				"receipt": "build/footer:build.json",
-				"page": "acme-landing-build",
-				"reason": "No complete registry entry exists for this part, so this page claims it"
-			}
-		],
-		"registry-claims": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"ref": "acme-landing-build:footer",
-				"claimRef": "acme-landing-build:footer",
-				"action": "claim",
-				"status": "claimed",
-				"page": "acme-landing-build",
-				"receipt": "build/footer:build.json"
-			}
-		],
-		"claimed-targets": [
-			"build/hero:build.json"
-		],
+		"settled-plan": {
+			"item": "UI-1042",
+			"name": "ui-build-factory",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"from": "main",
+			"target": "production-web",
+			"mode": "resume",
+			"status": "settled",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"concurrency": 4,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"settledParts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"toBuild": [
+				"shell",
+				"dashboard",
+				"settings"
+			]
+		},
+		"target": {
+			"host": "dcnuc3",
+			"target": "production-web"
+		},
 		"$actions": {
-			"git:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"git:push": {
-				"reply": {
-					"ok": true,
-					"ref": "3f2a9c1e7b"
-				}
-			},
-			"ssh:dcnuc3": {
-				"error": "PAGE_TEST_FAILED"
+			"target:prepare": {
+				"error": "BUILD_CANCELLED"
 			}
 		}
 	}

@@ -2,7 +2,7 @@
 	{
 		"id": "validate-build-request:call",
 		"lane": "call",
-		"description": "Verify validate-build-request returns validated-request, inventory, and published-plan for a valid build request using name with optional from, parts, target, and concurrency up to 12 in mode, via inventory:run, plan:verify, and git:read.",
+		"description": "Verify validate-build-request returns validated-request for valid name, from, parts, target, concurrency, mode, item, and mock, with any resumable receipt allowing continue.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
@@ -11,48 +11,18 @@
 			"parts",
 			"target",
 			"concurrency",
-			"mode"
-		],
-		"expectedTools": [
-			"inventory:run",
-			"plan:verify",
-			"git:read"
+			"mode",
+			"item",
+			"mock"
 		],
 		"expectedOutputFields": [
-			"validated-request",
-			"inventory",
-			"published-plan"
+			"validated-request"
 		]
 	},
 	{
-		"id": "validate-build-request:cli",
-		"lane": "cli",
-		"description": "Verify the CLI form with --from, --parts, --target, and --concurrency up to 12, together with name and mode, returns validated-request, inventory, and published-plan.",
-		"scenario": "success",
-		"checkMode": "contract",
-		"inputs": [
-			"name",
-			"from",
-			"parts",
-			"target",
-			"concurrency",
-			"mode"
-		],
-		"expectedTools": [
-			"inventory:run",
-			"plan:verify",
-			"git:read"
-		],
-		"expectedOutputFields": [
-			"validated-request",
-			"inventory",
-			"published-plan"
-		]
-	},
-	{
-		"id": "validate-build-request:call-tools",
+		"id": "validate-build-request:tools-inputs-shape",
 		"lane": "call",
-		"description": "Verify the tools-inputs shape for inventory:run, plan:verify, and git:read when name, from, parts, target, concurrency, and mode are supplied, returning validated-request, inventory, and published-plan.",
+		"description": "Verify validate-build-request checks any resumable receipt via receipt:read from the request inputs and returns validated-request when the receipt allows continue.",
 		"scenario": "success",
 		"checkMode": "tools-inputs-shape",
 		"inputs": [
@@ -61,131 +31,32 @@
 			"parts",
 			"target",
 			"concurrency",
-			"mode"
-		],
-		"expectedTools": [
-			"inventory:run",
-			"plan:verify",
-			"git:read"
-		],
-		"expectedOutputFields": [
-			"validated-request",
-			"inventory",
-			"published-plan"
-		]
-	},
-	{
-		"id": "validate-build-request:call-mock",
-		"lane": "call",
-		"description": "Verify --mock via mock with name, mode, and concurrency makes zero paid calls, running inventory:run, plan:verify, and git:read only as local fakes, while returning validated-request, inventory, and published-plan.",
-		"scenario": "success",
-		"checkMode": "contract",
-		"inputs": [
-			"name",
-			"concurrency",
 			"mode",
+			"item",
 			"mock"
 		],
 		"expectedTools": [
-			"inventory:run",
-			"plan:verify",
-			"git:read"
+			"receipt:read"
 		],
 		"expectedOutputFields": [
-			"validated-request",
-			"inventory",
-			"published-plan"
+			"validated-request"
 		]
 	},
 	{
-		"id": "validate-build-request:failure-invalid-request",
+		"id": "validate-build-request:failure",
 		"lane": "failure",
-		"description": "Verify validate-build-request rejects a missing or invalid name or a concurrency above 12 with INVALID_BUILD_REQUEST and produces no validated-request, inventory, or published-plan.",
+		"description": "Verify validate-build-request rejects an invalid request (invalid name, from, parts, target, concurrency, mode, item, or mock), a missing tracker item or receipt, an exceeded budget cap, or a receipt indicating cancel, without producing validated-request.",
 		"scenario": "failure",
-		"checkMode": "contract",
-		"inputs": [
-			"name",
-			"concurrency",
-			"mode"
-		]
-	},
-	{
-		"id": "validate-build-request:failure-plan-not-approved",
-		"lane": "failure",
-		"description": "Verify validate-build-request refuses with PLAN_NOT_APPROVED or PLAN_STALE unless a current Daniel-approved published plan exists from harness plan ui, and produces no published-plan.",
-		"scenario": "refused-action",
 		"checkMode": "contract",
 		"inputs": [
 			"name",
 			"from",
 			"parts",
 			"target",
-			"mode"
-		]
-	},
-	{
-		"id": "validate-build-request:transition",
-		"lane": "transition",
-		"description": "Verify mode status, continue, or cancel with item resumes or reports from build/<item>:build.json and returns the declared validated-request, inventory, and published-plan outputs.",
-		"scenario": "transition",
-		"checkMode": "contract",
-		"inputs": [
-			"mode",
-			"item"
-		],
-		"expectedOutputFields": [
-			"validated-request",
-			"inventory",
-			"published-plan"
-		]
-	},
-	{
-		"id": "validate-build-request:failure-item-not-found",
-		"lane": "failure",
-		"description": "Verify mode status, continue, or cancel with item fails with ITEM_NOT_FOUND when build/<item>:build.json does not exist for the named item.",
-		"scenario": "failure",
-		"checkMode": "contract",
-		"inputs": [
-			"mode",
-			"item"
-		]
-	},
-	{
-		"id": "validate-build-request:failure-live-receipt",
-		"lane": "failure",
-		"description": "Verify validate-build-request fails with LIVE_RECEIPT_EXISTS when a live receipt already exists for the named build request and produces no declared outputs.",
-		"scenario": "failure",
-		"checkMode": "contract",
-		"inputs": [
-			"name",
-			"mode",
-			"mock"
-		]
-	},
-	{
-		"id": "validate-build-request:failure-budget-exhausted",
-		"lane": "failure",
-		"description": "Verify validate-build-request fails with BUDGET_EXHAUSTED when the budget for the named build request is exhausted and produces no declared outputs.",
-		"scenario": "failure",
-		"checkMode": "contract",
-		"inputs": [
-			"name",
 			"concurrency",
 			"mode",
+			"item",
 			"mock"
-		]
-	},
-	{
-		"id": "validate-build-request:failure-page-test",
-		"lane": "failure",
-		"description": "Verify validate-build-request fails with PAGE_TEST_FAILED when page testing for the targeted parts fails and produces no declared outputs.",
-		"scenario": "failure",
-		"checkMode": "contract",
-		"inputs": [
-			"name",
-			"parts",
-			"target",
-			"mode"
 		]
 	}
 ]
