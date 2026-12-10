@@ -12,6 +12,7 @@ import {
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
 import type { TrackerWorkKind } from '../../../utils/projects-sessions/trackerMachine.types';
+import { trackerTaskNeedsMuseKey } from '../../../utils/projects-sessions/trackerMuseKey';
 import { trackerMachineSample } from '../tracker-native-runtime-service/trackerFleetSampleSchema';
 
 const runnerAge = 120_000;
@@ -45,7 +46,11 @@ export function trackerLaunchPlacement(
 	if (!project) return undefined;
 	const sessionSlots = launcherNodes(
 		view,
-		{ project, onlyNode: trackerDesktopLaunchHost(item) },
+		{
+			project,
+			onlyNode: trackerDesktopLaunchHost(item),
+			requiresMuseKey: trackerTaskNeedsMuseKey(item)
+		},
 		reserved
 	);
 	if (!sessionSlots.size) return undefined;
@@ -72,13 +77,42 @@ function pickedCli(item: TrackerModelItem, now: number): string | undefined {
 	try {
 		return pickTrackerModel(item, { now }).rung.cli;
 	} catch {
-		return undefined;
+		if (!trackerTaskNeedsMuseKey(item)) return undefined;
+		try {
+			return pickTrackerModel({ ...item, model: null, explicit_model: null }, { now }).rung.cli;
+		} catch {
+			return undefined;
+		}
 	}
+}
+
+function runnerAcceptsPlacement(
+	runner: {
+		enabled?: boolean | null;
+		last_error?: string | null;
+		last_tick_at?: string | null;
+		capacity?: {
+			freeSlots: number;
+			projects: Record<string, unknown>;
+			capabilities?: { museKey?: boolean };
+		} | null;
+	},
+	project: string,
+	requiresMuseKey: boolean | undefined,
+	fresh: (at?: string | null) => boolean
+): boolean {
+	const { enabled, last_error, last_tick_at, capacity } = runner;
+	if (!capacity?.projects[project] || !enabled || last_error || !fresh(last_tick_at)) return false;
+	return !requiresMuseKey || capacity.capabilities?.museKey === true;
 }
 
 function launcherNodes(
 	view: TrackerFleetView,
-	{ project, onlyNode }: { project: string; onlyNode?: string },
+	{
+		project,
+		onlyNode,
+		requiresMuseKey
+	}: { project: string; onlyNode?: string; requiresMuseKey?: boolean },
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): Map<string, number> {
 	const now = view.now();
@@ -89,10 +123,9 @@ function launcherNodes(
 			.map((value) => trackerMachineSample.safeParse(value).data)
 			.filter((sample) => sample !== undefined)
 			.filter(({ node, at }) => fresh(at) && (!onlyNode || node === onlyNode))
-			.flatMap(({ node, runner: { enabled, last_error, last_tick_at, capacity } }) => {
-				if (!capacity?.projects[project] || !enabled || last_error || !fresh(last_tick_at))
-					return [];
-				const slots = capacity.freeSlots - (reserved?.get(node)?.sessions ?? 0);
+			.flatMap(({ node, runner }) => {
+				if (!runnerAcceptsPlacement(runner, project, requiresMuseKey, fresh)) return [];
+				const slots = runner.capacity!.freeSlots - (reserved?.get(node)?.sessions ?? 0);
 				return slots > 0 ? [[node, slots] as const] : [];
 			})
 	);

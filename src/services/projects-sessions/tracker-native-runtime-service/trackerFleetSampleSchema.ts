@@ -17,7 +17,12 @@ export const trackerRunnerSample = z.object({
 			projects: z.record(
 				z.string(),
 				z.object({ freeGB: z.number().nonnegative(), freePct: z.number().min(0).max(100) })
-			)
+			),
+			capabilities: z
+				.object({
+					museKey: z.boolean().optional()
+				})
+				.optional()
 		})
 		.nullish(),
 	waiting: z.record(z.string(), z.string()).optional(),

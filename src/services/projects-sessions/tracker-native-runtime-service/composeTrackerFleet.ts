@@ -1,6 +1,7 @@
 // @harness-uid u_hcvkvdj37h
 import type { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { trackerResourceHoldPrefix } from '../../../utils/projects-sessions/trackerHostResourceHold';
+import { trackerMuseKeyHold } from '../../../utils/projects-sessions/trackerMuseKey';
 import type {
 	TrackerDispatchItem,
 	TrackerDispatchPolicy
@@ -144,7 +145,9 @@ function localPlacementHold(
 	if ('error' in picked) return null;
 	const target = canonicalNode(policy.node, policy);
 	const held = policy.admit(item, { source, target, token: '' }, picked.rung);
-	return held === trackerHostCapacityHold || held?.startsWith(trackerResourceHoldPrefix)
+	return held === trackerHostCapacityHold ||
+		held === trackerMuseKeyHold ||
+		held?.startsWith(trackerResourceHoldPrefix)
 		? held
 		: null;
 }

@@ -23,6 +23,7 @@ import {
 } from '../../../utils/projects-sessions/trackerMachineStatus';
 import { trackerAntigravityRemaining } from './trackerQuotaReading';
 import { trackerTaskTable } from './trackerTaskTable';
+import { trackerMuseKeyAdmissionHold } from '../../../utils/projects-sessions/trackerMuseKey';
 
 export const trackerHostCapacityHold = 'Tracker host is at session capacity';
 
@@ -52,7 +53,8 @@ export function trackerHostAdmission(
 		if (!route || !configuredLane(config, route))
 			return 'no approved Tracker repository or platform for this node';
 		if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
-		const unavailable = providerAdmissionHold(store, rung, now(), { config, route, item });
+		const unavailable =
+			trackerMuseKeyAdmissionHold(item) ?? providerAdmissionHold(store, rung, now(), { config, route, item });
 		if (unavailable) return unavailable;
 		const shortage = hostHold(item, route);
 		if (shortage) return shortage;
