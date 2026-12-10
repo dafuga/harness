@@ -68,8 +68,8 @@ function gitAction(
 function trackerAction(root: string, action: string, request: Record<string, unknown>) {
 	const item = String(request.item ?? request.id ?? request.trackerItem ?? '');
 	if (!item) throw coded('E_NO_TRACKER_ITEM', `tracker:${action} needs an item`);
-	if (action === 'read-item') return { content: run('tracker', ['show', item], root) };
-	if (action !== 'comment') {
+	if (action === 'read-item' || action === 'read') return { content: run('tracker', ['show', item], root) };
+	if (action !== 'comment' && action !== 'write') {
 		throw coded('E_ACTION_NOT_WIRED', `tracker:${action} has no live adapter`);
 	}
 	const text = String(request.body ?? request.text ?? JSON.stringify(request));
@@ -113,7 +113,8 @@ const FAMILY_ALIASES: Record<string, [string, string]> = {
 	'tracker-follow': ['tracker', 'read-item'],
 	'tracker-flag': ['tracker', 'comment'],
 	'tracker-claim-note': ['tracker', 'comment'],
-	'playwright-capture': ['render', 'capture']
+	'playwright-capture': ['render', 'capture'],
+	playwright: ['render', 'capture']
 };
 
 const EXTENDED_HANDLERS: Record<

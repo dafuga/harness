@@ -13,14 +13,18 @@ const TRACKER_COMMENT = shape(['item', 'body'], ['ok', 'item']);
 const FIXED: Record<string, FactoryActionShape> = {
 	'git:read': shape([], ['staged']),
 	'git:commit': GIT_COMMIT,
+	'git:push': GIT_PUSH,
 	'tracker:read-item': TRACKER_READ,
-	'tracker:comment': TRACKER_COMMENT
+	'tracker:read': TRACKER_READ,
+	'tracker:comment': TRACKER_COMMENT,
+	'tracker:write': TRACKER_COMMENT
 };
 const FAMILY_SHAPES: Record<string, FactoryActionShape> = {
 	'read-recorded-replies': FS_READ,
 	'read-design': FS_READ,
 	'write-plan-files': FS_WRITE,
 	'playwright-capture': RENDER,
+	playwright: RENDER,
 	'git-commit-local': GIT_COMMIT,
 	'git-commit': GIT_COMMIT,
 	'tracker-read': TRACKER_READ,
