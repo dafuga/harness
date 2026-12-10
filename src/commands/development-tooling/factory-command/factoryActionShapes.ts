@@ -13,8 +13,22 @@ const TRACKER_COMMENT = shape(['item', 'body'], ['ok', 'item']);
 const FIXED: Record<string, FactoryActionShape> = {
 	'git:read': shape([], ['staged']),
 	'git:commit': GIT_COMMIT,
+	'git:push': GIT_PUSH,
 	'tracker:read-item': TRACKER_READ,
-	'tracker:comment': TRACKER_COMMENT
+	'tracker:comment': TRACKER_COMMENT,
+	'tracker:note': TRACKER_COMMENT,
+	'tracker:check': shape(['topic?'], ['ok', 'matches']),
+	'tracker:add': shape(['title', 'body?'], ['id', 'ok']),
+	'tracker:claim': shape(['item', 'paths?'], ['ok', 'item']),
+	'inventory:run': shape(['name?'], ['ok', 'items']),
+	'plan:verify': shape(['planId?', 'name?'], ['ok', 'approved']),
+	'registry:read': shape(['ref?', 'path?'], ['ok', 'entries']),
+	'registry:push': GIT_PUSH,
+	'ssh:dcnuc3': shape(['command', 'cwd?'], ['ok', 'stdout']),
+	'budget:check': shape(['amountUsd?', 'budgetUsd?'], ['ok', 'affordable']),
+	'tester:run': shape(['target?', 'command?'], ['ok', 'passed']),
+	'task:add': shape(['title', 'body?'], ['id', 'ok']),
+	'spend:reserve': shape(['amountUsd', 'stepId?'], ['ok', 'reservedUsd'])
 };
 const FAMILY_SHAPES: Record<string, FactoryActionShape> = {
 	'read-recorded-replies': FS_READ,
