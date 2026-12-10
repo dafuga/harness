@@ -35,13 +35,17 @@ function buildSubFactoryInputs(
 	request: FactoryCallFactoryRequest
 ): Record<string, unknown> {
 	if (factory !== 'TestFactory') return { ...request.inputs, mode };
+	const sampleInput =
+		request.inputs.sampleInput && typeof request.inputs.sampleInput === 'object'
+			? { content: 'ok', ...(request.inputs.sampleInput as Record<string, unknown>) }
+			: { content: 'ok', item: parentName, environment: mode };
 	return {
+		...request.inputs,
 		targetType: request.inputs.targetType ?? 'factory',
 		targetPath: request.inputs.targetPath ?? `designs/factories/${parentName}/factory.json`,
-		sampleInput: request.inputs.sampleInput ?? { item: parentName, environment: mode },
+		sampleInput,
 		mode,
-		budgetUsd: mode === 'live' ? (request.budgetUsd ?? 0.5) : 0,
-		...request.inputs
+		budgetUsd: mode === 'live' ? (request.budgetUsd ?? 0.5) : 0
 	};
 }
 

@@ -25,11 +25,13 @@ function run(cmd: string, args: string[], cwd: string): string {
 
 /** A written path stays inside the run's files folder. */
 function insideFiles(filesDir: string, path: unknown): string {
-	const rel = normalize(String(path ?? ''));
-	if (!rel || isAbsolute(rel) || rel.startsWith('..')) {
+	const raw = String(path ?? '').trim();
+	const target = isAbsolute(raw) ? normalize(raw) : resolve(filesDir, raw);
+	const rel = relative(filesDir, target);
+	if (!raw || !rel || rel.startsWith('..') || isAbsolute(rel)) {
 		throw coded('E_PATH_OUTSIDE', `write path ${String(path)} leaves the run folder`);
 	}
-	return join(filesDir, rel);
+	return target;
 }
 
 function bytes(request: Record<string, unknown>): string | Buffer {

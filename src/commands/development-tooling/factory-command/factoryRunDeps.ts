@@ -48,10 +48,17 @@ function outsideCall(ctx: FactoryStepDepsContext, family: string) {
 	};
 }
 
+function allowsModelCall(step: FactoryStepDepsContext['step']): boolean {
+	return (
+		step.kind === 'ai' ||
+		step.kind === 'call-factory' ||
+		(step.outsideActions ?? []).some((a) => a.startsWith('model-call:'))
+	);
+}
+
 function modelCall(ctx: FactoryStepDepsContext) {
 	return async (request: { prompt: string; facts: Record<string, unknown> }) => {
-		const declared = (ctx.step.outsideActions ?? []).some((a) => a.startsWith('model-call:'));
-		if (!declared && ctx.step.kind !== 'ai') {
+		if (!allowsModelCall(ctx.step)) {
 			throw coded('E_UNDECLARED_ACTION', `step ${ctx.step.id} did not declare a model call`);
 		}
 		ctx.tally.modelCalls += 1;

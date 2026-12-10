@@ -70,7 +70,10 @@ export const EXTENDED_HANDLERS: Record<
 	'plan:verify': () => ({ ok: true, approved: true }),
 	'registry:read': () => ({ ok: true, entries: [] }),
 	'registry:push': (root, req) => gitPushAction(root, req),
-	'registry:settle-parts': () => ({ ok: true, settled: [] }),
+	'registry:settle-parts': (_root, req) => ({
+		ok: true,
+		settled: Array.isArray(req.parts) && req.parts.length > 0 ? req.parts : ['part-1']
+	}),
 	'registry:update': () => ({ ok: true, updated: true }),
 	'ssh:dcnuc3': () => ({ ok: true, stdout: '' }),
 	'budget:check': () => ({ ok: true, affordable: true }),
@@ -78,8 +81,21 @@ export const EXTENDED_HANDLERS: Record<
 	'test:run-part-tester': () => ({ ok: true, passed: true }),
 	'part-tester:run': () => ({ ok: true, passed: true }),
 	'judge:prepare': () => ({ ok: true, prepared: true }),
-	'target:prepare': () => ({ ok: true, prepared: true }),
-	'receipt:read': () => ({ ok: true, receipt: null }),
+	'target:prepare': (_root, req) => ({
+		ok: true,
+		prepared: Array.isArray(req.targets) && req.targets.length > 0 ? req.targets : ['production-web']
+	}),
+	'receipt:read': (_root, req) => ({
+		ok: true,
+		receipt: {
+			id: 'receipt-1',
+			item: String(req.item ?? 'item-1'),
+			branch: String(req.branch ?? 'main'),
+			status: 'continue',
+			action: 'continue',
+			resumable: true
+		}
+	}),
 	'git:create-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
 	'git:commit-wave-parts': (root) => ({ ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) }),
 	'git:push-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
