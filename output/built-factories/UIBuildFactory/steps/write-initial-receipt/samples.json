@@ -1,224 +1,73 @@
 {
 	"write-initial-receipt:call": {
-		"tracker-item": {
-			"id": "tracker-hero-001",
-			"title": "Build page: acme-landing-build - hero",
-			"topic": "Build page: acme-landing-build - hero",
-			"name": "acme-landing-build",
-			"item": "hero",
-			"receipt": "build/hero:build.json",
-			"reused": false,
-			"created": true,
-			"status": "created"
-		},
-		"task-build": {
-			"name": "acme-landing-build",
-			"title": "Build page: acme-landing-build - hero",
-			"item": "hero",
-			"trackerItemId": "tracker-hero-001",
-			"trackerItemTitle": "Build page: acme-landing-build - hero",
-			"mode": "validate",
+		"validated-request": {
+			"name": "ui-build-factory",
 			"from": "main",
-			"target": "web",
-			"concurrency": 4,
 			"parts": [
-				"hero",
-				"pricing",
-				"footer"
+				"shell",
+				"dashboard",
+				"settings"
 			],
-			"tasks": [
-				{
-					"id": "hero",
-					"item": "hero",
-					"part": "hero",
-					"title": "Build hero",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/hero:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "pricing",
-					"item": "pricing",
-					"part": "pricing",
-					"title": "Build pricing",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/pricing:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "footer",
-					"item": "footer",
-					"part": "footer",
-					"title": "Build footer",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/footer:build.json",
-					"status": "pending"
-				}
-			]
+			"target": "production-web",
+			"concurrency": 4,
+			"mode": "resume",
+			"item": "UI-1042",
+			"mock": true,
+			"resumable": true,
+			"receiptStatus": "continue",
+			"receiptAction": "continue"
 		},
+		"tracker-item": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
 		"$actions": {
-			"git:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"git:push": {
+			"git:push-branch": {
 				"reply": {
 					"ok": true,
-					"ref": "build/hero"
-				}
-			},
-			"tracker:claim": {
-				"reply": {
-					"ok": true,
-					"item": "tracker-hero-001"
-				}
-			},
-			"tracker:note": {
-				"reply": {
-					"ok": true,
-					"item": "tracker-hero-001"
+					"branch": "build/UI-1042"
 				}
 			}
 		}
 	},
-	"write-initial-receipt:call-tools-inputs-shape": {
-		"tracker-item": {
-			"id": "tracker-hero-001",
-			"title": "Build page: acme-landing-build - hero",
-			"topic": "Build page: acme-landing-build - hero",
-			"name": "acme-landing-build",
-			"item": "hero",
-			"receipt": "build/hero:build.json",
-			"reused": false,
-			"created": true,
-			"status": "created"
-		},
-		"task-build": {
-			"name": "acme-landing-build",
-			"title": "Build page: acme-landing-build - hero",
-			"item": "hero",
-			"trackerItemId": "tracker-hero-001",
-			"trackerItemTitle": "Build page: acme-landing-build - hero",
-			"mode": "validate",
+	"write-initial-receipt:call-tools": {
+		"validated-request": {
+			"name": "ui-build-factory",
 			"from": "main",
-			"target": "web",
-			"concurrency": 4,
 			"parts": [
-				"hero",
-				"pricing",
-				"footer"
+				"shell",
+				"dashboard",
+				"settings"
 			],
-			"tasks": [
-				{
-					"id": "hero",
-					"item": "hero",
-					"part": "hero",
-					"title": "Build hero",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/hero:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "pricing",
-					"item": "pricing",
-					"part": "pricing",
-					"title": "Build pricing",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/pricing:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "footer",
-					"item": "footer",
-					"part": "footer",
-					"title": "Build footer",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/footer:build.json",
-					"status": "pending"
-				}
-			]
+			"target": "production-web",
+			"concurrency": 4,
+			"mode": "resume",
+			"item": "UI-1042",
+			"mock": true,
+			"resumable": true,
+			"receiptStatus": "continue",
+			"receiptAction": "continue"
 		},
+		"tracker-item": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
 		"$actions": {
-			"git:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"git:push": {
+			"git:push-branch": {
 				"reply": {
 					"ok": true,
-					"ref": "build/hero"
-				}
-			},
-			"tracker:claim": {
-				"reply": {
-					"ok": true,
-					"item": "tracker-hero-001"
-				}
-			},
-			"tracker:note": {
-				"reply": {
-					"ok": true,
-					"item": "tracker-hero-001"
+					"branch": "build/UI-1042"
 				}
 			}
 		}
 	},
 	"write-initial-receipt:failure": {
-		"tracker-item": {
-			"id": "tracker-hero-001",
-			"title": "Build page: acme-landing-build - hero",
-			"topic": "Build page: acme-landing-build - hero",
-			"name": "acme-landing-build",
-			"item": "hero",
-			"receipt": "build/hero:build.json",
-			"reused": false,
-			"created": true,
-			"status": "created"
-		},
-		"task-build": {
-			"name": "acme-landing-build",
-			"title": "Build page: acme-landing-build - hero",
-			"item": "hero",
-			"trackerItemId": "tracker-hero-001",
-			"trackerItemTitle": "Build page: acme-landing-build - hero",
-			"mode": "validate",
+		"validated-request": {
+			"name": "ui-build-factory",
 			"from": "main",
-			"target": "web",
+			"parts": [],
+			"target": "production-web",
 			"concurrency": 4,
-			"parts": [
-				"pricing",
-				"footer"
-			],
-			"tasks": [
-				{
-					"id": "pricing",
-					"item": "pricing",
-					"part": "pricing",
-					"title": "Build pricing",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/pricing:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "footer",
-					"item": "footer",
-					"part": "footer",
-					"title": "Build footer",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/footer:build.json",
-					"status": "pending"
-				}
-			]
-		}
+			"mode": "resume",
+			"mock": true,
+			"resumable": true,
+			"receiptStatus": "continue",
+			"receiptAction": "continue"
+		},
+		"tracker-item": ""
 	}
 }

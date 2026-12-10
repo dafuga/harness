@@ -1,161 +1,324 @@
 {
 	"code-part:ai-success": {
-		"wave-contracts": [
+		"wave-work": {
+			"queue": "ui-wave-pool",
+			"totalWaves": 2,
+			"totalItems": 3,
+			"waves": [
+				{
+					"waveIndex": 0,
+					"id": "wave-0",
+					"items": [
+						"shell"
+					],
+					"queuedCount": 1,
+					"dependsOn": [],
+					"work": [
+						{
+							"id": "wave-0-0-shell",
+							"name": "shell",
+							"task": "shell",
+							"item": "shell",
+							"waveIndex": 0,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [],
+							"position": 0
+						}
+					]
+				},
+				{
+					"waveIndex": 1,
+					"id": "wave-1",
+					"items": [
+						"dashboard",
+						"settings"
+					],
+					"queuedCount": 2,
+					"dependsOn": [
+						"wave-0-0-shell"
+					],
+					"work": [
+						{
+							"id": "wave-1-0-dashboard",
+							"name": "dashboard",
+							"task": "dashboard",
+							"item": "dashboard",
+							"waveIndex": 1,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [
+								"wave-0-0-shell"
+							],
+							"position": 0
+						},
+						{
+							"id": "wave-1-1-settings",
+							"name": "settings",
+							"task": "settings",
+							"item": "settings",
+							"waveIndex": 1,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [
+								"wave-0-0-shell"
+							],
+							"position": 1
+						}
+					]
+				}
+			]
+		},
+		"prepared-targets": [
 			{
-				"wave": 0,
-				"index": 0,
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "prepared",
 				"parts": [
-					"footer"
-				],
-				"contracts": [
-					{
-						"part": "footer",
-						"item": "footer",
-						"title": "Build footer",
-						"page": "acme-landing-build",
-						"target": "build/footer:build.json",
-						"receipt": "build/footer:build.json",
-						"taskId": "task-footer-001",
-						"id": "task-footer-001",
-						"wave": 0
-					}
-				],
-				"budgetUsd": 5,
-				"amountUsd": 5,
-				"affordable": true
-			}
-		],
-		"concurrency": 12,
-		"$model": {
-			"reply": {
-				"coded-part": [
-					{
-						"part": "footer",
-						"item": "footer",
-						"title": "Build footer",
-						"page": "acme-landing-build",
-						"target": "build/footer:build.json",
-						"receipt": "build/footer:build.json",
-						"taskId": "task-footer-001",
-						"id": "task-footer-001",
-						"wave": 0,
-						"status": "coded",
-						"summary": "Built the footer for acme-landing-build as a responsive accessible section matching the footer contract.",
-						"files": [
-							"build/footer:build.json"
-						],
-						"wire": "script",
-						"attempt": 1,
-						"spendReservedUsd": 0.25
-					}
+					"shell",
+					"dashboard",
+					"settings"
 				]
 			}
-		},
-		"$actions": {
-			"spend:reserve": {
-				"reply": {
-					"ok": true,
-					"reservedUsd": 0.25
-				}
+		],
+		"judge-rows": [
+			{
+				"part": "shell",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "dashboard",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "settings",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			}
+		],
+		"$model": {
+			"reply": {
+				"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }"
 			}
 		}
 	},
 	"code-part:ai-refused": {
-		"wave-contracts": [
+		"wave-work": {
+			"queue": "ui-wave-pool",
+			"totalWaves": 2,
+			"totalItems": 3,
+			"waves": [
+				{
+					"waveIndex": 0,
+					"id": "wave-0",
+					"items": [
+						"shell"
+					],
+					"queuedCount": 1,
+					"dependsOn": [],
+					"work": [
+						{
+							"id": "wave-0-0-shell",
+							"name": "shell",
+							"task": "shell",
+							"item": "shell",
+							"waveIndex": 0,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [],
+							"position": 0
+						}
+					]
+				},
+				{
+					"waveIndex": 1,
+					"id": "wave-1",
+					"items": [
+						"dashboard",
+						"settings"
+					],
+					"queuedCount": 2,
+					"dependsOn": [
+						"wave-0-0-shell"
+					],
+					"work": [
+						{
+							"id": "wave-1-0-dashboard",
+							"name": "dashboard",
+							"task": "dashboard",
+							"item": "dashboard",
+							"waveIndex": 1,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [
+								"wave-0-0-shell"
+							],
+							"position": 0
+						},
+						{
+							"id": "wave-1-1-settings",
+							"name": "settings",
+							"task": "settings",
+							"item": "settings",
+							"waveIndex": 1,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [
+								"wave-0-0-shell"
+							],
+							"position": 1
+						}
+					]
+				}
+			]
+		},
+		"prepared-targets": [
 			{
-				"wave": 0,
-				"index": 0,
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "prepared",
 				"parts": [
-					"footer"
-				],
-				"contracts": [
-					{
-						"part": "footer",
-						"item": "footer",
-						"title": "Build footer",
-						"page": "acme-landing-build",
-						"target": "build/footer:build.json",
-						"receipt": "build/footer:build.json",
-						"taskId": "task-footer-001",
-						"id": "task-footer-001",
-						"wave": 0
-					}
-				],
-				"budgetUsd": 5,
-				"amountUsd": 5,
-				"affordable": true
-			}
-		],
-		"concurrency": 12,
-		"$model": {
-			"reply": {
-				"coded-part": [
-					{
-						"part": "footer",
-						"item": "footer",
-						"title": "Build footer",
-						"page": "acme-landing-build",
-						"target": "build/footer:build.json",
-						"receipt": "build/footer:build.json",
-						"taskId": "task-footer-001",
-						"id": "task-footer-001",
-						"wave": 0,
-						"status": "refused",
-						"refused": true,
-						"action": "code-part",
-						"reason": "Guard refused the local coding action for this part, so no footer files were coded in this attempt.",
-						"attempt": 1,
-						"spendReservedUsd": 0.25
-					}
+					"shell",
+					"dashboard",
+					"settings"
 				]
 			}
-		},
-		"$actions": {
-			"spend:reserve": {
-				"reply": {
-					"ok": true,
-					"reservedUsd": 0.25
-				}
+		],
+		"judge-rows": [
+			{
+				"part": "shell",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "dashboard",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "settings",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			}
+		],
+		"$model": {
+			"reply": {
+				"ui-part-code": "REFUSED: BUDGET_CAP_EXCEEDED - spend guard refused coding this UI part until spend is reserved for the part on production-web (dcnuc3)."
 			}
 		}
 	},
 	"code-part:ai-failure": {
-		"wave-contracts": [
+		"wave-work": {
+			"queue": "ui-wave-pool",
+			"totalWaves": 2,
+			"totalItems": 3,
+			"waves": [
+				{
+					"waveIndex": 0,
+					"id": "wave-0",
+					"items": [
+						"shell"
+					],
+					"queuedCount": 1,
+					"dependsOn": [],
+					"work": [
+						{
+							"id": "wave-0-0-shell",
+							"name": "shell",
+							"task": "shell",
+							"item": "shell",
+							"waveIndex": 0,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [],
+							"position": 0
+						}
+					]
+				},
+				{
+					"waveIndex": 1,
+					"id": "wave-1",
+					"items": [
+						"dashboard",
+						"settings"
+					],
+					"queuedCount": 2,
+					"dependsOn": [
+						"wave-0-0-shell"
+					],
+					"work": [
+						{
+							"id": "wave-1-0-dashboard",
+							"name": "dashboard",
+							"task": "dashboard",
+							"item": "dashboard",
+							"waveIndex": 1,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [
+								"wave-0-0-shell"
+							],
+							"position": 0
+						},
+						{
+							"id": "wave-1-1-settings",
+							"name": "settings",
+							"task": "settings",
+							"item": "settings",
+							"waveIndex": 1,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [
+								"wave-0-0-shell"
+							],
+							"position": 1
+						}
+					]
+				}
+			]
+		},
+		"prepared-targets": [
 			{
-				"wave": 0,
-				"index": 0,
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "prepared",
 				"parts": [
-					"footer"
-				],
-				"contracts": [
-					{
-						"part": "footer",
-						"item": "footer",
-						"title": "Build footer",
-						"page": "acme-landing-build",
-						"target": "build/footer:build.json",
-						"receipt": "build/footer:build.json",
-						"taskId": "task-footer-001",
-						"id": "task-footer-001",
-						"wave": 0
-					}
-				],
-				"budgetUsd": 5,
-				"amountUsd": 5,
-				"affordable": true
+					"shell",
+					"dashboard",
+					"settings"
+				]
 			}
 		],
-		"concurrency": 12,
-		"$model": {
-			"error": "MODEL_FAILURE"
-		},
-		"$actions": {
-			"spend:reserve": {
-				"reply": {
-					"ok": true,
-					"reservedUsd": 0.25
-				}
+		"judge-rows": [
+			{
+				"part": "shell",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "dashboard",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "settings",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
 			}
+		],
+		"$model": {
+			"error": "BUDGET_CAP_EXCEEDED"
 		}
 	}
 }

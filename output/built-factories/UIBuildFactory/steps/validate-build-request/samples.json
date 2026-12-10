@@ -1,331 +1,87 @@
 {
 	"validate-build-request:call": {
-		"name": "acme-landing-build",
+		"name": "ui-build-factory",
 		"from": "main",
 		"parts": [
-			"hero",
-			"pricing",
-			"footer"
+			"shell",
+			"dashboard",
+			"settings"
 		],
-		"target": "web",
+		"target": "production-web",
 		"concurrency": 4,
-		"mode": "validate",
-		"$actions": {
-			"inventory:run": {
-				"reply": {
-					"ok": true,
-					"items": [
-						{
-							"name": "hero",
-							"status": "ready"
-						},
-						{
-							"name": "pricing",
-							"status": "ready"
-						},
-						{
-							"name": "footer",
-							"status": "ready"
-						}
-					]
-				}
-			},
-			"plan:verify": {
-				"reply": {
-					"ok": true,
-					"approved": true
-				}
-			},
-			"git:read": {
-				"reply": {
-					"staged": []
-				}
-			}
-		}
-	},
-	"validate-build-request:cli": {
-		"name": "acme-landing-build",
-		"from": "main",
-		"parts": "hero,pricing,footer",
-		"target": "web",
-		"concurrency": 6,
-		"mode": "validate",
-		"$actions": {
-			"inventory:run": {
-				"reply": {
-					"ok": true,
-					"items": [
-						{
-							"name": "hero",
-							"status": "ready"
-						},
-						{
-							"name": "pricing",
-							"status": "ready"
-						},
-						{
-							"name": "footer",
-							"status": "ready"
-						}
-					]
-				}
-			},
-			"plan:verify": {
-				"reply": {
-					"ok": true,
-					"approved": true
-				}
-			},
-			"git:read": {
-				"reply": {
-					"staged": []
-				}
-			}
-		}
-	},
-	"validate-build-request:call-tools": {
-		"name": "acme-landing-build",
-		"from": "main",
-		"parts": [
-			"hero",
-			"pricing",
-			"footer"
-		],
-		"target": "web",
-		"concurrency": 4,
-		"mode": "validate",
-		"$actions": {
-			"inventory:run": {
-				"reply": {
-					"ok": true,
-					"items": [
-						{
-							"name": "hero",
-							"status": "ready"
-						},
-						{
-							"name": "pricing",
-							"status": "ready"
-						},
-						{
-							"name": "footer",
-							"status": "ready"
-						}
-					]
-				}
-			},
-			"plan:verify": {
-				"reply": {
-					"ok": true,
-					"approved": true
-				}
-			},
-			"git:read": {
-				"reply": {
-					"staged": []
-				}
-			}
-		}
-	},
-	"validate-build-request:call-mock": {
-		"name": "acme-landing-build",
-		"concurrency": 2,
-		"mode": "validate",
+		"mode": "resume",
+		"item": "UI-1042",
 		"mock": true,
 		"$actions": {
-			"inventory:run": {
+			"receipt:read": {
 				"reply": {
 					"ok": true,
-					"items": [
-						{
-							"name": "hero",
-							"status": "ready"
-						},
-						{
-							"name": "pricing",
-							"status": "ready"
-						},
-						{
-							"name": "footer",
-							"status": "ready"
-						}
-					]
-				}
-			},
-			"plan:verify": {
-				"reply": {
-					"ok": true,
-					"approved": true
-				}
-			},
-			"git:read": {
-				"reply": {
-					"staged": []
+					"receipt": {
+						"id": "receipt-ui-1042-1",
+						"item": "UI-1042",
+						"branch": "main",
+						"status": "continue",
+						"action": "continue",
+						"resumable": true
+					}
 				}
 			}
 		}
 	},
-	"validate-build-request:failure-invalid-request": {
-		"name": "acme-landing-build",
-		"concurrency": 99,
-		"mode": "validate"
-	},
-	"validate-build-request:failure-plan-not-approved": {
-		"name": "acme-landing-build",
+	"validate-build-request:tools-inputs-shape": {
+		"name": "ui-build-factory",
 		"from": "main",
 		"parts": [
-			"hero",
-			"pricing",
-			"footer"
+			"shell",
+			"dashboard",
+			"settings"
 		],
-		"target": "web",
-		"mode": "validate",
-		"$actions": {
-			"inventory:run": {
-				"reply": {
-					"ok": true,
-					"items": [
-						{
-							"name": "hero",
-							"status": "ready"
-						},
-						{
-							"name": "pricing",
-							"status": "ready"
-						},
-						{
-							"name": "footer",
-							"status": "ready"
-						}
-					]
-				}
-			},
-			"plan:verify": {
-				"reply": {
-					"ok": true,
-					"approved": false
-				}
-			}
-		}
-	},
-	"validate-build-request:transition": {
-		"mode": "status",
-		"item": "acme-landing-build",
-		"$actions": {
-			"inventory:run": {
-				"reply": {
-					"ok": true,
-					"items": [
-						{
-							"name": "acme-landing-build",
-							"path": "build/acme-landing-build:build.json",
-							"status": "ready"
-						}
-					]
-				}
-			},
-			"plan:verify": {
-				"reply": {
-					"ok": true,
-					"approved": true
-				}
-			},
-			"git:read": {
-				"reply": {
-					"staged": [
-						"build/acme-landing-build:build.json"
-					]
-				}
-			}
-		}
-	},
-	"validate-build-request:failure-item-not-found": {
-		"mode": "status",
-		"item": "missing-build",
-		"$actions": {
-			"inventory:run": {
-				"reply": {
-					"ok": true,
-					"items": [
-						{
-							"name": "acme-landing-build",
-							"path": "build/acme-landing-build:build.json",
-							"status": "ready"
-						}
-					]
-				}
-			}
-		}
-	},
-	"validate-build-request:failure-live-receipt": {
-		"name": "acme-landing-build",
-		"mode": "validate",
-		"mock": true,
-		"$actions": {
-			"inventory:run": {
-				"reply": {
-					"ok": true,
-					"items": [
-						{
-							"name": "hero",
-							"status": "ready"
-						},
-						{
-							"name": "pricing",
-							"status": "ready"
-						}
-					]
-				}
-			},
-			"plan:verify": {
-				"reply": {
-					"ok": true,
-					"approved": true
-				}
-			},
-			"git:read": {
-				"reply": {
-					"staged": [
-						"build/acme-landing-build:live-receipt.json"
-					]
-				}
-			}
-		}
-	},
-	"validate-build-request:failure-budget-exhausted": {
-		"name": "acme-landing-build",
+		"target": "production-web",
 		"concurrency": 4,
-		"mode": "validate",
+		"mode": "resume",
+		"item": "UI-1042",
 		"mock": true,
 		"$actions": {
-			"inventory:run": {
-				"error": "BUDGET_EXHAUSTED"
+			"receipt:read": {
+				"reply": {
+					"ok": true,
+					"receipt": {
+						"id": "receipt-ui-1042-1",
+						"item": "UI-1042",
+						"branch": "main",
+						"status": "continue",
+						"action": "continue",
+						"resumable": true
+					}
+				}
 			}
 		}
 	},
-	"validate-build-request:failure-page-test": {
-		"name": "acme-landing-build",
+	"validate-build-request:failure": {
+		"name": "ui-build-factory",
+		"from": "main",
 		"parts": [
-			"hero",
-			"pricing"
+			"shell",
+			"dashboard",
+			"settings"
 		],
-		"target": "web",
-		"mode": "validate",
+		"target": "production-web",
+		"concurrency": 4,
+		"mode": "resume",
+		"item": "UI-1042",
+		"mock": true,
 		"$actions": {
-			"inventory:run": {
+			"receipt:read": {
 				"reply": {
-					"ok": false,
-					"items": [
-						{
-							"name": "hero",
-							"status": "failed",
-							"pageTest": "failed"
-						},
-						{
-							"name": "pricing",
-							"status": "ready"
-						}
-					]
+					"ok": true,
+					"receipt": {
+						"id": "receipt-ui-1042-1",
+						"item": "UI-1042",
+						"branch": "main",
+						"status": "cancelled",
+						"action": "cancel",
+						"resumable": false
+					}
 				}
 			}
 		}

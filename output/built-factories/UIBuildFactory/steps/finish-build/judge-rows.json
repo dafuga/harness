@@ -2,19 +2,17 @@
 	{
 		"id": "finish-build:call",
 		"lane": "call",
-		"description": "Verify finish-build returns declared outputs [final-receipt, build-sheet, page-outcome] for valid inputs.",
+		"description": "Verify finish-build returns declared outputs [receipt, build-sheet] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"landed-wave",
-			"updated-registry",
-			"initial-receipt",
-			"tested-part"
+			"test-factory-result",
+			"landed-parts",
+			"initial-receipt"
 		],
 		"expectedOutputFields": [
-			"final-receipt",
-			"build-sheet",
-			"page-outcome"
+			"receipt",
+			"build-sheet"
 		]
 	},
 	{
@@ -24,23 +22,21 @@
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
-			"landed-wave",
-			"updated-registry",
-			"initial-receipt",
-			"tested-part"
+			"test-factory-result",
+			"landed-parts",
+			"initial-receipt"
 		]
 	},
 	{
 		"id": "finish-build:transition",
 		"lane": "transition",
-		"description": "Verify state machine transitions reach terminal states [built, refused, failed, cancelled].",
+		"description": "Verify state machine transitions reach terminal states [completed, failed, cancelled].",
 		"scenario": "transition",
 		"checkMode": "contract",
 		"inputs": [
-			"landed-wave",
-			"updated-registry",
-			"initial-receipt",
-			"tested-part"
+			"test-factory-result",
+			"landed-parts",
+			"initial-receipt"
 		]
 	},
 	{
@@ -50,10 +46,9 @@
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"landed-wave",
-			"updated-registry",
-			"initial-receipt",
-			"tested-part"
+			"test-factory-result",
+			"landed-parts",
+			"initial-receipt"
 		]
 	}
 ]
