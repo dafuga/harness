@@ -1,0 +1,37 @@
+{
+	"run-module-unit-tests:call": {
+		"generated-part": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
+		},
+		"$actions": {
+			"factory:run-module-unit-tests": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	},
+	"run-module-unit-tests:failure": {
+		"generated-part": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
+		},
+		"$actions": {
+			"factory:run-module-unit-tests": {
+				"error": "TEST_FACTORY_FAILED"
+			}
+		}
+	}
+}

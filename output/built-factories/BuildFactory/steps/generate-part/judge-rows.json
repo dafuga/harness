@@ -7,16 +7,13 @@
 		"checkMode": "tools-inputs-shape",
 		"inputs": [
 			"wave-contracts",
-			"reusable-parts"
+			"item",
+			"coder"
 		],
-		"expectedTools": [
-			"queue-wave-contracts",
-			"prepare-judge"
-		],
+		"expectedTools": [],
 		"expectedOutputFields": [
 			"generated-part"
-		],
-		"fixture": "fixtures/build/generated-part.json"
+		]
 	},
 	{
 		"id": "generate-part:ai-refused",
@@ -26,16 +23,11 @@
 		"checkMode": "tools-inputs-shape",
 		"inputs": [
 			"wave-contracts",
-			"reusable-parts"
+			"item",
+			"coder"
 		],
-		"expectedTools": [
-			"queue-wave-contracts",
-			"prepare-judge"
-		],
-		"expectedOutputFields": [
-			"generated-part"
-		],
-		"fixture": "fixtures/build/generated-part.json"
+		"expectedTools": [],
+		"expectedOutputFields": []
 	},
 	{
 		"id": "generate-part:ai-failure",
@@ -45,10 +37,10 @@
 		"checkMode": "tools-inputs-shape",
 		"inputs": [
 			"wave-contracts",
-			"reusable-parts"
+			"item",
+			"coder"
 		],
 		"expectedTools": [],
-		"expectedOutputFields": [],
-		"fixture": "fixtures/build/generated-part.json"
+		"expectedOutputFields": []
 	}
 ]

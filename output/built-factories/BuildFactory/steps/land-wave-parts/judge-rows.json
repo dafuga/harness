@@ -2,85 +2,43 @@
 	{
 		"id": "land-wave-parts:call",
 		"lane": "call",
-		"description": "Verify land-wave-parts returns landed-parts for valid part-test-result, generated-part, and build-receipt inputs after landing passed parts in one commit on the build branch and marking them EXISTING in the registry.",
+		"description": "Verify land-wave-parts returns declared outputs [landed-wave-parts] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"part-test-result",
+			"part-review",
 			"generated-part",
-			"build-receipt"
-		],
-		"expectedTools": [
-			"git-commit",
-			"git-push-build-branch",
-			"registry-git-push"
+			"module-unit-test-result"
 		],
 		"expectedOutputFields": [
-			"landed-parts"
-		]
-	},
-	{
-		"id": "land-wave-parts:cli",
-		"lane": "cli",
-		"description": "Verify git-commit, git-push-build-branch, and registry-git-push receive tool inputs derived only from part-test-result, generated-part, and build-receipt and produce landed-parts.",
-		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [
-			"part-test-result",
-			"generated-part",
-			"build-receipt"
-		],
-		"expectedTools": [
-			"git-commit",
-			"git-push-build-branch",
-			"registry-git-push"
-		],
-		"expectedOutputFields": [
-			"landed-parts"
+			"landed-wave-parts"
 		]
 	},
 	{
 		"id": "land-wave-parts:transition",
 		"lane": "transition",
-		"description": "Verify that after the generate-part and test-and-eye-review-part join, part-test-result, generated-part, and build-receipt transition to landed-parts on the build branch.",
+		"description": "Verify land-wave-parts lands reviewed wave parts after its predecessor steps complete and returns [landed-wave-parts].",
 		"scenario": "transition",
 		"checkMode": "contract",
 		"inputs": [
-			"part-test-result",
+			"part-review",
 			"generated-part",
-			"build-receipt"
-		],
-		"expectedTools": [
-			"git-commit",
-			"git-push-build-branch",
-			"registry-git-push"
+			"module-unit-test-result"
 		],
 		"expectedOutputFields": [
-			"landed-parts"
-		]
-	},
-	{
-		"id": "land-wave-parts:call-refused-action",
-		"lane": "call",
-		"description": "Verify land-wave-parts refuses to land parts when part-test-result does not indicate passed parts or build-receipt is invalid, producing no landed-parts and honoring failurePolicy stop.",
-		"scenario": "refused-action",
-		"checkMode": "contract",
-		"inputs": [
-			"part-test-result",
-			"generated-part",
-			"build-receipt"
+			"landed-wave-parts"
 		]
 	},
 	{
 		"id": "land-wave-parts:failure",
 		"lane": "failure",
-		"description": "Verify land-wave-parts honors failurePolicy stop and infrastructure retries (maxAttempts 2) on PUSH_REJECTED, REGISTRY_SETTLE_FAILED, or HOST_UNAVAILABLE, without producing landed-parts.",
+		"description": "Verify land-wave-parts returns an error instead of landed-wave-parts when the provided part-review, generated-part, or module-unit-test-result indicates failure.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
-			"part-test-result",
+			"part-review",
 			"generated-part",
-			"build-receipt"
+			"module-unit-test-result"
 		]
 	}
 ]

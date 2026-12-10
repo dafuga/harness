@@ -1,99 +1,43 @@
 {
 	"resolve-build-item:call": {
 		"validated-request": {
-			"id": "build-2026-001",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1042",
-			"inventory": [
-				"INV-301",
-				"INV-302"
+			"item": "item-checkout-service-001",
+			"kind": "service",
+			"from": "repo:buildfactory/checkout-service@main",
+			"parts": [
+				{
+					"id": "part-api",
+					"name": "API endpoint"
+				},
+				{
+					"id": "part-worker",
+					"name": "Background worker"
+				},
+				"part-ui"
 			],
-			"approved": true,
-			"planApproved": true,
-			"from": null,
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "validated"
+			"coder": "coder-typescript-1",
+			"eye": "eye-vision-1",
+			"environment": "development"
 		},
+		"item": "item-checkout-service-001",
+		"kind": "service",
+		"from": "repo:buildfactory/checkout-service@main",
 		"$actions": {
-			"tracker-check-add:add": {
+			"fs:read-plan": {
 				"reply": {
-					"id": "TRK-1042",
-					"ok": true
+					"content": "{\"title\":\"Checkout Service\",\"item\":\"item-checkout-service-001\",\"kind\":\"service\",\"summary\":\"Approved plan for checkout service API, worker, and UI.\",\"steps\":[\"Implement API endpoint for checkout\",\"Implement background worker for order handling\",\"Integrate checkout UI with the service\"],\"approved\":true}"
 				}
-			}
-		}
-	},
-	"resolve-build-item:tools-inputs-shape": {
-		"validated-request": {
-			"id": "build-2026-001",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1042",
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"approved": true,
-			"planApproved": true,
-			"from": null,
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "validated"
-		},
-		"$actions": {
-			"tracker-check-add:add": {
-				"reply": {
-					"id": "TRK-1042",
-					"ok": true
-				}
-			}
-		}
-	},
-	"resolve-build-item:refused-action": {
-		"validated-request": {
-			"id": "build-2026-001",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1042",
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"approved": true,
-			"planApproved": true,
-			"from": null,
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "validated"
-		},
-		"$actions": {
-			"tracker-check-add:add": {
-				"error": "RECEIPT_EXISTS"
 			}
 		}
 	},
 	"resolve-build-item:failure": {
-		"validated-request": {
-			"id": "build-2026-001",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1042",
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"approved": false,
-			"planApproved": false,
-			"from": null,
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "pending-plan-approval"
+		"item": "item-checkout-service-001",
+		"kind": "service",
+		"from": "repo:buildfactory/checkout-service@main",
+		"$actions": {
+			"fs:read-plan": {
+				"error": "ITEM_NOT_FOUND"
+			}
 		}
 	}
 }

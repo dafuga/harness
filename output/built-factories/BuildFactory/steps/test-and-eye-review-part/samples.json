@@ -1,196 +1,136 @@
 {
 	"test-and-eye-review-part:ai-success": {
 		"generated-part": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"kind": "coder",
-			"category": "page",
-			"status": "generated",
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"reusable": false,
-			"wired": true,
-			"summary": "Generated and wired the inventory detail view part from its module task contract within the wave pool and attempt caps."
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
 		},
-		"judge-ready": {
-			"ready": true,
-			"host": "dcnuc3",
-			"planId": "PLAN-1042",
-			"buildId": "build-2026-001",
-			"commit": "3f2a9c1e7b",
-			"parts": [
-				"INV-301",
-				"INV-302"
-			]
+		"module-unit-test-result": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts"
+		},
+		"eye": {
+			"mode": "ai-eye-review",
+			"target": "parts/part-registry-adapter.ts",
+			"focus": [
+				"contract compliance",
+				"readability",
+				"correctness"
+			],
+			"instructions": "Inspect the generated part and record any visible defects or concerns."
 		},
 		"$model": {
 			"reply": {
-				"part-test-result": {
-					"id": "INV-302",
-					"partId": "INV-302",
-					"title": "Inventory detail view",
-					"status": "passed",
+				"part-review": {
+					"part": "part-registry-adapter",
+					"contractId": "wave-0:part-registry-adapter",
+					"path": "parts/part-registry-adapter.ts",
+					"status": "approved",
 					"passed": true,
-					"ready": true,
-					"waveId": "wave-1",
-					"buildId": "build-2026-001",
-					"planId": "PLAN-1042",
-					"host": "dcnuc3",
-					"commit": "3f2a9c1e7b",
-					"checks": [
-						{
-							"name": "prepare-judge",
-							"passed": true,
-							"summary": "prepare-judge confirmed INV-302 is judge-ready on dcnuc3."
-						},
-						{
-							"name": "code-checks",
-							"passed": true,
-							"summary": "Part tester code checks passed on dcnuc3."
-						},
-						{
-							"name": "eye-review",
-							"passed": true,
-							"summary": "AI eye review found no tier-1 failures."
-						}
-					],
-					"failures": [],
-					"tier1Failures": [],
-					"eyeReview": {
-						"status": "passed",
-						"verdict": "passed",
-						"summary": "No tier-1 failures to review within the 0.50 USD cap and 150 second timeout.",
-						"spendUsd": 0.12,
-						"budgetCapUsd": 0.5,
-						"timeoutSeconds": 150,
-						"reviewedFailures": 0
-					},
-					"spendUsd": 0.12,
-					"budgetCapUsd": 0.5,
-					"timeoutSeconds": 150,
-					"summary": "Part INV-302 passed code checks on dcnuc3; AI eye review found no tier-1 failures within the 0.50 USD cap."
+					"verdict": "approved",
+					"summary": "Generated part matches its contract, module unit tests passed, and the part tester passed; no blocking eye-review findings.",
+					"findings": []
+				}
+			}
+		},
+		"$actions": {
+			"test:run-part-tester": {
+				"reply": {
+					"ok": true,
+					"passed": true
 				}
 			}
 		}
 	},
 	"test-and-eye-review-part:ai-refused": {
 		"generated-part": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"kind": "coder",
-			"category": "page",
-			"status": "generated",
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"reusable": false,
-			"wired": true,
-			"summary": "Generated and wired the inventory detail view part from its module task contract within the wave pool and attempt caps."
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
 		},
-		"judge-ready": {
-			"ready": true,
-			"host": "dcnuc3",
-			"planId": "PLAN-1042",
-			"buildId": "build-2026-001",
-			"commit": "3f2a9c1e7b",
-			"parts": [
-				"INV-301",
-				"INV-302"
-			]
+		"module-unit-test-result": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts"
+		},
+		"eye": {
+			"mode": "ai-eye-review",
+			"target": "parts/part-registry-adapter.ts",
+			"focus": [
+				"contract compliance",
+				"readability",
+				"correctness"
+			],
+			"instructions": "Inspect the generated part and record any visible defects or concerns."
 		},
 		"$model": {
 			"reply": {
-				"part-test-result": {
-					"id": "INV-302",
-					"partId": "INV-302",
-					"title": "Inventory detail view",
-					"status": "refused",
-					"passed": false,
-					"ready": false,
-					"waveId": "wave-1",
-					"buildId": "build-2026-001",
-					"planId": "PLAN-1042",
-					"host": "dcnuc3",
-					"commit": "3f2a9c1e7b",
-					"checks": [
-						{
-							"name": "prepare-judge",
-							"passed": false,
-							"summary": "prepare-judge guard refused the part test."
-						}
-					],
-					"failures": [
-						{
-							"name": "prepare-judge",
-							"tier": 1,
-							"code": "REFUSED",
-							"passed": false,
-							"summary": "prepare-judge guard refused the part test."
-						}
-					],
-					"tier1Failures": [
-						{
-							"name": "prepare-judge",
-							"tier": 1,
-							"code": "REFUSED",
-							"passed": false,
-							"summary": "prepare-judge guard refused the part test."
-						}
-					],
-					"eyeReview": {
-						"status": "refused",
-						"verdict": "refused",
-						"summary": "prepare-judge guard refused the part test.",
-						"spendUsd": 0,
-						"budgetCapUsd": 0.5,
-						"timeoutSeconds": 150,
-						"reviewedFailures": 0
-					},
-					"spendUsd": 0,
-					"budgetCapUsd": 0.5,
-					"timeoutSeconds": 150,
-					"summary": "prepare-judge guard refused the part test."
+				"refused": true,
+				"reason": "AI eye review refused to approve the part without a complete part-review."
+			}
+		},
+		"$actions": {
+			"test:run-part-tester": {
+				"reply": {
+					"ok": true,
+					"passed": true
 				}
 			}
 		}
 	},
 	"test-and-eye-review-part:ai-failure": {
 		"generated-part": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"kind": "coder",
-			"category": "page",
-			"status": "generated",
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"reusable": false,
-			"wired": true,
-			"summary": "Generated and wired the inventory detail view part from its module task contract within the wave pool and attempt caps."
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
 		},
-		"judge-ready": {
-			"ready": true,
-			"host": "dcnuc3",
-			"planId": "PLAN-1042",
-			"buildId": "build-2026-001",
-			"commit": "3f2a9c1e7b",
-			"parts": [
-				"INV-301",
-				"INV-302"
-			]
+		"module-unit-test-result": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts"
+		},
+		"eye": {
+			"mode": "ai-eye-review",
+			"target": "parts/part-registry-adapter.ts",
+			"focus": [
+				"contract compliance",
+				"readability",
+				"correctness"
+			],
+			"instructions": "Inspect the generated part and record any visible defects or concerns."
 		},
 		"$model": {
-			"error": "BUDGET_CAP_REACHED"
+			"error": "CAP_EXCEEDED"
+		},
+		"$actions": {
+			"test:run-part-tester": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
 		}
 	}
 }

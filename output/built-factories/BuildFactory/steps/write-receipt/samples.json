@@ -1,233 +1,47 @@
 {
 	"write-receipt:call": {
 		"task-build": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"status": "prepared",
-			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
+			"item": "item-checkout-service-001",
+			"title": "Checkout Service",
+			"kind": "service",
+			"summary": "Approved plan for checkout service API, worker, and UI.",
+			"steps": [
+				"Implement API endpoint for checkout",
+				"Implement background worker for order handling",
+				"Integrate checkout UI with the service"
 			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"partsSelection": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"coder": {
-				"mode": "default",
-				"enabled": true
-			}
+			"approved": true,
+			"branch": "build/item-checkout-service-001",
+			"branchName": "build/item-checkout-service-001",
+			"baseRef": "main",
+			"from": "repo:buildfactory/checkout-service@main",
+			"sourceRef": "repo:buildfactory/checkout-service@main"
 		},
-		"tracker-build-item": {
-			"id": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1042",
-			"buildId": "build-2026-001"
+		"item": "item-checkout-service-001",
+		"kind": "service",
+		"environment": {
+			"name": "default",
+			"repo": "repo:buildfactory/checkout-service@main",
+			"baseRef": "main",
+			"branch": "build/item-checkout-service-001"
 		},
 		"$actions": {
-			"git-push-build-branch:push-build-branch": {
+			"fs:write-build-json": {
 				"reply": {
 					"ok": true,
-					"branch": "build/TRK-1042"
-				}
-			},
-			"tracker-claim-note:claim-note": {
-				"reply": {
-					"ok": true,
-					"item": "TRK-1042"
+					"path": "build.json"
 				}
 			}
-		}
-	},
-	"write-receipt:tools-inputs-shape": {
-		"task-build": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"status": "prepared",
-			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"partsSelection": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"coder": {
-				"mode": "default",
-				"enabled": true
-			}
-		},
-		"tracker-build-item": {
-			"id": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1042",
-			"buildId": "build-2026-001"
-		},
-		"$actions": {
-			"git-push-build-branch:push-build-branch": {
-				"reply": {
-					"ok": true,
-					"branch": "build/TRK-1042"
-				}
-			},
-			"tracker-claim-note:claim-note": {
-				"reply": {
-					"ok": true,
-					"item": "TRK-1042"
-				}
-			}
-		}
-	},
-	"write-receipt:refused": {
-		"task-build": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"status": "draft",
-			"planStatus": "draft",
-			"planApproved": false,
-			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"partsSelection": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"coder": {
-				"mode": "default",
-				"enabled": true
-			}
-		},
-		"tracker-build-item": {
-			"id": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1042",
-			"buildId": "build-2026-001"
 		}
 	},
 	"write-receipt:failure": {
-		"task-build": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"status": "prepared",
-			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"partsSelection": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"coder": {
-				"mode": "default",
-				"enabled": true
-			}
-		},
-		"tracker-build-item": {
-			"id": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1042",
-			"buildId": "build-2026-001"
-		},
-		"$actions": {
-			"git-push-build-branch:push-build-branch": {
-				"error": "PUSH_REJECTED"
-			}
+		"item": "item-checkout-service-001",
+		"kind": "service",
+		"environment": {
+			"name": "default",
+			"repo": "repo:buildfactory/checkout-service@main",
+			"baseRef": "main",
+			"branch": "build/item-checkout-service-001"
 		}
 	}
 }

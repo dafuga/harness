@@ -1,489 +1,110 @@
 {
 	"land-wave-parts:call": {
-		"part-test-result": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"status": "passed",
+		"part-review": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts",
+			"status": "approved",
 			"passed": true,
-			"ready": true,
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"checks": [
-				{
-					"name": "prepare-judge",
-					"passed": true,
-					"summary": "prepare-judge confirmed INV-302 is judge-ready on dcnuc3."
-				},
-				{
-					"name": "code-checks",
-					"passed": true,
-					"summary": "Part tester code checks passed on dcnuc3."
-				},
-				{
-					"name": "eye-review",
-					"passed": true,
-					"summary": "AI eye review found no tier-one visual defects on dcnuc3."
-				}
-			]
+			"verdict": "approved",
+			"summary": "Generated part matches its contract, module unit tests passed, and the part tester passed; no blocking eye-review findings.",
+			"findings": []
 		},
 		"generated-part": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"kind": "coder",
-			"category": "page",
-			"status": "generated",
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"reusable": false,
-			"wired": true,
-			"summary": "Generated and wired the inventory detail view part from its module task contract within the wave pool and attempt caps."
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
 		},
-		"build-receipt": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"branch": "build/TRK-1042",
-			"item": "TRK-1042",
-			"file": "build.json",
-			"path": "build.json",
-			"paths": [
-				"INV-301",
-				"INV-302"
-			],
-			"claimedPaths": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "written",
+		"module-unit-test-result": {
 			"ok": true,
-			"pushed": true,
-			"trackerNoted": true
-		},
-		"$actions": {
-			"git-commit:commit": {
-				"reply": {
-					"commit": "a4b8c91e2d7f"
-				}
-			},
-			"git-push-build-branch:push": {
-				"reply": {
-					"ok": true,
-					"branch": "build/TRK-1042"
-				}
-			},
-			"registry-git-push:push": {
-				"reply": {
-					"ok": true,
-					"commit": "5e6f7a8b9c0d"
-				}
-			}
-		}
-	},
-	"land-wave-parts:cli": {
-		"part-test-result": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"status": "passed",
 			"passed": true,
-			"ready": true,
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"checks": [
-				{
-					"name": "prepare-judge",
-					"passed": true,
-					"summary": "prepare-judge confirmed INV-302 is judge-ready on dcnuc3."
-				},
-				{
-					"name": "code-checks",
-					"passed": true,
-					"summary": "Part tester code checks passed on dcnuc3."
-				},
-				{
-					"name": "eye-review",
-					"passed": true,
-					"summary": "AI eye review found no tier-one visual defects on dcnuc3."
-				}
-			]
-		},
-		"generated-part": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"kind": "coder",
-			"category": "page",
-			"status": "generated",
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"reusable": false,
-			"wired": true,
-			"summary": "Generated and wired the inventory detail view part from its module task contract within the wave pool and attempt caps."
-		},
-		"build-receipt": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"branch": "build/TRK-1042",
-			"item": "TRK-1042",
-			"file": "build.json",
-			"path": "build.json",
-			"paths": [
-				"INV-301",
-				"INV-302"
-			],
-			"claimedPaths": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "written",
-			"ok": true,
-			"pushed": true,
-			"trackerNoted": true
+			"status": "passed",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts"
 		},
 		"$actions": {
-			"git-commit:commit": {
-				"reply": {
-					"commit": "a4b8c91e2d7f"
-				}
-			},
-			"git-push-build-branch:push": {
+			"git:commit-wave-parts": {
 				"reply": {
 					"ok": true,
-					"branch": "build/TRK-1042"
-				}
-			},
-			"registry-git-push:push": {
-				"reply": {
-					"ok": true,
-					"commit": "5e6f7a8b9c0d"
+					"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c"
 				}
 			}
 		}
 	},
 	"land-wave-parts:transition": {
-		"part-test-result": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"status": "passed",
+		"part-review": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts",
+			"status": "approved",
 			"passed": true,
-			"ready": true,
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"checks": [
-				{
-					"name": "prepare-judge",
-					"passed": true,
-					"summary": "prepare-judge confirmed INV-302 is judge-ready on dcnuc3."
-				},
-				{
-					"name": "code-checks",
-					"passed": true,
-					"summary": "Part tester code checks passed on dcnuc3."
-				},
-				{
-					"name": "eye-review",
-					"passed": true,
-					"summary": "AI eye review found no tier-one visual defects on dcnuc3."
-				}
-			]
+			"verdict": "approved",
+			"summary": "Generated part matches its contract, module unit tests passed, and the part tester passed; no blocking eye-review findings.",
+			"findings": []
 		},
 		"generated-part": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"kind": "coder",
-			"category": "page",
-			"status": "generated",
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"reusable": false,
-			"wired": true,
-			"summary": "Generated and wired the inventory detail view part from its module task contract within the wave pool and attempt caps."
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
 		},
-		"build-receipt": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"branch": "build/TRK-1042",
-			"item": "TRK-1042",
-			"file": "build.json",
-			"path": "build.json",
-			"paths": [
-				"INV-301",
-				"INV-302"
-			],
-			"claimedPaths": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "written",
+		"module-unit-test-result": {
 			"ok": true,
-			"pushed": true,
-			"trackerNoted": true
+			"passed": true,
+			"status": "passed",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts"
 		},
 		"$actions": {
-			"git-commit:commit": {
-				"reply": {
-					"commit": "a4b8c91e2d7f"
-				}
-			},
-			"git-push-build-branch:push": {
+			"git:commit-wave-parts": {
 				"reply": {
 					"ok": true,
-					"branch": "build/TRK-1042"
-				}
-			},
-			"registry-git-push:push": {
-				"reply": {
-					"ok": true,
-					"commit": "5e6f7a8b9c0d"
+					"commit": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b"
 				}
 			}
-		}
-	},
-	"land-wave-parts:call-refused-action": {
-		"part-test-result": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"status": "failed",
-			"passed": false,
-			"ready": false,
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"checks": [
-				{
-					"name": "prepare-judge",
-					"passed": true,
-					"summary": "prepare-judge confirmed INV-302 is judge-ready on dcnuc3."
-				},
-				{
-					"name": "code-checks",
-					"passed": false,
-					"summary": "Part tester code checks failed on dcnuc3."
-				},
-				{
-					"name": "eye-review",
-					"passed": false,
-					"summary": "AI eye review found a blocking visual defect on dcnuc3."
-				}
-			]
-		},
-		"generated-part": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"kind": "coder",
-			"category": "page",
-			"status": "generated",
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"reusable": false,
-			"wired": true,
-			"summary": "Generated and wired the inventory detail view part from its module task contract within the wave pool and attempt caps."
-		},
-		"build-receipt": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"branch": "build/TRK-1042",
-			"item": "TRK-1042",
-			"file": "build.json",
-			"path": "build.json",
-			"paths": [
-				"INV-301",
-				"INV-302"
-			],
-			"claimedPaths": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "written",
-			"ok": true,
-			"pushed": true,
-			"trackerNoted": true
 		}
 	},
 	"land-wave-parts:failure": {
-		"part-test-result": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"status": "passed",
-			"passed": true,
-			"ready": true,
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"checks": [
+		"part-review": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts",
+			"status": "rejected",
+			"passed": false,
+			"verdict": "rejected",
+			"summary": "Generated part does not match its contract; module unit tests failed and blocking findings were reported.",
+			"findings": [
 				{
-					"name": "prepare-judge",
-					"passed": true,
-					"summary": "prepare-judge confirmed INV-302 is judge-ready on dcnuc3."
-				},
-				{
-					"name": "code-checks",
-					"passed": true,
-					"summary": "Part tester code checks passed on dcnuc3."
-				},
-				{
-					"name": "eye-review",
-					"passed": true,
-					"summary": "AI eye review found no tier-one visual defects on dcnuc3."
+					"severity": "blocking",
+					"message": "Module unit tests failed for part-registry-adapter."
 				}
 			]
 		},
 		"generated-part": {
-			"id": "INV-302",
-			"partId": "INV-302",
-			"title": "Inventory detail view",
-			"kind": "coder",
-			"category": "page",
-			"status": "generated",
-			"waveId": "wave-1",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"host": "dcnuc3",
-			"commit": "3f2a9c1e7b",
-			"reusable": false,
-			"wired": true,
-			"summary": "Generated and wired the inventory detail view part from its module task contract within the wave pool and attempt caps."
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
 		},
-		"build-receipt": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"branch": "build/TRK-1042",
-			"item": "TRK-1042",
-			"file": "build.json",
-			"path": "build.json",
-			"paths": [
-				"INV-301",
-				"INV-302"
-			],
-			"claimedPaths": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "written",
-			"ok": true,
-			"pushed": true,
-			"trackerNoted": true
-		},
-		"$actions": {
-			"git-commit:commit": {
-				"reply": {
-					"commit": "a4b8c91e2d7f"
-				}
-			},
-			"git-push-build-branch:push": {
-				"error": "PUSH_REJECTED"
-			}
+		"module-unit-test-result": {
+			"ok": false,
+			"passed": false,
+			"status": "failed",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts"
 		}
 	}
 }

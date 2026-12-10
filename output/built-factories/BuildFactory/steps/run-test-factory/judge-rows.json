@@ -1,0 +1,53 @@
+[
+	{
+		"id": "run-test-factory:call",
+		"lane": "call",
+		"description": "Verify run-test-factory (calls TestFactory) returns declared outputs [test-factory-result] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-wave-parts",
+			"requeued-children",
+			"build-receipt",
+			"item",
+			"kind",
+			"environment"
+		],
+		"expectedOutputFields": [
+			"test-factory-result"
+		]
+	},
+	{
+		"id": "run-test-factory:call-tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify run-test-factory (calls TestFactory) invokes factory:run-test-factory with the declared inputs shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"landed-wave-parts",
+			"requeued-children",
+			"build-receipt",
+			"item",
+			"kind",
+			"environment"
+		],
+		"expectedTools": [
+			"factory:run-test-factory"
+		]
+	},
+	{
+		"id": "run-test-factory:failure",
+		"lane": "failure",
+		"description": "Verify run-test-factory (calls TestFactory) honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-wave-parts",
+			"requeued-children",
+			"build-receipt",
+			"item",
+			"kind",
+			"environment"
+		]
+	}
+]

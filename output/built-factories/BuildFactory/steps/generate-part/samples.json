@@ -2,87 +2,91 @@
 	"generate-part:ai-success": {
 		"wave-contracts": [
 			{
-				"id": "build-2026-001-wave-1-contract",
-				"waveId": "wave-1",
-				"wave": 1,
-				"index": 0,
-				"level": 0,
-				"name": "Wave 1",
-				"planId": "PLAN-1042",
-				"buildId": "build-2026-001",
-				"host": "dcnuc3",
-				"commit": "3f2a9c1e7b",
+				"waveId": "wave-0",
+				"waveIndex": 0,
 				"parts": [
-					"INV-301",
-					"INV-302"
+					"part-registry-adapter"
 				],
-				"partIds": [
-					"INV-301",
-					"INV-302"
-				],
-				"items": [
-					"INV-301",
-					"INV-302"
-				],
-				"partDetails": [
+				"partCount": 1,
+				"contracts": [
 					{
-						"id": "INV-301-task",
-						"partId": "INV-301",
-						"title": "Inventory list view",
-						"kind": "coder",
-						"category": "page",
-						"cost": 1,
-						"reusable": true,
-						"settled": true,
-						"verdict": "reuse-existing",
-						"action": "reuse-existing-part",
-						"description": "Reuse the existing inventory list view part."
-					},
-					{
-						"id": "INV-302-task",
-						"partId": "INV-302",
-						"title": "Inventory detail view",
-						"kind": "coder",
-						"category": "page",
-						"cost": 1,
-						"reusable": false,
-						"settled": false,
-						"verdict": "generate-new",
-						"action": "generate-part",
-						"description": "Generate and wire a new inventory detail view part."
+						"contractId": "wave-0:part-registry-adapter",
+						"part": "part-registry-adapter",
+						"waveId": "wave-0",
+						"waveIndex": 0,
+						"dependsOnWaves": [],
+						"status": "queued"
 					}
-				]
+				],
+				"dependsOnWaves": [],
+				"dependsOn": [],
+				"parallel": true,
+				"status": "queued"
+			},
+			{
+				"waveId": "wave-1",
+				"waveIndex": 1,
+				"parts": [
+					"part-settle-registry-parts"
+				],
+				"partCount": 1,
+				"contracts": [
+					{
+						"contractId": "wave-1:part-settle-registry-parts",
+						"part": "part-settle-registry-parts",
+						"waveId": "wave-1",
+						"waveIndex": 1,
+						"dependsOnWaves": [
+							"wave-0"
+						],
+						"status": "queued"
+					}
+				],
+				"dependsOnWaves": [
+					"wave-0"
+				],
+				"dependsOn": [
+					"wave-0"
+				],
+				"parallel": true,
+				"status": "queued"
 			}
 		],
-		"reusable-parts": [
-			"INV-301",
-			"INV-302"
-		],
+		"item": {
+			"contractId": "wave-0:part-registry-adapter",
+			"part": "part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"title": "Registry adapter",
+			"status": "queued"
+		},
+		"coder": {
+			"id": "coder-1",
+			"name": "coder",
+			"role": "generator",
+			"capabilities": [
+				"typescript",
+				"module-generation"
+			]
+		},
 		"$model": {
 			"reply": {
 				"generated-part": {
-					"id": "INV-302",
-					"partId": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder",
-					"category": "page",
-					"status": "generated",
-					"waveId": "wave-1",
-					"buildId": "build-2026-001",
-					"planId": "PLAN-1042",
-					"host": "dcnuc3",
-					"commit": "3f2a9c1e7b",
-					"reusable": false,
-					"wired": true,
-					"summary": "Generated and wired the inventory detail view part from its module task contract within the wave pool and attempt caps."
+					"part": "part-registry-adapter",
+					"contractId": "wave-0:part-registry-adapter",
+					"waveId": "wave-0",
+					"waveIndex": 0,
+					"path": "parts/part-registry-adapter.ts",
+					"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+					"status": "generated"
 				}
 			}
 		},
 		"$actions": {
-			"model-spend:reserve": {
+			"fs:write-part": {
 				"reply": {
 					"ok": true,
-					"reservedUsd": 0.25
+					"path": "parts/part-registry-adapter.ts"
 				}
 			}
 		}
@@ -90,157 +94,153 @@
 	"generate-part:ai-refused": {
 		"wave-contracts": [
 			{
-				"id": "build-2026-001-wave-1-contract",
-				"waveId": "wave-1",
-				"wave": 1,
-				"index": 0,
-				"level": 0,
-				"name": "Wave 1",
-				"planId": "PLAN-1042",
-				"buildId": "build-2026-001",
-				"host": "dcnuc3",
-				"commit": "3f2a9c1e7b",
+				"waveId": "wave-0",
+				"waveIndex": 0,
 				"parts": [
-					"INV-301",
-					"INV-302"
+					"part-registry-adapter"
 				],
-				"partIds": [
-					"INV-301",
-					"INV-302"
-				],
-				"items": [
-					"INV-301",
-					"INV-302"
-				],
-				"partDetails": [
+				"partCount": 1,
+				"contracts": [
 					{
-						"id": "INV-301-task",
-						"partId": "INV-301",
-						"title": "Inventory list view",
-						"kind": "coder",
-						"category": "page",
-						"cost": 1,
-						"reusable": true,
-						"settled": true,
-						"verdict": "reuse-existing",
-						"action": "reuse-existing-part",
-						"description": "Reuse the existing inventory list view part."
-					},
-					{
-						"id": "INV-302-task",
-						"partId": "INV-302",
-						"title": "Inventory detail view",
-						"kind": "coder",
-						"category": "page",
-						"cost": 1,
-						"reusable": false,
-						"settled": false,
-						"verdict": "generate-new",
-						"action": "generate-part",
-						"description": "Generate and wire a new inventory detail view part."
+						"contractId": "wave-0:part-registry-adapter",
+						"part": "part-registry-adapter",
+						"waveId": "wave-0",
+						"waveIndex": 0,
+						"dependsOnWaves": [],
+						"status": "queued"
 					}
-				]
+				],
+				"dependsOnWaves": [],
+				"dependsOn": [],
+				"parallel": true,
+				"status": "queued"
+			},
+			{
+				"waveId": "wave-1",
+				"waveIndex": 1,
+				"parts": [
+					"part-settle-registry-parts"
+				],
+				"partCount": 1,
+				"contracts": [
+					{
+						"contractId": "wave-1:part-settle-registry-parts",
+						"part": "part-settle-registry-parts",
+						"waveId": "wave-1",
+						"waveIndex": 1,
+						"dependsOnWaves": [
+							"wave-0"
+						],
+						"status": "queued"
+					}
+				],
+				"dependsOnWaves": [
+					"wave-0"
+				],
+				"dependsOn": [
+					"wave-0"
+				],
+				"parallel": true,
+				"status": "queued"
 			}
 		],
-		"reusable-parts": [
-			"INV-301",
-			"INV-302"
-		],
+		"item": {
+			"contractId": "wave-0:part-registry-adapter",
+			"part": "part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"title": "Registry adapter",
+			"status": "queued"
+		},
+		"coder": {
+			"id": "coder-1",
+			"name": "coder",
+			"role": "generator",
+			"capabilities": [
+				"typescript",
+				"module-generation"
+			]
+		},
 		"$model": {
 			"reply": {
-				"generated-part": {
-					"id": "INV-302",
-					"partId": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder",
-					"category": "page",
-					"status": "refused",
-					"refused": true,
-					"reason": "Guard refused the proposed action because the wiring would conflict with the settled reuse verdict for INV-301.",
-					"waveId": "wave-1",
-					"buildId": "build-2026-001",
-					"planId": "PLAN-1042"
-				}
-			}
-		},
-		"$actions": {
-			"model-spend:reserve": {
-				"reply": {
-					"ok": true,
-					"reservedUsd": 0.25
-				}
+				"refused": true,
+				"status": "refused",
+				"reason": "Guard refused the generate-part action for part-registry-adapter"
 			}
 		}
 	},
 	"generate-part:ai-failure": {
 		"wave-contracts": [
 			{
-				"id": "build-2026-001-wave-1-contract",
-				"waveId": "wave-1",
-				"wave": 1,
-				"index": 0,
-				"level": 0,
-				"name": "Wave 1",
-				"planId": "PLAN-1042",
-				"buildId": "build-2026-001",
-				"host": "dcnuc3",
-				"commit": "3f2a9c1e7b",
+				"waveId": "wave-0",
+				"waveIndex": 0,
 				"parts": [
-					"INV-301",
-					"INV-302"
+					"part-registry-adapter"
 				],
-				"partIds": [
-					"INV-301",
-					"INV-302"
-				],
-				"items": [
-					"INV-301",
-					"INV-302"
-				],
-				"partDetails": [
+				"partCount": 1,
+				"contracts": [
 					{
-						"id": "INV-301-task",
-						"partId": "INV-301",
-						"title": "Inventory list view",
-						"kind": "coder",
-						"category": "page",
-						"cost": 1,
-						"reusable": true,
-						"settled": true,
-						"verdict": "reuse-existing",
-						"action": "reuse-existing-part",
-						"description": "Reuse the existing inventory list view part."
-					},
-					{
-						"id": "INV-302-task",
-						"partId": "INV-302",
-						"title": "Inventory detail view",
-						"kind": "coder",
-						"category": "page",
-						"cost": 1,
-						"reusable": false,
-						"settled": false,
-						"verdict": "generate-new",
-						"action": "generate-part",
-						"description": "Generate and wire a new inventory detail view part."
+						"contractId": "wave-0:part-registry-adapter",
+						"part": "part-registry-adapter",
+						"waveId": "wave-0",
+						"waveIndex": 0,
+						"dependsOnWaves": [],
+						"status": "queued"
 					}
-				]
+				],
+				"dependsOnWaves": [],
+				"dependsOn": [],
+				"parallel": true,
+				"status": "queued"
+			},
+			{
+				"waveId": "wave-1",
+				"waveIndex": 1,
+				"parts": [
+					"part-settle-registry-parts"
+				],
+				"partCount": 1,
+				"contracts": [
+					{
+						"contractId": "wave-1:part-settle-registry-parts",
+						"part": "part-settle-registry-parts",
+						"waveId": "wave-1",
+						"waveIndex": 1,
+						"dependsOnWaves": [
+							"wave-0"
+						],
+						"status": "queued"
+					}
+				],
+				"dependsOnWaves": [
+					"wave-0"
+				],
+				"dependsOn": [
+					"wave-0"
+				],
+				"parallel": true,
+				"status": "queued"
 			}
 		],
-		"reusable-parts": [
-			"INV-301",
-			"INV-302"
-		],
-		"$model": {
-			"error": "HOST_UNAVAILABLE"
+		"item": {
+			"contractId": "wave-0:part-registry-adapter",
+			"part": "part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"title": "Registry adapter",
+			"status": "queued"
 		},
-		"$actions": {
-			"model-spend:reserve": {
-				"reply": {
-					"ok": true,
-					"reservedUsd": 0.25
-				}
-			}
+		"coder": {
+			"id": "coder-1",
+			"name": "coder",
+			"role": "generator",
+			"capabilities": [
+				"typescript",
+				"module-generation"
+			]
+		},
+		"$model": {
+			"error": "CAP_EXCEEDED"
 		}
 	}
 }
