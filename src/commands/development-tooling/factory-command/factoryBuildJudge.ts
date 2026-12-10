@@ -132,6 +132,11 @@ export function buildFactoryTaskPrompt(part: FactoryPlannedPart): string {
 		...sharedDocShapeLines([...part.contract.inputs, ...part.contract.outputs]),
 		...sharedInputLines(part.contract.inputs),
 		`Outputs: ${part.contract.outputs.join(', ') || 'none'}`,
+		...(part.contract.outputs.length > 0
+			? [
+					`Return an object whose keys are EXACTLY ${JSON.stringify(part.contract.outputs)} (verbatim, including spaces/punctuation; no missing or extra keys).`
+				]
+			: []),
 		`Errors: ${part.contract.errors.join(', ') || 'none'}`,
 		...signatureLines(part),
 		`Test rows it must pass:\n${JSON.stringify(part.judgeRows)}`,
