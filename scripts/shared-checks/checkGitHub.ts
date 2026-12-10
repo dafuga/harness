@@ -46,6 +46,7 @@ function trustedWorkflow(candidate: CandidateTree): boolean {
 		'--',
 		`.github/workflows/${checkWorkflow}`,
 		'scripts/run-checks.ts',
+		'scripts/check-test-factory.ts',
 		'scripts/with-resources.ts',
 		'scripts/shared-checks.ts',
 		'scripts/shared-checks/',
