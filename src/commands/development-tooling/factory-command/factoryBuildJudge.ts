@@ -140,7 +140,7 @@ export function buildFactoryTaskPrompt(part: FactoryPlannedPart): string {
 		`Errors: ${part.contract.errors.join(', ') || 'none'}`,
 		...signatureLines(part),
 		`Test rows it must pass:\n${JSON.stringify(part.judgeRows)}`,
-		'Also write samples: for each test row id, the input object that row runs with. A failure row gets values the code must refuse; the others get realistic valid values.',
+		'Also write samples: for each test row id, the input object that row runs with. Every row with lane "failure" MUST throw one of the declared Errors (so give it inputs or a fatal $actions error that causes the code to throw a declared error code); all other rows get realistic valid values.',
 		NO_PROVIDER_LINE,
 		NO_HOST_LINE,
 		'Write fresh module code from the contract alone and import nothing; shared modules arrive through deps. Reply with { code, samples }.'
