@@ -247,6 +247,7 @@
 			"keptSample",
 			"isRecord",
 			"judgeFactoryStep",
+			"FACTORY_BUILD_MODEL_LADDER",
 			"FACTORY_BUILD_MODEL",
 			"FACTORY_BUILD_EFFORT",
 			"compileStepCode",
@@ -257,6 +258,7 @@
 			"judgeAiStepReplay",
 			"judgeFactoryStep",
 			"readBuiltFactoriesCount",
+			"createBuildLiveCaller",
 			"runFactoryBuild",
 			"buildFactoryBuildSheetHtml",
 			"renderFactoryBuildSheet",
@@ -1393,6 +1395,16 @@
 				"required": false,
 				"default": {},
 				"description": "Wording the scripted fake model replies with; never compared."
+			},
+			{
+				"name": "createBuildLiveCaller.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "createBuildLiveCaller.museAdapter",
+				"type": "MuseMetaAdapter",
+				"required": false
 			},
 			{
 				"name": "runFactoryBuild.name",
@@ -4429,6 +4441,29 @@
 					{
 						"name": "judgeFactoryStep",
 						"type": "Promise<FactoryStepJudgement>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "createBuildLiveCaller",
+				"inputs": [
+					{
+						"name": "createBuildLiveCaller.cwd",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "createBuildLiveCaller.museAdapter",
+						"type": "MuseMetaAdapter",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "createBuildLiveCaller",
+						"type": "FactoryBuildModelCaller"
 					}
 				],
 				"errors": [],

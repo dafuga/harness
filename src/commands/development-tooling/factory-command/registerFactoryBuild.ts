@@ -13,6 +13,14 @@ export function registerFactoryBuild(build: Command): void {
 		.option('--budget-usd <amount>', 'Maximum spend in USD for the coding calls.')
 		.option('--out <dir>', 'Output folder for built steps, judge rows and receipt.')
 		.option('--parts <n>', 'Build only the first n parts in wave order; opens no PR.')
+		.option(
+			'--model <model>',
+			'Use a single AI model (e.g. muse-ember-1.1) instead of the default ladder.'
+		)
+		.option(
+			'--max-model <model>',
+			'Cap the AI model ladder at this model (or set HARNESS_FACTORY_MAX_MODEL).'
+		)
 		.option('--mock', 'Run offline with a fake model: 0 paid calls, prints the PR and opens none.')
 		.option('--json', 'Print the complete build receipt as JSON.')
 		.action(async (name: string, options: FactoryBuildCliOptions) => {
@@ -21,6 +29,8 @@ export function registerFactoryBuild(build: Command): void {
 				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
 				outDir: options.out,
 				parts: options.parts ? Number(options.parts) : undefined,
+				model: options.model,
+				maxModel: options.maxModel,
 				mock: options.mock,
 				sheetPng: true
 			});

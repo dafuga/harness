@@ -1,9 +1,10 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
-import { factoryAiModelConfig } from '../src/configs/agents-providers/factoryAiModelConfig';
 import {
 	buildFactoryTaskPrompt,
+	FACTORY_BUILD_EFFORT,
+	FACTORY_BUILD_MODEL,
 	compileStepCode,
 	judgeFactoryStep,
 	mockStepCode,
@@ -91,8 +92,8 @@ it('asks Sonnet 5.5 high for each part and accepts compiling code', async () => 
 	for (const call of calls) {
 		expect([call.role, call.model, call.effort]).toEqual([
 			'code',
-			factoryAiModelConfig.model,
-			factoryAiModelConfig.effort
+			FACTORY_BUILD_MODEL,
+			FACTORY_BUILD_EFFORT
 		]);
 	}
 	expect(receipt.paidCalls).toBe(5);
