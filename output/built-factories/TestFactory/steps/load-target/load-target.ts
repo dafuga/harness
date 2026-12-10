@@ -48,10 +48,16 @@ export async function executeLoadTarget(input: Record<string, unknown>, deps: { 
   const nested = parsed.contract;
   const effective: Record<string, unknown> = isRecord(nested) ? nested : parsed;
   if (typeof effective.targetType === 'string' && effective.targetType !== targetType) fail('CONTRACT_VALIDATION_FAILED', 'contract targetType does not match requested targetType');
-  if (!('inputs' in effective)) fail('CONTRACT_VALIDATION_FAILED', 'target contract must declare inputs');
-  if (!('outputs' in effective)) fail('CONTRACT_VALIDATION_FAILED', 'target contract must declare outputs');
-  checkList(effective.inputs, 'inputs');
-  checkList(effective.outputs, 'outputs');
+  const hasSteps = Array.isArray(effective.steps) && effective.steps.length > 0;
+  if (!hasSteps) {
+    if (!('inputs' in effective)) fail('CONTRACT_VALIDATION_FAILED', 'target contract must declare inputs');
+    if (!('outputs' in effective)) fail('CONTRACT_VALIDATION_FAILED', 'target contract must declare outputs');
+    checkList(effective.inputs, 'inputs');
+    checkList(effective.outputs, 'outputs');
+  } else {
+    if ('inputs' in effective) checkList(effective.inputs, 'inputs');
+    if ('outputs' in effective) checkList(effective.outputs, 'outputs');
+  }
   const keys = ['declaredSchemas', 'declaredInterStepSchemas', 'interStepSchemas', 'schemas', 'interStep'];
   let declaredSchemas: Record<string, unknown> = {};
   for (const key of keys) {
@@ -60,6 +66,19 @@ export async function executeLoadTarget(input: Record<string, unknown>, deps: { 
     if (!isRecord(candidate)) fail('SEAM_CHECK_FAILED', 'declared inter-step schemas must be an object');
     declaredSchemas = candidate;
     break;
+  }
+  if (hasSteps && Object.keys(declaredSchemas).length === 0) {
+    const derived: Record<string, unknown> = {};
+    for (const s of effective.steps as unknown[]) {
+      if (isRecord(s) && typeof s.id === 'string') {
+        derived[s.id] = {
+          stepId: s.id,
+          inputSchema: { type: 'object' },
+          outputSchema: { type: 'object' }
+        };
+      }
+    }
+    declaredSchemas = derived;
   }
   for (const name of Object.keys(declaredSchemas)) {
     if (!isRecord(declaredSchemas[name])) fail('SEAM_CHECK_FAILED', 'each declared schema must be an object');
