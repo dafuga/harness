@@ -61,6 +61,11 @@ export function registerFactoryRun(build: Command): void {
 		.option('--input <key=value>', 'Extra run input (repeatable).', collect)
 		.option('--inputs <file>', 'JSON file of run inputs.')
 		.option('--fixture <file>', 'Mock model replies by step id: { "<step>": { "reply": {...} } }.')
+		.option('--model <model>', 'Pin a single AI model rung (`model` or `model:effort`).')
+		.option(
+			'--max-model <model>',
+			'Cap the AI model ladder at <model> (or set HARNESS_FACTORY_MAX_MODEL).'
+		)
 		.option('--json', 'Print the run receipt as JSON.')
 		.action(async (name: string, options: FactoryRunCliOptions) => {
 			const receipt = await runFactory(name, {
@@ -71,6 +76,8 @@ export function registerFactoryRun(build: Command): void {
 				outDir: options.out,
 				mock: options.mock,
 				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
+				model: options.model,
+				maxModel: options.maxModel,
 				inputs: runInputs(options),
 				fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture']
 			});

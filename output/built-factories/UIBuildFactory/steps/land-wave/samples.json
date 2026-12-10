@@ -2,29 +2,59 @@
 	"land-wave:call": {
 		"tested-part": [
 			{
-				"id": "part-header-nav-01",
-				"path": "src/components/HeaderNav.tsx"
-			},
-			{
-				"id": "part-hero-cta-02",
-				"path": "src/components/HeroCta.tsx"
+				"part": "footer",
+				"item": "footer",
+				"title": "Build footer",
+				"page": "acme-landing-build",
+				"target": "build/footer:build.json",
+				"receipt": "build/footer:build.json",
+				"taskId": "task-footer-001",
+				"id": "task-footer-001",
+				"wave": 0,
+				"status": "tested",
+				"summary": "Tested the footer for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
+				"files": [
+					"build/footer:build.json"
+				],
+				"host": "dcnuc3",
+				"passed": true
 			}
 		],
 		"test-verdict": {
-			"verdict": "passed",
+			"part": "footer",
+			"page": "acme-landing-build",
+			"passed": true,
+			"verdict": "pass",
 			"status": "passed",
-			"passed": true
+			"layout": "fixed",
+			"colours": "fixed",
+			"crops": "fixed",
+			"eyeReview": {
+				"model": "muse-ember-1.1",
+				"tier": 1,
+				"passed": true,
+				"summary": "Tier-1 visual eye review passed for footer: layout, colours and crops match the footer contract with no remaining visual failures.",
+				"spendUsd": 0.5,
+				"timeoutSeconds": 150,
+				"capUsd": 0.5
+			},
+			"tester": {
+				"host": "dcnuc3",
+				"transport": "ssh",
+				"passed": true,
+				"summary": "Part tester passed against judge rows on dcnuc3 for footer."
+			}
 		},
 		"existing-layout-verdicts": [
 			{
-				"id": "part-header-nav-01",
-				"verdict": "approved",
-				"status": "existing"
-			},
-			{
-				"id": "part-hero-cta-02",
-				"verdict": "approved",
-				"status": "existing"
+				"part": "hero",
+				"item": "hero",
+				"page": "acme-landing-build",
+				"target": "build/hero:build.json",
+				"path": "build/hero",
+				"status": "passed",
+				"passed": true,
+				"verdict": "existing-layout-ok"
 			}
 		],
 		"$actions": {
@@ -48,7 +78,7 @@
 			"tracker:note": {
 				"reply": {
 					"ok": true,
-					"item": "part-header-nav-01"
+					"item": "footer"
 				}
 			}
 		}
@@ -56,29 +86,59 @@
 	"land-wave:call-tools": {
 		"tested-part": [
 			{
-				"id": "part-header-nav-01",
-				"path": "src/components/HeaderNav.tsx"
-			},
-			{
-				"id": "part-hero-cta-02",
-				"path": "src/components/HeroCta.tsx"
+				"part": "footer",
+				"item": "footer",
+				"title": "Build footer",
+				"page": "acme-landing-build",
+				"target": "build/footer:build.json",
+				"receipt": "build/footer:build.json",
+				"taskId": "task-footer-001",
+				"id": "task-footer-001",
+				"wave": 0,
+				"status": "tested",
+				"summary": "Tested the footer for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
+				"files": [
+					"build/footer:build.json"
+				],
+				"host": "dcnuc3",
+				"passed": true
 			}
 		],
 		"test-verdict": {
-			"verdict": "passed",
+			"part": "footer",
+			"page": "acme-landing-build",
+			"passed": true,
+			"verdict": "pass",
 			"status": "passed",
-			"passed": true
+			"layout": "fixed",
+			"colours": "fixed",
+			"crops": "fixed",
+			"eyeReview": {
+				"model": "muse-ember-1.1",
+				"tier": 1,
+				"passed": true,
+				"summary": "Tier-1 visual eye review passed for footer: layout, colours and crops match the footer contract with no remaining visual failures.",
+				"spendUsd": 0.5,
+				"timeoutSeconds": 150,
+				"capUsd": 0.5
+			},
+			"tester": {
+				"host": "dcnuc3",
+				"transport": "ssh",
+				"passed": true,
+				"summary": "Part tester passed against judge rows on dcnuc3 for footer."
+			}
 		},
 		"existing-layout-verdicts": [
 			{
-				"id": "part-header-nav-01",
-				"verdict": "approved",
-				"status": "existing"
-			},
-			{
-				"id": "part-hero-cta-02",
-				"verdict": "approved",
-				"status": "existing"
+				"part": "hero",
+				"item": "hero",
+				"page": "acme-landing-build",
+				"target": "build/hero:build.json",
+				"path": "build/hero",
+				"status": "passed",
+				"passed": true,
+				"verdict": "existing-layout-ok"
 			}
 		],
 		"$actions": {
@@ -102,7 +162,7 @@
 			"tracker:note": {
 				"reply": {
 					"ok": true,
-					"item": "part-header-nav-01"
+					"item": "footer"
 				}
 			}
 		}
@@ -110,29 +170,59 @@
 	"land-wave:transition": {
 		"tested-part": [
 			{
-				"id": "part-header-nav-01",
-				"path": "src/components/HeaderNav.tsx"
-			},
-			{
-				"id": "part-hero-cta-02",
-				"path": "src/components/HeroCta.tsx"
+				"part": "footer",
+				"item": "footer",
+				"title": "Build footer",
+				"page": "acme-landing-build",
+				"target": "build/footer:build.json",
+				"receipt": "build/footer:build.json",
+				"taskId": "task-footer-001",
+				"id": "task-footer-001",
+				"wave": 0,
+				"status": "tested",
+				"summary": "Tested the footer for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
+				"files": [
+					"build/footer:build.json"
+				],
+				"host": "dcnuc3",
+				"passed": true
 			}
 		],
 		"test-verdict": {
-			"verdict": "passed",
+			"part": "footer",
+			"page": "acme-landing-build",
+			"passed": true,
+			"verdict": "pass",
 			"status": "passed",
-			"passed": true
+			"layout": "fixed",
+			"colours": "fixed",
+			"crops": "fixed",
+			"eyeReview": {
+				"model": "muse-ember-1.1",
+				"tier": 1,
+				"passed": true,
+				"summary": "Tier-1 visual eye review passed for footer: layout, colours and crops match the footer contract with no remaining visual failures.",
+				"spendUsd": 0.5,
+				"timeoutSeconds": 150,
+				"capUsd": 0.5
+			},
+			"tester": {
+				"host": "dcnuc3",
+				"transport": "ssh",
+				"passed": true,
+				"summary": "Part tester passed against judge rows on dcnuc3 for footer."
+			}
 		},
 		"existing-layout-verdicts": [
 			{
-				"id": "part-header-nav-01",
-				"verdict": "approved",
-				"status": "existing"
-			},
-			{
-				"id": "part-hero-cta-02",
-				"verdict": "approved",
-				"status": "existing"
+				"part": "hero",
+				"item": "hero",
+				"page": "acme-landing-build",
+				"target": "build/hero:build.json",
+				"path": "build/hero",
+				"status": "passed",
+				"passed": true,
+				"verdict": "existing-layout-ok"
 			}
 		],
 		"$actions": {
@@ -156,7 +246,7 @@
 			"tracker:note": {
 				"reply": {
 					"ok": true,
-					"item": "part-header-nav-01"
+					"item": "footer"
 				}
 			}
 		}
@@ -164,29 +254,59 @@
 	"land-wave:failure": {
 		"tested-part": [
 			{
-				"id": "part-header-nav-01",
-				"path": "src/components/HeaderNav.tsx"
-			},
-			{
-				"id": "part-hero-cta-02",
-				"path": "src/components/HeroCta.tsx"
+				"part": "footer",
+				"item": "footer",
+				"title": "Build footer",
+				"page": "acme-landing-build",
+				"target": "build/footer:build.json",
+				"receipt": "build/footer:build.json",
+				"taskId": "task-footer-001",
+				"id": "task-footer-001",
+				"wave": 0,
+				"status": "tested",
+				"summary": "Tested the footer for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
+				"files": [
+					"build/footer:build.json"
+				],
+				"host": "dcnuc3",
+				"passed": true
 			}
 		],
 		"test-verdict": {
-			"verdict": "passed",
+			"part": "footer",
+			"page": "acme-landing-build",
+			"passed": true,
+			"verdict": "pass",
 			"status": "passed",
-			"passed": true
+			"layout": "fixed",
+			"colours": "fixed",
+			"crops": "fixed",
+			"eyeReview": {
+				"model": "muse-ember-1.1",
+				"tier": 1,
+				"passed": true,
+				"summary": "Tier-1 visual eye review passed for footer: layout, colours and crops match the footer contract with no remaining visual failures.",
+				"spendUsd": 0.5,
+				"timeoutSeconds": 150,
+				"capUsd": 0.5
+			},
+			"tester": {
+				"host": "dcnuc3",
+				"transport": "ssh",
+				"passed": true,
+				"summary": "Part tester passed against judge rows on dcnuc3 for footer."
+			}
 		},
 		"existing-layout-verdicts": [
 			{
-				"id": "part-header-nav-01",
-				"verdict": "approved",
-				"status": "existing"
-			},
-			{
-				"id": "part-hero-cta-02",
-				"verdict": "approved",
-				"status": "existing"
+				"part": "hero",
+				"item": "hero",
+				"page": "acme-landing-build",
+				"target": "build/hero:build.json",
+				"path": "build/hero",
+				"status": "passed",
+				"passed": true,
+				"verdict": "existing-layout-ok"
 			}
 		],
 		"$actions": {

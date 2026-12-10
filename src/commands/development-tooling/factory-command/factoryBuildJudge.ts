@@ -7,6 +7,7 @@ import type {
 } from './factoryBuild.types';
 import { actionShapeLines } from './factoryActionShapes';
 import { sharedDocShapeLines } from './factoryBuildDocShapes';
+import { upstreamOutputLines } from './factoryBuildSeam';
 import { sharedInputLines } from './factorySharedInputs';
 import type { FactoryJudgeLane, FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
@@ -57,21 +58,31 @@ export function isAiPart(part: FactoryPlannedPart): boolean {
 	return part.judgeRows.some((row) => row.lane === 'ai-replay');
 }
 
-/** Outside-action families a part may reach through deps, from its design permission rows (models excluded). */
-export function outsideActionFamilies(part: FactoryPlannedPart): string[] {
-	const families = part.designRowsCovered
-		.filter((row) => row.startsWith('permission:'))
-		.map((row) => row.split(':')[1])
+/** Outside-action families a part may reach through deps: prefer factory.json step.outsideActions when supplied. */
+export function outsideActionFamilies(
+	part: FactoryPlannedPart,
+	declaredOutsideActions?: string[]
+): string[] {
+	const raw =
+		declaredOutsideActions ??
+		part.designRowsCovered
+			.filter((row) => row.startsWith('permission:'))
+			.map((row) => row.slice('permission:'.length));
+	const families = raw
+		.map((action) => action.split(':')[0])
 		.filter((family) => family && family !== 'model-call');
 	return [...new Set(families)].sort();
 }
 
-function outsideLines(part: FactoryPlannedPart): string[] {
-	const families = outsideActionFamilies(part);
+function outsideLines(part: FactoryPlannedPart, declaredOutsideActions?: string[]): string[] {
+	const families = outsideActionFamilies(part, declaredOutsideActions);
 	if (families.length === 0) return [];
-	const actions = part.designRowsCovered
-		.filter((row) => row.startsWith('permission:') && !row.startsWith('permission:model-call:'))
-		.map((row) => row.slice('permission:'.length));
+	const actions =
+		declaredOutsideActions !== undefined
+			? declaredOutsideActions.filter((a) => !a.startsWith('model-call'))
+			: part.designRowsCovered
+					.filter((row) => row.startsWith('permission:') && !row.startsWith('permission:model-call:'))
+					.map((row) => row.slice('permission:'.length));
 	return [
 		`Outside actions (${actions.join(', ')}) go only through deps: deps[<family>](action, request) — ALWAYS pass TWO arguments (first a string action name, second the request object), e.g. deps.git('commit', { paths, message }) or deps['git.commit']('commit', { paths, message }). Never pass the request object as the first argument. Families: ${families.join(', ')}. Each returns a result object or throws an Error with a code.`,
 		'For a failure row about an outside action, add sample key $actions: { "<family>:<action>": { reply: <result> } or { error: "<ERROR_CODE>" } }. $actions never reaches input.',
@@ -81,10 +92,14 @@ function outsideLines(part: FactoryPlannedPart): string[] {
 	];
 }
 
-function depsType(part: FactoryPlannedPart, ai: boolean): string {
+function depsType(
+	part: FactoryPlannedPart,
+	ai: boolean,
+	declaredOutsideActions?: string[]
+): string {
 	const fn =
 		'(action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>';
-	const fields = outsideActionFamilies(part).map(
+	const fields = outsideActionFamilies(part, declaredOutsideActions).map(
 		(family) => `${/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(family) ? family : JSON.stringify(family)}: ${fn}`
 	);
 	if (ai)
@@ -103,6 +118,8 @@ const NO_PROVIDER_LINE =
 	'Never call a model provider yourself: no fetch to provider APIs, no SDK, no API key environment variables.';
 const NO_HOST_LINE =
 	'Never reach the host: no node:child_process, node:fs or other builtins, no require or import(), no process, globalThis, Bun or eval. The judge refuses such code.';
+const MOCK_MODE_LINE =
+	'In --mock runs, mock: true is normal — execute the step using deps (deps.model and outside-action adapters enforce mock guards). Never throw PAID_CALL_REFUSED_IN_MOCK merely because input.mock is true.';
 
 function toolLine(tools: string[]): string {
 	return tools.length > 0
@@ -110,27 +127,37 @@ function toolLine(tools: string[]): string {
 		: 'Call deps.model once with the inputs as facts and return the outputs from its reply. Rethrow a model failure.';
 }
 
-function signatureLines(part: FactoryPlannedPart): string[] {
+function signatureLines(part: FactoryPlannedPart, declaredOutsideActions?: string[]): string[] {
 	const fn = factoryStepExportName(part);
 	const tools = aiPartTools(part);
 	const ai = isAiPart(part);
-	const exportLine = `Export: export async function ${fn}(input: Record<string, unknown>${depsType(part, ai)}): Promise<Record<string, unknown>>`;
+	const exportLine = `Export: export async function ${fn}(input: Record<string, unknown>${depsType(part, ai, declaredOutsideActions)}): Promise<Record<string, unknown>>`;
 	if (!ai) {
 		return [
 			exportLine,
 			'Return exactly the outputs. When a required input is missing, throw an Error whose `code` is one of the errors.',
-			...outsideLines(part)
+			...outsideLines(part, declaredOutsideActions)
 		];
 	}
-	return [exportLine, ...outsideLines(part), toolLine(tools), SHARED_MODEL_LINE, MODEL_SCRIPT_LINE];
+	return [
+		exportLine,
+		...outsideLines(part, declaredOutsideActions),
+		toolLine(tools),
+		SHARED_MODEL_LINE,
+		MODEL_SCRIPT_LINE
+	];
 }
 
 /** Build a kind-specific coding task prompt with no existing code and no UI boilerplate. */
-export function buildFactoryTaskPrompt(part: FactoryPlannedPart): string {
+export function buildFactoryTaskPrompt(
+	part: FactoryPlannedPart,
+	options?: { upstreamOutputs?: Record<string, unknown>; outsideActions?: string[] }
+): string {
 	return [
 		`Implement ${part.unitKind} unit "${part.unitId}" (${part.name}) as one TypeScript module.`,
 		`Goal: ${part.contract.responsibility}`,
 		`Inputs: ${part.contract.inputs.join(', ') || 'none'}`,
+		...upstreamOutputLines(part.contract.inputs, options?.upstreamOutputs),
 		...sharedDocShapeLines([...part.contract.inputs, ...part.contract.outputs]),
 		...sharedInputLines(part.contract.inputs),
 		`Outputs: ${part.contract.outputs.join(', ') || 'none'}`,
@@ -140,11 +167,12 @@ export function buildFactoryTaskPrompt(part: FactoryPlannedPart): string {
 				]
 			: []),
 		`Errors: ${part.contract.errors.join(', ') || 'none'}`,
-		...signatureLines(part),
+		...signatureLines(part, options?.outsideActions),
 		`Test rows it must pass:\n${JSON.stringify(part.judgeRows)}`,
 		'Also write samples: for each test row id, the input object that row runs with. Every row with lane "failure" MUST throw one of the declared Errors (so give it inputs or a fatal $actions error that causes the code to throw a declared error code); all other rows get realistic valid values.',
 		NO_PROVIDER_LINE,
 		NO_HOST_LINE,
+		MOCK_MODE_LINE,
 		'Write fresh module code from the contract alone and import nothing; shared modules arrive through deps. Reply with { code, samples }.'
 	].join('\n');
 }

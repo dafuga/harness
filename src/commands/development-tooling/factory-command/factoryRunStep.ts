@@ -61,6 +61,16 @@ async function attemptStep(
 	return result;
 }
 
+function effectiveStepLadder(run: FactoryStepRun): FactoryAiLadderRung[] {
+	const { step, modelLadder, pinnedModel } = run.deps;
+	if (pinnedModel && modelLadder?.length) return modelLadder;
+	const stepRungs = resolveAiModelLadder(step.ai);
+	if (!modelLadder?.length) return stepRungs;
+	const allowed = new Set(modelLadder.map((r) => r.model));
+	const filtered = stepRungs.filter((r) => allowed.has(r.model));
+	return filtered.length > 0 ? filtered : modelLadder;
+}
+
 async function runAiStepLadder(
 	run: FactoryStepRun,
 	attempt: number,
@@ -70,10 +80,7 @@ async function runAiStepLadder(
 	| { error: unknown; rungHistory: FactoryRunRungRecord[] }
 > {
 	const { step, tally } = run.deps;
-	const resolved = resolveAiModelLadder(step.ai);
-	const maxModel = process.env.HARNESS_FACTORY_MAX_MODEL?.trim();
-	const capIdx = maxModel ? resolved.findIndex((r) => r.model === maxModel) : -1;
-	const rungs = capIdx >= 0 ? resolved.slice(0, capIdx + 1) : resolved;
+	const rungs = effectiveStepLadder(run);
 	const rungHistory: FactoryRunRungRecord[] = [];
 	let lastError: unknown;
 	for (let i = 0; i < rungs.length; i += 1) {

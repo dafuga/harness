@@ -1,113 +1,364 @@
 {
 	"group-dependency-waves:call": {
 		"settled-parts": [
-			"button",
-			"icon",
-			"header",
-			"layout",
-			"page",
-			"shell"
+			{
+				"part": "hero",
+				"item": "hero",
+				"title": "Build hero",
+				"action": "reuse",
+				"status": "reused",
+				"reuse": true,
+				"reused": true,
+				"receipt": "build/hero:build.json",
+				"page": "acme-landing-build",
+				"reason": "A complete registry entry already exists for this part",
+				"dependencies": []
+			},
+			{
+				"part": "pricing",
+				"item": "pricing",
+				"title": "Build pricing",
+				"action": "wait",
+				"status": "waiting",
+				"reuse": false,
+				"reused": false,
+				"receipt": "build/pricing:build.json",
+				"page": "acme-pricing-build",
+				"reason": "Another page is building this part",
+				"dependencies": [
+					"hero"
+				]
+			},
+			{
+				"part": "footer",
+				"item": "footer",
+				"title": "Build footer",
+				"action": "build",
+				"status": "pending",
+				"reuse": false,
+				"reused": false,
+				"receipt": "build/footer:build.json",
+				"page": "acme-landing-build",
+				"reason": "No complete registry entry exists for this part",
+				"dependencies": [
+					"hero"
+				]
+			},
+			{
+				"part": "navigation",
+				"item": "navigation",
+				"title": "Build navigation",
+				"action": "build",
+				"status": "pending",
+				"reuse": false,
+				"reused": false,
+				"receipt": "build/navigation:build.json",
+				"page": "acme-landing-build",
+				"reason": "No complete registry entry exists for this part",
+				"dependencies": []
+			},
+			{
+				"part": "gallery",
+				"item": "gallery",
+				"title": "Build gallery",
+				"action": "build",
+				"status": "pending",
+				"reuse": false,
+				"reused": false,
+				"receipt": "build/gallery:build.json",
+				"page": "acme-landing-build",
+				"reason": "No complete registry entry exists for this part",
+				"dependencies": [
+					"footer",
+					"pricing"
+				]
+			},
+			{
+				"part": "checkout",
+				"item": "checkout",
+				"title": "Build checkout",
+				"action": "build",
+				"status": "pending",
+				"reuse": false,
+				"reused": false,
+				"receipt": "build/checkout:build.json",
+				"page": "acme-checkout-build",
+				"reason": "No complete registry entry exists for this part",
+				"dependencies": [
+					"gallery",
+					"navigation"
+				]
+			},
+			{
+				"part": "recommendations",
+				"item": "recommendations",
+				"title": "Build recommendations",
+				"action": "build",
+				"status": "pending",
+				"reuse": false,
+				"reused": false,
+				"receipt": "build/recommendations:build.json",
+				"page": "acme-landing-build",
+				"reason": "No complete registry entry exists for this part",
+				"dependencies": [
+					"checkout"
+				]
+			}
 		],
 		"prepared-targets": [
-			"button",
-			"icon",
-			"header",
-			"layout",
-			"page",
-			"shell"
+			{
+				"part": "hero",
+				"item": "hero",
+				"title": "Build hero",
+				"page": "acme-landing-build",
+				"receipt": "build/hero:build.json",
+				"ref": "build/hero:build.json",
+				"claimRef": "",
+				"target": "build/hero:build.json",
+				"status": "prepared",
+				"settledStatus": "reused",
+				"settledAction": "reuse",
+				"prepared": true,
+				"reuse": true,
+				"reused": true,
+				"reason": "A complete registry entry already exists for this part",
+				"path": "build/hero",
+				"dependencies": []
+			},
+			{
+				"part": "pricing",
+				"item": "pricing",
+				"title": "Build pricing",
+				"page": "acme-pricing-build",
+				"receipt": "build/pricing:build.json",
+				"ref": "build/pricing:build.json",
+				"claimRef": "",
+				"target": "build/pricing:build.json",
+				"status": "prepared",
+				"settledStatus": "waiting",
+				"settledAction": "wait",
+				"prepared": true,
+				"reuse": false,
+				"reused": false,
+				"reason": "Another page is building this part",
+				"path": "build/pricing",
+				"dependencies": [
+					"hero"
+				]
+			},
+			{
+				"part": "footer",
+				"item": "footer",
+				"title": "Build footer",
+				"page": "acme-landing-build",
+				"receipt": "build/footer:build.json",
+				"ref": "build/footer:build.json",
+				"claimRef": "",
+				"target": "build/footer:build.json",
+				"status": "prepared",
+				"settledStatus": "pending",
+				"settledAction": "build",
+				"prepared": true,
+				"reuse": false,
+				"reused": false,
+				"reason": "No complete registry entry exists for this part",
+				"path": "build/footer",
+				"dependencies": [
+					"hero"
+				]
+			},
+			{
+				"part": "navigation",
+				"item": "navigation",
+				"title": "Build navigation",
+				"page": "acme-landing-build",
+				"receipt": "build/navigation:build.json",
+				"ref": "build/navigation:build.json",
+				"claimRef": "",
+				"target": "build/navigation:build.json",
+				"status": "prepared",
+				"settledStatus": "pending",
+				"settledAction": "build",
+				"prepared": true,
+				"reuse": false,
+				"reused": false,
+				"reason": "No complete registry entry exists for this part",
+				"path": "build/navigation",
+				"dependencies": []
+			},
+			{
+				"part": "gallery",
+				"item": "gallery",
+				"title": "Build gallery",
+				"page": "acme-landing-build",
+				"receipt": "build/gallery:build.json",
+				"ref": "build/gallery:build.json",
+				"claimRef": "",
+				"target": "build/gallery:build.json",
+				"status": "prepared",
+				"settledStatus": "pending",
+				"settledAction": "build",
+				"prepared": true,
+				"reuse": false,
+				"reused": false,
+				"reason": "No complete registry entry exists for this part",
+				"path": "build/gallery",
+				"dependencies": [
+					"footer",
+					"pricing"
+				]
+			},
+			{
+				"part": "checkout",
+				"item": "checkout",
+				"title": "Build checkout",
+				"page": "acme-checkout-build",
+				"receipt": "build/checkout:build.json",
+				"ref": "build/checkout:build.json",
+				"claimRef": "",
+				"target": "build/checkout:build.json",
+				"status": "prepared",
+				"settledStatus": "pending",
+				"settledAction": "build",
+				"prepared": true,
+				"reuse": false,
+				"reused": false,
+				"reason": "No complete registry entry exists for this part",
+				"path": "build/checkout",
+				"dependencies": [
+					"gallery",
+					"navigation"
+				]
+			},
+			{
+				"part": "recommendations",
+				"item": "recommendations",
+				"title": "Build recommendations",
+				"page": "acme-landing-build",
+				"receipt": "build/recommendations:build.json",
+				"ref": "build/recommendations:build.json",
+				"claimRef": "",
+				"target": "build/recommendations:build.json",
+				"status": "prepared",
+				"settledStatus": "pending",
+				"settledAction": "build",
+				"prepared": true,
+				"reuse": false,
+				"reused": false,
+				"reason": "No complete registry entry exists for this part",
+				"path": "build/recommendations",
+				"dependencies": [
+					"checkout"
+				]
+			}
 		],
 		"indexed-components": [
 			{
-				"id": "button",
-				"dependsOn": []
+				"part": "hero",
+				"item": "hero",
+				"ref": "build/hero:build.json",
+				"receipt": "build/hero:build.json",
+				"page": "acme-landing-build",
+				"reusable": true,
+				"indexed": true,
+				"commit": "3f2a9c1e7b",
+				"registryRef": "3f2a9c1e7b"
 			},
 			{
-				"id": "icon",
-				"dependsOn": []
+				"part": "pricing",
+				"item": "pricing",
+				"ref": "build/pricing:build.json",
+				"receipt": "build/pricing:build.json",
+				"page": "acme-pricing-build",
+				"reusable": false,
+				"indexed": false,
+				"commit": "3f2a9c1e7b",
+				"registryRef": "3f2a9c1e7b"
 			},
 			{
-				"id": "header",
-				"dependsOn": [
-					"button",
-					"icon"
-				]
+				"part": "footer",
+				"item": "footer",
+				"ref": "acme-landing-build:footer",
+				"receipt": "build/footer:build.json",
+				"page": "acme-landing-build",
+				"reusable": false,
+				"indexed": false,
+				"commit": "3f2a9c1e7b",
+				"registryRef": "3f2a9c1e7b"
 			},
 			{
-				"id": "layout",
-				"dependsOn": [
-					"button"
-				]
+				"part": "navigation",
+				"item": "navigation",
+				"ref": "build/navigation:build.json",
+				"receipt": "build/navigation:build.json",
+				"page": "acme-landing-build",
+				"reusable": false,
+				"indexed": false,
+				"commit": "3f2a9c1e7b",
+				"registryRef": "3f2a9c1e7b"
 			},
 			{
-				"id": "page",
-				"dependsOn": [
-					"header",
-					"layout"
-				]
+				"part": "gallery",
+				"item": "gallery",
+				"ref": "build/gallery:build.json",
+				"receipt": "build/gallery:build.json",
+				"page": "acme-landing-build",
+				"reusable": false,
+				"indexed": false,
+				"commit": "3f2a9c1e7b",
+				"registryRef": "3f2a9c1e7b"
 			},
 			{
-				"id": "shell",
-				"dependsOn": [
-					"page",
-					"button"
-				]
+				"part": "checkout",
+				"item": "checkout",
+				"ref": "build/checkout:build.json",
+				"receipt": "build/checkout:build.json",
+				"page": "acme-checkout-build",
+				"reusable": false,
+				"indexed": false,
+				"commit": "3f2a9c1e7b",
+				"registryRef": "3f2a9c1e7b"
+			},
+			{
+				"part": "recommendations",
+				"item": "recommendations",
+				"ref": "build/recommendations:build.json",
+				"receipt": "build/recommendations:build.json",
+				"page": "acme-landing-build",
+				"reusable": false,
+				"indexed": false,
+				"commit": "3f2a9c1e7b",
+				"registryRef": "3f2a9c1e7b"
 			}
 		]
 	},
 	"group-dependency-waves:failure": {
 		"settled-parts": [
-			"button",
-			"icon",
-			"header",
-			"layout",
-			"page",
-			"shell"
-		],
-		"prepared-targets": [
-			"button",
-			"icon",
-			"header",
-			"layout",
-			"page",
-			"shell"
+			{
+				"part": "hero",
+				"item": "hero",
+				"title": "Build hero",
+				"action": "reuse",
+				"status": "reused",
+				"reuse": true,
+				"reused": true,
+				"receipt": "build/hero:build.json",
+				"page": "acme-landing-build",
+				"reason": "A complete registry entry already exists for this part",
+				"dependencies": []
+			}
 		],
 		"indexed-components": [
 			{
-				"id": "button",
-				"dependsOn": [
-					"shell"
-				]
-			},
-			{
-				"id": "icon",
-				"dependsOn": []
-			},
-			{
-				"id": "header",
-				"dependsOn": [
-					"button",
-					"icon"
-				]
-			},
-			{
-				"id": "layout",
-				"dependsOn": [
-					"button"
-				]
-			},
-			{
-				"id": "page",
-				"dependsOn": [
-					"header",
-					"layout"
-				]
-			},
-			{
-				"id": "shell",
-				"dependsOn": [
-					"page",
-					"button"
-				]
+				"part": "hero",
+				"item": "hero",
+				"ref": "build/hero:build.json",
+				"receipt": "build/hero:build.json",
+				"page": "acme-landing-build",
+				"reusable": true,
+				"indexed": true,
+				"commit": "3f2a9c1e7b",
+				"registryRef": "3f2a9c1e7b"
 			}
 		]
 	}

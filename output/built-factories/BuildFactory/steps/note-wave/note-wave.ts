@@ -1,189 +1,141 @@
-function makeError(code: string, message: string): Error & { code: string } {
-  const error = new Error(message) as Error & { code: string };
-  error.code = code;
-  return error;
-}
-const ALLOWED_CODES: string[] = ['PLAN_NOT_APPROVED', 'RECEIPT_EXISTS', 'BUDGET_CAP_REACHED', 'REGISTRY_SETTLE_FAILED', 'HOST_UNAVAILABLE', 'PAGE_TEST_FAILED', 'PUSH_REJECTED'];
-function partId(value: unknown): string | null {
-  if (typeof value === 'string') {
-    const trimmed = value.trim();
-    return trimmed.length > 0 ? trimmed : null;
-  }
-  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-    const record = value as Record<string, unknown>;
-    const keys: string[] = ['id', 'name', 'part', 'path', 'item', 'title', 'key'];
-    for (const key of keys) {
-      const field = record[key];
-      if (typeof field === 'string' && field.trim().length > 0) {
-        return field.trim();
-      }
-    }
-  }
-  return null;
-}
-function partPaths(value: unknown): string[] {
-  const paths: string[] = [];
-  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-    const record = value as Record<string, unknown>;
-    const listed = record['paths'];
-    if (Array.isArray(listed)) {
-      for (const entry of listed as unknown[]) {
-        if (typeof entry === 'string' && entry.trim().length > 0) {
-          paths.push(entry.trim());
-        }
-      }
-    } else if (typeof record['path'] === 'string' && record['path'].trim().length > 0) {
-      paths.push(record['path'].trim());
-    }
-  }
-  return paths;
-}
-function passedWord(word: string): boolean {
-  return word === 'passed' || word === 'pass' || word === 'ok' || word === 'success' || word === 'succeeded' || word === 'true';
-}
-function failedWord(word: string): boolean {
-  return word === 'failed' || word === 'fail' || word === 'error' || word === 'failure' || word === 'false' || word === 'rejected';
-}
-function testPassed(value: unknown): boolean {
-  if (value === true) {
-    return true;
-  }
-  if (value === false) {
-    return false;
-  }
-  if (typeof value === 'string') {
-    const normalized = value.trim().toLowerCase();
-    return passedWord(normalized);
-  }
-  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-    const record = value as Record<string, unknown>;
-    const booleanKeys: string[] = ['ok', 'passed', 'success', 'succeeded'];
-    for (const key of booleanKeys) {
-      if (typeof record[key] === 'boolean') {
-        return record[key] as boolean;
-      }
-    }
-    const stringKeys: string[] = ['status', 'result', 'summary', 'outcome', 'verdict', 'state'];
-    for (const key of stringKeys) {
-      const field = record[key];
-      if (typeof field === 'string') {
-        const normalized = field.trim().toLowerCase();
-        if (passedWord(normalized)) {
-          return true;
-        }
-        if (failedWord(normalized)) {
-          return false;
-        }
-      }
-    }
-    if (record['result'] !== undefined && typeof record['result'] !== 'string') {
-      return testPassed(record['result']);
-    }
-  }
-  return false;
-}
-function testLabel(value: unknown): string {
-  if (typeof value === 'string' && value.trim().length > 0) {
-    return value.trim();
-  }
-  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-    const record = value as Record<string, unknown>;
-    if (typeof record['status'] === 'string' && record['status'].trim().length > 0) {
-      return record['status'].trim();
-    }
-    if (typeof record['ok'] === 'boolean') {
-      return record['ok'] ? 'passed' : 'failed';
-    }
-    if (typeof record['passed'] === 'boolean') {
-      return record['passed'] ? 'passed' : 'failed';
-    }
-  }
-  return 'passed';
-}
 export async function executeNoteWave(input: Record<string, unknown>, deps: { 'tracker-claim-note': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const landedRaw = input['landed-parts'];
-  if (landedRaw === undefined || landedRaw === null) {
-    throw makeError('PLAN_NOT_APPROVED', 'landed-parts is required to note a completed wave');
-  }
-  let landedList: unknown[];
-  if (Array.isArray(landedRaw)) {
-    landedList = landedRaw as unknown[];
-  } else if (landedRaw !== null && typeof landedRaw === 'object') {
-    const record = landedRaw as Record<string, unknown>;
-    if (Array.isArray(record['parts'])) {
-      landedList = record['parts'] as unknown[];
-    } else if (Array.isArray(record['items'])) {
-      landedList = record['items'] as unknown[];
-    } else if (Array.isArray(record['landed-parts'])) {
-      landedList = record['landed-parts'] as unknown[];
-    } else {
-      landedList = [landedRaw];
+  const fail = (code: string, message: string): Error => {
+    const error = new Error(message) as Error & { code: string };
+    error.code = code;
+    return error;
+  };
+  const asRecord = (value: unknown): Record<string, unknown> | null => {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
+    return value as Record<string, unknown>;
+  };
+  const str = (...values: unknown[]): string | undefined => {
+    for (const value of values) {
+      if (typeof value === 'string' && value.trim().length > 0) return value.trim();
     }
-  } else {
-    landedList = [landedRaw];
-  }
-  if (landedList.length === 0) {
-    throw makeError('PLAN_NOT_APPROVED', 'landed-parts must contain at least one landed part');
-  }
-  const ids: string[] = [];
-  const paths: string[] = [];
-  for (const part of landedList) {
-    const id = partId(part);
-    if (id === null) {
-      throw makeError('PLAN_NOT_APPROVED', 'each landed part must identify the part');
-    }
-    ids.push(id);
-    for (const path of partPaths(part)) {
-      if (!paths.includes(path)) {
-        paths.push(path);
+    return undefined;
+  };
+  const strList = (value: unknown): string[] => {
+    if (!Array.isArray(value)) return [];
+    const out: string[] = [];
+    for (const entry of value) {
+      if (typeof entry === 'string' && entry.trim().length > 0) {
+        out.push(entry.trim());
+      } else {
+        const record = asRecord(entry);
+        if (record !== null) {
+          const found = str(record.id, record.partId, record.item, record.name);
+          if (found !== undefined) out.push(found);
+        }
       }
     }
+    return out;
+  };
+  const landed = asRecord(input['landed-parts']);
+  if (landed === null) throw fail('REGISTRY_SETTLE_FAILED', 'landed-parts is missing or is not an object.');
+  const testResult = asRecord(input['part-test-result']);
+  if (testResult === null) throw fail('PAGE_TEST_FAILED', 'part-test-result is missing or is not an object.');
+  const landedStatus = str(landed.status)?.toLowerCase();
+  if (landed.landed === false || landed.ok === false || landedStatus === 'failed' || landedStatus === 'error' || landedStatus === 'rejected') {
+    throw fail('REGISTRY_SETTLE_FAILED', 'landed-parts does not show a landed wave.');
   }
-  const testRaw = input['part-test-result'];
-  if (testRaw === undefined || testRaw === null || (typeof testRaw === 'string' && testRaw.trim().length === 0)) {
-    throw makeError('PAGE_TEST_FAILED', 'part-test-result is required to note a completed wave');
+  const testStatus = str(testResult.status)?.toLowerCase();
+  if (testResult.passed === false || testResult.ready === false || testStatus === 'failed' || testStatus === 'error' || testStatus === 'blocked' || testStatus === 'rejected') {
+    throw fail('PAGE_TEST_FAILED', 'part-test-result does not show a passed part test.');
   }
-  if (!testPassed(testRaw)) {
-    throw makeError('PAGE_TEST_FAILED', 'part test result does not show a passed result');
+  const checksRaw: unknown[] = Array.isArray(testResult.checks) ? testResult.checks : [];
+  const checkLines: string[] = [];
+  for (const entry of checksRaw) {
+    const check = asRecord(entry);
+    if (check === null) continue;
+    if (check.passed === false) throw fail('PAGE_TEST_FAILED', 'part-test-result contains a failed check.');
+    const checkName = str(check.name) ?? 'check';
+    const checkState = check.passed === true ? 'passed' : (str(check.status)?.toLowerCase() ?? 'unknown');
+    if (checkState === 'failed' || checkState === 'error') throw fail('PAGE_TEST_FAILED', 'part-test-result contains a failed check.');
+    const summary = str(check.summary);
+    checkLines.push(summary !== undefined ? summary : checkName + ': ' + checkState);
   }
-  const item = 'wave:' + ids.join(',');
-  const body = 'Completed wave noted for ' + ids.length + ' landed part(s): ' + ids.join(', ') + '. Part test result: ' + testLabel(testRaw) + '.';
-  const request: Record<string, unknown> = { item: item, body: body };
-  if (paths.length > 0) {
-    request['paths'] = paths;
+  const planId = str(landed.planId, testResult.planId);
+  const waveId = str(landed.waveId, testResult.waveId);
+  const buildId = str(landed.buildId, testResult.buildId);
+  const host = str(landed.host, testResult.host);
+  const title = str(testResult.title, landed.title);
+  const partId = str(landed.partId, landed.id, testResult.partId, testResult.id);
+  const branch = str(landed.branch, landed.buildBranch, testResult.branch, testResult.buildBranch);
+  let branchItem: string | undefined;
+  if (branch !== undefined) {
+    const match = branch.match(/[A-Z]{2,}-[0-9]+/);
+    if (match !== null) branchItem = match[0];
   }
-  let reply: Record<string, unknown>;
+  const item = str(landed.trackerItem, landed.trackerId, landed.item, testResult.trackerItem, testResult.trackerId, testResult.item, planId, branchItem, partId);
+  if (item === undefined) throw fail('PLAN_NOT_APPROVED', 'No tracker item or plan identifier is present in the inputs.');
+  const landedParts: string[] = [];
+  const seen = new Set<string>();
+  const addParts = (values: string[]): void => {
+    for (const value of values) {
+      if (!seen.has(value)) {
+        seen.add(value);
+        landedParts.push(value);
+      }
+    }
+  };
+  addParts(strList(landed.landedParts));
+  addParts(strList(landed.partIds));
+  addParts(strList(landed.parts));
+  addParts(strList(landed.items));
+  if (landedParts.length === 0 && partId !== undefined) landedParts.push(partId);
+  const pathsFromLanded = strList(landed.paths);
+  const paths = pathsFromLanded.length > 0 ? pathsFromLanded : [...landedParts];
+  const testCommit = str(testResult.commit);
+  const landedCommit = str(landed.commit);
+  const bodySegments: string[] = [];
+  bodySegments.push(waveId !== undefined ? 'Wave ' + waveId + ' completed.' : 'Wave completed.');
+  if (buildId !== undefined) bodySegments.push('Build: ' + buildId + '.');
+  if (planId !== undefined) bodySegments.push('Plan: ' + planId + '.');
+  if (title !== undefined) bodySegments.push('Title: ' + title + '.');
+  if (landedParts.length > 0) bodySegments.push('Landed parts: ' + landedParts.join(', ') + '.');
+  bodySegments.push(partId !== undefined ? 'Part test passed for ' + partId + (host !== undefined ? ' on ' + host : '') + '.' : 'Part test passed.');
+  if (testCommit !== undefined) bodySegments.push('Test commit: ' + testCommit + '.');
+  if (landedCommit !== undefined && landedCommit !== testCommit) bodySegments.push('Landed commit: ' + landedCommit + '.');
+  if (checkLines.length > 0) bodySegments.push('Checks: ' + checkLines.join('; ') + '.');
+  const body = bodySegments.join(' ');
+  let reply: Record<string, unknown> = {};
+  let noteError: string | undefined;
+  let noteErrorMessage: string | undefined;
+  // Non-fatal note: record a tracker failure on the note instead of aborting the wave.
   try {
-    reply = await deps['tracker-claim-note']('note', request);
+    const trackerNote = deps['tracker-claim-note'];
+    if (typeof trackerNote !== 'function') {
+      noteError = 'HOST_UNAVAILABLE';
+      noteErrorMessage = 'tracker-claim-note is unavailable.';
+    } else {
+      const resultRecord = asRecord(await trackerNote('note', { item, body, paths }));
+      if (resultRecord !== null) reply = resultRecord;
+    }
   } catch (caught) {
-    let code: unknown;
-    let message = 'tracker claim note unavailable';
-    if (caught instanceof Error) {
-      message = caught.message;
-      code = (caught as Error & { code?: unknown }).code;
-    } else if (caught !== null && typeof caught === 'object') {
-      code = (caught as Record<string, unknown>)['code'];
-      const caughtMessage = (caught as Record<string, unknown>)['message'];
-      if (typeof caughtMessage === 'string' && caughtMessage.length > 0) {
-        message = caughtMessage;
-      }
-    }
-    if (typeof code === 'string' && ALLOWED_CODES.includes(code)) {
-      throw makeError(code, message);
-    }
-    throw makeError('HOST_UNAVAILABLE', message);
+    const codeValue = asRecord(caught)?.code;
+    noteError = typeof codeValue === 'string' && codeValue.length > 0 ? codeValue : 'HOST_UNAVAILABLE';
+    noteErrorMessage = caught instanceof Error ? caught.message : undefined;
   }
-  if (reply === null || typeof reply !== 'object') {
-    throw makeError('HOST_UNAVAILABLE', 'tracker claim note returned an invalid reply');
-  }
-  if (reply['ok'] === false) {
-    throw makeError('HOST_UNAVAILABLE', 'tracker claim note did not confirm the wave note');
-  }
-  const replyItem = reply['item'];
-  const hasReplyItem = typeof replyItem === 'string' && replyItem.trim().length > 0;
-  const waveNote = hasReplyItem ? (replyItem as string).trim() : item;
-  if (reply['ok'] !== true && !hasReplyItem) {
-    throw makeError('HOST_UNAVAILABLE', 'tracker claim note did not confirm the wave note');
-  }
+  const noted = noteError === undefined && reply.ok !== false;
+  const waveNote: Record<string, unknown> = {
+    ok: noted,
+    noted,
+    status: noted ? 'noted' : 'note-failed',
+    item: str(reply.item) ?? item,
+    landedParts,
+    paths,
+    body,
+  };
+  if (waveId !== undefined) waveNote.waveId = waveId;
+  if (buildId !== undefined) waveNote.buildId = buildId;
+  if (planId !== undefined) waveNote.planId = planId;
+  if (host !== undefined) waveNote.host = host;
+  if (title !== undefined) waveNote.title = title;
+  if (partId !== undefined) waveNote.partId = partId;
+  if (testCommit !== undefined) waveNote.commit = testCommit;
+  if (landedCommit !== undefined) waveNote.landedCommit = landedCommit;
+  if (checkLines.length > 0) waveNote.checks = checkLines;
+  if (noteError !== undefined) waveNote.error = noteError;
+  if (noteErrorMessage !== undefined && noteErrorMessage.length > 0) waveNote.errorMessage = noteErrorMessage;
   return { 'wave-note': waveNote };
 }

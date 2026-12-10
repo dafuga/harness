@@ -1,58 +1,27 @@
 {
 	"resolve-tracker-item:call": {
 		"validated-request": {
-			"item": "checkout-page",
-			"itemId": "checkout-page",
-			"name": "Checkout Page",
-			"title": "Checkout Page",
-			"topic": "Checkout Page",
-			"status": "validated",
-			"valid": true,
-			"budget": 8000,
-			"estimatedCost": 3200,
-			"planVersion": 3
+			"name": "acme-landing-build",
+			"mode": "validate",
+			"mock": false,
+			"from": "main",
+			"parts": [
+				"hero",
+				"pricing",
+				"footer"
+			],
+			"target": "web",
+			"concurrency": 4
 		},
 		"published-plan": {
-			"item": "checkout-page",
-			"status": "approved",
-			"approved": true,
-			"version": 3,
-			"planVersion": 3,
-			"stale": false,
-			"tasks": [
-				{
-					"id": "checkout-layout",
-					"title": "Checkout layout",
-					"reuse": true
-				},
-				{
-					"id": "checkout-form",
-					"title": "Checkout form",
-					"reuse": false
-				},
-				{
-					"id": "checkout-header",
-					"title": "Existing header",
-					"existing": true
-				}
-			],
-			"reuseMarks": [
-				"checkout-layout",
-				"checkout-header"
-			]
+			"ok": true,
+			"approved": true
 		},
-		"item": {
-			"id": "checkout-page",
-			"name": "Checkout Page",
-			"title": "Checkout Page"
-		},
+		"item": "hero",
 		"$actions": {
 			"git:read": {
 				"reply": {
-					"staged": [
-						"src/pages/CheckoutPage.tsx",
-						"src/components/Header.tsx"
-					]
+					"staged": []
 				}
 			},
 			"tracker:check": {
@@ -63,7 +32,7 @@
 			},
 			"tracker:add": {
 				"reply": {
-					"id": "tracker-checkout-101",
+					"id": "tracker-hero-001",
 					"ok": true
 				}
 			}
@@ -71,58 +40,27 @@
 	},
 	"resolve-tracker-item:call-tools-inputs-shape": {
 		"validated-request": {
-			"item": "search-bar",
-			"itemId": "search-bar",
-			"name": "Search Bar",
-			"title": "Search Bar",
-			"topic": "Search Bar",
-			"status": "validated",
-			"valid": true,
-			"budget": 4000,
-			"estimatedCost": 1500,
-			"planVersion": 2
+			"name": "acme-landing-build",
+			"mode": "validate",
+			"mock": false,
+			"from": "main",
+			"parts": [
+				"hero",
+				"pricing",
+				"footer"
+			],
+			"target": "web",
+			"concurrency": 4
 		},
 		"published-plan": {
-			"item": "search-bar",
-			"status": "approved",
-			"approved": true,
-			"version": 2,
-			"planVersion": 2,
-			"stale": false,
-			"tasks": [
-				{
-					"id": "search-input",
-					"title": "Search input",
-					"reuse": false
-				},
-				{
-					"id": "search-results",
-					"title": "Search results list",
-					"reuse": true
-				},
-				{
-					"id": "search-icon",
-					"title": "Search icon",
-					"existing": true
-				}
-			],
-			"reuseMarks": [
-				"search-results",
-				"search-icon"
-			]
+			"ok": true,
+			"approved": true
 		},
-		"item": {
-			"id": "search-bar",
-			"name": "Search Bar",
-			"title": "Search Bar"
-		},
+		"item": "hero",
 		"$actions": {
 			"git:read": {
 				"reply": {
-					"staged": [
-						"src/components/SearchBar.tsx",
-						"src/components/SearchResults.tsx"
-					]
+					"staged": []
 				}
 			},
 			"tracker:check": {
@@ -133,7 +71,7 @@
 			},
 			"tracker:add": {
 				"reply": {
-					"id": "tracker-search-202",
+					"id": "tracker-hero-002",
 					"ok": true
 				}
 			}
@@ -141,127 +79,60 @@
 	},
 	"resolve-tracker-item:refused-action": {
 		"validated-request": {
-			"item": "login-page",
-			"itemId": "login-page",
-			"name": "Login Page",
-			"title": "Login Page",
-			"topic": "Login Page",
-			"status": "validated",
-			"valid": true,
-			"budget": 6000,
-			"estimatedCost": 2400,
-			"planVersion": 1
+			"name": "acme-landing-build",
+			"mode": "validate",
+			"mock": false,
+			"from": "main",
+			"parts": [
+				"hero",
+				"pricing",
+				"footer"
+			],
+			"target": "web",
+			"concurrency": 4
 		},
 		"published-plan": {
-			"item": "login-page",
-			"status": "approved",
-			"approved": true,
-			"version": 1,
-			"planVersion": 1,
-			"stale": false,
-			"tasks": [
-				{
-					"id": "login-form",
-					"title": "Login form",
-					"reuse": false
-				},
-				{
-					"id": "login-header",
-					"title": "Existing header",
-					"existing": true
-				},
-				{
-					"id": "login-footer",
-					"title": "Login footer",
-					"reuse": true
-				}
-			],
-			"reuseMarks": [
-				"login-header",
-				"login-footer"
-			]
+			"ok": true,
+			"approved": true
 		},
-		"item": {
-			"id": "login-page",
-			"name": "Login Page",
-			"title": "Login Page"
-		},
+		"item": "hero",
 		"$actions": {
 			"git:read": {
 				"reply": {
 					"staged": [
-						"build/login-page:build.json",
-						"src/pages/LoginPage.tsx"
+						"build/hero:build.json"
 					]
-				}
-			},
-			"tracker:check": {
-				"reply": {
-					"ok": true,
-					"matches": []
-				}
-			},
-			"tracker:add": {
-				"reply": {
-					"id": "tracker-login-303",
-					"ok": true
 				}
 			}
 		}
 	},
 	"resolve-tracker-item:failure": {
 		"validated-request": {
-			"item": "profile-page",
-			"itemId": "profile-page",
-			"name": "Profile Page",
-			"title": "Profile Page",
-			"topic": "Profile Page",
-			"status": "validated",
-			"valid": true,
-			"budget": 6000,
-			"estimatedCost": 2000,
-			"planVersion": 4
+			"name": "acme-landing-build",
+			"mode": "validate",
+			"mock": false,
+			"from": "main",
+			"parts": [
+				"hero",
+				"pricing",
+				"footer"
+			],
+			"target": "web",
+			"concurrency": 4
 		},
 		"published-plan": {
-			"item": "profile-page",
-			"status": "draft",
-			"approved": false,
-			"version": 4,
-			"planVersion": 4,
-			"stale": false,
-			"tasks": [
-				{
-					"id": "profile-form",
-					"title": "Profile form",
-					"reuse": false
-				},
-				{
-					"id": "profile-header",
-					"title": "Existing header",
-					"existing": true
-				}
-			]
+			"ok": true,
+			"approved": true
 		},
-		"item": {
-			"id": "profile-page",
-			"name": "Profile Page",
-			"title": "Profile Page"
-		},
+		"item": "hero",
 		"$actions": {
 			"git:read": {
-				"error": "PLAN_NOT_APPROVED"
+				"reply": {
+					"staged": []
+				}
 			},
 			"tracker:check": {
-				"reply": {
-					"ok": true,
-					"matches": []
-				}
-			},
-			"tracker:add": {
-				"reply": {
-					"id": "tracker-profile-404",
-					"ok": true
-				}
+				"error": "BUDGET_EXHAUSTED"
 			}
 		}
 	}

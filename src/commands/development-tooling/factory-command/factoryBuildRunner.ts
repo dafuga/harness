@@ -94,15 +94,32 @@ function limitWaves(waves: FactoryPlannedPart[][], limit?: number) {
 	return kept.filter((wave) => wave.length > 0);
 }
 
-/** Build wave by wave; a wave with a twice-failed part stops the build there. */
-async function runWaves(waves: FactoryPlannedPart[][], base: FactoryWaveBase) {
+/** Build wave by wave, chaining passing upstream outputs into downstream waves; a twice-failed part stops the build. */
+async function runWaves(
+	waves: FactoryPlannedPart[][],
+	base: FactoryWaveBase,
+	outsideByStep: Map<string, string[] | undefined>
+) {
 	const outcomes: FactoryStepBuildOutcome[] = [];
+	const upstreamOutputs: Record<string, unknown> = {};
 	for (let w = 0; w < waves.length; w += 1) {
+		const waveUpstream = { ...upstreamOutputs };
 		const wave = await Promise.all(
-			waves[w].map((part) => buildSingleStep({ ...base, part, wave: w }))
+			waves[w].map((part) =>
+				buildSingleStep({
+					...base,
+					part,
+					wave: w,
+					upstreamOutputs: waveUpstream,
+					outsideActions: outsideByStep.get(part.stepId)
+				})
+			)
 		);
 		outcomes.push(...wave);
 		if (wave.some((outcome) => outcome.step.status === 'failed')) break;
+		for (const outcome of wave) {
+			if (outcome.sampleOutputs) Object.assign(upstreamOutputs, outcome.sampleOutputs);
+		}
 	}
 	return {
 		steps: outcomes.map((outcome) => outcome.step),
@@ -189,7 +206,8 @@ export async function runFactoryBuild(
 		modelLadder,
 		...deps
 	};
-	const { steps, modelCalls } = await runWaves(limitWaves(waves, parts), base);
+	const outsideByStep = new Map(spec.steps.map((s) => [s.id, s.outsideActions]));
+	const { steps, modelCalls } = await runWaves(limitWaves(waves, parts), base, outsideByStep);
 	const status = buildStatus(steps, plan.parts.length, parts);
 	const allPassed = status === 'complete';
 	const run = await recordFactoryRun({ root, spec, mode: mock ? 'mock' : 'live', steps });

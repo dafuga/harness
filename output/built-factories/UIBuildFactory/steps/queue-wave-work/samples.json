@@ -1,67 +1,122 @@
 {
 	"queue-wave-work:call": {
 		"dependency-waves": [
-			{
-				"wave": 1,
-				"items": [
-					{
-						"id": "hero-section",
-						"name": "Hero Section"
-					},
-					{
-						"id": "feature-grid",
-						"name": "Feature Grid"
-					}
-				]
-			},
-			{
-				"wave": 2,
-				"items": [
-					{
-						"id": "pricing-table",
-						"name": "Pricing Table"
-					},
-					{
-						"id": "site-footer",
-						"name": "Site Footer"
-					}
-				]
-			}
+			[
+				"footer"
+			]
 		],
 		"judge-config": {
-			"settleExisting": true,
-			"budgetUsd": 5,
-			"perPageBudgetUsd": 5,
-			"command": "npm run test:page"
+			"host": "dcnuc3",
+			"transport": "ssh",
+			"commit": "3f2a9c1e7b",
+			"stdout": "SvelteKit synced; judge fixed on dcnuc3: layout colours crops judge-rows for hero, pricing, footer",
+			"parts": [
+				"hero",
+				"pricing",
+				"footer"
+			],
+			"layout": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"colours": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"crops": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"judge-rows": [
+				{
+					"part": "hero",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				},
+				{
+					"part": "pricing",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				},
+				{
+					"part": "footer",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				}
+			]
 		},
 		"prepared-targets": [
 			{
-				"id": "hero-section",
-				"name": "Hero Section",
-				"status": "existing",
-				"target": "hero-section",
-				"estimatedCostUsd": 0
+				"part": "hero",
+				"item": "hero",
+				"title": "Build hero",
+				"page": "acme-landing-build",
+				"receipt": "build/hero:build.json",
+				"ref": "build/hero:build.json",
+				"claimRef": "",
+				"target": "build/hero:build.json",
+				"status": "prepared",
+				"settledStatus": "reused",
+				"settledAction": "reuse",
+				"prepared": true,
+				"reuse": true,
+				"reused": true,
+				"reason": "A complete registry entry already exists for this part",
+				"path": "build/hero"
 			},
 			{
-				"id": "feature-grid",
-				"name": "Feature Grid",
-				"status": "needs-build",
-				"target": "feature-grid",
-				"estimatedCostUsd": 2.5
+				"part": "pricing",
+				"item": "pricing",
+				"title": "Build pricing",
+				"page": "acme-pricing-build",
+				"receipt": "build/pricing:build.json",
+				"ref": "build/pricing:build.json",
+				"claimRef": "",
+				"target": "build/pricing:build.json",
+				"status": "prepared",
+				"settledStatus": "reused",
+				"settledAction": "reuse",
+				"prepared": true,
+				"reuse": true,
+				"reused": true,
+				"reason": "A complete registry entry already exists for this part",
+				"path": "build/pricing"
 			},
 			{
-				"id": "pricing-table",
-				"name": "Pricing Table",
-				"status": "needs-build",
-				"target": "pricing-table",
-				"estimatedCostUsd": 2
-			},
-			{
-				"id": "site-footer",
-				"name": "Site Footer",
-				"status": "existing",
-				"target": "site-footer",
-				"estimatedCostUsd": 0
+				"part": "footer",
+				"item": "footer",
+				"title": "Build footer",
+				"page": "acme-footer-build",
+				"receipt": "build/footer:build.json",
+				"ref": "build/footer:build.json",
+				"claimRef": "",
+				"target": "build/footer:build.json",
+				"status": "prepared",
+				"settledStatus": "pending",
+				"settledAction": "build",
+				"prepared": true,
+				"reuse": false,
+				"reused": false,
+				"reason": "No complete registry entry exists for this part",
+				"path": "build/footer"
 			}
 		],
 		"$actions": {
@@ -79,7 +134,7 @@
 			},
 			"task:add": {
 				"reply": {
-					"id": "task-101",
+					"id": "task-footer-001",
 					"ok": true
 				}
 			}
@@ -87,67 +142,122 @@
 	},
 	"queue-wave-work:tools": {
 		"dependency-waves": [
-			{
-				"wave": 1,
-				"items": [
-					{
-						"id": "hero-section",
-						"name": "Hero Section"
-					},
-					{
-						"id": "feature-grid",
-						"name": "Feature Grid"
-					}
-				]
-			},
-			{
-				"wave": 2,
-				"items": [
-					{
-						"id": "pricing-table",
-						"name": "Pricing Table"
-					},
-					{
-						"id": "site-footer",
-						"name": "Site Footer"
-					}
-				]
-			}
+			[
+				"footer"
+			]
 		],
 		"judge-config": {
-			"settleExisting": true,
-			"budgetUsd": 5,
-			"perPageBudgetUsd": 5,
-			"command": "npm run test:page"
+			"host": "dcnuc3",
+			"transport": "ssh",
+			"commit": "3f2a9c1e7b",
+			"stdout": "SvelteKit synced; judge fixed on dcnuc3: layout colours crops judge-rows for hero, pricing, footer",
+			"parts": [
+				"hero",
+				"pricing",
+				"footer"
+			],
+			"layout": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"colours": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"crops": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"judge-rows": [
+				{
+					"part": "hero",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				},
+				{
+					"part": "pricing",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				},
+				{
+					"part": "footer",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				}
+			]
 		},
 		"prepared-targets": [
 			{
-				"id": "hero-section",
-				"name": "Hero Section",
-				"status": "existing",
-				"target": "hero-section",
-				"estimatedCostUsd": 0
+				"part": "hero",
+				"item": "hero",
+				"title": "Build hero",
+				"page": "acme-landing-build",
+				"receipt": "build/hero:build.json",
+				"ref": "build/hero:build.json",
+				"claimRef": "",
+				"target": "build/hero:build.json",
+				"status": "prepared",
+				"settledStatus": "reused",
+				"settledAction": "reuse",
+				"prepared": true,
+				"reuse": true,
+				"reused": true,
+				"reason": "A complete registry entry already exists for this part",
+				"path": "build/hero"
 			},
 			{
-				"id": "feature-grid",
-				"name": "Feature Grid",
-				"status": "needs-build",
-				"target": "feature-grid",
-				"estimatedCostUsd": 2.5
+				"part": "pricing",
+				"item": "pricing",
+				"title": "Build pricing",
+				"page": "acme-pricing-build",
+				"receipt": "build/pricing:build.json",
+				"ref": "build/pricing:build.json",
+				"claimRef": "",
+				"target": "build/pricing:build.json",
+				"status": "prepared",
+				"settledStatus": "reused",
+				"settledAction": "reuse",
+				"prepared": true,
+				"reuse": true,
+				"reused": true,
+				"reason": "A complete registry entry already exists for this part",
+				"path": "build/pricing"
 			},
 			{
-				"id": "pricing-table",
-				"name": "Pricing Table",
-				"status": "needs-build",
-				"target": "pricing-table",
-				"estimatedCostUsd": 2
-			},
-			{
-				"id": "site-footer",
-				"name": "Site Footer",
-				"status": "existing",
-				"target": "site-footer",
-				"estimatedCostUsd": 0
+				"part": "footer",
+				"item": "footer",
+				"title": "Build footer",
+				"page": "acme-footer-build",
+				"receipt": "build/footer:build.json",
+				"ref": "build/footer:build.json",
+				"claimRef": "",
+				"target": "build/footer:build.json",
+				"status": "prepared",
+				"settledStatus": "pending",
+				"settledAction": "build",
+				"prepared": true,
+				"reuse": false,
+				"reused": false,
+				"reason": "No complete registry entry exists for this part",
+				"path": "build/footer"
 			}
 		],
 		"$actions": {
@@ -165,7 +275,7 @@
 			},
 			"task:add": {
 				"reply": {
-					"id": "task-101",
+					"id": "task-footer-001",
 					"ok": true
 				}
 			}
@@ -173,67 +283,122 @@
 	},
 	"queue-wave-work:transition": {
 		"dependency-waves": [
-			{
-				"wave": 1,
-				"items": [
-					{
-						"id": "hero-section",
-						"name": "Hero Section"
-					},
-					{
-						"id": "feature-grid",
-						"name": "Feature Grid"
-					}
-				]
-			},
-			{
-				"wave": 2,
-				"items": [
-					{
-						"id": "pricing-table",
-						"name": "Pricing Table"
-					},
-					{
-						"id": "site-footer",
-						"name": "Site Footer"
-					}
-				]
-			}
+			[
+				"footer"
+			]
 		],
 		"judge-config": {
-			"settleExisting": true,
-			"budgetUsd": 5,
-			"perPageBudgetUsd": 5,
-			"command": "npm run test:page"
+			"host": "dcnuc3",
+			"transport": "ssh",
+			"commit": "3f2a9c1e7b",
+			"stdout": "SvelteKit synced; judge fixed on dcnuc3: layout colours crops judge-rows for hero, pricing, footer",
+			"parts": [
+				"hero",
+				"pricing",
+				"footer"
+			],
+			"layout": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"colours": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"crops": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"judge-rows": [
+				{
+					"part": "hero",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				},
+				{
+					"part": "pricing",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				},
+				{
+					"part": "footer",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				}
+			]
 		},
 		"prepared-targets": [
 			{
-				"id": "hero-section",
-				"name": "Hero Section",
-				"status": "existing",
-				"target": "hero-section",
-				"estimatedCostUsd": 0
+				"part": "hero",
+				"item": "hero",
+				"title": "Build hero",
+				"page": "acme-landing-build",
+				"receipt": "build/hero:build.json",
+				"ref": "build/hero:build.json",
+				"claimRef": "",
+				"target": "build/hero:build.json",
+				"status": "prepared",
+				"settledStatus": "reused",
+				"settledAction": "reuse",
+				"prepared": true,
+				"reuse": true,
+				"reused": true,
+				"reason": "A complete registry entry already exists for this part",
+				"path": "build/hero"
 			},
 			{
-				"id": "feature-grid",
-				"name": "Feature Grid",
-				"status": "needs-build",
-				"target": "feature-grid",
-				"estimatedCostUsd": 2.5
+				"part": "pricing",
+				"item": "pricing",
+				"title": "Build pricing",
+				"page": "acme-pricing-build",
+				"receipt": "build/pricing:build.json",
+				"ref": "build/pricing:build.json",
+				"claimRef": "",
+				"target": "build/pricing:build.json",
+				"status": "prepared",
+				"settledStatus": "reused",
+				"settledAction": "reuse",
+				"prepared": true,
+				"reuse": true,
+				"reused": true,
+				"reason": "A complete registry entry already exists for this part",
+				"path": "build/pricing"
 			},
 			{
-				"id": "pricing-table",
-				"name": "Pricing Table",
-				"status": "needs-build",
-				"target": "pricing-table",
-				"estimatedCostUsd": 2
-			},
-			{
-				"id": "site-footer",
-				"name": "Site Footer",
-				"status": "existing",
-				"target": "site-footer",
-				"estimatedCostUsd": 0
+				"part": "footer",
+				"item": "footer",
+				"title": "Build footer",
+				"page": "acme-footer-build",
+				"receipt": "build/footer:build.json",
+				"ref": "build/footer:build.json",
+				"claimRef": "",
+				"target": "build/footer:build.json",
+				"status": "prepared",
+				"settledStatus": "pending",
+				"settledAction": "build",
+				"prepared": true,
+				"reuse": false,
+				"reused": false,
+				"reason": "No complete registry entry exists for this part",
+				"path": "build/footer"
 			}
 		],
 		"$actions": {
@@ -251,7 +416,7 @@
 			},
 			"task:add": {
 				"reply": {
-					"id": "task-101",
+					"id": "task-footer-001",
 					"ok": true
 				}
 			}
@@ -259,73 +424,128 @@
 	},
 	"queue-wave-work:failure-budget": {
 		"dependency-waves": [
-			{
-				"wave": 1,
-				"items": [
-					{
-						"id": "hero-section",
-						"name": "Hero Section"
-					},
-					{
-						"id": "feature-grid",
-						"name": "Feature Grid"
-					}
-				]
-			},
-			{
-				"wave": 2,
-				"items": [
-					{
-						"id": "pricing-table",
-						"name": "Pricing Table"
-					},
-					{
-						"id": "site-footer",
-						"name": "Site Footer"
-					}
-				]
-			}
+			[
+				"footer"
+			]
 		],
 		"judge-config": {
-			"settleExisting": true,
-			"budgetUsd": 5,
-			"perPageBudgetUsd": 5,
-			"command": "npm run test:page"
+			"host": "dcnuc3",
+			"transport": "ssh",
+			"commit": "3f2a9c1e7b",
+			"stdout": "SvelteKit synced; judge fixed on dcnuc3: layout colours crops judge-rows for hero, pricing, footer",
+			"parts": [
+				"hero",
+				"pricing",
+				"footer"
+			],
+			"layout": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"colours": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"crops": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"judge-rows": [
+				{
+					"part": "hero",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				},
+				{
+					"part": "pricing",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				},
+				{
+					"part": "footer",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				}
+			]
 		},
 		"prepared-targets": [
 			{
-				"id": "hero-section",
-				"name": "Hero Section",
-				"status": "existing",
-				"target": "hero-section",
-				"estimatedCostUsd": 0
+				"part": "hero",
+				"item": "hero",
+				"title": "Build hero",
+				"page": "acme-landing-build",
+				"receipt": "build/hero:build.json",
+				"ref": "build/hero:build.json",
+				"claimRef": "",
+				"target": "build/hero:build.json",
+				"status": "prepared",
+				"settledStatus": "reused",
+				"settledAction": "reuse",
+				"prepared": true,
+				"reuse": true,
+				"reused": true,
+				"reason": "A complete registry entry already exists for this part",
+				"path": "build/hero"
 			},
 			{
-				"id": "feature-grid",
-				"name": "Feature Grid",
-				"status": "needs-build",
-				"target": "feature-grid",
-				"estimatedCostUsd": 6.5
+				"part": "pricing",
+				"item": "pricing",
+				"title": "Build pricing",
+				"page": "acme-pricing-build",
+				"receipt": "build/pricing:build.json",
+				"ref": "build/pricing:build.json",
+				"claimRef": "",
+				"target": "build/pricing:build.json",
+				"status": "prepared",
+				"settledStatus": "reused",
+				"settledAction": "reuse",
+				"prepared": true,
+				"reuse": true,
+				"reused": true,
+				"reason": "A complete registry entry already exists for this part",
+				"path": "build/pricing"
 			},
 			{
-				"id": "pricing-table",
-				"name": "Pricing Table",
-				"status": "needs-build",
-				"target": "pricing-table",
-				"estimatedCostUsd": 4
-			},
-			{
-				"id": "site-footer",
-				"name": "Site Footer",
-				"status": "existing",
-				"target": "site-footer",
-				"estimatedCostUsd": 0
+				"part": "footer",
+				"item": "footer",
+				"title": "Build footer",
+				"page": "acme-footer-build",
+				"receipt": "build/footer:build.json",
+				"ref": "build/footer:build.json",
+				"claimRef": "",
+				"target": "build/footer:build.json",
+				"status": "prepared",
+				"settledStatus": "pending",
+				"settledAction": "build",
+				"prepared": true,
+				"reuse": false,
+				"reused": false,
+				"reason": "No complete registry entry exists for this part",
+				"path": "build/footer"
 			}
 		],
 		"$actions": {
 			"budget:check": {
 				"reply": {
-					"ok": true,
+					"ok": false,
 					"affordable": false
 				}
 			}
@@ -333,106 +553,243 @@
 	},
 	"queue-wave-work:failure-invalid": {
 		"dependency-waves": [
-			{
-				"wave": 1,
-				"items": [
-					{
-						"id": "hero-section",
-						"name": "Hero Section"
-					},
-					{
-						"id": "missing-widget",
-						"name": "Missing Widget"
-					}
-				]
-			}
+			[
+				"unknown-part"
+			]
 		],
 		"judge-config": {
-			"settleExisting": true,
-			"budgetUsd": 5,
-			"perPageBudgetUsd": 5,
-			"command": "npm run test:page"
+			"host": "dcnuc3",
+			"transport": "ssh",
+			"commit": "3f2a9c1e7b",
+			"stdout": "SvelteKit synced; judge fixed on dcnuc3: layout colours crops judge-rows for hero, pricing, footer",
+			"parts": [
+				"hero",
+				"pricing",
+				"footer"
+			],
+			"layout": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"colours": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"crops": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"judge-rows": [
+				{
+					"part": "hero",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				},
+				{
+					"part": "pricing",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				},
+				{
+					"part": "footer",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				}
+			]
 		},
 		"prepared-targets": [
 			{
-				"id": "hero-section",
-				"name": "Hero Section",
-				"status": "existing",
-				"target": "hero-section",
-				"estimatedCostUsd": 0
+				"part": "hero",
+				"item": "hero",
+				"title": "Build hero",
+				"page": "acme-landing-build",
+				"receipt": "build/hero:build.json",
+				"ref": "build/hero:build.json",
+				"claimRef": "",
+				"target": "build/hero:build.json",
+				"status": "prepared",
+				"settledStatus": "reused",
+				"settledAction": "reuse",
+				"prepared": true,
+				"reuse": true,
+				"reused": true,
+				"reason": "A complete registry entry already exists for this part",
+				"path": "build/hero"
 			},
 			{
-				"id": "feature-grid",
-				"name": "Feature Grid",
-				"status": "needs-build",
-				"target": "feature-grid",
-				"estimatedCostUsd": 2.5
+				"part": "pricing",
+				"item": "pricing",
+				"title": "Build pricing",
+				"page": "acme-pricing-build",
+				"receipt": "build/pricing:build.json",
+				"ref": "build/pricing:build.json",
+				"claimRef": "",
+				"target": "build/pricing:build.json",
+				"status": "prepared",
+				"settledStatus": "reused",
+				"settledAction": "reuse",
+				"prepared": true,
+				"reuse": true,
+				"reused": true,
+				"reason": "A complete registry entry already exists for this part",
+				"path": "build/pricing"
+			},
+			{
+				"part": "footer",
+				"item": "footer",
+				"title": "Build footer",
+				"page": "acme-footer-build",
+				"receipt": "build/footer:build.json",
+				"ref": "build/footer:build.json",
+				"claimRef": "",
+				"target": "build/footer:build.json",
+				"status": "prepared",
+				"settledStatus": "pending",
+				"settledAction": "build",
+				"prepared": true,
+				"reuse": false,
+				"reused": false,
+				"reason": "No complete registry entry exists for this part",
+				"path": "build/footer"
 			}
 		]
 	},
 	"queue-wave-work:failure-page-test": {
 		"dependency-waves": [
-			{
-				"wave": 1,
-				"items": [
-					{
-						"id": "hero-section",
-						"name": "Hero Section"
-					},
-					{
-						"id": "feature-grid",
-						"name": "Feature Grid"
-					}
-				]
-			},
-			{
-				"wave": 2,
-				"items": [
-					{
-						"id": "pricing-table",
-						"name": "Pricing Table"
-					},
-					{
-						"id": "site-footer",
-						"name": "Site Footer"
-					}
-				]
-			}
+			[
+				"footer"
+			]
 		],
 		"judge-config": {
-			"settleExisting": true,
-			"budgetUsd": 5,
-			"perPageBudgetUsd": 5,
-			"command": "npm run test:page"
+			"host": "dcnuc3",
+			"transport": "ssh",
+			"commit": "3f2a9c1e7b",
+			"stdout": "SvelteKit synced; judge fixed on dcnuc3: layout colours crops judge-rows for hero, pricing, footer",
+			"parts": [
+				"hero",
+				"pricing",
+				"footer"
+			],
+			"layout": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"colours": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"crops": {
+				"enabled": true,
+				"status": "fixed",
+				"parts": [
+					"hero",
+					"pricing",
+					"footer"
+				]
+			},
+			"judge-rows": [
+				{
+					"part": "hero",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				},
+				{
+					"part": "pricing",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				},
+				{
+					"part": "footer",
+					"layout": "fixed",
+					"colours": "fixed",
+					"crops": "fixed"
+				}
+			]
 		},
 		"prepared-targets": [
 			{
-				"id": "hero-section",
-				"name": "Hero Section",
-				"status": "existing",
-				"target": "hero-section",
-				"estimatedCostUsd": 0
+				"part": "hero",
+				"item": "hero",
+				"title": "Build hero",
+				"page": "acme-landing-build",
+				"receipt": "build/hero:build.json",
+				"ref": "build/hero:build.json",
+				"claimRef": "",
+				"target": "build/hero:build.json",
+				"status": "prepared",
+				"settledStatus": "reused",
+				"settledAction": "reuse",
+				"prepared": true,
+				"reuse": true,
+				"reused": true,
+				"reason": "A complete registry entry already exists for this part",
+				"path": "build/hero"
 			},
 			{
-				"id": "feature-grid",
-				"name": "Feature Grid",
-				"status": "needs-build",
-				"target": "feature-grid",
-				"estimatedCostUsd": 2.5
+				"part": "pricing",
+				"item": "pricing",
+				"title": "Build pricing",
+				"page": "acme-pricing-build",
+				"receipt": "build/pricing:build.json",
+				"ref": "build/pricing:build.json",
+				"claimRef": "",
+				"target": "build/pricing:build.json",
+				"status": "prepared",
+				"settledStatus": "reused",
+				"settledAction": "reuse",
+				"prepared": true,
+				"reuse": true,
+				"reused": true,
+				"reason": "A complete registry entry already exists for this part",
+				"path": "build/pricing"
 			},
 			{
-				"id": "pricing-table",
-				"name": "Pricing Table",
-				"status": "needs-build",
-				"target": "pricing-table",
-				"estimatedCostUsd": 2
-			},
-			{
-				"id": "site-footer",
-				"name": "Site Footer",
-				"status": "existing",
-				"target": "site-footer",
-				"estimatedCostUsd": 0
+				"part": "footer",
+				"item": "footer",
+				"title": "Build footer",
+				"page": "acme-footer-build",
+				"receipt": "build/footer:build.json",
+				"ref": "build/footer:build.json",
+				"claimRef": "",
+				"target": "build/footer:build.json",
+				"status": "prepared",
+				"settledStatus": "pending",
+				"settledAction": "build",
+				"prepared": true,
+				"reuse": false,
+				"reused": false,
+				"reason": "No complete registry entry exists for this part",
+				"path": "build/footer"
 			}
 		],
 		"$actions": {

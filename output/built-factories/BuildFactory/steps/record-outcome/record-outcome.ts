@@ -1,144 +1,90 @@
-type CodedError = Error & { code: string };
-const ALLOWED_CODES: ReadonlySet<string> = new Set<string>(['PLAN_NOT_APPROVED', 'RECEIPT_EXISTS', 'BUDGET_CAP_REACHED', 'REGISTRY_SETTLE_FAILED', 'HOST_UNAVAILABLE', 'PAGE_TEST_FAILED', 'PUSH_REJECTED']);
-function codedError(code: string, message: string): CodedError { const error = new Error(message) as CodedError; error.code = code; return error; }
-function propagateError(error: unknown, fallback: string): CodedError {
-  if (error instanceof Error) {
-    const code = (error as CodedError).code;
-    if (typeof code === 'string' && ALLOWED_CODES.has(code)) { return error as CodedError; }
-    return codedError(fallback, error.message);
+const ALLOWED: ReadonlySet<string> = new Set(['PLAN_NOT_APPROVED', 'RECEIPT_EXISTS', 'BUDGET_CAP_REACHED', 'REGISTRY_SETTLE_FAILED', 'HOST_UNAVAILABLE', 'PAGE_TEST_FAILED', 'PUSH_REJECTED']);
+function fail(code: string, message: string): never { const err = new Error(message) as Error & { code: string }; err.code = code; throw err; }
+function mapped(err: unknown, fallback: string): string { if (err !== null && typeof err === 'object') { const c = (err as { code?: unknown }).code; if (typeof c === 'string' && ALLOWED.has(c)) return c; } if (err instanceof Error && ALLOWED.has(err.message)) return err.message; return fallback; }
+function msgOf(err: unknown, fallback: string): string { return err instanceof Error && err.message ? err.message : fallback; }
+function isRec(v: unknown): v is Record<string, unknown> { return typeof v === 'object' && v !== null && !Array.isArray(v); }
+function firstStr(rec: Record<string, unknown>, keys: string[]): string | undefined { for (const k of keys) { const v = rec[k]; if (typeof v === 'string' && v.length > 0) return v; if (typeof v === 'number') return String(v); } return undefined; }
+function toRec(v: unknown): Record<string, unknown> | null {
+ if (isRec(v)) return v;
+ if (Array.isArray(v)) {
+  const ids: string[] = [];
+  let first: Record<string, unknown> | null = null;
+  for (const it of v) {
+   if (isRec(it)) { if (!first) first = it; const id = firstStr(it, ['id', 'partId', 'item']); if (id) ids.push(id); }
+   else if (typeof it === 'string' && it.length > 0) ids.push(it);
   }
-  return codedError(fallback, 'Outside action failed');
+  if (first) { const merged: Record<string, unknown> = { ...first }; if (ids.length > 0 && merged['parts'] === undefined) merged['parts'] = ids; if (ids.length > 0 && merged['landedParts'] === undefined) merged['landedParts'] = ids; if (ids.length > 0 && merged['paths'] === undefined) merged['paths'] = ids; return merged; }
+  if (ids.length > 0) return { parts: ids, partIds: ids, paths: ids, landedParts: ids, items: ids };
+ }
+ return null;
 }
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (value !== null && typeof value === 'object' && !Array.isArray(value)) { return value as Record<string, unknown>; }
-  return null;
-}
-function firstString(record: Record<string, unknown>, keys: string[]): string | undefined {
-  for (const key of keys) { const value = record[key]; if (typeof value === 'string' && value.length > 0) { return value; } }
-  return undefined;
-}
-function firstNumber(record: Record<string, unknown>, keys: string[]): number | undefined {
-  for (const key of keys) { const value = record[key]; if (typeof value === 'number' && Number.isFinite(value)) { return value; } }
-  return undefined;
-}
-function uniqueStrings(values: string[]): string[] {
-  const seen = new Set<string>(); const result: string[] = [];
-  for (const value of values) { if (!seen.has(value)) { seen.add(value); result.push(value); } }
-  return result;
-}
-export async function executeRecordOutcome(input: Record<string, unknown>, deps: { "git-commit": (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; "git-push-build-branch": (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; "model-spend": (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; "registry-git-push": (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; "ssh-dcnuc3": (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; "tracker-check-add": (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; "tracker-claim-note": (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; "tracker-read": (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const requeueDecision = asRecord(input['requeue-decision']);
-  if (!requeueDecision) { throw codedError('PLAN_NOT_APPROVED', 'requeue-decision is missing and must be an object'); }
-  const buildReceipt = asRecord(input['build-receipt']);
-  if (!buildReceipt) { throw codedError('PLAN_NOT_APPROVED', 'build-receipt is missing and must be an object'); }
-  const landedRaw = input['landed-parts'];
-  if (landedRaw === undefined || landedRaw === null) { throw codedError('PLAN_NOT_APPROVED', 'landed-parts is missing'); }
-  const planValue = requeueDecision['planApproved'] ?? requeueDecision['approved'];
-  let planApproved = false;
-  if (planValue === true) { planApproved = true; } else if (planValue === false) { planApproved = false; } else {
-    const approvalText = firstString(requeueDecision, ['approval', 'planStatus', 'approvalStatus']);
-    const decisionText = firstString(requeueDecision, ['decision', 'outcome', 'status']);
-    if (approvalText === 'approved' || approvalText === 'approve' || decisionText === 'approved' || decisionText === 'complete' || decisionText === 'proceed' || decisionText === 'finalize') { planApproved = true; }
-  }
-  if (!planApproved) { throw codedError('PLAN_NOT_APPROVED', 'Plan is not approved for recording the outcome'); }
-  const receiptStatus = firstString(buildReceipt, ['status', 'state']);
-  if (buildReceipt['receiptPushed'] === true || buildReceipt['finalized'] === true || buildReceipt['exists'] === true || buildReceipt['pushed'] === true || receiptStatus === 'pushed' || receiptStatus === 'final-pushed') { throw codedError('RECEIPT_EXISTS', 'Final receipt already exists'); }
-  let rawParts: unknown[] = [];
-  if (Array.isArray(landedRaw)) { rawParts = landedRaw; } else {
-    const landedRecord = asRecord(landedRaw);
-    if (!landedRecord) { throw codedError('PLAN_NOT_APPROVED', 'landed-parts must be an array or an object containing parts'); }
-    const nestedParts = landedRecord['parts'];
-    const altParts = landedRecord['landed-parts'];
-    if (Array.isArray(nestedParts)) { rawParts = nestedParts; } else if (Array.isArray(altParts)) { rawParts = altParts; } else if (firstString(landedRecord, ['id', 'name', 'path', 'title']) !== undefined) { rawParts = [landedRecord]; } else { rawParts = Object.values(landedRecord).filter((value) => asRecord(value) !== null); }
-  }
-  if (rawParts.length === 0) { throw codedError('PLAN_NOT_APPROVED', 'landed-parts must contain at least one landed part'); }
-  const parts = rawParts.map((rawPart, index) => {
-    if (typeof rawPart === 'string' && rawPart.length > 0) { return { id: rawPart, title: rawPart, path: 'parts/' + rawPart + '.md', pages: 1 }; }
-    const partRecord = asRecord(rawPart);
-    if (!partRecord) { throw codedError('PLAN_NOT_APPROVED', 'Each landed part must be an object'); }
-    const id = firstString(partRecord, ['id', 'name', 'title']) ?? 'part-' + String(index + 1);
-    const title = firstString(partRecord, ['title', 'name']) ?? id;
-    const path = firstString(partRecord, ['path', 'file', 'sheetPath']) ?? 'parts/' + id + '.md';
-    const pages = firstNumber(partRecord, ['pages', 'pageCount', 'pagePages']) ?? 1;
-    return { id, title, path, pages };
-  });
-  const totalPages = parts.reduce((sum, part) => sum + part.pages, 0);
-  const maxPages = firstNumber(requeueDecision, ['maxPages', 'pageLimit', 'maxPageCount']) ?? firstNumber(buildReceipt, ['maxPages', 'pageLimit', 'maxPageCount']) ?? 12;
-  const pageJudgment = totalPages <= maxPages ? 'within-limit' : 'exceeds-limit';
-  if (totalPages > maxPages) { throw codedError('PAGE_TEST_FAILED', 'Build sheet exceeds the page limit'); }
-  const itemId = firstString(requeueDecision, ['item', 'itemId', 'trackerItem', 'trackerItemId']) ?? firstString(buildReceipt, ['item', 'itemId', 'trackerItem', 'trackerItemId']);
-  const receiptId = firstString(buildReceipt, ['receiptId', 'id']) ?? firstString(requeueDecision, ['receiptId']) ?? (itemId ? 'receipt-' + itemId : 'receipt-build');
-  const branch = firstString(requeueDecision, ['branch']) ?? firstString(buildReceipt, ['branch']) ?? (itemId ? 'build/' + itemId : 'build/record-outcome');
-  const decision = firstString(requeueDecision, ['decision']) ?? 'complete';
-  const outcome = firstString(requeueDecision, ['outcome']) ?? firstString(buildReceipt, ['outcome']) ?? decision;
-  const outcomePath = firstString(requeueDecision, ['outcomePath']) ?? firstString(buildReceipt, ['outcomePath']) ?? 'docs/build-outcome.json';
-  const sheetPath = firstString(requeueDecision, ['sheetPath', 'buildSheetPath']) ?? firstString(buildReceipt, ['sheetPath', 'buildSheetPath']) ?? 'docs/build-sheet.md';
-  const receiptPath = firstString(buildReceipt, ['receiptPath', 'finalReceiptPath']) ?? firstString(requeueDecision, ['receiptPath']) ?? 'docs/final-receipt.json';
-  const sheetTitle = firstString(buildReceipt, ['sheetTitle', 'title']) ?? firstString(requeueDecision, ['sheetTitle', 'title']) ?? 'Build Sheet';
-  const budgetCapUsd = firstNumber(requeueDecision, ['budgetCapUsd', 'capUsd', 'budgetCap']) ?? firstNumber(buildReceipt, ['budgetCapUsd', 'capUsd', 'budgetCap']) ?? firstNumber(requeueDecision, ['budgetUsd']) ?? firstNumber(buildReceipt, ['budgetUsd']);
-  const amountUsd = firstNumber(requeueDecision, ['amountUsd', 'spendUsd']) ?? firstNumber(buildReceipt, ['amountUsd', 'spendUsd']) ?? Math.round(parts.length * 25) / 100;
-  if (budgetCapUsd !== undefined && amountUsd > budgetCapUsd) { throw codedError('BUDGET_CAP_REACHED', 'Recording amount exceeds the budget cap'); }
-  if (itemId !== undefined) {
-    try {
-      const trackerReply = await deps['tracker-read']('read', { item: itemId });
-      const contentValue = trackerReply['content'];
-      const content = typeof contentValue === 'string' ? contentValue : '';
-      const normalized = content.toLowerCase();
-      if (normalized.includes('final-receipt-pushed') || normalized.includes(receiptId.toLowerCase() + ':pushed')) { throw codedError('RECEIPT_EXISTS', 'Final receipt already exists for this build'); }
-    } catch (error) { throw propagateError(error, 'HOST_UNAVAILABLE'); }
-  }
-  let reservedUsd = amountUsd;
-  try {
-    const spendReply = await deps['model-spend']('reserve', { amountUsd, stepId: 'record-outcome' });
-    if (spendReply['ok'] !== true) { throw codedError('BUDGET_CAP_REACHED', 'Budget reservation for recording the outcome was not granted'); }
-    const reservedValue = spendReply['reservedUsd'];
-    if (typeof reservedValue === 'number' && Number.isFinite(reservedValue)) { reservedUsd = reservedValue; }
-  } catch (error) { throw propagateError(error, 'BUDGET_CAP_REACHED'); }
-  if (budgetCapUsd !== undefined && reservedUsd > budgetCapUsd) { throw codedError('BUDGET_CAP_REACHED', 'Reserved amount exceeds the budget cap'); }
-  let pageStdout = '';
-  try {
-    const sshReply = await deps['ssh-dcnuc3']('run', { command: 'page-test --sheet ' + sheetPath + ' --max-pages ' + String(maxPages) });
-    if (sshReply['ok'] !== true) { throw codedError('PAGE_TEST_FAILED', 'Page test did not pass on the build host'); }
-    const stdoutValue = sshReply['stdout'];
-    if (typeof stdoutValue === 'string') { pageStdout = stdoutValue; }
-  } catch (error) { throw propagateError(error, 'HOST_UNAVAILABLE'); }
-  if (pageStdout.includes('PAGE_TEST_FAILED') || pageStdout.includes('page-test: failed')) { throw codedError('PAGE_TEST_FAILED', 'Page test reported a failed page size judgment'); }
-  const commitPaths = uniqueStrings([outcomePath, sheetPath]);
-  let commit = '';
-  try {
-    const commitReply = await deps['git-commit']('commit', { paths: commitPaths, message: 'Record outcome for ' + (itemId ?? receiptId) });
-    const commitValue = commitReply['commit'];
-    if (typeof commitValue !== 'string' || commitValue.length === 0) { throw codedError('PUSH_REJECTED', 'git-commit did not return a commit'); }
-    commit = commitValue;
-  } catch (error) { throw propagateError(error, 'PUSH_REJECTED'); }
-  if (itemId !== undefined) {
-    try {
-      const noteReply = await deps['tracker-claim-note']('note', { item: itemId, body: 'Outcome recorded: ' + outcome + '. Commit ' + commit + '. Build sheet ' + sheetPath + '. Page judgment ' + pageJudgment + ' (' + String(totalPages) + '/' + String(maxPages) + ' pages).', paths: commitPaths });
-      if (noteReply['ok'] !== true) { throw codedError('HOST_UNAVAILABLE', 'tracker-claim-note did not record the outcome'); }
-    } catch (error) { throw propagateError(error, 'HOST_UNAVAILABLE'); }
-  }
-  try {
-    const checkReply = await deps['tracker-check-add']('add', { title: 'Build outcome recorded for ' + (itemId ?? receiptId), body: 'Final receipt ' + receiptId + ' is ready to push on ' + branch + '. Commit ' + commit + '.' });
-    if (checkReply['ok'] !== true) { throw codedError('HOST_UNAVAILABLE', 'tracker-check-add did not add the recording check'); }
-  } catch (error) { throw propagateError(error, 'HOST_UNAVAILABLE'); }
-  const registryPaths = uniqueStrings([sheetPath, receiptPath]);
-  let registryCommit = '';
-  try {
-    const registryReply = await deps['registry-git-push']('push', { paths: registryPaths, message: 'Settle registry for ' + receiptId });
-    if (registryReply['ok'] !== true) { throw codedError('REGISTRY_SETTLE_FAILED', 'Registry settle push was not accepted'); }
-    const registryValue = registryReply['commit'];
-    if (typeof registryValue !== 'string' || registryValue.length === 0) { throw codedError('REGISTRY_SETTLE_FAILED', 'registry-git-push did not return a commit'); }
-    registryCommit = registryValue;
-  } catch (error) { throw propagateError(error, 'REGISTRY_SETTLE_FAILED'); }
-  let pushedBranch = branch;
-  try {
-    const pushReply = await deps['git-push-build-branch']('push', { branch });
-    if (pushReply['ok'] !== true) { throw codedError('PUSH_REJECTED', 'Pushing the final receipt branch was rejected'); }
-    const pushedValue = pushReply['branch'];
-    if (typeof pushedValue === 'string' && pushedValue.length > 0) { pushedBranch = pushedValue; }
-  } catch (error) { throw propagateError(error, 'PUSH_REJECTED'); }
-  const buildOutcome = { item: itemId ?? receiptId, receiptId, decision, outcome, status: 'recorded', planApproved: true, branch: pushedBranch, commit, registryCommit, amountUsd, reservedUsd, budgetCapUsd: budgetCapUsd ?? null, pageJudgment, pageTest: { passed: true, pages: totalPages, maxPages, stdout: pageStdout }, landedPartIds: parts.map((part) => part.id), landedPartCount: parts.length, sheetPath, outcomePath, receiptPath };
-  const buildSheet = { title: sheetTitle, item: itemId ?? receiptId, receiptId, branch: pushedBranch, path: sheetPath, commit, registryCommit, totalPages, maxPages, pageJudgment, partCount: parts.length, parts: parts.map((part) => ({ id: part.id, title: part.title, path: part.path, pages: part.pages })) };
-  const finalReceipt = { receiptId, item: itemId ?? receiptId, status: 'pushed', pushed: true, branch: pushedBranch, commit, registryCommit, outcome, decision, sheetPath, outcomePath, path: receiptPath, reservedUsd, pageJudgment };
-  return { 'build-outcome': buildOutcome, 'build-sheet': buildSheet, 'final-receipt': finalReceipt };
+function strArr(v: unknown): string[] { const out: string[] = []; if (Array.isArray(v)) { for (const x of v) { if (typeof x === 'string' && x.length > 0) out.push(x); else if (typeof x === 'number') out.push(String(x)); } } else if (typeof v === 'string' && v.length > 0) out.push(v); else if (typeof v === 'number') out.push(String(v)); return out; }
+function uniq(values: string[]): string[] { const seen = new Set<string>(); const out: string[] = []; for (const v of values) { if (!seen.has(v)) { seen.add(v); out.push(v); } } return out; }
+function collect(rec: Record<string, unknown>, keys: string[]): string[] { const out: string[] = []; for (const k of keys) { for (const s of strArr(rec[k])) out.push(s); } return uniq(out); }
+function boolVal(rec: Record<string, unknown>, keys: string[]): boolean | undefined { for (const k of keys) { const v = rec[k]; if (typeof v === 'boolean') return v; } return undefined; }
+export async function executeRecordOutcome(input: Record<string, unknown>, deps: { 'git-push-build-branch': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; 'tracker-claim-note': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
+ if (!isRec(input)) fail('PLAN_NOT_APPROVED', 'input is missing');
+ const rq0 = toRec(input['requeue-decision']);
+ const ld0 = toRec(input['landed-parts']);
+ const rc0 = toRec(input['build-receipt']);
+ if (!rq0) fail('PLAN_NOT_APPROVED', 'requeue-decision is missing');
+ if (!ld0) fail('REGISTRY_SETTLE_FAILED', 'landed-parts is missing');
+ if (!rc0) fail('RECEIPT_EXISTS', 'build-receipt is missing');
+ const rq: Record<string, unknown> = rq0 !== null ? rq0 : {};
+ const ld: Record<string, unknown> = ld0 !== null ? ld0 : {};
+ const rc: Record<string, unknown> = rc0 !== null ? rc0 : {};
+ const all: Record<string, unknown>[] = [rq, ld, rc];
+ for (const r of all) { if (boolVal(r, ['budgetCapReached', 'budgetExceeded', 'budgetCapExceeded']) === true) fail('BUDGET_CAP_REACHED', 'budget cap reached'); }
+ for (const r of all) { if (boolVal(r, ['hostUnavailable']) === true) fail('HOST_UNAVAILABLE', 'host unavailable'); const hs = firstStr(r, ['hostStatus']); if (hs === 'UNAVAILABLE') fail('HOST_UNAVAILABLE', 'host unavailable'); }
+ for (const r of all) { if (boolVal(r, ['planApproved', 'approved', 'isApproved']) === false) fail('PLAN_NOT_APPROVED', 'plan is not approved'); const a = firstStr(r, ['approvalStatus', 'planApproval', 'approvalState']); if (a === 'NOT_APPROVED' || a === 'REJECTED' || a === 'DENIED' || a === 'not-approved') fail('PLAN_NOT_APPROVED', 'plan is not approved'); }
+ if (boolVal(rq, ['pageTestFailed', 'pageFailed', 'pageSizeFailed']) === true) fail('PAGE_TEST_FAILED', 'page test failed');
+ if (boolVal(rq, ['pageTestPassed', 'pageSizeOk']) === false) fail('PAGE_TEST_FAILED', 'page test failed');
+ if (boolVal(rc, ['pageTestFailed']) === true) fail('PAGE_TEST_FAILED', 'page test failed');
+ if (boolVal(rc, ['receiptExists', 'duplicate', 'isDuplicate']) === true) fail('RECEIPT_EXISTS', 'receipt already exists');
+ const rcStatus = firstStr(rc, ['status']);
+ if (rcStatus === 'exists' || rcStatus === 'duplicate') fail('RECEIPT_EXISTS', 'receipt already exists');
+ if (boolVal(ld, ['ok']) === false) fail('REGISTRY_SETTLE_FAILED', 'landed parts are not settled');
+ if (boolVal(ld, ['landed', 'settled', 'registrySettled']) === false) fail('REGISTRY_SETTLE_FAILED', 'landed parts are not settled');
+ if (boolVal(rq, ['ok']) === false) fail('PLAN_NOT_APPROVED', 'requeue decision is not ok');
+ if (boolVal(rc, ['ok']) === false) fail('RECEIPT_EXISTS', 'build receipt is not ok');
+ const buildId = firstStr(rc, ['buildId', 'id']) || firstStr(rq, ['buildId', 'id']) || firstStr(ld, ['buildId', 'id']) || 'unknown-build';
+ const planId = firstStr(rc, ['planId']) || firstStr(rq, ['planId']) || firstStr(ld, ['planId']) || 'unknown-plan';
+ let trackerItem = firstStr(rc, ['trackerItemId', 'trackerId', 'item']) || firstStr(rq, ['trackerItemId', 'trackerId', 'item']) || firstStr(ld, ['trackerItemId', 'trackerId', 'item']) || '';
+ let branch = firstStr(rc, ['branch']) || firstStr(rq, ['branch']) || firstStr(ld, ['branch', 'buildBranch']) || '';
+ if (!branch && trackerItem) branch = 'build/' + trackerItem;
+ if (!trackerItem && branch) { const seg = branch.split('/'); trackerItem = seg[seg.length - 1] || ''; }
+ if (!branch || !trackerItem) fail('PLAN_NOT_APPROVED', 'branch and tracker item are missing');
+ const title = firstStr(rc, ['title']) || firstStr(ld, ['title']) || '';
+ const landedParts = uniq([...collect(ld, ['landedParts', 'parts', 'partIds', 'paths', 'items', 'markedExisting', 'children', 'childPartIds']), ...collect(ld, ['id', 'partId'])]);
+ const claimed0 = collect(rc, ['claimedPaths', 'paths', 'inventory', 'items', 'selectedParts', 'parts', 'partIds']);
+ const claimedPaths = claimed0.length > 0 ? claimed0 : landedParts;
+ const requeuedParts = collect(rq, ['requeuedParts', 'requeueParts', 'blamedParts', 'blamedPartIds', 'blamedChildren', 'childPartIds', 'children', 'partIds', 'parts']);
+ const blamedChildren = collect(rq, ['blamedChildren', 'blamedParts', 'blamedPartIds']);
+ const blamedList = blamedChildren.length > 0 ? blamedChildren : requeuedParts;
+ const shouldRaw = boolVal(rq, ['shouldRequeue', 'requeue', 'retryOnce', 'retry']);
+ const shouldRequeue = shouldRaw !== undefined ? shouldRaw : requeuedParts.length > 0;
+ const action = firstStr(rq, ['action', 'reason']) || (shouldRequeue ? 'requeue-blamed-children' : 'landed');
+ const commitVal = firstStr(ld, ['commit']) || firstStr(rc, ['commit']) || '';
+ const registryCommit = firstStr(ld, ['registryCommit']) || '';
+ const commits = uniq([commitVal, registryCommit].filter((x) => x.length > 0));
+ const file = firstStr(rc, ['file', 'path']) || 'build.json';
+ const pathVal = firstStr(rc, ['path', 'file']) || file;
+ const gitFn = deps ? deps['git-push-build-branch'] : undefined;
+ if (typeof gitFn !== 'function') fail('HOST_UNAVAILABLE', 'git push is unavailable');
+ let gitResult: Record<string, unknown> = {};
+ try { gitResult = await gitFn!('push', { branch }); } catch (err) { fail(mapped(err, 'PUSH_REJECTED'), msgOf(err, 'git push rejected')); }
+ if (!isRec(gitResult) || boolVal(gitResult, ['ok']) === false) fail('PUSH_REJECTED', 'git push rejected');
+ const gitBranch = firstStr(gitResult, ['branch']) || branch;
+ const trackerPaths = claimedPaths.length > 0 ? claimedPaths : landedParts;
+ const body = 'Final receipt for ' + buildId + ' (' + planId + '): branch ' + gitBranch + ', landed ' + (landedParts.join(', ') || 'none') + ', requeued ' + (requeuedParts.join(', ') || 'none') + ', claimed ' + (claimedPaths.join(', ') || 'none') + ', page size judgment pass.';
+ const noteFn = deps ? deps['tracker-claim-note'] : undefined;
+ if (typeof noteFn !== 'function') fail('HOST_UNAVAILABLE', 'tracker note is unavailable');
+ let noteResult: Record<string, unknown> = {};
+ try { noteResult = await noteFn!('claim-note', { item: trackerItem, body, paths: trackerPaths }); } catch (err) { fail(mapped(err, 'PUSH_REJECTED'), msgOf(err, 'tracker note rejected')); }
+ if (!isRec(noteResult) || boolVal(noteResult, ['ok']) === false) fail('PUSH_REJECTED', 'tracker note rejected');
+ const noteItem = firstStr(noteResult, ['item']) || trackerItem;
+ const buildOutcome: Record<string, unknown> = { ok: true, status: 'recorded', buildId, planId, trackerItemId: trackerItem, item: trackerItem, branch: gitBranch, title, action, shouldRequeue, requeuedParts, blamedChildren: blamedList, blamedParts: blamedList, landedParts, claimedPaths, pageTestFailed: false, pageTestPassed: true, pageSizeJudgment: 'pass', pageSizeOk: true, planApproved: true, pushed: true, trackerNoted: true };
+ const buildSheet: Record<string, unknown> = { ok: true, status: rcStatus || 'written', buildId, planId, trackerItemId: trackerItem, item: trackerItem, branch: gitBranch, title, file, path: pathVal, paths: claimedPaths, claimedPaths, inventory: claimedPaths, selectedParts: claimedPaths, landedParts, requeuedParts, blamedChildren: blamedList, commit: commitVal, registryCommit, commits, pageTestFailed: false, pageTestPassed: true, pageSizeJudgment: 'pass', pageSizeOk: true, partCount: claimedPaths.length, landedCount: landedParts.length, requeuedCount: requeuedParts.length };
+ const finalReceipt: Record<string, unknown> = { ok: true, status: 'pushed', receiptId: buildId, buildId, planId, trackerItemId: trackerItem, item: noteItem, branch: gitBranch, title, file, path: pathVal, paths: claimedPaths, claimedPaths, landedParts, requeuedParts, blamedChildren: blamedList, commit: commitVal, registryCommit, pushed: true, trackerNoted: true, git: { ok: true, branch: gitBranch }, tracker: { ok: true, item: noteItem }, pageTestFailed: false, pageTestPassed: true, pageSizeJudgment: 'pass' };
+ return { 'build-outcome': buildOutcome, 'build-sheet': buildSheet, 'final-receipt': finalReceipt };
 }

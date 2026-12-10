@@ -4,7 +4,6 @@ import type {
 	FactoryRowOutcome as Outcome,
 	FactoryStepFn as StepFn,
 	FactoryJudgeRowVerdict,
-	FactoryRowSamples,
 	FactoryScriptedDeps,
 	FactoryStepJudgement
 } from './factoryBuild.types';
@@ -19,9 +18,8 @@ import {
 	judgeAiStepReplay,
 	outsideActionFamilies
 } from './factoryBuildJudge';
+import { judgeUpstreamSeam, settleStepCall as settle } from './factoryBuildSeam';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
-
-const ROW_TIMEOUT_MS = 5_000;
 
 function verdict(row: FactoryJudgeRow, passed: boolean, reason: string): FactoryJudgeRowVerdict {
 	return { rowId: row.id, lane: row.lane, passed, reason };
@@ -29,24 +27,6 @@ function verdict(row: FactoryJudgeRow, passed: boolean, reason: string): Factory
 
 function withSample(result: FactoryJudgeRowVerdict, sample: Record<string, unknown>) {
 	return { ...result, sample };
-}
-
-async function settle(run: () => Promise<unknown>): Promise<Outcome> {
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	const timeout = new Promise<never>((_, reject) => {
-		timer = setTimeout(
-			() => reject(new Error(`timed out after ${ROW_TIMEOUT_MS}ms`)),
-			ROW_TIMEOUT_MS
-		);
-	});
-	try {
-		return { value: await Promise.race([run(), timeout]) };
-	} catch (error) {
-		const err = error as { message?: unknown; code?: unknown };
-		return { error: { message: String(err?.message ?? error), code: err?.code } };
-	} finally {
-		clearTimeout(timer);
-	}
 }
 
 function shapeVerdict(part: FactoryPlannedPart, row: FactoryJudgeRow, value: unknown) {
@@ -72,25 +52,31 @@ function failureVerdict(part: FactoryPlannedPart, row: FactoryJudgeRow, outcome:
 
 const STOP_SCENARIOS = new Set<string>(['refused-action', 'transition']);
 
+const passingOutput = (passed: boolean, failure: boolean, value: unknown) =>
+	!failure && passed && isRecord(value) ? value : undefined;
+
 /** Code parts: call the export with the row's inputs and compare the outputs to the contract. */
 async function judgeCodeRow(
 	part: FactoryPlannedPart,
 	row: FactoryJudgeRow,
 	fn: StepFn,
-	samples?: FactoryRowSamples
+	options: FactoryJudgeOptions
 ) {
 	const failure = row.lane === 'failure' || row.scenario === 'failure';
 	const names = failure || row.inputs?.length ? (row.inputs ?? []) : part.contract.inputs;
-	const { input, script, actions } = splitScripts(rowInput(row, names, samples));
-	const kept = keptSample(input, script, actions);
-	const families = outsideActionFamilies(part);
+	const { input, script, actions } = splitScripts(rowInput(row, names, options.samples));
+	const families = outsideActionFamilies(part, options.outsideActions);
 	const scripted =
 		isAiPart(part) || families.length > 0
 			? scriptedFactoryDeps({ fields: part.contract.outputs, families, model: script, actions })
 			: undefined;
 	const outcome = await settle(() => fn(input, scripted?.deps));
 	const missing = scripted && unscriptedActionReason(scripted.record, actions);
-	return withSample(codeRowVerdict(part, row, outcome, { failure, missing }), kept);
+	const judged = withSample(
+		codeRowVerdict(part, row, outcome, { failure, missing }),
+		keptSample(input, script, actions)
+	);
+	return { verdict: judged, output: passingOutput(judged.passed, failure, outcome.value) };
 }
 
 /** A refused-action or transition row passes with a declared refusal (a stop), on any lane. */
@@ -113,13 +99,19 @@ async function judgeAiRow(
 	part: FactoryPlannedPart,
 	row: FactoryJudgeRow,
 	fn: StepFn,
-	options: { wording: string; samples?: FactoryRowSamples }
+	options: FactoryJudgeOptions
 ) {
+	const wording = options.wording ?? 'Scripted reply.';
 	const { input, script, actions } = splitScripts(
 		rowInput(row, part.contract.inputs, options.samples)
 	);
-	const scripts = { model: script, actions, wording: options.wording };
-	const replayed = await replayAiRow(part, row, fn, { input, ...scripts });
+	const replayed = await replayAiRow(part, row, fn, {
+		input,
+		model: script,
+		actions,
+		wording,
+		outsideActions: options.outsideActions
+	});
 	const passedSuccess = replayed.verdict.passed && row.scenario === 'success';
 	const kept = script ?? (passedSuccess ? { reply: replayed.reply } : undefined);
 	const copied = copiedDocShape(script?.reply);
@@ -130,7 +122,9 @@ async function judgeAiRow(
 				`The $model sample copies the ${copied} shape example; write a reply for this row's inputs.`
 			)
 		: replayed.verdict;
-	return withSample(judged, keptSample(input, kept, actions));
+	const output =
+		passedSuccess && !copied && isRecord(replayed.output) ? replayed.output : undefined;
+	return { verdict: withSample(judged, keptSample(input, kept, actions)), output };
 }
 
 /** A model-failure row, or a row whose $model sample scripts the error the step stopped with. */
@@ -143,15 +137,15 @@ async function replayAiRow(
 	part: FactoryPlannedPart,
 	row: FactoryJudgeRow,
 	fn: StepFn,
-	replay: FactoryReplayInput
+	replay: FactoryReplayInput & { outsideActions?: string[] }
 ) {
-	const { scenario, deps, record } = replayDeps(part, row, replay);
+	const { scenario, deps, record } = replayDeps(part, row, replay, replay.outsideActions);
 	const outcome = await settle(() => fn(replay.input, deps));
 	const missing = scenario === 'success' && unscriptedActionReason(record, replay.actions);
 	const result = missing
 		? verdict(row, false, missing)
 		: replayVerdict(part, row, replay, { scenario, record, outcome });
-	return { verdict: result, reply: record.modelReplies.at(-1) };
+	return { verdict: result, reply: record.modelReplies.at(-1), output: outcome.value };
 }
 
 function replayErrorVerdict(
@@ -191,6 +185,40 @@ function replayVerdict(
 	});
 }
 
+async function judgeRow(
+	part: FactoryPlannedPart,
+	row: FactoryJudgeRow,
+	fn: StepFn | string,
+	options: FactoryJudgeOptions
+) {
+	if (typeof fn === 'string') return { verdict: verdict(row, false, fn), output: undefined };
+	return row.lane === 'ai-replay'
+		? judgeAiRow(part, row, fn, options)
+		: judgeCodeRow(part, row, fn, options);
+}
+
+const isPassingSuccessSample = (row: FactoryJudgeRow, v: FactoryJudgeRowVerdict) =>
+	v.passed && row.lane !== 'failure' && row.scenario !== 'failure' && Boolean(v.sample);
+
+async function evaluateRows(
+	part: FactoryPlannedPart,
+	fn: StepFn | string,
+	options: FactoryJudgeOptions
+) {
+	const verdicts: FactoryJudgeRowVerdict[] = [];
+	let sampleOutputs: Record<string, unknown> | undefined;
+	let firstSuccessSample: Record<string, unknown> | undefined;
+	for (const row of part.judgeRows) {
+		const res = await judgeRow(part, row, fn, options);
+		verdicts.push(res.verdict);
+		sampleOutputs ??= res.output;
+		if (!firstSuccessSample && isPassingSuccessSample(row, res.verdict)) {
+			firstSuccessSample = res.verdict.sample;
+		}
+	}
+	return { verdicts, sampleOutputs, firstSuccessSample };
+}
+
 /** Run the written code on every test row of a part and measure the workload. */
 export async function judgeFactoryStep(
 	part: FactoryPlannedPart,
@@ -203,19 +231,14 @@ export async function judgeFactoryStep(
 		directProviderCall(code) ??
 		hostAccess(code) ??
 		(await loadStepExport(code, factoryStepExportName(part)));
-	const verdicts: FactoryJudgeRowVerdict[] = [];
-	for (const row of part.judgeRows) {
-		if (typeof fn === 'string') verdicts.push(verdict(row, false, fn));
-		else if (row.lane === 'ai-replay')
-			verdicts.push(
-				await judgeAiRow(part, row, fn, {
-					wording: options.wording ?? 'Scripted reply.',
-					samples: options.samples
-				})
-			);
-		else verdicts.push(await judgeCodeRow(part, row, fn, options.samples));
+	const { verdicts, firstSuccessSample, ...rest } = await evaluateRows(part, fn, options);
+	let sampleOutputs = rest.sampleOutputs;
+	if (typeof fn !== 'string' && firstSuccessSample && verdicts.every((v) => v.passed)) {
+		const seam = await judgeUpstreamSeam(part, fn, firstSuccessSample, options);
+		if (seam.verdict) verdicts.push(seam.verdict);
+		sampleOutputs = seam.output ?? sampleOutputs;
 	}
 	const durationMs = Math.max(0, Number((performance.now() - start).toFixed(3)));
 	const memoryBytes = Math.max(0, process.memoryUsage().heapUsed - memBefore);
-	return { verdicts, workload: { durationMs, memoryBytes, gated: false } };
+	return { verdicts, workload: { durationMs, memoryBytes, gated: false }, sampleOutputs };
 }

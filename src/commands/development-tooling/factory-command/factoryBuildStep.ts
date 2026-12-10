@@ -76,9 +76,13 @@ async function callBuildLadder(
 	throw lastError;
 }
 
+function promptOptions(ctx: FactoryStepBuildContext) {
+	return { upstreamOutputs: ctx.upstreamOutputs, outsideActions: ctx.outsideActions };
+}
+
 function retryPrompt(ctx: FactoryStepBuildContext, code: string, failed: FactoryJudgeRowVerdict[]) {
 	return [
-		buildFactoryTaskPrompt(ctx.part),
+		buildFactoryTaskPrompt(ctx.part, promptOptions(ctx)),
 		`Your previous code failed these rows:\n${failed.map((v) => `- ${v.rowId}: ${v.reason}`).join('\n')}`,
 		`Previous code:\n${code}`
 	].join('\n');
@@ -93,7 +97,7 @@ async function produceStepCode(
 	const role = attempt === 1 ? ('code' as const) : ('retry' as const);
 	const prompt = previous
 		? retryPrompt(ctx, previous.code, previous.failed)
-		: buildFactoryTaskPrompt(ctx.part);
+		: buildFactoryTaskPrompt(ctx.part, promptOptions(ctx));
 	const { res, call } = await callBuildLadder(ctx, role, prompt);
 	const parsed = codeSchema.safeParse(res.data);
 	const code = parsed.success ? parsed.data.code : '';
@@ -131,7 +135,11 @@ async function runStepAttempts(ctx: FactoryStepBuildContext) {
 		samples = produced.samples;
 		judged = produced.problem
 			? failAll(ctx.part, produced.problem)
-			: await judgeFactoryStep(ctx.part, code, { samples });
+			: await judgeFactoryStep(ctx.part, code, {
+					samples,
+					upstreamOutputs: ctx.upstreamOutputs,
+					outsideActions: ctx.outsideActions
+				});
 		const failed = judged.verdicts.filter((v) => !v.passed);
 		if (failed.length === 0) break;
 		previous = { code, failed };
@@ -244,7 +252,8 @@ export async function buildSingleStep(
 		);
 		return {
 			modelCalls: run.modelCalls,
-			step: { ...step, status: 'passed', publishedToRegistry: true }
+			step: { ...step, status: 'passed', publishedToRegistry: true },
+			sampleOutputs: run.judged.sampleOutputs
 		};
 	}
 	const issue = await ctx.issueOpener.open(

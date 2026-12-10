@@ -2,20 +2,18 @@
 	"ai-vision-review:ai-success": {
 		"rendered-artboards": [
 			{
-				"artboardId": "home-desktop",
-				"name": "Home - Desktop 1440",
-				"png": "renders/home-desktop-1440.png",
+				"device": "desktop",
+				"theme": "light",
 				"width": 1440,
 				"height": 900,
-				"status": "rendered"
-			},
-			{
-				"artboardId": "home-mobile",
-				"name": "Home - Mobile 390",
-				"png": "renders/home-mobile-390.png",
-				"width": 390,
-				"height": 844,
-				"status": "rendered"
+				"title": "Landing Page - Desktop Home",
+				"format": "png",
+				"status": "rendered",
+				"html-length": 531,
+				"checksum": "a86d2c7a",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.md."
 			}
 		],
 		"structural-problems": [],
@@ -23,18 +21,24 @@
 			"reply": {
 				"self-check-report": {
 					"status": "clean",
-					"summary": "All rendered artboards passed AI vision review with no visual defects detected.",
-					"artboardsReviewed": 2,
-					"criticalIssues": 0,
+					"passed": true,
+					"clean": true,
+					"summary": "AI vision review passed for the landing page desktop home artboard, with clear header navigation, balanced hero spacing, aligned three-column pricing cards, and a readable footer.",
+					"artboards-reviewed": 1,
+					"artboards": [
+						{
+							"title": "Landing Page - Desktop Home",
+							"device": "desktop",
+							"theme": "light",
+							"width": 1440,
+							"height": 900,
+							"format": "png",
+							"status": "passed",
+							"issues": []
+						}
+					],
 					"issues": [],
-					"warnings": [],
-					"contrastChecked": true,
-					"layoutChecked": true,
-					"textOverflowChecked": true,
-					"findings": [
-						"home-desktop: layout, spacing, contrast and alignment look correct",
-						"home-mobile: layout, spacing, contrast and alignment look correct"
-					]
+					"structural-problems": []
 				}
 			}
 		}
@@ -42,54 +46,47 @@
 	"ai-vision-review:ai-refused": {
 		"rendered-artboards": [
 			{
-				"artboardId": "checkout-desktop",
-				"name": "Checkout - Desktop 1440",
-				"png": "renders/checkout-desktop-1440.png",
+				"device": "desktop",
+				"theme": "light",
 				"width": 1440,
 				"height": 900,
-				"status": "rendered"
-			},
-			{
-				"artboardId": "checkout-mobile",
-				"name": "Checkout - Mobile 390",
-				"png": "renders/checkout-mobile-390.png",
-				"width": 390,
-				"height": 844,
-				"status": "rendered"
+				"title": "Landing Page - Desktop Home",
+				"format": "png",
+				"status": "rendered",
+				"html-length": 531,
+				"checksum": "a86d2c7a",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.md."
 			}
 		],
 		"structural-problems": [],
 		"$model": {
-			"error": "PAID_CALL_REFUSED_IN_MOCK"
+			"reply": {
+				"refused": true,
+				"status": "refused",
+				"reason": "AI vision review refused: the rendered PNG for Landing Page - Desktop Home could not be inspected for visual defects."
+			}
 		}
 	},
 	"ai-vision-review:ai-failure": {
 		"rendered-artboards": [
 			{
-				"artboardId": "settings-desktop",
-				"name": "Settings - Desktop 1440",
-				"png": "renders/settings-desktop-1440.png",
+				"device": "desktop",
+				"theme": "light",
 				"width": 1440,
 				"height": 900,
-				"status": "rendered"
-			},
-			{
-				"artboardId": "settings-mobile",
-				"name": "Settings - Mobile 390",
-				"png": "renders/settings-mobile-390.png",
-				"width": 390,
-				"height": 844,
-				"status": "rendered"
+				"title": "Landing Page - Desktop Home",
+				"format": "png",
+				"status": "rendered",
+				"html-length": 531,
+				"checksum": "a86d2c7a",
+				"shell-pixel-check": "passed",
+				"reference-check": "passed",
+				"artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.md."
 			}
 		],
-		"structural-problems": [
-			{
-				"artboardId": "settings-mobile",
-				"type": "text-overflow",
-				"severity": "warning",
-				"description": "Label text may overflow its container on the mobile artboard"
-			}
-		],
+		"structural-problems": [],
 		"$model": {
 			"error": "BUDGET_CAP_HIT"
 		}

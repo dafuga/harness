@@ -1,17 +1,26 @@
 {
 	"resolve-build-item:call": {
 		"validated-request": {
-			"id": "req-build-1042",
-			"title": "BuildFactory ResolveBuildItem adapter",
-			"body": "Validated build request req-build-1042: resolve or create the tracker build item for the BuildFactory ResolveBuildItem adapter before downstream build steps run.",
+			"id": "build-2026-001",
+			"title": "Build customer inventory dashboard",
+			"planId": "PLAN-1042",
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"approved": true,
 			"planApproved": true,
-			"budgetCapReached": false,
-			"receiptExists": false
+			"from": null,
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"status": "validated"
 		},
 		"$actions": {
-			"tracker-check-add:check-add": {
+			"tracker-check-add:add": {
 				"reply": {
-					"id": "tracker-item-9001",
+					"id": "TRK-1042",
 					"ok": true
 				}
 			}
@@ -19,17 +28,26 @@
 	},
 	"resolve-build-item:tools-inputs-shape": {
 		"validated-request": {
-			"id": "req-build-1042",
-			"title": "BuildFactory ResolveBuildItem adapter",
-			"body": "Validated build request req-build-1042: resolve or create the tracker build item for the BuildFactory ResolveBuildItem adapter before downstream build steps run.",
+			"id": "build-2026-001",
+			"title": "Build customer inventory dashboard",
+			"planId": "PLAN-1042",
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"approved": true,
 			"planApproved": true,
-			"budgetCapReached": false,
-			"receiptExists": false
+			"from": null,
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"status": "validated"
 		},
 		"$actions": {
-			"tracker-check-add:check-add": {
+			"tracker-check-add:add": {
 				"reply": {
-					"id": "tracker-item-9001",
+					"id": "TRK-1042",
 					"ok": true
 				}
 			}
@@ -37,21 +55,45 @@
 	},
 	"resolve-build-item:refused-action": {
 		"validated-request": {
-			"id": "req-build-1042",
-			"title": "BuildFactory ResolveBuildItem adapter",
-			"body": "Validated build request req-build-1042: resolve or create the tracker build item for the BuildFactory ResolveBuildItem adapter before downstream build steps run.",
+			"id": "build-2026-001",
+			"title": "Build customer inventory dashboard",
+			"planId": "PLAN-1042",
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"approved": true,
 			"planApproved": true,
-			"budgetCapReached": false,
-			"receiptExists": true,
-			"existingReceiptId": "receipt-2026-1190",
-			"trackerBuildItem": {
-				"id": "tracker-item-9001",
-				"title": "BuildFactory ResolveBuildItem adapter",
-				"receiptId": "receipt-2026-1190"
+			"from": null,
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"status": "validated"
+		},
+		"$actions": {
+			"tracker-check-add:add": {
+				"error": "RECEIPT_EXISTS"
 			}
 		}
 	},
 	"resolve-build-item:failure": {
-		"validated-request": "validated-request-sample"
+		"validated-request": {
+			"id": "build-2026-001",
+			"title": "Build customer inventory dashboard",
+			"planId": "PLAN-1042",
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"approved": false,
+			"planApproved": false,
+			"from": null,
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"status": "pending-plan-approval"
+		}
 	}
 }

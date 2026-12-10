@@ -1,122 +1,334 @@
 {
 	"requeue-blamed-children:call": {
-		"landed-parts": [
-			{
-				"id": "child-auth",
-				"name": "auth-page",
-				"status": "landed"
-			},
-			{
-				"id": "child-dashboard",
-				"name": "dashboard-page",
-				"status": "landed"
-			},
-			{
-				"id": "child-settings",
-				"name": "settings-page",
-				"status": "landed"
-			}
-		],
-		"wave-plan": {
-			"planId": "wave-42",
-			"approved": true,
-			"status": "approved",
-			"budgetRemaining": 3,
-			"budgetCap": 5,
-			"budgetUsed": 2,
-			"children": [
-				"child-auth",
-				"child-dashboard",
-				"child-settings"
+		"landed-parts": {
+			"id": "INV-302",
+			"partId": "INV-302",
+			"title": "Inventory detail view",
+			"status": "landed",
+			"landed": true,
+			"ok": true,
+			"existing": true,
+			"registryStatus": "EXISTING",
+			"branch": "build/TRK-1042",
+			"buildBranch": "build/TRK-1042",
+			"pushed": true,
+			"commit": "a4b8c91e2d7f",
+			"registryCommit": "5e6f7a8b9c0d",
+			"paths": [
+				"INV-302"
 			],
-			"retryCount": 0
+			"parts": [
+				"INV-302"
+			],
+			"partIds": [
+				"INV-302"
+			],
+			"landedParts": [
+				"INV-302"
+			],
+			"items": [
+				"INV-302"
+			],
+			"markedExisting": [
+				"INV-302"
+			],
+			"waveId": "wave-1",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"host": "dcnuc3",
+			"pageTest": {
+				"ok": false,
+				"status": "failed",
+				"blamedChildren": [
+					"INV-302"
+				],
+				"blamedParts": [
+					"INV-302"
+				],
+				"failedParts": [
+					"INV-302"
+				],
+				"message": "Page test failed on Inventory detail view (INV-302)"
+			},
+			"blamedChildren": [
+				"INV-302"
+			],
+			"blamedParts": [
+				"INV-302"
+			],
+			"failedParts": [
+				"INV-302"
+			]
+		},
+		"wave-plan": {
+			"id": "build-2026-001-wave-plan",
+			"adapter": "adapter.buildfactory-plan-dependency-waves",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"waves": [
+				{
+					"id": "wave-1",
+					"wave": 1,
+					"index": 0,
+					"level": 0,
+					"name": "Wave 1",
+					"parts": [
+						"INV-301",
+						"INV-302"
+					],
+					"partIds": [
+						"INV-301",
+						"INV-302"
+					],
+					"items": [
+						"INV-301",
+						"INV-302"
+					],
+					"partDetails": [
+						{
+							"id": "INV-301",
+							"partId": "INV-301",
+							"title": "Inventory list view",
+							"kind": "coder",
+							"dependsOn": [],
+							"dependencies": [],
+							"settled": true,
+							"reusable": true,
+							"status": "settled",
+							"wave": 1,
+							"level": 0
+						},
+						{
+							"id": "INV-302",
+							"partId": "INV-302",
+							"title": "Inventory detail view",
+							"kind": "coder",
+							"dependsOn": [],
+							"dependencies": [],
+							"settled": true,
+							"reusable": true,
+							"status": "settled",
+							"wave": 1,
+							"level": 0
+						}
+					]
+				}
+			],
+			"parts": [
+				"INV-301",
+				"INV-302"
+			],
+			"partIds": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			]
 		},
 		"build-receipt": {
-			"receiptId": "build-receipt-1042",
-			"status": "failed",
-			"pageTestFailed": true,
-			"blamedChildren": [
-				"child-dashboard",
-				"child-auth"
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"title": "Build customer inventory dashboard",
+			"branch": "build/TRK-1042",
+			"item": "TRK-1042",
+			"file": "build.json",
+			"path": "build.json",
+			"paths": [
+				"INV-301",
+				"INV-302"
 			],
-			"retryCount": 0,
-			"pageTest": {
-				"status": "failed",
-				"passed": false,
-				"blamedChildren": [
-					"child-dashboard",
-					"child-auth"
-				],
-				"retryCount": 0,
-				"error": "dashboard page overflow and auth redirect mismatch"
-			}
-		},
-		"$actions": {
-			"ssh-dcnuc3:exec": {
-				"reply": {
-					"ok": true,
-					"stdout": "requeued child-dashboard,child-auth for wave-42; retry 1 started"
-				}
-			},
-			"tracker-check-add:add": {
-				"reply": {
-					"id": "check-9021",
-					"ok": true
-				}
-			}
+			"claimedPaths": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"status": "written",
+			"ok": true,
+			"pushed": true,
+			"trackerNoted": true
 		}
 	},
 	"requeue-blamed-children:failure": {
-		"landed-parts": [
-			{
-				"id": "child-auth",
-				"name": "auth-page",
-				"status": "landed"
-			},
-			{
-				"id": "child-dashboard",
-				"name": "dashboard-page",
-				"status": "landed"
-			},
-			{
-				"id": "child-settings",
-				"name": "settings-page",
-				"status": "landed"
-			}
-		],
-		"wave-plan": {
-			"planId": "wave-42",
-			"approved": false,
-			"status": "pending",
-			"budgetRemaining": 3,
-			"budgetCap": 5,
-			"budgetUsed": 2,
-			"children": [
-				"child-auth",
-				"child-dashboard",
-				"child-settings"
+		"landed-parts": {
+			"id": "INV-302",
+			"partId": "INV-302",
+			"title": "Inventory detail view",
+			"status": "landed",
+			"landed": true,
+			"ok": true,
+			"existing": true,
+			"registryStatus": "EXISTING",
+			"branch": "build/TRK-1042",
+			"buildBranch": "build/TRK-1042",
+			"pushed": true,
+			"commit": "a4b8c91e2d7f",
+			"registryCommit": "5e6f7a8b9c0d",
+			"paths": [
+				"INV-302"
 			],
-			"retryCount": 0
+			"parts": [
+				"INV-302"
+			],
+			"partIds": [
+				"INV-302"
+			],
+			"landedParts": [
+				"INV-302"
+			],
+			"items": [
+				"INV-302"
+			],
+			"markedExisting": [
+				"INV-302"
+			],
+			"waveId": "wave-1",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"host": "dcnuc3",
+			"pageTest": {
+				"ok": false,
+				"status": "failed",
+				"blamedChildren": [
+					"INV-302"
+				],
+				"blamedParts": [
+					"INV-302"
+				],
+				"failedParts": [
+					"INV-302"
+				],
+				"message": "Page test failed on Inventory detail view (INV-302)"
+			},
+			"blamedChildren": [
+				"INV-302"
+			],
+			"blamedParts": [
+				"INV-302"
+			],
+			"failedParts": [
+				"INV-302"
+			]
+		},
+		"wave-plan": {
+			"id": "build-2026-001-wave-plan",
+			"adapter": "adapter.buildfactory-plan-dependency-waves",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"approved": false,
+			"status": "not-approved",
+			"waves": [
+				{
+					"id": "wave-1",
+					"wave": 1,
+					"index": 0,
+					"level": 0,
+					"name": "Wave 1",
+					"parts": [
+						"INV-301",
+						"INV-302"
+					],
+					"partIds": [
+						"INV-301",
+						"INV-302"
+					],
+					"items": [
+						"INV-301",
+						"INV-302"
+					],
+					"partDetails": [
+						{
+							"id": "INV-301",
+							"partId": "INV-301",
+							"title": "Inventory list view",
+							"kind": "coder",
+							"dependsOn": [],
+							"dependencies": [],
+							"settled": true,
+							"reusable": true,
+							"status": "settled",
+							"wave": 1,
+							"level": 0
+						},
+						{
+							"id": "INV-302",
+							"partId": "INV-302",
+							"title": "Inventory detail view",
+							"kind": "coder",
+							"dependsOn": [],
+							"dependencies": [],
+							"settled": true,
+							"reusable": true,
+							"status": "settled",
+							"wave": 1,
+							"level": 0
+						}
+					]
+				}
+			],
+			"parts": [
+				"INV-301",
+				"INV-302"
+			],
+			"partIds": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			]
 		},
 		"build-receipt": {
-			"receiptId": "build-receipt-1042",
-			"status": "failed",
-			"pageTestFailed": true,
-			"blamedChildren": [
-				"child-dashboard",
-				"child-auth"
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"title": "Build customer inventory dashboard",
+			"branch": "build/TRK-1042",
+			"item": "TRK-1042",
+			"file": "build.json",
+			"path": "build.json",
+			"paths": [
+				"INV-301",
+				"INV-302"
 			],
-			"retryCount": 0,
-			"pageTest": {
-				"status": "failed",
-				"passed": false,
-				"blamedChildren": [
-					"child-dashboard",
-					"child-auth"
-				],
-				"retryCount": 0,
-				"error": "dashboard page overflow and auth redirect mismatch"
-			}
+			"claimedPaths": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
+			],
+			"status": "written",
+			"ok": true,
+			"pushed": true,
+			"trackerNoted": true
 		}
 	}
 }

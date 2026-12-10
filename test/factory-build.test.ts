@@ -2,9 +2,9 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import {
-	buildFactoryTaskPrompt,
 	FACTORY_BUILD_EFFORT,
 	FACTORY_BUILD_MODEL,
+	buildFactoryTaskPrompt,
 	compileStepCode,
 	judgeFactoryStep,
 	mockStepCode,

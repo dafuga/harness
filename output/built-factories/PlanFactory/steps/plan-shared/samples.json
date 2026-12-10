@@ -1,989 +1,1057 @@
 {
 	"plan-shared:ai-success": {
 		"element-inventory": {
-			"artifact": "element-inventory",
-			"sourceSections": [
-				"hero",
-				"features",
-				"pricing",
-				"newsletter",
-				"footer"
-			],
-			"elements": [
+			"format": "text-only-dom-element-inventory",
+			"plan-name": "check-inputs",
+			"artboards": [
 				{
-					"id": "site-header",
-					"kind": "header",
-					"label": "Site header with logo and navigation",
-					"occurrences": [
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"elements": [
 						{
-							"section": "hero",
-							"count": 1
+							"element": "Header",
+							"component": "Header",
+							"role": "banner",
+							"label": "Acme",
+							"text": "Welcome back"
 						},
 						{
-							"section": "footer",
-							"count": 1
+							"element": "Card",
+							"component": "Card",
+							"role": "main",
+							"label": "Sign in card",
+							"text": "Sign in"
+						},
+						{
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Email",
+							"text": "Email address"
+						},
+						{
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Password",
+							"text": "Password"
+						},
+						{
+							"element": "Button",
+							"component": "Button",
+							"role": "button",
+							"label": "Sign in",
+							"text": "Sign in"
 						}
-					],
-					"variants": [
-						"default",
-						"compact"
 					]
 				},
 				{
-					"id": "primary-button",
-					"kind": "button",
-					"label": "Primary call-to-action button",
-					"occurrences": [
+					"id": "signup",
+					"name": "Signup",
+					"artboard": "Signup",
+					"elements": [
 						{
-							"section": "hero",
-							"count": 1
+							"element": "Header",
+							"component": "Header",
+							"role": "banner",
+							"label": "Acme",
+							"text": "Create account"
 						},
 						{
-							"section": "pricing",
-							"count": 3
+							"element": "Card",
+							"component": "Card",
+							"role": "main",
+							"label": "Sign up card",
+							"text": "Sign up"
 						},
 						{
-							"section": "newsletter",
-							"count": 1
-						}
-					],
-					"variants": [
-						"primary",
-						"secondary"
-					]
-				},
-				{
-					"id": "section-heading",
-					"kind": "heading",
-					"label": "Section title with supporting text",
-					"occurrences": [
-						{
-							"section": "features",
-							"count": 1
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Email",
+							"text": "Email address"
 						},
 						{
-							"section": "pricing",
-							"count": 1
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Password",
+							"text": "Password"
 						},
 						{
-							"section": "newsletter",
-							"count": 1
+							"element": "Button",
+							"component": "Button",
+							"role": "button",
+							"label": "Create account",
+							"text": "Create account"
 						}
-					],
-					"variants": [
-						"large",
-						"medium"
-					]
-				},
-				{
-					"id": "feature-card",
-					"kind": "card",
-					"label": "Feature card with icon, title, and text",
-					"occurrences": [
-						{
-							"section": "features",
-							"count": 3
-						}
-					],
-					"variants": [
-						"default"
-					]
-				},
-				{
-					"id": "pricing-card",
-					"kind": "card",
-					"label": "Pricing tier card with price and call to action",
-					"occurrences": [
-						{
-							"section": "pricing",
-							"count": 3
-						}
-					],
-					"variants": [
-						"highlighted",
-						"default"
-					]
-				},
-				{
-					"id": "email-input",
-					"kind": "form-input",
-					"label": "Email address input",
-					"occurrences": [
-						{
-							"section": "newsletter",
-							"count": 1
-						}
-					],
-					"variants": [
-						"default",
-						"error"
 					]
 				}
 			]
 		},
 		"section-plan": {
-			"artifact": "section-plan",
-			"page": "Acme product landing page",
-			"approval": {
-				"status": "approved",
-				"approvedBy": "design-lead",
-				"approvedAt": "2026-01-15"
-			},
-			"sections": [
+			"format": "section-plan",
+			"plan-name": "check-inputs",
+			"artboards": [
 				{
-					"id": "hero",
-					"purpose": "Introduce product and drive signup",
-					"elements": [
-						"site-header",
-						"primary-button"
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"sections": [
+						{
+							"id": "login-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Login",
+							"order": 1,
+							"purpose": "Brand header and welcome message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Welcome back"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						},
+						{
+							"id": "login-form",
+							"name": "Form",
+							"crop": "Form",
+							"artboard": "Login",
+							"order": 2,
+							"purpose": "Sign in form inside the shared card with email and password fields and a sign in button",
+							"elements": [
+								{
+									"element": "Card",
+									"component": "Card",
+									"role": "main",
+									"label": "Sign in card",
+									"text": "Sign in"
+								},
+								{
+									"element": "Input",
+									"component": "Input",
+									"role": "textbox",
+									"label": "Email",
+									"text": "Email address"
+								},
+								{
+									"element": "Input",
+									"component": "Input",
+									"role": "textbox",
+									"label": "Password",
+									"text": "Password"
+								},
+								{
+									"element": "Button",
+									"component": "Button",
+									"role": "button",
+									"label": "Sign in",
+									"text": "Sign in"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 240,
+								"width": 1440,
+								"height": 720
+							}
+						}
 					]
 				},
 				{
-					"id": "features",
-					"purpose": "Explain core capabilities",
-					"elements": [
-						"section-heading",
-						"feature-card"
-					]
-				},
-				{
-					"id": "pricing",
-					"purpose": "Present three pricing tiers",
-					"elements": [
-						"section-heading",
-						"pricing-card",
-						"primary-button"
-					]
-				},
-				{
-					"id": "newsletter",
-					"purpose": "Capture email signups",
-					"elements": [
-						"section-heading",
-						"email-input",
-						"primary-button"
-					]
-				},
-				{
-					"id": "footer",
-					"purpose": "Close page with navigation",
-					"elements": [
-						"site-header"
+					"id": "signup",
+					"name": "Signup",
+					"artboard": "Signup",
+					"sections": [
+						{
+							"id": "signup-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Signup",
+							"order": 1,
+							"purpose": "Brand header and create account message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Create account"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						},
+						{
+							"id": "signup-form",
+							"name": "Form",
+							"crop": "Form",
+							"artboard": "Signup",
+							"order": 2,
+							"purpose": "Create account form inside the shared card with email and password fields and a create account button",
+							"elements": [
+								{
+									"element": "Card",
+									"component": "Card",
+									"role": "main",
+									"label": "Sign up card",
+									"text": "Sign up"
+								},
+								{
+									"element": "Input",
+									"component": "Input",
+									"role": "textbox",
+									"label": "Email",
+									"text": "Email address"
+								},
+								{
+									"element": "Input",
+									"component": "Input",
+									"role": "textbox",
+									"label": "Password",
+									"text": "Password"
+								},
+								{
+									"element": "Button",
+									"component": "Button",
+									"role": "button",
+									"label": "Create account",
+									"text": "Create account"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 240,
+								"width": 1440,
+								"height": 720
+							}
+						}
 					]
 				}
-			],
-			"constraints": [
-				"Reuse shared library components where a match exists",
-				"Do not create a new shared component without noting the gap in the shared plan",
-				"Keep heading and button variants consistent across sections"
 			]
 		},
 		"shared-library-index": {
-			"artifact": "shared-library-index",
-			"library": "@acme/design-system",
-			"version": "2.4.1",
+			"plan-name": "check-inputs",
 			"components": [
+				"Button",
+				"Input",
+				"Card",
+				"Header"
+			],
+			"entries": [
 				{
-					"name": "SiteHeader",
-					"path": "src/shared/SiteHeader.tsx",
-					"props": [
-						"logo",
-						"links",
-						"variant"
-					],
-					"variants": [
-						"default",
-						"compact"
-					],
-					"elements": [
-						"site-header"
-					]
-				},
-				{
+					"id": "button",
 					"name": "Button",
-					"path": "src/shared/Button.tsx",
-					"props": [
-						"variant",
-						"size",
-						"disabled",
-						"children",
-						"onClick"
-					],
-					"variants": [
-						"primary",
-						"secondary",
-						"ghost"
-					],
-					"elements": [
-						"primary-button"
-					]
+					"component": "Button",
+					"file": "captures/shared-library/button.png",
+					"format": "png",
+					"width": 1200
 				},
 				{
-					"name": "SectionHeading",
-					"path": "src/shared/SectionHeading.tsx",
-					"props": [
-						"title",
-						"supportingText",
-						"level"
-					],
-					"variants": [
-						"large",
-						"medium"
-					],
-					"elements": [
-						"section-heading"
-					]
+					"id": "input",
+					"name": "Input",
+					"component": "Input",
+					"file": "captures/shared-library/input.png",
+					"format": "png",
+					"width": 1200
 				},
 				{
+					"id": "card",
 					"name": "Card",
-					"path": "src/shared/Card.tsx",
-					"props": [
-						"children",
-						"variant",
-						"highlighted"
-					],
-					"variants": [
-						"default",
-						"highlighted"
-					],
-					"elements": [
-						"feature-card",
-						"pricing-card"
-					]
+					"component": "Card",
+					"file": "captures/shared-library/card.png",
+					"format": "png",
+					"width": 1200
 				},
 				{
-					"name": "TextInput",
-					"path": "src/shared/TextInput.tsx",
-					"props": [
-						"label",
-						"name",
-						"type",
-						"value",
-						"error",
-						"onChange"
-					],
-					"variants": [
-						"default",
-						"error"
-					],
-					"elements": [
-						"email-input"
-					]
+					"id": "header",
+					"name": "Header",
+					"component": "Header",
+					"file": "captures/shared-library/header.png",
+					"format": "png",
+					"width": 1200
 				}
 			]
 		},
 		"$model": {
 			"reply": {
 				"shared-plan": {
-					"summary": "Reuse five existing shared-library components across all five sections. No new shared component is proposed; the pricing-card element is composed from Card, SectionHeading, and Button.",
-					"sharedComponents": [
+					"format": "shared-plan",
+					"plan-name": "check-inputs",
+					"components": [
 						{
-							"elementId": "site-header",
-							"component": "SiteHeader",
-							"libraryPath": "src/shared/SiteHeader.tsx",
-							"usedInSections": [
-								"hero",
-								"footer"
+							"component": "Header",
+							"name": "Header",
+							"libraryEntry": "header",
+							"entryId": "header",
+							"file": "captures/shared-library/header.png",
+							"format": "png",
+							"width": 1200,
+							"status": "matched",
+							"role": "banner",
+							"label": "Acme",
+							"usedIn": [
+								{
+									"artboard": "Login",
+									"section": "login-header",
+									"sectionName": "Header"
+								},
+								{
+									"artboard": "Signup",
+									"section": "signup-header",
+									"sectionName": "Header"
+								}
 							],
-							"variants": [
-								"default"
+							"sections": [
+								"login-header",
+								"signup-header"
 							],
-							"props": {
-								"variant": "default"
-							},
-							"decision": "reuse",
-							"rationale": "Exact library match for the header element in the inventory; the compact variant is not needed on this page."
+							"artboards": [
+								"Login",
+								"Signup"
+							],
+							"occurrences": 2,
+							"notes": "Shared brand header at the top of the Login and Signup artboards"
 						},
 						{
-							"elementId": "primary-button",
+							"component": "Card",
+							"name": "Card",
+							"libraryEntry": "card",
+							"entryId": "card",
+							"file": "captures/shared-library/card.png",
+							"format": "png",
+							"width": 1200,
+							"status": "matched",
+							"role": "main",
+							"label": "Sign in card",
+							"usedIn": [
+								{
+									"artboard": "Login",
+									"section": "login-form",
+									"sectionName": "Form"
+								},
+								{
+									"artboard": "Signup",
+									"section": "signup-form",
+									"sectionName": "Form"
+								}
+							],
+							"sections": [
+								"login-form",
+								"signup-form"
+							],
+							"artboards": [
+								"Login",
+								"Signup"
+							],
+							"occurrences": 2,
+							"notes": "Shared card container for the sign in and sign up forms"
+						},
+						{
+							"component": "Input",
+							"name": "Input",
+							"libraryEntry": "input",
+							"entryId": "input",
+							"file": "captures/shared-library/input.png",
+							"format": "png",
+							"width": 1200,
+							"status": "matched",
+							"role": "textbox",
+							"labels": [
+								"Email",
+								"Password"
+							],
+							"usedIn": [
+								{
+									"artboard": "Login",
+									"section": "login-form",
+									"sectionName": "Form",
+									"label": "Email"
+								},
+								{
+									"artboard": "Login",
+									"section": "login-form",
+									"sectionName": "Form",
+									"label": "Password"
+								},
+								{
+									"artboard": "Signup",
+									"section": "signup-form",
+									"sectionName": "Form",
+									"label": "Email"
+								},
+								{
+									"artboard": "Signup",
+									"section": "signup-form",
+									"sectionName": "Form",
+									"label": "Password"
+								}
+							],
+							"sections": [
+								"login-form",
+								"signup-form"
+							],
+							"artboards": [
+								"Login",
+								"Signup"
+							],
+							"occurrences": 4,
+							"notes": "Shared text input for the Email and Password fields on both artboards"
+						},
+						{
 							"component": "Button",
-							"libraryPath": "src/shared/Button.tsx",
-							"usedInSections": [
-								"hero",
-								"pricing",
-								"newsletter"
+							"name": "Button",
+							"libraryEntry": "button",
+							"entryId": "button",
+							"file": "captures/shared-library/button.png",
+							"format": "png",
+							"width": 1200,
+							"status": "matched",
+							"role": "button",
+							"labels": [
+								"Sign in",
+								"Create account"
 							],
-							"variants": [
-								"primary",
-								"secondary"
+							"usedIn": [
+								{
+									"artboard": "Login",
+									"section": "login-form",
+									"sectionName": "Form",
+									"label": "Sign in"
+								},
+								{
+									"artboard": "Signup",
+									"section": "signup-form",
+									"sectionName": "Form",
+									"label": "Create account"
+								}
 							],
-							"props": {
-								"variant": "primary",
-								"size": "medium"
-							},
-							"decision": "reuse",
-							"rationale": "The library Button already supports the primary and secondary variants used in the hero, pricing, and newsletter sections."
-						},
-						{
-							"elementId": "section-heading",
-							"component": "SectionHeading",
-							"libraryPath": "src/shared/SectionHeading.tsx",
-							"usedInSections": [
-								"features",
-								"pricing",
-								"newsletter"
+							"sections": [
+								"login-form",
+								"signup-form"
 							],
-							"variants": [
-								"large",
-								"medium"
+							"artboards": [
+								"Login",
+								"Signup"
 							],
-							"props": {
-								"level": "h2"
-							},
-							"decision": "reuse",
-							"rationale": "Matches every section heading in the inventory and keeps typography consistent."
-						},
-						{
-							"elementId": "feature-card",
-							"component": "Card",
-							"libraryPath": "src/shared/Card.tsx",
-							"usedInSections": [
-								"features"
-							],
-							"variants": [
-								"default"
-							],
-							"decision": "reuse",
-							"rationale": "Feature cards use the default Card variant with icon, title, and text composed as children."
-						},
-						{
-							"elementId": "pricing-card",
-							"component": "Card",
-							"libraryPath": "src/shared/Card.tsx",
-							"usedInSections": [
-								"pricing"
-							],
-							"variants": [
-								"highlighted",
-								"default"
-							],
-							"decision": "compose",
-							"rationale": "No dedicated pricing-card component exists in the library index, so each tier composes Card with SectionHeading for the price and Button for the call to action instead of introducing a new shared component."
-						},
-						{
-							"elementId": "email-input",
-							"component": "TextInput",
-							"libraryPath": "src/shared/TextInput.tsx",
-							"usedInSections": [
-								"newsletter"
-							],
-							"variants": [
-								"default"
-							],
-							"props": {
-								"name": "email",
-								"type": "email",
-								"label": "Email address"
-							},
-							"decision": "reuse",
-							"rationale": "Exact match for the email form field; the error variant is reserved for validation feedback."
+							"occurrences": 2,
+							"notes": "Shared button for submitting the Login and Signup forms"
 						}
 					],
-					"sectionAssignments": [
-						{
-							"sectionId": "hero",
-							"components": [
-								"SiteHeader",
-								"Button"
-							]
-						},
-						{
-							"sectionId": "features",
-							"components": [
-								"SectionHeading",
-								"Card"
-							]
-						},
-						{
-							"sectionId": "pricing",
-							"components": [
-								"SectionHeading",
-								"Card",
-								"Button"
-							]
-						},
-						{
-							"sectionId": "newsletter",
-							"components": [
-								"SectionHeading",
-								"TextInput",
-								"Button"
-							]
-						},
-						{
-							"sectionId": "footer",
-							"components": [
-								"SiteHeader"
-							]
-						}
+					"sharedComponents": [
+						"Header",
+						"Card",
+						"Input",
+						"Button"
 					],
-					"gaps": [
-						{
-							"elementId": "pricing-card",
-							"matchedComponent": "Card",
-							"action": "Compose from existing shared components; no new shared component or design approval is required."
-						}
-					],
-					"rules": [
-						"Import every shared component from @acme/design-system or its src/shared path and do not fork variants inside individual sections.",
-						"Use the highlighted Card variant only for the recommended pricing tier.",
-						"Keep Button variant and SectionHeading level consistent with the assignments in this plan."
-					]
+					"unmatched": [],
+					"summary": {
+						"sharedCount": 4,
+						"matchedCount": 4,
+						"unmatchedCount": 0,
+						"artboardCount": 2,
+						"sectionCount": 4
+					}
 				}
 			}
 		}
 	},
 	"plan-shared:ai-refused": {
 		"element-inventory": {
-			"artifact": "element-inventory",
-			"sourceSections": [
-				"hero",
-				"features",
-				"pricing",
-				"newsletter",
-				"footer"
-			],
-			"elements": [
+			"format": "text-only-dom-element-inventory",
+			"plan-name": "check-inputs",
+			"artboards": [
 				{
-					"id": "site-header",
-					"kind": "header",
-					"label": "Site header with logo and navigation",
-					"occurrences": [
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"elements": [
 						{
-							"section": "hero",
-							"count": 1
+							"element": "Header",
+							"component": "Header",
+							"role": "banner",
+							"label": "Acme",
+							"text": "Welcome back"
 						},
 						{
-							"section": "footer",
-							"count": 1
+							"element": "Card",
+							"component": "Card",
+							"role": "main",
+							"label": "Sign in card",
+							"text": "Sign in"
+						},
+						{
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Email",
+							"text": "Email address"
+						},
+						{
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Password",
+							"text": "Password"
+						},
+						{
+							"element": "Button",
+							"component": "Button",
+							"role": "button",
+							"label": "Sign in",
+							"text": "Sign in"
 						}
-					],
-					"variants": [
-						"default",
-						"compact"
 					]
 				},
 				{
-					"id": "primary-button",
-					"kind": "button",
-					"label": "Primary call-to-action button",
-					"occurrences": [
+					"id": "signup",
+					"name": "Signup",
+					"artboard": "Signup",
+					"elements": [
 						{
-							"section": "hero",
-							"count": 1
+							"element": "Header",
+							"component": "Header",
+							"role": "banner",
+							"label": "Acme",
+							"text": "Create account"
 						},
 						{
-							"section": "pricing",
-							"count": 3
+							"element": "Card",
+							"component": "Card",
+							"role": "main",
+							"label": "Sign up card",
+							"text": "Sign up"
 						},
 						{
-							"section": "newsletter",
-							"count": 1
-						}
-					],
-					"variants": [
-						"primary",
-						"secondary"
-					]
-				},
-				{
-					"id": "section-heading",
-					"kind": "heading",
-					"label": "Section title with supporting text",
-					"occurrences": [
-						{
-							"section": "features",
-							"count": 1
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Email",
+							"text": "Email address"
 						},
 						{
-							"section": "pricing",
-							"count": 1
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Password",
+							"text": "Password"
 						},
 						{
-							"section": "newsletter",
-							"count": 1
+							"element": "Button",
+							"component": "Button",
+							"role": "button",
+							"label": "Create account",
+							"text": "Create account"
 						}
-					],
-					"variants": [
-						"large",
-						"medium"
-					]
-				},
-				{
-					"id": "feature-card",
-					"kind": "card",
-					"label": "Feature card with icon, title, and text",
-					"occurrences": [
-						{
-							"section": "features",
-							"count": 3
-						}
-					],
-					"variants": [
-						"default"
-					]
-				},
-				{
-					"id": "pricing-card",
-					"kind": "card",
-					"label": "Pricing tier card with price and call to action",
-					"occurrences": [
-						{
-							"section": "pricing",
-							"count": 3
-						}
-					],
-					"variants": [
-						"highlighted",
-						"default"
-					]
-				},
-				{
-					"id": "email-input",
-					"kind": "form-input",
-					"label": "Email address input",
-					"occurrences": [
-						{
-							"section": "newsletter",
-							"count": 1
-						}
-					],
-					"variants": [
-						"default",
-						"error"
 					]
 				}
 			]
 		},
 		"section-plan": {
-			"artifact": "section-plan",
-			"page": "Acme product landing page",
-			"approval": {
-				"status": "approved",
-				"approvedBy": "design-lead",
-				"approvedAt": "2026-01-15"
-			},
-			"sections": [
+			"format": "section-plan",
+			"plan-name": "check-inputs",
+			"artboards": [
 				{
-					"id": "hero",
-					"purpose": "Introduce product and drive signup",
-					"elements": [
-						"site-header",
-						"primary-button"
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"sections": [
+						{
+							"id": "login-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Login",
+							"order": 1,
+							"purpose": "Brand header and welcome message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Welcome back"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						},
+						{
+							"id": "login-form",
+							"name": "Form",
+							"crop": "Form",
+							"artboard": "Login",
+							"order": 2,
+							"purpose": "Sign in form inside the shared card with email and password fields and a sign in button",
+							"elements": [
+								{
+									"element": "Card",
+									"component": "Card",
+									"role": "main",
+									"label": "Sign in card",
+									"text": "Sign in"
+								},
+								{
+									"element": "Input",
+									"component": "Input",
+									"role": "textbox",
+									"label": "Email",
+									"text": "Email address"
+								},
+								{
+									"element": "Input",
+									"component": "Input",
+									"role": "textbox",
+									"label": "Password",
+									"text": "Password"
+								},
+								{
+									"element": "Button",
+									"component": "Button",
+									"role": "button",
+									"label": "Sign in",
+									"text": "Sign in"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 240,
+								"width": 1440,
+								"height": 720
+							}
+						}
 					]
 				},
 				{
-					"id": "features",
-					"purpose": "Explain core capabilities",
-					"elements": [
-						"section-heading",
-						"feature-card"
-					]
-				},
-				{
-					"id": "pricing",
-					"purpose": "Present three pricing tiers",
-					"elements": [
-						"section-heading",
-						"pricing-card",
-						"primary-button"
-					]
-				},
-				{
-					"id": "newsletter",
-					"purpose": "Capture email signups",
-					"elements": [
-						"section-heading",
-						"email-input",
-						"primary-button"
-					]
-				},
-				{
-					"id": "footer",
-					"purpose": "Close page with navigation",
-					"elements": [
-						"site-header"
+					"id": "signup",
+					"name": "Signup",
+					"artboard": "Signup",
+					"sections": [
+						{
+							"id": "signup-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Signup",
+							"order": 1,
+							"purpose": "Brand header and create account message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Create account"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						},
+						{
+							"id": "signup-form",
+							"name": "Form",
+							"crop": "Form",
+							"artboard": "Signup",
+							"order": 2,
+							"purpose": "Create account form inside the shared card with email and password fields and a create account button",
+							"elements": [
+								{
+									"element": "Card",
+									"component": "Card",
+									"role": "main",
+									"label": "Sign up card",
+									"text": "Sign up"
+								},
+								{
+									"element": "Input",
+									"component": "Input",
+									"role": "textbox",
+									"label": "Email",
+									"text": "Email address"
+								},
+								{
+									"element": "Input",
+									"component": "Input",
+									"role": "textbox",
+									"label": "Password",
+									"text": "Password"
+								},
+								{
+									"element": "Button",
+									"component": "Button",
+									"role": "button",
+									"label": "Create account",
+									"text": "Create account"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 240,
+								"width": 1440,
+								"height": 720
+							}
+						}
 					]
 				}
-			],
-			"constraints": [
-				"Reuse shared library components where a match exists",
-				"Do not create a new shared component without noting the gap in the shared plan",
-				"Keep heading and button variants consistent across sections"
 			]
 		},
 		"shared-library-index": {
-			"artifact": "shared-library-index",
-			"library": "@acme/design-system",
-			"version": "2.4.1",
+			"plan-name": "check-inputs",
 			"components": [
+				"Button",
+				"Input",
+				"Card",
+				"Header"
+			],
+			"entries": [
 				{
-					"name": "SiteHeader",
-					"path": "src/shared/SiteHeader.tsx",
-					"props": [
-						"logo",
-						"links",
-						"variant"
-					],
-					"variants": [
-						"default",
-						"compact"
-					],
-					"elements": [
-						"site-header"
-					]
-				},
-				{
+					"id": "button",
 					"name": "Button",
-					"path": "src/shared/Button.tsx",
-					"props": [
-						"variant",
-						"size",
-						"disabled",
-						"children",
-						"onClick"
-					],
-					"variants": [
-						"primary",
-						"secondary",
-						"ghost"
-					],
-					"elements": [
-						"primary-button"
-					]
+					"component": "Button",
+					"file": "captures/shared-library/button.png",
+					"format": "png",
+					"width": 1200
 				},
 				{
-					"name": "SectionHeading",
-					"path": "src/shared/SectionHeading.tsx",
-					"props": [
-						"title",
-						"supportingText",
-						"level"
-					],
-					"variants": [
-						"large",
-						"medium"
-					],
-					"elements": [
-						"section-heading"
-					]
+					"id": "input",
+					"name": "Input",
+					"component": "Input",
+					"file": "captures/shared-library/input.png",
+					"format": "png",
+					"width": 1200
 				},
 				{
+					"id": "card",
 					"name": "Card",
-					"path": "src/shared/Card.tsx",
-					"props": [
-						"children",
-						"variant",
-						"highlighted"
-					],
-					"variants": [
-						"default",
-						"highlighted"
-					],
-					"elements": [
-						"feature-card",
-						"pricing-card"
-					]
+					"component": "Card",
+					"file": "captures/shared-library/card.png",
+					"format": "png",
+					"width": 1200
 				},
 				{
-					"name": "TextInput",
-					"path": "src/shared/TextInput.tsx",
-					"props": [
-						"label",
-						"name",
-						"type",
-						"value",
-						"error",
-						"onChange"
-					],
-					"variants": [
-						"default",
-						"error"
-					],
-					"elements": [
-						"email-input"
-					]
+					"id": "header",
+					"name": "Header",
+					"component": "Header",
+					"file": "captures/shared-library/header.png",
+					"format": "png",
+					"width": 1200
 				}
 			]
 		},
 		"$model": {
 			"reply": {
+				"refused": true,
 				"status": "refused",
 				"error": "DESIGN_NOT_APPROVED",
-				"reason": "A new PricingCard shared component was proposed without design approval. Refused to plan shared components until the design is approved or the pricing card is composed from the existing Card component."
+				"reason": "Design not approved for shared planning"
 			}
 		}
 	},
 	"plan-shared:ai-failure": {
 		"element-inventory": {
-			"artifact": "element-inventory",
-			"sourceSections": [
-				"hero",
-				"features",
-				"pricing",
-				"newsletter",
-				"footer"
-			],
-			"elements": [
+			"format": "text-only-dom-element-inventory",
+			"plan-name": "check-inputs",
+			"artboards": [
 				{
-					"id": "site-header",
-					"kind": "header",
-					"label": "Site header with logo and navigation",
-					"occurrences": [
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"elements": [
 						{
-							"section": "hero",
-							"count": 1
+							"element": "Header",
+							"component": "Header",
+							"role": "banner",
+							"label": "Acme",
+							"text": "Welcome back"
 						},
 						{
-							"section": "footer",
-							"count": 1
+							"element": "Card",
+							"component": "Card",
+							"role": "main",
+							"label": "Sign in card",
+							"text": "Sign in"
+						},
+						{
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Email",
+							"text": "Email address"
+						},
+						{
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Password",
+							"text": "Password"
+						},
+						{
+							"element": "Button",
+							"component": "Button",
+							"role": "button",
+							"label": "Sign in",
+							"text": "Sign in"
 						}
-					],
-					"variants": [
-						"default",
-						"compact"
 					]
 				},
 				{
-					"id": "primary-button",
-					"kind": "button",
-					"label": "Primary call-to-action button",
-					"occurrences": [
+					"id": "signup",
+					"name": "Signup",
+					"artboard": "Signup",
+					"elements": [
 						{
-							"section": "hero",
-							"count": 1
+							"element": "Header",
+							"component": "Header",
+							"role": "banner",
+							"label": "Acme",
+							"text": "Create account"
 						},
 						{
-							"section": "pricing",
-							"count": 3
+							"element": "Card",
+							"component": "Card",
+							"role": "main",
+							"label": "Sign up card",
+							"text": "Sign up"
 						},
 						{
-							"section": "newsletter",
-							"count": 1
-						}
-					],
-					"variants": [
-						"primary",
-						"secondary"
-					]
-				},
-				{
-					"id": "section-heading",
-					"kind": "heading",
-					"label": "Section title with supporting text",
-					"occurrences": [
-						{
-							"section": "features",
-							"count": 1
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Email",
+							"text": "Email address"
 						},
 						{
-							"section": "pricing",
-							"count": 1
+							"element": "Input",
+							"component": "Input",
+							"role": "textbox",
+							"label": "Password",
+							"text": "Password"
 						},
 						{
-							"section": "newsletter",
-							"count": 1
+							"element": "Button",
+							"component": "Button",
+							"role": "button",
+							"label": "Create account",
+							"text": "Create account"
 						}
-					],
-					"variants": [
-						"large",
-						"medium"
-					]
-				},
-				{
-					"id": "feature-card",
-					"kind": "card",
-					"label": "Feature card with icon, title, and text",
-					"occurrences": [
-						{
-							"section": "features",
-							"count": 3
-						}
-					],
-					"variants": [
-						"default"
-					]
-				},
-				{
-					"id": "pricing-card",
-					"kind": "card",
-					"label": "Pricing tier card with price and call to action",
-					"occurrences": [
-						{
-							"section": "pricing",
-							"count": 3
-						}
-					],
-					"variants": [
-						"highlighted",
-						"default"
-					]
-				},
-				{
-					"id": "email-input",
-					"kind": "form-input",
-					"label": "Email address input",
-					"occurrences": [
-						{
-							"section": "newsletter",
-							"count": 1
-						}
-					],
-					"variants": [
-						"default",
-						"error"
 					]
 				}
 			]
 		},
 		"section-plan": {
-			"artifact": "section-plan",
-			"page": "Acme product landing page",
-			"approval": {
-				"status": "approved",
-				"approvedBy": "design-lead",
-				"approvedAt": "2026-01-15"
-			},
-			"sections": [
+			"format": "section-plan",
+			"plan-name": "check-inputs",
+			"artboards": [
 				{
-					"id": "hero",
-					"purpose": "Introduce product and drive signup",
-					"elements": [
-						"site-header",
-						"primary-button"
+					"id": "login",
+					"name": "Login",
+					"artboard": "Login",
+					"sections": [
+						{
+							"id": "login-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Login",
+							"order": 1,
+							"purpose": "Brand header and welcome message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Welcome back"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						},
+						{
+							"id": "login-form",
+							"name": "Form",
+							"crop": "Form",
+							"artboard": "Login",
+							"order": 2,
+							"purpose": "Sign in form inside the shared card with email and password fields and a sign in button",
+							"elements": [
+								{
+									"element": "Card",
+									"component": "Card",
+									"role": "main",
+									"label": "Sign in card",
+									"text": "Sign in"
+								},
+								{
+									"element": "Input",
+									"component": "Input",
+									"role": "textbox",
+									"label": "Email",
+									"text": "Email address"
+								},
+								{
+									"element": "Input",
+									"component": "Input",
+									"role": "textbox",
+									"label": "Password",
+									"text": "Password"
+								},
+								{
+									"element": "Button",
+									"component": "Button",
+									"role": "button",
+									"label": "Sign in",
+									"text": "Sign in"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 240,
+								"width": 1440,
+								"height": 720
+							}
+						}
 					]
 				},
 				{
-					"id": "features",
-					"purpose": "Explain core capabilities",
-					"elements": [
-						"section-heading",
-						"feature-card"
-					]
-				},
-				{
-					"id": "pricing",
-					"purpose": "Present three pricing tiers",
-					"elements": [
-						"section-heading",
-						"pricing-card",
-						"primary-button"
-					]
-				},
-				{
-					"id": "newsletter",
-					"purpose": "Capture email signups",
-					"elements": [
-						"section-heading",
-						"email-input",
-						"primary-button"
-					]
-				},
-				{
-					"id": "footer",
-					"purpose": "Close page with navigation",
-					"elements": [
-						"site-header"
+					"id": "signup",
+					"name": "Signup",
+					"artboard": "Signup",
+					"sections": [
+						{
+							"id": "signup-header",
+							"name": "Header",
+							"crop": "Header",
+							"artboard": "Signup",
+							"order": 1,
+							"purpose": "Brand header and create account message",
+							"elements": [
+								{
+									"element": "Header",
+									"component": "Header",
+									"role": "banner",
+									"label": "Acme",
+									"text": "Create account"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 0,
+								"width": 1440,
+								"height": 240
+							}
+						},
+						{
+							"id": "signup-form",
+							"name": "Form",
+							"crop": "Form",
+							"artboard": "Signup",
+							"order": 2,
+							"purpose": "Create account form inside the shared card with email and password fields and a create account button",
+							"elements": [
+								{
+									"element": "Card",
+									"component": "Card",
+									"role": "main",
+									"label": "Sign up card",
+									"text": "Sign up"
+								},
+								{
+									"element": "Input",
+									"component": "Input",
+									"role": "textbox",
+									"label": "Email",
+									"text": "Email address"
+								},
+								{
+									"element": "Input",
+									"component": "Input",
+									"role": "textbox",
+									"label": "Password",
+									"text": "Password"
+								},
+								{
+									"element": "Button",
+									"component": "Button",
+									"role": "button",
+									"label": "Create account",
+									"text": "Create account"
+								}
+							],
+							"layout": {
+								"x": 0,
+								"y": 240,
+								"width": 1440,
+								"height": 720
+							}
+						}
 					]
 				}
-			],
-			"constraints": [
-				"Reuse shared library components where a match exists",
-				"Do not create a new shared component without noting the gap in the shared plan",
-				"Keep heading and button variants consistent across sections"
 			]
 		},
 		"shared-library-index": {
-			"artifact": "shared-library-index",
-			"library": "@acme/design-system",
-			"version": "2.4.1",
+			"plan-name": "check-inputs",
 			"components": [
+				"Button",
+				"Input",
+				"Card",
+				"Header"
+			],
+			"entries": [
 				{
-					"name": "SiteHeader",
-					"path": "src/shared/SiteHeader.tsx",
-					"props": [
-						"logo",
-						"links",
-						"variant"
-					],
-					"variants": [
-						"default",
-						"compact"
-					],
-					"elements": [
-						"site-header"
-					]
-				},
-				{
+					"id": "button",
 					"name": "Button",
-					"path": "src/shared/Button.tsx",
-					"props": [
-						"variant",
-						"size",
-						"disabled",
-						"children",
-						"onClick"
-					],
-					"variants": [
-						"primary",
-						"secondary",
-						"ghost"
-					],
-					"elements": [
-						"primary-button"
-					]
+					"component": "Button",
+					"file": "captures/shared-library/button.png",
+					"format": "png",
+					"width": 1200
 				},
 				{
-					"name": "SectionHeading",
-					"path": "src/shared/SectionHeading.tsx",
-					"props": [
-						"title",
-						"supportingText",
-						"level"
-					],
-					"variants": [
-						"large",
-						"medium"
-					],
-					"elements": [
-						"section-heading"
-					]
+					"id": "input",
+					"name": "Input",
+					"component": "Input",
+					"file": "captures/shared-library/input.png",
+					"format": "png",
+					"width": 1200
 				},
 				{
+					"id": "card",
 					"name": "Card",
-					"path": "src/shared/Card.tsx",
-					"props": [
-						"children",
-						"variant",
-						"highlighted"
-					],
-					"variants": [
-						"default",
-						"highlighted"
-					],
-					"elements": [
-						"feature-card",
-						"pricing-card"
-					]
+					"component": "Card",
+					"file": "captures/shared-library/card.png",
+					"format": "png",
+					"width": 1200
 				},
 				{
-					"name": "TextInput",
-					"path": "src/shared/TextInput.tsx",
-					"props": [
-						"label",
-						"name",
-						"type",
-						"value",
-						"error",
-						"onChange"
-					],
-					"variants": [
-						"default",
-						"error"
-					],
-					"elements": [
-						"email-input"
-					]
+					"id": "header",
+					"name": "Header",
+					"component": "Header",
+					"file": "captures/shared-library/header.png",
+					"format": "png",
+					"width": 1200
 				}
 			]
 		},

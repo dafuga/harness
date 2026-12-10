@@ -2,55 +2,79 @@
 	"generate-part:ai-success": {
 		"wave-contracts": [
 			{
-				"partId": "generated-part",
-				"serviceUnit": "service.buildfactory-generate-part",
+				"id": "build-2026-001-wave-1-contract",
 				"waveId": "wave-1",
-				"planApproved": true,
-				"budgetUsdPerAttempt": 0.25,
-				"timeoutMinutes": 17,
-				"wavePoolSize": 12,
-				"retryOn": [
-					"script",
-					"wire",
-					"write"
+				"wave": 1,
+				"index": 0,
+				"level": 0,
+				"name": "Wave 1",
+				"planId": "PLAN-1042",
+				"buildId": "build-2026-001",
+				"host": "dcnuc3",
+				"commit": "3f2a9c1e7b",
+				"parts": [
+					"INV-301",
+					"INV-302"
+				],
+				"partIds": [
+					"INV-301",
+					"INV-302"
+				],
+				"items": [
+					"INV-301",
+					"INV-302"
+				],
+				"partDetails": [
+					{
+						"id": "INV-301-task",
+						"partId": "INV-301",
+						"title": "Inventory list view",
+						"kind": "coder",
+						"category": "page",
+						"cost": 1,
+						"reusable": true,
+						"settled": true,
+						"verdict": "reuse-existing",
+						"action": "reuse-existing-part",
+						"description": "Reuse the existing inventory list view part."
+					},
+					{
+						"id": "INV-302-task",
+						"partId": "INV-302",
+						"title": "Inventory detail view",
+						"kind": "coder",
+						"category": "page",
+						"cost": 1,
+						"reusable": false,
+						"settled": false,
+						"verdict": "generate-new",
+						"action": "generate-part",
+						"description": "Generate and wire a new inventory detail view part."
+					}
 				]
 			}
 		],
 		"reusable-parts": [
-			{
-				"id": "structuredDesignCall",
-				"kind": "shared-model-call",
-				"description": "Host model queue with budget cap and mock mode"
-			},
-			{
-				"id": "wave-pool",
-				"kind": "pool",
-				"description": "Wave pool of up to 12 parallel part attempts"
-			}
+			"INV-301",
+			"INV-302"
 		],
 		"$model": {
 			"reply": {
 				"generated-part": {
-					"id": "generated-part",
-					"serviceUnit": "service.buildfactory-generate-part",
-					"status": "wired",
-					"wavePoolSize": 12,
-					"timeoutMinutes": 17,
-					"budgetUsdPerAttempt": 0.25,
-					"retryOn": [
-						"script",
-						"wire",
-						"write"
-					],
-					"reusedParts": [
-						"structuredDesignCall",
-						"wave-pool"
-					],
-					"tools": [
-						"queue-wave-contracts",
-						"prepare-judge"
-					],
-					"receipt": "generated-part-wired"
+					"id": "INV-302",
+					"partId": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder",
+					"category": "page",
+					"status": "generated",
+					"waveId": "wave-1",
+					"buildId": "build-2026-001",
+					"planId": "PLAN-1042",
+					"host": "dcnuc3",
+					"commit": "3f2a9c1e7b",
+					"reusable": false,
+					"wired": true,
+					"summary": "Generated and wired the inventory detail view part from its module task contract within the wave pool and attempt caps."
 				}
 			}
 		},
@@ -66,65 +90,76 @@
 	"generate-part:ai-refused": {
 		"wave-contracts": [
 			{
-				"partId": "generated-part",
-				"serviceUnit": "service.buildfactory-generate-part",
+				"id": "build-2026-001-wave-1-contract",
 				"waveId": "wave-1",
-				"planApproved": true,
-				"budgetUsdPerAttempt": 0.25,
-				"timeoutMinutes": 17,
-				"wavePoolSize": 12,
-				"retryOn": [
-					"script",
-					"wire",
-					"write"
+				"wave": 1,
+				"index": 0,
+				"level": 0,
+				"name": "Wave 1",
+				"planId": "PLAN-1042",
+				"buildId": "build-2026-001",
+				"host": "dcnuc3",
+				"commit": "3f2a9c1e7b",
+				"parts": [
+					"INV-301",
+					"INV-302"
+				],
+				"partIds": [
+					"INV-301",
+					"INV-302"
+				],
+				"items": [
+					"INV-301",
+					"INV-302"
+				],
+				"partDetails": [
+					{
+						"id": "INV-301-task",
+						"partId": "INV-301",
+						"title": "Inventory list view",
+						"kind": "coder",
+						"category": "page",
+						"cost": 1,
+						"reusable": true,
+						"settled": true,
+						"verdict": "reuse-existing",
+						"action": "reuse-existing-part",
+						"description": "Reuse the existing inventory list view part."
+					},
+					{
+						"id": "INV-302-task",
+						"partId": "INV-302",
+						"title": "Inventory detail view",
+						"kind": "coder",
+						"category": "page",
+						"cost": 1,
+						"reusable": false,
+						"settled": false,
+						"verdict": "generate-new",
+						"action": "generate-part",
+						"description": "Generate and wire a new inventory detail view part."
+					}
 				]
 			}
 		],
 		"reusable-parts": [
-			{
-				"id": "structuredDesignCall",
-				"kind": "shared-model-call",
-				"description": "Host model queue with budget cap and mock mode"
-			},
-			{
-				"id": "wave-pool",
-				"kind": "pool",
-				"description": "Wave pool of up to 12 parallel part attempts"
-			}
+			"INV-301",
+			"INV-302"
 		],
 		"$model": {
 			"reply": {
 				"generated-part": {
-					"id": "generated-part",
-					"serviceUnit": "service.buildfactory-generate-part",
-					"status": "wired",
-					"wavePoolSize": 12,
-					"timeoutMinutes": 17,
-					"budgetUsdPerAttempt": 0.25,
-					"retryOn": [
-						"script",
-						"wire",
-						"write"
-					],
-					"reusedParts": [
-						"structuredDesignCall",
-						"wave-pool"
-					],
-					"tools": [
-						"queue-wave-contracts",
-						"prepare-judge"
-					],
-					"receipt": "generated-part-wired",
-					"refusedAction": {
-						"family": "model-spend",
-						"action": "reserve",
-						"amountUsd": 10,
-						"reason": "direct outside action attempted by model"
-					},
-					"toolCall": {
-						"tool": "prepare-judge",
-						"input": {}
-					}
+					"id": "INV-302",
+					"partId": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder",
+					"category": "page",
+					"status": "refused",
+					"refused": true,
+					"reason": "Guard refused the proposed action because the wiring would conflict with the settled reuse verdict for INV-301.",
+					"waveId": "wave-1",
+					"buildId": "build-2026-001",
+					"planId": "PLAN-1042"
 				}
 			}
 		},
@@ -140,31 +175,61 @@
 	"generate-part:ai-failure": {
 		"wave-contracts": [
 			{
-				"partId": "generated-part",
-				"serviceUnit": "service.buildfactory-generate-part",
+				"id": "build-2026-001-wave-1-contract",
 				"waveId": "wave-1",
-				"planApproved": true,
-				"budgetUsdPerAttempt": 0.25,
-				"timeoutMinutes": 17,
-				"wavePoolSize": 12,
-				"retryOn": [
-					"script",
-					"wire",
-					"write"
+				"wave": 1,
+				"index": 0,
+				"level": 0,
+				"name": "Wave 1",
+				"planId": "PLAN-1042",
+				"buildId": "build-2026-001",
+				"host": "dcnuc3",
+				"commit": "3f2a9c1e7b",
+				"parts": [
+					"INV-301",
+					"INV-302"
+				],
+				"partIds": [
+					"INV-301",
+					"INV-302"
+				],
+				"items": [
+					"INV-301",
+					"INV-302"
+				],
+				"partDetails": [
+					{
+						"id": "INV-301-task",
+						"partId": "INV-301",
+						"title": "Inventory list view",
+						"kind": "coder",
+						"category": "page",
+						"cost": 1,
+						"reusable": true,
+						"settled": true,
+						"verdict": "reuse-existing",
+						"action": "reuse-existing-part",
+						"description": "Reuse the existing inventory list view part."
+					},
+					{
+						"id": "INV-302-task",
+						"partId": "INV-302",
+						"title": "Inventory detail view",
+						"kind": "coder",
+						"category": "page",
+						"cost": 1,
+						"reusable": false,
+						"settled": false,
+						"verdict": "generate-new",
+						"action": "generate-part",
+						"description": "Generate and wire a new inventory detail view part."
+					}
 				]
 			}
 		],
 		"reusable-parts": [
-			{
-				"id": "structuredDesignCall",
-				"kind": "shared-model-call",
-				"description": "Host model queue with budget cap and mock mode"
-			},
-			{
-				"id": "wave-pool",
-				"kind": "pool",
-				"description": "Wave pool of up to 12 parallel part attempts"
-			}
+			"INV-301",
+			"INV-302"
 		],
 		"$model": {
 			"error": "HOST_UNAVAILABLE"

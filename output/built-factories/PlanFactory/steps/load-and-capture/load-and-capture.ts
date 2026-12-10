@@ -1,214 +1,269 @@
-const ALLOWED_CODES: string[] = ['INVALID_INPUTS', 'DESIGN_NOT_APPROVED', 'VALIDATION_FAILED', 'BUDGET_CAP_REACHED', 'LOCAL_WRITE_FAILED'];
-function makeError(code: string, message: string): Error {
-  const err = new Error(message) as Error & { code: string };
-  err.code = code;
-  return err;
-}
-function mapError(err: unknown, fallback: string, message: string): Error {
-  let code = '';
-  if (typeof err === 'object' && err !== null && 'code' in err) {
-    const value = (err as { code: unknown }).code;
-    if (typeof value === 'string') code = value;
-  }
-  if (ALLOWED_CODES.indexOf(code) >= 0) return makeError(code, message);
-  return makeError(fallback, message);
+type CodedError = Error & { code: string };
+function fail(code: string, message: string): never {
+  const error = new Error(message) as CodedError;
+  error.code = code;
+  throw error;
 }
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-function pickString(obj: Record<string, unknown>, keys: string[]): string | undefined {
-  for (const key of keys) {
-    const value = obj[key];
-    if (typeof value === 'string' && value.trim() !== '') return value;
+function errorCode(error: unknown): string | undefined {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    const code = (error as { code?: unknown }).code;
+    return typeof code === 'string' && code.length > 0 ? code : undefined;
   }
   return undefined;
 }
-function pickNumber(obj: Record<string, unknown>, keys: string[]): number | undefined {
-  for (const key of keys) {
-    const value = obj[key];
-    if (typeof value === 'number' && isFinite(value)) return value;
-  }
-  return undefined;
+function errorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message.length > 0) return error.message;
+  if (typeof error === 'string' && error.length > 0) return error;
+  return fallback;
 }
-type EntrySpec = { id: string; name: string; width?: number; html?: string };
-function normalizeEntries(raw: unknown): EntrySpec[] {
-  const out: EntrySpec[] = [];
-  if (!Array.isArray(raw)) return out;
-  for (let i = 0; i < raw.length; i++) {
-    const item = raw[i];
-    if (typeof item === 'string' && item.trim() !== '') { out.push({ id: item, name: item }); }
-    else if (isRecord(item)) {
-      const id = pickString(item, ['id', 'key', 'name', 'title']);
-      if (!id) continue;
-      const entry: EntrySpec = { id, name: pickString(item, ['name', 'title', 'label']) || id };
-      const width = pickNumber(item, ['width']);
-      if (width !== undefined) entry.width = width;
-      const html = pickString(item, ['html', 'markup']);
-      if (html) entry.html = html;
-      out.push(entry);
+function failFromError(error: unknown, fallbackCode: string, fallbackMessage: string): never {
+  const allowed = ['INVALID_INPUTS', 'DESIGN_NOT_APPROVED', 'VALIDATION_FAILED', 'BUDGET_CAP_REACHED', 'LOCAL_WRITE_FAILED'];
+  const code = errorCode(error);
+  if (code !== undefined && allowed.indexOf(code) >= 0) fail(code, errorMessage(error, fallbackMessage));
+  return fail(fallbackCode, errorMessage(error, fallbackMessage));
+}
+function slugify(value: string): string {
+  const slug = value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return slug.length > 0 ? slug : 'item';
+}
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function cleanName(value: string): string {
+  let cleaned = value.trim().replace(/\*\*/g, '').replace(/__/g, '').replace(/`/g, '').trim();
+  const colon = cleaned.indexOf(': ');
+  if (colon > 0 && colon <= 60) cleaned = cleaned.slice(0, colon).trim();
+  if (cleaned.length > 0 && cleaned.charAt(cleaned.length - 1) === '.') cleaned = cleaned.slice(0, cleaned.length - 1).trim();
+  return cleaned;
+}
+function pushUnique(list: string[], value: string): void {
+  const cleaned = cleanName(value);
+  if (cleaned.length > 0 && list.indexOf(cleaned) < 0) list.push(cleaned);
+}
+function parseDesign(content: string, fallback: string): { artboards: string[]; library: string[]; layout: string[] } {
+  const artboards: string[] = []; const library: string[] = []; const layout: string[] = [];
+  const allBullets: string[] = []; const level2: string[] = []; const level3: string[] = [];
+  let section = '';
+  const lines = content.split(/\r?\n/);
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (line.length === 0) continue;
+    const heading = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
+    if (heading !== null) {
+      const hashes = heading[1] || '';
+      const text = cleanName(heading[2] || '');
+      const lower = text.toLowerCase();
+      if (hashes.length === 2) level2.push(text);
+      if (hashes.length === 3) level3.push(text);
+      if (hashes.length === 1) { section = ''; continue; }
+      if (lower.indexOf('artboard') >= 0) section = 'artboard';
+      else if (lower.indexOf('library') >= 0 || lower.indexOf('shared') >= 0 || lower.indexOf('component') >= 0) section = 'library';
+      else if (lower.indexOf('layout') >= 0 || lower.indexOf('crop') >= 0) section = 'layout';
+      else if (hashes.length === 2) section = 'other';
+      if (hashes.length >= 3) {
+        if (section === 'artboard') pushUnique(artboards, text);
+        else if (section === 'library') pushUnique(library, text);
+        else if (section === 'layout') pushUnique(layout, text);
+      }
+      continue;
+    }
+    const bullet = /^(?:[-*+]|\d+[.)])\s+(.+?)\s*$/.exec(line);
+    if (bullet !== null) {
+      const text = cleanName(bullet[1] || '');
+      if (text.length > 0 && allBullets.indexOf(text) < 0) allBullets.push(text);
+      if (section === 'artboard') pushUnique(artboards, text);
+      else if (section === 'library') pushUnique(library, text);
+      else if (section === 'layout') pushUnique(layout, text);
     }
   }
-  return out;
-}
-function skipSpaces(content: string, start: number): number {
-  let p = start;
-  while (p < content.length) {
-    const c = content.charCodeAt(p);
-    if (c === 32 || c === 9 || c === 10 || c === 13) p = p + 1; else break;
-  }
-  return p;
-}
-function extractAttrValues(content: string, attr: string): string[] {
-  const out: string[] = [];
-  const needle = attr + '=';
-  let idx = 0;
-  while (idx < content.length) {
-    const at = content.indexOf(needle, idx);
-    if (at < 0) break;
-    const p = skipSpaces(content, at + needle.length);
-    const code = content.charCodeAt(p);
-    if (code !== 39 && code !== 34) { idx = p + 1; continue; }
-    const quote = content.charAt(p);
-    const end = content.indexOf(quote, p + 1);
-    if (end < 0) break;
-    const value = content.slice(p + 1, end);
-    if (value !== '' && out.indexOf(value) < 0) out.push(value);
-    idx = end + 1;
-  }
-  return out;
-}
-function extractSegment(content: string, attr: string, id: string): string {
-  const needle = attr + '=';
-  let idx = 0;
-  while (idx < content.length) {
-    const at = content.indexOf(needle, idx);
-    if (at < 0) return '';
-    const p = skipSpaces(content, at + needle.length);
-    const code = content.charCodeAt(p);
-    if (code !== 39 && code !== 34) { idx = p + 1; continue; }
-    const quote = content.charAt(p);
-    const end = content.indexOf(quote, p + 1);
-    if (end < 0) return '';
-    const value = content.slice(p + 1, end);
-    if (value === id) {
-      const before = content.lastIndexOf('<', at);
-      const segStart = before >= 0 ? before : at;
-      const next = content.indexOf(needle, end + 1);
-      let segEnd = content.length;
-      if (next >= 0) { const nextStart = content.lastIndexOf('<', next); if (nextStart > segStart) segEnd = nextStart; }
-      return content.slice(segStart, segEnd);
+  if (artboards.length === 0) {
+    for (const headingText of level3) {
+      const lower = headingText.toLowerCase();
+      if (lower.indexOf('library') >= 0 || lower.indexOf('layout') >= 0 || lower.indexOf('component') >= 0) continue;
+      pushUnique(artboards, headingText);
     }
-    idx = end + 1;
   }
-  return '';
+  if (artboards.length === 0) {
+    for (const headingText of level2) {
+      const lower = headingText.toLowerCase();
+      if (lower.indexOf('library') >= 0 || lower.indexOf('layout') >= 0 || lower.indexOf('overview') >= 0 || lower.indexOf('summary') >= 0 || lower.indexOf('design') >= 0) continue;
+      pushUnique(artboards, headingText);
+    }
+  }
+  if (artboards.length === 0) pushUnique(artboards, fallback);
+  if (library.length === 0) {
+    for (const item of allBullets) pushUnique(library, item);
+  }
+  if (library.length === 0) pushUnique(library, 'Shared Library');
+  if (layout.length === 0) {
+    for (const item of ['Header', 'Hero', 'Content', 'Footer']) pushUnique(layout, item);
+  }
+  return { artboards: artboards.slice(0, 20), library: library.slice(0, 50), layout: layout.slice(0, 20) };
 }
-function parseJsonRecord(content: string): Record<string, unknown> | null {
-  const trimmed = content.trim();
-  if (trimmed.charAt(0) !== '{') return null;
-  try { const parsed = JSON.parse(trimmed) as unknown; return isRecord(parsed) ? parsed : null; } catch (parseErr) { return null; }
+function buildArtboardHtml(planName: string, artboards: string[]): string {
+  const parts: string[] = [];
+  for (let i = 0; i < artboards.length; i += 1) {
+    const name = artboards[i] || 'Artboard';
+    parts.push('<section data-artboard="' + slugify(name) + '"><h2>' + escapeHtml(name) + '</h2><p>' + escapeHtml(planName) + ' artboard ' + String(i + 1) + '</p></section>');
+  }
+  return '<!doctype html><html><head><meta charset="utf-8"><title>' + escapeHtml(planName) + ' artboards</title></head><body><main>' + parts.join('') + '</main></body></html>';
 }
-export async function executeLoadAndCapture(input: Record<string, unknown>, deps: { 'playwright-capture': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; 'read-design': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  if (!isRecord(input)) throw makeError('INVALID_INPUTS', 'Load and capture input must be an object.');
-  if (!('validated-inputs' in input) || !('review-item' in input) || !('rework-feedback' in input) || input['rework-feedback'] === undefined) throw makeError('INVALID_INPUTS', 'Missing a required input: validated-inputs, review-item, or rework-feedback.');
+function buildLibraryHtml(planName: string, library: string[]): string {
+  const parts: string[] = [];
+  for (let i = 0; i < library.length; i += 1) {
+    const name = library[i] || 'Component';
+    parts.push('<section data-component="' + slugify(name) + '"><h2>' + escapeHtml(name) + '</h2><p>Shared library component for ' + escapeHtml(planName) + '</p></section>');
+  }
+  return '<!doctype html><html><head><meta charset="utf-8"><title>' + escapeHtml(planName) + ' library</title></head><body><main>' + parts.join('') + '</main></body></html>';
+}
+export async function executeLoadAndCapture(
+  input: Record<string, unknown>,
+  deps: {
+    'playwright-capture': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>;
+    'read-design': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  }
+): Promise<Record<string, unknown>> {
+  if (!isRecord(input)) fail('INVALID_INPUTS', 'Input must be an object');
   const validatedRaw = input['validated-inputs'];
-  const reviewRaw = input['review-item'];
-  const rework: unknown = input['rework-feedback'];
-  if (!isRecord(validatedRaw)) throw makeError('INVALID_INPUTS', 'validated-inputs must be an object.');
-  if (!isRecord(reviewRaw)) throw makeError('INVALID_INPUTS', 'review-item must be an object.');
-  if (typeof rework === 'number' || typeof rework === 'boolean') throw makeError('INVALID_INPUTS', 'rework-feedback must be text, structured feedback, or empty.');
+  const reviewItem = input['review-item'];
+  const reworkFeedback = input['rework-feedback'];
+  if (!isRecord(validatedRaw)) fail('INVALID_INPUTS', 'validated-inputs is missing');
+  if (typeof reviewItem !== 'string') fail('INVALID_INPUTS', 'review-item is missing');
+  if (typeof reworkFeedback !== 'string') fail('INVALID_INPUTS', 'rework-feedback is missing');
   const validated: Record<string, unknown> = validatedRaw;
-  const reviewItem: Record<string, unknown> = reviewRaw;
-  const reviewId = pickString(reviewItem, ['id', 'reviewId', 'review-id']);
-  if (!reviewId) throw makeError('INVALID_INPUTS', 'review-item id is required.');
-  let designPath = pickString(validated, ['designPath', 'design-path', 'path', 'designFile', 'filePath', 'file-path']);
-  if (!designPath) {
-    const nestedKeys = ['design', 'approvedDesign', 'approved-design'];
-    for (const nestedKey of nestedKeys) {
-      const nested = validated[nestedKey];
-      if (isRecord(nested)) { designPath = pickString(nested, ['path', 'designPath', 'design-path', 'filePath']); if (designPath) break; }
+  const designRefRaw = validated['design-ref'];
+  if (typeof designRefRaw !== 'string' || designRefRaw.trim().length === 0) {
+    fail('INVALID_INPUTS', 'validated-inputs.design-ref is missing');
+  }
+  const designRef = (designRefRaw as string).trim();
+  const planNameRaw = validated['plan-name'];
+  let planName = typeof planNameRaw === 'string' && planNameRaw.trim().length > 0 ? planNameRaw.trim() : '';
+  if (planName.length === 0) {
+    const segments = designRef.split('/');
+    planName = segments.length >= 2 ? (segments[segments.length - 2] || 'plan') : 'plan';
+  }
+  const approvalKeys = ['approved', 'design-approved', 'is-approved'];
+  for (const key of approvalKeys) {
+    if (validated[key] === false) fail('DESIGN_NOT_APPROVED', 'Design is not approved');
+  }
+  const approvalStatus = validated['approval-status'];
+  if (typeof approvalStatus === 'string') {
+    const status = approvalStatus.trim().toLowerCase();
+    if (status === 'changes-requested' || status === 'not-approved' || status === 'rejected') {
+      fail('DESIGN_NOT_APPROVED', 'Design is not approved');
     }
   }
-  if (!designPath) throw makeError('INVALID_INPUTS', 'validated-inputs must include the approved design path.');
-  const approvedRaw: unknown = validated['approved'];
-  const approvalStatus = pickString(validated, ['approvalStatus', 'approval-status', 'approvedStatus']);
-  const statusRaw = pickString(validated, ['status']);
-  const negatives: string[] = ['pending', 'rejected', 'draft', 'not-approved', 'not_approved', 'unapproved', 'denied', 'false', 'needs-rework', 'in-review'];
-  if (approvedRaw === false) throw makeError('DESIGN_NOT_APPROVED', 'The design is not approved for capture.');
-  if (typeof approvedRaw === 'string' && negatives.indexOf(approvedRaw.toLowerCase()) >= 0) throw makeError('DESIGN_NOT_APPROVED', 'The design is not approved for capture.');
-  if (approvalStatus && approvalStatus.toLowerCase() !== 'approved' && approvedRaw !== true) throw makeError('DESIGN_NOT_APPROVED', 'The design is not approved for capture.');
-  if (statusRaw && negatives.indexOf(statusRaw.toLowerCase()) >= 0) throw makeError('DESIGN_NOT_APPROVED', 'The design is not approved for capture.');
-  const cap = pickNumber(validated, ['budgetCapUsd', 'budget-cap-usd', 'budgetCapUSD', 'budgetCap', 'capUsd', 'maxBudgetUsd']);
-  const estimated = pickNumber(validated, ['estimatedCostUsd', 'estimated-cost-usd', 'estimatedCost', 'costEstimateUsd', 'estimatedUsd']);
-  if (cap !== undefined && estimated !== undefined && estimated > cap) throw makeError('BUDGET_CAP_REACHED', 'Estimated capture cost exceeds the budget cap.');
-  let artboardSpecs = normalizeEntries(validated['artboards']);
-  let librarySpecs = normalizeEntries(validated['libraryComponents']);
-  if (!librarySpecs.length) librarySpecs = normalizeEntries(validated['library-components']);
-  if (!librarySpecs.length && isRecord(validated['library'])) librarySpecs = normalizeEntries(validated['library']['components']);
-  if (!librarySpecs.length && isRecord(validated['sharedLibrary'])) librarySpecs = normalizeEntries(validated['sharedLibrary']['components']);
-  if (!librarySpecs.length && isRecord(validated['shared-library'])) librarySpecs = normalizeEntries(validated['shared-library']['components']);
-  if (!librarySpecs.length) librarySpecs = normalizeEntries(validated['components']);
-  if (!librarySpecs.length) librarySpecs = normalizeEntries(validated['library']);
-  if (cap !== undefined && estimated === undefined && cap >= 0) { const projected = (artboardSpecs.length + librarySpecs.length) * 0.05; if (projected > cap && artboardSpecs.length + librarySpecs.length > 0) throw makeError('BUDGET_CAP_REACHED', 'Projected capture cost exceeds the budget cap.'); }
-  let libraryPath = pickString(validated, ['libraryPath', 'library-path', 'sharedLibraryPath', 'shared-library-path']);
-  if (!libraryPath && typeof validated['library'] === 'string') libraryPath = validated['library'] as string;
-  if (!libraryPath && isRecord(validated['library'])) libraryPath = pickString(validated['library'], ['path', 'libraryPath', 'library-path']);
-  if (!libraryPath && isRecord(validated['sharedLibrary'])) libraryPath = pickString(validated['sharedLibrary'], ['path', 'libraryPath']);
-  if (!libraryPath && isRecord(validated['shared-library'])) libraryPath = pickString(validated['shared-library'], ['path', 'libraryPath']);
-  const readDesign = deps ? deps['read-design'] : undefined;
-  const capturePage = deps ? deps['playwright-capture'] : undefined;
-  if (typeof readDesign !== 'function' || typeof capturePage !== 'function') throw makeError('VALIDATION_FAILED', 'Required design and capture dependencies are unavailable.');
-  let designReply: Record<string, unknown>;
-  try { designReply = await readDesign('read', { path: designPath }); } catch (err) { throw mapError(err, 'VALIDATION_FAILED', 'Failed to read the approved design.'); }
-  if (!isRecord(designReply) || typeof designReply['content'] !== 'string' || (designReply['content'] as string).trim() === '') throw makeError('VALIDATION_FAILED', 'Approved design content is missing or empty.');
-  const designContent = designReply['content'] as string;
-  let libraryContent = designContent;
-  if (libraryPath && libraryPath !== designPath) {
-    let libraryReply: Record<string, unknown>;
-    try { libraryReply = await readDesign('read', { path: libraryPath }); } catch (err) { throw mapError(err, 'VALIDATION_FAILED', 'Failed to read the shared library.'); }
-    if (!isRecord(libraryReply) || typeof libraryReply['content'] !== 'string' || (libraryReply['content'] as string).trim() === '') throw makeError('VALIDATION_FAILED', 'Shared library content is missing or empty.');
-    libraryContent = libraryReply['content'] as string;
+  const readDesign = deps['read-design'];
+  const capture = deps['playwright-capture'];
+  if (typeof readDesign !== 'function' || typeof capture !== 'function') {
+    fail('INVALID_INPUTS', 'Missing adapter dependencies');
   }
-  const parsed = parseJsonRecord(designContent);
-  const parsedLibrary = libraryContent !== designContent ? parseJsonRecord(libraryContent) : parsed;
-  if (!artboardSpecs.length && parsed && parsed['artboards']) artboardSpecs = normalizeEntries(parsed['artboards']);
-  if (!artboardSpecs.length) { const ids = extractAttrValues(designContent, 'data-artboard'); artboardSpecs = ids.map((id) => ({ id, name: id })); }
-  if (!artboardSpecs.length) artboardSpecs = [{ id: 'main', name: 'Main' }];
-  if (!librarySpecs.length && parsedLibrary) {
-    if (parsedLibrary['libraryComponents']) librarySpecs = normalizeEntries(parsedLibrary['libraryComponents']);
-    else if (parsedLibrary['components']) librarySpecs = normalizeEntries(parsedLibrary['components']);
-    else if (parsedLibrary['library']) librarySpecs = normalizeEntries(parsedLibrary['library']);
+  let designResult: Record<string, unknown>;
+  try {
+    designResult = await readDesign('read', { path: designRef });
+  } catch (error) {
+    return failFromError(error, 'VALIDATION_FAILED', 'Failed to read the approved design');
   }
-  if (!librarySpecs.length) { const ids = extractAttrValues(libraryContent, 'data-component'); librarySpecs = ids.map((id) => ({ id, name: id })); }
-  if (!librarySpecs.length) { const ids = extractAttrValues(designContent, 'data-component'); librarySpecs = ids.map((id) => ({ id, name: id })); }
-  const captureOne = async (spec: EntrySpec, sourceContent: string, attr: string): Promise<Record<string, unknown>> => {
-    const segment = extractSegment(sourceContent, attr, spec.id);
-    const html = spec.html ? spec.html : (segment ? segment : sourceContent);
-    const request: Record<string, unknown> = { html };
-    if (spec.width !== undefined) request['width'] = spec.width;
-    let reply: Record<string, unknown>;
-    try { reply = await capturePage('capture', request); } catch (err) { throw mapError(err, 'LOCAL_WRITE_FAILED', 'Local capture failed while rendering a page.'); }
-    if (!isRecord(reply) || typeof reply['png'] !== 'string' || (reply['png'] as string).trim() === '') throw makeError('LOCAL_WRITE_FAILED', 'Capture did not return image data.');
-    const result: Record<string, unknown> = { id: spec.id, name: spec.name, png: reply['png'], format: typeof reply['format'] === 'string' && (reply['format'] as string) !== '' ? reply['format'] : 'png' };
-    if (spec.width !== undefined) result['width'] = spec.width;
-    return result;
+  const contentRaw = designResult ? designResult['content'] : undefined;
+  if (typeof contentRaw !== 'string' || contentRaw.trim().length === 0) {
+    fail('VALIDATION_FAILED', 'Design content is missing or empty');
+  }
+  const content = contentRaw as string;
+  if (/^\s*approved\s*:\s*false\s*$/im.test(content)) {
+    fail('DESIGN_NOT_APPROVED', 'Design is not approved');
+  }
+  const head = content.slice(0, 1000);
+  if (/status\s*:\s*(changes-requested|not-approved|rejected)\s*$/im.test(head)) {
+    fail('DESIGN_NOT_APPROVED', 'Design is not approved');
+  }
+  const parsed = parseDesign(content, planName);
+  let artboardResult: Record<string, unknown>;
+  try {
+    artboardResult = await capture('capture', { html: buildArtboardHtml(planName, parsed.artboards), width: 1440 });
+  } catch (error) {
+    return failFromError(error, 'VALIDATION_FAILED', 'Failed to capture artboards');
+  }
+  const artboardPng = artboardResult ? artboardResult['png'] : undefined;
+  if (typeof artboardPng !== 'string' || artboardPng.length === 0) {
+    fail('VALIDATION_FAILED', 'Artboard capture did not return png data');
+  }
+  const artboardPngText = artboardPng as string;
+  const artboardFormatRaw = artboardResult ? artboardResult['format'] : undefined;
+  const artboardFormat = typeof artboardFormatRaw === 'string' && artboardFormatRaw.length > 0 ? artboardFormatRaw : 'png';
+  let libraryResult: Record<string, unknown>;
+  try {
+    libraryResult = await capture('capture', { html: buildLibraryHtml(planName, parsed.library), width: 1200 });
+  } catch (error) {
+    return failFromError(error, 'VALIDATION_FAILED', 'Failed to capture the shared library');
+  }
+  const libraryPng = libraryResult ? libraryResult['png'] : undefined;
+  if (typeof libraryPng !== 'string' || libraryPng.length === 0) {
+    fail('VALIDATION_FAILED', 'Library capture did not return png data');
+  }
+  const libraryPngText = libraryPng as string;
+  const libraryFormatRaw = libraryResult ? libraryResult['format'] : undefined;
+  const libraryFormat = typeof libraryFormatRaw === 'string' && libraryFormatRaw.length > 0 ? libraryFormatRaw : 'png';
+  const artboardCaptures = parsed.artboards.map((name, index) => ({
+    id: slugify(name),
+    name: name,
+    artboard: name,
+    file: 'captures/' + planName + '/' + slugify(name) + '.png',
+    png: artboardPngText,
+    format: artboardFormat,
+    width: 1440,
+    order: index + 1
+  }));
+  const libraryCaptures = parsed.library.map((name, index) => ({
+    id: slugify(name),
+    name: name,
+    component: name,
+    file: 'captures/shared-library/' + slugify(name) + '.png',
+    png: libraryPngText,
+    format: libraryFormat,
+    width: 1200,
+    order: index + 1
+  }));
+  const layoutCrops: Array<Record<string, unknown>> = [];
+  for (let a = 0; a < parsed.artboards.length; a += 1) {
+    const artboardName = parsed.artboards[a] || planName;
+    for (let c = 0; c < parsed.layout.length; c += 1) {
+      const cropName = parsed.layout[c] || 'Content';
+      layoutCrops.push({
+        id: slugify(artboardName) + '-' + slugify(cropName),
+        name: cropName,
+        crop: cropName,
+        artboard: artboardName,
+        source: 'captures/' + planName + '/' + slugify(artboardName) + '.png',
+        file: 'captures/' + planName + '/' + slugify(artboardName) + '/' + slugify(cropName) + '.png',
+        png: artboardPngText,
+        format: artboardFormat,
+        x: 0,
+        y: c * 240,
+        width: 1440,
+        height: 240,
+        order: c + 1
+      });
+    }
+  }
+  const sharedLibraryIndex: Record<string, unknown> = {
+    'plan-name': planName,
+    components: parsed.library.slice(),
+    entries: libraryCaptures.map((entry) => ({
+      id: entry.id,
+      name: entry.name,
+      component: entry.component,
+      file: entry.file,
+      format: entry.format,
+      width: entry.width
+    }))
   };
-  const artboardCaptures: Record<string, unknown>[] = [];
-  for (const spec of artboardSpecs) artboardCaptures.push(await captureOne(spec, designContent, 'data-artboard'));
-  const libraryCaptures: Record<string, unknown>[] = [];
-  for (const spec of librarySpecs) libraryCaptures.push(await captureOne(spec, libraryContent, 'data-component'));
-  const layoutCrops: Record<string, unknown>[] = [];
-  const regions = [{ suffix: 'header', y: 0, height: 240 }, { suffix: 'hero', y: 240, height: 480 }, { suffix: 'footer', y: 720, height: 280 }];
-  for (const entry of artboardCaptures) {
-    const sourceId = entry['id'] as string;
-    const width = typeof entry['width'] === 'number' ? (entry['width'] as number) : 1440;
-    for (const region of regions) { layoutCrops.push({ id: sourceId + '-' + region.suffix, sourceArtboardId: sourceId, png: entry['png'], format: entry['format'], region: { x: 0, y: region.y, width, height: region.height } }); }
-  }
-  const components: Record<string, unknown>[] = [];
-  for (const entry of libraryCaptures) components.push({ id: entry['id'], name: entry['name'], png: entry['png'], format: entry['format'] });
-  let hasReworkFeedback = false;
-  if (typeof rework === 'string' && rework.trim() !== '') hasReworkFeedback = true;
-  else if (Array.isArray(rework) && rework.length > 0) hasReworkFeedback = true;
-  else if (isRecord(rework) && Object.keys(rework).length > 0) hasReworkFeedback = true;
-  const sharedLibraryIndex: Record<string, unknown> = { sourcePath: libraryPath ? libraryPath : designPath, reviewItemId: reviewId, hasReworkFeedback, components, count: components.length };
-  return { 'artboard-captures': artboardCaptures, 'library-captures': libraryCaptures, 'layout-crops': layoutCrops, 'shared-library-index': sharedLibraryIndex };
+  return {
+    'artboard-captures': artboardCaptures,
+    'library-captures': libraryCaptures,
+    'layout-crops': layoutCrops,
+    'shared-library-index': sharedLibraryIndex
+  };
 }

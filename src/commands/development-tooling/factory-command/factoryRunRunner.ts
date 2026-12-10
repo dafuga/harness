@@ -19,6 +19,7 @@ import type {
 	FactoryRunContext,
 	FactoryRunReceiptParts
 } from './factoryRunRunner.types';
+import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { runFactoryRunStep } from './factoryRunStep';
 import { factorySharedInputs } from './factorySharedInputs';
 
@@ -33,7 +34,10 @@ export function factoryStepInput(
 	receipts: FactoryRunStepReceipt[]
 ): Record<string, unknown> {
 	const input: Record<string, unknown> = { ...bag, 'step-receipts': receipts };
-	for (const name of step.inputs ?? []) {
+	const declaredInputs = step.inputs ?? [];
+	const declaresMock = declaredInputs.some((name) => name.split('|').includes('mock'));
+	if (!declaresMock) delete input.mock;
+	for (const name of declaredInputs) {
 		if (!name.includes('|') || input[name] !== undefined) continue;
 		const first = name.split('|').find((alt) => input[alt] !== undefined);
 		if (first) input[name] = input[first];
@@ -47,13 +51,26 @@ function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunCon
 	if (options.budgetUsd !== undefined && !(options.budgetUsd > 0)) {
 		throw new ExpectedCliError('--budget-usd must be positive.');
 	}
-	if (mock) assertOfflineEnvironment(options.env ?? process.env);
+	const env = options.env ?? process.env;
+	if (mock) assertOfflineEnvironment(env);
+	const hasLadderCap = Boolean(options.model ?? options.maxModel ?? env.HARNESS_FACTORY_MAX_MODEL);
+	const modelLadder = hasLadderCap
+		? resolvePlanModelLadder({ model: options.model, maxModel: options.maxModel, env })
+		: undefined;
 	const spec = readRunSpec(root, name, options.planPath);
 	const stepsDir = resolve(
 		root,
 		options.stepsDir ?? join('output', 'built-factories', name, 'steps')
 	);
-	return { root, mock, spec, stepsDir, outDir: resolve(root, options.outDir) };
+	return {
+		root,
+		mock,
+		spec,
+		stepsDir,
+		outDir: resolve(root, options.outDir),
+		modelLadder,
+		pinnedModel: Boolean(options.model)
+	};
 }
 
 function skipped(stepId: string, error?: string): FactoryRunStepReceipt {
@@ -86,6 +103,20 @@ function runContext(cfg: FactoryRunConfig, options: FactoryRunOptions): FactoryR
 	};
 }
 
+/** Merge step outputs into the run bag, aliasing `<name>: <description>` keys to `<name>`. */
+export function mergeStepOutputs(
+	bag: Record<string, unknown>,
+	outputs: Record<string, unknown>
+): void {
+	Object.assign(bag, outputs);
+	for (const [key, value] of Object.entries(outputs)) {
+		const colon = key.indexOf(': ');
+		if (colon <= 0) continue;
+		const alias = key.slice(0, colon).trim();
+		if (alias && !(alias in outputs)) bag[alias] = value;
+	}
+}
+
 async function runFlowStep(
 	cfg: FactoryRunConfig,
 	ctx: FactoryRunContext,
@@ -100,15 +131,17 @@ async function runFlowStep(
 			mock: cfg.mock,
 			tally: ctx.tally,
 			ladder: options.ladderFixture?.[step.id],
+			modelLadder: cfg.modelLadder,
+			pinnedModel: cfg.pinnedModel,
 			outsideAdapter: ctx.outsideAdapter,
-			paidModel: paidStepModel(ctx.paid, step),
-			paidModelForRung: (rung) => paidStepModel(ctx.paid, step, rung)
+			paidModel: paidStepModel(ctx.paid, step, undefined, loaded.model?.reply),
+			paidModelForRung: (rung) => paidStepModel(ctx.paid, step, rung, loaded.model?.reply)
 		},
 		input: factoryStepInput(ctx.bag, step, ctx.receipts),
 		sleep: ctx.sleep
 	});
 	ctx.receipts.push(result.receipt);
-	Object.assign(ctx.bag, result.outputs);
+	mergeStepOutputs(ctx.bag, result.outputs);
 	return result.receipt.status === 'failed' && step.failurePolicy !== 'continue';
 }
 

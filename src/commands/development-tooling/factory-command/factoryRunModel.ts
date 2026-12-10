@@ -82,6 +82,60 @@ function reserve(
 	}
 }
 
+const MAX_MUSE_RUN_RETRIES = 2;
+
+function isMuseBadOutput(error: unknown): boolean {
+	return (error as { code?: unknown } | null)?.code === 'E_MUSE_BAD_OUTPUT';
+}
+
+function retryHint(basePrompt: string, outputs: string[], error: unknown): string {
+	const detail = error instanceof Error ? error.message : String(error);
+	return `${basePrompt}\n\nPrevious JSON failed validation (${detail}). Return ONLY a valid JSON object containing these exact top-level keys: ${outputs.join(', ')}.`;
+}
+
+async function callModelOnce(
+	ctx: FactoryPaidModelContext,
+	step: FactoryRunStepSpec,
+	rung: FactoryAiLadderRung | undefined,
+	params: {
+		model: string;
+		effort: string;
+		prompt: string;
+		systemPrompt?: string;
+		schema: z.ZodType;
+		temperature?: number;
+		maxTokens?: number;
+		outputMode?: MuseOutputMode;
+	}
+) {
+	const held = reserve(ctx, step, rung);
+	try {
+		const res = await ctx.caller({ stepId: step.id, ...params, maxBudgetUsd: held });
+		ctx.ledger.settle(held, res.costUsd);
+		ctx.tally.paidCalls += 1;
+		ctx.tally.costUsd += res.costUsd;
+		return res.data;
+	} catch (error) {
+		ctx.ledger.release(held);
+		throw error;
+	}
+}
+
+function stepModelTarget(step: FactoryRunStepSpec, rung?: FactoryAiLadderRung) {
+	const model = rung?.model ?? step.ai?.model ?? factoryAiModelConfig.model;
+	const effort = rung?.effort ?? step.ai?.effort ?? factoryAiModelConfig.effort;
+	const maxTries = isMuseModel(model) ? MAX_MUSE_RUN_RETRIES + 1 : 1;
+	return { model, effort, maxTries };
+}
+
+function shapeHint(shapeExample: unknown): string {
+	if (shapeExample === undefined) return '';
+	const json = JSON.stringify(shapeExample);
+	if (!json) return '';
+	const preview = json.length > 1500 ? `${json.slice(0, 1500)}...` : json;
+	return `\n\nExpected output JSON shape (preserve these exact field names and array/object types, populated with real values from Facts):\n${preview}`;
+}
+
 function stepSchema(step: FactoryRunStepSpec, outputMode?: MuseOutputMode) {
 	if (outputMode === 'text') return z.string();
 	return z.object(Object.fromEntries((step.outputs ?? []).map((o) => [o, z.unknown()])));
@@ -91,10 +145,12 @@ function stepSchema(step: FactoryRunStepSpec, outputMode?: MuseOutputMode) {
 export function paidStepModel(
 	ctx: FactoryPaidModelContext,
 	step: FactoryRunStepSpec,
-	rung?: FactoryAiLadderRung
+	rung?: FactoryAiLadderRung,
+	shapeExample?: unknown
 ) {
-	const model = rung?.model ?? step.ai?.model ?? factoryAiModelConfig.model;
-	const effort = rung?.effort ?? step.ai?.effort ?? factoryAiModelConfig.effort;
+	const outputs = step.outputs ?? [];
+	const { model, effort, maxTries } = stepModelTarget(step, rung);
+	const hint = shapeHint(shapeExample);
 	return async (request: {
 		prompt: string;
 		systemPrompt?: string;
@@ -103,27 +159,29 @@ export function paidStepModel(
 		maxTokens?: number;
 		outputMode?: MuseOutputMode;
 	}) => {
-		const held = reserve(ctx, step, rung);
-		try {
-			const res = await ctx.caller({
-				stepId: step.id,
-				model,
-				effort,
-				systemPrompt: request.systemPrompt,
-				prompt: `${request.prompt}\n\nFacts:\n${JSON.stringify(request.facts, null, 2)}`,
-				schema: stepSchema(step, request.outputMode),
-				maxBudgetUsd: held,
-				temperature: request.temperature,
-				maxTokens: request.maxTokens,
-				outputMode: request.outputMode
-			});
-			ctx.ledger.settle(held, res.costUsd);
-			ctx.tally.paidCalls += 1;
-			ctx.tally.costUsd += res.costUsd;
-			return res.data;
-		} catch (error) {
-			ctx.ledger.release(held);
-			throw error;
+		const schema = stepSchema(step, request.outputMode);
+		const basePrompt = `${request.prompt}${request.outputMode === 'text' ? '' : hint}\n\nFacts:\n${JSON.stringify(request.facts, null, 2)}`;
+		let prompt = basePrompt;
+		for (let attempt = 1; attempt <= maxTries; attempt += 1) {
+			try {
+				return await callModelOnce(ctx, step, rung, {
+					model,
+					effort,
+					prompt,
+					systemPrompt: request.systemPrompt,
+					schema,
+					temperature: request.temperature,
+					maxTokens: request.maxTokens,
+					outputMode: request.outputMode
+				});
+			} catch (error) {
+				if (attempt < maxTries && isMuseBadOutput(error)) {
+					prompt = retryHint(basePrompt, outputs, error);
+					continue;
+				}
+				throw error;
+			}
 		}
+		throw coded('E_MUSE_BAD_OUTPUT', `step ${step.id} exhausted Muse retries`);
 	};
 }

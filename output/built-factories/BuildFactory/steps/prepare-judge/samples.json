@@ -1,62 +1,48 @@
 {
 	"prepare-judge:call": {
-		"settled-parts": {
+		"settled-parts": [
+			"INV-301",
+			"INV-302"
+		],
+		"task-build": {
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"status": "prepared",
 			"parts": [
 				{
-					"id": "judge-panel",
-					"path": "src/lib/judge-panel.ts",
-					"reusable": true,
-					"status": "settled"
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
 				},
 				{
-					"id": "svelte-route-shell",
-					"path": "src/routes/+layout.svelte",
-					"reusable": true,
-					"status": "settled"
-				},
-				{
-					"id": "adapter-registry",
-					"path": "src/lib/adapter-registry.ts",
-					"reusable": true,
-					"status": "settled"
-				},
-				{
-					"id": "one-off-task-card",
-					"path": "src/lib/one-off-task-card.ts",
-					"reusable": false,
-					"status": "settled"
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
 				}
 			],
-			"receiptId": "receipt-841-dcnuc3",
-			"planApproved": true,
-			"budgetCap": 500,
-			"budgetSpent": 140
-		},
-		"task-build": {
-			"taskId": "buildfactory-114",
-			"host": "dcnuc3",
-			"planApproved": true,
-			"approved": true,
-			"budgetCap": 500,
-			"budgetSpent": 140,
-			"cwd": "/srv/buildfactory",
-			"targetUnits": [
-				{
-					"id": "judge-panel",
-					"path": "src/lib/judge-panel.ts"
-				},
-				{
-					"id": "svelte-route-shell",
-					"path": "src/routes/+layout.svelte"
-				},
-				{
-					"id": "adapter-registry",
-					"path": "src/lib/adapter-registry.ts"
-				}
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
 			],
-			"svelteKit": {
-				"sync": true,
-				"routesDir": "src/routes"
+			"partsSelection": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"coder": {
+				"mode": "default",
+				"enabled": true
 			}
 		},
 		"$actions": {
@@ -68,218 +54,175 @@
 			"ssh-dcnuc3:exec": {
 				"reply": {
 					"ok": true,
-					"stdout": "svelte-kit sync done; judge fixed on dcnuc3; page test passed"
+					"stdout": "svelte-kit sync complete; judge fixed on dcnuc3; page test passed; judge ready"
 				}
 			}
 		}
 	},
 	"prepare-judge:call-tools": {
-		"settled-parts": {
+		"settled-parts": [
+			"INV-301",
+			"INV-302"
+		],
+		"task-build": {
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"status": "prepared",
 			"parts": [
 				{
-					"id": "judge-panel",
-					"path": "src/lib/judge-panel.ts",
-					"reusable": true,
-					"status": "settled"
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
 				},
 				{
-					"id": "svelte-route-shell",
-					"path": "src/routes/+layout.svelte",
-					"reusable": true,
-					"status": "settled"
-				},
-				{
-					"id": "adapter-registry",
-					"path": "src/lib/adapter-registry.ts",
-					"reusable": true,
-					"status": "settled"
-				},
-				{
-					"id": "one-off-task-card",
-					"path": "src/lib/one-off-task-card.ts",
-					"reusable": false,
-					"status": "settled"
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
 				}
 			],
-			"receiptId": "receipt-842-dcnuc3",
-			"planApproved": true,
-			"budgetCap": 500,
-			"budgetSpent": 155
-		},
-		"task-build": {
-			"taskId": "buildfactory-115",
-			"host": "dcnuc3",
-			"planApproved": true,
-			"approved": true,
-			"budgetCap": 500,
-			"budgetSpent": 155,
-			"cwd": "/srv/buildfactory",
-			"targetUnits": [
-				{
-					"id": "judge-panel",
-					"path": "src/lib/judge-panel.ts"
-				},
-				{
-					"id": "svelte-route-shell",
-					"path": "src/routes/+layout.svelte"
-				},
-				{
-					"id": "adapter-registry",
-					"path": "src/lib/adapter-registry.ts"
-				}
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
 			],
-			"svelteKit": {
-				"sync": true,
-				"routesDir": "src/routes"
+			"partsSelection": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"coder": {
+				"mode": "default",
+				"enabled": true
 			}
 		},
 		"$actions": {
 			"git-commit:commit": {
 				"reply": {
-					"commit": "9c4e81a2f0"
+					"commit": "3f2a9c1e7b"
 				}
 			},
 			"ssh-dcnuc3:exec": {
 				"reply": {
 					"ok": true,
-					"stdout": "svelte-kit sync done; judge fixed on dcnuc3; page test passed"
+					"stdout": "svelte-kit sync complete; judge fixed on dcnuc3; page test passed; judge ready"
 				}
 			}
 		}
 	},
 	"prepare-judge:transition": {
-		"settled-parts": {
+		"settled-parts": [
+			"INV-301",
+			"INV-302"
+		],
+		"task-build": {
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"status": "prepared",
 			"parts": [
 				{
-					"id": "judge-panel",
-					"path": "src/lib/judge-panel.ts",
-					"reusable": true,
-					"status": "settled"
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
 				},
 				{
-					"id": "svelte-route-shell",
-					"path": "src/routes/+layout.svelte",
-					"reusable": true,
-					"status": "settled"
-				},
-				{
-					"id": "adapter-registry",
-					"path": "src/lib/adapter-registry.ts",
-					"reusable": true,
-					"status": "settled"
-				},
-				{
-					"id": "one-off-task-card",
-					"path": "src/lib/one-off-task-card.ts",
-					"reusable": false,
-					"status": "settled"
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
 				}
 			],
-			"receiptId": "receipt-843-dcnuc3",
-			"planApproved": true,
-			"budgetCap": 500,
-			"budgetSpent": 165
-		},
-		"task-build": {
-			"taskId": "buildfactory-116",
-			"host": "dcnuc3",
-			"planApproved": true,
-			"approved": true,
-			"budgetCap": 500,
-			"budgetSpent": 165,
-			"cwd": "/srv/buildfactory",
-			"targetUnits": [
-				{
-					"id": "judge-panel",
-					"path": "src/lib/judge-panel.ts"
-				},
-				{
-					"id": "svelte-route-shell",
-					"path": "src/routes/+layout.svelte"
-				},
-				{
-					"id": "adapter-registry",
-					"path": "src/lib/adapter-registry.ts"
-				}
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
 			],
-			"svelteKit": {
-				"sync": true,
-				"routesDir": "src/routes"
+			"partsSelection": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"coder": {
+				"mode": "default",
+				"enabled": true
 			}
 		},
 		"$actions": {
 			"git-commit:commit": {
 				"reply": {
-					"commit": "b72d09c4a1"
+					"commit": "3f2a9c1e7b"
 				}
 			},
 			"ssh-dcnuc3:exec": {
 				"reply": {
 					"ok": true,
-					"stdout": "svelte-kit sync done; judge fixed on dcnuc3; page test passed"
+					"stdout": "svelte-kit sync complete; judge fixed on dcnuc3; page test passed; judge ready"
 				}
 			}
 		}
 	},
 	"prepare-judge:failure": {
-		"settled-parts": {
+		"settled-parts": [
+			"INV-301",
+			"INV-302"
+		],
+		"task-build": {
+			"id": "build-2026-001",
+			"buildId": "build-2026-001",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"trackerItemId": "TRK-1042",
+			"trackerId": "TRK-1042",
+			"status": "draft",
 			"parts": [
 				{
-					"id": "judge-panel",
-					"path": "src/lib/judge-panel.ts",
-					"reusable": true,
-					"status": "settled"
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
 				},
 				{
-					"id": "svelte-route-shell",
-					"path": "src/routes/+layout.svelte",
-					"reusable": true,
-					"status": "settled"
-				},
-				{
-					"id": "adapter-registry",
-					"path": "src/lib/adapter-registry.ts",
-					"reusable": true,
-					"status": "settled"
-				},
-				{
-					"id": "one-off-task-card",
-					"path": "src/lib/one-off-task-card.ts",
-					"reusable": false,
-					"status": "settled"
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
 				}
 			],
-			"receiptId": "receipt-844-dcnuc3",
-			"planApproved": false,
-			"budgetCap": 500,
-			"budgetSpent": 140
-		},
-		"task-build": {
-			"taskId": "buildfactory-118",
-			"host": "dcnuc3",
-			"planApproved": false,
-			"approved": false,
-			"status": "pending-approval",
-			"budgetCap": 500,
-			"budgetSpent": 140,
-			"cwd": "/srv/buildfactory",
-			"targetUnits": [
-				{
-					"id": "judge-panel",
-					"path": "src/lib/judge-panel.ts"
-				},
-				{
-					"id": "svelte-route-shell",
-					"path": "src/routes/+layout.svelte"
-				},
-				{
-					"id": "adapter-registry",
-					"path": "src/lib/adapter-registry.ts"
-				}
+			"selectedParts": [
+				"INV-301",
+				"INV-302"
 			],
-			"svelteKit": {
-				"sync": true,
-				"routesDir": "src/routes"
+			"partsSelection": [
+				"INV-301",
+				"INV-302"
+			],
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"coder": {
+				"mode": "default",
+				"enabled": true
 			}
 		}
 	}

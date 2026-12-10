@@ -1,33 +1,30 @@
 {
 	"validate-build-request:call": {
-		"name": "checkout-flow",
+		"name": "acme-landing-build",
 		"from": "main",
 		"parts": [
-			"page-header",
-			"cart-summary",
-			"checkout-button"
+			"hero",
+			"pricing",
+			"footer"
 		],
-		"target": "web-checkout",
+		"target": "web",
 		"concurrency": 4,
-		"mode": "build",
+		"mode": "validate",
 		"$actions": {
 			"inventory:run": {
 				"reply": {
 					"ok": true,
 					"items": [
 						{
-							"name": "checkout-flow",
-							"part": "page-header",
+							"name": "hero",
 							"status": "ready"
 						},
 						{
-							"name": "checkout-flow",
-							"part": "cart-summary",
+							"name": "pricing",
 							"status": "ready"
 						},
 						{
-							"name": "checkout-flow",
-							"part": "checkout-button",
+							"name": "footer",
 							"status": "ready"
 						}
 					]
@@ -47,34 +44,27 @@
 		}
 	},
 	"validate-build-request:cli": {
-		"name": "marketing-landing",
-		"from": "release-candidate",
-		"parts": [
-			"hero",
-			"pricing-table",
-			"signup-form"
-		],
-		"target": "landing-page",
-		"concurrency": 12,
-		"mode": "build",
+		"name": "acme-landing-build",
+		"from": "main",
+		"parts": "hero,pricing,footer",
+		"target": "web",
+		"concurrency": 6,
+		"mode": "validate",
 		"$actions": {
 			"inventory:run": {
 				"reply": {
 					"ok": true,
 					"items": [
 						{
-							"name": "marketing-landing",
-							"part": "hero",
+							"name": "hero",
 							"status": "ready"
 						},
 						{
-							"name": "marketing-landing",
-							"part": "pricing-table",
+							"name": "pricing",
 							"status": "ready"
 						},
 						{
-							"name": "marketing-landing",
-							"part": "signup-form",
+							"name": "footer",
 							"status": "ready"
 						}
 					]
@@ -94,28 +84,31 @@
 		}
 	},
 	"validate-build-request:call-tools": {
-		"name": "dashboard-widgets",
+		"name": "acme-landing-build",
 		"from": "main",
 		"parts": [
-			"activity-feed",
-			"usage-chart"
+			"hero",
+			"pricing",
+			"footer"
 		],
-		"target": "admin-dashboard",
-		"concurrency": 3,
-		"mode": "build",
+		"target": "web",
+		"concurrency": 4,
+		"mode": "validate",
 		"$actions": {
 			"inventory:run": {
 				"reply": {
 					"ok": true,
 					"items": [
 						{
-							"name": "dashboard-widgets",
-							"part": "activity-feed",
+							"name": "hero",
 							"status": "ready"
 						},
 						{
-							"name": "dashboard-widgets",
-							"part": "usage-chart",
+							"name": "pricing",
+							"status": "ready"
+						},
+						{
+							"name": "footer",
 							"status": "ready"
 						}
 					]
@@ -135,9 +128,9 @@
 		}
 	},
 	"validate-build-request:call-mock": {
-		"name": "search-results",
+		"name": "acme-landing-build",
 		"concurrency": 2,
-		"mode": "build",
+		"mode": "validate",
 		"mock": true,
 		"$actions": {
 			"inventory:run": {
@@ -145,8 +138,15 @@
 					"ok": true,
 					"items": [
 						{
-							"name": "search-results",
-							"part": "result-list",
+							"name": "hero",
+							"status": "ready"
+						},
+						{
+							"name": "pricing",
+							"status": "ready"
+						},
+						{
+							"name": "footer",
 							"status": "ready"
 						}
 					]
@@ -166,32 +166,35 @@
 		}
 	},
 	"validate-build-request:failure-invalid-request": {
-		"name": "checkout-flow",
-		"concurrency": 13,
-		"mode": "build"
+		"name": "acme-landing-build",
+		"concurrency": 99,
+		"mode": "validate"
 	},
 	"validate-build-request:failure-plan-not-approved": {
-		"name": "checkout-flow",
+		"name": "acme-landing-build",
 		"from": "main",
 		"parts": [
-			"page-header",
-			"checkout-button"
+			"hero",
+			"pricing",
+			"footer"
 		],
-		"target": "web-checkout",
-		"mode": "build",
+		"target": "web",
+		"mode": "validate",
 		"$actions": {
 			"inventory:run": {
 				"reply": {
 					"ok": true,
 					"items": [
 						{
-							"name": "checkout-flow",
-							"part": "page-header",
+							"name": "hero",
 							"status": "ready"
 						},
 						{
-							"name": "checkout-flow",
-							"part": "checkout-button",
+							"name": "pricing",
+							"status": "ready"
+						},
+						{
+							"name": "footer",
 							"status": "ready"
 						}
 					]
@@ -207,43 +210,15 @@
 	},
 	"validate-build-request:transition": {
 		"mode": "status",
-		"item": "checkout-flow",
-		"$actions": {
-			"git:read": {
-				"reply": {
-					"staged": [
-						"build/checkout-flow:build.json",
-						"build/search-results:build.json"
-					]
-				}
-			}
-		}
-	},
-	"validate-build-request:failure-item-not-found": {
-		"mode": "status",
-		"item": "archived-promo-page",
-		"$actions": {
-			"git:read": {
-				"reply": {
-					"staged": [
-						"build/checkout-flow:build.json"
-					]
-				}
-			}
-		}
-	},
-	"validate-build-request:failure-live-receipt": {
-		"name": "checkout-flow",
-		"mode": "build",
-		"mock": false,
+		"item": "acme-landing-build",
 		"$actions": {
 			"inventory:run": {
 				"reply": {
 					"ok": true,
 					"items": [
 						{
-							"name": "checkout-flow",
-							"part": "page-header",
+							"name": "acme-landing-build",
+							"path": "build/acme-landing-build:build.json",
 							"status": "ready"
 						}
 					]
@@ -258,52 +233,97 @@
 			"git:read": {
 				"reply": {
 					"staged": [
-						"build/checkout-flow/live-receipt.json"
+						"build/acme-landing-build:build.json"
 					]
 				}
 			}
 		}
 	},
-	"validate-build-request:failure-budget-exhausted": {
-		"name": "checkout-flow",
-		"concurrency": 4,
-		"mode": "build",
-		"mock": false,
+	"validate-build-request:failure-item-not-found": {
+		"mode": "status",
+		"item": "missing-build",
 		"$actions": {
 			"inventory:run": {
 				"reply": {
 					"ok": true,
 					"items": [
 						{
-							"name": "checkout-flow",
-							"part": "page-header",
-							"status": "budget-exhausted",
-							"budget": "exhausted"
+							"name": "acme-landing-build",
+							"path": "build/acme-landing-build:build.json",
+							"status": "ready"
 						}
 					]
 				}
 			}
 		}
 	},
-	"validate-build-request:failure-page-test": {
-		"name": "checkout-flow",
-		"parts": [
-			"checkout-button",
-			"payment-form"
-		],
-		"target": "web-checkout",
-		"mode": "build",
+	"validate-build-request:failure-live-receipt": {
+		"name": "acme-landing-build",
+		"mode": "validate",
+		"mock": true,
 		"$actions": {
 			"inventory:run": {
 				"reply": {
 					"ok": true,
 					"items": [
 						{
-							"name": "checkout-flow",
-							"part": "checkout-button",
-							"target": "web-checkout",
-							"status": "page-test-failed",
+							"name": "hero",
+							"status": "ready"
+						},
+						{
+							"name": "pricing",
+							"status": "ready"
+						}
+					]
+				}
+			},
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": true
+				}
+			},
+			"git:read": {
+				"reply": {
+					"staged": [
+						"build/acme-landing-build:live-receipt.json"
+					]
+				}
+			}
+		}
+	},
+	"validate-build-request:failure-budget-exhausted": {
+		"name": "acme-landing-build",
+		"concurrency": 4,
+		"mode": "validate",
+		"mock": true,
+		"$actions": {
+			"inventory:run": {
+				"error": "BUDGET_EXHAUSTED"
+			}
+		}
+	},
+	"validate-build-request:failure-page-test": {
+		"name": "acme-landing-build",
+		"parts": [
+			"hero",
+			"pricing"
+		],
+		"target": "web",
+		"mode": "validate",
+		"$actions": {
+			"inventory:run": {
+				"reply": {
+					"ok": false,
+					"items": [
+						{
+							"name": "hero",
+							"status": "failed",
 							"pageTest": "failed"
+						},
+						{
+							"name": "pricing",
+							"status": "ready"
 						}
 					]
 				}
