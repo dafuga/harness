@@ -1,0 +1,57 @@
+{
+	"resolve-build-item:call": {
+		"validated-request": {
+			"id": "req-build-1042",
+			"title": "BuildFactory ResolveBuildItem adapter",
+			"body": "Validated build request req-build-1042: resolve or create the tracker build item for the BuildFactory ResolveBuildItem adapter before downstream build steps run.",
+			"planApproved": true,
+			"budgetCapReached": false,
+			"receiptExists": false
+		},
+		"$actions": {
+			"tracker-check-add:check-add": {
+				"reply": {
+					"id": "tracker-item-9001",
+					"ok": true
+				}
+			}
+		}
+	},
+	"resolve-build-item:tools-inputs-shape": {
+		"validated-request": {
+			"id": "req-build-1042",
+			"title": "BuildFactory ResolveBuildItem adapter",
+			"body": "Validated build request req-build-1042: resolve or create the tracker build item for the BuildFactory ResolveBuildItem adapter before downstream build steps run.",
+			"planApproved": true,
+			"budgetCapReached": false,
+			"receiptExists": false
+		},
+		"$actions": {
+			"tracker-check-add:check-add": {
+				"reply": {
+					"id": "tracker-item-9001",
+					"ok": true
+				}
+			}
+		}
+	},
+	"resolve-build-item:refused-action": {
+		"validated-request": {
+			"id": "req-build-1042",
+			"title": "BuildFactory ResolveBuildItem adapter",
+			"body": "Validated build request req-build-1042: resolve or create the tracker build item for the BuildFactory ResolveBuildItem adapter before downstream build steps run.",
+			"planApproved": true,
+			"budgetCapReached": false,
+			"receiptExists": true,
+			"existingReceiptId": "receipt-2026-1190",
+			"trackerBuildItem": {
+				"id": "tracker-item-9001",
+				"title": "BuildFactory ResolveBuildItem adapter",
+				"receiptId": "receipt-2026-1190"
+			}
+		}
+	},
+	"resolve-build-item:failure": {
+		"validated-request": "validated-request-sample"
+	}
+}

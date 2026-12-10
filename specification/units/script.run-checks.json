@@ -23,6 +23,7 @@
 			"scripts/shared-checks/checkInvocation.ts",
 			"scripts/shared-checks/checkLease.ts",
 			"scripts/shared-checks/checkPlanning.ts",
+			"scripts/shared-checks/checkPorts.ts",
 			"scripts/shared-checks/checkPrimaryDispatch.ts",
 			"scripts/shared-checks/checkPrimaryShard.ts",
 			"scripts/shared-checks/checkPriority.ts",
@@ -79,6 +80,9 @@
 			"installCheckDependencies",
 			"installCheckChromium",
 			"checkPlan",
+			"browserTestPortNames",
+			"freeLoopbackPort",
+			"assignBrowserTestPorts",
 			"runUnitAcrossHosts",
 			"runSplitUnitCheck",
 			"primaryShardBootstrap",
@@ -429,6 +433,11 @@
 			{
 				"name": "checkPlan.release",
 				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "assignBrowserTestPorts.env",
+				"type": "Record<string, string | undefined>",
 				"required": true
 			},
 			{
@@ -1475,6 +1484,36 @@
 					{
 						"name": "checkPlan",
 						"type": "Promise<CheckPlan>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "freeLoopbackPort",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "freeLoopbackPort",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "assignBrowserTestPorts",
+				"inputs": [
+					{
+						"name": "assignBrowserTestPorts.env",
+						"type": "Record<string, string | undefined>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assignBrowserTestPorts",
+						"type": "unknown"
 					}
 				],
 				"errors": [],

@@ -1,0 +1,27 @@
+[
+	{
+		"id": "note-wave:call",
+		"lane": "call",
+		"description": "Verify note-wave returns declared outputs [wave-note] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-parts",
+			"part-test-result"
+		],
+		"expectedOutputFields": [
+			"wave-note"
+		]
+	},
+	{
+		"id": "note-wave:failure",
+		"lane": "failure",
+		"description": "Verify note-wave honors failurePolicy (continue) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-parts",
+			"part-test-result"
+		]
+	}
+]

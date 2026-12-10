@@ -1,0 +1,128 @@
+{
+	"settle-registry-parts:call": {
+		"task-build": {
+			"id": "task-build-2025-042",
+			"trackerItem": "tracker-item-8841",
+			"item": "tracker-item-8841",
+			"title": "Settle marked parts for checkout page",
+			"budgetCap": 5000,
+			"estimatedCost": 1200,
+			"markedParts": [
+				"part-header",
+				"part-footer",
+				"part-checkout-form"
+			],
+			"paths": [
+				"registry/components/part-header",
+				"registry/components/part-footer",
+				"registry/components/part-checkout-form"
+			]
+		},
+		"build-receipt": {
+			"id": "receipt-2025-042",
+			"status": "built",
+			"settled": false,
+			"commit": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b"
+		},
+		"component-registry": {
+			"id": "shared-component-registry",
+			"repo": "org/component-registry",
+			"branch": "main",
+			"paths": [
+				"registry/components/part-header",
+				"registry/components/part-footer",
+				"registry/components/part-checkout-form"
+			]
+		},
+		"published-plan": {
+			"id": "plan-2025-042",
+			"planId": "plan-2025-042",
+			"trackerItem": "tracker-item-8841",
+			"item": "tracker-item-8841",
+			"status": "approved",
+			"approved": true,
+			"current": true,
+			"version": 3,
+			"approval": {
+				"status": "approved",
+				"approved": true,
+				"current": true,
+				"approvedBy": "plan-reviewer-7",
+				"planId": "plan-2025-042"
+			}
+		},
+		"$actions": {
+			"tracker-read:read": {
+				"reply": {
+					"content": "APPROVED current: plan-2025-042 approved in tracker-item-8841. Approval is current for version 3."
+				}
+			},
+			"registry-git-push:push": {
+				"reply": {
+					"ok": true,
+					"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c"
+				}
+			}
+		}
+	},
+	"settle-registry-parts:failure": {
+		"task-build": {
+			"id": "task-build-2025-042",
+			"trackerItem": "tracker-item-8841",
+			"item": "tracker-item-8841",
+			"title": "Settle marked parts for checkout page",
+			"budgetCap": 5000,
+			"estimatedCost": 1200,
+			"markedParts": [
+				"part-header",
+				"part-footer",
+				"part-checkout-form"
+			],
+			"paths": [
+				"registry/components/part-header",
+				"registry/components/part-footer",
+				"registry/components/part-checkout-form"
+			]
+		},
+		"build-receipt": {
+			"id": "receipt-2025-042",
+			"status": "built",
+			"settled": false,
+			"commit": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b"
+		},
+		"component-registry": {
+			"id": "shared-component-registry",
+			"repo": "org/component-registry",
+			"branch": "main",
+			"paths": [
+				"registry/components/part-header",
+				"registry/components/part-footer",
+				"registry/components/part-checkout-form"
+			]
+		},
+		"published-plan": {
+			"id": "plan-2025-042",
+			"planId": "plan-2025-042",
+			"trackerItem": "tracker-item-8841",
+			"item": "tracker-item-8841",
+			"status": "pending",
+			"approved": false,
+			"current": false,
+			"version": 3,
+			"approval": {
+				"status": "pending",
+				"approved": false,
+				"current": false,
+				"approvedBy": "",
+				"planId": "plan-2025-042"
+			}
+		},
+		"$actions": {
+			"tracker-read:read": {
+				"reply": {
+					"content": "Plan plan-2025-042 is superseded by plan-2025-043 and is NOT_APPROVED in tracker-item-8841."
+				}
+			}
+		}
+	}
+}

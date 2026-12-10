@@ -1,0 +1,112 @@
+[
+	{
+		"id": "queue-wave-contracts:call",
+		"lane": "call",
+		"description": "Verify queue-wave-contracts returns wave-contracts for an approved wave-plan with judge-ready, reusable-parts, and build-receipt, applying the $5 page and $12 feature budgets per wave.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"wave-plan",
+			"judge-ready",
+			"reusable-parts",
+			"build-receipt"
+		],
+		"expectedOutputFields": [
+			"wave-contracts"
+		]
+	},
+	{
+		"id": "queue-wave-contracts:cli",
+		"lane": "cli",
+		"description": "Verify the client CLI for queue-wave-contracts accepts wave-plan, judge-ready, reusable-parts, and build-receipt and emits wave-contracts.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"wave-plan",
+			"judge-ready",
+			"reusable-parts",
+			"build-receipt"
+		],
+		"expectedOutputFields": [
+			"wave-contracts"
+		]
+	},
+	{
+		"id": "queue-wave-contracts:call-tools",
+		"lane": "call",
+		"description": "Verify queue-wave-contracts uses tracker-check-add and ssh-dcnuc3 as declared outside actions when checking waves and queueing module task contracts.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"wave-plan",
+			"judge-ready",
+			"reusable-parts",
+			"build-receipt"
+		],
+		"expectedTools": [
+			"tracker-check-add",
+			"ssh-dcnuc3"
+		],
+		"expectedOutputFields": [
+			"wave-contracts"
+		]
+	},
+	{
+		"id": "queue-wave-contracts:refused-action",
+		"lane": "call",
+		"description": "Verify queue-wave-contracts refuses to queue wave-contracts on PLAN_NOT_APPROVED or BUDGET_CAP_REACHED when wave-plan is not approved or a wave exceeds the $5 page or $12 feature budget.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"wave-plan",
+			"judge-ready",
+			"reusable-parts",
+			"build-receipt"
+		]
+	},
+	{
+		"id": "queue-wave-contracts:transition",
+		"lane": "transition",
+		"description": "Verify the transition after plan-dependency-waves hands wave-plan, judge-ready, reusable-parts, and build-receipt to queue-wave-contracts and produces wave-contracts.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"wave-plan",
+			"judge-ready",
+			"reusable-parts",
+			"build-receipt"
+		],
+		"expectedOutputFields": [
+			"wave-contracts"
+		]
+	},
+	{
+		"id": "queue-wave-contracts:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay the wave flow and verify queue-wave-contracts reproducibly produces wave-contracts from wave-plan, judge-ready, reusable-parts, and build-receipt.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"wave-plan",
+			"judge-ready",
+			"reusable-parts",
+			"build-receipt"
+		],
+		"expectedOutputFields": [
+			"wave-contracts"
+		]
+	},
+	{
+		"id": "queue-wave-contracts:failure",
+		"lane": "failure",
+		"description": "Verify queue-wave-contracts honors failurePolicy stop and does not emit wave-contracts on failure such as RECEIPT_EXISTS or HOST_UNAVAILABLE.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"wave-plan",
+			"judge-ready",
+			"reusable-parts",
+			"build-receipt"
+		]
+	}
+]

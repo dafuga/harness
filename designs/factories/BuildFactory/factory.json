@@ -1,0 +1,1179 @@
+{
+	"schemaVersion": 1,
+	"name": "BuildFactory",
+	"summary": "Implements `harness build` (Milestone 2, map #1235, survey #1239). Builds an approved published page/module plan into parts on branch `build/<item>`, wave by wave: settle registry parts, judge, generate parts in a pool of up to 12, test with code checks plus AI eye review, land passing parts, requeue blamed children once on page tester failure, then record the outcome. Run cap is $5 for pages and $12 for features (the $12 ceiling is the schema cap; queue-wave-contracts enforces $5 for pages). Every attempt reserves spend first, and build.json receipts make the build resumable.",
+	"context": {
+		"app": "Harness",
+		"environment": "mock",
+		"actsFor": "the caller of `harness build`, on an approved published page/module plan",
+		"readableData": [
+			"published page/module plan",
+			"shared component registry",
+			"git state of the Harness repository",
+			"tracker build items and inventory",
+			"build.json receipts on build/<item>"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 12,
+		"reserveBeforeCallUsd": 0.25,
+		"onCap": "stop"
+	},
+	"permissions": [
+		{
+			"action": "tracker-read",
+			"scope": "tracker items, inventory and published plan approval state",
+			"limits": {
+				"maxPerRun": 50,
+				"readOnly": true
+			}
+		},
+		{
+			"action": "tracker-check-add",
+			"scope": "tracker build item for the requested page/feature, plus module task contracts and requeued children",
+			"limits": {
+				"maxPerRun": 100
+			}
+		},
+		{
+			"action": "tracker-claim-note",
+			"scope": "tracker build item: claim paths, note inventory, note waves, record outcome",
+			"limits": {
+				"maxPerRun": 200
+			}
+		},
+		{
+			"action": "git-push-build-branch",
+			"scope": "Harness repository branch build/<item> only (receipts and landed parts)",
+			"limits": {
+				"maxPerRun": 60,
+				"maxPerHour": 60
+			}
+		},
+		{
+			"action": "git-commit",
+			"scope": "Harness repository worktree on branch build/<item> (unit registration and wave landing commits)",
+			"limits": {
+				"maxPerRun": 40
+			}
+		},
+		{
+			"action": "registry-git-push",
+			"scope": "shared component registry repository (settle marked parts, mark EXISTING)",
+			"limits": {
+				"maxPerRun": 40
+			}
+		},
+		{
+			"action": "ssh-dcnuc3",
+			"scope": "host dcnuc3: SvelteKit sync, fix judge, part tester, page tester",
+			"limits": {
+				"maxPerRun": 400,
+				"maxPerHour": 400
+			}
+		},
+		{
+			"action": "model-spend",
+			"scope": "AI calls for generate-part and test-and-eye-review-part, with spend reserved before each attempt",
+			"limits": {
+				"maxPerRun": 500,
+				"maxSpendUsd": 12
+			}
+		}
+	],
+	"parallelGroups": [
+		{
+			"id": "wave-pool",
+			"fanOut": "runtime",
+			"concurrencyLimit": 12,
+			"joinStep": "land-wave-parts"
+		}
+	],
+	"steps": [
+		{
+			"id": "validate-request",
+			"summary": "Validate the request and inventory. Require an approved plan unless `--from` is given.",
+			"inputs": [
+				"build-request"
+			],
+			"outputs": [
+				"validated-request"
+			],
+			"placement": "client",
+			"outsideActions": [
+				"tracker-read"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "fixtures/build/validated-request.json"
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "resolve-build-item",
+			"summary": "Resolve or create the tracker build item. Refuse the build if a receipt already exists for it.",
+			"inputs": [
+				"validated-request"
+			],
+			"outputs": [
+				"tracker-build-item"
+			],
+			"after": [
+				"validate-request"
+			],
+			"placement": "client",
+			"outsideActions": [
+				"tracker-check-add"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "prepare-task-build",
+			"summary": "Prepare the task build from the published plan: parts, `--parts` selection, and coder/eye options.",
+			"inputs": [
+				"validated-request",
+				"tracker-build-item",
+				"published-plan"
+			],
+			"outputs": [
+				"task-build"
+			],
+			"after": [
+				"resolve-build-item"
+			],
+			"placement": "client",
+			"outsideActions": [
+				"tracker-read"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "fixtures/build/task-build.json"
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "write-receipt",
+			"summary": "Push the initial build.json receipt to build/<item>, claim paths, and note inventory on the tracker.",
+			"inputs": [
+				"task-build",
+				"tracker-build-item"
+			],
+			"outputs": [
+				"build-receipt"
+			],
+			"after": [
+				"prepare-task-build"
+			],
+			"placement": "client",
+			"outsideActions": [
+				"git-push-build-branch",
+				"tracker-claim-note"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 2000,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "settle-registry-parts",
+			"summary": "Check that plan approval is still current, then settle the marked parts against the shared component registry.",
+			"inputs": [
+				"task-build",
+				"build-receipt",
+				"component-registry",
+				"published-plan"
+			],
+			"outputs": [
+				"settled-parts"
+			],
+			"after": [
+				"write-receipt"
+			],
+			"placement": "client",
+			"outsideActions": [
+				"tracker-read",
+				"registry-git-push"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 2000,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "prepare-judge",
+			"summary": "Runs on dcnuc3 with a client-side commit. Registers target units in one commit, syncs SvelteKit, fixes the judge on dcnuc3 over SSH, and finds reusable parts.",
+			"inputs": [
+				"settled-parts",
+				"task-build"
+			],
+			"outputs": [
+				"judge-ready",
+				"reusable-parts"
+			],
+			"after": [
+				"settle-registry-parts"
+			],
+			"placement": "host:dcnuc3",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": true,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"ssh-dcnuc3",
+				"git-commit"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 5000,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "plan-dependency-waves",
+			"summary": "Group the parts into dependency waves.",
+			"inputs": [
+				"settled-parts",
+				"reusable-parts",
+				"task-build"
+			],
+			"outputs": [
+				"wave-plan"
+			],
+			"after": [
+				"prepare-judge"
+			],
+			"placement": "client",
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "fixtures/build/wave-plan.json"
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "queue-wave-contracts",
+			"summary": "For each wave, check the budget ($5 pages, $12 features), judge existing parts, and queue module task contracts.",
+			"inputs": [
+				"wave-plan",
+				"judge-ready",
+				"reusable-parts",
+				"build-receipt"
+			],
+			"outputs": [
+				"wave-contracts"
+			],
+			"after": [
+				"plan-dependency-waves"
+			],
+			"placement": "client",
+			"outsideActions": [
+				"tracker-check-add",
+				"ssh-dcnuc3"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 2000,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "generate-part",
+			"summary": "Generate and wire one part from its module task contract. Parts run in the wave pool of up to 12 and each attempt is capped at 17 minutes with a $0.25 reservation. Script, wire and write failures are retried.",
+			"inputs": [
+				"wave-contracts",
+				"reusable-parts"
+			],
+			"outputs": [
+				"generated-part"
+			],
+			"after": [
+				"queue-wave-contracts"
+			],
+			"parallelGroup": "wave-pool",
+			"placement": "client",
+			"outsideActions": [
+				"model-spend"
+			],
+			"retries": {
+				"maxAttempts": 3,
+				"backoffMs": 3000,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "retry:2",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "fixtures/build/generated-part.json",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"fallbackOrder": [
+					"muse-ember-1.1:medium",
+					"claude-haiku-5-5:max",
+					"claude-sonnet-5-5:medium"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					},
+					{
+						"model": "claude-haiku-5-5",
+						"effort": "max"
+					},
+					{
+						"model": "claude-sonnet-5-5",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/build/generate-part.md",
+				"tools": [
+					"queue-wave-contracts",
+					"prepare-judge"
+				],
+				"spendCap": {
+					"perRunUsd": 0.25,
+					"perMinuteUsd": 0.25
+				},
+				"timeoutMs": 1020000,
+				"validationCheck": {
+					"name": "part-written-and-wired",
+					"mode": "code"
+				}
+			}
+		},
+		{
+			"id": "test-and-eye-review-part",
+			"summary": "Inside the wave pool on dcnuc3. Run the part tester's code checks, then an AI eye review of tier-1 failures ($0.50 cap, 150s timeout).",
+			"inputs": [
+				"generated-part",
+				"judge-ready"
+			],
+			"outputs": [
+				"part-test-result"
+			],
+			"after": [
+				"generate-part"
+			],
+			"parallelGroup": "wave-pool",
+			"placement": "host:dcnuc3",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": true,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"model-spend",
+				"ssh-dcnuc3"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 3000,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "retry:1",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "fixtures/build/part-test-result.json",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"fallbackOrder": [
+					"muse-ember-1.1:medium",
+					"claude-haiku-5-5:max",
+					"claude-sonnet-5-5:medium"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					},
+					{
+						"model": "claude-haiku-5-5",
+						"effort": "max"
+					},
+					{
+						"model": "claude-sonnet-5-5",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/build/test-and-eye-review-part.md",
+				"tools": [
+					"prepare-judge"
+				],
+				"spendCap": {
+					"perRunUsd": 0.5,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 150000,
+				"validationCheck": {
+					"name": "eye-verdict-shape",
+					"mode": "schema",
+					"schema": "eye-verdict.v1"
+				}
+			}
+		},
+		{
+			"id": "land-wave-parts",
+			"summary": "After the wave join, land passed parts on the build branch in one commit and mark them EXISTING in the registry.",
+			"inputs": [
+				"part-test-result",
+				"generated-part",
+				"build-receipt"
+			],
+			"outputs": [
+				"landed-parts"
+			],
+			"after": [
+				"test-and-eye-review-part"
+			],
+			"join": [
+				"generate-part",
+				"test-and-eye-review-part"
+			],
+			"placement": "client",
+			"outsideActions": [
+				"git-commit",
+				"git-push-build-branch",
+				"registry-git-push"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 2000,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "note-wave",
+			"summary": "Note the completed wave on the tracker. Non-fatal.",
+			"inputs": [
+				"landed-parts",
+				"part-test-result"
+			],
+			"outputs": [
+				"wave-note"
+			],
+			"after": [
+				"land-wave-parts"
+			],
+			"placement": "client",
+			"outsideActions": [
+				"tracker-claim-note"
+			],
+			"failurePolicy": "continue",
+			"mock": {
+				"mode": "noop"
+			},
+			"receipt": {
+				"recordCost": false,
+				"recordInputsHash": false,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "requeue-blamed-children",
+			"summary": "When the page tester fails, requeue the blamed children and retry once.",
+			"inputs": [
+				"landed-parts",
+				"wave-plan",
+				"build-receipt"
+			],
+			"outputs": [
+				"requeue-decision"
+			],
+			"after": [
+				"note-wave"
+			],
+			"placement": "client",
+			"outsideActions": [
+				"ssh-dcnuc3",
+				"tracker-check-add"
+			],
+			"fixLoop": {
+				"maxRounds": 1,
+				"exitCheck": "page-tester-passes"
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "record-outcome",
+			"summary": "Record the outcome, page size judgment, and build sheet, then push the final receipt.",
+			"inputs": [
+				"requeue-decision",
+				"landed-parts",
+				"build-receipt"
+			],
+			"outputs": [
+				"build-outcome",
+				"build-sheet",
+				"final-receipt"
+			],
+			"after": [
+				"requeue-blamed-children"
+			],
+			"placement": "client",
+			"outsideActions": [
+				"git-push-build-branch",
+				"tracker-claim-note"
+			],
+			"retries": {
+				"maxAttempts": 3,
+				"backoffMs": 2000,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "item",
+				"type": "string",
+				"description": "Tracker item or page/module identifier to build."
+			},
+			{
+				"name": "kind",
+				"type": "\"page\" | \"feature\"",
+				"description": "Build kind. A page run is capped at $5 and a feature run at $12."
+			},
+			{
+				"name": "from",
+				"type": "string?",
+				"description": "Optional `--from` source that waives the approved-plan requirement."
+			},
+			{
+				"name": "parts",
+				"type": "string[]?",
+				"description": "Optional `--parts` subset of plan parts to build."
+			},
+			{
+				"name": "coder",
+				"type": "string?",
+				"description": "Optional coder option for part generation."
+			},
+			{
+				"name": "eye",
+				"type": "string?",
+				"description": "Optional eye-review option."
+			},
+			{
+				"name": "environment",
+				"type": "\"mock\" | \"live\"",
+				"description": "Target environment. Mock uses fixtures and refuses paid calls."
+			}
+		],
+		"outputs": [
+			{
+				"name": "build-receipt",
+				"type": "build.json",
+				"description": "Resumable receipt on branch build/<item>."
+			},
+			{
+				"name": "build-outcome",
+				"type": "object",
+				"description": "Outcome, page size judgment and per-part results."
+			},
+			{
+				"name": "build-sheet",
+				"type": "document",
+				"description": "Build sheet recorded for the item."
+			}
+		],
+		"errors": [
+			{
+				"code": "PLAN_NOT_APPROVED",
+				"when": "No approved plan exists and `--from` is not given, or approval is no longer current."
+			},
+			{
+				"code": "RECEIPT_EXISTS",
+				"when": "A build receipt already exists for the item."
+			},
+			{
+				"code": "BUDGET_CAP_REACHED",
+				"when": "The run cap or a per-attempt spend reservation would be exceeded."
+			},
+			{
+				"code": "REGISTRY_SETTLE_FAILED",
+				"when": "Marked parts cannot be settled against the shared component registry."
+			},
+			{
+				"code": "HOST_UNAVAILABLE",
+				"when": "dcnuc3 is unreachable over SSH after retries."
+			},
+			{
+				"code": "PAGE_TEST_FAILED",
+				"when": "The page tester still fails after the single requeue of blamed children."
+			},
+			{
+				"code": "PUSH_REJECTED",
+				"when": "A push to build/<item> or the registry is rejected after retries."
+			}
+		]
+	},
+	"states": {
+		"initial": "validating",
+		"terminal": [
+			"completed",
+			"failed",
+			"budget-stopped"
+		],
+		"nodes": [
+			{
+				"id": "validating",
+				"description": "Validating the request and inventory."
+			},
+			{
+				"id": "resolving-item",
+				"description": "Resolving or creating the tracker build item."
+			},
+			{
+				"id": "preparing-build",
+				"description": "Preparing the task build from the published plan."
+			},
+			{
+				"id": "writing-receipt",
+				"description": "Pushing the initial receipt and claiming paths."
+			},
+			{
+				"id": "settling-registry",
+				"description": "Settling marked parts against the registry."
+			},
+			{
+				"id": "preparing-judge",
+				"description": "Registering units, syncing SvelteKit and fixing the judge on dcnuc3."
+			},
+			{
+				"id": "planning-waves",
+				"description": "Grouping parts into dependency waves."
+			},
+			{
+				"id": "queueing-wave",
+				"description": "Checking budget and queueing the wave's task contracts."
+			},
+			{
+				"id": "running-wave",
+				"description": "Generating and testing parts in the wave pool."
+			},
+			{
+				"id": "landing-wave",
+				"description": "Landing passed parts and marking them EXISTING."
+			},
+			{
+				"id": "noting-wave",
+				"description": "Noting the wave on the tracker (non-fatal)."
+			},
+			{
+				"id": "requeueing-blamed",
+				"description": "Checking the page tester and requeueing blamed children once."
+			},
+			{
+				"id": "recording-outcome",
+				"description": "Recording the outcome and pushing the final receipt."
+			},
+			{
+				"id": "completed",
+				"description": "Build recorded and final receipt pushed."
+			},
+			{
+				"id": "failed",
+				"description": "Build stopped on an error; the receipt on build/<item> allows resume."
+			},
+			{
+				"id": "budget-stopped",
+				"description": "Build stopped because the budget cap was reached; the receipt allows resume."
+			}
+		],
+		"transitions": [
+			{
+				"from": "validating",
+				"to": "resolving-item",
+				"on": "request-valid"
+			},
+			{
+				"from": "validating",
+				"to": "failed",
+				"on": "plan-not-approved-or-invalid"
+			},
+			{
+				"from": "resolving-item",
+				"to": "preparing-build",
+				"on": "item-resolved"
+			},
+			{
+				"from": "resolving-item",
+				"to": "failed",
+				"on": "receipt-exists-or-tracker-error"
+			},
+			{
+				"from": "preparing-build",
+				"to": "writing-receipt",
+				"on": "task-build-ready"
+			},
+			{
+				"from": "preparing-build",
+				"to": "failed",
+				"on": "plan-unreadable"
+			},
+			{
+				"from": "writing-receipt",
+				"to": "settling-registry",
+				"on": "receipt-pushed"
+			},
+			{
+				"from": "writing-receipt",
+				"to": "failed",
+				"on": "push-rejected"
+			},
+			{
+				"from": "settling-registry",
+				"to": "preparing-judge",
+				"on": "parts-settled"
+			},
+			{
+				"from": "settling-registry",
+				"to": "failed",
+				"on": "approval-stale-or-registry-push-failed"
+			},
+			{
+				"from": "preparing-judge",
+				"to": "planning-waves",
+				"on": "judge-ready"
+			},
+			{
+				"from": "preparing-judge",
+				"to": "failed",
+				"on": "host-unavailable-or-commit-failed"
+			},
+			{
+				"from": "planning-waves",
+				"to": "queueing-wave",
+				"on": "waves-planned"
+			},
+			{
+				"from": "planning-waves",
+				"to": "failed",
+				"on": "dependency-cycle"
+			},
+			{
+				"from": "queueing-wave",
+				"to": "running-wave",
+				"on": "contracts-queued"
+			},
+			{
+				"from": "queueing-wave",
+				"to": "budget-stopped",
+				"on": "budget-cap-reached"
+			},
+			{
+				"from": "queueing-wave",
+				"to": "failed",
+				"on": "queue-failed"
+			},
+			{
+				"from": "running-wave",
+				"to": "landing-wave",
+				"on": "wave-pool-joined"
+			},
+			{
+				"from": "running-wave",
+				"to": "budget-stopped",
+				"on": "budget-cap-reached"
+			},
+			{
+				"from": "running-wave",
+				"to": "failed",
+				"on": "pool-aborted"
+			},
+			{
+				"from": "landing-wave",
+				"to": "noting-wave",
+				"on": "parts-landed"
+			},
+			{
+				"from": "landing-wave",
+				"to": "failed",
+				"on": "land-or-push-failed"
+			},
+			{
+				"from": "noting-wave",
+				"to": "queueing-wave",
+				"on": "more-waves"
+			},
+			{
+				"from": "noting-wave",
+				"to": "requeueing-blamed",
+				"on": "all-waves-done"
+			},
+			{
+				"from": "requeueing-blamed",
+				"to": "queueing-wave",
+				"on": "blamed-children-requeued"
+			},
+			{
+				"from": "requeueing-blamed",
+				"to": "recording-outcome",
+				"on": "page-tester-passed-or-retry-used"
+			},
+			{
+				"from": "requeueing-blamed",
+				"to": "failed",
+				"on": "page-tester-unavailable"
+			},
+			{
+				"from": "recording-outcome",
+				"to": "completed",
+				"on": "final-receipt-pushed"
+			},
+			{
+				"from": "recording-outcome",
+				"to": "failed",
+				"on": "final-push-rejected"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "main-build",
+			"steps": [
+				"validate-request",
+				"resolve-build-item",
+				"prepare-task-build",
+				"write-receipt",
+				"settle-registry-parts",
+				"prepare-judge",
+				"plan-dependency-waves",
+				"queue-wave-contracts",
+				"generate-part",
+				"test-and-eye-review-part",
+				"land-wave-parts",
+				"note-wave",
+				"requeue-blamed-children",
+				"record-outcome"
+			],
+			"description": "Happy path for one build from request to final receipt."
+		},
+		{
+			"name": "wave-loop",
+			"steps": [
+				"queue-wave-contracts",
+				"generate-part",
+				"test-and-eye-review-part",
+				"land-wave-parts",
+				"note-wave"
+			],
+			"description": "Each dependency wave queues contracts, runs the wave pool (up to 12 parallel parts), joins, lands passed parts and notes the wave, then moves to the next wave."
+		},
+		{
+			"name": "blamed-children-retry",
+			"steps": [
+				"requeue-blamed-children",
+				"queue-wave-contracts",
+				"generate-part",
+				"test-and-eye-review-part",
+				"land-wave-parts",
+				"note-wave",
+				"requeue-blamed-children",
+				"record-outcome"
+			],
+			"description": "If the page tester fails, blamed children are requeued once and run through the wave loop again, then the outcome is recorded."
+		},
+		{
+			"name": "resume-from-receipt",
+			"steps": [
+				"validate-request",
+				"resolve-build-item",
+				"plan-dependency-waves",
+				"queue-wave-contracts",
+				"generate-part",
+				"test-and-eye-review-part",
+				"land-wave-parts",
+				"record-outcome"
+			],
+			"description": "A stopped build (budget cap or failure) resumes from build.json on build/<item>. Completed steps are skipped by input hash. Resuming does not recreate the receipt, so the existing-receipt refusal applies only to fresh builds."
+		}
+	],
+	"failures": [
+		{
+			"action": "tracker-read",
+			"failure": "Tracker unavailable, plan missing, or plan not approved without `--from`.",
+			"handling": "Stop with PLAN_NOT_APPROVED or a tracker error. No receipt is written and nothing is spent."
+		},
+		{
+			"action": "tracker-check-add",
+			"failure": "A receipt already exists for the item, or the tracker rejects create/add.",
+			"handling": "Refuse with RECEIPT_EXISTS and direct the caller to resume. Retry tracker errors once, then stop."
+		},
+		{
+			"action": "tracker-claim-note",
+			"failure": "Tracker claim conflict or note failure.",
+			"handling": "A claim conflict stops the build before any spend. Failed notes at note-wave are non-fatal: log them in the receipt and continue. A failed outcome note retries 3 times, then the build stops with the receipt intact."
+		},
+		{
+			"action": "git-push-build-branch",
+			"failure": "Push to build/<item> is rejected (non-fast-forward) or the remote is unavailable.",
+			"handling": "Retry with backoff and rebase onto the remote receipt. If it still fails, stop with PUSH_REJECTED. Local state stays resumable."
+		},
+		{
+			"action": "git-commit",
+			"failure": "Commit fails (hook failure, dirty tree, or nothing to commit).",
+			"handling": "Stop with a clear error. The unit-registration commit is idempotent, so a resume does not duplicate it. Skip the wave-landing commit when no parts passed."
+		},
+		{
+			"action": "registry-git-push",
+			"failure": "Registry push is rejected, or marked parts conflict with registry state.",
+			"handling": "Re-fetch and retry once. If a conflict remains, stop with REGISTRY_SETTLE_FAILED and leave the parts unmarked."
+		},
+		{
+			"action": "ssh-dcnuc3",
+			"failure": "dcnuc3 is unreachable, the SSH session drops, or the host lease is lost.",
+			"handling": "Retry with backoff. In mock, use the local fallback. If it stays unavailable, fail the step with HOST_UNAVAILABLE and keep the receipt for resume."
+		},
+		{
+			"action": "model-spend",
+			"failure": "Run cap ($5 page / $12 feature) or per-attempt reservation would be exceeded, or all rungs of the model ladder fail.",
+			"handling": "Reserve before each call. On cap, stop launching attempts, let in-flight attempts finish, write the receipt and end in budget-stopped. On a rung failure, fall back muse-ember-1.1:medium to claude-haiku-5-5:max to claude-sonnet-5-5:medium. If all fail, mark the part failed for blame."
+		},
+		{
+			"action": "generate-part",
+			"failure": "The 17-minute cap is hit, or the script, wire or write step fails.",
+			"handling": "Retry up to 3 attempts with backoff, each with a fresh $0.25 reservation. If attempts are exhausted, mark the part failed so it is not landed and is blamed."
+		},
+		{
+			"action": "test-and-eye-review-part",
+			"failure": "The 150s timeout is hit, the $0.50 cap is hit, or the eye verdict fails the schema.",
+			"handling": "Retry once, then record the part as failed. The wave join still completes and the part is not landed."
+		},
+		{
+			"action": "requeue-blamed-children",
+			"failure": "The page tester still fails after the single retry round.",
+			"handling": "Do not requeue again. Record the failure in the outcome (PAGE_TEST_FAILED) and continue to record-outcome so the receipt reflects partial results."
+		}
+	],
+	"data": [
+		{
+			"name": "build-request",
+			"owner": "caller",
+			"fields": [
+				"item",
+				"kind",
+				"from",
+				"parts",
+				"coder",
+				"eye",
+				"environment"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "published-plan",
+			"owner": "planner",
+			"fields": [
+				"pageOrModule",
+				"parts",
+				"approvalState",
+				"approvedAt"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "tracker-build-item",
+			"owner": "tracker",
+			"fields": [
+				"itemId",
+				"kind",
+				"claimedPaths",
+				"inventoryNote",
+				"status"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "component-registry",
+			"owner": "shared component registry",
+			"fields": [
+				"partId",
+				"status",
+				"EXISTING",
+				"owner",
+				"path"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "build-receipt",
+			"owner": "BuildFactory",
+			"fields": [
+				"item",
+				"branch",
+				"stepStatuses",
+				"inputsHashes",
+				"costUsd",
+				"reservations",
+				"partResults",
+				"waveIndex"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "wave-plan",
+			"owner": "BuildFactory",
+			"fields": [
+				"waves",
+				"partIds",
+				"dependencies",
+				"budgetEstimate"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "generated-part",
+			"owner": "BuildFactory",
+			"fields": [
+				"partId",
+				"filePaths",
+				"wired",
+				"attempts",
+				"costUsd"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "part-test-result",
+			"owner": "BuildFactory",
+			"fields": [
+				"partId",
+				"tier1Checks",
+				"eyeVerdict",
+				"passed",
+				"blamedParent",
+				"costUsd"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "build-sheet",
+			"owner": "BuildFactory",
+			"fields": [
+				"item",
+				"partOutcomes",
+				"pageSizeJudgment",
+				"totalCostUsd",
+				"retryUsed"
+			],
+			"persistence": "git"
+		}
+	]
+}

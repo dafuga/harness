@@ -22,11 +22,18 @@ const FAMILY_SHAPES: Record<string, FactoryActionShape> = {
 	'write-plan-files': FS_WRITE,
 	'playwright-capture': RENDER,
 	'git-commit-local': GIT_COMMIT,
+	'git-commit': GIT_COMMIT,
 	'tracker-read': TRACKER_READ,
 	'tracker-follow': TRACKER_READ,
 	'tracker-flag': TRACKER_COMMENT,
+	'tracker-check-add': shape(['title', 'body?'], ['id', 'ok']),
+	'tracker-claim-note': shape(['item', 'body?', 'paths?'], ['ok', 'item']),
 	'registry-push': GIT_PUSH,
-	'review-ref-push': GIT_PUSH
+	'review-ref-push': GIT_PUSH,
+	'git-push-build-branch': shape(['branch', 'remote?'], ['ok', 'branch']),
+	'registry-git-push': shape(['paths?', 'message?'], ['ok', 'commit']),
+	'ssh-dcnuc3': shape(['command', 'cwd?'], ['ok', 'stdout']),
+	'model-spend': shape(['amountUsd', 'stepId?'], ['ok', 'reservedUsd'])
 };
 
 /**

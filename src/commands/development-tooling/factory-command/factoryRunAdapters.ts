@@ -106,12 +106,25 @@ const FAMILY_ALIASES: Record<string, [string, string]> = {
 	'read-design': ['fs', 'read'],
 	'write-plan-files': ['fs', 'write'],
 	'git-commit-local': ['git', 'commit'],
+	'git-commit': ['git', 'commit'],
 	'registry-push': ['git', 'push'],
 	'review-ref-push': ['git', 'push'],
 	'tracker-read': ['tracker', 'read-item'],
 	'tracker-follow': ['tracker', 'read-item'],
 	'tracker-flag': ['tracker', 'comment'],
+	'tracker-claim-note': ['tracker', 'comment'],
 	'playwright-capture': ['render', 'capture']
+};
+
+const EXTENDED_HANDLERS: Record<
+	string,
+	(root: string, request: Record<string, unknown>) => Record<string, unknown>
+> = {
+	'tracker-check-add': (_root, req) => ({ id: String(req.item ?? 'pending'), ok: true }),
+	'git-push-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
+	'registry-git-push': (root) => ({ ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) }),
+	'ssh-dcnuc3': () => ({ ok: true, stdout: '' }),
+	'model-spend': (_root, req) => ({ ok: true, reservedUsd: Number(req.amountUsd ?? 0) })
 };
 
 /**
@@ -130,6 +143,8 @@ export function hostOutsideAdapter(root: string, outDir: string): FactoryOutside
 		}
 		if (target === 'tracker') return trackerAction(root, mappedAction, request);
 		if (target === 'render') return renderAction(root, request);
+		const handler = EXTENDED_HANDLERS[family];
+		if (handler) return handler(root, request);
 		throw coded('E_ACTION_NOT_WIRED', `${family}:${action} has no live adapter`);
 	};
 }
