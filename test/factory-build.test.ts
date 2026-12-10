@@ -3,8 +3,6 @@ import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import {
 	buildFactoryTaskPrompt,
-	FACTORY_BUILD_EFFORT,
-	FACTORY_BUILD_MODEL,
 	compileStepCode,
 	judgeFactoryStep,
 	mockStepCode,

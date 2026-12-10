@@ -86,6 +86,10 @@ export interface FactoryRunOptions {
 	modelCaller?: FactoryRunModelCaller;
 	/** Optional Muse/Meta adapter for muse-* models in live mode. */
 	museAdapter?: MuseMetaAdapter;
+	/** Pin a single AI model rung (`model` or `model:effort`). */
+	model?: string;
+	/** Cap the AI model ladder at this model (or set HARNESS_FACTORY_MAX_MODEL). */
+	maxModel?: string;
 	/** Live outside actions; default the host adapters. Never called in mock. */
 	outsideAdapter?: FactoryOutsideAdapter;
 	sleep?: (ms: number) => Promise<void>;
@@ -156,6 +160,10 @@ export interface FactoryStepDepsContext {
 	/** Active ladder rung for the current AI step call. */
 	rung?: FactoryAiLadderRung;
 	rungIndex?: number;
+	/** Allowed model ladder override/cap from --model, --max-model, or HARNESS_FACTORY_MAX_MODEL. */
+	modelLadder?: FactoryAiLadderRung[];
+	/** True when --model pinned a single rung explicitly. */
+	pinnedModel?: boolean;
 	actions: Record<string, FactoryModelScript>;
 	paidModel: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<unknown>;
 	paidModelForRung?: (
@@ -177,6 +185,8 @@ export interface FactoryRunCliOptions {
 	input?: string[];
 	inputs?: string;
 	fixture?: string;
+	model?: string;
+	maxModel?: string;
 	out: string;
 	json?: boolean;
 }

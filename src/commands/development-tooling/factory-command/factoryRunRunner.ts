@@ -19,6 +19,7 @@ import type {
 	FactoryRunContext,
 	FactoryRunReceiptParts
 } from './factoryRunRunner.types';
+import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { runFactoryRunStep } from './factoryRunStep';
 import { factorySharedInputs } from './factorySharedInputs';
 
@@ -47,13 +48,26 @@ function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunCon
 	if (options.budgetUsd !== undefined && !(options.budgetUsd > 0)) {
 		throw new ExpectedCliError('--budget-usd must be positive.');
 	}
-	if (mock) assertOfflineEnvironment(options.env ?? process.env);
+	const env = options.env ?? process.env;
+	if (mock) assertOfflineEnvironment(env);
+	const hasLadderCap = Boolean(options.model ?? options.maxModel ?? env.HARNESS_FACTORY_MAX_MODEL);
+	const modelLadder = hasLadderCap
+		? resolvePlanModelLadder({ model: options.model, maxModel: options.maxModel, env })
+		: undefined;
 	const spec = readRunSpec(root, name, options.planPath);
 	const stepsDir = resolve(
 		root,
 		options.stepsDir ?? join('output', 'built-factories', name, 'steps')
 	);
-	return { root, mock, spec, stepsDir, outDir: resolve(root, options.outDir) };
+	return {
+		root,
+		mock,
+		spec,
+		stepsDir,
+		outDir: resolve(root, options.outDir),
+		modelLadder,
+		pinnedModel: Boolean(options.model)
+	};
 }
 
 function skipped(stepId: string, error?: string): FactoryRunStepReceipt {
@@ -100,6 +114,8 @@ async function runFlowStep(
 			mock: cfg.mock,
 			tally: ctx.tally,
 			ladder: options.ladderFixture?.[step.id],
+			modelLadder: cfg.modelLadder,
+			pinnedModel: cfg.pinnedModel,
 			outsideAdapter: ctx.outsideAdapter,
 			paidModel: paidStepModel(ctx.paid, step),
 			paidModelForRung: (rung) => paidStepModel(ctx.paid, step, rung)
