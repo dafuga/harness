@@ -1,115 +1,195 @@
-type R = Record<string, unknown>;
-interface PartInfo { id?: string; name?: string; ref?: string; path?: string; status?: string; ownerPageId?: string; available?: boolean; keys: string[]; }
-function makeError(code: string, message: string): Error & { code: string } { const e = new Error(message) as Error & { code: string }; e.code = code; return e; }
-function isRecord(v: unknown): v is R { return typeof v === 'object' && v !== null && !Array.isArray(v); }
-function strVal(v: unknown): string | undefined { if (typeof v === 'string' && v.trim().length > 0) return v; if (typeof v === 'number' && isFinite(v)) return String(v); return undefined; }
-function pick(obj: R | undefined, keys: string[]): string | undefined { if (!obj) return undefined; for (const k of keys) { const s = strVal(obj[k]); if (s !== undefined) return s; } return undefined; }
-function findByGroups(sources: R[], groups: string[][]): string | undefined { for (const keys of groups) { for (const src of sources) { const v = pick(src, keys); if (v !== undefined) return v; const nested = src['registry']; if (isRecord(nested)) { const nv = pick(nested, keys); if (nv !== undefined) return nv; } } } return undefined; }
-function listFrom(v: unknown, keys: string[]): unknown[] | undefined { if (Array.isArray(v)) return v; if (isRecord(v)) { for (const k of keys) { const a = v[k]; if (Array.isArray(a)) return a; } } return undefined; }
-function addKeys(list: string[], value: string | undefined): void { if (!value) return; const parts = [value, value.split('/').pop() || '']; for (const p of parts) { if (!p) continue; const n = p.trim().toLowerCase(); if (n && list.indexOf(n) < 0) list.push(n); } }
-function infoFrom(v: unknown): PartInfo { const info: PartInfo = { keys: [] }; if (typeof v === 'string') { info.id = v; addKeys(info.keys, v); return info; } if (!isRecord(v)) return info; info.id = pick(v, ['id', 'partId', 'componentId', 'slug', 'key']); info.name = pick(v, ['name', 'componentName', 'title']); info.ref = pick(v, ['ref', 'reference']); info.path = pick(v, ['path', 'filePath', 'filepath', 'file', 'location']); info.status = pick(v, ['status', 'state', 'disposition', 'availability']); info.ownerPageId = pick(v, ['ownerPageId', 'owner', 'claimedByPageId', 'claimedBy', 'builderPageId', 'ownerPage', 'pageId', 'page']); if (!info.id && info.ref) info.id = info.ref.split('/').pop(); if (!info.id && info.name) info.id = info.name; if (v['available'] === true || v['exists'] === true || v['ready'] === true) info.available = true; const cand = ['id', 'partId', 'componentId', 'slug', 'key', 'name', 'componentName', 'title', 'ref', 'reference', 'path', 'filePath', 'filepath', 'file', 'location']; for (const k of cand) addKeys(info.keys, strVal(v[k])); return info; }
-function buildMap(list: unknown[]): Map<string, PartInfo> { const m = new Map<string, PartInfo>(); for (const el of list) { const info = infoFrom(el); for (const k of info.keys) m.set(k, info); } return m; }
-function lookupInfo(m: Map<string, PartInfo>, info: PartInfo): PartInfo | undefined { for (const k of info.keys) { const hit = m.get(k); if (hit) return hit; } return undefined; }
 export async function executeVerifyPlanAndSettleParts(input: Record<string, unknown>, deps: { plan: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; registry: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-if (!isRecord(input)) throw makeError('INVALID_BUILD_REQUEST', 'input must be an object');
-const publishedRaw = input['published-plan'];
-const taskRaw = input['task-build'];
-const receiptRaw = input['initial-receipt'];
-if (publishedRaw === undefined || publishedRaw === null || taskRaw === undefined || taskRaw === null || receiptRaw === undefined || receiptRaw === null) throw makeError('INVALID_BUILD_REQUEST', 'missing required input');
-if (!isRecord(publishedRaw) && !Array.isArray(publishedRaw)) throw makeError('INVALID_BUILD_REQUEST', 'published-plan must be an object');
-if (!isRecord(taskRaw) && !Array.isArray(taskRaw)) throw makeError('INVALID_BUILD_REQUEST', 'task-build must be an object');
-if (!isRecord(receiptRaw)) throw makeError('INVALID_BUILD_REQUEST', 'initial-receipt must be an object');
-const publishedPlan: R = isRecord(publishedRaw) ? publishedRaw : {};
-const taskBuild: R = isRecord(taskRaw) ? taskRaw : {};
-const initialReceipt: R = receiptRaw;
-const markedList = listFrom(taskRaw, ['markedParts', 'marked', 'partsToBuild', 'buildParts', 'selectedParts', 'toBuild', 'marks', 'parts', 'items', 'components', 'tasks', 'build']);
-if (!markedList || markedList.length === 0) throw makeError('INVALID_BUILD_REQUEST', 'task-build must mark at least one part');
-const planList = listFrom(publishedRaw, ['parts', 'items', 'components', 'entries', 'planParts', 'partList']) || [];
-const publishedPlanIdExplicit = pick(publishedPlan, ['planId', 'plan_id', 'publishedPlanId']);
-const planId = publishedPlanIdExplicit || pick(publishedPlan, ['id']) || pick(taskBuild, ['planId', 'plan_id']) || pick(initialReceipt, ['planId', 'plan_id']);
-const planName = pick(publishedPlan, ['name', 'planName', 'title']) || pick(taskBuild, ['planName']) || pick(initialReceipt, ['planName']);
-const currentPageId = pick(taskBuild, ['pageId', 'currentPageId', 'page', 'pageName']) || pick(initialReceipt, ['pageId', 'currentPageId', 'page', 'pageName']) || pick(publishedPlan, ['pageId', 'currentPageId', 'page', 'pageName']);
-let registryRef = findByGroups([taskBuild, initialReceipt, publishedPlan], [['registryRef'], ['registryReference'], ['ref']]);
-if (!registryRef) registryRef = planId ? 'registry/' + planId : 'registry/main';
-let registryPath = findByGroups([taskBuild, initialReceipt, publishedPlan], [['registryPath'], ['registryDirectory'], ['path']]);
-if (!registryPath) registryPath = 'components';
-const remote = findByGroups([taskBuild, initialReceipt, publishedPlan], [['remote'], ['gitRemote']]);
-const verifyRequest: R = {};
-if (planId) verifyRequest['planId'] = planId;
-if (planName) verifyRequest['name'] = planName;
-const verifyReply = await deps.plan('verify', verifyRequest);
-if (!isRecord(verifyReply)) throw makeError('INVALID_BUILD_REQUEST', 'plan verify reply must be an object');
-if (verifyReply['ok'] === false) throw makeError('PLAN_STALE', 'published plan is no longer current');
-if (verifyReply['approved'] === false) throw makeError('PLAN_NOT_APPROVED', 'published plan is not approved');
-if (publishedPlan['approved'] === false) throw makeError('PLAN_NOT_APPROVED', 'published plan is not approved');
-const publishedStatus = (pick(publishedPlan, ['status', 'state']) || '').toLowerCase();
-if (['stale', 'superseded', 'expired', 'outdated'].indexOf(publishedStatus) >= 0) throw makeError('PLAN_STALE', 'published plan is stale');
-if (['draft', 'rejected', 'unapproved', 'not-approved'].indexOf(publishedStatus) >= 0) throw makeError('PLAN_NOT_APPROVED', 'published plan is not approved');
-const pubVersion = pick(publishedPlan, ['version', 'planVersion', 'revision', 'approvedVersion']);
-const receiptVersion = pick(initialReceipt, ['planVersion', 'version', 'revision', 'expectedPlanVersion', 'publishedVersion', 'approvedVersion']);
-if (pubVersion && receiptVersion && pubVersion !== receiptVersion) throw makeError('PLAN_STALE', 'published plan version is stale');
-const receiptPlanId = pick(initialReceipt, ['planId', 'plan_id', 'publishedPlanId']);
-if (publishedPlanIdExplicit && receiptPlanId && publishedPlanIdExplicit !== receiptPlanId) throw makeError('PLAN_STALE', 'initial receipt refers to a different plan');
-const taskPlanId = pick(taskBuild, ['planId', 'plan_id', 'publishedPlanId']);
-if (publishedPlanIdExplicit && taskPlanId && publishedPlanIdExplicit !== taskPlanId) throw makeError('PLAN_STALE', 'task-build refers to a different plan');
-const readRequest: R = { ref: registryRef, path: registryPath };
-const readReply = await deps.registry('read', readRequest);
-if (!isRecord(readReply)) throw makeError('INVALID_BUILD_REQUEST', 'registry read reply must be an object');
-if (readReply['ok'] === false) throw makeError('INVALID_BUILD_REQUEST', 'registry read failed');
-const entriesRaw: unknown[] = Array.isArray(readReply['entries']) ? readReply['entries'] : [];
-const planMap = buildMap(planList);
-const registryMap = buildMap(entriesRaw);
-const settledParts: R[] = [];
-const claimBase: PartInfo[] = [];
-for (const markedRaw of markedList) {
-const markedInfo = infoFrom(markedRaw);
-if (!markedInfo.id && !markedInfo.ref && !markedInfo.name && !markedInfo.path) throw makeError('INVALID_BUILD_REQUEST', 'marked part is missing an identifier');
-const planInfo = lookupInfo(planMap, markedInfo);
-if (!planInfo) throw makeError('ITEM_NOT_FOUND', 'marked part not found in published plan');
-const enriched: PartInfo = { id: markedInfo.id || planInfo.id, name: markedInfo.name || planInfo.name, ref: markedInfo.ref || planInfo.ref, path: markedInfo.path || planInfo.path, keys: [] };
-for (const k of markedInfo.keys) if (enriched.keys.indexOf(k) < 0) enriched.keys.push(k);
-for (const k of planInfo.keys) if (enriched.keys.indexOf(k) < 0) enriched.keys.push(k);
-const entryInfo = lookupInfo(registryMap, enriched);
-let disposition = 'claim';
+const allowed: string[] = ['INVALID_BUILD_REQUEST', 'PLAN_NOT_APPROVED', 'PLAN_STALE', 'ITEM_NOT_FOUND'];
+function makeError(message: string, code: string): Error { const err = new Error(message) as Error & { code: string }; err.code = code; return err; }
+function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+function asString(value: unknown): string | undefined { return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined; }
+function firstString(obj: Record<string, unknown>, keys: string[]): string | undefined { for (const key of keys) { const found = asString(obj[key]); if (found !== undefined) return found; } return undefined; }
+function mappedError(err: unknown, fallback: string): Error { if (err instanceof Error) { const code = (err as Error & { code?: unknown }).code; if (typeof code === 'string' && allowed.indexOf(code) >= 0) return err; return makeError(err.message || fallback, fallback); } return makeError(fallback, fallback); }
+function normalizeStatus(raw: string): string { return raw.toLowerCase().split(' ').join('').split('_').join('').split('-').join('').split('/').join(''); }
+if (!isRecord(input)) throw makeError('Input object is missing', 'INVALID_BUILD_REQUEST');
+const publishedPlanRaw: unknown = input['published-plan'] !== undefined ? input['published-plan'] : input['publishedPlan'];
+const taskBuildRaw: unknown = input['task-build'] !== undefined ? input['task-build'] : input['taskBuild'];
+const initialReceiptRaw: unknown = input['initial-receipt'] !== undefined ? input['initial-receipt'] : input['initialReceipt'];
+if (!isRecord(publishedPlanRaw)) throw makeError('published-plan is missing', 'INVALID_BUILD_REQUEST');
+if (!isRecord(taskBuildRaw)) throw makeError('task-build is missing', 'INVALID_BUILD_REQUEST');
+const initialReceipt = asString(initialReceiptRaw);
+if (initialReceipt === undefined) throw makeError('initial-receipt is missing', 'INVALID_BUILD_REQUEST');
+const initialReceiptText: string = initialReceipt;
+const publishedPlan: Record<string, unknown> = publishedPlanRaw;
+const taskBuild: Record<string, unknown> = taskBuildRaw;
+const buildName = firstString(taskBuild, ['name', 'buildName', 'planName']);
+const tasksRaw: unknown[] = Array.isArray(taskBuild['tasks']) ? (taskBuild['tasks'] as unknown[]) : [];
+const tasks: Record<string, unknown>[] = [];
+for (const taskRaw of tasksRaw) { if (isRecord(taskRaw)) tasks.push(taskRaw); }
+const tasksByPart = new Map<string, Record<string, unknown>>();
+for (const task of tasks) { const p = firstString(task, ['part', 'item', 'id', 'name']); if (p !== undefined && !tasksByPart.has(p)) tasksByPart.set(p, task); }
+const markedParts: string[] = [];
+const partsRaw: unknown = taskBuild['parts'];
+if (Array.isArray(partsRaw)) {
+for (const entry of partsRaw) {
+if (typeof entry === 'string') { const t = asString(entry); if (t !== undefined) markedParts.push(t); }
+else if (isRecord(entry)) { const t2 = firstString(entry, ['part', 'name', 'item', 'id']); if (t2 !== undefined) markedParts.push(t2); }
+else throw makeError('task-build parts must be strings', 'INVALID_BUILD_REQUEST');
+}
+}
+if (markedParts.length === 0) { for (const task of tasks) { const d = firstString(task, ['part', 'item', 'id']); if (d !== undefined) markedParts.push(d); } }
+if (markedParts.length === 0) { const s = firstString(taskBuild, ['item', 'part']); if (s !== undefined) markedParts.push(s); }
+const uniqueParts: string[] = [];
+for (const part of markedParts) { if (uniqueParts.indexOf(part) < 0) uniqueParts.push(part); }
+if (uniqueParts.length === 0) throw makeError('task-build must mark at least one part', 'INVALID_BUILD_REQUEST');
+let receiptPart: string | undefined = undefined;
+for (const part of uniqueParts) {
+if (initialReceiptText === part || initialReceiptText.indexOf('/' + part + '/') >= 0 || initialReceiptText.indexOf('/' + part + ':') >= 0 || initialReceiptText.indexOf('/' + part + '.') >= 0) { receiptPart = part; break; }
+}
+if (receiptPart === undefined) {
+const buildIndex = initialReceiptText.indexOf('build/');
+if (buildIndex >= 0) {
+let candidate = initialReceiptText.slice(buildIndex + 6);
+const slashIndex = candidate.indexOf('/');
+if (slashIndex >= 0) candidate = candidate.slice(0, slashIndex);
+const colonIndex = candidate.indexOf(':');
+if (colonIndex >= 0) candidate = candidate.slice(0, colonIndex);
+const dotIndex = candidate.indexOf('.');
+if (dotIndex >= 0) candidate = candidate.slice(0, dotIndex);
+if (candidate.length > 0 && uniqueParts.indexOf(candidate) < 0) throw makeError('initial-receipt item was not found in task-build parts: ' + candidate, 'ITEM_NOT_FOUND');
+if (candidate.length > 0) receiptPart = candidate;
+}
+}
+const planRequest: Record<string, unknown> = {};
+const planId = firstString(publishedPlan, ['planId', 'id']) || firstString(taskBuild, ['planId']);
+const planName = firstString(publishedPlan, ['name', 'planName']) || firstString(taskBuild, ['name', 'planName']);
+if (planId !== undefined) planRequest['planId'] = planId;
+if (planName !== undefined) planRequest['name'] = planName;
+let planReply: Record<string, unknown> = {};
+try { planReply = await deps.plan('verify', planRequest); } catch (err) { throw mappedError(err, 'PLAN_NOT_APPROVED'); }
+if (!isRecord(planReply)) throw makeError('plan verify reply was invalid', 'PLAN_STALE');
+if (planReply['ok'] !== true) throw makeError('Plan approval is no longer current', 'PLAN_STALE');
+if (planReply['approved'] !== true) throw makeError('Plan is not approved', 'PLAN_NOT_APPROVED');
+if ('approved' in publishedPlan && publishedPlan['approved'] !== true) throw makeError('Published plan is not approved', 'PLAN_NOT_APPROVED');
+if ('ok' in publishedPlan && publishedPlan['ok'] !== true) throw makeError('Published plan is no longer current', 'PLAN_STALE');
+const readRequest: Record<string, unknown> = {};
+const readRef = firstString(taskBuild, ['from', 'ref', 'registryRef']);
+if (readRef !== undefined) readRequest['ref'] = readRef;
+readRequest['path'] = initialReceiptText;
+let readReply: Record<string, unknown> = {};
+try { readReply = await deps.registry('read', readRequest); } catch (err) { throw mappedError(err, 'ITEM_NOT_FOUND'); }
+if (!isRecord(readReply)) throw makeError('registry read reply was invalid', 'ITEM_NOT_FOUND');
+if (readReply['ok'] !== true) throw makeError('Registry entries could not be read', 'ITEM_NOT_FOUND');
+const entriesByPart = new Map<string, Record<string, unknown>>();
+function addEntry(partHint: string | undefined, rawEntry: unknown): void {
+if (typeof rawEntry === 'string') {
+const text = rawEntry.trim();
+if (text.length === 0) return;
+let partName = text;
+let statusText = '';
+const colonIndex = text.indexOf(':');
+if (colonIndex > 0) { const after = text.slice(colonIndex + 1); if (after.indexOf('.') < 0 && after.indexOf('/') < 0) { partName = text.slice(0, colonIndex); statusText = after; } }
+else { const slashIndex = text.indexOf('/'); if (slashIndex > 0) { const afterSlash = text.slice(slashIndex + 1); if (afterSlash.indexOf('.') < 0) { partName = text.slice(0, slashIndex); statusText = afterSlash; } } }
+const cleanPart = partName.trim();
+if (cleanPart.length > 0) entriesByPart.set(cleanPart, { part: cleanPart, status: normalizeStatus(statusText), page: undefined, receipt: undefined });
+return;
+}
+if (isRecord(rawEntry)) {
+let partName = firstString(rawEntry, ['part', 'component', 'componentName', 'item', 'id', 'key']) || firstString(rawEntry, ['name']) || partHint;
+if (partName === undefined) return;
+const statusRaw = firstString(rawEntry, ['status', 'state', 'phase', 'availability', 'claimStatus', 'condition']) || '';
+const pageRaw = firstString(rawEntry, ['page', 'ownerPage', 'pageName', 'claimedBy', 'claimedByPage', 'owner', 'builder', 'buildPage', 'sourcePage']);
+const receiptRaw = firstString(rawEntry, ['receipt', 'path', 'ref']);
+entriesByPart.set(partName, { part: partName, status: normalizeStatus(statusRaw), page: pageRaw, receipt: receiptRaw });
+}
+}
+const entriesRaw: unknown = readReply['entries'];
+if (Array.isArray(entriesRaw)) { for (const entry of entriesRaw) addEntry(undefined, entry); }
+else if (isRecord(entriesRaw)) { for (const key of Object.keys(entriesRaw)) addEntry(key, entriesRaw[key]); }
+for (const task of tasks) { const explicitPart = firstString(task, ['part', 'item']); if (explicitPart !== undefined && uniqueParts.indexOf(explicitPart) < 0) throw makeError('Task part was not found in marked parts: ' + explicitPart, 'ITEM_NOT_FOUND'); }
+const completeStatuses: string[] = ['complete', 'completed', 'ready', 'available', 'done', 'built', 'reuse', 'reusable', 'published', 'exists', 'present', 'finished', 'success', 'succeeded'];
+const waitingStatuses: string[] = ['building', 'inprogress', 'inflight', 'pending', 'claimed', 'reserved', 'waiting', 'wait', 'running', 'buildingbyother', 'claimedbyother'];
+const settledIntermediate: Record<string, unknown>[] = [];
+const claimedParts: string[] = [];
+for (const part of uniqueParts) {
+const task = tasksByPart.get(part);
+const entry = entriesByPart.get(part);
+const reuseMarked = task !== undefined && (task['reuse'] === true || task['reused'] === true || (asString(task['status']) || '').toLowerCase() === 'reused');
+if (reuseMarked && entry === undefined) throw makeError('Part marked for reuse was not found in the registry: ' + part, 'ITEM_NOT_FOUND');
+let action = 'claim';
 let status = 'claimed';
-let owner = currentPageId;
-let waitFor: string | undefined = undefined;
-if (entryInfo) {
-const s = (entryInfo.status || '').toLowerCase();
-const entryOwner = entryInfo.ownerPageId;
-const isOther = !!(entryOwner && currentPageId && entryOwner.trim().toLowerCase() !== currentPageId.trim().toLowerCase());
-const isCurrent = !!(entryOwner && currentPageId && entryOwner.trim().toLowerCase() === currentPageId.trim().toLowerCase());
-const avail = entryInfo.available === true || s === 'available' || s === 'ready' || s === 'existing' || s === 'complete' || s === 'completed' || s === 'done' || s === 'built' || s.indexOf('available') >= 0 || s.indexOf('complete') >= 0;
-if (avail && s.indexOf('unavailable') < 0) { disposition = 'reuse'; status = entryInfo.status || 'available'; owner = entryOwner || currentPageId; }
-else if (isOther) { disposition = 'wait'; status = entryInfo.status || 'building'; owner = entryOwner; waitFor = entryOwner; }
-else if (s.indexOf('building') >= 0 || s.indexOf('in-progress') >= 0 || s.indexOf('in progress') >= 0 || s.indexOf('pending') >= 0 || s.indexOf('waiting') >= 0 || s.indexOf('reserved') >= 0) { if (isCurrent) { disposition = 'claim'; status = entryInfo.status || 'claimed'; owner = currentPageId; } else { disposition = 'wait'; status = entryInfo.status || 'building'; owner = entryOwner; waitFor = entryOwner; } }
-else if (s.indexOf('claim') >= 0 || s.indexOf('build-here') >= 0 || s === 'new' || s.indexOf('to-build') >= 0) { disposition = 'claim'; status = entryInfo.status || 'claimed'; owner = currentPageId; }
-else { disposition = 'reuse'; status = entryInfo.status || 'available'; owner = entryOwner || currentPageId; }
-if (!enriched.ref && entryInfo.ref) enriched.ref = entryInfo.ref;
-if (!enriched.path && entryInfo.path) enriched.path = entryInfo.path;
+let reuse = false;
+let reason = 'No registry entry was found; claiming this part to build here';
+if (entry !== undefined) {
+const entryStatus = asString(entry['status']) || '';
+const entryPage = asString(entry['page']);
+const samePage = entryPage !== undefined && buildName !== undefined && entryPage === buildName;
+const otherPage = entryPage !== undefined && buildName !== undefined && entryPage !== buildName;
+if (completeStatuses.indexOf(entryStatus) >= 0 || entryStatus === '' || entryStatus.indexOf('complete') >= 0 || entryStatus.indexOf('ready') >= 0) { action = 'reuse'; status = 'reused'; reuse = true; reason = 'A complete registry entry already exists for this part'; }
+else if (waitingStatuses.indexOf(entryStatus) >= 0 || entryStatus.indexOf('build') >= 0 || entryStatus.indexOf('claim') >= 0 || entryStatus.indexOf('pending') >= 0 || entryStatus.indexOf('wait') >= 0) {
+if (samePage) { action = 'claim'; status = 'claimed'; reuse = false; reason = 'This page already claimed this part in the registry'; }
+else { action = 'wait'; status = 'waiting'; reuse = false; reason = otherPage ? 'Another page is building this part' : 'This part is already being built'; }
 }
-const settled: R = {};
-if (enriched.id) settled['id'] = enriched.id;
-if (enriched.name) settled['name'] = enriched.name;
-if (enriched.ref) settled['ref'] = enriched.ref;
-if (enriched.path) settled['path'] = enriched.path;
-settled['disposition'] = disposition;
-settled['action'] = disposition === 'reuse' ? 'reuse-existing' : disposition === 'wait' ? 'wait-for-other-page' : 'claim-to-build-here';
-settled['status'] = status;
-if (owner) settled['ownerPageId'] = owner;
-if (waitFor) settled['waitForPageId'] = waitFor;
-settledParts.push(settled);
-if (disposition === 'claim') claimBase.push(enriched);
+else { action = 'reuse'; status = 'reused'; reuse = true; reason = 'A registry entry already exists for this part'; }
 }
-let registryClaims: R[] = [];
-if (claimBase.length > 0) {
-const pushRequest: R = { ref: registryRef };
-if (remote) pushRequest['remote'] = remote;
-const pushReply = await deps.registry('push', pushRequest);
-if (!isRecord(pushReply)) throw makeError('INVALID_BUILD_REQUEST', 'registry push reply must be an object');
-if (pushReply['ok'] === false) throw makeError('INVALID_BUILD_REQUEST', 'registry push failed');
-const pushedRef = strVal(pushReply['ref']) || registryRef;
-registryClaims = claimBase.map((c) => { const o: R = {}; if (c.id) o['id'] = c.id; if (c.ref) o['ref'] = c.ref; if (c.path) o['path'] = c.path; o['registryRef'] = pushedRef; o['status'] = 'claimed'; if (currentPageId) o['ownerPageId'] = currentPageId; return o; });
+if (action === 'claim') claimedParts.push(part);
+const intermediate: Record<string, unknown> = {};
+intermediate['part'] = part;
+intermediate['action'] = action;
+intermediate['status'] = status;
+intermediate['reuse'] = reuse;
+intermediate['reason'] = reason;
+intermediate['entryPage'] = entry !== undefined ? entry['page'] : undefined;
+intermediate['entryReceipt'] = entry !== undefined ? entry['receipt'] : undefined;
+intermediate['task'] = task;
+settledIntermediate.push(intermediate);
 }
-return { 'settled-parts': settledParts, 'registry-claims': registryClaims };
+const refBase = buildName !== undefined ? buildName : receiptPart !== undefined ? receiptPart : 'build';
+const claimRef = claimedParts.length > 0 ? refBase + ':' + claimedParts.join(',') : refBase + ':settled';
+const pushRequest: Record<string, unknown> = {};
+pushRequest['ref'] = claimRef;
+let pushReply: Record<string, unknown> = {};
+try { pushReply = await deps.registry('push', pushRequest); } catch (err) { throw mappedError(err, 'INVALID_BUILD_REQUEST'); }
+if (!isRecord(pushReply)) throw makeError('registry push reply was invalid', 'INVALID_BUILD_REQUEST');
+if (pushReply['ok'] !== true) throw makeError('Registry claims could not be pushed', 'INVALID_BUILD_REQUEST');
+const pushedRef = asString(pushReply['ref']) || claimRef;
+const settledParts: Record<string, unknown>[] = [];
+for (const item of settledIntermediate) {
+const part = item['part'] as string;
+const taskRaw = item['task'];
+const task = isRecord(taskRaw) ? taskRaw : undefined;
+const out: Record<string, unknown> = {};
+out['part'] = part;
+out['item'] = part;
+const title = task !== undefined ? asString(task['title']) : undefined;
+if (title !== undefined) out['title'] = title;
+out['action'] = item['action'];
+out['status'] = item['status'];
+out['reuse'] = item['reuse'];
+out['reused'] = item['action'] === 'reuse';
+const taskReceipt = task !== undefined ? firstString(task, ['receipt', 'path']) : undefined;
+const entryReceipt = asString(item['entryReceipt']);
+const receipt = entryReceipt !== undefined ? entryReceipt : taskReceipt !== undefined ? taskReceipt : part === receiptPart ? initialReceiptText : undefined;
+if (receipt !== undefined) out['receipt'] = receipt;
+const entryPage = asString(item['entryPage']);
+if (entryPage !== undefined) out['page'] = entryPage;
+else if (item['action'] === 'claim' && buildName !== undefined) out['page'] = buildName;
+if (item['action'] === 'claim') out['claimRef'] = pushedRef;
+out['reason'] = item['reason'];
+settledParts.push(out);
+}
+const registryClaims: Record<string, unknown>[] = [];
+for (const part of claimedParts) {
+const task = tasksByPart.get(part);
+const claimOut: Record<string, unknown> = {};
+claimOut['part'] = part;
+claimOut['item'] = part;
+claimOut['ref'] = pushedRef;
+claimOut['claimRef'] = pushedRef;
+claimOut['action'] = 'claim';
+claimOut['status'] = 'claimed';
+if (buildName !== undefined) claimOut['page'] = buildName;
+const claimReceipt = task !== undefined ? firstString(task, ['receipt', 'path']) : undefined;
+if (claimReceipt !== undefined) claimOut['receipt'] = claimReceipt;
+registryClaims.push(claimOut);
+}
+const result: Record<string, unknown> = {};
+result['settled-parts'] = settledParts;
+result['registry-claims'] = registryClaims;
+return result;
 }

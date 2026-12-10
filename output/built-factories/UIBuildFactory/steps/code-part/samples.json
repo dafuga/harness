@@ -2,79 +2,53 @@
 	"code-part:ai-success": {
 		"wave-contracts": [
 			{
-				"id": "part-login-form",
-				"title": "Login form",
-				"route": "/login",
-				"component": "LoginForm",
-				"planApproved": true,
-				"liveReceiptId": null,
-				"stale": false,
-				"contract": "Email and password fields with accessible labels, validation messages, and a submit action."
-			},
-			{
-				"id": "part-login-feedback",
-				"title": "Login feedback",
-				"route": "/login",
-				"component": "LoginFeedback",
-				"planApproved": true,
-				"liveReceiptId": null,
-				"stale": false,
-				"contract": "Error and success feedback linked to form fields with aria-describedby."
+				"wave": 0,
+				"index": 0,
+				"parts": [
+					"footer"
+				],
+				"contracts": [
+					{
+						"part": "footer",
+						"item": "footer",
+						"title": "Build footer",
+						"page": "acme-landing-build",
+						"target": "build/footer:build.json",
+						"receipt": "build/footer:build.json",
+						"taskId": "task-footer-001",
+						"id": "task-footer-001",
+						"wave": 0
+					}
+				],
+				"budgetUsd": 5,
+				"amountUsd": 5,
+				"affordable": true
 			}
 		],
-		"concurrency": 2,
+		"concurrency": 12,
 		"$model": {
 			"reply": {
-				"coded-part": {
-					"waveId": "wave-login-2026-01",
-					"status": "coded",
-					"concurrency": 2,
-					"spendReservedUsd": 0.25,
-					"ladder": "script wire, Ember wire x2, Ember write x3, 17-minute cap, free infra retry",
-					"parts": [
-						{
-							"id": "part-login-form",
-							"status": "coded",
-							"files": [
-								{
-									"path": "src/pages/Login.tsx",
-									"mode": "write"
-								},
-								{
-									"path": "src/components/LoginForm.tsx",
-									"mode": "write"
-								}
-							],
-							"pageTest": {
-								"route": "/login",
-								"status": "passed",
-								"passed": true
-							}
-						},
-						{
-							"id": "part-login-feedback",
-							"status": "coded",
-							"files": [
-								{
-									"path": "src/components/LoginFeedback.tsx",
-									"mode": "write"
-								}
-							],
-							"pageTest": {
-								"route": "/login",
-								"status": "passed",
-								"passed": true
-							}
-						}
-					],
-					"pageTest": {
-						"status": "passed",
-						"passed": true,
-						"routes": [
-							"/login"
-						]
+				"coded-part": [
+					{
+						"part": "footer",
+						"item": "footer",
+						"title": "Build footer",
+						"page": "acme-landing-build",
+						"target": "build/footer:build.json",
+						"receipt": "build/footer:build.json",
+						"taskId": "task-footer-001",
+						"id": "task-footer-001",
+						"wave": 0,
+						"status": "coded",
+						"summary": "Built the footer for acme-landing-build as a responsive accessible section matching the footer contract.",
+						"files": [
+							"build/footer:build.json"
+						],
+						"wire": "script",
+						"attempt": 1,
+						"spendReservedUsd": 0.25
 					}
-				}
+				]
 			}
 		},
 		"$actions": {
@@ -89,91 +63,51 @@
 	"code-part:ai-refused": {
 		"wave-contracts": [
 			{
-				"id": "part-settings-panel",
-				"title": "Settings panel",
-				"route": "/settings",
-				"component": "SettingsPanel",
-				"planApproved": true,
-				"liveReceiptId": null,
-				"stale": false,
-				"contract": "Settings sections for profile, notifications, and appearance with save actions."
-			},
-			{
-				"id": "part-settings-nav",
-				"title": "Settings navigation",
-				"route": "/settings",
-				"component": "SettingsNav",
-				"planApproved": true,
-				"liveReceiptId": null,
-				"stale": false,
-				"contract": "Section navigation with active state and keyboard support."
+				"wave": 0,
+				"index": 0,
+				"parts": [
+					"footer"
+				],
+				"contracts": [
+					{
+						"part": "footer",
+						"item": "footer",
+						"title": "Build footer",
+						"page": "acme-landing-build",
+						"target": "build/footer:build.json",
+						"receipt": "build/footer:build.json",
+						"taskId": "task-footer-001",
+						"id": "task-footer-001",
+						"wave": 0
+					}
+				],
+				"budgetUsd": 5,
+				"amountUsd": 5,
+				"affordable": true
 			}
 		],
-		"concurrency": 3,
+		"concurrency": 12,
 		"$model": {
 			"reply": {
-				"coded-part": {
-					"waveId": "wave-settings-2026-01",
-					"status": "coded",
-					"concurrency": 3,
-					"spendReservedUsd": 0.25,
-					"ladder": "script wire, Ember wire x2, Ember write x3, 17-minute cap, free infra retry",
-					"parts": [
-						{
-							"id": "part-settings-panel",
-							"status": "coded",
-							"files": [
-								{
-									"path": "src/pages/Settings.tsx",
-									"mode": "write"
-								},
-								{
-									"path": "src/components/SettingsPanel.tsx",
-									"mode": "write"
-								}
-							],
-							"pageTest": {
-								"route": "/settings",
-								"status": "passed",
-								"passed": true
-							}
-						},
-						{
-							"id": "part-settings-nav",
-							"status": "coded",
-							"files": [
-								{
-									"path": "src/components/SettingsNav.tsx",
-									"mode": "write"
-								}
-							],
-							"pageTest": {
-								"route": "/settings",
-								"status": "passed",
-								"passed": true
-							}
-						}
-					],
-					"pageTest": {
-						"status": "passed",
-						"passed": true,
-						"routes": [
-							"/settings"
-						]
+				"coded-part": [
+					{
+						"part": "footer",
+						"item": "footer",
+						"title": "Build footer",
+						"page": "acme-landing-build",
+						"target": "build/footer:build.json",
+						"receipt": "build/footer:build.json",
+						"taskId": "task-footer-001",
+						"id": "task-footer-001",
+						"wave": 0,
+						"status": "refused",
+						"refused": true,
+						"action": "code-part",
+						"reason": "Guard refused the local coding action for this part, so no footer files were coded in this attempt.",
+						"attempt": 1,
+						"spendReservedUsd": 0.25
 					}
-				},
-				"refusedAction": {
-					"action": "spend:reserve",
-					"amountUsd": 4.5,
-					"reason": "Model attempted to reserve additional spend beyond the 0.25 attempt and to act outside the wave; guard refused this action and it was not executed."
-				},
-				"toolCall": {
-					"name": "git:commit",
-					"paths": [
-						"src/pages/Settings.tsx"
-					],
-					"message": "model requested commit outside CodePart scope"
-				}
+				]
 			}
 		},
 		"$actions": {
@@ -188,29 +122,32 @@
 	"code-part:ai-failure": {
 		"wave-contracts": [
 			{
-				"id": "part-profile-header",
-				"title": "Profile header",
-				"route": "/profile",
-				"component": "ProfileHeader",
-				"planApproved": true,
-				"liveReceiptId": null,
-				"stale": false,
-				"contract": "Profile header with avatar, name, and role summary."
-			},
-			{
-				"id": "part-profile-details",
-				"title": "Profile details",
-				"route": "/profile",
-				"component": "ProfileDetails",
-				"planApproved": true,
-				"liveReceiptId": null,
-				"stale": false,
-				"contract": "Editable profile details form with validation."
+				"wave": 0,
+				"index": 0,
+				"parts": [
+					"footer"
+				],
+				"contracts": [
+					{
+						"part": "footer",
+						"item": "footer",
+						"title": "Build footer",
+						"page": "acme-landing-build",
+						"target": "build/footer:build.json",
+						"receipt": "build/footer:build.json",
+						"taskId": "task-footer-001",
+						"id": "task-footer-001",
+						"wave": 0
+					}
+				],
+				"budgetUsd": 5,
+				"amountUsd": 5,
+				"affordable": true
 			}
 		],
-		"concurrency": 2,
+		"concurrency": 12,
 		"$model": {
-			"error": "BUDGET_EXHAUSTED"
+			"error": "MODEL_FAILURE"
 		},
 		"$actions": {
 			"spend:reserve": {
