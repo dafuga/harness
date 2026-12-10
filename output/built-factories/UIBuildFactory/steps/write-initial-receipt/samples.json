@@ -1,0 +1,139 @@
+{
+	"write-initial-receipt:call": {
+		"tracker-item": "UIBF-1042",
+		"task-build": {
+			"item": "UIBF-1042",
+			"title": "Inventory dashboard initial build",
+			"branch": "build/UIBF-1042",
+			"receiptPath": "build/UIBF-1042/build.json",
+			"planApproved": true,
+			"plan": {
+				"approved": true,
+				"stale": false,
+				"status": "approved"
+			},
+			"targetPaths": [
+				"src/pages/InventoryPage.tsx",
+				"src/components/inventory/InventoryTable.tsx",
+				"src/features/inventory/inventoryApi.ts"
+			],
+			"budget": {
+				"exhausted": false,
+				"remaining": 18
+			},
+			"pageTest": {
+				"failed": false,
+				"status": "passed"
+			},
+			"liveReceiptExists": false
+		},
+		"$actions": {
+			"git:commit": {
+				"reply": {
+					"commit": "5c8e1a2b9d4f"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "build/UIBF-1042"
+				}
+			},
+			"tracker:claim": {
+				"reply": {
+					"ok": true,
+					"item": "UIBF-1042"
+				}
+			},
+			"tracker:note": {
+				"reply": {
+					"ok": true,
+					"item": "UIBF-1042"
+				}
+			}
+		}
+	},
+	"write-initial-receipt:call-tools-inputs-shape": {
+		"tracker-item": "UIBF-1042",
+		"task-build": {
+			"item": "UIBF-1042",
+			"title": "Inventory dashboard initial build",
+			"branch": "build/UIBF-1042",
+			"receiptPath": "build/UIBF-1042/build.json",
+			"planApproved": true,
+			"plan": {
+				"approved": true,
+				"stale": false,
+				"status": "approved"
+			},
+			"targetPaths": [
+				"src/pages/InventoryPage.tsx",
+				"src/components/inventory/InventoryTable.tsx",
+				"src/features/inventory/inventoryApi.ts"
+			],
+			"budget": {
+				"exhausted": false,
+				"remaining": 18
+			},
+			"pageTest": {
+				"failed": false,
+				"status": "passed"
+			},
+			"liveReceiptExists": false
+		},
+		"$actions": {
+			"git:commit": {
+				"reply": {
+					"commit": "5c8e1a2b9d4f"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "build/UIBF-1042"
+				}
+			},
+			"tracker:claim": {
+				"reply": {
+					"ok": true,
+					"item": "UIBF-1042"
+				}
+			},
+			"tracker:note": {
+				"reply": {
+					"ok": true,
+					"item": "UIBF-1042"
+				}
+			}
+		}
+	},
+	"write-initial-receipt:failure": {
+		"tracker-item": "UIBF-1042",
+		"task-build": {
+			"item": "UIBF-1042",
+			"title": "Inventory dashboard initial build",
+			"branch": "build/UIBF-1042",
+			"receiptPath": "build/UIBF-1042/build.json",
+			"planApproved": false,
+			"plan": {
+				"approved": false,
+				"stale": false,
+				"status": "pending-approval"
+			},
+			"targetPaths": [
+				"src/pages/InventoryPage.tsx",
+				"src/components/inventory/InventoryTable.tsx",
+				"src/features/inventory/inventoryApi.ts"
+			],
+			"budget": {
+				"exhausted": false,
+				"remaining": 18
+			},
+			"pageTest": {
+				"failed": false,
+				"status": "passed"
+			},
+			"liveReceiptExists": false
+		}
+	}
+}

@@ -1,0 +1,198 @@
+{
+	"land-wave:call": {
+		"tested-part": [
+			{
+				"id": "part-header-nav-01",
+				"path": "src/components/HeaderNav.tsx"
+			},
+			{
+				"id": "part-hero-cta-02",
+				"path": "src/components/HeroCta.tsx"
+			}
+		],
+		"test-verdict": {
+			"verdict": "passed",
+			"status": "passed",
+			"passed": true
+		},
+		"existing-layout-verdicts": [
+			{
+				"id": "part-header-nav-01",
+				"verdict": "approved",
+				"status": "existing"
+			},
+			{
+				"id": "part-hero-cta-02",
+				"verdict": "approved",
+				"status": "existing"
+			}
+		],
+		"$actions": {
+			"git:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "build/integration-4dec"
+				}
+			},
+			"registry:push": {
+				"reply": {
+					"ok": true,
+					"ref": "build/integration-4dec"
+				}
+			},
+			"tracker:note": {
+				"reply": {
+					"ok": true,
+					"item": "part-header-nav-01"
+				}
+			}
+		}
+	},
+	"land-wave:call-tools": {
+		"tested-part": [
+			{
+				"id": "part-header-nav-01",
+				"path": "src/components/HeaderNav.tsx"
+			},
+			{
+				"id": "part-hero-cta-02",
+				"path": "src/components/HeroCta.tsx"
+			}
+		],
+		"test-verdict": {
+			"verdict": "passed",
+			"status": "passed",
+			"passed": true
+		},
+		"existing-layout-verdicts": [
+			{
+				"id": "part-header-nav-01",
+				"verdict": "approved",
+				"status": "existing"
+			},
+			{
+				"id": "part-hero-cta-02",
+				"verdict": "approved",
+				"status": "existing"
+			}
+		],
+		"$actions": {
+			"git:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "build/integration-4dec"
+				}
+			},
+			"registry:push": {
+				"reply": {
+					"ok": true,
+					"ref": "build/integration-4dec"
+				}
+			},
+			"tracker:note": {
+				"reply": {
+					"ok": true,
+					"item": "part-header-nav-01"
+				}
+			}
+		}
+	},
+	"land-wave:transition": {
+		"tested-part": [
+			{
+				"id": "part-header-nav-01",
+				"path": "src/components/HeaderNav.tsx"
+			},
+			{
+				"id": "part-hero-cta-02",
+				"path": "src/components/HeroCta.tsx"
+			}
+		],
+		"test-verdict": {
+			"verdict": "passed",
+			"status": "passed",
+			"passed": true
+		},
+		"existing-layout-verdicts": [
+			{
+				"id": "part-header-nav-01",
+				"verdict": "approved",
+				"status": "existing"
+			},
+			{
+				"id": "part-hero-cta-02",
+				"verdict": "approved",
+				"status": "existing"
+			}
+		],
+		"$actions": {
+			"git:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "build/integration-4dec"
+				}
+			},
+			"registry:push": {
+				"reply": {
+					"ok": true,
+					"ref": "build/integration-4dec"
+				}
+			},
+			"tracker:note": {
+				"reply": {
+					"ok": true,
+					"item": "part-header-nav-01"
+				}
+			}
+		}
+	},
+	"land-wave:failure": {
+		"tested-part": [
+			{
+				"id": "part-header-nav-01",
+				"path": "src/components/HeaderNav.tsx"
+			},
+			{
+				"id": "part-hero-cta-02",
+				"path": "src/components/HeroCta.tsx"
+			}
+		],
+		"test-verdict": {
+			"verdict": "passed",
+			"status": "passed",
+			"passed": true
+		},
+		"existing-layout-verdicts": [
+			{
+				"id": "part-header-nav-01",
+				"verdict": "approved",
+				"status": "existing"
+			},
+			{
+				"id": "part-hero-cta-02",
+				"verdict": "approved",
+				"status": "existing"
+			}
+		],
+		"$actions": {
+			"git:commit": {
+				"error": "INVALID_BUILD_REQUEST"
+			}
+		}
+	}
+}

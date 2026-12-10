@@ -1,0 +1,452 @@
+{
+	"verify-plan-and-settle-parts:call": {
+		"published-plan": {
+			"planId": "plan-home-2025-03",
+			"name": "home-page-plan",
+			"version": 3,
+			"approved": true,
+			"status": "published",
+			"pageId": "home",
+			"registryRef": "registry/main",
+			"parts": [
+				{
+					"id": "hero-banner",
+					"name": "HeroBanner",
+					"ref": "components/hero-banner",
+					"path": "src/components/HeroBanner.tsx"
+				},
+				{
+					"id": "nav-bar",
+					"name": "NavBar",
+					"ref": "components/nav-bar",
+					"path": "src/components/NavBar.tsx"
+				},
+				{
+					"id": "pricing-table",
+					"name": "PricingTable",
+					"ref": "components/pricing-table",
+					"path": "src/components/PricingTable.tsx"
+				},
+				{
+					"id": "footer-cta",
+					"name": "FooterCTA",
+					"ref": "components/footer-cta",
+					"path": "src/components/FooterCTA.tsx"
+				}
+			]
+		},
+		"task-build": {
+			"planId": "plan-home-2025-03",
+			"pageId": "home",
+			"registryRef": "registry/main",
+			"registryPath": "components",
+			"remote": "origin",
+			"markedParts": [
+				{
+					"id": "hero-banner",
+					"ref": "components/hero-banner"
+				},
+				{
+					"id": "nav-bar",
+					"ref": "components/nav-bar"
+				},
+				{
+					"id": "pricing-table",
+					"ref": "components/pricing-table"
+				},
+				{
+					"id": "footer-cta",
+					"ref": "components/footer-cta"
+				}
+			]
+		},
+		"initial-receipt": {
+			"receiptId": "receipt-home-001",
+			"planId": "plan-home-2025-03",
+			"planVersion": 3,
+			"pageId": "home",
+			"registryRef": "registry/main",
+			"remote": "origin",
+			"status": "written"
+		},
+		"$actions": {
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": true
+				}
+			},
+			"registry:read": {
+				"reply": {
+					"ok": true,
+					"entries": [
+						{
+							"id": "hero-banner",
+							"ref": "components/hero-banner",
+							"path": "src/components/HeroBanner.tsx",
+							"status": "available",
+							"ownerPageId": "home"
+						},
+						{
+							"id": "nav-bar",
+							"ref": "components/nav-bar",
+							"path": "src/components/NavBar.tsx",
+							"status": "building",
+							"ownerPageId": "pricing"
+						}
+					]
+				}
+			},
+			"registry:push": {
+				"reply": {
+					"ok": true,
+					"ref": "registry/main"
+				}
+			}
+		}
+	},
+	"verify-plan-and-settle-parts:tools-inputs-shape": {
+		"published-plan": {
+			"planId": "plan-dashboard-2025-03",
+			"name": "dashboard-plan",
+			"version": 2,
+			"approved": true,
+			"status": "published",
+			"pageId": "dashboard",
+			"registryRef": "registry/main",
+			"parts": [
+				{
+					"id": "stats-card",
+					"name": "StatsCard",
+					"ref": "components/stats-card",
+					"path": "src/components/StatsCard.tsx"
+				},
+				{
+					"id": "chart-panel",
+					"name": "ChartPanel",
+					"ref": "components/chart-panel",
+					"path": "src/components/ChartPanel.tsx"
+				},
+				{
+					"id": "settings-form",
+					"name": "SettingsForm",
+					"ref": "components/settings-form",
+					"path": "src/components/SettingsForm.tsx"
+				},
+				{
+					"id": "export-button",
+					"name": "ExportButton",
+					"ref": "components/export-button",
+					"path": "src/components/ExportButton.tsx"
+				}
+			]
+		},
+		"task-build": {
+			"planId": "plan-dashboard-2025-03",
+			"pageId": "dashboard",
+			"registryRef": "registry/main",
+			"registryPath": "components",
+			"remote": "origin",
+			"markedParts": [
+				{
+					"id": "stats-card",
+					"ref": "components/stats-card"
+				},
+				{
+					"id": "chart-panel",
+					"ref": "components/chart-panel"
+				},
+				{
+					"id": "settings-form",
+					"ref": "components/settings-form"
+				},
+				{
+					"id": "export-button",
+					"ref": "components/export-button"
+				}
+			]
+		},
+		"initial-receipt": {
+			"receiptId": "receipt-dashboard-002",
+			"planId": "plan-dashboard-2025-03",
+			"planVersion": 2,
+			"pageId": "dashboard",
+			"registryRef": "registry/main",
+			"remote": "origin",
+			"status": "written"
+		},
+		"$actions": {
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": true
+				}
+			},
+			"registry:read": {
+				"reply": {
+					"ok": true,
+					"entries": [
+						{
+							"id": "stats-card",
+							"ref": "components/stats-card",
+							"path": "src/components/StatsCard.tsx",
+							"status": "available",
+							"ownerPageId": "dashboard"
+						},
+						{
+							"id": "chart-panel",
+							"ref": "components/chart-panel",
+							"path": "src/components/ChartPanel.tsx",
+							"status": "building",
+							"ownerPageId": "analytics"
+						}
+					]
+				}
+			},
+			"registry:push": {
+				"reply": {
+					"ok": true,
+					"ref": "registry/main"
+				}
+			}
+		}
+	},
+	"verify-plan-and-settle-parts:transition": {
+		"published-plan": {
+			"planId": "plan-landing-2025-03",
+			"name": "landing-plan",
+			"version": 1,
+			"approved": true,
+			"status": "published",
+			"pageId": "landing",
+			"registryRef": "registry/main",
+			"parts": [
+				{
+					"id": "announcement-bar",
+					"name": "AnnouncementBar",
+					"ref": "components/announcement-bar",
+					"path": "src/components/AnnouncementBar.tsx"
+				},
+				{
+					"id": "cta-section",
+					"name": "CtaSection",
+					"ref": "components/cta-section",
+					"path": "src/components/CtaSection.tsx"
+				},
+				{
+					"id": "testimonial-grid",
+					"name": "TestimonialGrid",
+					"ref": "components/testimonial-grid",
+					"path": "src/components/TestimonialGrid.tsx"
+				},
+				{
+					"id": "signup-form",
+					"name": "SignupForm",
+					"ref": "components/signup-form",
+					"path": "src/components/SignupForm.tsx"
+				}
+			]
+		},
+		"task-build": {
+			"planId": "plan-landing-2025-03",
+			"pageId": "landing",
+			"registryRef": "registry/main",
+			"registryPath": "components",
+			"remote": "origin",
+			"markedParts": [
+				{
+					"id": "announcement-bar",
+					"ref": "components/announcement-bar"
+				},
+				{
+					"id": "cta-section",
+					"ref": "components/cta-section"
+				},
+				{
+					"id": "testimonial-grid",
+					"ref": "components/testimonial-grid"
+				},
+				{
+					"id": "signup-form",
+					"ref": "components/signup-form"
+				}
+			]
+		},
+		"initial-receipt": {
+			"receiptId": "receipt-landing-003",
+			"planId": "plan-landing-2025-03",
+			"planVersion": 1,
+			"pageId": "landing",
+			"registryRef": "registry/main",
+			"remote": "origin",
+			"status": "written"
+		},
+		"$actions": {
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": true
+				}
+			},
+			"registry:read": {
+				"reply": {
+					"ok": true,
+					"entries": [
+						{
+							"id": "announcement-bar",
+							"ref": "components/announcement-bar",
+							"path": "src/components/AnnouncementBar.tsx",
+							"status": "available",
+							"ownerPageId": "landing"
+						},
+						{
+							"id": "cta-section",
+							"ref": "components/cta-section",
+							"path": "src/components/CtaSection.tsx",
+							"status": "building",
+							"ownerPageId": "home"
+						}
+					]
+				}
+			},
+			"registry:push": {
+				"reply": {
+					"ok": true,
+					"ref": "registry/main"
+				}
+			}
+		}
+	},
+	"verify-plan-and-settle-parts:failure": {
+		"published-plan": {
+			"planId": "plan-home-2025-03",
+			"name": "home-page-plan",
+			"version": 3,
+			"approved": false,
+			"status": "pending-approval",
+			"pageId": "home",
+			"registryRef": "registry/main",
+			"parts": [
+				{
+					"id": "hero-banner",
+					"name": "HeroBanner",
+					"ref": "components/hero-banner",
+					"path": "src/components/HeroBanner.tsx"
+				},
+				{
+					"id": "pricing-table",
+					"name": "PricingTable",
+					"ref": "components/pricing-table",
+					"path": "src/components/PricingTable.tsx"
+				}
+			]
+		},
+		"task-build": {
+			"planId": "plan-home-2025-03",
+			"pageId": "home",
+			"registryRef": "registry/main",
+			"registryPath": "components",
+			"remote": "origin",
+			"markedParts": [
+				{
+					"id": "hero-banner",
+					"ref": "components/hero-banner"
+				},
+				{
+					"id": "pricing-table",
+					"ref": "components/pricing-table"
+				}
+			]
+		},
+		"initial-receipt": {
+			"receiptId": "receipt-home-001",
+			"planId": "plan-home-2025-03",
+			"planVersion": 3,
+			"pageId": "home",
+			"registryRef": "registry/main",
+			"remote": "origin",
+			"status": "written"
+		},
+		"$actions": {
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": false
+				}
+			}
+		}
+	},
+	"verify-plan-and-settle-parts:failure-item-not-found": {
+		"published-plan": {
+			"planId": "plan-checkout-2025-03",
+			"name": "checkout-plan",
+			"version": 4,
+			"approved": true,
+			"status": "published",
+			"pageId": "checkout",
+			"registryRef": "registry/main",
+			"parts": [
+				{
+					"id": "payment-form",
+					"name": "PaymentForm",
+					"ref": "components/payment-form",
+					"path": "src/components/PaymentForm.tsx"
+				},
+				{
+					"id": "order-summary",
+					"name": "OrderSummary",
+					"ref": "components/order-summary",
+					"path": "src/components/OrderSummary.tsx"
+				}
+			]
+		},
+		"task-build": {
+			"planId": "plan-checkout-2025-03",
+			"pageId": "checkout",
+			"registryRef": "registry/main",
+			"registryPath": "components",
+			"remote": "origin",
+			"markedParts": [
+				{
+					"id": "payment-form",
+					"ref": "components/payment-form"
+				},
+				{
+					"id": "missing-widget",
+					"ref": "components/missing-widget"
+				}
+			]
+		},
+		"initial-receipt": {
+			"receiptId": "receipt-checkout-004",
+			"planId": "plan-checkout-2025-03",
+			"planVersion": 4,
+			"pageId": "checkout",
+			"registryRef": "registry/main",
+			"remote": "origin",
+			"status": "written"
+		},
+		"$actions": {
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": true
+				}
+			},
+			"registry:read": {
+				"reply": {
+					"ok": true,
+					"entries": [
+						{
+							"id": "payment-form",
+							"ref": "components/payment-form",
+							"path": "src/components/PaymentForm.tsx",
+							"status": "available",
+							"ownerPageId": "checkout"
+						}
+					]
+				}
+			}
+		}
+	}
+}

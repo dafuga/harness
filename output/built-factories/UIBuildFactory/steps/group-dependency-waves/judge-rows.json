@@ -1,0 +1,29 @@
+[
+	{
+		"id": "group-dependency-waves:call",
+		"lane": "call",
+		"description": "Verify group-dependency-waves groups active parts into bottom-up dependency waves where each part sits one wave after its deepest dependency and returns declared output dependency-waves for valid settled-parts, prepared-targets, and indexed-components inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-parts",
+			"prepared-targets",
+			"indexed-components"
+		],
+		"expectedOutputFields": [
+			"dependency-waves"
+		]
+	},
+	{
+		"id": "group-dependency-waves:failure",
+		"lane": "failure",
+		"description": "Verify group-dependency-waves honors failurePolicy (stop) on error when grouping dependencies from settled-parts, prepared-targets, and indexed-components inputs.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-parts",
+			"prepared-targets",
+			"indexed-components"
+		]
+	}
+]

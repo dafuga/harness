@@ -1,0 +1,91 @@
+[
+	{
+		"id": "queue-wave-work:call",
+		"lane": "call",
+		"description": "Verify queue-wave-work returns wave-contracts and existing-layout-verdicts for valid dependency-waves, judge-config, and prepared-targets.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"dependency-waves",
+			"judge-config",
+			"prepared-targets"
+		],
+		"expectedOutputFields": [
+			"wave-contracts",
+			"existing-layout-verdicts"
+		]
+	},
+	{
+		"id": "queue-wave-work:tools",
+		"lane": "call",
+		"description": "Verify queue-wave-work uses budget:check for the $5 per page budget, tester:run when judging existing layout parts as-is, and task:add to queue module-task contracts for parts that need building.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"dependency-waves",
+			"judge-config",
+			"prepared-targets"
+		],
+		"expectedTools": [
+			"budget:check",
+			"tester:run",
+			"task:add"
+		],
+		"expectedOutputFields": [
+			"wave-contracts",
+			"existing-layout-verdicts"
+		]
+	},
+	{
+		"id": "queue-wave-work:transition",
+		"lane": "transition",
+		"description": "Verify queue-wave-work consumes dependency-waves produced after group-dependency-waves, together with judge-config and prepared-targets, and returns wave-contracts and existing-layout-verdicts.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"dependency-waves",
+			"judge-config",
+			"prepared-targets"
+		],
+		"expectedOutputFields": [
+			"wave-contracts",
+			"existing-layout-verdicts"
+		]
+	},
+	{
+		"id": "queue-wave-work:failure-budget",
+		"lane": "failure",
+		"description": "Verify queue-wave-work fails with BUDGET_EXHAUSTED when budget:check shows a wave is unaffordable within the $5 per page budget.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"dependency-waves",
+			"judge-config",
+			"prepared-targets"
+		]
+	},
+	{
+		"id": "queue-wave-work:failure-invalid",
+		"lane": "failure",
+		"description": "Verify queue-wave-work fails with INVALID_BUILD_REQUEST or ITEM_NOT_FOUND when dependency-waves or prepared-targets is malformed or references a missing item.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"dependency-waves",
+			"judge-config",
+			"prepared-targets"
+		]
+	},
+	{
+		"id": "queue-wave-work:failure-page-test",
+		"lane": "failure",
+		"description": "Verify queue-wave-work fails with PAGE_TEST_FAILED when tester:run fails while judging an existing layout part as-is.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"dependency-waves",
+			"judge-config",
+			"prepared-targets"
+		]
+	}
+]
