@@ -2,48 +2,60 @@
 	{
 		"id": "prepare-targets-and-judge:call",
 		"lane": "call",
-		"description": "Verify prepare-targets-and-judge uses settled-parts, registry-claims and claimed-targets to prepare targets locally in one commit (feature context, scaffold/register units), sync SvelteKit, fix the judge (layout, colours, crops, judge rows) on dcnuc3 over SSH handed back as a commit, index reusable components, and return prepared-targets, judge-config and indexed-components.",
+		"description": "Verify prepare-targets-and-judge returns declared outputs [prepared-targets, judge-rows] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"settled-parts",
-			"registry-claims",
-			"claimed-targets"
+			"settled-plan",
+			"target"
 		],
 		"expectedOutputFields": [
 			"prepared-targets",
-			"judge-config",
-			"indexed-components"
+			"judge-rows"
 		]
 	},
 	{
-		"id": "prepare-targets-and-judge:call-tools",
+		"id": "prepare-targets-and-judge:call-tools-inputs-shape",
 		"lane": "call",
-		"description": "Verify tools-inputs shape for preparing targets, syncing SvelteKit, fixing the judge on dcnuc3 over SSH handed back as a commit, and indexing reusable components, using only settled-parts, registry-claims and claimed-targets.",
+		"description": "Verify prepare-targets-and-judge invokes target:prepare with settled-plan and target inputs in the declared shape.",
 		"scenario": "success",
 		"checkMode": "tools-inputs-shape",
 		"inputs": [
-			"settled-parts",
-			"registry-claims",
-			"claimed-targets"
+			"settled-plan",
+			"target"
 		],
 		"expectedTools": [
-			"git:commit",
-			"git:push",
-			"ssh:dcnuc3",
-			"registry:push"
+			"target:prepare"
+		],
+		"expectedOutputFields": [
+			"prepared-targets",
+			"judge-rows"
+		]
+	},
+	{
+		"id": "prepare-targets-and-judge:transition",
+		"lane": "transition",
+		"description": "Verify prepare-targets-and-judge transitions after verify-plan-and-settle-parts by producing prepared-targets and judge-rows from settled-plan and target.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-plan",
+			"target"
+		],
+		"expectedOutputFields": [
+			"prepared-targets",
+			"judge-rows"
 		]
 	},
 	{
 		"id": "prepare-targets-and-judge:failure",
 		"lane": "failure",
-		"description": "Verify prepare-targets-and-judge honors failurePolicy (stop) and does not hand back prepared-targets, judge-config or indexed-components as a successful result when target preparation, SvelteKit sync, the SSH judge fix on dcnuc3, or component indexing fails for the fed settled-parts, registry-claims and claimed-targets.",
+		"description": "Verify prepare-targets-and-judge honors failurePolicy (stop) on error for valid settled-plan and target inputs.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
-			"settled-parts",
-			"registry-claims",
-			"claimed-targets"
+			"settled-plan",
+			"target"
 		]
 	}
 ]

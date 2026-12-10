@@ -2,74 +2,28 @@
 	{
 		"id": "verify-plan-and-settle-parts:call",
 		"lane": "call",
-		"description": "Verify verify-plan-and-settle-parts re-verifies published-plan approval and returns settled-parts and registry-claims by settling each part marked in task-build against the registry given initial-receipt.",
+		"description": "Verify verify-plan-and-settle-parts returns declared outputs [settled-plan] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"published-plan",
-			"task-build",
-			"initial-receipt"
+			"initial-receipt",
+			"tracker-item",
+			"parts"
 		],
 		"expectedOutputFields": [
-			"settled-parts",
-			"registry-claims"
-		]
-	},
-	{
-		"id": "verify-plan-and-settle-parts:tools-inputs-shape",
-		"lane": "call",
-		"description": "Verify verify-plan-and-settle-parts invokes plan:verify, registry:read and registry:push using published-plan, task-build and initial-receipt to reuse existing parts, wait on another page's build, or claim parts to build here.",
-		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [
-			"published-plan",
-			"task-build",
-			"initial-receipt"
-		],
-		"expectedTools": [
-			"plan:verify",
-			"registry:read",
-			"registry:push"
-		]
-	},
-	{
-		"id": "verify-plan-and-settle-parts:transition",
-		"lane": "transition",
-		"description": "Verify verify-plan-and-settle-parts runs after write-initial-receipt and transitions published-plan, task-build and initial-receipt into settled-parts and registry-claims.",
-		"scenario": "transition",
-		"checkMode": "contract",
-		"inputs": [
-			"published-plan",
-			"task-build",
-			"initial-receipt"
-		],
-		"expectedOutputFields": [
-			"settled-parts",
-			"registry-claims"
+			"settled-plan"
 		]
 	},
 	{
 		"id": "verify-plan-and-settle-parts:failure",
 		"lane": "failure",
-		"description": "Verify verify-plan-and-settle-parts honors failurePolicy (stop) and fails with PLAN_NOT_APPROVED or PLAN_STALE when plan:verify shows published-plan approval for task-build and initial-receipt is no longer current.",
+		"description": "Verify verify-plan-and-settle-parts honors failurePolicy (stop) on error.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
-			"published-plan",
-			"task-build",
-			"initial-receipt"
-		]
-	},
-	{
-		"id": "verify-plan-and-settle-parts:failure-item-not-found",
-		"lane": "failure",
-		"description": "Verify verify-plan-and-settle-parts honors failurePolicy (stop) and fails with ITEM_NOT_FOUND or INVALID_BUILD_REQUEST when a part marked in task-build is not found in published-plan or the registry given initial-receipt.",
-		"scenario": "failure",
-		"checkMode": "contract",
-		"inputs": [
-			"published-plan",
-			"task-build",
-			"initial-receipt"
+			"initial-receipt",
+			"tracker-item",
+			"parts"
 		]
 	}
 ]

@@ -15,7 +15,8 @@ import type {
 	FactoryRungAttemptRecord,
 	FactoryStepGuard,
 	FactoryStepContext,
-	FactoryStepImplementation
+	FactoryStepImplementation,
+	FactorySubFactoryCaller
 } from './FactoryLineRunner.types';
 import type { FactorySpendLedger } from './FactorySpendLedger';
 
@@ -24,6 +25,7 @@ export interface FactoryLineRun {
 	runId: string;
 	spec: FactorySpec;
 	steps: Record<string, FactoryStepImplementation>;
+	callFactory?: FactorySubFactoryCaller;
 	guard: FactoryStepGuard;
 	clock: FactoryClock;
 	checks: Record<string, FactoryExitCheck>;

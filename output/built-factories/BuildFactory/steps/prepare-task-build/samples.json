@@ -1,118 +1,85 @@
 {
 	"prepare-task-build:call": {
-		"validated-request": {
-			"id": "build-2026-001",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1042",
-			"inventory": [
-				"INV-301",
-				"INV-302"
+		"resolved-plan": {
+			"title": "Checkout Service",
+			"item": "item-checkout-service-001",
+			"kind": "service",
+			"summary": "Approved plan for checkout service API, worker, and UI.",
+			"steps": [
+				"Implement API endpoint for checkout",
+				"Implement background worker for order handling",
+				"Integrate checkout UI with the service"
 			],
 			"approved": true,
-			"planApproved": true,
-			"from": null,
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "validated"
-		},
-		"tracker-build-item": {
-			"id": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1042",
-			"buildId": "build-2026-001"
-		},
-		"published-plan": {
-			"id": "PLAN-1042",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"status": "published",
-			"approved": true,
-			"planApproved": true,
-			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
-			],
-			"options": {
-				"coder": {
-					"mode": "default",
-					"enabled": true
-				},
-				"eye": {
-					"mode": "default",
-					"enabled": true
-				}
+			"from": "repo:buildfactory/checkout-service@main",
+			"path": "plans/item-checkout-service-001.plan.json",
+			"plan": {
+				"title": "Checkout Service",
+				"item": "item-checkout-service-001",
+				"kind": "service",
+				"summary": "Approved plan for checkout service API, worker, and UI.",
+				"steps": [
+					"Implement API endpoint for checkout",
+					"Implement background worker for order handling",
+					"Integrate checkout UI with the service"
+				],
+				"approved": true,
+				"from": "repo:buildfactory/checkout-service@main",
+				"path": "plans/item-checkout-service-001.plan.json"
 			}
-		},
-		"$actions": {
-			"tracker-read:read": {
-				"reply": {
-					"content": "TRK-1042 Build customer inventory dashboard\nPlan: PLAN-1042\n--parts INV-301,INV-302\n--coder default\n--eye default\n"
-				}
+		}
+	},
+	"prepare-task-build:transition": {
+		"resolved-plan": {
+			"title": "Checkout Service",
+			"item": "item-checkout-service-001",
+			"kind": "service",
+			"summary": "Approved plan for checkout service API, worker, and UI.",
+			"steps": [
+				"Implement API endpoint for checkout",
+				"Implement background worker for order handling",
+				"Integrate checkout UI with the service"
+			],
+			"approved": true,
+			"from": "repo:buildfactory/checkout-service@main",
+			"path": "plans/item-checkout-service-001.plan.json",
+			"plan": {
+				"title": "Checkout Service",
+				"item": "item-checkout-service-001",
+				"kind": "service",
+				"summary": "Approved plan for checkout service API, worker, and UI.",
+				"steps": [
+					"Implement API endpoint for checkout",
+					"Implement background worker for order handling",
+					"Integrate checkout UI with the service"
+				],
+				"approved": true,
+				"from": "repo:buildfactory/checkout-service@main",
+				"path": "plans/item-checkout-service-001.plan.json"
 			}
 		}
 	},
 	"prepare-task-build:failure": {
-		"validated-request": {
-			"id": "build-2026-001",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1042",
-			"inventory": [
-				"INV-301",
-				"INV-302"
+		"resolved-plan": {
+			"title": "Checkout Service",
+			"kind": "service",
+			"summary": "Approved plan for checkout service API, worker, and UI.",
+			"steps": [
+				"Implement API endpoint for checkout"
 			],
-			"approved": false,
-			"planApproved": false,
-			"from": null,
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "pending-plan-approval"
-		},
-		"tracker-build-item": {
-			"id": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1042",
-			"buildId": "build-2026-001"
-		},
-		"published-plan": {
-			"id": "PLAN-1042",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"status": "draft",
-			"approved": false,
-			"planApproved": false,
-			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
-			],
-			"options": {
-				"coder": {
-					"mode": "default",
-					"enabled": true
-				},
-				"eye": {
-					"mode": "default",
-					"enabled": true
-				}
+			"approved": true,
+			"from": "repo:buildfactory/checkout-service@main",
+			"path": "plans/item-checkout-service-001.plan.json",
+			"plan": {
+				"title": "Checkout Service",
+				"kind": "service",
+				"summary": "Approved plan for checkout service API, worker, and UI.",
+				"steps": [
+					"Implement API endpoint for checkout"
+				],
+				"approved": true,
+				"from": "repo:buildfactory/checkout-service@main",
+				"path": "plans/item-checkout-service-001.plan.json"
 			}
 		}
 	}

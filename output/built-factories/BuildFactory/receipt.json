@@ -1,0 +1,2788 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0.08045065,
+	"paidCalls": 12,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ValidateRequest",
+			"stepId": "validate-request",
+			"unitId": "service.buildfactory-validate-request",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1796926320216,
+			"finishedAt": 1796926320270,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "validate-request:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [validated-request] for success.",
+					"sample": {
+						"item": "item-checkout-service-001",
+						"kind": "service",
+						"from": "repo:buildfactory/checkout-service@main",
+						"parts": [
+							{
+								"id": "part-api",
+								"name": "API endpoint"
+							},
+							{
+								"id": "part-worker",
+								"name": "Background worker"
+							},
+							"part-ui"
+						],
+						"coder": "coder-typescript-1",
+						"eye": "eye-vision-1",
+						"environment": "development"
+					}
+				},
+				{
+					"rowId": "validate-request:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_REQUEST.",
+					"sample": {
+						"item": "item-checkout-service-001",
+						"kind": "",
+						"from": "repo:buildfactory/checkout-service@main",
+						"parts": [],
+						"coder": "coder-typescript-1",
+						"eye": "eye-vision-1",
+						"environment": "development"
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 29.971,
+				"memoryBytes": 11328083,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/validate-request/validate-request.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/validate-request/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/validate-request/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ResolveBuildItem",
+			"stepId": "resolve-build-item",
+			"unitId": "adapter.buildfactory-resolve-build-item",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1796926320270,
+			"finishedAt": 1796926320280,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "resolve-build-item:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [resolved-plan] for success.",
+					"sample": {
+						"validated-request": {
+							"item": "item-checkout-service-001",
+							"kind": "service",
+							"from": "repo:buildfactory/checkout-service@main",
+							"parts": [
+								{
+									"id": "part-api",
+									"name": "API endpoint"
+								},
+								{
+									"id": "part-worker",
+									"name": "Background worker"
+								},
+								"part-ui"
+							],
+							"coder": "coder-typescript-1",
+							"eye": "eye-vision-1",
+							"environment": "development"
+						},
+						"item": "item-checkout-service-001",
+						"kind": "service",
+						"from": "repo:buildfactory/checkout-service@main",
+						"$actions": {
+							"fs:read-plan": {
+								"reply": {
+									"content": "{\"title\":\"Checkout Service\",\"item\":\"item-checkout-service-001\",\"kind\":\"service\",\"summary\":\"Approved plan for checkout service API, worker, and UI.\",\"steps\":[\"Implement API endpoint for checkout\",\"Implement background worker for order handling\",\"Integrate checkout UI with the service\"],\"approved\":true}"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "resolve-build-item:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_REQUEST.",
+					"sample": {
+						"item": "item-checkout-service-001",
+						"kind": "service",
+						"from": "repo:buildfactory/checkout-service@main",
+						"$actions": {
+							"fs:read-plan": {
+								"error": "ITEM_NOT_FOUND"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.789,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/resolve-build-item/resolve-build-item.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/resolve-build-item/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/resolve-build-item/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "PrepareTaskBuild",
+			"stepId": "prepare-task-build",
+			"unitId": "adapter.buildfactory-prepare-task-build",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1796926320280,
+			"finishedAt": 1796926320287,
+			"lanes": [
+				"call",
+				"transition",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "prepare-task-build:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [task-build] for success.",
+					"sample": {
+						"resolved-plan": {
+							"title": "Checkout Service",
+							"item": "item-checkout-service-001",
+							"kind": "service",
+							"summary": "Approved plan for checkout service API, worker, and UI.",
+							"steps": [
+								"Implement API endpoint for checkout",
+								"Implement background worker for order handling",
+								"Integrate checkout UI with the service"
+							],
+							"approved": true,
+							"from": "repo:buildfactory/checkout-service@main",
+							"path": "plans/item-checkout-service-001.plan.json",
+							"plan": {
+								"title": "Checkout Service",
+								"item": "item-checkout-service-001",
+								"kind": "service",
+								"summary": "Approved plan for checkout service API, worker, and UI.",
+								"steps": [
+									"Implement API endpoint for checkout",
+									"Implement background worker for order handling",
+									"Integrate checkout UI with the service"
+								],
+								"approved": true,
+								"from": "repo:buildfactory/checkout-service@main",
+								"path": "plans/item-checkout-service-001.plan.json"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "prepare-task-build:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [task-build] for transition.",
+					"sample": {
+						"resolved-plan": {
+							"title": "Checkout Service",
+							"item": "item-checkout-service-001",
+							"kind": "service",
+							"summary": "Approved plan for checkout service API, worker, and UI.",
+							"steps": [
+								"Implement API endpoint for checkout",
+								"Implement background worker for order handling",
+								"Integrate checkout UI with the service"
+							],
+							"approved": true,
+							"from": "repo:buildfactory/checkout-service@main",
+							"path": "plans/item-checkout-service-001.plan.json",
+							"plan": {
+								"title": "Checkout Service",
+								"item": "item-checkout-service-001",
+								"kind": "service",
+								"summary": "Approved plan for checkout service API, worker, and UI.",
+								"steps": [
+									"Implement API endpoint for checkout",
+									"Implement background worker for order handling",
+									"Integrate checkout UI with the service"
+								],
+								"approved": true,
+								"from": "repo:buildfactory/checkout-service@main",
+								"path": "plans/item-checkout-service-001.plan.json"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "prepare-task-build:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with ITEM_NOT_FOUND.",
+					"sample": {
+						"resolved-plan": {
+							"title": "Checkout Service",
+							"kind": "service",
+							"summary": "Approved plan for checkout service API, worker, and UI.",
+							"steps": [
+								"Implement API endpoint for checkout"
+							],
+							"approved": true,
+							"from": "repo:buildfactory/checkout-service@main",
+							"path": "plans/item-checkout-service-001.plan.json",
+							"plan": {
+								"title": "Checkout Service",
+								"kind": "service",
+								"summary": "Approved plan for checkout service API, worker, and UI.",
+								"steps": [
+									"Implement API endpoint for checkout"
+								],
+								"approved": true,
+								"from": "repo:buildfactory/checkout-service@main",
+								"path": "plans/item-checkout-service-001.plan.json"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 3.644,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/prepare-task-build/prepare-task-build.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/prepare-task-build/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/prepare-task-build/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "WriteReceipt",
+			"stepId": "write-receipt",
+			"unitId": "adapter.buildfactory-write-receipt",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1796926320287,
+			"finishedAt": 1796926320294,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "write-receipt:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [build-receipt] for success.",
+					"sample": {
+						"task-build": {
+							"item": "item-checkout-service-001",
+							"title": "Checkout Service",
+							"kind": "service",
+							"summary": "Approved plan for checkout service API, worker, and UI.",
+							"steps": [
+								"Implement API endpoint for checkout",
+								"Implement background worker for order handling",
+								"Integrate checkout UI with the service"
+							],
+							"approved": true,
+							"branch": "build/item-checkout-service-001",
+							"branchName": "build/item-checkout-service-001",
+							"baseRef": "main",
+							"from": "repo:buildfactory/checkout-service@main",
+							"sourceRef": "repo:buildfactory/checkout-service@main"
+						},
+						"item": "item-checkout-service-001",
+						"kind": "service",
+						"environment": {
+							"name": "default",
+							"repo": "repo:buildfactory/checkout-service@main",
+							"baseRef": "main",
+							"branch": "build/item-checkout-service-001"
+						},
+						"$actions": {
+							"fs:write-build-json": {
+								"reply": {
+									"ok": true,
+									"path": "build.json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "write-receipt:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_REQUEST.",
+					"sample": {
+						"item": "item-checkout-service-001",
+						"kind": "service",
+						"environment": {
+							"name": "default",
+							"repo": "repo:buildfactory/checkout-service@main",
+							"baseRef": "main",
+							"branch": "build/item-checkout-service-001"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 3.589,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/write-receipt/write-receipt.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/write-receipt/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/write-receipt/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 4,
+			"name": "SettleRegistryParts",
+			"stepId": "settle-registry-parts",
+			"unitId": "adapter.buildfactory-settle-registry-parts",
+			"attempts": 1,
+			"costUsd": 0.00377804,
+			"startedAt": 1796926320294,
+			"finishedAt": 1796926366031,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "settle-registry-parts:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [settled-parts] for success.",
+					"sample": {
+						"build-receipt": {
+							"id": "build-receipt-2025-001",
+							"status": "completed",
+							"ok": true,
+							"commit": "3f2a9c1e7b",
+							"artifacts": [
+								"dist/adapter.buildfactory-settle-registry-parts.js"
+							]
+						},
+						"resolved-plan": {
+							"id": "resolved-plan-2025-001",
+							"status": "approved",
+							"goal": "Settle the registry parts required by the approved plan.",
+							"steps": [
+								"settle-registry-parts"
+							]
+						},
+						"parts": [
+							{
+								"id": "part-registry-adapter",
+								"kind": "adapter",
+								"name": "registry"
+							},
+							{
+								"id": "part-settle-registry-parts",
+								"kind": "module",
+								"name": "settle-registry-parts"
+							}
+						],
+						"$actions": {
+							"registry:settle-parts": {
+								"reply": {
+									"ok": true,
+									"settled": [
+										{
+											"id": "part-registry-adapter",
+											"kind": "adapter",
+											"name": "registry",
+											"status": "settled"
+										},
+										{
+											"id": "part-settle-registry-parts",
+											"kind": "module",
+											"name": "settle-registry-parts",
+											"status": "settled"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "settle-registry-parts:tools-inputs-shape",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [settled-parts] for success.",
+					"sample": {
+						"build-receipt": {
+							"id": "build-receipt-2025-001",
+							"status": "completed",
+							"ok": true,
+							"commit": "3f2a9c1e7b",
+							"artifacts": [
+								"dist/adapter.buildfactory-settle-registry-parts.js"
+							]
+						},
+						"resolved-plan": {
+							"id": "resolved-plan-2025-001",
+							"status": "approved",
+							"goal": "Settle the registry parts required by the approved plan.",
+							"steps": [
+								"settle-registry-parts"
+							]
+						},
+						"parts": [
+							{
+								"id": "part-registry-adapter",
+								"kind": "adapter",
+								"name": "registry"
+							},
+							{
+								"id": "part-settle-registry-parts",
+								"kind": "module",
+								"name": "settle-registry-parts"
+							}
+						],
+						"$actions": {
+							"registry:settle-parts": {
+								"reply": {
+									"ok": true,
+									"settled": [
+										{
+											"id": "part-registry-adapter",
+											"kind": "adapter",
+											"name": "registry",
+											"status": "settled"
+										},
+										{
+											"id": "part-settle-registry-parts",
+											"kind": "module",
+											"name": "settle-registry-parts",
+											"status": "settled"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "settle-registry-parts:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_REQUEST.",
+					"sample": {
+						"build-receipt": {
+							"id": "build-receipt-2025-001",
+							"status": "completed",
+							"ok": true,
+							"commit": "3f2a9c1e7b",
+							"artifacts": [
+								"dist/adapter.buildfactory-settle-registry-parts.js"
+							]
+						},
+						"resolved-plan": {
+							"id": "resolved-plan-2025-001",
+							"status": "approved",
+							"goal": "Settle the registry parts required by the approved plan.",
+							"steps": [
+								"settle-registry-parts"
+							]
+						},
+						"parts": [
+							{
+								"id": "part-registry-adapter",
+								"kind": "adapter",
+								"name": "registry"
+							},
+							{
+								"id": "part-settle-registry-parts",
+								"kind": "module",
+								"name": "settle-registry-parts"
+							}
+						],
+						"$actions": {
+							"registry:settle-parts": {
+								"error": "INVALID_REQUEST"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 3.922,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/settle-registry-parts/settle-registry-parts.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/settle-registry-parts/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/settle-registry-parts/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 5,
+			"name": "PrepareJudge",
+			"stepId": "prepare-judge",
+			"unitId": "adapter.buildfactory-prepare-judge",
+			"attempts": 1,
+			"costUsd": 0.00486829,
+			"startedAt": 1796926366031,
+			"finishedAt": 1796926431482,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "prepare-judge:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [judge-ready] for success.",
+					"sample": {
+						"settled-parts": [
+							{
+								"id": "part-registry-adapter",
+								"kind": "adapter",
+								"name": "registry",
+								"status": "settled"
+							},
+							{
+								"id": "part-settle-registry-parts",
+								"kind": "module",
+								"name": "settle-registry-parts",
+								"status": "settled"
+							}
+						],
+						"build-receipt": {
+							"id": "build-receipt-1",
+							"status": "complete",
+							"ok": true,
+							"parts": [
+								"part-registry-adapter",
+								"part-settle-registry-parts"
+							]
+						},
+						"$actions": {
+							"judge:prepare": {
+								"reply": {
+									"ok": true,
+									"prepared": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "prepare-judge:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with TEST_FACTORY_FAILED.",
+					"sample": {
+						"settled-parts": [
+							{
+								"id": "part-registry-adapter",
+								"kind": "adapter",
+								"name": "registry",
+								"status": "settled"
+							},
+							{
+								"id": "part-settle-registry-parts",
+								"kind": "module",
+								"name": "settle-registry-parts",
+								"status": "settled"
+							}
+						],
+						"build-receipt": {
+							"id": "build-receipt-1",
+							"status": "complete",
+							"ok": true,
+							"parts": [
+								"part-registry-adapter",
+								"part-settle-registry-parts"
+							]
+						},
+						"$actions": {
+							"judge:prepare": {
+								"error": "TEST_FACTORY_FAILED"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 8.389,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/prepare-judge/prepare-judge.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/prepare-judge/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/prepare-judge/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 6,
+			"name": "PlanDependencyWaves",
+			"stepId": "plan-dependency-waves",
+			"unitId": "service.buildfactory-plan-dependency-waves",
+			"attempts": 1,
+			"costUsd": 0.00563283,
+			"startedAt": 1796926431483,
+			"finishedAt": 1796926498831,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "plan-dependency-waves:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [dependency-waves] for success.",
+					"sample": {
+						"judge-ready": {
+							"ready": true,
+							"prepared": true,
+							"targets": [
+								"part-registry-adapter",
+								"part-settle-registry-parts"
+							],
+							"settledParts": [
+								{
+									"id": "part-registry-adapter",
+									"kind": "adapter",
+									"name": "registry",
+									"status": "settled"
+								},
+								{
+									"id": "part-settle-registry-parts",
+									"kind": "module",
+									"name": "settle-registry-parts",
+									"status": "settled"
+								}
+							],
+							"buildReceipt": {
+								"id": "build-receipt-1",
+								"status": "complete",
+								"ok": true,
+								"parts": [
+									"part-registry-adapter",
+									"part-settle-registry-parts"
+								]
+							}
+						},
+						"settled-parts": [
+							{
+								"id": "part-registry-adapter",
+								"kind": "adapter",
+								"name": "registry",
+								"status": "settled"
+							},
+							{
+								"id": "part-settle-registry-parts",
+								"kind": "module",
+								"name": "settle-registry-parts",
+								"status": "settled"
+							}
+						],
+						"parts": [
+							{
+								"id": "part-registry-adapter",
+								"kind": "adapter",
+								"name": "registry",
+								"status": "settled",
+								"dependencies": []
+							},
+							{
+								"id": "part-settle-registry-parts",
+								"kind": "module",
+								"name": "settle-registry-parts",
+								"status": "settled",
+								"dependencies": [
+									"part-registry-adapter"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "plan-dependency-waves:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_REQUEST.",
+					"sample": {
+						"judge-ready": {
+							"ready": false,
+							"prepared": false,
+							"targets": [
+								"part-registry-adapter",
+								"part-settle-registry-parts"
+							],
+							"settledParts": [
+								{
+									"id": "part-registry-adapter",
+									"kind": "adapter",
+									"name": "registry",
+									"status": "settled"
+								},
+								{
+									"id": "part-settle-registry-parts",
+									"kind": "module",
+									"name": "settle-registry-parts",
+									"status": "settled"
+								}
+							],
+							"buildReceipt": {
+								"id": "build-receipt-1",
+								"status": "incomplete",
+								"ok": false,
+								"parts": [
+									"part-registry-adapter",
+									"part-settle-registry-parts"
+								]
+							}
+						},
+						"settled-parts": [
+							{
+								"id": "part-registry-adapter",
+								"kind": "adapter",
+								"name": "registry",
+								"status": "settled"
+							},
+							{
+								"id": "part-settle-registry-parts",
+								"kind": "module",
+								"name": "settle-registry-parts",
+								"status": "settled"
+							}
+						],
+						"parts": [
+							{
+								"id": "part-registry-adapter",
+								"kind": "adapter",
+								"name": "registry",
+								"status": "settled",
+								"dependencies": []
+							},
+							{
+								"id": "part-settle-registry-parts",
+								"kind": "module",
+								"name": "settle-registry-parts",
+								"status": "settled",
+								"dependencies": [
+									"part-registry-adapter"
+								]
+							}
+						]
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 14.23,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/plan-dependency-waves/plan-dependency-waves.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/plan-dependency-waves/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/plan-dependency-waves/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 7,
+			"name": "QueueWaveContracts",
+			"stepId": "queue-wave-contracts",
+			"unitId": "adapter.buildfactory-queue-wave-contracts",
+			"attempts": 1,
+			"costUsd": 0.00473508,
+			"startedAt": 1796926498831,
+			"finishedAt": 1796926562935,
+			"lanes": [
+				"call",
+				"transition",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "queue-wave-contracts:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [wave-contracts] for success.",
+					"sample": {
+						"dependency-waves": [
+							[
+								"part-registry-adapter"
+							],
+							[
+								"part-settle-registry-parts"
+							]
+						],
+						"$actions": {
+							"fs:write-build-json": {
+								"reply": {
+									"ok": true,
+									"path": "buildfactory/wave-contracts.json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "queue-wave-contracts:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [wave-contracts] for transition.",
+					"sample": {
+						"dependency-waves": [
+							[
+								"part-registry-adapter"
+							],
+							[
+								"part-settle-registry-parts"
+							]
+						],
+						"$actions": {
+							"fs:write-build-json": {
+								"reply": {
+									"ok": true,
+									"path": "buildfactory/wave-contracts.json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "queue-wave-contracts:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_REQUEST.",
+					"sample": {
+						"dependency-waves": []
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.908,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/queue-wave-contracts/queue-wave-contracts.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/queue-wave-contracts/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/queue-wave-contracts/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 8,
+			"name": "GeneratePart",
+			"stepId": "generate-part",
+			"unitId": "service.buildfactory-generate-part",
+			"attempts": 1,
+			"costUsd": 0.01280832,
+			"startedAt": 1796926562936,
+			"finishedAt": 1796926739572,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "generate-part:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"wave-contracts": [
+							{
+								"waveId": "wave-0",
+								"waveIndex": 0,
+								"parts": [
+									"part-registry-adapter"
+								],
+								"partCount": 1,
+								"contracts": [
+									{
+										"contractId": "wave-0:part-registry-adapter",
+										"part": "part-registry-adapter",
+										"waveId": "wave-0",
+										"waveIndex": 0,
+										"dependsOnWaves": [],
+										"status": "queued"
+									}
+								],
+								"dependsOnWaves": [],
+								"dependsOn": [],
+								"parallel": true,
+								"status": "queued"
+							},
+							{
+								"waveId": "wave-1",
+								"waveIndex": 1,
+								"parts": [
+									"part-settle-registry-parts"
+								],
+								"partCount": 1,
+								"contracts": [
+									{
+										"contractId": "wave-1:part-settle-registry-parts",
+										"part": "part-settle-registry-parts",
+										"waveId": "wave-1",
+										"waveIndex": 1,
+										"dependsOnWaves": [
+											"wave-0"
+										],
+										"status": "queued"
+									}
+								],
+								"dependsOnWaves": [
+									"wave-0"
+								],
+								"dependsOn": [
+									"wave-0"
+								],
+								"parallel": true,
+								"status": "queued"
+							}
+						],
+						"item": {
+							"contractId": "wave-0:part-registry-adapter",
+							"part": "part-registry-adapter",
+							"waveId": "wave-0",
+							"waveIndex": 0,
+							"title": "Registry adapter",
+							"status": "queued"
+						},
+						"coder": {
+							"id": "coder-1",
+							"name": "coder",
+							"role": "generator",
+							"capabilities": [
+								"typescript",
+								"module-generation"
+							]
+						},
+						"$model": {
+							"reply": {
+								"generated-part": {
+									"part": "part-registry-adapter",
+									"contractId": "wave-0:part-registry-adapter",
+									"waveId": "wave-0",
+									"waveIndex": 0,
+									"path": "parts/part-registry-adapter.ts",
+									"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+									"status": "generated"
+								}
+							}
+						},
+						"$actions": {
+							"fs:write-part": {
+								"reply": {
+									"ok": true,
+									"path": "parts/part-registry-adapter.ts"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "generate-part:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_REQUEST.",
+					"sample": {
+						"wave-contracts": [
+							{
+								"waveId": "wave-0",
+								"waveIndex": 0,
+								"parts": [
+									"part-registry-adapter"
+								],
+								"partCount": 1,
+								"contracts": [
+									{
+										"contractId": "wave-0:part-registry-adapter",
+										"part": "part-registry-adapter",
+										"waveId": "wave-0",
+										"waveIndex": 0,
+										"dependsOnWaves": [],
+										"status": "queued"
+									}
+								],
+								"dependsOnWaves": [],
+								"dependsOn": [],
+								"parallel": true,
+								"status": "queued"
+							},
+							{
+								"waveId": "wave-1",
+								"waveIndex": 1,
+								"parts": [
+									"part-settle-registry-parts"
+								],
+								"partCount": 1,
+								"contracts": [
+									{
+										"contractId": "wave-1:part-settle-registry-parts",
+										"part": "part-settle-registry-parts",
+										"waveId": "wave-1",
+										"waveIndex": 1,
+										"dependsOnWaves": [
+											"wave-0"
+										],
+										"status": "queued"
+									}
+								],
+								"dependsOnWaves": [
+									"wave-0"
+								],
+								"dependsOn": [
+									"wave-0"
+								],
+								"parallel": true,
+								"status": "queued"
+							}
+						],
+						"item": {
+							"contractId": "wave-0:part-registry-adapter",
+							"part": "part-registry-adapter",
+							"waveId": "wave-0",
+							"waveIndex": 0,
+							"title": "Registry adapter",
+							"status": "queued"
+						},
+						"coder": {
+							"id": "coder-1",
+							"name": "coder",
+							"role": "generator",
+							"capabilities": [
+								"typescript",
+								"module-generation"
+							]
+						},
+						"$model": {
+							"reply": {
+								"refused": true,
+								"status": "refused",
+								"reason": "Guard refused the generate-part action for part-registry-adapter"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "generate-part:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"wave-contracts": [
+							{
+								"waveId": "wave-0",
+								"waveIndex": 0,
+								"parts": [
+									"part-registry-adapter"
+								],
+								"partCount": 1,
+								"contracts": [
+									{
+										"contractId": "wave-0:part-registry-adapter",
+										"part": "part-registry-adapter",
+										"waveId": "wave-0",
+										"waveIndex": 0,
+										"dependsOnWaves": [],
+										"status": "queued"
+									}
+								],
+								"dependsOnWaves": [],
+								"dependsOn": [],
+								"parallel": true,
+								"status": "queued"
+							},
+							{
+								"waveId": "wave-1",
+								"waveIndex": 1,
+								"parts": [
+									"part-settle-registry-parts"
+								],
+								"partCount": 1,
+								"contracts": [
+									{
+										"contractId": "wave-1:part-settle-registry-parts",
+										"part": "part-settle-registry-parts",
+										"waveId": "wave-1",
+										"waveIndex": 1,
+										"dependsOnWaves": [
+											"wave-0"
+										],
+										"status": "queued"
+									}
+								],
+								"dependsOnWaves": [
+									"wave-0"
+								],
+								"dependsOn": [
+									"wave-0"
+								],
+								"parallel": true,
+								"status": "queued"
+							}
+						],
+						"item": {
+							"contractId": "wave-0:part-registry-adapter",
+							"part": "part-registry-adapter",
+							"waveId": "wave-0",
+							"waveIndex": 0,
+							"title": "Registry adapter",
+							"status": "queued"
+						},
+						"coder": {
+							"id": "coder-1",
+							"name": "coder",
+							"role": "generator",
+							"capabilities": [
+								"typescript",
+								"module-generation"
+							]
+						},
+						"$model": {
+							"error": "CAP_EXCEEDED"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 9.886,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/generate-part/generate-part.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/generate-part/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/generate-part/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 9,
+			"name": "RunModuleUnitTests",
+			"stepId": "run-module-unit-tests",
+			"unitId": "adapter.buildfactory-run-module-unit-tests",
+			"attempts": 1,
+			"costUsd": 0.00596806,
+			"startedAt": 1796926739573,
+			"finishedAt": 1796926822137,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "run-module-unit-tests:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [module-unit-test-result] for success.",
+					"sample": {
+						"generated-part": {
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"waveIndex": 0,
+							"path": "parts/part-registry-adapter.ts",
+							"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+							"status": "generated"
+						},
+						"$actions": {
+							"factory:run-module-unit-tests": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "run-module-unit-tests:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with TEST_FACTORY_FAILED.",
+					"sample": {
+						"generated-part": {
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"waveIndex": 0,
+							"path": "parts/part-registry-adapter.ts",
+							"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+							"status": "generated"
+						},
+						"$actions": {
+							"factory:run-module-unit-tests": {
+								"error": "TEST_FACTORY_FAILED"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 9.432,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/run-module-unit-tests/run-module-unit-tests.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/run-module-unit-tests/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/run-module-unit-tests/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 10,
+			"name": "TestAndEyeReviewPart",
+			"stepId": "test-and-eye-review-part",
+			"unitId": "service.buildfactory-test-and-eye-review-part",
+			"attempts": 1,
+			"costUsd": 0.00536592,
+			"startedAt": 1796926822138,
+			"finishedAt": 1796926894320,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "test-and-eye-review-part:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"generated-part": {
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"waveIndex": 0,
+							"path": "parts/part-registry-adapter.ts",
+							"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+							"status": "generated"
+						},
+						"module-unit-test-result": {
+							"ok": true,
+							"passed": true,
+							"status": "passed",
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"path": "parts/part-registry-adapter.ts"
+						},
+						"eye": {
+							"mode": "ai-eye-review",
+							"target": "parts/part-registry-adapter.ts",
+							"focus": [
+								"contract compliance",
+								"readability",
+								"correctness"
+							],
+							"instructions": "Inspect the generated part and record any visible defects or concerns."
+						},
+						"$model": {
+							"reply": {
+								"part-review": {
+									"part": "part-registry-adapter",
+									"contractId": "wave-0:part-registry-adapter",
+									"path": "parts/part-registry-adapter.ts",
+									"status": "approved",
+									"passed": true,
+									"verdict": "approved",
+									"summary": "Generated part matches its contract, module unit tests passed, and the part tester passed; no blocking eye-review findings.",
+									"findings": []
+								}
+							}
+						},
+						"$actions": {
+							"test:run-part-tester": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "test-and-eye-review-part:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_REQUEST.",
+					"sample": {
+						"generated-part": {
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"waveIndex": 0,
+							"path": "parts/part-registry-adapter.ts",
+							"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+							"status": "generated"
+						},
+						"module-unit-test-result": {
+							"ok": true,
+							"passed": true,
+							"status": "passed",
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"path": "parts/part-registry-adapter.ts"
+						},
+						"eye": {
+							"mode": "ai-eye-review",
+							"target": "parts/part-registry-adapter.ts",
+							"focus": [
+								"contract compliance",
+								"readability",
+								"correctness"
+							],
+							"instructions": "Inspect the generated part and record any visible defects or concerns."
+						},
+						"$model": {
+							"reply": {
+								"refused": true,
+								"reason": "AI eye review refused to approve the part without a complete part-review."
+							}
+						},
+						"$actions": {
+							"test:run-part-tester": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "test-and-eye-review-part:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"generated-part": {
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"waveIndex": 0,
+							"path": "parts/part-registry-adapter.ts",
+							"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+							"status": "generated"
+						},
+						"module-unit-test-result": {
+							"ok": true,
+							"passed": true,
+							"status": "passed",
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"path": "parts/part-registry-adapter.ts"
+						},
+						"eye": {
+							"mode": "ai-eye-review",
+							"target": "parts/part-registry-adapter.ts",
+							"focus": [
+								"contract compliance",
+								"readability",
+								"correctness"
+							],
+							"instructions": "Inspect the generated part and record any visible defects or concerns."
+						},
+						"$model": {
+							"error": "CAP_EXCEEDED"
+						},
+						"$actions": {
+							"test:run-part-tester": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 7.515,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/test-and-eye-review-part/test-and-eye-review-part.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/test-and-eye-review-part/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/test-and-eye-review-part/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 11,
+			"name": "LandWaveParts",
+			"stepId": "land-wave-parts",
+			"unitId": "adapter.buildfactory-land-wave-parts",
+			"attempts": 1,
+			"costUsd": 0.00700581,
+			"startedAt": 1796926894320,
+			"finishedAt": 1796926984080,
+			"lanes": [
+				"call",
+				"transition",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "land-wave-parts:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [landed-wave-parts] for success.",
+					"sample": {
+						"part-review": {
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"path": "parts/part-registry-adapter.ts",
+							"status": "approved",
+							"passed": true,
+							"verdict": "approved",
+							"summary": "Generated part matches its contract, module unit tests passed, and the part tester passed; no blocking eye-review findings.",
+							"findings": []
+						},
+						"generated-part": {
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"waveIndex": 0,
+							"path": "parts/part-registry-adapter.ts",
+							"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+							"status": "generated"
+						},
+						"module-unit-test-result": {
+							"ok": true,
+							"passed": true,
+							"status": "passed",
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"path": "parts/part-registry-adapter.ts"
+						},
+						"$actions": {
+							"git:commit-wave-parts": {
+								"reply": {
+									"ok": true,
+									"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "land-wave-parts:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [landed-wave-parts] for transition.",
+					"sample": {
+						"part-review": {
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"path": "parts/part-registry-adapter.ts",
+							"status": "approved",
+							"passed": true,
+							"verdict": "approved",
+							"summary": "Generated part matches its contract, module unit tests passed, and the part tester passed; no blocking eye-review findings.",
+							"findings": []
+						},
+						"generated-part": {
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"waveIndex": 0,
+							"path": "parts/part-registry-adapter.ts",
+							"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+							"status": "generated"
+						},
+						"module-unit-test-result": {
+							"ok": true,
+							"passed": true,
+							"status": "passed",
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"path": "parts/part-registry-adapter.ts"
+						},
+						"$actions": {
+							"git:commit-wave-parts": {
+								"reply": {
+									"ok": true,
+									"commit": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "land-wave-parts:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with MODULE_UNIT_TESTS_FAILED.",
+					"sample": {
+						"part-review": {
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"path": "parts/part-registry-adapter.ts",
+							"status": "rejected",
+							"passed": false,
+							"verdict": "rejected",
+							"summary": "Generated part does not match its contract; module unit tests failed and blocking findings were reported.",
+							"findings": [
+								{
+									"severity": "blocking",
+									"message": "Module unit tests failed for part-registry-adapter."
+								}
+							]
+						},
+						"generated-part": {
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"waveIndex": 0,
+							"path": "parts/part-registry-adapter.ts",
+							"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+							"status": "generated"
+						},
+						"module-unit-test-result": {
+							"ok": false,
+							"passed": false,
+							"status": "failed",
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"path": "parts/part-registry-adapter.ts"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 7.282,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/land-wave-parts/land-wave-parts.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/land-wave-parts/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/land-wave-parts/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 12,
+			"name": "NoteWave",
+			"stepId": "note-wave",
+			"unitId": "adapter.buildfactory-note-wave",
+			"attempts": 1,
+			"costUsd": 0.00751051,
+			"startedAt": 1796926984081,
+			"finishedAt": 1796927077061,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "note-wave:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [noted-wave] for success.",
+					"sample": {
+						"landed-wave-parts": {
+							"ok": true,
+							"status": "landed",
+							"passed": true,
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"branch": "build/part-registry-adapter",
+							"paths": [
+								"parts/part-registry-adapter.ts"
+							],
+							"path": "parts/part-registry-adapter.ts",
+							"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+							"message": "Land reviewed wave parts for wave-0:part-registry-adapter"
+						},
+						"build-receipt": {
+							"path": "build.json",
+							"project": "buildfactory",
+							"buildId": "build-001",
+							"status": "in-progress",
+							"currentWaveId": "wave-0",
+							"landedWaves": [],
+							"artifacts": []
+						},
+						"$actions": {
+							"fs:write-build-json": {
+								"reply": {
+									"ok": true,
+									"path": "build.json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "note-wave:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with ITEM_NOT_FOUND.",
+					"sample": {
+						"landed-wave-parts": {
+							"ok": true,
+							"status": "landed",
+							"passed": true,
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"branch": "build/part-registry-adapter",
+							"paths": [
+								"parts/part-registry-adapter.ts"
+							],
+							"path": "parts/part-registry-adapter.ts",
+							"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+							"message": "Land reviewed wave parts for wave-0:part-registry-adapter"
+						},
+						"build-receipt": {
+							"path": "build.json",
+							"project": "buildfactory",
+							"buildId": "build-001",
+							"status": "in-progress",
+							"currentWaveId": "wave-0",
+							"landedWaves": [],
+							"artifacts": []
+						},
+						"$actions": {
+							"fs:write-build-json": {
+								"error": "ITEM_NOT_FOUND"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 13.315,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/note-wave/note-wave.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/note-wave/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/note-wave/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 13,
+			"name": "RequeueBlamedChildren",
+			"stepId": "requeue-blamed-children",
+			"unitId": "adapter.buildfactory-requeue-blamed-children",
+			"attempts": 1,
+			"costUsd": 0.00644588,
+			"startedAt": 1796927077061,
+			"finishedAt": 1796927167499,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "requeue-blamed-children:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [requeued-children] for success.",
+					"sample": {
+						"noted-wave": {
+							"ok": true,
+							"status": "noted",
+							"noted": true,
+							"passed": true,
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"branch": "build/part-registry-adapter",
+							"paths": [
+								"parts/part-registry-adapter.ts"
+							],
+							"path": "parts/part-registry-adapter.ts",
+							"landedPath": "parts/part-registry-adapter.ts",
+							"buildJsonPath": "build.json",
+							"receiptPath": "build.json",
+							"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+							"message": "Land reviewed wave parts for wave-0:part-registry-adapter",
+							"receipt": {
+								"ok": true,
+								"status": "built",
+								"part": "part-registry-adapter",
+								"contractId": "wave-0:part-registry-adapter",
+								"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+								"receiptPath": "build.json"
+							}
+						},
+						"build-receipt": {
+							"ok": true,
+							"status": "built",
+							"passed": true,
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"branch": "build/part-registry-adapter",
+							"path": "parts/part-registry-adapter.ts",
+							"paths": [
+								"parts/part-registry-adapter.ts"
+							],
+							"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+							"buildJsonPath": "build.json",
+							"receiptPath": "build.json",
+							"blamedChildren": [
+								"part-wave-child"
+							],
+							"children": [
+								{
+									"part": "part-registry-adapter",
+									"contractId": "wave-0:part-registry-adapter",
+									"path": "parts/part-registry-adapter.ts",
+									"status": "passed",
+									"passed": true
+								},
+								{
+									"part": "part-wave-child",
+									"contractId": "wave-0:part-wave-child",
+									"path": "parts/part-wave-child.ts",
+									"status": "failed",
+									"passed": false,
+									"blamed": true
+								}
+							],
+							"failures": [
+								{
+									"part": "part-wave-child",
+									"contractId": "wave-0:part-wave-child",
+									"path": "parts/part-wave-child.ts",
+									"status": "failed",
+									"blamed": true,
+									"message": "Wave review blamed this child for a missing export."
+								}
+							]
+						},
+						"part-review": {
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"path": "parts/part-registry-adapter.ts",
+							"status": "approved",
+							"passed": true,
+							"verdict": "approved",
+							"summary": "Generated part matches its contract, module unit tests passed, and the part tester passed; no blocking eye-review findings.",
+							"findings": []
+						},
+						"$actions": {
+							"queue:requeue-blamed-children": {
+								"reply": {
+									"ok": true,
+									"requeued": [
+										"part-wave-child"
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "requeue-blamed-children:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with TEST_FACTORY_FAILED.",
+					"sample": {
+						"noted-wave": {
+							"ok": true,
+							"status": "noted",
+							"noted": true,
+							"passed": true,
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"branch": "build/part-registry-adapter",
+							"paths": [
+								"parts/part-registry-adapter.ts"
+							],
+							"path": "parts/part-registry-adapter.ts",
+							"landedPath": "parts/part-registry-adapter.ts",
+							"buildJsonPath": "build.json",
+							"receiptPath": "build.json",
+							"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+							"message": "Land reviewed wave parts for wave-0:part-registry-adapter",
+							"receipt": {
+								"ok": true,
+								"status": "built",
+								"part": "part-registry-adapter",
+								"contractId": "wave-0:part-registry-adapter",
+								"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+								"receiptPath": "build.json"
+							}
+						},
+						"build-receipt": {
+							"ok": true,
+							"status": "built",
+							"passed": true,
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"branch": "build/part-registry-adapter",
+							"path": "parts/part-registry-adapter.ts",
+							"paths": [
+								"parts/part-registry-adapter.ts"
+							],
+							"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+							"buildJsonPath": "build.json",
+							"receiptPath": "build.json",
+							"blamedChildren": [
+								"part-wave-child"
+							],
+							"children": [
+								{
+									"part": "part-registry-adapter",
+									"contractId": "wave-0:part-registry-adapter",
+									"path": "parts/part-registry-adapter.ts",
+									"status": "passed",
+									"passed": true
+								},
+								{
+									"part": "part-wave-child",
+									"contractId": "wave-0:part-wave-child",
+									"path": "parts/part-wave-child.ts",
+									"status": "failed",
+									"passed": false,
+									"blamed": true
+								}
+							],
+							"failures": [
+								{
+									"part": "part-wave-child",
+									"contractId": "wave-0:part-wave-child",
+									"path": "parts/part-wave-child.ts",
+									"status": "failed",
+									"blamed": true,
+									"message": "Wave review blamed this child for a missing export."
+								}
+							]
+						},
+						"part-review": {
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"path": "parts/part-registry-adapter.ts",
+							"status": "approved",
+							"passed": true,
+							"verdict": "approved",
+							"summary": "Generated part matches its contract, module unit tests passed, and the part tester passed; no blocking eye-review findings.",
+							"findings": []
+						},
+						"$actions": {
+							"queue:requeue-blamed-children": {
+								"error": "TEST_FACTORY_FAILED"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 13.904,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/requeue-blamed-children/requeue-blamed-children.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/requeue-blamed-children/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/requeue-blamed-children/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 14,
+			"name": "RunTestFactory",
+			"stepId": "run-test-factory",
+			"unitId": "adapter.buildfactory-run-test-factory",
+			"attempts": 1,
+			"costUsd": 0.007098,
+			"startedAt": 1796927167500,
+			"finishedAt": 1796927255433,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "run-test-factory:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [test-factory-result] for success.",
+					"sample": {
+						"landed-wave-parts": {
+							"ok": true,
+							"status": "landed",
+							"passed": true,
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"branch": "build/part-registry-adapter",
+							"paths": [
+								"parts/part-registry-adapter.ts"
+							],
+							"path": "parts/part-registry-adapter.ts",
+							"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+							"message": "Land reviewed wave parts for wave-0:part-registry-adapter"
+						},
+						"requeued-children": [
+							"part-wave-child"
+						],
+						"build-receipt": {
+							"ok": true,
+							"passed": true,
+							"status": "built",
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"branch": "build/part-registry-adapter",
+							"paths": [
+								"parts/part-registry-adapter.ts"
+							],
+							"path": "parts/part-registry-adapter.ts",
+							"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c"
+						},
+						"item": "part-registry-adapter",
+						"kind": "part",
+						"environment": "test",
+						"$actions": {
+							"factory:run-test-factory": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "run-test-factory:call-tools-inputs-shape",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [test-factory-result] for success.",
+					"sample": {
+						"landed-wave-parts": {
+							"ok": true,
+							"status": "landed",
+							"passed": true,
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"branch": "build/part-registry-adapter",
+							"paths": [
+								"parts/part-registry-adapter.ts"
+							],
+							"path": "parts/part-registry-adapter.ts",
+							"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+							"message": "Land reviewed wave parts for wave-0:part-registry-adapter"
+						},
+						"requeued-children": [
+							"part-wave-child"
+						],
+						"build-receipt": {
+							"ok": true,
+							"passed": true,
+							"status": "built",
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"branch": "build/part-registry-adapter",
+							"paths": [
+								"parts/part-registry-adapter.ts"
+							],
+							"path": "parts/part-registry-adapter.ts",
+							"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c"
+						},
+						"item": "part-registry-adapter",
+						"kind": "part",
+						"environment": "test",
+						"$actions": {
+							"factory:run-test-factory": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "run-test-factory:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with TEST_FACTORY_FAILED.",
+					"sample": {
+						"landed-wave-parts": {
+							"ok": true,
+							"status": "landed",
+							"passed": true,
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"branch": "build/part-registry-adapter",
+							"paths": [
+								"parts/part-registry-adapter.ts"
+							],
+							"path": "parts/part-registry-adapter.ts",
+							"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+							"message": "Land reviewed wave parts for wave-0:part-registry-adapter"
+						},
+						"requeued-children": [
+							"part-wave-child"
+						],
+						"build-receipt": {
+							"ok": true,
+							"passed": true,
+							"status": "built",
+							"part": "part-registry-adapter",
+							"contractId": "wave-0:part-registry-adapter",
+							"waveId": "wave-0",
+							"branch": "build/part-registry-adapter",
+							"paths": [
+								"parts/part-registry-adapter.ts"
+							],
+							"path": "parts/part-registry-adapter.ts",
+							"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c"
+						},
+						"item": "part-registry-adapter",
+						"kind": "part",
+						"environment": "test",
+						"$actions": {
+							"factory:run-test-factory": {
+								"error": "TEST_FACTORY_FAILED"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 11.796,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/run-test-factory/run-test-factory.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/run-test-factory/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/run-test-factory/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 15,
+			"name": "RecordOutcome",
+			"stepId": "record-outcome",
+			"unitId": "adapter.buildfactory-record-outcome",
+			"attempts": 1,
+			"costUsd": 0.00923391,
+			"startedAt": 1796927255434,
+			"finishedAt": 1796927359589,
+			"lanes": [
+				"call",
+				"cli",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "record-outcome:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [build-outcome, build-sheet, build-receipt] for success.",
+					"sample": {
+						"test-factory-result": {
+							"ok": true,
+							"passed": true,
+							"target": "part-registry-adapter",
+							"modes": [
+								"unit"
+							],
+							"budgetUsd": 10
+						},
+						"build-receipt": {
+							"item": "part-registry-adapter",
+							"kind": "adapter",
+							"target": "part-registry-adapter",
+							"ok": true,
+							"passed": true,
+							"branch": "build/part-registry-adapter",
+							"files": [
+								"build/adapter/part-registry-adapter/build-outcome.json",
+								"build/adapter/part-registry-adapter/build-sheet.json",
+								"build/adapter/part-registry-adapter/build.json"
+							],
+							"budgetUsd": 10,
+							"spentUsd": 1.25
+						},
+						"item": {
+							"id": "part-registry-adapter",
+							"name": "part-registry-adapter"
+						},
+						"kind": "adapter",
+						"$actions": {
+							"fs:write-build-outcome": {
+								"reply": {
+									"ok": true,
+									"path": "build/adapter/part-registry-adapter/build-outcome.json"
+								}
+							},
+							"fs:write-build-sheet": {
+								"reply": {
+									"ok": true,
+									"path": "build/adapter/part-registry-adapter/build-sheet.json"
+								}
+							},
+							"fs:write-build-json": {
+								"reply": {
+									"ok": true,
+									"path": "build/adapter/part-registry-adapter/build.json"
+								}
+							},
+							"git:push-build-branch": {
+								"reply": {
+									"ok": true,
+									"branch": "build/part-registry-adapter"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "record-outcome:cli",
+					"lane": "cli",
+					"passed": true,
+					"reason": "Returned [build-outcome, build-sheet, build-receipt] for success.",
+					"sample": {
+						"test-factory-result": {
+							"ok": true,
+							"passed": true,
+							"target": "part-registry-adapter",
+							"modes": [
+								"unit"
+							],
+							"budgetUsd": 10
+						},
+						"build-receipt": {
+							"item": "part-registry-adapter",
+							"kind": "adapter",
+							"target": "part-registry-adapter",
+							"ok": true,
+							"passed": true,
+							"branch": "build/part-registry-adapter",
+							"files": [
+								"build/adapter/part-registry-adapter/build-outcome.json",
+								"build/adapter/part-registry-adapter/build-sheet.json",
+								"build/adapter/part-registry-adapter/build.json"
+							],
+							"budgetUsd": 10,
+							"spentUsd": 1.25
+						},
+						"item": {
+							"id": "part-registry-adapter",
+							"name": "part-registry-adapter"
+						},
+						"kind": "adapter",
+						"$actions": {
+							"fs:write-build-outcome": {
+								"reply": {
+									"ok": true,
+									"path": "build/adapter/part-registry-adapter/build-outcome.json"
+								}
+							},
+							"fs:write-build-sheet": {
+								"reply": {
+									"ok": true,
+									"path": "build/adapter/part-registry-adapter/build-sheet.json"
+								}
+							},
+							"fs:write-build-json": {
+								"reply": {
+									"ok": true,
+									"path": "build/adapter/part-registry-adapter/build.json"
+								}
+							},
+							"git:push-build-branch": {
+								"reply": {
+									"ok": true,
+									"branch": "build/part-registry-adapter"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "record-outcome:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with TEST_FACTORY_FAILED.",
+					"sample": {
+						"test-factory-result": {
+							"ok": false,
+							"passed": false,
+							"target": "part-registry-adapter",
+							"modes": [
+								"unit"
+							],
+							"budgetUsd": 10
+						},
+						"build-receipt": {
+							"item": "part-registry-adapter",
+							"kind": "adapter",
+							"target": "part-registry-adapter",
+							"ok": true,
+							"passed": true,
+							"branch": "build/part-registry-adapter",
+							"files": [
+								"build/adapter/part-registry-adapter/build-outcome.json",
+								"build/adapter/part-registry-adapter/build-sheet.json",
+								"build/adapter/part-registry-adapter/build.json"
+							],
+							"budgetUsd": 10,
+							"spentUsd": 1.25
+						},
+						"item": {
+							"id": "part-registry-adapter",
+							"name": "part-registry-adapter"
+						},
+						"kind": "adapter"
+					}
+				},
+				{
+					"rowId": "record-outcome:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [build-outcome, build-sheet, build-receipt] for transition.",
+					"sample": {
+						"test-factory-result": {
+							"ok": true,
+							"passed": true,
+							"target": "part-registry-adapter",
+							"modes": [
+								"unit"
+							],
+							"budgetUsd": 10
+						},
+						"build-receipt": {
+							"item": "part-registry-adapter",
+							"kind": "adapter",
+							"target": "part-registry-adapter",
+							"ok": true,
+							"passed": true,
+							"branch": "build/part-registry-adapter",
+							"files": [
+								"build/adapter/part-registry-adapter/build-outcome.json",
+								"build/adapter/part-registry-adapter/build-sheet.json",
+								"build/adapter/part-registry-adapter/build.json"
+							],
+							"budgetUsd": 10,
+							"spentUsd": 1.25
+						},
+						"item": {
+							"id": "part-registry-adapter",
+							"name": "part-registry-adapter"
+						},
+						"kind": "adapter",
+						"$actions": {
+							"fs:write-build-outcome": {
+								"reply": {
+									"ok": true,
+									"path": "build/adapter/part-registry-adapter/build-outcome.json"
+								}
+							},
+							"fs:write-build-sheet": {
+								"reply": {
+									"ok": true,
+									"path": "build/adapter/part-registry-adapter/build-sheet.json"
+								}
+							},
+							"fs:write-build-json": {
+								"reply": {
+									"ok": true,
+									"path": "build/adapter/part-registry-adapter/build.json"
+								}
+							},
+							"git:push-build-branch": {
+								"reply": {
+									"ok": true,
+									"branch": "build/part-registry-adapter"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "record-outcome:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [build-outcome, build-sheet, build-receipt] for success.",
+					"sample": {
+						"test-factory-result": {
+							"ok": true,
+							"passed": true,
+							"target": "part-registry-adapter",
+							"modes": [
+								"unit"
+							],
+							"budgetUsd": 10
+						},
+						"build-receipt": {
+							"item": "part-registry-adapter",
+							"kind": "adapter",
+							"target": "part-registry-adapter",
+							"ok": true,
+							"passed": true,
+							"branch": "build/part-registry-adapter",
+							"files": [
+								"build/adapter/part-registry-adapter/build-outcome.json",
+								"build/adapter/part-registry-adapter/build-sheet.json",
+								"build/adapter/part-registry-adapter/build.json"
+							],
+							"budgetUsd": 10,
+							"spentUsd": 1.25
+						},
+						"item": {
+							"id": "part-registry-adapter",
+							"name": "part-registry-adapter"
+						},
+						"kind": "adapter",
+						"$actions": {
+							"fs:write-build-outcome": {
+								"reply": {
+									"ok": true,
+									"path": "build/adapter/part-registry-adapter/build-outcome.json"
+								}
+							},
+							"fs:write-build-sheet": {
+								"reply": {
+									"ok": true,
+									"path": "build/adapter/part-registry-adapter/build-sheet.json"
+								}
+							},
+							"fs:write-build-json": {
+								"reply": {
+									"ok": true,
+									"path": "build/adapter/part-registry-adapter/build.json"
+								}
+							},
+							"git:push-build-branch": {
+								"reply": {
+									"ok": true,
+									"branch": "build/part-registry-adapter"
+								}
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 19.906,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/record-outcome/record-outcome.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/record-outcome/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/steps/record-outcome/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"name": "BuildFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "adapter.buildfactory-settle-registry-parts",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00377804,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.buildfactory-prepare-judge",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00486829,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.buildfactory-plan-dependency-waves",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00563283,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.buildfactory-queue-wave-contracts",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00473508,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.buildfactory-generate-part",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.01280832,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.buildfactory-run-module-unit-tests",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00596806,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.buildfactory-test-and-eye-review-part",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00536592,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.buildfactory-land-wave-parts",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00700581,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.buildfactory-note-wave",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00751051,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.buildfactory-requeue-blamed-children",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00644588,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.buildfactory-run-test-factory",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.007098,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.buildfactory-record-outcome",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00923391,
+			"paid": true
+		}
+	],
+	"judgeHash": "2b195006cd725d8b456636624893c69d865e44837b1a197ef2a5d702d5b148dd",
+	"waves": [
+		[
+			"validate-request"
+		],
+		[
+			"resolve-build-item"
+		],
+		[
+			"prepare-task-build"
+		],
+		[
+			"write-receipt"
+		],
+		[
+			"settle-registry-parts"
+		],
+		[
+			"prepare-judge"
+		],
+		[
+			"plan-dependency-waves"
+		],
+		[
+			"queue-wave-contracts"
+		],
+		[
+			"generate-part"
+		],
+		[
+			"run-module-unit-tests"
+		],
+		[
+			"test-and-eye-review-part"
+		],
+		[
+			"land-wave-parts"
+		],
+		[
+			"note-wave"
+		],
+		[
+			"requeue-blamed-children"
+		],
+		[
+			"run-test-factory"
+		],
+		[
+			"record-outcome"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 2,
+	"run": {
+		"factory": "BuildFactory",
+		"runId": "build-mxhw5kdh",
+		"mode": "live",
+		"commit": "7083139c8a43183d8ecc2f0d67202c57d6167421",
+		"recordedAt": "2026-12-10T18:29:19.615Z",
+		"status": "passed",
+		"spentUsd": 0.080451,
+		"steps": [
+			{
+				"stepId": "validate-request",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 54
+			},
+			{
+				"stepId": "resolve-build-item",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 10
+			},
+			{
+				"stepId": "prepare-task-build",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 7
+			},
+			{
+				"stepId": "write-receipt",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 7
+			},
+			{
+				"stepId": "settle-registry-parts",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.003778,
+				"durationMs": 45737
+			},
+			{
+				"stepId": "prepare-judge",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.004868,
+				"durationMs": 65451
+			},
+			{
+				"stepId": "plan-dependency-waves",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.005633,
+				"durationMs": 67348
+			},
+			{
+				"stepId": "queue-wave-contracts",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.004735,
+				"durationMs": 64104
+			},
+			{
+				"stepId": "generate-part",
+				"kind": "ai",
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.012808,
+				"durationMs": 176636
+			},
+			{
+				"stepId": "run-module-unit-tests",
+				"kind": "call-factory",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.005968,
+				"durationMs": 82564
+			},
+			{
+				"stepId": "test-and-eye-review-part",
+				"kind": "ai",
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.005366,
+				"durationMs": 72182
+			},
+			{
+				"stepId": "land-wave-parts",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.007006,
+				"durationMs": 89760
+			},
+			{
+				"stepId": "note-wave",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.007511,
+				"durationMs": 92980
+			},
+			{
+				"stepId": "requeue-blamed-children",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.006446,
+				"durationMs": 90438
+			},
+			{
+				"stepId": "run-test-factory",
+				"kind": "call-factory",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.007098,
+				"durationMs": 87933
+			},
+			{
+				"stepId": "record-outcome",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.009234,
+				"durationMs": 104155
+			}
+		]
+	},
+	"pr": {
+		"opened": true,
+		"branch": "factory/BuildFactory",
+		"title": "feat: build factory BuildFactory",
+		"body": "Factory BuildFactory built from its approved plan.\n- validate-request: 2 rows passed, 0 attempt(s)\n- resolve-build-item: 2 rows passed, 0 attempt(s)\n- prepare-task-build: 3 rows passed, 0 attempt(s)\n- write-receipt: 2 rows passed, 0 attempt(s)\n- settle-registry-parts: 3 rows passed, 1 attempt(s)\n- prepare-judge: 2 rows passed, 1 attempt(s)\n- plan-dependency-waves: 2 rows passed, 1 attempt(s)\n- queue-wave-contracts: 3 rows passed, 1 attempt(s)\n- generate-part: 3 rows passed, 1 attempt(s)\n- run-module-unit-tests: 2 rows passed, 1 attempt(s)\n- test-and-eye-review-part: 3 rows passed, 1 attempt(s)\n- land-wave-parts: 3 rows passed, 1 attempt(s)\n- note-wave: 2 rows passed, 1 attempt(s)\n- requeue-blamed-children: 2 rows passed, 1 attempt(s)\n- run-test-factory: 3 rows passed, 1 attempt(s)\n- record-outcome: 5 rows passed, 1 attempt(s)",
+		"files": [
+			"output/built-factories/BuildFactory/steps/validate-request/validate-request.ts",
+			"output/built-factories/BuildFactory/steps/validate-request/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/validate-request/samples.json",
+			"output/built-factories/BuildFactory/steps/resolve-build-item/resolve-build-item.ts",
+			"output/built-factories/BuildFactory/steps/resolve-build-item/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/resolve-build-item/samples.json",
+			"output/built-factories/BuildFactory/steps/prepare-task-build/prepare-task-build.ts",
+			"output/built-factories/BuildFactory/steps/prepare-task-build/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/prepare-task-build/samples.json",
+			"output/built-factories/BuildFactory/steps/write-receipt/write-receipt.ts",
+			"output/built-factories/BuildFactory/steps/write-receipt/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/write-receipt/samples.json",
+			"output/built-factories/BuildFactory/steps/settle-registry-parts/settle-registry-parts.ts",
+			"output/built-factories/BuildFactory/steps/settle-registry-parts/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/settle-registry-parts/samples.json",
+			"output/built-factories/BuildFactory/steps/prepare-judge/prepare-judge.ts",
+			"output/built-factories/BuildFactory/steps/prepare-judge/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/prepare-judge/samples.json",
+			"output/built-factories/BuildFactory/steps/plan-dependency-waves/plan-dependency-waves.ts",
+			"output/built-factories/BuildFactory/steps/plan-dependency-waves/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/plan-dependency-waves/samples.json",
+			"output/built-factories/BuildFactory/steps/queue-wave-contracts/queue-wave-contracts.ts",
+			"output/built-factories/BuildFactory/steps/queue-wave-contracts/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/queue-wave-contracts/samples.json",
+			"output/built-factories/BuildFactory/steps/generate-part/generate-part.ts",
+			"output/built-factories/BuildFactory/steps/generate-part/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/generate-part/samples.json",
+			"output/built-factories/BuildFactory/steps/run-module-unit-tests/run-module-unit-tests.ts",
+			"output/built-factories/BuildFactory/steps/run-module-unit-tests/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/run-module-unit-tests/samples.json",
+			"output/built-factories/BuildFactory/steps/test-and-eye-review-part/test-and-eye-review-part.ts",
+			"output/built-factories/BuildFactory/steps/test-and-eye-review-part/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/test-and-eye-review-part/samples.json",
+			"output/built-factories/BuildFactory/steps/land-wave-parts/land-wave-parts.ts",
+			"output/built-factories/BuildFactory/steps/land-wave-parts/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/land-wave-parts/samples.json",
+			"output/built-factories/BuildFactory/steps/note-wave/note-wave.ts",
+			"output/built-factories/BuildFactory/steps/note-wave/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/note-wave/samples.json",
+			"output/built-factories/BuildFactory/steps/requeue-blamed-children/requeue-blamed-children.ts",
+			"output/built-factories/BuildFactory/steps/requeue-blamed-children/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/requeue-blamed-children/samples.json",
+			"output/built-factories/BuildFactory/steps/run-test-factory/run-test-factory.ts",
+			"output/built-factories/BuildFactory/steps/run-test-factory/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/run-test-factory/samples.json",
+			"output/built-factories/BuildFactory/steps/record-outcome/record-outcome.ts",
+			"output/built-factories/BuildFactory/steps/record-outcome/judge-rows.json",
+			"output/built-factories/BuildFactory/steps/record-outcome/samples.json"
+		],
+		"commit": "5aba5270c4b7738fcc88c117b1d0b8e22a2c1c6f",
+		"url": "https://github.com/dafuga/harness/pull/1579"
+	},
+	"receiptPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/BuildFactory/receipt.json"
+}

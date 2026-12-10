@@ -68,7 +68,11 @@ export function scriptedFactoryDeps(options: FactoryScriptedDepsOptions) {
 		return reply;
 	};
 	const actions = outsideActions(options.families ?? [], record, options.actions);
-	return { deps: { ...actions, tools, model }, record };
+	const callFactory = async (request: Record<string, unknown> = {}) => {
+		const target = typeof request.factory === 'string' ? request.factory : 'sub-factory';
+		return { status: 'passed', factory: target, passed: true, ok: true };
+	};
+	return { deps: { ...actions, tools, model, callFactory }, record };
 }
 
 /** An AI-replay row's scenario and deps: the sample's $model reply stands in unless the row is about a model failure. */

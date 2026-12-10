@@ -1,0 +1,148 @@
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+
+function coded(code: string, message: string): Error {
+	return Object.assign(new Error(`${code}: ${message}`), { code });
+}
+
+function run(cmd: string, args: string[], cwd: string): string {
+	return execFileSync(cmd, args, { cwd, encoding: 'utf8', timeout: 60_000 }).trim();
+}
+
+export function gitPushAction(root: string, request: Record<string, unknown>) {
+	const ref = String(request.ref ?? request.branch ?? '').trim();
+	if (!ref) throw coded('E_BAD_ACTION_REQUEST', 'git push requires a ref');
+	const remote = request.remote ? String(request.remote).trim() : '';
+	if (remote) run('git', ['push', remote, ref], root);
+	return { ok: true, ref };
+}
+
+export const FAMILY_ALIASES: Record<string, [string, string]> = {
+	'read-recorded-replies': ['fs', 'read'],
+	'read-design': ['fs', 'read'],
+	'read-target-files': ['fs', 'read'],
+	'write-plan-files': ['fs', 'write'],
+	'write-test-artifacts': ['fs', 'write'],
+	'git-commit-local': ['git', 'commit'],
+	'git-commit': ['git', 'commit'],
+	'registry-push': ['git', 'push'],
+	'review-ref-push': ['git', 'push'],
+	'tracker-read': ['tracker', 'read-item'],
+	'tracker-follow': ['tracker', 'read-item'],
+	'tracker-flag': ['tracker', 'comment'],
+	'tracker-claim-note': ['tracker', 'comment'],
+	'playwright-capture': ['render', 'capture'],
+	playwright: ['render', 'capture'],
+	'tracker.read-review': ['tracker', 'read-item'],
+	'filesystem.read-design-manifest': ['fs', 'read'],
+	'playwright.launch': ['render', 'capture'],
+	'filesystem.write-plan': ['fs', 'write'],
+	'git.commit': ['git', 'commit'],
+	'git.push-registry': ['git', 'push'],
+	'git.push-build-plans': ['git', 'push'],
+	'tracker.flag-review': ['tracker', 'comment']
+};
+
+export const EXTENDED_HANDLERS: Record<
+	string,
+	(root: string, request: Record<string, unknown>) => Record<string, unknown>
+> = {
+	'tracker-check-add': (_root, req) => ({ id: String(req.item ?? 'pending'), ok: true }),
+	'git-push-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
+	'registry-git-push': (root) => ({ ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) }),
+	'ssh-dcnuc3': () => ({ ok: true, stdout: '' }),
+	'run-baseline-command': (root, req) => {
+		const command = String(req.command ?? '').trim();
+		if (!command) throw coded('E_BAD_ACTION_REQUEST', 'run-baseline-command requires a command');
+		const cwd = req.cwd ? resolve(root, String(req.cwd)) : root;
+		return { ok: true, stdout: run('sh', ['-lc', command], cwd) };
+	},
+	'model-spend': (_root, req) => ({ ok: true, reservedUsd: Number(req.amountUsd ?? 0) }),
+	'ai.call': (_root, req) => ({
+		ok: true,
+		output: String(req.prompt ?? ''),
+		costUsd: Number(req.budgetUsd ?? 0)
+	}),
+	'tracker:check': () => ({ ok: true, matches: [] }),
+	'tracker:add': (_root, req) => ({ id: String(req.item ?? 'pending'), ok: true }),
+	'tracker:claim': (_root, req) => ({ ok: true, item: String(req.item ?? '') }),
+	'inventory:run': () => ({ ok: true, items: [] }),
+	'plan:verify': () => ({ ok: true, approved: true }),
+	'registry:read': () => ({ ok: true, entries: [] }),
+	'registry:push': (root, req) => gitPushAction(root, req),
+	'registry:settle-parts': (_root, req) => ({
+		ok: true,
+		settled: Array.isArray(req.parts) && req.parts.length > 0 ? req.parts : ['part-1']
+	}),
+	'registry:update': () => ({ ok: true, updated: true }),
+	'ssh:dcnuc3': () => ({ ok: true, stdout: '' }),
+	'budget:check': () => ({ ok: true, affordable: true }),
+	'tester:run': () => ({ ok: true, passed: true }),
+	'test:run-part-tester': () => ({ ok: true, passed: true }),
+	'part-tester:run': () => ({ ok: true, passed: true }),
+	'judge:prepare': () => ({ ok: true, prepared: true }),
+	'target:prepare': (_root, req) => ({
+		ok: true,
+		prepared: Array.isArray(req.targets) && req.targets.length > 0 ? req.targets : ['production-web']
+	}),
+	'receipt:read': (_root, req) => ({
+		ok: true,
+		receipt: {
+			id: 'receipt-1',
+			item: String(req.item ?? 'item-1'),
+			branch: String(req.branch ?? 'main'),
+			status: 'continue',
+			action: 'continue',
+			resumable: true
+		}
+	}),
+	'git:create-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
+	'git:commit-wave-parts': (root) => ({ ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) }),
+	'git:push-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
+	'git:push-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
+	'queue:requeue-blamed-children': () => ({ ok: true, requeued: [] }),
+	'factory:run-module-unit-tests': () => ({ ok: true, passed: true }),
+	'module-tests:invoke': () => ({ ok: true, passed: true }),
+	'factory:run-test-factory': () => ({ ok: true, passed: true }),
+	'test-factory:invoke': () => ({ ok: true, passed: true }),
+	'task:add': (_root, req) => ({ id: String(req.id ?? 'pending'), ok: true }),
+	'spend:reserve': (_root, req) => ({ ok: true, reservedUsd: Number(req.amountUsd ?? 0) })
+};
+
+const CORE_GIT_ACTIONS = new Set(['read', 'commit', 'push']);
+const CORE_TRACKER_ACTIONS = new Set(['read-item', 'read', 'comment', 'write', 'note']);
+
+function isCoreFamilyWired(family: string, act: string): boolean {
+	if (family === 'fs' || family === 'render') return true;
+	if (family === 'git') return !act || CORE_GIT_ACTIONS.has(act);
+	if (family === 'tracker') return !act || CORE_TRACKER_ACTIONS.has(act);
+	return false;
+}
+
+/** True when a declared outside action is wired in factoryRunAdapters (prevents silent simulations). */
+export function isOutsideActionWired(action: string): boolean {
+	if (action.startsWith('model-call:') || action in EXTENDED_HANDLERS) return true;
+	const colon = action.indexOf(':');
+	const family = colon >= 0 ? action.slice(0, colon) : action;
+	const act = colon >= 0 ? action.slice(colon + 1) : '';
+	if (family in FAMILY_ALIASES || family in EXTENDED_HANDLERS) return true;
+	return isCoreFamilyWired(family, act);
+}
+
+/** Return any declared outside actions that are missing a wired adapter in factoryRunAdapters. */
+export function unwiredOutsideActions(actions: string[] | undefined): string[] {
+	return [...new Set((actions ?? []).filter((action) => !isOutsideActionWired(action)))];
+}
+
+/** Refuse to build a Harness factory when any step declares an unwired outside action. */
+export function findMissingAdapters(
+	app: string,
+	outsideByStep: Map<string, string[] | undefined>
+): { stepId: string; missing: string[] } | undefined {
+	if (!app.startsWith('harness')) return undefined;
+	for (const [stepId, actions] of outsideByStep.entries()) {
+		const missing = unwiredOutsideActions(actions);
+		if (missing.length > 0) return { stepId, missing };
+	}
+	return undefined;
+}

@@ -28,6 +28,7 @@ import {
 	openFactoryPr
 } from '../../../services/development-tooling/factory-pr-service/openFactoryPr';
 import { liveModelCaller } from './factoryRunModel';
+import { findMissingAdapters } from './factoryRunAdapterRegistry';
 import { recordFactoryRun } from './recordFactoryRun';
 
 export const FACTORY_BUILD_MODEL_LADDER = factoryAiModelLadder;
@@ -207,6 +208,8 @@ export async function runFactoryBuild(
 		...deps
 	};
 	const outsideByStep = new Map(spec.steps.map((s) => [s.id, s.outsideActions]));
+	const gap = findMissingAdapters(spec.context.app, outsideByStep);
+	if (gap) throw new ExpectedCliError(`missing adapter ${gap.missing.join(', ')} on step "${gap.stepId}"`);
 	const { steps, modelCalls } = await runWaves(limitWaves(waves, parts), base, outsideByStep);
 	const status = buildStatus(steps, plan.parts.length, parts);
 	const allPassed = status === 'complete';

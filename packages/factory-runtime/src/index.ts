@@ -7,6 +7,7 @@ export {
 	FactoryDiagramSerializer,
 	renderFactoryDiagram
 } from './serializers/factory-spec/FactoryDiagramSerializer';
+export { callFactoryConfigSchema } from './validators/factory-spec/callFactorySchema';
 export {
 	FAILURE_POLICY_PATTERN,
 	MILESTONE_2_RESERVED_KEYS,
@@ -117,7 +118,9 @@ export type {
 	FactoryStepContext,
 	FactoryStepGuard,
 	FactoryStepImplementation,
-	FactoryStepOutcome
+	FactoryStepOutcome,
+	FactorySubFactoryCaller,
+	FactorySubFactoryRequest
 } from './workflows/factory-line/FactoryLineRunner.types';
 export type {
 	AiLadderSource,
@@ -129,6 +132,9 @@ export type {
 	FactoryAiValidationCheck,
 	FactoryBudget,
 	FactoryBudgetCapPolicy,
+	FactoryCallFactoryConfig,
+	FactoryCallFactoryMode,
+	FactoryCallFactoryStep,
 	FactoryCodeStep,
 	FactoryContext,
 	FactoryDataPersistence,

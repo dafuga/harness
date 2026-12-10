@@ -1,138 +1,53 @@
 {
 	"resolve-tracker-item:call": {
 		"validated-request": {
-			"name": "acme-landing-build",
-			"mode": "validate",
-			"mock": false,
+			"name": "ui-build-factory",
 			"from": "main",
 			"parts": [
-				"hero",
-				"pricing",
-				"footer"
+				"shell",
+				"dashboard",
+				"settings"
 			],
-			"target": "web",
-			"concurrency": 4
+			"target": "production-web",
+			"concurrency": 4,
+			"mode": "resume",
+			"item": "UI-1042",
+			"mock": true,
+			"resumable": true,
+			"receiptStatus": "continue",
+			"receiptAction": "continue"
 		},
-		"published-plan": {
-			"ok": true,
-			"approved": true
-		},
-		"item": "hero",
+		"item": "UI-1042",
 		"$actions": {
-			"git:read": {
+			"tracker:read": {
 				"reply": {
-					"staged": []
-				}
-			},
-			"tracker:check": {
-				"reply": {
-					"ok": true,
-					"matches": []
-				}
-			},
-			"tracker:add": {
-				"reply": {
-					"id": "tracker-hero-001",
-					"ok": true
-				}
-			}
-		}
-	},
-	"resolve-tracker-item:call-tools-inputs-shape": {
-		"validated-request": {
-			"name": "acme-landing-build",
-			"mode": "validate",
-			"mock": false,
-			"from": "main",
-			"parts": [
-				"hero",
-				"pricing",
-				"footer"
-			],
-			"target": "web",
-			"concurrency": 4
-		},
-		"published-plan": {
-			"ok": true,
-			"approved": true
-		},
-		"item": "hero",
-		"$actions": {
-			"git:read": {
-				"reply": {
-					"staged": []
-				}
-			},
-			"tracker:check": {
-				"reply": {
-					"ok": true,
-					"matches": []
-				}
-			},
-			"tracker:add": {
-				"reply": {
-					"id": "tracker-hero-002",
-					"ok": true
-				}
-			}
-		}
-	},
-	"resolve-tracker-item:refused-action": {
-		"validated-request": {
-			"name": "acme-landing-build",
-			"mode": "validate",
-			"mock": false,
-			"from": "main",
-			"parts": [
-				"hero",
-				"pricing",
-				"footer"
-			],
-			"target": "web",
-			"concurrency": 4
-		},
-		"published-plan": {
-			"ok": true,
-			"approved": true
-		},
-		"item": "hero",
-		"$actions": {
-			"git:read": {
-				"reply": {
-					"staged": [
-						"build/hero:build.json"
-					]
+					"content": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request."
 				}
 			}
 		}
 	},
 	"resolve-tracker-item:failure": {
 		"validated-request": {
-			"name": "acme-landing-build",
-			"mode": "validate",
-			"mock": false,
+			"name": "ui-build-factory",
 			"from": "main",
 			"parts": [
-				"hero",
-				"pricing",
-				"footer"
+				"shell",
+				"dashboard",
+				"settings"
 			],
-			"target": "web",
-			"concurrency": 4
+			"target": "production-web",
+			"concurrency": 4,
+			"mode": "resume",
+			"item": "UI-1042",
+			"mock": true,
+			"resumable": true,
+			"receiptStatus": "continue",
+			"receiptAction": "continue"
 		},
-		"published-plan": {
-			"ok": true,
-			"approved": true
-		},
-		"item": "hero",
+		"item": "UI-1042",
 		"$actions": {
-			"git:read": {
-				"reply": {
-					"staged": []
-				}
-			},
-			"tracker:check": {
-				"error": "BUDGET_EXHAUSTED"
+			"tracker:read": {
+				"error": "TRACKER_ITEM_NOT_FOUND"
 			}
 		}
 	}

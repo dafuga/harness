@@ -2,6 +2,7 @@
 import type {
 	FactoryAiEffort,
 	FactoryAiLadderRung,
+	FactoryCallFactoryMode,
 	FactorySpec,
 	FactoryStep
 } from '../../validators/factory-spec/FactorySpec.types';
@@ -113,9 +114,24 @@ export interface FactoryReceiptStore {
 	write(receipt: FactoryRunStepReceipt): Promise<void>;
 }
 
+/** Request passed to a sub-factory caller when executing a typed `call-factory` step. */
+export interface FactorySubFactoryRequest {
+	factory: string;
+	flow?: string;
+	modes?: FactoryCallFactoryMode[];
+	budgetUsd?: number;
+	inputs: FactoryDataBag;
+	signal: AbortSignal;
+}
+
+export type FactorySubFactoryCaller = (
+	request: FactorySubFactoryRequest
+) => Promise<FactoryStepOutcome>;
+
 export interface FactoryLineRunnerOptions {
 	spec: FactorySpec;
 	steps: Record<string, FactoryStepImplementation>;
+	callFactory?: FactorySubFactoryCaller;
 	receipts?: FactoryReceiptStore;
 	guard?: FactoryStepGuard;
 	clock?: FactoryClock;

@@ -1,37 +1,30 @@
 {
 	"validate-request:call": {
-		"build-request": {
-			"id": "build-2026-001",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1042",
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			]
-		},
-		"$actions": {
-			"tracker-read:read": {
-				"reply": {
-					"content": "Plan PLAN-1042\nStatus: approved\nTitle: Build customer inventory dashboard\nApproved by: ops lead"
-				}
-			}
-		}
+		"item": "item-checkout-service-001",
+		"kind": "service",
+		"from": "repo:buildfactory/checkout-service@main",
+		"parts": [
+			{
+				"id": "part-api",
+				"name": "API endpoint"
+			},
+			{
+				"id": "part-worker",
+				"name": "Background worker"
+			},
+			"part-ui"
+		],
+		"coder": "coder-typescript-1",
+		"eye": "eye-vision-1",
+		"environment": "development"
 	},
 	"validate-request:failure": {
-		"build-request": {
-			"id": "build-2026-002",
-			"title": "Build customer inventory dashboard",
-			"planId": "PLAN-1043",
-			"inventory": [
-				"INV-303"
-			]
-		},
-		"$actions": {
-			"tracker-read:read": {
-				"reply": {
-					"content": "Plan PLAN-1043\nStatus: pending\nApproval: not approved\nSubmitted for review"
-				}
-			}
-		}
+		"item": "item-checkout-service-001",
+		"kind": "",
+		"from": "repo:buildfactory/checkout-service@main",
+		"parts": [],
+		"coder": "coder-typescript-1",
+		"eye": "eye-vision-1",
+		"environment": "development"
 	}
 }

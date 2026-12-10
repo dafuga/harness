@@ -1,5 +1,6 @@
 // @harness-uid u_a3dhecfxqa
 import { z } from 'zod';
+import { callFactoryConfigSchema } from './callFactorySchema';
 import type {
 	FactoryFailurePolicy,
 	FactoryPlacement,
@@ -139,10 +140,15 @@ const aiStepSchema = stepBaseSchema.extend({
 	kind: z.literal('ai'),
 	ai: aiConfigSchema
 });
-
+const callFactoryStepSchema = stepBaseSchema.extend({
+	kind: z.literal('call-factory'),
+	callFactory: callFactoryConfigSchema,
+	ai: z.never().optional()
+});
 export const factoryStepSchema: z.ZodType<FactoryStep> = z.discriminatedUnion('kind', [
 	codeStepSchema,
-	aiStepSchema
+	aiStepSchema,
+	callFactoryStepSchema
 ]);
 
 const fieldSpecSchema = z.object({

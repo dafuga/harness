@@ -1,184 +1,176 @@
-export async function executeValidateRequest(input: Record<string, unknown>, deps: { 'tracker-read': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  function fail(code: string, message: string): never {
-    const error = new Error(message) as Error & { code: string };
-    error.code = code;
-    throw error;
-  }
-  function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-  }
-  function text(value: unknown): string {
-    if (typeof value === 'string') return value.trim();
-    if (typeof value === 'number') return String(value);
-    return '';
-  }
-  function approvalFromText(value: string): boolean | null {
-    const normalized = value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/  +/g, ' ').trim();
-    const padded = ' ' + normalized + ' ';
-    if (padded.includes(' not approved ') || padded.includes(' unapproved ') || padded.includes(' pending approval ') || padded.includes(' awaiting approval ') || padded.includes(' approval pending ') || padded.includes(' approved false ') || padded.includes(' status pending ') || padded.includes(' status draft ') || padded.includes(' status rejected ')) return false;
-    if (padded.includes(' approved true ') || padded.includes(' status approved ') || padded.includes(' plan approved ')) return true;
-    if (padded.includes(' approved ')) return true;
-    if (padded.includes(' pending ') || padded.includes(' draft ') || padded.includes(' rejected ')) return false;
-    return null;
-  }
-  function fromValue(source: Record<string, unknown>): string {
-    const keys = ['--from', 'from', 'resumeFrom', 'startFrom', 'fromCheckpoint', 'resumeFromCheckpoint'];
-    for (const key of keys) {
-      const raw = source[key];
-      if (raw === true) return 'true';
-      const value = text(raw);
-      if (value) return value;
+type CodedError = Error & { code: string };
+
+function makeError(code: string, message: string): CodedError {
+  const err = new Error(message) as CodedError;
+  err.code = code;
+  return err;
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function hasAnyContent(value: Record<string, unknown>): boolean {
+  const keys = Object.keys(value);
+  for (let i = 0; i < keys.length; i++) {
+    const entry = value[keys[i]];
+    if (isNonEmptyString(entry)) {
+      return true;
     }
-    const nestedKeys = ['flags', 'options'];
-    for (const key of nestedKeys) {
-      const nested = source[key];
-      if (isRecord(nested)) {
-        const value = fromValue(nested);
-        if (value) return value;
-      }
+    if (typeof entry === 'number' && Number.isFinite(entry)) {
+      return true;
     }
-    const listKeys = ['args', 'argv', 'arguments'];
-    for (const key of listKeys) {
-      const list = source[key];
-      if (Array.isArray(list)) {
-        for (let index = 0; index < list.length; index += 1) {
-          const token = text(list[index]);
-          if (token === '--from' && index + 1 < list.length) {
-            const next = text(list[index + 1]);
-            if (next) return next;
-          }
-          if (token.startsWith('--from=')) {
-            const value = token.slice('--from='.length).trim();
-            if (value) return value;
-          }
+    if (typeof entry === 'boolean' && entry) {
+      return true;
+    }
+    if (Array.isArray(entry) && entry.length > 0) {
+      return true;
+    }
+    if (isPlainObject(entry) && Object.keys(entry).length > 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function normalizeValue(value: unknown): unknown {
+  if (typeof value === 'string') {
+    return value.trim();
+  }
+  if (Array.isArray(value)) {
+    const out: unknown[] = [];
+    for (let i = 0; i < value.length; i++) {
+      out.push(normalizeValue(value[i]));
+    }
+    return out;
+  }
+  if (isPlainObject(value)) {
+    const out: Record<string, unknown> = {};
+    const keys = Object.keys(value);
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      const entry = value[key];
+      out[key] = typeof entry === 'string' ? entry.trim() : entry;
+    }
+    return out;
+  }
+  return value;
+}
+
+function checkStringCap(value: string): void {
+  if (value.trim().length > 2048) {
+    throw makeError('CAP_EXCEEDED', 'A request field exceeds the maximum supported length.');
+  }
+}
+
+function validateTextOrObject(value: unknown, field: string): unknown {
+  if (isNonEmptyString(value)) {
+    checkStringCap(value);
+    return value.trim();
+  }
+  if (isPlainObject(value)) {
+    if (Object.keys(value).length === 0 || !hasAnyContent(value)) {
+      throw makeError('INVALID_REQUEST', field + ' is missing or invalid.');
+    }
+    return normalizeValue(value);
+  }
+  throw makeError('INVALID_REQUEST', field + ' is missing or invalid.');
+}
+
+export async function executeValidateRequest(input: Record<string, unknown>): Promise<Record<string, unknown>> {
+  if (!isPlainObject(input)) {
+    throw makeError('INVALID_REQUEST', 'Request input must be an object.');
+  }
+  let serialized: string | undefined;
+  try {
+    serialized = JSON.stringify(input);
+  } catch {
+    throw makeError('INVALID_REQUEST', 'Request input could not be checked.');
+  }
+  if (typeof serialized === 'string' && serialized.length > 100000) {
+    throw makeError('CAP_EXCEEDED', 'Request exceeds the maximum supported size.');
+  }
+  const rawItem = input['item'];
+  const rawKind = input['kind'];
+  const rawFrom = input['from'];
+  const rawParts = input['parts'];
+  const rawCoder = input['coder'];
+  const rawEye = input['eye'];
+  const rawEnvironment = input['environment'];
+  if (rawItem === undefined || rawItem === null) {
+    throw makeError('ITEM_NOT_FOUND', 'Build item was not found.');
+  }
+  let normalizedItem: unknown;
+  if (isNonEmptyString(rawItem)) {
+    checkStringCap(rawItem);
+    normalizedItem = rawItem.trim();
+  } else if (typeof rawItem === 'number' && Number.isFinite(rawItem)) {
+    normalizedItem = rawItem;
+  } else if (isPlainObject(rawItem)) {
+    if (Object.keys(rawItem).length === 0 || !hasAnyContent(rawItem)) {
+      throw makeError('ITEM_NOT_FOUND', 'Build item was not found.');
+    }
+    normalizedItem = normalizeValue(rawItem);
+  } else if (Array.isArray(rawItem) && rawItem.length === 0) {
+    throw makeError('ITEM_NOT_FOUND', 'Build item was not found.');
+  } else {
+    throw makeError('INVALID_REQUEST', 'item is missing or invalid.');
+  }
+  const normalizedKind = validateTextOrObject(rawKind, 'kind');
+  const normalizedFrom = validateTextOrObject(rawFrom, 'from');
+  if (rawParts === undefined || rawParts === null) {
+    throw makeError('INVALID_REQUEST', 'parts is missing or invalid.');
+  }
+  let normalizedParts: unknown = rawParts;
+  if (Array.isArray(rawParts)) {
+    if (rawParts.length === 0) {
+      throw makeError('INVALID_REQUEST', 'parts is missing or invalid.');
+    }
+    if (rawParts.length > 100) {
+      throw makeError('CAP_EXCEEDED', 'parts exceeds the maximum supported count.');
+    }
+    for (let i = 0; i < rawParts.length; i++) {
+      const part = rawParts[i];
+      if (isNonEmptyString(part)) {
+        checkStringCap(part);
+      } else if (isPlainObject(part)) {
+        if (Object.keys(part).length === 0 || !hasAnyContent(part)) {
+          throw makeError('INVALID_REQUEST', 'parts is missing or invalid.');
         }
-      } else if (isRecord(list)) {
-        const value = fromValue(list);
-        if (value) return value;
+      } else if (typeof part === 'number' && Number.isFinite(part)) {
+        normalizedParts = rawParts;
+      } else {
+        throw makeError('INVALID_REQUEST', 'parts is missing or invalid.');
       }
     }
-    const command = text(source['command']);
-    if (command) {
-      const parts = command.split(/\s+/).filter((part) => part.length > 0);
-      for (let index = 0; index < parts.length; index += 1) {
-        if (parts[index] === '--from' && index + 1 < parts.length) return parts[index + 1];
-        if (parts[index].startsWith('--from=')) return parts[index].slice('--from='.length);
-      }
+    normalizedParts = normalizeValue(rawParts);
+  } else if (isPlainObject(rawParts)) {
+    const partKeys = Object.keys(rawParts);
+    if (partKeys.length === 0 || !hasAnyContent(rawParts)) {
+      throw makeError('INVALID_REQUEST', 'parts is missing or invalid.');
     }
-    return '';
+    if (partKeys.length > 100) {
+      throw makeError('CAP_EXCEEDED', 'parts exceeds the maximum supported count.');
+    }
+    normalizedParts = normalizeValue(rawParts);
+  } else {
+    throw makeError('INVALID_REQUEST', 'parts is missing or invalid.');
   }
-  function planIdFrom(source: Record<string, unknown>): string {
-    const directKeys = ['planId', 'planItem', 'plan_id', 'planRef', 'plan-id'];
-    for (const key of directKeys) {
-      const value = text(source[key]);
-      if (value) return value;
-    }
-    const plan = source['plan'];
-    if (typeof plan === 'string') return plan.trim();
-    if (isRecord(plan)) {
-      const keys = ['id', 'item', 'planId', 'ref', 'key'];
-      for (const key of keys) {
-        const value = text(plan[key]);
-        if (value) return value;
-      }
-    }
-    return '';
-  }
-  function explicitApproval(source: Record<string, unknown>): boolean | null {
-    if (typeof source['planApproved'] === 'boolean') return source['planApproved'] as boolean;
-    if (typeof source['approved'] === 'boolean') return source['approved'] as boolean;
-    const plan = source['plan'];
-    if (isRecord(plan)) {
-      if (typeof plan['approved'] === 'boolean') return plan['approved'] as boolean;
-      if (typeof plan['planApproved'] === 'boolean') return plan['planApproved'] as boolean;
-      const status = text(plan['status']) || text(plan['state']) || text(plan['approval']);
-      if (status) {
-        const parsed = approvalFromText(status);
-        if (parsed !== null) return parsed;
-      }
-      const content = text(plan['content']);
-      if (content) {
-        const parsed = approvalFromText(content);
-        if (parsed !== null) return parsed;
-      }
-    }
-    const statusKeys = ['planStatus', 'approvalStatus', 'approval'];
-    for (const key of statusKeys) {
-      const value = text(source[key]);
-      if (value) {
-        const parsed = approvalFromText(value);
-        if (parsed !== null) return parsed;
-      }
-    }
-    const topStatus = text(source['status']);
-    if (topStatus) {
-      const parsed = approvalFromText(topStatus);
-      if (parsed !== null) return parsed;
-    }
-    const planContent = text(source['planContent']);
-    if (planContent) return approvalFromText(planContent);
-    return null;
-  }
-  if (!isRecord(input)) { fail('PLAN_NOT_APPROVED', 'build-request is missing'); }
-  const rawRequest = input['build-request'] !== undefined ? input['build-request'] : (input['buildRequest'] !== undefined ? input['buildRequest'] : input['build_request']);
-  let request: Record<string, unknown> | null = isRecord(rawRequest) ? rawRequest : null;
-  if (!request && typeof rawRequest === 'string' && rawRequest.trim()) { request = { planId: rawRequest.trim(), command: rawRequest.trim() }; }
-  if (!request) {
-    if (text(input['planId']) || text(input['plan']) || text(input['item']) || Array.isArray(input['inventory']) || Array.isArray(input['items'])) { request = input; } else { fail('PLAN_NOT_APPROVED', 'build-request is missing'); }
-  }
-  const req: Record<string, unknown> = request as Record<string, unknown>;
-  let from = fromValue(req);
-  if (!from) from = fromValue(input);
-  const planId = planIdFrom(req);
-  const approval = explicitApproval(req);
-  let trackerItem = '';
-  if (!from && approval === false) { fail('PLAN_NOT_APPROVED', 'plan is not approved'); }
-  if (!from && approval === null) {
-    trackerItem = planId || text(req['item']) || text(req['trackerItem']) || text(req['id']) || text(req['requestId']);
-    if (!trackerItem) { fail('PLAN_NOT_APPROVED', 'an approved plan must be present when --from is not given'); }
-    const reader = deps ? deps['tracker-read'] : undefined;
-    if (typeof reader !== 'function') { fail('HOST_UNAVAILABLE', 'tracker-read is unavailable'); }
-    let reply: Record<string, unknown> = {};
-    try {
-      reply = await reader('read', { item: trackerItem });
-    } catch (caught) {
-      const codeValue = (caught as { code?: unknown } | null | undefined)?.code;
-      const allowed = ['PLAN_NOT_APPROVED', 'RECEIPT_EXISTS', 'BUDGET_CAP_REACHED', 'REGISTRY_SETTLE_FAILED', 'HOST_UNAVAILABLE', 'PAGE_TEST_FAILED', 'PUSH_REJECTED'];
-      if (typeof codeValue === 'string' && allowed.includes(codeValue)) { fail(codeValue, 'tracker-read failed'); }
-      fail('HOST_UNAVAILABLE', 'tracker-read failed');
-    }
-    const contentRaw = reply['content'];
-    const content = typeof contentRaw === 'string' ? contentRaw : (contentRaw !== undefined && contentRaw !== null ? JSON.stringify(contentRaw) : '');
-    if (!content.trim()) { fail('PLAN_NOT_APPROVED', 'an approved plan could not be confirmed'); }
-    if (approvalFromText(content) !== true) { fail('PLAN_NOT_APPROVED', 'plan is not approved'); }
-  } else if (!from && approval === true) {
-    trackerItem = planId || text(req['item']) || text(req['id']) || text(req['requestId']);
-  }
-  const inventoryRaw = req['inventory'] !== undefined ? req['inventory'] : (req['items'] !== undefined ? req['items'] : (req['inventoryItems'] !== undefined ? req['inventoryItems'] : req['inventory-items']));
-  const inventory: string[] = [];
-  if (inventoryRaw !== undefined && inventoryRaw !== null) {
-    if (!Array.isArray(inventoryRaw)) { fail('HOST_UNAVAILABLE', 'inventory must be a list'); }
-    for (const entry of inventoryRaw) {
-      let value = '';
-      if (typeof entry === 'string') value = entry.trim();
-      else if (isRecord(entry)) value = text(entry['id']) || text(entry['item']) || text(entry['key']) || text(entry['name']);
-      else if (typeof entry === 'number') value = String(entry);
-      if (!value) { fail('HOST_UNAVAILABLE', 'inventory entry is missing an identifier'); }
-      if (!inventory.includes(value)) inventory.push(value);
-    }
-  }
-  const requestId = text(req['id']) || text(req['requestId']) || text(req['request_id']) || trackerItem || planId;
-  const title = text(req['title']) || text(req['summary']) || text(req['name']);
-  const validated: Record<string, unknown> = {};
-  for (const key of Object.keys(req)) { validated[key] = req[key]; }
-  if (requestId) validated['id'] = requestId;
-  if (title) validated['title'] = title;
-  validated['planId'] = planId || trackerItem || null;
-  validated['approved'] = true;
-  validated['planApproved'] = true;
-  validated['from'] = from ? from : null;
-  validated['inventory'] = inventory;
-  validated['items'] = inventory;
-  validated['status'] = 'validated';
-  return { 'validated-request': validated };
+  const normalizedCoder = validateTextOrObject(rawCoder, 'coder');
+  const normalizedEye = validateTextOrObject(rawEye, 'eye');
+  const normalizedEnvironment = validateTextOrObject(rawEnvironment, 'environment');
+  const validatedRequest: Record<string, unknown> = {
+    item: normalizedItem,
+    kind: normalizedKind,
+    from: normalizedFrom,
+    parts: normalizedParts,
+    coder: normalizedCoder,
+    eye: normalizedEye,
+    environment: normalizedEnvironment
+  };
+  return { 'validated-request': validatedRequest };
 }

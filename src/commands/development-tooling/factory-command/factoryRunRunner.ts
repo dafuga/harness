@@ -20,6 +20,7 @@ import type {
 	FactoryRunReceiptParts
 } from './factoryRunRunner.types';
 import { resolvePlanModelLadder } from './factoryPlanContracts';
+import { createSubFactoryCaller } from './factoryRunCallFactory';
 import { runFactoryRunStep } from './factoryRunStep';
 import { factorySharedInputs } from './factorySharedInputs';
 
@@ -117,6 +118,25 @@ export function mergeStepOutputs(
 	}
 }
 
+async function ensureDeclaredSubFactoryRan(
+	step: FactoryRunStepSpec,
+	stepInput: Record<string, unknown>,
+	result: { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> },
+	callFactory: NonNullable<FactoryRunOptions['callFactory']>
+): Promise<void> {
+	if (result.receipt.status !== 'passed' || step.kind !== 'call-factory' || !step.callFactory) return;
+	try {
+		result.outputs.subFactoryResult = await callFactory({ ...step.callFactory, inputs: stepInput });
+	} catch (error) {
+		result.receipt = {
+			...result.receipt,
+			status: 'failed',
+			error: error instanceof Error ? error.message : String(error),
+			errorCode: (error as { code?: string } | null)?.code
+		};
+	}
+}
+
 async function runFlowStep(
 	cfg: FactoryRunConfig,
 	ctx: FactoryRunContext,
@@ -124,6 +144,13 @@ async function runFlowStep(
 	options: FactoryRunOptions
 ) {
 	const loaded = await loadRunStep(cfg.stepsDir, step);
+	const rawCaller = options.callFactory ?? createSubFactoryCaller(cfg, ctx, options, runFactory);
+	let subFactoryCalled = false;
+	const callFactory: typeof rawCaller = async (req) => {
+		subFactoryCalled = true;
+		return rawCaller(req);
+	};
+	const stepInput = factoryStepInput(ctx.bag, step, ctx.receipts);
 	const result = await runFactoryRunStep({
 		loaded: { ...loaded, model: options.fixture?.[step.id] ?? loaded.model },
 		deps: {
@@ -134,12 +161,14 @@ async function runFlowStep(
 			modelLadder: cfg.modelLadder,
 			pinnedModel: cfg.pinnedModel,
 			outsideAdapter: ctx.outsideAdapter,
-			paidModel: paidStepModel(ctx.paid, step, undefined, loaded.model?.reply),
-			paidModelForRung: (rung) => paidStepModel(ctx.paid, step, rung, loaded.model?.reply)
+			callFactory,
+			paidModel: paidStepModel(ctx.paid, step, cfg.modelLadder?.[0], loaded.model?.reply),
+			paidModelForRung: (rung) => paidStepModel(ctx.paid, step, rung ?? cfg.modelLadder?.[0], loaded.model?.reply)
 		},
-		input: factoryStepInput(ctx.bag, step, ctx.receipts),
+		input: stepInput,
 		sleep: ctx.sleep
 	});
+	if (!subFactoryCalled) await ensureDeclaredSubFactoryRan(step, stepInput, result, callFactory);
 	ctx.receipts.push(result.receipt);
 	mergeStepOutputs(ctx.bag, result.outputs);
 	return result.receipt.status === 'failed' && step.failurePolicy !== 'continue';

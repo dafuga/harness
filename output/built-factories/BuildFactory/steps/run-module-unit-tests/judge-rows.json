@@ -1,0 +1,25 @@
+[
+	{
+		"id": "run-module-unit-tests:call",
+		"lane": "call",
+		"description": "Verify run-module-unit-tests (calls ModuleUnitTestFactory) returns declared outputs [module-unit-test-result] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"generated-part"
+		],
+		"expectedOutputFields": [
+			"module-unit-test-result"
+		]
+	},
+	{
+		"id": "run-module-unit-tests:failure",
+		"lane": "failure",
+		"description": "Verify run-module-unit-tests (calls ModuleUnitTestFactory) honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"generated-part"
+		]
+	}
+]

@@ -1,512 +1,176 @@
 {
 	"finish-build:call": {
-		"landed-wave": {
-			"page": "acme-landing-build",
-			"branch": "build/integration-4dec",
-			"ref": "build/integration-4dec",
-			"pushedRef": "build/integration-4dec",
-			"commit": "3f2a9c1e7b",
-			"status": "landed",
-			"passed": true,
-			"verdict": "pass",
-			"wave": 0,
-			"parts": [
-				{
-					"part": "footer",
-					"item": "footer",
-					"title": "Build footer",
-					"page": "acme-landing-build",
-					"target": "build/footer:build.json",
-					"receipt": "build/footer:build.json",
-					"taskId": "task-footer-001",
-					"id": "task-footer-001",
-					"wave": 0,
-					"status": "landed",
-					"sourceStatus": "tested",
-					"passed": true,
-					"verdict": "pass",
-					"files": [
-						"build/footer:build.json"
-					],
-					"host": "dcnuc3"
-				},
-				{
-					"part": "hero",
-					"item": "hero",
-					"title": "Build hero",
-					"page": "acme-landing-build",
-					"target": "build/hero:build.json",
-					"receipt": "build/hero:build.json",
-					"taskId": "task-hero-001",
-					"id": "task-hero-001",
-					"wave": 0,
-					"status": "landed",
-					"sourceStatus": "tested",
-					"passed": true,
-					"verdict": "pass",
-					"files": [
-						"build/hero:build.json"
-					],
-					"host": "dcnuc3"
-				}
-			]
-		},
-		"updated-registry": {
-			"page": "acme-landing-build",
-			"branch": "build/integration-4dec",
-			"ref": "build/integration-4dec",
-			"pushedRef": "build/integration-4dec",
-			"commit": "3f2a9c1e7b",
-			"status": "EXISTING",
-			"registryStatus": "EXISTING",
-			"passed": true,
+		"test-factory-result": {
 			"ok": true,
-			"items": [
-				{
-					"item": "footer",
-					"part": "footer",
-					"page": "acme-landing-build",
-					"target": "build/footer:build.json",
-					"path": "build/footer:build.json",
-					"status": "EXISTING",
-					"registryStatus": "EXISTING",
-					"passed": true,
-					"files": [
-						"build/footer:build.json"
-					]
-				},
-				{
-					"item": "hero",
-					"part": "hero",
-					"page": "acme-landing-build",
-					"target": "build/hero:build.json",
-					"path": "build/hero:build.json",
-					"status": "EXISTING",
-					"registryStatus": "EXISTING",
-					"passed": true,
-					"files": [
-						"build/hero:build.json"
-					]
-				}
-			]
+			"passed": true
 		},
-		"initial-receipt": "build/hero:build.json",
-		"tested-part": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"page": "acme-landing-build",
-				"target": "build/footer:build.json",
-				"receipt": "build/footer:build.json",
-				"taskId": "task-footer-001",
-				"id": "task-footer-001",
-				"wave": 0,
-				"status": "tested",
-				"summary": "Tested the footer for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
-				"files": [
-					"build/footer:build.json"
-				],
-				"host": "dcnuc3",
-				"passed": true
-			},
-			{
-				"part": "hero",
-				"item": "hero",
-				"title": "Build hero",
-				"page": "acme-landing-build",
-				"target": "build/hero:build.json",
-				"receipt": "build/hero:build.json",
-				"taskId": "task-hero-001",
-				"id": "task-hero-001",
-				"wave": 0,
-				"status": "tested",
-				"summary": "Tested the hero for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
-				"files": [
-					"build/hero:build.json"
-				],
-				"host": "dcnuc3",
-				"passed": true
-			}
-		],
+		"landed-parts": {
+			"branch": "production-web",
+			"remote": "origin",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"updated": 3
+		},
+		"initial-receipt": {
+			"item": "UI-1042",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"name": "ui-build-factory",
+			"from": "main",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"mode": "resume",
+			"concurrency": 4,
+			"status": "initial",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"pushed": true
+		},
 		"$actions": {
-			"tester:run": {
+			"git:push-branch": {
 				"reply": {
 					"ok": true,
-					"passed": true
-				}
-			},
-			"git:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"git:push": {
-				"reply": {
-					"ok": true,
-					"ref": "build/integration-4dec"
+					"branch": "production-web"
 				}
 			}
 		}
 	},
 	"finish-build:failure": {
-		"updated-registry": {
-			"page": "acme-landing-build",
-			"branch": "build/integration-4dec",
-			"ref": "build/integration-4dec",
-			"pushedRef": "build/integration-4dec",
-			"commit": "3f2a9c1e7b",
-			"status": "EXISTING",
-			"registryStatus": "EXISTING",
-			"passed": true,
-			"ok": true,
-			"items": [
-				{
-					"item": "footer",
-					"part": "footer",
-					"page": "acme-landing-build",
-					"target": "build/footer:build.json",
-					"path": "build/footer:build.json",
-					"status": "EXISTING",
-					"registryStatus": "EXISTING",
-					"passed": true,
-					"files": [
-						"build/footer:build.json"
-					]
-				},
-				{
-					"item": "hero",
-					"part": "hero",
-					"page": "acme-landing-build",
-					"target": "build/hero:build.json",
-					"path": "build/hero:build.json",
-					"status": "EXISTING",
-					"registryStatus": "EXISTING",
-					"passed": true,
-					"files": [
-						"build/hero:build.json"
-					]
-				}
-			]
+		"test-factory-result": {
+			"ok": false,
+			"passed": false
 		},
-		"initial-receipt": "build/hero:build.json",
-		"tested-part": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"page": "acme-landing-build",
-				"target": "build/footer:build.json",
-				"receipt": "build/footer:build.json",
-				"taskId": "task-footer-001",
-				"id": "task-footer-001",
-				"wave": 0,
-				"status": "tested",
-				"summary": "Tested the footer for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
-				"files": [
-					"build/footer:build.json"
-				],
-				"host": "dcnuc3",
-				"passed": true
-			}
-		]
+		"landed-parts": {
+			"branch": "production-web",
+			"remote": "origin",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"updated": 3
+		},
+		"initial-receipt": {
+			"item": "UI-1042",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"name": "ui-build-factory",
+			"from": "main",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"mode": "resume",
+			"concurrency": 4,
+			"status": "initial",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"pushed": true
+		}
 	},
 	"finish-build:transition": {
-		"landed-wave": {
-			"page": "acme-landing-build",
-			"branch": "build/integration-4dec",
-			"ref": "build/integration-4dec",
-			"pushedRef": "build/integration-4dec",
-			"commit": "3f2a9c1e7b",
-			"status": "landed",
-			"passed": true,
-			"verdict": "pass",
-			"wave": 0,
-			"parts": [
-				{
-					"part": "footer",
-					"item": "footer",
-					"title": "Build footer",
-					"page": "acme-landing-build",
-					"target": "build/footer:build.json",
-					"receipt": "build/footer:build.json",
-					"taskId": "task-footer-001",
-					"id": "task-footer-001",
-					"wave": 0,
-					"status": "landed",
-					"sourceStatus": "tested",
-					"passed": true,
-					"verdict": "pass",
-					"files": [
-						"build/footer:build.json"
-					],
-					"host": "dcnuc3"
-				},
-				{
-					"part": "hero",
-					"item": "hero",
-					"title": "Build hero",
-					"page": "acme-landing-build",
-					"target": "build/hero:build.json",
-					"receipt": "build/hero:build.json",
-					"taskId": "task-hero-001",
-					"id": "task-hero-001",
-					"wave": 0,
-					"status": "landed",
-					"sourceStatus": "tested",
-					"passed": true,
-					"verdict": "pass",
-					"files": [
-						"build/hero:build.json"
-					],
-					"host": "dcnuc3"
-				}
-			]
-		},
-		"updated-registry": {
-			"page": "acme-landing-build",
-			"branch": "build/integration-4dec",
-			"ref": "build/integration-4dec",
-			"pushedRef": "build/integration-4dec",
-			"commit": "3f2a9c1e7b",
-			"status": "EXISTING",
-			"registryStatus": "EXISTING",
-			"passed": true,
+		"test-factory-result": {
 			"ok": true,
-			"items": [
-				{
-					"item": "footer",
-					"part": "footer",
-					"page": "acme-landing-build",
-					"target": "build/footer:build.json",
-					"path": "build/footer:build.json",
-					"status": "EXISTING",
-					"registryStatus": "EXISTING",
-					"passed": true,
-					"files": [
-						"build/footer:build.json"
-					]
-				},
-				{
-					"item": "hero",
-					"part": "hero",
-					"page": "acme-landing-build",
-					"target": "build/hero:build.json",
-					"path": "build/hero:build.json",
-					"status": "EXISTING",
-					"registryStatus": "EXISTING",
-					"passed": true,
-					"files": [
-						"build/hero:build.json"
-					]
-				}
-			]
+			"passed": true
 		},
-		"initial-receipt": "build/hero:build.json",
-		"tested-part": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"page": "acme-landing-build",
-				"target": "build/footer:build.json",
-				"receipt": "build/footer:build.json",
-				"taskId": "task-footer-001",
-				"id": "task-footer-001",
-				"wave": 0,
-				"status": "tested",
-				"summary": "Tested the footer for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
-				"files": [
-					"build/footer:build.json"
-				],
-				"host": "dcnuc3",
-				"passed": true
-			},
-			{
-				"part": "hero",
-				"item": "hero",
-				"title": "Build hero",
-				"page": "acme-landing-build",
-				"target": "build/hero:build.json",
-				"receipt": "build/hero:build.json",
-				"taskId": "task-hero-001",
-				"id": "task-hero-001",
-				"wave": 0,
-				"status": "tested",
-				"summary": "Tested the hero for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
-				"files": [
-					"build/hero:build.json"
-				],
-				"host": "dcnuc3",
-				"passed": true
-			}
-		],
+		"landed-parts": {
+			"branch": "production-web",
+			"remote": "origin",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"updated": 3
+		},
+		"initial-receipt": {
+			"item": "UI-1042",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"name": "ui-build-factory",
+			"from": "main",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"mode": "resume",
+			"concurrency": 4,
+			"status": "initial",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"pushed": true
+		},
 		"$actions": {
-			"tester:run": {
+			"git:push-branch": {
 				"reply": {
 					"ok": true,
-					"passed": true
-				}
-			},
-			"git:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"git:push": {
-				"reply": {
-					"ok": true,
-					"ref": "build/integration-4dec"
+					"branch": "production-web"
 				}
 			}
 		}
 	},
 	"finish-build:flow-replay": {
-		"landed-wave": {
-			"page": "acme-landing-build",
-			"branch": "build/integration-4dec",
-			"ref": "build/integration-4dec",
-			"pushedRef": "build/integration-4dec",
-			"commit": "3f2a9c1e7b",
-			"status": "landed",
-			"passed": true,
-			"verdict": "pass",
-			"wave": 0,
-			"parts": [
-				{
-					"part": "footer",
-					"item": "footer",
-					"title": "Build footer",
-					"page": "acme-landing-build",
-					"target": "build/footer:build.json",
-					"receipt": "build/footer:build.json",
-					"taskId": "task-footer-001",
-					"id": "task-footer-001",
-					"wave": 0,
-					"status": "landed",
-					"sourceStatus": "tested",
-					"passed": true,
-					"verdict": "pass",
-					"files": [
-						"build/footer:build.json"
-					],
-					"host": "dcnuc3"
-				},
-				{
-					"part": "hero",
-					"item": "hero",
-					"title": "Build hero",
-					"page": "acme-landing-build",
-					"target": "build/hero:build.json",
-					"receipt": "build/hero:build.json",
-					"taskId": "task-hero-001",
-					"id": "task-hero-001",
-					"wave": 0,
-					"status": "landed",
-					"sourceStatus": "tested",
-					"passed": true,
-					"verdict": "pass",
-					"files": [
-						"build/hero:build.json"
-					],
-					"host": "dcnuc3"
-				}
-			]
-		},
-		"updated-registry": {
-			"page": "acme-landing-build",
-			"branch": "build/integration-4dec",
-			"ref": "build/integration-4dec",
-			"pushedRef": "build/integration-4dec",
-			"commit": "3f2a9c1e7b",
-			"status": "EXISTING",
-			"registryStatus": "EXISTING",
-			"passed": true,
+		"test-factory-result": {
 			"ok": true,
-			"items": [
-				{
-					"item": "footer",
-					"part": "footer",
-					"page": "acme-landing-build",
-					"target": "build/footer:build.json",
-					"path": "build/footer:build.json",
-					"status": "EXISTING",
-					"registryStatus": "EXISTING",
-					"passed": true,
-					"files": [
-						"build/footer:build.json"
-					]
-				},
-				{
-					"item": "hero",
-					"part": "hero",
-					"page": "acme-landing-build",
-					"target": "build/hero:build.json",
-					"path": "build/hero:build.json",
-					"status": "EXISTING",
-					"registryStatus": "EXISTING",
-					"passed": true,
-					"files": [
-						"build/hero:build.json"
-					]
-				}
-			]
+			"passed": true
 		},
-		"initial-receipt": "build/hero:build.json",
-		"tested-part": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"page": "acme-landing-build",
-				"target": "build/footer:build.json",
-				"receipt": "build/footer:build.json",
-				"taskId": "task-footer-001",
-				"id": "task-footer-001",
-				"wave": 0,
-				"status": "tested",
-				"summary": "Tested the footer for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
-				"files": [
-					"build/footer:build.json"
-				],
-				"host": "dcnuc3",
-				"passed": true
-			},
-			{
-				"part": "hero",
-				"item": "hero",
-				"title": "Build hero",
-				"page": "acme-landing-build",
-				"target": "build/hero:build.json",
-				"receipt": "build/hero:build.json",
-				"taskId": "task-hero-001",
-				"id": "task-hero-001",
-				"wave": 0,
-				"status": "tested",
-				"summary": "Tested the hero for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
-				"files": [
-					"build/hero:build.json"
-				],
-				"host": "dcnuc3",
-				"passed": true
-			}
-		],
+		"landed-parts": {
+			"branch": "production-web",
+			"remote": "origin",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"updated": 3
+		},
+		"initial-receipt": {
+			"item": "UI-1042",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"name": "ui-build-factory",
+			"from": "main",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"mode": "resume",
+			"concurrency": 4,
+			"status": "initial",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"pushed": true
+		},
 		"$actions": {
-			"tester:run": {
+			"git:push-branch": {
 				"reply": {
 					"ok": true,
-					"passed": true
-				}
-			},
-			"git:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"git:push": {
-				"reply": {
-					"ok": true,
-					"ref": "build/integration-4dec"
+					"branch": "production-web"
 				}
 			}
 		}

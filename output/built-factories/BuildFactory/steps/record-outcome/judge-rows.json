@@ -2,59 +2,87 @@
 	{
 		"id": "record-outcome:call",
 		"lane": "call",
-		"description": "Verify record-outcome returns build-outcome, build-sheet, and final-receipt for valid requeue-decision, landed-parts, and build-receipt inputs.",
+		"description": "Verify record-outcome returns declared outputs [build-outcome, build-sheet, build-receipt] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"requeue-decision",
-			"landed-parts",
-			"build-receipt"
+			"test-factory-result",
+			"build-receipt",
+			"item",
+			"kind"
 		],
 		"expectedOutputFields": [
 			"build-outcome",
 			"build-sheet",
-			"final-receipt"
+			"build-receipt"
+		]
+	},
+	{
+		"id": "record-outcome:cli",
+		"lane": "cli",
+		"description": "Verify record-outcome invokes declared outside actions for valid inputs with correct tool inputs shapes.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"test-factory-result",
+			"build-receipt",
+			"item",
+			"kind"
+		],
+		"expectedTools": [
+			"fs:write-build-outcome",
+			"fs:write-build-sheet",
+			"fs:write-build-json",
+			"git:push-build-branch"
+		],
+		"expectedOutputFields": [
+			"build-outcome",
+			"build-sheet",
+			"build-receipt"
 		]
 	},
 	{
 		"id": "record-outcome:failure",
 		"lane": "failure",
-		"description": "Verify record-outcome honors failurePolicy stop on error when recording the outcome or pushing the final receipt fails.",
+		"description": "Verify record-outcome honors failurePolicy (stop) on error.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
-			"requeue-decision",
-			"landed-parts",
-			"build-receipt"
+			"test-factory-result",
+			"build-receipt",
+			"item",
+			"kind"
 		]
 	},
 	{
 		"id": "record-outcome:transition",
 		"lane": "transition",
-		"description": "Verify record-outcome state transitions reach a terminal state, producing build-outcome, build-sheet, and final-receipt on success.",
+		"description": "Verify state machine transitions reach terminal states [done, failed].",
 		"scenario": "transition",
 		"checkMode": "contract",
 		"inputs": [
-			"requeue-decision",
-			"landed-parts",
-			"build-receipt"
+			"test-factory-result",
+			"build-receipt",
+			"item",
+			"kind"
 		]
 	},
 	{
 		"id": "record-outcome:flow-replay",
 		"lane": "flow-replay",
-		"description": "Replay the BuildFactory flow through record-outcome end-to-end using requeue-decision, landed-parts, and build-receipt.",
+		"description": "Replay declared factory flows end-to-end against BuildFactory.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"requeue-decision",
-			"landed-parts",
-			"build-receipt"
+			"test-factory-result",
+			"build-receipt",
+			"item",
+			"kind"
 		],
 		"expectedOutputFields": [
 			"build-outcome",
 			"build-sheet",
-			"final-receipt"
+			"build-receipt"
 		]
 	}
 ]

@@ -1,383 +1,154 @@
 {
 	"test-part-and-eye-review:ai-success": {
-		"coded-part": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"page": "acme-landing-build",
-				"target": "build/footer:build.json",
-				"receipt": "build/footer:build.json",
-				"taskId": "task-footer-001",
-				"id": "task-footer-001",
-				"wave": 0,
-				"status": "coded",
-				"summary": "Built the footer for acme-landing-build as a responsive accessible section matching the footer contract.",
-				"files": [
-					"build/footer:build.json"
-				],
-				"wire": "script",
-				"attempt": 1,
-				"spendReservedUsd": 0.25
-			}
-		],
-		"judge-config": {
-			"host": "dcnuc3",
-			"transport": "ssh",
-			"commit": "3f2a9c1e7b",
-			"stdout": "SvelteKit synced; judge fixed on dcnuc3: layout colours crops judge-rows for hero, pricing, footer",
-			"parts": [
-				"hero",
-				"pricing",
-				"footer"
-			],
-			"layout": {
-				"enabled": true,
-				"status": "fixed",
-				"parts": [
-					"hero",
-					"pricing",
-					"footer"
-				]
-			},
-			"colours": {
-				"enabled": true,
-				"status": "fixed",
-				"parts": [
-					"hero",
-					"pricing",
-					"footer"
-				]
-			},
-			"crops": {
-				"enabled": true,
-				"status": "fixed",
-				"parts": [
-					"hero",
-					"pricing",
-					"footer"
-				]
-			},
-			"judge-rows": [
-				{
-					"part": "hero",
-					"layout": "fixed",
-					"colours": "fixed",
-					"crops": "fixed"
-				},
-				{
-					"part": "pricing",
-					"layout": "fixed",
-					"colours": "fixed",
-					"crops": "fixed"
-				},
-				{
-					"part": "footer",
-					"layout": "fixed",
-					"colours": "fixed",
-					"crops": "fixed"
-				}
-			]
+		"module-test-result": {
+			"ok": true,
+			"passed": true
 		},
-		"wave-contracts": [
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+		"judge-rows": [
 			{
-				"wave": 0,
-				"index": 0,
-				"parts": [
-					"footer"
-				],
-				"contracts": [
-					{
-						"part": "footer",
-						"item": "footer",
-						"title": "Build footer",
-						"page": "acme-landing-build",
-						"target": "build/footer:build.json",
-						"receipt": "build/footer:build.json",
-						"taskId": "task-footer-001",
-						"id": "task-footer-001",
-						"wave": 0
-					}
-				],
-				"budgetUsd": 5,
-				"amountUsd": 5,
-				"affordable": true
+				"part": "shell",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "dashboard",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "settings",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
 			}
 		],
 		"$model": {
 			"reply": {
-				"tested-part": [
-					{
-						"part": "footer",
-						"item": "footer",
-						"title": "Build footer",
-						"page": "acme-landing-build",
-						"target": "build/footer:build.json",
-						"receipt": "build/footer:build.json",
-						"taskId": "task-footer-001",
-						"id": "task-footer-001",
-						"wave": 0,
-						"status": "tested",
-						"summary": "Tested the footer for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
-						"files": [
-							"build/footer:build.json"
-						],
-						"host": "dcnuc3",
-						"passed": true
-					}
-				],
-				"test-verdict": {
-					"part": "footer",
-					"page": "acme-landing-build",
+				"part-review-result": {
+					"ok": true,
 					"passed": true,
-					"verdict": "pass",
-					"status": "passed",
-					"layout": "fixed",
-					"colours": "fixed",
-					"crops": "fixed",
+					"summary": "All three UI parts passed the part tester and AI eye review for production-web.",
+					"results": [
+						{
+							"part": "shell",
+							"target": "production-web",
+							"testerPassed": true,
+							"eyeReviewPassed": true,
+							"notes": "Shell header, app-root main landmark, and Primary navigation render in the correct structure with no visual defects."
+						},
+						{
+							"part": "dashboard",
+							"target": "production-web",
+							"testerPassed": true,
+							"eyeReviewPassed": true,
+							"notes": "Dashboard layout renders cleanly with aligned regions and no overlapping or clipped content."
+						},
+						{
+							"part": "settings",
+							"target": "production-web",
+							"testerPassed": true,
+							"eyeReviewPassed": true,
+							"notes": "Settings layout renders cleanly with readable labels and no visual defects."
+						}
+					],
+					"visualFailures": [],
 					"eyeReview": {
-						"model": "muse-ember-1.1",
-						"tier": 1,
-						"passed": true,
-						"summary": "Tier-1 visual eye review passed for footer: layout, colours and crops match the footer contract with no remaining visual failures.",
-						"spendUsd": 0.5,
-						"timeoutSeconds": 150,
-						"capUsd": 0.5
-					},
-					"tester": {
-						"host": "dcnuc3",
-						"transport": "ssh",
-						"passed": true,
-						"summary": "Part tester passed against judge rows for hero, pricing and footer on dcnuc3."
-					},
-					"spendUsd": 0.5,
-					"capUsd": 0.5,
-					"timeoutSeconds": 150
+						"reviewedParts": 3,
+						"visualFailures": 0,
+						"conclusion": "pass"
+					}
+				}
+			}
+		},
+		"$actions": {
+			"part-tester:run": {
+				"reply": {
+					"ok": true,
+					"passed": true
 				}
 			}
 		}
 	},
 	"test-part-and-eye-review:ai-refused": {
-		"coded-part": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"page": "acme-landing-build",
-				"target": "build/footer:build.json",
-				"receipt": "build/footer:build.json",
-				"taskId": "task-footer-001",
-				"id": "task-footer-001",
-				"wave": 0,
-				"status": "coded",
-				"summary": "Built the footer for acme-landing-build as a responsive accessible section matching the footer contract.",
-				"files": [
-					"build/footer:build.json"
-				],
-				"wire": "script",
-				"attempt": 1,
-				"spendReservedUsd": 0.25
-			}
-		],
-		"judge-config": {
-			"host": "dcnuc3",
-			"transport": "ssh",
-			"commit": "3f2a9c1e7b",
-			"stdout": "SvelteKit synced; judge fixed on dcnuc3: layout colours crops judge-rows for hero, pricing, footer",
-			"parts": [
-				"hero",
-				"pricing",
-				"footer"
-			],
-			"layout": {
-				"enabled": true,
-				"status": "fixed",
-				"parts": [
-					"hero",
-					"pricing",
-					"footer"
-				]
-			},
-			"colours": {
-				"enabled": true,
-				"status": "fixed",
-				"parts": [
-					"hero",
-					"pricing",
-					"footer"
-				]
-			},
-			"crops": {
-				"enabled": true,
-				"status": "fixed",
-				"parts": [
-					"hero",
-					"pricing",
-					"footer"
-				]
-			},
-			"judge-rows": [
-				{
-					"part": "hero",
-					"layout": "fixed",
-					"colours": "fixed",
-					"crops": "fixed"
-				},
-				{
-					"part": "pricing",
-					"layout": "fixed",
-					"colours": "fixed",
-					"crops": "fixed"
-				},
-				{
-					"part": "footer",
-					"layout": "fixed",
-					"colours": "fixed",
-					"crops": "fixed"
-				}
-			]
+		"module-test-result": {
+			"ok": true,
+			"passed": true
 		},
-		"wave-contracts": [
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+		"judge-rows": [
 			{
-				"wave": 0,
-				"index": 0,
-				"parts": [
-					"footer"
-				],
-				"contracts": [
-					{
-						"part": "footer",
-						"item": "footer",
-						"title": "Build footer",
-						"page": "acme-landing-build",
-						"target": "build/footer:build.json",
-						"receipt": "build/footer:build.json",
-						"taskId": "task-footer-001",
-						"id": "task-footer-001",
-						"wave": 0
-					}
-				],
-				"budgetUsd": 5,
-				"amountUsd": 5,
-				"affordable": true
+				"part": "shell",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "dashboard",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "settings",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
 			}
 		],
 		"$model": {
 			"reply": {
 				"refused": true,
-				"status": "refused",
-				"error": "PAGE_TEST_FAILED",
-				"reason": "Guard refused the tester and eye review run for footer: judge rows also name hero and pricing, which are not present in coded-part or wave-contracts for wave 0, so testing uncoded parts was refused."
+				"reason": "Eye review cannot be completed because visual rendering evidence for the judge rows is insufficient"
+			}
+		},
+		"$actions": {
+			"part-tester:run": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
 			}
 		}
 	},
 	"test-part-and-eye-review:ai-failure": {
-		"coded-part": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"page": "acme-landing-build",
-				"target": "build/footer:build.json",
-				"receipt": "build/footer:build.json",
-				"taskId": "task-footer-001",
-				"id": "task-footer-001",
-				"wave": 0,
-				"status": "coded",
-				"summary": "Built the footer for acme-landing-build as a responsive accessible section matching the footer contract.",
-				"files": [
-					"build/footer:build.json"
-				],
-				"wire": "script",
-				"attempt": 1,
-				"spendReservedUsd": 0.25
-			}
-		],
-		"judge-config": {
-			"host": "dcnuc3",
-			"transport": "ssh",
-			"commit": "3f2a9c1e7b",
-			"stdout": "SvelteKit synced; judge fixed on dcnuc3: layout colours crops judge-rows for hero, pricing, footer",
-			"parts": [
-				"hero",
-				"pricing",
-				"footer"
-			],
-			"layout": {
-				"enabled": true,
-				"status": "fixed",
-				"parts": [
-					"hero",
-					"pricing",
-					"footer"
-				]
-			},
-			"colours": {
-				"enabled": true,
-				"status": "fixed",
-				"parts": [
-					"hero",
-					"pricing",
-					"footer"
-				]
-			},
-			"crops": {
-				"enabled": true,
-				"status": "fixed",
-				"parts": [
-					"hero",
-					"pricing",
-					"footer"
-				]
-			},
-			"judge-rows": [
-				{
-					"part": "hero",
-					"layout": "fixed",
-					"colours": "fixed",
-					"crops": "fixed"
-				},
-				{
-					"part": "pricing",
-					"layout": "fixed",
-					"colours": "fixed",
-					"crops": "fixed"
-				},
-				{
-					"part": "footer",
-					"layout": "fixed",
-					"colours": "fixed",
-					"crops": "fixed"
-				}
-			]
+		"module-test-result": {
+			"ok": true,
+			"passed": true
 		},
-		"wave-contracts": [
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+		"judge-rows": [
 			{
-				"wave": 0,
-				"index": 0,
-				"parts": [
-					"footer"
-				],
-				"contracts": [
-					{
-						"part": "footer",
-						"item": "footer",
-						"title": "Build footer",
-						"page": "acme-landing-build",
-						"target": "build/footer:build.json",
-						"receipt": "build/footer:build.json",
-						"taskId": "task-footer-001",
-						"id": "task-footer-001",
-						"wave": 0
-					}
-				],
-				"budgetUsd": 5,
-				"amountUsd": 5,
-				"affordable": true
+				"part": "shell",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "dashboard",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "settings",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
 			}
 		],
 		"$model": {
-			"error": "BUDGET_EXHAUSTED"
+			"error": "BUDGET_CAP_EXCEEDED"
+		},
+		"$actions": {
+			"part-tester:run": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
 		}
 	}
 }

@@ -1,329 +1,141 @@
 {
 	"settle-registry-parts:call": {
-		"task-build": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"status": "prepared",
-			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"partsSelection": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"coder": {
-				"mode": "default",
-				"enabled": true
-			}
-		},
 		"build-receipt": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"branch": "build/TRK-1042",
-			"item": "TRK-1042",
-			"file": "build.json",
-			"path": "build.json",
-			"paths": [
-				"INV-301",
-				"INV-302"
-			],
-			"claimedPaths": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "written",
+			"id": "build-receipt-2025-001",
+			"status": "completed",
 			"ok": true,
-			"pushed": true,
-			"trackerNoted": true
-		},
-		"component-registry": {
-			"id": "component-registry",
-			"registryId": "component-registry",
-			"name": "shared-component-registry",
-			"status": "active",
-			"branch": "main",
-			"path": "registry/components.json",
-			"components": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder",
-					"path": "components/inventory-list-view"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder",
-					"path": "components/inventory-detail-view"
-				}
-			],
-			"parts": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"settledParts": [],
-			"ok": true
-		},
-		"published-plan": {
-			"id": "PLAN-1042",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"status": "published",
-			"approved": true,
-			"approvalStatus": "approved",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"item": "TRK-1042",
-			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
+			"commit": "3f2a9c1e7b",
+			"artifacts": [
+				"dist/adapter.buildfactory-settle-registry-parts.js"
 			]
 		},
-		"$actions": {
-			"tracker-read:read": {
-				"reply": {
-					"content": "PLAN-1042 approved and published for TRK-1042: approval is current."
-				}
+		"resolved-plan": {
+			"id": "resolved-plan-2025-001",
+			"status": "approved",
+			"goal": "Settle the registry parts required by the approved plan.",
+			"steps": [
+				"settle-registry-parts"
+			]
+		},
+		"parts": [
+			{
+				"id": "part-registry-adapter",
+				"kind": "adapter",
+				"name": "registry"
 			},
-			"registry-git-push:push": {
+			{
+				"id": "part-settle-registry-parts",
+				"kind": "module",
+				"name": "settle-registry-parts"
+			}
+		],
+		"$actions": {
+			"registry:settle-parts": {
 				"reply": {
 					"ok": true,
-					"commit": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0"
+					"settled": [
+						{
+							"id": "part-registry-adapter",
+							"kind": "adapter",
+							"name": "registry",
+							"status": "settled"
+						},
+						{
+							"id": "part-settle-registry-parts",
+							"kind": "module",
+							"name": "settle-registry-parts",
+							"status": "settled"
+						}
+					]
+				}
+			}
+		}
+	},
+	"settle-registry-parts:tools-inputs-shape": {
+		"build-receipt": {
+			"id": "build-receipt-2025-001",
+			"status": "completed",
+			"ok": true,
+			"commit": "3f2a9c1e7b",
+			"artifacts": [
+				"dist/adapter.buildfactory-settle-registry-parts.js"
+			]
+		},
+		"resolved-plan": {
+			"id": "resolved-plan-2025-001",
+			"status": "approved",
+			"goal": "Settle the registry parts required by the approved plan.",
+			"steps": [
+				"settle-registry-parts"
+			]
+		},
+		"parts": [
+			{
+				"id": "part-registry-adapter",
+				"kind": "adapter",
+				"name": "registry"
+			},
+			{
+				"id": "part-settle-registry-parts",
+				"kind": "module",
+				"name": "settle-registry-parts"
+			}
+		],
+		"$actions": {
+			"registry:settle-parts": {
+				"reply": {
+					"ok": true,
+					"settled": [
+						{
+							"id": "part-registry-adapter",
+							"kind": "adapter",
+							"name": "registry",
+							"status": "settled"
+						},
+						{
+							"id": "part-settle-registry-parts",
+							"kind": "module",
+							"name": "settle-registry-parts",
+							"status": "settled"
+						}
+					]
 				}
 			}
 		}
 	},
 	"settle-registry-parts:failure": {
-		"task-build": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"status": "prepared",
-			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"partsSelection": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"coder": {
-				"mode": "default",
-				"enabled": true
-			}
-		},
 		"build-receipt": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"title": "Build customer inventory dashboard",
-			"branch": "build/TRK-1042",
-			"item": "TRK-1042",
-			"file": "build.json",
-			"path": "build.json",
-			"paths": [
-				"INV-301",
-				"INV-302"
-			],
-			"claimedPaths": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"status": "written",
+			"id": "build-receipt-2025-001",
+			"status": "completed",
 			"ok": true,
-			"pushed": true,
-			"trackerNoted": true
-		},
-		"component-registry": {
-			"id": "component-registry",
-			"registryId": "component-registry",
-			"name": "shared-component-registry",
-			"status": "active",
-			"branch": "main",
-			"path": "registry/components.json",
-			"components": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder",
-					"path": "components/inventory-list-view"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder",
-					"path": "components/inventory-detail-view"
-				}
-			],
-			"parts": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"settledParts": [],
-			"ok": true
-		},
-		"published-plan": {
-			"id": "PLAN-1042",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"status": "published",
-			"approved": false,
-			"approvalStatus": "revoked",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"item": "TRK-1042",
-			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
+			"commit": "3f2a9c1e7b",
+			"artifacts": [
+				"dist/adapter.buildfactory-settle-registry-parts.js"
 			]
 		},
+		"resolved-plan": {
+			"id": "resolved-plan-2025-001",
+			"status": "approved",
+			"goal": "Settle the registry parts required by the approved plan.",
+			"steps": [
+				"settle-registry-parts"
+			]
+		},
+		"parts": [
+			{
+				"id": "part-registry-adapter",
+				"kind": "adapter",
+				"name": "registry"
+			},
+			{
+				"id": "part-settle-registry-parts",
+				"kind": "module",
+				"name": "settle-registry-parts"
+			}
+		],
 		"$actions": {
-			"tracker-read:read": {
-				"reply": {
-					"content": "PLAN-1042 approval revoked: not approved. Approval is no longer current for TRK-1042."
-				}
+			"registry:settle-parts": {
+				"error": "INVALID_REQUEST"
 			}
 		}
 	}

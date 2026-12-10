@@ -1,318 +1,184 @@
 {
 	"land-wave:call": {
-		"tested-part": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"page": "acme-landing-build",
-				"target": "build/footer:build.json",
-				"receipt": "build/footer:build.json",
-				"taskId": "task-footer-001",
-				"id": "task-footer-001",
-				"wave": 0,
-				"status": "tested",
-				"summary": "Tested the footer for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
-				"files": [
-					"build/footer:build.json"
-				],
-				"host": "dcnuc3",
-				"passed": true
-			}
-		],
-		"test-verdict": {
-			"part": "footer",
-			"page": "acme-landing-build",
+		"part-review-result": {
+			"ok": true,
 			"passed": true,
-			"verdict": "pass",
-			"status": "passed",
-			"layout": "fixed",
-			"colours": "fixed",
-			"crops": "fixed",
-			"eyeReview": {
-				"model": "muse-ember-1.1",
-				"tier": 1,
-				"passed": true,
-				"summary": "Tier-1 visual eye review passed for footer: layout, colours and crops match the footer contract with no remaining visual failures.",
-				"spendUsd": 0.5,
-				"timeoutSeconds": 150,
-				"capUsd": 0.5
-			},
-			"tester": {
-				"host": "dcnuc3",
-				"transport": "ssh",
-				"passed": true,
-				"summary": "Part tester passed against judge rows on dcnuc3 for footer."
-			}
+			"summary": "All three UI parts passed the part tester and AI eye review for production-web.",
+			"results": [
+				{
+					"part": "shell",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Shell header, app-root main landmark, and Primary navigation render in the correct structure with no visual defects."
+				},
+				{
+					"part": "dashboard",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Dashboard layout renders cleanly with aligned regions and no visual defects."
+				},
+				{
+					"part": "settings",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Settings panel renders cleanly with aligned regions and no visual defects."
+				}
+			]
 		},
-		"existing-layout-verdicts": [
-			{
-				"part": "hero",
-				"item": "hero",
-				"page": "acme-landing-build",
-				"target": "build/hero:build.json",
-				"path": "build/hero",
-				"status": "passed",
-				"passed": true,
-				"verdict": "existing-layout-ok"
-			}
-		],
-		"$actions": {
-			"git:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"git:push": {
-				"reply": {
-					"ok": true,
-					"ref": "build/integration-4dec"
-				}
-			},
-			"registry:push": {
-				"reply": {
-					"ok": true,
-					"ref": "build/integration-4dec"
-				}
-			},
-			"tracker:note": {
-				"reply": {
-					"ok": true,
-					"item": "footer"
-				}
-			}
-		}
-	},
-	"land-wave:call-tools": {
-		"tested-part": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"page": "acme-landing-build",
-				"target": "build/footer:build.json",
-				"receipt": "build/footer:build.json",
-				"taskId": "task-footer-001",
-				"id": "task-footer-001",
-				"wave": 0,
-				"status": "tested",
-				"summary": "Tested the footer for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
-				"files": [
-					"build/footer:build.json"
-				],
-				"host": "dcnuc3",
-				"passed": true
-			}
-		],
-		"test-verdict": {
-			"part": "footer",
-			"page": "acme-landing-build",
-			"passed": true,
-			"verdict": "pass",
-			"status": "passed",
-			"layout": "fixed",
-			"colours": "fixed",
-			"crops": "fixed",
-			"eyeReview": {
-				"model": "muse-ember-1.1",
-				"tier": 1,
-				"passed": true,
-				"summary": "Tier-1 visual eye review passed for footer: layout, colours and crops match the footer contract with no remaining visual failures.",
-				"spendUsd": 0.5,
-				"timeoutSeconds": 150,
-				"capUsd": 0.5
-			},
-			"tester": {
-				"host": "dcnuc3",
-				"transport": "ssh",
-				"passed": true,
-				"summary": "Part tester passed against judge rows on dcnuc3 for footer."
-			}
+		"module-test-result": {
+			"ok": true,
+			"passed": true
 		},
-		"existing-layout-verdicts": [
-			{
-				"part": "hero",
-				"item": "hero",
-				"page": "acme-landing-build",
-				"target": "build/hero:build.json",
-				"path": "build/hero",
-				"status": "passed",
-				"passed": true,
-				"verdict": "existing-layout-ok"
-			}
-		],
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
 		"$actions": {
-			"git:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"git:push": {
+			"git:push-branch": {
 				"reply": {
 					"ok": true,
-					"ref": "build/integration-4dec"
+					"branch": "production-web"
 				}
 			},
-			"registry:push": {
+			"registry:update": {
 				"reply": {
 					"ok": true,
-					"ref": "build/integration-4dec"
-				}
-			},
-			"tracker:note": {
-				"reply": {
-					"ok": true,
-					"item": "footer"
+					"updated": 3
 				}
 			}
 		}
 	},
 	"land-wave:transition": {
-		"tested-part": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"page": "acme-landing-build",
-				"target": "build/footer:build.json",
-				"receipt": "build/footer:build.json",
-				"taskId": "task-footer-001",
-				"id": "task-footer-001",
-				"wave": 0,
-				"status": "tested",
-				"summary": "Tested the footer for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
-				"files": [
-					"build/footer:build.json"
-				],
-				"host": "dcnuc3",
-				"passed": true
-			}
-		],
-		"test-verdict": {
-			"part": "footer",
-			"page": "acme-landing-build",
+		"part-review-result": {
+			"ok": true,
 			"passed": true,
-			"verdict": "pass",
-			"status": "passed",
-			"layout": "fixed",
-			"colours": "fixed",
-			"crops": "fixed",
-			"eyeReview": {
-				"model": "muse-ember-1.1",
-				"tier": 1,
-				"passed": true,
-				"summary": "Tier-1 visual eye review passed for footer: layout, colours and crops match the footer contract with no remaining visual failures.",
-				"spendUsd": 0.5,
-				"timeoutSeconds": 150,
-				"capUsd": 0.5
-			},
-			"tester": {
-				"host": "dcnuc3",
-				"transport": "ssh",
-				"passed": true,
-				"summary": "Part tester passed against judge rows on dcnuc3 for footer."
-			}
+			"summary": "All three UI parts passed the part tester and AI eye review for production-web.",
+			"results": [
+				{
+					"part": "shell",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Shell header, app-root main landmark, and Primary navigation render in the correct structure with no visual defects."
+				},
+				{
+					"part": "dashboard",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Dashboard layout renders cleanly with aligned regions and no visual defects."
+				},
+				{
+					"part": "settings",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Settings panel renders cleanly with aligned regions and no visual defects."
+				}
+			]
 		},
-		"existing-layout-verdicts": [
-			{
-				"part": "hero",
-				"item": "hero",
-				"page": "acme-landing-build",
-				"target": "build/hero:build.json",
-				"path": "build/hero",
-				"status": "passed",
-				"passed": true,
-				"verdict": "existing-layout-ok"
-			}
-		],
+		"module-test-result": {
+			"ok": true,
+			"passed": true
+		},
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
 		"$actions": {
-			"git:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"git:push": {
+			"git:push-branch": {
 				"reply": {
 					"ok": true,
-					"ref": "build/integration-4dec"
+					"branch": "production-web"
 				}
 			},
-			"registry:push": {
+			"registry:update": {
 				"reply": {
 					"ok": true,
-					"ref": "build/integration-4dec"
+					"updated": 3
+				}
+			}
+		}
+	},
+	"land-wave:cli-tools": {
+		"part-review-result": {
+			"ok": true,
+			"passed": true,
+			"summary": "All three UI parts passed the part tester and AI eye review for production-web.",
+			"results": [
+				{
+					"part": "shell",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Shell header, app-root main landmark, and Primary navigation render in the correct structure with no visual defects."
+				},
+				{
+					"part": "dashboard",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Dashboard layout renders cleanly with aligned regions and no visual defects."
+				},
+				{
+					"part": "settings",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Settings panel renders cleanly with aligned regions and no visual defects."
+				}
+			]
+		},
+		"module-test-result": {
+			"ok": true,
+			"passed": true
+		},
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+		"$actions": {
+			"git:push-branch": {
+				"reply": {
+					"ok": true,
+					"branch": "production-web"
 				}
 			},
-			"tracker:note": {
+			"registry:update": {
 				"reply": {
 					"ok": true,
-					"item": "footer"
+					"updated": 3
 				}
 			}
 		}
 	},
 	"land-wave:failure": {
-		"tested-part": [
-			{
-				"part": "footer",
-				"item": "footer",
-				"title": "Build footer",
-				"page": "acme-landing-build",
-				"target": "build/footer:build.json",
-				"receipt": "build/footer:build.json",
-				"taskId": "task-footer-001",
-				"id": "task-footer-001",
-				"wave": 0,
-				"status": "tested",
-				"summary": "Tested the footer for acme-landing-build against judge rows on dcnuc3; layout, colours and crops are fixed and the tier-1 eye review passed.",
-				"files": [
-					"build/footer:build.json"
-				],
-				"host": "dcnuc3",
-				"passed": true
-			}
-		],
-		"test-verdict": {
-			"part": "footer",
-			"page": "acme-landing-build",
-			"passed": true,
-			"verdict": "pass",
-			"status": "passed",
-			"layout": "fixed",
-			"colours": "fixed",
-			"crops": "fixed",
-			"eyeReview": {
-				"model": "muse-ember-1.1",
-				"tier": 1,
-				"passed": true,
-				"summary": "Tier-1 visual eye review passed for footer: layout, colours and crops match the footer contract with no remaining visual failures.",
-				"spendUsd": 0.5,
-				"timeoutSeconds": 150,
-				"capUsd": 0.5
-			},
-			"tester": {
-				"host": "dcnuc3",
-				"transport": "ssh",
-				"passed": true,
-				"summary": "Part tester passed against judge rows on dcnuc3 for footer."
-			}
+		"part-review-result": {
+			"ok": false,
+			"passed": false,
+			"summary": "UI part review failed for production-web.",
+			"results": [
+				{
+					"part": "shell",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": false,
+					"notes": "Shell visual defect detected in header alignment."
+				},
+				{
+					"part": "dashboard",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Dashboard layout renders cleanly with aligned regions and no visual defects."
+				},
+				{
+					"part": "settings",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Settings panel renders cleanly with aligned regions and no visual defects."
+				}
+			]
 		},
-		"existing-layout-verdicts": [
-			{
-				"part": "hero",
-				"item": "hero",
-				"page": "acme-landing-build",
-				"target": "build/hero:build.json",
-				"path": "build/hero",
-				"status": "passed",
-				"passed": true,
-				"verdict": "existing-layout-ok"
-			}
-		],
-		"$actions": {
-			"git:commit": {
-				"error": "INVALID_BUILD_REQUEST"
-			}
-		}
+		"module-test-result": {
+			"ok": true,
+			"passed": true
+		},
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }"
 	}
 }

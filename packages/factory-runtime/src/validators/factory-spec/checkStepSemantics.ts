@@ -117,6 +117,17 @@ function checkStepToolsAndPermissions(
 		}
 		checkStepLadderBudgets(step, index, ctx);
 	}
+	if (
+		step.kind === 'call-factory' &&
+		step.callFactory.budgetUsd !== undefined &&
+		step.callFactory.budgetUsd > ctx.maxRunUsd
+	) {
+		ctx.issues.push({
+			rule: 'call-factory-budget',
+			path: `steps[${index}].callFactory.budgetUsd`,
+			message: `Call-factory step "${step.id}" budgetUsd cannot exceed budget.maxRunUsd.`
+		});
+	}
 	for (const action of step.outsideActions ?? []) {
 		if (!ctx.permittedActions.has(action)) {
 			ctx.issues.push({
@@ -191,6 +202,7 @@ export function checkStepSemantics(spec: FactorySpec): FactoryValidationIssue[] 
 		stepById,
 		groupIds,
 		permittedActions: new Set(spec.permissions.map((p) => p.action)),
+		maxRunUsd: spec.budget.maxRunUsd,
 		issues
 	};
 	for (let i = 0; i < spec.steps.length; i += 1) {

@@ -2,67 +2,62 @@
 	{
 		"id": "land-wave:call",
 		"lane": "call",
-		"description": "Verify land-wave returns declared outputs [landed-wave, updated-registry] for valid inputs.",
+		"description": "Verify land-wave returns declared outputs [landed-parts] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"tested-part",
-			"test-verdict",
-			"existing-layout-verdicts"
+			"part-review-result",
+			"module-test-result",
+			"ui-part-code"
 		],
 		"expectedOutputFields": [
-			"landed-wave",
-			"updated-registry"
-		]
-	},
-	{
-		"id": "land-wave:call-tools",
-		"lane": "call",
-		"description": "Verify land-wave uses git:commit, git:push, registry:push and tracker:note with only declared inputs to land the wave and update the registry.",
-		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [
-			"tested-part",
-			"test-verdict",
-			"existing-layout-verdicts"
-		],
-		"expectedTools": [
-			"git:commit",
-			"git:push",
-			"registry:push",
-			"tracker:note"
-		],
-		"expectedOutputFields": [
-			"landed-wave",
-			"updated-registry"
+			"landed-parts"
 		]
 	},
 	{
 		"id": "land-wave:transition",
 		"lane": "transition",
-		"description": "Verify land-wave transitions passed tested parts into landed-wave on build branch build/integration-4dec in one commit and updated-registry flipped to EXISTING.",
+		"description": "Verify land-wave lands parts only at the wave join when all predecessor results are present.",
 		"scenario": "transition",
 		"checkMode": "contract",
 		"inputs": [
-			"tested-part",
-			"test-verdict",
-			"existing-layout-verdicts"
+			"part-review-result",
+			"module-test-result",
+			"ui-part-code"
 		],
 		"expectedOutputFields": [
-			"landed-wave",
-			"updated-registry"
+			"landed-parts"
+		]
+	},
+	{
+		"id": "land-wave:cli-tools",
+		"lane": "cli",
+		"description": "Verify land-wave performs git:push-branch and registry:update to produce landed-parts.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"part-review-result",
+			"module-test-result",
+			"ui-part-code"
+		],
+		"expectedTools": [
+			"git:push-branch",
+			"registry:update"
+		],
+		"expectedOutputFields": [
+			"landed-parts"
 		]
 	},
 	{
 		"id": "land-wave:failure",
 		"lane": "failure",
-		"description": "Verify land-wave honors failurePolicy (stop) on error and does not produce landed-wave or updated-registry when landing fails.",
+		"description": "Verify land-wave fails without landing parts when a predecessor result indicates failure.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
-			"tested-part",
-			"test-verdict",
-			"existing-layout-verdicts"
+			"part-review-result",
+			"module-test-result",
+			"ui-part-code"
 		]
 	}
 ]

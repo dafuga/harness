@@ -4,6 +4,39 @@ import { FactoryLineError } from './FactoryLineError';
 import type { FactoryCallContext, FactoryLineRun } from './factoryLineRun.types';
 import type { FactoryStepOutcome } from './FactoryLineRunner.types';
 
+function reserveForStep(
+	run: FactoryLineRun,
+	step: FactoryStep,
+	context: FactoryCallContext
+): number {
+	if (step.kind === 'ai') {
+		const base = run.spec.budget.reserveBeforeCallUsd;
+		const rungCap = context.rung?.maxBudgetUsd;
+		return rungCap !== undefined ? Math.min(base, rungCap) : base;
+	}
+	if (step.kind === 'call-factory') {
+		const modes = step.callFactory.modes;
+		if (modes && modes.length === 1 && modes[0] === 'mock') return 0;
+		const base = run.spec.budget.reserveBeforeCallUsd;
+		const cap = step.callFactory.budgetUsd;
+		return cap !== undefined ? Math.min(base, cap) : base;
+	}
+	return 0;
+}
+
+function mapSubFactoryInputs(
+	step: Extract<FactoryStep, { kind: 'call-factory' }>,
+	inputs: Record<string, unknown>
+): Record<string, unknown> {
+	const map = step.callFactory.inputMap;
+	if (!map) return inputs;
+	const mapped: Record<string, unknown> = { ...inputs };
+	for (const [targetKey, sourceKey] of Object.entries(map)) {
+		if (sourceKey in inputs) mapped[targetKey] = inputs[sourceKey];
+	}
+	return mapped;
+}
+
 /** One call of a step implementation: reserve spend, run under its timeout and the run's stop signal, settle. */
 export async function callFactoryStep(
 	run: FactoryLineRun,
@@ -11,19 +44,32 @@ export async function callFactoryStep(
 	context: FactoryCallContext
 ): Promise<FactoryStepOutcome> {
 	const implementation = run.steps[step.id];
-	if (!implementation) throw new FactoryLineError(`no implementation for step "${step.id}"`);
-	const baseReserve = step.kind === 'ai' ? run.spec.budget.reserveBeforeCallUsd : 0;
-	const rungCap = context.rung?.maxBudgetUsd;
-	const reserveAmount = rungCap !== undefined ? Math.min(baseReserve, rungCap) : baseReserve;
-	const reservation = run.ledger.reserve(reserveAmount);
+	const subCaller = step.kind === 'call-factory' ? run.callFactory : undefined;
+	if (!implementation && !subCaller) {
+		throw new FactoryLineError(`no implementation for step "${step.id}"`);
+	}
+	const reservation = run.ledger.reserve(reserveForStep(run, step, context));
 	const { controller, unlink } = linkedController(run.controller.signal);
 	try {
 		const work = Promise.resolve().then(() =>
-			implementation({
-				...context,
-				signal: controller.signal,
-				waitForEvent: (name) => run.events.wait(name, controller.signal)
-			})
+			implementation
+				? implementation({
+						...context,
+						signal: controller.signal,
+						waitForEvent: (name) => run.events.wait(name, controller.signal)
+					})
+				: subCaller!({
+						factory: (step as Extract<FactoryStep, { kind: 'call-factory' }>).callFactory.factory,
+						flow: (step as Extract<FactoryStep, { kind: 'call-factory' }>).callFactory.flow,
+						modes: (step as Extract<FactoryStep, { kind: 'call-factory' }>).callFactory.modes,
+						budgetUsd: (step as Extract<FactoryStep, { kind: 'call-factory' }>).callFactory
+							.budgetUsd,
+						inputs: mapSubFactoryInputs(
+							step as Extract<FactoryStep, { kind: 'call-factory' }>,
+							context.inputs
+						),
+						signal: controller.signal
+					})
 		);
 		const outcome = (await raceStep(run, step, work, controller)) ?? {};
 		run.ledger.settle(reservation, outcome.costUsd ?? 0);
@@ -38,7 +84,10 @@ export async function callFactoryStep(
 }
 
 function timeoutFor(run: FactoryLineRun, step: FactoryStep): number | undefined {
-	return run.stepTimeoutMs[step.id] ?? (step.kind === 'ai' ? step.ai.timeoutMs : undefined);
+	if (run.stepTimeoutMs[step.id] !== undefined) return run.stepTimeoutMs[step.id];
+	if (step.kind === 'ai') return step.ai.timeoutMs;
+	if (step.kind === 'call-factory') return step.callFactory.timeoutMs;
+	return undefined;
 }
 
 async function raceStep<T>(

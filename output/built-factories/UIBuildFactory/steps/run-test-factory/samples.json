@@ -1,0 +1,139 @@
+{
+	"run-test-factory:call": {
+		"landed-parts": {
+			"branch": "production-web",
+			"remote": "origin",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"updated": 3
+		},
+		"$model": {
+			"reply": {
+				"test-factory-result": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		},
+		"$actions": {
+			"test-factory:invoke": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	},
+	"run-test-factory:tools-inputs-shape": {
+		"landed-parts": {
+			"branch": "production-web",
+			"remote": "origin",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"updated": 3
+		},
+		"$model": {
+			"reply": {
+				"test-factory-result": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		},
+		"$actions": {
+			"test-factory:invoke": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	},
+	"run-test-factory:ai-replay": {
+		"landed-parts": {
+			"branch": "production-web",
+			"remote": "origin",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"updated": 3
+		},
+		"$model": {
+			"reply": {
+				"test-factory-result": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		},
+		"$actions": {
+			"test-factory:invoke": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	},
+	"run-test-factory:ai-replay-model-failure": {
+		"landed-parts": {
+			"branch": "production-web",
+			"remote": "origin",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"updated": 3
+		},
+		"$model": {
+			"error": "BUDGET_CAP_EXCEEDED"
+		},
+		"$actions": {
+			"test-factory:invoke": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	},
+	"run-test-factory:failure": {
+		"landed-parts": {
+			"branch": "production-web",
+			"remote": "origin",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"updated": 3
+		},
+		"$model": {
+			"reply": {
+				"test-factory-result": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		},
+		"$actions": {
+			"test-factory:invoke": {
+				"error": "TEST_FACTORY_FAILED"
+			}
+		}
+	}
+}

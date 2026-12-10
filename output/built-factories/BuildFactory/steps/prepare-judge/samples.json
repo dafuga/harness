@@ -1,228 +1,64 @@
 {
 	"prepare-judge:call": {
 		"settled-parts": [
-			"INV-301",
-			"INV-302"
-		],
-		"task-build": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"status": "prepared",
-			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"partsSelection": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"coder": {
-				"mode": "default",
-				"enabled": true
+			{
+				"id": "part-registry-adapter",
+				"kind": "adapter",
+				"name": "registry",
+				"status": "settled"
+			},
+			{
+				"id": "part-settle-registry-parts",
+				"kind": "module",
+				"name": "settle-registry-parts",
+				"status": "settled"
 			}
+		],
+		"build-receipt": {
+			"id": "build-receipt-1",
+			"status": "complete",
+			"ok": true,
+			"parts": [
+				"part-registry-adapter",
+				"part-settle-registry-parts"
+			]
 		},
 		"$actions": {
-			"git-commit:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"ssh-dcnuc3:exec": {
+			"judge:prepare": {
 				"reply": {
 					"ok": true,
-					"stdout": "svelte-kit sync complete; judge fixed on dcnuc3; page test passed; judge ready"
-				}
-			}
-		}
-	},
-	"prepare-judge:call-tools": {
-		"settled-parts": [
-			"INV-301",
-			"INV-302"
-		],
-		"task-build": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"status": "prepared",
-			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"partsSelection": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"coder": {
-				"mode": "default",
-				"enabled": true
-			}
-		},
-		"$actions": {
-			"git-commit:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"ssh-dcnuc3:exec": {
-				"reply": {
-					"ok": true,
-					"stdout": "svelte-kit sync complete; judge fixed on dcnuc3; page test passed; judge ready"
-				}
-			}
-		}
-	},
-	"prepare-judge:transition": {
-		"settled-parts": [
-			"INV-301",
-			"INV-302"
-		],
-		"task-build": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"status": "prepared",
-			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"partsSelection": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"coder": {
-				"mode": "default",
-				"enabled": true
-			}
-		},
-		"$actions": {
-			"git-commit:commit": {
-				"reply": {
-					"commit": "3f2a9c1e7b"
-				}
-			},
-			"ssh-dcnuc3:exec": {
-				"reply": {
-					"ok": true,
-					"stdout": "svelte-kit sync complete; judge fixed on dcnuc3; page test passed; judge ready"
+					"prepared": true
 				}
 			}
 		}
 	},
 	"prepare-judge:failure": {
 		"settled-parts": [
-			"INV-301",
-			"INV-302"
+			{
+				"id": "part-registry-adapter",
+				"kind": "adapter",
+				"name": "registry",
+				"status": "settled"
+			},
+			{
+				"id": "part-settle-registry-parts",
+				"kind": "module",
+				"name": "settle-registry-parts",
+				"status": "settled"
+			}
 		],
-		"task-build": {
-			"id": "build-2026-001",
-			"buildId": "build-2026-001",
-			"planId": "PLAN-1042",
-			"title": "Build customer inventory dashboard",
-			"trackerItemId": "TRK-1042",
-			"trackerId": "TRK-1042",
-			"status": "draft",
+		"build-receipt": {
+			"id": "build-receipt-1",
+			"status": "complete",
+			"ok": true,
 			"parts": [
-				{
-					"id": "INV-301",
-					"title": "Inventory list view",
-					"kind": "coder"
-				},
-				{
-					"id": "INV-302",
-					"title": "Inventory detail view",
-					"kind": "coder"
-				}
-			],
-			"selectedParts": [
-				"INV-301",
-				"INV-302"
-			],
-			"partsSelection": [
-				"INV-301",
-				"INV-302"
-			],
-			"inventory": [
-				"INV-301",
-				"INV-302"
-			],
-			"items": [
-				"INV-301",
-				"INV-302"
-			],
-			"coder": {
-				"mode": "default",
-				"enabled": true
+				"part-registry-adapter",
+				"part-settle-registry-parts"
+			]
+		},
+		"$actions": {
+			"judge:prepare": {
+				"error": "TEST_FACTORY_FAILED"
 			}
 		}
 	}

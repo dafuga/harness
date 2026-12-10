@@ -1,430 +1,60 @@
 {
 	"verify-plan-and-settle-parts:call": {
-		"published-plan": {
-			"ok": true,
-			"approved": true
-		},
-		"task-build": {
-			"name": "acme-landing-build",
-			"title": "Build page: acme-landing-build - hero",
-			"item": "hero",
-			"trackerItemId": "tracker-hero-001",
-			"trackerItemTitle": "Build page: acme-landing-build - hero",
-			"mode": "validate",
+		"initial-receipt": {
+			"item": "UI-1042",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"name": "ui-build-factory",
 			"from": "main",
-			"target": "web",
-			"concurrency": 4,
+			"target": "production-web",
 			"parts": [
-				"hero",
-				"pricing",
-				"footer"
+				"shell",
+				"dashboard",
+				"settings"
 			],
-			"tasks": [
-				{
-					"id": "hero",
-					"item": "hero",
-					"part": "hero",
-					"title": "Build hero",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/hero:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "pricing",
-					"item": "pricing",
-					"part": "pricing",
-					"title": "Build pricing",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/pricing:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "footer",
-					"item": "footer",
-					"part": "footer",
-					"title": "Build footer",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/footer:build.json",
-					"status": "pending"
-				}
-			]
-		},
-		"initial-receipt": "build/hero:build.json",
-		"$actions": {
-			"plan:verify": {
-				"reply": {
-					"ok": true,
-					"approved": true
-				}
-			},
-			"registry:read": {
-				"reply": {
-					"ok": true,
-					"entries": [
-						{
-							"part": "hero",
-							"name": "hero",
-							"status": "complete",
-							"page": "acme-landing-build",
-							"receipt": "build/hero:build.json"
-						},
-						{
-							"part": "pricing",
-							"name": "pricing",
-							"status": "building",
-							"page": "acme-pricing-build",
-							"receipt": "build/pricing:build.json"
-						}
-					]
-				}
-			},
-			"registry:push": {
-				"reply": {
-					"ok": true,
-					"ref": "acme-landing-build:footer"
-				}
-			}
-		}
-	},
-	"verify-plan-and-settle-parts:tools-inputs-shape": {
-		"published-plan": {
-			"ok": true,
-			"approved": true
-		},
-		"task-build": {
-			"name": "acme-landing-build",
-			"title": "Build page: acme-landing-build - hero",
-			"item": "hero",
-			"trackerItemId": "tracker-hero-001",
-			"trackerItemTitle": "Build page: acme-landing-build - hero",
-			"mode": "validate",
-			"from": "main",
-			"target": "web",
+			"mode": "resume",
 			"concurrency": 4,
-			"parts": [
-				"hero",
-				"pricing",
-				"footer"
-			],
-			"tasks": [
-				{
-					"id": "hero",
-					"item": "hero",
-					"part": "hero",
-					"title": "Build hero",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/hero:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "pricing",
-					"item": "pricing",
-					"part": "pricing",
-					"title": "Build pricing",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/pricing:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "footer",
-					"item": "footer",
-					"part": "footer",
-					"title": "Build footer",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/footer:build.json",
-					"status": "pending"
-				}
-			]
+			"status": "initial",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"pushed": true
 		},
-		"initial-receipt": "build/hero:build.json",
-		"$actions": {
-			"plan:verify": {
-				"reply": {
-					"ok": true,
-					"approved": true
-				}
-			},
-			"registry:read": {
-				"reply": {
-					"ok": true,
-					"entries": [
-						{
-							"part": "hero",
-							"name": "hero",
-							"status": "complete",
-							"page": "acme-landing-build",
-							"receipt": "build/hero:build.json"
-						},
-						{
-							"part": "pricing",
-							"name": "pricing",
-							"status": "building",
-							"page": "acme-pricing-build",
-							"receipt": "build/pricing:build.json"
-						}
-					]
-				}
-			},
-			"registry:push": {
-				"reply": {
-					"ok": true,
-					"ref": "acme-landing-build:footer"
-				}
-			}
-		}
-	},
-	"verify-plan-and-settle-parts:transition": {
-		"published-plan": {
-			"ok": true,
-			"approved": true
-		},
-		"task-build": {
-			"name": "acme-landing-build",
-			"title": "Build page: acme-landing-build - hero",
-			"item": "hero",
-			"trackerItemId": "tracker-hero-001",
-			"trackerItemTitle": "Build page: acme-landing-build - hero",
-			"mode": "validate",
-			"from": "main",
-			"target": "web",
-			"concurrency": 4,
-			"parts": [
-				"hero",
-				"pricing",
-				"footer"
-			],
-			"tasks": [
-				{
-					"id": "hero",
-					"item": "hero",
-					"part": "hero",
-					"title": "Build hero",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/hero:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "pricing",
-					"item": "pricing",
-					"part": "pricing",
-					"title": "Build pricing",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/pricing:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "footer",
-					"item": "footer",
-					"part": "footer",
-					"title": "Build footer",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/footer:build.json",
-					"status": "pending"
-				}
-			]
-		},
-		"initial-receipt": "build/hero:build.json",
-		"$actions": {
-			"plan:verify": {
-				"reply": {
-					"ok": true,
-					"approved": true
-				}
-			},
-			"registry:read": {
-				"reply": {
-					"ok": true,
-					"entries": [
-						{
-							"part": "hero",
-							"name": "hero",
-							"status": "complete",
-							"page": "acme-landing-build",
-							"receipt": "build/hero:build.json"
-						},
-						{
-							"part": "pricing",
-							"name": "pricing",
-							"status": "building",
-							"page": "acme-pricing-build",
-							"receipt": "build/pricing:build.json"
-						}
-					]
-				}
-			},
-			"registry:push": {
-				"reply": {
-					"ok": true,
-					"ref": "acme-landing-build:footer"
-				}
-			}
-		}
+		"tracker-item": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+		"parts": [
+			"shell",
+			"dashboard",
+			"settings"
+		]
 	},
 	"verify-plan-and-settle-parts:failure": {
-		"published-plan": {
-			"ok": true,
-			"approved": true
-		},
-		"task-build": {
-			"name": "acme-landing-build",
-			"title": "Build page: acme-landing-build - hero",
-			"item": "hero",
-			"trackerItemId": "tracker-hero-001",
-			"trackerItemTitle": "Build page: acme-landing-build - hero",
-			"mode": "validate",
+		"initial-receipt": {
+			"item": "UI-1042",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"name": "ui-build-factory",
 			"from": "main",
-			"target": "web",
-			"concurrency": 4,
+			"target": "production-web",
 			"parts": [
-				"hero",
-				"pricing",
-				"footer"
+				"shell",
+				"dashboard",
+				"settings"
 			],
-			"tasks": [
-				{
-					"id": "hero",
-					"item": "hero",
-					"part": "hero",
-					"title": "Build hero",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/hero:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "pricing",
-					"item": "pricing",
-					"part": "pricing",
-					"title": "Build pricing",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/pricing:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "footer",
-					"item": "footer",
-					"part": "footer",
-					"title": "Build footer",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/footer:build.json",
-					"status": "pending"
-				}
-			]
-		},
-		"initial-receipt": "build/hero:build.json",
-		"$actions": {
-			"plan:verify": {
-				"reply": {
-					"ok": true,
-					"approved": false
-				}
-			}
-		}
-	},
-	"verify-plan-and-settle-parts:failure-item-not-found": {
-		"published-plan": {
-			"ok": true,
-			"approved": true
-		},
-		"task-build": {
-			"name": "acme-landing-build",
-			"title": "Build page: acme-landing-build - hero",
-			"item": "hero",
-			"trackerItemId": "tracker-hero-001",
-			"trackerItemTitle": "Build page: acme-landing-build - hero",
-			"mode": "validate",
-			"from": "main",
-			"target": "web",
+			"mode": "resume",
 			"concurrency": 4,
-			"parts": [
-				"hero",
-				"pricing",
-				"footer",
-				"gallery"
-			],
-			"tasks": [
-				{
-					"id": "hero",
-					"item": "hero",
-					"part": "hero",
-					"title": "Build hero",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/hero:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "pricing",
-					"item": "pricing",
-					"part": "pricing",
-					"title": "Build pricing",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/pricing:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "footer",
-					"item": "footer",
-					"part": "footer",
-					"title": "Build footer",
-					"reuse": false,
-					"reused": false,
-					"receipt": "build/footer:build.json",
-					"status": "pending"
-				},
-				{
-					"id": "gallery",
-					"item": "gallery",
-					"part": "gallery",
-					"title": "Reuse gallery",
-					"reuse": true,
-					"reused": false,
-					"receipt": "build/gallery:build.json",
-					"status": "pending"
-				}
-			]
+			"status": "initial",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"pushed": true
 		},
-		"initial-receipt": "build/hero:build.json",
-		"$actions": {
-			"plan:verify": {
-				"reply": {
-					"ok": true,
-					"approved": true
-				}
-			},
-			"registry:read": {
-				"reply": {
-					"ok": true,
-					"entries": [
-						{
-							"part": "hero",
-							"name": "hero",
-							"status": "complete",
-							"page": "acme-landing-build",
-							"receipt": "build/hero:build.json"
-						},
-						{
-							"part": "pricing",
-							"name": "pricing",
-							"status": "building",
-							"page": "acme-pricing-build",
-							"receipt": "build/pricing:build.json"
-						}
-					]
-				}
-			}
-		}
+		"tracker-item": "",
+		"parts": [
+			"shell",
+			"dashboard",
+			"settings"
+		]
 	}
 }

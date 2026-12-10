@@ -3,6 +3,8 @@ import type { z } from 'zod';
 import type {
 	FactoryAiEffort,
 	FactoryAiLadderRung,
+	FactoryCallFactoryConfig,
+	FactoryCallFactoryMode,
 	MockLadderScript,
 	MuseMetaAdapter,
 	MuseOutputMode
@@ -32,7 +34,8 @@ export interface FactoryRunStepSpec {
 	id: string;
 	inputs?: string[];
 	outputs?: string[];
-	kind?: 'code' | 'ai';
+	kind?: 'code' | 'ai' | 'call-factory';
+	callFactory?: FactoryCallFactoryConfig;
 	outsideActions?: string[];
 	retries?: { maxAttempts?: number; backoffMs?: number };
 	failurePolicy?: string;
@@ -57,6 +60,19 @@ export interface FactoryRunSpec {
 	steps: FactoryRunStepSpec[];
 	flows?: FactoryRunFlow[];
 }
+
+/** Request passed to `deps.callFactory` or the runner's sub-factory handler. */
+export interface FactoryCallFactoryRequest {
+	factory: string;
+	flow?: string;
+	modes?: FactoryCallFactoryMode[];
+	budgetUsd?: number;
+	inputs: Record<string, unknown>;
+}
+
+export type FactoryCallFactoryCaller = (
+	request: FactoryCallFactoryRequest
+) => Promise<Record<string, unknown>>;
 
 /** A live outside action: `family`, `action` and its request, answered by the host. */
 export type FactoryOutsideAdapter = (
@@ -92,6 +108,8 @@ export interface FactoryRunOptions {
 	maxModel?: string;
 	/** Live outside actions; default the host adapters. Never called in mock. */
 	outsideAdapter?: FactoryOutsideAdapter;
+	/** Optional override for `call-factory` steps ("one factory using another"). */
+	callFactory?: FactoryCallFactoryCaller;
 	sleep?: (ms: number) => Promise<void>;
 }
 
@@ -170,6 +188,7 @@ export interface FactoryStepDepsContext {
 		rung?: FactoryAiLadderRung
 	) => (request: { prompt: string; facts: Record<string, unknown> }) => Promise<unknown>;
 	outsideAdapter: FactoryOutsideAdapter;
+	callFactory?: FactoryCallFactoryCaller;
 }
 
 export interface FactoryRunCliOptions {
