@@ -22,6 +22,7 @@ import {
 	startable,
 	trackerReminderTitle
 } from './launchEligibility';
+import type { TrackerDueLaunchPreview } from './launchIntent.types';
 import { recoveryIntent, unattendedIntent } from './recoveryIntent';
 
 export function requestLaunch(
@@ -154,7 +155,7 @@ export function previewDueLaunch(
 	snapshot: TrackerDispatchSnapshot,
 	policy: TrackerDispatchPolicy,
 	now: number
-) {
+): TrackerDueLaunchPreview {
 	const { item, due } = snapshot;
 	if (!item || inactive(item)) return { reason: 'item is missing or inactive' };
 	const hold =
@@ -170,7 +171,7 @@ function selectDueLaunch(
 	item: TrackerDispatchItem,
 	owner: string | null,
 	policy: TrackerDispatchPolicy
-) {
+): TrackerDueLaunchPreview {
 	const choice = chooseDueTarget(item, owner, policy);
 	if (!choice.node) return { reason: choice.why };
 	const pick = policy.pickModel(item, choice.node);
@@ -179,12 +180,7 @@ function selectDueLaunch(
 		choice.node === policy.node ? policy.providerHold?.(pick.rung.cli, pick.rung.model) : null;
 	return held
 		? { reason: held }
-		: ({
-				target: choice.node,
-				pick,
-				reason: choice.why,
-				transferred: choice.transferred
-			} as const);
+		: { target: choice.node, pick, reason: choice.why, transferred: choice.transferred };
 }
 
 function dueIntentHold(
