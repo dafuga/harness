@@ -115,7 +115,7 @@ export function hostOutsideAdapter(root: string, outDir: string): FactoryOutside
 	const filesDir = join(outDir, 'files');
 	return async (family, action, request) => {
 		const exact = EXTENDED_HANDLERS[`${family}:${action}`];
-		if (exact) return exact(root, request);
+		if (exact) return exact(root, request, outDir);
 		const [target, mappedAction] = FAMILY_ALIASES[family] ?? [family, action];
 		if (target === 'fs') return fsAction(root, filesDir, mappedAction, request);
 		if (target === 'git') {
@@ -126,7 +126,7 @@ export function hostOutsideAdapter(root: string, outDir: string): FactoryOutside
 		if (target === 'tracker') return trackerAction(root, mappedAction, request);
 		if (target === 'render') return renderAction(root, request);
 		const handler = EXTENDED_HANDLERS[family];
-		if (handler) return handler(root, request);
+		if (handler) return handler(root, request, outDir);
 		throw coded('E_ACTION_NOT_WIRED', `${family}:${action} has no live adapter`);
 	};
 }

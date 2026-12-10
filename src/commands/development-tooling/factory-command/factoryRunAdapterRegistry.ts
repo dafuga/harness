@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './factoryRunHostTools';
 
 function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
@@ -45,12 +46,18 @@ export const FAMILY_ALIASES: Record<string, [string, string]> = {
 
 export const EXTENDED_HANDLERS: Record<
 	string,
-	(root: string, request: Record<string, unknown>) => Record<string, unknown>
+	(
+		root: string,
+		request: Record<string, unknown>,
+		outDir?: string
+	) => Record<string, unknown> | Promise<Record<string, unknown>>
 > = {
 	'tracker-check-add': (_root, req) => ({ id: String(req.item ?? 'pending'), ok: true }),
 	'git-push-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
 	'registry-git-push': (root) => ({ ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) }),
-	'ssh-dcnuc3': () => ({ ok: true, stdout: '' }),
+	'ssh-dcnuc3': (root, req) => sshDcnuc3Action(root, req),
+	'run-target-factory': (root, req, outDir) => runTargetFactoryAction(root, outDir ?? root, req),
+	'run-target-factory:run': (root, req, outDir) => runTargetFactoryAction(root, outDir ?? root, req),
 	'run-baseline-command': (root, req) => {
 		const command = String(req.command ?? '').trim();
 		if (!command) throw coded('E_BAD_ACTION_REQUEST', 'run-baseline-command requires a command');
@@ -75,9 +82,9 @@ export const EXTENDED_HANDLERS: Record<
 		settled: Array.isArray(req.parts) && req.parts.length > 0 ? req.parts : ['part-1']
 	}),
 	'registry:update': () => ({ ok: true, updated: true }),
-	'ssh:dcnuc3': () => ({ ok: true, stdout: '' }),
+	'ssh:dcnuc3': (root, req) => sshDcnuc3Action(root, req),
 	'budget:check': () => ({ ok: true, affordable: true }),
-	'tester:run': () => ({ ok: true, passed: true }),
+	'tester:run': (root, req, outDir) => testerRunAction(root, outDir ?? root, req),
 	'test:run-part-tester': () => ({ ok: true, passed: true }),
 	'part-tester:run': () => ({ ok: true, passed: true }),
 	'judge:prepare': () => ({ ok: true, prepared: true }),

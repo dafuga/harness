@@ -41,9 +41,6 @@ export async function executeSaveRunJson(input: Record<string, unknown>): Promis
   if (renderedArtboards.length === 0) {
     failWith('INVALID_REQUEST', 'rendered-artboards must not be empty');
   }
-  if (revisedArtboards.length === 0) {
-    failWith('INVALID_REQUEST', 'revised-artboards must not be empty');
-  }
   if (!revisedHtml.includes('<')) {
     failWith('INVALID_REQUEST', 'revised-html must contain markup');
   }
