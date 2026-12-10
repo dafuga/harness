@@ -1,0 +1,173 @@
+{
+	"schemaVersion": 1,
+	"revision": "5af5429a87c70391bc6a92029988512814eb1686",
+	"bugClass": {
+		"id": "mock-fallback-reply",
+		"title": "Mocks silently return generic replies for unscripted actions",
+		"cause": "A test double handles an unconfigured external action by returning a generic success-shaped placeholder instead of failing explicitly. Callers and assertions can then treat the placeholder as a valid reply, allowing unintended side effects or invalid data to pass.",
+		"criteria": "Classify another site when a mock, stub, fake, or test double for external actions has a catch-all or default response path that returns a generic object or success value for calls absent from the scenario setup, and the call can pass validation or be consumed as a real result. Either permissive fallback replies or assertions that accept such replies qualify independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "{ action, ok",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "{action, ok",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "mockResolvedValue",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "mockReturnValue",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "vi.fn(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "jest.fn(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "onCall(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "onFirstCall(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "onAnyCall(",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "mockImplementation",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "mockImplementationOnce",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "mockResolvedValue",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "mockReturnValue",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "onAnyCall",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "defaultResponse",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "fallback",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "default:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "otherwise",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "fallback",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"mock",
+			"stub",
+			"fake",
+			"scenario",
+			"action",
+			"reply",
+			"fallback",
+			"default",
+			"ok",
+			"test"
+		],
+		"pathHints": [
+			{
+				"contains": "specification/",
+				"weight": 5
+			},
+			{
+				"contains": "test/",
+				"weight": 5
+			},
+			{
+				"contains": "specification/scenarios/",
+				"weight": 5
+			},
+			{
+				"contains": "test/support/",
+				"weight": 5
+			},
+			{
+				"contains": "specification/units/",
+				"weight": 4
+			},
+			{
+				"contains": "specification/loops/",
+				"weight": 3
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 1
+			},
+			{
+				"contains": "src/services/",
+				"weight": 1
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -1
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -1
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -1
+			}
+		]
+	}
+}

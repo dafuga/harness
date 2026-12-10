@@ -1,0 +1,29 @@
+[
+	{
+		"id": "requeue-blamed-children:call",
+		"lane": "call",
+		"description": "Verify requeue-blamed-children returns declared outputs [requeue-decision] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-parts",
+			"wave-plan",
+			"build-receipt"
+		],
+		"expectedOutputFields": [
+			"requeue-decision"
+		]
+	},
+	{
+		"id": "requeue-blamed-children:failure",
+		"lane": "failure",
+		"description": "Verify requeue-blamed-children honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-parts",
+			"wave-plan",
+			"build-receipt"
+		]
+	}
+]

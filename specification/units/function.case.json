@@ -403,6 +403,9 @@
 					"symbol": "storeRule"
 				},
 				{
+					"unit": "command.development-tooling-build"
+				},
+				{
 					"unit": "function.case",
 					"symbol": "toCamelCase"
 				},

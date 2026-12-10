@@ -1,0 +1,93 @@
+{
+	"mark-shared-registry:call": {
+		"shared-plan": {
+			"planId": "plan-shared-001",
+			"ref": "refs/heads/planfactory/registry",
+			"remote": "origin",
+			"designApproved": true,
+			"validationPassed": true,
+			"budgetCapReached": false,
+			"marks": [
+				{
+					"component": "Button",
+					"variant": "primary"
+				},
+				{
+					"component": "Card",
+					"variant": "elevated"
+				},
+				{
+					"component": "Input",
+					"variant": "text"
+				}
+			]
+		},
+		"plan-commit": "3f2a9c1e7b",
+		"$actions": {
+			"registry-push:push": {
+				"reply": {
+					"ok": true,
+					"ref": "refs/heads/planfactory/registry"
+				}
+			}
+		}
+	},
+	"mark-shared-registry:tools": {
+		"shared-plan": {
+			"planId": "plan-shared-001",
+			"ref": "refs/heads/planfactory/registry",
+			"remote": "origin",
+			"designApproved": true,
+			"validationPassed": true,
+			"budgetCapReached": false,
+			"marks": [
+				{
+					"component": "Button",
+					"variant": "primary"
+				},
+				{
+					"component": "Card",
+					"variant": "elevated"
+				},
+				{
+					"component": "Input",
+					"variant": "text"
+				}
+			]
+		},
+		"plan-commit": "3f2a9c1e7b",
+		"$actions": {
+			"registry-push:push": {
+				"reply": {
+					"ok": true,
+					"ref": "refs/heads/planfactory/registry"
+				}
+			}
+		}
+	},
+	"mark-shared-registry:failure": {
+		"shared-plan": {
+			"planId": "plan-shared-001",
+			"ref": "refs/heads/planfactory/registry",
+			"remote": "origin",
+			"designApproved": false,
+			"validationPassed": true,
+			"budgetCapReached": false,
+			"marks": [
+				{
+					"component": "Button",
+					"variant": "primary"
+				},
+				{
+					"component": "Card",
+					"variant": "elevated"
+				},
+				{
+					"component": "Input",
+					"variant": "text"
+				}
+			]
+		},
+		"plan-commit": "3f2a9c1e7b"
+	}
+}

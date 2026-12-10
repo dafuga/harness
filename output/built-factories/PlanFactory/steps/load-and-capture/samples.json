@@ -1,0 +1,89 @@
+{
+	"load-and-capture:call": {
+		"validated-inputs": {
+			"designPath": "fixtures/plan/captures/approved-design.html",
+			"approved": true,
+			"approvalStatus": "approved",
+			"status": "approved",
+			"budgetCapUsd": 10,
+			"estimatedCostUsd": 0.4,
+			"artboards": [
+				{
+					"id": "home",
+					"name": "Home",
+					"width": 1440
+				},
+				{
+					"id": "pricing",
+					"name": "Pricing",
+					"width": 1280
+				}
+			],
+			"libraryPath": "fixtures/plan/captures/shared-library.html",
+			"libraryComponents": [
+				{
+					"id": "button-primary",
+					"name": "Button Primary",
+					"width": 320
+				},
+				{
+					"id": "card",
+					"name": "Card",
+					"width": 480
+				}
+			]
+		},
+		"review-item": {
+			"id": "review-042",
+			"title": "Marketing site redesign",
+			"status": "approved"
+		},
+		"rework-feedback": null,
+		"$actions": {
+			"read-design:read": {
+				"reply": {
+					"content": "<!doctype html><html><head><title>Approved design</title></head><body><main><section data-artboard='home'><h1>Home</h1><p>Hero</p></section><section data-artboard='pricing'><h1>Pricing</h1><p>Plans</p></section><div data-component='button-primary'><button>Start</button></div><div data-component='card'><h2>Card</h2></div></main></body></html>"
+				}
+			},
+			"playwright-capture:capture": {
+				"reply": {
+					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+					"format": "png"
+				}
+			}
+		}
+	},
+	"load-and-capture:failure": {
+		"validated-inputs": {
+			"designPath": "fixtures/plan/captures/draft-design.html",
+			"approved": false,
+			"approvalStatus": "pending",
+			"status": "pending",
+			"budgetCapUsd": 10,
+			"estimatedCostUsd": 0.4,
+			"artboards": [
+				{
+					"id": "home",
+					"name": "Home",
+					"width": 1440
+				}
+			],
+			"libraryPath": "fixtures/plan/captures/shared-library.html",
+			"libraryComponents": [
+				{
+					"id": "button-primary",
+					"name": "Button Primary",
+					"width": 320
+				}
+			]
+		},
+		"review-item": {
+			"id": "review-042",
+			"title": "Marketing site redesign",
+			"status": "pending"
+		},
+		"rework-feedback": {
+			"notes": "Design is still in review and has not been approved."
+		}
+	}
+}

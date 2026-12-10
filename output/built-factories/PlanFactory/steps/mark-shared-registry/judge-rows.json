@@ -1,0 +1,41 @@
+[
+	{
+		"id": "mark-shared-registry:call",
+		"lane": "call",
+		"description": "Verify mark-shared-registry returns declared outputs [registry-marks] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"shared-plan",
+			"plan-commit"
+		],
+		"expectedOutputFields": [
+			"registry-marks"
+		]
+	},
+	{
+		"id": "mark-shared-registry:tools",
+		"lane": "call",
+		"description": "Verify mark-shared-registry invokes registry-push with inputs [shared-plan, plan-commit] in the declared tool shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"shared-plan",
+			"plan-commit"
+		],
+		"expectedTools": [
+			"registry-push"
+		]
+	},
+	{
+		"id": "mark-shared-registry:failure",
+		"lane": "failure",
+		"description": "Verify mark-shared-registry honors failurePolicy (continue) on error and never fails the paid plan.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"shared-plan",
+			"plan-commit"
+		]
+	}
+]

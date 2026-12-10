@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-09T02:45:14.073Z","name":"factory-build-item-id","goal":"Read the tracker item id from its [id] tag, not the first six-letter word of the echoed title","template":"bug-fix","templateLineage":["bug-fix"]}

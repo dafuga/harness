@@ -1,0 +1,97 @@
+// @harness-uid u_kw7hf3onif
+import type { FactoryModelScript, FactoryScriptedDeps } from './factoryBuild.types';
+import type { FactoryReplayInput, FactoryScriptedDepsOptions } from './factoryBuildDeps.types';
+import { actionShapeReason } from './factoryActionShapes';
+import { outsideActionFamilies } from './factoryBuildJudge';
+import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
+
+function scripted(script: FactoryModelScript | undefined, fallback: () => unknown) {
+	if (script?.error) throw Object.assign(new Error(script.error), { code: script.error });
+	if (script && 'reply' in script) return script.reply;
+	return fallback();
+}
+
+/** Recording outside actions (`deps.git('commit', {...})`): nothing reaches the host while judging. */
+function outsideActions(
+	families: string[],
+	record: FactoryScriptedDeps,
+	scripts: Record<string, FactoryModelScript> = {}
+) {
+	const entries = families.map((family) => {
+		const call = async (action: string, request: Record<string, unknown> = {}) => {
+			const name = `${family}:${action}`;
+			record.actionsCalled.push({ action: name, request });
+			return scripted(scripts[name], () => ({ action: name, ok: true }));
+		};
+		return [family, call] as const;
+	});
+	return Object.fromEntries(entries);
+}
+
+/** The refusal for a finishing row whose outside action got no scripted reply, or whose request or reply the live adapter would not take or give. */
+export function unscriptedActionReason(
+	record: FactoryScriptedDeps,
+	scripts: Record<string, FactoryModelScript> = {}
+): string | undefined {
+	const missing = record.actionsCalled.find(({ action }) => !(action in scripts));
+	if (!missing) return actionShapeReason(record.actionsCalled, scripts);
+	return `Called ${missing.action} with no scripted $actions reply in the row sample; script a realistic one.`;
+}
+
+/** Recording tools, outside actions and a scripted fake model standing in for structuredDesignCall during judging. */
+export function scriptedFactoryDeps(options: FactoryScriptedDepsOptions) {
+	const { fields, wording = 'Scripted reply.', failModel = false, model: script } = options;
+	const record: FactoryScriptedDeps = {
+		toolsCalled: [],
+		toolInputs: {},
+		modelCalls: 0,
+		modelReplies: [],
+		actionsCalled: []
+	};
+	const tools = new Proxy<Record<string, unknown>>(
+		{},
+		{
+			get: (_target, name) => async (input: Record<string, unknown>) => {
+				record.toolsCalled.push(String(name));
+				record.toolInputs[String(name)] = input;
+				return { tool: String(name), ok: true };
+			}
+		}
+	);
+	const model = async () => {
+		record.modelCalls += 1;
+		const reply = scripted(script, () => {
+			if (failModel) throw new Error('scripted model failure');
+			return Object.fromEntries(fields.map((field) => [field, wording]));
+		});
+		record.modelReplies.push(reply);
+		return reply;
+	};
+	const actions = outsideActions(options.families ?? [], record, options.actions);
+	return { deps: { ...actions, tools, model }, record };
+}
+
+/** An AI-replay row's scenario and deps: the sample's $model reply stands in unless the row is about a model failure. */
+export function replayDeps(
+	part: FactoryPlannedPart,
+	row: FactoryJudgeRow,
+	replay: FactoryReplayInput
+) {
+	const scenario =
+		row.scenario === 'refused-action' || row.scenario === 'model-failure'
+			? row.scenario
+			: ('success' as const);
+	const fields = row.expectedOutputFields?.length
+		? row.expectedOutputFields
+		: part.contract.outputs;
+	const failModel = scenario === 'model-failure';
+	const scripted = scriptedFactoryDeps({
+		fields,
+		wording: replay.wording,
+		failModel,
+		families: outsideActionFamilies(part),
+		model: failModel ? undefined : replay.model,
+		actions: replay.actions
+	});
+	return { scenario, ...scripted };
+}

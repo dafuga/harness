@@ -1,15 +1,18 @@
 // @harness-uid u_kw7hf3onif
+import type { FactoryBuildSheetPaths } from './factoryBuildSheet.types';
 import type { z } from 'zod';
-import type { FactoryRunSummary } from '../../../../packages/factory-runtime/src';
-import type { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
+import type {
+	FactoryAiLadderRung,
+	FactoryRunSummary
+} from '../../../../packages/factory-runtime/src';
 import type { FactoryJudgeLane, FactoryPlannedPart } from './factoryPlan.types';
 import type {
 	FactoryPrResult,
 	FactoryPrRunner
 } from '../../../services/development-tooling/factory-pr-service/openFactoryPr.types';
 
-export type FactoryBuildModelId = (typeof factoryAiModelConfig)['model'];
-export type FactoryBuildEffortLevel = (typeof factoryAiModelConfig)['effort'];
+export type FactoryBuildModelId = string;
+export type FactoryBuildEffortLevel = string;
 export type FactoryBuildModelRole = 'code' | 'retry';
 
 export interface FactoryAiReplayTranscript {
@@ -25,6 +28,17 @@ export interface FactoryJudgeRowVerdict {
 	lane: FactoryJudgeLane;
 	passed: boolean;
 	reason: string;
+	/** Input values the row was run with: the build model's written sample, or name placeholders. */
+	sample?: Record<string, unknown>;
+}
+
+/** Input values per judge row id, written by the build model beside the code. */
+export type FactoryRowSamples = Record<string, Record<string, unknown>>;
+
+/** What the build model replies for one part: the code and its per-row sample inputs. */
+export interface FactoryStepReply {
+	code: string;
+	samples?: FactoryRowSamples;
 }
 
 export interface FactoryWorkloadEvidence {
@@ -41,6 +55,8 @@ export interface FactoryStepJudgement {
 export interface FactoryJudgeOptions {
 	/** Text the scripted fake model puts in its reply; the judge never compares it. */
 	wording?: string;
+	/** Sample input values per row id; a row without one gets name placeholders. */
+	samples?: FactoryRowSamples;
 }
 
 export interface FactoryFailureSort {
@@ -80,6 +96,8 @@ export interface FactoryBuiltStepResult {
 	workload: FactoryWorkloadEvidence;
 	modulePath: string;
 	judgeRowsPath: string;
+	/** samples.json: the input values the build model wrote per row, kept for review. */
+	samplesPath: string;
 	publishedToRegistry: boolean;
 	failureSort?: FactoryFailureSort;
 	issue?: FactoryBuildIssue;
@@ -120,16 +138,26 @@ export interface FactoryBuildOptions {
 	root?: string;
 	budgetUsd?: number;
 	outDir?: string;
+	/** Build only the first n parts in wave order (a small live run); opens no PR. */
+	parts?: number;
+	model?: string;
+	maxModel?: string;
+	modelLadder?: FactoryAiLadderRung[];
 	mock?: boolean;
 	env?: Record<string, string | undefined>;
 	modelCaller?: FactoryBuildModelCaller;
 	issueOpener?: FactoryIssueOpener;
 	prRunner?: FactoryPrRunner;
+	/** Also render build-sheet.png and build-sheet.phone.png (the CLI does; tests keep HTML only). */
+	sheetPng?: boolean;
 }
 
 export interface FactoryBuildCliOptions {
 	budgetUsd?: string;
+	parts?: string;
 	out?: string;
+	model?: string;
+	maxModel?: string;
 	mock?: boolean;
 	json?: boolean;
 }
@@ -139,7 +167,8 @@ export interface FactoryBuildReceipt {
 	name: string;
 	model: FactoryBuildModelId;
 	effort: FactoryBuildEffortLevel;
-	status: 'complete' | 'failed';
+	/** partial: every part built so far passed, but --parts stopped before the last. */
+	status: 'complete' | 'partial' | 'failed';
 	costUsd: number;
 	paidCalls: number;
 	modelCalls: FactoryBuildModelCall[];
@@ -151,6 +180,8 @@ export interface FactoryBuildReceipt {
 	run: FactoryRunSummary;
 	/** Set only when every part passed. */
 	pr?: FactoryPrResult;
+	/** The build sheet: each plan tile beside the part built from it. */
+	sheet: FactoryBuildSheetPaths;
 }
 
 export interface FactoryBuildStatusStore {
@@ -164,6 +195,7 @@ export interface FactoryStepBuildContext {
 	factoryName: string;
 	budgetUsd: number;
 	paid: boolean;
+	modelLadder: FactoryAiLadderRung[];
 	caller: FactoryBuildModelCaller;
 	issueOpener: FactoryIssueOpener;
 	part: FactoryPlannedPart;
@@ -185,4 +217,20 @@ export type FactoryStepFn = (input: Record<string, unknown>, deps?: unknown) => 
 export interface FactoryRowOutcome {
 	value?: unknown;
 	error?: { message: string; code?: unknown };
+}
+
+/** What a judged AI part did with its scripted deps. */
+/** A failure row's scripted model answer: the reply deps.model returns, or the error code it throws. */
+export interface FactoryModelScript {
+	reply?: unknown;
+	error?: string;
+}
+
+export interface FactoryScriptedDeps {
+	toolsCalled: string[];
+	toolInputs: Record<string, Record<string, unknown>>;
+	modelCalls: number;
+	/** What deps.model returned, in call order, so the build can keep the reply in samples.json. */
+	modelReplies: unknown[];
+	actionsCalled: { action: string; request: Record<string, unknown> }[];
 }

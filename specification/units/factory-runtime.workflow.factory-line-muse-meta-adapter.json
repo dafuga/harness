@@ -1,0 +1,204 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-muse-meta-adapter",
+	"uid": "u_m5tdxbzwqx",
+	"kind": "workflow",
+	"title": "MuseMetaAdapter",
+	"responsibility": "Owns the MuseMetaAdapter command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-line/MuseMetaAdapter.ts"],
+		"symbols": [
+			"DEFAULT_MUSE_API_BASE_URL",
+			"isMuseModel",
+			"defaultMuseKeyPath",
+			"MuseMetaAdapter",
+			"MuseMetaAdapter.constructor",
+			"MuseMetaAdapter.spendStatus",
+			"MuseMetaAdapter.callStructured"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "isMuseModel.model",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "defaultMuseKeyPath.home",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "MuseMetaAdapter.constructor.options",
+				"type": "MuseMetaAdapterOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "MuseMetaAdapter.callStructured.request",
+				"type": "MuseStructuredRequest<T>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "DEFAULT_MUSE_API_BASE_URL",
+				"type": "unknown"
+			},
+			{
+				"name": "isMuseModel",
+				"type": "boolean"
+			},
+			{
+				"name": "defaultMuseKeyPath",
+				"type": "string"
+			},
+			{
+				"name": "MuseMetaAdapter.spendStatus",
+				"type": "unknown"
+			},
+			{
+				"name": "MuseMetaAdapter.callStructured",
+				"type": "Promise<MuseStructuredResponse<T>>"
+			}
+		],
+		"errors": [
+			{
+				"name": "MuseMetaError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "isMuseModel",
+				"inputs": [
+					{
+						"name": "isMuseModel.model",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isMuseModel",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "defaultMuseKeyPath",
+				"inputs": [
+					{
+						"name": "defaultMuseKeyPath.home",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "defaultMuseKeyPath",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MuseMetaAdapter.spendStatus",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "MuseMetaAdapter.spendStatus",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MuseMetaAdapter.callStructured",
+				"inputs": [
+					{
+						"name": "MuseMetaAdapter.callStructured.request",
+						"type": "MuseStructuredRequest<T>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "MuseMetaAdapter.callStructured",
+						"type": "Promise<MuseStructuredResponse<T>>"
+					}
+				],
+				"errors": [
+					{
+						"name": "MuseMetaError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "MuseMetaAdapter.constructor",
+				"inputs": [
+					{
+						"name": "MuseMetaAdapter.constructor.options",
+						"type": "MuseMetaAdapterOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "MuseMetaAdapter.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-line-muse-meta-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-muse-meta-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-muse-spend-cap",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/MuseMetaAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/MuseMetaAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

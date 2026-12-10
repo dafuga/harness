@@ -1,5 +1,6 @@
 // @harness-uid u_5b5ebs2fng
 import type {
+	FactoryAiLadderRung,
 	FactoryParallelGroup,
 	FactorySpec,
 	FactoryStep
@@ -11,6 +12,7 @@ import type {
 	FactoryDataBag,
 	FactoryExitCheck,
 	FactoryReceiptStore,
+	FactoryRungAttemptRecord,
 	FactoryStepGuard,
 	FactoryStepContext,
 	FactoryStepImplementation
@@ -47,6 +49,9 @@ export interface FactoryAttemptsOutcome {
 	output: FactoryDataBag;
 	costUsd: number;
 	attempts: number;
+	passedRung?: FactoryAiLadderRung;
+	passedRungIndex?: number;
+	rungHistory?: FactoryRungAttemptRecord[];
 	error?: string;
 }
 
@@ -62,9 +67,26 @@ export type FactoryCallContext = Omit<FactoryStepContext, 'signal' | 'waitForEve
 export interface FactoryAttemptResult {
 	output: FactoryDataBag;
 	costUsd: number;
+	passedRung?: FactoryAiLadderRung;
+	passedRungIndex?: number;
+	rungHistory?: FactoryRungAttemptRecord[];
 }
 
 export interface FactoryReceiptTiming {
 	inputsHash: string;
 	startedAt: number;
 }
+
+export interface FactoryRungRunState {
+	attempt: number;
+	tally: { costUsd: number; rungHistory: FactoryRungAttemptRecord[] };
+	actions: Record<string, unknown>;
+	check: FactoryExitCheck;
+	feedback?: string;
+	rung?: FactoryAiLadderRung;
+	rungIndex?: number;
+}
+
+export type FactorySingleRungResult =
+	| { passed: true; output: FactoryDataBag; rungCostUsd: number }
+	| { passed: false; feedback?: string; rungCostUsd: number; error: string };

@@ -1,15 +1,21 @@
 // @harness-uid u_tvv3624y6f
-import type { FactoryStep } from '../../validators/factory-spec/FactorySpec.types';
+import type {
+	FactoryAiLadderRung,
+	FactoryStep
+} from '../../validators/factory-spec/FactorySpec.types';
+import { resolveAiModelLadder } from '../../validators/factory-spec/aiModelLadder';
 import { callFactoryStep } from './callFactoryStep';
 import { FactoryLineError, errorMessage } from './FactoryLineError';
 import type {
 	FactoryAttemptResult,
 	FactoryAttemptsOutcome,
 	FactoryBranchTask,
-	FactoryLineRun
+	FactoryLineRun,
+	FactoryRungRunState,
+	FactorySingleRungResult
 } from './factoryLineRun.types';
 import { attemptLimit } from './factoryLinePlan';
-import type { FactoryExitCheck } from './FactoryLineRunner.types';
+import type { FactoryExitCheck, FactoryRungAttemptRecord } from './FactoryLineRunner.types';
 
 /** Runs one branch through its tries; an infrastructure-style refusal (guard, budget) is never retried. */
 export async function runFactoryStepAttempts(
@@ -18,7 +24,7 @@ export async function runFactoryStepAttempts(
 	branch: FactoryBranchTask
 ): Promise<FactoryAttemptsOutcome> {
 	const limit = attemptLimit(step);
-	const tally = { costUsd: 0 };
+	const tally = { costUsd: 0, rungHistory: [] as FactoryRungAttemptRecord[] };
 	let lastError: unknown;
 	for (let attempt = 1; attempt <= limit; attempt += 1) {
 		try {
@@ -27,7 +33,10 @@ export async function runFactoryStepAttempts(
 				status: 'passed',
 				output: result.output,
 				costUsd: result.costUsd,
-				attempts: attempt
+				attempts: attempt,
+				passedRung: result.passedRung,
+				passedRungIndex: result.passedRungIndex,
+				rungHistory: result.rungHistory
 			};
 		} catch (error) {
 			lastError = error;
@@ -35,6 +44,7 @@ export async function runFactoryStepAttempts(
 				output: {},
 				costUsd: tally.costUsd,
 				attempts: attempt,
+				...(tally.rungHistory.length > 0 ? { rungHistory: tally.rungHistory } : {}),
 				error: errorMessage(error)
 			};
 			if (run.controller.signal.aborted) return { ...outcome, status: 'cancelled' };
@@ -47,6 +57,7 @@ export async function runFactoryStepAttempts(
 		output: {},
 		costUsd: tally.costUsd,
 		attempts: limit,
+		...(tally.rungHistory.length > 0 ? { rungHistory: tally.rungHistory } : {}),
 		error: errorMessage(lastError)
 	};
 }
@@ -79,28 +90,127 @@ function exitCheckFor(run: FactoryLineRun, step: FactoryStep): FactoryExitCheck 
 	return check;
 }
 
-/** One try: pass the guard, then run the step through its bounded fix loop until the exit check accepts. */
+async function runSingleRung(
+	run: FactoryLineRun,
+	step: FactoryStep,
+	branch: FactoryBranchTask,
+	state: FactoryRungRunState
+): Promise<FactorySingleRungResult> {
+	const { rung, rungIndex } = state;
+	const rounds = step.fixLoop?.maxRounds ?? 1;
+	const base = { runId: run.runId, step, branchKey: branch.key, inputs: branch.inputs };
+	const fanOut = { item: branch.item, branchIndex: branch.index, branches: branch.branches };
+	let feedback = state.feedback;
+	let rungCostUsd = 0;
+	for (let round = 1; round <= rounds; round += 1) {
+		const call = {
+			...base,
+			...fanOut,
+			attempt: state.attempt,
+			round,
+			rung,
+			rungIndex,
+			feedback,
+			actions: state.actions
+		};
+		const outcome = await callFactoryStep(run, step, call);
+		const stepCost = outcome.costUsd ?? 0;
+		state.tally.costUsd += stepCost;
+		rungCostUsd += stepCost;
+		if (rung?.maxBudgetUsd !== undefined && rungCostUsd > rung.maxBudgetUsd) {
+			return {
+				passed: false,
+				feedback: `rung "${rung.model}" exceeded per-rung budget ($${rungCostUsd.toFixed(4)} > $${rung.maxBudgetUsd.toFixed(4)})`,
+				rungCostUsd,
+				error: `rung "${rung.model}" exceeded per-rung budget`
+			};
+		}
+		const output = outcome.output ?? {};
+		const verdict = await state.check(output);
+		if (verdict === true) return { passed: true, output, rungCostUsd };
+		feedback = verdict;
+	}
+	return {
+		passed: false,
+		feedback,
+		rungCostUsd,
+		error: `step "${step.id}" fix loop ended after ${rounds} rounds: ${feedback}`
+	};
+}
+
+/** One try: pass the guard, then walk the AI model ladder (or run once for code steps). */
 async function runAttempt(
 	run: FactoryLineRun,
 	step: FactoryStep,
 	branch: FactoryBranchTask,
-	state: { attempt: number; tally: { costUsd: number } }
+	state: { attempt: number; tally: { costUsd: number; rungHistory: FactoryRungAttemptRecord[] } }
 ): Promise<FactoryAttemptResult> {
 	const actions = await enterGuard(run, step, branch, state.attempt);
 	const check = exitCheckFor(run, step);
-	const rounds = step.fixLoop?.maxRounds ?? 1;
-	const base = { runId: run.runId, step, branchKey: branch.key, inputs: branch.inputs };
-	const fanOut = { item: branch.item, branchIndex: branch.index, branches: branch.branches };
-	let feedback: string | undefined;
-	for (let round = 1; round <= rounds; round += 1) {
-		const call = { ...base, ...fanOut, attempt: state.attempt, round, feedback, actions };
-		const outcome = await callFactoryStep(run, step, call);
-		state.tally.costUsd += outcome.costUsd ?? 0;
-		const output = outcome.output ?? {};
-		const verdict = await check(output);
-		if (verdict === true) return { output, costUsd: state.tally.costUsd };
-		feedback = verdict;
+	const rungState: FactoryRungRunState = { ...state, actions, check };
+	if (step.kind !== 'ai') {
+		const res = await runSingleRung(run, step, branch, rungState);
+		if (res.passed) return { output: res.output, costUsd: state.tally.costUsd };
+		throw new FactoryLineError(res.error, { retryable: true });
 	}
-	const message = `step "${step.id}" fix loop ended after ${rounds} rounds: ${feedback}`;
-	throw new FactoryLineError(message, { retryable: true });
+	return runAiLadder(run, step, branch, rungState);
+}
+
+function recordRung(
+	state: FactoryRungRunState,
+	rung: FactoryAiLadderRung,
+	entry: { rungIndex: number; status: 'passed' | 'failed'; costUsd: number; error?: string }
+): void {
+	state.tally.rungHistory.push({
+		rungIndex: entry.rungIndex,
+		model: rung.model,
+		effort: rung.effort,
+		status: entry.status,
+		costUsd: entry.costUsd,
+		...(entry.error === undefined ? {} : { error: entry.error })
+	});
+}
+
+async function runAiLadder(
+	run: FactoryLineRun,
+	step: Extract<FactoryStep, { kind: 'ai' }>,
+	branch: FactoryBranchTask,
+	state: FactoryRungRunState
+): Promise<FactoryAttemptResult> {
+	const rungs = resolveAiModelLadder(step.ai);
+	let lastError: unknown;
+	for (let i = 0; i < rungs.length; i += 1) {
+		const rung = rungs[i];
+		try {
+			const res = await runSingleRung(run, step, branch, { ...state, rung, rungIndex: i });
+			if (res.passed) {
+				recordRung(state, rung, { rungIndex: i, status: 'passed', costUsd: res.rungCostUsd });
+				return {
+					output: res.output,
+					costUsd: state.tally.costUsd,
+					passedRung: rung,
+					passedRungIndex: i,
+					rungHistory: [...state.tally.rungHistory]
+				};
+			}
+			recordRung(state, rung, {
+				rungIndex: i,
+				status: 'failed',
+				costUsd: res.rungCostUsd,
+				error: res.error
+			});
+			state.feedback = res.feedback;
+			lastError = new FactoryLineError(res.error, { retryable: true });
+		} catch (error) {
+			if (run.controller.signal.aborted || !isRetryable(error)) throw error;
+			const msg = errorMessage(error);
+			recordRung(state, rung, { rungIndex: i, status: 'failed', costUsd: 0, error: msg });
+			state.feedback = msg;
+			lastError = error;
+		}
+	}
+	throw (
+		lastError ??
+		new FactoryLineError(`step "${step.id}" exhausted all model ladder rungs`, { retryable: true })
+	);
 }

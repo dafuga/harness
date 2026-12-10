@@ -7,6 +7,10 @@ import {
 	createFakePrRunner,
 	openFactoryPr
 } from '../../../src/services/development-tooling/factory-pr-service/openFactoryPr';
+import type {
+	FactoryPrCall,
+	FactoryPrRunner
+} from '../../../src/services/development-tooling/factory-pr-service/openFactoryPr.types';
 import { readFactoryOptimizeStatus } from '../../../src/commands/development-tooling/optimize-command/readFactoryOptimizeStatus';
 import { approvedPlanRepo, liveBuild } from '../../support/factories/factoryBuildRepo';
 import { factoryRepos, git } from '../../support/factories/factoryDesignRepo';
@@ -33,7 +37,8 @@ it('runs harness build factory DoorLock --mock end-to-end offline and prints the
 	}
 	expect(receipt.pr?.opened).toBe(false);
 	expect(receipt.pr?.branch).toBe('factory/DoorLock');
-	expect(receipt.pr?.files).toHaveLength(10);
+	expect(receipt.pr?.files).toHaveLength(15);
+	expect(receipt.pr?.files.filter((f) => f.endsWith('samples.json'))).toHaveLength(5);
 	expect(git(root, 'branch', '--list', 'factory/DoorLock')).toBe('');
 }, 30_000);
 
@@ -77,9 +82,11 @@ it('opens a PR on factory/DoorLock with only the factory code and tests', async 
 	expect(changed.every((file) => file.startsWith('output/built-factories/DoorLock/steps/'))).toBe(
 		true
 	);
-	expect(pr.calls.map((call) => [call.command, call.args[0]])).toEqual([
-		['git', 'push'],
-		['gh', 'pr']
+	expect(pr.calls.map((call) => [call.command, call.args[0], call.args[1]])).toEqual([
+		['git', 'ls-remote', '--heads'],
+		['git', 'push', 'origin'],
+		['gh', 'pr', 'list'],
+		['gh', 'pr', 'create']
 	]);
 	expect(git(root, 'status', '--porcelain')).toContain('unrelated.txt');
 }, 30_000);
@@ -97,3 +104,46 @@ it('openFactoryPr reports push-failed and PR-failed from its runner', async () =
 	const printed = await openFactoryPr({ ...input, runner: mock, mock: true });
 	expect([printed.opened, mock.calls.length]).toEqual([false, 0]);
 });
+
+/** Real git against a local bare remote; `gh pr list` answers `openUrl` once a PR is open. */
+function remoteRunner(openUrl: () => string): FactoryPrRunner {
+	const calls: FactoryPrCall[] = [];
+	return {
+		kind: 'fake',
+		calls,
+		async run(root, call) {
+			calls.push(call);
+			if (call.command === 'git') return git(root, ...call.args);
+			if (call.args[1] === 'list') return openUrl();
+			return 'https://github.com/example/harness/pull/1';
+		}
+	};
+}
+
+it('openFactoryPr rebuilds onto the open factory branch with a fast-forward push and edits its PR', async () => {
+	const root = repos.make('build-factory-rebuild-');
+	git(root, 'init', '--quiet', '--bare', 'remote.git');
+	git(root, 'remote', 'add', 'origin', join(root, 'remote.git'));
+	mkdirSync(join(root, 'out'), { recursive: true });
+	writeFileSync(join(root, 'out/a.ts'), 'export const a = 1;\n');
+	const input = { root, files: ['out/a.ts'], branch: 'factory/A', title: 'feat: A', body: 'A' };
+	let open = '';
+	const first = await openFactoryPr({ ...input, runner: remoteRunner(() => open) });
+	open = first.url!;
+	git(root, 'commit', '--quiet', '--allow-empty', '-m', 'chore: main moved');
+	writeFileSync(join(root, 'out/a.ts'), 'export const a = 2;\n');
+	const runner = remoteRunner(() => open);
+	const second = await openFactoryPr({ ...input, body: 'A again', runner });
+	expect([second.opened, second.url]).toEqual([true, open]);
+	expect(git(root, 'rev-parse', 'refs/heads/factory/A')).toBe(second.commit);
+	expect(git(join(root, 'remote.git'), 'rev-parse', 'factory/A')).toBe(second.commit);
+	expect(git(root, 'rev-list', '--parents', '-n1', second.commit!).split(' ')).toEqual([
+		second.commit,
+		git(root, 'rev-parse', 'HEAD'),
+		first.commit
+	]);
+	expect(git(root, 'show', `${second.commit}:out/a.ts`)).toBe('export const a = 2;');
+	const edit = runner.calls.find((call) => call.command === 'gh' && call.args[1] === 'edit');
+	expect(edit?.args).toEqual(['pr', 'edit', open, '--title', 'feat: A', '--body', 'A again']);
+	expect(runner.calls.some((call) => call.args[1] === 'create')).toBe(false);
+}, 30_000);

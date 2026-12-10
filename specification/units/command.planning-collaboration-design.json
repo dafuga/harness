@@ -208,11 +208,6 @@
 				"required": true
 			},
 			{
-				"name": "buildFactoryReviewSheetHtml.diagrams",
-				"type": "FactoryDesignDiagrams",
-				"required": true
-			},
-			{
 				"name": "renderFactoryReviewSheet.options",
 				"type": "{ root: string; outDir: string; sheetPath: string; spec: FactorySpec; diagrams: FactoryDesignDiagrams; skipPngRender?: boolean; }",
 				"required": true
@@ -557,11 +552,6 @@
 					{
 						"name": "buildFactoryReviewSheetHtml.spec",
 						"type": "FactorySpec",
-						"required": true
-					},
-					{
-						"name": "buildFactoryReviewSheetHtml.diagrams",
-						"type": "FactoryDesignDiagrams",
 						"required": true
 					}
 				],

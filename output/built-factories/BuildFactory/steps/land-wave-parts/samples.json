@@ -1,0 +1,254 @@
+{
+	"land-wave-parts:call": {
+		"part-test-result": {
+			"status": "passed",
+			"passed": true,
+			"parts": [
+				{
+					"path": "src/parts/wave-header.ts",
+					"status": "passed"
+				},
+				{
+					"path": "src/parts/wave-footer.ts",
+					"status": "passed"
+				}
+			]
+		},
+		"generated-part": {
+			"parts": [
+				{
+					"path": "src/parts/wave-header.ts",
+					"kind": "component"
+				},
+				{
+					"path": "src/parts/wave-footer.ts",
+					"kind": "component"
+				}
+			]
+		},
+		"build-receipt": {
+			"receiptId": "receipt-wave-42",
+			"status": "approved",
+			"planApproved": true,
+			"branch": "build/wave-parts",
+			"registryPath": "registry/landed-parts.json",
+			"budgetUsed": 420,
+			"budgetCap": 1000
+		},
+		"$actions": {
+			"git-commit:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b4a"
+				}
+			},
+			"git-push-build-branch:push": {
+				"reply": {
+					"ok": true,
+					"branch": "build/wave-parts"
+				}
+			},
+			"registry-git-push:push": {
+				"reply": {
+					"ok": true,
+					"commit": "8d4e5f6a7b8c"
+				}
+			}
+		}
+	},
+	"land-wave-parts:cli": {
+		"part-test-result": {
+			"status": "passed",
+			"passed": true,
+			"parts": [
+				{
+					"path": "src/parts/wave-header.ts",
+					"status": "passed"
+				},
+				{
+					"path": "src/parts/wave-footer.ts",
+					"status": "passed"
+				}
+			]
+		},
+		"generated-part": {
+			"parts": [
+				{
+					"path": "src/parts/wave-header.ts",
+					"kind": "component"
+				},
+				{
+					"path": "src/parts/wave-footer.ts",
+					"kind": "component"
+				}
+			]
+		},
+		"build-receipt": {
+			"receiptId": "receipt-wave-42",
+			"status": "approved",
+			"planApproved": true,
+			"branch": "build/wave-parts",
+			"registryPath": "registry/landed-parts.json",
+			"budgetUsed": 420,
+			"budgetCap": 1000
+		},
+		"$actions": {
+			"git-commit:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b4a"
+				}
+			},
+			"git-push-build-branch:push": {
+				"reply": {
+					"ok": true,
+					"branch": "build/wave-parts"
+				}
+			},
+			"registry-git-push:push": {
+				"reply": {
+					"ok": true,
+					"commit": "8d4e5f6a7b8c"
+				}
+			}
+		}
+	},
+	"land-wave-parts:transition": {
+		"part-test-result": {
+			"status": "passed",
+			"passed": true,
+			"parts": [
+				{
+					"path": "src/parts/wave-header.ts",
+					"status": "passed"
+				},
+				{
+					"path": "src/parts/wave-footer.ts",
+					"status": "passed"
+				}
+			]
+		},
+		"generated-part": {
+			"parts": [
+				{
+					"path": "src/parts/wave-header.ts",
+					"kind": "component"
+				},
+				{
+					"path": "src/parts/wave-footer.ts",
+					"kind": "component"
+				}
+			]
+		},
+		"build-receipt": {
+			"receiptId": "receipt-wave-42",
+			"status": "approved",
+			"planApproved": true,
+			"branch": "build/wave-parts",
+			"registryPath": "registry/landed-parts.json",
+			"budgetUsed": 420,
+			"budgetCap": 1000
+		},
+		"$actions": {
+			"git-commit:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b4a"
+				}
+			},
+			"git-push-build-branch:push": {
+				"reply": {
+					"ok": true,
+					"branch": "build/wave-parts"
+				}
+			},
+			"registry-git-push:push": {
+				"reply": {
+					"ok": true,
+					"commit": "8d4e5f6a7b8c"
+				}
+			}
+		}
+	},
+	"land-wave-parts:call-refused-action": {
+		"part-test-result": {
+			"status": "failed",
+			"passed": false,
+			"parts": [
+				{
+					"path": "src/parts/wave-header.ts",
+					"status": "failed"
+				},
+				{
+					"path": "src/parts/wave-footer.ts",
+					"status": "failed"
+				}
+			]
+		},
+		"generated-part": {
+			"parts": [
+				{
+					"path": "src/parts/wave-header.ts",
+					"kind": "component"
+				},
+				{
+					"path": "src/parts/wave-footer.ts",
+					"kind": "component"
+				}
+			]
+		},
+		"build-receipt": {
+			"receiptId": "receipt-wave-42",
+			"status": "approved",
+			"planApproved": true,
+			"branch": "build/wave-parts",
+			"registryPath": "registry/landed-parts.json",
+			"budgetUsed": 420,
+			"budgetCap": 1000
+		}
+	},
+	"land-wave-parts:failure": {
+		"part-test-result": {
+			"status": "passed",
+			"passed": true,
+			"parts": [
+				{
+					"path": "src/parts/wave-header.ts",
+					"status": "passed"
+				},
+				{
+					"path": "src/parts/wave-footer.ts",
+					"status": "passed"
+				}
+			]
+		},
+		"generated-part": {
+			"parts": [
+				{
+					"path": "src/parts/wave-header.ts",
+					"kind": "component"
+				},
+				{
+					"path": "src/parts/wave-footer.ts",
+					"kind": "component"
+				}
+			]
+		},
+		"build-receipt": {
+			"receiptId": "receipt-wave-42",
+			"status": "approved",
+			"planApproved": true,
+			"branch": "build/wave-parts",
+			"registryPath": "registry/landed-parts.json",
+			"budgetUsed": 420,
+			"budgetCap": 1000
+		},
+		"$actions": {
+			"git-commit:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b4a"
+				}
+			},
+			"git-push-build-branch:push": {
+				"error": "PUSH_REJECTED"
+			}
+		}
+	}
+}

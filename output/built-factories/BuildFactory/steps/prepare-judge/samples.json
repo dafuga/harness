@@ -1,0 +1,286 @@
+{
+	"prepare-judge:call": {
+		"settled-parts": {
+			"parts": [
+				{
+					"id": "judge-panel",
+					"path": "src/lib/judge-panel.ts",
+					"reusable": true,
+					"status": "settled"
+				},
+				{
+					"id": "svelte-route-shell",
+					"path": "src/routes/+layout.svelte",
+					"reusable": true,
+					"status": "settled"
+				},
+				{
+					"id": "adapter-registry",
+					"path": "src/lib/adapter-registry.ts",
+					"reusable": true,
+					"status": "settled"
+				},
+				{
+					"id": "one-off-task-card",
+					"path": "src/lib/one-off-task-card.ts",
+					"reusable": false,
+					"status": "settled"
+				}
+			],
+			"receiptId": "receipt-841-dcnuc3",
+			"planApproved": true,
+			"budgetCap": 500,
+			"budgetSpent": 140
+		},
+		"task-build": {
+			"taskId": "buildfactory-114",
+			"host": "dcnuc3",
+			"planApproved": true,
+			"approved": true,
+			"budgetCap": 500,
+			"budgetSpent": 140,
+			"cwd": "/srv/buildfactory",
+			"targetUnits": [
+				{
+					"id": "judge-panel",
+					"path": "src/lib/judge-panel.ts"
+				},
+				{
+					"id": "svelte-route-shell",
+					"path": "src/routes/+layout.svelte"
+				},
+				{
+					"id": "adapter-registry",
+					"path": "src/lib/adapter-registry.ts"
+				}
+			],
+			"svelteKit": {
+				"sync": true,
+				"routesDir": "src/routes"
+			}
+		},
+		"$actions": {
+			"git-commit:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b"
+				}
+			},
+			"ssh-dcnuc3:exec": {
+				"reply": {
+					"ok": true,
+					"stdout": "svelte-kit sync done; judge fixed on dcnuc3; page test passed"
+				}
+			}
+		}
+	},
+	"prepare-judge:call-tools": {
+		"settled-parts": {
+			"parts": [
+				{
+					"id": "judge-panel",
+					"path": "src/lib/judge-panel.ts",
+					"reusable": true,
+					"status": "settled"
+				},
+				{
+					"id": "svelte-route-shell",
+					"path": "src/routes/+layout.svelte",
+					"reusable": true,
+					"status": "settled"
+				},
+				{
+					"id": "adapter-registry",
+					"path": "src/lib/adapter-registry.ts",
+					"reusable": true,
+					"status": "settled"
+				},
+				{
+					"id": "one-off-task-card",
+					"path": "src/lib/one-off-task-card.ts",
+					"reusable": false,
+					"status": "settled"
+				}
+			],
+			"receiptId": "receipt-842-dcnuc3",
+			"planApproved": true,
+			"budgetCap": 500,
+			"budgetSpent": 155
+		},
+		"task-build": {
+			"taskId": "buildfactory-115",
+			"host": "dcnuc3",
+			"planApproved": true,
+			"approved": true,
+			"budgetCap": 500,
+			"budgetSpent": 155,
+			"cwd": "/srv/buildfactory",
+			"targetUnits": [
+				{
+					"id": "judge-panel",
+					"path": "src/lib/judge-panel.ts"
+				},
+				{
+					"id": "svelte-route-shell",
+					"path": "src/routes/+layout.svelte"
+				},
+				{
+					"id": "adapter-registry",
+					"path": "src/lib/adapter-registry.ts"
+				}
+			],
+			"svelteKit": {
+				"sync": true,
+				"routesDir": "src/routes"
+			}
+		},
+		"$actions": {
+			"git-commit:commit": {
+				"reply": {
+					"commit": "9c4e81a2f0"
+				}
+			},
+			"ssh-dcnuc3:exec": {
+				"reply": {
+					"ok": true,
+					"stdout": "svelte-kit sync done; judge fixed on dcnuc3; page test passed"
+				}
+			}
+		}
+	},
+	"prepare-judge:transition": {
+		"settled-parts": {
+			"parts": [
+				{
+					"id": "judge-panel",
+					"path": "src/lib/judge-panel.ts",
+					"reusable": true,
+					"status": "settled"
+				},
+				{
+					"id": "svelte-route-shell",
+					"path": "src/routes/+layout.svelte",
+					"reusable": true,
+					"status": "settled"
+				},
+				{
+					"id": "adapter-registry",
+					"path": "src/lib/adapter-registry.ts",
+					"reusable": true,
+					"status": "settled"
+				},
+				{
+					"id": "one-off-task-card",
+					"path": "src/lib/one-off-task-card.ts",
+					"reusable": false,
+					"status": "settled"
+				}
+			],
+			"receiptId": "receipt-843-dcnuc3",
+			"planApproved": true,
+			"budgetCap": 500,
+			"budgetSpent": 165
+		},
+		"task-build": {
+			"taskId": "buildfactory-116",
+			"host": "dcnuc3",
+			"planApproved": true,
+			"approved": true,
+			"budgetCap": 500,
+			"budgetSpent": 165,
+			"cwd": "/srv/buildfactory",
+			"targetUnits": [
+				{
+					"id": "judge-panel",
+					"path": "src/lib/judge-panel.ts"
+				},
+				{
+					"id": "svelte-route-shell",
+					"path": "src/routes/+layout.svelte"
+				},
+				{
+					"id": "adapter-registry",
+					"path": "src/lib/adapter-registry.ts"
+				}
+			],
+			"svelteKit": {
+				"sync": true,
+				"routesDir": "src/routes"
+			}
+		},
+		"$actions": {
+			"git-commit:commit": {
+				"reply": {
+					"commit": "b72d09c4a1"
+				}
+			},
+			"ssh-dcnuc3:exec": {
+				"reply": {
+					"ok": true,
+					"stdout": "svelte-kit sync done; judge fixed on dcnuc3; page test passed"
+				}
+			}
+		}
+	},
+	"prepare-judge:failure": {
+		"settled-parts": {
+			"parts": [
+				{
+					"id": "judge-panel",
+					"path": "src/lib/judge-panel.ts",
+					"reusable": true,
+					"status": "settled"
+				},
+				{
+					"id": "svelte-route-shell",
+					"path": "src/routes/+layout.svelte",
+					"reusable": true,
+					"status": "settled"
+				},
+				{
+					"id": "adapter-registry",
+					"path": "src/lib/adapter-registry.ts",
+					"reusable": true,
+					"status": "settled"
+				},
+				{
+					"id": "one-off-task-card",
+					"path": "src/lib/one-off-task-card.ts",
+					"reusable": false,
+					"status": "settled"
+				}
+			],
+			"receiptId": "receipt-844-dcnuc3",
+			"planApproved": false,
+			"budgetCap": 500,
+			"budgetSpent": 140
+		},
+		"task-build": {
+			"taskId": "buildfactory-118",
+			"host": "dcnuc3",
+			"planApproved": false,
+			"approved": false,
+			"status": "pending-approval",
+			"budgetCap": 500,
+			"budgetSpent": 140,
+			"cwd": "/srv/buildfactory",
+			"targetUnits": [
+				{
+					"id": "judge-panel",
+					"path": "src/lib/judge-panel.ts"
+				},
+				{
+					"id": "svelte-route-shell",
+					"path": "src/routes/+layout.svelte"
+				},
+				{
+					"id": "adapter-registry",
+					"path": "src/lib/adapter-registry.ts"
+				}
+			],
+			"svelteKit": {
+				"sync": true,
+				"routesDir": "src/routes"
+			}
+		}
+	}
+}

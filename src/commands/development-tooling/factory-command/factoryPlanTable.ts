@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
+import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import type {
 	FactoryPlanCoverage,
@@ -17,6 +17,8 @@ import {
 	computeJudgeContentHash,
 	planApprovalVersion
 } from './factoryPlanCoverage';
+import type { FactorySharedModule } from './factoryPlanShared.types';
+import { buildPlanSheetHtml } from './factoryPlanSheet';
 
 const MARK_ORDER: Record<FactoryReuseMark, number> = {
 	'new-shared': 0,
@@ -24,14 +26,6 @@ const MARK_ORDER: Record<FactoryReuseMark, number> = {
 	'reuse-planned': 2,
 	'factory-specific': 3
 };
-
-function escapeHtml(text: string): string {
-	return text
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
-}
 
 /** Order parts so shared and new-shared parts appear before factory-specific parts. */
 export function sortPartsForReview(parts: FactoryPlannedPart[]): FactoryPlannedPart[] {
@@ -62,61 +56,17 @@ export function formatPlanReviewTable(parts: FactoryPlannedPart[]): string {
 	return [header, sep, ...rows.map((row) => `| ${row} |`)].join('\n');
 }
 
-function buildPlanTableHtml(factoryName: string, parts: FactoryPlannedPart[]): string {
-	const body = parts
-		.map(
-			(part) => `<tr>
-<td><strong>${escapeHtml(part.name)}</strong><div class="sub">${escapeHtml(part.unitId)}</div></td>
-<td>${escapeHtml(part.unitKind)}</td>
-<td><span class="pill pill-${escapeHtml(part.reuseMark)}">${escapeHtml(part.reuseMark)}</span></td>
-<td>${escapeHtml(part.contract.responsibility)}</td>
-<td>${escapeHtml(part.dependsOn.join(', ') || '—')}</td>
-<td>${escapeHtml(part.designRowsCovered.join(', '))}</td>
-<td>${escapeHtml(part.proof)}</td>
-</tr>`
-		)
-		.join('\n');
-	return `<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"/><title>${escapeHtml(factoryName)} — Factory Plan Review</title>
-<style>
-body{margin:0;padding:24px;background:#f8fafc;color:#0f172a;font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.card{max-width:1220px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px}
-h1{margin:0 0 12px;font-size:20px}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e2e8f0;vertical-align:top}
-th{color:#475569;font-size:12px;font-weight:600}
-td{overflow-wrap:anywhere}
-@media (max-width:640px){body{padding:12px}.card{padding:12px}thead{display:none}table,tbody,tr,td{display:block;width:auto}tr{padding:8px 0;border-bottom:1px solid #e2e8f0}td{border:0;padding:2px 0}}
-.sub{color:#64748b;font-size:11px;font-family:ui-monospace,monospace}
-.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#eef2ff;color:#3730a3}
-.pill-factory-specific{background:#f1f5f9;color:#334155}
-.pill-reuse-existing{background:#dcfce7;color:#166534}
-</style></head>
-<body><div class="card"><h1>${escapeHtml(factoryName)} — Factory Plan Review Table</h1>
-<table><thead><tr><th>Name</th><th>Kind</th><th>Mark</th><th>Contract summary</th><th>Depends on</th><th>Design rows covered</th><th>Proof</th></tr></thead>
-<tbody>${body}</tbody></table></div></body></html>`;
-}
-
-/** Write the plan review table HTML and render its PNG picture offline. */
-export async function renderPlanReviewTable(options: {
-	root: string;
-	outDir: string;
-	factoryName: string;
-	parts: FactoryPlannedPart[];
-	skipPngRender?: boolean;
-}): Promise<{ tableHtmlPath: string; tablePngPath: string | null }> {
-	mkdirSync(options.outDir, { recursive: true });
-	const html = buildPlanTableHtml(options.factoryName, options.parts);
-	const tableHtmlPath = join(options.outDir, 'plan-table.html');
-	writeFileSync(tableHtmlPath, html);
-	if (options.skipPngRender) return { tableHtmlPath, tablePngPath: null };
-
-	const tablePngPath = join(options.outDir, 'plan-table.png');
-	const browser = await (await loadChromium(options.root)).launch();
+/** Render sheet HTML offline (no network, no JS) to a full-page PNG at the given width. */
+export async function shootSheetPng(
+	root: string,
+	html: string,
+	width: number,
+	path: string
+): Promise<void> {
+	const browser = await (await loadChromium(root)).launch();
 	try {
 		const context = await browser.newContext({
-			viewport: { width: 1280, height: 800 },
+			viewport: { width, height: 844 },
 			deviceScaleFactor: 1,
 			javaScriptEnabled: false
 		});
@@ -124,14 +74,39 @@ export async function renderPlanReviewTable(options: {
 			await context.route('**/*', (route) => route.abort());
 			const page = await context.newPage();
 			await page.setContent(html, { waitUntil: 'load' });
-			await page.screenshot({ path: tablePngPath, fullPage: true });
+			await page.screenshot({ path, fullPage: true });
 		} finally {
 			await context.close();
 		}
 	} finally {
 		await browser.close();
 	}
-	return { tableHtmlPath, tablePngPath };
+}
+
+/** Write the plan review sheet HTML and render its desktop (1440px) and phone (390px) pictures offline. */
+export async function renderPlanReviewTable(options: {
+	root: string;
+	outDir: string;
+	factoryName: string;
+	parts: FactoryPlannedPart[];
+	coverage?: FactoryPlanCoverage;
+	sharedModules?: FactorySharedModule[];
+	skipPngRender?: boolean;
+}): Promise<{ tableHtmlPath: string; tablePngPath: string | null; phonePngPath: string | null }> {
+	mkdirSync(options.outDir, { recursive: true });
+	const html = buildPlanSheetHtml(options.factoryName, options.parts, {
+		coverage: options.coverage,
+		sharedModules: options.sharedModules ?? []
+	});
+	const tableHtmlPath = join(options.outDir, 'plan-table.html');
+	writeFileSync(tableHtmlPath, html);
+	if (options.skipPngRender) return { tableHtmlPath, tablePngPath: null, phonePngPath: null };
+
+	const tablePngPath = join(options.outDir, 'plan-table.png');
+	const phonePngPath = join(options.outDir, 'plan-table.phone.png');
+	await shootSheetPng(options.root, html, 1440, tablePngPath);
+	await shootSheetPng(options.root, html, 390, phonePngPath);
+	return { tableHtmlPath, tablePngPath, phonePngPath };
 }
 
 /** Write plan.json and render the review table picture (step 6 commits and asks after). */
@@ -153,19 +128,24 @@ export async function emitFactoryPlan(
 		outDir,
 		factoryName: ctx.name,
 		parts,
+		coverage,
+		sharedModules: ctx.sharedModules,
 		skipPngRender: options.skipPngRender
 	});
 	const mode = ctx.mock ? ('MOCK' as const) : ('LIVE' as const);
 	const question = `Review the plan (${planApprovalVersion(approvalHash)})?`;
 	const planPath = join(outDir, 'plan.json');
+	const firstRung = ctx.modelLadder[0] ?? factoryAiModelLadder[0];
 	const receipt: FactoryPlanReceipt = {
 		mode,
 		name: ctx.name,
-		model: factoryAiModelConfig.model,
-		effort: factoryAiModelConfig.effort,
+		model: firstRung.model,
+		effort: firstRung.effort,
+		modelLadder: ctx.modelLadder,
 		designPath: ctx.designPath,
 		costUsd: ctx.mock ? 0 : ctx.costUsd,
 		parts,
+		sharedModules: ctx.sharedModules,
 		coverage,
 		approvalHash,
 		judgeContentHash: computeJudgeContentHash(parts),
@@ -174,6 +154,7 @@ export async function emitFactoryPlan(
 		planPath,
 		tableHtmlPath: rendered.tableHtmlPath,
 		tablePngPath: rendered.tablePngPath,
+		phonePngPath: rendered.phonePngPath,
 		review: { question, approvalHash, mode },
 		modelCalls: ctx.modelCalls,
 		paidCalls: ctx.modelCalls.filter((call) => call.paid).length

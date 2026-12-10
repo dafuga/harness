@@ -1,0 +1,41 @@
+import { readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, expect, it } from 'vitest';
+import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
+import { createTempDirectory } from './support/temporary';
+
+const dirs: string[] = [];
+afterEach(() => dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+
+it('writes fs requests under the run files and refuses a write without content', async () => {
+	const out = await createTempDirectory('factory-run-adapters-');
+	dirs.push(out);
+	const outside = hostOutsideAdapter(out, out);
+	const started = performance.now();
+	const done = await outside('fs', 'write-sheet', {
+		path: 'sheet.png',
+		content: Buffer.from('png').toString('base64'),
+		encoding: 'base64'
+	});
+	expect(performance.now() - started).toBeLessThan(1000);
+	expect(done).toEqual({ ok: true, path: join(out, 'files', 'sheet.png') });
+	expect(readFileSync(join(out, 'files', 'sheet.png'), 'utf8')).toBe('png');
+	await expect(
+		outside('fs', 'write-sheet', { path: 'sheet.png', data: 'cG5n', encoding: 'base64' })
+	).rejects.toMatchObject({ code: 'E_BAD_ACTION_REQUEST' });
+	await expect(
+		outside('fs', 'write-sheet', { path: '../escape.txt', content: 'x' })
+	).rejects.toMatchObject({ code: 'E_PATH_OUTSIDE' });
+});
+
+it('wires colon-less factory permission families to their live host adapters', async () => {
+	const out = await createTempDirectory('factory-run-adapters-alias-');
+	dirs.push(out);
+	const outside = hostOutsideAdapter(out, out);
+	const wrote = await outside('write-plan-files', 'write', { path: 'plan.txt', content: 'ok' });
+	expect(wrote).toEqual({ ok: true, path: join(out, 'files', 'plan.txt') });
+	const read = await outside('read-design', 'read', { path: 'files/plan.txt' });
+	expect(read).toEqual({ content: 'ok' });
+	const pushed = await outside('review-ref-push', 'push', { ref: 'refs/harness/build-plans/abc' });
+	expect(pushed).toEqual({ ok: true, ref: 'refs/harness/build-plans/abc' });
+});

@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-09T01:35:10.129Z","name":"factory-build-mixed-ai-rows","goal":"Plain rows of a mixed AI part run with scripted deps","template":"bug-fix","templateLineage":["bug-fix"]}

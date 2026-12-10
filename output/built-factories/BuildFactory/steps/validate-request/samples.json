@@ -1,0 +1,49 @@
+{
+	"validate-request:call": {
+		"build-request": {
+			"id": "build-request-1042",
+			"item": "REQ-1042",
+			"title": "Add checkout page with validated request handling",
+			"plan": "PLAN-1042",
+			"planApproved": true,
+			"planStatus": "approved",
+			"from": null,
+			"args": [],
+			"inventory": [
+				{
+					"item": "INV-1042-1",
+					"path": "src/pages/checkout.ts"
+				},
+				{
+					"item": "INV-1042-2",
+					"path": "src/pages/checkout.test.ts"
+				}
+			]
+		},
+		"$actions": {
+			"tracker-read:read": {
+				"reply": {
+					"content": "Inventory for REQ-1042: src/pages/checkout.ts, src/pages/checkout.test.ts. Plan PLAN-1042 approved."
+				}
+			}
+		}
+	},
+	"validate-request:failure": {
+		"build-request": {
+			"id": "build-request-1043",
+			"item": "REQ-1043",
+			"title": "Add checkout page with validated request handling",
+			"plan": "PLAN-1043",
+			"planApproved": false,
+			"planStatus": "pending",
+			"from": null,
+			"args": [],
+			"inventory": [
+				{
+					"item": "INV-1043-1",
+					"path": "src/pages/checkout.ts"
+				}
+			]
+		}
+	}
+}

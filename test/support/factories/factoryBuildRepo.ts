@@ -10,7 +10,10 @@ import {
 	createMockBuildCaller,
 	runFactoryBuild
 } from '../../../src/commands/development-tooling/factory-command/factoryBuildRunner';
-import type { FactoryPlanReceipt } from '../../../src/commands/development-tooling/factory-command/factoryPlan.types';
+import type {
+	FactoryPlannedPart,
+	FactoryPlanReceipt
+} from '../../../src/commands/development-tooling/factory-command/factoryPlan.types';
 import {
 	approveFactoryPlan,
 	runFactoryPlan
@@ -76,4 +79,22 @@ export function liveBuild(
 		...options
 	});
 	return { run, calls: scripted.calls, issues, pr };
+}
+
+/** The pin part with a git:commit permission (plus any `extra` permission rows) and a failing-commit row. */
+export function gitCommitPart(pin: FactoryPlannedPart, extra: string[] = []): FactoryPlannedPart {
+	const commitFails = {
+		id: 'verify-pin:commit-fails',
+		lane: 'failure' as const,
+		description: 'A failed git commit stops the step.',
+		scenario: 'failure' as const,
+		checkMode: 'contract' as const,
+		inputs: pin.contract.inputs
+	};
+	return {
+		...pin,
+		contract: { ...pin.contract, errors: [...pin.contract.errors, 'E_COMMIT_FAILED'] },
+		designRowsCovered: [...pin.designRowsCovered, 'permission:git:commit', ...extra],
+		judgeRows: [...pin.judgeRows.filter((row) => row.lane !== 'failure'), commitFails]
+	};
 }

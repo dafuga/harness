@@ -1,0 +1,69 @@
+{
+	"name": "factory-build-action-replies",
+	"goal": "Success rows that call an outside action must script a realistic $actions reply; the judge refuses generic fallbacks",
+	"createdAt": "2026-12-09T11:28:50.369Z",
+	"updatedAt": "2026-12-09T12:13:00.294Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-09T11:29:24.825Z",
+			"evidence": "mock run-factory on live14 steps: ask-review body 'Review requested for commit [object Object]'; draw-sheet wrote the render reply object as sheet.png. Success samples never script $actions, so judge/mock return generic {action,ok}."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-09T11:29:54.578Z",
+			"evidence": "factory-build-actions.test.ts outside-actions case only judges a failure row with $actions; no success row calling deps.git without a scripted reply, so the generic fallback passed."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:07:32.992Z",
+			"evidence": "red 1a5b44eb5d: factory-build-actions test failed before repair (recorded by loop record --phase red)"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:08:29.693Z",
+			"evidence": "dd1ec94b7f: judge refuses finishing rows whose code calls an outside action with no scripted $actions reply; prompt asks for realistic replies"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:09:16.395Z",
+			"evidence": "green dd1ec94b7f: same factory-build-actions test passes (loop record --phase green)"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-09T12:13:00.294Z",
+			"evidence": "siblings-d9762d5b-a74a-40ab-a486-3e80b0d83868.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

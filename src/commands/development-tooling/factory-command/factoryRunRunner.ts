@@ -1,0 +1,153 @@
+// @harness-uid u_kw7hf3onif
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { ExpectedCliError } from '../../../core/errors';
+import { assertOfflineEnvironment } from '../build-command/buildStages';
+import type {
+	FactoryRunOptions,
+	FactoryRunReceipt,
+	FactoryRunStepReceipt,
+	FactoryRunStepSpec,
+	FactoryRunTally
+} from './factoryRun.types';
+import { hostOutsideAdapter, mockHostGuard } from './factoryRunAdapters';
+import { loadRunStep, pickFlow, readRunSpec } from './factoryRunLoad';
+import { liveModelCaller, mockPaidCallGuard, paidStepModel, runLedger } from './factoryRunModel';
+import type { FactoryPaidModelContext } from './factoryRunModel.types';
+import type {
+	FactoryRunConfig,
+	FactoryRunContext,
+	FactoryRunReceiptParts
+} from './factoryRunRunner.types';
+import { runFactoryRunStep } from './factoryRunStep';
+import { factorySharedInputs } from './factorySharedInputs';
+
+/**
+ * A step's input: the run inputs merged with every earlier step's outputs (later outputs win),
+ * plus `step-receipts` (the receipts so far). A declared input `a|b|c` gets the first present one.
+ * @pure
+ */
+export function factoryStepInput(
+	bag: Record<string, unknown>,
+	step: FactoryRunStepSpec,
+	receipts: FactoryRunStepReceipt[]
+): Record<string, unknown> {
+	const input: Record<string, unknown> = { ...bag, 'step-receipts': receipts };
+	for (const name of step.inputs ?? []) {
+		if (!name.includes('|') || input[name] !== undefined) continue;
+		const first = name.split('|').find((alt) => input[alt] !== undefined);
+		if (first) input[name] = input[first];
+	}
+	return input;
+}
+
+function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunConfig {
+	const root = resolve(options.root ?? process.cwd());
+	const mock = options.mock === true;
+	if (options.budgetUsd !== undefined && !(options.budgetUsd > 0)) {
+		throw new ExpectedCliError('--budget-usd must be positive.');
+	}
+	if (mock) assertOfflineEnvironment(options.env ?? process.env);
+	const spec = readRunSpec(root, name, options.planPath);
+	const stepsDir = resolve(
+		root,
+		options.stepsDir ?? join('output', 'built-factories', name, 'steps')
+	);
+	return { root, mock, spec, stepsDir, outDir: resolve(root, options.outDir) };
+}
+
+function skipped(stepId: string, error?: string): FactoryRunStepReceipt {
+	return { stepId, status: 'skipped', attempts: 0, costUsd: 0, outputs: [], error };
+}
+
+/**
+ * Mock swaps every paid or host path for a guard that throws; live uses the given or default ones.
+ * Steps always get `budget`: --budget-usd, else the factory's budget.maxRunUsd.
+ */
+function runContext(cfg: FactoryRunConfig, options: FactoryRunOptions): FactoryRunContext {
+	const tally: FactoryRunTally = { costUsd: 0, paidCalls: 0, modelCalls: 0, actions: [] };
+	const live = options.modelCaller ?? liveModelCaller(cfg.root, options.museAdapter);
+	const paid: FactoryPaidModelContext = {
+		spec: cfg.spec,
+		ledger: runLedger(cfg.spec, options.budgetUsd),
+		caller: cfg.mock ? mockPaidCallGuard : live,
+		tally
+	};
+	const host = options.outsideAdapter ?? hostOutsideAdapter(cfg.root, cfg.outDir);
+	const usd = options.budgetUsd ?? cfg.spec.budget?.maxRunUsd;
+	const budget = usd === undefined ? {} : { budget: usd };
+	return {
+		tally,
+		paid,
+		outsideAdapter: cfg.mock ? mockHostGuard : host,
+		bag: { ...factorySharedInputs(), ...budget, ...options.inputs, mock: cfg.mock },
+		receipts: [],
+		sleep: options.sleep ?? ((ms) => new Promise<void>((done) => setTimeout(done, ms)))
+	};
+}
+
+async function runFlowStep(
+	cfg: FactoryRunConfig,
+	ctx: FactoryRunContext,
+	step: FactoryRunStepSpec,
+	options: FactoryRunOptions
+) {
+	const loaded = await loadRunStep(cfg.stepsDir, step);
+	const result = await runFactoryRunStep({
+		loaded: { ...loaded, model: options.fixture?.[step.id] ?? loaded.model },
+		deps: {
+			step,
+			mock: cfg.mock,
+			tally: ctx.tally,
+			ladder: options.ladderFixture?.[step.id],
+			outsideAdapter: ctx.outsideAdapter,
+			paidModel: paidStepModel(ctx.paid, step),
+			paidModelForRung: (rung) => paidStepModel(ctx.paid, step, rung)
+		},
+		input: factoryStepInput(ctx.bag, step, ctx.receipts),
+		sleep: ctx.sleep
+	});
+	ctx.receipts.push(result.receipt);
+	Object.assign(ctx.bag, result.outputs);
+	return result.receipt.status === 'failed' && step.failurePolicy !== 'continue';
+}
+
+/** Run one factory flow's built steps in order and write `<out>/run-receipt.json`. */
+export async function runFactory(name: string, options: FactoryRunOptions) {
+	const cfg = parseRunConfig(name, options);
+	const flow = pickFlow(cfg.spec, options.flow);
+	const ctx = runContext(cfg, options);
+	let stoppedAt: string | undefined;
+	for (const id of flow.steps) {
+		const step = cfg.spec.steps.find((s) => s.id === id);
+		if (!step) throw new ExpectedCliError(`Flow ${flow.name} names unknown step ${id}.`);
+		if (stoppedAt) ctx.receipts.push(skipped(id, `not run: ${stoppedAt} stopped the run`));
+		else if (await runFlowStep(cfg, ctx, step, options)) stoppedAt = id;
+	}
+	for (const step of cfg.spec.steps.filter((s) => !flow.steps.includes(s.id))) {
+		ctx.receipts.push(skipped(step.id, `not in flow ${flow.name}`));
+	}
+	const parts = { name, flow: flow.name, stoppedAt, receipts: ctx.receipts, tally: ctx.tally };
+	return writeRunReceipt(cfg, parts);
+}
+
+function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptParts) {
+	mkdirSync(cfg.outDir, { recursive: true });
+	const receiptPath = join(cfg.outDir, 'run-receipt.json');
+	const failed = parts.stoppedAt ?? parts.receipts.find((r) => r.status === 'failed')?.stepId;
+	const receipt: FactoryRunReceipt = {
+		name: parts.name,
+		flow: parts.flow,
+		mode: cfg.mock ? 'mock' : 'live',
+		status: failed ? 'failed' : 'passed',
+		stoppedAt: parts.stoppedAt,
+		steps: parts.receipts,
+		costUsd: parts.tally.costUsd,
+		paidCalls: parts.tally.paidCalls,
+		modelCalls: parts.tally.modelCalls,
+		actions: parts.tally.actions,
+		receiptPath
+	};
+	writeFileSync(receiptPath, `${JSON.stringify(receipt, null, '\t')}\n`);
+	return receipt;
+}

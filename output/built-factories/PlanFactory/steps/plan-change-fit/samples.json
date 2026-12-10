@@ -1,0 +1,347 @@
+{
+	"plan-change-fit:ai-success": {
+		"part-crops": [
+			{
+				"part-id": "part-header",
+				"name": "Site header",
+				"crop-ref": "crops/part-header.png",
+				"bounds": {
+					"x": 0,
+					"y": 0,
+					"width": 1280,
+					"height": 96
+				},
+				"reviewed-text": "Acme Studio - Plan your next campaign"
+			},
+			{
+				"part-id": "part-hero",
+				"name": "Hero section",
+				"crop-ref": "crops/part-hero.png",
+				"bounds": {
+					"x": 0,
+					"y": 96,
+					"width": 1280,
+					"height": 520
+				},
+				"reviewed-text": "Launch faster with a calmer planning board"
+			},
+			{
+				"part-id": "part-pricing",
+				"name": "Pricing tiers",
+				"crop-ref": "crops/part-pricing.png",
+				"bounds": {
+					"x": 0,
+					"y": 616,
+					"width": 1280,
+					"height": 420
+				},
+				"reviewed-text": "Starter, Studio and Enterprise pricing"
+			},
+			{
+				"part-id": "part-footer",
+				"name": "Site footer",
+				"crop-ref": "crops/part-footer.png",
+				"bounds": {
+					"x": 0,
+					"y": 1036,
+					"width": 1280,
+					"height": 144
+				},
+				"reviewed-text": "Contact, legal links and office address"
+			}
+		],
+		"crop-review-results": [
+			{
+				"part-id": "part-header",
+				"crop-ref": "crops/part-header.png",
+				"status": "reviewed",
+				"verdict": "Matches the earlier board header with an updated strapline",
+				"confidence": 0.92
+			},
+			{
+				"part-id": "part-hero",
+				"crop-ref": "crops/part-hero.png",
+				"status": "reviewed",
+				"verdict": "Same layout and imagery as the earlier approved hero",
+				"confidence": 0.88
+			},
+			{
+				"part-id": "part-pricing",
+				"crop-ref": "crops/part-pricing.png",
+				"status": "reviewed",
+				"verdict": "New pricing section not present on the earlier board",
+				"confidence": 0.95
+			},
+			{
+				"part-id": "part-footer",
+				"crop-ref": "crops/part-footer.png",
+				"status": "reviewed",
+				"verdict": "Footer artwork and links are obsolete and need replacement",
+				"confidence": 0.9
+			}
+		],
+		"earlier-approved-board": {
+			"board-id": "board-approved-2024-118",
+			"page-id": "page-home",
+			"status": "approved",
+			"approved": true,
+			"approved-at": "2024-11-02T10:15:00Z",
+			"parts": [
+				{
+					"part-id": "part-header",
+					"name": "Site header"
+				},
+				{
+					"part-id": "part-hero",
+					"name": "Hero section"
+				},
+				{
+					"part-id": "part-footer",
+					"name": "Site footer"
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"part-classification": [
+					{
+						"part-id": "part-header",
+						"classification": "adapt",
+						"reason": "Keep the earlier header layout but update the strapline to the reviewed wording."
+					},
+					{
+						"part-id": "part-hero",
+						"classification": "keep",
+						"reason": "The reviewed hero matches the earlier approved board layout and imagery."
+					},
+					{
+						"part-id": "part-pricing",
+						"classification": "new",
+						"reason": "Pricing tiers were not present on the earlier approved board."
+					},
+					{
+						"part-id": "part-footer",
+						"classification": "replace",
+						"reason": "The earlier footer artwork and links are obsolete according to the crop review."
+					}
+				]
+			}
+		}
+	},
+	"plan-change-fit:ai-refused": {
+		"part-crops": [
+			{
+				"part-id": "part-header",
+				"name": "Site header",
+				"crop-ref": "crops/part-header.png",
+				"bounds": {
+					"x": 0,
+					"y": 0,
+					"width": 1280,
+					"height": 96
+				},
+				"reviewed-text": "Acme Studio - Plan your next campaign"
+			},
+			{
+				"part-id": "part-hero",
+				"name": "Hero section",
+				"crop-ref": "crops/part-hero.png",
+				"bounds": {
+					"x": 0,
+					"y": 96,
+					"width": 1280,
+					"height": 520
+				},
+				"reviewed-text": "Launch faster with a calmer planning board"
+			},
+			{
+				"part-id": "part-pricing",
+				"name": "Pricing tiers",
+				"crop-ref": "crops/part-pricing.png",
+				"bounds": {
+					"x": 0,
+					"y": 616,
+					"width": 1280,
+					"height": 420
+				},
+				"reviewed-text": "Starter, Studio and Enterprise pricing"
+			},
+			{
+				"part-id": "part-footer",
+				"name": "Site footer",
+				"crop-ref": "crops/part-footer.png",
+				"bounds": {
+					"x": 0,
+					"y": 1036,
+					"width": 1280,
+					"height": 144
+				},
+				"reviewed-text": "Contact, legal links and office address"
+			}
+		],
+		"crop-review-results": [
+			{
+				"part-id": "part-header",
+				"crop-ref": "crops/part-header.png",
+				"status": "reviewed",
+				"verdict": "Matches the earlier board header with an updated strapline",
+				"confidence": 0.92
+			},
+			{
+				"part-id": "part-hero",
+				"crop-ref": "crops/part-hero.png",
+				"status": "reviewed",
+				"verdict": "Same layout and imagery as the earlier approved hero",
+				"confidence": 0.88
+			},
+			{
+				"part-id": "part-pricing",
+				"crop-ref": "crops/part-pricing.png",
+				"status": "reviewed",
+				"verdict": "New pricing section not present on the earlier board",
+				"confidence": 0.95
+			},
+			{
+				"part-id": "part-footer",
+				"crop-ref": "crops/part-footer.png",
+				"status": "reviewed",
+				"verdict": "Footer artwork and links are obsolete and need replacement",
+				"confidence": 0.9
+			}
+		],
+		"earlier-approved-board": {
+			"board-id": "board-draft-2024-204",
+			"page-id": "page-home",
+			"status": "draft",
+			"approved": false,
+			"parts": [
+				{
+					"part-id": "part-header",
+					"name": "Site header"
+				},
+				{
+					"part-id": "part-hero",
+					"name": "Hero section"
+				},
+				{
+					"part-id": "part-footer",
+					"name": "Site footer"
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"refused": true,
+				"status": "refused",
+				"error": "DESIGN_NOT_APPROVED",
+				"reason": "The earlier board supplied for comparison is still a draft and has not been approved, so parts cannot be classified against it."
+			}
+		}
+	},
+	"plan-change-fit:ai-failure": {
+		"part-crops": [
+			{
+				"part-id": "part-header",
+				"name": "Site header",
+				"crop-ref": "crops/part-header.png",
+				"bounds": {
+					"x": 0,
+					"y": 0,
+					"width": 1280,
+					"height": 96
+				},
+				"reviewed-text": "Acme Studio - Plan your next campaign"
+			},
+			{
+				"part-id": "part-hero",
+				"name": "Hero section",
+				"crop-ref": "crops/part-hero.png",
+				"bounds": {
+					"x": 0,
+					"y": 96,
+					"width": 1280,
+					"height": 520
+				},
+				"reviewed-text": "Launch faster with a calmer planning board"
+			},
+			{
+				"part-id": "part-pricing",
+				"name": "Pricing tiers",
+				"crop-ref": "crops/part-pricing.png",
+				"bounds": {
+					"x": 0,
+					"y": 616,
+					"width": 1280,
+					"height": 420
+				},
+				"reviewed-text": "Starter, Studio and Enterprise pricing"
+			},
+			{
+				"part-id": "part-footer",
+				"name": "Site footer",
+				"crop-ref": "crops/part-footer.png",
+				"bounds": {
+					"x": 0,
+					"y": 1036,
+					"width": 1280,
+					"height": 144
+				},
+				"reviewed-text": "Contact, legal links and office address"
+			}
+		],
+		"crop-review-results": [
+			{
+				"part-id": "part-header",
+				"crop-ref": "crops/part-header.png",
+				"status": "reviewed",
+				"verdict": "Matches the earlier board header with an updated strapline",
+				"confidence": 0.92
+			},
+			{
+				"part-id": "part-hero",
+				"crop-ref": "crops/part-hero.png",
+				"status": "reviewed",
+				"verdict": "Same layout and imagery as the earlier approved hero",
+				"confidence": 0.88
+			},
+			{
+				"part-id": "part-pricing",
+				"crop-ref": "crops/part-pricing.png",
+				"status": "reviewed",
+				"verdict": "New pricing section not present on the earlier board",
+				"confidence": 0.95
+			},
+			{
+				"part-id": "part-footer",
+				"crop-ref": "crops/part-footer.png",
+				"status": "reviewed",
+				"verdict": "Footer artwork and links are obsolete and need replacement",
+				"confidence": 0.9
+			}
+		],
+		"earlier-approved-board": {
+			"board-id": "board-approved-2024-118",
+			"page-id": "page-home",
+			"status": "approved",
+			"approved": true,
+			"approved-at": "2024-11-02T10:15:00Z",
+			"parts": [
+				{
+					"part-id": "part-header",
+					"name": "Site header"
+				},
+				{
+					"part-id": "part-hero",
+					"name": "Hero section"
+				},
+				{
+					"part-id": "part-footer",
+					"name": "Site footer"
+				}
+			]
+		},
+		"$model": {
+			"error": "BUDGET_CAP_REACHED"
+		}
+	}
+}

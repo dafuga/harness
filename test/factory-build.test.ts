@@ -1,11 +1,11 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
-import { factoryAiModelConfig } from '../src/configs/agents-providers/factoryAiModelConfig';
 import {
 	buildFactoryTaskPrompt,
+	FACTORY_BUILD_EFFORT,
+	FACTORY_BUILD_MODEL,
 	compileStepCode,
-	judgeAiStepReplay,
 	judgeFactoryStep,
 	mockStepCode,
 	readBuiltFactoriesCount,
@@ -34,6 +34,14 @@ it('gives each step a kind-specific goal, outputs, and errors without hard-coded
 	expect(prompt).toContain('INVALID_PIN');
 	expect(prompt).toContain('executeVerifyPin');
 	expect(prompt.toLowerCase()).not.toContain('markup');
+	expect(prompt).toContain('samples');
+	const pin = part(await approved('factory-build-doc-'), 'verify-pin');
+	const reader = { ...pin, contract: { ...pin.contract, inputs: ['factory.json'] } };
+	const shaped = buildFactoryTaskPrompt(reader);
+	expect(shaped).toContain('factory.json has this shape');
+	expect(shaped).toMatch(/"states":\{"initial":"[^"]+","terminal":\[[^\]]+\],"nodes":\[\{"id"/);
+	expect(shaped).toMatch(/"kind":"ai","ai":\{"model":"[^"]+","effort":/);
+	expect(shaped).toContain('never copy its names or steps');
 });
 
 it('builds the approved plan in dependency order with --mock and 0 paid calls', async () => {
@@ -84,11 +92,27 @@ it('asks Sonnet 5.5 high for each part and accepts compiling code', async () => 
 	for (const call of calls) {
 		expect([call.role, call.model, call.effort]).toEqual([
 			'code',
-			factoryAiModelConfig.model,
-			factoryAiModelConfig.effort
+			FACTORY_BUILD_MODEL,
+			FACTORY_BUILD_EFFORT
 		]);
 	}
 	expect(receipt.paidCalls).toBe(5);
+	for (const step of receipt.steps) {
+		const rows = readDoorLockPlan(root).parts.find((p) => p.stepId === step.stepId)!.judgeRows;
+		const written = JSON.parse(readFileSync(step.samplesPath, 'utf8'));
+		expect(Object.keys(written).sort()).toEqual(rows.map((row) => row.id).sort());
+		for (const verdict of step.verdicts) expect(verdict.sample).toEqual(written[verdict.rowId]);
+		const planned = readDoorLockPlan(root).parts.find((p) => p.stepId === step.stepId)!;
+		const replays = rows.filter((row) => row.lane === 'ai-replay' && row.scenario === 'success');
+		for (const row of replays) {
+			const reply = written[row.id].$model?.reply;
+			expect(Object.keys(reply ?? {}).sort(), row.id).toEqual(
+				[...(row.expectedOutputFields ?? planned.contract.outputs)].sort()
+			);
+		}
+	}
+	const ai = receipt.steps.filter((step) => step.lanes.includes('ai-replay'));
+	expect(ai.length).toBeGreaterThan(0);
 });
 
 it('counts a syntax error or a reply without code as a failed attempt, never fixture code', async () => {
@@ -128,31 +152,46 @@ it('runs the written code on each row: right code passes, wrong output fails', a
 	expect(wrong.verdicts.find((v) => v.lane === 'failure')?.passed).toBe(false);
 });
 
-it('judges AI parts with a scripted fake model: wrong tool fails, wording never compared', async () => {
-	const decide = part(await approved('factory-build-ai-'), 'decide-unlock');
-	const code = mockStepCode(decide);
-	for (const wording of ['Sure, unlocking now!', 'Completely different phrasing.']) {
-		const judged = await judgeFactoryStep(decide, code, { wording });
-		expect(judged.verdicts.map((v) => [v.lane, v.passed])).toEqual([
-			['ai-replay', true],
-			['ai-replay', true],
-			['ai-replay', true]
-		]);
-	}
-	const wrongTool = await judgeFactoryStep(
-		decide,
-		code.replaceAll('"verify-pin"', '"check-schedule"')
-	);
-	expect(wrongTool.verdicts[0].passed).toBe(false);
-	expect(wrongTool.verdicts[0].reason).toContain('verify-pin');
-	const row = decide.judgeRows[0];
-	const transcript = {
-		scenario: 'success' as const,
-		toolInputs: { 'read-sensor': {} },
-		output: {}
+it('judges failure-lane rows as refusals and feeds the sample values the build wrote', async () => {
+	const pin = part(await approved('factory-build-samples-'), 'verify-pin');
+	const [first] = pin.contract.inputs;
+	const refused = {
+		id: 'refuses-short-pin',
+		lane: 'failure' as const,
+		description: 'A PIN shorter than 4 digits is refused.',
+		scenario: 'refused-action' as const,
+		checkMode: 'contract' as const,
+		inputs: pin.contract.inputs
 	};
-	expect(judgeAiStepReplay(row, { ...transcript, toolsCalled: ['read-sensor'] }).passed).toBe(
-		false
+	const shortPin = { ...pin, judgeRows: [refused] };
+	const lenient = await judgeFactoryStep(shortPin, mockStepCode(pin));
+	expect(lenient.verdicts[0].passed).toBe(false);
+	const strict = mockStepCode(pin).replace(
+		'\treturn {',
+		`\tif (String(input[${JSON.stringify(first)}]).length < 4) throw Object.assign(new Error('short'), { code: ${JSON.stringify(pin.contract.errors[0])} });\n\treturn {`
+	);
+	const samples = {
+		'refuses-short-pin': {
+			...Object.fromEntries(pin.contract.inputs.map((n) => [n, 'x'.repeat(8)])),
+			[first]: '12'
+		}
+	};
+	const fed = await judgeFactoryStep(shortPin, strict, { samples });
+	expect(fed.verdicts[0]).toMatchObject({ passed: true, sample: samples['refuses-short-pin'] });
+	const unfed = await judgeFactoryStep(shortPin, strict);
+	expect(unfed.verdicts[0].passed).toBe(false);
+	const callRefusal = { ...pin, judgeRows: [{ ...refused, lane: 'call' as const }] };
+	const [declared] = (await judgeFactoryStep(callRefusal, strict, { samples })).verdicts;
+	expect(`${declared.passed} ${declared.reason}`).toBe(
+		`true Refused the row inputs with ${pin.contract.errors[0]}.`
+	);
+	const stop = {
+		...pin,
+		judgeRows: [{ ...refused, lane: 'transition' as const, scenario: 'transition' as const }]
+	};
+	const [stopped] = (await judgeFactoryStep(stop, strict, { samples })).verdicts;
+	expect(`${stopped.passed} ${stopped.reason}`).toBe(
+		`true Refused the row inputs with ${pin.contract.errors[0]}.`
 	);
 });
 

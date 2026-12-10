@@ -1,0 +1,138 @@
+{
+	"plan-dependency-waves:call": {
+		"settled-parts": [
+			{
+				"id": "types-core",
+				"dependencies": []
+			},
+			{
+				"id": "tokens-design",
+				"dependencies": [
+					"types-core"
+				]
+			}
+		],
+		"reusable-parts": [
+			{
+				"id": "button-base",
+				"dependencies": [
+					"types-core"
+				]
+			},
+			{
+				"id": "card-base",
+				"dependencies": [
+					"tokens-design"
+				]
+			}
+		],
+		"task-build": {
+			"id": "build-homepage",
+			"approved": true,
+			"planApproved": true,
+			"status": "approved",
+			"parts": [
+				{
+					"id": "header-nav",
+					"dependencies": [
+						"button-base"
+					]
+				},
+				{
+					"id": "hero-section",
+					"dependencies": [
+						"tokens-design"
+					]
+				},
+				{
+					"id": "content-gallery",
+					"dependencies": [
+						"card-base",
+						"hero-section"
+					]
+				},
+				{
+					"id": "page-home",
+					"dependencies": [
+						"header-nav",
+						"content-gallery"
+					]
+				},
+				{
+					"id": "footer-site",
+					"dependencies": [
+						"header-nav"
+					]
+				}
+			]
+		}
+	},
+	"plan-dependency-waves:failure": {
+		"settled-parts": [
+			{
+				"id": "types-core",
+				"dependencies": []
+			},
+			{
+				"id": "tokens-design",
+				"dependencies": [
+					"types-core"
+				]
+			}
+		],
+		"reusable-parts": [
+			{
+				"id": "button-base",
+				"dependencies": [
+					"types-core"
+				]
+			},
+			{
+				"id": "card-base",
+				"dependencies": [
+					"tokens-design"
+				]
+			}
+		],
+		"task-build": {
+			"id": "build-homepage",
+			"approved": false,
+			"planApproved": false,
+			"status": "not-approved",
+			"parts": [
+				{
+					"id": "header-nav",
+					"dependencies": [
+						"button-base"
+					]
+				},
+				{
+					"id": "hero-section",
+					"dependencies": [
+						"tokens-design"
+					]
+				},
+				{
+					"id": "content-gallery",
+					"dependencies": [
+						"card-base",
+						"hero-section"
+					]
+				},
+				{
+					"id": "page-home",
+					"dependencies": [
+						"header-nav",
+						"content-gallery"
+					]
+				},
+				{
+					"id": "footer-site",
+					"dependencies": [
+						"header-nav"
+					]
+				}
+			]
+		}
+	}
+}

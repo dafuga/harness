@@ -42,6 +42,7 @@
 			"src/commands/projects-sessions/tracker-command/trackerInstructionsBlock.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.types.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandingFailure.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandingGit.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandingRemoteCheck.ts",
 			"src/commands/projects-sessions/tracker-command/trackerRequestTimeout.ts"
@@ -131,6 +132,7 @@
 			"CommonTicket",
 			"PullSummary",
 			"CheckedReceipt",
+			"describeCommandFailure",
 			"trackerLandingGit",
 			"verifyCheckReceipt",
 			"e2eRequiredHost",
@@ -627,6 +629,11 @@
 			{
 				"name": "reconcileLanding.git",
 				"type": "LandingGit",
+				"required": true
+			},
+			{
+				"name": "describeCommandFailure.error",
+				"type": "unknown",
 				"required": true
 			},
 			{
@@ -2239,6 +2246,24 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "describeCommandFailure",
+				"inputs": [
+					{
+						"name": "describeCommandFailure.error",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "describeCommandFailure",
+						"type": "string"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{

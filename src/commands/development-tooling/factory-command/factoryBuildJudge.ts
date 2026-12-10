@@ -5,6 +5,9 @@ import type {
 	FactoryFailureSort,
 	FactoryJudgeRowVerdict
 } from './factoryBuild.types';
+import { actionShapeLines } from './factoryActionShapes';
+import { sharedDocShapeLines } from './factoryBuildDocShapes';
+import { sharedInputLines } from './factorySharedInputs';
 import type { FactoryJudgeLane, FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
 /** Fix the judge rows by SHA-256 hash before any worker starts. */
@@ -49,19 +52,75 @@ export function aiPartTools(part: FactoryPlannedPart): string[] {
 	return [...new Set(rows.flatMap((row) => row.expectedTools ?? []))];
 }
 
+/** A part with any ai-replay row is an AI part, even when its rows name no tools. */
+export function isAiPart(part: FactoryPlannedPart): boolean {
+	return part.judgeRows.some((row) => row.lane === 'ai-replay');
+}
+
+/** Outside-action families a part may reach through deps, from its design permission rows (models excluded). */
+export function outsideActionFamilies(part: FactoryPlannedPart): string[] {
+	const families = part.designRowsCovered
+		.filter((row) => row.startsWith('permission:'))
+		.map((row) => row.split(':')[1])
+		.filter((family) => family && family !== 'model-call');
+	return [...new Set(families)].sort();
+}
+
+function outsideLines(part: FactoryPlannedPart): string[] {
+	const families = outsideActionFamilies(part);
+	if (families.length === 0) return [];
+	const actions = part.designRowsCovered
+		.filter((row) => row.startsWith('permission:') && !row.startsWith('permission:model-call:'))
+		.map((row) => row.slice('permission:'.length));
+	return [
+		`Outside actions (${actions.join(', ')}) go only through deps: deps.<family>(action, request), e.g. deps.git('commit', { paths, message }). Families: ${families.join(', ')}. Each returns a result object or throws an Error with a code.`,
+		'For a failure row about an outside action, add sample key $actions: { "<family>:<action>": { reply: <result> } or { error: "<ERROR_CODE>" } }. $actions never reaches input.',
+		'Every success row whose code calls an outside action must script its realistic reply in $actions, shaped as your code reads it, e.g. { "git:commit": { reply: { commit: "3f2a9c1e7b" } } }. An unscripted call fails the row.',
+		'Live adapters (send exactly these request fields; script replies with only these keys; a mismatch fails the row):',
+		...actionShapeLines(actions)
+	];
+}
+
+function depsType(part: FactoryPlannedPart, ai: boolean): string {
+	const fn =
+		'(action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>';
+	const fields = outsideActionFamilies(part).map((family) => `${family}: ${fn}`);
+	if (ai)
+		fields.push(
+			'tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>',
+			'model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>>'
+		);
+	return fields.length > 0 ? `, deps: { ${fields.join('; ')} }` : '';
+}
+
+const SHARED_MODEL_LINE =
+	'deps.model is the shared structuredDesignCall (host model queue, budget cap, mock mode): the only way to reach a model.';
+const MODEL_SCRIPT_LINE =
+	'Every failure row about the model (bad reply shape, non-object reply, budget cap, mock refusing a paid call) MUST add sample key $model: { reply: <what deps.model returns> } or { error: "<ERROR_CODE>" } (deps.model throws an Error with that code). Without $model the scripted model replies with placeholder text in every output field, so the row cannot be refused. Every ai-replay success row MUST also carry $model: { reply: <a realistic reply with every output field> }: the build keeps it as the mock reply of the step for factory runs. $model never reaches input.';
+const NO_PROVIDER_LINE =
+	'Never call a model provider yourself: no fetch to provider APIs, no SDK, no API key environment variables.';
+const NO_HOST_LINE =
+	'Never reach the host: no node:child_process, node:fs or other builtins, no require or import(), no process, globalThis, Bun or eval. The judge refuses such code.';
+
+function toolLine(tools: string[]): string {
+	return tools.length > 0
+		? `Call each tool once with an input object: ${tools.join(', ')}. Then call deps.model once with the tool results and return the outputs from its reply. Rethrow a model failure.`
+		: 'Call deps.model once with the inputs as facts and return the outputs from its reply. Rethrow a model failure.';
+}
+
 function signatureLines(part: FactoryPlannedPart): string[] {
 	const fn = factoryStepExportName(part);
 	const tools = aiPartTools(part);
-	if (tools.length === 0) {
+	const ai = isAiPart(part);
+	const exportLine = `Export: export async function ${fn}(input: Record<string, unknown>${depsType(part, ai)}): Promise<Record<string, unknown>>`;
+	if (!ai) {
 		return [
-			`Export: export async function ${fn}(input: Record<string, unknown>): Promise<Record<string, unknown>>`,
-			'Return exactly the outputs. When a required input is missing, throw an Error whose `code` is one of the errors.'
+			exportLine,
+			'Return exactly the outputs. When a required input is missing, throw an Error whose `code` is one of the errors.',
+			...outsideLines(part)
 		];
 	}
-	return [
-		`Export: export async function ${fn}(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>>`,
-		`Call each tool once with an input object: ${tools.join(', ')}. Then call deps.model once with the tool results and return the outputs from its reply. Rethrow a model failure.`
-	];
+	return [exportLine, ...outsideLines(part), toolLine(tools), SHARED_MODEL_LINE, MODEL_SCRIPT_LINE];
 }
 
 /** Build a kind-specific coding task prompt with no existing code and no UI boilerplate. */
@@ -70,11 +129,16 @@ export function buildFactoryTaskPrompt(part: FactoryPlannedPart): string {
 		`Implement ${part.unitKind} unit "${part.unitId}" (${part.name}) as one TypeScript module.`,
 		`Goal: ${part.contract.responsibility}`,
 		`Inputs: ${part.contract.inputs.join(', ') || 'none'}`,
+		...sharedDocShapeLines([...part.contract.inputs, ...part.contract.outputs]),
+		...sharedInputLines(part.contract.inputs),
 		`Outputs: ${part.contract.outputs.join(', ') || 'none'}`,
 		`Errors: ${part.contract.errors.join(', ') || 'none'}`,
 		...signatureLines(part),
 		`Test rows it must pass:\n${JSON.stringify(part.judgeRows)}`,
-		'Write fresh module code from the contract alone, with no imports. Reply with { code }.'
+		'Also write samples: for each test row id, the input object that row runs with. A failure row gets values the code must refuse; the others get realistic valid values.',
+		NO_PROVIDER_LINE,
+		NO_HOST_LINE,
+		'Write fresh module code from the contract alone and import nothing; shared modules arrive through deps. Reply with { code, samples }.'
 	].join('\n');
 }
 

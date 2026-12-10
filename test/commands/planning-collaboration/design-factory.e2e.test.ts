@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { validateFactorySpec } from '../../../packages/factory-runtime/src';
+import { formatAiModelLadder, validateFactorySpec } from '../../../packages/factory-runtime/src';
 import {
 	approveFactoryDesign,
 	checkFactoryDesignApproval,
@@ -74,7 +74,7 @@ describe('harness design factory DoorLock --mock E2E (#979)', () => {
 		expect(body).toContain('aria-label="Factory line diagram"');
 		for (const step of spec.steps) {
 			expect(body).toContain(`>${step.id}<`);
-			expect(body).toContain(step.kind === 'ai' ? `AI · ${step.ai.model}` : 'CODE');
+			expect(body).toContain(step.kind === 'ai' ? `AI · ${formatAiModelLadder(step.ai)}` : 'CODE');
 		}
 		expect(body).not.toMatch(/<table|<pre|<h2/);
 		expect(body).not.toMatch(/Interface|Permissions|Failures|Mermaid|States|Budget|Acts for/);

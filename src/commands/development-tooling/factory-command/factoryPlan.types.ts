@@ -1,13 +1,17 @@
 // @harness-uid u_kw7hf3onif
 import type { z } from 'zod';
-import type { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
+import type {
+	FactoryAiEffort,
+	FactoryAiLadderRung
+} from '../../../../packages/factory-runtime/src';
 import type {
 	AskNotifier,
 	CommitAndAskResult
 } from '../../../services/planning-collaboration/factory-review-service/commitAndAsk.types';
+import type { FactorySharedModule } from './factoryPlanShared.types';
 
-export type FactoryPlanModelId = (typeof factoryAiModelConfig)['model'];
-export type FactoryPlanEffortLevel = (typeof factoryAiModelConfig)['effort'];
+export type FactoryPlanModelId = string;
+export type FactoryPlanEffortLevel = FactoryAiEffort;
 
 export type FactoryUnitKind =
 	| 'service'
@@ -150,6 +154,12 @@ export interface FactoryPlanOptions {
 	skipPngRender?: boolean;
 	previousPlan?: FactoryPlanReceipt;
 	modelCaller?: FactoryPlanModelCaller;
+	/** Ordered model ladder; defaults to factoryAiModelLadder (Ember -> Haiku max -> Sonnet med). */
+	modelLadder?: FactoryAiLadderRung[];
+	/** Cap the ladder at this model (e.g. `muse-ember-1.1` to prohibit Claude fallback). */
+	maxModel?: string;
+	/** Pin a single model rung (`model` or `model:effort`). */
+	model?: string;
 	/** Tracker item that receives the review question. */
 	item?: string;
 	notifier?: AskNotifier;
@@ -162,6 +172,8 @@ export interface FactoryPlanCliOptions {
 	json?: boolean;
 	item?: string;
 	approve?: string;
+	maxModel?: string;
+	model?: string;
 }
 
 export interface FactoryPlanEmitContext {
@@ -169,8 +181,10 @@ export interface FactoryPlanEmitContext {
 	root: string;
 	mock: boolean;
 	designPath: string;
+	modelLadder: FactoryAiLadderRung[];
 	costUsd: number;
 	modelCalls: FactoryPlanModelCall[];
+	sharedModules: FactorySharedModule[];
 }
 
 export interface FactoryPlanReceipt {
@@ -178,9 +192,12 @@ export interface FactoryPlanReceipt {
 	name: string;
 	model: FactoryPlanModelId;
 	effort: FactoryPlanEffortLevel;
+	modelLadder?: FactoryAiLadderRung[];
 	designPath: string;
 	costUsd: number;
 	parts: FactoryPlannedPart[];
+	/** Shared modules the factory needs, each marked exists, move or new. */
+	sharedModules: FactorySharedModule[];
 	coverage: FactoryPlanCoverage;
 	approvalHash: string;
 	judgeContentHash: string;
@@ -189,6 +206,8 @@ export interface FactoryPlanReceipt {
 	planPath: string;
 	tableHtmlPath: string;
 	tablePngPath: string | null;
+	/** Phone-width (390px) picture of the same sheet; null when pictures are skipped. */
+	phonePngPath?: string | null;
 	review: FactoryPlanReviewResult;
 	modelCalls: FactoryPlanModelCall[];
 	paidCalls: number;

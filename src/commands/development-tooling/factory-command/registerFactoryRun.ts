@@ -1,0 +1,80 @@
+// @harness-uid u_kw7hf3onif
+import { readFileSync } from 'node:fs';
+import type { Command } from 'commander';
+import type {
+	FactoryRunCliOptions,
+	FactoryRunOptions,
+	FactoryRunReceipt
+} from './factoryRun.types';
+import { runFactory } from './factoryRunRunner';
+
+function collect(value: string, previous: string[] = []) {
+	return [...previous, value];
+}
+
+function readJsonFile(path?: string) {
+	return path ? (JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>) : {};
+}
+
+/** Run inputs: --inputs file, then --input key=value pairs, then the brief flags. */
+function runInputs(options: FactoryRunCliOptions): Record<string, unknown> {
+	const pairs = (options.input ?? []).map((pair) => {
+		const at = pair.indexOf('=');
+		return at < 0 ? [pair, true] : [pair.slice(0, at), pair.slice(at + 1)];
+	});
+	const brief = { goal: options.goal, spec: options.spec, from: options.from };
+	const item = { trackerItem: options.trackerItem };
+	const flags = Object.entries({ ...brief, ...item }).filter(([, v]) => v !== undefined);
+	return { ...readJsonFile(options.inputs), ...Object.fromEntries([...pairs, ...flags]) };
+}
+
+function summary(receipt: FactoryRunReceipt): string {
+	const mode = receipt.mode === 'mock' ? 'MOCK' : 'live';
+	const steps = receipt.steps.map(
+		(s) =>
+			`  ${s.stepId}: ${s.status}${s.attempts > 1 ? ` (${s.attempts} attempts)` : ''}` +
+			(s.error ? ` — ${s.error}` : '')
+	);
+	return [
+		`${receipt.name} flow ${receipt.flow} (${mode}) — ${receipt.status}`,
+		...steps,
+		`Cost: $${receipt.costUsd.toFixed(4)} · Paid calls: ${receipt.paidCalls} · Outside actions: ${receipt.actions.length}${receipt.mode === 'mock' ? ' (recorded fakes)' : ''}`,
+		`Receipt: ${receipt.receiptPath}`
+	].join('\n');
+}
+
+/** Registers `harness build run-factory <name>`. */
+export function registerFactoryRun(build: Command): void {
+	build
+		.command('run-factory <name>')
+		.description('Run a built factory flow end to end and write run-receipt.json.')
+		.requiredOption('--out <dir>', 'Output folder for run-receipt.json and written files.')
+		.option('--flow <name>', 'Flow to run (default: the first flow).')
+		.option('--steps <dir>', 'Built steps folder (default: output/built-factories/<name>/steps).')
+		.option('--plan <file>', 'factory.json (default: designs/factories/<name>/factory.json).')
+		.option('--mock', 'Fake model and recorded outside actions: 0 paid calls, nothing changed.')
+		.option('--budget-usd <amount>', 'Maximum model spend for the run.')
+		.option('--goal <text>', 'Brief text.')
+		.option('--spec <file>', 'Brief file.')
+		.option('--from <item>', 'Brief from a tracker item.')
+		.option('--tracker-item <id>', 'Tracker item the run reports to.')
+		.option('--input <key=value>', 'Extra run input (repeatable).', collect)
+		.option('--inputs <file>', 'JSON file of run inputs.')
+		.option('--fixture <file>', 'Mock model replies by step id: { "<step>": { "reply": {...} } }.')
+		.option('--json', 'Print the run receipt as JSON.')
+		.action(async (name: string, options: FactoryRunCliOptions) => {
+			const receipt = await runFactory(name, {
+				root: process.cwd(),
+				planPath: options.plan,
+				stepsDir: options.steps,
+				flow: options.flow,
+				outDir: options.out,
+				mock: options.mock,
+				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
+				inputs: runInputs(options),
+				fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture']
+			});
+			if (receipt.status === 'failed') process.exitCode = 1;
+			console.log(options.json ? JSON.stringify(receipt, null, 2) : summary(receipt));
+		});
+}

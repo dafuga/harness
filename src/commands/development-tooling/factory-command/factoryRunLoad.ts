@@ -1,0 +1,79 @@
+// @harness-uid u_kw7hf3onif
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { toPascalCase } from '../../../core/case';
+import { ExpectedCliError } from '../../../core/errors';
+import type { FactoryModelScript } from './factoryBuild.types';
+import type { FactoryLoadedStep } from './factoryRunLoad.types';
+import { directProviderCall, hostAccess } from './factoryBuildCode';
+import { loadStepExport } from './factoryBuildCode';
+import type { FactoryRunFlow, FactoryRunSpec, FactoryRunStepSpec } from './factoryRun.types';
+
+/** Read the factory plan: `--plan` or designs/factories/<Name>/factory.json. */
+export function readRunSpec(root: string, name: string, planPath?: string): FactoryRunSpec {
+	const path = resolve(root, planPath ?? join('designs', 'factories', name, 'factory.json'));
+	if (!existsSync(path)) throw new ExpectedCliError(`No factory plan at ${path}.`);
+	const spec = JSON.parse(readFileSync(path, 'utf8')) as FactoryRunSpec;
+	if (!Array.isArray(spec.steps)) throw new ExpectedCliError(`${path} has no steps.`);
+	return spec;
+}
+
+/** The named flow, or the first flow; a plan without flows runs every step in order. */
+export function pickFlow(spec: FactoryRunSpec, flow?: string): FactoryRunFlow {
+	const flows = spec.flows ?? [];
+	if (flow) {
+		const found = flows.find((f) => f.name === flow);
+		if (!found) {
+			const names = flows.map((f) => f.name).join(', ') || 'none';
+			throw new ExpectedCliError(`Factory ${spec.name} has no flow "${flow}" (flows: ${names}).`);
+		}
+		return found;
+	}
+	return flows[0] ?? { name: 'all-steps', steps: spec.steps.map((s) => s.id) };
+}
+
+function readJson(path: string): unknown {
+	return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Success-row ids from judge-rows.json, so mock scripts never come from a failure row. */
+function successRowIds(dir: string): Set<string> | undefined {
+	const rows = readJson(join(dir, 'judge-rows.json'));
+	if (!Array.isArray(rows)) return undefined;
+	const ok = rows.filter((r) => isRecord(r) && (r.scenario ?? 'success') === 'success');
+	return new Set(ok.map((r) => String((r as { id: unknown }).id)));
+}
+
+/** The first success sample's `$model` and `$actions` scripts. */
+function sampleScripts(dir: string): Omit<FactoryLoadedStep, 'fn'> {
+	const samples = readJson(join(dir, 'samples.json'));
+	const ok = successRowIds(dir);
+	const rows = isRecord(samples)
+		? Object.entries(samples).filter(([id, s]) => isRecord(s) && (!ok || ok.has(id)))
+		: [];
+	const values = rows.map(([, s]) => s as Record<string, unknown>);
+	const model = values.find((s) => isRecord(s.$model))?.$model as FactoryModelScript | undefined;
+	const actions = values.find((s) => isRecord(s.$actions))?.$actions;
+	return { model, actions: (actions ?? {}) as Record<string, FactoryModelScript> };
+}
+
+/** Compile and import `<stepsDir>/<id>/<id>.ts`, refusing code that reaches a provider or the host. */
+export async function loadRunStep(
+	stepsDir: string,
+	step: FactoryRunStepSpec
+): Promise<FactoryLoadedStep> {
+	const dir = join(stepsDir, step.id);
+	const file = join(dir, `${step.id}.ts`);
+	if (!existsSync(file)) throw new ExpectedCliError(`Step ${step.id} is not built: ${file}.`);
+	const code = readFileSync(file, 'utf8');
+	const loaded =
+		directProviderCall(code) ??
+		hostAccess(code) ??
+		(await loadStepExport(code, `execute${toPascalCase(step.id)}`));
+	if (typeof loaded === 'string') throw new ExpectedCliError(`Step ${step.id}: ${loaded}`);
+	return { fn: loaded, ...sampleScripts(dir) };
+}

@@ -1,0 +1,31 @@
+[
+	{
+		"id": "plan-dependency-waves:call",
+		"lane": "call",
+		"description": "Verify plan-dependency-waves returns declared outputs [wave-plan] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-parts",
+			"reusable-parts",
+			"task-build"
+		],
+		"expectedOutputFields": [
+			"wave-plan"
+		],
+		"fixture": "fixtures/build/wave-plan.json"
+	},
+	{
+		"id": "plan-dependency-waves:failure",
+		"lane": "failure",
+		"description": "Verify plan-dependency-waves honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-parts",
+			"reusable-parts",
+			"task-build"
+		],
+		"fixture": "fixtures/build/wave-plan.json"
+	}
+]

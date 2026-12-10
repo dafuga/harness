@@ -23,6 +23,11 @@
 				"name": "runTrackerHostWork.config",
 				"type": "TrackerNodeConfig",
 				"required": true
+			},
+			{
+				"name": "runTrackerHostWork.timing",
+				"type": "HostWorkTiming",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -32,10 +37,6 @@
 			}
 		],
 		"errors": [
-			{
-				"name": "DOMException",
-				"type": "thrown"
-			},
 			{
 				"name": "ExpectedCliError",
 				"type": "thrown"
@@ -55,6 +56,11 @@
 						"name": "runTrackerHostWork.config",
 						"type": "TrackerNodeConfig",
 						"required": true
+					},
+					{
+						"name": "runTrackerHostWork.timing",
+						"type": "HostWorkTiming",
+						"required": false
 					}
 				],
 				"outputs": [

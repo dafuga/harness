@@ -1,0 +1,123 @@
+{
+	"test-and-eye-review-part:ai-success": {
+		"generated-part": {
+			"id": "header-nav",
+			"name": "header-nav",
+			"path": "parts/header-nav",
+			"entry": "parts/header-nav/index.tsx",
+			"files": [
+				"parts/header-nav/index.tsx",
+				"parts/header-nav/header-nav.css",
+				"parts/header-nav/header-nav.test.tsx"
+			],
+			"summary": "Responsive site header with navigation links and a mobile toggle"
+		},
+		"judge-ready": true,
+		"$model": {
+			"reply": {
+				"part-test-result": {
+					"status": "passed",
+					"passed": true,
+					"part": "header-nav",
+					"summary": "Code checks passed and the eye review found no tier-1 failures.",
+					"checks": [
+						{
+							"name": "lint",
+							"status": "passed"
+						},
+						{
+							"name": "unit-tests",
+							"status": "passed"
+						},
+						{
+							"name": "page-render",
+							"status": "passed"
+						}
+					],
+					"tier1Failures": [],
+					"eyeReview": {
+						"status": "passed",
+						"summary": "Layout, contrast, spacing, and navigation states match the generated part intent.",
+						"modelSpendUsd": 0.32,
+						"timeoutSeconds": 150
+					},
+					"modelSpendUsd": 0.32,
+					"durationMs": 42000
+				}
+			}
+		}
+	},
+	"test-and-eye-review-part:ai-refused": {
+		"generated-part": {
+			"id": "header-nav",
+			"name": "header-nav",
+			"path": "parts/header-nav",
+			"entry": "parts/header-nav/index.tsx",
+			"files": [
+				"parts/header-nav/index.tsx",
+				"parts/header-nav/header-nav.css",
+				"parts/header-nav/header-nav.test.tsx"
+			],
+			"summary": "Responsive site header with navigation links and a mobile toggle"
+		},
+		"judge-ready": true,
+		"$model": {
+			"reply": {
+				"part-test-result": {
+					"status": "refused",
+					"passed": false,
+					"part": "header-nav",
+					"reason": "Eye review refused to pass the part because tier-1 failures remain after the code checks.",
+					"summary": "Eye review refused: tier-1 failures remain after code checks.",
+					"checks": [
+						{
+							"name": "lint",
+							"status": "passed"
+						},
+						{
+							"name": "unit-tests",
+							"status": "passed"
+						},
+						{
+							"name": "page-render",
+							"status": "failed"
+						}
+					],
+					"tier1Failures": [
+						{
+							"name": "page-render",
+							"detail": "Primary navigation overlaps the hero heading at mobile width.",
+							"severity": "tier-1"
+						}
+					],
+					"eyeReview": {
+						"status": "refused",
+						"summary": "Refused to pass the part until the tier-1 visual failures are fixed.",
+						"modelSpendUsd": 0.41,
+						"timeoutSeconds": 150
+					},
+					"modelSpendUsd": 0.41,
+					"durationMs": 38000
+				}
+			}
+		}
+	},
+	"test-and-eye-review-part:ai-failure": {
+		"generated-part": {
+			"id": "header-nav",
+			"name": "header-nav",
+			"path": "parts/header-nav",
+			"entry": "parts/header-nav/index.tsx",
+			"files": [
+				"parts/header-nav/index.tsx",
+				"parts/header-nav/header-nav.css",
+				"parts/header-nav/header-nav.test.tsx"
+			],
+			"summary": "Responsive site header with navigation links and a mobile toggle"
+		},
+		"judge-ready": true,
+		"$model": {
+			"error": "BUDGET_CAP_REACHED"
+		}
+	}
+}

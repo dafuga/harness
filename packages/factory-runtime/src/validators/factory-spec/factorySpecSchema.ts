@@ -43,11 +43,20 @@ const permissionLimitsSchema = z
 		message: 'Permission limits must declare at least one bound or readOnly.'
 	});
 
+const effortSchema = z.enum(['low', 'medium', 'high', 'max']);
+
+export const aiLadderRungSchema = z.object({
+	model: nonEmpty,
+	effort: effortSchema,
+	maxBudgetUsd: z.number().positive().optional()
+});
+
 const aiConfigSchema = z.object({
 	model: nonEmpty,
-	effort: z.enum(['low', 'medium', 'high', 'max']),
+	effort: effortSchema,
 	modelRoute: z.enum(['fixed', 'table', 'tracker-pick']).optional(),
 	fallbackOrder: z.array(nonEmpty).min(1),
+	modelLadder: z.array(aiLadderRungSchema).min(1).optional(),
 	promptFile: nonEmpty,
 	tools: z.array(nonEmpty),
 	spendCap: z.object({

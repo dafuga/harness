@@ -46,6 +46,9 @@
 	"global": ["**/.prettierignore", "tsconfig.api.json", "specification/measurements/"],
 	"ignored": [
 		"**/*.md",
+		"designs/factories/",
+		"output/build-plans/",
+		"output/built-factories/",
 		"specification/features/",
 		"specification/loops/",
 		"**/.gitignore",

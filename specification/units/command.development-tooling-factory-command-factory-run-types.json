@@ -1,0 +1,67 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-factory-command-factory-run-types",
+	"uid": "u_qoyaywfkzk",
+	"kind": "command",
+	"title": "factoryRun",
+	"responsibility": "Declares the shapes run-factory uses: flow and step specs, model and outside-action callers, run options, recorded actions and the run receipt.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/factory-command/factoryRun.types.ts"],
+		"symbols": [
+			"FactoryRunModelRequest",
+			"FactoryRunModelCaller",
+			"FactoryRunStepSpec",
+			"FactoryRunFlow",
+			"FactoryRunSpec",
+			"FactoryOutsideAdapter",
+			"FactoryRunOptions",
+			"FactoryRecordedAction",
+			"FactoryRunStepStatus",
+			"FactoryRunRungRecord",
+			"FactoryRunStepReceipt",
+			"FactoryRunReceipt",
+			"FactoryRunTally",
+			"FactoryStepDepsContext",
+			"FactoryRunCliOptions"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.entry.index",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/factory-command/factoryRun.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/factory-command/factoryRun.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

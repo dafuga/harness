@@ -1,0 +1,62 @@
+[
+	{
+		"id": "prepare-judge:call",
+		"lane": "call",
+		"description": "Verify prepare-judge returns declared outputs [judge-ready, reusable-parts] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-parts",
+			"task-build"
+		],
+		"expectedOutputFields": [
+			"judge-ready",
+			"reusable-parts"
+		]
+	},
+	{
+		"id": "prepare-judge:call-tools",
+		"lane": "call",
+		"description": "Verify prepare-judge uses ssh-dcnuc3 and git-commit with inputs settled-parts and task-build to produce judge-ready and reusable-parts.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"settled-parts",
+			"task-build"
+		],
+		"expectedTools": [
+			"ssh-dcnuc3",
+			"git-commit"
+		],
+		"expectedOutputFields": [
+			"judge-ready",
+			"reusable-parts"
+		]
+	},
+	{
+		"id": "prepare-judge:transition",
+		"lane": "transition",
+		"description": "Verify prepare-judge transitions settled-parts and task-build to judge-ready and reusable-parts.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-parts",
+			"task-build"
+		],
+		"expectedOutputFields": [
+			"judge-ready",
+			"reusable-parts"
+		]
+	},
+	{
+		"id": "prepare-judge:failure",
+		"lane": "failure",
+		"description": "Verify prepare-judge honors failurePolicy stop on error when fed settled-parts and task-build.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-parts",
+			"task-build"
+		]
+	}
+]
