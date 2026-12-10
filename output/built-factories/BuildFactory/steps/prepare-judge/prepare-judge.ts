@@ -1,53 +1,49 @@
-const ALLOWED_CODES: string[] = ['PLAN_NOT_APPROVED', 'RECEIPT_EXISTS', 'BUDGET_CAP_REACHED', 'REGISTRY_SETTLE_FAILED', 'HOST_UNAVAILABLE', 'PAGE_TEST_FAILED', 'PUSH_REJECTED'];
-function codedError(code: string, message: string): Error & { code: string } { const err = new Error(message) as Error & { code: string }; err.code = code; return err; }
-function fail(code: string, message: string): never { throw codedError(code, message); }
+const ALLOWED_CODES = new Set(['PLAN_NOT_APPROVED', 'RECEIPT_EXISTS', 'BUDGET_CAP_REACHED', 'REGISTRY_SETTLE_FAILED', 'HOST_UNAVAILABLE', 'PAGE_TEST_FAILED', 'PUSH_REJECTED']);
+function fail(code: string, message: string): never { const err = new Error(message) as Error & { code: string }; err.code = code; throw err; }
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function asText(value: unknown): string { return typeof value === 'string' ? value : ''; }
-function asNumber(value: unknown): number | null { return typeof value === 'number' && Number.isFinite(value) ? value : null; }
-function propagate(err: unknown, fallback: string, message: string): never { let code = ''; if (err instanceof Error) { const found = (err as Error & { code?: unknown }).code; if (typeof found === 'string') code = found; } else if (isRecord(err)) { const found = err.code; if (typeof found === 'string') code = found; } if (code && ALLOWED_CODES.indexOf(code) >= 0) { if (err instanceof Error) { (err as Error & { code: string }).code = code; throw err; } fail(code, message); } fail(fallback, message); }
-function flagIsFalse(record: Record<string, unknown>): boolean { const keys = ['planApproved', 'plan-approved', 'approved', 'isApproved']; for (let i = 0; i < keys.length; i++) { const v = record[keys[i]]; if (v === false) return true; if (typeof v === 'string') { const low = v.toLowerCase(); if (low === 'false' || low === 'not-approved' || low === 'pending' || low === 'pending-approval' || low === 'rejected' || low === 'unapproved' || low === 'draft') return true; } } const status = asText(record.status).toLowerCase(); return status === 'pending-approval' || status === 'not-approved' || status === 'draft' || status === 'pending'; }
-function receiptIsTrue(record: Record<string, unknown>): boolean { const keys = ['receiptExists', 'receipt-exists', 'alreadyRegistered', 'already-registered', 'duplicateReceipt']; for (let i = 0; i < keys.length; i++) { if (record[keys[i]] === true) return true; } const receipt = record.receipt; return isRecord(receipt) && (receipt.exists === true || receipt.duplicate === true); }
-function numberFrom(record: Record<string, unknown>, keys: string[]): number | null { for (let i = 0; i < keys.length; i++) { const n = asNumber(record[keys[i]]); if (n !== null) return n; } return null; }
-function listFrom(record: Record<string, unknown>, keys: string[]): unknown[] { for (let i = 0; i < keys.length; i++) { const v = record[keys[i]]; if (Array.isArray(v)) return v; } return []; }
+function pickString(obj: Record<string, unknown>, keys: string[]): string { for (const key of keys) { const value = obj[key]; if (typeof value === 'string' && value.trim() !== '') return value.trim(); if (typeof value === 'number' && Number.isFinite(value)) return String(value); } return ''; }
+function pickNumber(obj: Record<string, unknown>, keys: string[]): number | undefined { for (const key of keys) { const value = obj[key]; if (typeof value === 'number' && Number.isFinite(value)) return value; } return undefined; }
+function idFromEntry(entry: unknown): string { if (typeof entry === 'string') return entry.trim(); if (typeof entry === 'number' && Number.isFinite(entry)) return String(entry); if (isRecord(entry)) return pickString(entry, ['id', 'partId', 'unitId', 'key', 'code', 'name']); return ''; }
+function idsFromValue(value: unknown): string[] { if (!Array.isArray(value)) { const single = idFromEntry(value); return single ? [single] : []; } const out: string[] = []; for (const entry of value) { const id = idFromEntry(entry); if (id) out.push(id); } return out; }
+function errorCode(err: unknown): string { if (typeof err === 'object' && err !== null) { const code = (err as Record<string, unknown>).code; if (typeof code === 'string') return code; } return ''; }
+function safeToken(value: string): string { return value.replace(/[^A-Za-z0-9._-]/g, '-'); }
+function dedupe(values: string[]): string[] { const seen = new Set<string>(); const out: string[] = []; for (const value of values) { if (value && !seen.has(value)) { seen.add(value); out.push(value); } } return out; }
 export async function executePrepareJudge(input: Record<string, unknown>, deps: { 'git-commit': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; 'ssh-dcnuc3': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  if (!isRecord(input)) fail('PLAN_NOT_APPROVED', 'Input record is missing');
-  const settledRaw = input['settled-parts'];
-  const taskRaw = input['task-build'];
-  if (settledRaw === undefined || settledRaw === null) fail('REGISTRY_SETTLE_FAILED', 'settled-parts is missing');
-  if (taskRaw === undefined || taskRaw === null) fail('PLAN_NOT_APPROVED', 'task-build is missing');
-  if (!Array.isArray(settledRaw) && !isRecord(settledRaw)) fail('REGISTRY_SETTLE_FAILED', 'settled-parts must be an object or array');
-  if (!isRecord(taskRaw)) fail('PLAN_NOT_APPROVED', 'task-build must be an object');
-  const settled: Record<string, unknown> = isRecord(settledRaw) ? settledRaw : { parts: settledRaw };
-  const task: Record<string, unknown> = taskRaw;
-  const taskPlan = isRecord(task.plan) ? task.plan : null;
-  const settledPlan = isRecord(settled.plan) ? settled.plan : null;
-  if (flagIsFalse(task) || flagIsFalse(settled) || (taskPlan !== null && flagIsFalse(taskPlan)) || (settledPlan !== null && flagIsFalse(settledPlan))) fail('PLAN_NOT_APPROVED', 'Plan is not approved');
-  if (receiptIsTrue(task) || receiptIsTrue(settled)) fail('RECEIPT_EXISTS', 'A registry receipt already exists');
-  const capKeys = ['budgetCap', 'budget-cap', 'budgetLimit', 'cap', 'maxBudget'];
-  const spentKeys = ['budgetSpent', 'budget-spent', 'amountSpent', 'spent', 'budgetUsed', 'cost'];
-  let cap = numberFrom(task, capKeys);
-  if (cap === null) cap = numberFrom(settled, capKeys);
-  let spent = numberFrom(task, spentKeys);
-  if (spent === null) spent = numberFrom(settled, spentKeys);
-  if (cap !== null && spent !== null && cap > 0 && spent > cap) fail('BUDGET_CAP_REACHED', 'Budget cap reached');
-  const parts: unknown[] = Array.isArray(settledRaw) ? settledRaw : listFrom(settled, ['parts', 'units', 'items', 'settledParts', 'settled-parts', 'components']);
-  function partPathFor(id: string): string { for (let i = 0; i < parts.length; i++) { const p = parts[i]; if (isRecord(p)) { const pid = asText(p.id) || asText(p.name); if (pid && pid === id) return asText(p.path) || asText(p.file); } } return ''; }
-  const targetsRaw = listFrom(task, ['targetUnits', 'target-units', 'units', 'targets', 'targetParts', 'target-parts', 'unitIds']);
-  const targets: { id: string; path: string }[] = [];
-  const paths: string[] = [];
-  function addTarget(id: string, path: string): void { const finalPath = path || partPathFor(id) || id; if (!finalPath) return; if (paths.indexOf(finalPath) >= 0) return; paths.push(finalPath); targets.push({ id: id || finalPath, path: finalPath }); }
-  for (let i = 0; i < targetsRaw.length; i++) { const raw = targetsRaw[i]; if (typeof raw === 'string') addTarget(raw, partPathFor(raw)); else if (isRecord(raw)) { const id = asText(raw.id) || asText(raw.name) || asText(raw.unit) || asText(raw.path); addTarget(id, asText(raw.path) || asText(raw.file) || partPathFor(id)); } }
-  if (targets.length === 0) { for (let i = 0; i < parts.length; i++) { const p = parts[i]; if (typeof p === 'string') addTarget(p, partPathFor(p)); else if (isRecord(p)) addTarget(asText(p.id) || asText(p.name) || asText(p.path), asText(p.path) || asText(p.file)); } }
-  if (paths.length === 0) fail('REGISTRY_SETTLE_FAILED', 'No target unit paths to register');
-  const reusableParts: unknown[] = [];
-  for (let i = 0; i < parts.length; i++) { const p = parts[i]; if (isRecord(p) && (p.reusable === true || p.isReusable === true || p.kind === 'reusable' || p.type === 'reusable' || p.status === 'reusable' || p.category === 'reusable')) reusableParts.push(p); }
-  if (reusableParts.length === 0) { for (let i = 0; i < parts.length; i++) reusableParts.push(parts[i]); }
-  if (reusableParts.length === 0) { for (let i = 0; i < targets.length; i++) reusableParts.push({ id: targets[i].id, path: targets[i].path }); }
-  const host = asText(task.host) || asText(task.hostname) || 'dcnuc3';
-  const cwd = asText(task.cwd) || asText(task.workingDirectory) || asText(task.workdir);
-  let commit = '';
-  try { const gitReply = await deps['git-commit']('commit', { paths: paths, message: 'Register target units for judge on ' + host + ': ' + targets.map((t) => t.id).join(', ') }); if (!isRecord(gitReply)) fail('REGISTRY_SETTLE_FAILED', 'git-commit reply is missing'); const found = gitReply.commit; if (typeof found !== 'string' || found.length === 0) fail('REGISTRY_SETTLE_FAILED', 'git-commit reply has no commit'); commit = found; } catch (err) { propagate(err, 'REGISTRY_SETTLE_FAILED', 'Registering target units failed'); }
-  const steps: { command: string; code: string; label: string }[] = [{ command: 'npx svelte-kit sync', code: 'HOST_UNAVAILABLE', label: 'sync SvelteKit' }, { command: './scripts/fix-judge.sh --host ' + host + ' --commit ' + commit, code: 'HOST_UNAVAILABLE', label: 'fix judge on dcnuc3' }, { command: './scripts/page-test.sh --host ' + host + ' --commit ' + commit, code: 'PAGE_TEST_FAILED', label: 'page test' }];
-  for (let i = 0; i < steps.length; i++) { const step = steps[i]; const request: Record<string, unknown> = { command: step.command }; if (cwd) request.cwd = cwd; let reply: Record<string, unknown> = {}; try { reply = await deps['ssh-dcnuc3']('exec', request); } catch (err) { propagate(err, step.code, 'SSH step failed: ' + step.label); } if (!isRecord(reply) || reply.ok !== true) fail(step.code, 'SSH step failed: ' + step.label); }
-  return { 'judge-ready': true, 'reusable-parts': reusableParts };
+const settledRaw = input['settled-parts'] ?? input['settledParts'] ?? input['settled_parts'];
+let taskRaw: unknown = input['task-build'] ?? input['taskBuild'] ?? input['task_build'];
+if (typeof taskRaw === 'string') { try { taskRaw = JSON.parse(taskRaw) as unknown; } catch { fail('PLAN_NOT_APPROVED', 'task-build is not a valid object'); } }
+if (settledRaw === undefined || settledRaw === null) fail('REGISTRY_SETTLE_FAILED', 'settled-parts is required');
+if (!isRecord(taskRaw)) fail('PLAN_NOT_APPROVED', 'task-build is required');
+const taskBuild = taskRaw;
+const settledIds = dedupe(idsFromValue(settledRaw));
+if (settledIds.length === 0) fail('REGISTRY_SETTLE_FAILED', 'settled-parts is empty');
+const planId = pickString(taskBuild, ['planId', 'plan_id', 'plan']);
+if (!planId) fail('PLAN_NOT_APPROVED', 'task-build planId is required');
+const buildId = pickString(taskBuild, ['buildId', 'build_id', 'id']) || planId;
+const approved = new Set(['prepared', 'approved', 'ready', 'accepted', 'settled', 'complete', 'completed', 'judge-ready']);
+const status = pickString(taskBuild, ['status', 'state', 'approvalStatus', 'approvalState']).toLowerCase();
+if (status && !approved.has(status)) fail('PLAN_NOT_APPROVED', 'plan is not approved');
+if (taskBuild['approved'] === false) fail('PLAN_NOT_APPROVED', 'plan is not approved');
+if (taskBuild['receiptExists'] === true || taskBuild['receipt_exists'] === true) fail('RECEIPT_EXISTS', 'receipt already exists');
+const budgetCap = pickNumber(taskBuild, ['budgetCap', 'budget_cap', 'maxBudget', 'costCap', 'maxCost']);
+const estimated = pickNumber(taskBuild, ['estimatedCost', 'estimateCost', 'totalCost', 'estimatedBudget', 'cost']);
+if (budgetCap !== undefined && estimated !== undefined && estimated > budgetCap) fail('BUDGET_CAP_REACHED', 'budget cap reached');
+const paths = dedupe(settledIds.map((id) => 'targets/' + safeToken(id) + '.json').concat(['builds/' + safeToken(buildId) + '.json']));
+const message = 'Register target units for ' + planId + ' (' + buildId + '): ' + settledIds.join(', ');
+let commit = '';
+try { const gitResult = await deps['git-commit']('commit', { paths: paths, message: message }); commit = typeof gitResult.commit === 'string' ? gitResult.commit.trim() : ''; } catch (err) { const code = errorCode(err); if (ALLOWED_CODES.has(code)) throw err; fail('PUSH_REJECTED', 'git-commit commit was rejected'); }
+if (!commit) fail('PUSH_REJECTED', 'git-commit returned no commit');
+const command = 'git pull --ff-only && npx svelte-kit sync && node scripts/fix-judge.mjs --plan ' + safeToken(planId) + ' --commit ' + safeToken(commit) + ' && npm run test:page';
+let stdout = '';
+try { const sshResult = await deps['ssh-dcnuc3']('exec', { command: command, cwd: '/home/dcnuc3/buildfactory' }); if (!sshResult || sshResult.ok !== true) fail('HOST_UNAVAILABLE', 'dcnuc3 host is unavailable'); stdout = typeof sshResult.stdout === 'string' ? sshResult.stdout : ''; } catch (err) { const code = errorCode(err); if (ALLOWED_CODES.has(code)) throw err; fail('HOST_UNAVAILABLE', 'dcnuc3 host is unavailable'); }
+const lowered = stdout.toLowerCase();
+if (lowered.indexOf('page test failed') >= 0 || lowered.indexOf('page_test_failed') >= 0) fail('PAGE_TEST_FAILED', 'page test failed on dcnuc3');
+if (lowered.indexOf('host unavailable') >= 0 || lowered.indexOf('unreachable') >= 0) fail('HOST_UNAVAILABLE', 'dcnuc3 host is unavailable');
+const taskIds = new Set<string>();
+for (const field of ['parts', 'selectedParts', 'partsSelection', 'inventory', 'items', 'settledParts', 'targetUnits', 'units']) { for (const id of idsFromValue(taskBuild[field])) taskIds.add(id); }
+const reusable: string[] = [];
+for (const id of settledIds) { if (taskIds.size === 0 || taskIds.has(id)) reusable.push(id); }
+if (Array.isArray(taskBuild['parts'])) { for (const entry of taskBuild['parts'] as unknown[]) { if (isRecord(entry)) { const kind = pickString(entry, ['kind', 'type']).toLowerCase(); if (entry['reusable'] === true || kind === 'reusable' || kind === 'existing' || kind === 'shared') { const id = idFromEntry(entry); if (id && reusable.indexOf(id) < 0) reusable.push(id); } } } }
+const reusableParts = reusable.length ? reusable : settledIds;
+return { 'judge-ready': { ready: true, host: 'dcnuc3', planId: planId, buildId: buildId, commit: commit, parts: settledIds }, 'reusable-parts': reusableParts };
 }

@@ -1,86 +1,119 @@
 {
 	"prepare-task-build:call": {
 		"validated-request": {
-			"requestId": "request-001",
-			"taskId": "task-build-001",
-			"parts": [
-				"web",
-				"api"
+			"id": "build-2026-001",
+			"title": "Build customer inventory dashboard",
+			"planId": "PLAN-1042",
+			"inventory": [
+				"INV-301",
+				"INV-302"
 			],
-			"coder": {
-				"profile": "standard",
-				"model": "coder-1"
-			},
-			"eye": {
-				"profile": "visual"
-			},
-			"budgetCap": 1000
-		},
-		"tracker-build-item": "BUILD-ITEM-001",
-		"published-plan": {
-			"planId": "plan-001",
 			"approved": true,
-			"status": "approved",
+			"planApproved": true,
+			"from": null,
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"status": "validated"
+		},
+		"tracker-build-item": {
+			"id": "TRK-1042",
+			"title": "Build customer inventory dashboard",
+			"planId": "PLAN-1042",
+			"buildId": "build-2026-001"
+		},
+		"published-plan": {
+			"id": "PLAN-1042",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
+			"status": "published",
+			"approved": true,
+			"planApproved": true,
 			"parts": [
 				{
-					"id": "web",
-					"name": "Web UI",
-					"estimatedCost": 120
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
 				},
 				{
-					"id": "api",
-					"name": "API",
-					"estimatedCost": 180
-				},
-				{
-					"id": "worker",
-					"name": "Worker",
-					"estimatedCost": 90
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
 				}
 			],
-			"coder": {
-				"profile": "standard"
-			},
-			"eye": {
-				"profile": "visual",
-				"checks": [
-					"layout",
-					"accessibility"
-				]
-			},
-			"budgetCap": 1000
+			"options": {
+				"coder": {
+					"mode": "default",
+					"enabled": true
+				},
+				"eye": {
+					"mode": "default",
+					"enabled": true
+				}
+			}
 		},
 		"$actions": {
 			"tracker-read:read": {
 				"reply": {
-					"content": {
-						"id": "BUILD-ITEM-001",
-						"title": "Build web and api",
-						"status": "ready"
-					}
+					"content": "TRK-1042 Build customer inventory dashboard\nPlan: PLAN-1042\n--parts INV-301,INV-302\n--coder default\n--eye default\n"
 				}
 			}
 		}
 	},
 	"prepare-task-build:failure": {
 		"validated-request": {
-			"requestId": "request-001",
-			"taskId": "task-build-001",
-			"parts": [
-				"web"
-			]
-		},
-		"tracker-build-item": "BUILD-ITEM-001",
-		"published-plan": {
-			"planId": "plan-001",
+			"id": "build-2026-001",
+			"title": "Build customer inventory dashboard",
+			"planId": "PLAN-1042",
+			"inventory": [
+				"INV-301",
+				"INV-302"
+			],
 			"approved": false,
+			"planApproved": false,
+			"from": null,
+			"items": [
+				"INV-301",
+				"INV-302"
+			],
+			"status": "pending-plan-approval"
+		},
+		"tracker-build-item": {
+			"id": "TRK-1042",
+			"title": "Build customer inventory dashboard",
+			"planId": "PLAN-1042",
+			"buildId": "build-2026-001"
+		},
+		"published-plan": {
+			"id": "PLAN-1042",
+			"planId": "PLAN-1042",
+			"title": "Build customer inventory dashboard",
 			"status": "draft",
+			"approved": false,
+			"planApproved": false,
 			"parts": [
 				{
-					"id": "web",
-					"name": "Web UI"
+					"id": "INV-301",
+					"title": "Inventory list view",
+					"kind": "coder"
+				},
+				{
+					"id": "INV-302",
+					"title": "Inventory detail view",
+					"kind": "coder"
 				}
-			]
+			],
+			"options": {
+				"coder": {
+					"mode": "default",
+					"enabled": true
+				},
+				"eye": {
+					"mode": "default",
+					"enabled": true
+				}
+			}
 		}
 	}
 }

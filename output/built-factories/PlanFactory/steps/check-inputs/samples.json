@@ -1,37 +1,37 @@
 {
 	"check-inputs:call": {
-		"design-ref": "designs/approved-check-inputs-plan.md",
-		"plan-name": "validate-inputs",
+		"design-ref": "plans/check-inputs/design.md",
+		"plan-name": "check-inputs",
 		"mock-flag": true,
-		"replies-path": ".planfactory/runs/2026-01-15-check-inputs/replies.json",
+		"replies-path": "fixtures/planfactory/check-inputs/replies.json",
 		"follow-flag": false,
 		"$actions": {
 			"read-recorded-replies:read": {
 				"reply": {
-					"content": "recorded replies for check-inputs validate-inputs succeeded"
+					"content": "{\"replies\":[{\"id\":\"check-inputs-step-1\",\"status\":\"ok\"}]}"
 				}
 			}
 		}
 	},
 	"check-inputs:cli": {
-		"design-ref": "designs/approved-check-inputs-plan.md",
-		"plan-name": "validate-inputs",
+		"design-ref": "plans/check-inputs/design.md",
+		"plan-name": "check-inputs",
 		"mock-flag": true,
 		"replies-path": null,
 		"follow-flag": true,
 		"$actions": {
 			"read-recorded-replies:read": {
 				"reply": {
-					"content": "recorded replies from newest committed run for check-inputs validate-inputs succeeded"
+					"content": "{\"replies\":[{\"id\":\"check-inputs-cli-step-1\",\"status\":\"ok\"}]}"
 				}
 			}
 		}
 	},
 	"check-inputs:failure": {
 		"design-ref": "",
-		"plan-name": "validate-inputs",
+		"plan-name": "Check Inputs",
 		"mock-flag": true,
-		"replies-path": ".planfactory/runs/2026-01-15-check-inputs/replies.json",
+		"replies-path": "fixtures/planfactory/check-inputs/replies.json",
 		"follow-flag": false
 	}
 }

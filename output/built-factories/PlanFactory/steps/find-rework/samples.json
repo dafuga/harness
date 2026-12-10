@@ -1,39 +1,42 @@
 {
 	"find-rework:call": {
 		"validated-inputs": {
-			"item": "REV-1042",
-			"designApproved": true
+			"design-ref": "plans/check-inputs/design.md",
+			"plan-name": "check-inputs",
+			"mock-flag": true,
+			"replies-path": "fixtures/planfactory/check-inputs/replies.json",
+			"follow-flag": false
 		},
 		"$actions": {
 			"tracker-read:read": {
 				"reply": {
-					"content": "# Review item REV-1042\n\nStatus: changes-requested\n\nSummary: The find-rework adapter needs clearer guidance before the design can be approved again.\n\n## Reviewer notes\nThe tracker item records the design change request and the expected scope of the revision.\n\n## Rework feedback\nPlease revise the design notes to address the reviewer comments, update the acceptance criteria, and resubmit the item for review.\n- Clarify the scope of the rework.\n- Describe how the feedback will be verified."
+					"content": "# Tracker review item: check-inputs\n\nStatus: changes-requested\n\nDesign: plans/check-inputs/design.md\n\n## Review\n\nThe design is close, but the review requests changes before approval.\n\n## Rework feedback\n\nPlease clarify how missing design inputs are handled and add a short note on tracker follow-up.\n"
 				}
 			}
 		}
 	},
 	"find-rework:tools-inputs-shape": {
 		"validated-inputs": {
-			"item": "REV-1042",
-			"designApproved": true
+			"design-ref": "plans/check-inputs/design.md",
+			"plan-name": "check-inputs",
+			"mock-flag": true,
+			"replies-path": "fixtures/planfactory/check-inputs/replies.json",
+			"follow-flag": false
 		},
 		"$actions": {
 			"tracker-read:read": {
 				"reply": {
-					"content": "# Review item REV-1042\n\nStatus: changes-requested\n\nSummary: The find-rework adapter needs clearer guidance before the design can be approved again.\n\n## Reviewer notes\nThe tracker item records the design change request and the expected scope of the revision.\n\n## Rework feedback\nPlease revise the design notes to address the reviewer comments, update the acceptance criteria, and resubmit the item for review.\n- Clarify the scope of the rework.\n- Describe how the feedback will be verified."
+					"content": "# Tracker review item: check-inputs\n\nStatus: changes-requested\n\nDesign: plans/check-inputs/design.md\n\n## Review\n\nThe design is close, but the review requests changes before approval.\n\n## Rework feedback\n\nPlease clarify how missing design inputs are handled and add a short note on tracker follow-up.\n"
 				}
 			}
 		}
 	},
 	"find-rework:failure": {
 		"validated-inputs": {
-			"item": "REV-1042",
-			"designApproved": false
-		},
-		"$actions": {
-			"tracker-read:read": {
-				"error": "VALIDATION_FAILED"
-			}
+			"design-ref": "plans/check-inputs/design.md",
+			"mock-flag": true,
+			"replies-path": "fixtures/planfactory/check-inputs/replies.json",
+			"follow-flag": false
 		}
 	}
 }

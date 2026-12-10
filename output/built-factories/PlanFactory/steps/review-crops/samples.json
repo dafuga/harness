@@ -2,148 +2,212 @@
 	"review-crops:ai-success": {
 		"part-crops": [
 			{
-				"cropId": "crop-hero-01",
-				"partId": "part-hero",
-				"section": "hero",
-				"imageRef": "crops/hero-desktop.png",
+				"id": "login-header-part",
+				"part": "Header",
+				"name": "Header",
+				"component": "Header",
+				"artboard": "Login",
+				"section": "login-header",
+				"sections": [
+					"login-header"
+				],
+				"elements": [
+					"Header"
+				],
+				"layoutCrops": [
+					"login-header"
+				],
+				"x": 0,
+				"y": 0,
 				"width": 1440,
-				"height": 810,
-				"focus": "headline, subheadline and primary call-to-action above the fold"
+				"height": 240,
+				"file": "captures/check-inputs/login/header.png",
+				"format": "png"
 			},
 			{
-				"cropId": "crop-hero-02",
-				"partId": "part-hero",
-				"section": "hero",
-				"imageRef": "crops/hero-mobile.png",
-				"width": 390,
-				"height": 844,
-				"focus": "headline wrapping and call-to-action visibility on mobile"
-			},
-			{
-				"cropId": "crop-features-01",
-				"partId": "part-features",
-				"section": "features",
-				"imageRef": "crops/features-grid.png",
-				"width": 1200,
-				"height": 900,
-				"focus": "three-column feature grid alignment and icon legibility"
-			},
-			{
-				"cropId": "crop-pricing-01",
-				"partId": "part-pricing",
-				"section": "pricing",
-				"imageRef": "crops/pricing-table.png",
-				"width": 1200,
-				"height": 980,
-				"focus": "pricing table prices, highlighted plan and fine print"
-			},
-			{
-				"cropId": "crop-testimonial-01",
-				"partId": "part-testimonials",
-				"section": "testimonials",
-				"imageRef": "crops/testimonial-quote.png",
-				"width": 1000,
-				"height": 640,
-				"focus": "quote text, avatar and attribution cropping"
-			},
-			{
-				"cropId": "crop-cta-01",
-				"partId": "part-cta",
-				"section": "call-to-action",
-				"imageRef": "crops/cta-banner.png",
+				"id": "login-hero-part",
+				"part": "Hero",
+				"name": "Hero",
+				"component": "Hero",
+				"artboard": "Login",
+				"section": "login-hero",
+				"sections": [
+					"login-hero"
+				],
+				"elements": [
+					"Hero"
+				],
+				"layoutCrops": [
+					"login-hero"
+				],
+				"x": 0,
+				"y": 240,
 				"width": 1440,
-				"height": 420,
-				"focus": "call-to-action banner text contrast and button spacing"
+				"height": 560,
+				"file": "captures/check-inputs/login/hero.png",
+				"format": "png"
 			},
 			{
-				"cropId": "crop-gallery-01",
-				"partId": "part-gallery",
-				"section": "gallery",
-				"imageRef": "crops/gallery-first-row.png",
-				"width": 1280,
-				"height": 720,
-				"focus": "gallery image edges, aspect ratio and captions"
-			},
-			{
-				"cropId": "crop-footer-01",
-				"partId": "part-footer",
-				"section": "footer",
-				"imageRef": "crops/footer-links.png",
+				"id": "login-benefits-part",
+				"part": "Benefits",
+				"name": "Benefits",
+				"component": "Benefits",
+				"artboard": "Login",
+				"section": "login-benefits",
+				"sections": [
+					"login-benefits"
+				],
+				"elements": [
+					"Benefits"
+				],
+				"layoutCrops": [
+					"login-benefits"
+				],
+				"x": 0,
+				"y": 800,
 				"width": 1440,
 				"height": 360,
-				"focus": "footer link columns and legal line legibility"
+				"file": "captures/check-inputs/login/benefits.png",
+				"format": "png"
+			},
+			{
+				"id": "login-testimonials-part",
+				"part": "Testimonials",
+				"name": "Testimonials",
+				"component": "Testimonials",
+				"artboard": "Login",
+				"section": "login-testimonials",
+				"sections": [
+					"login-testimonials"
+				],
+				"elements": [
+					"Testimonials"
+				],
+				"layoutCrops": [
+					"login-testimonials"
+				],
+				"x": 0,
+				"y": 1160,
+				"width": 1440,
+				"height": 420,
+				"file": "captures/check-inputs/login/testimonials.png",
+				"format": "png"
+			},
+			{
+				"id": "login-faq-part",
+				"part": "FAQ",
+				"name": "FAQ",
+				"component": "FAQ",
+				"artboard": "Login",
+				"section": "login-faq",
+				"sections": [
+					"login-faq"
+				],
+				"elements": [
+					"FAQ"
+				],
+				"layoutCrops": [
+					"login-faq"
+				],
+				"x": 0,
+				"y": 1580,
+				"width": 1440,
+				"height": 380,
+				"file": "captures/check-inputs/login/faq.png",
+				"format": "png"
+			},
+			{
+				"id": "login-footer-part",
+				"part": "Footer",
+				"name": "Footer",
+				"component": "Footer",
+				"artboard": "Login",
+				"section": "login-footer",
+				"sections": [
+					"login-footer"
+				],
+				"elements": [
+					"Footer"
+				],
+				"layoutCrops": [
+					"login-footer"
+				],
+				"x": 0,
+				"y": 1960,
+				"width": 1440,
+				"height": 240,
+				"file": "captures/check-inputs/login/footer.png",
+				"format": "png"
 			}
 		],
 		"$model": {
 			"reply": {
 				"crop-review-results": [
 					{
-						"cropId": "crop-hero-01",
-						"partId": "part-hero",
-						"status": "pass",
+						"id": "login-header-part",
+						"part": "Header",
+						"file": "captures/check-inputs/login/header.png",
+						"batch": 1,
+						"status": "approved",
+						"verdict": "pass",
+						"score": 98,
+						"confidence": 0.98,
+						"issues": []
+					},
+					{
+						"id": "login-hero-part",
+						"part": "Hero",
+						"file": "captures/check-inputs/login/hero.png",
+						"batch": 1,
+						"status": "approved",
+						"verdict": "pass",
+						"score": 96,
+						"confidence": 0.96,
+						"issues": []
+					},
+					{
+						"id": "login-benefits-part",
+						"part": "Benefits",
+						"file": "captures/check-inputs/login/benefits.png",
+						"batch": 1,
+						"status": "approved",
+						"verdict": "pass",
+						"score": 95,
+						"confidence": 0.95,
+						"issues": []
+					},
+					{
+						"id": "login-testimonials-part",
+						"part": "Testimonials",
+						"file": "captures/check-inputs/login/testimonials.png",
+						"batch": 2,
+						"status": "approved",
+						"verdict": "pass",
 						"score": 94,
-						"issues": [],
-						"notes": "Headline and subheadline are fully visible above the fold; the primary call-to-action has strong contrast and no clipping at the right edge."
+						"confidence": 0.94,
+						"issues": []
 					},
 					{
-						"cropId": "crop-hero-02",
-						"partId": "part-hero",
-						"status": "pass",
-						"score": 91,
-						"issues": [],
-						"notes": "Headline wraps cleanly to three lines on mobile and the primary call-to-action remains fully visible without overlapping the hero image."
+						"id": "login-faq-part",
+						"part": "FAQ",
+						"file": "captures/check-inputs/login/faq.png",
+						"batch": 2,
+						"status": "approved",
+						"verdict": "pass",
+						"score": 95,
+						"confidence": 0.95,
+						"issues": []
 					},
 					{
-						"cropId": "crop-features-01",
-						"partId": "part-features",
-						"status": "pass",
-						"score": 89,
-						"issues": [],
-						"notes": "Feature icons are sharp at full resolution and the three columns align evenly with consistent spacing between cards."
-					},
-					{
-						"cropId": "crop-pricing-01",
-						"partId": "part-pricing",
-						"status": "warning",
-						"score": 82,
-						"issues": [
-							"Fine print under the highlighted plan is small, though legible at full resolution"
-						],
-						"notes": "Prices align across columns and the highlighted plan stands out without cropping its border."
-					},
-					{
-						"cropId": "crop-testimonial-01",
-						"partId": "part-testimonials",
-						"status": "pass",
-						"score": 93,
-						"issues": [],
-						"notes": "Quote text is clear and comfortably inset from the crop edges; the avatar and attribution are fully visible."
-					},
-					{
-						"cropId": "crop-cta-01",
-						"partId": "part-cta",
-						"status": "pass",
-						"score": 90,
-						"issues": [],
-						"notes": "Banner text has strong contrast against the background and the button spacing matches the surrounding layout."
-					},
-					{
-						"cropId": "crop-gallery-01",
-						"partId": "part-gallery",
-						"status": "warning",
-						"score": 86,
-						"issues": [
-							"Caption under the second gallery image sits close to the lower edge of the crop"
-						],
-						"notes": "Gallery images keep their intended aspect ratio and no image content is cut off at the sides."
-					},
-					{
-						"cropId": "crop-footer-01",
-						"partId": "part-footer",
-						"status": "pass",
-						"score": 88,
-						"issues": [],
-						"notes": "Footer link columns are evenly spaced and the legal line remains legible at the bottom of the crop."
+						"id": "login-footer-part",
+						"part": "Footer",
+						"file": "captures/check-inputs/login/footer.png",
+						"batch": 2,
+						"status": "approved",
+						"verdict": "pass",
+						"score": 97,
+						"confidence": 0.97,
+						"issues": []
 					}
 				]
 			}
@@ -152,87 +216,292 @@
 	"review-crops:ai-refused": {
 		"part-crops": [
 			{
-				"cropId": "crop-hero-01",
-				"partId": "part-hero",
-				"section": "hero",
-				"imageRef": "crops/hero-desktop.png",
+				"id": "login-header-part",
+				"part": "Header",
+				"name": "Header",
+				"component": "Header",
+				"artboard": "Login",
+				"section": "login-header",
+				"sections": [
+					"login-header"
+				],
+				"elements": [
+					"Header"
+				],
+				"layoutCrops": [
+					"login-header"
+				],
+				"x": 0,
+				"y": 0,
 				"width": 1440,
-				"height": 810,
-				"focus": "headline, subheadline and primary call-to-action above the fold"
+				"height": 240,
+				"file": "captures/check-inputs/login/header.png",
+				"format": "png"
 			},
 			{
-				"cropId": "crop-features-01",
-				"partId": "part-features",
-				"section": "features",
-				"imageRef": "crops/features-grid.png",
-				"width": 1200,
-				"height": 900,
-				"focus": "three-column feature grid alignment and icon legibility"
+				"id": "login-hero-part",
+				"part": "Hero",
+				"name": "Hero",
+				"component": "Hero",
+				"artboard": "Login",
+				"section": "login-hero",
+				"sections": [
+					"login-hero"
+				],
+				"elements": [
+					"Hero"
+				],
+				"layoutCrops": [
+					"login-hero"
+				],
+				"x": 0,
+				"y": 240,
+				"width": 1440,
+				"height": 560,
+				"file": "captures/check-inputs/login/hero.png",
+				"format": "png"
 			},
 			{
-				"cropId": "crop-pricing-01",
-				"partId": "part-pricing",
-				"section": "pricing",
-				"imageRef": "crops/pricing-table.png",
-				"width": 1200,
-				"height": 980,
-				"focus": "pricing table prices, highlighted plan and fine print"
+				"id": "login-benefits-part",
+				"part": "Benefits",
+				"name": "Benefits",
+				"component": "Benefits",
+				"artboard": "Login",
+				"section": "login-benefits",
+				"sections": [
+					"login-benefits"
+				],
+				"elements": [
+					"Benefits"
+				],
+				"layoutCrops": [
+					"login-benefits"
+				],
+				"x": 0,
+				"y": 800,
+				"width": 1440,
+				"height": 360,
+				"file": "captures/check-inputs/login/benefits.png",
+				"format": "png"
 			},
 			{
-				"cropId": "crop-cta-01",
-				"partId": "part-cta",
-				"section": "call-to-action",
-				"imageRef": "crops/cta-banner.png",
+				"id": "login-testimonials-part",
+				"part": "Testimonials",
+				"name": "Testimonials",
+				"component": "Testimonials",
+				"artboard": "Login",
+				"section": "login-testimonials",
+				"sections": [
+					"login-testimonials"
+				],
+				"elements": [
+					"Testimonials"
+				],
+				"layoutCrops": [
+					"login-testimonials"
+				],
+				"x": 0,
+				"y": 1160,
 				"width": 1440,
 				"height": 420,
-				"focus": "call-to-action banner text contrast and button spacing"
+				"file": "captures/check-inputs/login/testimonials.png",
+				"format": "png"
+			},
+			{
+				"id": "login-faq-part",
+				"part": "FAQ",
+				"name": "FAQ",
+				"component": "FAQ",
+				"artboard": "Login",
+				"section": "login-faq",
+				"sections": [
+					"login-faq"
+				],
+				"elements": [
+					"FAQ"
+				],
+				"layoutCrops": [
+					"login-faq"
+				],
+				"x": 0,
+				"y": 1580,
+				"width": 1440,
+				"height": 380,
+				"file": "captures/check-inputs/login/faq.png",
+				"format": "png"
+			},
+			{
+				"id": "login-footer-part",
+				"part": "Footer",
+				"name": "Footer",
+				"component": "Footer",
+				"artboard": "Login",
+				"section": "login-footer",
+				"sections": [
+					"login-footer"
+				],
+				"elements": [
+					"Footer"
+				],
+				"layoutCrops": [
+					"login-footer"
+				],
+				"x": 0,
+				"y": 1960,
+				"width": 1440,
+				"height": 240,
+				"file": "captures/check-inputs/login/footer.png",
+				"format": "png"
 			}
 		],
 		"$model": {
 			"reply": {
-				"approved": false,
-				"status": "refused",
-				"refusalReason": "Design not approved for this draft: the hero and pricing crops come from an unapproved revision, so the crop review was refused."
+				"status": "refused-action",
+				"refused": true,
+				"code": "DESIGN_NOT_APPROVED",
+				"reason": "Crop review is refused because the design is not approved."
 			}
 		}
 	},
 	"review-crops:ai-failure": {
 		"part-crops": [
 			{
-				"cropId": "crop-hero-01",
-				"partId": "part-hero",
-				"section": "hero",
-				"imageRef": "crops/hero-desktop.png",
+				"id": "login-header-part",
+				"part": "Header",
+				"name": "Header",
+				"component": "Header",
+				"artboard": "Login",
+				"section": "login-header",
+				"sections": [
+					"login-header"
+				],
+				"elements": [
+					"Header"
+				],
+				"layoutCrops": [
+					"login-header"
+				],
+				"x": 0,
+				"y": 0,
 				"width": 1440,
-				"height": 810,
-				"focus": "headline, subheadline and primary call-to-action above the fold"
+				"height": 240,
+				"file": "captures/check-inputs/login/header.png",
+				"format": "png"
 			},
 			{
-				"cropId": "crop-features-01",
-				"partId": "part-features",
-				"section": "features",
-				"imageRef": "crops/features-grid.png",
-				"width": 1200,
-				"height": 900,
-				"focus": "three-column feature grid alignment and icon legibility"
+				"id": "login-hero-part",
+				"part": "Hero",
+				"name": "Hero",
+				"component": "Hero",
+				"artboard": "Login",
+				"section": "login-hero",
+				"sections": [
+					"login-hero"
+				],
+				"elements": [
+					"Hero"
+				],
+				"layoutCrops": [
+					"login-hero"
+				],
+				"x": 0,
+				"y": 240,
+				"width": 1440,
+				"height": 560,
+				"file": "captures/check-inputs/login/hero.png",
+				"format": "png"
 			},
 			{
-				"cropId": "crop-pricing-01",
-				"partId": "part-pricing",
-				"section": "pricing",
-				"imageRef": "crops/pricing-table.png",
-				"width": 1200,
-				"height": 980,
-				"focus": "pricing table prices, highlighted plan and fine print"
+				"id": "login-benefits-part",
+				"part": "Benefits",
+				"name": "Benefits",
+				"component": "Benefits",
+				"artboard": "Login",
+				"section": "login-benefits",
+				"sections": [
+					"login-benefits"
+				],
+				"elements": [
+					"Benefits"
+				],
+				"layoutCrops": [
+					"login-benefits"
+				],
+				"x": 0,
+				"y": 800,
+				"width": 1440,
+				"height": 360,
+				"file": "captures/check-inputs/login/benefits.png",
+				"format": "png"
 			},
 			{
-				"cropId": "crop-cta-01",
-				"partId": "part-cta",
-				"section": "call-to-action",
-				"imageRef": "crops/cta-banner.png",
+				"id": "login-testimonials-part",
+				"part": "Testimonials",
+				"name": "Testimonials",
+				"component": "Testimonials",
+				"artboard": "Login",
+				"section": "login-testimonials",
+				"sections": [
+					"login-testimonials"
+				],
+				"elements": [
+					"Testimonials"
+				],
+				"layoutCrops": [
+					"login-testimonials"
+				],
+				"x": 0,
+				"y": 1160,
 				"width": 1440,
 				"height": 420,
-				"focus": "call-to-action banner text contrast and button spacing"
+				"file": "captures/check-inputs/login/testimonials.png",
+				"format": "png"
+			},
+			{
+				"id": "login-faq-part",
+				"part": "FAQ",
+				"name": "FAQ",
+				"component": "FAQ",
+				"artboard": "Login",
+				"section": "login-faq",
+				"sections": [
+					"login-faq"
+				],
+				"elements": [
+					"FAQ"
+				],
+				"layoutCrops": [
+					"login-faq"
+				],
+				"x": 0,
+				"y": 1580,
+				"width": 1440,
+				"height": 380,
+				"file": "captures/check-inputs/login/faq.png",
+				"format": "png"
+			},
+			{
+				"id": "login-footer-part",
+				"part": "Footer",
+				"name": "Footer",
+				"component": "Footer",
+				"artboard": "Login",
+				"section": "login-footer",
+				"sections": [
+					"login-footer"
+				],
+				"elements": [
+					"Footer"
+				],
+				"layoutCrops": [
+					"login-footer"
+				],
+				"x": 0,
+				"y": 1960,
+				"width": 1440,
+				"height": 240,
+				"file": "captures/check-inputs/login/footer.png",
+				"format": "png"
 			}
 		],
 		"$model": {

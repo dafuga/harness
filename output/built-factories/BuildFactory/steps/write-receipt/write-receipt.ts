@@ -1,82 +1,136 @@
+function rec(v: unknown): Record<string, unknown> | null {
+  return v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+}
+function str(v: unknown): string {
+  return typeof v === 'string' ? v.trim() : '';
+}
+function firstStr(...vals: unknown[]): string {
+  for (const v of vals) {
+    const s = str(v);
+    if (s) return s;
+  }
+  return '';
+}
+function firstDefined(...vals: unknown[]): unknown {
+  for (const v of vals) {
+    if (v !== undefined && v !== null) return v;
+  }
+  return undefined;
+}
+function idList(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  const out: string[] = [];
+  for (const item of v) {
+    if (typeof item === 'string') {
+      const s = item.trim();
+      if (s) out.push(s);
+    } else {
+      const r = rec(item);
+      if (r) {
+        const s = firstStr(r.id, r.itemId, r.item, r.key);
+        if (s) out.push(s);
+      }
+    }
+  }
+  return out;
+}
+function makeError(code: string, message: string): Error & { code: string } {
+  const e = new Error(message) as Error & { code: string };
+  e.code = code;
+  return e;
+}
+const ALLOWED: string[] = ['PLAN_NOT_APPROVED', 'RECEIPT_EXISTS', 'BUDGET_CAP_REACHED', 'REGISTRY_SETTLE_FAILED', 'HOST_UNAVAILABLE', 'PAGE_TEST_FAILED', 'PUSH_REJECTED'];
+function normalizeError(err: unknown, fallback: string): unknown {
+  if (err !== null && typeof err === 'object') {
+    const code = (err as { code?: unknown }).code;
+    if (typeof code === 'string' && ALLOWED.indexOf(code) >= 0) return err;
+    const msg = err instanceof Error ? err.message : '';
+    const upper = msg.trim().toUpperCase();
+    if (ALLOWED.indexOf(upper) >= 0) return makeError(upper, msg);
+    if (typeof code === 'string' && code) return makeError(fallback, msg || fallback);
+  }
+  return makeError(fallback, err instanceof Error ? err.message : fallback);
+}
 export async function executeWriteReceipt(input: Record<string, unknown>, deps: { 'git-push-build-branch': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; 'tracker-claim-note': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const allowed: string[] = ['PLAN_NOT_APPROVED', 'RECEIPT_EXISTS', 'BUDGET_CAP_REACHED', 'REGISTRY_SETTLE_FAILED', 'HOST_UNAVAILABLE', 'PAGE_TEST_FAILED', 'PUSH_REJECTED'];
-  function makeError(code: string, message: string): Error & { code: string } { const err = new Error(message) as Error & { code: string }; err.code = code; return err; }
-  function isRecord(v: unknown): v is Record<string, unknown> { return typeof v === 'object' && v !== null && !Array.isArray(v); }
-  function asString(v: unknown): string { return typeof v === 'string' ? v.trim() : ''; }
-  function firstString(values: unknown[]): string { for (const v of values) { const s = asString(v); if (s) return s; } return ''; }
-  function codeFromError(err: unknown, fallback: string): string { const c = err !== null && typeof err === 'object' ? (err as { code?: unknown }).code : undefined; if (typeof c === 'string' && allowed.indexOf(c) >= 0) return c; if (err instanceof Error) { for (const a of allowed) { if (err.message.indexOf(a) >= 0) return a; } } return fallback; }
-  if (!input || typeof input !== 'object') throw makeError('PLAN_NOT_APPROVED', 'task-build is missing');
-  const taskRaw: unknown = input['task-build'];
-  const trackerRaw: unknown = input['tracker-build-item'];
-  if (taskRaw === undefined || taskRaw === null || (typeof taskRaw === 'string' && !taskRaw.trim())) throw makeError('PLAN_NOT_APPROVED', 'task-build is missing');
-  if (trackerRaw === undefined || trackerRaw === null || (typeof trackerRaw === 'string' && !trackerRaw.trim())) throw makeError('PLAN_NOT_APPROVED', 'tracker-build-item is missing');
-  if (!isRecord(taskRaw) && typeof taskRaw !== 'string') throw makeError('PLAN_NOT_APPROVED', 'task-build is missing');
-  const task: Record<string, unknown> = isRecord(taskRaw) ? taskRaw : { id: taskRaw as string };
-  const boolVals: unknown[] = [];
-  if ('planApproved' in task) boolVals.push(task.planApproved);
-  if ('approved' in task) boolVals.push(task.approved);
-  const planRec = isRecord(task.plan) ? task.plan : null;
-  if (planRec && 'approved' in planRec) boolVals.push(planRec.approved);
-  const approvalRec = isRecord(task.approval) ? task.approval : null;
-  if (approvalRec && 'approved' in approvalRec) boolVals.push(approvalRec.approved);
-  let approved = false;
-  let notApproved = false;
-  for (const b of boolVals) { if (b === false) notApproved = true; if (b === true) approved = true; }
-  const statusVals: unknown[] = [task.status, task.planStatus, planRec ? planRec.status : undefined, approvalRec ? approvalRec.status : undefined];
-  for (const sv of statusVals) { const s = asString(sv).toLowerCase(); if (!s) continue; if (s.indexOf('not-approved') >= 0 || s.indexOf('unapproved') >= 0 || s.indexOf('not approved') >= 0 || s.indexOf('pending') >= 0 || s.indexOf('rejected') >= 0 || s.indexOf('draft') >= 0) notApproved = true; else if (s.indexOf('approved') >= 0 || s === 'yes' || s === 'true') approved = true; }
-  if (notApproved || !approved) throw makeError('PLAN_NOT_APPROVED', 'plan is not approved');
-  let receiptExists = false;
-  if (task.receiptExists === true || task.existingReceipt === true || task.hasExistingReceipt === true || task.receiptAlreadyExists === true) receiptExists = true;
-  const rs = asString(task.receiptStatus).toLowerCase();
-  if (rs === 'exists' || rs === 'existing' || rs.indexOf('receipt-exists') >= 0) receiptExists = true;
-  if (receiptExists) throw makeError('RECEIPT_EXISTS', 'build receipt already exists');
-  let budgetCap = false;
-  if (task.budgetCapReached === true || task.budgetExceeded === true || task.budgetCap === true) budgetCap = true;
-  const budgetRec = isRecord(task.budget) ? task.budget : null;
-  if (budgetRec && (budgetRec.capReached === true || budgetRec.exceeded === true)) budgetCap = true;
-  const bs = asString(task.budgetStatus).toLowerCase();
-  if (bs.indexOf('cap') >= 0 || bs.indexOf('exceeded') >= 0 || bs.indexOf('exhausted') >= 0) budgetCap = true;
-  if (budgetCap) throw makeError('BUDGET_CAP_REACHED', 'budget cap reached');
-  let pageFailed = false;
-  if (task.pageTestFailed === true) pageFailed = true;
-  const ptRec = isRecord(task.pageTest) ? task.pageTest : null;
-  if (ptRec && asString(ptRec.status).toLowerCase() === 'failed') pageFailed = true;
-  if (asString(task.pageTestStatus).toLowerCase() === 'failed') pageFailed = true;
-  if (pageFailed) throw makeError('PAGE_TEST_FAILED', 'page test failed');
-  let item = '';
-  if (typeof trackerRaw === 'string') item = trackerRaw.trim();
-  if (!item && isRecord(trackerRaw)) item = firstString([trackerRaw.item, trackerRaw.id, trackerRaw.key, trackerRaw.name, trackerRaw.buildItem, trackerRaw.trackerItem]);
-  if (!item) item = firstString([task.item, task.trackerItem, task.buildItem, task.id, task.key]);
-  if (!item) throw makeError('PLAN_NOT_APPROVED', 'tracker-build-item is missing');
-  const paths: string[] = [];
-  function collectPaths(v: unknown): void { if (Array.isArray(v)) { for (const e of v) { if (typeof e === 'string' && e.trim() && paths.indexOf(e.trim()) < 0) paths.push(e.trim()); else if (isRecord(e)) { const p = firstString([e.path, e.name, e.file]); if (p && paths.indexOf(p) < 0) paths.push(p); } } } }
-  collectPaths(task.paths);
-  collectPaths(task.claimPaths);
-  collectPaths(task.files);
-  if (isRecord(task.inventory)) collectPaths((task.inventory as Record<string, unknown>).paths); else if (Array.isArray(task.inventory)) collectPaths(task.inventory);
-  if (isRecord(trackerRaw)) collectPaths(trackerRaw.paths);
-  if (paths.length === 0) paths.push('build.json');
-  let inventoryText = paths.join(', ');
-  const inv: unknown = task.inventory;
-  if (typeof inv === 'string' && inv.trim()) inventoryText = inv.trim();
-  else if (Array.isArray(inv)) { const parts: string[] = []; for (const e of inv) { if (typeof e === 'string' && e.trim()) parts.push(e.trim()); else if (isRecord(e)) { const p = firstString([e.path, e.name, e.id]); if (p) parts.push(p); } } if (parts.length > 0) inventoryText = parts.join(', '); }
-  else if (isRecord(inv)) { const s = firstString([inv.summary, inv.note, inv.description, inv.name]); if (s) inventoryText = s; }
-  else if (typeof task.inventoryNote === 'string' && task.inventoryNote.trim()) inventoryText = task.inventoryNote.trim();
-  const branch = item.indexOf('build/') === 0 ? item : 'build/' + item;
-  if (!deps || typeof deps['git-push-build-branch'] !== 'function' || typeof deps['tracker-claim-note'] !== 'function') throw makeError('HOST_UNAVAILABLE', 'host adapter unavailable');
-  const gitRequest: Record<string, unknown> = { branch: branch };
-  let gitReply: Record<string, unknown> = {};
-  try { gitReply = await deps['git-push-build-branch']('push-build-branch', gitRequest); } catch (err) { const code = codeFromError(err, 'PUSH_REJECTED'); throw makeError(code, err instanceof Error ? err.message : code); }
-  if (!isRecord(gitReply)) throw makeError('PUSH_REJECTED', 'git push failed');
-  if (gitReply.ok === false) throw makeError('PUSH_REJECTED', 'git push rejected');
-  const pushedBranch = firstString([gitReply.branch]) || branch;
-  const body = 'Initial build.json receipt pushed to ' + pushedBranch + '. Claimed paths: ' + paths.join(', ') + '. Inventory: ' + inventoryText;
-  const trackerRequest: Record<string, unknown> = { item: item, body: body, paths: paths };
-  let trackerReply: Record<string, unknown> = {};
-  try { trackerReply = await deps['tracker-claim-note']('claim-note', trackerRequest); } catch (err) { const code = codeFromError(err, 'REGISTRY_SETTLE_FAILED'); throw makeError(code, err instanceof Error ? err.message : code); }
-  if (!isRecord(trackerReply)) throw makeError('REGISTRY_SETTLE_FAILED', 'tracker claim failed');
-  if (trackerReply.ok === false) throw makeError('REGISTRY_SETTLE_FAILED', 'tracker claim failed');
-  const notedItem = firstString([trackerReply.item]) || item;
-  const receipt: Record<string, unknown> = { item: notedItem, branch: pushedBranch, paths: paths, receiptPath: 'build.json', status: 'pushed', ok: true };
-  return { 'build-receipt': receipt };
+  const task = rec(firstDefined(input['task-build'], input.taskBuild, input.task_build));
+  const tracker = rec(firstDefined(input['tracker-build-item'], input.trackerBuildItem, input.tracker_build_item));
+  if (!task) throw makeError('PLAN_NOT_APPROVED', 'task-build is missing');
+  if (!tracker) throw makeError('HOST_UNAVAILABLE', 'tracker-build-item is missing');
+  const planId = firstStr(task.planId, tracker.planId);
+  if (!planId) throw makeError('PLAN_NOT_APPROVED', 'planId is missing');
+  const approvedRaw = firstDefined(task.planApproved, task.approved, tracker.planApproved, tracker.approved);
+  if (approvedRaw === false || (typeof approvedRaw === 'string' && ['false', 'no', 'not_approved', 'not-approved'].indexOf(approvedRaw.trim().toLowerCase()) >= 0)) {
+    throw makeError('PLAN_NOT_APPROVED', 'plan is not approved');
+  }
+  const status = firstStr(task.status, tracker.status).toLowerCase();
+  const planStatus = firstStr(task.planStatus, tracker.planStatus).toLowerCase();
+  const refusedStatuses = ['draft', 'unapproved', 'not-approved', 'not_approved', 'pending', 'pending-approval', 'pending_approval', 'awaiting-approval', 'awaiting_approval', 'rejected', 'denied', 'cancelled', 'canceled', 'blocked'];
+  if (refusedStatuses.indexOf(status) >= 0 || refusedStatuses.indexOf(planStatus) >= 0) {
+    throw makeError('PLAN_NOT_APPROVED', 'plan is not approved');
+  }
+  const receiptExistsRaw = firstDefined(task.receiptExists, tracker.receiptExists, task.buildReceiptExists, task.receiptAlreadyWritten, task.alreadyWritten);
+  if (receiptExistsRaw === true || (typeof receiptExistsRaw === 'string' && receiptExistsRaw.trim().toLowerCase() === 'true')) {
+    throw makeError('RECEIPT_EXISTS', 'build receipt already exists');
+  }
+  if (['receipt-written', 'receipt_written', 'already-written', 'already_written'].indexOf(status) >= 0) {
+    throw makeError('RECEIPT_EXISTS', 'build receipt already exists');
+  }
+  const budgetRaw = firstDefined(task.budgetCapReached, task.budgetExceeded, tracker.budgetCapReached);
+  if (budgetRaw === true) throw makeError('BUDGET_CAP_REACHED', 'budget cap reached');
+  const trackerItemId = firstStr(task.trackerItemId, task.trackerId, tracker.id, tracker.trackerItemId, tracker.trackerId, tracker.itemId, tracker.item);
+  if (!trackerItemId) throw makeError('HOST_UNAVAILABLE', 'tracker item id is missing');
+  const buildId = firstStr(task.buildId, task.id, tracker.buildId, trackerItemId);
+  const title = firstStr(task.title, tracker.title);
+  let inventory: string[] = [];
+  const candidates: unknown[] = [task.inventory, task.items, task.selectedParts, task.partsSelection, tracker.inventory, tracker.items, task.parts, tracker.parts];
+  for (const c of candidates) {
+    const list = idList(c);
+    if (list.length > 0) { inventory = list; break; }
+  }
+  const paths = inventory.length > 0 ? [...inventory] : ['build.json'];
+  const branch = 'build/' + trackerItemId;
+  const gitFn = deps ? deps['git-push-build-branch'] : undefined;
+  if (typeof gitFn !== 'function') throw makeError('HOST_UNAVAILABLE', 'git-push-build-branch is unavailable');
+  let gitResult: Record<string, unknown>;
+  try {
+    gitResult = await gitFn('push-build-branch', { branch });
+  } catch (err) {
+    throw normalizeError(err, 'PUSH_REJECTED');
+  }
+  if (gitResult && gitResult.ok === false) throw makeError('PUSH_REJECTED', 'push to ' + branch + ' was rejected');
+  const pushedBranch = gitResult ? firstStr(gitResult.branch) || branch : branch;
+  const trackerFn = deps ? deps['tracker-claim-note'] : undefined;
+  if (typeof trackerFn !== 'function') throw makeError('HOST_UNAVAILABLE', 'tracker-claim-note is unavailable');
+  const body = 'Build receipt build.json written for ' + planId + ' (' + buildId + ') on branch ' + pushedBranch + '. Inventory: ' + (inventory.join(', ') || 'build.json') + '. Claimed paths: ' + paths.join(', ') + '.';
+  let trackerResult: Record<string, unknown>;
+  try {
+    trackerResult = await trackerFn('claim-note', { item: trackerItemId, body, paths: [...paths] });
+  } catch (err) {
+    throw normalizeError(err, 'HOST_UNAVAILABLE');
+  }
+  if (trackerResult && trackerResult.ok === false) throw makeError('HOST_UNAVAILABLE', 'tracker claim note failed');
+  const notedItem = trackerResult ? firstStr(trackerResult.item) || trackerItemId : trackerItemId;
+  return {
+    'build-receipt': {
+      id: buildId,
+      buildId,
+      planId,
+      trackerItemId,
+      trackerId: trackerItemId,
+      title,
+      branch: pushedBranch,
+      item: notedItem,
+      file: 'build.json',
+      path: 'build.json',
+      paths: [...paths],
+      claimedPaths: [...paths],
+      inventory: [...inventory],
+      items: [...inventory],
+      selectedParts: [...inventory],
+      status: 'written',
+      ok: true,
+      pushed: true,
+      trackerNoted: true
+    }
+  };
 }
