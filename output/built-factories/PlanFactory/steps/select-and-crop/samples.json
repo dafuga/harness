@@ -1,0 +1,631 @@
+{
+	"select-and-crop:ai-success": {
+		"section-plan": {
+			"sectionPlanId": "section-plan-landing-v3",
+			"designId": "design-landing-page-v3",
+			"status": "approved",
+			"sections": [
+				{
+					"partId": "hero",
+					"title": "Hero",
+					"order": 1
+				},
+				{
+					"partId": "feature-grid",
+					"title": "Feature grid",
+					"order": 2
+				},
+				{
+					"partId": "cta-footer",
+					"title": "Call to action footer",
+					"order": 3
+				}
+			]
+		},
+		"shared-plan": {
+			"sharedPlanId": "shared-plan-landing-v3",
+			"designId": "design-landing-page-v3",
+			"approvalStatus": "approved",
+			"designStatus": "approved",
+			"approved": true,
+			"sharedTokens": {
+				"colorPrimary": "#2563EB",
+				"fontFamily": "Inter",
+				"spacingUnit": 8
+			}
+		},
+		"artboard-captures": [
+			{
+				"artboardId": "artboard-main",
+				"captureId": "capture-main-v3",
+				"width": 1440,
+				"height": 900,
+				"elements": [
+					{
+						"elementId": "hero-title",
+						"partId": "hero",
+						"bounds": {
+							"x": 120,
+							"y": 80,
+							"width": 640,
+							"height": 96
+						}
+					},
+					{
+						"elementId": "hero-subtitle",
+						"partId": "hero",
+						"bounds": {
+							"x": 120,
+							"y": 192,
+							"width": 520,
+							"height": 64
+						}
+					},
+					{
+						"elementId": "hero-cta-primary",
+						"partId": "hero",
+						"bounds": {
+							"x": 120,
+							"y": 280,
+							"width": 180,
+							"height": 52
+						}
+					},
+					{
+						"elementId": "hero-cta-secondary",
+						"partId": "hero",
+						"bounds": {
+							"x": 316,
+							"y": 280,
+							"width": 160,
+							"height": 52
+						}
+					},
+					{
+						"elementId": "hero-image",
+						"partId": "hero",
+						"bounds": {
+							"x": 820,
+							"y": 72,
+							"width": 500,
+							"height": 360
+						}
+					},
+					{
+						"elementId": "feature-card-1",
+						"partId": "feature-grid",
+						"bounds": {
+							"x": 120,
+							"y": 480,
+							"width": 360,
+							"height": 180
+						}
+					},
+					{
+						"elementId": "feature-card-2",
+						"partId": "feature-grid",
+						"bounds": {
+							"x": 520,
+							"y": 480,
+							"width": 360,
+							"height": 180
+						}
+					},
+					{
+						"elementId": "feature-card-3",
+						"partId": "feature-grid",
+						"bounds": {
+							"x": 920,
+							"y": 480,
+							"width": 360,
+							"height": 180
+						}
+					},
+					{
+						"elementId": "footer-cta-title",
+						"partId": "cta-footer",
+						"bounds": {
+							"x": 120,
+							"y": 700,
+							"width": 480,
+							"height": 64
+						}
+					},
+					{
+						"elementId": "footer-cta-button",
+						"partId": "cta-footer",
+						"bounds": {
+							"x": 120,
+							"y": 784,
+							"width": 220,
+							"height": 56
+						}
+					},
+					{
+						"elementId": "footer-note",
+						"partId": "cta-footer",
+						"bounds": {
+							"x": 360,
+							"y": 796,
+							"width": 420,
+							"height": 32
+						}
+					}
+				]
+			}
+		],
+		"layout-crops": [
+			{
+				"cropId": "layout-crop-hero",
+				"partId": "hero",
+				"bounds": {
+					"x": 104,
+					"y": 56,
+					"width": 1232,
+					"height": 392
+				}
+			},
+			{
+				"cropId": "layout-crop-feature-grid",
+				"partId": "feature-grid",
+				"bounds": {
+					"x": 104,
+					"y": 464,
+					"width": 1192,
+					"height": 212
+				}
+			},
+			{
+				"cropId": "layout-crop-cta-footer",
+				"partId": "cta-footer",
+				"bounds": {
+					"x": 104,
+					"y": 684,
+					"width": 692,
+					"height": 172
+				}
+			}
+		],
+		"$model": {
+			"reply": {
+				"part-crops": [
+					{
+						"partId": "hero",
+						"artboardId": "artboard-main",
+						"selectedElementIds": [
+							"hero-title",
+							"hero-subtitle",
+							"hero-cta-primary",
+							"hero-cta-secondary",
+							"hero-image"
+						],
+						"crop": {
+							"x": 120,
+							"y": 72,
+							"width": 1200,
+							"height": 360
+						}
+					},
+					{
+						"partId": "feature-grid",
+						"artboardId": "artboard-main",
+						"selectedElementIds": [
+							"feature-card-1",
+							"feature-card-2",
+							"feature-card-3"
+						],
+						"crop": {
+							"x": 120,
+							"y": 480,
+							"width": 1160,
+							"height": 180
+						}
+					},
+					{
+						"partId": "cta-footer",
+						"artboardId": "artboard-main",
+						"selectedElementIds": [
+							"footer-cta-title",
+							"footer-cta-button",
+							"footer-note"
+						],
+						"crop": {
+							"x": 120,
+							"y": 700,
+							"width": 660,
+							"height": 140
+						}
+					}
+				]
+			}
+		}
+	},
+	"select-and-crop:ai-refused": {
+		"section-plan": {
+			"sectionPlanId": "section-plan-landing-v3",
+			"designId": "design-landing-page-v3",
+			"status": "pending_approval",
+			"sections": [
+				{
+					"partId": "hero",
+					"title": "Hero",
+					"order": 1
+				},
+				{
+					"partId": "feature-grid",
+					"title": "Feature grid",
+					"order": 2
+				},
+				{
+					"partId": "cta-footer",
+					"title": "Call to action footer",
+					"order": 3
+				}
+			]
+		},
+		"shared-plan": {
+			"sharedPlanId": "shared-plan-landing-v3",
+			"designId": "design-landing-page-v3",
+			"approvalStatus": "pending_approval",
+			"designStatus": "not_approved",
+			"approved": false,
+			"sharedTokens": {
+				"colorPrimary": "#2563EB",
+				"fontFamily": "Inter",
+				"spacingUnit": 8
+			}
+		},
+		"artboard-captures": [
+			{
+				"artboardId": "artboard-main",
+				"captureId": "capture-main-v3",
+				"width": 1440,
+				"height": 900,
+				"elements": [
+					{
+						"elementId": "hero-title",
+						"partId": "hero",
+						"bounds": {
+							"x": 120,
+							"y": 80,
+							"width": 640,
+							"height": 96
+						}
+					},
+					{
+						"elementId": "hero-subtitle",
+						"partId": "hero",
+						"bounds": {
+							"x": 120,
+							"y": 192,
+							"width": 520,
+							"height": 64
+						}
+					},
+					{
+						"elementId": "hero-cta-primary",
+						"partId": "hero",
+						"bounds": {
+							"x": 120,
+							"y": 280,
+							"width": 180,
+							"height": 52
+						}
+					},
+					{
+						"elementId": "hero-cta-secondary",
+						"partId": "hero",
+						"bounds": {
+							"x": 316,
+							"y": 280,
+							"width": 160,
+							"height": 52
+						}
+					},
+					{
+						"elementId": "hero-image",
+						"partId": "hero",
+						"bounds": {
+							"x": 820,
+							"y": 72,
+							"width": 500,
+							"height": 360
+						}
+					},
+					{
+						"elementId": "feature-card-1",
+						"partId": "feature-grid",
+						"bounds": {
+							"x": 120,
+							"y": 480,
+							"width": 360,
+							"height": 180
+						}
+					},
+					{
+						"elementId": "feature-card-2",
+						"partId": "feature-grid",
+						"bounds": {
+							"x": 520,
+							"y": 480,
+							"width": 360,
+							"height": 180
+						}
+					},
+					{
+						"elementId": "feature-card-3",
+						"partId": "feature-grid",
+						"bounds": {
+							"x": 920,
+							"y": 480,
+							"width": 360,
+							"height": 180
+						}
+					},
+					{
+						"elementId": "footer-cta-title",
+						"partId": "cta-footer",
+						"bounds": {
+							"x": 120,
+							"y": 700,
+							"width": 480,
+							"height": 64
+						}
+					},
+					{
+						"elementId": "footer-cta-button",
+						"partId": "cta-footer",
+						"bounds": {
+							"x": 120,
+							"y": 784,
+							"width": 220,
+							"height": 56
+						}
+					},
+					{
+						"elementId": "footer-note",
+						"partId": "cta-footer",
+						"bounds": {
+							"x": 360,
+							"y": 796,
+							"width": 420,
+							"height": 32
+						}
+					}
+				]
+			}
+		],
+		"layout-crops": [
+			{
+				"cropId": "layout-crop-hero",
+				"partId": "hero",
+				"bounds": {
+					"x": 104,
+					"y": 56,
+					"width": 1232,
+					"height": 392
+				}
+			},
+			{
+				"cropId": "layout-crop-feature-grid",
+				"partId": "feature-grid",
+				"bounds": {
+					"x": 104,
+					"y": 464,
+					"width": 1192,
+					"height": 212
+				}
+			},
+			{
+				"cropId": "layout-crop-cta-footer",
+				"partId": "cta-footer",
+				"bounds": {
+					"x": 104,
+					"y": 684,
+					"width": 692,
+					"height": 172
+				}
+			}
+		],
+		"$model": {
+			"reply": {
+				"refused": true,
+				"status": "refused",
+				"error": "DESIGN_NOT_APPROVED",
+				"reason": "Design is not approved in shared-plan, so elements cannot be selected yet.",
+				"part-crops": []
+			}
+		}
+	},
+	"select-and-crop:ai-failure": {
+		"section-plan": {
+			"sectionPlanId": "section-plan-landing-v3",
+			"designId": "design-landing-page-v3",
+			"status": "approved",
+			"sections": [
+				{
+					"partId": "hero",
+					"title": "Hero",
+					"order": 1
+				},
+				{
+					"partId": "feature-grid",
+					"title": "Feature grid",
+					"order": 2
+				},
+				{
+					"partId": "cta-footer",
+					"title": "Call to action footer",
+					"order": 3
+				}
+			]
+		},
+		"shared-plan": {
+			"sharedPlanId": "shared-plan-landing-v3",
+			"designId": "design-landing-page-v3",
+			"approvalStatus": "approved",
+			"designStatus": "approved",
+			"approved": true,
+			"sharedTokens": {
+				"colorPrimary": "#2563EB",
+				"fontFamily": "Inter",
+				"spacingUnit": 8
+			}
+		},
+		"artboard-captures": [
+			{
+				"artboardId": "artboard-main",
+				"captureId": "capture-main-v3",
+				"width": 1440,
+				"height": 900,
+				"elements": [
+					{
+						"elementId": "hero-title",
+						"partId": "hero",
+						"bounds": {
+							"x": 120,
+							"y": 80,
+							"width": 640,
+							"height": 96
+						}
+					},
+					{
+						"elementId": "hero-subtitle",
+						"partId": "hero",
+						"bounds": {
+							"x": 120,
+							"y": 192,
+							"width": 520,
+							"height": 64
+						}
+					},
+					{
+						"elementId": "hero-cta-primary",
+						"partId": "hero",
+						"bounds": {
+							"x": 120,
+							"y": 280,
+							"width": 180,
+							"height": 52
+						}
+					},
+					{
+						"elementId": "hero-cta-secondary",
+						"partId": "hero",
+						"bounds": {
+							"x": 316,
+							"y": 280,
+							"width": 160,
+							"height": 52
+						}
+					},
+					{
+						"elementId": "hero-image",
+						"partId": "hero",
+						"bounds": {
+							"x": 820,
+							"y": 72,
+							"width": 500,
+							"height": 360
+						}
+					},
+					{
+						"elementId": "feature-card-1",
+						"partId": "feature-grid",
+						"bounds": {
+							"x": 120,
+							"y": 480,
+							"width": 360,
+							"height": 180
+						}
+					},
+					{
+						"elementId": "feature-card-2",
+						"partId": "feature-grid",
+						"bounds": {
+							"x": 520,
+							"y": 480,
+							"width": 360,
+							"height": 180
+						}
+					},
+					{
+						"elementId": "feature-card-3",
+						"partId": "feature-grid",
+						"bounds": {
+							"x": 920,
+							"y": 480,
+							"width": 360,
+							"height": 180
+						}
+					},
+					{
+						"elementId": "footer-cta-title",
+						"partId": "cta-footer",
+						"bounds": {
+							"x": 120,
+							"y": 700,
+							"width": 480,
+							"height": 64
+						}
+					},
+					{
+						"elementId": "footer-cta-button",
+						"partId": "cta-footer",
+						"bounds": {
+							"x": 120,
+							"y": 784,
+							"width": 220,
+							"height": 56
+						}
+					},
+					{
+						"elementId": "footer-note",
+						"partId": "cta-footer",
+						"bounds": {
+							"x": 360,
+							"y": 796,
+							"width": 420,
+							"height": 32
+						}
+					}
+				]
+			}
+		],
+		"layout-crops": [
+			{
+				"cropId": "layout-crop-hero",
+				"partId": "hero",
+				"bounds": {
+					"x": 104,
+					"y": 56,
+					"width": 1232,
+					"height": 392
+				}
+			},
+			{
+				"cropId": "layout-crop-feature-grid",
+				"partId": "feature-grid",
+				"bounds": {
+					"x": 104,
+					"y": 464,
+					"width": 1192,
+					"height": 212
+				}
+			},
+			{
+				"cropId": "layout-crop-cta-footer",
+				"partId": "cta-footer",
+				"bounds": {
+					"x": 104,
+					"y": 684,
+					"width": 692,
+					"height": 172
+				}
+			}
+		],
+		"$model": {
+			"error": "BUDGET_CAP_REACHED"
+		}
+	}
+}

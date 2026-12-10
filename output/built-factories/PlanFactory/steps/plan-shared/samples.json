@@ -1,0 +1,994 @@
+{
+	"plan-shared:ai-success": {
+		"element-inventory": {
+			"artifact": "element-inventory",
+			"sourceSections": [
+				"hero",
+				"features",
+				"pricing",
+				"newsletter",
+				"footer"
+			],
+			"elements": [
+				{
+					"id": "site-header",
+					"kind": "header",
+					"label": "Site header with logo and navigation",
+					"occurrences": [
+						{
+							"section": "hero",
+							"count": 1
+						},
+						{
+							"section": "footer",
+							"count": 1
+						}
+					],
+					"variants": [
+						"default",
+						"compact"
+					]
+				},
+				{
+					"id": "primary-button",
+					"kind": "button",
+					"label": "Primary call-to-action button",
+					"occurrences": [
+						{
+							"section": "hero",
+							"count": 1
+						},
+						{
+							"section": "pricing",
+							"count": 3
+						},
+						{
+							"section": "newsletter",
+							"count": 1
+						}
+					],
+					"variants": [
+						"primary",
+						"secondary"
+					]
+				},
+				{
+					"id": "section-heading",
+					"kind": "heading",
+					"label": "Section title with supporting text",
+					"occurrences": [
+						{
+							"section": "features",
+							"count": 1
+						},
+						{
+							"section": "pricing",
+							"count": 1
+						},
+						{
+							"section": "newsletter",
+							"count": 1
+						}
+					],
+					"variants": [
+						"large",
+						"medium"
+					]
+				},
+				{
+					"id": "feature-card",
+					"kind": "card",
+					"label": "Feature card with icon, title, and text",
+					"occurrences": [
+						{
+							"section": "features",
+							"count": 3
+						}
+					],
+					"variants": [
+						"default"
+					]
+				},
+				{
+					"id": "pricing-card",
+					"kind": "card",
+					"label": "Pricing tier card with price and call to action",
+					"occurrences": [
+						{
+							"section": "pricing",
+							"count": 3
+						}
+					],
+					"variants": [
+						"highlighted",
+						"default"
+					]
+				},
+				{
+					"id": "email-input",
+					"kind": "form-input",
+					"label": "Email address input",
+					"occurrences": [
+						{
+							"section": "newsletter",
+							"count": 1
+						}
+					],
+					"variants": [
+						"default",
+						"error"
+					]
+				}
+			]
+		},
+		"section-plan": {
+			"artifact": "section-plan",
+			"page": "Acme product landing page",
+			"approval": {
+				"status": "approved",
+				"approvedBy": "design-lead",
+				"approvedAt": "2026-01-15"
+			},
+			"sections": [
+				{
+					"id": "hero",
+					"purpose": "Introduce product and drive signup",
+					"elements": [
+						"site-header",
+						"primary-button"
+					]
+				},
+				{
+					"id": "features",
+					"purpose": "Explain core capabilities",
+					"elements": [
+						"section-heading",
+						"feature-card"
+					]
+				},
+				{
+					"id": "pricing",
+					"purpose": "Present three pricing tiers",
+					"elements": [
+						"section-heading",
+						"pricing-card",
+						"primary-button"
+					]
+				},
+				{
+					"id": "newsletter",
+					"purpose": "Capture email signups",
+					"elements": [
+						"section-heading",
+						"email-input",
+						"primary-button"
+					]
+				},
+				{
+					"id": "footer",
+					"purpose": "Close page with navigation",
+					"elements": [
+						"site-header"
+					]
+				}
+			],
+			"constraints": [
+				"Reuse shared library components where a match exists",
+				"Do not create a new shared component without noting the gap in the shared plan",
+				"Keep heading and button variants consistent across sections"
+			]
+		},
+		"shared-library-index": {
+			"artifact": "shared-library-index",
+			"library": "@acme/design-system",
+			"version": "2.4.1",
+			"components": [
+				{
+					"name": "SiteHeader",
+					"path": "src/shared/SiteHeader.tsx",
+					"props": [
+						"logo",
+						"links",
+						"variant"
+					],
+					"variants": [
+						"default",
+						"compact"
+					],
+					"elements": [
+						"site-header"
+					]
+				},
+				{
+					"name": "Button",
+					"path": "src/shared/Button.tsx",
+					"props": [
+						"variant",
+						"size",
+						"disabled",
+						"children",
+						"onClick"
+					],
+					"variants": [
+						"primary",
+						"secondary",
+						"ghost"
+					],
+					"elements": [
+						"primary-button"
+					]
+				},
+				{
+					"name": "SectionHeading",
+					"path": "src/shared/SectionHeading.tsx",
+					"props": [
+						"title",
+						"supportingText",
+						"level"
+					],
+					"variants": [
+						"large",
+						"medium"
+					],
+					"elements": [
+						"section-heading"
+					]
+				},
+				{
+					"name": "Card",
+					"path": "src/shared/Card.tsx",
+					"props": [
+						"children",
+						"variant",
+						"highlighted"
+					],
+					"variants": [
+						"default",
+						"highlighted"
+					],
+					"elements": [
+						"feature-card",
+						"pricing-card"
+					]
+				},
+				{
+					"name": "TextInput",
+					"path": "src/shared/TextInput.tsx",
+					"props": [
+						"label",
+						"name",
+						"type",
+						"value",
+						"error",
+						"onChange"
+					],
+					"variants": [
+						"default",
+						"error"
+					],
+					"elements": [
+						"email-input"
+					]
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"shared-plan": {
+					"summary": "Reuse five existing shared-library components across all five sections. No new shared component is proposed; the pricing-card element is composed from Card, SectionHeading, and Button.",
+					"sharedComponents": [
+						{
+							"elementId": "site-header",
+							"component": "SiteHeader",
+							"libraryPath": "src/shared/SiteHeader.tsx",
+							"usedInSections": [
+								"hero",
+								"footer"
+							],
+							"variants": [
+								"default"
+							],
+							"props": {
+								"variant": "default"
+							},
+							"decision": "reuse",
+							"rationale": "Exact library match for the header element in the inventory; the compact variant is not needed on this page."
+						},
+						{
+							"elementId": "primary-button",
+							"component": "Button",
+							"libraryPath": "src/shared/Button.tsx",
+							"usedInSections": [
+								"hero",
+								"pricing",
+								"newsletter"
+							],
+							"variants": [
+								"primary",
+								"secondary"
+							],
+							"props": {
+								"variant": "primary",
+								"size": "medium"
+							},
+							"decision": "reuse",
+							"rationale": "The library Button already supports the primary and secondary variants used in the hero, pricing, and newsletter sections."
+						},
+						{
+							"elementId": "section-heading",
+							"component": "SectionHeading",
+							"libraryPath": "src/shared/SectionHeading.tsx",
+							"usedInSections": [
+								"features",
+								"pricing",
+								"newsletter"
+							],
+							"variants": [
+								"large",
+								"medium"
+							],
+							"props": {
+								"level": "h2"
+							},
+							"decision": "reuse",
+							"rationale": "Matches every section heading in the inventory and keeps typography consistent."
+						},
+						{
+							"elementId": "feature-card",
+							"component": "Card",
+							"libraryPath": "src/shared/Card.tsx",
+							"usedInSections": [
+								"features"
+							],
+							"variants": [
+								"default"
+							],
+							"decision": "reuse",
+							"rationale": "Feature cards use the default Card variant with icon, title, and text composed as children."
+						},
+						{
+							"elementId": "pricing-card",
+							"component": "Card",
+							"libraryPath": "src/shared/Card.tsx",
+							"usedInSections": [
+								"pricing"
+							],
+							"variants": [
+								"highlighted",
+								"default"
+							],
+							"decision": "compose",
+							"rationale": "No dedicated pricing-card component exists in the library index, so each tier composes Card with SectionHeading for the price and Button for the call to action instead of introducing a new shared component."
+						},
+						{
+							"elementId": "email-input",
+							"component": "TextInput",
+							"libraryPath": "src/shared/TextInput.tsx",
+							"usedInSections": [
+								"newsletter"
+							],
+							"variants": [
+								"default"
+							],
+							"props": {
+								"name": "email",
+								"type": "email",
+								"label": "Email address"
+							},
+							"decision": "reuse",
+							"rationale": "Exact match for the email form field; the error variant is reserved for validation feedback."
+						}
+					],
+					"sectionAssignments": [
+						{
+							"sectionId": "hero",
+							"components": [
+								"SiteHeader",
+								"Button"
+							]
+						},
+						{
+							"sectionId": "features",
+							"components": [
+								"SectionHeading",
+								"Card"
+							]
+						},
+						{
+							"sectionId": "pricing",
+							"components": [
+								"SectionHeading",
+								"Card",
+								"Button"
+							]
+						},
+						{
+							"sectionId": "newsletter",
+							"components": [
+								"SectionHeading",
+								"TextInput",
+								"Button"
+							]
+						},
+						{
+							"sectionId": "footer",
+							"components": [
+								"SiteHeader"
+							]
+						}
+					],
+					"gaps": [
+						{
+							"elementId": "pricing-card",
+							"matchedComponent": "Card",
+							"action": "Compose from existing shared components; no new shared component or design approval is required."
+						}
+					],
+					"rules": [
+						"Import every shared component from @acme/design-system or its src/shared path and do not fork variants inside individual sections.",
+						"Use the highlighted Card variant only for the recommended pricing tier.",
+						"Keep Button variant and SectionHeading level consistent with the assignments in this plan."
+					]
+				}
+			}
+		}
+	},
+	"plan-shared:ai-refused": {
+		"element-inventory": {
+			"artifact": "element-inventory",
+			"sourceSections": [
+				"hero",
+				"features",
+				"pricing",
+				"newsletter",
+				"footer"
+			],
+			"elements": [
+				{
+					"id": "site-header",
+					"kind": "header",
+					"label": "Site header with logo and navigation",
+					"occurrences": [
+						{
+							"section": "hero",
+							"count": 1
+						},
+						{
+							"section": "footer",
+							"count": 1
+						}
+					],
+					"variants": [
+						"default",
+						"compact"
+					]
+				},
+				{
+					"id": "primary-button",
+					"kind": "button",
+					"label": "Primary call-to-action button",
+					"occurrences": [
+						{
+							"section": "hero",
+							"count": 1
+						},
+						{
+							"section": "pricing",
+							"count": 3
+						},
+						{
+							"section": "newsletter",
+							"count": 1
+						}
+					],
+					"variants": [
+						"primary",
+						"secondary"
+					]
+				},
+				{
+					"id": "section-heading",
+					"kind": "heading",
+					"label": "Section title with supporting text",
+					"occurrences": [
+						{
+							"section": "features",
+							"count": 1
+						},
+						{
+							"section": "pricing",
+							"count": 1
+						},
+						{
+							"section": "newsletter",
+							"count": 1
+						}
+					],
+					"variants": [
+						"large",
+						"medium"
+					]
+				},
+				{
+					"id": "feature-card",
+					"kind": "card",
+					"label": "Feature card with icon, title, and text",
+					"occurrences": [
+						{
+							"section": "features",
+							"count": 3
+						}
+					],
+					"variants": [
+						"default"
+					]
+				},
+				{
+					"id": "pricing-card",
+					"kind": "card",
+					"label": "Pricing tier card with price and call to action",
+					"occurrences": [
+						{
+							"section": "pricing",
+							"count": 3
+						}
+					],
+					"variants": [
+						"highlighted",
+						"default"
+					]
+				},
+				{
+					"id": "email-input",
+					"kind": "form-input",
+					"label": "Email address input",
+					"occurrences": [
+						{
+							"section": "newsletter",
+							"count": 1
+						}
+					],
+					"variants": [
+						"default",
+						"error"
+					]
+				}
+			]
+		},
+		"section-plan": {
+			"artifact": "section-plan",
+			"page": "Acme product landing page",
+			"approval": {
+				"status": "approved",
+				"approvedBy": "design-lead",
+				"approvedAt": "2026-01-15"
+			},
+			"sections": [
+				{
+					"id": "hero",
+					"purpose": "Introduce product and drive signup",
+					"elements": [
+						"site-header",
+						"primary-button"
+					]
+				},
+				{
+					"id": "features",
+					"purpose": "Explain core capabilities",
+					"elements": [
+						"section-heading",
+						"feature-card"
+					]
+				},
+				{
+					"id": "pricing",
+					"purpose": "Present three pricing tiers",
+					"elements": [
+						"section-heading",
+						"pricing-card",
+						"primary-button"
+					]
+				},
+				{
+					"id": "newsletter",
+					"purpose": "Capture email signups",
+					"elements": [
+						"section-heading",
+						"email-input",
+						"primary-button"
+					]
+				},
+				{
+					"id": "footer",
+					"purpose": "Close page with navigation",
+					"elements": [
+						"site-header"
+					]
+				}
+			],
+			"constraints": [
+				"Reuse shared library components where a match exists",
+				"Do not create a new shared component without noting the gap in the shared plan",
+				"Keep heading and button variants consistent across sections"
+			]
+		},
+		"shared-library-index": {
+			"artifact": "shared-library-index",
+			"library": "@acme/design-system",
+			"version": "2.4.1",
+			"components": [
+				{
+					"name": "SiteHeader",
+					"path": "src/shared/SiteHeader.tsx",
+					"props": [
+						"logo",
+						"links",
+						"variant"
+					],
+					"variants": [
+						"default",
+						"compact"
+					],
+					"elements": [
+						"site-header"
+					]
+				},
+				{
+					"name": "Button",
+					"path": "src/shared/Button.tsx",
+					"props": [
+						"variant",
+						"size",
+						"disabled",
+						"children",
+						"onClick"
+					],
+					"variants": [
+						"primary",
+						"secondary",
+						"ghost"
+					],
+					"elements": [
+						"primary-button"
+					]
+				},
+				{
+					"name": "SectionHeading",
+					"path": "src/shared/SectionHeading.tsx",
+					"props": [
+						"title",
+						"supportingText",
+						"level"
+					],
+					"variants": [
+						"large",
+						"medium"
+					],
+					"elements": [
+						"section-heading"
+					]
+				},
+				{
+					"name": "Card",
+					"path": "src/shared/Card.tsx",
+					"props": [
+						"children",
+						"variant",
+						"highlighted"
+					],
+					"variants": [
+						"default",
+						"highlighted"
+					],
+					"elements": [
+						"feature-card",
+						"pricing-card"
+					]
+				},
+				{
+					"name": "TextInput",
+					"path": "src/shared/TextInput.tsx",
+					"props": [
+						"label",
+						"name",
+						"type",
+						"value",
+						"error",
+						"onChange"
+					],
+					"variants": [
+						"default",
+						"error"
+					],
+					"elements": [
+						"email-input"
+					]
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"status": "refused",
+				"error": "DESIGN_NOT_APPROVED",
+				"reason": "A new PricingCard shared component was proposed without design approval. Refused to plan shared components until the design is approved or the pricing card is composed from the existing Card component."
+			}
+		}
+	},
+	"plan-shared:ai-failure": {
+		"element-inventory": {
+			"artifact": "element-inventory",
+			"sourceSections": [
+				"hero",
+				"features",
+				"pricing",
+				"newsletter",
+				"footer"
+			],
+			"elements": [
+				{
+					"id": "site-header",
+					"kind": "header",
+					"label": "Site header with logo and navigation",
+					"occurrences": [
+						{
+							"section": "hero",
+							"count": 1
+						},
+						{
+							"section": "footer",
+							"count": 1
+						}
+					],
+					"variants": [
+						"default",
+						"compact"
+					]
+				},
+				{
+					"id": "primary-button",
+					"kind": "button",
+					"label": "Primary call-to-action button",
+					"occurrences": [
+						{
+							"section": "hero",
+							"count": 1
+						},
+						{
+							"section": "pricing",
+							"count": 3
+						},
+						{
+							"section": "newsletter",
+							"count": 1
+						}
+					],
+					"variants": [
+						"primary",
+						"secondary"
+					]
+				},
+				{
+					"id": "section-heading",
+					"kind": "heading",
+					"label": "Section title with supporting text",
+					"occurrences": [
+						{
+							"section": "features",
+							"count": 1
+						},
+						{
+							"section": "pricing",
+							"count": 1
+						},
+						{
+							"section": "newsletter",
+							"count": 1
+						}
+					],
+					"variants": [
+						"large",
+						"medium"
+					]
+				},
+				{
+					"id": "feature-card",
+					"kind": "card",
+					"label": "Feature card with icon, title, and text",
+					"occurrences": [
+						{
+							"section": "features",
+							"count": 3
+						}
+					],
+					"variants": [
+						"default"
+					]
+				},
+				{
+					"id": "pricing-card",
+					"kind": "card",
+					"label": "Pricing tier card with price and call to action",
+					"occurrences": [
+						{
+							"section": "pricing",
+							"count": 3
+						}
+					],
+					"variants": [
+						"highlighted",
+						"default"
+					]
+				},
+				{
+					"id": "email-input",
+					"kind": "form-input",
+					"label": "Email address input",
+					"occurrences": [
+						{
+							"section": "newsletter",
+							"count": 1
+						}
+					],
+					"variants": [
+						"default",
+						"error"
+					]
+				}
+			]
+		},
+		"section-plan": {
+			"artifact": "section-plan",
+			"page": "Acme product landing page",
+			"approval": {
+				"status": "approved",
+				"approvedBy": "design-lead",
+				"approvedAt": "2026-01-15"
+			},
+			"sections": [
+				{
+					"id": "hero",
+					"purpose": "Introduce product and drive signup",
+					"elements": [
+						"site-header",
+						"primary-button"
+					]
+				},
+				{
+					"id": "features",
+					"purpose": "Explain core capabilities",
+					"elements": [
+						"section-heading",
+						"feature-card"
+					]
+				},
+				{
+					"id": "pricing",
+					"purpose": "Present three pricing tiers",
+					"elements": [
+						"section-heading",
+						"pricing-card",
+						"primary-button"
+					]
+				},
+				{
+					"id": "newsletter",
+					"purpose": "Capture email signups",
+					"elements": [
+						"section-heading",
+						"email-input",
+						"primary-button"
+					]
+				},
+				{
+					"id": "footer",
+					"purpose": "Close page with navigation",
+					"elements": [
+						"site-header"
+					]
+				}
+			],
+			"constraints": [
+				"Reuse shared library components where a match exists",
+				"Do not create a new shared component without noting the gap in the shared plan",
+				"Keep heading and button variants consistent across sections"
+			]
+		},
+		"shared-library-index": {
+			"artifact": "shared-library-index",
+			"library": "@acme/design-system",
+			"version": "2.4.1",
+			"components": [
+				{
+					"name": "SiteHeader",
+					"path": "src/shared/SiteHeader.tsx",
+					"props": [
+						"logo",
+						"links",
+						"variant"
+					],
+					"variants": [
+						"default",
+						"compact"
+					],
+					"elements": [
+						"site-header"
+					]
+				},
+				{
+					"name": "Button",
+					"path": "src/shared/Button.tsx",
+					"props": [
+						"variant",
+						"size",
+						"disabled",
+						"children",
+						"onClick"
+					],
+					"variants": [
+						"primary",
+						"secondary",
+						"ghost"
+					],
+					"elements": [
+						"primary-button"
+					]
+				},
+				{
+					"name": "SectionHeading",
+					"path": "src/shared/SectionHeading.tsx",
+					"props": [
+						"title",
+						"supportingText",
+						"level"
+					],
+					"variants": [
+						"large",
+						"medium"
+					],
+					"elements": [
+						"section-heading"
+					]
+				},
+				{
+					"name": "Card",
+					"path": "src/shared/Card.tsx",
+					"props": [
+						"children",
+						"variant",
+						"highlighted"
+					],
+					"variants": [
+						"default",
+						"highlighted"
+					],
+					"elements": [
+						"feature-card",
+						"pricing-card"
+					]
+				},
+				{
+					"name": "TextInput",
+					"path": "src/shared/TextInput.tsx",
+					"props": [
+						"label",
+						"name",
+						"type",
+						"value",
+						"error",
+						"onChange"
+					],
+					"variants": [
+						"default",
+						"error"
+					],
+					"elements": [
+						"email-input"
+					]
+				}
+			]
+		},
+		"$model": {
+			"error": "BUDGET_CAP_REACHED"
+		}
+	}
+}

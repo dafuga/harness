@@ -1,0 +1,55 @@
+[
+	{
+		"id": "post-review:call",
+		"lane": "call",
+		"description": "Verify post-review returns declared outputs [review-ref, review-flag, approval-result] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"plan-commit",
+			"plan-name",
+			"follow-flag"
+		],
+		"expectedOutputFields": [
+			"review-ref",
+			"review-flag",
+			"approval-result"
+		]
+	},
+	{
+		"id": "post-review:failure",
+		"lane": "failure",
+		"description": "Verify post-review honors failurePolicy (continue) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"plan-commit",
+			"plan-name",
+			"follow-flag"
+		]
+	},
+	{
+		"id": "post-review:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [done, failed, budget-stopped].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"plan-commit",
+			"plan-name",
+			"follow-flag"
+		]
+	},
+	{
+		"id": "post-review:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against PlanFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"plan-commit",
+			"plan-name",
+			"follow-flag"
+		]
+	}
+]

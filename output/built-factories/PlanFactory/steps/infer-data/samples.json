@@ -1,0 +1,320 @@
+{
+	"infer-data:ai-success": {
+		"artboard-captures": [
+			{
+				"id": "home-desktop",
+				"name": "Home - desktop",
+				"width": 1440,
+				"height": 900,
+				"text": "Acme Products Pricing Sign in Get started Welcome to Acme Build faster with reliable tools for busy teams. Start free trial See pricing"
+			},
+			{
+				"id": "signin-mobile",
+				"name": "Sign in - mobile",
+				"width": 390,
+				"height": 844,
+				"text": "Welcome back Email Password Sign in Forgot password? New to Acme Create account"
+			}
+		],
+		"shared-library-index": {
+			"Heading/Display": {
+				"componentId": "shared-heading-display",
+				"kind": "heading",
+				"description": "Large page heading"
+			},
+			"Navigation/Header": {
+				"componentId": "shared-navigation-header",
+				"kind": "navigation",
+				"description": "Top header with primary navigation and sign-in actions"
+			},
+			"Button/Primary": {
+				"componentId": "shared-button-primary",
+				"kind": "button",
+				"description": "Primary call-to-action button"
+			},
+			"Button/Secondary": {
+				"componentId": "shared-button-secondary",
+				"kind": "button",
+				"description": "Secondary call-to-action button"
+			},
+			"Link/Text": {
+				"componentId": "shared-link-text",
+				"kind": "link",
+				"description": "Inline text link"
+			},
+			"Form/SignIn": {
+				"componentId": "shared-form-signin",
+				"kind": "form",
+				"description": "Email and password sign-in form"
+			},
+			"Input/Text": {
+				"componentId": "shared-input-text",
+				"kind": "input",
+				"description": "Labelled text, email or password input"
+			}
+		},
+		"$model": {
+			"reply": {
+				"element-inventory": [
+					{
+						"tag": "header",
+						"role": "banner",
+						"text": "Acme Products Pricing Sign in Get started",
+						"selector": "body > header",
+						"artboardId": "home-desktop",
+						"sharedComponent": "Navigation/Header"
+					},
+					{
+						"tag": "a",
+						"role": "link",
+						"text": "Products",
+						"selector": "body > header nav a:nth-of-type(1)",
+						"artboardId": "home-desktop",
+						"sharedComponent": "Link/Text"
+					},
+					{
+						"tag": "a",
+						"role": "link",
+						"text": "Pricing",
+						"selector": "body > header nav a:nth-of-type(2)",
+						"artboardId": "home-desktop",
+						"sharedComponent": "Link/Text"
+					},
+					{
+						"tag": "a",
+						"role": "link",
+						"text": "Sign in",
+						"selector": "body > header a[href='/sign-in']",
+						"artboardId": "home-desktop",
+						"sharedComponent": "Link/Text"
+					},
+					{
+						"tag": "a",
+						"role": "button",
+						"text": "Get started",
+						"selector": "body > header a[href='/trial']",
+						"artboardId": "home-desktop",
+						"sharedComponent": "Button/Primary"
+					},
+					{
+						"tag": "h1",
+						"role": "heading",
+						"text": "Welcome to Acme",
+						"selector": "body > main h1",
+						"artboardId": "home-desktop",
+						"sharedComponent": "Heading/Display"
+					},
+					{
+						"tag": "p",
+						"role": "paragraph",
+						"text": "Build faster with reliable tools for busy teams.",
+						"selector": "body > main p",
+						"artboardId": "home-desktop"
+					},
+					{
+						"tag": "a",
+						"role": "button",
+						"text": "Start free trial",
+						"selector": "body > main a[href='/trial']",
+						"artboardId": "home-desktop",
+						"sharedComponent": "Button/Primary"
+					},
+					{
+						"tag": "a",
+						"role": "button",
+						"text": "See pricing",
+						"selector": "body > main a[href='/pricing']",
+						"artboardId": "home-desktop",
+						"sharedComponent": "Button/Secondary"
+					},
+					{
+						"tag": "h1",
+						"role": "heading",
+						"text": "Welcome back",
+						"selector": "body > main h1",
+						"artboardId": "signin-mobile",
+						"sharedComponent": "Heading/Display"
+					},
+					{
+						"tag": "form",
+						"role": "form",
+						"text": "Email Password Sign in Forgot password?",
+						"selector": "body > main form",
+						"artboardId": "signin-mobile",
+						"sharedComponent": "Form/SignIn"
+					},
+					{
+						"tag": "input",
+						"role": "textbox",
+						"text": "",
+						"selector": "body > main form input#email",
+						"artboardId": "signin-mobile",
+						"sharedComponent": "Input/Text",
+						"attributes": {
+							"type": "email",
+							"name": "email",
+							"autocomplete": "email"
+						}
+					},
+					{
+						"tag": "input",
+						"role": "textbox",
+						"text": "",
+						"selector": "body > main form input#password",
+						"artboardId": "signin-mobile",
+						"sharedComponent": "Input/Text",
+						"attributes": {
+							"type": "password",
+							"name": "password",
+							"autocomplete": "current-password"
+						}
+					},
+					{
+						"tag": "button",
+						"role": "button",
+						"text": "Sign in",
+						"selector": "body > main form button[type='submit']",
+						"artboardId": "signin-mobile",
+						"sharedComponent": "Button/Primary"
+					},
+					{
+						"tag": "a",
+						"role": "link",
+						"text": "Forgot password?",
+						"selector": "body > main form a[href='/reset-password']",
+						"artboardId": "signin-mobile",
+						"sharedComponent": "Link/Text"
+					},
+					{
+						"tag": "a",
+						"role": "link",
+						"text": "Create account",
+						"selector": "body > main p a[href='/register']",
+						"artboardId": "signin-mobile",
+						"sharedComponent": "Link/Text"
+					}
+				]
+			}
+		}
+	},
+	"infer-data:ai-refused": {
+		"artboard-captures": [
+			{
+				"id": "home-desktop",
+				"name": "Home - desktop",
+				"width": 1440,
+				"height": 900,
+				"text": "Acme Products Pricing Sign in Get started Welcome to Acme Build faster with reliable tools for busy teams. Start free trial See pricing"
+			},
+			{
+				"id": "signin-mobile",
+				"name": "Sign in - mobile",
+				"width": 390,
+				"height": 844,
+				"text": "Welcome back Email Password Sign in Forgot password? New to Acme Create account"
+			}
+		],
+		"shared-library-index": {
+			"Heading/Display": {
+				"componentId": "shared-heading-display",
+				"kind": "heading",
+				"description": "Large page heading"
+			},
+			"Navigation/Header": {
+				"componentId": "shared-navigation-header",
+				"kind": "navigation",
+				"description": "Top header with primary navigation and sign-in actions"
+			},
+			"Button/Primary": {
+				"componentId": "shared-button-primary",
+				"kind": "button",
+				"description": "Primary call-to-action button"
+			},
+			"Button/Secondary": {
+				"componentId": "shared-button-secondary",
+				"kind": "button",
+				"description": "Secondary call-to-action button"
+			},
+			"Link/Text": {
+				"componentId": "shared-link-text",
+				"kind": "link",
+				"description": "Inline text link"
+			},
+			"Form/SignIn": {
+				"componentId": "shared-form-signin",
+				"kind": "form",
+				"description": "Email and password sign-in form"
+			},
+			"Input/Text": {
+				"componentId": "shared-input-text",
+				"kind": "input",
+				"description": "Labelled text, email or password input"
+			}
+		},
+		"$model": {
+			"reply": {
+				"refused": true,
+				"status": "refused",
+				"reason": "Design not approved for automated inference."
+			}
+		}
+	},
+	"infer-data:ai-failure": {
+		"artboard-captures": [
+			{
+				"id": "home-desktop",
+				"name": "Home - desktop",
+				"width": 1440,
+				"height": 900,
+				"text": "Acme Products Pricing Sign in Get started Welcome to Acme Build faster with reliable tools for busy teams. Start free trial See pricing"
+			},
+			{
+				"id": "signin-mobile",
+				"name": "Sign in - mobile",
+				"width": 390,
+				"height": 844,
+				"text": "Welcome back Email Password Sign in Forgot password? New to Acme Create account"
+			}
+		],
+		"shared-library-index": {
+			"Heading/Display": {
+				"componentId": "shared-heading-display",
+				"kind": "heading",
+				"description": "Large page heading"
+			},
+			"Navigation/Header": {
+				"componentId": "shared-navigation-header",
+				"kind": "navigation",
+				"description": "Top header with primary navigation and sign-in actions"
+			},
+			"Button/Primary": {
+				"componentId": "shared-button-primary",
+				"kind": "button",
+				"description": "Primary call-to-action button"
+			},
+			"Button/Secondary": {
+				"componentId": "shared-button-secondary",
+				"kind": "button",
+				"description": "Secondary call-to-action button"
+			},
+			"Link/Text": {
+				"componentId": "shared-link-text",
+				"kind": "link",
+				"description": "Inline text link"
+			},
+			"Form/SignIn": {
+				"componentId": "shared-form-signin",
+				"kind": "form",
+				"description": "Email and password sign-in form"
+			},
+			"Input/Text": {
+				"componentId": "shared-input-text",
+				"kind": "input",
+				"description": "Labelled text, email or password input"
+			}
+		},
+		"$model": {
+			"error": "BUDGET_CAP_REACHED"
+		}
+	}
+}

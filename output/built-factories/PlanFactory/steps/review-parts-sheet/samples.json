@@ -1,0 +1,52 @@
+{
+	"review-parts-sheet:ai-success": {
+		"plan.txt": "Modular storage bench, batch P-12, revision C.\nParts: 1) Side panel left, qty 2, 18 mm birch plywood, 420 x 320 mm. 2) Side panel right, qty 2, 18 mm birch plywood, 420 x 320 mm. 3) Top rail, qty 1, 18 mm birch plywood, 760 x 140 mm. 4) Shelf board, qty 3, 15 mm birch plywood, 700 x 260 mm. 5) Back panel, qty 1, 9 mm birch plywood, 740 x 300 mm. 6) Fastener set, qty 4, M6 bolts 25 mm with washers and barrel nuts.\nTolerance: 2 mm on finished dimensions.",
+		"plan.md": "# Modular storage bench - parts plan\n\nRevision: C - Batch: P-12\n\n| No. | Part | Qty | Material | Size |\n| --- | --- | --- | --- | --- |\n| 1 | Side panel left | 2 | 18 mm birch plywood | 420 x 320 mm |\n| 2 | Side panel right | 2 | 18 mm birch plywood | 420 x 320 mm |\n| 3 | Top rail | 1 | 18 mm birch plywood | 760 x 140 mm |\n| 4 | Shelf board | 3 | 15 mm birch plywood | 700 x 260 mm |\n| 5 | Back panel | 1 | 9 mm birch plywood | 740 x 300 mm |\n| 6 | Fastener set | 4 | M6 bolts, washers, barrel nuts | 25 mm bolt length |\n\nAssembly: side panels are the uprights, shelf boards sit on three marked positions, back panel is fitted last. Tolerance: 2 mm.",
+		"part-crops": [
+			"part-crops/part-01-side-panel-left.png",
+			"part-crops/part-02-side-panel-right.png",
+			"part-crops/part-03-top-rail.png",
+			"part-crops/part-04-shelf-board.png",
+			"part-crops/part-05-back-panel.png",
+			"part-crops/part-06-fastener-set.png"
+		],
+		"$model": {
+			"reply": {
+				"sheet-review": "# Parts Sheet Review\n\nVerdict: PASS with minor notes\n\nScope: Compared the generated parts sheet and the part crops against plan.txt and plan.md, revision C, batch P-12.\n\nMatches:\n- Side panel left: quantity 2, 420 x 320 mm, 18 mm birch plywood. Matches plan row 1.\n- Side panel right: quantity 2, 420 x 320 mm, 18 mm birch plywood. Matches plan row 2.\n- Top rail: quantity 1, 760 x 140 mm. Matches plan row 3.\n- Shelf board: quantity 3, 700 x 260 mm, 15 mm birch plywood. Matches plan row 4.\n- Back panel: quantity 1, 740 x 300 mm, 9 mm birch plywood. Matches plan row 5.\n- Fastener set: quantity 4, M6 bolts with washers and barrel nuts. Matches plan row 6 on quantity and type.\n\nDiscrepancies:\n- Minor: the fastener crop label reads M6 x 20 mm while plan.txt specifies a 25 mm bolt length. Confirm the correct bolt length before ordering; the parts sheet should be corrected to 25 mm if revision C is the source of truth.\n- Minor: the shelf board crop does not clearly show edge banding, although the parts sheet lists it correctly. A clearer crop would make the check easier.\n\nMissing or extra parts:\n- None found. All six planned parts appear on the sheet and no unplanned parts were added.\n\nConclusion:\nThe generated parts sheet matches the plan apart from the fastener length note above. Update that one entry and keep quantities, materials, and dimensions as listed."
+			}
+		}
+	},
+	"review-parts-sheet:ai-refused": {
+		"plan.txt": "Modular storage bench, batch P-12, revision C.\nParts: 1) Side panel left, qty 2, 18 mm birch plywood, 420 x 320 mm. 2) Side panel right, qty 2, 18 mm birch plywood, 420 x 320 mm. 3) Top rail, qty 1, 18 mm birch plywood, 760 x 140 mm. 4) Shelf board, qty 3, 15 mm birch plywood, 700 x 260 mm. 5) Back panel, qty 1, 9 mm birch plywood, 740 x 300 mm. 6) Fastener set, qty 4, M6 bolts 25 mm with washers and barrel nuts.\nTolerance: 2 mm on finished dimensions.",
+		"plan.md": "# Modular storage bench - parts plan\n\nRevision: C - Batch: P-12\n\n| No. | Part | Qty | Material | Size |\n| --- | --- | --- | --- | --- |\n| 1 | Side panel left | 2 | 18 mm birch plywood | 420 x 320 mm |\n| 2 | Side panel right | 2 | 18 mm birch plywood | 420 x 320 mm |\n| 3 | Top rail | 1 | 18 mm birch plywood | 760 x 140 mm |\n| 4 | Shelf board | 3 | 15 mm birch plywood | 700 x 260 mm |\n| 5 | Back panel | 1 | 9 mm birch plywood | 740 x 300 mm |\n| 6 | Fastener set | 4 | M6 bolts, washers, barrel nuts | 25 mm bolt length |\n\nAssembly: side panels are the uprights, shelf boards sit on three marked positions, back panel is fitted last. Tolerance: 2 mm.",
+		"part-crops": [
+			"part-crops/part-01-side-panel-left.png",
+			"part-crops/part-02-side-panel-right.png",
+			"part-crops/part-03-top-rail.png",
+			"part-crops/part-04-shelf-board.png",
+			"part-crops/part-05-back-panel.png",
+			"part-crops/part-06-fastener-set.png"
+		],
+		"$model": {
+			"reply": {
+				"refused": true,
+				"reason": "Refused: the supplied part-crops do not show legible labels for the shelf board and fastener set, so the generated parts sheet cannot be reliably checked against plan.md from this evidence."
+			}
+		}
+	},
+	"review-parts-sheet:ai-failure": {
+		"plan.txt": "Modular storage bench, batch P-12, revision C.\nParts: 1) Side panel left, qty 2, 18 mm birch plywood, 420 x 320 mm. 2) Side panel right, qty 2, 18 mm birch plywood, 420 x 320 mm. 3) Top rail, qty 1, 18 mm birch plywood, 760 x 140 mm. 4) Shelf board, qty 3, 15 mm birch plywood, 700 x 260 mm. 5) Back panel, qty 1, 9 mm birch plywood, 740 x 300 mm. 6) Fastener set, qty 4, M6 bolts 25 mm with washers and barrel nuts.\nTolerance: 2 mm on finished dimensions.",
+		"plan.md": "# Modular storage bench - parts plan\n\nRevision: C - Batch: P-12\n\n| No. | Part | Qty | Material | Size |\n| --- | --- | --- | --- | --- |\n| 1 | Side panel left | 2 | 18 mm birch plywood | 420 x 320 mm |\n| 2 | Side panel right | 2 | 18 mm birch plywood | 420 x 320 mm |\n| 3 | Top rail | 1 | 18 mm birch plywood | 760 x 140 mm |\n| 4 | Shelf board | 3 | 15 mm birch plywood | 700 x 260 mm |\n| 5 | Back panel | 1 | 9 mm birch plywood | 740 x 300 mm |\n| 6 | Fastener set | 4 | M6 bolts, washers, barrel nuts | 25 mm bolt length |\n\nAssembly: side panels are the uprights, shelf boards sit on three marked positions, back panel is fitted last. Tolerance: 2 mm.",
+		"part-crops": [
+			"part-crops/part-01-side-panel-left.png",
+			"part-crops/part-02-side-panel-right.png",
+			"part-crops/part-03-top-rail.png",
+			"part-crops/part-04-shelf-board.png",
+			"part-crops/part-05-back-panel.png",
+			"part-crops/part-06-fastener-set.png"
+		],
+		"$model": {
+			"error": "BUDGET_CAP_REACHED"
+		}
+	}
+}

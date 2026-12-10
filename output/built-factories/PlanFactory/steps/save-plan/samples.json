@@ -1,0 +1,167 @@
+{
+	"save-plan:call": {
+		"section-plan": {
+			"id": "auth-session",
+			"title": "Auth session handling",
+			"summary": "Add session refresh and logout handling to the auth section.",
+			"owner": "platform-team",
+			"estimatedCost": 2500,
+			"tasks": [
+				"refresh-token-flow",
+				"logout-cleanup",
+				"session-expiry-tests"
+			]
+		},
+		"shared-plan": {
+			"id": "shared-foundation",
+			"title": "Shared foundation",
+			"summary": "Shared configuration, logging, and error handling for all sections.",
+			"designPath": "docs/design.md",
+			"approvalStatus": "approved",
+			"budgetCap": 10000
+		},
+		"part-crops": [
+			{
+				"id": "crop-auth-controller",
+				"label": "Auth controller crop",
+				"source": "src/auth/controller.ts"
+			},
+			{
+				"id": "crop-session-store",
+				"label": "Session store crop",
+				"source": "src/auth/session.ts"
+			},
+			{
+				"id": "crop-config",
+				"label": "Config crop",
+				"source": "src/shared/config.ts"
+			}
+		],
+		"part-classification": {
+			"kind": "existing-module-extension",
+			"categories": [
+				"auth",
+				"session"
+			],
+			"confidence": 0.92
+		},
+		"other-plans": [
+			{
+				"id": "billing-plan",
+				"title": "Billing plan",
+				"status": "settled"
+			},
+			{
+				"id": "reporting-plan",
+				"title": "Reporting plan",
+				"status": "settled"
+			}
+		],
+		"repo-modules": [
+			{
+				"name": "auth-controller",
+				"path": "src/auth/controller.ts"
+			},
+			{
+				"name": "session-store",
+				"path": "src/auth/session.ts"
+			},
+			{
+				"name": "shared-config",
+				"path": "src/shared/config.ts"
+			}
+		],
+		"$actions": {
+			"read-design:read": {
+				"reply": {
+					"content": "# Design\nStatus: APPROVED\nThe auth session design is approved for planning.\n"
+				}
+			},
+			"write-plan-files:write": {
+				"reply": {
+					"ok": true,
+					"path": "plan.txt"
+				}
+			}
+		}
+	},
+	"save-plan:failure": {
+		"section-plan": {
+			"id": "auth-session",
+			"title": "Auth session handling",
+			"summary": "Add session refresh and logout handling to the auth section.",
+			"estimatedCost": 2500,
+			"tasks": [
+				"refresh-token-flow",
+				"logout-cleanup"
+			]
+		},
+		"shared-plan": {
+			"id": "shared-foundation",
+			"title": "Shared foundation",
+			"summary": "Shared configuration, logging, and error handling for all sections.",
+			"designPath": "docs/design.md",
+			"approvalStatus": "draft",
+			"approved": false,
+			"budgetCap": 10000
+		},
+		"part-crops": [
+			{
+				"id": "crop-auth-controller",
+				"label": "Auth controller crop",
+				"source": "src/auth/controller.ts"
+			},
+			{
+				"id": "crop-session-store",
+				"label": "Session store crop",
+				"source": "src/auth/session.ts"
+			},
+			{
+				"id": "crop-config",
+				"label": "Config crop",
+				"source": "src/shared/config.ts"
+			}
+		],
+		"part-classification": {
+			"kind": "existing-module-extension",
+			"categories": [
+				"auth",
+				"session"
+			],
+			"confidence": 0.92
+		},
+		"other-plans": [
+			{
+				"id": "billing-plan",
+				"title": "Billing plan",
+				"status": "settled"
+			},
+			{
+				"id": "reporting-plan",
+				"title": "Reporting plan",
+				"status": "settled"
+			}
+		],
+		"repo-modules": [
+			{
+				"name": "auth-controller",
+				"path": "src/auth/controller.ts"
+			},
+			{
+				"name": "session-store",
+				"path": "src/auth/session.ts"
+			},
+			{
+				"name": "shared-config",
+				"path": "src/shared/config.ts"
+			}
+		],
+		"$actions": {
+			"read-design:read": {
+				"reply": {
+					"content": "# Design\nStatus: DRAFT\nThis design is not approved yet.\n"
+				}
+			}
+		}
+	}
+}
