@@ -71,6 +71,7 @@ export function runScripted(root: string, replies: Reply[], budgetUsd = 1) {
 		root,
 		goal: DOOR_LOCK_BRIEF,
 		budgetUsd,
+		maxModel: 'muse-ember-1.1',
 		item: 'it-1',
 		notifier: createFakeAskNotifier(),
 		skipPngRender: true,

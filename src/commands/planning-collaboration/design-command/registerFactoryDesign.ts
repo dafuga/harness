@@ -17,6 +17,8 @@ async function runCli(name: string, root: string, options: FactoryDesignCliOptio
 		from: options.from,
 		specPath: options.spec,
 		budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
+		model: options.model,
+		maxModel: options.maxModel,
 		outDir: options.out,
 		reviewUrl: options.reviewUrl,
 		mock: options.mock,
@@ -49,6 +51,11 @@ export function registerFactoryDesign(design: Command): void {
 		.option('--item <id>', 'Tracker item that receives the review question.')
 		.option('--approve <commit>', 'Record approval of factory.json at <commit> in approved.json.')
 		.option('--budget-usd <amount>', 'Maximum spend in USD for drawing and fix rounds.')
+		.option('--model <model>', 'Pin drawing AI calls to one model (e.g. muse-ember-1.1).')
+		.option(
+			'--max-model <model>',
+			'Cap the model ladder at this model (e.g. muse-ember-1.1 for Ember only).'
+		)
 		.option('--out <dir>', 'Output folder for generated Mermaid diagrams and review sheet PNGs.')
 		.option(
 			'--review-url <url>',

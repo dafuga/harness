@@ -134,13 +134,13 @@ it('reads a 5-15 line brief and refuses short, long and unsafe-name input', asyn
 	).rejects.toThrow(/unsafe-name/);
 });
 
-it('draws with Sonnet 5.5 high; a valid draft needs no fix call and no final reader', async () => {
-	expect(FACTORY_DESIGN_MODEL).toBe('claude-sonnet-5-5');
-	expect(FACTORY_DESIGN_EFFORT).toBe('high');
+it('draws with Ember first on the model ladder; a valid draft needs no fix call and no final reader', async () => {
+	expect(FACTORY_DESIGN_MODEL).toBe('muse-ember-1.1');
+	expect(FACTORY_DESIGN_EFFORT).toBe('medium');
 	const { run, root, calls } = runLive([{ data: loadDoorLockFixture() }]);
 	const receipt = await run;
 	expect(calls.map((c) => [c.role, c.model, c.effort])).toEqual([
-		['draw', 'claude-sonnet-5-5', 'high']
+		['draw', 'muse-ember-1.1', 'medium']
 	]);
 	expect(calls[0].prompt).toContain(DOOR_LOCK_BRIEF);
 	expect(receipt.selfFixRounds).toBe(0);
@@ -179,7 +179,7 @@ it('--mock answers the draw through a fake model on the same path: 0 paid calls'
 		skipPngRender: true
 	});
 	expect(receipt.modelCalls).toEqual([
-		{ role: 'draw', model: 'claude-sonnet-5-5', effort: 'high', costUsd: 0, paid: false }
+		{ role: 'draw', model: 'muse-ember-1.1', effort: 'medium', costUsd: 0, paid: false }
 	]);
 	expect(receipt.paidCalls).toBe(0);
 	expect(structuredDesignCall).not.toHaveBeenCalled();
