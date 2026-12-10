@@ -34,7 +34,10 @@ export function factoryStepInput(
 	receipts: FactoryRunStepReceipt[]
 ): Record<string, unknown> {
 	const input: Record<string, unknown> = { ...bag, 'step-receipts': receipts };
-	for (const name of step.inputs ?? []) {
+	const declaredInputs = step.inputs ?? [];
+	const declaresMock = declaredInputs.some((name) => name.split('|').includes('mock'));
+	if (!declaresMock) delete input.mock;
+	for (const name of declaredInputs) {
 		if (!name.includes('|') || input[name] !== undefined) continue;
 		const first = name.split('|').find((alt) => input[alt] !== undefined);
 		if (first) input[name] = input[first];
@@ -100,6 +103,20 @@ function runContext(cfg: FactoryRunConfig, options: FactoryRunOptions): FactoryR
 	};
 }
 
+/** Merge step outputs into the run bag, aliasing `<name>: <description>` keys to `<name>`. */
+export function mergeStepOutputs(
+	bag: Record<string, unknown>,
+	outputs: Record<string, unknown>
+): void {
+	Object.assign(bag, outputs);
+	for (const [key, value] of Object.entries(outputs)) {
+		const colon = key.indexOf(': ');
+		if (colon <= 0) continue;
+		const alias = key.slice(0, colon).trim();
+		if (alias && !(alias in outputs)) bag[alias] = value;
+	}
+}
+
 async function runFlowStep(
 	cfg: FactoryRunConfig,
 	ctx: FactoryRunContext,
@@ -124,7 +141,7 @@ async function runFlowStep(
 		sleep: ctx.sleep
 	});
 	ctx.receipts.push(result.receipt);
-	Object.assign(ctx.bag, result.outputs);
+	mergeStepOutputs(ctx.bag, result.outputs);
 	return result.receipt.status === 'failed' && step.failurePolicy !== 'continue';
 }
 

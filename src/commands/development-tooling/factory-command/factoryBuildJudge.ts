@@ -118,6 +118,8 @@ const NO_PROVIDER_LINE =
 	'Never call a model provider yourself: no fetch to provider APIs, no SDK, no API key environment variables.';
 const NO_HOST_LINE =
 	'Never reach the host: no node:child_process, node:fs or other builtins, no require or import(), no process, globalThis, Bun or eval. The judge refuses such code.';
+const MOCK_MODE_LINE =
+	'In --mock runs, mock: true is normal — execute the step using deps (deps.model and outside-action adapters enforce mock guards). Never throw PAID_CALL_REFUSED_IN_MOCK merely because input.mock is true.';
 
 function toolLine(tools: string[]): string {
 	return tools.length > 0
@@ -165,6 +167,7 @@ export function buildFactoryTaskPrompt(
 		'Also write samples: for each test row id, the input object that row runs with. A failure row gets values the code must refuse; the others get realistic valid values.',
 		NO_PROVIDER_LINE,
 		NO_HOST_LINE,
+		MOCK_MODE_LINE,
 		'Write fresh module code from the contract alone and import nothing; shared modules arrive through deps. Reply with { code, samples }.'
 	].join('\n');
 }

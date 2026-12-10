@@ -148,3 +148,39 @@ it('caps runFactory AI steps at muse-ember-1.1 with zero Claude calls and retrie
 	expect(calledModels.some((m) => m.includes('claude'))).toBe(false);
 	expect(receipt.paidCalls).toBe(1);
 });
+
+it('omits undeclared mock flag from downstream step input and documents mock guard in prompt (#1562)', async () => {
+	const { factoryStepInput } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunRunner'
+	);
+	const withoutMock = factoryStepInput(
+		{ mock: true, pageName: 'needs-you' },
+		{ id: 'load-assets', kind: 'code', inputs: ['pageName'], outputs: ['assets'] },
+		[]
+	);
+	expect('mock' in withoutMock).toBe(false);
+	const withMock = factoryStepInput(
+		{ mock: true, pageName: 'needs-you' },
+		{ id: 'validate', kind: 'code', inputs: ['pageName', 'mock'], outputs: ['ok'] },
+		[]
+	);
+	expect(withMock.mock).toBe(true);
+	const prompt = buildFactoryTaskPrompt(downstreamPart);
+	expect(prompt).toContain('Never throw PAID_CALL_REFUSED_IN_MOCK merely because input.mock is true');
+});
+
+it('aliases colon-annotated output keys (<name>: <desc> -> <name>) when merging step outputs (#1567)', async () => {
+	const { mergeStepOutputs } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunRunner'
+	);
+	const bag: Record<string, unknown> = {};
+	mergeStepOutputs(bag, {
+		'infer-data output: non-visual data and behaviour needs': { entities: ['item'] },
+		'plain-key': 'ok'
+	});
+	expect(bag['infer-data output']).toEqual({ entities: ['item'] });
+	expect(bag['infer-data output: non-visual data and behaviour needs']).toEqual({
+		entities: ['item']
+	});
+	expect(bag['plain-key']).toBe('ok');
+});
