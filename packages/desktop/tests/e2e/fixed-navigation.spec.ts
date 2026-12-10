@@ -24,7 +24,8 @@ for (const width of [1440, 920, 390]) {
 		await page.goto(`/projects/${alpha}/harness/branch/feat%2Falpha/components`);
 		const nav = page.getByRole('banner');
 		const heading = page.getByRole('heading', { name: 'Components', exact: true, level: 1 });
-		await expect(heading).toBeVisible();
+		// Cold Vite dev server compilation and hydration on slower shared-check workers can exceed 5s.
+		await expect(heading).toBeVisible({ timeout: 20_000 });
 		const initialNav = await nav.boundingBox();
 		const initialHeading = await heading.boundingBox();
 		expect(initialHeading!.y).toBeGreaterThanOrEqual(initialNav!.y + initialNav!.height);
