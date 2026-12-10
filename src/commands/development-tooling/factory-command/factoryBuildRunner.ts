@@ -28,6 +28,7 @@ import {
 	createShellPrRunner,
 	openFactoryPr
 } from '../../../services/development-tooling/factory-pr-service/openFactoryPr';
+import { liveModelCaller } from './factoryRunModel';
 import { recordFactoryRun } from './recordFactoryRun';
 
 export const FACTORY_BUILD_MODEL_LADDER = factoryAiModelLadder;

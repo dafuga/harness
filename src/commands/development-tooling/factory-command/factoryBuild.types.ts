@@ -141,6 +141,9 @@ export interface FactoryBuildOptions {
 	outDir?: string;
 	/** Build only the first n parts in wave order (a small live run); opens no PR. */
 	parts?: number;
+	model?: string;
+	maxModel?: string;
+	modelLadder?: FactoryAiLadderRung[];
 	mock?: boolean;
 	env?: Record<string, string | undefined>;
 	modelCaller?: FactoryBuildModelCaller;
