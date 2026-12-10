@@ -1,0 +1,41 @@
+[
+	{
+		"id": "preflight-inventory-and-git:call",
+		"lane": "call",
+		"description": "Verify preflight-inventory-and-git returns declared outputs [preflight-result] for valid inputs, performing duplicate/pairing name checks and verifying git publish readiness (origin remote and pushed HEAD).",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"existing-design-decision"
+		],
+		"expectedOutputFields": [
+			"preflight-result"
+		]
+	},
+	{
+		"id": "preflight-inventory-and-git:cli",
+		"lane": "cli",
+		"description": "Verify preflight-inventory-and-git with --no-publish returns declared outputs [preflight-result] after duplicate/pairing name checks while skipping git publish readiness verification.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"existing-design-decision"
+		],
+		"expectedOutputFields": [
+			"preflight-result"
+		]
+	},
+	{
+		"id": "preflight-inventory-and-git:failure",
+		"lane": "failure",
+		"description": "Verify preflight-inventory-and-git honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"existing-design-decision"
+		]
+	}
+]

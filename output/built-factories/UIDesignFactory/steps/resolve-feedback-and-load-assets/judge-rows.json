@@ -1,0 +1,79 @@
+[
+	{
+		"id": "resolve-feedback-and-load-assets:call",
+		"lane": "call",
+		"description": "Verify resolve-feedback-and-load-assets loads brief/reference PNGs/shared shell/existing HTML assets, resolves pinned review feedback and previous commit from tracker-item, launches one shared Playwright Chromium browser, and returns loaded-assets, review-feedback, previous-commit, and shared-browser for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"preflight-result",
+			"tracker-item"
+		],
+		"expectedOutputFields": [
+			"loaded-assets",
+			"review-feedback",
+			"previous-commit",
+			"shared-browser"
+		]
+	},
+	{
+		"id": "resolve-feedback-and-load-assets:tools",
+		"lane": "call",
+		"description": "Verify resolve-feedback-and-load-assets uses only declared outside actions tracker:read and playwright:launch in local-fake mock mode to resolve feedback and launch the shared browser.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"preflight-result",
+			"tracker-item"
+		],
+		"expectedTools": [
+			"tracker:read",
+			"playwright:launch"
+		],
+		"expectedOutputFields": [
+			"loaded-assets",
+			"review-feedback",
+			"previous-commit",
+			"shared-browser"
+		]
+	},
+	{
+		"id": "resolve-feedback-and-load-assets:transition",
+		"lane": "transition",
+		"description": "Verify loaded-assets, review-feedback, previous-commit, and shared-browser outputs are complete and ready for downstream steps consuming the resolved tracker and preflight state.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"preflight-result",
+			"tracker-item"
+		],
+		"expectedOutputFields": [
+			"loaded-assets",
+			"review-feedback",
+			"previous-commit",
+			"shared-browser"
+		]
+	},
+	{
+		"id": "resolve-feedback-and-load-assets:failure",
+		"lane": "failure",
+		"description": "Verify resolve-feedback-and-load-assets stops on PREFLIGHT_FAILED or INVALID_REQUEST when preflight-result reports failure or tracker-item/preflight-result fields are missing or malformed, without loading assets or launching the shared browser.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"preflight-result",
+			"tracker-item"
+		]
+	},
+	{
+		"id": "resolve-feedback-and-load-assets:refused-paid-call",
+		"lane": "failure",
+		"description": "Verify resolve-feedback-and-load-assets refuses paid tracker or browser calls in local-fake mock mode with PAID_CALL_REFUSED_IN_MOCK instead of making a real call.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"preflight-result",
+			"tracker-item"
+		]
+	}
+]

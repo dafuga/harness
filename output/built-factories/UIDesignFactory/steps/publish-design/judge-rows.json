@@ -1,0 +1,107 @@
+[
+	{
+		"id": "publish-design:call",
+		"lane": "call",
+		"description": "On pass, verify publish-design commits the canvas, pushes design/<canvas>-<commit> to origin, attaches the design and flags human review on the tracker, returning published-design and published-commit.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"run-json",
+			"revised-artboards",
+			"revised-html"
+		],
+		"expectedTools": [
+			"git:commit",
+			"git:push",
+			"tracker:write"
+		],
+		"expectedOutputFields": [
+			"published-design",
+			"published-commit"
+		]
+	},
+	{
+		"id": "publish-design:tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify publish-design calls git:commit, git:push and tracker:write with shapes derived only from run-json, revised-artboards and revised-html.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"run-json",
+			"revised-artboards",
+			"revised-html"
+		],
+		"expectedTools": [
+			"git:commit",
+			"git:push",
+			"tracker:write"
+		],
+		"expectedOutputFields": [
+			"published-design",
+			"published-commit"
+		]
+	},
+	{
+		"id": "publish-design:refused-action",
+		"lane": "call",
+		"description": "Verify in local-fake mock mode a paid call is refused with PAID_CALL_REFUSED_IN_MOCK and publish-design stops without publishing.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"run-json",
+			"revised-artboards",
+			"revised-html"
+		]
+	},
+	{
+		"id": "publish-design:budget-cap",
+		"lane": "failure",
+		"description": "Verify on BUDGET_CAP_HIT publish-design stops and flags budget choices on the tracker without committing or pushing a published design.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"run-json",
+			"revised-artboards",
+			"revised-html"
+		],
+		"expectedTools": [
+			"tracker:write"
+		]
+	},
+	{
+		"id": "publish-design:failure",
+		"lane": "failure",
+		"description": "Verify on other publish failure publish-design honors failurePolicy stop, returns no published outputs, and opens exactly one failure tracker item via tracker:write.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"run-json",
+			"revised-artboards",
+			"revised-html"
+		],
+		"expectedTools": [
+			"tracker:write"
+		]
+	},
+	{
+		"id": "publish-design:transition",
+		"lane": "transition",
+		"description": "Verify publish-design transitions after save-run-json and, on pass, publishes the design returning published-design and published-commit.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"run-json",
+			"revised-artboards",
+			"revised-html"
+		],
+		"expectedTools": [
+			"git:commit",
+			"git:push",
+			"tracker:write"
+		],
+		"expectedOutputFields": [
+			"published-design",
+			"published-commit"
+		]
+	}
+]

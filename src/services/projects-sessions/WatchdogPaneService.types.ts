@@ -39,6 +39,8 @@ export interface WatchdogPane {
 	screen: string | null;
 	cwd?: string;
 	contextTokens?: number;
+	/** When the last ScheduleWakeup the session recorded is due. */
+	wakeupAt?: number;
 	model?: string;
 	effort?: string;
 }

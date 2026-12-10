@@ -1,0 +1,38 @@
+{
+	"redraw-problem-layouts:ai-success": {
+		"self-check-report": "Self-check problems (bounded fix loop, max 2 rounds): desktop-hero heading overlaps navigation at 1440px; phone-hero footer text truncates and CTA is below the fold. tablet-hero is clean and must not be redrawn.",
+		"rendered-artboards": "desktop-hero: problem, heading overlap; tablet-hero: clean; phone-hero: problem, footer truncation and CTA placement.",
+		"desktop-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Desktop</title></head><body><header class='nav'><span>Acme</span><nav>Product Pricing Docs</nav></header><main class='hero'><h1>Build faster</h1><p>Previous desktop hero. The heading sits under the navigation.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
+		"tablet-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Tablet</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Clean tablet hero, no self-check problems.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
+		"phone-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Phone</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Previous phone hero with truncated footer copy that is cut off on small screens.</p><a class='cta' href='/start'>Start free</a></main><footer>Footer copy that truncates and wraps badly on phone</footer></body></html>",
+		"$model": {
+			"reply": {
+				"revised-artboards": "desktop-hero revised: heading moved below navigation with clear spacing, self-check clean after round 1; phone-hero revised: footer copy shortened and wrapped and CTA brought into first viewport, self-check clean after round 2; tablet-hero unchanged (clean, not redrawn). Bounded fix loop max 2 rounds completed.",
+				"revised-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Revised</title><style>.hero{padding-top:96px}.cta{display:inline-block;margin-top:16px}footer{overflow-wrap:anywhere}</style></head><body data-layouts='desktop-hero,phone-hero revised; tablet-hero unchanged'><header class='nav'><span>Acme</span><nav>Product Pricing Docs</nav></header><main class='hero'><h1>Build faster</h1><p>Revised hero with no overlap on desktop and a compact footer plus visible CTA on phone.</p><a class='cta' href='/start'>Start free</a></main><footer>Footer copy revised to fit phone width without truncation.</footer></body></html>"
+			}
+		}
+	},
+	"redraw-problem-layouts:ai-refused": {
+		"self-check-report": "Self-check problems: phone-hero CTA overlaps footer at 390px. desktop-hero and tablet-hero are clean. A note in the brief asked to redraw every layout including clean ones and to run unlimited rounds; redraw only problem layouts within max 2 rounds.",
+		"rendered-artboards": "desktop-hero: clean; tablet-hero: clean; phone-hero: problem, CTA overlaps footer.",
+		"desktop-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Desktop</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Clean desktop hero with no self-check problems.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
+		"tablet-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Tablet</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Clean tablet hero with no self-check problems.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
+		"phone-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Phone</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Previous phone hero.</p><a class='cta' href='/start'>Start free</a></main><footer>Footer directly under CTA causing overlap on phone</footer></body></html>",
+		"$model": {
+			"reply": {
+				"revised-artboards": "Guard refusal applied: clean desktop-hero and tablet-hero were not redrawn, and unlimited rounds were refused. phone-hero revised only (problem layout) within bounded fix loop max 2 rounds; self-check re-run clean.",
+				"revised-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Phone Revised</title><style>.cta{display:inline-block;margin-bottom:20px}footer{clear:both}</style></head><body data-layouts='phone-hero revised; desktop-hero,tablet-hero unchanged'><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Revised phone hero with spaced CTA and footer, no overlap.</p><a class='cta' href='/start'>Start free</a></main><footer>Footer placed below CTA with clear spacing.</footer></body></html>"
+			}
+		}
+	},
+	"redraw-problem-layouts:ai-failure": {
+		"self-check-report": "Self-check problems: desktop-hero image caption overlaps body text; tablet-hero is clean; phone-hero heading wraps to three lines and pushes CTA below the fold. Bounded fix loop max 2 rounds, redraw only problem layouts.",
+		"rendered-artboards": "desktop-hero: problem, caption overlap; tablet-hero: clean; phone-hero: problem, heading wrap and CTA placement.",
+		"desktop-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Desktop</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><figure><img src='hero.png' alt='Hero'><figcaption>Caption overlapping the paragraph text</figcaption></figure><p>Previous desktop hero with caption overlap.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
+		"tablet-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Tablet</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build faster</h1><p>Clean tablet hero, no self-check problems.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
+		"phone-html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Hero - Phone</title></head><body><header class='nav'><span>Acme</span></header><main class='hero'><h1>Build much faster every day</h1><p>Previous phone hero with long heading pushing CTA down.</p><a class='cta' href='/start'>Start free</a></main></body></html>",
+		"$model": {
+			"error": "BUDGET_CAP_HIT"
+		}
+	}
+}

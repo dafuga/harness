@@ -1,0 +1,639 @@
+{
+	"schemaVersion": 1,
+	"name": "TestFactory",
+	"summary": "Implements harness test: tests any factory (factory.json) or module (UI or factory module) end to end, validates hand-off seams and optional baseline output, renders a result sheet and test receipt, and gates tracker land with its exit code.",
+	"context": {
+		"app": "harness",
+		"environment": "mock",
+		"actsFor": "TestFactory",
+		"readableData": [
+			"targetPath",
+			"baselineOutput",
+			"declaredSchemas"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 1,
+		"reserveBeforeCallUsd": 0.05,
+		"onCap": "stop"
+	},
+	"permissions": [
+		{
+			"action": "read-target-files",
+			"scope": "targetPath (factory.json or module path) read-only",
+			"limits": {
+				"readOnly": true
+			}
+		},
+		{
+			"action": "write-test-artifacts",
+			"scope": "output/test-runs only",
+			"limits": {
+				"maxPerRun": 10
+			}
+		},
+		{
+			"action": "run-baseline-command",
+			"scope": "optional local compareCommand only",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "model-spend",
+			"scope": "AI diagnose step within budgetUsd",
+			"limits": {
+				"maxSpendUsd": 1
+			}
+		}
+	],
+	"steps": [
+		{
+			"id": "load-target",
+			"summary": "Load and validate factory.json or module contract, inputs, outputs, and declared inter-step schemas for targetType at targetPath.",
+			"inputs": [
+				"targetType",
+				"targetPath"
+			],
+			"outputs": [
+				"targetContract",
+				"declaredSchemas"
+			],
+			"after": [],
+			"placement": "server",
+			"outsideActions": [
+				"read-target-files"
+			],
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "prepare-env",
+			"summary": "Enforce --mock offline guard (0 paid calls, fakes only) or --ai live budget ledger with spend cap and model ladder (muse-ember-1.1 -> claude-haiku-5-5:max -> claude-sonnet-5-5:medium), capped by budgetUsd and budget.maxRunUsd 1.",
+			"inputs": [
+				"targetContract",
+				"mode",
+				"budgetUsd"
+			],
+			"outputs": [
+				"environmentGuard",
+				"budgetLedger"
+			],
+			"after": [
+				"load-target"
+			],
+			"placement": "server",
+			"outsideActions": [],
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "run-target-steps",
+			"summary": "Execute a factory flow step by step via #973's factoryRunRunner or execute a single module's judge rows via #973's factoryBuildRows/factoryBuildJudge without duplicating them.",
+			"inputs": [
+				"targetContract",
+				"sampleInput",
+				"environmentGuard"
+			],
+			"outputs": [
+				"stepResults",
+				"targetOutputs"
+			],
+			"after": [
+				"prepare-env"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"read-target-files"
+			],
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "check-handoff-seams",
+			"summary": "Validate every inter-step hand-off against declared input/output schemas, catching object-vs-array seam mismatches, missing fields, and undeclared errors.",
+			"inputs": [
+				"stepResults",
+				"targetOutputs",
+				"declaredSchemas"
+			],
+			"outputs": [
+				"seamChecks",
+				"seamFailures"
+			],
+			"after": [
+				"run-target-steps"
+			],
+			"placement": "server",
+			"outsideActions": [],
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "run-baseline-compare",
+			"summary": "Optional: when baselineOutput or compareCommand is given, run or load the baseline output and compute a structural diff against the factory/module output; otherwise record a skipped passing comparison.",
+			"inputs": [
+				"targetOutputs",
+				"baselineOutput",
+				"compareCommand"
+			],
+			"outputs": [
+				"baselineDiff",
+				"baselinePassed"
+			],
+			"after": [
+				"check-handoff-seams"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"run-baseline-command",
+				"read-target-files"
+			],
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "diagnose-failures",
+			"summary": "When any step, seam check, or baseline diff fails, summarize root-cause seam/contract findings using the model ladder; skipped or noop when everything passes.",
+			"inputs": [
+				"stepResults",
+				"seamChecks",
+				"seamFailures",
+				"baselineDiff"
+			],
+			"outputs": [
+				"diagnosis"
+			],
+			"after": [
+				"run-baseline-compare"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"model-spend"
+			],
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"modelRoute": "table",
+				"fallbackOrder": [
+					"muse-ember-1.1",
+					"claude-haiku-5-5:max",
+					"claude-sonnet-5-5:medium"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					},
+					{
+						"model": "claude-haiku-5-5:max",
+						"effort": "max"
+					},
+					{
+						"model": "claude-sonnet-5-5:medium",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/diagnose-failures.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 1,
+					"perMinuteUsd": 1
+				},
+				"timeoutMs": 60000,
+				"validationCheck": {
+					"name": "diagnosis-output",
+					"mode": "schema",
+					"schema": "diagnose-failures-output.schema.json"
+				}
+			}
+		},
+		{
+			"id": "render-result-sheet",
+			"summary": "Record per-step pass/fail, costUsd, paidCalls, outputs, and render a phone-width result sheet.png (reusing factoryBuildSheet style) plus test-receipt.json.",
+			"inputs": [
+				"stepResults",
+				"seamChecks",
+				"baselineDiff",
+				"diagnosis",
+				"budgetLedger"
+			],
+			"outputs": [
+				"resultSheetPng",
+				"testReceiptJson",
+				"stepSummary",
+				"costUsd",
+				"paidCalls"
+			],
+			"after": [
+				"diagnose-failures"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"write-test-artifacts"
+			],
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "gate-exit",
+			"summary": "Exit 0 only when all steps, hand-off seam checks, and baseline comparisons pass; exit non-zero on any failure so TestFactory gates tracker land.",
+			"inputs": [
+				"stepResults",
+				"seamChecks",
+				"seamFailures",
+				"baselinePassed",
+				"stepSummary"
+			],
+			"outputs": [
+				"exitCode",
+				"gateResult"
+			],
+			"after": [
+				"render-result-sheet"
+			],
+			"placement": "server",
+			"outsideActions": [],
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "targetType",
+				"type": "string",
+				"description": "Type of target to test: factory or module."
+			},
+			{
+				"name": "targetPath",
+				"type": "string",
+				"description": "Path to a factory.json or module path."
+			},
+			{
+				"name": "sampleInput",
+				"type": "json",
+				"description": "Sample input passed to the target factory or module."
+			},
+			{
+				"name": "mode",
+				"type": "string",
+				"description": "--mock (offline guard, 0 paid calls, fakes only) or --ai (live model spend within budget)."
+			},
+			{
+				"name": "budgetUsd",
+				"type": "number",
+				"description": "Maximum spend in USD for this test run, capped by budget.maxRunUsd 1."
+			},
+			{
+				"name": "baselineOutput",
+				"type": "json",
+				"description": "Optional baseline output to structurally diff against the target output."
+			},
+			{
+				"name": "compareCommand",
+				"type": "string",
+				"description": "Optional local command used to produce or compare the baseline output."
+			}
+		],
+		"outputs": [
+			{
+				"name": "exitCode",
+				"type": "integer",
+				"description": "0 only when all steps, seam checks, and baseline comparisons pass; non-zero on any failure."
+			},
+			{
+				"name": "gateResult",
+				"type": "string",
+				"description": "passed or failed gate outcome for tracker land."
+			},
+			{
+				"name": "resultSheetPng",
+				"type": "string",
+				"description": "Path to the phone-width result sheet.png rendered under output/test-runs."
+			},
+			{
+				"name": "testReceiptJson",
+				"type": "string",
+				"description": "Path to test-receipt.json recording per-step pass/fail, outputs, costUsd, and paidCalls."
+			},
+			{
+				"name": "costUsd",
+				"type": "number",
+				"description": "Total recorded spend in USD for the test run."
+			},
+			{
+				"name": "paidCalls",
+				"type": "integer",
+				"description": "Number of paid model calls made during the test run; 0 in --mock mode."
+			}
+		],
+		"errors": [
+			{
+				"code": "TARGET_LOAD_FAILED",
+				"when": "targetPath is missing, unreadable, or does not contain a valid factory.json or module contract."
+			},
+			{
+				"code": "CONTRACT_VALIDATION_FAILED",
+				"when": "Target inputs, outputs, or declared inter-step schemas are missing or invalid."
+			},
+			{
+				"code": "SEAM_CHECK_FAILED",
+				"when": "An inter-step hand-off mismatches its declared schema, including object-vs-array mismatches, missing fields, or undeclared errors."
+			},
+			{
+				"code": "BASELINE_COMPARE_FAILED",
+				"when": "baselineOutput or compareCommand produces output that structurally differs from the target output or cannot be parsed."
+			},
+			{
+				"code": "BUDGET_CAP_EXCEEDED",
+				"when": "A model call would exceed budgetUsd, budget.maxRunUsd, the spend cap, or the reserveBeforeCallUsd check."
+			},
+			{
+				"code": "MOCK_GUARD_VIOLATION",
+				"when": "A paid call is attempted while mode is --mock."
+			},
+			{
+				"code": "DIAGNOSIS_FAILED",
+				"when": "diagnose-failures output fails validation or the model ladder is exhausted."
+			},
+			{
+				"code": "TEST_FAILED",
+				"when": "Any target step, seam check, or baseline comparison fails, so gate-exit must return non-zero."
+			}
+		]
+	},
+	"states": {
+		"initial": "idle",
+		"terminal": [
+			"passed",
+			"failed"
+		],
+		"nodes": [
+			{
+				"id": "idle",
+				"description": "Waiting to start a harness test run."
+			},
+			{
+				"id": "loading",
+				"description": "Loading and validating the target and preparing the mock or AI environment via load-target and prepare-env."
+			},
+			{
+				"id": "running",
+				"description": "Executing target factory flow steps or a single module's judge rows via run-target-steps."
+			},
+			{
+				"id": "checking",
+				"description": "Validating every inter-step hand-off seam against declared schemas via check-handoff-seams."
+			},
+			{
+				"id": "comparing",
+				"description": "Running or loading the optional baseline and computing a structural diff via run-baseline-compare."
+			},
+			{
+				"id": "diagnosing",
+				"description": "Summarizing root-cause seam/contract findings after a failure via diagnose-failures."
+			},
+			{
+				"id": "rendering",
+				"description": "Recording per-step results and rendering result sheet.png plus test-receipt.json via render-result-sheet, then applying gate-exit."
+			},
+			{
+				"id": "passed",
+				"description": "All steps, seam checks, and baseline comparisons passed; gate-exit returns 0."
+			},
+			{
+				"id": "failed",
+				"description": "A step, seam check, baseline comparison, diagnosis recording, or rendering failed; gate-exit returns non-zero."
+			}
+		],
+		"transitions": [
+			{
+				"from": "idle",
+				"to": "loading",
+				"on": "test-requested"
+			},
+			{
+				"from": "loading",
+				"to": "running",
+				"on": "target-loaded-and-env-ready"
+			},
+			{
+				"from": "loading",
+				"to": "diagnosing",
+				"on": "load-or-env-failed"
+			},
+			{
+				"from": "running",
+				"to": "checking",
+				"on": "target-steps-finished"
+			},
+			{
+				"from": "running",
+				"to": "diagnosing",
+				"on": "target-step-failed"
+			},
+			{
+				"from": "checking",
+				"to": "comparing",
+				"on": "seam-checks-finished"
+			},
+			{
+				"from": "checking",
+				"to": "diagnosing",
+				"on": "seam-check-failed"
+			},
+			{
+				"from": "comparing",
+				"to": "rendering",
+				"on": "baseline-compare-passed-or-skipped"
+			},
+			{
+				"from": "comparing",
+				"to": "diagnosing",
+				"on": "baseline-diff-failed"
+			},
+			{
+				"from": "diagnosing",
+				"to": "rendering",
+				"on": "diagnosis-finished-or-unavailable-recorded"
+			},
+			{
+				"from": "rendering",
+				"to": "passed",
+				"on": "gate-passed"
+			},
+			{
+				"from": "rendering",
+				"to": "failed",
+				"on": "gate-failed"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "mock-test",
+			"steps": [
+				"load-target",
+				"prepare-env",
+				"run-target-steps",
+				"check-handoff-seams",
+				"run-baseline-compare",
+				"diagnose-failures",
+				"render-result-sheet",
+				"gate-exit"
+			],
+			"description": "Default --mock flow: prepare-env enforces the offline guard with 0 paid calls and fakes only; run-baseline-compare is skipped when neither baselineOutput nor compareCommand is given, and diagnose-failures is noop with no paid calls."
+		},
+		{
+			"name": "ai-test",
+			"steps": [
+				"load-target",
+				"prepare-env",
+				"run-target-steps",
+				"check-handoff-seams",
+				"run-baseline-compare",
+				"diagnose-failures",
+				"render-result-sheet",
+				"gate-exit"
+			],
+			"description": "--ai flow: prepare-env opens a live budget ledger capped by budgetUsd and budget.maxRunUsd; run-baseline-compare runs when baselineOutput or compareCommand is given, and diagnose-failures uses the model ladder only when a step, seam check, or baseline diff fails."
+		}
+	],
+	"failures": [
+		{
+			"action": "read-target-files",
+			"failure": "Target file is missing, unreadable, or contains an invalid factory.json or module contract.",
+			"handling": "Record the load failure, move loading -> diagnosing, render the result sheet and test-receipt.json, then gate-exit non-zero to failed."
+		},
+		{
+			"action": "read-target-files",
+			"failure": "A declared inter-step schema is missing or unreadable, so hand-off seams cannot be validated.",
+			"handling": "Record a seam/contract failure, move to diagnosing when applicable, render the artifacts under output/test-runs, then gate-exit non-zero to failed."
+		},
+		{
+			"action": "run-baseline-command",
+			"failure": "compareCommand exits non-zero, times out, or produces unparseable output.",
+			"handling": "Record the baseline compare failure, move comparing -> diagnosing, render the structural diff if partial output exists, then gate-exit non-zero to failed."
+		},
+		{
+			"action": "run-baseline-command",
+			"failure": "baselineOutput is invalid or its structural diff cannot be computed against the target output.",
+			"handling": "Record baselinePassed false, move comparing -> diagnosing, render the result sheet and test-receipt.json, then gate-exit non-zero to failed."
+		},
+		{
+			"action": "model-spend",
+			"failure": "A diagnose-failures call would exceed budgetUsd, budget.maxRunUsd, spendCap, or fail the reserveBeforeCallUsd check.",
+			"handling": "Stop model spend because budget.onCap is stop, fall back through fallbackOrder only within budget, record costUsd and paidCalls so far, render the artifacts, then gate-exit according to the underlying test results."
+		},
+		{
+			"action": "model-spend",
+			"failure": "diagnose-failures output fails validationCheck, times out, or the model ladder is exhausted.",
+			"handling": "Record diagnosis as unavailable, move diagnosing -> rendering, render the result sheet and test-receipt.json, then gate-exit non-zero to failed when any underlying test failed."
+		},
+		{
+			"action": "write-test-artifacts",
+			"failure": "Cannot write result sheet.png or test-receipt.json under output/test-runs.",
+			"handling": "Stop rendering, never write outside output/test-runs only, record the rendering failure, and gate-exit non-zero to failed."
+		}
+	],
+	"data": [
+		{
+			"name": "targetContract",
+			"owner": "load-target",
+			"fields": [
+				"targetType",
+				"targetPath",
+				"inputs",
+				"outputs",
+				"declaredSchemas"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "budgetLedger",
+			"owner": "prepare-env",
+			"fields": [
+				"mode",
+				"budgetUsd",
+				"costUsd",
+				"paidCalls",
+				"reserveBeforeCallUsd"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "stepResults",
+			"owner": "run-target-steps",
+			"fields": [
+				"stepId",
+				"passFail",
+				"outputs",
+				"costUsd",
+				"paidCalls"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "baselineDiff",
+			"owner": "run-baseline-compare",
+			"fields": [
+				"baselineOutput",
+				"structuralDiff",
+				"baselinePassed"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "diagnosis",
+			"owner": "diagnose-failures",
+			"fields": [
+				"rootCauseFindings",
+				"seamFindings",
+				"contractFindings"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "testReceipt",
+			"owner": "render-result-sheet",
+			"fields": [
+				"stepSummary",
+				"seamChecks",
+				"baselineDiff",
+				"diagnosis",
+				"resultSheetPng",
+				"costUsd",
+				"paidCalls",
+				"exitCode"
+			],
+			"persistence": "external"
+		}
+	]
+}

@@ -1,0 +1,56 @@
+[
+	{
+		"id": "poll-tracker-for-approval:call",
+		"lane": "call",
+		"description": "Verify poll-tracker-for-approval returns declared outputs [review-outcome] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"published-commit",
+			"tracker-item",
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"review-outcome"
+		]
+	},
+	{
+		"id": "poll-tracker-for-approval:failure",
+		"lane": "failure",
+		"description": "Verify poll-tracker-for-approval honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"published-commit",
+			"tracker-item",
+			"validated-request"
+		]
+	},
+	{
+		"id": "poll-tracker-for-approval:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [awaiting-review, approved-handoff, existing-approved, budget-capped, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"published-commit",
+			"tracker-item",
+			"validated-request"
+		]
+	},
+	{
+		"id": "poll-tracker-for-approval:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against UIDesignFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"published-commit",
+			"tracker-item",
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"review-outcome"
+		]
+	}
+]

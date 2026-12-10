@@ -3,7 +3,10 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { remoteCheckInvocation } from '../../../src/commands/projects-sessions/tracker-command/trackerLandingRemoteCheck';
+import {
+	remoteCancelInvocation,
+	remoteCheckInvocation
+} from '../../../src/commands/projects-sessions/tracker-command/trackerLandingRemoteCheck';
 
 function git(cwd: string, ...args: string[]) {
 	return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
@@ -45,26 +48,33 @@ function cleanupFixture() {
 	const head = git(repo, 'rev-parse', 'HEAD');
 	const tree = git(repo, 'rev-parse', `${head}^{tree}`);
 	git(repo, 'push', '-q', 'origin', 'main');
-	return { folder, home, tmp, pidFile, head, tree };
+	const env = { ...process.env, HOME: home, TMPDIR: tmp };
+	return { folder, home, tmp, env, pidFile, head, tree, started: () => readPids(pidFile) };
+}
+
+function readPids(pidFile: string): number[] {
+	try {
+		return readFileSync(pidFile, 'utf8')
+			.trim()
+			.split('\n')
+			.map(Number)
+			.filter((n) => n > 0);
+	} catch {
+		return [];
+	}
 }
 
 async function waitForPids(pidFile: string, count: number, timeoutMs = 10_000): Promise<number[]> {
 	const deadline = Date.now() + timeoutMs;
 	while (Date.now() < deadline) {
-		try {
-			const pids = readFileSync(pidFile, 'utf8')
-				.trim()
-				.split('\n')
-				.map(Number)
-				.filter((n) => n > 0);
-			if (pids.length >= count) return pids;
-		} catch {
-			// wait for child to write pid file
-		}
-		await new Promise((r) => setTimeout(r, 50));
+		const pids = readPids(pidFile);
+		if (pids.length >= count) return pids;
+		await sleep(50);
 	}
 	return [];
 }
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function isAlive(pid: number): boolean {
 	try {
@@ -75,45 +85,80 @@ function isAlive(pid: number): boolean {
 	}
 }
 
-test('remoteCheckInvocation stops the remote check wrapper and nested child when stdin closes', async () => {
+async function startCheck(
+	fx: ReturnType<typeof cleanupFixture>,
+	extra: { abandonSeconds?: number } = {}
+) {
+	const target = { id: 'rrv49p', head: fx.head, tree: fx.tree, repoName: 'harness', session: 's1' };
+	const remote = remoteCheckInvocation('harbor-mbp-2', { ...target, ...extra });
+	const child = spawn('/bin/sh', ['-c', remote.args.at(-1)!], {
+		env: fx.env,
+		stdio: ['pipe', 'ignore', 'ignore']
+	});
+	const exited = new Promise<void>((resolve) => child.once('exit', () => resolve()));
+	const pids = await waitForPids(fx.pidFile, 2);
+	expect(pids.length).toBeGreaterThanOrEqual(2);
+	child.stdin.end();
+	await exited;
+	return { target, pids };
+}
+
+function cancel(
+	fx: ReturnType<typeof cleanupFixture>,
+	target: Parameters<typeof remoteCancelInvocation>[1]
+) {
+	const remote = remoteCancelInvocation('harbor-mbp-2', target);
+	execFileSync('/bin/sh', ['-c', remote.args.at(-1)!], { env: fx.env });
+}
+
+async function stopped(pids: number[], timeoutMs: number) {
+	const deadline = Date.now() + timeoutMs;
+	while (pids.some(isAlive) && Date.now() < deadline) await sleep(50);
+	return pids.filter(isAlive);
+}
+
+async function withFixture(run: (fx: ReturnType<typeof cleanupFixture>) => Promise<void>) {
 	const fx = cleanupFixture();
 	const previousRunId = process.env.TRACKER_RUN_ID;
 	delete process.env.TRACKER_RUN_ID;
 	try {
-		const remote = remoteCheckInvocation('harbor-mbp-2', {
-			id: 'rrv49p',
-			head: fx.head,
-			tree: fx.tree,
-			repoName: 'harness'
-		});
-		const child = spawn('/bin/sh', ['-c', remote.args.at(-1)!], {
-			env: { ...process.env, HOME: fx.home, TMPDIR: fx.tmp },
-			stdio: ['pipe', 'pipe', 'pipe']
-		});
-		const exited = new Promise<number | null>((resolve) => child.once('exit', resolve));
-		const pids = await waitForPids(fx.pidFile, 2);
-		expect(pids.length).toBeGreaterThanOrEqual(2);
-		child.stdin.end();
-		const exitCode = await Promise.race([
-			exited,
-			new Promise<'timeout'>((resolve) => setTimeout(() => resolve('timeout'), 3000))
-		]);
-		if (exitCode === 'timeout') child.kill('SIGKILL');
-		expect(exitCode).not.toBe('timeout');
-		for (const pid of pids) {
-			const alive = isAlive(pid);
-			if (alive) {
-				try {
-					process.kill(pid, 'SIGKILL');
-				} catch {
-					// already gone
-				}
-			}
-			expect(alive).toBe(false);
-		}
-		expect(readdirSync(fx.tmp)).toEqual([]);
+		await run(fx);
 	} finally {
+		for (const pid of fx.started()) if (isAlive(pid)) process.kill(pid, 'SIGKILL');
 		if (previousRunId !== undefined) process.env.TRACKER_RUN_ID = previousRunId;
+		await sleep(200);
 		rmSync(fx.folder, { recursive: true, force: true });
 	}
-});
+}
+
+test(
+	'a remote check survives a lost connection and stops only on its own cancel',
+	() =>
+		withFixture(async (fx) => {
+			const sibling = join(fx.home, '.cache', 'harness', 'land-checks', 'other-check');
+			mkdirSync(sibling, { recursive: true });
+			writeFileSync(join(sibling, 'out'), 'keep');
+			writeFileSync(join(fx.tmp, 'sibling'), 'keep');
+			const { target, pids } = await startCheck(fx);
+			cancel(fx, { ...target, session: 'someone-else' });
+			expect(await stopped(pids, 2000)).toEqual(pids);
+			cancel(fx, target);
+			expect(await stopped(pids, 8000)).toEqual([]);
+			await sleep(500);
+			expect(readdirSync(fx.tmp)).toEqual(['sibling']);
+			expect(readFileSync(join(sibling, 'out'), 'utf8')).toBe('keep');
+		}),
+	30_000
+);
+
+test(
+	'a remote check nobody reconnects to is stopped after the abandonment window',
+	() =>
+		withFixture(async (fx) => {
+			const { pids } = await startCheck(fx, { abandonSeconds: 2 });
+			expect(await stopped(pids, 12_000)).toEqual([]);
+			await sleep(500);
+			expect(readdirSync(fx.tmp)).toEqual([]);
+		}),
+	30_000
+);

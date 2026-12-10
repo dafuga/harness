@@ -22,6 +22,7 @@ import { adoptTrackerHandLaunches } from './trackerObservedRuns';
 import { watchCodexRateLimits } from './trackerCodexRateLimits';
 import { trackerContextHandoffs } from './trackerContextHandoff';
 import { sampleTrackerContexts } from './trackerWatchdogContext';
+import { trackerPendingWakeup, type TrackerWakeupCheck } from './trackerPendingWakeup';
 import { recoveryPollInterval, sessionHealthInterval } from './trackerSessionHealth';
 import {
 	applyTrackerSessionHealth,
@@ -40,18 +41,16 @@ export function watchHostSessions(hosts: WatchdogSessionHost, options: WatchdogS
 		lastHealthPoll = now;
 		const sample = now - lastContextPoll >= sessionHealthInterval;
 		if (sample) lastContextPoll = now;
-		return scanHostSessions(
-			hosts,
-			{ ...options, roots: sample ? options.roots : undefined },
-			signal
-		);
+		const waking = trackerPendingWakeup(options.roots ?? [], now, signal);
+		const roots = sample ? options.roots : undefined;
+		return scanHostSessions(hosts, { ...options, roots }, { waking, signal });
 	};
 }
 
 async function scanHostSessions(
 	hosts: WatchdogSessionHost,
 	options: WatchdogSessionScan,
-	signal: AbortSignal
+	{ waking, signal }: { waking: TrackerWakeupCheck; signal: AbortSignal }
 ) {
 	const inventory = await hosts.driver.scan(signal);
 	signal.throwIfAborted();
@@ -73,7 +72,13 @@ async function scanHostSessions(
 	const canLaunch = options.automaticEnabled?.() !== false;
 	await inspectHostSessions(
 		hosts,
-		{ rows, snapshot, launch: canLaunch ? options.launch : undefined, settle: options.settle },
+		{
+			rows,
+			snapshot,
+			launch: canLaunch ? options.launch : undefined,
+			settle: options.settle,
+			waking
+		},
 		signal
 	);
 	// After settling, so a run the launcher just finished is never reported as idle.
@@ -92,12 +97,14 @@ async function inspectHostSessions(
 		rows,
 		snapshot,
 		launch,
-		settle
+		settle,
+		waking
 	}: {
 		rows: readonly TrackerItem[];
 		snapshot: WatchdogScan;
 		launch?: TrackerWatchdogLaunch;
 		settle?: TrackerDispatcherService;
+		waking: TrackerWakeupCheck;
 	},
 	signal: AbortSignal
 ) {
@@ -122,7 +129,7 @@ async function inspectHostSessions(
 	);
 	const handled = await settleSessions(
 		{ store, driver },
-		{ snapshot, canRelaunch: Boolean(launch), settle },
+		{ snapshot, canRelaunch: Boolean(launch), settle, waking },
 		signal
 	);
 	const paneService = new WatchdogPaneService();
@@ -134,7 +141,7 @@ async function inspectHostSessions(
 			!idleWatchdogItem(activeWatchdogItem(items, decision.id), snapshot.now)
 		)
 			continue;
-		if (paneService.idlePrompt(pane) !== decision.cli) continue;
+		if (paneService.idlePrompt(pane) !== decision.cli || (await waking(pane))) continue;
 		const host = { store, driver, snapshot, settles: Boolean(settle) };
 		await applyIdleDecision(host, { decision, pane }, signal);
 	}
@@ -146,8 +153,14 @@ async function settleSessions(
 	{
 		snapshot,
 		canRelaunch,
-		settle
-	}: { snapshot: WatchdogScan; canRelaunch: boolean; settle?: TrackerDispatcherService },
+		settle,
+		waking
+	}: {
+		snapshot: WatchdogScan;
+		canRelaunch: boolean;
+		settle?: TrackerDispatcherService;
+		waking: TrackerWakeupCheck;
+	},
 	signal: AbortSignal
 ): Promise<Set<string>> {
 	const handoffs = await trackerContextHandoffs(
@@ -160,7 +173,7 @@ async function settleSessions(
 	const reported = await finishReportedRuns(
 		store,
 		settle,
-		{ scan: snapshot, skip: handoffs },
+		{ scan: snapshot, skip: handoffs, waking },
 		signal
 	);
 	return new Set([...handoffs, ...reported]);

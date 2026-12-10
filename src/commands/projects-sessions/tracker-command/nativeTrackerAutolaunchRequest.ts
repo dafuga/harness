@@ -3,7 +3,7 @@ import type { NativeTrackerRequest } from './nativeTrackerCli.types';
 
 const autolaunchUsage = 'usage: tracker autolaunch status|dry-run|pause|resume|clear-quota';
 const preferUsage =
-	'usage: tracker autolaunch prefer claude|gemini --until <ISO> | prefer default | pause codex --until <ISO> | resume codex';
+	'usage: tracker autolaunch prefer claude|gemini --until <ISO> | prefer default | pause codex|claude --until <ISO> | resume codex|claude';
 
 export function nativeTrackerAutolaunchRequest(
 	[mode, ...rest]: string[],
@@ -11,13 +11,13 @@ export function nativeTrackerAutolaunchRequest(
 ): NativeTrackerRequest | undefined {
 	const end = typeof until === 'string' ? until : undefined;
 	if (mode === 'prefer') return preferRequest(rest, end);
-	if (isCodexSwitch(mode, rest)) return codexRequest(mode, rest.slice(1), end);
+	if (isProviderSwitch(mode, rest)) return providerSwitchRequest(mode, rest, end);
 	if (end !== undefined) throw new TypeError(preferUsage);
 	return switchRequest(mode, rest);
 }
 
-function isCodexSwitch(mode: string, [target]: string[]): mode is 'pause' | 'resume' {
-	return (mode === 'pause' || mode === 'resume') && target === 'codex';
+function isProviderSwitch(mode: string, [target]: string[]): mode is 'pause' | 'resume' {
+	return (mode === 'pause' || mode === 'resume') && (target === 'codex' || target === 'claude');
 }
 
 function switchRequest(mode: string, rest: string[]): NativeTrackerRequest | undefined {
@@ -45,11 +45,20 @@ function preferRequest([provider, ...rest]: string[], until?: string): NativeTra
 	throw new TypeError(preferUsage);
 }
 
-// Pausing Codex means launches go to Claude until then, not that work waits.
-function codexRequest(mode: 'pause' | 'resume', rest: string[], until?: string) {
+// Pausing Codex redirects launches to Claude; pausing Claude holds Claude starts until resumed or expired.
+function providerSwitchRequest(
+	mode: 'pause' | 'resume',
+	[target, ...rest]: string[],
+	until?: string
+) {
 	const pause = mode === 'pause';
 	if (rest.length || pause !== Boolean(until)) throw new TypeError(preferUsage);
-	return preference(pause ? 'claude' : null, until);
+	if (target === 'codex') return preference(pause ? 'claude' : null, until);
+	return {
+		method: 'POST' as const,
+		path: '/autolaunch/' + mode,
+		body: { provider: 'claude', ...(until && { until }) }
+	};
 }
 
 function preference(provider: 'claude' | 'gemini' | null, until?: string): NativeTrackerRequest {

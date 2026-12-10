@@ -1,0 +1,47 @@
+[
+	{
+		"id": "draw-phone-artboard:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for draw-phone-artboard; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"desktop-artboard",
+			"desktop-html",
+			"loaded-assets"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"phone-artboard",
+			"phone-html"
+		]
+	},
+	{
+		"id": "draw-phone-artboard:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for draw-phone-artboard; verifies guard refusal and no output fields are produced.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"desktop-artboard",
+			"desktop-html",
+			"loaded-assets"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "draw-phone-artboard:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for draw-phone-artboard; verifies failure policy handling and no output fields are produced.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"desktop-artboard",
+			"desktop-html",
+			"loaded-assets"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	}
+]

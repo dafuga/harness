@@ -15,7 +15,9 @@ const FIXED: Record<string, FactoryActionShape> = {
 	'git:commit': GIT_COMMIT,
 	'git:push': GIT_PUSH,
 	'tracker:read-item': TRACKER_READ,
+	'tracker:read': TRACKER_READ,
 	'tracker:comment': TRACKER_COMMENT,
+	'tracker:write': TRACKER_COMMENT,
 	'tracker:note': TRACKER_COMMENT,
 	'tracker:check': shape(['topic?'], ['ok', 'matches']),
 	'tracker:add': shape(['title', 'body?'], ['id', 'ok']),
@@ -33,8 +35,11 @@ const FIXED: Record<string, FactoryActionShape> = {
 const FAMILY_SHAPES: Record<string, FactoryActionShape> = {
 	'read-recorded-replies': FS_READ,
 	'read-design': FS_READ,
+	'read-target-files': FS_READ,
 	'write-plan-files': FS_WRITE,
+	'write-test-artifacts': FS_WRITE,
 	'playwright-capture': RENDER,
+	playwright: RENDER,
 	'git-commit-local': GIT_COMMIT,
 	'git-commit': GIT_COMMIT,
 	'tracker-read': TRACKER_READ,
@@ -47,6 +52,7 @@ const FAMILY_SHAPES: Record<string, FactoryActionShape> = {
 	'git-push-build-branch': shape(['branch', 'remote?'], ['ok', 'branch']),
 	'registry-git-push': shape(['paths?', 'message?'], ['ok', 'commit']),
 	'ssh-dcnuc3': shape(['command', 'cwd?'], ['ok', 'stdout']),
+	'run-baseline-command': shape(['command', 'cwd?'], ['ok', 'stdout']),
 	'model-spend': shape(['amountUsd', 'stepId?'], ['ok', 'reservedUsd'])
 };
 

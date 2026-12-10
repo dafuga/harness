@@ -17,6 +17,8 @@ import {
 } from './MuseSpendCap';
 
 export const DEFAULT_MUSE_API_BASE_URL = 'https://api.meta.ai/v1';
+export const DEFAULT_MUSE_MAX_TOKENS = 131_072;
+export const DESIGN_STEP_MUSE_TEMPERATURE = 0.2;
 
 /** True when a model ID routes to the Muse / Meta Model API. */
 export function isMuseModel(model: string): boolean {
@@ -105,8 +107,9 @@ function buildPayload(request: MuseStructuredRequest): string {
 	return JSON.stringify({
 		model: request.model,
 		messages,
-		response_format: { type: 'json_object' },
-		...(request.maxTokens ? { max_tokens: request.maxTokens } : {})
+		...(request.outputMode !== 'text' ? { response_format: { type: 'json_object' } } : {}),
+		max_tokens: request.maxTokens ?? DEFAULT_MUSE_MAX_TOKENS,
+		...(request.temperature !== undefined ? { temperature: request.temperature } : {})
 	});
 }
 
@@ -150,9 +153,15 @@ export class MuseMetaAdapter {
 		const model = typeof body.model === 'string' && body.model ? body.model : request.model;
 		const costUsd = estimateMuseCostUsd(model, usage);
 		const spend = this.spendCap.recordSpend(costUsd);
-		const parsed = parseJsonContent(rawText);
+		const parsed = request.outputMode === 'text' ? rawText : parseJsonContent(rawText);
 		const data = request.schema ? this.validateSchema(request.schema, parsed) : (parsed as T);
 		return { model, data, rawText, usage, costUsd, spend };
+	}
+
+	async callText(
+		request: Omit<MuseStructuredRequest<string>, 'outputMode' | 'schema'>
+	): Promise<MuseStructuredResponse<string>> {
+		return this.callStructured<string>({ ...request, outputMode: 'text' });
 	}
 
 	private async postCompletion(

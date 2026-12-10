@@ -70,7 +70,10 @@ async function runAiStepLadder(
 	| { error: unknown; rungHistory: FactoryRunRungRecord[] }
 > {
 	const { step, tally } = run.deps;
-	const rungs = resolveAiModelLadder(step.ai);
+	const resolved = resolveAiModelLadder(step.ai);
+	const maxModel = process.env.HARNESS_FACTORY_MAX_MODEL?.trim();
+	const capIdx = maxModel ? resolved.findIndex((r) => r.model === maxModel) : -1;
+	const rungs = capIdx >= 0 ? resolved.slice(0, capIdx + 1) : resolved;
 	const rungHistory: FactoryRunRungRecord[] = [];
 	let lastError: unknown;
 	for (let i = 0; i < rungs.length; i += 1) {

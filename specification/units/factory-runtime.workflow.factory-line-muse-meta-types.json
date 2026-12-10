@@ -15,6 +15,7 @@
 			"MuseTokenUsage",
 			"MuseSpendStatus",
 			"MuseSpendCapOptions",
+			"MuseOutputMode",
 			"MuseStructuredRequest",
 			"MuseStructuredResponse",
 			"MuseMetaAdapterOptions",

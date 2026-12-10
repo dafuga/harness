@@ -1,0 +1,27 @@
+[
+	{
+		"id": "check-existing-approved-design:call",
+		"lane": "call",
+		"description": "Verify check-existing-approved-design returns declared outputs [existing-design-decision] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"tracker-item"
+		],
+		"expectedOutputFields": [
+			"existing-design-decision"
+		]
+	},
+	{
+		"id": "check-existing-approved-design:failure",
+		"lane": "failure",
+		"description": "Verify check-existing-approved-design honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"tracker-item"
+		]
+	}
+]

@@ -1,0 +1,241 @@
+{
+	"check-handoff-seams:call": {
+		"stepResults": [
+			{
+				"stepId": "loadUsers",
+				"status": "success",
+				"output": {
+					"users": [
+						{
+							"id": 1,
+							"name": "Ada"
+						}
+					],
+					"total": 1
+				}
+			},
+			{
+				"stepId": "formatUsers",
+				"status": "success",
+				"output": {
+					"formatted": [
+						"Ada"
+					],
+					"count": 1
+				}
+			},
+			{
+				"stepId": "publishReport",
+				"status": "success",
+				"output": {
+					"reportId": "r-1",
+					"url": "https://example.test/r-1",
+					"formatted": [
+						"Ada"
+					]
+				}
+			}
+		],
+		"targetOutputs": {
+			"loadUsers": {
+				"users": [
+					{
+						"id": 1,
+						"name": "Ada"
+					}
+				],
+				"total": 1
+			},
+			"formatUsers": {
+				"formatted": [
+					"Ada"
+				],
+				"count": 1
+			},
+			"publishReport": {
+				"reportId": "r-1",
+				"url": "https://example.test/r-1",
+				"formatted": [
+					"Ada"
+				]
+			}
+		},
+		"declaredSchemas": [
+			{
+				"stepId": "loadUsers",
+				"inputs": {},
+				"outputs": {
+					"users": "array",
+					"total": "number"
+				},
+				"errors": [
+					"LOAD_FAILED"
+				]
+			},
+			{
+				"stepId": "formatUsers",
+				"inputs": {
+					"users": "array",
+					"total": "number"
+				},
+				"outputs": {
+					"formatted": "array",
+					"count": "number"
+				},
+				"errors": [
+					"FORMAT_FAILED"
+				]
+			},
+			{
+				"stepId": "publishReport",
+				"inputs": {
+					"formatted": "array",
+					"count": "number"
+				},
+				"outputs": {
+					"reportId": "string",
+					"url": "string",
+					"formatted": "array"
+				},
+				"errors": [
+					"PUBLISH_FAILED"
+				]
+			}
+		]
+	},
+	"check-handoff-seams:call-seam-mismatch": {
+		"stepResults": [
+			{
+				"stepId": "loadUsers",
+				"status": "success",
+				"output": {
+					"users": {
+						"id": 1,
+						"name": "Ada"
+					},
+					"total": 1
+				}
+			},
+			{
+				"stepId": "formatUsers",
+				"status": "success",
+				"output": {
+					"formatted": "Ada"
+				}
+			},
+			{
+				"stepId": "publishReport",
+				"status": "error",
+				"error": {
+					"code": "UNDECLARED_BOOM",
+					"message": "publish exploded"
+				},
+				"output": {
+					"reportId": "r-1"
+				}
+			}
+		],
+		"targetOutputs": {
+			"loadUsers": {
+				"users": [
+					{
+						"id": 1,
+						"name": "Ada"
+					}
+				],
+				"total": 1
+			},
+			"formatUsers": {
+				"formatted": [
+					"Ada"
+				],
+				"count": 1
+			},
+			"publishReport": {
+				"reportId": "r-1",
+				"url": "https://example.test/r-1",
+				"formatted": [
+					"Ada"
+				]
+			}
+		},
+		"declaredSchemas": [
+			{
+				"stepId": "loadUsers",
+				"inputs": {},
+				"outputs": {
+					"users": "array",
+					"total": "number"
+				},
+				"errors": [
+					"LOAD_FAILED"
+				]
+			},
+			{
+				"stepId": "formatUsers",
+				"inputs": {
+					"users": "array",
+					"total": "number"
+				},
+				"outputs": {
+					"formatted": "array",
+					"count": "number"
+				},
+				"errors": [
+					"FORMAT_FAILED"
+				]
+			},
+			{
+				"stepId": "publishReport",
+				"inputs": {
+					"formatted": "array",
+					"count": "number"
+				},
+				"outputs": {
+					"reportId": "string",
+					"url": "string",
+					"formatted": "array"
+				},
+				"errors": [
+					"PUBLISH_FAILED"
+				]
+			}
+		]
+	},
+	"check-handoff-seams:failure": {
+		"stepResults": [
+			{
+				"stepId": "loadUsers",
+				"status": "success",
+				"output": {
+					"users": [
+						{
+							"id": 1,
+							"name": "Ada"
+						}
+					],
+					"total": 1
+				}
+			},
+			{
+				"stepId": "formatUsers",
+				"status": "success",
+				"output": {
+					"formatted": [
+						"Ada"
+					],
+					"count": 1
+				}
+			}
+		],
+		"targetOutputs": {
+			"formatUsers": {
+				"formatted": [
+					"Ada"
+				],
+				"count": 1
+			}
+		},
+		"declaredSchemas": null
+	}
+}

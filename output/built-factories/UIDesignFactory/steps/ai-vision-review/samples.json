@@ -1,0 +1,97 @@
+{
+	"ai-vision-review:ai-success": {
+		"rendered-artboards": [
+			{
+				"artboardId": "home-desktop",
+				"name": "Home - Desktop 1440",
+				"png": "renders/home-desktop-1440.png",
+				"width": 1440,
+				"height": 900,
+				"status": "rendered"
+			},
+			{
+				"artboardId": "home-mobile",
+				"name": "Home - Mobile 390",
+				"png": "renders/home-mobile-390.png",
+				"width": 390,
+				"height": 844,
+				"status": "rendered"
+			}
+		],
+		"structural-problems": [],
+		"$model": {
+			"reply": {
+				"self-check-report": {
+					"status": "clean",
+					"summary": "All rendered artboards passed AI vision review with no visual defects detected.",
+					"artboardsReviewed": 2,
+					"criticalIssues": 0,
+					"issues": [],
+					"warnings": [],
+					"contrastChecked": true,
+					"layoutChecked": true,
+					"textOverflowChecked": true,
+					"findings": [
+						"home-desktop: layout, spacing, contrast and alignment look correct",
+						"home-mobile: layout, spacing, contrast and alignment look correct"
+					]
+				}
+			}
+		}
+	},
+	"ai-vision-review:ai-refused": {
+		"rendered-artboards": [
+			{
+				"artboardId": "checkout-desktop",
+				"name": "Checkout - Desktop 1440",
+				"png": "renders/checkout-desktop-1440.png",
+				"width": 1440,
+				"height": 900,
+				"status": "rendered"
+			},
+			{
+				"artboardId": "checkout-mobile",
+				"name": "Checkout - Mobile 390",
+				"png": "renders/checkout-mobile-390.png",
+				"width": 390,
+				"height": 844,
+				"status": "rendered"
+			}
+		],
+		"structural-problems": [],
+		"$model": {
+			"error": "PAID_CALL_REFUSED_IN_MOCK"
+		}
+	},
+	"ai-vision-review:ai-failure": {
+		"rendered-artboards": [
+			{
+				"artboardId": "settings-desktop",
+				"name": "Settings - Desktop 1440",
+				"png": "renders/settings-desktop-1440.png",
+				"width": 1440,
+				"height": 900,
+				"status": "rendered"
+			},
+			{
+				"artboardId": "settings-mobile",
+				"name": "Settings - Mobile 390",
+				"png": "renders/settings-mobile-390.png",
+				"width": 390,
+				"height": 844,
+				"status": "rendered"
+			}
+		],
+		"structural-problems": [
+			{
+				"artboardId": "settings-mobile",
+				"type": "text-overflow",
+				"severity": "warning",
+				"description": "Label text may overflow its container on the mobile artboard"
+			}
+		],
+		"$model": {
+			"error": "BUDGET_CAP_HIT"
+		}
+	}
+}
