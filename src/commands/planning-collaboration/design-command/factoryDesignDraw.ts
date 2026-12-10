@@ -12,6 +12,7 @@ import type {
 	FactoryDesignModelRole
 } from './factoryDesign.types';
 import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
+import { sharedDocShapeLines } from '../../development-tooling/factory-command/factoryBuildDocShapes';
 import { checkFactoryDesign } from './factoryDesignCheck';
 
 export const FACTORY_DESIGN_MAX_FIX_ROUNDS = 2;
@@ -29,12 +30,14 @@ async function callModel(
 	role: FactoryDesignModelRole,
 	prompt: string
 ): Promise<unknown> {
+	const model = input.model ?? factoryAiModelConfig.model;
+	const effort = input.effort ?? factoryAiModelConfig.effort;
 	let response;
 	try {
 		response = await input.caller({
 			role,
-			model: factoryAiModelConfig.model,
-			effort: factoryAiModelConfig.effort,
+			model,
+			effort,
 			prompt,
 			schema: factorySpecSchema,
 			maxBudgetUsd: Math.max(0.01, input.budgetUsd - state.costUsd)
@@ -46,8 +49,8 @@ async function callModel(
 	state.costUsd += response.costUsd;
 	state.calls.push({
 		role,
-		model: factoryAiModelConfig.model,
-		effort: factoryAiModelConfig.effort,
+		model,
+		effort,
 		costUsd: response.costUsd,
 		paid: input.paid
 	});
@@ -64,18 +67,19 @@ export async function drawFactoryJson(
 	input: FactoryDesignDrawInput
 ): Promise<FactoryDesignDrawResult> {
 	const state = { costUsd: 0, calls: [] as FactoryDesignModelCall[] };
+	const shape = sharedDocShapeLines(['factory.json']).join('\n');
 	const brief = `Brief:\n${input.brief}`;
 	let draft = await callModel(
 		input,
 		state,
 		'draw',
-		`Draw factory.json v1 for factory "${input.name}". ${V1_RULES}\n${brief}`
+		`Draw factory.json v1 for factory "${input.name}". ${V1_RULES}\n${shape}\n${brief}`
 	);
 	let check = checkFactoryDesign(draft as FactorySpecInput, { examples: input.examples });
 	let selfFixRounds = 0;
 	while (!check.valid && selfFixRounds < FACTORY_DESIGN_MAX_FIX_ROUNDS) {
 		selfFixRounds += 1;
-		const prompt = `Fix factory.json v1 for "${input.name}". ${V1_RULES}\n${brief}\nDraft:\n${JSON.stringify(draft, null, 2)}\nProblems:\n${listProblems(check.issues)}`;
+		const prompt = `Fix factory.json v1 for "${input.name}". ${V1_RULES}\n${shape}\n${brief}\nDraft:\n${JSON.stringify(draft, null, 2)}\nProblems:\n${listProblems(check.issues)}`;
 		draft = await callModel(input, state, 'self-fix', prompt);
 		check = checkFactoryDesign(draft as FactorySpecInput, { examples: input.examples });
 	}

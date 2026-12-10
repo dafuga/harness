@@ -1,0 +1,235 @@
+{
+	"test-part-and-eye-review:ai-success": {
+		"coded-part": {
+			"partId": "pricing-hero",
+			"component": "PricingHero",
+			"path": "src/parts/pricing-hero.tsx",
+			"framework": "react",
+			"route": "/pricing",
+			"testTarget": "pricing-hero",
+			"host": "dcnuc3",
+			"changedFiles": [
+				"src/parts/pricing-hero.tsx",
+				"src/parts/pricing-hero.css"
+			]
+		},
+		"judge-config": {
+			"model": "muse-ember-1.1",
+			"budgetUsd": 0.5,
+			"timeoutSeconds": 150,
+			"rows": [
+				{
+					"id": "layout-375",
+					"tier": 1,
+					"type": "visual",
+					"criteria": "No horizontal overflow at 375px viewport",
+					"partId": "pricing-hero"
+				},
+				{
+					"id": "contrast-aa",
+					"tier": 1,
+					"type": "visual",
+					"criteria": "Headline and CTA text contrast meets WCAG AA",
+					"partId": "pricing-hero"
+				},
+				{
+					"id": "cta-visible",
+					"tier": 2,
+					"type": "functional",
+					"criteria": "Primary CTA is visible above the fold and clickable",
+					"partId": "pricing-hero"
+				},
+				{
+					"id": "no-console-errors",
+					"tier": 2,
+					"type": "runtime",
+					"criteria": "Page loads without console errors",
+					"partId": "pricing-hero"
+				}
+			],
+			"eyeReview": {
+				"trigger": "tier-1-visual-failure",
+				"model": "muse-ember-1.1",
+				"budgetUsd": 0.5,
+				"timeoutSeconds": 150
+			}
+		},
+		"wave-contracts": {
+			"waveId": "wave-2026-42",
+			"host": "dcnuc3",
+			"execution": "ssh-dcnuc3-or-wave-pool",
+			"tester": {
+				"target": "pricing-hero",
+				"command": "npm run test:part -- pricing-hero"
+			},
+			"contracts": [
+				{
+					"name": "tested-part",
+					"description": "Coded part after tester and eye review"
+				},
+				{
+					"name": "test-verdict",
+					"description": "Pass or fail verdict against judge rows"
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"tested-part": {
+					"partId": "pricing-hero",
+					"component": "PricingHero",
+					"path": "src/parts/pricing-hero.tsx",
+					"route": "/pricing",
+					"status": "tested",
+					"host": "dcnuc3",
+					"execution": "ssh-dcnuc3"
+				},
+				"test-verdict": {
+					"passed": true,
+					"verdict": "pass",
+					"summary": "Part tester passed all judge rows and no tier-1 visual failures remained for eye review.",
+					"judgeRowsChecked": 4,
+					"judgeRowsPassed": 4,
+					"tier1VisualFailures": 0,
+					"eyeReview": {
+						"model": "muse-ember-1.1",
+						"required": false,
+						"reason": "No tier-1 visual failures were found by the part tester.",
+						"budgetUsd": 0.5,
+						"timeoutSeconds": 150
+					},
+					"tester": {
+						"ok": true,
+						"passed": true,
+						"target": "pricing-hero"
+					},
+					"budgetUsd": 0.5,
+					"timeoutSeconds": 150
+				}
+			}
+		}
+	},
+	"test-part-and-eye-review:ai-refused": {
+		"coded-part": {
+			"partId": "pricing-hero",
+			"component": "PricingHero",
+			"path": "src/parts/pricing-hero.tsx",
+			"framework": "react",
+			"route": "/pricing",
+			"testTarget": "pricing-hero",
+			"host": "dcnuc3",
+			"changedFiles": [
+				"src/parts/pricing-hero.tsx",
+				"src/parts/pricing-hero.css"
+			]
+		},
+		"judge-config": {
+			"model": "muse-ember-1.1",
+			"budgetUsd": 0.5,
+			"timeoutSeconds": 150,
+			"rows": [],
+			"eyeReview": {
+				"trigger": "tier-1-visual-failure",
+				"model": "muse-ember-1.1",
+				"budgetUsd": 0.5,
+				"timeoutSeconds": 150
+			}
+		},
+		"wave-contracts": {
+			"waveId": "wave-2026-42",
+			"host": "dcnuc3",
+			"execution": "ssh-dcnuc3-or-wave-pool",
+			"tester": {
+				"target": "pricing-hero",
+				"command": "npm run test:part -- pricing-hero"
+			},
+			"contracts": [
+				{
+					"name": "tested-part",
+					"description": "Coded part after tester and eye review"
+				},
+				{
+					"name": "test-verdict",
+					"description": "Pass or fail verdict against judge rows"
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"refused": true,
+				"reason": "PAGE_TEST_FAILED: Refusing to issue a test verdict because judge-config contains no rows to run the part tester against."
+			}
+		}
+	},
+	"test-part-and-eye-review:ai-failure": {
+		"coded-part": {
+			"partId": "pricing-hero",
+			"component": "PricingHero",
+			"path": "src/parts/pricing-hero.tsx",
+			"framework": "react",
+			"route": "/pricing",
+			"testTarget": "pricing-hero",
+			"host": "dcnuc3",
+			"changedFiles": [
+				"src/parts/pricing-hero.tsx",
+				"src/parts/pricing-hero.css"
+			]
+		},
+		"judge-config": {
+			"model": "muse-ember-1.1",
+			"budgetUsd": 0.5,
+			"timeoutSeconds": 150,
+			"rows": [
+				{
+					"id": "layout-375",
+					"tier": 1,
+					"type": "visual",
+					"criteria": "No horizontal overflow at 375px viewport",
+					"partId": "pricing-hero"
+				},
+				{
+					"id": "contrast-aa",
+					"tier": 1,
+					"type": "visual",
+					"criteria": "Headline and CTA text contrast meets WCAG AA",
+					"partId": "pricing-hero"
+				},
+				{
+					"id": "cta-visible",
+					"tier": 2,
+					"type": "functional",
+					"criteria": "Primary CTA is visible above the fold and clickable",
+					"partId": "pricing-hero"
+				}
+			],
+			"eyeReview": {
+				"trigger": "tier-1-visual-failure",
+				"model": "muse-ember-1.1",
+				"budgetUsd": 0.5,
+				"timeoutSeconds": 150
+			}
+		},
+		"wave-contracts": {
+			"waveId": "wave-2026-42",
+			"host": "dcnuc3",
+			"execution": "ssh-dcnuc3-or-wave-pool",
+			"tester": {
+				"target": "pricing-hero",
+				"command": "npm run test:part -- pricing-hero"
+			},
+			"contracts": [
+				{
+					"name": "tested-part",
+					"description": "Coded part after tester and eye review"
+				},
+				{
+					"name": "test-verdict",
+					"description": "Pass or fail verdict against judge rows"
+				}
+			]
+		},
+		"$model": {
+			"error": "BUDGET_EXHAUSTED"
+		}
+	}
+}

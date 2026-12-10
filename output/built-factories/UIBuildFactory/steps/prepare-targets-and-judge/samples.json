@@ -1,0 +1,272 @@
+{
+	"prepare-targets-and-judge:call": {
+		"settled-parts": {
+			"feature": "landing-page-redesign",
+			"planVersion": 3,
+			"parts": [
+				{
+					"id": "hero",
+					"kind": "section",
+					"status": "settled",
+					"reusable": true
+				},
+				{
+					"id": "pricing-card",
+					"kind": "component",
+					"status": "settled",
+					"reusable": true
+				},
+				{
+					"id": "site-footer",
+					"kind": "component",
+					"status": "settled",
+					"reusable": true
+				}
+			]
+		},
+		"registry-claims": {
+			"claims": [
+				{
+					"component": "hero",
+					"ref": "registry/components/hero@1.2.0",
+					"status": "claimed"
+				},
+				{
+					"component": "pricing-card",
+					"ref": "registry/components/pricing-card@2.0.1",
+					"status": "claimed"
+				},
+				{
+					"component": "site-footer",
+					"ref": "registry/components/site-footer@1.0.0",
+					"status": "claimed"
+				}
+			],
+			"remote": "origin"
+		},
+		"claimed-targets": {
+			"feature": "landing-page-redesign",
+			"plan": {
+				"status": "approved",
+				"approved": true,
+				"version": 3
+			},
+			"targets": [
+				{
+					"id": "home",
+					"route": "/",
+					"partId": "hero",
+					"status": "claimed"
+				},
+				{
+					"id": "pricing",
+					"route": "/pricing",
+					"partId": "pricing-card",
+					"status": "claimed"
+				}
+			]
+		},
+		"$actions": {
+			"git:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "feature/landing-page-redesign"
+				}
+			},
+			"ssh:dcnuc3": {
+				"reply": {
+					"ok": true,
+					"stdout": "svelte-kit synced\njudge fixed layout colours crops rows\ncommit: a1b2c3d4e5f6"
+				}
+			},
+			"registry:push": {
+				"reply": {
+					"ok": true,
+					"ref": "registry/components-index@a1b2c3d4e5f6"
+				}
+			}
+		}
+	},
+	"prepare-targets-and-judge:call-tools": {
+		"settled-parts": {
+			"feature": "landing-page-redesign",
+			"planVersion": 3,
+			"parts": [
+				{
+					"id": "hero",
+					"kind": "section",
+					"status": "settled",
+					"reusable": true
+				},
+				{
+					"id": "pricing-card",
+					"kind": "component",
+					"status": "settled",
+					"reusable": true
+				},
+				{
+					"id": "site-footer",
+					"kind": "component",
+					"status": "settled",
+					"reusable": true
+				}
+			]
+		},
+		"registry-claims": {
+			"claims": [
+				{
+					"component": "hero",
+					"ref": "registry/components/hero@1.2.0",
+					"status": "claimed"
+				},
+				{
+					"component": "pricing-card",
+					"ref": "registry/components/pricing-card@2.0.1",
+					"status": "claimed"
+				},
+				{
+					"component": "site-footer",
+					"ref": "registry/components/site-footer@1.0.0",
+					"status": "claimed"
+				}
+			],
+			"remote": "origin"
+		},
+		"claimed-targets": {
+			"feature": "landing-page-redesign",
+			"plan": {
+				"status": "approved",
+				"approved": true,
+				"version": 3
+			},
+			"targets": [
+				{
+					"id": "home",
+					"route": "/",
+					"partId": "hero",
+					"status": "claimed"
+				},
+				{
+					"id": "pricing",
+					"route": "/pricing",
+					"partId": "pricing-card",
+					"status": "claimed"
+				}
+			]
+		},
+		"$actions": {
+			"git:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "feature/landing-page-redesign"
+				}
+			},
+			"ssh:dcnuc3": {
+				"reply": {
+					"ok": true,
+					"stdout": "svelte-kit synced\njudge fixed layout colours crops rows\ncommit: a1b2c3d4e5f6"
+				}
+			},
+			"registry:push": {
+				"reply": {
+					"ok": true,
+					"ref": "registry/components-index@a1b2c3d4e5f6"
+				}
+			}
+		}
+	},
+	"prepare-targets-and-judge:failure": {
+		"settled-parts": {
+			"feature": "landing-page-redesign",
+			"planVersion": 3,
+			"parts": [
+				{
+					"id": "hero",
+					"kind": "section",
+					"status": "settled",
+					"reusable": true
+				},
+				{
+					"id": "pricing-card",
+					"kind": "component",
+					"status": "settled",
+					"reusable": true
+				},
+				{
+					"id": "site-footer",
+					"kind": "component",
+					"status": "settled",
+					"reusable": true
+				}
+			]
+		},
+		"registry-claims": {
+			"claims": [
+				{
+					"component": "hero",
+					"ref": "registry/components/hero@1.2.0",
+					"status": "claimed"
+				},
+				{
+					"component": "pricing-card",
+					"ref": "registry/components/pricing-card@2.0.1",
+					"status": "claimed"
+				},
+				{
+					"component": "site-footer",
+					"ref": "registry/components/site-footer@1.0.0",
+					"status": "claimed"
+				}
+			],
+			"remote": "origin"
+		},
+		"claimed-targets": {
+			"feature": "landing-page-redesign",
+			"plan": {
+				"status": "approved",
+				"approved": true,
+				"version": 3
+			},
+			"targets": [
+				{
+					"id": "home",
+					"route": "/",
+					"partId": "hero",
+					"status": "claimed"
+				},
+				{
+					"id": "pricing",
+					"route": "/pricing",
+					"partId": "pricing-card",
+					"status": "claimed"
+				}
+			]
+		},
+		"$actions": {
+			"git:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "feature/landing-page-redesign"
+				}
+			},
+			"ssh:dcnuc3": {
+				"error": "PAGE_TEST_FAILED"
+			}
+		}
+	}
+}

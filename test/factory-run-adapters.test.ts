@@ -61,3 +61,42 @@ it('wires colon-less factory permission families to their live host adapters', a
 		returns: ['ok', 'stdout']
 	});
 });
+
+it('wires colon-qualified UIBuildFactory actions in shapes and host adapters', async () => {
+	const out = await createTempDirectory('factory-run-adapters-uibuild-');
+	dirs.push(out);
+	const outside = hostOutsideAdapter(out, out);
+	for (const action of [
+		'git:push',
+		'tracker:check',
+		'tracker:add',
+		'tracker:claim',
+		'tracker:note',
+		'inventory:run',
+		'plan:verify',
+		'registry:read',
+		'registry:push',
+		'ssh:dcnuc3',
+		'budget:check',
+		'tester:run',
+		'task:add',
+		'spend:reserve'
+	]) {
+		expect(liveActionShape(action)).toBeDefined();
+	}
+	expect(await outside('plan', 'verify', { planId: 'p1' })).toEqual({ ok: true, approved: true });
+	expect(await outside('inventory', 'run', { name: 'Home' })).toEqual({ ok: true, items: [] });
+	expect(await outside('registry', 'read', { ref: 'refs/harness/build' })).toEqual({
+		ok: true,
+		entries: []
+	});
+	expect(await outside('budget', 'check', { amountUsd: 1 })).toEqual({
+		ok: true,
+		affordable: true
+	});
+	expect(await outside('tester', 'run', { target: 'part-1' })).toEqual({ ok: true, passed: true });
+	expect(await outside('spend', 'reserve', { amountUsd: 0.25 })).toEqual({
+		ok: true,
+		reservedUsd: 0.25
+	});
+});

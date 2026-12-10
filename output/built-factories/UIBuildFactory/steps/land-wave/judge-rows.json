@@ -1,0 +1,68 @@
+[
+	{
+		"id": "land-wave:call",
+		"lane": "call",
+		"description": "Verify land-wave returns declared outputs [landed-wave, updated-registry] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"tested-part",
+			"test-verdict",
+			"existing-layout-verdicts"
+		],
+		"expectedOutputFields": [
+			"landed-wave",
+			"updated-registry"
+		]
+	},
+	{
+		"id": "land-wave:call-tools",
+		"lane": "call",
+		"description": "Verify land-wave uses git:commit, git:push, registry:push and tracker:note with only declared inputs to land the wave and update the registry.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"tested-part",
+			"test-verdict",
+			"existing-layout-verdicts"
+		],
+		"expectedTools": [
+			"git:commit",
+			"git:push",
+			"registry:push",
+			"tracker:note"
+		],
+		"expectedOutputFields": [
+			"landed-wave",
+			"updated-registry"
+		]
+	},
+	{
+		"id": "land-wave:transition",
+		"lane": "transition",
+		"description": "Verify land-wave transitions passed tested parts into landed-wave on build branch build/integration-4dec in one commit and updated-registry flipped to EXISTING.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"tested-part",
+			"test-verdict",
+			"existing-layout-verdicts"
+		],
+		"expectedOutputFields": [
+			"landed-wave",
+			"updated-registry"
+		]
+	},
+	{
+		"id": "land-wave:failure",
+		"lane": "failure",
+		"description": "Verify land-wave honors failurePolicy (stop) on error and does not produce landed-wave or updated-registry when landing fails.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"tested-part",
+			"test-verdict",
+			"existing-layout-verdicts"
+		]
+	}
+]
