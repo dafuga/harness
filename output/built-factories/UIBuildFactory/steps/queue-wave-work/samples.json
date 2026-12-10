@@ -1,0 +1,453 @@
+{
+	"queue-wave-work:call": {
+		"dependency-waves": [
+			{
+				"wave": 1,
+				"items": [
+					{
+						"id": "hero-section",
+						"name": "Hero Section"
+					},
+					{
+						"id": "feature-grid",
+						"name": "Feature Grid"
+					}
+				]
+			},
+			{
+				"wave": 2,
+				"items": [
+					{
+						"id": "pricing-table",
+						"name": "Pricing Table"
+					},
+					{
+						"id": "site-footer",
+						"name": "Site Footer"
+					}
+				]
+			}
+		],
+		"judge-config": {
+			"settleExisting": true,
+			"budgetUsd": 5,
+			"perPageBudgetUsd": 5,
+			"command": "npm run test:page"
+		},
+		"prepared-targets": [
+			{
+				"id": "hero-section",
+				"name": "Hero Section",
+				"status": "existing",
+				"target": "hero-section",
+				"estimatedCostUsd": 0
+			},
+			{
+				"id": "feature-grid",
+				"name": "Feature Grid",
+				"status": "needs-build",
+				"target": "feature-grid",
+				"estimatedCostUsd": 2.5
+			},
+			{
+				"id": "pricing-table",
+				"name": "Pricing Table",
+				"status": "needs-build",
+				"target": "pricing-table",
+				"estimatedCostUsd": 2
+			},
+			{
+				"id": "site-footer",
+				"name": "Site Footer",
+				"status": "existing",
+				"target": "site-footer",
+				"estimatedCostUsd": 0
+			}
+		],
+		"$actions": {
+			"budget:check": {
+				"reply": {
+					"ok": true,
+					"affordable": true
+				}
+			},
+			"tester:run": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			},
+			"task:add": {
+				"reply": {
+					"id": "task-101",
+					"ok": true
+				}
+			}
+		}
+	},
+	"queue-wave-work:tools": {
+		"dependency-waves": [
+			{
+				"wave": 1,
+				"items": [
+					{
+						"id": "hero-section",
+						"name": "Hero Section"
+					},
+					{
+						"id": "feature-grid",
+						"name": "Feature Grid"
+					}
+				]
+			},
+			{
+				"wave": 2,
+				"items": [
+					{
+						"id": "pricing-table",
+						"name": "Pricing Table"
+					},
+					{
+						"id": "site-footer",
+						"name": "Site Footer"
+					}
+				]
+			}
+		],
+		"judge-config": {
+			"settleExisting": true,
+			"budgetUsd": 5,
+			"perPageBudgetUsd": 5,
+			"command": "npm run test:page"
+		},
+		"prepared-targets": [
+			{
+				"id": "hero-section",
+				"name": "Hero Section",
+				"status": "existing",
+				"target": "hero-section",
+				"estimatedCostUsd": 0
+			},
+			{
+				"id": "feature-grid",
+				"name": "Feature Grid",
+				"status": "needs-build",
+				"target": "feature-grid",
+				"estimatedCostUsd": 2.5
+			},
+			{
+				"id": "pricing-table",
+				"name": "Pricing Table",
+				"status": "needs-build",
+				"target": "pricing-table",
+				"estimatedCostUsd": 2
+			},
+			{
+				"id": "site-footer",
+				"name": "Site Footer",
+				"status": "existing",
+				"target": "site-footer",
+				"estimatedCostUsd": 0
+			}
+		],
+		"$actions": {
+			"budget:check": {
+				"reply": {
+					"ok": true,
+					"affordable": true
+				}
+			},
+			"tester:run": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			},
+			"task:add": {
+				"reply": {
+					"id": "task-101",
+					"ok": true
+				}
+			}
+		}
+	},
+	"queue-wave-work:transition": {
+		"dependency-waves": [
+			{
+				"wave": 1,
+				"items": [
+					{
+						"id": "hero-section",
+						"name": "Hero Section"
+					},
+					{
+						"id": "feature-grid",
+						"name": "Feature Grid"
+					}
+				]
+			},
+			{
+				"wave": 2,
+				"items": [
+					{
+						"id": "pricing-table",
+						"name": "Pricing Table"
+					},
+					{
+						"id": "site-footer",
+						"name": "Site Footer"
+					}
+				]
+			}
+		],
+		"judge-config": {
+			"settleExisting": true,
+			"budgetUsd": 5,
+			"perPageBudgetUsd": 5,
+			"command": "npm run test:page"
+		},
+		"prepared-targets": [
+			{
+				"id": "hero-section",
+				"name": "Hero Section",
+				"status": "existing",
+				"target": "hero-section",
+				"estimatedCostUsd": 0
+			},
+			{
+				"id": "feature-grid",
+				"name": "Feature Grid",
+				"status": "needs-build",
+				"target": "feature-grid",
+				"estimatedCostUsd": 2.5
+			},
+			{
+				"id": "pricing-table",
+				"name": "Pricing Table",
+				"status": "needs-build",
+				"target": "pricing-table",
+				"estimatedCostUsd": 2
+			},
+			{
+				"id": "site-footer",
+				"name": "Site Footer",
+				"status": "existing",
+				"target": "site-footer",
+				"estimatedCostUsd": 0
+			}
+		],
+		"$actions": {
+			"budget:check": {
+				"reply": {
+					"ok": true,
+					"affordable": true
+				}
+			},
+			"tester:run": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			},
+			"task:add": {
+				"reply": {
+					"id": "task-101",
+					"ok": true
+				}
+			}
+		}
+	},
+	"queue-wave-work:failure-budget": {
+		"dependency-waves": [
+			{
+				"wave": 1,
+				"items": [
+					{
+						"id": "hero-section",
+						"name": "Hero Section"
+					},
+					{
+						"id": "feature-grid",
+						"name": "Feature Grid"
+					}
+				]
+			},
+			{
+				"wave": 2,
+				"items": [
+					{
+						"id": "pricing-table",
+						"name": "Pricing Table"
+					},
+					{
+						"id": "site-footer",
+						"name": "Site Footer"
+					}
+				]
+			}
+		],
+		"judge-config": {
+			"settleExisting": true,
+			"budgetUsd": 5,
+			"perPageBudgetUsd": 5,
+			"command": "npm run test:page"
+		},
+		"prepared-targets": [
+			{
+				"id": "hero-section",
+				"name": "Hero Section",
+				"status": "existing",
+				"target": "hero-section",
+				"estimatedCostUsd": 0
+			},
+			{
+				"id": "feature-grid",
+				"name": "Feature Grid",
+				"status": "needs-build",
+				"target": "feature-grid",
+				"estimatedCostUsd": 6.5
+			},
+			{
+				"id": "pricing-table",
+				"name": "Pricing Table",
+				"status": "needs-build",
+				"target": "pricing-table",
+				"estimatedCostUsd": 4
+			},
+			{
+				"id": "site-footer",
+				"name": "Site Footer",
+				"status": "existing",
+				"target": "site-footer",
+				"estimatedCostUsd": 0
+			}
+		],
+		"$actions": {
+			"budget:check": {
+				"reply": {
+					"ok": true,
+					"affordable": false
+				}
+			}
+		}
+	},
+	"queue-wave-work:failure-invalid": {
+		"dependency-waves": [
+			{
+				"wave": 1,
+				"items": [
+					{
+						"id": "hero-section",
+						"name": "Hero Section"
+					},
+					{
+						"id": "missing-widget",
+						"name": "Missing Widget"
+					}
+				]
+			}
+		],
+		"judge-config": {
+			"settleExisting": true,
+			"budgetUsd": 5,
+			"perPageBudgetUsd": 5,
+			"command": "npm run test:page"
+		},
+		"prepared-targets": [
+			{
+				"id": "hero-section",
+				"name": "Hero Section",
+				"status": "existing",
+				"target": "hero-section",
+				"estimatedCostUsd": 0
+			},
+			{
+				"id": "feature-grid",
+				"name": "Feature Grid",
+				"status": "needs-build",
+				"target": "feature-grid",
+				"estimatedCostUsd": 2.5
+			}
+		]
+	},
+	"queue-wave-work:failure-page-test": {
+		"dependency-waves": [
+			{
+				"wave": 1,
+				"items": [
+					{
+						"id": "hero-section",
+						"name": "Hero Section"
+					},
+					{
+						"id": "feature-grid",
+						"name": "Feature Grid"
+					}
+				]
+			},
+			{
+				"wave": 2,
+				"items": [
+					{
+						"id": "pricing-table",
+						"name": "Pricing Table"
+					},
+					{
+						"id": "site-footer",
+						"name": "Site Footer"
+					}
+				]
+			}
+		],
+		"judge-config": {
+			"settleExisting": true,
+			"budgetUsd": 5,
+			"perPageBudgetUsd": 5,
+			"command": "npm run test:page"
+		},
+		"prepared-targets": [
+			{
+				"id": "hero-section",
+				"name": "Hero Section",
+				"status": "existing",
+				"target": "hero-section",
+				"estimatedCostUsd": 0
+			},
+			{
+				"id": "feature-grid",
+				"name": "Feature Grid",
+				"status": "needs-build",
+				"target": "feature-grid",
+				"estimatedCostUsd": 2.5
+			},
+			{
+				"id": "pricing-table",
+				"name": "Pricing Table",
+				"status": "needs-build",
+				"target": "pricing-table",
+				"estimatedCostUsd": 2
+			},
+			{
+				"id": "site-footer",
+				"name": "Site Footer",
+				"status": "existing",
+				"target": "site-footer",
+				"estimatedCostUsd": 0
+			}
+		],
+		"$actions": {
+			"budget:check": {
+				"reply": {
+					"ok": true,
+					"affordable": true
+				}
+			},
+			"tester:run": {
+				"reply": {
+					"ok": false,
+					"passed": false
+				}
+			}
+		}
+	}
+}

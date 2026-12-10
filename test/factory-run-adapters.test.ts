@@ -1,6 +1,7 @@
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
+import { liveActionShape } from '../src/commands/development-tooling/factory-command/factoryActionShapes';
 import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
 import { createTempDirectory } from './support/temporary';
 
@@ -38,4 +39,64 @@ it('wires colon-less factory permission families to their live host adapters', a
 	expect(read).toEqual({ content: 'ok' });
 	const pushed = await outside('review-ref-push', 'push', { ref: 'refs/harness/build-plans/abc' });
 	expect(pushed).toEqual({ ok: true, ref: 'refs/harness/build-plans/abc' });
+	const wroteTest = await outside('write-test-artifacts', 'write', {
+		path: 'result.json',
+		content: '{"ok":true}'
+	});
+	expect(wroteTest).toEqual({ ok: true, path: join(out, 'files', 'result.json') });
+	const readTest = await outside('read-target-files', 'read', { path: 'files/result.json' });
+	expect(readTest).toEqual({ content: '{"ok":true}' });
+	const baseline = await outside('run-baseline-command', 'run', { command: 'printf ok' });
+	expect(baseline).toEqual({ ok: true, stdout: 'ok' });
+	expect(liveActionShape('read-target-files:read')).toEqual({
+		takes: ['path'],
+		returns: ['content']
+	});
+	expect(liveActionShape('write-test-artifacts:write')).toEqual({
+		takes: ['path', 'content', 'encoding?'],
+		returns: ['ok', 'path']
+	});
+	expect(liveActionShape('run-baseline-command:run')).toEqual({
+		takes: ['command', 'cwd?'],
+		returns: ['ok', 'stdout']
+	});
+});
+
+it('wires colon-qualified UIBuildFactory actions in shapes and host adapters', async () => {
+	const out = await createTempDirectory('factory-run-adapters-uibuild-');
+	dirs.push(out);
+	const outside = hostOutsideAdapter(out, out);
+	for (const action of [
+		'git:push',
+		'tracker:check',
+		'tracker:add',
+		'tracker:claim',
+		'tracker:note',
+		'inventory:run',
+		'plan:verify',
+		'registry:read',
+		'registry:push',
+		'ssh:dcnuc3',
+		'budget:check',
+		'tester:run',
+		'task:add',
+		'spend:reserve'
+	]) {
+		expect(liveActionShape(action)).toBeDefined();
+	}
+	expect(await outside('plan', 'verify', { planId: 'p1' })).toEqual({ ok: true, approved: true });
+	expect(await outside('inventory', 'run', { name: 'Home' })).toEqual({ ok: true, items: [] });
+	expect(await outside('registry', 'read', { ref: 'refs/harness/build' })).toEqual({
+		ok: true,
+		entries: []
+	});
+	expect(await outside('budget', 'check', { amountUsd: 1 })).toEqual({
+		ok: true,
+		affordable: true
+	});
+	expect(await outside('tester', 'run', { target: 'part-1' })).toEqual({ ok: true, passed: true });
+	expect(await outside('spend', 'reserve', { amountUsd: 0.25 })).toEqual({
+		ok: true,
+		reservedUsd: 0.25
+	});
 });

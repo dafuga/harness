@@ -1,0 +1,59 @@
+[
+	{
+		"id": "finish-build:call",
+		"lane": "call",
+		"description": "Verify finish-build returns declared outputs [final-receipt, build-sheet, page-outcome] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-wave",
+			"updated-registry",
+			"initial-receipt",
+			"tested-part"
+		],
+		"expectedOutputFields": [
+			"final-receipt",
+			"build-sheet",
+			"page-outcome"
+		]
+	},
+	{
+		"id": "finish-build:failure",
+		"lane": "failure",
+		"description": "Verify finish-build honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-wave",
+			"updated-registry",
+			"initial-receipt",
+			"tested-part"
+		]
+	},
+	{
+		"id": "finish-build:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [built, refused, failed, cancelled].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-wave",
+			"updated-registry",
+			"initial-receipt",
+			"tested-part"
+		]
+	},
+	{
+		"id": "finish-build:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against UIBuildFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-wave",
+			"updated-registry",
+			"initial-receipt",
+			"tested-part"
+		]
+	}
+]

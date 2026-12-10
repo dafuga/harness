@@ -1,0 +1,31 @@
+{
+	"check-existing-approved-design:call": {
+		"validated-request": {
+			"item": "UI-1042",
+			"request": "Design a settings screen with profile, notifications, and privacy sections",
+			"args": [
+				"--item",
+				"UI-1042"
+			],
+			"flags": [],
+			"redraw": false,
+			"feedback": false,
+			"shellOnly": false
+		},
+		"tracker-item": "UI-1042",
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": "UI-1042 Settings screen\nStatus: APPROVED\nExisting approved design found in tracker.\nManifest: manifest.json\nArtboards: Settings Home, Settings Profile, Settings Privacy\nDecision: keep manifest/artboards and stop. No new design is needed."
+				}
+			}
+		}
+	},
+	"check-existing-approved-design:failure": {
+		"validated-request": {
+			"item": "UI-1042",
+			"request": "Design a settings screen with profile, notifications, and privacy sections"
+		},
+		"tracker-item": ""
+	}
+}

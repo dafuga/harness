@@ -1,0 +1,463 @@
+{
+	"finish-build:call": {
+		"landed-wave": {
+			"waveId": "wave-checkout-3",
+			"planId": "plan-checkout-page-7",
+			"pageId": "checkout-page",
+			"name": "checkout-page",
+			"status": "landed",
+			"children": [
+				{
+					"id": "child-header",
+					"title": "Checkout header",
+					"status": "landed",
+					"paths": [
+						"src/pages/checkout/header.tsx"
+					],
+					"sizeKb": 42,
+					"lines": 310
+				},
+				{
+					"id": "child-hero",
+					"title": "Checkout hero",
+					"status": "landed",
+					"paths": [
+						"src/pages/checkout/hero.tsx"
+					],
+					"sizeKb": 58,
+					"lines": 420
+				},
+				{
+					"id": "child-summary",
+					"title": "Order summary",
+					"status": "landed",
+					"paths": [
+						"src/pages/checkout/summary.tsx"
+					],
+					"sizeKb": 37,
+					"lines": 260
+				}
+			]
+		},
+		"updated-registry": {
+			"ref": "main",
+			"planId": "plan-checkout-page-7",
+			"entries": [
+				{
+					"id": "entry-header",
+					"path": "src/pages/checkout/header.tsx"
+				},
+				{
+					"id": "entry-hero",
+					"path": "src/pages/checkout/hero.tsx"
+				},
+				{
+					"id": "entry-summary",
+					"path": "src/pages/checkout/summary.tsx"
+				}
+			]
+		},
+		"initial-receipt": {
+			"receiptId": "receipt-checkout-initial-1",
+			"planId": "plan-checkout-page-7",
+			"pageId": "checkout-page",
+			"waveId": "wave-checkout-3",
+			"status": "building",
+			"amountUsd": 18.5,
+			"budgetUsd": 120,
+			"maxPageSizeKb": 500,
+			"buildJsonPath": "build.json"
+		},
+		"tested-part": {
+			"partId": "checkout-page",
+			"pageId": "checkout-page",
+			"childId": "child-hero",
+			"passed": true,
+			"ok": true,
+			"command": "npm run test:page -- checkout-page",
+			"failures": [],
+			"blamedChildren": []
+		},
+		"$actions": {
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": true
+				}
+			},
+			"budget:check": {
+				"reply": {
+					"ok": true,
+					"affordable": true
+				}
+			},
+			"spend:reserve": {
+				"reply": {
+					"ok": true,
+					"reservedUsd": 18.5
+				}
+			},
+			"git:commit": {
+				"reply": {
+					"commit": "a1b2c3d4e5f6a7b8"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "a1b2c3d4e5f6a7b8"
+				}
+			},
+			"registry:push": {
+				"reply": {
+					"ok": true,
+					"ref": "a1b2c3d4e5f6a7b8"
+				}
+			}
+		}
+	},
+	"finish-build:failure": {
+		"landed-wave": {
+			"waveId": "wave-checkout-3",
+			"planId": "plan-checkout-page-7",
+			"pageId": "checkout-page",
+			"name": "checkout-page",
+			"status": "landed",
+			"children": [
+				{
+					"id": "child-header",
+					"title": "Checkout header",
+					"status": "landed",
+					"paths": [
+						"src/pages/checkout/header.tsx"
+					],
+					"sizeKb": 42,
+					"lines": 310
+				},
+				{
+					"id": "child-hero",
+					"title": "Checkout hero",
+					"status": "landed",
+					"paths": [
+						"src/pages/checkout/hero.tsx"
+					],
+					"sizeKb": 58,
+					"lines": 420
+				},
+				{
+					"id": "child-summary",
+					"title": "Order summary",
+					"status": "landed",
+					"paths": [
+						"src/pages/checkout/summary.tsx"
+					],
+					"sizeKb": 37,
+					"lines": 260
+				}
+			]
+		},
+		"updated-registry": {
+			"ref": "main",
+			"planId": "plan-checkout-page-7",
+			"entries": [
+				{
+					"id": "entry-header",
+					"path": "src/pages/checkout/header.tsx"
+				},
+				{
+					"id": "entry-hero",
+					"path": "src/pages/checkout/hero.tsx"
+				},
+				{
+					"id": "entry-summary",
+					"path": "src/pages/checkout/summary.tsx"
+				}
+			]
+		},
+		"initial-receipt": {
+			"receiptId": "receipt-checkout-initial-1",
+			"planId": "plan-checkout-page-7",
+			"pageId": "checkout-page",
+			"waveId": "wave-checkout-3",
+			"status": "building",
+			"amountUsd": 18.5,
+			"budgetUsd": 120,
+			"maxPageSizeKb": 500,
+			"buildJsonPath": "build.json"
+		},
+		"tested-part": {
+			"partId": "checkout-page",
+			"pageId": "checkout-page",
+			"childId": "child-missing",
+			"passed": false,
+			"ok": true,
+			"command": "npm run test:page -- checkout-page",
+			"failures": [
+				{
+					"childId": "child-missing",
+					"kind": "implementation",
+					"message": "Summary total does not match cart."
+				}
+			],
+			"blamedChildren": [
+				"child-missing"
+			],
+			"fault": "implementation"
+		}
+	},
+	"finish-build:transition": {
+		"landed-wave": {
+			"waveId": "wave-search-2",
+			"planId": "plan-search-page-3",
+			"pageId": "search-page",
+			"name": "search-page",
+			"status": "landed",
+			"children": [
+				{
+					"id": "child-search-header",
+					"title": "Search header",
+					"status": "landed",
+					"paths": [
+						"src/pages/search/header.tsx"
+					],
+					"sizeKb": 40,
+					"lines": 280
+				},
+				{
+					"id": "child-search-form",
+					"title": "Search form",
+					"status": "landed",
+					"paths": [
+						"src/pages/search/form.tsx"
+					],
+					"sizeKb": 55,
+					"lines": 410
+				},
+				{
+					"id": "child-search-results",
+					"title": "Search results",
+					"status": "landed",
+					"paths": [
+						"src/pages/search/results.tsx"
+					],
+					"sizeKb": 48,
+					"lines": 360
+				}
+			]
+		},
+		"updated-registry": {
+			"ref": "main",
+			"planId": "plan-search-page-3",
+			"entries": [
+				{
+					"id": "entry-search-header",
+					"path": "src/pages/search/header.tsx"
+				},
+				{
+					"id": "entry-search-form",
+					"path": "src/pages/search/form.tsx"
+				},
+				{
+					"id": "entry-search-results",
+					"path": "src/pages/search/results.tsx"
+				}
+			]
+		},
+		"initial-receipt": {
+			"receiptId": "receipt-search-initial-4",
+			"planId": "plan-search-page-3",
+			"pageId": "search-page",
+			"waveId": "wave-search-2",
+			"status": "building",
+			"amountUsd": 12.25,
+			"budgetUsd": 100,
+			"maxPageSizeKb": 500,
+			"buildJsonPath": "build.json"
+		},
+		"tested-part": {
+			"partId": "search-page",
+			"pageId": "search-page",
+			"childId": "child-search-form",
+			"passed": true,
+			"ok": true,
+			"command": "npm run test:page -- search-page",
+			"failures": [],
+			"blamedChildren": []
+		},
+		"$actions": {
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": true
+				}
+			},
+			"budget:check": {
+				"reply": {
+					"ok": true,
+					"affordable": true
+				}
+			},
+			"spend:reserve": {
+				"reply": {
+					"ok": true,
+					"reservedUsd": 12.25
+				}
+			},
+			"git:commit": {
+				"reply": {
+					"commit": "7c8d9e0f1a2b3c4d"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "7c8d9e0f1a2b3c4d"
+				}
+			},
+			"registry:push": {
+				"reply": {
+					"ok": true,
+					"ref": "7c8d9e0f1a2b3c4d"
+				}
+			}
+		}
+	},
+	"finish-build:flow-replay": {
+		"landed-wave": {
+			"waveId": "wave-checkout-4",
+			"planId": "plan-checkout-page-8",
+			"pageId": "checkout-page",
+			"name": "checkout-page",
+			"status": "landed",
+			"children": [
+				{
+					"id": "child-header",
+					"title": "Checkout header",
+					"status": "landed",
+					"paths": [
+						"src/pages/checkout/header.tsx"
+					],
+					"sizeKb": 42,
+					"lines": 310
+				},
+				{
+					"id": "child-hero",
+					"title": "Checkout hero",
+					"status": "landed",
+					"paths": [
+						"src/pages/checkout/hero.tsx"
+					],
+					"sizeKb": 58,
+					"lines": 420
+				},
+				{
+					"id": "child-summary",
+					"title": "Order summary",
+					"status": "landed",
+					"paths": [
+						"src/pages/checkout/summary.tsx"
+					],
+					"sizeKb": 37,
+					"lines": 260
+				}
+			]
+		},
+		"updated-registry": {
+			"ref": "main",
+			"planId": "plan-checkout-page-8",
+			"entries": [
+				{
+					"id": "entry-header",
+					"path": "src/pages/checkout/header.tsx"
+				},
+				{
+					"id": "entry-hero",
+					"path": "src/pages/checkout/hero.tsx"
+				},
+				{
+					"id": "entry-summary",
+					"path": "src/pages/checkout/summary.tsx"
+				}
+			]
+		},
+		"initial-receipt": {
+			"receiptId": "receipt-checkout-initial-2",
+			"planId": "plan-checkout-page-8",
+			"pageId": "checkout-page",
+			"waveId": "wave-checkout-4",
+			"status": "building",
+			"amountUsd": 21,
+			"budgetUsd": 150,
+			"maxPageSizeKb": 500,
+			"buildJsonPath": "build.json"
+		},
+		"tested-part": {
+			"partId": "checkout-page",
+			"pageId": "checkout-page",
+			"childId": "child-hero",
+			"passed": false,
+			"ok": true,
+			"command": "npm run test:page -- checkout-page",
+			"failures": [
+				{
+					"childId": "child-hero",
+					"kind": "implementation",
+					"message": "Hero heading assertion failed."
+				}
+			],
+			"blamedChildren": [
+				"child-hero"
+			],
+			"fault": "implementation"
+		},
+		"$actions": {
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": true
+				}
+			},
+			"budget:check": {
+				"reply": {
+					"ok": true,
+					"affordable": true
+				}
+			},
+			"spend:reserve": {
+				"reply": {
+					"ok": true,
+					"reservedUsd": 21
+				}
+			},
+			"task:add": {
+				"reply": {
+					"id": "task-requeue-child-hero-2",
+					"ok": true
+				}
+			},
+			"tester:run": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			},
+			"git:commit": {
+				"reply": {
+					"commit": "9f8e7d6c5b4a3210"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "9f8e7d6c5b4a3210"
+				}
+			},
+			"registry:push": {
+				"reply": {
+					"ok": true,
+					"ref": "9f8e7d6c5b4a3210"
+				}
+			}
+		}
+	}
+}

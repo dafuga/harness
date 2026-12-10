@@ -1,0 +1,114 @@
+{
+	"group-dependency-waves:call": {
+		"settled-parts": [
+			"button",
+			"icon",
+			"header",
+			"layout",
+			"page",
+			"shell"
+		],
+		"prepared-targets": [
+			"button",
+			"icon",
+			"header",
+			"layout",
+			"page",
+			"shell"
+		],
+		"indexed-components": [
+			{
+				"id": "button",
+				"dependsOn": []
+			},
+			{
+				"id": "icon",
+				"dependsOn": []
+			},
+			{
+				"id": "header",
+				"dependsOn": [
+					"button",
+					"icon"
+				]
+			},
+			{
+				"id": "layout",
+				"dependsOn": [
+					"button"
+				]
+			},
+			{
+				"id": "page",
+				"dependsOn": [
+					"header",
+					"layout"
+				]
+			},
+			{
+				"id": "shell",
+				"dependsOn": [
+					"page",
+					"button"
+				]
+			}
+		]
+	},
+	"group-dependency-waves:failure": {
+		"settled-parts": [
+			"button",
+			"icon",
+			"header",
+			"layout",
+			"page",
+			"shell"
+		],
+		"prepared-targets": [
+			"button",
+			"icon",
+			"header",
+			"layout",
+			"page",
+			"shell"
+		],
+		"indexed-components": [
+			{
+				"id": "button",
+				"dependsOn": [
+					"shell"
+				]
+			},
+			{
+				"id": "icon",
+				"dependsOn": []
+			},
+			{
+				"id": "header",
+				"dependsOn": [
+					"button",
+					"icon"
+				]
+			},
+			{
+				"id": "layout",
+				"dependsOn": [
+					"button"
+				]
+			},
+			{
+				"id": "page",
+				"dependsOn": [
+					"header",
+					"layout"
+				]
+			},
+			{
+				"id": "shell",
+				"dependsOn": [
+					"page",
+					"button"
+				]
+			}
+		]
+	}
+}

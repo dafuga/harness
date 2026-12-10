@@ -6,8 +6,8 @@ import type {
 	CommitAndAskResult
 } from '../../../services/planning-collaboration/factory-review-service/commitAndAsk.types';
 
-export type FactoryDesignModelId = 'claude-sonnet-5-5';
-export type FactoryDesignEffortLevel = 'high';
+export type FactoryDesignModelId = string;
+export type FactoryDesignEffortLevel = string;
 
 export interface FactoryDesignExample {
 	inputs?: Record<string, unknown>;
@@ -68,6 +68,8 @@ export interface FactoryDesignDrawInput {
 	budgetUsd: number;
 	caller: FactoryDesignModelCaller;
 	paid: boolean;
+	model?: FactoryDesignModelId;
+	effort?: FactoryDesignEffortLevel;
 	examples?: FactoryDesignExample[];
 }
 
@@ -99,6 +101,8 @@ export interface FactoryDesignOptions {
 	modelCaller?: FactoryDesignModelCaller;
 	item?: string;
 	notifier?: AskNotifier;
+	model?: string;
+	maxModel?: string;
 }
 
 export interface FactoryDesignCliOptions {
@@ -111,6 +115,8 @@ export interface FactoryDesignCliOptions {
 	reviewUrl?: string;
 	item?: string;
 	approve?: string;
+	model?: string;
+	maxModel?: string;
 	json?: boolean;
 }
 

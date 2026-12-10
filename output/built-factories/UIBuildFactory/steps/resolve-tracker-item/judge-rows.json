@@ -1,0 +1,63 @@
+[
+	{
+		"id": "resolve-tracker-item:call",
+		"lane": "call",
+		"description": "Verify resolve-tracker-item returns declared outputs [tracker-item, task-build] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"published-plan",
+			"item"
+		],
+		"expectedOutputFields": [
+			"tracker-item",
+			"task-build"
+		]
+	},
+	{
+		"id": "resolve-tracker-item:call-tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify resolve-tracker-item resolves or creates the Build page tracker item and prepares the task build using tracker:check, tracker:add, and git:read.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"validated-request",
+			"published-plan",
+			"item"
+		],
+		"expectedTools": [
+			"tracker:check",
+			"tracker:add",
+			"git:read"
+		],
+		"expectedOutputFields": [
+			"tracker-item",
+			"task-build"
+		]
+	},
+	{
+		"id": "resolve-tracker-item:refused-action",
+		"lane": "call",
+		"description": "Verify resolve-tracker-item refuses if a live receipt already exists in build/<item>:build.json.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"published-plan",
+			"item"
+		]
+	},
+	{
+		"id": "resolve-tracker-item:failure",
+		"lane": "failure",
+		"description": "Verify resolve-tracker-item honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"published-plan",
+			"item"
+		]
+	}
+]

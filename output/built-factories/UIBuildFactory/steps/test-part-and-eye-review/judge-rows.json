@@ -1,0 +1,47 @@
+[
+	{
+		"id": "test-part-and-eye-review:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for test-part-and-eye-review; runs the part tester against judge rows plus AI eye review on tier-1 visual failures, verifies no tools are called, inputs are fed, and tested-part/test-verdict output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"coded-part",
+			"judge-config",
+			"wave-contracts"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"tested-part",
+			"test-verdict"
+		]
+	},
+	{
+		"id": "test-part-and-eye-review:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for test-part-and-eye-review; verifies guard refusal with no tools called and no tested-part/test-verdict output.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"coded-part",
+			"judge-config",
+			"wave-contracts"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "test-part-and-eye-review:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for test-part-and-eye-review; verifies failure handling within the $0.50/150s cap with no tools called and no output.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"coded-part",
+			"judge-config",
+			"wave-contracts"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	}
+]

@@ -1,0 +1,49 @@
+[
+	{
+		"id": "write-initial-receipt:call",
+		"lane": "call",
+		"description": "Verify write-initial-receipt returns declared outputs [initial-receipt, claimed-targets] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"tracker-item",
+			"task-build"
+		],
+		"expectedOutputFields": [
+			"initial-receipt",
+			"claimed-targets"
+		]
+	},
+	{
+		"id": "write-initial-receipt:call-tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify write-initial-receipt passes tracker-item and task-build to git and tracker tools with the required shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"tracker-item",
+			"task-build"
+		],
+		"expectedTools": [
+			"git:commit",
+			"git:push",
+			"tracker:claim",
+			"tracker:note"
+		],
+		"expectedOutputFields": [
+			"initial-receipt",
+			"claimed-targets"
+		]
+	},
+	{
+		"id": "write-initial-receipt:failure",
+		"lane": "failure",
+		"description": "Verify write-initial-receipt honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"tracker-item",
+			"task-build"
+		]
+	}
+]

@@ -1,0 +1,242 @@
+{
+	"publish-design:call": {
+		"run-json": {
+			"id": "run-2026-041",
+			"canvas": "checkout-flow",
+			"trackerItem": "UI-1042",
+			"status": "pass",
+			"selfCheck": "clean",
+			"preflight": "passed",
+			"budgetCapHit": false,
+			"budgetStatus": "within-cap",
+			"failurePolicy": "stop"
+		},
+		"revised-artboards": [
+			{
+				"id": "checkout-step-1",
+				"path": "artboards/checkout-flow/checkout-step-1.png"
+			},
+			{
+				"id": "checkout-step-2",
+				"path": "artboards/checkout-flow/checkout-step-2.png"
+			}
+		],
+		"revised-html": {
+			"path": "design/checkout-flow/index.html",
+			"content": "<!doctype html><html><head><title>Checkout Flow</title></head><body><main><h1>Checkout</h1><p>Revised checkout flow design.</p></main></body></html>"
+		},
+		"$actions": {
+			"git:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "design/checkout-flow-3f2a9c1e7b"
+				}
+			},
+			"tracker:write": {
+				"reply": {
+					"ok": true,
+					"item": "UI-1042"
+				}
+			}
+		}
+	},
+	"publish-design:tools-inputs-shape": {
+		"run-json": {
+			"id": "run-2026-041",
+			"canvas": "checkout-flow",
+			"trackerItem": "UI-1042",
+			"status": "pass",
+			"selfCheck": "clean",
+			"preflight": "passed",
+			"budgetCapHit": false,
+			"budgetStatus": "within-cap",
+			"failurePolicy": "stop"
+		},
+		"revised-artboards": [
+			{
+				"id": "checkout-step-1",
+				"path": "artboards/checkout-flow/checkout-step-1.png"
+			},
+			{
+				"id": "checkout-step-2",
+				"path": "artboards/checkout-flow/checkout-step-2.png"
+			}
+		],
+		"revised-html": {
+			"path": "design/checkout-flow/index.html",
+			"content": "<!doctype html><html><head><title>Checkout Flow</title></head><body><main><h1>Checkout</h1><p>Revised checkout flow design.</p></main></body></html>"
+		},
+		"$actions": {
+			"git:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "design/checkout-flow-3f2a9c1e7b"
+				}
+			},
+			"tracker:write": {
+				"reply": {
+					"ok": true,
+					"item": "UI-1042"
+				}
+			}
+		}
+	},
+	"publish-design:refused-action": {
+		"run-json": {
+			"id": "run-2026-041",
+			"canvas": "checkout-flow",
+			"trackerItem": "UI-1042",
+			"status": "pass",
+			"selfCheck": "clean",
+			"preflight": "passed",
+			"budgetCapHit": false,
+			"budgetStatus": "within-cap",
+			"failurePolicy": "stop"
+		},
+		"revised-artboards": [
+			{
+				"id": "checkout-step-1",
+				"path": "artboards/checkout-flow/checkout-step-1.png"
+			},
+			{
+				"id": "checkout-step-2",
+				"path": "artboards/checkout-flow/checkout-step-2.png"
+			}
+		],
+		"revised-html": {
+			"path": "design/checkout-flow/index.html",
+			"content": "<!doctype html><html><head><title>Checkout Flow</title></head><body><main><h1>Checkout</h1><p>Revised checkout flow design.</p></main></body></html>"
+		},
+		"$actions": {
+			"git:commit": {
+				"error": "PAID_CALL_REFUSED_IN_MOCK"
+			}
+		}
+	},
+	"publish-design:budget-cap": {
+		"run-json": {
+			"id": "run-2026-041",
+			"canvas": "checkout-flow",
+			"trackerItem": "UI-1042",
+			"status": "budget_cap_hit",
+			"selfCheck": "clean",
+			"preflight": "passed",
+			"budgetCapHit": true,
+			"budgetStatus": "cap-hit",
+			"failurePolicy": "stop"
+		},
+		"revised-artboards": [
+			{
+				"id": "checkout-step-1",
+				"path": "artboards/checkout-flow/checkout-step-1.png"
+			},
+			{
+				"id": "checkout-step-2",
+				"path": "artboards/checkout-flow/checkout-step-2.png"
+			}
+		],
+		"revised-html": {
+			"path": "design/checkout-flow/index.html",
+			"content": "<!doctype html><html><head><title>Checkout Flow</title></head><body><main><h1>Checkout</h1><p>Revised checkout flow design.</p></main></body></html>"
+		},
+		"$actions": {
+			"tracker:write": {
+				"reply": {
+					"ok": true,
+					"item": "UI-1042"
+				}
+			}
+		}
+	},
+	"publish-design:failure": {
+		"run-json": {
+			"id": "run-2026-041",
+			"canvas": "checkout-flow",
+			"trackerItem": "UI-1042",
+			"status": "self_check_not_clean",
+			"selfCheck": "not-clean",
+			"preflight": "passed",
+			"budgetCapHit": false,
+			"budgetStatus": "within-cap",
+			"failurePolicy": "stop"
+		},
+		"revised-artboards": [
+			{
+				"id": "checkout-step-1",
+				"path": "artboards/checkout-flow/checkout-step-1.png"
+			},
+			{
+				"id": "checkout-step-2",
+				"path": "artboards/checkout-flow/checkout-step-2.png"
+			}
+		],
+		"revised-html": {
+			"path": "design/checkout-flow/index.html",
+			"content": "<!doctype html><html><head><title>Checkout Flow</title></head><body><main><h1>Checkout</h1><p>Revised checkout flow design.</p></main></body></html>"
+		},
+		"$actions": {
+			"tracker:write": {
+				"reply": {
+					"ok": true,
+					"item": "UI-1042"
+				}
+			}
+		}
+	},
+	"publish-design:transition": {
+		"run-json": {
+			"id": "run-2026-041",
+			"canvas": "checkout-flow",
+			"trackerItem": "UI-1042",
+			"status": "pass",
+			"selfCheck": "clean",
+			"preflight": "passed",
+			"budgetCapHit": false,
+			"budgetStatus": "within-cap",
+			"failurePolicy": "stop"
+		},
+		"revised-artboards": [
+			{
+				"id": "checkout-step-1",
+				"path": "artboards/checkout-flow/checkout-step-1.png"
+			},
+			{
+				"id": "checkout-step-2",
+				"path": "artboards/checkout-flow/checkout-step-2.png"
+			}
+		],
+		"revised-html": {
+			"path": "design/checkout-flow/index.html",
+			"content": "<!doctype html><html><head><title>Checkout Flow</title></head><body><main><h1>Checkout</h1><p>Revised checkout flow design.</p></main></body></html>"
+		},
+		"$actions": {
+			"git:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b"
+				}
+			},
+			"git:push": {
+				"reply": {
+					"ok": true,
+					"ref": "design/checkout-flow-3f2a9c1e7b"
+				}
+			},
+			"tracker:write": {
+				"reply": {
+					"ok": true,
+					"item": "UI-1042"
+				}
+			}
+		}
+	}
+}

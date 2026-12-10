@@ -1,0 +1,51 @@
+[
+	{
+		"id": "diagnose-failures:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for diagnose-failures; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"stepResults",
+			"seamChecks",
+			"seamFailures",
+			"baselineDiff"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"diagnosis"
+		]
+	},
+	{
+		"id": "diagnose-failures:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for diagnose-failures; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"stepResults",
+			"seamChecks",
+			"seamFailures",
+			"baselineDiff"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"diagnosis"
+		]
+	},
+	{
+		"id": "diagnose-failures:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for diagnose-failures; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"stepResults",
+			"seamChecks",
+			"seamFailures",
+			"baselineDiff"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	}
+]

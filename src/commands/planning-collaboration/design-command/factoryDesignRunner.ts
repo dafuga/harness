@@ -1,7 +1,13 @@
 // @harness-uid u_mivrfzcqpq
 import { resolve } from 'node:path';
+import {
+	DESIGN_STEP_MUSE_TEMPERATURE,
+	MuseMetaAdapter,
+	isMuseModel
+} from '../../../../packages/factory-runtime/src';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 import { ExpectedCliError } from '../../../core/errors';
+import { resolvePlanModelLadder } from '../../development-tooling/factory-command/factoryPlanContracts';
 import type {
 	FactoryDesignModelCaller,
 	FactoryDesignOptions,
@@ -31,7 +37,19 @@ export {
 export { approveFactoryDesign, checkFactoryDesignApproval } from './factoryDesignReview';
 
 function liveCaller(cwd: string): FactoryDesignModelCaller {
+	let cachedMuse: MuseMetaAdapter | undefined;
 	return async (request) => {
+		if (isMuseModel(request.model)) {
+			cachedMuse ??= new MuseMetaAdapter();
+			const res = await cachedMuse.callStructured({
+				model: request.model,
+				prompt: request.prompt,
+				maxBudgetUsd: request.maxBudgetUsd,
+				temperature: DESIGN_STEP_MUSE_TEMPERATURE,
+				signal: AbortSignal.timeout(300_000)
+			});
+			return { model: res.model, costUsd: res.costUsd, data: res.data };
+		}
 		const res = await structuredDesignCall(cwd, {
 			model: request.model,
 			effort: request.effort,
@@ -42,6 +60,21 @@ function liveCaller(cwd: string): FactoryDesignModelCaller {
 		});
 		return { model: res.model, costUsd: res.costUsd, data: res.data };
 	};
+}
+
+function resolveDesignModel(
+	options: FactoryDesignOptions,
+	env: Record<string, string | undefined>
+) {
+	if (!options.model && !options.maxModel && !env.HARNESS_FACTORY_MAX_MODEL) {
+		return { model: factoryAiModelConfig.model, effort: factoryAiModelConfig.effort };
+	}
+	const [rung] = resolvePlanModelLadder({
+		model: options.model,
+		maxModel: options.maxModel,
+		env
+	});
+	return { model: rung.model, effort: rung.effort };
 }
 
 function validateArgs(name: string, options: FactoryDesignOptions) {
@@ -56,7 +89,8 @@ function validateArgs(name: string, options: FactoryDesignOptions) {
 	if (!options.item?.trim()) {
 		throw new ExpectedCliError('no item: pass --item <tracker id> for the review question.');
 	}
-	return { root: resolve(options.root ?? process.cwd()), mock, budgetUsd };
+	const { model, effort } = resolveDesignModel(options, env);
+	return { root: resolve(options.root ?? process.cwd()), mock, budgetUsd, model, effort };
 }
 
 /** Run `harness design factory <Name>`: brief, draw, self-check, fix, sheet, commit and ask. */
@@ -64,12 +98,14 @@ export async function runFactoryDesign(
 	name: string,
 	options: FactoryDesignOptions = {}
 ): Promise<FactoryDesignReceipt> {
-	const { root, mock, budgetUsd } = validateArgs(name, options);
+	const { root, mock, budgetUsd, model, effort } = validateArgs(name, options);
 	const brief = readFactoryBrief(root, options);
 	const drawn = await drawFactoryJson({
 		name,
 		brief,
 		budgetUsd,
+		model,
+		effort,
 		examples: options.examples,
 		paid: !mock && !options.modelCaller,
 		caller: mock
@@ -87,8 +123,8 @@ export async function runFactoryDesign(
 	return {
 		mode: mock ? 'MOCK' : 'LIVE',
 		name,
-		model: factoryAiModelConfig.model,
-		effort: factoryAiModelConfig.effort,
+		model,
+		effort,
 		factoryPath: out.factoryPath,
 		blob: out.blob,
 		costUsd: drawn.costUsd,

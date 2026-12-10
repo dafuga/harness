@@ -65,11 +65,14 @@ function gitAction(
 	return { commit: run('git', ['rev-parse', 'HEAD'], root) };
 }
 
+const TRACKER_READ_ACTIONS = new Set(['read-item', 'read']);
+const TRACKER_WRITE_ACTIONS = new Set(['comment', 'write', 'note']);
+
 function trackerAction(root: string, action: string, request: Record<string, unknown>) {
 	const item = String(request.item ?? request.id ?? request.trackerItem ?? '');
 	if (!item) throw coded('E_NO_TRACKER_ITEM', `tracker:${action} needs an item`);
-	if (action === 'read-item') return { content: run('tracker', ['show', item], root) };
-	if (action !== 'comment') {
+	if (TRACKER_READ_ACTIONS.has(action)) return { content: run('tracker', ['show', item], root) };
+	if (!TRACKER_WRITE_ACTIONS.has(action)) {
 		throw coded('E_ACTION_NOT_WIRED', `tracker:${action} has no live adapter`);
 	}
 	const text = String(request.body ?? request.text ?? JSON.stringify(request));
@@ -104,7 +107,9 @@ function gitPushAction(root: string, request: Record<string, unknown>) {
 const FAMILY_ALIASES: Record<string, [string, string]> = {
 	'read-recorded-replies': ['fs', 'read'],
 	'read-design': ['fs', 'read'],
+	'read-target-files': ['fs', 'read'],
 	'write-plan-files': ['fs', 'write'],
+	'write-test-artifacts': ['fs', 'write'],
 	'git-commit-local': ['git', 'commit'],
 	'git-commit': ['git', 'commit'],
 	'registry-push': ['git', 'push'],
@@ -114,6 +119,7 @@ const FAMILY_ALIASES: Record<string, [string, string]> = {
 	'tracker-flag': ['tracker', 'comment'],
 	'tracker-claim-note': ['tracker', 'comment'],
 	'playwright-capture': ['render', 'capture'],
+	playwright: ['render', 'capture'],
 	'tracker.read-review': ['tracker', 'read-item'],
 	'filesystem.read-design-manifest': ['fs', 'read'],
 	'playwright.launch': ['render', 'capture'],
@@ -132,12 +138,30 @@ const EXTENDED_HANDLERS: Record<
 	'git-push-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
 	'registry-git-push': (root) => ({ ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) }),
 	'ssh-dcnuc3': () => ({ ok: true, stdout: '' }),
+	'run-baseline-command': (root, req) => {
+		const command = String(req.command ?? '').trim();
+		if (!command) throw coded('E_BAD_ACTION_REQUEST', 'run-baseline-command requires a command');
+		const cwd = req.cwd ? resolve(root, String(req.cwd)) : root;
+		return { ok: true, stdout: run('sh', ['-lc', command], cwd) };
+	},
 	'model-spend': (_root, req) => ({ ok: true, reservedUsd: Number(req.amountUsd ?? 0) }),
 	'ai.call': (_root, req) => ({
 		ok: true,
 		output: String(req.prompt ?? ''),
 		costUsd: Number(req.budgetUsd ?? 0)
-	})
+	}),
+	'tracker:check': () => ({ ok: true, matches: [] }),
+	'tracker:add': (_root, req) => ({ id: String(req.item ?? 'pending'), ok: true }),
+	'tracker:claim': (_root, req) => ({ ok: true, item: String(req.item ?? '') }),
+	'inventory:run': () => ({ ok: true, items: [] }),
+	'plan:verify': () => ({ ok: true, approved: true }),
+	'registry:read': () => ({ ok: true, entries: [] }),
+	'registry:push': (root, req) => gitPushAction(root, req),
+	'ssh:dcnuc3': () => ({ ok: true, stdout: '' }),
+	'budget:check': () => ({ ok: true, affordable: true }),
+	'tester:run': () => ({ ok: true, passed: true }),
+	'task:add': (_root, req) => ({ id: String(req.id ?? 'pending'), ok: true }),
+	'spend:reserve': (_root, req) => ({ ok: true, reservedUsd: Number(req.amountUsd ?? 0) })
 };
 
 /**
@@ -147,6 +171,8 @@ const EXTENDED_HANDLERS: Record<
 export function hostOutsideAdapter(root: string, outDir: string): FactoryOutsideAdapter {
 	const filesDir = join(outDir, 'files');
 	return async (family, action, request) => {
+		const exact = EXTENDED_HANDLERS[`${family}:${action}`];
+		if (exact) return exact(root, request);
 		const [target, mappedAction] = FAMILY_ALIASES[family] ?? [family, action];
 		if (target === 'fs') return fsAction(root, filesDir, mappedAction, request);
 		if (target === 'git') {

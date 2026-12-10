@@ -1,0 +1,45 @@
+[
+	{
+		"id": "code-part:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for code-part; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"wave-contracts",
+			"concurrency"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"coded-part"
+		]
+	},
+	{
+		"id": "code-part:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for code-part; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"wave-contracts",
+			"concurrency"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"coded-part"
+		]
+	},
+	{
+		"id": "code-part:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for code-part; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"wave-contracts",
+			"concurrency"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	}
+]

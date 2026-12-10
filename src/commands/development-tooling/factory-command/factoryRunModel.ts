@@ -1,9 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
 import {
+	DESIGN_STEP_MUSE_TEMPERATURE,
 	MuseMetaAdapter,
 	isMuseModel,
-	type FactoryAiLadderRung
+	type FactoryAiLadderRung,
+	type MuseOutputMode
 } from '../../../../packages/factory-runtime/src';
 import { FactorySpendLedger } from '../../../../packages/factory-runtime/src/workflows/factory-line/FactorySpendLedger';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
@@ -12,6 +14,12 @@ import type { FactoryRunModelCaller, FactoryRunSpec, FactoryRunStepSpec } from '
 import type { FactoryPaidModelContext } from './factoryRunModel.types';
 
 const DEFAULT_RESERVE_USD = 0.3;
+const DESIGN_STEP_ID_PATTERN = /(?:^|[-_])(design|draw|redraw|sheet)(?:[-_]|$)/i;
+
+function defaultMuseTemperature(stepId: string, temperature?: number): number | undefined {
+	if (temperature !== undefined) return temperature;
+	return DESIGN_STEP_ID_PATTERN.test(stepId) ? DESIGN_STEP_MUSE_TEMPERATURE : undefined;
+}
 
 function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
@@ -26,8 +34,12 @@ export function liveModelCaller(cwd: string, museAdapter?: MuseMetaAdapter): Fac
 			const res = await cachedMuse.callStructured({
 				model: request.model,
 				prompt: request.prompt,
+				systemPrompt: request.systemPrompt,
 				schema: request.schema,
 				maxBudgetUsd: request.maxBudgetUsd,
+				maxTokens: request.maxTokens,
+				temperature: defaultMuseTemperature(request.stepId, request.temperature),
+				outputMode: request.outputMode,
 				signal: AbortSignal.timeout(300_000)
 			});
 			return { model: res.model, costUsd: res.costUsd, data: res.data };
@@ -70,23 +82,40 @@ function reserve(
 	}
 }
 
+function stepSchema(step: FactoryRunStepSpec, outputMode?: MuseOutputMode) {
+	if (outputMode === 'text') return z.string();
+	return z.object(Object.fromEntries((step.outputs ?? []).map((o) => [o, z.unknown()])));
+}
+
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
 export function paidStepModel(
 	ctx: FactoryPaidModelContext,
 	step: FactoryRunStepSpec,
 	rung?: FactoryAiLadderRung
 ) {
-	const schema = z.object(Object.fromEntries((step.outputs ?? []).map((o) => [o, z.unknown()])));
-	return async (request: { prompt: string; facts: Record<string, unknown> }) => {
+	const model = rung?.model ?? step.ai?.model ?? factoryAiModelConfig.model;
+	const effort = rung?.effort ?? step.ai?.effort ?? factoryAiModelConfig.effort;
+	return async (request: {
+		prompt: string;
+		systemPrompt?: string;
+		facts: Record<string, unknown>;
+		temperature?: number;
+		maxTokens?: number;
+		outputMode?: MuseOutputMode;
+	}) => {
 		const held = reserve(ctx, step, rung);
 		try {
 			const res = await ctx.caller({
 				stepId: step.id,
-				model: rung?.model ?? step.ai?.model ?? factoryAiModelConfig.model,
-				effort: rung?.effort ?? step.ai?.effort ?? factoryAiModelConfig.effort,
+				model,
+				effort,
+				systemPrompt: request.systemPrompt,
 				prompt: `${request.prompt}\n\nFacts:\n${JSON.stringify(request.facts, null, 2)}`,
-				schema,
-				maxBudgetUsd: held
+				schema: stepSchema(step, request.outputMode),
+				maxBudgetUsd: held,
+				temperature: request.temperature,
+				maxTokens: request.maxTokens,
+				outputMode: request.outputMode
 			});
 			ctx.ledger.settle(held, res.costUsd);
 			ctx.tally.paidCalls += 1;

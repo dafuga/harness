@@ -1,0 +1,313 @@
+{
+	"validate-build-request:call": {
+		"name": "checkout-flow",
+		"from": "main",
+		"parts": [
+			"page-header",
+			"cart-summary",
+			"checkout-button"
+		],
+		"target": "web-checkout",
+		"concurrency": 4,
+		"mode": "build",
+		"$actions": {
+			"inventory:run": {
+				"reply": {
+					"ok": true,
+					"items": [
+						{
+							"name": "checkout-flow",
+							"part": "page-header",
+							"status": "ready"
+						},
+						{
+							"name": "checkout-flow",
+							"part": "cart-summary",
+							"status": "ready"
+						},
+						{
+							"name": "checkout-flow",
+							"part": "checkout-button",
+							"status": "ready"
+						}
+					]
+				}
+			},
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": true
+				}
+			},
+			"git:read": {
+				"reply": {
+					"staged": []
+				}
+			}
+		}
+	},
+	"validate-build-request:cli": {
+		"name": "marketing-landing",
+		"from": "release-candidate",
+		"parts": [
+			"hero",
+			"pricing-table",
+			"signup-form"
+		],
+		"target": "landing-page",
+		"concurrency": 12,
+		"mode": "build",
+		"$actions": {
+			"inventory:run": {
+				"reply": {
+					"ok": true,
+					"items": [
+						{
+							"name": "marketing-landing",
+							"part": "hero",
+							"status": "ready"
+						},
+						{
+							"name": "marketing-landing",
+							"part": "pricing-table",
+							"status": "ready"
+						},
+						{
+							"name": "marketing-landing",
+							"part": "signup-form",
+							"status": "ready"
+						}
+					]
+				}
+			},
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": true
+				}
+			},
+			"git:read": {
+				"reply": {
+					"staged": []
+				}
+			}
+		}
+	},
+	"validate-build-request:call-tools": {
+		"name": "dashboard-widgets",
+		"from": "main",
+		"parts": [
+			"activity-feed",
+			"usage-chart"
+		],
+		"target": "admin-dashboard",
+		"concurrency": 3,
+		"mode": "build",
+		"$actions": {
+			"inventory:run": {
+				"reply": {
+					"ok": true,
+					"items": [
+						{
+							"name": "dashboard-widgets",
+							"part": "activity-feed",
+							"status": "ready"
+						},
+						{
+							"name": "dashboard-widgets",
+							"part": "usage-chart",
+							"status": "ready"
+						}
+					]
+				}
+			},
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": true
+				}
+			},
+			"git:read": {
+				"reply": {
+					"staged": []
+				}
+			}
+		}
+	},
+	"validate-build-request:call-mock": {
+		"name": "search-results",
+		"concurrency": 2,
+		"mode": "build",
+		"mock": true,
+		"$actions": {
+			"inventory:run": {
+				"reply": {
+					"ok": true,
+					"items": [
+						{
+							"name": "search-results",
+							"part": "result-list",
+							"status": "ready"
+						}
+					]
+				}
+			},
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": true
+				}
+			},
+			"git:read": {
+				"reply": {
+					"staged": []
+				}
+			}
+		}
+	},
+	"validate-build-request:failure-invalid-request": {
+		"name": "checkout-flow",
+		"concurrency": 13,
+		"mode": "build"
+	},
+	"validate-build-request:failure-plan-not-approved": {
+		"name": "checkout-flow",
+		"from": "main",
+		"parts": [
+			"page-header",
+			"checkout-button"
+		],
+		"target": "web-checkout",
+		"mode": "build",
+		"$actions": {
+			"inventory:run": {
+				"reply": {
+					"ok": true,
+					"items": [
+						{
+							"name": "checkout-flow",
+							"part": "page-header",
+							"status": "ready"
+						},
+						{
+							"name": "checkout-flow",
+							"part": "checkout-button",
+							"status": "ready"
+						}
+					]
+				}
+			},
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": false
+				}
+			}
+		}
+	},
+	"validate-build-request:transition": {
+		"mode": "status",
+		"item": "checkout-flow",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": [
+						"build/checkout-flow:build.json",
+						"build/search-results:build.json"
+					]
+				}
+			}
+		}
+	},
+	"validate-build-request:failure-item-not-found": {
+		"mode": "status",
+		"item": "archived-promo-page",
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": [
+						"build/checkout-flow:build.json"
+					]
+				}
+			}
+		}
+	},
+	"validate-build-request:failure-live-receipt": {
+		"name": "checkout-flow",
+		"mode": "build",
+		"mock": false,
+		"$actions": {
+			"inventory:run": {
+				"reply": {
+					"ok": true,
+					"items": [
+						{
+							"name": "checkout-flow",
+							"part": "page-header",
+							"status": "ready"
+						}
+					]
+				}
+			},
+			"plan:verify": {
+				"reply": {
+					"ok": true,
+					"approved": true
+				}
+			},
+			"git:read": {
+				"reply": {
+					"staged": [
+						"build/checkout-flow/live-receipt.json"
+					]
+				}
+			}
+		}
+	},
+	"validate-build-request:failure-budget-exhausted": {
+		"name": "checkout-flow",
+		"concurrency": 4,
+		"mode": "build",
+		"mock": false,
+		"$actions": {
+			"inventory:run": {
+				"reply": {
+					"ok": true,
+					"items": [
+						{
+							"name": "checkout-flow",
+							"part": "page-header",
+							"status": "budget-exhausted",
+							"budget": "exhausted"
+						}
+					]
+				}
+			}
+		}
+	},
+	"validate-build-request:failure-page-test": {
+		"name": "checkout-flow",
+		"parts": [
+			"checkout-button",
+			"payment-form"
+		],
+		"target": "web-checkout",
+		"mode": "build",
+		"$actions": {
+			"inventory:run": {
+				"reply": {
+					"ok": true,
+					"items": [
+						{
+							"name": "checkout-flow",
+							"part": "checkout-button",
+							"target": "web-checkout",
+							"status": "page-test-failed",
+							"pageTest": "failed"
+						}
+					]
+				}
+			}
+		}
+	}
+}

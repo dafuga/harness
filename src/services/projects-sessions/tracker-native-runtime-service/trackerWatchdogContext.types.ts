@@ -8,6 +8,7 @@ export interface TrackerContextSample {
 	cwd: string;
 	started: number;
 	tokens: number;
+	wakeupAt?: number;
 	model?: string;
 	effort?: string;
 }
