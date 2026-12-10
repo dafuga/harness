@@ -144,6 +144,8 @@ export interface FactoryBuildOptions {
 	maxModel?: string;
 	modelLadder?: FactoryAiLadderRung[];
 	mock?: boolean;
+	/** Reuse already-built steps in outDir that still pass every judge row right now. */
+	resume?: boolean;
 	env?: Record<string, string | undefined>;
 	modelCaller?: FactoryBuildModelCaller;
 	issueOpener?: FactoryIssueOpener;
@@ -159,6 +161,7 @@ export interface FactoryBuildCliOptions {
 	model?: string;
 	maxModel?: string;
 	mock?: boolean;
+	resume?: boolean;
 	json?: boolean;
 }
 
@@ -195,6 +198,7 @@ export interface FactoryStepBuildContext {
 	factoryName: string;
 	budgetUsd: number;
 	paid: boolean;
+	resume?: boolean;
 	modelLadder: FactoryAiLadderRung[];
 	caller: FactoryBuildModelCaller;
 	issueOpener: FactoryIssueOpener;

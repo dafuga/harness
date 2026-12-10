@@ -1,0 +1,62 @@
+[
+	{
+		"id": "check-tables-and-pictures:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for check-tables-and-pictures; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"change-plan",
+			"parts sheet review verdict",
+			"final tables",
+			"final pictures"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"check.json",
+			"run.json"
+		],
+		"fixture": "mock/replies/check-tables-and-pictures"
+	},
+	{
+		"id": "check-tables-and-pictures:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for check-tables-and-pictures; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"change-plan",
+			"parts sheet review verdict",
+			"final tables",
+			"final pictures"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"check.json",
+			"run.json"
+		],
+		"fixture": "mock/replies/check-tables-and-pictures"
+	},
+	{
+		"id": "check-tables-and-pictures:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for check-tables-and-pictures; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"plan.txt",
+			"plan.md",
+			"change-plan",
+			"parts sheet review verdict",
+			"final tables",
+			"final pictures"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [],
+		"fixture": "mock/replies/check-tables-and-pictures"
+	}
+]

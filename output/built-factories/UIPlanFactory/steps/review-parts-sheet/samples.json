@@ -1,0 +1,47 @@
+{
+	"review-parts-sheet:ai-success": {
+		"plan.txt": "Build a parts sheet screen with a header showing the title Parts Sheet, a left sidebar, a main table with columns Part ID, Part Name, Quantity and Status, a search box above the table, and pagination in the footer. Planned parts are mounting bracket, housing, fastener set and wiring harness.",
+		"plan.md": "Parts Sheet Plan. Layout: header, sidebar, search filter, parts table with Part ID, Part Name, Quantity, Status, footer pagination. Parts: mounting bracket quantity 4, housing quantity 2, fastener set quantity 12, wiring harness quantity 1. Labels must match the plan exactly.",
+		"generated parts sheet": "Parts Sheet screen: header title visible, sidebar navigation visible, search box above table, table rows BRK-001 Mounting bracket Quantity 4 Status Ready, HSG-204 Housing Quantity 2 Status Ready, FST-010 Fastener set Quantity 12 Status Ready, WRH-077 Wiring harness Quantity 1 Status Ready, footer pagination visible.",
+		"vision-checked crops": [
+			"crop-header.png: header title Parts Sheet is present and legible and sidebar is aligned on the left",
+			"crop-table.png: table header row and all four planned part rows are present with correct quantities and statuses and no extra rows",
+			"crop-footer.png: search box and pagination controls are present and aligned with the plan"
+		],
+		"$model": {
+			"reply": {
+				"parts sheet review verdict": "PASS - complete and accurate",
+				"completeness and accuracy feedback": "All planned parts are present in the generated parts sheet with correct IDs, names, quantities and statuses. Vision-checked crops confirm the header, sidebar, search box, table and footer pagination match plan.txt and plan.md, with no missing, extra or inaccurate parts."
+			}
+		}
+	},
+	"review-parts-sheet:ai-refused": {
+		"plan.txt": "Build a parts sheet screen with a header showing the title Parts Sheet, a left sidebar, a main table with columns Part ID, Part Name, Quantity and Status, a search box above the table, and pagination in the footer. Planned parts are mounting bracket, housing, fastener set and wiring harness.",
+		"plan.md": "Parts Sheet Plan. Layout: header, sidebar, search filter, parts table with Part ID, Part Name, Quantity, Status, footer pagination. Parts: mounting bracket quantity 4, housing quantity 2, fastener set quantity 12, wiring harness quantity 1. Labels must match the plan exactly.",
+		"generated parts sheet": "Parts Sheet screen: header title visible, sidebar navigation visible, search box above table, table rows BRK-001 Mounting bracket Quantity 4 Status Ready, HSG-204 Housing Quantity 2 Status Ready, FST-010 Fastener set Quantity 12 Status Ready, WRH-077 Wiring harness Quantity 1 Status Ready, footer pagination visible.",
+		"vision-checked crops": [
+			"crop-header.png: header title Parts Sheet is present and legible and sidebar is aligned on the left",
+			"crop-table.png: table header row and all four planned part rows are present with correct quantities and statuses and no extra rows",
+			"crop-footer.png: search box and pagination controls are present and aligned with the plan"
+		],
+		"$model": {
+			"reply": {
+				"parts sheet review verdict": "",
+				"completeness and accuracy feedback": ""
+			}
+		}
+	},
+	"review-parts-sheet:ai-failure": {
+		"plan.txt": "Build a parts sheet screen with a header showing the title Parts Sheet, a left sidebar, a main table with columns Part ID, Part Name, Quantity and Status, a search box above the table, and pagination in the footer. Planned parts are mounting bracket, housing, fastener set and wiring harness.",
+		"plan.md": "Parts Sheet Plan. Layout: header, sidebar, search filter, parts table with Part ID, Part Name, Quantity, Status, footer pagination. Parts: mounting bracket quantity 4, housing quantity 2, fastener set quantity 12, wiring harness quantity 1. Labels must match the plan exactly.",
+		"generated parts sheet": "Parts Sheet screen: header title visible, sidebar navigation visible, search box above table, table rows BRK-001 Mounting bracket Quantity 4 Status Ready, HSG-204 Housing Quantity 2 Status Ready, FST-010 Fastener set Quantity 12 Status Ready, WRH-077 Wiring harness Quantity 1 Status Ready, footer pagination visible.",
+		"vision-checked crops": [
+			"crop-header.png: header title Parts Sheet is present and legible and sidebar is aligned on the left",
+			"crop-table.png: table header row and all four planned part rows are present with correct quantities and statuses and no extra rows",
+			"crop-footer.png: search box and pagination controls are present and aligned with the plan"
+		],
+		"$model": {
+			"error": "AI_VALIDATION_FAILED"
+		}
+	}
+}

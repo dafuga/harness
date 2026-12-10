@@ -73,7 +73,7 @@ function outsideLines(part: FactoryPlannedPart): string[] {
 		.filter((row) => row.startsWith('permission:') && !row.startsWith('permission:model-call:'))
 		.map((row) => row.slice('permission:'.length));
 	return [
-		`Outside actions (${actions.join(', ')}) go only through deps: deps.<family>(action, request), e.g. deps.git('commit', { paths, message }). Families: ${families.join(', ')}. Each returns a result object or throws an Error with a code.`,
+		`Outside actions (${actions.join(', ')}) go only through deps: deps[<family>](action, request) — ALWAYS pass TWO arguments (first a string action name, second the request object), e.g. deps.git('commit', { paths, message }) or deps['git.commit']('commit', { paths, message }). Never pass the request object as the first argument. Families: ${families.join(', ')}. Each returns a result object or throws an Error with a code.`,
 		'For a failure row about an outside action, add sample key $actions: { "<family>:<action>": { reply: <result> } or { error: "<ERROR_CODE>" } }. $actions never reaches input.',
 		'Every success row whose code calls an outside action must script its realistic reply in $actions, shaped as your code reads it, e.g. { "git:commit": { reply: { commit: "3f2a9c1e7b" } } }. An unscripted call fails the row.',
 		'Live adapters (send exactly these request fields; script replies with only these keys; a mismatch fails the row):',
@@ -84,7 +84,9 @@ function outsideLines(part: FactoryPlannedPart): string[] {
 function depsType(part: FactoryPlannedPart, ai: boolean): string {
 	const fn =
 		'(action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>';
-	const fields = outsideActionFamilies(part).map((family) => `${family}: ${fn}`);
+	const fields = outsideActionFamilies(part).map(
+		(family) => `${/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(family) ? family : JSON.stringify(family)}: ${fn}`
+	);
 	if (ai)
 		fields.push(
 			'tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>',
@@ -132,10 +134,15 @@ export function buildFactoryTaskPrompt(part: FactoryPlannedPart): string {
 		...sharedDocShapeLines([...part.contract.inputs, ...part.contract.outputs]),
 		...sharedInputLines(part.contract.inputs),
 		`Outputs: ${part.contract.outputs.join(', ') || 'none'}`,
+		...(part.contract.outputs.length > 0
+			? [
+					`Return an object whose keys are EXACTLY ${JSON.stringify(part.contract.outputs)} (verbatim, including spaces/punctuation; no missing or extra keys).`
+				]
+			: []),
 		`Errors: ${part.contract.errors.join(', ') || 'none'}`,
 		...signatureLines(part),
 		`Test rows it must pass:\n${JSON.stringify(part.judgeRows)}`,
-		'Also write samples: for each test row id, the input object that row runs with. A failure row gets values the code must refuse; the others get realistic valid values.',
+		'Also write samples: for each test row id, the input object that row runs with. Every row with lane "failure" MUST throw one of the declared Errors (so give it inputs or a fatal $actions error that causes the code to throw a declared error code); all other rows get realistic valid values.',
 		NO_PROVIDER_LINE,
 		NO_HOST_LINE,
 		'Write fresh module code from the contract alone and import nothing; shared modules arrive through deps. Reply with { code, samples }.'

@@ -1,0 +1,485 @@
+{
+	"plan-shared:ai-success": {
+		"infer-data output": {
+			"entities": [
+				{
+					"name": "UserProfile",
+					"fields": [
+						"id",
+						"displayName",
+						"avatarUrl",
+						"email"
+					]
+				},
+				{
+					"name": "ProjectCard",
+					"fields": [
+						"id",
+						"title",
+						"status",
+						"owner"
+					]
+				},
+				{
+					"name": "Notification",
+					"fields": [
+						"id",
+						"message",
+						"read"
+					]
+				}
+			],
+			"candidateComponents": [
+				"Button",
+				"Card",
+				"Avatar",
+				"Modal",
+				"DataTable",
+				"Badge",
+				"Input"
+			],
+			"dataSources": [
+				"usersApi",
+				"projectsApi",
+				"notificationsApi"
+			]
+		},
+		"plan-sections output": {
+			"sections": [
+				{
+					"id": "header",
+					"title": "App Header",
+					"components": [
+						"Button",
+						"Avatar",
+						"Badge"
+					]
+				},
+				{
+					"id": "project-list",
+					"title": "Project List",
+					"components": [
+						"Card",
+						"DataTable",
+						"Button",
+						"Badge"
+					]
+				},
+				{
+					"id": "settings-modal",
+					"title": "Settings Modal",
+					"components": [
+						"Modal",
+						"Input",
+						"Button"
+					]
+				},
+				{
+					"id": "profile-panel",
+					"title": "Profile Panel",
+					"components": [
+						"Card",
+						"Avatar",
+						"Input"
+					]
+				}
+			]
+		},
+		"shared library index": {
+			"components": [
+				{
+					"name": "Button",
+					"path": "shared/components/Button.tsx",
+					"props": [
+						"variant",
+						"size",
+						"disabled",
+						"onClick"
+					]
+				},
+				{
+					"name": "Card",
+					"path": "shared/components/Card.tsx",
+					"props": [
+						"title",
+						"children"
+					]
+				},
+				{
+					"name": "Avatar",
+					"path": "shared/components/Avatar.tsx",
+					"props": [
+						"src",
+						"alt",
+						"size"
+					]
+				},
+				{
+					"name": "Badge",
+					"path": "shared/components/Badge.tsx",
+					"props": [
+						"tone",
+						"label"
+					]
+				},
+				{
+					"name": "Modal",
+					"path": "shared/components/Modal.tsx",
+					"props": [
+						"open",
+						"onClose",
+						"title"
+					]
+				},
+				{
+					"name": "Spinner",
+					"path": "shared/components/Spinner.tsx",
+					"props": [
+						"size"
+					]
+				}
+			],
+			"version": "1.4.0"
+		},
+		"$model": {
+			"reply": {
+				"plan-shared output: shared components": [
+					{
+						"name": "Button",
+						"sharedLibraryPath": "shared/components/Button.tsx",
+						"usedInSections": [
+							"header",
+							"project-list",
+							"settings-modal"
+						]
+					},
+					{
+						"name": "Card",
+						"sharedLibraryPath": "shared/components/Card.tsx",
+						"usedInSections": [
+							"project-list",
+							"profile-panel"
+						]
+					},
+					{
+						"name": "Avatar",
+						"sharedLibraryPath": "shared/components/Avatar.tsx",
+						"usedInSections": [
+							"header",
+							"profile-panel"
+						]
+					},
+					{
+						"name": "Badge",
+						"sharedLibraryPath": "shared/components/Badge.tsx",
+						"usedInSections": [
+							"header",
+							"project-list"
+						]
+					},
+					{
+						"name": "Modal",
+						"sharedLibraryPath": "shared/components/Modal.tsx",
+						"usedInSections": [
+							"settings-modal"
+						]
+					}
+				]
+			}
+		}
+	},
+	"plan-shared:ai-refused": {
+		"infer-data output": {
+			"entities": [
+				{
+					"name": "UserProfile",
+					"fields": [
+						"id",
+						"displayName",
+						"avatarUrl",
+						"email"
+					]
+				},
+				{
+					"name": "ProjectCard",
+					"fields": [
+						"id",
+						"title",
+						"status",
+						"owner"
+					]
+				},
+				{
+					"name": "Notification",
+					"fields": [
+						"id",
+						"message",
+						"read"
+					]
+				}
+			],
+			"candidateComponents": [
+				"Button",
+				"Card",
+				"Avatar",
+				"Modal",
+				"DataTable",
+				"Badge",
+				"Input"
+			],
+			"dataSources": [
+				"usersApi",
+				"projectsApi",
+				"notificationsApi"
+			]
+		},
+		"plan-sections output": {
+			"sections": [
+				{
+					"id": "header",
+					"title": "App Header",
+					"components": [
+						"Button",
+						"Avatar",
+						"Badge"
+					]
+				},
+				{
+					"id": "project-list",
+					"title": "Project List",
+					"components": [
+						"Card",
+						"DataTable",
+						"Button",
+						"Badge"
+					]
+				},
+				{
+					"id": "settings-modal",
+					"title": "Settings Modal",
+					"components": [
+						"Modal",
+						"Input",
+						"Button"
+					]
+				},
+				{
+					"id": "profile-panel",
+					"title": "Profile Panel",
+					"components": [
+						"Card",
+						"Avatar",
+						"Input"
+					]
+				}
+			]
+		},
+		"shared library index": {
+			"components": [
+				{
+					"name": "Button",
+					"path": "shared/components/Button.tsx",
+					"props": [
+						"variant",
+						"size",
+						"disabled",
+						"onClick"
+					]
+				},
+				{
+					"name": "Card",
+					"path": "shared/components/Card.tsx",
+					"props": [
+						"title",
+						"children"
+					]
+				},
+				{
+					"name": "Avatar",
+					"path": "shared/components/Avatar.tsx",
+					"props": [
+						"src",
+						"alt",
+						"size"
+					]
+				},
+				{
+					"name": "Badge",
+					"path": "shared/components/Badge.tsx",
+					"props": [
+						"tone",
+						"label"
+					]
+				},
+				{
+					"name": "Modal",
+					"path": "shared/components/Modal.tsx",
+					"props": [
+						"open",
+						"onClose",
+						"title"
+					]
+				},
+				{
+					"name": "Spinner",
+					"path": "shared/components/Spinner.tsx",
+					"props": [
+						"size"
+					]
+				}
+			],
+			"version": "1.4.0"
+		},
+		"$model": {
+			"reply": {
+				"plan-shared output: shared components": []
+			}
+		}
+	},
+	"plan-shared:ai-failure": {
+		"infer-data output": {
+			"entities": [
+				{
+					"name": "UserProfile",
+					"fields": [
+						"id",
+						"displayName",
+						"avatarUrl",
+						"email"
+					]
+				},
+				{
+					"name": "ProjectCard",
+					"fields": [
+						"id",
+						"title",
+						"status",
+						"owner"
+					]
+				},
+				{
+					"name": "Notification",
+					"fields": [
+						"id",
+						"message",
+						"read"
+					]
+				}
+			],
+			"candidateComponents": [
+				"Button",
+				"Card",
+				"Avatar",
+				"Modal",
+				"DataTable",
+				"Badge",
+				"Input"
+			],
+			"dataSources": [
+				"usersApi",
+				"projectsApi",
+				"notificationsApi"
+			]
+		},
+		"plan-sections output": {
+			"sections": [
+				{
+					"id": "header",
+					"title": "App Header",
+					"components": [
+						"Button",
+						"Avatar",
+						"Badge"
+					]
+				},
+				{
+					"id": "project-list",
+					"title": "Project List",
+					"components": [
+						"Card",
+						"DataTable",
+						"Button",
+						"Badge"
+					]
+				},
+				{
+					"id": "settings-modal",
+					"title": "Settings Modal",
+					"components": [
+						"Modal",
+						"Input",
+						"Button"
+					]
+				},
+				{
+					"id": "profile-panel",
+					"title": "Profile Panel",
+					"components": [
+						"Card",
+						"Avatar",
+						"Input"
+					]
+				}
+			]
+		},
+		"shared library index": {
+			"components": [
+				{
+					"name": "Button",
+					"path": "shared/components/Button.tsx",
+					"props": [
+						"variant",
+						"size",
+						"disabled",
+						"onClick"
+					]
+				},
+				{
+					"name": "Card",
+					"path": "shared/components/Card.tsx",
+					"props": [
+						"title",
+						"children"
+					]
+				},
+				{
+					"name": "Avatar",
+					"path": "shared/components/Avatar.tsx",
+					"props": [
+						"src",
+						"alt",
+						"size"
+					]
+				},
+				{
+					"name": "Badge",
+					"path": "shared/components/Badge.tsx",
+					"props": [
+						"tone",
+						"label"
+					]
+				},
+				{
+					"name": "Modal",
+					"path": "shared/components/Modal.tsx",
+					"props": [
+						"open",
+						"onClose",
+						"title"
+					]
+				},
+				{
+					"name": "Spinner",
+					"path": "shared/components/Spinner.tsx",
+					"props": [
+						"size"
+					]
+				}
+			],
+			"version": "1.4.0"
+		},
+		"$model": {
+			"error": "BUDGET_EXCEEDED"
+		}
+	}
+}

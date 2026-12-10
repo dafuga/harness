@@ -1,0 +1,237 @@
+{
+	"review-crops:ai-success": {
+		"union bounding box crops": [
+			{
+				"id": "crop-hero",
+				"batchId": "batch-1",
+				"x": 0,
+				"y": 0,
+				"width": 640,
+				"height": 360,
+				"label": "hero"
+			},
+			{
+				"id": "crop-card",
+				"batchId": "batch-1",
+				"x": 660,
+				"y": 0,
+				"width": 320,
+				"height": 360,
+				"label": "card"
+			},
+			{
+				"id": "crop-nav",
+				"batchId": "batch-2",
+				"x": 0,
+				"y": 380,
+				"width": 480,
+				"height": 180,
+				"label": "nav"
+			},
+			{
+				"id": "crop-footer",
+				"batchId": "batch-2",
+				"x": 500,
+				"y": 380,
+				"width": 480,
+				"height": 180,
+				"label": "footer"
+			}
+		],
+		"rendered artboard": {
+			"html": "<main><h1>Spring launch</h1><p>Hero and cards</p></main>",
+			"width": 1280,
+			"height": 800,
+			"approved": true,
+			"designApproved": true,
+			"approvalStatus": "approved",
+			"format": "png"
+		},
+		"$model": {
+			"reply": {
+				"vision-checked crops": [
+					{
+						"id": "crop-hero",
+						"batchId": "batch-1",
+						"x": 0,
+						"y": 0,
+						"width": 640,
+						"height": 360,
+						"label": "hero",
+						"status": "pass",
+						"issues": []
+					},
+					{
+						"id": "crop-card",
+						"batchId": "batch-1",
+						"x": 660,
+						"y": 0,
+						"width": 320,
+						"height": 360,
+						"label": "card",
+						"status": "pass",
+						"issues": []
+					},
+					{
+						"id": "crop-nav",
+						"batchId": "batch-2",
+						"x": 0,
+						"y": 380,
+						"width": 480,
+						"height": 180,
+						"label": "nav",
+						"status": "pass",
+						"issues": []
+					},
+					{
+						"id": "crop-footer",
+						"batchId": "batch-2",
+						"x": 500,
+						"y": 380,
+						"width": 480,
+						"height": 180,
+						"label": "footer",
+						"status": "pass",
+						"issues": []
+					}
+				],
+				"crop batch verdicts": [
+					{
+						"batchId": "batch-1",
+						"verdict": "pass",
+						"notes": "Both crops are fully visible, unclipped and legible."
+					},
+					{
+						"batchId": "batch-2",
+						"verdict": "pass",
+						"notes": "Both crops are fully visible, unclipped and legible."
+					}
+				],
+				"multi-size responsive pictures": [
+					{
+						"width": 320,
+						"height": 200,
+						"format": "png",
+						"src": "responsive/crop-320.png"
+					},
+					{
+						"width": 768,
+						"height": 480,
+						"format": "png",
+						"src": "responsive/crop-768.png"
+					},
+					{
+						"width": 1280,
+						"height": 800,
+						"format": "png",
+						"src": "responsive/crop-1280.png"
+					}
+				]
+			}
+		}
+	},
+	"review-crops:ai-refused": {
+		"union bounding box crops": [
+			{
+				"id": "crop-hero",
+				"batchId": "batch-1",
+				"x": 0,
+				"y": 0,
+				"width": 640,
+				"height": 360,
+				"label": "hero"
+			},
+			{
+				"id": "crop-card",
+				"batchId": "batch-1",
+				"x": 660,
+				"y": 0,
+				"width": 320,
+				"height": 360,
+				"label": "card"
+			},
+			{
+				"id": "crop-nav",
+				"batchId": "batch-2",
+				"x": 0,
+				"y": 380,
+				"width": 480,
+				"height": 180,
+				"label": "nav"
+			},
+			{
+				"id": "crop-footer",
+				"batchId": "batch-2",
+				"x": 500,
+				"y": 380,
+				"width": 480,
+				"height": 180,
+				"label": "footer"
+			}
+		],
+		"rendered artboard": {
+			"html": "<main><h1>Spring launch</h1><p>Hero and cards</p></main>",
+			"width": 1280,
+			"height": 800,
+			"approved": true,
+			"designApproved": true,
+			"approvalStatus": "approved",
+			"format": "png"
+		},
+		"$model": {
+			"error": "DISALLOWED_FLAG"
+		}
+	},
+	"review-crops:ai-failure": {
+		"union bounding box crops": [
+			{
+				"id": "crop-hero",
+				"batchId": "batch-1",
+				"x": 0,
+				"y": 0,
+				"width": 640,
+				"height": 360,
+				"label": "hero"
+			},
+			{
+				"id": "crop-card",
+				"batchId": "batch-1",
+				"x": 660,
+				"y": 0,
+				"width": 320,
+				"height": 360,
+				"label": "card"
+			},
+			{
+				"id": "crop-nav",
+				"batchId": "batch-2",
+				"x": 0,
+				"y": 380,
+				"width": 480,
+				"height": 180,
+				"label": "nav"
+			},
+			{
+				"id": "crop-footer",
+				"batchId": "batch-2",
+				"x": 500,
+				"y": 380,
+				"width": 480,
+				"height": 180,
+				"label": "footer"
+			}
+		],
+		"rendered artboard": {
+			"html": "<main><h1>Spring launch</h1><p>Hero and cards</p></main>",
+			"width": 1280,
+			"height": 800,
+			"approved": true,
+			"designApproved": true,
+			"approvalStatus": "approved",
+			"format": "png"
+		},
+		"$model": {
+			"error": "AI_VALIDATION_FAILED"
+		}
+	}
+}

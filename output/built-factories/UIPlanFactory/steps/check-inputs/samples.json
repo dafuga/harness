@@ -1,0 +1,57 @@
+{
+	"check-inputs:valid-normal": {
+		"target name": "acme-landing-page",
+		"budget USD": 20
+	},
+	"check-inputs:default-budget": {
+		"target name": "acme-landing-page"
+	},
+	"check-inputs:mock-routing": {
+		"target name": "acme-landing-page",
+		"budget USD": 20,
+		"--mock": true
+	},
+	"check-inputs:replies-allowed": {
+		"target name": "acme-landing-page",
+		"budget USD": 20,
+		"--mock": true,
+		"--replies": true
+	},
+	"check-inputs:from-follow-allowed": {
+		"target name": "acme-landing-page",
+		"budget USD": 20,
+		"--from": "latest-published-plan",
+		"--follow": true
+	},
+	"check-inputs:shared-only-routing": {
+		"target name": "acme-landing-page",
+		"budget USD": 20,
+		"--shared-only": true
+	},
+	"check-inputs:missing-target": {
+		"budget USD": 20
+	},
+	"check-inputs:zero-budget": {
+		"target name": "acme-landing-page",
+		"budget USD": 0
+	},
+	"check-inputs:negative-budget": {
+		"target name": "acme-landing-page",
+		"budget USD": -10
+	},
+	"check-inputs:disallowed-goal": {
+		"target name": "acme-landing-page",
+		"budget USD": 20,
+		"--goal": "increase conversions"
+	},
+	"check-inputs:disallowed-design-tier": {
+		"target name": "acme-landing-page",
+		"budget USD": 20,
+		"--design-tier": "premium"
+	},
+	"check-inputs:disallowed-video": {
+		"target name": "acme-landing-page",
+		"budget USD": 20,
+		"--video": true
+	}
+}

@@ -22,6 +22,7 @@ export function registerFactoryBuild(build: Command): void {
 			'Cap the AI model ladder at this model (or set HARNESS_FACTORY_MAX_MODEL).'
 		)
 		.option('--mock', 'Run offline with a fake model: 0 paid calls, prints the PR and opens none.')
+		.option('--resume', 'Reuse already-built steps in --out that pass every judge row right now.')
 		.option('--json', 'Print the complete build receipt as JSON.')
 		.action(async (name: string, options: FactoryBuildCliOptions) => {
 			const receipt = await runFactoryBuild(name, {
@@ -32,6 +33,7 @@ export function registerFactoryBuild(build: Command): void {
 				model: options.model,
 				maxModel: options.maxModel,
 				mock: options.mock,
+				resume: options.resume,
 				sheetPng: true
 			});
 			if (receipt.status === 'failed') process.exitCode = 1;

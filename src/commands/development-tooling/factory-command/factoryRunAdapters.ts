@@ -119,7 +119,15 @@ const FAMILY_ALIASES: Record<string, [string, string]> = {
 	'tracker-flag': ['tracker', 'comment'],
 	'tracker-claim-note': ['tracker', 'comment'],
 	'playwright-capture': ['render', 'capture'],
-	playwright: ['render', 'capture']
+	playwright: ['render', 'capture'],
+	'tracker.read-review': ['tracker', 'read-item'],
+	'filesystem.read-design-manifest': ['fs', 'read'],
+	'playwright.launch': ['render', 'capture'],
+	'filesystem.write-plan': ['fs', 'write'],
+	'git.commit': ['git', 'commit'],
+	'git.push-registry': ['git', 'push'],
+	'git.push-build-plans': ['git', 'push'],
+	'tracker.flag-review': ['tracker', 'comment']
 };
 
 const EXTENDED_HANDLERS: Record<
@@ -137,6 +145,11 @@ const EXTENDED_HANDLERS: Record<
 		return { ok: true, stdout: run('sh', ['-lc', command], cwd) };
 	},
 	'model-spend': (_root, req) => ({ ok: true, reservedUsd: Number(req.amountUsd ?? 0) }),
+	'ai.call': (_root, req) => ({
+		ok: true,
+		output: String(req.prompt ?? ''),
+		costUsd: Number(req.budgetUsd ?? 0)
+	}),
 	'tracker:check': () => ({ ok: true, matches: [] }),
 	'tracker:add': (_root, req) => ({ id: String(req.item ?? 'pending'), ok: true }),
 	'tracker:claim': (_root, req) => ({ ok: true, item: String(req.item ?? '') }),

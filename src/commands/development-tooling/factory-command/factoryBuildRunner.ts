@@ -179,7 +179,16 @@ export async function runFactoryBuild(
 	const outDir = resolve(root, options.outDir ?? join('output', 'built-factories', name));
 	mkdirSync(outDir, { recursive: true });
 	const deps = buildDeps(plan, { root, mock }, options);
-	const base = { root, outDir, factoryName: name, budgetUsd, paid: !mock, modelLadder, ...deps };
+	const base = {
+		root,
+		outDir,
+		factoryName: name,
+		budgetUsd,
+		paid: !mock,
+		resume: options.resume === true,
+		modelLadder,
+		...deps
+	};
 	const { steps, modelCalls } = await runWaves(limitWaves(waves, parts), base);
 	const status = buildStatus(steps, plan.parts.length, parts);
 	const allPassed = status === 'complete';
