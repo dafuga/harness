@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { DESIGN_STEP_MUSE_TEMPERATURE, MuseMetaAdapter } from '../packages/factory-runtime/src';
 import { structuredDesignCall } from '../src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 import {
 	createFakeAskNotifier,
@@ -36,4 +37,41 @@ it('honors maxModel and HARNESS_FACTORY_MAX_MODEL with muse-ember-1.1 and zero C
 	expect(receipt.model).toBe('muse-ember-1.1');
 	expect(receipt.effort).toBe('medium');
 	expect(vi.mocked(structuredDesignCall)).not.toHaveBeenCalled();
+});
+
+it('passes DESIGN_STEP_MUSE_TEMPERATURE (0.2) to MuseMetaAdapter in live design calls', async () => {
+	const root = repos.make();
+	const spy = vi.spyOn(MuseMetaAdapter.prototype, 'callStructured').mockResolvedValue({
+		model: 'muse-ember-1.1',
+		data: loadDoorLockFixture(),
+		rawText: '{}',
+		usage: { inputTokens: 10, cachedInputTokens: 0, outputTokens: 10 },
+		costUsd: 0.01,
+		spend: {
+			spentUsd: 0.01,
+			capUsd: 10,
+			remainingUsd: 9.99,
+			warningThresholdUsd: 8,
+			capWarning: false,
+			capReached: false
+		}
+	});
+	try {
+		await runFactoryDesign('DoorLock', {
+			root,
+			goal: DOOR_LOCK_BRIEF,
+			item: 'it-ember-temp',
+			maxModel: 'muse-ember-1.1',
+			skipPngRender: true,
+			notifier: createFakeAskNotifier()
+		});
+		expect(spy).toHaveBeenCalledWith(
+			expect.objectContaining({
+				model: 'muse-ember-1.1',
+				temperature: DESIGN_STEP_MUSE_TEMPERATURE
+			})
+		);
+	} finally {
+		spy.mockRestore();
+	}
 });
