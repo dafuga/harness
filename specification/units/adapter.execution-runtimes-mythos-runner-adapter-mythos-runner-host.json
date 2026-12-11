@@ -1,0 +1,340 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.execution-runtimes-mythos-runner-adapter-mythos-runner-host",
+	"uid": "u_jcvs62gq2h",
+	"kind": "adapter",
+	"title": "mythosRunnerHost",
+	"responsibility": "Execute stdin-piped Docker streams, tar copies, container health checks, and host country queries.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/execution-runtimes/mythos-runner-adapter/mythosRunnerHost.ts"],
+		"symbols": [
+			"isFullHost",
+			"wrapDockerHost",
+			"collectStream",
+			"readHostCountry",
+			"readContainerCountry",
+			"setupVpnAndRunner",
+			"waitForCanadaExit",
+			"listMythosContainers"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "isFullHost.host",
+				"type": "ContainerBrowserHost | MythosRunnerHost",
+				"required": true
+			},
+			{
+				"name": "wrapDockerHost.base",
+				"type": "ContainerBrowserHost",
+				"required": true
+			},
+			{
+				"name": "wrapDockerHost.endpoint",
+				"type": "DockerEndpoint",
+				"required": true
+			},
+			{
+				"name": "collectStream.stream",
+				"type": "Duplex",
+				"required": true
+			},
+			{
+				"name": "collectStream.input",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readContainerCountry.host",
+				"type": "MythosRunnerHost",
+				"required": true
+			},
+			{
+				"name": "setupVpnAndRunner.host",
+				"type": "MythosRunnerHost",
+				"required": true
+			},
+			{
+				"name": "setupVpnAndRunner.options",
+				"type": "MythosSetupOptions",
+				"required": true
+			},
+			{
+				"name": "setupVpnAndRunner.proxyPort",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "waitForCanadaExit.host",
+				"type": "MythosRunnerHost",
+				"required": true
+			},
+			{
+				"name": "waitForCanadaExit.attempts",
+				"type": "number",
+				"required": false,
+				"default": 30
+			},
+			{
+				"name": "listMythosContainers.host",
+				"type": "MythosRunnerHost",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "isFullHost",
+				"type": "host is MythosRunnerHost"
+			},
+			{
+				"name": "wrapDockerHost",
+				"type": "MythosRunnerHost"
+			},
+			{
+				"name": "collectStream",
+				"type": "Promise<string>"
+			},
+			{
+				"name": "readHostCountry",
+				"type": "Promise<string>"
+			},
+			{
+				"name": "readContainerCountry",
+				"type": "Promise<string>"
+			},
+			{
+				"name": "setupVpnAndRunner",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "waitForCanadaExit",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "listMythosContainers",
+				"type": "Promise<Map<string, { running: boolean; image: string }>>"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "isFullHost",
+				"inputs": [
+					{
+						"name": "isFullHost.host",
+						"type": "ContainerBrowserHost | MythosRunnerHost",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isFullHost",
+						"type": "host is MythosRunnerHost"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "wrapDockerHost",
+				"inputs": [
+					{
+						"name": "wrapDockerHost.base",
+						"type": "ContainerBrowserHost",
+						"required": true
+					},
+					{
+						"name": "wrapDockerHost.endpoint",
+						"type": "DockerEndpoint",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "wrapDockerHost",
+						"type": "MythosRunnerHost"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "collectStream",
+				"inputs": [
+					{
+						"name": "collectStream.stream",
+						"type": "Duplex",
+						"required": true
+					},
+					{
+						"name": "collectStream.input",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "collectStream",
+						"type": "Promise<string>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "readHostCountry",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "readHostCountry",
+						"type": "Promise<string>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readContainerCountry",
+				"inputs": [
+					{
+						"name": "readContainerCountry.host",
+						"type": "MythosRunnerHost",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readContainerCountry",
+						"type": "Promise<string>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "setupVpnAndRunner",
+				"inputs": [
+					{
+						"name": "setupVpnAndRunner.host",
+						"type": "MythosRunnerHost",
+						"required": true
+					},
+					{
+						"name": "setupVpnAndRunner.options",
+						"type": "MythosSetupOptions",
+						"required": true
+					},
+					{
+						"name": "setupVpnAndRunner.proxyPort",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "setupVpnAndRunner",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "waitForCanadaExit",
+				"inputs": [
+					{
+						"name": "waitForCanadaExit.host",
+						"type": "MythosRunnerHost",
+						"required": true
+					},
+					{
+						"name": "waitForCanadaExit.attempts",
+						"type": "number",
+						"required": false,
+						"default": 30
+					}
+				],
+				"outputs": [
+					{
+						"name": "waitForCanadaExit",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "listMythosContainers",
+				"inputs": [
+					{
+						"name": "listMythosContainers.host",
+						"type": "MythosRunnerHost",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "listMythosContainers",
+						"type": "Promise<Map<string, { running: boolean; image: string }>>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.execution-runtimes-container-browser",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.execution-runtimes-mythos-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.execution-runtimes-mythos-runner-adapter-mythos-runner-args",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/execution-runtimes/mythos-runner-adapter/mythosRunnerHost.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/execution-runtimes/mythos-runner-adapter/mythosRunnerHost.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

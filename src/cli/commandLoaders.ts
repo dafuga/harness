@@ -160,6 +160,10 @@ export const commandLoaders = {
 		const m = await import('../commands/execution-runtimes/ContainerBrowserCommand');
 		new m.ContainerBrowserCommand().register(program);
 	},
+	mythos: async (program: Command) => {
+		const m = await import('../commands/execution-runtimes/MythosCommand');
+		new m.MythosCommand().register(program);
+	},
 	'x-digest': async (program: Command) => {
 		const m = await import('../commands/agents-providers/XDigestCommand');
 		new m.XDigestCommand().register(program);

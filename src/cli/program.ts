@@ -5,6 +5,7 @@ import { PermissionsCommand } from '../commands/networking-security/PermissionsC
 import { QaSyncCommand } from '../commands/agents-providers/QaSyncCommand';
 import { XDigestCommand } from '../commands/agents-providers/XDigestCommand';
 import { ContainerBrowserCommand } from '../commands/execution-runtimes/ContainerBrowserCommand';
+import { MythosCommand } from '../commands/execution-runtimes/MythosCommand';
 import { DesignCommand } from '../commands/planning-collaboration/DesignCommand';
 import { BuildCommand } from '../commands/development-tooling/BuildCommand';
 import { ContractsCommand } from '../commands/development-tooling/ContractsCommand';
@@ -89,6 +90,7 @@ export function buildProgram(): Command {
 	new QaSyncCommand().register(program);
 	new CredentialCommand().register(program);
 	new ContainerBrowserCommand().register(program);
+	new MythosCommand().register(program);
 	new XDigestCommand().register(program);
 	registerResponseCheckCommand(program);
 
