@@ -1,0 +1,123 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Thread tabs\",\"description\":\"Two thread selector buttons, Thread #1 and Thread #3, in a row at the top of the conversation area. They switch the selected thread.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Conversation list\",\"description\":\"A section under the Conversation heading containing an ordered list of two conversation entries: 'Move the search box above the results table.' and 'Version 3 places the search box above the results table.'\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Status line\",\"description\":\"A small status indicator with a status icon and the text Ready, shown beside the composer and reflecting the conversation status.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Visual plan summary\",\"description\":\"A one-line muted summary reading 'Visual plan · 3 design options' above the composer.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Composer\",\"description\":\"A multi-line text area with the placeholder 'Ask a question, plan a design, or request a code change.' for entering the message to send.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Mode buttons\",\"description\":\"A row of four equal mode buttons, Comment, Ask, Plan and Change, that select the composer mode.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"The bordered or filled box that groups a block of content. It shows as a rounded surface behind the conversation block and the composer block.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Conversation card\",\"description\":\"The specific card built from the card frame that holds the conversation heading, the thread tab buttons and the message list.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Composer card\",\"description\":\"The specific card built from the card frame that holds the visual plan line, the request text input and the mode option buttons.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"A bold heading line at the top of a content block, showing the text Conversation.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Thread tab button\",\"description\":\"A small labelled button that selects a thread, shown as Thread #1 and Thread #3 side by side.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Message list\",\"description\":\"An ordered list that stacks the messages of the selected thread.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Message row\",\"description\":\"One repeated list item showing a single message sentence, such as the search box move request and its version 3 reply.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"A small status marker with a dot icon and the text Ready.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Request text input\",\"description\":\"A multi-line text field that shows the placeholder prompt asking for a question, design plan or code change.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Mode option button\",\"description\":\"One of four equal labelled buttons, Comment, Ask, Plan and Change, that sets the composer mode.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Close icon button\",\"description\":\"An icon-only button showing a cross mark, labelled Close conversation, placed at the top right of the header.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne55|-|aside|dialog|||520x904\ne56|e55|header||||520x72\ne57|e56|div||||200x40\ne58|e57|h2|||Order activity · Thread #3|200x24\ne59|e57|p|||Desktop · v3 · selected region|200x16\ne60|e56|button||Close conversation|×|32x32\ne61|e55|section||||520x592\ne62|e61|h3|||Conversation|480x16\ne63|e61|div||||480x32\ne64|e63|button|||Thread #1|80x32\ne65|e63|button|||Thread #3|88x32\ne66|e61|ol||||480x96\ne67|e66|li|||Move the search box above the results table.|304x40\ne68|e66|li|||Version 3 places the search box above the results table.|368x40\ne69|e55|div||||520x56\ne70|e69|span|status||Ready|72x24\nt16|e70|text|||Ready|72x24\ne71|e70|svg||||8x8\ne73|e55|div||||520x184\ne74|e73|p|||Visual plan · 3 design options|480x16\ne75|e73|textarea||Ask a question, plan a design, or request a code change. Ask a question, plan a design, or request a code change.||480x80\ne76|e73|div||||480x32\ne77|e76|button|||Comment|112x32\ne78|e76|button|||Ask|112x32\ne79|e76|button|||Plan|112x32\ne80|e76|button|||Change|112x32",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.3412462959333333
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Thread tabs",
+        "ids": [
+          "e63"
+        ]
+      },
+      {
+        "name": "Conversation list",
+        "ids": [
+          "e66"
+        ]
+      },
+      {
+        "name": "Status line",
+        "ids": [
+          "e70"
+        ]
+      },
+      {
+        "name": "Visual plan summary",
+        "ids": [
+          "e74"
+        ]
+      },
+      {
+        "name": "Composer",
+        "ids": [
+          "e75"
+        ]
+      },
+      {
+        "name": "Mode buttons",
+        "ids": [
+          "e76"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e61"
+        ]
+      },
+      {
+        "name": "Conversation card",
+        "ids": [
+          "e61"
+        ]
+      },
+      {
+        "name": "Composer card",
+        "ids": [
+          "e73"
+        ]
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e62"
+        ]
+      },
+      {
+        "name": "Thread tab button",
+        "ids": [
+          "e64"
+        ]
+      },
+      {
+        "name": "Message list",
+        "ids": [
+          "e66"
+        ]
+      },
+      {
+        "name": "Message row",
+        "ids": [
+          "e67"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e70"
+        ]
+      },
+      {
+        "name": "Request text input",
+        "ids": [
+          "e75"
+        ]
+      },
+      {
+        "name": "Mode option button",
+        "ids": [
+          "e77"
+        ]
+      },
+      {
+        "name": "Close icon button",
+        "ids": [
+          "e60"
+        ]
+      }
+    ]
+  },
+  "validation": "Correct the measured validation failure: Card frame holds whole sections: Thread tabs, Conversation list. Select one component, not their wrapper. Conversation card holds whole sections: Thread tabs, Conversation list. Select one component, not their wrapper."
+}

@@ -1,0 +1,81 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Bordered or filled box around grouped content, shown as the panel boxes holding the Branch chooser (448x176) and the Commit chooser (320x72).",
+      "usedBy": [
+        "Branch chooser",
+        "Commit chooser"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Panel heading",
+      "description": "Single line of heading text at the top of a chooser panel: 'Branch' above the filter and options, and 'Commit' above the commit update row.",
+      "usedBy": [
+        "Branch chooser",
+        "Commit chooser"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter text input",
+      "description": "Field 416x32 with a leading 16x16 search icon and placeholder text 'Filter branches'.",
+      "usedBy": [
+        "Branch chooser"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Branch option list",
+      "description": "List container for branch option rows; in the Branch chooser it holds one visible option, feat/activity.",
+      "usedBy": [
+        "Branch chooser"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Branch option row",
+      "description": "Selectable row 416x32 with a 16x16 icon, the bold branch name feat/activity, and the text 'last month'.",
+      "usedBy": [
+        "Branch option list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label and value pair",
+      "description": "Label text followed by its value: 'Last updated' with the date Oct 11, 2026, 1:00 AM; 'Commit updated' with 'Unknown'; and 'Branch tip committed' with the date Oct 11, 2026, 1:00 AM.",
+      "usedBy": [
+        "Revision choices",
+        "Branch chooser",
+        "Commit chooser"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Choice dropdown button",
+      "description": "Labeled button, 112x32 or 120x32, showing a text label (Branch or Commit) with a 16x16 icon and an 8x8 icon.",
+      "usedBy": [
+        "Revision choices"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Follow branch button",
+      "description": "Button 112x32 with the accessible label 'Follow branch'; the primary design shows no visible text or icon node for it.",
+      "usedBy": [
+        "Revision choices"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,614 @@
+[
+  {
+    "id": "e56",
+    "parent": "-",
+    "tag": "section",
+    "role": "dialog",
+    "label": "Choose branch",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "824x288",
+    "rect": {
+      "x": 310,
+      "y": 150,
+      "width": 820,
+      "height": 286
+    }
+  },
+  {
+    "id": "e57",
+    "parent": "e56",
+    "tag": "div",
+    "role": "",
+    "label": "Revision choices",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "776x56",
+    "rect": {
+      "x": 331,
+      "y": 171,
+      "width": 778,
+      "height": 54
+    }
+  },
+  {
+    "id": "e58",
+    "parent": "e57",
+    "tag": "button",
+    "role": "",
+    "label": "Choose branch",
+    "text": "Branch",
+    "painted": true,
+    "trimmed": false,
+    "size": "112x32",
+    "rect": {
+      "x": 344,
+      "y": 182,
+      "width": 111,
+      "height": 32
+    }
+  },
+  {
+    "parent": "e58",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Branch",
+    "trimmed": false,
+    "id": "t3",
+    "size": "112x32",
+    "rect": {
+      "x": 344,
+      "y": 182,
+      "width": 111,
+      "height": 32
+    }
+  },
+  {
+    "id": "e59",
+    "parent": "e58",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 357,
+      "y": 191,
+      "width": 14,
+      "height": 14
+    }
+  },
+  {
+    "id": "e64",
+    "parent": "e58",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x8",
+    "rect": {
+      "x": 431,
+      "y": 193,
+      "width": 11,
+      "height": 10
+    }
+  },
+  {
+    "id": "e66",
+    "parent": "e57",
+    "tag": "button",
+    "role": "",
+    "label": "Choose commit",
+    "text": "Commit",
+    "painted": true,
+    "trimmed": false,
+    "size": "120x32",
+    "rect": {
+      "x": 464,
+      "y": 182,
+      "width": 116,
+      "height": 32
+    }
+  },
+  {
+    "parent": "e66",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Commit",
+    "trimmed": false,
+    "id": "t7",
+    "size": "120x32",
+    "rect": {
+      "x": 464,
+      "y": 182,
+      "width": 116,
+      "height": 32
+    }
+  },
+  {
+    "id": "e67",
+    "parent": "e66",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 477,
+      "y": 191,
+      "width": 15,
+      "height": 14
+    }
+  },
+  {
+    "id": "e70",
+    "parent": "e66",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x8",
+    "rect": {
+      "x": 556,
+      "y": 193,
+      "width": 11,
+      "height": 10
+    }
+  },
+  {
+    "id": "e72",
+    "parent": "e57",
+    "tag": "div",
+    "role": "",
+    "label": "Viewed context",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "232x16",
+    "rect": {
+      "x": 595,
+      "y": 190,
+      "width": 231,
+      "height": 16
+    }
+  },
+  {
+    "id": "e73",
+    "parent": "e72",
+    "tag": "strong",
+    "role": "",
+    "label": "",
+    "text": "feat/activity",
+    "painted": false,
+    "trimmed": false,
+    "size": "80x16",
+    "rect": {
+      "x": 595,
+      "y": 190,
+      "width": 79,
+      "height": 16
+    }
+  },
+  {
+    "id": "e74",
+    "parent": "e72",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "·",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x16",
+    "rect": {
+      "x": 681,
+      "y": 190,
+      "width": 5,
+      "height": 16
+    }
+  },
+  {
+    "id": "e75",
+    "parent": "e72",
+    "tag": "span",
+    "role": "",
+    "label": "Last updated",
+    "text": "Oct 11, 2026, 1:00 AM",
+    "painted": false,
+    "trimmed": false,
+    "size": "136x16",
+    "rect": {
+      "x": 693,
+      "y": 190,
+      "width": 133,
+      "height": 16
+    }
+  },
+  {
+    "id": "e76",
+    "parent": "e57",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Follow branch",
+    "painted": true,
+    "trimmed": false,
+    "size": "112x32",
+    "rect": {
+      "x": 982,
+      "y": 182,
+      "width": 114,
+      "height": 32
+    }
+  },
+  {
+    "id": "e77",
+    "parent": "e56",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "776x176",
+    "rect": {
+      "x": 331,
+      "y": 241,
+      "width": 778,
+      "height": 174
+    }
+  },
+  {
+    "id": "e78",
+    "parent": "e77",
+    "tag": "div",
+    "role": "",
+    "label": "Branch chooser",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "448x176",
+    "rect": {
+      "x": 331,
+      "y": 241,
+      "width": 445,
+      "height": 174
+    }
+  },
+  {
+    "id": "e79",
+    "parent": "e78",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Branch",
+    "painted": false,
+    "trimmed": false,
+    "size": "416x16",
+    "rect": {
+      "x": 346,
+      "y": 256,
+      "width": 415,
+      "height": 14
+    }
+  },
+  {
+    "id": "e80",
+    "parent": "e78",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Filter branches",
+    "painted": true,
+    "trimmed": false,
+    "size": "416x32",
+    "rect": {
+      "x": 346,
+      "y": 282,
+      "width": 415,
+      "height": 34
+    }
+  },
+  {
+    "parent": "e80",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Filter branches",
+    "trimmed": false,
+    "id": "t19",
+    "size": "416x32",
+    "rect": {
+      "x": 346,
+      "y": 282,
+      "width": 415,
+      "height": 34
+    }
+  },
+  {
+    "id": "e81",
+    "parent": "e80",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 357,
+      "y": 292,
+      "width": 14,
+      "height": 14
+    }
+  },
+  {
+    "id": "e84",
+    "parent": "e78",
+    "tag": "div",
+    "role": "option",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "416x32",
+    "rect": {
+      "x": 346,
+      "y": 328,
+      "width": 415,
+      "height": 34
+    }
+  },
+  {
+    "id": "e85",
+    "parent": "e84",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 356,
+      "y": 338,
+      "width": 14,
+      "height": 14
+    }
+  },
+  {
+    "id": "e87",
+    "parent": "e84",
+    "tag": "b",
+    "role": "",
+    "label": "",
+    "text": "feat/activity",
+    "painted": false,
+    "trimmed": false,
+    "size": "80x16",
+    "rect": {
+      "x": 380,
+      "y": 337,
+      "width": 77,
+      "height": 16
+    }
+  },
+  {
+    "id": "e88",
+    "parent": "e84",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "last month",
+    "painted": false,
+    "trimmed": false,
+    "size": "64x16",
+    "rect": {
+      "x": 686,
+      "y": 337,
+      "width": 65,
+      "height": 16
+    }
+  },
+  {
+    "id": "e89",
+    "parent": "e78",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "416x24",
+    "rect": {
+      "x": 346,
+      "y": 374,
+      "width": 415,
+      "height": 26
+    }
+  },
+  {
+    "id": "e90",
+    "parent": "e89",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Branch tip committed",
+    "painted": false,
+    "trimmed": false,
+    "size": "176x16",
+    "rect": {
+      "x": 346,
+      "y": 385,
+      "width": 175,
+      "height": 15
+    }
+  },
+  {
+    "parent": "e90",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Branch tip",
+    "trimmed": false,
+    "id": "t27",
+    "size": "64x16",
+    "rect": {
+      "x": 346,
+      "y": 385,
+      "width": 62,
+      "height": 15
+    }
+  },
+  {
+    "parent": "e90",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "committed",
+    "trimmed": false,
+    "id": "t28",
+    "size": "64x16",
+    "rect": {
+      "x": 457,
+      "y": 385,
+      "width": 64,
+      "height": 15
+    }
+  },
+  {
+    "id": "e91",
+    "parent": "e90",
+    "tag": "code",
+    "role": "",
+    "label": "",
+    "text": "8f3c21a",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 407,
+      "y": 386,
+      "width": 51,
+      "height": 14
+    }
+  },
+  {
+    "id": "e92",
+    "parent": "e89",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Oct 11, 2026, 1:00 AM",
+    "painted": false,
+    "trimmed": false,
+    "size": "120x16",
+    "rect": {
+      "x": 526,
+      "y": 385,
+      "width": 123,
+      "height": 15
+    }
+  },
+  {
+    "id": "e93",
+    "parent": "e77",
+    "tag": "div",
+    "role": "",
+    "label": "Commit chooser",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "320x72",
+    "rect": {
+      "x": 791,
+      "y": 241,
+      "width": 318,
+      "height": 71
+    }
+  },
+  {
+    "id": "e94",
+    "parent": "e93",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Commit",
+    "painted": false,
+    "trimmed": false,
+    "size": "288x16",
+    "rect": {
+      "x": 806,
+      "y": 256,
+      "width": 288,
+      "height": 14
+    }
+  },
+  {
+    "id": "e95",
+    "parent": "e93",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "288x16",
+    "rect": {
+      "x": 806,
+      "y": 282,
+      "width": 288,
+      "height": 15
+    }
+  },
+  {
+    "id": "e96",
+    "parent": "e95",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Commit updated",
+    "painted": false,
+    "trimmed": false,
+    "size": "96x16",
+    "rect": {
+      "x": 806,
+      "y": 282,
+      "width": 95,
+      "height": 15
+    }
+  },
+  {
+    "id": "e97",
+    "parent": "e95",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Unknown",
+    "painted": false,
+    "trimmed": false,
+    "size": "56x16",
+    "rect": {
+      "x": 906,
+      "y": 282,
+      "width": 54,
+      "height": 15
+    }
+  }
+]
