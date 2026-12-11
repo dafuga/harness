@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryJsonValue } from './factoryBuild.types';
 import { z } from 'zod';
+import { stepFields } from './factoryRunLoad';
 import {
 	DESIGN_STEP_MUSE_TEMPERATURE,
 	MuseMetaAdapter,
@@ -147,51 +148,6 @@ function shapeHint(shapeExample: unknown): string {
 	if (!json) return '';
 	const preview = json.length > 1500 ? `${json.slice(0, 1500)}...` : json;
 	return `\n\nExpected output JSON shape (preserve these exact field names and array/object types, populated with real values from Facts):\n${preview}`;
-}
-
-const nonEmptyLists = new Set([
-	'element-inventory.artboards',
-	'element-inventory.artboards.elements'
-]);
-
-function outputSchema(sample: unknown, path: string, depth = 0): z.ZodType {
-	if (depth >= 6) return z.unknown();
-	if (Array.isArray(sample)) {
-		const items = z.array(outputSchema(sample[0], path, depth + 1));
-		return nonEmptyLists.has(path) ? items.min(1) : items;
-	}
-	if (sample !== null && typeof sample === 'object') {
-		const fields = Object.entries(sample).map(([key, value]) => [
-			key,
-			outputSchema(value, path + '.' + key, depth + 1)
-		]);
-		return z.looseObject(Object.fromEntries(fields));
-	}
-	if (typeof sample === 'string') return z.string();
-	if (typeof sample === 'boolean') return z.boolean();
-	if (typeof sample === 'number') return z.number();
-	return z.unknown();
-}
-
-// Claude rejects descriptive property names. Alias the whole row so an existing field0 cannot collide.
-function stepFields(outputs: string[], model: string, sample: unknown) {
-	const alias = model.startsWith('claude-') && outputs.some((key) => !/^[a-zA-Z0-9_-]+$/.test(key));
-	const values = sample && typeof sample === 'object' ? (sample as Record<string, unknown>) : {};
-	const names = outputs.map((key, i) => (alias ? 'field' + i : key));
-	const schema = z.object(
-		Object.fromEntries(outputs.map((key, i) => [names[i]!, outputSchema(values[key], key)]))
-	);
-	const mapping = outputs.map((key, i) => [names[i]!, key] as const);
-	const hint = alias
-		? '\nUse these JSON property names for the corresponding outputs: ' +
-			JSON.stringify(Object.fromEntries(mapping))
-		: '';
-	function restore(data: unknown) {
-		if (!alias) return data;
-		const parsed = schema.parse(data);
-		return Object.fromEntries(mapping.map(([name, key]) => [key, parsed[name]]));
-	}
-	return { schema, hint, restore };
 }
 
 // Diagnosis is text-only. Preserve the actual PNG in step outputs and receipts.

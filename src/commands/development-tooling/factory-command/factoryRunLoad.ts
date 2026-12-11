@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { z } from 'zod';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { toPascalCase } from '../../../core/case';
@@ -76,4 +77,49 @@ export async function loadRunStep(
 		(await loadStepExport(code, `execute${toPascalCase(step.id)}`));
 	if (typeof loaded === 'string') throw new ExpectedCliError(`Step ${step.id}: ${loaded}`);
 	return { fn: loaded, ...sampleScripts(dir) };
+}
+
+const nonEmptyLists = new Set([
+	'element-inventory.artboards',
+	'element-inventory.artboards.elements'
+]);
+
+function outputSchema(sample: unknown, path: string, depth = 0): z.ZodType {
+	if (depth >= 6) return z.unknown();
+	if (Array.isArray(sample)) {
+		const items = z.array(outputSchema(sample[0], path, depth + 1));
+		return nonEmptyLists.has(path) ? items.min(1) : items;
+	}
+	if (sample !== null && typeof sample === 'object') {
+		const fields = Object.entries(sample).map(([key, value]) => [
+			key,
+			outputSchema(value, path + '.' + key, depth + 1)
+		]);
+		return z.looseObject(Object.fromEntries(fields));
+	}
+	if (typeof sample === 'string') return z.string();
+	if (typeof sample === 'boolean') return z.boolean();
+	if (typeof sample === 'number') return z.number();
+	return z.unknown();
+}
+
+// Claude rejects descriptive property names. Alias the whole row so an existing field0 cannot collide.
+export function stepFields(outputs: string[], model: string, sample: unknown) {
+	const alias = model.startsWith('claude-') && outputs.some((key) => !/^[a-zA-Z0-9_-]+$/.test(key));
+	const values = sample && typeof sample === 'object' ? (sample as Record<string, unknown>) : {};
+	const names = outputs.map((key, i) => (alias ? 'field' + i : key));
+	const schema = z.object(
+		Object.fromEntries(outputs.map((key, i) => [names[i], outputSchema(values[key], key)]))
+	);
+	const mapping = outputs.map((key, i) => [names[i], key] as const);
+	const hint = alias
+		? '\nUse these JSON property names for the corresponding outputs: ' +
+			JSON.stringify(Object.fromEntries(mapping))
+		: '';
+	function restore(data: unknown) {
+		if (!alias) return data;
+		const parsed = schema.parse(data);
+		return Object.fromEntries(mapping.map(([name, key]) => [key, parsed[name]]));
+	}
+	return { schema, hint, restore };
 }
