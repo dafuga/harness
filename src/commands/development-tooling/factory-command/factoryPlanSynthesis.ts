@@ -56,8 +56,7 @@ function buildAiStepJudgeRows(step: Extract<FactoryStep, { kind: 'ai' }>): Facto
 
 function buildStepJudgeRows(step: FactoryStep): FactoryJudgeRow[] {
 	if (step.kind === 'ai') return buildAiStepJudgeRows(step);
-	const targetDesc =
-		step.kind === 'call-factory' ? ` (calls ${step.callFactory.factory})` : '';
+	const targetDesc = step.kind === 'call-factory' ? ` (calls ${step.callFactory.factory})` : '';
 	return [
 		{
 			id: `${step.id}:call`,

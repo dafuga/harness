@@ -53,13 +53,7 @@
 				"weight": 1
 			}
 		],
-		"contextTerms": [
-			"prompt",
-			"schema",
-			"states",
-			"state",
-			"json"
-		],
+		"contextTerms": ["prompt", "schema", "states", "state", "json"],
 		"pathHints": [
 			{
 				"contains": "src/services/",

@@ -55,7 +55,8 @@ export function trackerHostAdmission(
 			return 'no approved Tracker repository or platform for this node';
 		if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
 		const unavailable =
-			trackerMuseKeyAdmissionHold(item) ?? providerAdmissionHold(store, rung, now(), { config, route, item });
+			trackerMuseKeyAdmissionHold(item) ??
+			providerAdmissionHold(store, rung, now(), { config, route, item });
 		if (unavailable) return unavailable;
 		const shortage = hostHold(item, route);
 		if (shortage) return shortage;

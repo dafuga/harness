@@ -37,12 +37,21 @@ function writeBrokenSeamFixture(dir: string): string {
 			name: 'SeamBreakFactory',
 			steps: [
 				{ id: 'produce', kind: 'code', placement: 'server', inputs: [], outputs: ['expectedKey'] },
-				{ id: 'consume', kind: 'code', placement: 'server', inputs: ['expectedKey'], outputs: ['done'] }
+				{
+					id: 'consume',
+					kind: 'code',
+					placement: 'server',
+					inputs: ['expectedKey'],
+					outputs: ['done']
+				}
 			],
 			flows: [{ name: 'default', steps: ['produce', 'consume'] }]
 		})
 	);
-	writeFileSync(join(s1, 'produce.ts'), 'export async function executeProduce() { return { wrongKey: 1 }; }\n');
+	writeFileSync(
+		join(s1, 'produce.ts'),
+		'export async function executeProduce() { return { wrongKey: 1 }; }\n'
+	);
 	writeFileSync(
 		join(s2, 'consume.ts'),
 		'export async function executeConsume(i: Record<string, unknown>) { if (!i.expectedKey) { const e = new Error("missing expectedKey") as Error & { code: string }; e.code = "SEAM_BROKEN"; throw e; } return { done: true }; }\n'
@@ -113,11 +122,19 @@ test('#1564: TestFactory FAILS when a fixture factory has a planted seam mismatc
 							schemaVersion: 1,
 							name: 'SeamBreakFactory',
 							path: specPath,
-							steps: [{ id: 'produce', kind: 'code' }, { id: 'consume', kind: 'code' }],
+							steps: [
+								{ id: 'produce', kind: 'code' },
+								{ id: 'consume', kind: 'code' }
+							],
 							flows: [{ name: 'default', steps: ['produce', 'consume'] }]
 						},
 						sampleInput: {},
-						environmentGuard: { mode: 'mock', refusePaidCalls: true, ready: true, failurePolicy: 'stop' }
+						environmentGuard: {
+							mode: 'mock',
+							refusePaidCalls: true,
+							ready: true,
+							failurePolicy: 'stop'
+						}
 					},
 					{
 						'read-target-files': async () => ({ content: '{}' }),
@@ -177,16 +194,23 @@ test('#1572: PlanFactory load-and-capture captures real sibling HTML', async () 
 	const capturedHtml: string[] = [];
 	const res = await executeLoadAndCapture(
 		{
-			'validated-inputs': { 'design-ref': 'designs/pages/hub-home/design.md', 'plan-name': 'hub-home', approved: true },
+			'validated-inputs': {
+				'design-ref': 'designs/pages/hub-home/design.md',
+				'plan-name': 'hub-home',
+				approved: true
+			},
 			'review-item': 'rev-1',
 			'rework-feedback': ''
 		},
 		{
 			'read-design': async (_a, req) => {
 				const p = String(req.path);
-				if (p.endsWith('design.md')) return { content: '# Hub Home\n## Artboards\n- Desktop\n## Library\n- Card' };
-				if (p.endsWith('artboards.html')) return { content: '<!doctype html><html><body><main>REAL ARTBOARD</main></body></html>' };
-				if (p.endsWith('library.html')) return { content: '<!doctype html><html><body><main>REAL LIBRARY</main></body></html>' };
+				if (p.endsWith('design.md'))
+					return { content: '# Hub Home\n## Artboards\n- Desktop\n## Library\n- Card' };
+				if (p.endsWith('artboards.html'))
+					return { content: '<!doctype html><html><body><main>REAL ARTBOARD</main></body></html>' };
+				if (p.endsWith('library.html'))
+					return { content: '<!doctype html><html><body><main>REAL LIBRARY</main></body></html>' };
 				throw new Error('ENOENT');
 			},
 			'playwright-capture': async (_a, req) => {
@@ -197,5 +221,7 @@ test('#1572: PlanFactory load-and-capture captures real sibling HTML', async () 
 	);
 	expect(capturedHtml[0]).toContain('REAL ARTBOARD');
 	expect(capturedHtml[1]).toContain('REAL LIBRARY');
-	expect((res['artboard-captures'] as Array<Record<string, unknown>>)[0]?.captureSource).toBe('real');
+	expect((res['artboard-captures'] as Array<Record<string, unknown>>)[0]?.captureSource).toBe(
+		'real'
+	);
 });

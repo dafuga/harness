@@ -22,7 +22,11 @@ function subFactoryExists(root: string, name: string): boolean {
 	);
 }
 
-function defaultFlowFor(factory: string, mode: 'mock' | 'live', requested?: string): string | undefined {
+function defaultFlowFor(
+	factory: string,
+	mode: 'mock' | 'live',
+	requested?: string
+): string | undefined {
 	if (requested) return requested;
 	if (factory !== 'TestFactory') return undefined;
 	return mode === 'mock' ? 'mock-test' : 'ai-test';
@@ -50,7 +54,12 @@ function buildSubFactoryInputs(
 }
 
 async function runSingleSubMode(
-	deps: { cfg: FactoryRunConfig; ctx: FactoryRunContext; options: FactoryRunOptions; runChild: RunFactoryFn },
+	deps: {
+		cfg: FactoryRunConfig;
+		ctx: FactoryRunContext;
+		options: FactoryRunOptions;
+		runChild: RunFactoryFn;
+	},
 	request: FactoryCallFactoryRequest,
 	mode: 'mock' | 'live'
 ): Promise<FactoryRunReceipt> {

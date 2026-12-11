@@ -53,7 +53,12 @@ function wrapBadgeLines(badge: string): string[] {
 
 function stepStyle(step: FactoryStep) {
 	if (step.kind === 'ai') {
-		return { badge: `AI · ${formatAiModelLadder(step.ai)}`, fill: '#eef2ff', stroke: '#4f46e5', badgeColor: '#4338ca' };
+		return {
+			badge: `AI · ${formatAiModelLadder(step.ai)}`,
+			fill: '#eef2ff',
+			stroke: '#4f46e5',
+			badgeColor: '#4338ca'
+		};
 	}
 	const rework = step.fixLoop ? ` · rework ≤${step.fixLoop.maxRounds}` : '';
 	if (step.kind === 'call-factory') {

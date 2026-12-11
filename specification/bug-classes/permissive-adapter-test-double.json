@@ -83,15 +83,7 @@
 				"weight": 1
 			}
 		],
-		"contextTerms": [
-			"adapter",
-			"mock",
-			"request",
-			"reply",
-			"schema",
-			"content",
-			"data"
-		],
+		"contextTerms": ["adapter", "mock", "request", "reply", "schema", "content", "data"],
 		"pathHints": [
 			{
 				"contains": "src/adapters/",

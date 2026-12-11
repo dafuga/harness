@@ -124,7 +124,11 @@ it('run supplies the shared factory-spec-schema and the factory budget as step i
 	const { run } = relay('schema', { mock: true });
 	const receipt = await run();
 	expect(receipt).toMatchObject({ status: 'passed' });
-	expect(receipt.steps[1]).toMatchObject({ stepId: 'check', status: 'passed', outputs: ['checked'] });
+	expect(receipt.steps[1]).toMatchObject({
+		stepId: 'check',
+		status: 'passed',
+		outputs: ['checked']
+	});
 });
 
 it('a failing step with failurePolicy stop stops the run and the receipt names it', async () => {

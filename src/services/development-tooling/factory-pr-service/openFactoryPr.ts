@@ -93,7 +93,11 @@ async function runStep(input: FactoryPrInput, call: FactoryPrCall, error: string
 /** The remote branch tip from an earlier build, fetched so it can parent the rebuild. */
 async function fetchPushedTip(input: FactoryPrInput, remote: string) {
 	const ref = `refs/heads/${input.branch}`;
-	const listed = await runStep(input, gitCall(['ls-remote', '--heads', remote, ref]), 'push-failed');
+	const listed = await runStep(
+		input,
+		gitCall(['ls-remote', '--heads', remote, ref]),
+		'push-failed'
+	);
 	const tip = listed.split(/\s/)[0];
 	if (!tip) return undefined;
 	await runStep(input, gitCall(['fetch', '--quiet', remote, ref]), 'push-failed');

@@ -70,9 +70,9 @@ test('placement routes Ember/Muse tasks only to computers advertising museKey', 
 			now: () => nodes.clock.at,
 			samples: () => [primary, mb2]
 		};
-		expect(
-			trackerLaunchPlacement({ title: 'Update README', agent: 'harness' }, view)?.node
-		).toBe(peerNode);
+		expect(trackerLaunchPlacement({ title: 'Update README', agent: 'harness' }, view)?.node).toBe(
+			peerNode
+		);
 		expect(
 			trackerLaunchPlacement(
 				{
@@ -180,20 +180,35 @@ test('host admission refuses Ember/Muse tasks when local Muse API key is missing
 				tmux: `${root}/tmux`,
 				stateDirectory: root,
 				trackerBinDirectory: root,
-				native: { agy: `${root}/agy`, codex: `${root}/codex`, claude: `${root}/claude`, profile: root }
+				native: {
+					agy: `${root}/agy`,
+					codex: `${root}/codex`,
+					claude: `${root}/claude`,
+					profile: root
+				}
 			},
 			repositories: {}
 		};
 		const route = { repo: `${root}/harness`, platform: 'macos' } as const;
 		const intent = { token: 'mock', target: peerNode, source: 'automatic' } as const;
-		const rung = { id: 'gemini-4-neon', model: 'gemini-4-neon', cli: 'gemini', effort: 'medium' } as const;
+		const rung = {
+			id: 'gemini-4-neon',
+			model: 'gemini-4-neon',
+			cli: 'gemini',
+			effort: 'medium'
+		} as const;
 		const emberItem = {
 			id: '2ze3ganpx5',
 			title: 'Harness: design one Harness page with the new UI factories (Ember)',
 			kind: 'task',
 			status: 'open'
 		} as const;
-		const normalItem = { id: 'norm000001', title: 'Update README', kind: 'task', status: 'open' } as const;
+		const normalItem = {
+			id: 'norm000001',
+			title: 'Update README',
+			kind: 'task',
+			status: 'open'
+		} as const;
 		vi.stubEnv('HOME', root);
 		try {
 			const admit = trackerHostAdmission(runtime.store, {
