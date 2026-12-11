@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expect, test } from 'vitest';
+import { withTempDir } from './support/temporary';
 
 const module = (name: string) => JSON.stringify(resolve(`scripts/shared-checks/${name}.ts`));
 const script = `
@@ -25,9 +25,8 @@ const script = `
 	queue.close();
 `;
 
-test('a worker with no running step for the stall limit releases the queue with a blocked result', () => {
-	const folder = mkdtempSync(join(tmpdir(), 'shared-check-stall-'));
-	try {
+test('a worker with no running step for the stall limit releases the queue with a blocked result', async () => {
+	await withTempDir('shared-check-stall-', (folder) => {
 		const repo = join(folder, 'repo');
 		execFileSync('git', ['init', '-q', repo]);
 		writeFileSync(join(repo, 'a.txt'), 'a');
@@ -55,7 +54,5 @@ test('a worker with no running step for the stall limit releases the queue with 
 		expect(result.stalled.detail).toContain('made no progress for 30 minutes');
 		expect(result.working).toBe('passed');
 		expect(result.relatched).toBe(true);
-	} finally {
-		rmSync(folder, { recursive: true, force: true });
-	}
+	});
 });

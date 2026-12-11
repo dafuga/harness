@@ -1,8 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, test } from 'vitest';
+import { withTempDir } from './support/temporary';
 
 const module = (name: string) => JSON.stringify(resolve(`scripts/shared-checks/${name}.ts`));
 const setup = `
@@ -40,21 +39,18 @@ const sweepScript = `${setup}
 	console.log(JSON.stringify({ killed, self, other }));
 `;
 
-function runBun(script: string) {
-	const folder = mkdtempSync(join(tmpdir(), 'shared-check-alert-'));
-	try {
+async function runBun(script: string) {
+	return withTempDir('shared-check-alert-', (folder) => {
 		const out = execFileSync('bun', ['-e', script, join(folder, 'home')], {
 			encoding: 'utf8',
 			timeout: 30_000
 		});
 		return JSON.parse(out.trim().split('\n').pop()!);
-	} finally {
-		rmSync(folder, { recursive: true, force: true });
-	}
+	});
 }
 
-test('a stalled queue raises one Chief of Staff alert, repeated at most hourly', () => {
-	const result = runBun(alertScript);
+test('a stalled queue raises one Chief of Staff alert, repeated at most hourly', async () => {
+	const result = await runBun(alertScript);
 	expect(result).toMatchObject({
 		empty: false,
 		early: false,
@@ -69,6 +65,10 @@ test('a stalled queue raises one Chief of Staff alert, repeated at most hourly',
 	expect(result.alerts[0].text).toContain('Cancelling a request does not stop its process');
 });
 
-test('waiting clients stop orphaned clients and stop themselves when orphaned', () => {
-	expect(runBun(sweepScript)).toEqual({ killed: [11, 11, 20], self: 'orphaned', other: 'kept' });
+test('waiting clients stop orphaned clients and stop themselves when orphaned', async () => {
+	expect(await runBun(sweepScript)).toEqual({
+		killed: [11, 11, 20],
+		self: 'orphaned',
+		other: 'kept'
+	});
 });
