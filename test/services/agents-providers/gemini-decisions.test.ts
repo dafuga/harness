@@ -65,6 +65,15 @@ afterEach(async () => {
 	}
 });
 
+const failureMockCases = [
+	'rate-limit',
+	'4xx',
+	'5xx',
+	'timeout',
+	'malformed',
+	'budget-exceeded'
+] as const;
+
 describe('GeminiDecisionsService mock mode', () => {
 	it('returns deterministic mock answers with zero HTTP calls and logs MOCK', async () => {
 		const quotaLogPath = await makeTempLogPath();
@@ -106,14 +115,7 @@ describe('GeminiDecisionsService mock mode', () => {
 		});
 		expect((await lowConf.decide(sampleRequest)).answers.matches_design.confidence).toBe(0.25);
 
-		for (const mockCase of [
-			'rate-limit',
-			'4xx',
-			'5xx',
-			'timeout',
-			'malformed',
-			'budget-exceeded'
-		] as const) {
+		for (const mockCase of failureMockCases) {
 			const svc = new GeminiDecisionsService({
 				environment: 'test',
 				mock: true,

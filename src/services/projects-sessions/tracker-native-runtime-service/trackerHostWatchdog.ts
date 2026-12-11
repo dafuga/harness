@@ -77,13 +77,8 @@ export function trackerHostWatchdog(
 					await relayHealth?.check(signal);
 				} finally {
 					// A broken pane scan must not also silence the alerts or the stuck-delivery ask.
-					const launchAlert =
-						chiefOfStaff &&
-						watchLaunchRequests(
-							store,
-							now(),
-							!watchdogLaunchHold(automaticEnabled, autolaunchPaused)
-						);
+					const canLaunch = !watchdogLaunchHold(automaticEnabled, autolaunchPaused);
+					const launchAlert = chiefOfStaff && watchLaunchRequests(store, now(), canLaunch);
 					if (chiefOfStaff && !signal.aborted) await cos.run(signal, launchAlert);
 				}
 			} finally {

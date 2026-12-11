@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import type { MuseMetaAdapter } from '../../../../packages/factory-runtime/src';
 import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryAiModelConfig';
@@ -16,7 +16,12 @@ import type {
 import { createMockBuildCaller } from './factoryBuildCode';
 import { createFakeIssueOpener, createTrackerIssueOpener } from './factoryBuildIssue';
 import { computeDependencyWaves, computeJudgeHash } from './factoryBuildJudge';
-import { readBuiltFactoriesCount, recordBuiltFactory } from './factoryBuildStatus';
+import {
+	readBuiltFactoriesCount,
+	recordBuiltFactory,
+	summarizeBuildRun,
+	writeBuildReceipt
+} from './factoryBuildStatus';
 import { buildSingleStep } from './factoryBuildStep';
 import type { FactoryPlanReceipt, FactoryPlannedPart } from './factoryPlan.types';
 import { readApprovedFactoryDesign, readApprovedFactoryPlan } from './factoryPlanApproval';
@@ -166,23 +171,15 @@ function buildDeps(
 	config: { root: string; mock: boolean },
 	options: FactoryBuildOptions
 ) {
-	if (config.mock) {
-		return {
-			caller: createMockBuildCaller(plan.parts),
-			issueOpener: options.issueOpener ?? createFakeIssueOpener()
-		};
-	}
-	return {
-		caller: options.modelCaller ?? createBuildLiveCaller(config.root),
-		issueOpener: options.issueOpener ?? createTrackerIssueOpener()
-	};
-}
-
-function writeReceipt(outDir: string, receipt: Omit<FactoryBuildReceipt, 'receiptPath'>) {
-	const receiptPath = join(outDir, 'receipt.json');
-	const full: FactoryBuildReceipt = { ...receipt, receiptPath };
-	writeFileSync(receiptPath, `${JSON.stringify(full, null, '\t')}\n`);
-	return full;
+	return config.mock
+		? {
+				caller: createMockBuildCaller(plan.parts),
+				issueOpener: options.issueOpener ?? createFakeIssueOpener()
+			}
+		: {
+				caller: options.modelCaller ?? createBuildLiveCaller(config.root),
+				issueOpener: options.issueOpener ?? createTrackerIssueOpener()
+			};
 }
 
 /** Run `harness build factory <Name>` from the approved plan, bottom-up in dependency waves. */
@@ -196,7 +193,10 @@ export async function runFactoryBuild(
 	const waves = computeDependencyWaves(plan.parts);
 	const outDir = resolve(root, options.outDir ?? join('output', 'built-factories', name));
 	mkdirSync(outDir, { recursive: true });
-	const deps = buildDeps(plan, { root, mock }, options);
+	const outsideByStep = new Map(spec.steps.map((s) => [s.id, s.outsideActions]));
+	const gap = findMissingAdapters(spec.context.app, outsideByStep);
+	if (gap)
+		throw new ExpectedCliError(`missing adapter ${gap.missing.join(', ')} on step "${gap.stepId}"`);
 	const base = {
 		root,
 		outDir,
@@ -205,24 +205,14 @@ export async function runFactoryBuild(
 		paid: !mock,
 		resume: options.resume === true,
 		modelLadder,
-		...deps
+		...buildDeps(plan, { root, mock }, options)
 	};
-	const outsideByStep = new Map(spec.steps.map((s) => [s.id, s.outsideActions]));
-	const gap = findMissingAdapters(spec.context.app, outsideByStep);
-	if (gap)
-		throw new ExpectedCliError(`missing adapter ${gap.missing.join(', ')} on step "${gap.stepId}"`);
 	const { steps, modelCalls } = await runWaves(limitWaves(waves, parts), base, outsideByStep);
 	const status = buildStatus(steps, plan.parts.length, parts);
 	const allPassed = status === 'complete';
 	const run = await recordFactoryRun({ root, spec, mode: mock ? 'mock' : 'live', steps });
 	const pr = allPassed ? await openBuildPr(name, root, steps, { ...options, mock }) : undefined;
-	const sheetRun = {
-		mode: mock ? ('MOCK' as const) : ('LIVE' as const),
-		status,
-		costUsd: modelCalls.reduce((sum, call) => sum + call.costUsd, 0),
-		paidCalls: modelCalls.filter((call) => call.paid).length,
-		steps
-	};
+	const sheetRun = summarizeBuildRun(mock, status, steps, modelCalls);
 	const sheet = await renderFactoryBuildSheet({
 		root,
 		outDir,
@@ -231,7 +221,8 @@ export async function runFactoryBuild(
 		run: sheetRun,
 		png: options.sheetPng === true
 	});
-	return writeReceipt(outDir, {
+	const factoriesBuilt = allPassed ? recordBuiltFactory(root, name) : readBuiltFactoriesCount(root);
+	return writeBuildReceipt(outDir, {
 		...sheetRun,
 		name,
 		model: modelLadder[0].model,
@@ -240,7 +231,7 @@ export async function runFactoryBuild(
 		judgeHash: computeJudgeHash(plan.parts),
 		waves: waves.map((wave) => wave.map((part) => part.stepId)),
 		sheet,
-		factoriesBuilt: allPassed ? recordBuiltFactory(root, name) : readBuiltFactoriesCount(root),
+		factoriesBuilt,
 		run,
 		...(pr ? { pr } : {})
 	});

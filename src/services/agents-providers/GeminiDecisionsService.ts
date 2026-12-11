@@ -175,20 +175,24 @@ export class GeminiDecisionsService {
 				monthlySpendUsd
 			};
 		} catch (error) {
-			const errorCode = error instanceof GeminiDecisionsError ? error.code : 'REQUEST_FAILED';
-			await appendLedgerEntry(this.config.quotaLogPath, {
-				timestamp: ctx.timestamp.toISOString(),
-				trial: ctx.request.trial,
-				model: ctx.model,
-				inputTokens: 0,
-				estimatedUsd: 0,
-				latencyMs: Math.max(0, Date.now() - ctx.startMs),
-				mock: this.config.mock,
-				status: 'error',
-				errorCode
-			});
+			await this.logErrorEntry(ctx, error);
 			throw error;
 		}
+	}
+
+	private async logErrorEntry(ctx: CallContext, error: unknown): Promise<void> {
+		const errorCode = error instanceof GeminiDecisionsError ? error.code : 'REQUEST_FAILED';
+		await appendLedgerEntry(this.config.quotaLogPath, {
+			timestamp: ctx.timestamp.toISOString(),
+			trial: ctx.request.trial,
+			model: ctx.model,
+			inputTokens: 0,
+			estimatedUsd: 0,
+			latencyMs: Math.max(0, Date.now() - ctx.startMs),
+			mock: this.config.mock,
+			status: 'error',
+			errorCode
+		});
 	}
 
 	private async maybeEmitAlert(month: string, spendUsd: number): Promise<void> {

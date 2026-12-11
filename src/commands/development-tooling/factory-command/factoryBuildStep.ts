@@ -1,5 +1,4 @@
 // @harness-uid u_kw7hf3onif
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { isMuseModel, type FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
@@ -17,6 +16,7 @@ import type {
 import { compileStepCode } from './factoryBuildCode';
 import { buildFactoryTaskPrompt, sortFactoryBuildFailure } from './factoryBuildJudge';
 import { judgeFactoryStep } from './factoryBuildRows';
+import { rowSamples, tryReusePassedStep, writeStepFiles } from './factoryBuildStatus';
 import { buildSchemaRetryPrompt, isRetryableSchemaError } from './factoryPlanNormalize';
 import type { FactoryPlannedPart } from './factoryPlan.types';
 import { publishBuiltFactoryPart } from './factoryPlanRegistry';
@@ -148,78 +148,6 @@ async function runStepAttempts(ctx: FactoryStepBuildContext) {
 		previous = { code, failed };
 	}
 	return { modelCalls, attempts, code, samples, judged };
-}
-
-/** The values each row ran with, kept for review: the model's own or the placeholders used. */
-function rowSamples(
-	part: FactoryPlannedPart,
-	judged: FactoryStepJudgement,
-	written?: FactoryRowSamples
-) {
-	const used = Object.fromEntries(judged.verdicts.map((v) => [v.rowId, v.sample]));
-	return Object.fromEntries(
-		part.judgeRows.map((row) => [row.id, used[row.id] ?? written?.[row.id] ?? {}])
-	);
-}
-
-function writeStepFiles(
-	outDir: string,
-	part: FactoryPlannedPart,
-	code: string,
-	samples: FactoryRowSamples
-) {
-	const stepDir = join(outDir, 'steps', part.stepId);
-	mkdirSync(stepDir, { recursive: true });
-	const modulePath = join(stepDir, `${part.stepId}.ts`);
-	const judgeRowsPath = join(stepDir, 'judge-rows.json');
-	writeFileSync(modulePath, code);
-	const samplesPath = join(stepDir, 'samples.json');
-	writeFileSync(judgeRowsPath, `${JSON.stringify(part.judgeRows, null, '\t')}\n`);
-	writeFileSync(samplesPath, `${JSON.stringify(samples, null, '\t')}\n`);
-	return { modulePath, judgeRowsPath, samplesPath };
-}
-
-async function tryReusePassedStep(
-	ctx: FactoryStepBuildContext,
-	startedAt: number
-): Promise<FactoryStepBuildOutcome | undefined> {
-	if (!ctx.resume) return undefined;
-	const stepDir = join(ctx.outDir, 'steps', ctx.part.stepId);
-	const modulePath = join(stepDir, `${ctx.part.stepId}.ts`);
-	const samplesPath = join(stepDir, 'samples.json');
-	if (!existsSync(modulePath) || !existsSync(samplesPath)) return undefined;
-	const code = readFileSync(modulePath, 'utf8');
-	if (!compileStepCode(code).ok) return undefined;
-	let written: FactoryRowSamples | undefined;
-	try {
-		written = JSON.parse(readFileSync(samplesPath, 'utf8')) as FactoryRowSamples;
-	} catch {
-		return undefined;
-	}
-	const judged = await judgeFactoryStep(ctx.part, code, { samples: written });
-	if (judged.verdicts.some((v) => !v.passed)) return undefined;
-	const samples = rowSamples(ctx.part, judged, written);
-	const paths = writeStepFiles(ctx.outDir, ctx.part, code, samples);
-	publishBuiltFactoryPart(join(ctx.root, 'harness.build.registry.json'), ctx.factoryName, ctx.part);
-	return {
-		modelCalls: [],
-		step: {
-			wave: ctx.wave,
-			name: ctx.part.name,
-			stepId: ctx.part.stepId,
-			unitId: ctx.part.unitId,
-			attempts: 0,
-			costUsd: 0,
-			startedAt,
-			finishedAt: Date.now(),
-			lanes: [...new Set(ctx.part.judgeRows.map((row) => row.lane))],
-			verdicts: judged.verdicts,
-			workload: judged.workload,
-			...paths,
-			status: 'passed',
-			publishedToRegistry: true
-		}
-	};
 }
 
 /** Write, judge and retry one part; a second failure opens one tracker item. */

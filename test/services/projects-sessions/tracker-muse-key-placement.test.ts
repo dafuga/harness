@@ -38,19 +38,15 @@ function capabilityReport(
 
 test('fleet sample schema preserves runner capabilities.museKey', () => {
 	const at = new Date(fixtureNow).toISOString();
+	const capacity = {
+		freeSlots: 4,
+		projects: { harness: { freeGB: 100, freePct: 30 } },
+		capabilities: { museKey: true }
+	};
 	const parsed = trackerMachineSample.safeParse({
 		node: hubNode,
 		at,
-		runner: {
-			enabled: true,
-			last_tick_at: at,
-			last_error: null,
-			capacity: {
-				freeSlots: 4,
-				projects: { harness: { freeGB: 100, freePct: 30 } },
-				capabilities: { museKey: true }
-			}
-		},
+		runner: { enabled: true, last_tick_at: at, last_error: null, capacity },
 		resources: resourceSample(fixtureNow)
 	});
 	expect(parsed.success).toBe(true);
@@ -172,6 +168,25 @@ test('Mac failover does not move an Ember task to a peer without museKey', async
 	}
 });
 
+const admissionRung = {
+	id: 'gemini-4-neon',
+	model: 'gemini-4-neon',
+	cli: 'gemini',
+	effort: 'medium'
+} as const;
+const admissionEmberItem = {
+	id: '2ze3ganpx5',
+	title: 'Harness: design one Harness page with the new UI factories (Ember)',
+	kind: 'task',
+	status: 'open'
+} as const;
+const admissionNormalItem = {
+	id: 'norm000001',
+	title: 'Update README',
+	kind: 'task',
+	status: 'open'
+} as const;
+
 test('host admission refuses Ember/Muse tasks when local Muse API key is missing', () =>
 	withTempDir('hnt-muse-key-', (root) => {
 		const { database, runtime } = configuredLaunchRuntime(root);
@@ -191,24 +206,6 @@ test('host admission refuses Ember/Muse tasks when local Muse API key is missing
 		};
 		const route = { repo: `${root}/harness`, platform: 'macos' } as const;
 		const intent = { token: 'mock', target: peerNode, source: 'automatic' } as const;
-		const rung = {
-			id: 'gemini-4-neon',
-			model: 'gemini-4-neon',
-			cli: 'gemini',
-			effort: 'medium'
-		} as const;
-		const emberItem = {
-			id: '2ze3ganpx5',
-			title: 'Harness: design one Harness page with the new UI factories (Ember)',
-			kind: 'task',
-			status: 'open'
-		} as const;
-		const normalItem = {
-			id: 'norm000001',
-			title: 'Update README',
-			kind: 'task',
-			status: 'open'
-		} as const;
 		vi.stubEnv('HOME', root);
 		try {
 			const admit = trackerHostAdmission(runtime.store, {
@@ -216,13 +213,13 @@ test('host admission refuses Ember/Muse tasks when local Muse API key is missing
 				routeFor: () => route,
 				now: () => fixtureNow
 			});
-			expect(admit(normalItem, intent, rung)).toBeNull();
-			expect(admit(emberItem, intent, rung)).toContain('Muse API key');
+			expect(admit(admissionNormalItem, intent, admissionRung)).toBeNull();
+			expect(admit(admissionEmberItem, intent, admissionRung)).toContain('Muse API key');
 			mkdirSync(join(root, '.config', 'muse'), { recursive: true, mode: 0o700 });
 			writeFileSync(join(root, '.config', 'muse', 'meta-api-key'), 'test-placeholder-key\n', {
 				mode: 0o600
 			});
-			expect(admit(emberItem, intent, rung)).toBeNull();
+			expect(admit(admissionEmberItem, intent, admissionRung)).toBeNull();
 		} finally {
 			vi.unstubAllEnvs();
 			database.close();
