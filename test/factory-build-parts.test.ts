@@ -57,3 +57,46 @@ it('judges success rows with the real shared factory-spec-schema, never an inven
 		'factory-spec-schema is supplied by the factory runner'
 	);
 });
+
+it('quotes verbatim phrase output keys in prompts and rejects camelCase aliases in the judge', async () => {
+	const pin = readDoorLockPlan(
+		await approvedPlanRepo(repos.make('factory-build-verbatim-outputs-'))
+	).parts.find((candidate) => candidate.stepId === 'verify-pin')!;
+	const outputs = [
+		'validated target name',
+		'resolved positive budget',
+		'routing decision: normal, mock, or shared-only'
+	];
+	const callRow = {
+		...pin.judgeRows.find((r) => r.lane === 'call')!,
+		id: 'check-inputs:valid-normal',
+		expectedOutputFields: outputs
+	};
+	const part = { ...pin, contract: { ...pin.contract, outputs }, judgeRows: [callRow] };
+	const prompt = buildFactoryTaskPrompt(part);
+	expect(prompt).toContain(
+		`keys are EXACTLY ${JSON.stringify(outputs)} (verbatim, including spaces/punctuation; no missing or extra keys).`
+	);
+	const withAlias = `export async function executeVerifyPin() {
+	return {
+		'validated target name': 'UIPlanFactory',
+		'resolved positive budget': 5,
+		'routing decision: normal, mock, or shared-only': 'normal',
+		validatedTargetName: 'UIPlanFactory'
+	};
+}`;
+	const rejected = await judgeFactoryStep(part, withAlias);
+	expect(rejected.verdicts[0]).toMatchObject({
+		passed: false,
+		reason: 'Unknown output field: validatedTargetName'
+	});
+	const verbatim = `export async function executeVerifyPin() {
+	return {
+		'validated target name': 'UIPlanFactory',
+		'resolved positive budget': 5,
+		'routing decision: normal, mock, or shared-only': 'normal'
+	};
+}`;
+	const accepted = await judgeFactoryStep(part, verbatim);
+	expect(accepted.verdicts[0].passed).toBe(true);
+});

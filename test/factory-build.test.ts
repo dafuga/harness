@@ -27,9 +27,9 @@ const part = (root: string, stepId: string) =>
 const WRONG_PIN = 'export async function executeVerifyPin() { return { attemptCount: 1 }; }\n';
 
 it('gives each step a kind-specific goal, outputs, and errors without hard-coded UI markup', async () => {
-	const prompt = buildFactoryTaskPrompt(
-		part(await approved('factory-build-prompt-'), 'verify-pin')
-	);
+	const verify = part(await approved('factory-build-prompt-'), 'verify-pin');
+	const prompt = buildFactoryTaskPrompt(verify);
+	expect(prompt).toContain(`keys are EXACTLY ${JSON.stringify(verify.contract.outputs)}`);
 	expect(prompt).toContain('pinValid');
 	expect(prompt).toContain('INVALID_PIN');
 	expect(prompt).toContain('executeVerifyPin');
