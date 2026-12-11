@@ -149,13 +149,18 @@ function shapeHint(shapeExample: unknown): string {
 	return `\n\nExpected output JSON shape (preserve these exact field names and array/object types, populated with real values from Facts):\n${preview}`;
 }
 
-function outputSchema(sample: unknown, depth = 0): z.ZodType {
+function outputSchema(sample: unknown, path = '', depth = 0): z.ZodType {
 	if (depth >= 6) return z.unknown();
-	if (Array.isArray(sample)) return z.array(outputSchema(sample[0], depth + 1));
+	if (Array.isArray(sample)) {
+		const items = z.array(outputSchema(sample[0], path, depth + 1));
+		return path === 'element-inventory.artboards' || path === 'element-inventory.artboards.elements'
+			? items.min(1)
+			: items;
+	}
 	if (sample !== null && typeof sample === 'object') {
 		const fields = Object.entries(sample).map(([key, value]) => [
 			key,
-			outputSchema(value, depth + 1)
+			outputSchema(value, path + '.' + key, depth + 1)
 		]);
 		return z.looseObject(Object.fromEntries(fields));
 	}
@@ -169,7 +174,7 @@ function stepSchema(step: FactoryRunStepSpec, sample: unknown, outputMode?: Muse
 	if (outputMode === 'text') return z.string();
 	const values = sample && typeof sample === 'object' ? (sample as Record<string, unknown>) : {};
 	return z.object(
-		Object.fromEntries((step.outputs ?? []).map((key) => [key, outputSchema(values[key])]))
+		Object.fromEntries((step.outputs ?? []).map((key) => [key, outputSchema(values[key], key)]))
 	);
 }
 
