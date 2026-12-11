@@ -14,6 +14,16 @@ test.skipIf(!mac)(
 	}
 );
 
+test.skipIf(!mac)('a program is read when the launcher PATH has no /usr/sbin', async () => {
+	const path = process.env.PATH;
+	process.env.PATH = '/usr/bin:/bin';
+	try {
+		expect(await processProbes().executable(process.pid)).toBe(realpathSync(process.execPath));
+	} finally {
+		process.env.PATH = path;
+	}
+});
+
 test('a tool that does not end is ended within the time allowed and reads as failed', async () => {
 	const began = Date.now();
 	expect(await processProbes({ timeoutMs: 300 }).ran('/bin/sleep', ['30'])).toEqual({

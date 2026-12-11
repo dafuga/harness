@@ -1,5 +1,8 @@
 import { execFile } from 'node:child_process';
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
+
+// A launcher's PATH may lack /usr/sbin, where macOS keeps lsof.
+const lsof = existsSync('/usr/sbin/lsof') ? '/usr/sbin/lsof' : 'lsof';
 
 /**
  * TEST ONLY. The reads of one process, made here on their own so that a test can stand between
@@ -21,7 +24,7 @@ export const realProbes = {
 		return { parent, group, terminal: found[3], started: found[4], name: found[5] };
 	},
 	async executable(pid: number) {
-		const { out } = await ran('lsof', ['-a', '-p', String(pid), '-d', 'txt', '-Fn']);
+		const { out } = await ran(lsof, ['-a', '-p', String(pid), '-d', 'txt', '-Fn']);
 		const first = out.split('\n').find((line) => line.startsWith('n/'));
 		try {
 			return first ? realpathSync(first.slice(1)) : null;
