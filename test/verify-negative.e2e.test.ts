@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { baselineRepo, cloneRepo, type VerifyRepo } from './support/verifyRepo';
+import { recordedTestProcess, stopOwnedTestProcesses } from './support/ownedTestProcesses';
 
 let changed: VerifyRepo;
 let head: string;
@@ -15,8 +16,8 @@ beforeAll(async () => {
 }, 120_000);
 afterAll(() => changed.dispose());
 
-async function failing(env: Record<string, string>, args: string[] = []) {
-	const repo = await cloneRepo(changed);
+async function failing(env: Record<string, string>, args: string[] = [], fixture?: VerifyRepo) {
+	const repo = fixture ?? (await cloneRepo(changed));
 	const outcome = await repo.verify(args, env);
 	expect([outcome.exitCode, outcome.record.status]).toEqual([1, 'failed']);
 	expect(existsSync(join(outcome.directory, 'record.json'))).toBe(true);
@@ -157,21 +158,25 @@ test('a test that mutates tracked source fails the snapshot check', async () => 
 }, 120_000);
 
 test('a hung test is stopped at its limit together with its children', async () => {
-	const marker = join(tmpdir(), `harness-late-${Date.now()}.txt`);
-	const started = Date.now();
-	const { repo, record } = await failing({ FIXTURE_HANG: marker }, ['--test-timeout', '1000']);
-	expect(Date.now() - started).toBeLessThan(20_000);
-	expect(record.failures).toEqual([
-		'titles-page: test page timed out after 1000 ms',
-		...['empty', 'filled'].flatMap((state) =>
+	const repo = await cloneRepo(changed);
+	const marker = join(dirname(repo.root), `harness-late-${randomUUID()}.txt`);
+	try {
+		const started = Date.now();
+		const { record } = await failing({ FIXTURE_HANG: marker }, ['--test-timeout', '1000'], repo);
+		expect(Date.now() - started).toBeLessThan(20_000);
+		const missing = ['empty', 'filled'].flatMap((state) =>
 			['desktop', 'tablet', 'mobile'].map(
 				(viewport) => `titles-page: missing screenshot for state ${state} at viewport ${viewport}`
 			)
-		)
-	]);
-	await new Promise((resolve) => setTimeout(resolve, 2500));
-	expect(existsSync(marker)).toBe(false);
-	await repo.dispose();
+		);
+		expect(record.failures).toEqual(['titles-page: test page timed out after 1000 ms', ...missing]);
+		await new Promise((resolve) => setTimeout(resolve, 2500));
+		expect(existsSync(marker)).toBe(false);
+	} finally {
+		await stopOwnedTestProcesses(
+			['parent', 'child'].map((part) => recordedTestProcess(`${marker}.${part}`, basename(marker)))
+		).finally(() => repo.dispose());
+	}
 }, 120_000);
 
 test('check rejects a wrong revision, a changed tree, tampered evidence and component versions', async () => {
