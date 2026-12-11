@@ -151,6 +151,15 @@ test('checkPlan adds TestFactory checks for factory commits and omits them for n
 	}
 }, 60_000);
 
+test('runs the BuildFactory wave from a Tracker request in mock mode', async () => {
+	const summary = await runTestFactoryGate({
+		root: process.cwd(),
+		factories: ['BuildFactory'],
+		modes: ['mock']
+	});
+	expect(summary.results[0]).toMatchObject({ passed: true, paidCalls: 0 });
+});
+
 test('runTestFactoryGate passes DesignFactory in mock mode and rejects missing factories', async () => {
 	const pass = await runTestFactoryGate({
 		root: process.cwd(),
