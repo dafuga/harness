@@ -8,46 +8,58 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/utils/agents-providers/trackerEmberRoute.ts"],
-		"symbols": ["trackerDeployItem", "trackerEmberRoute"]
+		"source": [
+			"src/utils/agents-providers/trackerEmberRoute.ts"
+		],
+		"symbols": [
+			"trackerDeployItem",
+			"trackerEmberRoute"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "trackerDeployItem.item",
 				"type": "TrackerModelItem",
-				"required": true
+				"required": true,
+				"description": "Tracker task title, type, notes and brief used to recognize an actual deployment."
 			},
 			{
 				"name": "trackerEmberRoute.item",
 				"type": "TrackerModelItem",
-				"required": true
+				"required": true,
+				"description": "Tracker task, including its type, evidence of sensitive work, and any model pin."
 			},
 			{
 				"name": "trackerEmberRoute.ladder",
 				"type": "TrackerModelRung[]",
-				"required": true
+				"required": true,
+				"description": "Available model rungs used to resolve the routing policy and escalation."
 			},
 			{
 				"name": "trackerEmberRoute.options",
 				"type": "TrackerModelSelectionOptions",
-				"required": true
+				"required": true,
+				"description": "Current model-status policy, failed attempts, quality incidents and escalations."
 			},
 			{
 				"name": "trackerEmberRoute.previousModel",
 				"type": "string",
-				"required": false
+				"required": false,
+				"description": "Model used on the attempt being retried, if one is being replaced."
 			}
 		],
 		"outputs": [
 			{
 				"name": "trackerDeployItem",
-				"type": "boolean"
+				"type": "boolean",
+				"description": "Whether the item requests deployment to an environment."
 			},
 			{
 				"name": "trackerEmberRoute",
-				"type": "unknown"
+				"type": "{ rung: TrackerModelRung; kind: TrackerTaskKind; reason: string } | undefined",
+				"description": "Selected rung with task kind and reason, or undefined when existing routing should decide."
 			}
 		],
 		"errors": [],
@@ -59,13 +71,15 @@
 					{
 						"name": "trackerDeployItem.item",
 						"type": "TrackerModelItem",
-						"required": true
+						"required": true,
+						"description": "Tracker task title, type, notes and brief used to recognize an actual deployment."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerDeployItem",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "Whether the item requests deployment to an environment."
 					}
 				],
 				"errors": [],
@@ -77,28 +91,33 @@
 					{
 						"name": "trackerEmberRoute.item",
 						"type": "TrackerModelItem",
-						"required": true
+						"required": true,
+						"description": "Tracker task, including its type, evidence of sensitive work, and any model pin."
 					},
 					{
 						"name": "trackerEmberRoute.ladder",
 						"type": "TrackerModelRung[]",
-						"required": true
+						"required": true,
+						"description": "Available model rungs used to resolve the routing policy and escalation."
 					},
 					{
 						"name": "trackerEmberRoute.options",
 						"type": "TrackerModelSelectionOptions",
-						"required": true
+						"required": true,
+						"description": "Current model-status policy, failed attempts, quality incidents and escalations."
 					},
 					{
 						"name": "trackerEmberRoute.previousModel",
 						"type": "string",
-						"required": false
+						"required": false,
+						"description": "Model used on the attempt being retried, if one is being replaced."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerEmberRoute",
-						"type": "unknown"
+						"type": "{ rung: TrackerModelRung; kind: TrackerTaskKind; reason: string } | undefined",
+						"description": "Selected rung with task kind and reason, or undefined when existing routing should decide."
 					}
 				],
 				"errors": [],

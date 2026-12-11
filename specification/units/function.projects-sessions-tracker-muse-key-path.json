@@ -8,31 +8,41 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/utils/projects-sessions/trackerMuseKeyPath.ts"],
-		"symbols": ["trackerMuseKeyPath", "trackerHasPrivateMuseKey"]
+		"source": [
+			"src/utils/projects-sessions/trackerMuseKeyPath.ts"
+		],
+		"symbols": [
+			"trackerMuseKeyPath",
+			"trackerHasPrivateMuseKey"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "trackerMuseKeyPath.home",
 				"type": "string",
-				"required": false
+				"required": false,
+				"description": "Service account home containing the provisioned key. Defaults to the current account home.",
+				"default": "homedir()"
 			},
 			{
 				"name": "trackerHasPrivateMuseKey.path",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Absolute path to the API key file whose ownership, mode and size are inspected."
 			}
 		],
 		"outputs": [
 			{
 				"name": "trackerMuseKeyPath",
-				"type": "string"
+				"type": "string",
+				"description": "Absolute path to the expected owner-only Meta Model API key file."
 			},
 			{
 				"name": "trackerHasPrivateMuseKey",
-				"type": "boolean"
+				"type": "boolean",
+				"description": "Whether the path is a nonempty regular file owned by the service account and readable only by its owner."
 			}
 		],
 		"errors": [],
@@ -44,13 +54,16 @@
 					{
 						"name": "trackerMuseKeyPath.home",
 						"type": "string",
-						"required": false
+						"required": false,
+						"description": "Service account home containing the provisioned key. Defaults to the current account home.",
+						"default": "homedir()"
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerMuseKeyPath",
-						"type": "string"
+						"type": "string",
+						"description": "Absolute path to the expected owner-only Meta Model API key file."
 					}
 				],
 				"errors": [],
@@ -62,13 +75,15 @@
 					{
 						"name": "trackerHasPrivateMuseKey.path",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Absolute path to the API key file whose ownership, mode and size are inspected."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerHasPrivateMuseKey",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "Whether the path is a nonempty regular file owned by the service account and readable only by its owner."
 					}
 				],
 				"errors": [],
