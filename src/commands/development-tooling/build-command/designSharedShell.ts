@@ -56,8 +56,8 @@ function navigation(root: string) {
 function hubLayout(root: string, needsOnly: boolean) {
 	const nav = navigation(root);
 	const logo = mark();
-	const header = `<header class="hh-topbar"><a class="hh-brand" aria-label="Harness"><span class="hh-brand-mark">${logo}</span></a><span class="hh-crumb">${needsOnly ? 'Needs you' : 'Home'}</span><div class="hh-account"><button class="hh-account-trigger"><span class="hh-avatar hh-avatar-me">A</span><span class="hh-account-name">Aaniel</span></button></div></header>`;
-	const frame = `<div class="home-scheme"><div class="home-page hh-home">${header}<div class="hs-shell">${nav.side}<div class="hs-main"><div class="design-page"><!-- PAGE_CONTENT --></div></div>${nav.phone}</div></div></div>`;
+	const header = `<header class="hh-topbar"><a class="hh-brand" aria-label="Harness"><span class="hh-brand-mark">${logo}</span></a><span class="hh-crumb">${needsOnly ? 'Needs you' : 'Home'}</span><div class="hh-account"><button class="hh-account-trigger"><span class="hh-avatar hh-avatar-me">A</span><span class="hh-account-name">Account</span></button></div></header>`;
+	const frame = `<div class="home-scheme"><div class="home-page hh-home">${header}<div class="hs-shell">${nav.side}<div class="hs-main"><div class="hs-content design-page"><!-- PAGE_CONTENT --></div></div>${nav.phone}</div></div></div>`;
 	const styles = [
 		'base',
 		'home',
@@ -96,7 +96,7 @@ export function loadSharedShell(root: string, input: Record<string, unknown>) {
 
 export function designInstructions(shell: NonNullable<ReturnType<typeof loadSharedShell>>) {
 	const header = shell.layout
-		? `The command supplies the actual Hub header, modular logo and responsive navigation (${shell.layout.labels.join(', ')}). Draw only page content inside one main. No app header, navigation, sidebar or account controls. Available content widths desktop 1208, tablet 696, phone 390. Keep fixed controls clear of the mobile bottom tabs.`
+		? `The command supplies the actual Hub header, modular logo and responsive navigation (${shell.layout.labels.join(', ')}). Draw only page content inside one main. No app header, navigation, sidebar or account controls. Available content widths desktop 1144, tablet 648, phone 358. Keep fixed controls clear of the mobile bottom tabs.`
 		: '';
 	return `Use the shared project design system. Use {{HARNESS_MARK}} for the Harness logo, never a letter. Components: ${shell.components.join(', ')}. Use CSS variables from the shared tokens, supplied by the command (dark then light): ${shell.palette}. ${header} Return a full HTML document, including title, charset and viewport. Put page styles in head and scope them to main and its descendants. No scripts or external resources.`;
 }

@@ -67,6 +67,8 @@ test('#1585: UIDesignFactory draw-desktop prompt uses requested page/canvas, not
 		expect.soft(board).toContain('class="hs-sidebar"');
 		expect.soft(board).toContain('class="hs-tabbar"');
 		expect.soft(board).toContain('Scheduled');
+		expect.soft(board).toContain('class="hh-account-name">Account</span>');
+		expect.soft(board).toContain('class="hs-content design-page"');
 	}
 	for (const prompt of prompts) expect.soft(prompt).toContain('--hx-color-surface');
 	const broken = await drawHubFixture('Tasks', '<main></main>');
