@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryJsonValue } from './factoryBuild.types';
 import { z } from 'zod';
-import { stepFields } from './factoryRunLoad';
+import { stepFields, modelShape, shapeHint } from './factoryRunLoad';
 import {
 	DESIGN_STEP_MUSE_TEMPERATURE,
 	MuseMetaAdapter,
@@ -142,14 +142,6 @@ function stepModelTarget(step: FactoryRunStepSpec, rung?: FactoryAiLadderRung) {
 	return { model, effort, maxTries };
 }
 
-function shapeHint(shapeExample: unknown): string {
-	if (shapeExample === undefined) return '';
-	const json = JSON.stringify(shapeExample);
-	if (!json) return '';
-	const preview = json.length > 1500 ? `${json.slice(0, 1500)}...` : json;
-	return `\n\nExpected output JSON shape (preserve these exact field names and array/object types, populated with real values from Facts):\n${preview}`;
-}
-
 // Diagnosis is text-only. Preserve the actual PNG in step outputs and receipts.
 function diagnosisFact(key: string, value: unknown) {
 	return key === 'resultSheetPng' && typeof value === 'string' && value.startsWith('iVBOR')
@@ -157,7 +149,8 @@ function diagnosisFact(key: string, value: unknown) {
 		: value;
 }
 
-function modelFacts(name: string, step: string, facts: Record<string, unknown>) {
+function modelFacts(name: string, spec: FactoryRunStepSpec, facts: Record<string, unknown>) {
+	const step = spec.id;
 	// UIPlanFactory infer-data asks only for the DOM inventory. Later steps still need the captures.
 	if (name === 'UIPlanFactory' && step === 'infer-data') {
 		const entries = Object.entries(facts).filter(
@@ -165,8 +158,21 @@ function modelFacts(name: string, step: string, facts: Record<string, unknown>) 
 		);
 		return JSON.stringify(Object.fromEntries(entries));
 	}
+	if (name === 'UIPlanFactory' && step === 'plan-sections' && spec.inputs?.length) {
+		const keys = new Set(spec.inputs);
+		return JSON.stringify(
+			Object.fromEntries(Object.entries(facts).filter(([key]) => keys.has(key)))
+		);
+	}
 	const diagnosis = name === 'TestFactory' && step === 'diagnose-failures';
 	return JSON.stringify(facts, diagnosis ? diagnosisFact : undefined, 2);
+}
+
+function stepPrompt(name: string, id: string, prompt: string, facts: Record<string, unknown>) {
+	const rows = facts['judge-rows'];
+	if (name === 'UIBuildFactory' && id === 'code-part' && Array.isArray(rows) && rows.length > 1)
+		return 'Return one complete ui-part-code module covering every judge row in wave dependency order. Use the prepared target and wave-work. Implement each named part with working content, accessible landmarks and labels. Keep the module concise.';
+	return prompt;
 }
 
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
@@ -178,7 +184,8 @@ export function paidStepModel(
 ) {
 	const outputs = step.outputs ?? [];
 	const { model, effort, maxTries } = stepModelTarget(step, rung);
-	const hint = shapeHint(shapeExample);
+	const example = modelShape(ctx.spec.name, step, shapeExample);
+	const hint = shapeHint(example);
 	return async (request: {
 		prompt: string;
 		systemPrompt?: string;
@@ -187,11 +194,12 @@ export function paidStepModel(
 		maxTokens?: number;
 		outputMode?: MuseOutputMode;
 	}) => {
-		const fields = stepFields(outputs, model, shapeExample);
+		const fields = stepFields(outputs, model, example);
 		const text = request.outputMode === 'text';
 		const schema = text ? z.string() : fields.schema;
-		const facts = modelFacts(ctx.spec.name, step.id, request.facts);
-		const basePrompt = `${request.prompt}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
+		const facts = modelFacts(ctx.spec.name, step, request.facts);
+		const promptText = stepPrompt(ctx.spec.name, step.id, request.prompt, request.facts);
+		const basePrompt = `${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
 		let prompt = basePrompt;
 		for (let attempt = 1; attempt <= maxTries; attempt += 1) {
 			try {

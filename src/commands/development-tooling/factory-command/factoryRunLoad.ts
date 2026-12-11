@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { toPascalCase } from '../../../core/case';
 import { ExpectedCliError } from '../../../core/errors';
-import type { FactoryModelScript } from './factoryBuild.types';
+import type { FactoryJsonValue, FactoryModelScript } from './factoryBuild.types';
 import type { FactoryLoadedStep } from './factoryRunLoad.types';
 import { directProviderCall, hostAccess } from './factoryBuildCode';
 import { loadStepExport } from './factoryBuildCode';
@@ -79,7 +79,9 @@ export async function loadRunStep(
 	return { fn: loaded, ...sampleScripts(dir) };
 }
 
+const sectionLabel = 'plan-sections output: page main sections';
 const nonEmptyLists = new Set([
+	sectionLabel,
 	'element-inventory.artboards',
 	'element-inventory.artboards.elements'
 ]);
@@ -122,4 +124,25 @@ export function stepFields(outputs: string[], model: string, sample: unknown) {
 		return Object.fromEntries(mapping.map(([name, key]) => [key, parsed[name]]));
 	}
 	return { schema, hint, restore };
+}
+
+// The legacy replay contains numbered prose. New calls must follow the structured producer contract.
+export function modelShape(name: string, step: FactoryRunStepSpec, sample?: FactoryJsonValue) {
+	if (
+		name === 'UIPlanFactory' &&
+		step.id === 'plan-sections' &&
+		step.outputs?.includes(sectionLabel)
+	)
+		return {
+			[sectionLabel]: [{ id: 'section-id', title: 'Section title', content: 'Section content' }]
+		};
+	return sample;
+}
+
+export function shapeHint(shapeExample: unknown): string {
+	if (shapeExample === undefined) return '';
+	const json = JSON.stringify(shapeExample);
+	if (!json) return '';
+	const preview = json.length > 1500 ? `${json.slice(0, 1500)}...` : json;
+	return `\n\nExpected output JSON shape (preserve these exact field names and array/object types, populated with real values from Facts):\n${preview}`;
 }
