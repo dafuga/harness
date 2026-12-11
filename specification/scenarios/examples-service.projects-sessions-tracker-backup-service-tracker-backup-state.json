@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-backup-service-tracker-backup-state",
+	"title": "service.projects-sessions-tracker-backup-service-tracker-backup-state examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-backup-service-tracker-backup-state"],
+	"builds": [],
+	"states": [
+		{
+			"id": "returns-null-when-file-matches-recorded-size",
+			"title": "Returns null when the last good backup is on disk at its recorded size",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-null-when-no-backup-was-recorded",
+			"title": "Returns null when no good backup was recorded",
+			"coverage": "required"
+		},
+		{
+			"id": "reports-missing-backup-file",
+			"title": "Reports a recorded backup that is missing from the folder",
+			"coverage": "required"
+		},
+		{
+			"id": "reports-size-mismatch",
+			"title": "Reports a backup whose size changed on disk",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-backup-service-tracker-backup-state.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"returns-null-when-file-matches-recorded-size",
+				"returns-null-when-no-backup-was-recorded",
+				"reports-missing-backup-file",
+				"reports-size-mismatch"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"returns-null-when-file-matches-recorded-size",
+				"returns-null-when-no-backup-was-recorded",
+				"reports-missing-backup-file",
+				"reports-size-mismatch"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"returns-null-when-file-matches-recorded-size",
+				"returns-null-when-no-backup-was-recorded",
+				"reports-missing-backup-file",
+				"reports-size-mismatch"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

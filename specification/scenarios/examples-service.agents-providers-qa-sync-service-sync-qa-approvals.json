@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-qa-sync-service-sync-qa-approvals",
+	"title": "service.agents-providers-qa-sync-service-sync-qa-approvals examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-qa-sync-service-sync-qa-approvals"],
+	"builds": [],
+	"states": [
+		{
+			"id": "labels-new-approval-and-drops-removed-mark",
+			"title": "Labels a new approval and forgets a removed check mark",
+			"coverage": "required"
+		},
+		{
+			"id": "keeps-approvals-when-reaction-list-truncated",
+			"title": "Keeps earlier approvals and warns when Slack truncates a reaction list",
+			"coverage": "required"
+		},
+		{
+			"id": "does-not-relabel-already-approved-tester",
+			"title": "Does not label again for a tester already approved",
+			"coverage": "required"
+		},
+		{
+			"id": "ignores-unconfigured-reactions",
+			"title": "Ignores reactions that are not approval marks",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-qa-sync-service-sync-qa-approvals.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"labels-new-approval-and-drops-removed-mark",
+				"keeps-approvals-when-reaction-list-truncated",
+				"does-not-relabel-already-approved-tester",
+				"ignores-unconfigured-reactions"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"labels-new-approval-and-drops-removed-mark",
+				"keeps-approvals-when-reaction-list-truncated",
+				"does-not-relabel-already-approved-tester",
+				"ignores-unconfigured-reactions"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"labels-new-approval-and-drops-removed-mark",
+				"keeps-approvals-when-reaction-list-truncated",
+				"does-not-relabel-already-approved-tester",
+				"ignores-unconfigured-reactions"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
