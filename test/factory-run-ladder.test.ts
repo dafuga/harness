@@ -225,4 +225,26 @@ it('requires populated planner inventories and preserves additional fields', asy
 		{ [key]: { artboards: [{ name: 'Login' }] } }
 	);
 	await expect(inventory({ prompt: 'Inventory', facts: {} })).resolves.toEqual(data);
+	const ui = { name: 'UIPlanFactory', steps: [] };
+	const png = 'iVBORw0KGgo' + 'A'.repeat(410980);
+	const facts = {
+		'DOM element inventory': [{ selector: 'button.review' }],
+		'artboard captures': [{ png }],
+		'step-receipts': [{ png }]
+	};
+	const infer = paidStepModel(
+		{
+			spec: ui,
+			ledger: runLedger(ui),
+			tally: { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] },
+			caller: async ({ model, prompt }) => {
+				expect.soft(prompt.length).toBeLessThan(2000);
+				expect(prompt).toContain('button.review');
+				return { model, costUsd: 0, data: { needs: 'Review' } };
+			}
+		},
+		{ id: 'infer-data', outputs: ['needs'] }
+	);
+	await infer({ prompt: 'Infer from inventory only', facts });
+	expect(facts['artboard captures'][0].png).toBe(png);
 });
