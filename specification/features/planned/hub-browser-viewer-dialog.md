@@ -26,14 +26,14 @@ Spacing: 8 px between toolbar buttons, 12 px between toolbar and viewer, 16 px s
 
 ## States
 
-| State | Chip | Viewer | Footer text |
-|---|---|---|---|
-| Connecting | Connecting | Blank frame with spinner | "Connecting to the browser" |
-| Live | Live | Remote screen | "Live" |
+| State                | Chip           | Viewer                      | Footer text                                    |
+| -------------------- | -------------- | --------------------------- | ---------------------------------------------- |
+| Connecting           | Connecting     | Blank frame with spinner    | "Connecting to the browser"                    |
+| Live                 | Live           | Remote screen               | "Live"                                         |
 | Waiting for approval | Needs approval | Blank frame with the reason | "Approve the viewer on your phone to continue" |
-| Paused | Paused | Last frame, dimmed | "Paused. Resume to continue" |
-| Ended | Ended | Last frame, dimmed | "Session ended <time>" |
-| Failed | Failed | Blank frame with the error | Plain-English reason and a Retry button |
+| Paused               | Paused         | Last frame, dimmed          | "Paused. Resume to continue"                   |
+| Ended                | Ended          | Last frame, dimmed          | "Session ended <time>"                         |
+| Failed               | Failed         | Blank frame with the error  | Plain-English reason and a Retry button        |
 
 Status labels describe the present (Daniel's rule: no "overdue" or "planned N hours ago"). Red is used only for Failed.
 
