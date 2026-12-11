@@ -12,6 +12,7 @@ import type { CheckQueue } from './checkQueue';
 import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
 import { allowsE2e, checkNeedsHeavyLane } from './checkScheduling';
+import { isTestFactoryCheck } from './checkTestFactory';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import type {
 	CandidateTree,
@@ -40,6 +41,8 @@ export async function executeCandidate(
 	if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
 	if (
 		(plan.mode === 'focused' || plan.mode === 'release') &&
+		// Old or CI-produced candidate receipts can omit live TestFactory checks.
+		!plan.checks.some((check) => isTestFactoryCheck(check) && !satisfied.has(check.id)) &&
 		cache.hasCandidateReceipt(plan.mode)
 	) {
 		return finish(

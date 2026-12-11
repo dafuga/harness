@@ -35,8 +35,17 @@ export function factoriesFromGitDiff(root: string, base: string, head: string): 
 	const changed = checkGit(root, ['diff', '--name-only', '--diff-filter=ACMR', base, head])
 		.split('\n')
 		.filter(Boolean);
-	const files = checkGit(root, ['ls-tree', '-r', '--name-only', head]).split('\n').filter(Boolean);
-	return changedFactories(changed, new Set(files));
+	return changedFactories(changed, treePaths(root, head));
+}
+
+function treePaths(root: string, commit: string): ReadonlySet<string> {
+	return new Set(
+		checkGit(root, ['ls-tree', '-r', '--name-only', commit]).split('\n').filter(Boolean)
+	);
+}
+
+export function isTestFactoryCheck(check: SharedCheck): boolean {
+	return check.id.startsWith('test-factory:');
 }
 
 /** Build mock and (outside GitHub Actions) capped live Ember TestFactory checks for changed factories. */
@@ -81,12 +90,12 @@ export function candidateTestFactoryChecks(
 	repo: string,
 	base: string,
 	commit: string,
-	headPaths: ReadonlySet<string>
+	headPaths?: ReadonlySet<string>
 ): SharedCheck[] {
 	const changed = checkGit(repo, ['diff', '--name-only', '--diff-filter=ACMR', base, commit])
 		.split('\n')
 		.filter(Boolean);
-	return testFactoryChecks(changed, headPaths);
+	return testFactoryChecks(changed, headPaths ?? treePaths(repo, commit));
 }
 
 /** Verify the real target factory.json exists and declares at least one step before running TestFactory. */

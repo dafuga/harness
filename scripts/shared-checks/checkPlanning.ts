@@ -46,7 +46,12 @@ export const installCheckChromium = {
 };
 
 export async function checkPlan(candidate: CandidateTree, release: boolean): Promise<CheckPlan> {
-	if (release) return broadPlan('release');
+	if (release) {
+		const plan = broadPlan('release');
+		const { repo, base, commit } = candidate;
+		plan.checks.unshift(...candidateTestFactoryChecks(repo, base, commit));
+		return plan;
+	}
 	try {
 		if (candidate.base === candidate.commit) return await smokePlan(candidate);
 		return await focusedPlan(candidate);
