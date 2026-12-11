@@ -18,6 +18,8 @@ export interface TaskSettlement {
 	lines: Interface;
 	meter: ProviderSessionAdapter;
 	output: { text(): string; overflow(): boolean };
+	/** How long the CLI had printed nothing when the turn was stopped from outside, if it was. */
+	quiet: { ms(): number | undefined; clear(): void };
 	gate?: ProviderRequestGate;
 	closeGraceMs: number;
 	resultGraceMs: number;

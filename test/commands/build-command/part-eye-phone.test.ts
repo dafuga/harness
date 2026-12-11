@@ -35,7 +35,7 @@ function sequenced(...replies: unknown[]) {
 		...{ model: 'claude-sonnet-5-5', effort: 'high' },
 		review: async (pair) => {
 			calls.push(pair);
-			return { data: replies[calls.length - 1], costUsd: 0.01 };
+			return { data: replies[calls.length - 1], costUsd: 0.01, seconds: 40.1, thoughtTokens: 8000 };
 		}
 	};
 	return { reviewer, calls };
@@ -81,6 +81,8 @@ describe('phone rows judged on the phone pictures', () => {
 		expect(report.tolerated).toEqual(strictRows());
 		expect(report.eyeReview?.reason).toMatch(/^At phone size: The header text/);
 		expect(report.eyeReview?.costUsd).toBeCloseTo(0.02);
+		// What both reviews took is added up like their costs.
+		expect(report.eyeReview).toMatchObject({ seconds: 80.2, thoughtTokens: 16000 });
 	});
 
 	test('a real desktop pair keeps the desktop rows and the phone rows the eye passed go', async () => {

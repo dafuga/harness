@@ -6,6 +6,7 @@ import { requiredUses } from './buildPartUses';
 import { shellInput } from './buildShellBrief';
 import { slotInput } from './buildSlotBrief';
 import { buildTaskBrief } from './buildTaskBrief';
+import { partCheckMs } from './part-tester/partCheckTime';
 import { eyePassLooks } from './part-tester/partEyePass';
 import { partTesterEntry } from './part-tester/partTesterHash';
 import { workerTestArgv } from './part-tester/workerTestArgv';
@@ -93,12 +94,15 @@ const fixedInputs = (rows?: PartRows) => [
 
 const taskTitle = (part: BuildPart) =>
 	`${part.action === 'edit' ? 'Edit' : 'Build'} ${part.kind} ${part.component}`;
-/** The build's check of one part: an edit is checked with every existing test before the tester. */
+/**
+ * The build's check of one part: an edit is checked with every existing test before the tester.
+ * A built part's check has the time its review needs: the page's is longer than a small part's.
+ */
 export function taskCheck(build: TaskBuild, part: BuildPart, judge?: BuildJudge) {
 	const judged = judge ? partJudgeArgv(build, part, judge) : undefined;
 	if (part.action === 'edit')
 		return { argv: changeCheckArgv(build, part, judged), timeoutMs: 600000 };
-	return { argv: judged ?? checkArgv(part.test), timeoutMs: 300000 };
+	return { argv: judged ?? checkArgv(part.test), timeoutMs: partCheckMs(part.kind) };
 }
 /** Pure: the crop of a part's design, committed in the plan folder, as its coder is given it. */
 const designImages = (plan: PublishedPlan, part: BuildPart) =>

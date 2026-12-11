@@ -26,13 +26,42 @@ const retries = (count: number) =>
 	count ? `, after ${count} ${count === 1 ? 'retry' : 'retries'} of its request` : '';
 
 /**
+ * A reviewer prints a count of its thought about once a second (250 tokens at 205 a second on
+ * dcnuc3). Ten seconds without a line is a stream that stood still, not a slow thought.
+ */
+const stoodStillMs = 10_000;
+
+/** Pure: whether the model's tokens were still arriving at the stop, or for how long none had. */
+function arriving(quietMs?: number): string {
+	if (quietMs === undefined) return '';
+	if (quietMs < stoodStillMs) return ', and tokens were still arriving';
+	return `, but none had arrived for the last ${Math.round(quietMs / 1000)} s`;
+}
+
+/**
+ * Pure: the tokens a call thought, by its CLI's own last count in each of its model requests,
+ * added up. Nothing when the CLI printed no count.
+ */
+export function thoughtTokens(stdout: string): number | undefined {
+	let [earlier, latest, counted] = [0, 0, false];
+	for (const line of printedLines(stdout)) {
+		if (line.event?.type === 'message_start') [earlier, latest] = [earlier + latest, 0];
+		if (line.subtype !== 'thinking_tokens') continue;
+		[latest, counted] = [line.estimated_tokens ?? latest, true];
+	}
+	return counted ? earlier + latest : undefined;
+}
+
+/**
  * Pure: how far a Claude call had got when it was stopped, read from what its CLI had printed:
  * nothing at all; nothing from the model yet, with the retries of its request; still thinking,
  * with the CLI's last count of thinking tokens; or its answer begun. A second or later model
  * request of the same call is named. On dcnuc3 a reviewer thinks about 205 tokens a second, so
  * the count against the time limit tells a long thought from a stream that stood still (#1363).
+ * `quietMs`, how long the CLI had printed nothing by the stop, says it outright (#1444): tokens
+ * were still arriving, or none had for that long.
  */
-export function callProgress(stdout: string): string {
+export function callProgress(stdout: string, quietMs?: number): string {
 	const lines = printedLines(stdout);
 	if (!lines.length) return 'its CLI had printed nothing';
 	const starts = lines.flatMap((line, at) => (line.event?.type === 'message_start' ? [at] : []));
@@ -47,7 +76,8 @@ export function callProgress(stdout: string): string {
 	const far = answering
 		? `it had begun its answer after about ${thought} tokens of thought`
 		: `it was still thinking, about ${thought} tokens in`;
-	return starts.length > 1 ? `${far}, in its model request ${starts.length}` : far;
+	const request = starts.length > 1 ? `, in its model request ${starts.length}` : '';
+	return `${far}${request}${arriving(quietMs)}`;
 }
 
 /**
@@ -58,8 +88,9 @@ export function callProgress(stdout: string): string {
 export function pastCallLimit(
 	call: { label: string; isAntigravity: boolean },
 	limitMs: number | undefined,
-	stdout: string
+	stopped: { stdout: string; quietMs?: number }
 ): string {
 	const past = `${call.label} ran past the call limit (${Math.round((limitMs ?? 0) / 1000)} s)`;
-	return call.isAntigravity ? `${past}.` : `${past}: ${callProgress(stdout)}.`;
+	if (call.isAntigravity) return `${past}.`;
+	return `${past}: ${callProgress(stopped.stdout, stopped.quietMs)}.`;
 }

@@ -7,6 +7,8 @@ export interface TaskProcessResult {
 	observation?: SessionObservation;
 	preRequestEstimateTokens?: number;
 	stop?: 'rotated' | 'hard-limit' | 'meter-unavailable' | 'interrupted' | 'timeout' | 'stalled';
+	/** Only for a turn stopped from outside: how long its CLI had printed no line by then. */
+	quietMs?: number;
 }
 /** Runs one task CLI command for a run input and resolves its captured exit code and stdout. */
 export type TaskProcessExecutor = (

@@ -9,6 +9,7 @@ import { isFrameSlotSource } from '../buildOwnRows';
 import { handOverPart } from '../judge-host/handOverPart';
 import { judgeAway, judgeCapture } from '../judge-host/judgePlace';
 import { judgePart } from './judgePart';
+import { eyeReviewTime } from './partCheckTime';
 import { askedKind } from './partContainer';
 import { askedLayouts } from './partLayoutUse';
 import { eyeReviewAsked, eyeReviewerFrom } from './partEyeMock';
@@ -150,7 +151,8 @@ async function reviewed(report: PartReport, input: PartJudgeInput, context: Revi
 	if (report.failures.length) report.verdict = 'fail';
 	const ask = { model: values['eye-model'], disputed: values['eye-disputed'] };
 	if (!eyeReviewAsked(ask, process.env)) return;
-	const reviewer = () => eyeReviewerFrom(ask, process.env, repo);
+	// The page's review has longer than a small part's: it is of the whole artboard.
+	const reviewer = () => eyeReviewerFrom(ask, process.env, repo, eyeReviewTime(input.kind));
 	// Rows measured at the phone size are judged on the phone artboard beside the phone render.
 	const into = phonePairFiles(input.out, input.stem);
 	const pair = { plan, rows: input.rows, into, theme: input.theme };

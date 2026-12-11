@@ -60,8 +60,11 @@ const thought = (tokens: number) => ({
 	...{ estimated_tokens: tokens, estimated_tokens_delta: 250 }
 });
 
-/** A call the fake runner admits at once and ends only at its limit, with what its CLI printed by then. */
-async function stoppedAtLimit(printed: object[]) {
+/**
+ * A call the fake runner admits at once and ends only at its limit, with what its CLI printed by
+ * then and, when given, how long that CLI had printed nothing.
+ */
+async function stoppedAtLimit(printed: object[], quietMs?: number) {
 	mocked.taskProcess.mockImplementationOnce(
 		async (
 			_command: string[],
@@ -71,7 +74,12 @@ async function stoppedAtLimit(printed: object[]) {
 			const { signal } = admitted(input);
 			await new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true }));
 			const stdout = printed.map((line) => JSON.stringify(line)).join('\n');
-			return { code: 1, stop: 'interrupted', stdout };
+			return {
+				code: 1,
+				stop: 'interrupted',
+				stdout,
+				...(quietMs === undefined ? {} : { quietMs })
+			};
 		}
 	);
 	const review = {
@@ -102,6 +110,19 @@ describe('a call stopped at its limit says how far it had got', () => {
 		);
 	});
 
+	test('still thinking: whether tokens were still arriving, or for how long none had', async () => {
+		// #1444: a page's review cut 32,300 tokens into a thought at its usual 215 tokens a second
+		// read like #1363's stream that stood still 2 to 5 s into the call, 650 tokens in. How long
+		// the CLI had printed nothing when it was stopped tells the two apart.
+		const thinking = [init, asking, begun, block('thinking'), thought(250)];
+		expect(await stoppedAtLimit([...thinking, thought(32300)], 900)).toBe(
+			`${past}: it was still thinking, about 32300 tokens in, and tokens were still arriving.`
+		);
+		expect(await stoppedAtLimit([...thinking, thought(650)], 146_200)).toBe(
+			`${past}: it was still thinking, about 650 tokens in, but none had arrived for the last 146 s.`
+		);
+	});
+
 	test('its answer begun: after how much thought', async () => {
 		const printed = [init, asking, begun, block('thinking'), thought(9000), block('tool_use')];
 		expect(await stoppedAtLimit(printed)).toBe(
@@ -122,5 +143,25 @@ describe('a call stopped at its limit says how far it had got', () => {
 			`${past}: it was still thinking, about 4200 tokens in, in its model request 2.`
 		);
 		expect(await stoppedAtLimit([])).toBe(`${past}: its CLI had printed nothing.`);
+		expect(await stoppedAtLimit([...again, thought(4200)], 31_000)).toBe(
+			`${past}: it was still thinking, about 4200 tokens in, in its model request 2, but none had arrived for the last 31 s.`
+		);
 	});
+});
+
+test('a call that answered says how much it thought, by its CLI’s own count', async () => {
+	const usage = { input_tokens: 1976, output_tokens: 9180 };
+	const answer = { type: 'result', structured_output: { title: 'Lists' }, total_cost_usd: 0.04 };
+	const said = { ...answer, usage, modelUsage: { 'claude-haiku-5-5': {} } };
+	const run = (printed: object[]) => {
+		const stdout = [init, ...printed, said].map((line) => JSON.stringify(line)).join('\n');
+		mocked.taskProcess.mockResolvedValueOnce({ code: 0, stop: undefined, stdout });
+		const asked = { model: 'claude-haiku-5-5', effort: 'max', budget: 0.5, prompt: 'Draw' };
+		return structuredDesignCall('/tmp', { ...asked, schema: z.object({ title: z.string() }) });
+	};
+	// Two model requests of one call: 4,000 tokens of thought, then 5,000 more.
+	const twice = [begun, thought(250), thought(4000), begun, thought(5000)];
+	expect(await run(twice)).toMatchObject({ costUsd: 0.04, thoughtTokens: 9000 });
+	// A CLI that printed no count: nothing is made up.
+	expect(await run([begun])).not.toMatchObject({ thoughtTokens: expect.any(Number) });
 });
