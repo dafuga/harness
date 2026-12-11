@@ -1,0 +1,131 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Needs-you question\",\"description\":\"Top section of the dialog body. Shows the \\\"Needs you\\\" label with its icon and the question prompt asking which export format the weekly report should use.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Answer options group\",\"description\":\"Labeled choice group (\\\"Choose an answer\\\") with four repeated answer option buttons stacked vertically: Keep CSV only (marked Recommended), Add a PDF copy, Pause the export, and Other…, each with a short description line.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Note composer\",\"description\":\"Note entry area with a \\\"Your text\\\" label, a multi-line text field for the draft note, and a live character counter showing the count against the 512 limit.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Note actions\",\"description\":\"Row of three note action buttons (Add note, Flag for follow-up, Review again), each with an icon, followed by a full-width \\\"Review before sending\\\" button that opens the review step.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Review before sending step\",\"description\":\"Confirmation panel that states the recipient and note subject (\\\"Send this note to ?\\\" with the weekly report export format), shows the quoted note text, and offers Confirm and send (with icon), Edit, and Cancel buttons.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Boxed container that groups related content. It appears as the 864x200 block around the needs-you question and as the 824x144 block around the send preview.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Question card\",\"description\":\"Specific card built from the card frame. It is an 864x200 box holding the 'Needs you' heading and the question 'Which export format should the weekly report use?'.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Send preview card\",\"description\":\"Specific card built from the card frame. It is an 824x144 box showing 'Send this note to' with the bold target name, followed by the quoted text 'Use the CSV export for finance.'\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"Heading row with the text 'Needs you' and a 16x16 icon beside it, 824x16 wide.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Choice list\",\"description\":\"Group of answer choices labeled 'Choose an answer', 824x96, holding four choice rows.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Choice row\",\"description\":\"Repeated answer button, 200x96 each. Each shows a title and a description: Keep CSV only, Add a PDF copy, Pause the export, and Other…. The first choice also shows a Recommended tag.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Recommended tag\",\"description\":\"Small 104x24 tag reading 'Recommended', shown inside the 'Keep CSV only' choice.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small 64x24 badge reading 'Blocked', shown in the dialog header metadata beside the source label and the 8f3c21a reference.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Note text input\",\"description\":\"Labeled multi-line text area with the label 'Your text', an 824x96 empty field, and a separate '0 / 512' character count beside it.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Icon text button\",\"description\":\"40px-tall button with a 16x16 icon followed by a text label. It is used for Add note (112 wide), Flag for follow-up (168), Review again (136), and Confirm and send (168).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Text button\",\"description\":\"40px-tall button with text only, no icon. It is used for Review before sending (176 wide), Edit (56), and Cancel (80).\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne39|-|section|dialog|||920x816\ne40|e39|header||||920x104\ne41|e40|h1|||Weekly report export format|864x32\ne42|e40|div||||864x24\ne43|e42|span|||Harness reports|96x24\ne44|e42|span|||·|8x24\ne45|e42|span|||8f3c21a|56x16\ne46|e42|span|||·|8x24\ne47|e42|span|||Blocked|64x24\ne48|e39|div||||920x712\ne49|e48|section||||864x200\ne50|e49|div|||Needs you|824x16\nt12|e50|text|||Needs you|80x16\ne51|e50|svg||||16x16\ne54|e49|p|||Which export format should the weekly report use?|824x24\ne55|e49|div|group|Choose an answer||824x96\ne56|e55|button||||200x96\ne57|e56|span|||Keep CSV only|168x48\nt18|e57|text|||Keep CSV only|104x16\ne58|e57|span|||Recommended|104x24\ne59|e56|span|||Exports one file per week.|168x16\ne60|e55|button||||200x96\ne61|e60|span|||Add a PDF copy|168x24\ne62|e60|span|||Builds a PDF next to each CSV.|168x40\ne63|e55|button||||200x96\ne64|e63|span|||Pause the export|168x24\ne65|e63|span|||Stops weekly exports until you restart them.|168x40\ne66|e55|button||||200x96\ne67|e66|span|||Other…|168x24\ne68|e66|span|||Write a different answer.|168x16\ne69|e48|section||Confirm a write||864x440\ne70|e69|div||||824x40\ne71|e70|button|||Add note|112x40\nt33|e71|text|||Add note|112x40\ne72|e71|svg||||16x16\ne74|e70|button|||Flag for follow-up|168x40\nt36|e74|text|||Flag for follow-up|168x40\ne75|e74|svg||||16x16\ne77|e70|button|||Review again|136x40\nt39|e77|text|||Review again|136x40\ne78|e77|svg||||16x16\ne80|e69|label|||Your text|824x144\nt42|e80|text|||Your text|56x16\ne81|e80|textarea||||824x96\ne82|e80|span|||0 / 512|40x16\ne83|e69|div||||824x40\ne84|e83|button|||Review before sending|176x40\ne85|e69|div||||824x144\ne86|e85|p|||Send this note to ?|824x24\nt49|e86|text|||Send this note to|120x16\nt50|e86|text|||?|8x16\ne87|e86|strong|||Weekly report export format|200x16\ne88|e85|blockquote|||Use the CSV export for finance.|824x40\ne89|e85|div||||824x40\ne90|e89|button|||Confirm and send|168x40\nt55|e90|text|||Confirm and send|168x40\ne91|e90|svg||||16x16\ne93|e89|button|||Edit|56x40\ne94|e89|button|||Cancel|80x40",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0028434,
+    "minutes": 1.377270616666667,
+    "usage": {
+      "input_tokens": 4169,
+      "output_tokens": 4853,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Needs-you question",
+        "ids": [
+          "e49"
+        ]
+      },
+      {
+        "name": "Answer options group",
+        "ids": [
+          "e55"
+        ]
+      },
+      {
+        "name": "Note composer",
+        "ids": [
+          "e80"
+        ]
+      },
+      {
+        "name": "Note actions",
+        "ids": [
+          "e70",
+          "e84"
+        ],
+        "separate": true
+      },
+      {
+        "name": "Review before sending step",
+        "ids": [
+          "e85"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e49"
+        ]
+      },
+      {
+        "name": "Question card",
+        "ids": [
+          "e49"
+        ]
+      },
+      {
+        "name": "Send preview card",
+        "ids": [
+          "e85"
+        ]
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e50"
+        ]
+      },
+      {
+        "name": "Choice list",
+        "ids": [
+          "e55"
+        ]
+      },
+      {
+        "name": "Choice row",
+        "ids": [
+          "e60"
+        ]
+      },
+      {
+        "name": "Recommended tag",
+        "ids": [
+          "e58"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e47"
+        ]
+      },
+      {
+        "name": "Note text input",
+        "ids": [
+          "t42",
+          "e81"
+        ],
+        "separate": true
+      },
+      {
+        "name": "Icon text button",
+        "ids": [
+          "e71"
+        ]
+      },
+      {
+        "name": "Text button",
+        "ids": [
+          "e93"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

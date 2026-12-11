@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"TrackerRemindersPage\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"span: Harness Hub\",\"span: Home\",\"span: Tasks\",\"span: Reminders\",\"span: Lists\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"h2: Overdue\",\"h3: Harbour Mobile\",\"button: Renew Apple developer certificate\"],\"holdsWhole\":[]},{\"name\":\"Overdue section\",\"description\":\"Section headed \\\"Overdue\\\" listing past-due reminders under their source name. Contains a Harbour Mobile group with \\\"Renew Apple developer certificate\\\" (Overdue by 2 days) and a second item \\\"Pay council tax instalment\\\" (Overdue by 3 days, Deadline 30 Nov).\",\"contains\":[\"h2: Overdue\",\"h3: Harbour Mobile\",\"svg\",\"button: Renew Apple developer certificate\",\"span: Overdue by 2 days\",\"button: Done\",\"button: Snooze\",\"button: Pay council tax instalment\",\"span: Overdue by 3 days\",\"span: Deadline 30 Nov\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Today section\",\"description\":\"Section headed \\\"Today\\\" listing reminders due today. Contains a Northwind Billing group with \\\"Send October usage report to finance\\\" (Today, 17:30, Repeats monthly) and \\\"Check status page at status.northwind.dev\\\" (Today, 09:00). Below the group is a standalone \\\"Book dentist check-up\\\" reminder (Today, 12:00).\",\"contains\":[\"h2: Today\",\"h3: Northwind Billing\",\"svg\",\"button: Send October usage report to finance\",\"span: Today, 17:30\",\"span: Repeats monthly\",\"button: Done\",\"button: Snooze\",\"div: Check status page at\",\"span: status.northwind.dev\",\"button: Today, 09:00\",\"button: Book dentist check-up\",\"span: Today, 12:00\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Upcoming section\",\"description\":\"Section headed \\\"Upcoming\\\" listing future reminders. Contains a Payroll Export group with \\\"Review reconciliation sheet\\\" (Tomorrow, 10:00, Deadline 5 Dec). Below the group is a standalone \\\"Renew domain for harbourapp.io\\\" reminder (Mon 7 Dec, 09:00, Repeats yearly).\",\"contains\":[\"h2: Upcoming\",\"h3: Payroll Export\",\"svg\",\"button: Review reconciliation sheet\",\"span: Tomorrow, 10:00\",\"span: Deadline 5 Dec\",\"button: Done\",\"button: Snooze\",\"button: Renew domain for harbourapp.io\",\"span: Mon 7 Dec, 09:00\",\"span: Repeats yearly\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Reminder row\",\"description\":\"Repeated reminder item used in each section. Shows the reminder title as a button-style link with a trailing icon, a line of due-state text such as overdue-by, deadline, scheduled time or repeat wording, and the Done and Snooze buttons aligned to the right. Appears seven times on the page.\",\"contains\":[\"button: Renew Apple developer certificate\",\"svg\",\"span: Overdue by 2 days\",\"button: Done\",\"button: Snooze\"],\"holdsWhole\":[\"div\"],\"section\":true}]",
+    "images": [
+      "534fd7a64a0e36304ba241a6fcb5dc5a68d1e21d724509468f2e1602efb048a0",
+      "52eb067ef855dacf72e7963e14170ccc6a687384a18fe6ccafe5bba34c99eae7",
+      "ee95f1c05a3477ceff0255663cbebfeaa1357c91b5a1fab4c7609766e891c2ac",
+      "266407c7b83dfe15c4557277506fe4932af5c62df148345944247651b8375458",
+      "aa6d030201541ad93cc955780c768de9e898c62750a012e0f06582812f33541f"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0016761,
+    "minutes": 2.981937941666667,
+    "usage": {
+      "input_tokens": 4591,
+      "output_tokens": 2434,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "TrackerRemindersPage",
+        "problem": "none",
+        "reason": "Full-page view shows the sidebar with all nav items and Settings, the Overdue and Today columns, and the Upcoming card. Nothing of the page is cut off or extra."
+      },
+      {
+        "name": "Overdue section",
+        "problem": "none",
+        "reason": "Crop shows the Overdue heading, the Harbour Mobile group, both reminders with their due-state text and deadline chip, and their Done and Snooze buttons. No neighbouring content appears."
+      },
+      {
+        "name": "Today section",
+        "problem": "none",
+        "reason": "Crop shows the Today heading, the Northwind Billing group, and all three reminders, including the standalone dentist check-up. Nothing beside the section is included."
+      },
+      {
+        "name": "Upcoming section",
+        "problem": "none",
+        "reason": "Crop shows the Upcoming heading, the Payroll Export group, and both reminders with their times, chips, and Done and Snooze buttons. The section is complete."
+      },
+      {
+        "name": "Reminder row",
+        "problem": "none",
+        "reason": "Single intact instance shows the title button with chevron, the overdue-by line, and the Done and Snooze buttons aligned right. The other six instances belong to the sections they sit in, so none are left out as unlisted section items."
+      }
+    ]
+  },
+  "validation": "passed"
+}

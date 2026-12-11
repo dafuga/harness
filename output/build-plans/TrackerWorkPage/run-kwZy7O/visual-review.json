@@ -1,0 +1,379 @@
+[
+  {
+    "name": "TrackerWorkPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full page is shown, with sidebar, header, Plans, Scheduled and Work in progress, and nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "dbc880447e1f3a20347ebb1438f38a844ad5324cea1f61c25c0c6fa266b04fa0",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "896887e8e86de2696fbe5415159baf57781317bd2b261f369a49a88b0c0b5952"
+  },
+  {
+    "name": "Plans section",
+    "image": "main-0.png",
+    "elementIds": [
+      "e58"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the Plans heading, the status filter bar and both plan cards inside the section border, with no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f4df99df3c814c53e319bdf37799b9cb5aa2283775496128514d88d781312d63",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Plan status filter buttons",
+    "image": "main-1.png",
+    "elementIds": [
+      "e61"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "All six pill buttons, from All 2 to Done 0, are fully visible with their count badges and no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f3d7fa855151be40635c1d25076e37773ce2ffbe9e38a08d32626fd992bd79cc",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Plan cards",
+    "image": "main-2.png",
+    "elementIds": [
+      "e74"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Both plan cards are fully shown with titles, status badges, tags, progress bars, step lists and the Show 6 steps button, and no heading or filter bar is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "bbcb758625ebd20d226f7412441b4db248b330507422c4f69004dad8a4b0c5fa",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Scheduled section",
+    "image": "main-3.png",
+    "elementIds": [
+      "e130"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The Scheduled heading and all three day columns (Today, Tomorrow, Mon 7 Dec) with their run entries are fully visible inside the section.",
+    "model": "claude-haiku-5-5",
+    "sha256": "16823aa13bc2352ec33c57c204a4537a159a71ec2c65d8787501e9a654f7de96",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Work in progress section",
+    "image": "main-4.png",
+    "elementIds": [
+      "e188"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole card: heading, count 2, subtitle, both in-progress rows with their meta and durations, and the card edges with margin.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9adf12e6396058aa173df4d0e3f076a1490ddd2c40a5ffb7c617a8b6e22de68c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e60"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows only the complete word \"Plans\" with no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b49d2b8c24e22af66c8ac1d58bfdcbfca56640a3033e68d8058784dc7eae0c94",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Day group heading",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e135"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows only the complete \"Today\" heading, with no extra content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4155f2fe849963dbed5c7781dde6f39697ca745937f757731b44539fd418ecdf",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Filter pill button",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e62"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole pill is visible, with its rounded outline, the All label and its trailing count 2, which belong to the pill.",
+    "model": "claude-haiku-5-5",
+    "sha256": "cdbc4fcdcda05dfadef2de6e0779084fdd217c018b2aa89e50ef2eb9a724578f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Count badge",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e63"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The numeral 2 is fully visible, with a small amount of the badge's own beige fill around it and nothing else.",
+    "model": "claude-haiku-5-5",
+    "sha256": "be5a21d4783896983f9abee59ba3c0394ffb007586d51d19614c453b802cd1c0",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e75"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole bordered card with its edges, title, badge, meta row, progress bar, step list, and button, all inside the frame.",
+    "model": "claude-haiku-5-5",
+    "sha256": "36a7dce2593210ae2f0ea973a0d5e45ba7ccda4d46663f836151b7b744f759dd",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Plan summary card",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e75"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete card, including the title button, status badge, meta tags, progress bar, plan step list, and Show 6 steps button.",
+    "model": "claude-haiku-5-5",
+    "sha256": "36a7dce2593210ae2f0ea973a0d5e45ba7ccda4d46663f836151b7b744f759dd",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Plan title button",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e78"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop holds the full text 'Hub Plans page build' with margin on all sides and nothing else beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "621459a30f2ceb959b9657287a2d1833129ab840af703c8122e75fbe24f9f535",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e79"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the complete pill-shaped badge with its border and the full text 'Waiting for approval'.",
+    "model": "claude-haiku-5-5",
+    "sha256": "21a3708713ed0a6184f647687a5f86d8ce9254b17dfb01d3b38584d0dcf0a403",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Meta tag chip",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e81"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the full 'Harness' chip with its folder icon, text, and rounded border, with no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "ccbb1562720949618776e67d1bb2b89e939b5baefcb621c8465601a8efa4d188",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Step progress bar",
+    "image": "shared-9.png",
+    "elementIds": [
+      "e86",
+      "e87"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the meter's track as a thin rounded gray bar. The count text is not included, which is correct.",
+    "model": "claude-haiku-5-5",
+    "sha256": "683ffaf004916a3b18a044a37b27f0a9046a5a6cf18fc7ec090a6affa5c81381",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Show steps button",
+    "image": "shared-10.png",
+    "elementIds": [
+      "e99"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole button with its chevron icon and the full label 'Show 6 steps', with rounded edges on all sides and nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f367bc32c1d06b14a42832ddc67f2f85032981669fcf6453646ad365bd4417a6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Plan step list",
+    "image": "shared-11.png",
+    "elementIds": [
+      "e89"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows a representative set of three step items with the list's top divider. The list is not marked as a section, so a partial set of items is acceptable, and nothing unrelated appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "3f0800c9ed149a4aa041be43d844f5742b5b719b165569f2454922446c2cb83a",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Plan step row",
+    "image": "shared-12.png",
+    "elementIds": [
+      "e90"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one intact step entry, 'Plan list with status filters', with its radio-style icon and no cut-off edges.",
+    "model": "claude-haiku-5-5",
+    "sha256": "96afcb07513fa7c050f8c235aaaf83014b3c1cbd6c31c59bdc669bd1271b82b1",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Schedule item list",
+    "image": "shared-13.png",
+    "elementIds": [
+      "e137"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "The crop shows one intact scheduled item: the 07:30 time, the 'Morning brief weekdays' title, the device line with its icon, and the 'Repeats' chip. Nothing is cut off, and each element belongs to that item, so a single representative instance suffices.",
+    "model": "claude-haiku-5-5",
+    "sha256": "872a461be942fde3c37d36653d1466701741a2aa78e61b8943bdb26edb924d89",
+    "priorFailures": [
+      "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+      "extra: The crop shows the whole item card, but it also includes the \"Today\" day group heading above it. That heading is a neighbouring heading, not part of the item list, so the crop holds more than the named part.",
+      "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+      "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+      "extra: The crop shows three day groups side by side: Today, Tomorrow, and Mon 7 Dec, each with its heading and item. The Tomorrow and Mon 7 Dec headings and their items belong to neighbouring groups, not to the single Today list the description names.",
+      "extra: The crop is whole: the card with its 07:30 item, Repeats chip, and chevron is complete. It also shows the h3 'Today' day group heading, which is a neighbouring heading and not part of the list.",
+      "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+      "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item."
+    ],
+    "retries": [
+      {
+        "attempt": 1,
+        "reason": "Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+        "model": "claude-opus-5-5"
+      },
+      {
+        "attempt": 2,
+        "reason": "Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+        "model": "claude-opus-5-5"
+      }
+    ]
+  },
+  {
+    "name": "Schedule item button",
+    "image": "shared-14.png",
+    "elementIds": [
+      "e136"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full card: time 07:30, the label, the device tag, the Repeats chip, and the chevron, with its border on all sides and only a small margin.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7e04a0c6a15639385da5bf96873007ec9aaec74aa358d9011777f40243296f71",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Work item list",
+    "image": "shared-15.png",
+    "elementIds": [
+      "e195"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the container with both rows, Harness UI Work - drawing missing screens and Lists build - part 3 of 7, with their tags, durations, and icons. Nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "8f021c99871d129609b8eb1ceb50842501cf8fa7de03429775e475c61ef102fd",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Work item row",
+    "image": "shared-16.png",
+    "elementIds": [
+      "e196"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one complete row: spinner icon, title, Harness tag, dcnuc3 device, Opus model, and the 42 min duration. Nothing extra is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d278706c45213376853ea676847783e560fc2a77eec7a9c9756e3deff8b27c5f",
+    "priorFailures": [],
+    "retries": []
+  }
+]

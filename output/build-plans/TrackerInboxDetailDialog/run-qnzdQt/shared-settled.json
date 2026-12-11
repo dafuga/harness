@@ -1,0 +1,107 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Boxed container that groups related content. It appears as the 864x200 block around the needs-you question and as the 824x144 block around the send preview.",
+      "usedBy": [
+        "Question card",
+        "Send preview card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Question card",
+      "description": "Specific card built from the card frame. It is an 864x200 box holding the 'Needs you' heading and the question 'Which export format should the weekly report use?'.",
+      "usedBy": [
+        "Needs-you question"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Send preview card",
+      "description": "Specific card built from the card frame. It is an 824x144 box showing 'Send this note to' with the bold target name, followed by the quoted text 'Use the CSV export for finance.'",
+      "usedBy": [
+        "Review before sending step"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Heading row with the text 'Needs you' and a 16x16 icon beside it, 824x16 wide.",
+      "usedBy": [
+        "Needs-you question"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Choice list",
+      "description": "Group of answer choices labeled 'Choose an answer', 824x96, holding four choice rows.",
+      "usedBy": [
+        "Answer options group"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Choice row",
+      "description": "Repeated answer button, 200x96 each. Each shows a title and a description: Keep CSV only, Add a PDF copy, Pause the export, and Other…. The first choice also shows a Recommended tag.",
+      "usedBy": [
+        "Choice list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Recommended tag",
+      "description": "Small 104x24 tag reading 'Recommended', shown inside the 'Keep CSV only' choice.",
+      "usedBy": [
+        "Choice row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small 64x24 badge reading 'Blocked', shown in the dialog header metadata beside the source label and the 8f3c21a reference.",
+      "usedBy": [
+        "TrackerInboxDetailDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Note text input",
+      "description": "Labeled multi-line text area with the label 'Your text', an 824x96 empty field, and a separate '0 / 512' character count beside it.",
+      "usedBy": [
+        "Note composer"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Icon text button",
+      "description": "40px-tall button with a 16x16 icon followed by a text label. It is used for Add note (112 wide), Flag for follow-up (168), Review again (136), and Confirm and send (168).",
+      "usedBy": [
+        "Note actions",
+        "Review before sending step"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Text button",
+      "description": "40px-tall button with text only, no icon. It is used for Review before sending (176 wide), Edit (56), and Cancel (80).",
+      "usedBy": [
+        "Note composer",
+        "Review before sending step"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

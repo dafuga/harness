@@ -1,0 +1,110 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, a\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/lib/networking-security/hubLiveUpdates.ts: Owns the hubLiveUpdates library module.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/hub-home/agents/+server.ts: Owns the /api/hub-home/agents HTTP endpoint.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/tracker-overview/overviewClient.ts: Owns the /tracker-overview route page.\n- packages/hub/src/services/installation-token-service/githubAppJwt.ts: Import an RSA app key and sign a short-lived GitHub App JWT.\n- packages/hub/src/services/networking-security/linkedHomeChat.ts: Owns the linkedHomeChat service workflow.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/lib/networking-security/hubPush.ts: Turns browser notifications on and off and keeps the Hub's subscription in step.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconnects as the same devi\n- packages/hub/src/utils/networking-security/hub-http/hubHttp.ts: Build uncached hub JSON responses and validate common query and body fields.\n- packages/hub/src/utils/verification-evidence/authConfig.ts: Validate supplied authentication settings and disable unavailable integrations without fallback credentials.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\n- packages/hub/src/repositories/projects-sessions/SessionRepository.ts: Owns the SessionRepository persistence boundary.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubHttp.ts: Build uncached hub JSON responses and validate common query and body fields.\n- packages/hub/src/routes/api/[...path]/hubCache.ts: Provide disposable projection caching in R2 or an in-memory fallback.\n- packages/hub/src/routes/api/[...path]/hubRateLimit.ts: Count selected POST requests in a per-address, per-route one-minute database window.\n- packages/hub/src/routes/api/hub-home/+server.ts: Owns the /api/hub-home HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/chat/+server.ts: Owns the /api/hub-home/chat HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/api/hub-home/doc/+server.ts: Owns the /api/hub-home/doc HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/homeLivePayload.ts: home Live Payload\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/routes/api/tracker-overview/deliveries/deliveryFeed.ts: delivery Feed\nApproved primary design for TrackerInboxPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||232x640\ne3|e2|div|||Harness Hub|200x32\nt3|e3|text|||Harness Hub|96x16\ne4|e3|span||||16x16\ne5|e2|nav||Main||200x336\ne6|e5|ul||||200x312\ne7|e6|li|||Home|200x40\nt8|e7|text|||Home|40x16\ne8|e7|svg||||16x16\ne10|e6|li|||Tasks|200x40\nt11|e10|text|||Tasks|200x40\ne11|e10|svg||||16x16\ne14|e6|li|||Reminders|200x40\nt14|e14|text|||Reminders|72x16\ne15|e14|svg||||16x16\ne18|e6|li|||Lists|200x40\nt17|e18|text|||Lists|32x16\ne19|e18|svg||||16x16\ne21|e6|li|||Agents|200x40\nt20|e21|text|||Agents|48x16\ne22|e21|svg||||16x16\ne25|e6|li|||Projects|200x40\nt23|e25|text|||Projects|56x16\ne26|e25|svg||||16x16\ne28|e6|li|||Scheduled|200x40\nt26|e28|text|||Scheduled|72x16\ne29|e28|svg||||16x16\ne32|e6|li|||Plans|200x40\nt29|e32|text|||Plans|40x16\ne33|e32|svg||||16x16\ne36|e2|div||||200x40\ne37|e36|div|||Settings|200x40\nt33|e37|text|||Settings|56x16\ne38|e37|svg||||16x16\ne43|e1|main||||1208x640\ne44|e43|header||||1136x56\ne45|e44|div||||1136x32\ne46|e45|h1|||Needs you|136x32\ne47|e45|span|||Live|64x32\nt40|e47|text|||Live|64x32\ne48|e47|span||||8x8\ne49|e44|p|||Synced 3 min ago|1136x16\ne50|e43|div||||1136x40\ne51|e50|div|group|Filters||400x40\ne52|e51|button|||Needs you|136x40\nt46|e52|text|||Needs you|72x16\ne53|e52|span|||3|24x24\ne54|e51|button|||Reminders|128x40\nt49|e54|text|||Reminders|72x16\ne55|e54|span|||2|24x24\ne56|e51|button|||All items|120x40\nt52|e56|text|||All items|56x16\ne57|e56|span|||14|24x24\ne58|e50|div||||320x40\ne59|e58|svg||||16x16\ne62|e58|input||Search items by ID or title Search by ID or title||320x40\ne63|e43|section||||1136x328\ne64|e63|div||||1136x56\ne65|e64|h2|||Blocked - needs you|160x24\ne66|e64|span|||3 need you|88x24\ne67|e63|ul||||1136x272\ne68|e67|li||||1136x80\ne69|e68|div|link|||632x48\ne70|e69|div||||632x24\ne71|e70|h3|||Field Notes|80x24\ne72|e70|span|||waiting 3h|80x16\nt67|e72|text|||waiting 3h|56x16\ne73|e72|svg||||16x16\ne76|e69|p|||Should exports keep archived projects?|632x24\ne77|e68|div||||400x40\ne78|e77|button|||Keep archived|200x40\ne79|e77|button|||Drop archived|200x40\ne80|e68|svg||||16x16\ne82|e67|li||||1136x112\ne83|e82|div|link|||1056x72\ne84|e83|div||||1056x24\ne85|e84|span|||Blocked|72x24\ne86|e83|h3|||Add offline cache to the survey form|1056x24\ne87|e83|p||||1056x16\ne88|e87|span|||Field Notes|64x16\ne89|e87|span|||FN-214|56x16\ne90|e87|span|||Shaping|56x16\ne91|e82|svg||||16x16\ne93|e67|li||||1136x80\ne94|e93|div|link|||632x48\ne95|e94|div||||632x24\ne96|e95|h3|||Ledger App|80x24\ne97|e95|span|||waiting 1d|80x16\nt89|e97|text|||waiting 1d|56x16\ne98|e97|svg||||16x16\ne101|e94|p|||Which currency rounds the monthly total?|632x24\ne102|e93|div||||400x40\ne103|e102|button|||Round to whole units|200x40\ne104|e102|button|||Keep two decimals|200x40\ne105|e93|svg||||16x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Tracker inbox: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|main||||392x848\\ne2|e1|header||||392x200\\ne3|e2|div||||360x48\\ne4|e3|div||||120x48\\ne5|e4|h1|||Needs you|120x32\\ne6|e4|p|||Synced 3 min ago|120x16\\ne7|e3|span|status||Live|64x32\\nt7|e7|text|||Live|64x32\\ne8|e7|span||||8x8\\ne9|e2|div|group|Filters||360x48\\ne10|e9|button||||120x48\\ne11|e10|span|||Needs you|72x24\\ne12|e10|span|||3|24x24\\ne13|e9|button||||120x48\\ne14|e13|span|||Reminders|72x24\\ne15|e13|span|||2|24x24\\ne16|e9|button||||120x48\\ne17|e16|span|||All items|56x24\\ne18|e16|span|||14|24x24\\ne19|e2|div||||360x48\\ne20|e19|svg||||16x16\\ne23|e19|input||Search items by ID or title Search by ID or title||360x48\\ne24|e1|section||||392x648\\ne25|e24|div||||360x24\\ne26|e25|h2|||Blocked - needs you|160x24\\ne27|e25|span|||3 need you|88x24\\ne28|e24|article||||360x192\\ne29|e28|div||||328x24\\ne30|e29|button|||Field Notes|104x24\\nt29|e30|text|||Field Notes|88x16\\ne31|e30|svg||||16x16\\ne33|e29|span|||waiting 3h|64x16\\ne34|e28|p|||Should exports keep archived projects?|328x24\\ne35|e28|div||||328x96\\ne36|e35|button|||Keep archived|328x48\\ne37|e35|button|||Drop archived|328x48\\ne38|e24|article||||360x104\\ne39|e38|button||||360x104\\ne40|e39|span|||Blocked|64x24\\ne41|e39|span|||Add offline cache to the survey form|272x24\\ne42|e39|span||||192x16\\ne43|e42|span|||Field Notes|72x16\\ne44|e42|span|||FN-214|56x16\\ne45|e42|span|||Shaping|56x16\\ne46|e24|article||||360x192\\ne47|e46|div||||328x24\\ne48|e47|button|||Ledger App|112x24\\nt47|e48|text|||Ledger App|88x16\\ne49|e48|svg||||16x16\\ne51|e47|span|||waiting 1d|64x16\\ne52|e46|p|||Which currency rounds the monthly total?|328x24\\ne53|e46|div||||328x96\\ne54|e53|button|||Round to whole units|328x48\\ne55|e53|button|||Keep two decimals|328x48\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0026126,
+    "minutes": 0.2870116632,
+    "usage": {
+      "input_tokens": 7261,
+      "output_tokens": 3773,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Hub Home reading store",
+        "description": "Provides the shared reactive Hub Home reading that supplies the blocked asks, filter counts and sync time to the inbox.",
+        "usedBy": [
+          "Blocked asks list",
+          "Filter counts",
+          "Sync status line"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home reading refresh",
+        "description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot so the inbox stays populated between reads.",
+        "usedBy": [
+          "Blocked asks list",
+          "Sync status line"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home projection API client",
+        "description": "Reads the authenticated Hub Home projection and exposes its snapshot only when the account has access.",
+        "usedBy": [
+          "Hub Home reading refresh"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Live update feed",
+        "description": "Delivers live changes to the inbox so new and resolved asks appear without a reload.",
+        "usedBy": [
+          "Live indicator",
+          "Blocked asks list"
+        ],
+        "repoPath": "packages/hub/src/lib/networking-security/hubLiveUpdates.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Ask open navigation",
+        "description": "Takes a clicked inbox item to its ask's session chat, or to the needs-you list when the ask is gone.",
+        "usedBy": [
+          "Blocked asks list"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Ask answer action",
+        "description": "Submits the chosen answer option for a blocked ask and removes it from the blocked group once accepted.",
+        "usedBy": [
+          "Blocked asks list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Inbox filter and search state",
+        "description": "Holds the selected filter (Needs you, Reminders, All items) and the search text, and applies them to the item list with per-filter counts.",
+        "usedBy": [
+          "Filter bar",
+          "Search field",
+          "Blocked asks list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Blocked grouping and waiting-time helper",
+        "description": "Groups blocked items under their heading, counts them, and formats how long each ask has been waiting.",
+        "usedBy": [
+          "Blocked asks list",
+          "Blocked group heading"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

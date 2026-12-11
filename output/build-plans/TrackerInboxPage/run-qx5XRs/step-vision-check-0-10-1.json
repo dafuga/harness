@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Count badge\",\"description\":\"Small numeric span (24x24) placed inside a filter button, showing the item count: 3, 2 and 14.\",\"contains\":[\"span: 3\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Search input\",\"description\":\"Text input about 320x40 with the placeholder \\\"Search by ID or title\\\" and an accessible label \\\"Search items by ID or title\\\".\",\"contains\":[\"svg\",\"input\"],\"holdsWhole\":[\"input\"],\"enlarged\":2},{\"name\":\"Ask list\",\"description\":\"Vertical list (ul, about 1136x272) that stacks the blocked ask items.\",\"contains\":[\"h3: Field Notes\",\"span: waiting 3h\",\"svg\",\"p: Should exports keep archived projects?\",\"button: Keep archived\",\"button: Drop archived\",\"span: Blocked\",\"h3: Add offline cache to the survey form\",\"span: Field Notes\",\"span: FN-214\",\"span: Shaping\",\"h3: Ledger App\",\"span: waiting 1d\",\"p: Which currency rounds the monthly total?\"],\"holdsWhole\":[\"ul\"]},{\"name\":\"Ask row\",\"description\":\"Repeated list item (li) in the ask list. Each row holds one blocked ask card and, on some rows, a pair of option buttons. Three rows are visible, about 80-112px tall.\",\"contains\":[\"h3: Field Notes\",\"span: waiting 3h\",\"svg\",\"p: Should exports keep archived projects?\",\"button: Keep archived\",\"button: Drop archived\"],\"holdsWhole\":[\"li\"]},{\"name\":\"Card frame\",\"description\":\"Bordered or filled box that wraps grouped content. It is the base container used by the ask card.\",\"contains\":[\"h3: Field Notes\",\"span: waiting 3h\",\"svg\",\"p: Should exports keep archived projects?\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "91c09312658f0f63795f497a04f6f2bfb023312e9bdaaa8de6c56051a0ab27ad",
+      "e818e08a94d574dc30022e4f4e1868abf7665abd6b9a2b3717dc7611fe6577c7",
+      "0efc1ac73a7abb72bd4ae72a9285f2729fb22415720afe3bc2f53bfd479245d1",
+      "8d200dcc152d9987863b08b00f1f5c389c67d9244abf78d3d479e051347c57cc",
+      "952d1097b72be56d7a82c600c2b64371b78bc758f8d49d88f839676dfd98be8e"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.001152,
+    "minutes": 1.1311611458333335,
+    "usage": {
+      "input_tokens": 3525,
+      "output_tokens": 1599,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Count badge",
+        "problem": "none",
+        "reason": "The crop shows the whole yellow badge with its numeric span \"3\" and a small margin, with nothing cut off."
+      },
+      {
+        "name": "Search input",
+        "problem": "none",
+        "reason": "The crop shows the full input field with the search icon and the placeholder \"Search by ID or title\", with no clipping."
+      },
+      {
+        "name": "Ask list",
+        "problem": "none",
+        "reason": "The crop shows all three stacked ask rows (Field Notes, the Blocked card, Ledger App) with their buttons and chevrons, and nothing is cut off."
+      },
+      {
+        "name": "Ask row",
+        "problem": "none",
+        "reason": "The crop shows one complete row: the Field Notes heading, waiting 3h, the question, both option buttons, and the chevron."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows the ask card's heading, waiting 3h clock label, and question inside the filled box. It has no buttons or chevron, which lie outside the card frame's contents, so nothing extra is shown."
+      }
+    ]
+  },
+  "validation": "passed"
+}

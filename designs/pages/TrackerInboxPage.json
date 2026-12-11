@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "TrackerInboxPage",
+  "decision": "approved",
+  "approvalItem": "nqyqm2vdqg",
+  "revision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+  "artboards": [
+    {
+      "name": "Tracker inbox: desktop",
+      "path": "designs/tracker-inbox-page/Desktop.html",
+      "blob": "010c13131c73e3b16d6d967a0b87a70b53905dc8"
+    },
+    {
+      "name": "Tracker inbox: phone",
+      "path": "designs/tracker-inbox-page/Phone.html",
+      "blob": "231e3751aee63059a6606c55b3d473d939c60e45"
+    }
+  ],
+  "library": []
+}

@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Choice list\",\"description\":\"Group of answer choices labeled 'Choose an answer', 824x96, holding four choice rows.\",\"contains\":[\"span: Keep CSV only\",\"span: Recommended\",\"span: Exports one file per week.\",\"span: Add a PDF copy\",\"span: Builds a PDF next to each CSV.\",\"span: Pause the export\",\"span: Stops weekly exports until you restart them.\",\"span: Other…\",\"span: Write a different answer.\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Choice row\",\"description\":\"Repeated answer button, 200x96 each. Each shows a title and a description: Keep CSV only, Add a PDF copy, Pause the export, and Other…. The first choice also shows a Recommended tag.\",\"contains\":[\"span: Add a PDF copy\",\"span: Builds a PDF next to each CSV.\"],\"holdsWhole\":[\"button\"],\"enlarged\":2},{\"name\":\"Recommended tag\",\"description\":\"Small 104x24 tag reading 'Recommended', shown inside the 'Keep CSV only' choice.\",\"contains\":[\"span: Recommended\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Status badge\",\"description\":\"Small 64x24 badge reading 'Blocked', shown in the dialog header metadata beside the source label and the 8f3c21a reference.\",\"contains\":[\"span: Blocked\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Note text input\",\"description\":\"Labeled multi-line text area with the label 'Your text', an 824x96 empty field, and a separate '0 / 512' character count beside it.\",\"contains\":[\"text: Your text\",\"textarea\"],\"holdsWhole\":[\"text\",\"textarea\"]}]",
+    "images": [
+      "e0aa08b10155e3e076aabf56a22c3c844f4f46d03ee8cf29d6d8b60a5a5c7685",
+      "63f0138b66af5f87c0a43a55ffc0048af173d1eed6842408c912fec99e572b69",
+      "da98aca47454e585f7783bf27a275728564ce9e6519e49154426c4e225642749",
+      "35bfdca4d73acd72e1d1d53c729a6ed510d9e94669cf9eda088aeedf7bc56aa9",
+      "11a56c3551407c27a73c2b787eb767ed41957f6adf3d1307acdbbef7e4589de5"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008489,
+    "minutes": 0.9593322506999995,
+    "usage": {
+      "input_tokens": 3304,
+      "output_tokens": 1037,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Choice list",
+        "problem": "none",
+        "reason": "The crop shows all four choice cards with their titles and descriptions, and the group's edges are intact. The 'Choose an answer' label is not in the crop, but it is not part of the group's visible content, so nothing is missing."
+      },
+      {
+        "name": "Choice row",
+        "problem": "none",
+        "reason": "The crop shows the complete 'Add a PDF copy' card with its title and description, and all four card edges are visible. It is not the first card, so no Recommended tag is expected."
+      },
+      {
+        "name": "Recommended tag",
+        "problem": "none",
+        "reason": "The crop shows the whole 'Recommended' pill with its background and text, with no extra content beside it."
+      },
+      {
+        "name": "Status badge",
+        "problem": "none",
+        "reason": "The crop shows the whole 'Blocked' pill with its background and text, and nothing beside it."
+      },
+      {
+        "name": "Note text input",
+        "problem": "none",
+        "reason": "The crop shows the 'Your text' label and the full empty textarea with all borders visible. The '0 / 512' count is not in the crop, which is correct because the count is beside the part and not part of it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

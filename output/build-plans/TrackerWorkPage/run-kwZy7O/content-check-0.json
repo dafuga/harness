@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Schedule item list",
+      "image": "shared-13.png",
+      "elementIds": [
+        "e136"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7e04a0c6a15639385da5bf96873007ec9aaec74aa358d9011777f40243296f71",
+      "priorFailures": [
+        "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    }
+  ]
+}
