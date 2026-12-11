@@ -4,5 +4,4 @@ export interface CommitContext {
 	branch: string;
 	commit: string;
 	temp: string;
-	indexEntries: string;
 }
