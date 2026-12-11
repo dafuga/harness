@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { FactoryJsonValue } from './factoryBuild.types';
 import type { FactorySpec } from '../../../../packages/factory-runtime/src';
 
 /** A minimal factory.json; typed so the prompt's shape follows the factory spec. */
@@ -76,7 +77,7 @@ const stepIds = (value: unknown): string =>
 	JSON.stringify(Array.isArray(value) ? value.map((step) => (step as { id?: unknown })?.id) : null);
 
 /** Name of the shared document example a model reply copies (same name and step ids), if any. */
-export function copiedDocShape(reply: unknown): string | undefined {
+export function copiedDocShape(reply: FactoryJsonValue): string | undefined {
 	if (!reply || typeof reply !== 'object') return undefined;
 	const values = [reply, ...Object.values(reply)];
 	return Object.entries(DOC_SHAPES).find(([, shape]) => {

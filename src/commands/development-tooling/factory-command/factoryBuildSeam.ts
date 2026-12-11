@@ -2,7 +2,9 @@
 import type {
 	FactoryJudgeOptions,
 	FactoryJudgeRowVerdict,
+	FactoryJsonRecord,
 	FactoryRowOutcome,
+	FactoryStepCall,
 	FactoryStepFn
 } from './factoryBuild.types';
 import { scriptedFactoryDeps } from './factoryBuildDeps';
@@ -19,7 +21,7 @@ function valueKind(val: unknown): string {
 /** Prompt lines showing concrete outputs produced by earlier waves for matching inputs. */
 export function upstreamOutputLines(
 	inputs: string[],
-	upstreamOutputs?: Record<string, unknown>
+	upstreamOutputs?: FactoryJsonRecord
 ): string[] {
 	if (!upstreamOutputs) return [];
 	const unique = [
@@ -103,7 +105,7 @@ function seamOutcomeResult(
 const ROW_TIMEOUT_MS = 5_000;
 
 /** Run one step call with a bounded timeout, returning either its value or its error. */
-export async function settleStepCall(run: () => Promise<unknown>): Promise<FactoryRowOutcome> {
+export async function settleStepCall(run: FactoryStepCall): Promise<FactoryRowOutcome> {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const timeout = new Promise<never>((_, reject) => {
 		timer = setTimeout(
@@ -125,9 +127,9 @@ export async function settleStepCall(run: () => Promise<unknown>): Promise<Facto
 export async function judgeUpstreamSeam(
 	part: FactoryPlannedPart,
 	fn: FactoryStepFn,
-	baseSample: Record<string, unknown>,
+	baseSample: FactoryJsonRecord,
 	options: FactoryJudgeOptions
-): Promise<{ verdict?: FactoryJudgeRowVerdict; output?: Record<string, unknown> }> {
+): Promise<{ verdict?: FactoryJudgeRowVerdict; output?: FactoryJsonRecord }> {
 	if (!options.upstreamOutputs) return {};
 	const { input, script, actions } = splitScripts(baseSample);
 	const { seamInput, matchedKeys } = mergeUpstreamInputs(

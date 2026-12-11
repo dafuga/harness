@@ -1,0 +1,258 @@
+{
+	"schemaVersion": 1,
+	"id": "script.gemini-decisions-trials-metrics",
+	"uid": "u_qjta3ajyem",
+	"kind": "script",
+	"title": "metrics",
+	"responsibility": "Owns the metrics build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/gemini-decisions-trials/metrics.ts",
+			"scripts/gemini-decisions-trials/metrics.types.ts"
+		],
+		"symbols": [
+			"percentile",
+			"summarizeLatency",
+			"roundRate",
+			"computeBinaryMetrics",
+			"buildCalibrationBuckets",
+			"formatTrialReportMarkdown",
+			"TrialName",
+			"ScoredOutcome",
+			"LatencyStats",
+			"CalibrationBucket",
+			"TrialDisagreement",
+			"BinaryMetrics",
+			"TrialSideBySideReport",
+			"TrialRunOptions",
+			"ParsedTrialArgs",
+			"EyeCheckCase",
+			"EyeRowResult",
+			"ModelTier",
+			"ModelPickCase",
+			"ModelPickRow",
+			"FlagRoute",
+			"FlagTriageCase",
+			"FlagTriageRow"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "percentile.values",
+				"type": "readonly number[]",
+				"required": true
+			},
+			{
+				"name": "percentile.pct",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "summarizeLatency.values",
+				"type": "readonly number[]",
+				"required": true
+			},
+			{
+				"name": "roundRate.numerator",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "roundRate.denominator",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "computeBinaryMetrics.pairs",
+				"type": "readonly { expected: boolean; predicted: boolean }[]",
+				"required": true
+			},
+			{
+				"name": "buildCalibrationBuckets.outcomes",
+				"type": "readonly ScoredOutcome[]",
+				"required": true
+			},
+			{
+				"name": "formatTrialReportMarkdown.report",
+				"type": "TrialSideBySideReport",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "percentile",
+				"type": "number"
+			},
+			{
+				"name": "summarizeLatency",
+				"type": "LatencyStats"
+			},
+			{
+				"name": "roundRate",
+				"type": "number"
+			},
+			{
+				"name": "computeBinaryMetrics",
+				"type": "BinaryMetrics"
+			},
+			{
+				"name": "buildCalibrationBuckets",
+				"type": "CalibrationBucket[]"
+			},
+			{
+				"name": "formatTrialReportMarkdown",
+				"type": "string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "percentile",
+				"inputs": [
+					{
+						"name": "percentile.values",
+						"type": "readonly number[]",
+						"required": true
+					},
+					{
+						"name": "percentile.pct",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "percentile",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "summarizeLatency",
+				"inputs": [
+					{
+						"name": "summarizeLatency.values",
+						"type": "readonly number[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "summarizeLatency",
+						"type": "LatencyStats"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "roundRate",
+				"inputs": [
+					{
+						"name": "roundRate.numerator",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "roundRate.denominator",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "roundRate",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "computeBinaryMetrics",
+				"inputs": [
+					{
+						"name": "computeBinaryMetrics.pairs",
+						"type": "readonly { expected: boolean; predicted: boolean }[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "computeBinaryMetrics",
+						"type": "BinaryMetrics"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildCalibrationBuckets",
+				"inputs": [
+					{
+						"name": "buildCalibrationBuckets.outcomes",
+						"type": "readonly ScoredOutcome[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildCalibrationBuckets",
+						"type": "CalibrationBucket[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatTrialReportMarkdown",
+				"inputs": [
+					{
+						"name": "formatTrialReportMarkdown.report",
+						"type": "TrialSideBySideReport",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatTrialReportMarkdown",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-classify-tracker-task",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/gemini-decisions-trials/metrics.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/gemini-decisions-trials/metrics.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

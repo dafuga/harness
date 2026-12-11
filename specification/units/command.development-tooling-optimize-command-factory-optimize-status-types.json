@@ -22,6 +22,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "factory-runtime.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimization-types",
 			"via": "import",
 			"origin": "derived"

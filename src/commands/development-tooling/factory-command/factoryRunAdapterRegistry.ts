@@ -1,5 +1,7 @@
+// @harness-uid u_hnfeo3mve5
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import type { FactoryJsonRecord } from './factoryBuild.types';
 import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './factoryRunHostTools';
 
 function coded(code: string, message: string): Error {
@@ -10,7 +12,7 @@ function run(cmd: string, args: string[], cwd: string): string {
 	return execFileSync(cmd, args, { cwd, encoding: 'utf8', timeout: 60_000 }).trim();
 }
 
-export function gitPushAction(root: string, request: Record<string, unknown>) {
+export function gitPushAction(root: string, request: FactoryJsonRecord) {
 	const ref = String(request.ref ?? request.branch ?? '').trim();
 	if (!ref) throw coded('E_BAD_ACTION_REQUEST', 'git push requires a ref');
 	const remote = request.remote ? String(request.remote).trim() : '';

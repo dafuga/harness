@@ -8,13 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/utils/projects-sessions/trackerMuseKeyPath.ts"
-		],
-		"symbols": [
-			"trackerMuseKeyPath",
-			"trackerHasPrivateMuseKey"
-		]
+		"source": ["src/utils/projects-sessions/trackerMuseKeyPath.ts"],
+		"symbols": ["trackerMuseKeyPath", "trackerHasPrivateMuseKey"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -23,8 +18,8 @@
 				"name": "trackerMuseKeyPath.home",
 				"type": "string",
 				"required": false,
-				"description": "Service account home containing the provisioned key. Defaults to the current account home.",
-				"default": "homedir()"
+				"default": "homedir()",
+				"description": "Service account home containing the provisioned key. Defaults to the current account home."
 			},
 			{
 				"name": "trackerHasPrivateMuseKey.path",
@@ -55,8 +50,8 @@
 						"name": "trackerMuseKeyPath.home",
 						"type": "string",
 						"required": false,
-						"description": "Service account home containing the provisioned key. Defaults to the current account home.",
-						"default": "homedir()"
+						"default": "homedir()",
+						"description": "Service account home containing the provisioned key. Defaults to the current account home."
 					}
 				],
 				"outputs": [

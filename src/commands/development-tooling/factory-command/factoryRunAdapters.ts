@@ -103,7 +103,7 @@ async function renderAction(root: string, request: Record<string, unknown>) {
 }
 
 /** What a --mock run hands the host path: any outside call that would reach the host throws. */
-export const mockHostGuard: FactoryOutsideAdapter = async (family, action) => {
+export const mockHostGuard: FactoryOutsideAdapter = async (family: string, action: string) => {
 	throw coded('E_HOST_CALL_IN_MOCK', `${family}:${action} tried to reach the host in MOCK`);
 };
 

@@ -32,6 +32,8 @@
 			"FactoryRungAttemptRecord",
 			"FactoryRunStepReceipt",
 			"FactoryReceiptStore",
+			"FactorySubFactoryRequest",
+			"FactorySubFactoryCaller",
 			"FactoryLineRunnerOptions",
 			"FactoryRunRequest",
 			"FactoryRunStatus",

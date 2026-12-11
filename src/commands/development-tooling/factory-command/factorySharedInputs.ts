@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { FactoryJsonRecord } from './factoryBuild.types';
 import { z } from 'zod';
 import { factorySpecSchema } from '../../../../packages/factory-runtime/src';
 import type { FactoryJudgeRow } from './factoryPlan.types';
@@ -33,8 +34,8 @@ export function factorySharedInputs(): Record<string, unknown> {
  */
 export function withSharedInputs(
 	row: FactoryJudgeRow,
-	sample: Record<string, unknown>
-): Record<string, unknown> {
+	sample: FactoryJsonRecord
+): FactoryJsonRecord {
 	if (row.lane === 'failure' || row.scenario === 'failure') return sample;
 	const shared = Object.entries(factorySharedInputs()).filter(([name]) => name in sample);
 	return shared.length === 0 ? sample : { ...sample, ...Object.fromEntries(shared) };

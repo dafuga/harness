@@ -1,4 +1,5 @@
 // @harness-uid u_r7qgepnoax
+export type CommandFailureInput = unknown;
 import type { TrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream.types';
 import type { TrackerItemMatch } from '../../../utils/projects-sessions/checkTrackerItem.types';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';

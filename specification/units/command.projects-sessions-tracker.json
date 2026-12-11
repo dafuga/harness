@@ -42,9 +42,13 @@
 			"src/commands/projects-sessions/tracker-command/trackerInstructionsBlock.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.types.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandingCheck.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandingFailure.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandingGit.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandingRemote.types.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandingRemoteCheck.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandingRemoteRetry.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandingRemoteScript.ts",
 			"src/commands/projects-sessions/tracker-command/trackerRequestTimeout.ts"
 		],
 		"symbols": [
@@ -78,6 +82,7 @@
 			"nativeTrackerBlockBody",
 			"nativeTrackerActionBody",
 			"nativeTrackerAutolaunchRequest",
+			"CommandFailureInput",
 			"NativeTrackerRefusal",
 			"NativeTrackerListener",
 			"NativeTrackerRequest",
@@ -132,11 +137,19 @@
 			"CommonTicket",
 			"PullSummary",
 			"CheckedReceipt",
+			"runLandingCheck",
 			"describeCommandFailure",
 			"trackerLandingGit",
+			"RemoteCheckTarget",
+			"RemoteResult",
+			"ReconnectOptions",
+			"LandingOptions",
+			"CommandResult",
+			"LandingCheckRunner",
 			"verifyCheckReceipt",
 			"e2eRequiredHost",
 			"remoteCheckInvocation",
+			"remoteCancelInvocation",
 			"repositoryName",
 			"assertSharedCheckScript",
 			"extractCommandStdout",
@@ -144,6 +157,10 @@
 			"runCheckWithResume",
 			"sameCheckout",
 			"assertPull",
+			"isConnectionLost",
+			"runRemoteCheck",
+			"remoteCancelScript",
+			"remoteCheckScript",
 			"trackerRequestTimeout"
 		]
 	},
@@ -632,8 +649,23 @@
 				"required": true
 			},
 			{
+				"name": "runLandingCheck.runner",
+				"type": "LandingCheckRunner",
+				"required": true
+			},
+			{
+				"name": "runLandingCheck.target",
+				"type": "{ id: string; head: string; base: string }",
+				"required": true
+			},
+			{
+				"name": "runLandingCheck.options",
+				"type": "LandingOptions",
+				"required": false
+			},
+			{
 				"name": "describeCommandFailure.error",
-				"type": "unknown",
+				"type": "CommandFailureInput",
 				"required": true
 			},
 			{
@@ -648,7 +680,7 @@
 			},
 			{
 				"name": "trackerLandingGit.options",
-				"type": "{ checkTimeoutMs?: number; maxCheckAttempts?: number }",
+				"type": "LandingOptions",
 				"required": false
 			},
 			{
@@ -683,7 +715,17 @@
 			},
 			{
 				"name": "remoteCheckInvocation.target",
-				"type": "{ id: string; head: string; tree: string; repoName: string }",
+				"type": "RemoteCheckTarget",
+				"required": true
+			},
+			{
+				"name": "remoteCancelInvocation.host",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "remoteCancelInvocation.target",
+				"type": "RemoteCheckTarget",
 				"required": true
 			},
 			{
@@ -747,6 +789,37 @@
 			{
 				"name": "assertPull.baseBranch",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isConnectionLost.error",
+				"type": "object | null | undefined",
+				"required": true
+			},
+			{
+				"name": "runRemoteCheck.run",
+				"type": "() => Promise<T>",
+				"required": true
+			},
+			{
+				"name": "runRemoteCheck.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "runRemoteCheck.options",
+				"type": "ReconnectOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "remoteCancelScript.target",
+				"type": "RemoteCheckTarget",
+				"required": true
+			},
+			{
+				"name": "remoteCheckScript.target",
+				"type": "RemoteCheckTarget",
 				"required": true
 			},
 			{
@@ -2249,11 +2322,44 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "runLandingCheck",
+				"inputs": [
+					{
+						"name": "runLandingCheck.runner",
+						"type": "LandingCheckRunner",
+						"required": true
+					},
+					{
+						"name": "runLandingCheck.target",
+						"type": "{ id: string; head: string; base: string }",
+						"required": true
+					},
+					{
+						"name": "runLandingCheck.options",
+						"type": "LandingOptions",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "runLandingCheck",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "describeCommandFailure",
 				"inputs": [
 					{
 						"name": "describeCommandFailure.error",
-						"type": "unknown",
+						"type": "CommandFailureInput",
 						"required": true
 					}
 				],
@@ -2281,7 +2387,7 @@
 					},
 					{
 						"name": "trackerLandingGit.options",
-						"type": "{ checkTimeoutMs?: number; maxCheckAttempts?: number }",
+						"type": "LandingOptions",
 						"required": false
 					}
 				],
@@ -2360,7 +2466,7 @@
 					},
 					{
 						"name": "remoteCheckInvocation.target",
-						"type": "{ id: string; head: string; tree: string; repoName: string }",
+						"type": "RemoteCheckTarget",
 						"required": true
 					}
 				],
@@ -2370,12 +2476,30 @@
 						"type": "{ bin: string; args: string[] }"
 					}
 				],
-				"errors": [
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "remoteCancelInvocation",
+				"inputs": [
 					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
+						"name": "remoteCancelInvocation.host",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "remoteCancelInvocation.target",
+						"type": "RemoteCheckTarget",
+						"required": true
 					}
 				],
+				"outputs": [
+					{
+						"name": "remoteCancelInvocation",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
@@ -2546,6 +2670,89 @@
 					}
 				],
 				"errorStatus": "found"
+			},
+			{
+				"name": "isConnectionLost",
+				"inputs": [
+					{
+						"name": "isConnectionLost.error",
+						"type": "object | null | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isConnectionLost",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runRemoteCheck",
+				"inputs": [
+					{
+						"name": "runRemoteCheck.run",
+						"type": "() => Promise<T>",
+						"required": true
+					},
+					{
+						"name": "runRemoteCheck.signal",
+						"type": "AbortSignal",
+						"required": true
+					},
+					{
+						"name": "runRemoteCheck.options",
+						"type": "ReconnectOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "runRemoteCheck",
+						"type": "Promise<T>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "remoteCancelScript",
+				"inputs": [
+					{
+						"name": "remoteCancelScript.target",
+						"type": "RemoteCheckTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "remoteCancelScript",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "remoteCheckScript",
+				"inputs": [
+					{
+						"name": "remoteCheckScript.target",
+						"type": "RemoteCheckTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "remoteCheckScript",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "trackerRequestTimeout",

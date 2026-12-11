@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto';
 import type {
 	FactoryAiReplayTranscript,
 	FactoryFailureSort,
-	FactoryJudgeRowVerdict
+	FactoryJudgeRowVerdict,
+	FactoryTaskPromptOptions
 } from './factoryBuild.types';
 import { actionShapeLines } from './factoryActionShapes';
 import { sharedDocShapeLines } from './factoryBuildDocShapes';
@@ -155,7 +156,7 @@ function signatureLines(part: FactoryPlannedPart, declaredOutsideActions?: strin
 /** Build a kind-specific coding task prompt with no existing code and no UI boilerplate. */
 export function buildFactoryTaskPrompt(
 	part: FactoryPlannedPart,
-	options?: { upstreamOutputs?: Record<string, unknown>; outsideActions?: string[] }
+	options?: FactoryTaskPromptOptions
 ): string {
 	return [
 		`Implement ${part.unitKind} unit "${part.unitId}" (${part.name}) as one TypeScript module.`,

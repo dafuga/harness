@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"id": "script.gemini-decisions-trials-model-pick-trial",
+	"uid": "u_ydmmeyw3fd",
+	"kind": "script",
+	"title": "modelPickTrial",
+	"responsibility": "Owns the modelPickTrial build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/gemini-decisions-trials/modelPickTrial.ts"],
+		"symbols": ["MODEL_PICK_REPLAY_CASES", "runModelPickTrial"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "runModelPickTrial.options",
+				"type": "TrialRunOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "runModelPickTrial.cases",
+				"type": "readonly ModelPickCase[]",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "MODEL_PICK_REPLAY_CASES",
+				"type": "readonly ModelPickCase[]"
+			},
+			{
+				"name": "runModelPickTrial",
+				"type": "Promise<TrialSideBySideReport>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runModelPickTrial",
+				"inputs": [
+					{
+						"name": "runModelPickTrial.options",
+						"type": "TrialRunOptions",
+						"required": false,
+						"default": {}
+					},
+					{
+						"name": "runModelPickTrial.cases",
+						"type": "readonly ModelPickCase[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "runModelPickTrial",
+						"type": "Promise<TrialSideBySideReport>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-pick-tracker-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.gemini-decisions-trials-metrics",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-gemini-decisions",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/gemini-decisions-trials/modelPickTrial.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/gemini-decisions-trials/modelPickTrial.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

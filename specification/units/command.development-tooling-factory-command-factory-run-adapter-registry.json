@@ -1,0 +1,197 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-factory-command-factory-run-adapter-registry",
+	"uid": "u_hnfeo3mve5",
+	"kind": "command",
+	"title": "factoryRunAdapterRegistry",
+	"responsibility": "Owns the factoryRunAdapterRegistry command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/factory-command/factoryRunAdapterRegistry.ts"],
+		"symbols": [
+			"gitPushAction",
+			"FAMILY_ALIASES",
+			"EXTENDED_HANDLERS",
+			"isOutsideActionWired",
+			"unwiredOutsideActions",
+			"findMissingAdapters"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "gitPushAction.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "gitPushAction.request",
+				"type": "FactoryJsonRecord",
+				"required": true
+			},
+			{
+				"name": "isOutsideActionWired.action",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "unwiredOutsideActions.actions",
+				"type": "string[] | undefined",
+				"required": true
+			},
+			{
+				"name": "findMissingAdapters.app",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "findMissingAdapters.outsideByStep",
+				"type": "Map<string, string[] | undefined>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "gitPushAction",
+				"type": "unknown"
+			},
+			{
+				"name": "FAMILY_ALIASES",
+				"type": "Record<string, [string, string]>"
+			},
+			{
+				"name": "EXTENDED_HANDLERS",
+				"type": "unknown"
+			},
+			{
+				"name": "isOutsideActionWired",
+				"type": "boolean"
+			},
+			{
+				"name": "unwiredOutsideActions",
+				"type": "string[]"
+			},
+			{
+				"name": "findMissingAdapters",
+				"type": "{ stepId: string; missing: string[] } | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "gitPushAction",
+				"inputs": [
+					{
+						"name": "gitPushAction.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "gitPushAction.request",
+						"type": "FactoryJsonRecord",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "gitPushAction",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isOutsideActionWired",
+				"inputs": [
+					{
+						"name": "isOutsideActionWired.action",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isOutsideActionWired",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "unwiredOutsideActions",
+				"inputs": [
+					{
+						"name": "unwiredOutsideActions.actions",
+						"type": "string[] | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unwiredOutsideActions",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "findMissingAdapters",
+				"inputs": [
+					{
+						"name": "findMissingAdapters.app",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "findMissingAdapters.outsideByStep",
+						"type": "Map<string, string[] | undefined>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "findMissingAdapters",
+						"type": "{ stepId: string; missing: string[] } | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-host-tools",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/factory-command/factoryRunAdapterRegistry.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/factory-command/factoryRunAdapterRegistry.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

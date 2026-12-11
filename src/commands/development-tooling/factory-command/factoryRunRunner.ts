@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { FactoryJsonRecord } from './factoryBuild.types';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
@@ -30,10 +31,10 @@ import { factorySharedInputs } from './factorySharedInputs';
  * @pure
  */
 export function factoryStepInput(
-	bag: Record<string, unknown>,
+	bag: FactoryJsonRecord,
 	step: FactoryRunStepSpec,
 	receipts: FactoryRunStepReceipt[]
-): Record<string, unknown> {
+): FactoryJsonRecord {
 	const input: Record<string, unknown> = { ...bag, 'step-receipts': receipts };
 	const declaredInputs = step.inputs ?? [];
 	const declaresMock = declaredInputs.some((name) => name.split('|').includes('mock'));
@@ -105,10 +106,7 @@ function runContext(cfg: FactoryRunConfig, options: FactoryRunOptions): FactoryR
 }
 
 /** Merge step outputs into the run bag, aliasing `<name>: <description>` keys to `<name>`. */
-export function mergeStepOutputs(
-	bag: Record<string, unknown>,
-	outputs: Record<string, unknown>
-): void {
+export function mergeStepOutputs(bag: FactoryJsonRecord, outputs: FactoryJsonRecord): void {
 	Object.assign(bag, outputs);
 	for (const [key, value] of Object.entries(outputs)) {
 		const colon = key.indexOf(': ');

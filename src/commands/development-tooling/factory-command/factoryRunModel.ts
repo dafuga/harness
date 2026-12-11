@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { FactoryJsonValue } from './factoryBuild.types';
 import { z } from 'zod';
 import {
 	DESIGN_STEP_MUSE_TEMPERATURE,
@@ -57,7 +58,9 @@ export function liveModelCaller(cwd: string, museAdapter?: MuseMetaAdapter): Fac
 }
 
 /** A caller that refuses: the --mock run hands this to anything that would pay. */
-export const mockPaidCallGuard: FactoryRunModelCaller = async (request) => {
+export const mockPaidCallGuard: FactoryRunModelCaller = async (
+	request: Parameters<FactoryRunModelCaller>[0]
+) => {
 	throw coded('E_PAID_CALL_IN_MOCK', `step ${request.stepId} tried a paid model call in MOCK`);
 };
 
@@ -146,7 +149,7 @@ export function paidStepModel(
 	ctx: FactoryPaidModelContext,
 	step: FactoryRunStepSpec,
 	rung?: FactoryAiLadderRung,
-	shapeExample?: unknown
+	shapeExample?: FactoryJsonValue
 ) {
 	const outputs = step.outputs ?? [];
 	const { model, effort, maxTries } = stepModelTarget(step, rung);

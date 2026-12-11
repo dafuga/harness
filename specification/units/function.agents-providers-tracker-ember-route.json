@@ -8,13 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/utils/agents-providers/trackerEmberRoute.ts"
-		],
-		"symbols": [
-			"trackerDeployItem",
-			"trackerEmberRoute"
-		]
+		"source": ["src/utils/agents-providers/trackerEmberRoute.ts"],
+		"symbols": ["trackerDeployItem", "trackerEmberRoute"]
 	},
 	"contract": {
 		"origin": "declared",

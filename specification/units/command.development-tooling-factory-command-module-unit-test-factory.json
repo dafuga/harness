@@ -1,0 +1,100 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-factory-command-module-unit-test-factory",
+	"uid": "u_svh6imt5kc",
+	"kind": "command",
+	"title": "moduleUnitTestFactory",
+	"responsibility": "Owns the moduleUnitTestFactory command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/factory-command/moduleUnitTestFactory.ts"],
+		"symbols": ["AI_EDGE_OUTPUT_CASES", "runModuleUnitTestFactory"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "runModuleUnitTestFactory.request",
+				"type": "FactoryCallFactoryRequest",
+				"required": true
+			},
+			{
+				"name": "runModuleUnitTestFactory.modes",
+				"type": "Array<'mock' | 'live'>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "AI_EDGE_OUTPUT_CASES",
+				"type": "ReadonlyArray<{ name: string; reply: unknown }>"
+			},
+			{
+				"name": "runModuleUnitTestFactory",
+				"type": "Promise<Record<string, unknown>>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runModuleUnitTestFactory",
+				"inputs": [
+					{
+						"name": "runModuleUnitTestFactory.request",
+						"type": "FactoryCallFactoryRequest",
+						"required": true
+					},
+					{
+						"name": "runModuleUnitTestFactory.modes",
+						"type": "Array<'mock' | 'live'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runModuleUnitTestFactory",
+						"type": "Promise<Record<string, unknown>>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-adapter-registry",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/factory-command/moduleUnitTestFactory.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/factory-command/moduleUnitTestFactory.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
