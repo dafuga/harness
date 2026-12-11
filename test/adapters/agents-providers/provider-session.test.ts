@@ -82,15 +82,38 @@ test('Claude measures cache-inclusive context at message start and counts a stre
 			output_tokens: 1
 		}
 	};
+	await expectStructuredStream(() => {
+		meter.event(
+			JSON.stringify({ type: 'stream_event', event: { type: 'message_start', message } })
+		);
+	});
+	expect(meter.sample().peakContextTokens).toBe(9500);
+	meter.event(
+		JSON.stringify({
+			type: 'stream_event',
+			event: { type: 'message_delta', usage: { output_tokens: 9 } }
+		})
+	);
+	const final = {
+		type: 'assistant',
+		message: { ...message, usage: { ...message.usage, output_tokens: 9 } }
+	};
+	meter.event(JSON.stringify(final));
+	meter.event(JSON.stringify(final));
+	expect(meter.summary()).toMatchObject({
+		peakContextTokens: 9500,
+		usage: { inputTokens: 9500, outputTokens: 9 }
+	});
+});
+
+async function expectStructuredStream(onMessageStart: () => void): Promise<void> {
 	const model = 'claude-haiku-5-5';
 	const result = { ok: true };
 	const run = vi.spyOn(processAdapter, 'taskProcess').mockImplementation(async (args) => {
 		if (!args.includes('--include-partial-messages')) {
 			return { code: 1, stdout: '', stop: 'meter-unavailable' };
 		}
-		meter.event(
-			JSON.stringify({ type: 'stream_event', event: { type: 'message_start', message } })
-		);
+		onMessageStart();
 		return {
 			code: 0,
 			stdout: [
@@ -113,24 +136,7 @@ test('Claude measures cache-inclusive context at message start and counts a stre
 	} finally {
 		run.mockRestore();
 	}
-	expect(meter.sample().peakContextTokens).toBe(9500);
-	meter.event(
-		JSON.stringify({
-			type: 'stream_event',
-			event: { type: 'message_delta', usage: { output_tokens: 9 } }
-		})
-	);
-	const final = {
-		type: 'assistant',
-		message: { ...message, usage: { ...message.usage, output_tokens: 9 } }
-	};
-	meter.event(JSON.stringify(final));
-	meter.event(JSON.stringify(final));
-	expect(meter.summary()).toMatchObject({
-		peakContextTokens: 9500,
-		usage: { inputTokens: 9500, outputTokens: 9 }
-	});
-});
+}
 
 test('pre-request refusal sends no upstream call and preserves scoped authentication', async () => {
 	const operation = await runCommand(['bun', '-e', relayProbe], process.cwd());
