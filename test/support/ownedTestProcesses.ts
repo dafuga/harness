@@ -25,7 +25,7 @@ export async function stopOwnedTestProcesses(records: Array<{ pid: number; ident
 		try {
 			process.kill(pid, 'SIGKILL');
 		} catch (error) {
-			if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error;
+			if ((error as { code?: string }).code !== 'ESRCH') throw error;
 		}
 	}
 	for (let attempt = 0; attempt < 10; attempt++) {

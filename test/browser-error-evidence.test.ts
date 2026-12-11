@@ -75,12 +75,14 @@ for (const exitCode of [0, 1]) {
 				browserErrors: [diagnostics]
 			});
 		} finally {
-			const writer = recordedTestProcess(join(root, 'writer.pid'), join(root, 'writer.cjs'));
-			await stopOwnedTestProcesses([writer]).finally(() =>
-				rm(root, { recursive: true, force: true })
-			);
+			await disposeWriter(root);
 		}
 	});
+}
+
+async function disposeWriter(root: string) {
+	const writer = recordedTestProcess(join(root, 'writer.pid'), join(root, 'writer.cjs'));
+	await stopOwnedTestProcesses([writer]).finally(() => rm(root, { recursive: true, force: true }));
 }
 
 async function writeDiagnostics(root: string, exitCode: number) {
@@ -120,10 +122,7 @@ for (const mode of ['malformed', 'timeout']) {
 			);
 			expect(await readFile(file, 'utf8')).toContain('Orders unavailable');
 		} finally {
-			const writer = recordedTestProcess(join(root, 'writer.pid'), join(root, 'writer.cjs'));
-			await stopOwnedTestProcesses([writer]).finally(() =>
-				rm(root, { recursive: true, force: true })
-			);
+			await disposeWriter(root);
 		}
 	});
 }
