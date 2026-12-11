@@ -49,7 +49,7 @@ function ask(id: string, minutes: number, question: string): HomeOpenAsk {
 	};
 }
 
-/** Made-up agents: three ask, two work. */
+/** Made-up agents: three ask four questions, and one works. */
 function dockData(snapshot: OwnerHomeSnapshot) {
 	const note = {
 		id: 'note-1',
@@ -71,6 +71,7 @@ function dockData(snapshot: OwnerHomeSnapshot) {
 	snapshot.openAsks = [
 		ask('Harness Coder', 134, 'Which layout should the design canvas open with?'),
 		ask('Notes Coder', 46, 'Approve the spec before the build starts?'),
+		{ ...ask('Notes Coder', 20, 'Which sections should the spec cover?'), itemId: 'notes-second' },
 		ask('Shop Tester', 12, 'Spend up to $5 on live tests today?')
 	];
 }
@@ -85,7 +86,7 @@ async function dockHome(page: Page, size: keyof typeof sizes, scheme: 'light' | 
 	return fixture;
 }
 
-const launcher = (page: Page) => page.getByRole('button', { name: 'Agents, 3 have questions' });
+const launcher = (page: Page) => page.getByRole('button', { name: /^Agents,/ });
 const panel = (page: Page) => page.locator('dialog.hd-panel');
 
 /** The viewport, so a fixed dock is drawn where the reader sees it. */
@@ -129,7 +130,9 @@ for (const size of ['desktop', 'phone'] as const)
 			await shot(page, `dock-closed-${size}-${scheme}`);
 			await launcher(page).click();
 			const dock = panel(page);
-			await expect(dock.getByText('3 have questions · 1 working')).toBeVisible();
+			await expect(dock.getByRole('heading', { name: 'Agents' })).toBeVisible();
+			await shot(page, `dock-open-${size}-${scheme}`);
+			await expect(dock.getByText('4 questions · 1 working')).toBeVisible();
 			const rows = dock.locator('.hd-row');
 			await expect(rows).toHaveText([
 				/Harness Coder.*waiting 2h 14m.*Which layout/s,
@@ -142,7 +145,6 @@ for (const size of ['desktop', 'phone'] as const)
 			if (size === 'phone') expect(box).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
 			else expect([box.width, box.x + box.width, box.y + box.height]).toEqual([392, 1408, 884]);
 			await fits(page);
-			await shot(page, `dock-open-${size}-${scheme}`);
 
 			await rows.first().click();
 			await expect(dock.getByText('Question · waiting 2h 14m')).toBeVisible();
@@ -187,7 +189,7 @@ for (const size of ['desktop', 'phone'] as const)
 			await expect(dock.getByRole('textbox', { name: 'Message Chief of Staff' })).toBeVisible();
 			await page.keyboard.press('Escape');
 			await expect(dock).toHaveCount(0);
-			await expect(page.getByRole('button', { name: /^Agents,/ })).toBeFocused();
+			await expect(launcher(page)).toBeFocused();
 		});
 
 		test(`agents dock follows to another page (${size}, ${scheme})`, async ({ page }) => {
@@ -197,6 +199,7 @@ for (const size of ['desktop', 'phone'] as const)
 			await expect(launcher(page)).toBeVisible();
 			await fits(page);
 			await shot(page, `dock-projects-${size}-${scheme}`);
+			await expect(launcher(page)).toHaveAccessibleName('Agents, 4 questions');
 			// The band under the page keeps the pill off its last row.
 			await page.mouse.wheel(0, 4000);
 			await expect(page.locator('.hd-band')).toBeVisible();
