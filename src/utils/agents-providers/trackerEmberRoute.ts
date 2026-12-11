@@ -5,6 +5,7 @@ import { trackerEscalation } from './trackerEscalation';
 import { parseUnpinned } from './fixedTaskRoute';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
 import type { TrackerModelSelectionOptions } from './pickTrackerModel.types';
+import { trackerMapEmberRoute } from './trackerMapEmberRoute';
 import { trackerTaskType } from './trackerTaskType';
 
 const deployAction =
@@ -17,7 +18,7 @@ const emberName = /^(?:ember|muse-ember-1\.1)(?::|$)/i;
 
 export function trackerDeployItem(item: TrackerModelItem): boolean {
 	if (trackerTaskType(item) === 'deploy' || trackerTaskRoute(item) === 'live-deploy') return true;
-	return [item.title, item.notes, item.brief].some((text) =>
+	return [item.submittedTitle ?? item.title, item.notes, item.brief].some((text) =>
 		text?.split(/[\n;]+|,\s*|\band (?:then )?/i).some((line) => {
 			const action = line.trim().replace(/^(?:[-*]|\d+[.)])\s+/, '');
 			return action
@@ -36,7 +37,10 @@ export function trackerEmberRoute(
 	const current = options.taskTable?.defaultEmber;
 	const museModel = [item.model, previousModel].some((model) => emberName.test(model ?? ''));
 	if (!current && !museModel) return undefined;
-	const selection = trackerDeployItem(item)
+	const deploying = trackerDeployItem(item);
+	const map = trackerMapEmberRoute(item, ladder, options, deploying);
+	if (map) return map;
+	const selection = deploying
 		? {
 				rung: parseUnpinned('opus:medium', ladder),
 				reason: 'Deployment requires Claude Opus 5.5 medium'

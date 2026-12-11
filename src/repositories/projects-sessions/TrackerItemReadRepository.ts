@@ -37,6 +37,7 @@ export const trackerManualIntakeProjection = `CASE WHEN i.schedule_off = '1' AND
 ) THEN 1 ELSE 0 END AS legacy_adapter_manual`;
 
 const itemProjection = `*, ${trackerManualIntakeProjection}`;
+const titledItemProjection = `${itemProjection}, ${submittedTitleSql('i')} AS submitted_title`;
 const activeStatus = "status NOT IN ('done', 'ignored')";
 const visibleItems = 'deleted = 0 AND title IS NOT NULL';
 const visibleAttention = '(remind_at IS NULL OR remind_at <= ?)';
@@ -145,7 +146,7 @@ export class TrackerItemReadRepository {
 		if (exact && !exact.deleted) return exact;
 		const rows = this.database
 			.prepare(
-				`SELECT ${itemProjection} FROM ${itemChases} WHERE id LIKE ? || '%' AND deleted = 0 LIMIT 2`
+				`SELECT ${titledItemProjection} FROM ${itemChases} WHERE id LIKE ? || '%' AND deleted = 0 LIMIT 2`
 			)
 			.all(id) as TrackerItemRow[];
 		if (!rows.length) throw new TrackerItemReadError(`no item "${id}"`, 404);
@@ -156,7 +157,7 @@ export class TrackerItemReadRepository {
 
 	private raw(id: string): TrackerItemRow | undefined {
 		return this.database
-			.prepare(`SELECT ${itemProjection} FROM ${itemChases} WHERE id = ?`)
+			.prepare(`SELECT ${titledItemProjection} FROM ${itemChases} WHERE id = ?`)
 			.get(id) as TrackerItemRow | undefined;
 	}
 

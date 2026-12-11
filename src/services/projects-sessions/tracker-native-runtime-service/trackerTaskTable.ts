@@ -12,6 +12,7 @@ const model = z.string().min(1).max(160).optional();
 const stored = z.object({
 	table: z.object({
 		defaultEmber: z.literal(true).optional(),
+		mapEmberEscapes: z.array(z.string().min(1).max(160)).max(80).optional(),
 		defaultAntigravity: z.literal(true).optional(),
 		defaultGemini: z.literal('neon').optional(),
 		coordinator: model,

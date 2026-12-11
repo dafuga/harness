@@ -28,6 +28,7 @@ export type TrackerItemRow = Omit<
 	Partial<Record<OptionalFields, string | null>> &
 	Record<ItemFlags, number> & {
 		legacy_adapter_manual?: number | null;
+		submitted_title?: string | null;
 		id: string;
 		updated_at: string | null;
 		clocks: string;

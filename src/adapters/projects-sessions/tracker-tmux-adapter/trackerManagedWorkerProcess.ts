@@ -109,7 +109,7 @@ export function trackerSocket(node: string, socket?: TrackerManagedReceipt['sock
 }
 
 const museBriefRule =
-	'Muse sessions may not deploy to any environment. Leave deployment work to Claude Opus. For code changes, request stronger-model review through Chief of Staff before landing.';
+	'Muse sessions may not deploy to any environment. Leave deployment work to Claude Opus. For code changes, record the PR on your item with tracker note using the exact text "Ember pull request: <PR URL>". Send Chief of Staff the PR URL and exact head SHA. Ask for a separate item titled "Sol review for <owner/repo>#<PR number> at <head SHA>" and a Codex Sol (gpt-6.2-sol:medium) review. Wait for a passing review on that head before landing.';
 
 export function managedBrief(input: TrackerHostStartRequest, checkout?: string): string {
 	const { backend, itemId, selection } = input;

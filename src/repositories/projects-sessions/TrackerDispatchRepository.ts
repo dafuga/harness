@@ -1,4 +1,5 @@
 // @harness-uid u_ksy76trvsj
+import { submittedTitleSql } from './tracker-operation-repository/localTrackerOperation';
 import { trackerManualIntakeProjection } from './TrackerItemReadRepository';
 import {
 	trackerBudgetNode,
@@ -160,7 +161,7 @@ function buildDispatchSnapshot(
 	const database = store.database;
 	const row = database
 		.prepare(
-			`SELECT i.*, ${dispatchLaunchSource} AS dispatch_source, ${trackerManualIntakeProjection}, ${trackerBriefProjection} FROM items i WHERE i.id = ?`
+			`SELECT i.*, ${dispatchLaunchSource} AS dispatch_source, ${trackerManualIntakeProjection}, ${trackerBriefProjection}, ${submittedTitleSql('i')} AS submitted_title FROM items i WHERE i.id = ?`
 		)
 		.get(itemId) as TrackerDispatchRow | undefined;
 	const runs = dispatchRunRows(database, node, itemId);

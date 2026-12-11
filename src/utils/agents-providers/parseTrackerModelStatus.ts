@@ -4,6 +4,7 @@ import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 const heading = /^#{1,4}[ \t]*Task-type rules.*$/im;
 const policyHeading = /^#{1,4}[ \t]+(.+)$/gm;
 const emberDefault = /^EMBER DOES EVERYTHING NOT SUPER HARD; DEPLOYS = OPUS ONLY\b/i;
+const mapPolicy = /^\s*- Map escape keywords:[ \t]*(.+)$/im;
 const currentPolicy = /[(;,][ \t]*CURRENT[ \t]*(?=[,)]|$)/i;
 const neonDefault = /^#{1,4}[ \t]+DEFAULT[ \t]*=[ \t]*GEMINI 4 NEON(?:[ \t(]|$)/im;
 const antigravityDefault =
@@ -55,10 +56,18 @@ function ruleRows(text: string) {
 }
 
 function defaultRoute(text: string): TrackerTaskTable {
-	const hasEmberDefault = [...text.matchAll(policyHeading)].some(
+	const headings = [...text.matchAll(policyHeading)];
+	const active = headings.findIndex(
 		([, title], index) => emberDefault.test(title) && (index === 0 || currentPolicy.test(title))
 	);
-	if (hasEmberDefault) return { defaultEmber: true };
+	if (active >= 0) {
+		const section = text.slice(headings[active].index, headings[active + 1]?.index);
+		const keywords = mapPolicy
+			.exec(section)?.[1]
+			.split(',')
+			.map((word) => word.trim());
+		return { defaultEmber: true, ...(keywords && { mapEmberEscapes: keywords.filter(Boolean) }) };
+	}
 	if (antigravityDefault.test(text)) return { defaultAntigravity: true };
 	return neonDefault.test(text) ? { defaultGemini: 'neon' } : {};
 }

@@ -2,6 +2,7 @@
 import type { LandingDecision, LandingRequest, Entry } from './trackerLandingQueue.types';
 import { z } from 'zod';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { trackerEmberLandingReview } from './trackerEmberLandingReview';
 import { TrackerHubInputError } from './TrackerHubInputError';
 import {
 	lookupLandingReceipt,
@@ -139,6 +140,8 @@ function grantFirst(db: TrackerPersistenceService['database'], req: LandingReque
 		);
 	if (!req.base || !req.head || first.phase === 'merging')
 		return verdict(false, 'merge authorization requires a fresh checked base and head');
+	const review = trackerEmberLandingReview(db, req, node);
+	if (review) return verdict(false, review);
 	db.prepare("UPDATE tracker_landing_queue SET phase='merging', base=?, head=? WHERE ticket=?").run(
 		req.base,
 		req.head,

@@ -22,7 +22,7 @@ import {
 	startable
 } from './launchEligibility';
 import { dueGrantHold } from './dueGrantHold';
-import { currentPick, retryStart } from './providerRedirect';
+import { currentPick, museAdmissionFallback, retryStart } from './providerRedirect';
 import { etaFor, failRun, finishRun, queueRun, recordRun, reviseRun } from './runReceipt';
 
 // Give an interrupted host start time to publish its session evidence.
@@ -42,8 +42,8 @@ export function claimLaunch(
 	if (hold) return skip('held', hold);
 	const pick = currentPick(item, item.launch.scheduledPick ?? policy.pickModel(item), policy);
 	const problem = policy.admit(item, item.launch, 'error' in pick ? null : pick.rung);
-	if (problem) return skip('held', problem);
 	const run = queueRun(snapshot, { token, item, pick }, policy, now);
+	if (problem) return museAdmissionFallback(snapshot, run, problem, { policy, now });
 	if ('error' in pick) return invalidPick(run, pick.error, now);
 	return reserveStart(item, { run, rung: pick.rung }, policy, now);
 }

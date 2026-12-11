@@ -1,6 +1,8 @@
 // @harness-uid u_rzpjc6wqqy
 import type {
 	TrackerDispatchItem,
+	TrackerDispatchOutcome,
+	TrackerLaunchPick,
 	TrackerDispatchPolicy,
 	TrackerDispatchSnapshot,
 	TrackerDispatchWrites,
@@ -103,4 +105,34 @@ export function giveUp(
 		question: `Blocked: ${reason}`,
 		appendNote: [reopen?.appendNote, `blocked: ${reason}`].filter(Boolean).join('\n')
 	};
+}
+
+export function ordinaryRetry(
+	item: TrackerDispatchItem,
+	run: TrackerRunReceipt,
+	failure: { outcome: TrackerDispatchOutcome; startup?: boolean },
+	policy: TrackerDispatchPolicy
+) {
+	const rung = retryRung(item, run, policy, failure.startup);
+	return (
+		rung && {
+			rung,
+			kind: run.kind ?? item.kind,
+			reason: `retry after ${run.rung} ${failure.outcome}`
+		}
+	);
+}
+
+export function retryItemPatch(
+	item: TrackerDispatchItem | null,
+	failure: { reopen?: boolean; note?: string },
+	fallback?: TrackerLaunchPick | null
+): TrackerDispatchWrites['item'] {
+	if (!fallback) return failure.reopen ? { status: 'open', appendNote: failure.note } : undefined;
+	const note = [failure.note, `${fallback.reason} → ${fallback.rung.model}:${fallback.rung.effort}`]
+		.filter(Boolean)
+		.join('\n');
+	return item?.status === 'blocked'
+		? { status: 'in_progress', blockedReason: null, appendNote: note }
+		: { ...(failure.reopen && { status: 'open' }), appendNote: note };
 }
