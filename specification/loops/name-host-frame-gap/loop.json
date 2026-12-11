@@ -1,0 +1,65 @@
+{
+	"name": "name-host-frame-gap",
+	"goal": "The part tester names a host frame-size gap in the part's report when picture rows fail (#1430)",
+	"createdAt": "2026-12-08T13:37:03.632Z",
+	"updatedAt": "2026-12-08T13:54:18.290Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:49:37.661Z",
+			"evidence": "Issue 1430, build 9 of HubWorkDialog on dcnuc3: the plan has the dialog frame 680x720, this computer renders the saved artboard's frame 680x731. judgePicture cuts both pictures of the page at the plan's box, so a page built 720 tall fails on a border row and a content row; no row or note names the size gap. Expected: a failed picture is told both sizes and how the pictures were cut; nothing when the sizes agree or the picture passes."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:50:14.300Z",
+			"evidence": "test/commands/build-command/part-picture-align.test.ts with partHereFixture covered a part cut around its own element that this computer draws taller, built as this computer draws it. Missing: the page (no box, crop of the whole artboard, cut at the plan's box) and a part built at the plan's size, and no assertion on what a failed picture is told. Added to the shared fixture: the page proof and judgedHere; three cases assert the note text."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:50:48.573Z",
+			"evidence": "955ebed7c8: bun x vitest run test/commands/build-command/part-picture-align.test.ts fails 2 of 14 with 'expected [] to deeply equal [ Array(1) ]': the page and the part built at the plan's size get no note of the frame's size here."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:53:40.137Z",
+			"evidence": "5e8e423d4d: designDrift measures the box of the part's frame on this computer's render (for the page, the element its region is, found in the plan's elements.json; the cut is unchanged) and judgePicture adds one note when picture rows fail and the size differs from the plan's by more than a pixel. No limit, cut or reference picture changed: the replayed design render of build 9 is byte-identical."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:54:18.290Z",
+			"evidence": "5e8e423d4d: bun x vitest run test/commands/build-command/part-picture-align.test.ts passes 14 of 14, same tests, fixture, command and TMPDIR as red."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

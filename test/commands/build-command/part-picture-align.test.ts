@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { judgePicture } from '../../../src/commands/development-tooling/build-command/part-tester/partPicture';
 import {
 	cutPicture,
 	likestPlace,
@@ -12,8 +11,8 @@ import { pngPixels } from '../../../src/commands/development-tooling/build-comma
 import type { DesignBox as Box } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import type { Picture } from '../../../src/commands/development-tooling/build-command/part-tester/partPicture.types';
 import { withTempDir } from '../../support/temporary';
-import { browserHere, cardPicture, cardProof, hereViewport } from './partHereFixture';
-import { plannedCard, region } from './partHereFixture';
+import { browserHere, cardPicture, cardProof, judgedHere as judged } from './partHereFixture';
+import { plannedCard, region, taller } from './partHereFixture';
 import { tones } from './partPictureDraw';
 
 /** A grey picture with dark boxes drawn on it. */
@@ -94,20 +93,6 @@ describe('where a crop lies in the wider picture', () => {
 		expect(ms).toBeLessThan(1000);
 	});
 });
-
-/** The planned card as a computer whose text rows are taller draws it: `by` taller, centred. */
-const taller = (by: number): Box => ({
-	...plannedCard,
-	y: plannedCard.y - Math.ceil(by / 2),
-	height: plannedCard.height + by
-});
-/** The card built here as this computer draws it, judged against the planned card's crop. */
-const judged = (here: Box) =>
-	withTempDir('part-here-', async (folder) => {
-		const { proof, report } = await cardProof(folder, here);
-		const said = { viewport: hereViewport, page: browserHere(here) };
-		return { failures: await judgePicture(proof, report, said), report };
-	});
 
 describe('a part this computer draws taller than the plan cut it', () => {
 	// HubWorkDialog (run-hlgx82, #1365): the list card the plan cut 584px tall at y 235 is 596px
@@ -194,5 +179,41 @@ describe('a part with one place left open that this computer draws taller', () =
 					expect(cut.data).toEqual(new Uint8Array([...above.data, ...below.data]));
 				}
 			});
+	});
+});
+
+describe('a failed picture of a frame this computer draws at another size than the plan has it', () => {
+	// HubWorkDialog (run-hlgx82, #1430): the dialog the plan has 680x720 renders 680x731 here. A
+	// page built 720 tall failed on a border row and a content row: neither named those 11px.
+	const gap = ({ report }: { report: { notes: string[] } }) =>
+		report.notes.filter((note) => note.includes('the plan has it'));
+	const told = (size: string, apart: string, cut: string) =>
+		`on this computer the design draws this part's frame ${size} px; the plan has it 120x300 px: ${apart} here. Keep the built part at the plan's size, 120x300 px: do not copy this computer's size into it. ${cut}`;
+
+	test('the page, cut at the plan’s box, names the gap with both sizes', async () => {
+		const page = await judged(taller(11), plannedCard, { page: true });
+		expect(page.failures.length).toBeGreaterThan(0);
+		const cut = "Both pictures are cut at the plan's box, not at the frame as drawn here.";
+		expect(gap(page)).toEqual([told('120x311', '11 px taller', cut)]);
+		expect(`note: ${gap(page)[0]}`.length).toBeLessThanOrEqual(330); // a report line is cut there
+	});
+
+	test('a part cut at its own box here names it too, and one brought to the plan’s size', async () => {
+		const here = { x: 50, y: 70, width: 140, height: 280 };
+		const own = 'The design picture is cut at the frame as drawn here.';
+		const apart = '20 px shorter and 20 px wider';
+		expect(gap(await judged(here, plannedCard))).toEqual([told('140x280', apart, own)]);
+		const open = { x: 8, y: 100, width: 104, height: 100 };
+		const sized = "The design picture is brought to the plan's size around its open place.";
+		const brought = await judged(taller(20), plannedCard, { open });
+		expect(gap(brought)).toEqual([told('120x320', '20 px taller', sized)]);
+	});
+
+	test('nothing is said of a frame a pixel off the plan’s size, nor of a picture that passes', async () => {
+		const moved = { ...plannedCard, y: plannedCard.y - 6, height: plannedCard.height + 1 };
+		const failed = await judged(moved, plannedCard, { page: true });
+		expect([failed.failures.length > 0, gap(failed)]).toEqual([true, []]);
+		const passed = await judged(taller(11), taller(11), { page: true });
+		expect([passed.failures, gap(passed)]).toEqual([[], []]);
 	});
 });

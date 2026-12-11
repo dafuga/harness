@@ -4,11 +4,12 @@ import { basename, dirname, join } from 'node:path';
 import { inTheme, isDarkFile } from '../designSizes';
 import type { DesignBox } from '../buildPartRows.types';
 import { cropInside } from '../designCropFacts';
+import { frameGapNote } from './partFrameGap';
 import { cutPicture, likestPlace, ownCut, planSized, reachAround } from './partPictureAlign';
 import type { PicturePlace } from './partPictureAlign.types';
 import { keepBuilt } from './partPictureBuilt';
 import { pictureFailures } from './partPictureChecks';
-import { cropRoots, keepPieces } from './partPicturePieces';
+import { cropRoots, keepPieces, regionRoots } from './partPicturePieces';
 import { maskSlot } from './partShell';
 import { comparePictures } from './pictureDifference';
 import { pngBytes } from './pngBytes';
@@ -28,6 +29,8 @@ export interface DesignDrift {
 	shot: string;
 	/** What differs, for the report's notes. */
 	note: string;
+	/** The part's frame at another size here than in the plan: what a failed picture is told. */
+	gap?: string;
 }
 
 /** The render the plan measured: its saved artboard and the size it was pictured at. */
@@ -101,13 +104,43 @@ async function ownRender(
  * The elements the part's box is measured by where this computer draws it: the roots the plan
  * cut its crop around. None for a part of another artboard than the one the plan measured, nor
  * for a crop of separate places, nor for a part whose own box does not place what it leaves
- * open: those are found by their picture.
+ * open: those are found by their picture. The page is cut around no element: the `frame` its
+ * region is tells only how large this computer draws it, and its picture stays where it was cut.
  */
 async function partRoots(proof: DesignProof) {
-	const { crop, board, pieces, picture, place } = proof;
-	if (board || pieces || !place || !openPlaces(proof).placed) return undefined;
+	const { crop, board, pieces, picture, place, whole } = proof;
+	if (board || pieces || !place || !openPlaces(proof).placed) return {};
 	const box = { ...picture.box, x: place.x + picture.box.x, y: place.y + picture.box.y };
-	return cropRoots(crop, box).catch(() => undefined);
+	const roots = await cropRoots(crop, box).catch(() => undefined);
+	if (roots || !whole) return { roots };
+	return { frame: await regionRoots(crop, box).catch(() => undefined) };
+}
+
+/**
+ * The design as this computer renders it now, as a built part is held against it, in the file
+ * `raw`: cut to the part's own box here when the plan tells which elements the part is, else
+ * where it is most like the crop. With it, what a failed picture is told when the part's frame
+ * is drawn at another size here than the plan has it.
+ */
+async function drawnHere(
+	proof: DesignProof,
+	board: NonNullable<PartPage['board']>,
+	render: RenderRecord,
+	place: PicturePlace
+) {
+	const { picture } = proof;
+	const cut = { ...place, width: picture.width, height: picture.height };
+	const around = reachAround(cut, render.viewport);
+	const raw = proof.shot.replace(/\.built\.png$/, '.design.png');
+	const { roots, frame } = await partRoots(proof);
+	const wide = { ...render, clip: around.clip, shot: raw, roots: roots ?? frame };
+	const here = await board(wide);
+	const own = roots ? here : undefined;
+	const now = own
+		? await ownRender(board, wide, own, proof)
+		: await renderedHere(proof, raw, around.at);
+	const brought = own && openPlaces(proof).inside.length ? 'open' : 'here';
+	return { now, raw, gap: frameGapNote(picture.box, here, own ? brought : 'plan') };
 }
 
 /** The plan's saved artboard behind a crop: a dark crop was cut from it shown in the dark theme. */
@@ -125,7 +158,8 @@ async function themedRender({ crop, board }: DesignProof) {
  * render of it instead, and the difference is noted. That render is cut to the part's own box
  * here when the plan tells which elements the part is, else where it is most like the crop.
  * Nothing when they agree, and nothing when the plan saved no artboard or did not record where
- * it cut the crop.
+ * it cut the crop. A frame this computer draws at another size than the plan has it is named,
+ * for a picture that fails.
  */
 export async function designDrift(
 	proof: DesignProof,
@@ -136,14 +170,7 @@ export async function designDrift(
 	const board = page?.board?.bind(page);
 	const render = place && board ? await themedRender(proof) : undefined;
 	if (!render || !place || !board) return undefined;
-	const cut = { ...place, width: picture.width, height: picture.height };
-	const around = reachAround(cut, render.viewport);
-	const raw = proof.shot.replace(/\.built\.png$/, '.design.png');
-	const wide = { ...render, clip: around.clip, shot: raw, roots: await partRoots(proof) };
-	const own = await board(wide);
-	const now = own
-		? await ownRender(board, wide, own, proof)
-		: await renderedHere(proof, raw, around.at);
+	const { now, raw, gap } = await drawnHere(proof, board, render, place);
 	// Kept under its real size, as the built picture is: here the part may be taller than its crop.
 	const shot = await keepBuilt(raw, now);
 	report.screenshots.push(shot);
@@ -154,5 +181,21 @@ export async function designDrift(
 	const view = `${render.viewport.width}x${render.viewport.height}`;
 	const differs = `the crop has ${first.expected}; rendered here: ${first.seen}`;
 	const note = `the design crop ${basename(crop)} differs from how this computer renders the plan's saved artboard at ${view} (${differs}): the built part is held against this computer's render, ${basename(shot)}`;
-	return { picture: now, shot, note };
+	return { picture: now, shot, note, gap };
+}
+
+/**
+ * The design a built part is held against: this computer's render of it when the stored crop
+ * differs from that, which is noted, else the crop itself. With it, what a failed picture is
+ * told of a frame this computer draws at another size than the plan has it.
+ */
+export async function heldDesign(
+	proof: DesignProof,
+	page: PartPage | undefined,
+	report: Pick<PartReport, 'screenshots' | 'notes'>
+): Promise<{ design: DesignProof; gap?: string }> {
+	const drift = await designDrift(proof, page, report).catch(() => undefined);
+	if (!drift) return { design: proof };
+	report.notes.push(drift.note);
+	return { design: { ...proof, crop: drift.shot, picture: drift.picture }, gap: drift.gap };
 }

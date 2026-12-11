@@ -63,6 +63,19 @@ export async function cropRoots(crop: string, box: DesignBox): Promise<string[] 
 }
 
 /**
+ * The element a page's region is, when the plan's inventory has one at `box`, the region on the
+ * artboard: by it the tester tells how large this computer draws that region. Of elements with
+ * the same box the innermost, the last listed; none when no element has that box.
+ */
+export async function regionRoots(crop: string, box: DesignBox): Promise<string[] | undefined> {
+	const sides = ['x', 'y', 'width', 'height'] as const;
+	const held = (await planElements(crop)).filter(
+		({ tag, rect }) => tag !== 'text' && sides.every((side) => rect[side] === box[side])
+	);
+	return held.length ? [held[held.length - 1].id] : undefined;
+}
+
+/**
  * The pieces of a part's crop, for the proof read before the part renders: only a crop of the
  * artboard the plan measured, at a place the run records, can have them. None when unread.
  */
