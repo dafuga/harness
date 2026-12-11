@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-reminder-row",
+	"uid": "u_skcf5g22v4",
+	"kind": "component",
+	"title": "ReminderRow",
+	"responsibility": "Shows one reminder: its title, due label and tag, with Done and Snooze icon buttons.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/built/components/shared-primitives/ReminderRow.svelte"],
+		"symbols": ["ReminderRow", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ReminderRow.title",
+				"type": "string",
+				"required": true,
+				"description": "The reminder title; a button when onOpen is given."
+			},
+			{
+				"name": "ReminderRow.dueLabel",
+				"type": "string",
+				"required": true,
+				"description": "The due chip text, such as \"Due now\"."
+			},
+			{
+				"name": "ReminderRow.tagText",
+				"type": "string",
+				"required": true,
+				"description": "The muted source tag."
+			},
+			{
+				"name": "ReminderRow.doneLabel",
+				"type": "string",
+				"required": true,
+				"description": "Accessible name of the Done button."
+			},
+			{
+				"name": "ReminderRow.snoozeLabel",
+				"type": "string",
+				"required": true,
+				"description": "Accessible name of the Snooze button."
+			},
+			{
+				"name": "ReminderRow.showActions",
+				"type": "boolean",
+				"required": false,
+				"default": true,
+				"description": "False hides Done and Snooze. Defaults to true."
+			},
+			{
+				"name": "ReminderRow.onOpen",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Called when the title is clicked; without it the title is plain text."
+			},
+			{
+				"name": "ReminderRow.onDone",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Called when Done is clicked."
+			},
+			{
+				"name": "ReminderRow.onSnooze",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Called when Snooze is clicked."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ReminderRow",
+				"type": "markup",
+				"description": "One reminder row."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-icon-action",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-reminder-meta-tag",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/shared-primitives/ReminderRow.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/shared-primitives/ReminderRow.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

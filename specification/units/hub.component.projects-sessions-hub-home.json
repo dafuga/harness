@@ -11,6 +11,7 @@
 		"level": "organism",
 		"uses": [
 			"hub.component.account-menu",
+			"hub.component.projects-sessions-hub-built-reminders",
 			"hub.component.projects-sessions-hub-home-cards",
 			"hub.component.projects-sessions-hub-home-dialogs",
 			"hub.component.projects-sessions-hub-home-header",
@@ -23,7 +24,13 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/HubHome.svelte"],
-		"symbols": ["HubHome", "HubHome.accountMenu", "HubHome.notifications", "HubHome.accountPanel"]
+		"symbols": [
+			"HubHome",
+			"HubHome.builtReminders",
+			"HubHome.accountMenu",
+			"HubHome.notifications",
+			"HubHome.accountPanel"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -40,6 +47,24 @@
 		"operations": [],
 		"initialization": [],
 		"snippets": [
+			{
+				"name": "HubHome.builtReminders",
+				"inputs": [
+					{
+						"name": "HubHome.builtReminders.scope",
+						"type": "HubScope",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHome.builtReminders",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
 			{
 				"name": "HubHome.accountMenu",
 				"inputs": [],
@@ -86,6 +111,11 @@
 		},
 		{
 			"unit": "hub.component.account-menu",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.projects-sessions-hub-built-reminders",
 			"via": "import",
 			"origin": "derived"
 		},

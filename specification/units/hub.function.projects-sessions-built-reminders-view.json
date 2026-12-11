@@ -1,0 +1,139 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.projects-sessions-built-reminders-view",
+	"uid": "u_hfjobvacay",
+	"kind": "function",
+	"title": "builtRemindersView",
+	"responsibility": "Maps Hub's live Tracker and stored personal reminders onto the built Reminders page groups, and builds the Done and Snooze messages.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/components/projects-sessions/builtRemindersView.ts",
+			"packages/hub/src/components/projects-sessions/builtRemindersView.types.ts"
+		],
+		"symbols": [
+			"builtRemindersView",
+			"reminderCommand",
+			"BuiltRemindersInput",
+			"BuiltReminderItem",
+			"BuiltReminderGroupView",
+			"BuiltRemindersView"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "builtRemindersView.input",
+				"type": "BuiltRemindersInput",
+				"required": true,
+				"description": "Live Tracker reminders (or null), stored personal reminders, the scope and the current time."
+			},
+			{
+				"name": "reminderCommand.reminder",
+				"type": "HomeReminder",
+				"required": true,
+				"description": "The reminder tapped; its armed time is sent so a stale tap changes nothing."
+			},
+			{
+				"name": "reminderCommand.id",
+				"type": "string",
+				"required": true,
+				"description": "The new message id."
+			},
+			{
+				"name": "reminderCommand.until",
+				"type": "string",
+				"required": false,
+				"description": "The snooze time; absent for Done."
+			}
+		],
+		"outputs": [
+			{
+				"name": "builtRemindersView",
+				"type": "BuiltRemindersView",
+				"description": "Summary, header chips and the Work and Personal groups with counts, rows and empty lines."
+			},
+			{
+				"name": "reminderCommand",
+				"type": "HomeChatInput",
+				"description": "The reminder-done or reminder-snooze message for the personal agent."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "builtRemindersView",
+				"inputs": [
+					{
+						"name": "builtRemindersView.input",
+						"type": "BuiltRemindersInput",
+						"required": true,
+						"description": "Live Tracker reminders (or null), stored personal reminders, the scope and the current time."
+					}
+				],
+				"outputs": [
+					{
+						"name": "builtRemindersView",
+						"type": "BuiltRemindersView",
+						"description": "Summary, header chips and the Work and Personal groups with counts, rows and empty lines."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reminderCommand",
+				"inputs": [
+					{
+						"name": "reminderCommand.reminder",
+						"type": "HomeReminder",
+						"required": true,
+						"description": "The reminder tapped; its armed time is sent so a stale tap changes nothing."
+					},
+					{
+						"name": "reminderCommand.id",
+						"type": "string",
+						"required": true,
+						"description": "The new message id."
+					},
+					{
+						"name": "reminderCommand.until",
+						"type": "string",
+						"required": false,
+						"description": "The snooze time; absent for Done."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reminderCommand",
+						"type": "HomeChatInput",
+						"description": "The reminder-done or reminder-snooze message for the personal agent."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/projects-sessions/builtRemindersView.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/projects-sessions/builtRemindersView.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
