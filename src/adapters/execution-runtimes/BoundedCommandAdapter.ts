@@ -54,6 +54,21 @@ function killGroup(child: ChildProcessWithoutNullStreams): void {
 		/* The owned process may already have exited. */
 	}
 }
+/**
+ * The command has exited. A helper it started in a session of its own is outside its process
+ * group and can hold the output pipes long after, and `close` would wait for it: after a short
+ * grace the pipes are dropped and the call settles with what the command itself wrote.
+ */
+function leave(child: ChildProcessWithoutNullStreams, code: number | null): void {
+	killGroup(child);
+	const drop = () => {
+		child.stdout.destroy();
+		child.stderr.destroy();
+		child.emit('close', code, null);
+	};
+	const timer = setTimeout(drop, commandDeadlines.orphanPipeMs);
+	child.once('close', () => clearTimeout(timer));
+}
 function limits(options: BoundedCommandOptions) {
 	const timeout = options.timeoutMs ?? commandDeadlines.backstopMs;
 	const maxBuffer = options.maxBuffer ?? 8 * 1024 * 1024;
@@ -89,10 +104,13 @@ function collect(
 					stop(new CommandOutputLimitError('Command output limit exceeded.'));
 			});
 		}
-		child.once('error', (error) => {
-			failure ??= error;
+		let errno: string | undefined;
+		// The runtime lost this child: it may still run, and its exit may never be reported.
+		child.once('error', (error: Error & { code?: unknown }) => {
+			errno = typeof error.code === 'string' ? error.code : undefined;
+			stop(error);
 		});
-		child.once('exit', () => killGroup(child));
+		child.once('exit', (code) => leave(child, code));
 		child.once('close', (code) => {
 			clearTimeout(timer);
 			unregister();
@@ -103,7 +121,8 @@ function collect(
 					new BoundedCommandFailure(
 						failure instanceof Error ? failure.message : 'Command failed.',
 						captured.stdout,
-						captured.stderr
+						captured.stderr,
+						errno
 					)
 				);
 			else resolve({ code: code ?? 1, ...captured });

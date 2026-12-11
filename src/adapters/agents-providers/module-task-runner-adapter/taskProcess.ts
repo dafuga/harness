@@ -20,12 +20,15 @@ import { guardedProviderCommand } from './provider-request-gate/providerDestinat
 import { ModuleTaskRunError } from './ModuleTaskRunError';
 import { collectTaskProcess } from './collectTaskProcess';
 import { hardContextTokens, providerCompactionTokens } from './sessionPolicy';
+import { paidCallRefusal } from '../../../utils/agents-providers/buildMockSwitch';
 
 /** Keep native subscription auth on this host. The Docker pilot runs offline. */
 export async function taskProcess(
 	command: string[],
 	input: TaskRunInput
 ): Promise<TaskProcessResult> {
+	const refused = paidCallRefusal(command, process.env);
+	if (refused) throw new ModuleTaskRunError(refused);
 	const image = dockerTaskImage(
 		input.platform,
 		process.platform,
