@@ -2,7 +2,11 @@ import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import { liveActionShape } from '../src/commands/development-tooling/factory-command/factoryActionShapes';
-import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
+import {
+	hostOutsideAdapter,
+	unwiredOutsideActions
+} from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
+import { readRunSpec } from '../src/commands/development-tooling/factory-command/factoryRunLoad';
 import { createTempDirectory } from './support/temporary';
 
 const dirs: string[] = [];
@@ -59,6 +63,47 @@ it('wires colon-less factory permission families to their live host adapters', a
 	expect(liveActionShape('run-baseline-command:run')).toEqual({
 		takes: ['command', 'cwd?'],
 		returns: ['ok', 'stdout']
+	});
+});
+
+it('runs UiDesign actions only within the design workspace and preserves approval boundaries', async () => {
+	const out = await createTempDirectory('factory-run-adapters-design-');
+	dirs.push(out);
+	const outside = hostOutsideAdapter(join(out, 'files'), out);
+	const spec = readRunSpec(process.cwd(), 'UiDesign');
+	const actions = spec.steps.flatMap((step) => step.outsideActions ?? []);
+	expect(unwiredOutsideActions([...actions, 'repo:delete', 'model:unknown'])).toEqual([
+		'repo:delete',
+		'model:unknown'
+	]);
+	for (const action of actions.filter((name) => !name.startsWith('model:'))) {
+		expect(liveActionShape(action), action).toBeDefined();
+	}
+	const path = 'designs/Inbox/phone.html';
+	await outside('repo', 'write-designs', { path, content: 'Inbox' });
+	await expect(outside('repo', 'read-design-inputs', { path })).resolves.toEqual({
+		content: 'Inbox'
+	});
+	for (const invalid of [
+		'../other',
+		'designs/Inbox/../../outside',
+		'designs/Inbox/approved.json'
+	]) {
+		await expect(
+			outside('repo', 'write-designs', { path: invalid, content: 'bad' })
+		).rejects.toMatchObject({ code: 'E_PATH_OUTSIDE' });
+	}
+	await expect(
+		outside('repo', 'read-design-inputs', { path: 'package.json' })
+	).rejects.toMatchObject({ code: 'E_PATH_OUTSIDE' });
+	await expect(outside('git', 'commit-approved', { paths: [path] })).rejects.toMatchObject({
+		code: 'E_PATH_OUTSIDE'
+	});
+	await expect(outside('tracker', 'request-review', {})).rejects.toMatchObject({
+		code: 'E_NO_TRACKER_ITEM'
+	});
+	await expect(outside('tracker', 'read-approval', {})).rejects.toMatchObject({
+		code: 'E_NO_TRACKER_ITEM'
 	});
 });
 
