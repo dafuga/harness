@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadRunStep } from '../src/commands/development-tooling/factory-command/factoryRunLoad';
@@ -20,10 +21,13 @@ test('isLegacyDesignFactory defaults to DesignFactory and honors flag/env fallba
 test('runDesignViaFactory runs DesignFactory in mock mode with zero paid calls', async () => {
 	const dir = mkdtempSync(join(tmpdir(), 'harness-design-switch-'));
 	try {
+		execFileSync('git', ['init', '-q'], { cwd: dir });
 		const receipt = await runDesignViaFactory('NeedsYouCard', {
 			root: dir,
 			mock: true,
 			item: '7vekt3',
+			model: 'claude-haiku-5-5:max',
+			skipPngRender: true,
 			goal: [
 				'Name: NeedsYouCard',
 				'Purpose: Render and validate the Hub Needs-You card.',
@@ -36,6 +40,17 @@ test('runDesignViaFactory runs DesignFactory in mock mode with zero paid calls',
 		expect(receipt.name).toBe('NeedsYouCard');
 		expect(receipt.paidCalls).toBe(0);
 		expect(receipt.costUsd).toBe(0);
+		expect(receipt.selfCheck.spec?.name).toBe('NeedsYouCard');
+		expect(receipt.selfCheck.spec?.steps.length).toBeGreaterThan(0);
+		expect(receipt.model).toBe('claude-haiku-5-5');
+		expect(receipt.effort).toBe('max');
+		expect(receipt.ask.notifier).toBe('fake');
+		expect(readFileSync(join(dir, receipt.sheetHtmlPath), 'utf8')).toContain('NeedsYouCard');
+		const stored = execFileSync('git', ['show', receipt.ask.commit + ':' + receipt.factoryPath], {
+			cwd: dir,
+			encoding: 'utf8'
+		});
+		expect(JSON.parse(stored)).toEqual(receipt.selfCheck.spec);
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
