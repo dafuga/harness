@@ -1,0 +1,957 @@
+{
+	"schemaVersion": 1,
+	"name": "UiDesign",
+	"summary": "`harness design page|component|feature <name>` turns one short request into one canvas of HTML artboards (desktop, tablet, 390px phone), renders and rule-checks them, fixes failures in at most two rounds, asks Chief of Staff for one approval on the tracker item, and on approval records the approved commit in approved.json. Mock mode uses a fake model with fixed artboards, zero paid calls, and shows MOCK on the sheet and in logs. Out of scope for v1: variants, design reuse marks, live in-app editing, automatic merges.",
+	"context": {
+		"app": "harness",
+		"environment": "test",
+		"actsFor": "the person or tracker item that made the design request; Chief of Staff reviews and merges",
+		"readableData": [
+			"request goal (--goal or the tracker item named by --from)",
+			"shared design tokens",
+			"shared components (Card, Pill, Notice, EmptyState, Modal, Select)",
+			"existing canvas at designs/<name>/",
+			"Chief of Staff approval on the tracker item"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2.5,
+		"reserveBeforeCallUsd": 0.4,
+		"onCap": "stop"
+	},
+	"permissions": [
+		{
+			"action": "tracker:read-item",
+			"scope": "only the tracker item named by --from",
+			"limits": {
+				"maxPerRun": 1,
+				"readOnly": true
+			}
+		},
+		{
+			"action": "repo:read-design-inputs",
+			"scope": "shared design tokens, shared components (Card, Pill, Notice, EmptyState, Modal, Select) and designs/<name>/ in this worktree",
+			"limits": {
+				"readOnly": true
+			}
+		},
+		{
+			"action": "model:draw",
+			"scope": "claude-sonnet-5-5 only, one drawing request; refused in mock mode",
+			"limits": {
+				"maxPerRun": 2,
+				"maxSpendUsd": 1.2
+			}
+		},
+		{
+			"action": "repo:write-designs",
+			"scope": "files under designs/<name>/ only (artboard HTML, PNGs, review sheets, check report); nothing outside that folder",
+			"limits": {
+				"maxPerRun": 60
+			}
+		},
+		{
+			"action": "playwright:render",
+			"scope": "local Playwright through `harness design render` on files in designs/<name>/; no network pages",
+			"limits": {
+				"maxPerRun": 6
+			}
+		},
+		{
+			"action": "model:fix",
+			"scope": "claude-sonnet-5-5 only, one call per fix round, named failing artboards only; refused in mock mode",
+			"limits": {
+				"maxPerRun": 2,
+				"maxSpendUsd": 0.8
+			}
+		},
+		{
+			"action": "tracker:comment",
+			"scope": "one comment on the tracker item naming the checks still failing",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "git:commit-canvas",
+			"scope": "one commit on the current branch of this worktree containing only designs/<name>/; no push, no merge",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "tracker:request-review",
+			"scope": "ask Chief of Staff for review on the tracker item; no merge rights",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "tracker:read-approval",
+			"scope": "read the review decision of Chief of Staff on the tracker item",
+			"limits": {
+				"maxPerHour": 60,
+				"readOnly": true
+			}
+		},
+		{
+			"action": "repo:write-approved-json",
+			"scope": "designs/<name>/approved.json only",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "git:commit-approved",
+			"scope": "one commit on the current branch containing only designs/<name>/approved.json; no push, no merge",
+			"limits": {
+				"maxPerRun": 1
+			}
+		}
+	],
+	"steps": [
+		{
+			"id": "read-request",
+			"summary": "Read the request from --goal or from the tracker item named by --from. Refuse an empty goal, an unsafe name (must match ^[a-z0-9][a-z0-9-]*$ so it stays inside designs/), an unknown kind, or a run whose reserved cost is over budget.",
+			"inputs": [
+				"--kind page|component|feature",
+				"--name",
+				"--goal",
+				"--from",
+				"--mock"
+			],
+			"outputs": [
+				"request"
+			],
+			"placement": "host:worktree",
+			"outsideActions": [
+				"tracker:read-item"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "fixtures/ui-design/request.json"
+			},
+			"receipt": {
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "gather-inputs",
+			"summary": "Gather from the repo the shared design tokens, the shared components (Card, Pill, Notice, EmptyState, Modal, Select) and any existing canvas for this name. Stop if tokens or components are missing.",
+			"inputs": [
+				"request"
+			],
+			"outputs": [
+				"design-inputs"
+			],
+			"after": [
+				"read-request"
+			],
+			"placement": "host:worktree",
+			"outsideActions": [
+				"repo:read-design-inputs"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "design-file-access",
+			"summary": "File tool for the AI steps. Reads the gathered design inputs and the artboards in designs/<name>/, and writes only files under designs/<name>/. Refuses any path outside that folder.",
+			"inputs": [
+				"request",
+				"design-inputs"
+			],
+			"outputs": [
+				"design-file-tool"
+			],
+			"after": [
+				"gather-inputs"
+			],
+			"placement": "host:worktree",
+			"outsideActions": [
+				"repo:read-design-inputs",
+				"repo:write-designs"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "draw-artboards",
+			"summary": "Draw the screen as HTML artboards in designs/<name>/ at desktop, tablet and phone (390px) width, using only shared tokens and shared components. Reuses the existing canvas as a starting point if there is one.",
+			"inputs": [
+				"request",
+				"design-inputs",
+				"design-file-tool"
+			],
+			"outputs": [
+				"artboards-html"
+			],
+			"after": [
+				"design-file-access"
+			],
+			"placement": "host:worktree",
+			"outsideActions": [
+				"model:draw",
+				"repo:write-designs"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 2000,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "fixtures/ui-design/artboards/",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "claude-sonnet-5-5",
+				"effort": "high",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"claude-sonnet-5-5"
+				],
+				"promptFile": "prompts/ui-design/draw-artboards.md",
+				"tools": [
+					"design-file-access"
+				],
+				"spendCap": {
+					"perRunUsd": 1.2,
+					"perMinuteUsd": 0.6
+				},
+				"timeoutMs": 600000,
+				"validationCheck": {
+					"name": "artboards-present-for-three-widths",
+					"mode": "code"
+				}
+			}
+		},
+		{
+			"id": "render-artboards",
+			"summary": "Render each artboard to PNG with Playwright through `harness design render`, and record layout measurements (touch target sizes, horizontal overflow at 390px) for the check.",
+			"inputs": [
+				"artboards-html"
+			],
+			"outputs": [
+				"artboard-pngs",
+				"layout-metrics"
+			],
+			"after": [
+				"draw-artboards"
+			],
+			"placement": "host:worktree",
+			"placementDetails": {
+				"mode": "native",
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"playwright:render",
+				"repo:write-designs"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 1000
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "check-rules",
+			"summary": "Check the artboards against the UI rules: one main piece, at most one filled primary button, forms only in dialogs, no literal colours, 44px touch targets, no horizontal overflow at 390px. Write a check report naming each failing artboard and rule.",
+			"inputs": [
+				"artboards-html",
+				"layout-metrics",
+				"design-inputs"
+			],
+			"outputs": [
+				"check-report"
+			],
+			"after": [
+				"render-artboards"
+			],
+			"placement": "host:worktree",
+			"outsideActions": [],
+			"failurePolicy": "continue",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "fix-artboards",
+			"summary": "Runs only if check-rules failed. Fix the named failing artboards only. After each round the harness re-renders and re-checks. At most two rounds; if rules still fail, stop and go to report-failures.",
+			"inputs": [
+				"check-report",
+				"artboards-html",
+				"design-inputs",
+				"design-file-tool"
+			],
+			"outputs": [
+				"artboards-html",
+				"artboard-pngs",
+				"check-report"
+			],
+			"after": [
+				"check-rules"
+			],
+			"placement": "host:worktree",
+			"outsideActions": [
+				"model:fix",
+				"repo:write-designs",
+				"playwright:render"
+			],
+			"fixLoop": {
+				"maxRounds": 2,
+				"exitCheck": "check-rules reports zero failures after re-render"
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "fixtures/ui-design/fixed-artboards/",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "claude-sonnet-5-5",
+				"effort": "high",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"claude-sonnet-5-5"
+				],
+				"promptFile": "prompts/ui-design/fix-artboards.md",
+				"tools": [
+					"design-file-access"
+				],
+				"spendCap": {
+					"perRunUsd": 0.8,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 420000,
+				"validationCheck": {
+					"name": "only-named-artboards-changed",
+					"mode": "code"
+				}
+			}
+		},
+		{
+			"id": "report-failures",
+			"summary": "Runs only if rules still fail after two fix rounds. Stop the run, print what is still failing, and post one tracker comment if there is a tracker item. No review is requested.",
+			"inputs": [
+				"check-report",
+				"request"
+			],
+			"outputs": [
+				"failure-report"
+			],
+			"after": [
+				"fix-artboards"
+			],
+			"placement": "host:worktree",
+			"outsideActions": [
+				"tracker:comment"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "noop"
+			},
+			"receipt": {
+				"recordInputsHash": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "request-review",
+			"summary": "Runs only when all rules pass. Make one review sheet PNG per width showing every artboard (MOCK stamped on the sheet in mock mode), commit the canvas, and ask Chief of Staff for review on the tracker item with one approval question.",
+			"inputs": [
+				"artboards-html",
+				"artboard-pngs",
+				"request"
+			],
+			"outputs": [
+				"review-sheets",
+				"canvas-commit",
+				"review-request"
+			],
+			"after": [
+				"check-rules",
+				"fix-artboards"
+			],
+			"placement": "host:worktree",
+			"outsideActions": [
+				"repo:write-designs",
+				"git:commit-canvas",
+				"tracker:request-review"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 2000
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "record-approval",
+			"summary": "Runs when Chief of Staff approves. Confirm the approval is for the committed canvas (designs/<name>/ unchanged since review), then write the approved commit to designs/<name>/approved.json so plan and build use exactly those artboards. Does not merge.",
+			"inputs": [
+				"canvas-commit",
+				"request",
+				"review-request"
+			],
+			"outputs": [
+				"approved-json"
+			],
+			"after": [
+				"request-review"
+			],
+			"placement": "host:worktree",
+			"outsideActions": [
+				"tracker:read-approval",
+				"repo:write-approved-json",
+				"git:commit-approved"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"receipt": {
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "kind",
+				"type": "page|component|feature",
+				"description": "Which kind of design to draw (first word after `harness design`)."
+			},
+			{
+				"name": "name",
+				"type": "string",
+				"description": "Design name, lowercase letters, digits and dashes; becomes designs/<name>/."
+			},
+			{
+				"name": "--goal",
+				"type": "string",
+				"description": "Short text request. Required unless --from is given."
+			},
+			{
+				"name": "--from",
+				"type": "tracker item id",
+				"description": "Tracker item whose text is the request. Required unless --goal is given; also where the review is requested."
+			},
+			{
+				"name": "--mock",
+				"type": "boolean",
+				"description": "Use the fake model and fixed artboards, zero paid calls, MOCK on the sheet and in logs."
+			}
+		],
+		"outputs": [
+			{
+				"name": "canvasPath",
+				"type": "path",
+				"description": "designs/<name>/ with HTML artboards and PNGs at desktop, tablet and 390px phone width."
+			},
+			{
+				"name": "reviewSheets",
+				"type": "path[]",
+				"description": "One review sheet PNG per width showing every artboard."
+			},
+			{
+				"name": "canvasCommit",
+				"type": "git sha",
+				"description": "Commit that holds the canvas sent for review."
+			},
+			{
+				"name": "approvedJson",
+				"type": "path",
+				"description": "designs/<name>/approved.json with the approved commit; only written after approval."
+			},
+			{
+				"name": "report",
+				"type": "string",
+				"description": "Final status, spend, and the checks still failing if blocked."
+			}
+		],
+		"errors": [
+			{
+				"code": "EMPTY_REQUEST",
+				"when": "No --goal or --from, or the goal text is empty."
+			},
+			{
+				"code": "UNSAFE_REQUEST",
+				"when": "The name is not a safe folder name, the kind is unknown, or the request asks for something outside designs/<name>/."
+			},
+			{
+				"code": "OVER_BUDGET",
+				"when": "The reserved cost would be over the run cap, or the cap is hit mid-run."
+			},
+			{
+				"code": "INPUTS_MISSING",
+				"when": "Shared tokens or shared components cannot be read."
+			},
+			{
+				"code": "DRAW_FAILED",
+				"when": "The model call fails or does not produce artboards for all three widths."
+			},
+			{
+				"code": "RENDER_FAILED",
+				"when": "Playwright cannot render an artboard after one retry."
+			},
+			{
+				"code": "RULES_STILL_FAILING",
+				"when": "UI rules still fail after two fix rounds."
+			},
+			{
+				"code": "REVIEW_REQUEST_FAILED",
+				"when": "The sheet, commit or tracker review request cannot be completed."
+			},
+			{
+				"code": "CHANGES_REQUESTED",
+				"when": "Chief of Staff asks for changes or closes the review without approval."
+			},
+			{
+				"code": "APPROVAL_RECORD_FAILED",
+				"when": "approved.json cannot be written, or the canvas changed after review."
+			}
+		]
+	},
+	"states": {
+		"initial": "received",
+		"terminal": [
+			"approved",
+			"refused",
+			"blocked",
+			"changes-requested",
+			"failed"
+		],
+		"nodes": [
+			{
+				"id": "received",
+				"description": "Command received, nothing read yet."
+			},
+			{
+				"id": "reading",
+				"description": "Reading and validating the request, name and budget."
+			},
+			{
+				"id": "gathering",
+				"description": "Reading tokens, shared components and any existing canvas, and preparing the scoped file tool for the AI."
+			},
+			{
+				"id": "drawing",
+				"description": "AI drawing the artboards at three widths."
+			},
+			{
+				"id": "rendering",
+				"description": "Rendering artboards to PNG with Playwright."
+			},
+			{
+				"id": "checking",
+				"description": "Checking artboards against the UI rules."
+			},
+			{
+				"id": "fixing",
+				"description": "AI fixing failing artboards, at most two rounds, with re-render and re-check each round."
+			},
+			{
+				"id": "reviewing",
+				"description": "Making review sheets, committing the canvas and asking Chief of Staff for review."
+			},
+			{
+				"id": "awaiting-approval",
+				"description": "Waiting for the one approval answer from Chief of Staff."
+			},
+			{
+				"id": "recording",
+				"description": "Writing the approved commit to approved.json."
+			},
+			{
+				"id": "approved",
+				"description": "Terminal: approved.json recorded; plan and build can use the artboards."
+			},
+			{
+				"id": "refused",
+				"description": "Terminal: empty, unsafe or over-budget request refused before any paid call."
+			},
+			{
+				"id": "blocked",
+				"description": "Terminal: rules still failing after two fix rounds; failures reported, no review requested."
+			},
+			{
+				"id": "changes-requested",
+				"description": "Terminal: review ended without approval; a new run is needed."
+			},
+			{
+				"id": "failed",
+				"description": "Terminal: a step failed (inputs, model, render, review request or recording) and was reported."
+			}
+		],
+		"transitions": [
+			{
+				"from": "received",
+				"to": "reading",
+				"on": "start"
+			},
+			{
+				"from": "reading",
+				"to": "gathering",
+				"on": "request-accepted"
+			},
+			{
+				"from": "reading",
+				"to": "refused",
+				"on": "request-empty-unsafe-or-over-budget"
+			},
+			{
+				"from": "gathering",
+				"to": "drawing",
+				"on": "inputs-ready"
+			},
+			{
+				"from": "gathering",
+				"to": "failed",
+				"on": "inputs-missing"
+			},
+			{
+				"from": "drawing",
+				"to": "rendering",
+				"on": "artboards-drawn"
+			},
+			{
+				"from": "drawing",
+				"to": "failed",
+				"on": "draw-failed-or-budget-cap"
+			},
+			{
+				"from": "rendering",
+				"to": "checking",
+				"on": "rendered"
+			},
+			{
+				"from": "rendering",
+				"to": "failed",
+				"on": "render-failed"
+			},
+			{
+				"from": "checking",
+				"to": "reviewing",
+				"on": "rules-pass"
+			},
+			{
+				"from": "checking",
+				"to": "fixing",
+				"on": "rules-fail"
+			},
+			{
+				"from": "fixing",
+				"to": "reviewing",
+				"on": "fixed-rules-pass"
+			},
+			{
+				"from": "fixing",
+				"to": "blocked",
+				"on": "two-rounds-still-failing"
+			},
+			{
+				"from": "fixing",
+				"to": "failed",
+				"on": "fix-error-or-budget-cap"
+			},
+			{
+				"from": "reviewing",
+				"to": "awaiting-approval",
+				"on": "review-requested"
+			},
+			{
+				"from": "reviewing",
+				"to": "failed",
+				"on": "sheet-commit-or-request-failed"
+			},
+			{
+				"from": "awaiting-approval",
+				"to": "recording",
+				"on": "approved"
+			},
+			{
+				"from": "awaiting-approval",
+				"to": "changes-requested",
+				"on": "changes-requested-or-closed"
+			},
+			{
+				"from": "recording",
+				"to": "approved",
+				"on": "approved-json-recorded"
+			},
+			{
+				"from": "recording",
+				"to": "failed",
+				"on": "record-failed-or-canvas-changed"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "happy-path",
+			"steps": [
+				"read-request",
+				"gather-inputs",
+				"design-file-access",
+				"draw-artboards",
+				"render-artboards",
+				"check-rules",
+				"request-review",
+				"record-approval"
+			],
+			"description": "Request in, one canvas out. All rules pass at the first check, so no fix round runs. One approval question goes to Chief of Staff, who approves; the approved commit is recorded (record-approval waits for and reads the approval)."
+		},
+		{
+			"name": "fix-path",
+			"steps": [
+				"check-rules",
+				"fix-artboards",
+				"request-review"
+			],
+			"description": "Rules fail at the first check. Up to two fix rounds run (each fixes the named artboards, re-renders and re-checks). If the rules then pass, the run goes on to review."
+		},
+		{
+			"name": "blocked-path",
+			"steps": [
+				"check-rules",
+				"fix-artboards",
+				"report-failures"
+			],
+			"description": "Rules still fail after two fix rounds. The failures are reported (one tracker comment), no review is requested, and the run stops in blocked."
+		},
+		{
+			"name": "refusal-path",
+			"steps": [
+				"read-request"
+			],
+			"description": "Empty, unsafe or over-budget request is refused by read-request before any model call. The error code is printed and the run stops in refused with zero spend."
+		},
+		{
+			"name": "review-declined",
+			"steps": [
+				"request-review",
+				"record-approval"
+			],
+			"description": "Chief of Staff asks for changes or closes the review without approval. record-approval sees no approval, so the run stops in changes-requested without writing approved.json and nothing is merged."
+		},
+		{
+			"name": "mock-run",
+			"steps": [
+				"read-request",
+				"gather-inputs",
+				"design-file-access",
+				"draw-artboards",
+				"render-artboards",
+				"check-rules",
+				"request-review",
+				"record-approval"
+			],
+			"description": "Same flow with the fake model and fixed artboards: request read from fixture, file tool local fake, artboards from fixture (paid calls refused), MOCK stamped on the sheet and in logs, review kept local-only with no real tracker post, and a local fake approval recorded."
+		}
+	],
+	"failures": [
+		{
+			"action": "tracker:read-item",
+			"failure": "Tracker item missing, unreadable or has no request text.",
+			"handling": "Stop in refused or failed with EMPTY_REQUEST; ask for --goal; no model call made."
+		},
+		{
+			"action": "repo:read-design-inputs",
+			"failure": "Tokens or shared components not found, or existing canvas unreadable.",
+			"handling": "Stop with INPUTS_MISSING naming the missing path; do not draw without tokens and components."
+		},
+		{
+			"action": "model:draw",
+			"failure": "Timeout, model error, invalid output, or spend cap reached.",
+			"handling": "Retry once, then stop with DRAW_FAILED or OVER_BUDGET; keep partial files uncommitted and report spend."
+		},
+		{
+			"action": "repo:write-designs",
+			"failure": "Cannot write, or a write targets a path outside designs/<name>/.",
+			"handling": "Refuse the write, stop the step and report the path; nothing outside designs/<name>/ is touched."
+		},
+		{
+			"action": "playwright:render",
+			"failure": "Browser missing, page error or render timeout.",
+			"handling": "Retry once; then stop with RENDER_FAILED naming the artboard; no check or review runs on missing PNGs."
+		},
+		{
+			"action": "model:fix",
+			"failure": "Timeout, model error, changes to artboards not named in the report, or spend cap reached.",
+			"handling": "Discard the changes to unnamed artboards; stop with failed or OVER_BUDGET; never run a third round."
+		},
+		{
+			"action": "tracker:comment",
+			"failure": "Tracker unreachable or comment rejected.",
+			"handling": "Print the failing checks locally and still finish in blocked; report that the comment was not posted."
+		},
+		{
+			"action": "git:commit-canvas",
+			"failure": "Commit fails, nothing to commit, or other files are staged.",
+			"handling": "Stage only designs/<name>/; if nothing changed reuse the current HEAD; otherwise stop with REVIEW_REQUEST_FAILED and no review request."
+		},
+		{
+			"action": "tracker:request-review",
+			"failure": "Tracker unreachable or review request rejected.",
+			"handling": "Retry once; then stop with REVIEW_REQUEST_FAILED; the commit stays local and a rerun does not duplicate it."
+		},
+		{
+			"action": "tracker:read-approval",
+			"failure": "Approval cannot be read, comes from someone other than Chief of Staff, or is for a different commit.",
+			"handling": "Treat as not approved; keep waiting or stop in changes-requested; never write approved.json."
+		},
+		{
+			"action": "repo:write-approved-json",
+			"failure": "Cannot write approved.json, or designs/<name>/ changed after review.",
+			"handling": "Stop with APPROVAL_RECORD_FAILED; report the changed files; ask for a new review."
+		},
+		{
+			"action": "git:commit-approved",
+			"failure": "Commit of approved.json fails.",
+			"handling": "Stop with APPROVAL_RECORD_FAILED; remove the uncommitted approved.json so plan and build cannot use it."
+		}
+	],
+	"data": [
+		{
+			"name": "request",
+			"owner": "UiDesign",
+			"fields": [
+				"kind",
+				"name",
+				"goal",
+				"trackerItemId",
+				"mock"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "tracker-item",
+			"owner": "tracker",
+			"fields": [
+				"id",
+				"text",
+				"reviewRequest",
+				"reviewDecision"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "design-inputs",
+			"owner": "UiDesign",
+			"fields": [
+				"tokens",
+				"sharedComponents",
+				"existingCanvasFiles"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "artboards",
+			"owner": "UiDesign",
+			"fields": [
+				"name",
+				"width",
+				"htmlPath",
+				"pngPath"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "layout-metrics",
+			"owner": "UiDesign",
+			"fields": [
+				"artboard",
+				"touchTargetSizes",
+				"overflowAt390"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "check-report",
+			"owner": "UiDesign",
+			"fields": [
+				"artboard",
+				"rule",
+				"status",
+				"detail",
+				"round"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "review-sheets",
+			"owner": "UiDesign",
+			"fields": [
+				"width",
+				"pngPath",
+				"mockStamp"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "approved.json",
+			"owner": "UiDesign",
+			"fields": [
+				"name",
+				"approvedCommit",
+				"approvedBy",
+				"approvedAt",
+				"artboards"
+			],
+			"persistence": "git"
+		}
+	]
+}
