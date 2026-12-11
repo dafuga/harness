@@ -8,6 +8,7 @@ import {
 	unpinCandidate
 } from './checkGit';
 import type { CheckQueue } from './checkQueue';
+import { stalledResults, watchWorkerStall } from './checkStall';
 import type {
 	CheckBatch,
 	CheckRequest,
@@ -41,7 +42,8 @@ async function finishBatch(
 ) {
 	while (batch.length) {
 		const interruption = new AbortController();
-		const signal = AbortSignal.any([interruption.signal, deps.signal]);
+		const stall = watchWorkerStall(deps.stallLimitMs);
+		const signal = AbortSignal.any([interruption.signal, deps.signal, stall.signal]);
 		const inspect = () => {
 			if (queue.interrupted(batch)) interruption.abort();
 		};
@@ -50,12 +52,15 @@ async function finishBatch(
 			inspect();
 			const results = await runBatch(batch, { ...deps, signal });
 			deps.signal.throwIfAborted();
+			stall.signal.throwIfAborted();
 			if (queue.finish(results, batch)) return;
 		} catch (error) {
 			deps.signal.throwIfAborted();
-			if (!interruption.signal.aborted) throw error;
+			if (stall.signal.aborted && queue.finish(stalledResults(batch), batch)) return;
+			if (!interruption.signal.aborted && !stall.signal.aborted) throw error;
 		} finally {
 			clearInterval(watcher);
+			stall.stop();
 		}
 		await reportCompleted(queue, deps);
 		batch = batch.filter(({ id }) => !queue.result(id));

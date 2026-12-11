@@ -13,7 +13,8 @@ import {
 } from './shared-checks/checkGit';
 import { drainCheckQueue, startCheckDrainer } from './shared-checks/checkDrainer';
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
-import { trackerNote, trackerRecordReceipt } from './shared-checks/checkTrackerCli';
+import { checkHousekeeping } from './shared-checks/checkHousekeeping';
+import { trackerAlert, trackerNote, trackerRecordReceipt } from './shared-checks/checkTrackerCli';
 import { reportCompleted, workCheckQueue } from './shared-checks/checkWorker';
 import type {
 	CandidateTree,
@@ -28,7 +29,8 @@ export async function runSharedChecks(
 	deps: CheckCliDependencies = {
 		home: sharedCheckHome,
 		note: trackerNote,
-		recordReceipt: trackerRecordReceipt
+		recordReceipt: trackerRecordReceipt,
+		housekeeping: (item) => checkHousekeeping({ home: sharedCheckHome, item, alert: trackerAlert })
 	}
 ): Promise<number> {
 	const args = process.argv.slice(2);
@@ -55,7 +57,10 @@ export async function runSharedChecks(
 		process.on('SIGTERM', stop);
 		process.on('SIGINT', stop);
 		if (!values.serve && !values.drain)
-			return await awaitResult(queue, submit(queue, values), values, abort.signal);
+			return await awaitResult(queue, submit(queue, values), deps, {
+				json: values.json,
+				signal: abort.signal
+			});
 		const { executeCandidate } = await import('./shared-checks/checkExecution');
 		if (getPriority() < 10) setPriority(10);
 		const worker = {
@@ -66,8 +71,10 @@ export async function runSharedChecks(
 			signal: abort.signal
 		};
 		if (values.drain) return await drainCheckQueue(queue, worker);
+		const housekeeping = deps.housekeeping?.(undefined);
 		while (!abort.signal.aborted) {
 			await workCheckQueue(queue, worker);
+			await housekeeping?.();
 			await Bun.sleep(500);
 		}
 		return 130;
@@ -82,17 +89,24 @@ export async function runSharedChecks(
 async function awaitResult(
 	queue: CheckQueue,
 	request: CheckRequest,
-	values: ReturnType<typeof checkArguments>,
-	signal: AbortSignal
+	deps: CheckCliDependencies,
+	{ json, signal }: { json?: boolean; signal: AbortSignal }
 ): Promise<number> {
 	let probed = 0;
+	const housekeeping = deps.housekeeping?.(request.item);
 	while (!signal.aborted) {
 		const result = queue.result(request.id);
 		if (result) {
-			if (values.json)
+			if (json)
 				console.log(JSON.stringify({ schemaVersion: 1, ...result, commit: request.commit }));
 			else console.log(JSON.stringify(result, null, 2));
 			return result.status === 'passed' ? 0 : 1;
+		}
+		if ((await housekeeping?.()) === 'orphaned') {
+			console.error(
+				'This shared check client lost its caller; stopping. Its request stays queued.'
+			);
+			return 75;
 		}
 		if (Date.now() - probed >= 5_000) {
 			probed = Date.now();
