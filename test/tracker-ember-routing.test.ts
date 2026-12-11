@@ -5,7 +5,8 @@ import { redirectTrackerRung } from '../src/utils/agents-providers/redirectTrack
 import { retryTrackerModel } from '../src/utils/agents-providers/retryTrackerModel';
 
 const taskTable = parseTrackerModelStatus(
-	'## EMBER DOES EVERYTHING NOT SUPER HARD; DEPLOYS = OPUS ONLY (current)\n\n' +
+	"## SOL REVIEWS EMBER'S WORK (Daniel 11 Dec 2026 15:5x Europe/Lisbon; CURRENT)\n\n" +
+		'## EMBER DOES EVERYTHING NOT SUPER HARD; DEPLOYS = OPUS ONLY (Daniel 11 Dec 2026 09:4x Europe/Lisbon; CURRENT, top rule)\n\n' +
 		'## DEFAULT = GEMINI 4 NEON (old)'
 );
 const options = {
