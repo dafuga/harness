@@ -1,5 +1,29 @@
+const OUTPUT_KEY = "plan-sections output: page main sections";
+
+type Section = { id: string; title: string; content: string };
+
+function parseLegacySections(value: string): Section[] | null {
+  const lines = value.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 0);
+  if (lines.length === 0) return null;
+  const parsed: Section[] = [];
+  for (const line of lines) {
+    const match = /^(\d+)[.)]\s+(.+?)\s+-\s+(.+)$/.exec(line);
+    if (match) {
+      const expected = parsed.length + 1;
+      if (Number(match[1]) !== expected) return null;
+      const title = match[2].trim().replace(/\*\*/g, "");
+      if (!title) return null;
+      parsed.push({ id: "section-" + String(expected), title: title, content: match[3].trim() });
+    } else if (parsed.length === 0 || /^\d+[.)]\s+/.test(line)) {
+      return null;
+    } else {
+      parsed[parsed.length - 1].content = parsed[parsed.length - 1].content + "\n" + line;
+    }
+  }
+  return parsed;
+}
+
 export async function executePlanSections(input: Record<string, unknown>, deps: { ai: { call: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }; tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const OUTPUT_KEY = "plan-sections output: page main sections";
   function makeError(code: string, message: string): Error {
     const err = new Error(code + ": " + message) as Error & { code: string };
     err.code = code;
@@ -57,10 +81,14 @@ export async function executePlanSections(input: Record<string, unknown>, deps: 
   }
   const sections = (reply as Record<string, unknown>)[OUTPUT_KEY];
   if (typeof sections === "string") {
-    throw makeError("E_CHECK_FAILED", "plan-sections must return structured JSON sections (array or object), not plain prose");
+    const legacy = parseLegacySections(sections);
+    if (legacy === null) {
+      throw makeError("E_CHECK_FAILED", "plan-sections must return structured JSON sections (array or object), not plain prose");
+    }
+    return { [OUTPUT_KEY]: legacy };
   }
   if (!isSubstantive(sections)) {
     throw makeError("E_CHECK_FAILED", "model reply is missing a non-empty structured page main sections value");
   }
-  return { "plan-sections output: page main sections": sections };
+  return { [OUTPUT_KEY]: sections };
 }

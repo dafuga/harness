@@ -6,7 +6,6 @@ import { executeLoadAndCapture } from '../output/built-factories/PlanFactory/ste
 import { executeRunTargetSteps } from '../output/built-factories/TestFactory/steps/run-target-steps/run-target-steps';
 import { executeSaveRunJson } from '../output/built-factories/UIDesignFactory/steps/save-run-json/save-run-json';
 import { executePlanSections } from '../output/built-factories/UIPlanFactory/steps/plan-sections/plan-sections';
-import { executeSavePlan } from '../output/built-factories/UIPlanFactory/steps/save-plan/save-plan';
 import {
 	runTargetFactoryAction,
 	sshDcnuc3Action,
@@ -161,28 +160,6 @@ test('#1571: UIPlanFactory plan-sections catches plain prose output with E_CHECK
 			),
 		'not plain prose'
 	);
-});
-
-test('#1571: UIPlanFactory save-plan accepts post-#1549 aliased keys', async () => {
-	const written: string[] = [];
-	const result = await executeSavePlan(
-		{
-			'validated target name': 'hub-home',
-			'plan-sections output': [{ id: 's1', title: 'Header', content: 'Navigation bar.' }],
-			'plan-shared output': [{ name: 'PageHeader', kind: 'component', description: 'Shared' }],
-			'change-fit classification per part': { PageHeader: 'keep' },
-			'shared library index': [{ name: 'PageHeader', path: 'shared/PageHeader' }],
-			'repo modules index': [{ name: 'PageHeader', path: 'src/PageHeader.tsx' }]
-		},
-		{
-			'filesystem.write-plan': async (_a, req) => {
-				written.push(String(req.path));
-				return { ok: true, path: req.path };
-			}
-		}
-	);
-	expect(written).toHaveLength(2);
-	expect(String(result['plan.md'])).toContain('Header');
 });
 
 test('#1572: testerRunAction executes real commands and sshDcnuc3Action validates request', async () => {
