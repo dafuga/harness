@@ -15,9 +15,10 @@ import {
 import { TrackerDispatchRepository } from '../src/repositories/projects-sessions/TrackerDispatchRepository';
 import { TrackerDispatcherService } from '../src/services/agents-providers/TrackerDispatcherService';
 import { TrackerDispatchSchedulerService } from '../src/services/projects-sessions/TrackerDispatchSchedulerService';
-import type { TrackerDispatchRunner } from '../src/services/projects-sessions/TrackerDispatchSchedulerService.types';
+import type { TrackerHostLaunchPort } from '../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import { TrackerPersistenceService } from '../src/services/projects-sessions/TrackerPersistenceService';
 import { trackerHostModelPolicy } from '../src/services/projects-sessions/tracker-native-runtime-service/trackerHostModelPick';
+import { trackerHostRunner } from '../src/services/projects-sessions/tracker-native-runtime-service/trackerHostRunner';
 import {
 	fixturePolicy,
 	liveEvidence,
@@ -188,15 +189,21 @@ test('the per-item scheduler starts a manual Ember fallback while fleet launch r
 		const failed = recorded(await failEmber(dispatcher, store, ember, 'billing'));
 		expect(failed.retry).toMatchObject({ model: 'gpt-6.2-sol', launch_source: 'manual' });
 
-		const start = vi.fn<TrackerDispatchRunner['start']>(async (reservation) => ({
-			type: 'session',
-			session: liveEvidence(reservation)
+		const start = vi.fn<TrackerHostLaunchPort['start']>(async ({ itemId, key, queuedAt }) => ({
+			status: 'started',
+			session: { itemId, key, id: 'fixture-sol', state: 'live', startedAt: queuedAt }
 		}));
+		const { runner } = trackerHostRunner(
+			store,
+			{ start, inspect: async () => [] },
+			() => ({ repo: root, platform: 'macos' }),
+			{ now: policy.now, automaticEnabled: () => false, paused: () => true }
+		);
 		const permitAutomatic = vi.fn(async () => false);
 		const scheduler = new TrackerDispatchSchedulerService(repo, dispatcher, {
 			policy,
 			permitAutomatic,
-			runner: { start, observe: async () => undefined }
+			runner
 		});
 		await scheduler.tick(new AbortController().signal);
 		expect(permitAutomatic).not.toHaveBeenCalled();

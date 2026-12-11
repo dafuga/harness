@@ -131,6 +131,16 @@ test(
 					session: { state: 'exited', exitCode: 0 }
 				});
 				expectMockMuseProof(root);
+				writeFileSync(join(root, 'muse-billing'), '');
+				const billing = { ...launchInput(root, 2, 'def123abc4'), selection: input.selection };
+				expect(await launch.start(billing, signal)).toMatchObject({
+					status: 'started',
+					session: {
+						state: 'exited',
+						exitCode: 1,
+						diagnostic: 'Error: Muse HTTP 402 billing_error'
+					}
+				});
 			} finally {
 				vi.unstubAllEnvs();
 			}
@@ -148,6 +158,10 @@ function setupMockMuse(root: string) {
 		const fs = require('node:fs');
 		const argv = process.argv.slice(2);
 		const key = fs.readFileSync(0, 'utf8');
+		if (fs.existsSync(${JSON.stringify(join(root, 'muse-billing'))})) {
+			process.stderr.write('HTTP 402 billing_error ' + key + '\\n');
+			process.exit(1);
+		}
 		fs.writeFileSync(${JSON.stringify(join(root, 'muse-proof.json'))}, JSON.stringify({
 			argv, keyMatches: key === 'synthetic-muse-stdin-only',
 			keyInEnv: Object.values(process.env).includes(key),
