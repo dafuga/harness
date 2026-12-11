@@ -1,6 +1,5 @@
 // @harness-uid u_ohtelrq27t
 import type { CommitContext } from '../planCommit';
-import { stageFiles } from '../planCommit';
 import { LfsFilterOutputMismatchError } from './LfsFilterOutputMismatchError';
 import { MissingLfsFilterError } from './MissingLfsFilterError';
 import { Buffer } from 'node:buffer';
@@ -56,7 +55,21 @@ export async function planCommit(git: Git, files: Files, context: CommitContext)
 	try {
 		backups = await backupFiles(git, files);
 		await copyFile(realIndex, nextIndex);
-		await stageFiles(git, files, nextIndex);
+		const paths = Object.keys(files);
+		if (paths.length) {
+			// Copy only the prepared artifacts, preserving staged changes outside the commit.
+			const entries = await git.run([
+				'--literal-pathspecs',
+				'ls-tree',
+				'-rz',
+				context.commit,
+				'--',
+				...paths
+			]);
+			await git.run(['update-index', '-z', '--index-info'], entries, {
+				GIT_INDEX_FILE: nextIndex
+			});
+		}
 		await materialize(git, files);
 		const branch = (await git.run(['symbolic-ref', '--short', 'HEAD'])).toString().trim();
 		if (branch !== context.branch) fail('conflict', 'Branch changed during planning operation');

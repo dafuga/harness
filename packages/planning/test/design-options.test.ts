@@ -1,7 +1,10 @@
-import type { Api, Option, Image } from './design-options.test.types';
+import type { Api, GitTraceEvent, Option, Image } from './design-options.test.types';
 import { expect } from '../../../test/verificationExpect';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import { PNG } from 'pngjs';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import process from 'node:process';
 import type {
 	AddDesignInput,
 	ApproveDesignInput,
@@ -43,7 +46,26 @@ const bindings = (option: Option) => option.images.map(({ file, sha256 }) => ({ 
 test('a version keeps every requested option as its own identity, committed once', async () => {
 	const { root, api } = await planned();
 	const head = git(root, 'rev-parse', 'HEAD');
-	const options = await saved(api);
+	await writeFile(join(root, 'readme'), 'unrelated staged change');
+	git(root, 'add', 'readme');
+	const tracePath = join(root, '.git', 'design-options-trace.jsonl');
+	const previousTrace = process.env.GIT_TRACE2_EVENT;
+	vi.stubEnv('GIT_TRACE2_EVENT', tracePath);
+	const options = await saved(api).finally(() => vi.stubEnv('GIT_TRACE2_EVENT', previousTrace));
+	const events: GitTraceEvent[] = (await readFile(tracePath, 'utf8'))
+		.trim()
+		.split('\n')
+		.map((line) => JSON.parse(line));
+	const cleanedFiles = events
+		.filter(
+			({ event, argv }) => event === 'child_start' && argv?.[0] === 'git-lfs' && argv[1] === 'clean'
+		)
+		.map(({ argv }) => argv?.[3])
+		.sort();
+	const imagePaths = options.flatMap((option) => option.images.map(({ file }) => file)).sort();
+	expect(cleanedFiles).toEqual(imagePaths.map((file) => `src/pages/home/designs/v001/${file}`));
+	expect(git(root, 'diff', '--cached', '--name-only')).toBe('readme');
+	expect(git(root, 'diff', '--name-only')).toBe('');
 	expect(git(root, 'rev-list', '--count', `${head}..HEAD`)).toBe('1');
 	expect(options.map((option) => option.direction)).toHaveLength(3);
 	const ids = options.map((option) => option.id);
