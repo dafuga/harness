@@ -2641,6 +2641,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-muse-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-preparation",
 			"via": "import",
 			"origin": "derived"
@@ -2648,6 +2653,11 @@
 		{
 			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-usage",
 			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-worker-script",
+			"via": "reexport",
 			"origin": "derived"
 		},
 		{
@@ -2677,6 +2687,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-tracker-egress-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-muse-budget",
 			"via": "import",
 			"origin": "derived"
 		},

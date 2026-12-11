@@ -9,7 +9,8 @@ import type {
 	TrackerManagedReceipt
 } from './trackerManagedHostLauncher.types';
 import type { TrackerManagedResume } from './trackerManagedResume.types';
-import { managedBrief, workerScript } from './trackerManagedWorkerProcess';
+import { managedBrief } from './trackerManagedWorkerProcess';
+import { trackerManagedWorkerScript } from './trackerManagedWorkerScript';
 import { trackerClaudeAquaSocket } from './trackerTmuxPane';
 import { prepareTrackerWorkingDirectory } from './trackerManagedWorkingDirectory';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
@@ -59,7 +60,7 @@ export async function prepareManagedLaunch(
 	const location = { cwd: worktree, detached, resumed: Boolean(resume) };
 	const checkout = await checkoutInstructions(input, location, signal);
 	writeFileSync(briefPath, managedBrief(input, checkout), { mode: 0o600, flag: 'wx' });
-	writeFileSync(script, workerScript, { mode: 0o600, flag: 'wx' });
+	writeFileSync(script, trackerManagedWorkerScript, { mode: 0o600, flag: 'wx' });
 	writeFileSync(join(directory, 'receipt.json'), JSON.stringify(receipt), {
 		mode: 0o600,
 		flag: 'wx'

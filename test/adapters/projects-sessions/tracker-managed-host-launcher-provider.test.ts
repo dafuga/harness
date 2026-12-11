@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { trackerManagedHostLauncher } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher';
 import type { TrackerHostStartRequest } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import { managedFixtureBindings } from '../../support/trackerManagedProcessFixture';
@@ -58,4 +58,109 @@ function launchInput(repo: string, runId: number, itemId: string): TrackerHostSt
 		queuedAt: Date.now() - 1000,
 		selection: { provider: 'codex', model: 'gpt-6.2-sol', intelligence: 'high' }
 	};
+}
+
+test(
+	'a headless Muse worker receives the native brief, Tracker client and key stdin, then exits',
+	{ timeout: 30_000 },
+	() =>
+		withTempRepo(async ({ root, git }) => {
+			git('commit', '--allow-empty', '-m', 'Fixture source');
+			const paths = managedFixtureBindings(root);
+			setupMockMuse(root);
+			vi.stubEnv('HOME', root);
+			try {
+				const launch = trackerManagedHostLauncher(paths.config, { client, platform: 'darwin' });
+				const input = {
+					...launchInput(root, 1, 'abc123def4'),
+					selection: { provider: 'muse', model: 'muse-ember-1.1', intelligence: 'max' } as const
+				};
+				const signal = new AbortController().signal;
+				expect(await launch.start(input, signal)).toEqual({
+					status: 'rejected',
+					detail: 'Muse budget reading is unavailable or stale on this host'
+				});
+				writeMockBudget(root, 0);
+				expect(await launch.start(input, signal)).toEqual({
+					status: 'rejected',
+					detail: 'Muse monthly budget exhausted'
+				});
+				writeMockBudget(root, 1);
+				expect(await launch.start(input, signal)).toMatchObject({
+					status: 'started',
+					session: { state: 'exited', exitCode: 0 }
+				});
+				expectMockMuseProof(root);
+			} finally {
+				vi.unstubAllEnvs();
+			}
+		})
+);
+
+function setupMockMuse(root: string) {
+	for (const dir of ['.local/bin', '.config/muse', 'chief-of-staff/state']) {
+		mkdirSync(join(root, dir), { mode: 0o700, recursive: true });
+	}
+	writeFileSync(join(root, '.config/muse/meta-api-key'), 'synthetic-muse-stdin-only', {
+		mode: 0o600
+	});
+	const script = `
+		const fs = require('node:fs');
+		const argv = process.argv.slice(2);
+		const key = fs.readFileSync(0, 'utf8');
+		fs.writeFileSync(${JSON.stringify(join(root, 'muse-proof.json'))}, JSON.stringify({
+			argv, keyMatches: key === 'synthetic-muse-stdin-only',
+			keyInEnv: Object.values(process.env).includes(key),
+			item: process.env.TRACKER_ITEM_ID,
+			run: process.env.TRACKER_RUN_ID,
+			brief: fs.readFileSync(argv[argv.indexOf('--prompt-file') + 1], 'utf8'),
+			client: JSON.parse(fs.readFileSync(process.env.HARNESS_TRACKER_CONFIG, 'utf8'))
+		}));
+	`;
+	writeFileSync(join(root, '.local/bin/muse'), `#!${process.execPath}\n${script}`, { mode: 0o700 });
+}
+
+function writeMockBudget(root: string, remainingUsd: number) {
+	const sampled = new Date().toISOString();
+	writeFileSync(
+		join(root, 'chief-of-staff/state/muse-usage-cache.json'),
+		JSON.stringify({
+			fetchedAt: sampled,
+			asOf: sampled,
+			capUsd: 10,
+			spentMonthUsd: 10 - remainingUsd,
+			remainingUsd
+		})
+	);
+}
+
+function expectMockMuseProof(root: string) {
+	const proof = JSON.parse(readFileSync(join(root, 'muse-proof.json'), 'utf8'));
+	expect(proof).toMatchObject({
+		argv: [
+			'exec',
+			'--provider',
+			'meta',
+			'--model',
+			'muse-ember-1.1',
+			'--reasoning-effort',
+			'max',
+			'--api-key-stdin',
+			'--prompt-file',
+			expect.stringMatching(/brief\.md$/),
+			'--disable-approval',
+			'--sandbox-network',
+			'enabled',
+			'--no-foreign-personal-context',
+			'--disable-reminders',
+			'--disable-request-user-input'
+		],
+		keyMatches: true,
+		keyInEnv: false,
+		item: 'abc123def4',
+		run: '1',
+		brief: expect.stringContaining('First run tracker done.'),
+		client: { apiPort: client.apiPort }
+	});
+	expect(JSON.stringify(proof)).not.toContain('synthetic-muse-stdin-only');
 }

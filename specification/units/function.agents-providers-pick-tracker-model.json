@@ -4,7 +4,7 @@
 	"uid": "u_gs5pnxnxt4",
 	"kind": "function",
 	"title": "pickTrackerModel",
-	"responsibility": "Select a Tracker model by task type, let an explicit --model win, honor the provider preference, climb after failed attempts and escalate hard work.",
+	"responsibility": "Selects a Tracker model using the current model-status rules, explicit pins, provider preferences and recorded failures.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -1552,6 +1552,11 @@
 		},
 		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-tracker-ember-route",
 			"via": "import",
 			"origin": "derived"
 		}

@@ -143,7 +143,7 @@ function redirectHostPick(
 	options: TrackerModelSelectionOptions
 ) {
 	const redirected = redirectTrackerRung(item, rung, options);
-	if (redirected || item.model) return redirected;
+	if (redirected || item.model || options.taskTable?.defaultEmber) return redirected;
 	if (options.allowanceOrder) {
 		if (!shouldReplaceAllowancePick(item, rung, options.allowanceOrder)) return null;
 		const picked = pickTrackerModel(item, options);

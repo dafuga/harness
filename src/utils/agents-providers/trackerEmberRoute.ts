@@ -1,0 +1,106 @@
+// @harness-uid u_gqqgholp7b
+import { classifyTrackerTask, floorReasons, trackerTaskRoute } from './classifyTrackerTask';
+import type { TrackerModelItem } from './classifyTrackerTask.types';
+import { trackerEscalation } from './trackerEscalation';
+import { parseUnpinned } from './fixedTaskRoute';
+import type { TrackerModelRung } from './parseTrackerModelSpec.types';
+import type { TrackerModelSelectionOptions } from './pickTrackerModel.types';
+import { trackerTaskType } from './trackerTaskType';
+
+const deployAction =
+	/^(?:please\s+)?(?:deploy\b(?!\s+(?:plans?|scripts?|docs?|logs?|checks?|tooling)\b)|(?:roll\s+(?:out|back)|promote|release)\b.+\b(?:to|on|in|from)\s+(?:the\s+)?(?:dev|preview|test|staging|pre[- ]?prod(?:uction)?|prod(?:uction)?)\b)/i;
+const criticalWork =
+	/\b(?:root[ -]cause|(?:debug|diagnose|fix|repair|implement|change|update|add|support)\b.*\b(?:launch(?:er| queue)|dispatch(?:er| queue)|landing (?:queue|code|pipeline))\b)/i;
+const environmentDeployment =
+	/^(?:dev|preview|test|staging|pre[- ]?prod(?:uction)?|prod(?:uction)?)\s+deploy(?:ment)?\b(?!\s+(?:plans?|scripts?|docs?|logs?|checks?|tooling)\b)/i;
+const emberName = /^(?:ember|muse-ember-1\.1)(?::|$)/i;
+
+export function trackerDeployItem(item: TrackerModelItem): boolean {
+	if (trackerTaskType(item) === 'deploy' || trackerTaskRoute(item) === 'live-deploy') return true;
+	return [item.title, item.notes, item.brief].some((text) =>
+		text?.split(/[\n;]+|,\s*|\band (?:then )?/i).some((line) => {
+			const action = line.trim().replace(/^(?:[-*]|\d+[.)])\s+/, '');
+			return action
+				.split(/:\s+/)
+				.some((part) => deployAction.test(part) || environmentDeployment.test(part));
+		})
+	);
+}
+
+export function trackerEmberRoute(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	options: TrackerModelSelectionOptions,
+	previousModel?: string
+) {
+	const current = options.taskTable?.defaultEmber;
+	const museModel = [item.model, previousModel].some((model) => emberName.test(model ?? ''));
+	if (!current && !museModel) return undefined;
+	const selection = trackerDeployItem(item)
+		? {
+				rung: parseUnpinned('opus:medium', ladder),
+				reason: 'Deployment requires Claude Opus 5.5 medium'
+			}
+		: current && currentEmberSelection(item, ladder, options, previousModel);
+	return selection ? { ...selection, kind: classifyTrackerTask(item) } : undefined;
+}
+
+function currentEmberSelection(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	{ cfg, evidence }: TrackerModelSelectionOptions,
+	previousModel?: string
+) {
+	if (trackerTaskType(item) === 'computer-use' || trackerTaskRoute(item) === 'computer-use')
+		return {
+			rung: parseUnpinned('gpt-6.1-terra:medium', ladder),
+			reason: 'Computer use requires Terra medium'
+		};
+	if (item.model && !emberName.test(item.model)) return undefined;
+	const failed = emberName.test(previousModel ?? '') || emberFailed(evidence);
+	if (failed || superHard(item)) return strongerModel(ladder, { cfg, evidence }, failed);
+	return item.model
+		? undefined
+		: {
+				rung: parseUnpinned('muse-ember-1.1:max', ladder),
+				reason: 'Ember is the default in model-status.md'
+			};
+}
+
+function strongerModel(
+	ladder: TrackerModelRung[],
+	{ cfg, evidence }: TrackerModelSelectionOptions,
+	failed: boolean
+) {
+	const next = trackerEscalation(evidence, { ladder, cfg, claudeOnly: false });
+	return next
+		? { rung: next.rung, reason: next.why }
+		: {
+				rung: parseUnpinned('opus:medium', ladder),
+				reason: failed
+					? 'Escalated after Ember failed on this item'
+					: 'Super-hard work starts on Opus medium'
+			};
+}
+
+function emberFailed(evidence: TrackerModelSelectionOptions['evidence']): boolean {
+	if (!evidence) return false;
+	return (
+		evidence.failed.some(({ model }) => emberName.test(model)) ||
+		evidence.incidents.some((model) => emberName.test(model))
+	);
+}
+
+function superHard(item: TrackerModelItem) {
+	const type = trackerTaskType(item);
+	return (
+		type === 'hard' ||
+		type === 'coordinator' ||
+		criticalWork.test(item.title ?? '') ||
+		floorReasons(item).some(
+			(reason) =>
+				reason === 'marked sensitive' ||
+				(reason.startsWith('sensitive (') && reason !== 'sensitive (production/infra)')
+		)
+	);
+}

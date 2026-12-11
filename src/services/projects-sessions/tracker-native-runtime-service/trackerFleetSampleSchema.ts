@@ -13,6 +13,7 @@ export const trackerRunnerSample = z.object({
 	automatic_enabled: z.boolean().optional(),
 	capacity: z
 		.object({
+			museReady: z.boolean().optional(),
 			freeSlots: z.int().min(0).max(500),
 			projects: z.record(
 				z.string(),

@@ -36,6 +36,8 @@ const defaultLadder: readonly TrackerModelRung[] = [
 	}
 ];
 
+export const trackerEmberModel = 'muse-ember-1.1';
+
 const pinnedModels: readonly TrackerModelRung[] = [
 	{ id: 'luna', cli: 'codex', model: 'gpt-6-luna', effort: 'medium', price: null },
 	{
@@ -70,6 +72,7 @@ export function parseTrackerModelSpec(
 	const effort = explicitEffort === '' ? undefined : explicitEffort;
 	const alias = name.toLowerCase();
 	if (alias === 'gpt-6.1-sol') throw new RangeError('use gpt-6.2-sol instead of gpt-6.1-sol');
+	if (alias === 'ember' || alias === trackerEmberModel) return emberPin(effort);
 	return namedPin(alias, effort, ladder) ?? pinnedProviderModel(name, effort, ladder);
 }
 
@@ -127,6 +130,18 @@ function geminiPin(name: string, effort: string | undefined): TrackerModelRung {
 		cli: 'gemini',
 		model,
 		effort: effort ?? suffix ?? 'medium',
+		price: null,
+		pinned: true
+	};
+}
+
+function emberPin(effort: string | undefined): TrackerModelRung {
+	if (effort && effort !== 'max') throw new RangeError('Tracker Ember effort must be max');
+	return {
+		id: 'ember',
+		cli: 'muse',
+		model: trackerEmberModel,
+		effort: 'max',
 		price: null,
 		pinned: true
 	};

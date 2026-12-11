@@ -24,7 +24,8 @@ export async function trackerManagedResume(
 	home: string
 ): Promise<TrackerManagedResume | undefined> {
 	const { resume, node, itemId, backend, selection } = input;
-	if (!resume || backend !== 'native' || selection.provider === 'gemini') return undefined;
+	if (!resume || backend !== 'native' || !['codex', 'claude'].includes(selection.provider))
+		return undefined;
 	try {
 		const prior = join(stateDirectory, trackerManagedToken(node, resume.key));
 		const record = checkTrackerManagedReceipt(prior, node, resume.key);

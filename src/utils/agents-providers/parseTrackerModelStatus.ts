@@ -2,6 +2,8 @@
 import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 
 const heading = /^#{1,4}[ \t]*Task-type rules.*$/im;
+const firstHeading = /^#{1,4}[ \t]+(.+)$/m;
+const emberDefault = /^EMBER DOES EVERYTHING NOT SUPER HARD; DEPLOYS = OPUS ONLY\b/i;
 const neonDefault = /^#{1,4}[ \t]+DEFAULT[ \t]*=[ \t]*GEMINI 4 NEON(?:[ \t(]|$)/im;
 const antigravityDefault =
 	/^#{1,4}[ \t]+DEFAULT[ \t]*=[ \t]*ANTIGRAVITY CLAUDE AND GPT(?:[ \t(]|$)/im;
@@ -22,9 +24,7 @@ const labelled = (cell: string, label: string) =>
  * Rows it cannot read are left out, so those task types keep the built-in model.
  */
 export function parseTrackerModelStatus(text: string): TrackerTaskTable {
-	const table: TrackerTaskTable = {};
-	if (antigravityDefault.test(text)) table.defaultAntigravity = true;
-	else if (neonDefault.test(text)) table.defaultGemini = 'neon';
+	const table = defaultRoute(text);
 	for (const [task, cell] of ruleRows(text)) {
 		if (/coordinator|orchestrator/i.test(task)) table.coordinator = named(cell);
 		else if (/^design\b/i.test(task)) table.design = named(cell);
@@ -51,4 +51,10 @@ function ruleRows(text: string) {
 				.map((cell) => cell.trim())
 		)
 		.filter((cells): cells is [string, string] => cells.length === 2);
+}
+
+function defaultRoute(text: string): TrackerTaskTable {
+	if (emberDefault.test(firstHeading.exec(text)?.[1] ?? '')) return { defaultEmber: true };
+	if (antigravityDefault.test(text)) return { defaultAntigravity: true };
+	return neonDefault.test(text) ? { defaultGemini: 'neon' } : {};
 }

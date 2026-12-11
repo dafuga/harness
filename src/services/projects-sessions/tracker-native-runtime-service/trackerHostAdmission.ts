@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import { trackerMuseAdmission } from './trackerMuseAdmission';
 import { statfsSync } from 'node:fs';
 import { geminiTaskHold } from '../../../utils/agents-providers/trackerModelRoute';
 import type {
@@ -90,6 +91,7 @@ function providerAdmissionHold(
 	const { cli, model } = rung;
 	if (cli === 'gemini')
 		return geminiAdmissionHold(config, route, item) ?? geminiQuotaHold(store, model, now);
+	if (cli === 'muse') return trackerMuseAdmission(config, route, item, now);
 	if (cli !== 'codex' && cli !== 'claude') return 'no supported Tracker provider';
 	return trackerProviderHold(store, cli, now);
 }

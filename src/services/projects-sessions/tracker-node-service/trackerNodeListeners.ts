@@ -1,5 +1,6 @@
 // @harness-uid u_gvqtr5mdwv
 import { trackerWatchdogResponse } from './trackerWatchdogResponse';
+import { trackerMuseBudget } from '../../../utils/projects-sessions/trackerMuseBudget';
 import { trackerQuotaUsageResponse } from './trackerQuotaUsageResponse';
 import { reportDuplicateAdd } from './trackerDuplicateAdd';
 import { readItemBody } from '../tracker-local-api-service/trackerLocalItemMutation';
@@ -162,6 +163,7 @@ function trackerNodeStatus(
 ) {
 	return Response.json({
 		...supervisor.status(),
+		muse_quota: trackerMuseBudget(runtime.now()),
 		native: {
 			checkpoint,
 			watchdog: runtime.watchdog ? 'configured' : 'external process ports required',

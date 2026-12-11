@@ -1,0 +1,143 @@
+{
+	"schemaVersion": 1,
+	"id": "function.agents-providers-tracker-ember-route",
+	"uid": "u_gqqgholp7b",
+	"kind": "function",
+	"title": "trackerEmberRoute",
+	"responsibility": "Applies the current Ember, computer-use, hard-work and deploy model rules to new, queued and retried Tracker launches.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/utils/agents-providers/trackerEmberRoute.ts"],
+		"symbols": ["trackerDeployItem", "trackerEmberRoute"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "trackerDeployItem.item",
+				"type": "TrackerModelItem",
+				"required": true
+			},
+			{
+				"name": "trackerEmberRoute.item",
+				"type": "TrackerModelItem",
+				"required": true
+			},
+			{
+				"name": "trackerEmberRoute.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true
+			},
+			{
+				"name": "trackerEmberRoute.options",
+				"type": "TrackerModelSelectionOptions",
+				"required": true
+			},
+			{
+				"name": "trackerEmberRoute.previousModel",
+				"type": "string",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerDeployItem",
+				"type": "boolean"
+			},
+			{
+				"name": "trackerEmberRoute",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerDeployItem",
+				"inputs": [
+					{
+						"name": "trackerDeployItem.item",
+						"type": "TrackerModelItem",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerDeployItem",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerEmberRoute",
+				"inputs": [
+					{
+						"name": "trackerEmberRoute.item",
+						"type": "TrackerModelItem",
+						"required": true
+					},
+					{
+						"name": "trackerEmberRoute.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true
+					},
+					{
+						"name": "trackerEmberRoute.options",
+						"type": "TrackerModelSelectionOptions",
+						"required": true
+					},
+					{
+						"name": "trackerEmberRoute.previousModel",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerEmberRoute",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-classify-tracker-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-pick-tracker-model",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/agents-providers/trackerEmberRoute.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/agents-providers/trackerEmberRoute.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

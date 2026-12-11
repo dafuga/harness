@@ -964,6 +964,19 @@ supervise`, and install starts it at once. The supervisor holds one lock per
   price for the built-in `haiku`, `terra` or `sol` model IDs),
   `learning.minSamples` (3), `learning.upBelow` (0.5) and `claudeOnlyUntil`.
   Launch, retry and `tracker pick` share it; run reports list the same ladder.
+- **Ember.** When Daniel’s Ember routing rule is the first heading of the hub’s
+  model-status file, Tracker defaults ordinary work to `muse-ember-1.1:max`.
+  Deploys use Claude Opus 5.5 medium even if a different model was pinned.
+  Computer use goes to Terra medium, and hard work or a failed Ember attempt
+  goes to the stronger-model route. The hub syncs this policy to the runners.
+  Ember uses the normal native tmux worker and exits when Muse Code finishes.
+  Install Muse Code at `~/.local/bin/muse` and provision the owner-only
+  `~/.config/muse/meta-api-key` through the approved credential path. Tracker
+  passes the key to Muse on stdin. A host needs a current portal sample from
+  CoS `muse-usage` with monthly budget remaining before it advertises Muse
+  capacity or starts a run. Check `tracker status --json` for `muse_quota` and
+  `tracker autolaunch status` for the hold reason. The sample gates launches
+  against observed billed usage.
 - **Learning.** A first launch reads finished runs on similar tasks, local and
   replicated, as `tracker pick` does. History only moves a task to a stronger
   rung. Pinned items ignore it, and retries step up the route without it.

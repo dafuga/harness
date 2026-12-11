@@ -19,6 +19,7 @@ import { claudeSessionArguments } from './trackerClaudeSessionArguments';
 import { trackerManagedToken } from './trackerManagedLaunchReceipt';
 import { trackerClaudeSessionId } from '../../../utils/projects-sessions/trackerClaudeSessionId';
 import { trackerGeminiCommand } from './trackerManagedGeminiCommand';
+import { trackerManagedMuseCommand } from './trackerManagedMuseCommand';
 
 export function validateManagedProfiles(profiles: TrackerManagedProfiles): TrackerManagedProfiles {
 	const { native, docker } = profiles;
@@ -73,6 +74,7 @@ function nativeTrackerCommand(
 	if (host !== (platform === 'macos' ? 'darwin' : 'linux') || !native) return undefined;
 	const prompt = `Read your brief at ${briefPath} and do that work. Your tracker item is ${itemId}.`;
 	if (selection.provider === 'gemini') return trackerGeminiCommand(native, input, prompt);
+	if (selection.provider === 'muse') return trackerManagedMuseCommand(native, input, briefPath);
 	const claudeSession = trackerClaudeSessionId(trackerManagedToken(input.node, input.key));
 	return nativeTrackerProviderCommand(native, selection, {
 		prompt,
@@ -87,7 +89,8 @@ function dockerTrackerCommand(
 	{ platform, itemId, selection }: TrackerHostStartRequest,
 	briefPath: string
 ): TrackerManagedCommand | undefined {
-	if (!docker || platform !== 'linux' || selection.provider === 'gemini') return undefined;
+	if (!docker || platform !== 'linux' || !['claude', 'codex'].includes(selection.provider))
+		return undefined;
 	return {
 		home: docker.profile,
 		image: docker.image,

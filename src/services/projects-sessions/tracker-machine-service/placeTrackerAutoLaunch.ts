@@ -32,7 +32,18 @@ function automaticLaunchTarget(
 
 function launchSubject(fields: Parameters<PlanLaunch>[0]) {
 	const text = (value: unknown) => (typeof value === 'string' ? value : null);
-	const { title, notes, project, agent, model, explicit_model, brief, repo, sensitive } = fields;
+	const {
+		title,
+		notes,
+		project,
+		agent,
+		model,
+		explicit_model,
+		brief,
+		repo,
+		sensitive,
+		task_type
+	} = fields;
 	const combinedNotes = [text(notes), text(fields['note+'])].filter(Boolean).join('\n') || null;
 	return {
 		title: text(title),
@@ -41,6 +52,7 @@ function launchSubject(fields: Parameters<PlanLaunch>[0]) {
 		project: text(project),
 		agent: text(agent),
 		model: text(model),
+		task_type: text(task_type),
 		explicit_model: text(explicit_model),
 		repo: text(repo),
 		sensitive: Boolean(sensitive)
