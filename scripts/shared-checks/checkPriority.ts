@@ -37,13 +37,13 @@ function effectivePriority(entry: PendingEntry, rows: readonly PendingEntry[]): 
 
 function hasBasePriorityColumn(db: Database): boolean {
 	return db
-		.query<{ name: string }, []>('PRAGMA table_info(requests)')
+		.query<{ name: string }, []>('PRAGMA table_info(slot_requests)')
 		.all()
 		.some(({ name }) => name === 'base_priority');
 }
 
 function hasNullBasePriority(db: Database): boolean {
-	return db.query('SELECT 1 FROM requests WHERE base_priority IS NULL LIMIT 1').get() !== null;
+	return db.query('SELECT 1 FROM slot_requests WHERE base_priority IS NULL LIMIT 1').get() !== null;
 }
 
 /** Add and backfill base_priority on pre-migration queue databases. */
@@ -51,8 +51,8 @@ export function ensureQueuePrioritySchema(db: Database): void {
 	if (hasBasePriorityColumn(db) && !hasNullBasePriority(db)) return;
 	db.transaction(() => {
 		if (!hasBasePriorityColumn(db))
-			db.exec('ALTER TABLE requests ADD COLUMN base_priority INTEGER');
-		db.exec('UPDATE requests SET base_priority = priority WHERE base_priority IS NULL');
+			db.exec('ALTER TABLE slot_requests ADD COLUMN base_priority INTEGER');
+		db.exec('UPDATE slot_requests SET base_priority = priority WHERE base_priority IS NULL');
 	}).immediate();
 }
 
@@ -69,7 +69,7 @@ export function rebalanceCheckPriorities(db: Database): void {
 			},
 			[]
 		>(
-			'SELECT rowid, id, priority, base_priority, request FROM requests WHERE result IS NULL ORDER BY rowid'
+			'SELECT rowid, id, priority, base_priority, request FROM slot_requests WHERE result IS NULL ORDER BY rowid'
 		)
 		.all()
 		.map((row) => {
@@ -82,7 +82,7 @@ export function rebalanceCheckPriorities(db: Database): void {
 				request
 			};
 		});
-	const update = db.query('UPDATE requests SET priority = ?, request = ? WHERE id = ?');
+	const update = db.query('UPDATE slot_requests SET priority = ?, request = ? WHERE id = ?');
 	for (const entry of rows) {
 		const next = effectivePriority(entry, rows);
 		const nextRank = checkPriorityRank[next];

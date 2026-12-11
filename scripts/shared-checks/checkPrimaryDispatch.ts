@@ -10,7 +10,7 @@ import {
 import type { TrackerPlacement } from '../../src/utils/projects-sessions/trackerMachine.types';
 import { trustedCheckRemote } from './checkCache';
 import type { CheckSnapshot } from './checkExecution.types';
-import { allowsE2e, backgroundArguments } from './checkScheduling';
+import { allowsE2e, backgroundArguments, localTrackerNode } from './checkScheduling';
 import { isRootUnitCheck, unitShard } from './checkUnitWorkers';
 import type { CandidateTree, SharedCheck } from './sharedCheck.types';
 
@@ -73,6 +73,7 @@ function canDispatch(candidate: CandidateTree, check: SharedCheck): boolean {
 		isRootUnitCheck(check) &&
 		!check.command.some((arg) => arg.startsWith('--shard=')) &&
 		Number(process.env.TRACKER_RUN_ID) > 0 &&
+		localTrackerNode() !== primary &&
 		allowsE2e() &&
 		candidate.commit === candidate.base &&
 		trustedCheckRemote(candidate.repo) &&
@@ -146,6 +147,7 @@ export function primaryShardBootstrap({ commit, tree }: CandidateTree): string {
 		`git -C "$repo" worktree add -q --detach "$scratch/checkout" '${commit}' || exit 75`,
 		'cd "$scratch/checkout" || exit 75',
 		'[ -f scripts/shared-checks/checkPrimaryShard.ts ] || exit 75',
+		'[ -d "$repo/node_modules" ] && [ ! -e node_modules ] && ln -s "$repo/node_modules" node_modules',
 		`bun scripts/shared-checks/checkPrimaryShard.ts '${commit}' '${tree}'`
 	].join('\n');
 }

@@ -12,7 +12,7 @@ function readQueued(home: string) {
 		db.exec('PRAGMA busy_timeout=5000');
 		return db
 			.prepare(
-				'SELECT priority, request FROM requests WHERE result IS NULL ORDER BY priority, rowid'
+				'SELECT priority, request FROM slot_requests WHERE result IS NULL ORDER BY priority, rowid'
 			)
 			.all()
 			.map((row) => {
