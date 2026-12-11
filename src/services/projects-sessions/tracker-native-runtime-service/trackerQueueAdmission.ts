@@ -17,7 +17,10 @@ import type {
 	TrackerLaunchIntent,
 	TrackerRunReceipt
 } from '../../agents-providers/TrackerDispatcherService';
-import { declinedHostLaunch } from '../../agents-providers/tracker-dispatcher-service/runGiveUp';
+import {
+	declinedHostLaunch,
+	manualMapFallback
+} from '../../agents-providers/tracker-dispatcher-service/runGiveUp';
 import {
 	automaticRequestHold,
 	canonicalNode,
@@ -67,8 +70,9 @@ export function automaticHostHold(
 ) {
 	if (run.launch_source === 'manual' && run.attempt <= 1) return false;
 	const at = now();
-	if (hostAutomaticDisabled(automaticEnabled, paused) || trackerStoredSchedulingHold(item, at))
-		return true;
+	if (trackerStoredSchedulingHold(item, at)) return true;
+	if (manualMapFallback(run)) return false;
+	if (hostAutomaticDisabled(automaticEnabled, paused)) return true;
 	if (!item.due || isDueNow(item.due, trackerTimeZone, at)) return false;
 	if (run.launch_source !== 'recovery') return true;
 	const runs = dispatchRunRows(store.database, store.node, item.id);

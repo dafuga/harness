@@ -21,6 +21,28 @@ record_pane_tail() {
 			/usr/bin/head -c 600 > "$run_dir/pane-tail.tmp" && /bin/mv "$run_dir/pane-tail.tmp" "$run_dir/pane-tail"
 	fi
 }
+classify_muse_error() {
+	/usr/bin/awk '
+		{ line = tolower($0) }
+		line ~ /http[[:space:]]+402|billing_error/ { billing = 1 }
+		line ~ /http[[:space:]]+429|resource_exhausted|quota (exhausted|exceeded)/ { quota = 1 }
+		END {
+			if (billing) print "Error: Muse HTTP 402 billing_error"
+			else if (quota) print "Error: Muse quota exhausted"
+		}'
+}
+run_muse() (
+	# Keep stdout on the pane and send stderr only to the status filter.
+	exec 3>&1
+	{
+		"$@" < "$key_stdin_file" 2>&1 1>&3 3>&-
+		printf '%s\\n' "$?" > "$run_dir/muse-exit"
+	} | classify_muse_error > "$run_dir/startup-error"
+	muse_result=$(/bin/cat "$run_dir/muse-exit") || exit 125
+	/bin/rm -f "$run_dir/muse-exit"
+	[ "$muse_result" -ne 0 ] || /bin/rm -f "$run_dir/startup-error"
+	exit "$muse_result"
+)
 on_signal() {
 	sig=$1
 	trap - 0 HUP INT TERM
@@ -35,7 +57,7 @@ printf '%s\\n' "$token" > "$run_dir/started.tmp" || exit 125
 /bin/mv "$run_dir/started.tmp" "$run_dir/started" || exit 125
 began=$(/bin/date +%s)
 if [ -n "$key_stdin_file" ]; then
-	"$@" 2>/dev/null < "$key_stdin_file"
+	run_muse "$@"
 else
 	"$@"
 fi
@@ -43,16 +65,10 @@ result=$?
 remove_guest_auth
 if [ "$result" -ne 0 ] && [ -n "\${HARNESS_TRACKER_PANE:-}" ]; then
 	if [ -n "$key_stdin_file" ]; then
-		# Save only fixed categories. Never persist provider output or a raw pane tail for Muse.
-		capture_pane | /usr/bin/awk '
-			{ line = tolower($0) }
-			line ~ /http[[:space:]]+402|billing_error/ { billing = 1 }
-			line ~ /http[[:space:]]+429|resource_exhausted|quota (exhausted|exceeded)/ { quota = 1 }
-			END {
-				if (billing) print "Error: Muse HTTP 402 billing_error"
-				else if (quota) print "Error: Muse quota exhausted"
-				else print "Error: Muse exited unsuccessfully"
-			}' > "$run_dir/startup-error"
+		[ -s "$run_dir/startup-error" ] ||
+			capture_pane | classify_muse_error > "$run_dir/startup-error"
+		[ -s "$run_dir/startup-error" ] ||
+			printf '%s\\n' 'Error: Muse exited unsuccessfully' > "$run_dir/startup-error"
 	elif [ "\${HARNESS_TRACKER_GEMINI:-}" = 1 ]; then
 		# Retain fixed diagnostics only. Provider error text can contain request data.
 		capture_pane | /usr/bin/awk '
