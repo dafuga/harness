@@ -1,0 +1,67 @@
+{
+	"name": "fv51f3-ember-policy",
+	"goal": "Default easy and normal Tracker items to Ember when an independent review-policy heading precedes the current Ember routing rule, while historical routing stays inactive.",
+	"createdAt": "2026-12-11T16:15:30.602Z",
+	"updatedAt": "2026-12-11T16:18:32.138Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-11T16:15:43.450Z",
+			"evidence": "Current model-status policy has a Sol review heading, then the active Ember default. Normal and easy tasks should still pick Ember."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-11T16:15:45.608Z",
+			"evidence": "The routing fixture always put Ember first. Use the actual pair of current headings in the existing model selection fixture and keep the historical Ember case."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-11T16:16:58.522Z",
+			"evidence": "Immutable red recording at 1bbea2956e9. Unchanged Vitest routing fixture fails the ordinary README pick after adding the actual review-policy heading."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-11T16:17:00.943Z",
+			"evidence": "Match the current Ember policy heading even when a review heading precedes it. Historical Ember below another heading remains inactive."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-11T16:18:32.138Z",
+			"evidence": "Immutable green recording f5f1dd6cff3 passed the unchanged Vitest routing command. Read-only actual model-status evaluation picked Ember max for easy and normal work and Terra medium for computer use."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
