@@ -178,7 +178,10 @@ const routeParameter =
 	/^(?:\[(?:\.\.\.)?[A-Za-z0-9_-]+(?:=[A-Za-z0-9_]+)?\]|\[\[[A-Za-z0-9_-]+(?:=[A-Za-z0-9_]+)?\]\])$/;
 
 // A split component keeps per-page examples in a `<Part>.examples/` folder beside it.
+const factoryRoot =
+	/^(?:(?:output\/)?designs\/factories|output\/(?:build-plans\/factories|built-factories))$/;
 function isAllowedFolderName(segment: string, parents: string[] = []): boolean {
+	if (factoryRoot.test(parents.join('/')) && /^[A-Z][A-Za-z0-9_]*$/.test(segment)) return true;
 	return (
 		(/^[A-Z][A-Za-z0-9]*\.examples$/.test(segment) &&
 			`/${parents.join('/')}/`.includes('/src/components/')) ||
