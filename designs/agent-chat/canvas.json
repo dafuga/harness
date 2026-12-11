@@ -1,0 +1,46 @@
+{
+	"schemaVersion": 1,
+	"title": "Agent chat: conversations encrypted on your devices",
+	"artboards": [
+		{
+			"file": "ChatDesktop.html",
+			"title": "Chat: only the conversation (web)"
+		},
+		{
+			"file": "ChatMac.html",
+			"title": "Chat: the same dock in the Mac app"
+		},
+		{
+			"file": "ChatsDesktop.html",
+			"title": "Chats: every agent, newest first (web and Mac)"
+		},
+		{
+			"file": "ChatPhone.html",
+			"title": "Chat: full-screen sheet (iPhone)"
+		},
+		{
+			"file": "ChatPhoneAsk.html",
+			"title": "Chat: a question with its choices (iPhone)"
+		},
+		{
+			"file": "ChatsPhone.html",
+			"title": "Chats: every agent, newest first (iPhone)"
+		},
+		{
+			"file": "StatesSending.html",
+			"title": "Sending a message: every delivery state"
+		},
+		{
+			"file": "StatesThread.html",
+			"title": "Reading a conversation: every state"
+		},
+		{
+			"file": "WhatIsShown.html",
+			"title": "What is a message, what is folded away, what is stored"
+		},
+		{
+			"file": "ChatPrivacy.html",
+			"title": "Approve a browser, search messages, and recover chats"
+		}
+	]
+}
