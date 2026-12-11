@@ -103,7 +103,7 @@ function showVisible(items: Measured, board: Edges) {
 	return short;
 }
 /** The whole-pixel part of a box lying inside the artboard, if any: every pixel it reaches into, or with `painted` the pixels the browser paints it in, each edge at the nearest pixel line. */
-function clipped(b: Edges, width: number, height: number, painted = false): CropRect | undefined {
+export function clipped(b: Edges, width: number, height: number, painted = false): CropRect | undefined {
 	const [low, high] = painted ? [Math.round, Math.round] : [Math.floor, Math.ceil];
 	const [x, y] = [Math.max(0, low(b.left)), Math.max(0, low(b.top))];
 	const rect = { x, y, width: Math.min(width, high(b.right)) - x, height: 0 };

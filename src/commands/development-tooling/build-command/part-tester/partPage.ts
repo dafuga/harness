@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { chromium, type Browser, type Page } from '@playwright/test';
 import type { DesignBox } from '../buildPartRows.types';
-import { elementBoxes, renderedCropBoxes } from '../designCropCandidates';
+import { clipped, elementBoxes, renderedCropBoxes } from '../designCropCandidates';
 import { closeChromium } from '../../../../services/planning-collaboration/design-canvas-service/closeChromium';
 import { captureLaunch, type TextMode } from './captureText';
 import { interactIn } from './partInteractRun';
@@ -39,13 +39,15 @@ async function proofPicture(
 	);
 	const edges = await built();
 	if (!edges) return undefined;
+	const [left, top, right, bottom] = edges;
+	// The pixels the browser paints the part in, as its design cut is measured: every pixel its
+	// box reaches into takes in a row or a column of the ground, a pixel larger than that cut.
+	const seen = clipped({ left, top, right, bottom }, Infinity, Infinity, true);
+	if (!seen) return undefined;
 	// A shell's own region lies where its design has it inside what the shell rendered.
-	const [left, top] = [Math.floor(edges[0]) + (own?.x ?? 0), Math.floor(edges[1]) + (own?.y ?? 0)];
-	const [width, height] = own
-		? [own.width, own.height]
-		: [Math.ceil(edges[2]) - left, Math.ceil(edges[3]) - top];
+	const { x, y, width, height } = own ? { ...own, x: seen.x + own.x, y: seen.y + own.y } : seen;
 	const clip = {
-		...{ x: left - room[0], y: top - room[1] },
+		...{ x: x - room[0], y: y - room[1] },
 		...{ width: width + room[0] + room[2], height: height + room[1] + room[3] }
 	};
 	await page.screenshot({ path: shot, clip, fullPage: true });
