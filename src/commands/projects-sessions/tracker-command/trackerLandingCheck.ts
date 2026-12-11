@@ -12,6 +12,12 @@ import {
 } from './trackerLandingRemoteCheck';
 import { runRemoteCheck } from './trackerLandingRemoteRetry';
 import { requireSharedChecks } from './trackerLandingMessages';
+import type {
+	CheckedReceipt,
+	CommonTicket,
+	LandingGit,
+	LandingPort
+} from './trackerLandPull.types';
 import type { LandingCheckRunner, LandingOptions } from './trackerLandingRemote.types';
 
 export async function runLandingCheck(
@@ -42,6 +48,40 @@ export async function runLandingCheck(
 	const remote = { id, head, base, tree: expectedTree, repoName, session: randomUUID() };
 	const output = await checkOnHost(runner, host, remote, { ...options, timeout, maxAttempts });
 	return verifyCheckReceipt(output, head, base, expectedTree);
+}
+
+export async function ensureLandingChecked(
+	common: CommonTicket,
+	target: { id: string; head: string; base: string; factoryChanges: boolean },
+	queue: LandingPort,
+	git: LandingGit
+) {
+	const tree = await git.tree(target.head);
+	if (!target.factoryChanges) {
+		const existing = await queue({ ...common, action: 'lookup-receipt', base: target.base, tree });
+		if (
+			existing.allowed &&
+			existing.receipt?.base === target.base &&
+			existing.receipt.tree === tree
+		)
+			return;
+	}
+	const checked: CheckedReceipt = (await git.check(target.id, target.head, target.base)) ?? {
+		tree,
+		mode: 'focused',
+		checkCount: 1
+	};
+	if (target.factoryChanges && !checked.factoryLiveChecked)
+		await git.checkFactories(target.base, target.head);
+	await queue({
+		...common,
+		action: 'record-receipt',
+		base: target.base,
+		head: target.head,
+		tree: checked.tree,
+		mode: checked.mode,
+		checkCount: checked.checkCount
+	}).catch(() => {});
 }
 
 async function checkOnHost(

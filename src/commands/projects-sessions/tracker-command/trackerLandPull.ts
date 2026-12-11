@@ -1,6 +1,5 @@
 // @harness-uid u_r7qgepnoax
 import type {
-	CheckedReceipt,
 	CommonTicket,
 	LandingGit,
 	LandingPort,
@@ -13,6 +12,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { LandingDecision } from '../../../services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types';
 import { assertPull, sameCheckout } from './trackerLandingRemoteCheck';
+import { ensureLandingChecked } from './trackerLandingCheck';
 
 /** Prepare and verify outside the exclusive merge slot; hold the hub slot only for final merge. */
 export async function trackerLandPull(
@@ -106,43 +106,13 @@ async function prepareLanding(
 	const head = await git.rebase(base, original.sha, baseBranch);
 	await git.publish(original.branch, original.sha, head);
 	const factoryChanges = await git.factoryChanges(base, head);
-	if (!direct) await ensureChecked(common, { id, head, base, factoryChanges }, queue, git);
+	if (!direct) await ensureLandingChecked(common, { id, head, base, factoryChanges }, queue, git);
 	else if (factoryChanges) await git.checkFactories(base, head);
 	const checked = await git.checkout();
 	if (!sameCheckout(checked, { ...original, sha: head }) || (await git.base(baseBranch)) !== base)
 		throw new ExpectedCliError(`Checked candidate or ${baseBranch} moved during focused checks`);
 	assertPull(await git.pull(original.repo, pr), { ...original, sha: head }, baseBranch);
 	return { base, head, baseBranch };
-}
-
-async function ensureChecked(
-	common: CommonTicket,
-	target: { id: string; head: string; base: string; factoryChanges: boolean },
-	queue: LandingPort,
-	git: LandingGit
-) {
-	const tree = await git.tree(target.head);
-	if (!target.factoryChanges) {
-		const existing = await queue({ ...common, action: 'lookup-receipt', base: target.base, tree });
-		if (
-			existing.allowed &&
-			existing.receipt?.base === target.base &&
-			existing.receipt.tree === tree
-		)
-			return;
-	}
-	const checked: CheckedReceipt | void = await git.check(target.id, target.head, target.base);
-	if (target.factoryChanges && !checked?.factoryLiveChecked)
-		await git.checkFactories(target.base, target.head);
-	await queue({
-		...common,
-		action: 'record-receipt',
-		base: target.base,
-		head: target.head,
-		tree: checked?.tree ?? tree,
-		mode: checked?.mode ?? 'focused',
-		checkCount: checked?.checkCount ?? 1
-	}).catch(() => {});
 }
 
 async function waitForTurn(poll: () => Promise<LandingDecision>, signal: AbortSignal) {
@@ -196,15 +166,15 @@ function renewSlot(renew: () => Promise<LandingDecision>) {
 }
 
 export async function reconcileLanding(
-	target: { id: string; pr: number },
+	{ id, pr }: { id: string; pr: number },
 	queue: LandingPort,
 	git: LandingGit
 ) {
 	const { repo } = await git.checkout();
-	const common = { ...target, repo, ticket: randomUUID() };
+	const common = { id, pr, repo, ticket: randomUUID() };
 	const { pinned, reason } = await queue({ ...common, action: 'inspect' });
 	if (!pinned) throw new ExpectedCliError(reason);
-	const result = await git.pull(repo, target.pr);
+	const result = await git.pull(repo, pr);
 	if (result.state === 'MERGED') {
 		if (!result.mergeCommit || result.headRefOid !== pinned.head)
 			throw new ExpectedCliError(
@@ -219,5 +189,5 @@ export async function reconcileLanding(
 	}
 	const released = await queue({ ...common, ticket: pinned.ticket, action: 'release' });
 	if (!released.allowed) throw new ExpectedCliError(released.reason);
-	return 'Reconciled ' + repo + '#' + target.pr + ' and released the landing slot';
+	return 'Reconciled ' + repo + '#' + pr + ' and released the landing slot';
 }
