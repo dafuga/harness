@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "FilterDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Filters dialog over Components: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Filters: phone"
+		}
+	]
+}
