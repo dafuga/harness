@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { onTestFinished, test } from 'vitest';
+import { onTestFinished, test, vi } from 'vitest';
 import { expect } from './verificationExpect';
 import { withTempDir } from './support/temporary';
 import { trackerLaunchPlacement } from '../src/services/projects-sessions/tracker-machine-service/trackerLaunchPlacement';
@@ -14,6 +14,8 @@ import {
 } from './support/trackerFleetFixture';
 import { TrackerDispatchRepository } from '../src/repositories/projects-sessions/TrackerDispatchRepository';
 import { TrackerDispatcherService } from '../src/services/agents-providers/TrackerDispatcherService';
+import { TrackerDispatchSchedulerService } from '../src/services/projects-sessions/TrackerDispatchSchedulerService';
+import type { TrackerDispatchRunner } from '../src/services/projects-sessions/TrackerDispatchSchedulerService.types';
 import { TrackerPersistenceService } from '../src/services/projects-sessions/TrackerPersistenceService';
 import { trackerHostModelPolicy } from '../src/services/projects-sessions/tracker-native-runtime-service/trackerHostModelPick';
 import {
@@ -82,7 +84,7 @@ test.each(['billing', 'quota', 'startup', 'blocked', 'admission'] as const)(
 		})
 );
 
-function mapDispatch(root: string) {
+function mapDispatch(root: string, paused = false) {
 	const db = new DatabaseSync(':memory:');
 	onTestFinished(() => db.close());
 	const now = () => 1780000000000;
@@ -92,13 +94,19 @@ function mapDispatch(root: string) {
 		'## EMBER DOES EVERYTHING NOT SUPER HARD; DEPLOYS = OPUS ONLY (CURRENT)\n- Map escape keywords: security\n'
 	);
 	const store = new TrackerPersistenceService(db, primary, { now });
-	const repo = new TrackerDispatchRepository(store);
+	const repo = new TrackerDispatchRepository(store, {
+		due: () => ({ enabled: true, paused })
+	});
 	const config = {} as Parameters<typeof trackerHostModelPolicy>[1];
 	const models = trackerHostModelPolicy(store, config, {
 		now,
 		ladderConfig: { autolaunch: { modelStatusFile: file } }
 	});
-	const policy = fixturePolicy(now, { ...models, recoverDroppedSessions: true });
+	const policy = fixturePolicy(now, {
+		...models,
+		recoverDroppedSessions: true,
+		automaticEnabled: () => !paused
+	});
 	const dispatcher = new TrackerDispatcherService(repo, policy);
 	store.appendLocal({
 		itemId: sampleId,
@@ -171,3 +179,28 @@ function withMuseCapacity(report: ReturnType<typeof fleetReport>, museReady: boo
 		runner: { ...report.runner, capacity: { ...report.runner.capacity, museReady } }
 	};
 }
+
+test('the per-item scheduler starts a manual Ember fallback while fleet launch remains paused', () =>
+	withTempDir('tracker-paused-fallback-', async (root) => {
+		const { dispatcher, repo, store, policy } = mapDispatch(root, true);
+		await dispatcher.request(sampleId, { source: 'manual', token: sampleToken });
+		const ember = started(await dispatcher.claim(sampleId, sampleToken));
+		const failed = recorded(await failEmber(dispatcher, store, ember, 'billing'));
+		expect(failed.retry).toMatchObject({ model: 'gpt-6.2-sol', launch_source: 'manual' });
+
+		const start = vi.fn<TrackerDispatchRunner['start']>(async (reservation) => ({
+			type: 'session',
+			session: liveEvidence(reservation)
+		}));
+		const permitAutomatic = vi.fn(async () => false);
+		const scheduler = new TrackerDispatchSchedulerService(repo, dispatcher, {
+			policy,
+			permitAutomatic,
+			runner: { start, observe: async () => undefined }
+		});
+		await scheduler.tick(new AbortController().signal);
+		expect(permitAutomatic).not.toHaveBeenCalled();
+		expect(start).toHaveBeenCalledTimes(1);
+		expect(start.mock.calls[0][0].selection).toMatchObject({ model: 'gpt-6.2-sol' });
+		expect(repo.readSnapshot(sampleId).due?.paused).toBe(true);
+	}));

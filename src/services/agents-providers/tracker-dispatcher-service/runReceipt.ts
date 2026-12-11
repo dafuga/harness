@@ -15,7 +15,8 @@ import {
 	canonicalNode,
 	inactive,
 	matchesRequest,
-	minute
+	minute,
+	schedulingHold
 } from './launchEligibility';
 import {
 	failedRunOutcome,
@@ -201,8 +202,18 @@ function retryHeld(
 		unavailableRetry(item, reopen?.status === 'open')
 	)
 		return true;
+	return retryLaunchHold({ ...item, ...reopen }, run, mapped, { policy, now });
+}
+
+function retryLaunchHold(
+	item: TrackerDispatchItem,
+	run: TrackerRunReceipt,
+	mapped: boolean,
+	{ policy, now }: { policy: TrackerDispatchPolicy; now: number }
+) {
+	if (mapped && run.launch_source === 'manual') return Boolean(schedulingHold(item, now));
 	const continuing = run.started_at === null && item.status === 'open';
-	return Boolean(automaticRequestHold({ ...item, ...reopen }, policy, now, continuing || mapped));
+	return Boolean(automaticRequestHold(item, policy, now, continuing || mapped));
 }
 
 function recordFailedRun(run: TrackerRunReceipt, item?: TrackerDispatchWrites['item']) {

@@ -28,6 +28,15 @@ export function failedRunOutcome(failure: {
 	return failure.startup && declinedHostLaunch(failure.reason) ? 'rejected' : failure.outcome;
 }
 
+/** A bounded retry of an explicit launch carries that item's original permission. */
+export function manualMapFallback(run: TrackerRunReceipt): boolean {
+	return (
+		run.launch_source === 'manual' &&
+		run.escalated_from != null &&
+		run.reason?.startsWith('fallback:') === true
+	);
+}
+
 export function retryRung(
 	item: TrackerDispatchItem,
 	run: TrackerRunReceipt,

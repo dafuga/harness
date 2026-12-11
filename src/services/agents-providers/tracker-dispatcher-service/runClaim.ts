@@ -22,6 +22,7 @@ import {
 	startable
 } from './launchEligibility';
 import { dueGrantHold } from './dueGrantHold';
+import { manualMapFallback } from './runGiveUp';
 import { currentPick, museAdmissionFallback, retryStart } from './providerRedirect';
 import { etaFor, failRun, finishRun, queueRun, recordRun, reviseRun } from './runReceipt';
 
@@ -134,16 +135,17 @@ function claimHold(
 	now: number
 ): string | null {
 	const intent = item.launch!;
+	const automaticRetry = Boolean(run && !manualMapFallback(run));
 	const eligibility = claimItemHold(
 		item,
-		{ retry: Boolean(run), runs: snapshot.runs },
+		{ retry: automaticRetry, runs: snapshot.runs },
 		policy,
 		now
 	);
 	if (eligibility) return eligibility;
 	if (!ownsLaunch(intent, policy)) return 'launch is assigned to a different computer';
 	if (hasOpenSession(snapshot, policy, now, run)) return 'item already has an open session';
-	if (intent.source !== 'due') return pausedAutomaticHold(snapshot, intent.source, Boolean(run));
+	if (intent.source !== 'due') return pausedAutomaticHold(snapshot, intent.source, automaticRetry);
 	const previouslyStarted = snapshot.runs.some(
 		({ auto_token, started_at }) => auto_token === intent.token && started_at !== null
 	);

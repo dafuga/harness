@@ -985,7 +985,8 @@ supervise`, and install starts it at once. The supervisor holds one lock per
   `tracker pick` use the submitted title even when its display title was shortened.
   When Ember cannot start or finishes blocked or failed, the dispatcher records
   the cause and queues Sol once. If Codex quota is exhausted it uses Antigravity
-  Sonnet 5.5 medium. Existing fleet and item pauses still hold attempts.
+  Sonnet 5.5 medium. A fallback on a manual request retains that item's manual
+  authorization and can run during a fleet pause. Item holds still apply.
 - **Review Ember changes.** Register the authored PR on its item with
   `tracker note ITEM "Ember pull request: https://github.com/OWNER/REPO/pull/PR"`.
   Request a separate item titled `Sol review for OWNER/REPO#PR at HEAD-SHA`.
