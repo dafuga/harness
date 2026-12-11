@@ -86,8 +86,28 @@ function testFactorySpend(root: string, budgetUsd: number) {
 	return { caller, usage: () => ({ costUsd, paidCalls }) };
 }
 
+function testInputs(target: TestTarget) {
+	return {
+		targetType: 'factory',
+		targetPath: target.path,
+		sampleInput: targetSample(target.root, target.name),
+		mode: target.mock ? 'mock' : 'ai',
+		budgetUsd: target.mock ? 0 : target.budgetUsd
+	};
+}
+
 async function runTarget(target: TestTarget, inputs: Record<string, unknown>) {
 	const values = new Map<string, Record<string, unknown>>();
+	// The self-check tests TestFactory by running it against a different real factory.
+	const nested =
+		target.name === 'TestFactory'
+			? {
+					...target,
+					name: 'DesignFactory',
+					path: 'designs/factories/DesignFactory/factory.json',
+					outDir: join(target.outDir, 'target')
+				}
+			: undefined;
 	const receipt = await runFactory(target.name, {
 		root: target.root,
 		outDir: join(target.outDir, 'target'),
@@ -95,8 +115,10 @@ async function runTarget(target: TestTarget, inputs: Record<string, unknown>) {
 		budgetUsd: target.mock ? undefined : target.budgetUsd,
 		model: target.mock ? undefined : target.model,
 		modelCaller: target.modelCaller,
-		testActions: new Set(),
-		inputs,
+		testActions: nested ? testFactoryLocalActions : new Set(),
+		outsideAdapter: nested && testFactoryTarget(nested),
+		flow: nested ? (target.mock ? 'mock-test' : 'ai-test') : undefined,
+		inputs: nested ? testInputs(nested) : inputs,
 		onStepOutput: (id, outputs) => values.set(id, outputs)
 	});
 	const stepResults = receipt.steps
@@ -201,12 +223,6 @@ function outerRunOptions(ctx: GateCase, path: string, modelCaller: FactoryRunMod
 		modelCaller,
 		testActions: testFactoryLocalActions,
 		outsideAdapter: testFactoryTarget(target),
-		inputs: {
-			targetType: 'factory',
-			targetPath: path,
-			sampleInput: targetSample(ctx.root, ctx.factory),
-			mode: mock ? 'mock' : 'ai',
-			budgetUsd: mock ? 0 : ctx.budgetUsd
-		}
+		inputs: testInputs(target)
 	};
 }

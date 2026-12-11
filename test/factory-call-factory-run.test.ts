@@ -1,7 +1,8 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { runTestFactoryGate } from '../scripts/check-test-factory';
 import { unwiredOutsideActions } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { runModuleUnitTestFactory } from '../src/commands/development-tooling/factory-command/moduleUnitTestFactory';
@@ -164,4 +165,37 @@ describe('ModuleUnitTestFactory prevention guards', () => {
 		);
 		expect(safe.edgeCasesChecked).toEqual(['empty', 'wrong-shape', 'prose']);
 	});
+});
+
+it('TestFactory exercises a registered factory inside its self-check', async () => {
+	const summary = await runTestFactoryGate({
+		root: process.cwd(),
+		factories: ['TestFactory'],
+		modes: ['mock']
+	});
+	expect(summary.results[0]).toMatchObject({ passed: true, paidCalls: 0 });
+});
+
+it('TestFactory rejects a failure inside its nested factory', async () => {
+	const root = mkdtempSync(join(tmpdir(), 'test-factory-self-check-'));
+	try {
+		const layers = ['designs/factories', 'output/built-factories'];
+		for (const layer of layers) {
+			for (const name of ['TestFactory', 'DesignFactory']) {
+				cpSync(join(process.cwd(), layer, name), join(root, layer, name), { recursive: true });
+			}
+		}
+		writeFileSync(
+			join(root, 'output/built-factories/DesignFactory/steps/read-brief/read-brief.ts'),
+			'export async function executeReadBrief() { throw new Error("planted nested failure"); }'
+		);
+		const summary = await runTestFactoryGate({ root, factories: ['TestFactory'], modes: ['mock'] });
+		expect(summary.results[0]).toMatchObject({
+			passed: false,
+			paidCalls: 0,
+			error: 'planted nested failure'
+		});
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
 });
