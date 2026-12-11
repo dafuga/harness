@@ -1,0 +1,6 @@
+{
+	"gather-inputs:call": {
+		"request": "request-sample"
+	},
+	"gather-inputs:failure": {}
+}

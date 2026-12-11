@@ -1,0 +1,7 @@
+{
+	"report-failures:call": {
+		"check-report": "check-report-sample",
+		"request": "request-sample"
+	},
+	"report-failures:failure": {}
+}

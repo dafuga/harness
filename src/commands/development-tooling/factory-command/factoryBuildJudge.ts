@@ -71,7 +71,7 @@ export function outsideActionFamilies(
 			.map((row) => row.slice('permission:'.length));
 	const families = raw
 		.map((action) => action.split(':')[0])
-		.filter((family) => family && family !== 'model-call');
+		.filter((family) => family && family !== 'model-call' && family !== 'model');
 	return [...new Set(families)].sort();
 }
 
@@ -82,9 +82,7 @@ function outsideLines(part: FactoryPlannedPart, declaredOutsideActions?: string[
 		declaredOutsideActions !== undefined
 			? declaredOutsideActions.filter((a) => !a.startsWith('model-call'))
 			: part.designRowsCovered
-					.filter(
-						(row) => row.startsWith('permission:') && !row.startsWith('permission:model-call:')
-					)
+					.filter((row) => row.startsWith('permission:') && !/^permission:model(-call)?:/.test(row))
 					.map((row) => row.slice('permission:'.length));
 	return [
 		`Outside actions (${actions.join(', ')}) go only through deps: deps[<family>](action, request) — ALWAYS pass TWO arguments (first a string action name, second the request object), e.g. deps.git('commit', { paths, message }) or deps['git.commit']('commit', { paths, message }). Never pass the request object as the first argument. Families: ${families.join(', ')}. Each returns a result object or throws an Error with a code.`,

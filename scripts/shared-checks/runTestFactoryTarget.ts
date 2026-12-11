@@ -36,11 +36,17 @@ function readJson(path: string) {
 	return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined;
 }
 
+// The first flow can be a short circuit, such as keeping an already approved canvas.
+function gateFlow(spec: ReturnType<typeof readRunSpec>) {
+	const ai = new Set(spec.steps.filter((step) => step.kind === 'ai').map((step) => step.id));
+	return spec.flows?.find((flow) => flow.steps.some((id) => ai.has(id)));
+}
+
 function targetSample(root: string, name: string) {
 	const spec = readRunSpec(root, name);
 	const available: Record<string, unknown> = {};
 	const produced = new Set<string>();
-	for (const id of pickFlow(spec).steps) {
+	for (const id of (gateFlow(spec) ?? pickFlow(spec)).steps) {
 		const step = spec.steps.find((entry) => entry.id === id);
 		if (!step) continue;
 		for (const [key, value] of Object.entries(stepSample(root, name, id))) {
@@ -117,7 +123,11 @@ async function runTarget(target: TestTarget, inputs: Record<string, unknown>) {
 		modelCaller: target.modelCaller,
 		testActions: nested ? testFactoryLocalActions : new Set(),
 		outsideAdapter: nested && testFactoryTarget(nested),
-		flow: nested ? (target.mock ? 'mock-test' : 'ai-test') : undefined,
+		flow: nested
+			? target.mock
+				? 'mock-test'
+				: 'ai-test'
+			: gateFlow(readRunSpec(target.root, target.name))?.name,
 		inputs: nested ? testInputs(nested) : inputs,
 		onStepOutput: (id, outputs) => values.set(id, outputs)
 	});

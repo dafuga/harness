@@ -189,6 +189,22 @@ test('runTestFactoryGate enforces Ember maxModel, budget cap, and fail-closed gu
 		runFactoryFn: async () => makeReceipt({ mode: 'mock', paidCalls: 1, costUsd: 0 })
 	});
 	expect(paid.passed).toBe(false);
+	const ui = await runTestFactoryGate({
+		root: process.cwd(),
+		factories: ['UIDesignFactory'],
+		modes: ['mock'],
+		runFactoryFn: async (_, { outsideAdapter, inputs }) => {
+			const target = await outsideAdapter!('run-target-factory', 'run', {
+				name: 'UIDesignFactory',
+				inputs: inputs?.sampleInput
+			});
+			expect(target.stepResults).toContainEqual(
+				expect.objectContaining({ stepId: 'draw-desktop-artboard', status: 'passed' })
+			);
+			return makeReceipt({ mode: 'mock', costUsd: 0, paidCalls: 0 });
+		}
+	});
+	expect(ui.results[0].error).toBeUndefined();
 });
 
 test('CLI exits 0 for passing factory and 1 for missing factory', () => {

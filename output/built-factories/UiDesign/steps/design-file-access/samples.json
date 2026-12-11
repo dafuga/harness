@@ -1,0 +1,7 @@
+{
+	"design-file-access:call": {
+		"request": "request-sample",
+		"design-inputs": "design-inputs-sample"
+	},
+	"design-file-access:failure": {}
+}

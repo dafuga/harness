@@ -1,0 +1,22 @@
+{
+	"draw-artboards:ai-success": {
+		"request": "request-sample",
+		"design-inputs": "design-inputs-sample",
+		"design-file-tool": "design-file-tool-sample",
+		"$model": {
+			"reply": {
+				"artboards-html": "Scripted reply."
+			}
+		}
+	},
+	"draw-artboards:ai-refused": {
+		"request": "request-sample",
+		"design-inputs": "design-inputs-sample",
+		"design-file-tool": "design-file-tool-sample"
+	},
+	"draw-artboards:ai-failure": {
+		"request": "request-sample",
+		"design-inputs": "design-inputs-sample",
+		"design-file-tool": "design-file-tool-sample"
+	}
+}

@@ -20,6 +20,16 @@ export function gitPushAction(root: string, request: FactoryJsonRecord) {
 	return { ok: true, ref };
 }
 
+export const DESIGN_ACTIONS: Record<string, [string, string]> = {
+	'repo:read-design-inputs': ['fs', 'read'],
+	'repo:write-designs': ['fs', 'write'],
+	'repo:write-approved-json': ['fs', 'write'],
+	'git:commit-canvas': ['git', 'commit'],
+	'git:commit-approved': ['git', 'commit'],
+	'tracker:request-review': ['tracker', 'request-review'],
+	'tracker:read-approval': ['tracker', 'read-approval']
+};
+
 export const FAMILY_ALIASES: Record<string, [string, string]> = {
 	'read-recorded-replies': ['fs', 'read'],
 	'read-design': ['fs', 'read'],
@@ -135,6 +145,8 @@ function isCoreFamilyWired(family: string, act: string): boolean {
 
 /** True when a declared outside action is wired in factoryRunAdapters (prevents silent simulations). */
 export function isOutsideActionWired(action: string): boolean {
+	if (action === 'model:draw' || action === 'model:fix' || Object.hasOwn(DESIGN_ACTIONS, action))
+		return true;
 	if (action.startsWith('model-call:') || action in EXTENDED_HANDLERS) return true;
 	const colon = action.indexOf(':');
 	const family = colon >= 0 ? action.slice(0, colon) : action;

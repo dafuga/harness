@@ -1,0 +1,27 @@
+[
+	{
+		"id": "request-review:call",
+		"lane": "call",
+		"description": "Verify request-review returns declared outputs [review-sheets, canvas-commit, review-request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"artboards-html",
+			"artboard-pngs",
+			"request"
+		],
+		"expectedOutputFields": [
+			"review-sheets",
+			"canvas-commit",
+			"review-request"
+		]
+	},
+	{
+		"id": "request-review:failure",
+		"lane": "failure",
+		"description": "Verify request-review honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]
