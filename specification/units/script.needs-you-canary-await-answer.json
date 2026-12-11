@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["scripts/needs-you-canary/awaitAnswer.ts"],
-		"symbols": ["judgeAnswer", "awaitTap", "answerOnWeb"]
+		"symbols": ["judgeAnswer", "awaitRelease", "awaitTap", "answerOnWeb"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -21,6 +21,21 @@
 			},
 			{
 				"name": "judgeAnswer.ask",
+				"type": "CanaryAsk",
+				"required": true
+			},
+			{
+				"name": "awaitRelease.options",
+				"type": "CanaryOptions",
+				"required": true
+			},
+			{
+				"name": "awaitRelease.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "awaitRelease.ask",
 				"type": "CanaryAsk",
 				"required": true
 			},
@@ -66,6 +81,10 @@
 				"type": "Outcome"
 			},
 			{
+				"name": "awaitRelease",
+				"type": "Promise<Outcome | null>"
+			},
+			{
 				"name": "awaitTap",
 				"type": "Promise<Outcome>"
 			},
@@ -95,6 +114,34 @@
 					{
 						"name": "judgeAnswer",
 						"type": "Outcome"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "awaitRelease",
+				"inputs": [
+					{
+						"name": "awaitRelease.options",
+						"type": "CanaryOptions",
+						"required": true
+					},
+					{
+						"name": "awaitRelease.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "awaitRelease.ask",
+						"type": "CanaryAsk",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "awaitRelease",
+						"type": "Promise<Outcome | null>"
 					}
 				],
 				"errors": [],
