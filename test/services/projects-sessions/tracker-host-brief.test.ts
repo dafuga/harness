@@ -30,8 +30,13 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 	expect(brief).toContain('once per combined release');
 	expect(brief).toContain('focused unit and E2E tests for changed modules and their dependents');
 	expect(brief).toContain('typecheck and lint the changed files');
-	expect(brief).toContain('deliver a screen recording of the real app');
-	expect(brief).toContain('list the timestamp of each extracted frame');
+	expect(brief).not.toContain('## Video evidence');
+	const video = formatTrackerHostBrief(
+		{ ...item, notes: 'Send a video of the new flow.' },
+		'Finish by running tracker done.'
+	);
+	expect(video).toContain('deliver a screen recording of the real app');
+	expect(video).toContain('list the timestamp of each extracted frame');
 	const harness = formatTrackerHostBrief(
 		{ ...item, agent: 'harness' },
 		'Finish by running tracker done.'
@@ -62,8 +67,10 @@ test('every session brief says to fix a broken in-house command instead of block
 	expect(brief).toContain('unless another live item already owns that exact fix');
 });
 
-test('every session brief points browser work at the automation Chrome, not the main profile', () => {
-	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.');
+test('a primary Mac brief points browser work at the automation Chrome, not the main profile', () => {
+	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.', {
+		node: 'daniel-primary-mbp'
+	});
 	expect(brief).toContain('http://127.0.0.1:9333');
 	expect(brief).toContain('Do not turn on or ask for remote debugging');
 	expect(brief).toContain('~/.local/bin/automation-signin request github');
@@ -118,7 +125,7 @@ test('a truncated Docker brief keeps the done proof rule within its 15,900 byte 
 		const brief = managedBrief({
 			backend: 'docker',
 			itemId: item.id,
-			brief: formatTrackerHostBrief(long, completion)
+			brief: formatTrackerHostBrief({ ...long, title: 'Plan the app feature' }, completion)
 		} as Parameters<typeof managedBrief>[0]);
 		expect(brief).toContain(trackerDoneProofRule);
 		expect(brief).toContain('use the `mock-mode` skill');

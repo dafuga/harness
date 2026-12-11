@@ -2,17 +2,11 @@
 
 This is a Harness CLI project. Treat Harness as the operating contract for every code change in this repository.
 
-## Contracts first
-
-Start with `harness contracts map <source-path-or-folder>` to find the owning contracts and their recorded dependencies/dependents. Use `harness contracts list --area <category>` or `harness contracts search "term" -i --limit 10`, then `harness contracts show <id-or-path>` before opening implementation. Add `--json` for structured output; search also supports `--regex`, `--folder` and `--kind`. Run `harness info contracts` for examples and exact matching rules.
-
-Use `harness contracts diff` for HEAD to working-tree changes, `harness contracts diff <commit>` for that commit's first-parent delta, or `harness contracts diff <base>..<head> --summary` for a range. `--since <rev>` includes working-tree changes; `--staged` reads the index. Use `harness contracts log <unit>` for commit summaries and `harness contracts last <unit>` for the latest material field diff. History supports folder/area/kind/field filters and JSON; `--summary --json` keeps counts and omits field values.
-
-Lookup reloads stored unit/scenario JSON; diff/log/last read raw unit JSON snapshots and Git commit metadata. They do not inspect source, infer missing states, or verify registry freshness. Named metadata matches by name, examples and unknown arrays retain order, and formatting-only files are counted separately. Paths are project-root relative; use `--root <project>` from elsewhere. Read dependency contracts first; open source for the units you need to change or a specific contract gap. Use `harness units check` to verify freshness. Run `harness info contracts` for snapshot, count and identity limits.
+The shared Harness rules live once, in `.codex/skills/harness/SKILL.md`: contracts first, bug and regression loops, measurement evidence, UI design patterns, module naming, responsibility categories, type files, screenshot evidence, concise writing. This file keeps only the rules specific to this repository.
 
 ## Required Harness Workflow
 
-- Read this file before changing code. Module/pipeline coordinators read `.codex/skills/harness-coordinator/SKILL.md` instead of the full `.codex/skills/harness/SKILL.md` (open specific sections of `.codex/skills/harness/SKILL.md` only when editing UI, layouts, or generators).
+- Read this file and `.codex/skills/harness/SKILL.md` before changing code. Module/pipeline coordinators read `.codex/skills/harness-coordinator/SKILL.md` instead of the full skill.
 - Use Harness generators for supported code shapes instead of hand-rolling new structure.
 - Ask `harness info <topic>` before adding unfamiliar code or choosing a scaffold shape.
 - For non-trivial work, ask what the loop should prove, search templates, then create or continue a `harness loop`.
@@ -29,8 +23,6 @@ Lookup reloads stored unit/scenario JSON; diff/log/last read raw unit JSON snaps
 - When widening shared catalog or search categories, run desktop typecheck and the existing workspace-search and workspace-route tests. Shared categories must not silently expand a consumer's supported routes.
 - Submit the committed candidate with `bun run check --item <tracker-id>` before handing it back. The host queue selects affected tests plus smoke and scoped static checks. Submit a combined release with `bun run check --release`. Full checks must go through the queue.
 - An agent that works here says so: `harness activity register --label <who> --task <what> --units <ids>`, then `harness activity heartbeat <id>` as it goes (or `HARNESS_AGENT_ID=<id>` on its Harness commands) and `harness activity finish <id>` at the end. `harness info activity` has the rules.
-
-When projecting provenance-rich dependencies into query indexes, preserve raw records and cover repeated logical edges, distinct relation types and rollback in the existing catalog boundary tests.
 
 ## Shared Preview
 
@@ -52,22 +44,6 @@ These rules apply only to this Harness repository, including requests made in an
 - Resolve links from real registered ids at the selected branch or commit, preserving their registered kinds and the explorer's category mapping. For an artifact without an explorer page, explicitly identify that gap and link its source; never invent an entity link or call backend code a visual component.
 - Keep execution attribution truthful: this chat does not automatically create an app conversation or run. Report an in-app thread, run or approval only when that record actually exists; continue registering external work through Harness activity.
 
-## Bug and Regression Loops
-
-- Commit the strengthened failing test before product repair. Run `harness loop record <loop> --phase red --test <path> --command <command> --assertion <actual failure>` on that commit. Make a separate fix commit and run `harness loop record --phase green` against the same tests, fixtures, command and environment. Keep both commits when landing; never squash away this regression history. Focused red/green proof does not replace full verification.
-
-- For a reported bug, first diagnose why existing tests missed it. Name the responsible standardized test or scenario and its missing inputs, lifecycle, fixture or assertion; record the coverage gap before product repair.
-- Strengthen the existing standardized test and shared fixtures or assertions using the project's Harness scenario, state, viewport, registered-test and evidence format. Do not add a one-off bug-specific regression test.
-- If no existing test covers the behavior, explain the missing coverage category and extend reusable standardized coverage before product repair.
-- Run the strengthened test against the broken implementation and record the failing command, assertion and observed result before repair. A fixture or environment error is not defect proof; never manufacture a failure.
-- Repair the product while keeping the strengthened test unchanged. Repeat repair and the same unchanged test until it passes; retain failing and passing evidence at their tested revisions, then run normal verification.
-- During read-only planning, report the coverage diagnosis and propose the standardized test change; do not edit tests or product source. Write only within an approved implementation request.
-- Use `harness loop create <name> --from bug-fix --goal <text>` for bug repairs: reproduce with a failing test before implementation, then repeat repair and the same unchanged test until it passes.
-- Use `--from regression-prevention` for regressions requiring durable prevention: identify the root cause, propose the repair and guard, implement both, and include the guard in normal project verification.
-- Prove the guard rejects reintroducing the original failure in an isolated fixture or temporary workspace; restore the repair and prove the guard passes.
-- Record failing and passing commands, assertions, and results as step evidence. Keep green/guard/verification steps pending while proof fails; the agent retries repairs and checks. Harness does not launch an AI repair runner or automatically complete steps.
-- For affected UI paths, exercise the browser flow and capture fresh screenshots, then inspect the images before recording proof. Report blockers without claiming completion.
-
 ## Concise Writing
 
 - A reason says what changed in this unit in at most 30 words and 200 characters. Each simplification or performance attempt has at most 15 words and 140 characters. `harness explain add` refuses more.
@@ -80,23 +56,15 @@ These rules apply only to this Harness repository, including requests made in an
 - The limits bound notes and commit messages only. They never shorten tests, contracts, assertions, traces, transcripts or evidence.
 - `harness info hooks` and `harness info explain` have the rules.
 
-- Browser normal flows, including screenshot/video runs, must have no unexpected console.error or pageerror events. Use the shared browserTest fixture and watch extra contexts before navigation. Preserve logs for expected errors and declare their exact messages and reasons in that test. For unexpected errors, prove a failing log assertion before repair, then rerun the same unchanged regression until the error disappears.
-
 ## Screenshot Evidence
 
 - Run `harness units guide <id>` before writing component state tests. Write and commit the standard test for NEXT, run `harness verify run --priority agent-test --entity <id>`, then repeat the guide until DONE. REQUIRED states are named unit catalog or dedicated scenario declarations. GUESSES are advisory and do not block DONE until justified and declared as unit states. DONE requires committed tests and verified attached shots at desktop, tablet and mobile, not scratch images.
 - Run `harness units check-contract <id>` whenever writing or changing a contract. Review props, defaults, errors, outputs and implied states; use `--all --json` for an inventory. Heuristic success does not prove that a contract is exhaustive.
-
 - Write and commit the entity's standard Playwright tests for every declared state and desktop/tablet/mobile viewport, then run `harness verify run --priority agent-test --entity <id>`. Complete passing entity checks automatically attach screenshots and their record link to Git evidence. Agents need no manual attachment command. Failed or incomplete entity runs attach nothing; uncommitted tests are excluded. Fetch the attached captures with `harness api screenshot`; scoped proof never grants whole-commit verification.
-- A changed UI is not ready to hand off or merge while any required screenshot is missing. Capture each applicable page, tab/state and desktop, tablet and mobile viewport through its standard test, from the exact committed build. Fix capture failures and rerun; a green assertion alone is insufficient.
-- Register and retain the original image bytes, hashes, unit, state, viewport, served build and revision in Harness evidence before temporary workspace cleanup. A scratch path, broken image URL or image in chat is not durable screenshot delivery.
-- Resolve a scenario screenshot slot to its declared units. A slot name is not a page identity; never fill a missing preview with another page's image.
-- Rebuild or reopen the delivered history from its Git evidence, decode every required image, and inspect fresh screenshots before reporting completion. Both comparison sides need their own images; never substitute another unit, state or revision.
 - After squash landing, check the actual remote base commit's prepared history and decode its visible previews. Identical complete Git trees may retain focused captures with their original revision and status; a different tree requires new captures. A feature-branch screenshot alone is not merged delivery.
 - When screenshot metadata crosses a projection or transport, run its existing isolation and re-derivation tests alongside browser captures, even when full verification is deferred. Carry opaque source-tree identity and original provenance, without prepared-history cache filenames.
 - When changing the screenshot viewer, capture the entity being reviewed as well as the viewer. Reopen that entity at the delivered revision with every device image and page workload figure present; an older selected commit does not prove current delivery.
 - Preserve focused runtime measurements across identical complete source trees, using the same identity rule as screenshots. Keep their original tested revision and focused status; source reuse does not grant a full verification verdict.
-- Keep focused screenshots available even when full verification fails, with their focused run and outcome clearly labelled. They grant no full verification verdict. Missing or corrupt bytes keep the visual check open; report the exact blocker and continue the repair.
 
 ## Module task handoff
 
@@ -124,27 +92,7 @@ visible marker; a later passing DOM assertion cannot validate pixels recorded ea
 
 ## UI Design Patterns
 
-Read `harness info ui-design` before designing or changing a screen.
-
 Plans for new or changed screens show them first on a design canvas: author artboards in `designs/<canvas>/` with `harness design` (see `harness info design`), check them with `harness design render`, and land them in a pull request.
-
-- One main piece per screen. A screen has one main UI piece (a list, a board, a form or a canvas). Everything else is a primary action above it or quiet status below it. Two main pieces need two screens, tabs or a dialog.
-- Forms never sit inline on an overview. Create, edit, connect and settings forms open from a button in a dialog (the shared Modal) or on their own page. Mark overview screens with <!-- @harness-view overview -->; harness audit reports overview-inline-form for a form control or form component outside a dialog there. A search field inside a role="search" landmark only narrows the main piece and is allowed.
-- List cards never contain forms. Show one-line option chips with a small Recommended badge, and put explanations, text fields, selectors and confirmation steps in the item’s detail panel, sheet or dialog.
-- Agent cards show status and an Open chat button. Open the conversation in a bottom-right overlay on desktop and a full-screen sheet on phone.
-- Render explicit HTTP and HTTPS URLs in item text, questions, choices and notes as links. Open them in a new tab with rel="noopener noreferrer", allow long URLs to wrap, and keep links separate from item and choice buttons.
-- Primary actions are buttons in one short row above the main piece. A screen has at most one filled primary button (harness audit reports overview-single-primary); the rest are secondary buttons. Labels are short verbs in sentence case, such as New project.
-- Status is quiet. Connection, sync and account state is one short muted line or a small chip beside or below the main piece. Its details and settings open in a dialog; never stack full status panels on a landing screen.
-- Group by job, in this order: primary actions, the main piece, quiet status. Keep to about three groups and let spacing, not borders or headings, separate them.
-- Lists follow the approved project overview cards (n79x63): one card with a title and at most one quiet link in its header, rows with the name on the left and muted metadata on the right, hairline separators, and an empty-state line instead of a hidden card.
-- A gate screen, such as Sign in with Google, has only its one primary action and one muted line. Nothing else is usable until it is passed.
-- Use the shared design tokens and components: --hx-\* tokens, Modal, Select and BrandMark. No literal colours, touch targets of at least 44px, and no horizontal overflow at 390px wide.
-- A floating button never covers content or another control; hide it while a panel it opens, or any side panel, is open, and pad the content by its height.
-- Absence is not failure: "not recorded" or "not measured" is muted text; red is for a failed check only.
-- Pickers use the shared list rows, never a native list box (`select[size]`) or the system highlight.
-- One composer: modes always read Comment · Ask · Plan · Change, whichever subset a screen offers.
-- A gate page has one heading.
-- Prove it in a browser: capture every changed screen and every dialog open at desktop, tablet and phone widths, and look at the images before handing work back.
 
 ## Code Rules
 
@@ -183,44 +131,15 @@ The root audit limits are configured in `harness.audit.json`. Its workspace igno
 
 ## Module Naming
 
-Models are persisted data wrappers with source-declared storage schemas. Existing shared type modules belong under Types. Preserve their registered IDs and source paths; omit the .types suffix on cards, links and headings.
-
 Before extending an alias resolver, strengthen its standard lookup matrix with
 canonical-name collisions, plural forms and normalization. Canonical names keep
 precedence over new aliases.
 
-Read `harness info naming` and the scaffold guide before naming a module. Classes keep PascalCase and their role suffix; models and components keep PascalCase; functions, pure helpers and value modules keep their actual camelCase name. Match source filenames and primary declarations, preserve framework entries and stable registered IDs, and keep descriptive responsibilities separate from code names. Use the same canonical code identity on cards, usage links and detail headings. Standard catalog coverage compares those surfaces for class, callable, component and model consumers at current and historical revisions; card-only naming overrides are not allowed.
-
-Shared Services lists require source-proven concrete instantiated classes with multiple public instance methods (including inherited methods) and two distinct active runtime owner units for that class. Exclude functions, objects, static namespaces and source-unproven historical entries. Preserve actual PascalCase class identifiers; never capitalize a function label to imply a class. Review responsibilities and real method usage separately: structural eligibility cannot prove absence of semantic redundancy.
-
 ## Responsibility Categories
-
-Group related list, detail and history pages by feature in meaningful domain
-folders. Reuse that feature category with `--group`; use route groups when public
-URLs must stay unchanged. Avoid broad technical catch-alls when a feature is known.
 
 Application config modules belong in `src/configs/<category>/`, with one focused file per config. Update generator output and public SDK export plans together; run the standard every-scaffold export-to-emission guard for config relocations. The Configs catalog renders one table per source file, with typed literal values and source-preserving inspection of computed expressions. Do not execute configuration to populate it. Keep framework-required entry files at their supported addresses.
 
 Keep Configs limited to important controls a user, operator or app developer needs to change. Review the concrete tuning need and retain a sensible fixed default when none exists. Declare each public `configControls` entry with its exact source path, value name, audience and purpose; `harness units check` rejects missing or unresolved declarations. Keep schemas, protocol invariants, lookup tables, test/build machinery and documentation internal, and design tokens in Styles. New config scaffolds start internal without automatic `name` or `enabled` fields. Preserve internal units, source contracts and history rather than deleting implementation data to simplify the catalog.
-
-Place every module type in `src/<kind>/<category>/` using the project taxonomy in
-`harness.groups.json`. Use `harness generate <kind> <name> --group <category>` for
-new code; a new explicit group extends the taxonomy. Reuse an existing category
-when its responsibility fits. Unambiguous names or declared responsibilities can
-select it automatically; ambiguity requires a deliberate category choice. Keep
-private helpers and single-owner services inside their owner category. Preserve
-registered IDs, framework entries and public URLs. The explorer reads category
-folders and titles from the selected source revision for every collection.
-
-## Measurement Evidence
-
-- Every code change must collect source bytes, source lines, complexity and dependency counts for each added or directly changed unit from the exact committed tree. Measure each applicable emitted target from that snapshot's real build output. A failed or missing full verification record must not hide readable source measurements.
-- Every changed executable unit must also have a representative measured workload in its normal behavior tests, even without a performance budget. Record fresh timing and a meaningful memory observation with the unit or callable, workload, method, samples, target, runtime profile and tested revision. Focused regression evidence and full verification both retain these observations.
-- For pages, collect real route navigation timing and page JavaScript heap after fonts and images settle. Bind the capture to the server's verified build and revision. A client-side route change must not borrow the previous document's navigation timing. Name whole-page heap or whole-process RSS accurately, including shared code or runner overhead; never describe it as isolated unit memory.
-- Page screenshot scenarios require navigation timing and scoped renderer memory at every required viewport. Collect both through the shared capture helper and retain them with the images.
-- Do not complete a changed executable unit with applicable metrics left unmeasured. Extend its standard workload coverage and rerun it. If source, runtime, toolchain or safe memory attribution is unavailable, record the exact reason, keep that check open, and report the blocker; absence is never zero or a passing measurement.
-- Refresh prepared history when measurement support changes and verify the delivered data as well as the renderer. Every entity kind must show figures from its selected commit; old missing placeholders must not override current source observations. A portable index without its Git source must be rebuilt from that source rather than borrowing the working tree.
-- Show actual performance observations independently of budget declarations. Preserve workload, target and profile boundaries. A changed unit requires a fresh run; inherited observations of an unchanged unit keep their original revision and label. A focused benchmark does not grant full verification or approve a budget baseline.
 
 ## Type Files
 
@@ -229,12 +148,6 @@ Shared interfaces expose their actual fields and callable members; exported cons
 returned values. Never invent initialization, CRUD or database tables. The separate Table tab
 documents committed storage definitions without importing model code or reading live rows.
 Keep dynamic schema gaps and each historical revision's own declarations explicit.
-
-Keep named interfaces and type aliases in a sibling `<module>.types.ts` file beside their implementation. Use `import type`; preserve public type imports through type-only re-exports. This applies to components, services, helpers, configs, tests and scripts. Keep runtime constants and classes separate from type declarations; shared type modules retain their established owner. Generators must emit the companion file, and `harness audit` rejects mixed declarations. New companions belong to their implementation unit; preserve already registered standalone type-module identities.
-
-Source tabs list implementation files, sibling type files and associated tests from the selected revision. Resolve tests from direct source imports or authored scenario coverage; retain their committed bytes and gaps, and reuse the shared file list and code viewer. Never substitute working-copy or newer test contents.
-
-When changing a shared Game renderer, include the root `test/game-runtime.test.ts` consumer guard in owning qualification, even when full CLI/native suites are deferred. Verify semantic object visibility and retained references; inactive scene containers must not change what a visibility assertion means.
 
 ## Capture Ingestion Acceptance
 
