@@ -1,0 +1,68 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubSettingsPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||224x640\ne3|e1|div||||1224x640\ne4|e3|header||||1224x96\ne5|e4|a|||Back to project|112x16\nt5|e5|text|||Back to project|96x16\ne6|e5|svg||||16x16\ne8|e4|h1|||Settings|1144x24\ne9|e3|main||||1224x208\ne10|e9|section||||720x160\ne11|e10|h2|||Agents|680x24\ne12|e10|div||||680x56\ne13|e12|label|||Design options|104x24\ne14|e12|div||||240x40\ne15|e14|select||||216x40\ne17|e14|svg||||16x16\ne19|e10|p|||How many designs a Plan of a page, shell or component asks for. Kept on this device.|680x24\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Hub settings: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|header||||392x112\\ne2|e1|a|||Back to project|128x48\\nt2|e2|text|||Back to project|96x16\\ne3|e2|svg||||16x16\\ne5|e1|h1|||Settings|360x32\\ne6|-|main||||392x224\\ne7|e6|section||||360x192\\ne8|e7|h2|||Agents|328x24\\ne9|e7|span|||Design options|328x16\\ne10|e7|div|combobox|Design options||328x48\\ne11|e10|span|||3 designs|328x48\\ne12|e10|svg||||16x16\\ne14|e7|p|||How many designs a Plan of a page, shell or component asks for. Kept on this device.|328x40\"}]\nPage sections [\"HubSettingsPage\",\"Page header\",\"Agents section\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0027708999999999998,
+    "minutes": 2.451592280566666,
+    "usage": {
+      "input_tokens": 2434,
+      "output_tokens": 5055,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Section heading",
+        "description": "Heading text that titles a section. In the page header it reads 'Settings' (h1, 1144x24). In the Agents section it reads 'Agents' (h2, 680x24).",
+        "usedBy": [
+          "Page header",
+          "Agents section"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Back link",
+        "description": "Navigation link with the text 'Back to project' and a 16x16 icon alongside it. The link box is 112x16 and the text is 96x16.",
+        "usedBy": [
+          "Page header"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Settings row",
+        "description": "Row holding the label 'Design options' (104x24) and a control group (240x40) that contains the select field and a 16x16 icon. The row is 680x56.",
+        "usedBy": [
+          "Agents section"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Select field",
+        "description": "Dropdown control sized 216x40 with a 16x16 icon in its wrapper. The approved design shows no visible text inside the select.",
+        "usedBy": [
+          "Settings row"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

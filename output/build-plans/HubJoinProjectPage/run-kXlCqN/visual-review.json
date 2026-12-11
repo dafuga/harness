@@ -1,0 +1,134 @@
+[
+  {
+    "name": "HubJoinProjectPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the full page: sidebar with nav and Settings, the heading bar, and the invitation card. Nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "74a21fdc61d8e5e338472e3c46c006d9629d3644394fdd19a388496be29e4ffd",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "01ad6cf536da09158c1f6f9ee1b4eef89c80037f4efb6a08cf9acddb0ab8c291"
+  },
+  {
+    "name": "Invitation card",
+    "image": "main-0.png",
+    "elementIds": [
+      "e49",
+      "e50"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the whole card with its border, signed-in notice, Invitation code label and input, and the Join project button.",
+    "model": "claude-haiku-5-5",
+    "sha256": "fc110240161ad397ed8db202c9d0918763737ee050085aa4439eb872f67b6f8a",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Invitation code field",
+    "image": "main-1.png",
+    "elementIds": [
+      "e52"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the 'Invitation code' label above the full text input with its border, and nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "241bf255fce1847ddd8e1851e8d44aecb7bcedca9e90d31278249c94051b2c4f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Join project button",
+    "image": "main-2.png",
+    "elementIds": [
+      "e56"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the complete enlarged 'Join project' button with its rounded fill and label, and no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e12b653e0b1ca250e59daa0f108923f13d84690813bdb59958b43d9134a19e21",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e48"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the full 'Join a shared project' heading in the top bar, with no other content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "26d1df7b65a269ebf2467edb75efe80c04baaa4bb39c9ab63c045dec2a990377",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e50"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole card border with the signed-in note, the Invitation code label, the input and the Join project button, with no outside content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7f6afdc20fa4198f83464a3df5ae51b1cad1a737a6c8c9ea7dd2db6f45c257d5",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Text input",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e54"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete single-line input box with its rounded border and no label or other content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5ea15eb7ad3643b087414f8978d324ebad34fdfd4d61db2002ff4fb79d867e44",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Action button",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e56"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the whole Join project button with its rounded edges and label, and nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e12b653e0b1ca250e59daa0f108923f13d84690813bdb59958b43d9134a19e21",
+    "priorFailures": [],
+    "retries": []
+  }
+]

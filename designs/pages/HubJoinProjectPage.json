@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubJoinProjectPage",
+  "decision": "approved",
+  "approvalItem": "4dk7q1qp63",
+  "revision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+  "artboards": [
+    {
+      "name": "Join a shared project: desktop",
+      "path": "designs/hub-join-project-page/Desktop.html",
+      "blob": "839a30cde9c8624f4d93733afe9141c3941e1f9a"
+    },
+    {
+      "name": "Join a shared project: phone",
+      "path": "designs/hub-join-project-page/Phone.html",
+      "blob": "7b97aa752dacc08014f4a8ce9f60927d3c936e16"
+    }
+  ],
+  "library": []
+}

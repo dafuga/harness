@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubSettingsPage",
+  "decision": "approved",
+  "approvalItem": "mk44bfhm6f",
+  "revision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+  "artboards": [
+    {
+      "name": "HubSettingsPage: desktop",
+      "path": "designs/hub-settings-page/Desktop.html",
+      "blob": "a7061547971559b7dd7f2dab9206c8f721f20c5e"
+    },
+    {
+      "name": "Hub settings: phone",
+      "path": "designs/hub-settings-page/Phone.html",
+      "blob": "b3b89f3478310aab27963aa0313311aac4e99e4d"
+    }
+  ],
+  "library": []
+}

@@ -1,0 +1,87 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubExplorerPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x760\ne2|e1|aside||||224x760\ne3|e2|div||||192x48\ne4|e3|span||||8x8\ne5|e3|span|||Harness Hub|88x24\ne6|e2|nav||||192x256\ne7|e6|div||||192x32\ne8|e7|svg||||16x16\ne10|e7|span|||Home|40x16\ne11|e6|div||||192x32\ne12|e11|svg||||16x16\ne16|e11|span|||Tasks|32x16\ne17|e6|div||||192x40\ne18|e17|svg||||16x16\ne21|e17|span|||Reminders|64x24\ne22|e6|div||||192x32\ne23|e22|svg||||16x16\ne27|e22|span|||Agents|40x16\ne28|e6|div||||192x32\ne29|e28|svg||||16x16\ne31|e28|span|||Projects|192x32\ne32|e6|div||||192x32\ne33|e32|svg||||16x16\ne36|e32|span|||Scheduled|64x16\ne37|e6|div||||192x32\ne38|e37|svg||||16x16\ne41|e37|span|||Plans|32x16\ne42|e2|div||||192x32\ne43|e42|div||||192x32\ne44|e43|svg||||16x16\ne48|e43|span|||Settings|48x16\ne49|e1|main||||1224x760\ne50|e49|header||||1224x72\ne51|e50|h1|||Harness explorer|160x24\ne52|e50|div||||424x40\ne53|e52|div||||264x40\ne54|e53|svg||||16x16\ne57|e53|input||Search pages||208x32\ne58|e52|button||Filter pages||40x40\ne59|e58|svg||||16x16\ne61|e52|button||||104x40\ne62|e61|svg||||16x16\ne67|e61|span|||Refresh|104x40\ne68|e49|div||||1224x688\ne69|e68|section||||1168x72\ne70|e69|div||||376x40\ne71|e70|span||||40x40\ne72|e71|svg||||16x16\ne75|e70|div||||328x40\ne76|e75|p|||f7dc7c2 chore: record resumable live build inventories|328x16\ne77|e75|p|||by Harness Pilot|328x16\ne78|e69|span|||3 Dec 23:12|72x16\ne79|e68|section||||1168x504\ne80|e79|header||||1160x80\ne81|e80|h2|||Pages|1120x24\ne82|e80|p|||7 pages|1120x16\ne83|e79|div||||1160x64\ne84|e83|span||||32x32\ne85|e84|svg||||16x16\ne88|e83|span|||Home|720x24\ne89|e83|span|||/home|200x24\ne90|e83|span|||3 Dec 22:40|128x24\ne91|e79|div||||1160x64\ne92|e91|span||||32x32\ne93|e92|svg||||16x16\ne96|e91|span|||Tracker overview|720x24\ne97|e91|span|||/tracker|200x24\ne98|e91|span|||3 Dec 21:03|128x24\ne99|e79|div||||1160x64\ne100|e99|span||||32x32\ne101|e100|svg||||16x16\ne104|e99|span|||Needs you|720x24\ne105|e99|span|||/needs-you|200x24\ne106|e99|span|||2 Dec 18:15|128x24\ne107|e79|div||||1160x64\ne108|e107|span||||32x32\ne109|e108|svg||||16x16\ne112|e107|span|||Plans|720x24\ne113|e107|span|||/plans|200x24\ne114|e107|span|||2 Dec 09:48|128x24\ne115|e79|div||||1160x64\ne116|e115|span||||32x32\ne117|e116|svg||||16x16\ne120|e115|span|||Vault requests|720x24\ne121|e115|span|||/vault/requests|200x24\ne122|e115|span|||1 Dec 16:30|128x24\ne123|e79|div||||1160x64\ne124|e123|span||||32x32\ne125|e124|svg||||16x16\ne128|e123|span|||Settings|720x24\ne129|e123|span|||/settings|200x24\ne130|e123|span|||30 Nov 11:06|128x24\ne131|e79|div||||1160x64\ne132|e131|span||||32x32\ne133|e132|svg||||16x16\ne136|e131|span|||Explorer|720x24\ne137|e131|span|||/explorer|200x24\ne138|e131|span|||27 Nov 14:52|128x24\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Harness explorer: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x840\\ne2|e1|header||||392x128\\ne3|e2|div||||360x48\\ne4|e3|h1|||Harness explorer|176x32\\ne5|e3|button|||Refresh|112x48\\nt5|e5|text|||Refresh|112x48\\ne6|e5|svg||||24x24\\ne9|e2|div||||360x48\\ne10|e9|div||||304x48\\ne11|e10|svg||||24x24\\ne14|e10|input||Search pages||256x40\\ne15|e9|button||Filter pages||48x48\\ne16|e15|svg||||24x24\\ne18|e1|main||||392x712\\ne19|e18|section||||360x96\\ne20|e19|div||||40x40\\ne21|e20|svg||||24x24\\ne24|e19|div||||280x64\\ne25|e24|p|||f7dc7c2 chore: record resumable live build inventories|280x40\\ne26|e24|div||||280x16\\ne27|e26|span|||by Harness Pilot|96x16\\ne28|e26|span|||3 Dec 23:12|72x16\\ne29|e18|section||||360x520\\ne30|e29|div||||360x72\\ne31|e30|h2|||Pages|328x24\\ne32|e30|p|||7 pages|328x16\\ne33|e29|ul||||360x448\\ne34|e33|li||||360x64\\ne35|e34|div||||40x40\\ne36|e35|svg||||24x24\\ne39|e34|div||||192x40\\ne40|e39|span|||Home|192x24\\ne41|e39|span|||/home|192x16\\ne42|e34|span|||3 Dec 22:40|80x16\\ne43|e33|li||||360x64\\ne44|e43|div||||40x40\\ne45|e44|svg||||24x24\\ne48|e43|div||||192x40\\ne49|e48|span|||Tracker overview|192x24\\ne50|e48|span|||/tracker|192x16\\ne51|e43|span|||3 Dec 21:03|80x16\\ne52|e33|li||||360x64\\ne53|e52|div||||40x40\\ne54|e53|svg||||24x24\\ne57|e52|div||||192x40\\ne58|e57|span|||Needs you|192x24\\ne59|e57|span|||/needs-you|192x16\\ne60|e52|span|||2 Dec 18:15|80x16\\ne61|e33|li||||360x64\\ne62|e61|div||||40x40\\ne63|e62|svg||||24x24\\ne66|e61|div||||192x40\\ne67|e66|span|||Plans|192x24\\ne68|e66|span|||/plans|192x16\\ne69|e61|span|||2 Dec 09:48|80x16\\ne70|e33|li||||360x64\\ne71|e70|div||||40x40\\ne72|e71|svg||||24x24\\ne75|e70|div||||192x40\\ne76|e75|span|||Vault requests|192x24\\ne77|e75|span|||/vault/requests|192x16\\ne78|e70|span|||1 Dec 16:30|80x16\\ne79|e33|li||||360x64\\ne80|e79|div||||40x40\\ne81|e80|svg||||24x24\\ne84|e79|div||||184x40\\ne85|e84|span|||Settings|184x24\\ne86|e84|span|||/settings|184x16\\ne87|e79|span|||30 Nov 11:06|88x16\\ne88|e33|li||||360x64\\ne89|e88|div||||40x40\\ne90|e89|svg||||24x24\\ne93|e88|div||||184x40\\ne94|e93|span|||Explorer|184x24\\ne95|e93|span|||/explorer|184x16\\ne96|e88|span|||27 Nov 14:52|88x16\"}]\nPage sections [\"HubExplorerPage\",\"Sidebar\",\"Top bar\",\"Recent activity\",\"Pages list\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0038472000000000003,
+    "minutes": 0.5166731555666667,
+    "usage": {
+      "input_tokens": 4872,
+      "output_tokens": 6720,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Section heading",
+        "description": "Heading text that titles a block. The Pages list version shows an h2 reading \"Pages\" with a smaller caption line beneath it reading \"7 pages\". The Top bar version shows an h1 reading \"Harness explorer\" with no caption.",
+        "usedBy": [
+          "Top bar",
+          "Pages list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Search input",
+        "description": "Text input field showing the placeholder \"Search pages\" with a search icon at its leading side. The icon is decorative and is not part of the component.",
+        "usedBy": [
+          "Top bar"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Filter icon button",
+        "description": "Icon-only button, 40x40, with an accessible label of \"Filter pages\". It shows a single 16x16 icon and no visible text.",
+        "usedBy": [
+          "Top bar"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Refresh button",
+        "description": "Labeled button, 104x40, showing a 16x16 icon followed by the visible text \"Refresh\".",
+        "usedBy": [
+          "Top bar"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Entry list",
+        "description": "Container that holds the repeated entry rows of a page list. In the Pages list it holds 7 entries.",
+        "usedBy": [
+          "Pages list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Entry row",
+        "description": "Repeated row, about 64px tall, with a square icon tile containing a 16x16 icon, a primary text line, a secondary text line, and a timestamp text on the right. In the Pages list the lines read the page title and its path, for example \"Home\" and \"/home\", with a timestamp such as \"3 Dec 22:40\". In Recent activity the lines read a commit message and \"by Harness Pilot\", with a timestamp such as \"3 Dec 23:12\".",
+        "usedBy": [
+          "Recent activity",
+          "Pages list"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

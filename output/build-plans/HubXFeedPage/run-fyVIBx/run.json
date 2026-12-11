@@ -1,0 +1,1030 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubXFeedPage",
+    "designRevision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+    "approvalItem": "zbb6nrtrja",
+    "imageFolder": "output/build-plans/HubXFeedPage/run-fyVIBx",
+    "pictures": [
+      {
+        "name": "HubXFeedPage",
+        "file": "artboard-0.png",
+        "sha256": "09adbcbf9a8e2eb5d48b6405dca30ad5bee74d6fae3c6853dc6f32e26359a98e",
+        "width": 1440,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "1a12bd6919aa499bdc36ee8b66e251c10415231b9283904b28f5dd9552b7831d",
+        "width": 1440,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Feed header",
+        "file": "main-0.png",
+        "sha256": "30690e022a1bdfe8fcd551c775cf7043a3205bc91f1d540fb96de1cb67cbf1ca",
+        "width": 1152,
+        "height": 50,
+        "x": 260,
+        "y": 24
+      },
+      {
+        "name": "Feed tab bar",
+        "file": "main-1.png",
+        "sha256": "3fd75d312a0898f59264e4ec9bccf39f7f1b53b858a4073303e11f35eb250cc9",
+        "width": 458,
+        "height": 50,
+        "x": 954,
+        "y": 24
+      },
+      {
+        "name": "Feed post list section",
+        "file": "main-2.png",
+        "sha256": "57a4d418b985487bb8933bcbf45832967658ac727ae10784d8b9bba317d1b034",
+        "width": 1152,
+        "height": 487,
+        "x": 260,
+        "y": 89
+      },
+      {
+        "name": "Feed post card",
+        "file": "main-3.png",
+        "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+        "width": 1102,
+        "height": 86,
+        "x": 285,
+        "y": 149
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "200bb1d034a3322e09095f3c90ad3949249db807daa3ecdabf52aa11aa107cdd",
+        "width": 79,
+        "height": 38,
+        "x": 260,
+        "y": 30
+      },
+      {
+        "name": "Tab button",
+        "file": "shared-1.png",
+        "sha256": "c7f6969ba7df575ff223236e5b60cf6993d8154cc7bb4957e1ce7f265740ed27",
+        "width": 92,
+        "height": 38,
+        "x": 960,
+        "y": 30
+      },
+      {
+        "name": "Post list",
+        "file": "shared-2.png",
+        "sha256": "3fc1c2179ba20f8271b3aafbf7c7b65f65c5ec9c823b73b9f8d360af0276482b",
+        "width": 1102,
+        "height": 247,
+        "x": 285,
+        "y": 149
+      },
+      {
+        "name": "Post list row",
+        "file": "shared-3.png",
+        "sha256": "a89d2be72ddba032d95783ebb0eddca4c7ce08a4a1406559c24fa1d5164cfd03",
+        "width": 768,
+        "height": 57,
+        "x": 285,
+        "y": 161
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-4.png",
+        "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+        "width": 1102,
+        "height": 86,
+        "x": 285,
+        "y": 149
+      },
+      {
+        "name": "Post summary card",
+        "file": "shared-5.png",
+        "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+        "width": 1102,
+        "height": 86,
+        "x": 285,
+        "y": 149
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0023923,
+          "minutes": 0.2916555270833333,
+          "usage": {
+            "input_tokens": 6623,
+            "output_tokens": 3460,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012029,
+          "minutes": 0.15152555278333335,
+          "usage": {
+            "input_tokens": 3389,
+            "output_tokens": 1728,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.003932,
+          "minutes": 0.5396370104166667,
+          "usage": {
+            "input_tokens": 3830,
+            "output_tokens": 7098,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0021479999999999997,
+          "minutes": 0.28124246250000007,
+          "usage": {
+            "input_tokens": 3740,
+            "output_tokens": 3548,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0006157,
+          "minutes": 0.5409188333333335,
+          "usage": {
+            "input_tokens": 2302,
+            "output_tokens": 771,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001062,
+          "minutes": 0.5822094291666666,
+          "usage": {
+            "input_tokens": 3645,
+            "output_tokens": 1395,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012839000000000001,
+          "minutes": 0.7456390847166665,
+          "usage": {
+            "input_tokens": 4584,
+            "output_tokens": 1651,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011723,
+          "minutes": 0.5696924277666665,
+          "usage": {
+            "input_tokens": 3153,
+            "output_tokens": 1714,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005199,
+          "minutes": 0.0762058673500001,
+          "usage": {
+            "input_tokens": 2524,
+            "output_tokens": 535,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 3.778726195116666,
+      "costUsd": 0.014329,
+      "artboard": "designs/hub-xfeed-page/Desktop.html",
+      "artboardBlob": "a00d66c57bd908e0e8fbb8348ade7be8415be308"
+    },
+    "main": [
+      {
+        "name": "HubXFeedPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Feed header",
+        "description": "Top bar of the page with the 'X feed' heading (h1) and the row of feed tabs beneath or beside it. Contains the page title and the Feed tab bar control. Not a shared layout component.",
+        "usedBy": [
+          "HubXFeedPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Feed tab bar",
+        "description": "Reusable row of five segmented tab buttons (Following, For You, Mentions, Bookmarks, List posts) for switching the feed. Shows the active tab and emits selection changes. Defaults to Following.",
+        "usedBy": [
+          "HubXFeedPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Feed post list section",
+        "description": "Main content section with the active tab's heading (h2, currently 'Following') and the stacked list of three feed post cards.",
+        "usedBy": [
+          "HubXFeedPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Feed post card",
+        "description": "Reusable post item showing an author link with display name and @-handle, a verification-style icon, and the post body text. Repeated three times in the feed post list.",
+        "usedBy": [
+          "HubXFeedPage"
+        ],
+        "image": "main-3.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Text heading that names a region. In the primary design it appears as the 'X feed' title (72x32) in the feed header and as the 'Following' heading (1096x40) above the post list.",
+        "usedBy": [
+          "Feed header",
+          "Feed post list section"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Tab button",
+        "description": "Text button in the feed tab group, 80 to 96 px wide and 32 px tall. Each shows one label: Following, For You, Mentions, Bookmarks, or List posts.",
+        "usedBy": [
+          "Feed tab bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Post list",
+        "description": "List container that holds the repeated post entries under the Following heading. The primary design shows three entries inside a 1096x480 region.",
+        "usedBy": [
+          "Feed post list section"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Post list row",
+        "description": "One repeated entry in the post list, one per post. Each shows an author link (name, handle, check icon) and the post text. Each entry is 1096x80 in the primary design.",
+        "usedBy": [
+          "Post list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Box that wraps the content of one post. The inventory gives its size (1096x80) and the content it contains, but not its border or fill styling.",
+        "usedBy": [
+          "Post summary card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Post summary card",
+        "description": "Post card built from the card frame. It holds the author link (name, handle, check icon) and the post body text, and appears once per post.",
+        "usedBy": [
+          "Post list row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Feed posts store / API",
+        "description": "Requests the X feed posts for the active feed tab, keeps the loaded post list with its loading and error state, and refreshes it when the tab changes.",
+        "usedBy": [
+          "HubXFeedPage",
+          "Feed post list section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Feed tab state",
+        "description": "Holds which feed tab is active (Following, For You, Mentions, Bookmarks, List posts), defaults to Following, and switches the active tab.",
+        "usedBy": [
+          "Feed tab bar",
+          "Feed posts store / API"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Post display helper",
+        "description": "Pure formatting for each post: author display name, @-prefixed handle, body text, and the link targets for the author and post.",
+        "usedBy": [
+          "Feed post card"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Feed tab bar",
+        "description": "Reusable row of segmented tab buttons for switching the feed, showing the active tab and emitting selection changes.",
+        "usedBy": [
+          "HubXFeedPage header"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Feed post card",
+        "description": "Reusable post item showing the author link with name and handle, a verification-style icon, and the post text.",
+        "usedBy": [
+          "Feed post list section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Feed post list section",
+        "description": "Page content section with the active tab's heading and the stacked list of feed post cards.",
+        "usedBy": [
+          "HubXFeedPage main content"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubXFeedPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 600
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 600
+        },
+        "artboard": "designs/hub-xfeed-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 600
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubXFeedPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full page screenshot shows the sidebar with all nav links and Settings, the X feed heading, the tab bar, and the Following card with its three posts. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "09adbcbf9a8e2eb5d48b6405dca30ad5bee74d6fae3c6853dc6f32e26359a98e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "1a12bd6919aa499bdc36ee8b66e251c10415231b9283904b28f5dd9552b7831d"
+      },
+      {
+        "name": "Feed header",
+        "image": "main-0.png",
+        "elementIds": [
+          "e41"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the 'X feed' h1 and the full five-button tab bar with its border and rounded container. Nothing from outside the header is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "30690e022a1bdfe8fcd551c775cf7043a3205bc91f1d540fb96de1cb67cbf1ca",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Feed tab bar",
+        "image": "main-1.png",
+        "elementIds": [
+          "e43"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows all five segmented tabs (Following, For You, Mentions, Bookmarks, List posts) with the active Following state and the container border intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3fd75d312a0898f59264e4ec9bccf39f7f1b53b858a4073303e11f35eb250cc9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Feed post list section",
+        "image": "main-2.png",
+        "elementIds": [
+          "e49"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the 'Following' h2, the bordered card container, and all three post entries (Maya Chen, Owen Reyes, Priya Nair) with their bodies. The section is complete.",
+        "model": "claude-haiku-5-5",
+        "sha256": "57a4d418b985487bb8933bcbf45832967658ac727ae10784d8b9bba317d1b034",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Feed post card",
+        "image": "main-3.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows one intact post item: author display name, @-handle, the arrow icon, and the full body text, with its bottom divider. Repeated instances are not needed for a representative card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e42"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete 'X feed' heading text with a small margin and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "200bb1d034a3322e09095f3c90ad3949249db807daa3ecdabf52aa11aa107cdd",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Tab button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e44"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole Following button with its fill and its single label, nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c7f6969ba7df575ff223236e5b60cf6993d8154cc7bb4957e1ce7f265740ed27",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Post list",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e51",
+          "e58",
+          "e65"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all three entries (Maya Chen, Owen Reyes, Priya Nair) with their dividers and full text, with no entry cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3fc1c2179ba20f8271b3aafbf7c7b65f65c5ec9c823b73b9f8d360af0276482b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Post list row",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e52",
+          "e57"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows the full entry: the bold author name 'Maya Chen', the handle '(@mayachen_dev)', the link icon, and the complete post text. Nothing else is included beyond a small margin.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a89d2be72ddba032d95783ebb0eddca4c7ce08a4a1406559c24fa1d5164cfd03",
+        "priorFailures": [
+          "unrelated: Post list row has the same picture as Post summary card: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows the full card: the same author link and complete post text on a tinted fill, with the card's top and bottom edges visible. No neighbouring content appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+        "priorFailures": [
+          "unrelated: Card frame has the same picture as Post list row: each part must picture its own element."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Post summary card",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole post card: the author line with name, handle and trailing icon, plus the body text, framed by the card's top and bottom rules. Nothing beside the card appears. The trailing icon is a diagonal arrow rather than the check icon the description names, but it is still the card's own icon.",
+        "model": "claude-haiku-5-5",
+        "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 12,
+    "layout": 1,
+    "main": 5,
+    "shared": 6,
+    "behaviors": 6,
+    "chargedAttempts": 9
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubXFeedPage.json",
+    "artboards": [
+      {
+        "name": "X feed: desktop",
+        "path": "designs/hub-xfeed-page/Desktop.html",
+        "blob": "a00d66c57bd908e0e8fbb8348ade7be8415be308"
+      },
+      {
+        "name": "X feed: phone",
+        "path": "designs/hub-xfeed-page/Phone.html",
+        "blob": "a5000390eea75a12b2954dbc977a9dbbca2b3766"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Feed posts store / API",
+          "description": "Requests the X feed posts for the active feed tab, keeps the loaded post list with its loading and error state, and refreshes it when the tab changes.",
+          "usedBy": [
+            "HubXFeedPage",
+            "Feed post list section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Feed tab state",
+          "description": "Holds which feed tab is active (Following, For You, Mentions, Bookmarks, List posts), defaults to Following, and switches the active tab.",
+          "usedBy": [
+            "Feed tab bar",
+            "Feed posts store / API"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Post display helper",
+          "description": "Pure formatting for each post: author display name, @-prefixed handle, body text, and the link targets for the author and post.",
+          "usedBy": [
+            "Feed post card"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Feed tab bar",
+          "description": "Reusable row of segmented tab buttons for switching the feed, showing the active tab and emitting selection changes.",
+          "usedBy": [
+            "HubXFeedPage header"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Feed post card",
+          "description": "Reusable post item showing the author link with name and handle, a verification-style icon, and the post text.",
+          "usedBy": [
+            "Feed post list section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Feed post list section",
+          "description": "Page content section with the active tab's heading and the stacked list of feed post cards.",
+          "usedBy": [
+            "HubXFeedPage main content"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Feed header",
+          "description": "Top bar of the page with the 'X feed' heading (h1) and the row of feed tabs beneath or beside it. Contains the page title and the Feed tab bar control. Not a shared layout component."
+        },
+        {
+          "name": "Feed tab bar",
+          "description": "Reusable row of five segmented tab buttons (Following, For You, Mentions, Bookmarks, List posts) for switching the feed. Shows the active tab and emits selection changes. Defaults to Following."
+        },
+        {
+          "name": "Feed post list section",
+          "description": "Main content section with the active tab's heading (h2, currently 'Following') and the stacked list of three feed post cards."
+        },
+        {
+          "name": "Feed post card",
+          "description": "Reusable post item showing an author link with display name and @-handle, a verification-style icon, and the post body text. Repeated three times in the feed post list."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Text heading that names a region. In the primary design it appears as the 'X feed' title (72x32) in the feed header and as the 'Following' heading (1096x40) above the post list.",
+          "usedBy": [
+            "Feed header",
+            "Feed post list section"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Tab button",
+          "description": "Text button in the feed tab group, 80 to 96 px wide and 32 px tall. Each shows one label: Following, For You, Mentions, Bookmarks, or List posts.",
+          "usedBy": [
+            "Feed tab bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Post list",
+          "description": "List container that holds the repeated post entries under the Following heading. The primary design shows three entries inside a 1096x480 region.",
+          "usedBy": [
+            "Feed post list section"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Post list row",
+          "description": "One repeated entry in the post list, one per post. Each shows an author link (name, handle, check icon) and the post text. Each entry is 1096x80 in the primary design.",
+          "usedBy": [
+            "Post list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Box that wraps the content of one post. The inventory gives its size (1096x80) and the content it contains, but not its border or fill styling.",
+          "usedBy": [
+            "Post summary card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Post summary card",
+          "description": "Post card built from the card frame. It holds the author link (name, handle, check icon) and the post body text, and appears once per post.",
+          "usedBy": [
+            "Post list row"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubXFeedPage",
+      "file": "artboard-0.png",
+      "sha256": "09adbcbf9a8e2eb5d48b6405dca30ad5bee74d6fae3c6853dc6f32e26359a98e",
+      "width": 1440,
+      "height": 600,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "1a12bd6919aa499bdc36ee8b66e251c10415231b9283904b28f5dd9552b7831d",
+      "width": 1440,
+      "height": 600,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Feed header",
+      "file": "main-0.png",
+      "sha256": "30690e022a1bdfe8fcd551c775cf7043a3205bc91f1d540fb96de1cb67cbf1ca",
+      "width": 1152,
+      "height": 50,
+      "x": 260,
+      "y": 24
+    },
+    {
+      "name": "Feed tab bar",
+      "file": "main-1.png",
+      "sha256": "3fd75d312a0898f59264e4ec9bccf39f7f1b53b858a4073303e11f35eb250cc9",
+      "width": 458,
+      "height": 50,
+      "x": 954,
+      "y": 24
+    },
+    {
+      "name": "Feed post list section",
+      "file": "main-2.png",
+      "sha256": "57a4d418b985487bb8933bcbf45832967658ac727ae10784d8b9bba317d1b034",
+      "width": 1152,
+      "height": 487,
+      "x": 260,
+      "y": 89
+    },
+    {
+      "name": "Feed post card",
+      "file": "main-3.png",
+      "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+      "width": 1102,
+      "height": 86,
+      "x": 285,
+      "y": 149
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "200bb1d034a3322e09095f3c90ad3949249db807daa3ecdabf52aa11aa107cdd",
+      "width": 79,
+      "height": 38,
+      "x": 260,
+      "y": 30
+    },
+    {
+      "name": "Tab button",
+      "file": "shared-1.png",
+      "sha256": "c7f6969ba7df575ff223236e5b60cf6993d8154cc7bb4957e1ce7f265740ed27",
+      "width": 92,
+      "height": 38,
+      "x": 960,
+      "y": 30
+    },
+    {
+      "name": "Post list",
+      "file": "shared-2.png",
+      "sha256": "3fc1c2179ba20f8271b3aafbf7c7b65f65c5ec9c823b73b9f8d360af0276482b",
+      "width": 1102,
+      "height": 247,
+      "x": 285,
+      "y": 149
+    },
+    {
+      "name": "Post list row",
+      "file": "shared-3.png",
+      "sha256": "a89d2be72ddba032d95783ebb0eddca4c7ce08a4a1406559c24fa1d5164cfd03",
+      "width": 768,
+      "height": 57,
+      "x": 285,
+      "y": 161
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-4.png",
+      "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+      "width": 1102,
+      "height": 86,
+      "x": 285,
+      "y": 149
+    },
+    {
+      "name": "Post summary card",
+      "file": "shared-5.png",
+      "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+      "width": 1102,
+      "height": 86,
+      "x": 285,
+      "y": 149
+    }
+  ]
+}

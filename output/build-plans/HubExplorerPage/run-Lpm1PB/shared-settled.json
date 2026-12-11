@@ -1,0 +1,61 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Heading text that titles a block. The Pages list version shows an h2 reading \"Pages\" with a smaller caption line beneath it reading \"7 pages\". The Top bar version shows an h1 reading \"Harness explorer\" with no caption.",
+      "usedBy": [
+        "Top bar",
+        "Pages list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Search input",
+      "description": "Text input field showing the placeholder \"Search pages\" with a search icon at its leading side. The icon is decorative and is not part of the component.",
+      "usedBy": [
+        "Top bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter icon button",
+      "description": "Icon-only button, 40x40, with an accessible label of \"Filter pages\". It shows a single 16x16 icon and no visible text.",
+      "usedBy": [
+        "Top bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Refresh button",
+      "description": "Labeled button, 104x40, showing a 16x16 icon followed by the visible text \"Refresh\".",
+      "usedBy": [
+        "Top bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Entry list",
+      "description": "Container that holds the repeated entry rows of a page list. In the Pages list it holds 7 entries.",
+      "usedBy": [
+        "Pages list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Entry row",
+      "description": "Repeated row, about 64px tall, with a square icon tile containing a 16x16 icon, a primary text line, a secondary text line, and a timestamp text on the right. In the Pages list the lines read the page title and its path, for example \"Home\" and \"/home\", with a timestamp such as \"3 Dec 22:40\". In Recent activity the lines read a commit message and \"by Harness Pilot\", with a timestamp such as \"3 Dec 23:12\".",
+      "usedBy": [
+        "Recent activity",
+        "Pages list"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

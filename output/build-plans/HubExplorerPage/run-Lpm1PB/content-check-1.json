@@ -1,0 +1,23 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Search input",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e53"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "The crop shows the input box with a search icon at its leading side. The description says that icon is decorative and not part of the component, so it is extra. The placeholder text \"Search pages\" is not visible, though it is part of the input.",
+      "model": "claude-haiku-5-5",
+      "sha256": "391574482058d18ca7e4f7e8bcd2e3d75f0edc4c63ae403f058c8b9ea5e7b4c1",
+      "priorFailures": [
+        "empty: Crop blank, near-uniform or too small to identify.",
+        "extra: The crop shows the input box with a search icon at its leading side. The description says that icon is decorative and not part of the component, so it is extra. The placeholder text \"Search pages\" is not visible, though it is part of the input."
+      ],
+      "retries": []
+    }
+  ]
+}

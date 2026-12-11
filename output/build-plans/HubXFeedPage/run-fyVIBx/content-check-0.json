@@ -1,0 +1,39 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Post list row",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e51"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Post list row has the same picture as Post summary card: pick a container showing multiple items instead of a single item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+      "priorFailures": [
+        "unrelated: Post list row has the same picture as Post summary card: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e51"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Card frame has the same picture as Post list row: each part must picture its own element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+      "priorFailures": [
+        "unrelated: Card frame has the same picture as Post list row: each part must picture its own element."
+      ],
+      "retries": []
+    }
+  ]
+}

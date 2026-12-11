@@ -1,0 +1,42 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Heading text that titles a section. In the page header it reads 'Settings' (h1, 1144x24). In the Agents section it reads 'Agents' (h2, 680x24).",
+      "usedBy": [
+        "Page header",
+        "Agents section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Back link",
+      "description": "Navigation link with the text 'Back to project' and a 16x16 icon alongside it. The link box is 112x16 and the text is 96x16.",
+      "usedBy": [
+        "Page header"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Settings row",
+      "description": "Row holding the label 'Design options' (104x24) and a control group (240x40) that contains the select field and a 16x16 icon. The row is 680x56.",
+      "usedBy": [
+        "Agents section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Select field",
+      "description": "Dropdown control sized 216x40 with a 16x16 icon in its wrapper. The approved design shows no visible text inside the select.",
+      "usedBy": [
+        "Settings row"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
