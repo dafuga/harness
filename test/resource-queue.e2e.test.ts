@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, expect, test } from 'vitest';
 import { ResourceQueueRepository } from '../src/services/execution-runtimes/resource-queue-service/ResourceQueueRepository';
@@ -43,8 +44,9 @@ async function until(condition: () => boolean) {
 	}
 }
 test('separate native processes share atomic reservations and honor agent-test, coding, environment order', async () => {
-	const path = home(),
-		db = new ResourceQueueRepository(path);
+	const path = home();
+	await initializeQueueDuringWrite(path);
+	const db = new ResourceQueueRepository(path);
 	const launch = (role: string) =>
 		runCommand(['bun', '-e', worker], process.cwd(), false, {
 			RESOURCE_FIXTURE_HOME: path,
@@ -83,6 +85,39 @@ test('separate native processes share atomic reservations and honor agent-test, 
 		db.close();
 	}
 }, 20000);
+
+async function initializeQueueDuringWrite(path: string) {
+	const writer = new DatabaseSync(join(path, 'queue.sqlite'));
+	const opening = join(path, 'opening');
+	const source = new URL(
+		'../src/services/execution-runtimes/resource-queue-service/resourceDatabase.ts',
+		import.meta.url
+	).href;
+	writer.exec('PRAGMA journal_mode=DELETE; BEGIN IMMEDIATE;');
+	const launch = runCommand(
+		[
+			'bun',
+			'-e',
+			`import { writeFileSync } from 'node:fs';
+			import { resourceDatabase } from ${JSON.stringify(source)};
+			writeFileSync('opening', '');
+			const db=resourceDatabase(process.cwd());
+			console.log(db.query('PRAGMA journal_mode').get().journal_mode);
+			db.close();`
+		],
+		path,
+		false
+	);
+	try {
+		await until(() => existsSync(opening));
+		await delay(150);
+	} finally {
+		writer.close();
+		const result = await launch;
+		expect(result.exitCode, result.stderr).toBe(0);
+		expect(result.stdout.trim()).toBe('wal');
+	}
+}
 test('managed coding commands preserve interactive stdin, stdout and stderr without leaking reservations', async () => {
 	const path = home();
 	const script =

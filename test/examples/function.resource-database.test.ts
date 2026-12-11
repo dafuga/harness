@@ -54,11 +54,20 @@ test('Reopens an existing queue without losing jobs', () =>
 	withTempDir('resource-database-reopen', (directory) => {
 		const home = join(directory, 'queue-home');
 		const first = resourceDatabase(home);
-		first.query('INSERT INTO resource_jobs (id, data) VALUES (?, ?)').run('job-a', '{"n":1}');
-		first.close();
-		const second = resourceDatabase(home);
-		const jobs = second.query('SELECT id, data FROM resource_jobs ORDER BY sequence').all();
-		second.close();
+		const jobs = (() => {
+			try {
+				first.query('INSERT INTO resource_jobs (id, data) VALUES (?, ?)').run('job-a', '{"n":1}');
+				first.exec('BEGIN IMMEDIATE');
+				const second = resourceDatabase(home);
+				try {
+					return second.query('SELECT id, data FROM resource_jobs ORDER BY sequence').all();
+				} finally {
+					second.close();
+				}
+			} finally {
+				first.close();
+			}
+		})();
 		expect(jobs).toEqual([{ id: 'job-a', data: '{"n":1}' }]);
 		recordExampleCases(
 			{
@@ -70,7 +79,7 @@ test('Reopens an existing queue without losing jobs', () =>
 			},
 			[
 				{
-					name: 'job written before close is read after reopen',
+					name: 'committed job is visible when reopening during another write transaction',
 					input: { id: 'job-a' },
 					output: jobs
 				}
