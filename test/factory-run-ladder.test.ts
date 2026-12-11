@@ -215,13 +215,15 @@ it('requires structured object replies for object outputs without dropping their
 			tally: { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] },
 			caller: async ({ schema, model }) => {
 				expect(schema.safeParse({ [key]: 'text only' }).success).toBe(false);
+				expect(schema.safeParse({ [key]: {} }).success).toBe(false);
+				expect(schema.safeParse({ [key]: { artboards: [{ name: 7 }] } }).success).toBe(false);
 				const data = schema.parse({ [key]: { artboards: [{ name: 'Inbox' }] } });
 				return { model, costUsd: 0, data };
 			}
 		},
 		{ id: 'infer-data', outputs: [key] },
 		{ model: 'claude-haiku-5-5', effort: 'max' },
-		{ [key]: { artboards: [] } }
+		{ [key]: { artboards: [{ name: 'Login' }] } }
 	);
 	await expect(inventory({ prompt: 'Inventory', facts: {} })).resolves.toEqual({
 		[key]: { artboards: [{ name: 'Inbox' }] }
