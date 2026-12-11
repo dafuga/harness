@@ -166,6 +166,8 @@ it('refuses outside-action requests and scripted replies the live adapters would
 	const judged = await judge(good, { ...written, ...COMMIT_REPLY });
 	expect(judged.verdicts.every((v) => v.passed)).toBe(true);
 	const prompt = buildFactoryTaskPrompt(part);
-	expect(prompt).toContain('fs:write-sheet takes { path, content, encoding? } and returns { ok, path }');
+	expect(prompt).toContain(
+		'fs:write-sheet takes { path, content, encoding? } and returns { ok, path }'
+	);
 	expect(prompt).toContain('git:commit takes { paths, message? } and returns { commit }');
 });

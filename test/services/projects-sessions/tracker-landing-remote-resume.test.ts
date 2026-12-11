@@ -105,10 +105,7 @@ function writeFakes(
 	}
 }
 
-async function withFixture(
-	fx: ReturnType<typeof droppingFixture>,
-	run: () => Promise<void>
-) {
+async function withFixture(fx: ReturnType<typeof droppingFixture>, run: () => Promise<void>) {
 	const previous = { path: process.env.PATH, run: process.env.TRACKER_RUN_ID };
 	process.env.PATH = `${fx.bin}:${previous.path}`;
 	delete process.env.TRACKER_RUN_ID;

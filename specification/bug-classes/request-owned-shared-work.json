@@ -93,15 +93,7 @@
 				"weight": 3
 			}
 		],
-		"contextTerms": [
-			"worker",
-			"latch",
-			"queue",
-			"batch",
-			"timeout",
-			"sigterm",
-			"process"
-		],
+		"contextTerms": ["worker", "latch", "queue", "batch", "timeout", "sigterm", "process"],
 		"pathHints": [
 			{
 				"contains": "src/services/",

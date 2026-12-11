@@ -124,7 +124,8 @@ async function ensureDeclaredSubFactoryRan(
 	result: { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> },
 	callFactory: NonNullable<FactoryRunOptions['callFactory']>
 ): Promise<void> {
-	if (result.receipt.status !== 'passed' || step.kind !== 'call-factory' || !step.callFactory) return;
+	if (result.receipt.status !== 'passed' || step.kind !== 'call-factory' || !step.callFactory)
+		return;
 	try {
 		result.outputs.subFactoryResult = await callFactory({ ...step.callFactory, inputs: stepInput });
 	} catch (error) {
@@ -163,7 +164,8 @@ async function runFlowStep(
 			outsideAdapter: ctx.outsideAdapter,
 			callFactory,
 			paidModel: paidStepModel(ctx.paid, step, cfg.modelLadder?.[0], loaded.model?.reply),
-			paidModelForRung: (rung) => paidStepModel(ctx.paid, step, rung ?? cfg.modelLadder?.[0], loaded.model?.reply)
+			paidModelForRung: (rung) =>
+				paidStepModel(ctx.paid, step, rung ?? cfg.modelLadder?.[0], loaded.model?.reply)
 		},
 		input: stepInput,
 		sleep: ctx.sleep

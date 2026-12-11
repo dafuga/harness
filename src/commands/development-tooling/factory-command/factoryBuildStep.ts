@@ -52,7 +52,10 @@ async function callBuildRung(
 			lastError = error;
 			if ((error as { code?: string } | null)?.code === 'E_PAID_CALL_IN_MOCK') throw error;
 			if (!muse || attempt >= maxAttempts || !isRetryableSchemaError(error as Error)) break;
-			prompt = buildSchemaRetryPrompt(basePrompt, error instanceof Error ? error.message : String(error));
+			prompt = buildSchemaRetryPrompt(
+				basePrompt,
+				error instanceof Error ? error.message : String(error)
+			);
 		}
 	}
 	throw lastError;

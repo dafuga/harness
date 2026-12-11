@@ -48,7 +48,10 @@ function isProductionEnvironment(environment?: string): boolean {
 	return env === 'production' || env === 'prod';
 }
 
-function resolveTransport(options: GeminiDecisionsOptions, mock: boolean): GeminiDecisionsTransport {
+function resolveTransport(
+	options: GeminiDecisionsOptions,
+	mock: boolean
+): GeminiDecisionsTransport {
 	if (mock) return createMockGeminiDecisionsTransport(options.mockCase);
 	if (options.transport) return options.transport;
 	return createLiveGeminiDecisionsTransport({
@@ -61,7 +64,10 @@ function resolveTransport(options: GeminiDecisionsOptions, mock: boolean): Gemin
 function resolveConfig(options: GeminiDecisionsOptions): ResolvedConfig {
 	const mock = options.mock ?? process.env.HARNESS_DECISIONS_MOCK === '1';
 	if (mock && isProductionEnvironment(options.environment)) {
-		throw new GeminiDecisionsError('Gemini Decisions mock mode cannot be enabled in production.', 'MOCK_IN_PROD');
+		throw new GeminiDecisionsError(
+			'Gemini Decisions mock mode cannot be enabled in production.',
+			'MOCK_IN_PROD'
+		);
 	}
 	if (mock) (options.logger ?? console).info('MOCK Gemini Decisions API enabled');
 	return {
@@ -79,7 +85,10 @@ function resolveConfig(options: GeminiDecisionsOptions): ResolvedConfig {
 function validateQuestions(request: GeminiDecisionsRequest): void {
 	const count = Object.keys(request.questions).length;
 	if (count < 1 || count > MAX_QUESTIONS_PER_REQUEST) {
-		throw new GeminiDecisionsError(`Gemini Decisions requires 1..${MAX_QUESTIONS_PER_REQUEST} questions.`, 'INVALID_REQUEST');
+		throw new GeminiDecisionsError(
+			`Gemini Decisions requires 1..${MAX_QUESTIONS_PER_REQUEST} questions.`,
+			'INVALID_REQUEST'
+		);
 	}
 }
 
@@ -117,7 +126,9 @@ export class GeminiDecisionsService {
 		const inputTokens = estimateRequestInputTokens(ctx.request);
 		const estimatedUsd = costUsdForInputTokens(inputTokens);
 		const exceedsMonth = ctx.priorSpend + estimatedUsd > this.config.monthlyBudgetUsd;
-		const exceedsRun = this.config.maxRunUsd !== undefined && this.runSpendUsd + estimatedUsd > this.config.maxRunUsd;
+		const exceedsRun =
+			this.config.maxRunUsd !== undefined &&
+			this.runSpendUsd + estimatedUsd > this.config.maxRunUsd;
 		if (!exceedsMonth && !exceedsRun) return;
 		await appendLedgerEntry(this.config.quotaLogPath, {
 			timestamp: ctx.timestamp.toISOString(),
@@ -130,7 +141,9 @@ export class GeminiDecisionsService {
 			status: 'budget-blocked',
 			errorCode: 'BUDGET_EXCEEDED'
 		});
-		const limit = exceedsRun ? `run cap $${this.config.maxRunUsd}` : `monthly cap $${this.config.monthlyBudgetUsd}`;
+		const limit = exceedsRun
+			? `run cap $${this.config.maxRunUsd}`
+			: `monthly cap $${this.config.monthlyBudgetUsd}`;
 		throw new GeminiDecisionsBudgetError(`Gemini Decisions blocked: ${limit} exceeded.`);
 	}
 
@@ -152,7 +165,15 @@ export class GeminiDecisionsService {
 			this.runSpendUsd = Number((this.runSpendUsd + estimatedUsd).toFixed(8));
 			const monthlySpendUsd = Number((ctx.priorSpend + estimatedUsd).toFixed(8));
 			await this.maybeEmitAlert(utcMonthKey(ctx.timestamp), monthlySpendUsd);
-			return { model: ctx.model, mock: this.config.mock, answers: result.answers, inputTokens: result.inputTokens, estimatedUsd, latencyMs, monthlySpendUsd };
+			return {
+				model: ctx.model,
+				mock: this.config.mock,
+				answers: result.answers,
+				inputTokens: result.inputTokens,
+				estimatedUsd,
+				latencyMs,
+				monthlySpendUsd
+			};
 		} catch (error) {
 			const errorCode = error instanceof GeminiDecisionsError ? error.code : 'REQUEST_FAILED';
 			await appendLedgerEntry(this.config.quotaLogPath, {
@@ -175,6 +196,11 @@ export class GeminiDecisionsService {
 		const ratio = this.config.monthlyBudgetUsd > 0 ? spendUsd / this.config.monthlyBudgetUsd : 1;
 		if (ratio < this.config.alertRatio) return;
 		this.alertedMonths.add(month);
-		await this.config.onBudgetAlert({ month, spendUsd, budgetUsd: this.config.monthlyBudgetUsd, ratio });
+		await this.config.onBudgetAlert({
+			month,
+			spendUsd,
+			budgetUsd: this.config.monthlyBudgetUsd,
+			ratio
+		});
 	}
 }

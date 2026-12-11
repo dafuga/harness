@@ -57,7 +57,8 @@ export const EXTENDED_HANDLERS: Record<
 	'registry-git-push': (root) => ({ ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) }),
 	'ssh-dcnuc3': (root, req) => sshDcnuc3Action(root, req),
 	'run-target-factory': (root, req, outDir) => runTargetFactoryAction(root, outDir ?? root, req),
-	'run-target-factory:run': (root, req, outDir) => runTargetFactoryAction(root, outDir ?? root, req),
+	'run-target-factory:run': (root, req, outDir) =>
+		runTargetFactoryAction(root, outDir ?? root, req),
 	'run-baseline-command': (root, req) => {
 		const command = String(req.command ?? '').trim();
 		if (!command) throw coded('E_BAD_ACTION_REQUEST', 'run-baseline-command requires a command');
@@ -90,7 +91,8 @@ export const EXTENDED_HANDLERS: Record<
 	'judge:prepare': () => ({ ok: true, prepared: true }),
 	'target:prepare': (_root, req) => ({
 		ok: true,
-		prepared: Array.isArray(req.targets) && req.targets.length > 0 ? req.targets : ['production-web']
+		prepared:
+			Array.isArray(req.targets) && req.targets.length > 0 ? req.targets : ['production-web']
 	}),
 	'receipt:read': (_root, req) => ({
 		ok: true,
@@ -104,7 +106,10 @@ export const EXTENDED_HANDLERS: Record<
 		}
 	}),
 	'git:create-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
-	'git:commit-wave-parts': (root) => ({ ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) }),
+	'git:commit-wave-parts': (root) => ({
+		ok: true,
+		commit: run('git', ['rev-parse', 'HEAD'], root)
+	}),
 	'git:push-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
 	'git:push-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
 	'queue:requeue-blamed-children': () => ({ ok: true, requeued: [] }),

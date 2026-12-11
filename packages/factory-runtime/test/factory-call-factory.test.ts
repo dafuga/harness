@@ -112,8 +112,12 @@ describe('typed call-factory step', () => {
 
 	it('renders call-factory steps as subroutine boxes in Mermaid diagram', () => {
 		const diagram = renderFactoryDiagram(buildSpecWithCallFactory());
-		expect(diagram).toContain('run_module_tests[["run-module-tests (factory: ModuleUnitTestFactory) · server"]]');
-		expect(diagram).toContain('run_test_factory[["run-test-factory (factory: TestFactory) · server"]]');
+		expect(diagram).toContain(
+			'run_module_tests[["run-module-tests (factory: ModuleUnitTestFactory) · server"]]'
+		);
+		expect(diagram).toContain(
+			'run_test_factory[["run-test-factory (factory: TestFactory) · server"]]'
+		);
 	});
 
 	it('executes call-factory steps via callFactory handler, supports fixLoop rework, and meters spend', async () => {
@@ -139,7 +143,10 @@ describe('typed call-factory step', () => {
 						costUsd: 0
 					};
 				}
-				return { output: { 'test-receipt': { ok: true, target: req.inputs.target } }, costUsd: 0.12 };
+				return {
+					output: { 'test-receipt': { ok: true, target: req.inputs.target } },
+					costUsd: 0.12
+				};
 			}
 		});
 

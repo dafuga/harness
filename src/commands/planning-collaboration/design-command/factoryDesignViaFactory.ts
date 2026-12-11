@@ -118,7 +118,9 @@ function buildAskResult(args: {
 	receipt: FactoryRunReceipt;
 }) {
 	const { name, ctx, files, options, receipt } = args;
-	const committed = receipt.steps.some((s) => s.stepId === 'commit-design' && s.status === 'passed');
+	const committed = receipt.steps.some(
+		(s) => s.stepId === 'commit-design' && s.status === 'passed'
+	);
 	return {
 		item: ctx.item,
 		commit: committed ? 'HEAD' : 'mock',

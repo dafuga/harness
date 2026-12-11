@@ -27,7 +27,9 @@ async function checkAdapterUsage(
 	if (unwired.length > 0) {
 		throw coded('E_MISSING_ADAPTER', `missing adapter ${unwired.join(', ')}`);
 	}
-	const families = [...new Set(declaredActions.map((a) => a.split(':')[0]).filter((f) => f && f !== 'model-call'))];
+	const families = [
+		...new Set(declaredActions.map((a) => a.split(':')[0]).filter((f) => f && f !== 'model-call'))
+	];
 	if (families.length === 0) return;
 	const { deps, record } = scriptedFactoryDeps({ fields: outputs, families });
 	await fn(inputs, deps);
@@ -96,5 +98,13 @@ export async function runModuleUnitTestFactory(
 		throw coded('E_MODULE_TESTS_FAILED', `${request.factory} reported failing unit tests`);
 	}
 	const edgeCasesChecked = await runLoadedModuleChecks(request.inputs);
-	return { status: 'passed', factory: request.factory, passed: true, modes, edgeCasesChecked, costUsd: 0, paidCalls: 0 };
+	return {
+		status: 'passed',
+		factory: request.factory,
+		passed: true,
+		modes,
+		edgeCasesChecked,
+		costUsd: 0,
+		paidCalls: 0
+	};
 }

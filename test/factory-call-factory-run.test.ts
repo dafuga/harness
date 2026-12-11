@@ -34,9 +34,14 @@ function setupDemoWorkspace(): string {
 			name: 'TestFactory',
 			budget: { maxRunUsd: 1, reserveBeforeCallUsd: 0.05 },
 			steps: [{ id: 'gate-exit', kind: 'code', inputs: ['mode'], outputs: ['gateResult'] }],
-			flows: [{ name: 'mock-test', steps: ['gate-exit'] }, { name: 'ai-test', steps: ['gate-exit'] }]
+			flows: [
+				{ name: 'mock-test', steps: ['gate-exit'] },
+				{ name: 'ai-test', steps: ['gate-exit'] }
+			]
 		},
-		{ 'gate-exit': `export async function executeGateExit(input: Record<string, unknown>) { if (input.forceFail === true) throw Object.assign(new Error('forced test failure'), { code: 'E_TEST_FAIL' }); return { gateResult: 'passed-' + String(input.mode ?? 'mock') }; }` }
+		{
+			'gate-exit': `export async function executeGateExit(input: Record<string, unknown>) { if (input.forceFail === true) throw Object.assign(new Error('forced test failure'), { code: 'E_TEST_FAIL' }); return { gateResult: 'passed-' + String(input.mode ?? 'mock') }; }`
+		}
 	);
 	writeTempFactory(
 		root,
@@ -79,12 +84,27 @@ describe('runFactory call-factory composition', () => {
 	it('runs ModuleUnitTestFactory and TestFactory in live/mock and fails parent when child fails', async () => {
 		const root = setupDemoWorkspace();
 		try {
-			const live = await runFactory('DemoBuild', { root, outDir: join(root, 'out-live'), mock: false, inputs: { part: 'Button' } });
+			const live = await runFactory('DemoBuild', {
+				root,
+				outDir: join(root, 'out-live'),
+				mock: false,
+				inputs: { part: 'Button' }
+			});
 			expect(live.status).toBe('passed');
-			const mock = await runFactory('DemoBuild', { root, outDir: join(root, 'out-mock'), mock: true, inputs: { part: 'Button' } });
+			const mock = await runFactory('DemoBuild', {
+				root,
+				outDir: join(root, 'out-mock'),
+				mock: true,
+				inputs: { part: 'Button' }
+			});
 			expect(mock.status).toBe('passed');
 			expect(mock.paidCalls).toBe(0);
-			const fail = await runFactory('DemoBuild', { root, outDir: join(root, 'out-fail'), mock: false, inputs: { part: 'Button', forceFail: true } });
+			const fail = await runFactory('DemoBuild', {
+				root,
+				outDir: join(root, 'out-fail'),
+				mock: false,
+				inputs: { part: 'Button', forceFail: true }
+			});
 			expect(fail.status).toBe('failed');
 			expect(fail.stoppedAt).toBe('run-test-factory');
 		} finally {
@@ -95,7 +115,9 @@ describe('runFactory call-factory composition', () => {
 
 describe('ModuleUnitTestFactory prevention guards', () => {
 	it('detects unwired outside adapters, adapter bypasses, and unhandled AI edge outputs', async () => {
-		expect(unwiredOutsideActions(['git:commit', 'unknown-service:launch'])).toEqual(['unknown-service:launch']);
+		expect(unwiredOutsideActions(['git:commit', 'unknown-service:launch'])).toEqual([
+			'unknown-service:launch'
+		]);
 		await expect(
 			runModuleUnitTestFactory(
 				{
@@ -117,7 +139,8 @@ describe('ModuleUnitTestFactory prevention guards', () => {
 					factory: 'ModuleUnitTestFactory',
 					inputs: {
 						stepKind: 'ai',
-						stepCode: 'export async function executeLeakyAi(input: any, deps: any) { const r = await deps.model({ prompt: "x", facts: {} }); return { result: r.result }; }',
+						stepCode:
+							'export async function executeLeakyAi(input: any, deps: any) { const r = await deps.model({ prompt: "x", facts: {} }); return { result: r.result }; }',
 						exportName: 'executeLeakyAi',
 						expectedOutputs: ['result']
 					}
@@ -131,7 +154,8 @@ describe('ModuleUnitTestFactory prevention guards', () => {
 				factory: 'ModuleUnitTestFactory',
 				inputs: {
 					stepKind: 'ai',
-					stepCode: 'export async function executeSafeAi(input: any, deps: any) { const r = await deps.model({ prompt: "x", facts: {} }); if (!r || typeof r !== "object" || Array.isArray(r) || !r.result) throw Object.assign(new Error("bad"), { code: "BAD_AI" }); return { result: r.result }; }',
+					stepCode:
+						'export async function executeSafeAi(input: any, deps: any) { const r = await deps.model({ prompt: "x", facts: {} }); if (!r || typeof r !== "object" || Array.isArray(r) || !r.result) throw Object.assign(new Error("bad"), { code: "BAD_AI" }); return { result: r.result }; }',
 					exportName: 'executeSafeAi',
 					expectedOutputs: ['result']
 				}

@@ -17,7 +17,10 @@ import {
 
 const sampleRequest: GeminiDecisionsRequest = {
 	trial: 'trial-smoke',
-	input: ['Button aligns with design crop.', { inlineData: { mimeType: 'image/png', data: 'AAAA' } }],
+	input: [
+		'Button aligns with design crop.',
+		{ inlineData: { mimeType: 'image/png', data: 'AAAA' } }
+	],
 	questions: {
 		matches_design: { type: 'noul', instructions: 'Does the built part match the design crop?' },
 		category: {
@@ -103,8 +106,21 @@ describe('GeminiDecisionsService mock mode', () => {
 		});
 		expect((await lowConf.decide(sampleRequest)).answers.matches_design.confidence).toBe(0.25);
 
-		for (const mockCase of ['rate-limit', '4xx', '5xx', 'timeout', 'malformed', 'budget-exceeded'] as const) {
-			const svc = new GeminiDecisionsService({ environment: 'test', mock: true, mockCase, quotaLogPath, logger });
+		for (const mockCase of [
+			'rate-limit',
+			'4xx',
+			'5xx',
+			'timeout',
+			'malformed',
+			'budget-exceeded'
+		] as const) {
+			const svc = new GeminiDecisionsService({
+				environment: 'test',
+				mock: true,
+				mockCase,
+				quotaLogPath,
+				logger
+			});
 			await expect(svc.decide(sampleRequest)).rejects.toThrow();
 		}
 		expect(fetchSpy).not.toHaveBeenCalled();
@@ -169,12 +185,17 @@ describe('GeminiDecisionsService live transport', () => {
 			fetchFn: fetchFn as unknown as typeof fetch
 		});
 		const ok = await service.decide(sampleRequest);
-		expect(fetchFn).toHaveBeenCalledWith(GEMINI_DECISIONS_ENDPOINT, expect.objectContaining({ method: 'POST' }));
+		expect(fetchFn).toHaveBeenCalledWith(
+			GEMINI_DECISIONS_ENDPOINT,
+			expect.objectContaining({ method: 'POST' })
+		);
 		expect(ok.estimatedUsd).toBe(0.05);
 		await expect(service.decide(sampleRequest)).rejects.toThrow(GeminiDecisionsBudgetError);
 		expect(fetchFn).toHaveBeenCalledTimes(1);
 
-		const failingFetch = vi.fn().mockResolvedValue(new Response(`Invalid key ${fakeKey}`, { status: 403 }));
+		const failingFetch = vi
+			.fn()
+			.mockResolvedValue(new Response(`Invalid key ${fakeKey}`, { status: 403 }));
 		const failingService = new GeminiDecisionsService({
 			environment: 'test',
 			mock: false,

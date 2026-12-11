@@ -53,12 +53,7 @@
 				"weight": 3
 			}
 		],
-		"contextTerms": [
-			"hosteffects",
-			"watchdog",
-			"managed",
-			"launch"
-		],
+		"contextTerms": ["hosteffects", "watchdog", "managed", "launch"],
 		"pathHints": [
 			{
 				"contains": "src/services/",
