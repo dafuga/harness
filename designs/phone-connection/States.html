@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x900">
+<style>
+:root{--bg:#f3eee1;--surface:#fbfaf6;--raised:#eeeadf;--text:#0d1a26;--soft:#2f3c48;--muted:#59636d;
+--border:#d5d4cc;--strong:#b3b4b0;--gold:#f3c33b;--gold-soft:#f8e6ad;--gold-ink:#6b5a20;--on-gold:#0d1a26;
+--ok:#2f7d4f;--error:#b0414a}
+:root[data-theme="dark"]{--bg:#0d1a26;--surface:#101f2d;--raised:#14273a;--text:#f2f5fa;--soft:#cbd5e1;
+--muted:#8fa1b8;--border:#1f3144;--strong:#2c4259;--gold-soft:#2a2d28;--gold-ink:#f4cf63;
+--ok:#5cc089;--error:#f2545b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 ui-sans-serif,system-ui,sans-serif;padding:32px}
+h1{font-size:20px;margin-bottom:4px}.sub{color:var(--muted);margin-bottom:24px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:14px}
+.card small{color:var(--muted);font-size:12px}
+.state{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:99px;background:var(--muted);flex:none}
+.dot.ok{background:var(--ok)}.dot.err{background:var(--error)}
+.note{border:1px solid var(--strong);border-radius:10px;background:var(--raised);padding:10px 12px;font-size:13px;color:var(--soft)}
+.btn{border:1px solid var(--strong);background:transparent;color:var(--text);border-radius:9px;padding:9px 16px;font:inherit;min-height:44px;align-self:flex-start}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--on-gold);font-weight:700}
+</style>
+</head>
+<body>
+<h1>PhoneConnectionDialog: states</h1>
+<p class="sub">Each state keeps one line of status and at most one filled button.</p>
+<div class="row">
+  <div class="card">
+    <h3>Waiting</h3>
+    <div class="state"><span class="dot"></span>Waiting for your phone</div>
+    <small>Code is live for 5 minutes. No button is filled.</small>
+    <button class="btn">New code</button>
+  </div>
+  <div class="card">
+    <h3>Approve on phone</h3>
+    <div class="state"><span class="dot ok"></span>Phone found: iPhone</div>
+    <div class="note">Approve the connection on your iPhone to finish.</div>
+    <button class="btn">Cancel</button>
+  </div>
+  <div class="card">
+    <h3>Connected</h3>
+    <div class="state"><span class="dot ok"></span>Connected</div>
+    <small>Only this step fills: Done closes the dialog.</small>
+    <button class="btn primary">Done</button>
+  </div>
+  <div class="card">
+    <h3>Code expired</h3>
+    <div class="state"><span class="dot err"></span>Code expired. Nothing was connected.</div>
+    <button class="btn">New code</button>
+  </div>
+  <div class="card">
+    <h3>Phone declined</h3>
+    <div class="state"><span class="dot err"></span>The phone declined the connection.</div>
+    <div class="note">Try again from the phone, or request a new code here.</div>
+    <button class="btn">New code</button>
+  </div>
+  <div class="card">
+    <h3>Not recorded</h3>
+    <div class="state">Phone name not recorded yet</div>
+    <small>Absence is muted, not red. Red is only for a failed check.</small>
+  </div>
+</div>
+</body>
+</html>
