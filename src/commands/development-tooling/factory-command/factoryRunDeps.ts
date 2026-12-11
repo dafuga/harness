@@ -34,19 +34,27 @@ function outsideCall(ctx: FactoryStepDepsContext, family: string) {
 		ctx.tally.actions.push({ stepId: ctx.step.id, action: name, request, mock: ctx.mock });
 		if (ctx.testActions?.has(name) || (!ctx.mock && !ctx.testActions))
 			return ctx.outsideAdapter(family, action, request);
-		const script = ctx.actions[name];
-		if (!script) {
-			throw coded(
-				'E_UNSCRIPTED_ACTION',
-				`step ${ctx.step.id} called ${name} in MOCK, but no success sample scripts its $actions reply`
-			);
-		}
-		const bad = actionRequestReason({ action: name, request });
-		if (bad) throw coded('E_BAD_ACTION_REQUEST', `step ${ctx.step.id}: ${bad}`);
-		const reply = actionReplyReason(name, script);
-		if (reply) throw coded('E_BAD_ACTION_REPLY', `step ${ctx.step.id}: ${reply}`);
-		return scripted(script, name);
+		return scriptedAction(ctx, name, request);
 	};
+}
+
+function scriptedAction(
+	ctx: FactoryStepDepsContext,
+	name: string,
+	request: Record<string, unknown>
+) {
+	const script = ctx.actions[name];
+	if (!script) {
+		throw coded(
+			'E_UNSCRIPTED_ACTION',
+			`step ${ctx.step.id} called ${name} in MOCK, but no success sample scripts its $actions reply`
+		);
+	}
+	const bad = actionRequestReason({ action: name, request });
+	if (bad) throw coded('E_BAD_ACTION_REQUEST', `step ${ctx.step.id}: ${bad}`);
+	const reply = actionReplyReason(name, script);
+	if (reply) throw coded('E_BAD_ACTION_REPLY', `step ${ctx.step.id}: ${reply}`);
+	return scripted(script, name);
 }
 
 function allowsModelCall(step: FactoryStepDepsContext['step']): boolean {
@@ -57,13 +65,50 @@ function allowsModelCall(step: FactoryStepDepsContext['step']): boolean {
 	);
 }
 
+// Older UI builders ask the model to run TestFactory. Review the declared child receipts instead.
+async function reviewRequest(
+	ctx: FactoryStepDepsContext,
+	request: { prompt: string; facts: Record<string, unknown> }
+) {
+	const { step } = ctx;
+	const child = step.callFactory;
+	if (
+		step.kind !== 'call-factory' ||
+		step.id !== 'run-test-factory' ||
+		child?.factory !== 'TestFactory' ||
+		!step.outputs?.includes('test-factory-result')
+	)
+		return request;
+	const result = await subFactoryCall(ctx)({ inputs: request.facts });
+	const modes = child.modes?.length ? child.modes : ['live'];
+	const childChecks = checkedModes(result, modes);
+	return {
+		prompt:
+			'Review the recorded TestFactory outcomes in childChecks for this build. Return test-factory-result with ok and passed booleans. Reject failures or inconsistent evidence. Do not execute tools.',
+		facts: { ...request.facts, childChecks }
+	};
+}
+
+function checkedModes(result: Record<string, unknown>, modes: string[]) {
+	const receipts = result.receipts as Record<string, { status?: string }> | undefined;
+	const childChecks: Record<string, string> = {};
+	for (const mode of modes) {
+		const status = receipts?.[mode]?.status;
+		if (result.factory !== 'TestFactory' || result.status !== 'passed' || status !== 'passed')
+			throw coded('E_SUB_FACTORY_FAILED', 'Missing or failed TestFactory receipt for ' + mode);
+		childChecks[mode] = status;
+	}
+	return childChecks;
+}
+
 function modelCall(ctx: FactoryStepDepsContext) {
 	return async (request: { prompt: string; facts: Record<string, unknown> }) => {
 		if (!allowsModelCall(ctx.step)) {
 			throw coded('E_UNDECLARED_ACTION', `step ${ctx.step.id} did not declare a model call`);
 		}
+		const review = ctx.mock ? request : await reviewRequest(ctx, request);
 		ctx.tally.modelCalls += 1;
-		if (!ctx.mock) return ctx.paidModel(request);
+		if (!ctx.mock) return ctx.paidModel(review);
 		if (ctx.ladder && ctx.rung) {
 			const mockRes = await createMockLadderCaller(ctx.ladder).call({
 				rung: ctx.rung,
