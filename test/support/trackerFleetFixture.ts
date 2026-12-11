@@ -39,7 +39,7 @@ export function fleet(extra: Partial<TrackerNativeRuntimeOptions> = {}) {
 		role: 'hub',
 		syncResponder: {
 			auth: new TrackerSyncAuthService(fixtureSecret),
-			now: () => Date.now(), // Match the signed requests while the resource sample clock advances.
+			now,
 			machines: trackerFleetMachineStore()
 		},
 		...extra
@@ -129,6 +129,7 @@ export async function exchangeFleetReport(
 	const client = new TrackerSpokeSyncService({
 		store: nodes.peer.store,
 		secret: fixtureSecret,
+		now: () => nodes.clock.at,
 		transport: wire(nodes.hub.sync!)
 	});
 	await client.exchangeMachine(sample as unknown as TrackerWireValue, []);

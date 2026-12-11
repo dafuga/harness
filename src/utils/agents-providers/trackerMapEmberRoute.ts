@@ -98,7 +98,10 @@ export function trackerMapEmberRoute(
 	if (!keywords || hasExplicitModel(item)) return undefined;
 	if (isSolReview(item)) return solReview(item, ladder);
 	if (!trackerMapWork(item)) return undefined;
-	const failed = options.evidence?.failed.findLast(({ model }) => model === ember);
+	const failed = options.evidence?.failed
+		.slice()
+		.reverse()
+		.find(({ model }) => model === ember);
 	if (failed) return fallbackSelection(item, ladder, options, failed);
 
 	return defaultMapSelection(item, ladder, escapeRule(item, keywords, deploying));
