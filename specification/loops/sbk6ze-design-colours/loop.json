@@ -1,0 +1,54 @@
+{
+	"name": "sbk6ze-design-colours",
+	"goal": "The shared light theme carries the approved designs' colour values and named tokens, so built parts can match their design by exact value",
+	"createdAt": "2026-12-03T21:37:57.742Z",
+	"updatedAt": "2026-12-03T22:43:30.018Z",
+	"template": "visual-change",
+	"templateLineage": ["feature", "visual-change"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:25:30.124Z",
+			"evidence": "Daniel 3 Dec: the app takes the design colours. Inventory of 36 approved boards, 126 names; 5 light values change, 7 names are new, dark is unchanged. Open design questions are listed in the inventory."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:26:13.188Z",
+			"evidence": "229270a98 and 35bff4307: light values and seven new names in app-theme-light.css and app-tokens.css, role guidance in appStyleTokensConfig, and the light page colour in readAppTheme and both app.html shells."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:26:48.550Z",
+			"evidence": "Red recorded at 42c5a3bc3 and 41fa35425, green at 229270a98 and 35bff4307 on app-theme-colors.test.ts. Reports token and theme tests 62 passed, Desktop follow-app-theme 1 passed, Hub hub-appearance.spec 5 passed."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:43:00.444Z",
+			"evidence": "Focused only: Reports token and theme tests 62 passed, Desktop follow-app-theme 1, Hub hub-appearance 5, Reports styles-page 4; typecheck of Reports, Hub and Desktop 0 errors; units check valid; audit clean. The full check was not run."
+		},
+		{
+			"id": "browser-proof",
+			"title": "Exercise the affected UI path, require no unexpected browser errors, and capture fresh evidence with error diagnostics.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:43:30.018Z",
+			"evidence": "Light before and after captures of Hub, the Desktop renderer and hosted Reports pages were inspected; the shared browser fixture reported no console errors. They are scratch captures: verify run for reports.style.app-tokens failed (no git-lfs on the host, 0 tests run), so no Harness screenshots are attached."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "browser-proof"
+		}
+	]
+}
