@@ -66,7 +66,17 @@ function hubLayout(root: string, needsOnly: boolean) {
 		'personal-shell-scope',
 		'personal-shell-responsive'
 	];
-	const css = styles.map((name) => source(root, 'lib/styles/hub-home/' + name + '.css')).join('\n');
+	const shared = styles
+		.map((name) => source(root, 'lib/styles/hub-home/' + name + '.css'))
+		.join('\n');
+	// The shared tablet rail hides labels for icons. Text-only page links need a visible fallback.
+	const css =
+		shared +
+		`@media (min-width:720px) and (max-width:1099px){
+ .hs-sidebar{padding-inline:var(--hx-space-2)}
+ .hs-sidebar .hs-nav-label:only-child{position:static;width:auto;height:auto;clip:auto;white-space:normal;font-size:var(--hx-type-size-tab-label)}
+ }
+ @media (max-width:719px){.hs-content.design-page{padding-inline:var(--hx-space-4)}}`;
 	return { frame, css, logo, labels: nav.labels };
 }
 

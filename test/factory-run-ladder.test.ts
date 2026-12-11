@@ -91,27 +91,29 @@ it('climbs the AI model ladder in live mode from Ember to Haiku max on failed ch
 	});
 });
 
-it('forwards systemPrompt, outputMode, maxTokens, and design-step temperature=0.2 through liveModelCaller', async () => {
-	const root = repos.make('factory-run-muse-design-');
+function museFixture(root: string, content: string) {
 	const keyFilePath = join(root, 'meta-api-key');
 	writeFileSync(keyFilePath, 'test-key\n', { mode: 0o600 });
 	let capturedBody: Record<string, unknown> | undefined;
 	const fetchImpl = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
 		capturedBody = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
-		return new Response(
-			JSON.stringify({
-				model: 'muse-ember-1.1',
-				choices: [{ message: { content: '<html><body>Design</body></html>' } }],
-				usage: { prompt_tokens: 100, completion_tokens: 50 }
-			}),
-			{ status: 200, headers: { 'Content-Type': 'application/json' } }
-		);
+		return Response.json({
+			model: 'muse-ember-1.1',
+			choices: [{ message: { content } }],
+			usage: { prompt_tokens: 100, completion_tokens: 40 }
+		});
 	});
 	const adapter = new MuseMetaAdapter({
 		keyFilePath,
 		fetchImpl: fetchImpl as unknown as typeof globalThis.fetch,
 		env: {}
 	});
+	return { adapter, body: () => capturedBody };
+}
+
+it('forwards systemPrompt, outputMode, maxTokens, and design-step temperature=0.2 through liveModelCaller', async () => {
+	const root = repos.make('factory-run-muse-design-');
+	const { adapter, body } = museFixture(root, '<html><body>Design</body></html>');
 	const caller = liveModelCaller(root, adapter);
 	const res = await caller({
 		stepId: 'draw-page-design',
@@ -124,7 +126,7 @@ it('forwards systemPrompt, outputMode, maxTokens, and design-step temperature=0.
 		outputMode: 'text'
 	});
 	expect(res.data).toBe('<html><body>Design</body></html>');
-	expect(capturedBody).toEqual({
+	expect(body()).toEqual({
 		model: 'muse-ember-1.1',
 		messages: [
 			{ role: 'system', content: 'System instructions' },
@@ -137,25 +139,7 @@ it('forwards systemPrompt, outputMode, maxTokens, and design-step temperature=0.
 
 it('defaults temperature=0.2 on redraw steps and validates outputMode=text as string in paidStepModel', async () => {
 	const root = repos.make('factory-run-muse-redraw-');
-	const keyFilePath = join(root, 'meta-api-key');
-	writeFileSync(keyFilePath, 'test-key\n', { mode: 0o600 });
-	let capturedBody: Record<string, unknown> | undefined;
-	const fetchImpl = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
-		capturedBody = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
-		return new Response(
-			JSON.stringify({
-				model: 'muse-ember-1.1',
-				choices: [{ message: { content: '<!doctype html><html><body>Redrawn</body></html>' } }],
-				usage: { prompt_tokens: 80, completion_tokens: 40 }
-			}),
-			{ status: 200, headers: { 'Content-Type': 'application/json' } }
-		);
-	});
-	const adapter = new MuseMetaAdapter({
-		keyFilePath,
-		fetchImpl: fetchImpl as unknown as typeof globalThis.fetch,
-		env: {}
-	});
+	const { adapter, body } = museFixture(root, '<!doctype html><html><body>Redrawn</body></html>');
 	const spec = { name: 'UIDesignFactory', budget: { maxRunUsd: 2 }, steps: [] };
 	const step = {
 		id: 'redraw-problem-layouts',
@@ -178,12 +162,12 @@ it('defaults temperature=0.2 on redraw steps and validates outputMode=text as st
 		outputMode: 'text'
 	});
 	expect(html).toBe('<!doctype html><html><body>Redrawn</body></html>');
-	expect(capturedBody).toMatchObject({
+	expect(body()).toMatchObject({
 		model: 'muse-ember-1.1',
 		max_tokens: 131072,
 		temperature: 0.2
 	});
-	expect(capturedBody?.response_format).toBeUndefined();
+	expect(body()?.response_format).toBeUndefined();
 });
 it('requires populated planner inventories and preserves additional fields', async () => {
 	const spec = { name: 'PlanFactory', steps: [] };
@@ -206,6 +190,7 @@ it('requires populated planner inventories and preserves additional fields', asy
 	);
 	await expect(inventory({ prompt: 'Inventory', facts: {} })).resolves.toEqual(data);
 	const ui = { name: 'UIPlanFactory', steps: [] };
+	const label = 'infer-data output: non-visual data and behaviour needs';
 	const png = 'iVBORw0KGgo' + 'A'.repeat(410980);
 	const facts = {
 		'DOM element inventory': [{ selector: 'button.review' }],
@@ -217,14 +202,22 @@ it('requires populated planner inventories and preserves additional fields', asy
 			spec: ui,
 			ledger: runLedger(ui),
 			tally: { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] },
-			caller: async ({ model, prompt }) => {
+			caller: async ({ model, prompt, schema }) => {
 				expect.soft(prompt.length).toBeLessThan(2000);
 				expect(prompt).toContain('button.review');
-				return { model, costUsd: 0, data: { needs: 'Review' } };
+				const json = z.toJSONSchema(schema, { io: 'input' });
+				expect(Object.keys(json.properties ?? {})).toEqual(['field0', 'field1']);
+				expect(prompt).toContain(label);
+				return { model, costUsd: 0, data: { field0: 'Review', field1: 'Keep' } };
 			}
 		},
-		{ id: 'infer-data', outputs: ['needs'] }
+		{ id: 'infer-data', outputs: [label, 'field0'] },
+		{ model: 'claude-haiku-5-5', effort: 'max' },
+		{ [label]: 'Example', field0: 'Example' }
 	);
-	await infer({ prompt: 'Infer from inventory only', facts });
+	expect(await infer({ prompt: 'Infer from inventory only', facts })).toEqual({
+		[label]: 'Review',
+		field0: 'Keep'
+	});
 	expect(facts['artboard captures'][0].png).toBe(png);
 });

@@ -67,6 +67,7 @@ test('#1585: UIDesignFactory draw-desktop prompt uses requested page/canvas, not
 		expect.soft(board).toContain('class="hs-sidebar"');
 		expect.soft(board).toContain('class="hs-tabbar"');
 		expect.soft(board).toContain('Scheduled');
+		expect.soft(board.includes('.hs-sidebar .hs-nav-label:only-child{position:static')).toBe(true);
 		expect.soft(board).toContain('class="hh-account-name">Account</span>');
 		expect.soft(board).toContain('class="hs-content design-page"');
 	}

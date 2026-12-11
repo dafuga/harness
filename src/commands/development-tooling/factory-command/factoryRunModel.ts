@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryJsonValue } from './factoryBuild.types';
 import { z } from 'zod';
+import { stepFields } from './factoryRunLoad';
 import {
 	DESIGN_STEP_MUSE_TEMPERATURE,
 	MuseMetaAdapter,
@@ -149,38 +150,6 @@ function shapeHint(shapeExample: unknown): string {
 	return `\n\nExpected output JSON shape (preserve these exact field names and array/object types, populated with real values from Facts):\n${preview}`;
 }
 
-const nonEmptyLists = new Set([
-	'element-inventory.artboards',
-	'element-inventory.artboards.elements'
-]);
-
-function outputSchema(sample: unknown, path: string, depth = 0): z.ZodType {
-	if (depth >= 6) return z.unknown();
-	if (Array.isArray(sample)) {
-		const items = z.array(outputSchema(sample[0], path, depth + 1));
-		return nonEmptyLists.has(path) ? items.min(1) : items;
-	}
-	if (sample !== null && typeof sample === 'object') {
-		const fields = Object.entries(sample).map(([key, value]) => [
-			key,
-			outputSchema(value, path + '.' + key, depth + 1)
-		]);
-		return z.looseObject(Object.fromEntries(fields));
-	}
-	if (typeof sample === 'string') return z.string();
-	if (typeof sample === 'boolean') return z.boolean();
-	if (typeof sample === 'number') return z.number();
-	return z.unknown();
-}
-
-function stepSchema(step: FactoryRunStepSpec, sample: unknown, outputMode?: MuseOutputMode) {
-	if (outputMode === 'text') return z.string();
-	const values = sample && typeof sample === 'object' ? (sample as Record<string, unknown>) : {};
-	return z.object(
-		Object.fromEntries((step.outputs ?? []).map((key) => [key, outputSchema(values[key], key)]))
-	);
-}
-
 // Diagnosis is text-only. Preserve the actual PNG in step outputs and receipts.
 function diagnosisFact(key: string, value: unknown) {
 	return key === 'resultSheetPng' && typeof value === 'string' && value.startsWith('iVBOR')
@@ -218,13 +187,15 @@ export function paidStepModel(
 		maxTokens?: number;
 		outputMode?: MuseOutputMode;
 	}) => {
-		const schema = stepSchema(step, shapeExample, request.outputMode);
+		const fields = stepFields(outputs, model, shapeExample);
+		const text = request.outputMode === 'text';
+		const schema = text ? z.string() : fields.schema;
 		const facts = modelFacts(ctx.spec.name, step.id, request.facts);
-		const basePrompt = `${request.prompt}${request.outputMode === 'text' ? '' : hint}\n\nFacts:\n${facts}`;
+		const basePrompt = `${request.prompt}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
 		let prompt = basePrompt;
 		for (let attempt = 1; attempt <= maxTries; attempt += 1) {
 			try {
-				return await callModelOnce(ctx, step, rung, {
+				const data = await callModelOnce(ctx, step, rung, {
 					model,
 					effort,
 					prompt,
@@ -234,6 +205,7 @@ export function paidStepModel(
 					maxTokens: request.maxTokens,
 					outputMode: request.outputMode
 				});
+				return text ? data : fields.restore(data);
 			} catch (error) {
 				if (attempt < maxTries && isMuseBadOutput(error)) {
 					prompt = retryHint(basePrompt, outputs, error);
