@@ -2,7 +2,7 @@
 	"name": "fv51f3-ember-policy",
 	"goal": "Default easy and normal Tracker items to Ember when an independent review-policy heading precedes the current Ember routing rule, while historical routing stays inactive.",
 	"createdAt": "2026-12-11T16:15:30.602Z",
-	"updatedAt": "2026-12-11T16:17:00.943Z",
+	"updatedAt": "2026-12-11T16:18:32.138Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-11T16:18:32.138Z",
+			"evidence": "Immutable green recording f5f1dd6cff3 passed the unchanged Vitest routing command. Read-only actual model-status evaluation picked Ember max for easy and normal work and Terra medium for computer use."
 		},
 		{
 			"id": "siblings",
