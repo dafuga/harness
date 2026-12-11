@@ -20,6 +20,7 @@ import {
 	verifyPlan
 } from '../../src/workflows/verification-evidence/run-verify/verification-service/verifyPlan';
 import { planCheck } from '../run-checks';
+import { candidateTestFactoryChecks } from './checkTestFactory';
 import { unitTestCommand } from './checkUnitWorkers';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
 
@@ -155,6 +156,10 @@ async function selectedPlan(
 		config,
 		unitsConfig: head.config
 	});
+	const changedPaths = impact.changed
+		.filter(({ status }) => status !== 'removed')
+		.map(({ path }) => path);
+	const headPaths = new Set(head.entries.map(({ path }) => path));
 	return {
 		mode: 'focused',
 		importsChecked: true,
@@ -168,10 +173,8 @@ async function selectedPlan(
 							command: ['git', 'diff', '--check', candidate.base, 'HEAD']
 						}
 					]),
-			...changedStaticFiles(
-				impact.changed.filter(({ status }) => status !== 'removed').map(({ path }) => path),
-				head.config
-			),
+			...changedStaticFiles(changedPaths, head.config),
+			...candidateTestFactoryChecks(candidate.repo, candidate.base, candidate.commit, headPaths),
 			...planned.map((check) => ({
 				id: check.id,
 				cwd: check.cwd,
