@@ -1,3 +1,8 @@
+import { factoryRunDeps } from '../src/commands/development-tooling/factory-command/factoryRunDeps';
+import {
+	readRunSpec,
+	loadRunStep
+} from '../src/commands/development-tooling/factory-command/factoryRunLoad';
 import { afterEach, expect, it } from 'vitest';
 import type { MuseMetaAdapter } from '../packages/factory-runtime/src';
 import {
@@ -84,4 +89,57 @@ it('routes muse-* models through MuseMetaAdapter in createBuildLiveCaller', asyn
 	});
 	expect(received).toEqual(['muse-ember-1.1']);
 	expect(res.costUsd).toBe(0.005);
+});
+
+it('checks declared child receipts before reviewing a built UI module', async () => {
+	const step = readRunSpec(process.cwd(), 'UIBuildFactory').steps.find(
+		(s) => s.id === 'run-test-factory'
+	);
+	if (!step) throw new Error('Missing TestFactory call');
+	const { fn, actions } = await loadRunStep('output/built-factories/UIBuildFactory/steps', step);
+	const trace: string[] = [];
+	const input = { 'landed-parts': { target: 'fixture', parts: ['shell'] } };
+	const invoke = (status: string, review = true, missing = false) =>
+		fn(
+			input,
+			factoryRunDeps({
+				step,
+				actions,
+				mock: false,
+				testActions: new Set(),
+				tally: { paidCalls: 0, modelCalls: 0, costUsd: 0, actions: [] },
+				outsideAdapter: async () => {
+					throw Error('No external actions');
+				},
+				callFactory: async (request) => {
+					trace.push('child');
+					expect(request.inputs).toEqual(input);
+					expect(request.modes).toEqual(['mock', 'live']);
+					return {
+						factory: 'TestFactory',
+						status: 'passed',
+						receipts: {
+							mock: { status: 'passed' },
+							live: missing ? undefined : { status, receiptPath: 'private' }
+						}
+					};
+				},
+				paidModel: async ({ facts }) => {
+					trace.push('review');
+					expect(facts.childChecks).toEqual({ mock: 'passed', live: 'passed' });
+					expect(JSON.stringify(facts)).not.toContain('private');
+					return { 'test-factory-result': { ok: review, passed: review } };
+				}
+			})
+		);
+	await expect(invoke('passed')).resolves.toMatchObject({
+		'test-factory-result': { passed: true }
+	});
+	expect(trace).toEqual(['child', 'review']);
+	await expect(invoke('failed')).rejects.toMatchObject({ code: 'E_SUB_FACTORY_FAILED' });
+	await expect(invoke('passed', true, true)).rejects.toMatchObject({
+		code: 'E_SUB_FACTORY_FAILED'
+	});
+	await expect(invoke('passed', false)).rejects.toMatchObject({ code: 'TEST_FACTORY_FAILED' });
+	expect(trace).toEqual(['child', 'review', 'child', 'child', 'child', 'review']);
 });
