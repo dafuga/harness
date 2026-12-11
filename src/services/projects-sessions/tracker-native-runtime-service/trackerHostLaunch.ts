@@ -1,5 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import { trackerManagedMuseHold } from '../../../adapters/projects-sessions/tracker-tmux-adapter/trackerManagedMuseCommand';
+import { trackerHostWatchdogConfig } from './trackerHostWatchdogConfig';
 import { statSync } from 'node:fs';
 import {
 	adapterProjectCapacity,
@@ -207,7 +208,8 @@ export function configuredHostDispatch(
 	effects: TrackerNativeRuntimeOptions['hostEffects'],
 	settings: TrackerHostDispatchSettings
 ) {
-	const { launch, watchdog, adapter, workerClient } = effects ?? {};
+	const { launch, adapter, workerClient } = effects ?? {};
+	const watchdog = trackerHostWatchdogConfig(effects);
 	const { now, role, automaticEnabled, ladderConfig } = settings;
 	return launch
 		? trackerHostLaunch(store, launch, {

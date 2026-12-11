@@ -23,6 +23,7 @@ import { withSlotSummary } from './trackerSlotAlerts';
 import { trackerTranscriptScan } from './trackerTranscriptScan';
 import { trackerCosInboxKinds, trackerCosInboxRetention } from './trackerCosInbox';
 import { trackerWatchdogPort } from './trackerWatchdogPort';
+import { trackerHostWatchdogConfig } from './trackerHostWatchdogConfig';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { watchHostSessions } from './trackerWatchHostSessions';
 import { watchdogItemStates } from './trackerWatchdogItemStates';
@@ -103,9 +104,9 @@ export function configuredHostWatchdog(
 	hostEffects?: Pick<TrackerHostEffects, 'watchdog' | 'launch'>,
 	automaticEnabled?: () => boolean
 ) {
-	const watchdog = hostEffects?.watchdog;
+	const watchdog = trackerHostWatchdogConfig(hostEffects);
 	if (!watchdog) return undefined;
-	const { launch } = hostEffects;
+	const launch = hostEffects?.launch;
 	const { store, now, dispatch, role } = runtime;
 	const idleWork =
 		role === 'hub' && dispatch ? { dispatch, minutes: watchdog.idleWorkMinutes ?? 120 } : undefined;

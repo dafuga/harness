@@ -1,0 +1,109 @@
+{
+	"schemaVersion": 1,
+	"revision": "3fdc2e0467e410e84d01309313a489843b5a9cc7",
+	"bugClass": {
+		"id": "implicit-host-watchdog-disabled",
+		"title": "Optional configuration silently disables a required host effect",
+		"cause": "The host-effect resolver returns no watchdog unless an explicit watchdog block is configured, even when managed launch requires watchdog behavior. An optional config field therefore silently disables a required runtime effect.",
+		"criteria": "A site exhibits this cause if its host-effect resolution gates a watchdog or equivalent required managed-session effect on an optional config block, and omitting that block makes the resolver return undefined or skip setup despite managed launch being enabled. The effect may be required by managed mode or another independent configuration condition.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "hostEffects.watchdog",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "hostEffects.launch.managed",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "configuredHostWatchdog",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "watchdog ??",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "watchdog?.",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "return undefined",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "managed:",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "configuredHostWatchdog",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "watchdog",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"hosteffects",
+			"watchdog",
+			"managed",
+			"launch"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "src/core/",
+				"weight": 3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			},
+			{
+				"contains": "test/support/",
+				"weight": -3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -2
+			}
+		]
+	}
+}

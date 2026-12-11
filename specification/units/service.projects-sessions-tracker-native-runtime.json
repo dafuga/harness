@@ -105,6 +105,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogConfig.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogIdle.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogSchema.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState.ts",
@@ -372,6 +373,7 @@
 			"contextAlert",
 			"recordOverdueAlert",
 			"blockMissingItem",
+			"trackerHostWatchdogConfig",
 			"applyIdleDecision",
 			"watchdogScan",
 			"watchdogEffectReceipt",
@@ -2079,6 +2081,11 @@
 				"name": "blockMissingItem.reason",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "trackerHostWatchdogConfig.hostEffects",
+				"type": "Pick<TrackerHostEffects, 'watchdog' | 'launch'>",
+				"required": false
 			},
 			{
 				"name": "applyIdleDecision.store",
@@ -6810,6 +6817,24 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerHostWatchdogConfig",
+				"inputs": [
+					{
+						"name": "trackerHostWatchdogConfig.hostEffects",
+						"type": "Pick<TrackerHostEffects, 'watchdog' | 'launch'>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerHostWatchdogConfig",
+						"type": "WatchdogConfig | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "applyIdleDecision",

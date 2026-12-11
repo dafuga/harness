@@ -91,6 +91,8 @@ existing watchdog configuration. List the actual Codex `sessions` and Claude
 `projects` directories, including managed profiles when present. Use absolute paths.
 On nodes without a pane watchdog, set `hostEffects.watchdog` to an object containing
 only `transcriptRoots` to enable scanning without pane inspection, nudging or recovery.
+A node whose `hostEffects.launch` is `managed` always watches its own tmux panes with
+that launcher's tmux, so context handoffs relaunch without Chief of Staff.
 The scanner reads newly written text in JSONL files named with provider session UUIDs.
 It also sees tool output embedded in those records. It never opens screenshot images,
 audio, or other binary attachments. Restrict access to transcripts and configure
