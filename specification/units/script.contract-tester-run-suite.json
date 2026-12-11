@@ -1,0 +1,132 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-run-suite",
+	"uid": "u_d6gnjjhlfo",
+	"kind": "script",
+	"title": "runSuite",
+	"responsibility": "Schedule module jobs with bounded concurrency and collect their case results in input order.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/runSuite.ts"],
+		"symbols": ["runSuite"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "runSuite.root",
+				"type": "string",
+				"required": true,
+				"description": "Absolute repository root that contains the source tree and registry."
+			},
+			{
+				"name": "runSuite.modules",
+				"type": "BoundModule[]",
+				"required": true,
+				"description": "Bound module jobs with case lists in suite order."
+			},
+			{
+				"name": "runSuite.entry",
+				"type": "string",
+				"required": true,
+				"description": "Top-level CLI script path for the worker or the catalog entry for coverage classification."
+			},
+			{
+				"name": "runSuite.options",
+				"type": "{ workers: number; repeat: number; nodeOnly: boolean }",
+				"required": true,
+				"description": "Concurrency, repeat count, and whether to omit browser execution."
+			}
+		],
+		"outputs": [
+			{
+				"name": "runSuite",
+				"type": "unknown",
+				"description": "Case results grouped by module and trial in original job order."
+			}
+		],
+		"errors": [
+			{
+				"name": "Contract tester error",
+				"type": "thrown",
+				"description": "A built-in Error reports the rejected input, setup condition or mismatch. The callable entries describe their specific failure conditions."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "runSuite",
+				"inputs": [
+					{
+						"name": "runSuite.root",
+						"type": "string",
+						"required": true,
+						"description": "Absolute repository root that contains the source tree and registry."
+					},
+					{
+						"name": "runSuite.modules",
+						"type": "BoundModule[]",
+						"required": true,
+						"description": "Bound module jobs with case lists in suite order."
+					},
+					{
+						"name": "runSuite.entry",
+						"type": "string",
+						"required": true,
+						"description": "Top-level CLI script path for the worker or the catalog entry for coverage classification."
+					},
+					{
+						"name": "runSuite.options",
+						"type": "{ workers: number; repeat: number; nodeOnly: boolean }",
+						"required": true,
+						"description": "Concurrency, repeat count, and whether to omit browser execution."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runSuite",
+						"type": "unknown",
+						"description": "Case results grouped by module and trial in original job order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-runtime",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-case-schema",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-workspace-fixture",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/runSuite.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/runSuite.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

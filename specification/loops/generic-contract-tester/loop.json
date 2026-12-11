@@ -1,0 +1,45 @@
+{
+	"name": "generic-contract-tester",
+	"goal": "Prove a single opt-in runner can verify exact contract cases against a mixed cohort, report unsupported frozen case shapes, and measure 100-module wall time without model calls",
+	"createdAt": "2026-12-01T09:17:44.819Z",
+	"updatedAt": "2026-12-01T10:08:06.212Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-01T09:18:23.875Z",
+			"evidence": "Tracker efbk7s: strict JSON cases with read-only unit binding; deterministic injected providers; exact return and throw checks; real Chromium for component props and actions; coverage inventory of 616; mixed proof and separate timing. No provider calls, paid checks or production changes. Read-only NUC inventory; browser check on the approved E2E host."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-01T10:06:31.125Z",
+			"evidence": "Strict opt-in JSON schema binds owned exports and registered dependency operations. Node jobs use temporary test workspaces and isolated workers. One in-memory Vite build serves a loopback-only Chromium fixture. All five unchanged Chromium cases passed in the MB2 pilot."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-01T10:08:06.212Z",
+			"evidence": "The focused Vitest file passed 6/6 twice, including exact output and throw comparisons, binding refusals, provider transcript enforcement, coverage scoping, and the opt-in flag. The 20-module headless pilot passed 39 of 40 unchanged cases. The DeviceRevocationService transcript disagrees with current source and is retained for review."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
