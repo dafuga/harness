@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadRunStep } from '../src/commands/development-tooling/factory-command/factoryRunLoad';
@@ -51,6 +51,7 @@ test('runDesignViaFactory runs DesignFactory in mock mode with zero paid calls',
 			encoding: 'utf8'
 		});
 		expect(JSON.parse(stored)).toEqual(receipt.selfCheck.spec);
+		await checkProjectReplay(dir);
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
@@ -82,3 +83,27 @@ test('DesignFactory validates the Haiku draft inside the structured reply envelo
 	);
 	expect(writes.map((json) => JSON.parse(json))).toEqual([draft, draft]);
 });
+
+async function checkProjectReplay(dir: string) {
+	const fixtures = join(dir, 'test/support/factories');
+	mkdirSync(fixtures, { recursive: true });
+	const replay = { ...loadDoorLockFixture(), name: 'OfficeLock' };
+	writeFileSync(join(fixtures, 'OfficeLock.factory.json'), JSON.stringify(replay));
+	const office = await runDesignViaFactory('OfficeLock', {
+		root: dir,
+		mock: true,
+		skipPngRender: true,
+		item: '7vekt3',
+		goal: [
+			'OfficeLock',
+			'Reuse the saved replay',
+			'Read the supplied PIN',
+			'Refuse bad attempts',
+			'No real actions'
+		].join('\n')
+	});
+	expect(office.selfCheck.spec?.steps.map((step) => step.id)).toEqual(
+		replay.steps.map((step) => step.id)
+	);
+	expect(office.paidCalls).toBe(0);
+}
