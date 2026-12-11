@@ -29,7 +29,7 @@ function writeFile(root: string, rel: string, content: string): void {
 }
 
 function bunBin(): string {
-	const homeBun = join(homedir(), '.bun', 'bin', 'bun');
+	const homeBun = join(homedir(), '.bun/bin/bun');
 	return existsSync(homeBun) ? homeBun : 'bun';
 }
 
@@ -89,24 +89,20 @@ describe('changedFactories and testFactoryChecks', () => {
 			'src/cli/index.ts'
 		];
 		expect(changedFactories(changed, head)).toEqual(['DesignFactory', 'UIPlanFactory']);
-		expect(
-			changedFactories(changed, new Set(['designs/factories/DesignFactory/factory.json']))
-		).toEqual(['DesignFactory']);
+		const onlyDesign = new Set([changed[0]]);
+		expect(changedFactories(changed, onlyDesign)).toEqual(['DesignFactory']);
 	});
 
 	test('plans mock+live Ember locally and mock-only in CI (includeLive: false)', () => {
 		const changed = ['output/built-factories/DesignFactory/steps/read-brief/read-brief.ts'];
 		const local = testFactoryChecks(changed, head, { includeLive: true });
-		expect(local.map((c) => c.id)).toEqual([
-			'test-factory:DesignFactory:mock',
-			'test-factory:DesignFactory:live'
-		]);
+		const prefix = 'test-factory:DesignFactory:';
+		expect(local.map((c) => c.id)).toEqual([prefix + 'mock', prefix + 'live']);
 		expect(local[1]?.command.join(' ')).toBe(
 			`bun scripts/check-test-factory.ts --factory DesignFactory --mode live --max-model ${DEFAULT_TEST_FACTORY_MAX_MODEL} --budget-usd ${DEFAULT_TEST_FACTORY_BUDGET_USD}`
 		);
-		expect(testFactoryChecks(changed, head, { includeLive: false }).map((c) => c.id)).toEqual([
-			'test-factory:DesignFactory:mock'
-		]);
+		const ci = testFactoryChecks(changed, head, { includeLive: false });
+		expect(ci.map((c) => c.id)).toEqual([prefix + 'mock']);
 	});
 });
 
@@ -134,15 +130,11 @@ test('checkPlan adds TestFactory checks for factory commits and omits them for n
 			const revision = mode === 'release' ? { ...candidate, base: c2 } : candidate;
 			const plan = await checkPlan(revision, mode === 'release');
 			expect(plan.mode).toBe(mode);
-			expect(
-				plan.checks.map((c) => c.id),
-				mode
-			).toEqual(
-				expect.arrayContaining(['test-factory:DemoFactory:mock', 'test-factory:DemoFactory:live'])
-			);
-			expect(plan.checks.find((check) => check.id.endsWith(':live'))?.command).toContain(
-				'claude-haiku-5-5:max'
-			);
+			const ids = plan.checks.map((c) => c.id);
+			for (const id of ['mock', 'live'])
+				expect(ids, mode).toContain('test-factory:DemoFactory:' + id);
+			const live = plan.checks.find((check) => check.id.endsWith(':live'));
+			expect(live?.command).toContain('claude-haiku-5-5:max');
 		}
 		expect(factoriesFromGitDiff(repo, c1, c2)).toEqual(['DemoFactory']);
 	} finally {
@@ -151,40 +143,55 @@ test('checkPlan adds TestFactory checks for factory commits and omits them for n
 	}
 }, 60_000);
 
+async function checkLiveEvidence(root: string) {
+	const missing = await runTestFactoryGate({
+		root,
+		factories: ['UIDesignFactory', 'PlanFactory'],
+		modes: ['live'],
+		runFactoryFn: async (_, { inputs }) => {
+			if (inputs?.targetPath === 'designs/factories/PlanFactory/factory.json') {
+				const sample = inputs.sampleInput as Record<string, unknown>;
+				expect
+					.soft(sample['design-description'])
+					.toContain('Login artboard with email and password fields.');
+				expect.soft(sample).not.toHaveProperty('$actions');
+			}
+			return makeReceipt({ costUsd: 0, paidCalls: 0, modelCalls: 0 });
+		}
+	});
+	expect(missing.results.map((entry) => entry.error)).toEqual([
+		'E_NO_LIVE_CALL: UIDesignFactory',
+		'E_NO_LIVE_CALL: PlanFactory'
+	]);
+}
+
 test('runTestFactoryGate enforces Ember maxModel, budget cap, and fail-closed guards', async () => {
 	const calls: FactoryRunOptions[] = [];
+	const root = process.cwd();
+	const design = { root, factories: ['DesignFactory'] };
 	const ok = await runTestFactoryGate({
-		root: process.cwd(),
-		factories: ['DesignFactory'],
+		...design,
 		modes: ['mock', 'live'],
 		runFactoryFn: async (_name, options) => {
 			calls.push(options);
-			return makeReceipt({
-				mode: options.mock ? 'mock' : 'live',
-				costUsd: options.mock ? 0 : 0.02,
-				paidCalls: options.mock ? 0 : 1
-			});
+			return options.mock
+				? makeReceipt({ mode: 'mock', costUsd: 0, paidCalls: 0 })
+				: makeReceipt({ costUsd: 0.02 });
 		}
 	});
 	expect(ok.passed).toBe(true);
 	expect(calls[0]).toMatchObject({ mock: true, flow: 'mock-test' });
-	expect(calls[1]).toMatchObject({
-		mock: false,
-		flow: 'ai-test',
-		model: 'muse-ember-1.1',
-		budgetUsd: 0.25
-	});
+	const model = 'muse-ember-1.1';
+	expect(calls[1]).toMatchObject({ mock: false, flow: 'ai-test', model, budgetUsd: 0.25 });
 	const over = await runTestFactoryGate({
-		root: process.cwd(),
-		factories: ['DesignFactory'],
+		...design,
 		modes: ['live'],
 		budgetUsd: 0.1,
 		runFactoryFn: async () => makeReceipt({ costUsd: 0.15 })
 	});
 	expect(over.passed).toBe(false);
 	const paid = await runTestFactoryGate({
-		root: process.cwd(),
-		factories: ['DesignFactory'],
+		...design,
 		modes: ['mock'],
 		runFactoryFn: async () => makeReceipt({ mode: 'mock', paidCalls: 1, costUsd: 0 })
 	});
@@ -205,21 +212,18 @@ test('runTestFactoryGate enforces Ember maxModel, budget cap, and fail-closed gu
 		}
 	});
 	expect(ui.results[0].error).toBeUndefined();
+	await checkLiveEvidence(root);
 });
 
 test('CLI exits 0 for passing factory and 1 for missing factory', () => {
-	const pass = spawnSync(
-		bunBin(),
-		['scripts/check-test-factory.ts', '--factory', 'DesignFactory', '--mode', 'mock', '--json'],
-		{ cwd: process.cwd(), encoding: 'utf8' }
-	);
-	expect(pass.status).toBe(0);
-	expect(JSON.parse(pass.stdout).passed).toBe(true);
-	const fail = spawnSync(
-		bunBin(),
-		['scripts/check-test-factory.ts', '--factory', 'MissingFactory', '--mode', 'mock', '--json'],
-		{ cwd: process.cwd(), encoding: 'utf8' }
-	);
-	expect(fail.status).toBe(1);
-	expect(JSON.parse(fail.stdout).passed).toBe(false);
+	for (const [factory, status] of [
+		['DesignFactory', 0],
+		['MissingFactory', 1]
+	] as const) {
+		const cli = 'scripts/check-test-factory.ts';
+		const args = [cli, '--factory', factory, '--mode', 'mock', '--json'];
+		const result = spawnSync(bunBin(), args, { cwd: process.cwd(), encoding: 'utf8' });
+		expect(result.status).toBe(status);
+		expect(JSON.parse(result.stdout).passed).toBe(status === 0);
+	}
 });

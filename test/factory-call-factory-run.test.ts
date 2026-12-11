@@ -4,6 +4,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runTestFactoryGate } from '../scripts/check-test-factory';
 import { unwiredOutsideActions } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
+import {
+	paidStepModel,
+	runLedger
+} from '../src/commands/development-tooling/factory-command/factoryRunModel';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { runModuleUnitTestFactory } from '../src/commands/development-tooling/factory-command/moduleUnitTestFactory';
 
@@ -85,27 +89,18 @@ describe('runFactory call-factory composition', () => {
 	it('runs ModuleUnitTestFactory and TestFactory in live/mock and fails parent when child fails', async () => {
 		const root = setupDemoWorkspace();
 		try {
-			const live = await runFactory('DemoBuild', {
-				root,
-				outDir: join(root, 'out-live'),
-				mock: false,
-				inputs: { part: 'Button' }
-			});
-			expect(live.status).toBe('passed');
-			const mock = await runFactory('DemoBuild', {
-				root,
-				outDir: join(root, 'out-mock'),
-				mock: true,
-				inputs: { part: 'Button' }
-			});
+			const run = (folder: string, mock: boolean, forceFail = false) =>
+				runFactory('DemoBuild', {
+					root,
+					outDir: join(root, folder),
+					mock,
+					inputs: { part: 'Button', ...(forceFail && { forceFail }) }
+				});
+			expect((await run('out-live', false)).status).toBe('passed');
+			const mock = await run('out-mock', true);
 			expect(mock.status).toBe('passed');
 			expect(mock.paidCalls).toBe(0);
-			const fail = await runFactory('DemoBuild', {
-				root,
-				outDir: join(root, 'out-fail'),
-				mock: false,
-				inputs: { part: 'Button', forceFail: true }
-			});
+			const fail = await run('out-fail', false, true);
 			expect(fail.status).toBe('failed');
 			expect(fail.stoppedAt).toBe('run-test-factory');
 		} finally {
@@ -174,6 +169,23 @@ it('TestFactory exercises a registered factory inside its self-check', async () 
 		modes: ['mock']
 	});
 	expect(summary.results[0]).toMatchObject({ passed: true, paidCalls: 0 });
+	const spec = { name: 'TestFactory', steps: [] };
+	const png = 'iVBORw0KGgo' + 'A'.repeat(410980);
+	const facts = {
+		stepResults: [{ output: { resultSheetPng: png, testReceiptJson: 'contract error' } }]
+	};
+	const caller = async ({ prompt, model }: { prompt: string; model: string }) => {
+		expect.soft(prompt.length).toBeLessThan(2000);
+		expect(prompt).toContain('contract error');
+		return { model, costUsd: 0, data: { diagnosis: 'contract error' } };
+	};
+	const tally = { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] };
+	const diagnose = paidStepModel(
+		{ spec, caller, ledger: runLedger(spec), tally },
+		{ id: 'diagnose-failures', outputs: ['diagnosis'] }
+	);
+	await diagnose({ prompt: 'Diagnose the failing contract', facts });
+	expect(facts.stepResults[0].output.resultSheetPng).toBe(png);
 });
 
 it('TestFactory rejects a failure inside its nested factory', async () => {
@@ -185,6 +197,20 @@ it('TestFactory rejects a failure inside its nested factory', async () => {
 				cpSync(join(process.cwd(), layer, name), join(root, layer, name), { recursive: true });
 			}
 		}
+		const path = 'output/built-factories/TestFactory/steps/gate-exit/gate-exit.ts';
+		const gate = join(root, path);
+		writeFileSync(
+			gate,
+			"export async function executeGateExit(){return {exitCode:1,gateResult:'failed'}}"
+		);
+		const rejected = await runTestFactoryGate({
+			root,
+			factories: ['TestFactory', 'DesignFactory'],
+			modes: ['mock']
+		});
+		for (const entry of rejected.results)
+			expect.soft(entry).toMatchObject({ passed: false, error: 'E_TEST_FACTORY_GATE_FAILED' });
+		cpSync(path, gate);
 		writeFileSync(
 			join(root, 'output/built-factories/DesignFactory/steps/read-brief/read-brief.ts'),
 			'export async function executeReadBrief() { throw new Error("planted nested failure"); }'
