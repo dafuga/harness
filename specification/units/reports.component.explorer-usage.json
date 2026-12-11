@@ -73,7 +73,7 @@
 			{
 				"name": "ExplorerUsage",
 				"type": "markup",
-				"description": "Markup puts a Used In label over one flat list, or an em dash when there are no distinct consumers. It shows at most three links; when consumers are omitted, it includes the omitted count for assistive technology and shows an ellipsis only when at least one link is visible."
+				"description": "Markup puts a Used In label over one flat list of native li elements, or an em dash when there are no distinct consumers. It shows at most three links; when consumers are omitted, it includes the omitted count for assistive technology and shows a visible ellipsis only when at least one link is visible."
 			}
 		],
 		"errors": [

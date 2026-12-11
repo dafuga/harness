@@ -78,7 +78,7 @@
 			{
 				"name": "HarnessTabs",
 				"type": "markup",
-				"description": "Renders a tablist with one tab per configured or built-in item: enabled items with a truthy href are links, and all others are buttons; selection is determined by view === item.id. Effects update overflow state and adjust only the strip scroll position to reveal the selected tab; a horizontal-scroll note appears when scrollWidth exceeds clientWidth by more than 1px."
+				"description": "Renders a tablist with one tab per configured or built-in item: enabled items with a truthy href are links, and all others use a native button, so an item with an href and disabled set has tagName BUTTON and is disabled; selection is determined by view === item.id. Effects update overflow state and adjust only the strip scroll position to reveal the selected tab; a horizontal-scroll note appears when scrollWidth exceeds clientWidth by more than 1px."
 			}
 		],
 		"errors": [
