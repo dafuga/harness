@@ -33,6 +33,7 @@ const adapterPolicy = {
 const transcriptRoots = z.array(absolutePath).min(1).max(12);
 const watchdogPolicy = {
 	chiefOfStaff: z.literal(true).optional(),
+	cosReceiptDirectory: absolutePath.optional(),
 	idleWorkMinutes: z.int().positive().max(1440).optional(),
 	transcriptRoots: transcriptRoots.optional()
 };
