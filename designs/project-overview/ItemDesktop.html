@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x900">
+<style>
+:root{--bg:#f3eee1;--surface:#fbfaf6;--raised:#eeeadf;--text:#0d1a26;--soft:#2f3c48;--muted:#59636d;
+--border:#d5d4cc;--strong:#b3b4b0;--primary:#f3c33b;--on-primary:#0d1a26;--scrim:rgba(243,238,225,.86);
+--error:#b0414a;--success:#1d7a52;--success-soft:#d9f0e4;--info:#1f5f99;--info-soft:#dce9f6}
+:root[data-theme="dark"]{--bg:#0d1a26;--surface:#101f2d;--raised:#14273a;--text:#f2f5fa;--soft:#cbd5e1;--muted:#8fa1b8;
+--border:#1f3144;--strong:#2c4259;--primary:#f3c33b;--on-primary:#0d1a26;--scrim:rgba(13,26,38,.84);
+--error:#f2545b;--success:#34d399;--success-soft:#14302a;--info:#73b7ff;--info-soft:#15283d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;position:relative;height:900px;overflow:hidden}
+.page{padding:28px 32px;opacity:.5}
+.page h1{font-size:24px;font-weight:600}
+.page p{color:var(--muted);margin-top:4px}
+.scrim{position:absolute;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center}
+.modal{width:640px;background:var(--surface);border:1px solid var(--strong);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.modal header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.modal h2{font-size:18px;font-weight:600}
+.modal .crumb{color:var(--muted);font-size:12px}
+.chip{font-size:12px;border:1px solid var(--strong);border-radius:99px;padding:2px 10px;color:var(--soft);white-space:nowrap}
+.chip.ok{color:var(--success);border-color:var(--success-soft)}
+.chip.over{color:var(--error);border-color:var(--error)}
+.q{background:var(--raised);border-radius:10px;padding:12px 14px;font-weight:600}
+.facts{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;font-size:13px}
+.facts dt{color:var(--muted)}
+.facts dd{color:var(--soft)}
+.notes{border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.notes h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.note{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--soft);border-bottom:1px solid var(--border);padding-bottom:8px}
+.note span:last-child{color:var(--muted);white-space:nowrap}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.foot small{color:var(--muted);font-size:12px}
+.btn{font:inherit;font-size:13px;color:var(--text);background:transparent;border:1px solid var(--strong);border-radius:8px;padding:0 14px;min-height:36px}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Projects</h1>
+  <p>8 projects · 2 need you</p>
+</div>
+<div class="scrim">
+  <section class="modal" role="dialog" aria-label="Item detail">
+    <header>
+      <div>
+        <div class="crumb">Harness · Needs you</div>
+        <h2>Feed page for the tracker</h2>
+      </div>
+      <span class="chip ok">● In progress</span>
+    </header>
+    <p class="q">Ship the Mac build to the live feed today, or wait for signing?</p>
+    <dl class="facts">
+      <dt>Computer</dt><dd>mini · session live</dd>
+      <dt>ETA</dt><dd>Due 9 Dec</dd>
+      <dt>Blocked by</dt><dd>Not recorded</dd>
+      <dt>Counts</dt><dd>4 in progress · 1 blocked · 6 done</dd>
+    </dl>
+    <section class="notes">
+      <h3>Recent notes</h3>
+      <div class="note"><span>Merged the build inputs for Lists</span><span>11:58</span></div>
+      <div class="note"><span>Asked for a signing decision</span><span>09:40</span></div>
+      <div class="note"><span>Started the feed page layout</span><span>Yesterday</span></div>
+    </section>
+    <footer class="foot">
+      <small>Read only · change items in the tracker</small>
+      <button class="btn">Close</button>
+    </footer>
+  </section>
+</div>
+</body>
+</html>
