@@ -46,11 +46,12 @@ export async function reconcileManagedRuns(
 }
 
 async function reconcileRun(
-	{ dispatcher, options, waits }: TrackerDispatchReconciliation,
+	context: TrackerDispatchReconciliation,
 	run: TrackerRunReceipt,
 	signal: AbortSignal
 ) {
-	const event = await observeReservedRun(run, options, signal);
+	const { dispatcher, options, waits } = context;
+	const event = await observeReservedRun(run, context, signal);
 	signal.throwIfAborted();
 	if (event) {
 		const result = await dispatcher.record(run.item_id, run, event);
@@ -75,25 +76,36 @@ function reportOverdue(
 
 async function observeReservedRun(
 	run: TrackerRunReceipt,
-	options: TrackerDispatchSchedulerOptions,
+	context: TrackerDispatchReconciliation,
 	signal: AbortSignal
 ) {
-	const event = await options.runner.observe(run, attemptKey(run), signal);
+	const event = await context.options.runner.observe(run, attemptKey(run), signal);
 	signal.throwIfAborted();
-	return event ?? (await expiredStartEvent(run, options, signal));
+	return event ?? (await unstartedRunEvent(run, context, signal));
 }
 
-async function expiredStartEvent(
+async function unstartedRunEvent(
 	run: TrackerRunReceipt,
-	{ runner, policy }: TrackerDispatchSchedulerOptions,
+	context: TrackerDispatchReconciliation,
 	signal: AbortSignal
 ) {
-	if (run.state !== 'queued' || run.dispatch_at === undefined) return undefined;
-	const now = policy ? policy.now() : Date.now();
-	if (now - run.dispatch_at < launchStartupGrace) return undefined;
-	const confirmed = await runner.confirmNeverStarted?.(run, signal);
+	if (!shouldProbeUnstartedRun(run, context)) return undefined;
+	const confirmed = await context.options.runner.confirmNeverStarted?.(run, signal);
 	signal.throwIfAborted();
 	return confirmed ? ({ type: 'never-started' } as const) : undefined;
+}
+
+function shouldProbeUnstartedRun(
+	run: TrackerRunReceipt,
+	{ options: { policy }, repository }: TrackerDispatchReconciliation
+) {
+	if (run.state !== 'queued' || run.dispatch_at === undefined) return false;
+	const now = policy ? policy.now() : Date.now();
+	if (now - run.dispatch_at >= launchStartupGrace) return true;
+	// Probe a failed start as soon as its intent is withdrawn. Other hosts still wait for proof.
+	if (!run.failure_reason) return false;
+	const { item } = repository.readSnapshot(run.item_id);
+	return item?.launch?.token !== run.auto_token;
 }
 
 export async function reconcileLegacyRuns(
