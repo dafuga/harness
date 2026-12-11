@@ -1,0 +1,18 @@
+{
+	"record-approval:call": {
+		"canvas-commit": "canvas-commit-sample",
+		"request": "request-sample",
+		"review-request": "review-request-sample"
+	},
+	"record-approval:failure": {},
+	"record-approval:transition": {
+		"canvas-commit": "canvas-commit-sample",
+		"request": "request-sample",
+		"review-request": "review-request-sample"
+	},
+	"record-approval:flow-replay": {
+		"canvas-commit": "canvas-commit-sample",
+		"request": "request-sample",
+		"review-request": "review-request-sample"
+	}
+}

@@ -1,0 +1,6 @@
+{
+	"render-artboards:call": {
+		"artboards-html": "artboards-html-sample"
+	},
+	"render-artboards:failure": {}
+}

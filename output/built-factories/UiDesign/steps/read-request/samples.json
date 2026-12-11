@@ -1,0 +1,10 @@
+{
+	"read-request:call": {
+		"--kind page|component|feature": "--kind page|component|feature-sample",
+		"--name": "--name-sample",
+		"--goal": "--goal-sample",
+		"--from": "--from-sample",
+		"--mock": "--mock-sample"
+	},
+	"read-request:failure": {}
+}
