@@ -205,6 +205,25 @@ test('runTestFactoryGate enforces Ember maxModel, budget cap, and fail-closed gu
 		}
 	});
 	expect(ui.results[0].error).toBeUndefined();
+	const missing = await runTestFactoryGate({
+		root: process.cwd(),
+		factories: ['UIDesignFactory', 'PlanFactory'],
+		modes: ['live'],
+		runFactoryFn: async (_, { inputs }) => {
+			if (inputs?.targetPath === 'designs/factories/PlanFactory/factory.json') {
+				const sample = inputs.sampleInput as Record<string, unknown>;
+				expect
+					.soft(sample['design-description'])
+					.toContain('Login artboard with email and password fields.');
+				expect.soft(sample).not.toHaveProperty('$actions');
+			}
+			return makeReceipt({ costUsd: 0, paidCalls: 0, modelCalls: 0 });
+		}
+	});
+	expect(missing.results.map((entry) => entry.error)).toEqual([
+		'E_NO_LIVE_CALL: UIDesignFactory',
+		'E_NO_LIVE_CALL: PlanFactory'
+	]);
 });
 
 test('CLI exits 0 for passing factory and 1 for missing factory', () => {
