@@ -1,0 +1,164 @@
+{
+	"schemaVersion": 1,
+	"id": "script.prune-host-disk-prune-targets",
+	"uid": "u_ednduaqvew",
+	"kind": "script",
+	"title": "pruneTargets",
+	"responsibility": "Identifies untracked recreatable attempt artifacts, clean remote-pushed worktrees without stashes, and old unpinned Harness release directories.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/prune-host-disk/pruneTargets.ts"],
+		"symbols": ["isCleanRemoteWorktree", "planAttemptPruning", "planReleasePruning"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "isCleanRemoteWorktree.worktreePath",
+				"type": "string",
+				"required": true,
+				"description": "Path to a candidate git worktree directory."
+			},
+			{
+				"name": "planAttemptPruning.options",
+				"type": "PruneHostDiskOptions",
+				"required": true,
+				"description": "Attempts directory, active/protected attempt sets, and artifactsOnly flag."
+			},
+			{
+				"name": "planReleasePruning.options",
+				"type": "PruneHostDiskOptions",
+				"required": true,
+				"description": "Releases directory, activeReleaseNames, and keepReleases retention count."
+			}
+		],
+		"outputs": [
+			{
+				"name": "isCleanRemoteWorktree",
+				"type": "{ ok: true } | { ok: false; reason: string }",
+				"description": "Ok when working tree and stash are empty, remotes exist, and zero commits are unpushed."
+			},
+			{
+				"name": "planAttemptPruning",
+				"type": "PlannedAttempts",
+				"description": "Lists of reclaimable untracked artifact paths, clean worktrees, skipped worktrees, and protected count."
+			},
+			{
+				"name": "planReleasePruning",
+				"type": "string[]",
+				"description": "Release directory paths eligible for deletion beyond keepReleases and active symlinks."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "Thrown when keepReleases is negative or non-finite."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "isCleanRemoteWorktree",
+				"inputs": [
+					{
+						"name": "isCleanRemoteWorktree.worktreePath",
+						"type": "string",
+						"required": true,
+						"description": "Candidate git worktree path."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCleanRemoteWorktree",
+						"type": "{ ok: true } | { ok: false; reason: string }",
+						"description": "Eligibility verdict with skip reason on failure."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "planAttemptPruning",
+				"inputs": [
+					{
+						"name": "planAttemptPruning.options",
+						"type": "PruneHostDiskOptions",
+						"required": true,
+						"description": "Attempt pruning options."
+					}
+				],
+				"outputs": [
+					{
+						"name": "planAttemptPruning",
+						"type": "PlannedAttempts",
+						"description": "Planned artifact and worktree deletions and skipped items."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "planReleasePruning",
+				"inputs": [
+					{
+						"name": "planReleasePruning.options",
+						"type": "PruneHostDiskOptions",
+						"required": true,
+						"description": "Release pruning options."
+					}
+				],
+				"outputs": [
+					{
+						"name": "planReleasePruning",
+						"type": "string[]",
+						"description": "Reclaimable release directories."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Thrown when keepReleases is negative or non-finite."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.prune-host-disk",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.prune-host-disk-run-command",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/prune-host-disk/pruneTargets.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/prune-host-disk/pruneTargets.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
