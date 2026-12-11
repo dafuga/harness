@@ -1,0 +1,65 @@
+{
+	"name": "picture-row-words",
+	"goal": "The part tester's content row says what it measures and names a faint shadow as that, and its size row says the pictures carry room around the part (#1415)",
+	"createdAt": "2026-12-08T12:56:38.944Z",
+	"updatedAt": "2026-12-08T13:22:15.110Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:15:20.841Z",
+			"evidence": "Issue 1415 points 2 and 3, builds 7 and 9 of HubWorkDialog (run-hlgx82). Replayed at ba58ba7caa on the saved pictures: SegmentedControl shared-3 still gets 'the content (text and icons) 164x19 px at 14,6 ...; seen 165x12 px at 14,9' though its letters lie within 1px (box of pixels over 20 from the background: 164x12 at 14,8 against 164x12 at 14,9); the design box is stretched by pixels 10 to 13 from the background, 2px above and 5px below. Toolbar main-0: 621x29 at 24,2 against 608x29 at 37,6, of which 13px on the left are a one-pixel shadow row 10 to 15 from the background; and its size row '678x44 px ... seen 678x48 px' beside files of 678x48 and 678x52 px, each with 4px of room above the part. Expected: the content row says it measures everything drawn that is not background, names the box of the strongly contrasting pixels beside it and calls a faint edge only one picture draws that; the size row says the pictures show room. Which rows fail must not change."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:16:38.912Z",
+			"evidence": "test/commands/build-command/part-tester-picture-checks.test.ts 'where the content sits and how heavy it is' and 'size, background and colour areas name the design value and the built one' fed contentFailures and sizeFailures hand-written facts: a content box with no picture behind it, so no faint pixel was ever measured, and a size with no picture around the part. part-tester-picture.test.ts drew ink of one strong colour only. part-picture-align.test.ts and the two e2e files asserted the bare size ('120x320 px') for pictures that do show 4px of room. Missing fixtures: a part with a faint band beside its ink, and a part with room on one side. Added shadowed() and roomAbove() to partPictureDraw.ts, a describe 'what a content row and a size row say they measure' that measures both pictures with pictureFacts, the strong box and room in the facts test, and the room words in the align, layout and picture e2e size rows."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:17:39.598Z",
+			"evidence": "Red at bdd03efbbb (test-only commit): bun x vitest run test/commands/build-command/part-tester-picture-checks.test.ts test/commands/build-command/part-tester-picture.test.ts gave 4 failed, 19 passed. The shadow case received 'the content (text and icons) 74x8 px at 26,10 from its top left corner, as in the design crop' and '60x8 px at 40,10 from its top left corner': a 14px faint band told as content 14px further left. The size case received the bare '100x48 px' for pictures with 4px of room above the part; the facts case had no strong box and no room."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:21:22.092Z",
+			"evidence": "Fix at fbfdb9e3da, three files. pictureFacts.ts: pictureContent also returns 'strong', the box around the pixels over 20 from the background (the shadow pixels of run hlgx82 lie 10 to 15 away, letters reach 80), and pictureFacts returns 'room', what the picture shows around the part's box. partPicture.types.ts: both fields on PictureFacts. partPictureShape.ts: the content row says it holds text, icons, lines and faint shadows, names the strong box beside each full box, and lists per side a faint edge that only one picture draws (more than 1px apart), adding that the strong pixels are where the design has them when they are; the size row adds that the sizes are the part alone and what room the pictures show. The test that decides whether a row fails is the same code path on the same boxes."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:22:15.110Z",
+			"evidence": "Green at fbfdb9e3da: the same command, bun x vitest run test/commands/build-command/part-tester-picture-checks.test.ts test/commands/build-command/part-tester-picture.test.ts, passes 23 of 23. On the saved pictures of hwd7 and hwd9 (plan crop and host render against built, 36 comparisons, base ba58ba7caa against the fix) no comparison has another set of failing rows; 8 have reworded content rows. hwd7 shared-3 now reads '164x19 px at 14,6 ...; the strongly contrasting pixels alone (no faint edge or shadow) 164x12 px at 14,8' against '165x12 px at 14,9 ...; the strongly contrasting pixels alone 164x12 px at 14,9: a faint edge or shadow (2px at the top, 5px at the bottom) is in the design crop and not in the built part; the strongly contrasting pixels are where the design crop has them'. hwd7 main-0's size row reads '678x48 px; these sizes are the part alone: each picture also shows room around it (4px above it), so a picture file is larger than its part by that room'."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

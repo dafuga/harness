@@ -163,8 +163,11 @@ describe('a part this computer draws taller than the plan cut it', () => {
 			height: 300
 		});
 		const { failures } = await judged(taller(20));
+		// The plan's crop, this computer's render and the built picture each show 4px around it.
+		const room =
+			'these sizes are the part alone: each picture also shows room around it (4px on every side of it), so a picture file is larger than its part by that room';
 		expect(failures.map(({ expected, seen }) => [expected, seen])).toEqual([
-			[sizeRow, '120x320 px']
+			[sizeRow, `120x320 px; ${room}`]
 		]);
 	});
 });

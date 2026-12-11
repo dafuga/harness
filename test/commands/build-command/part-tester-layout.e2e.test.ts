@@ -73,7 +73,7 @@ describe('a shared layout part in the tester', () => {
 			check: 'picture',
 			expected:
 				'the part 200x600 px, the size the design crop draws it (each side within 2px or 4%)',
-			seen: '200x108 px'
+			seen: '200x108 px; these sizes are the part alone: each picture also shows room around it (4px right of it), so a picture file is larger than its part by that room'
 		});
 	}, 180_000);
 });
@@ -228,7 +228,7 @@ describe('an existing layout component judged by the build itself', () => {
 		const differs = await judgeExistingFile(workspace.root, { ...build, parts: [plain] }, plain);
 		expect(differs.passed).toBe(false);
 		expect(differs.detail).toMatch(
-			/^proof-sidebar\.png \[picture\] expected: the part 200x600 px, the size the design crop draws it \(each side within 2px or 4%\); seen: 200x108 px \| proof-sidebar\.png \[picture\] expected: /
+			/^proof-sidebar\.png \[picture\] expected: the part 200x600 px, the size the design crop draws it \(each side within 2px or 4%\); seen: 200x108 px; these sizes are the part alone: each picture also shows room around it \(4px right of it\)[^|]+ \| proof-sidebar\.png \[picture\] expected: /
 		);
 	}, 240_000);
 });

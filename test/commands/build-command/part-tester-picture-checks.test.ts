@@ -15,7 +15,7 @@ import type {
 	PictureMeasure
 } from '../../../src/commands/development-tooling/build-command/part-tester/partPicture.types';
 import { pictureFacts } from '../../../src/commands/development-tooling/build-command/part-tester/pictureFacts';
-import { halves, tones } from './partPictureDraw';
+import { halves, roomAbove, shadowed, tones } from './partPictureDraw';
 
 const ring: PictureFacts['frame']['sides'] = ['top', 'right', 'bottom', 'left'];
 const asDrawn = 'as the design crop draws it';
@@ -30,8 +30,13 @@ const design: PictureFacts = {
 	],
 	frame: { sides: ring, colour: tones.line, radius: 8.5, corners: 'rounded' },
 	content: { x: 16, y: 11, width: 72, height: 11 },
+	strong: { x: 16, y: 11, width: 72, height: 11 },
 	ink: 245
 };
+/** What a content row says it measures, and how it names the strong pixels beside the box. */
+const measured =
+	'the content (text and icons, lines and faint shadows: the box around everything drawn that is not background)';
+const strong = 'the strongly contrasting pixels alone';
 const built = (change: Partial<PictureFacts>): PictureFacts => ({ ...design, ...change });
 const measure = (seen: PictureFacts, difference = 0): PictureMeasure => ({
 	...{ crop: 'plan/shared-2.png', built: 'out/shared-2.built-111x42.png' },
@@ -130,11 +135,11 @@ describe('the background and frame the picture proof names', () => {
 
 describe('the content and the whole picture in the picture proof', () => {
 	test('where the content sits and how heavy it is', () => {
-		const left = built({ content: { x: 5, y: 11, width: 72, height: 11 } });
-		expect(contentFailures(design, left)).toEqual([
+		const at = { x: 5, y: 11, width: 72, height: 11 };
+		expect(contentFailures(design, built({ content: at, strong: at }))).toEqual([
 			[
-				'the content (text and icons) 72x11 px at 16,11 from its top left corner, as in the design crop',
-				'72x11 px at 5,11 from its top left corner'
+				`${measured} 72x11 px at 16,11 from its top left corner, as in the design crop; ${strong} (no faint edge or shadow) 72x11 px at 16,11`,
+				`72x11 px at 5,11 from its top left corner; ${strong} 72x11 px at 5,11`
 			]
 		]);
 		const moved = built({ content: { x: 15, y: 13, width: 72, height: 11 } });
@@ -167,5 +172,33 @@ describe('the content and the whole picture in the picture proof', () => {
 		const dark = built({ background: tones.dark, ink: 400 });
 		const told = pictureFailures(measure(dark), 'shared-2.png', '1440x960');
 		expect(told.map((failure) => failure.expected.slice(0, 10))).toEqual(['background']);
+	});
+});
+
+describe('what a content row and a size row say they measure', () => {
+	test('a faint shadow only the design crop draws is named as that, not as content that moved', () => {
+		// Run hlgx82: a pill's soft shadow stretched the design's box 13px; no letter had moved.
+		const [crop, seen] = [shadowed(14), shadowed(0)].map((part) => pictureFacts(part));
+		expect(contentFailures(crop, seen)).toEqual([
+			[
+				`${measured} 74x8 px at 26,10 from its top left corner, as in the design crop; ${strong} (no faint edge or shadow) 60x8 px at 40,10`,
+				`60x8 px at 40,10 from its top left corner; ${strong} 60x8 px at 40,10: a faint edge or shadow (14px on the left) is in the design crop and not in the built part; the strongly contrasting pixels are where the design crop has them`
+			]
+		]);
+		expect(contentFailures(seen, crop)[0][1]).toContain(
+			'a faint edge or shadow (14px on the left) is in the built part and not in the design crop'
+		);
+		expect(crop).toMatchObject({ content: { x: 26, width: 74 }, strong: { x: 40, width: 60 } });
+	});
+
+	test('a size row of pictures that show room around the part says so beside the sizes', () => {
+		// Run hlgx82: a part 678x44 and 678x48 px in pictures of 678x48 and 678x52 px.
+		const [crop, seen] = [44, 48].map((height) => pictureFacts(roomAbove(height)));
+		expect(sizeFailures(crop, seen)).toEqual([
+			[
+				'the part 100x44 px, the size the design crop draws it (each side within 2px or 4%)',
+				'100x48 px; these sizes are the part alone: each picture also shows room around it (4px above it), so a picture file is larger than its part by that room'
+			]
+		]);
 	});
 });
