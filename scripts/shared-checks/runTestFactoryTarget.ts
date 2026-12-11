@@ -67,12 +67,17 @@ function stepSample(root: string, name: string, step: string) {
 	const success = Array.isArray(rows)
 		? new Set(rows.filter((row) => (row.scenario ?? 'success') === 'success').map((row) => row.id))
 		: undefined;
-	const sample = Object.entries(samples ?? {}).find(([id]) => !success || success.has(id))?.[1];
-	return Object.fromEntries(
-		Object.entries((sample ?? {}) as Record<string, unknown>).filter(
-			([key]) => !key.startsWith('$')
-		)
+	const id = Object.keys(samples ?? {}).find((key) => !success || success.has(key));
+	const sample = id === undefined ? undefined : samples[id];
+	const values = Object.fromEntries(
+		Object.entries(sample ?? {}).filter(([key]) => !key.startsWith('$'))
 	);
+	// The capture fixture is a one-pixel PNG. Keep the matching source text for infer-data.
+	if (name === 'PlanFactory' && step === 'load-and-capture') {
+		const text = sample?.$actions?.['read-design:read']?.reply?.content;
+		if (typeof text === 'string') values['design-description'] = text;
+	}
+	return values;
 }
 
 /** Share one budget across the tested factory and any diagnostic calls. */
@@ -100,6 +105,12 @@ function testInputs(target: TestTarget) {
 		mode: target.mock ? 'mock' : 'ai',
 		budgetUsd: target.mock ? 0 : target.budgetUsd
 	};
+}
+
+function missingCall(root: string, name: string, mock: boolean, calls: number) {
+	if (mock || calls > 0) return;
+	if (readRunSpec(root, name).steps.some((step) => step.kind === 'ai'))
+		return 'E_NO_LIVE_CALL: ' + name;
 }
 
 async function runTarget(target: TestTarget, inputs: Record<string, unknown>) {
@@ -131,6 +142,11 @@ async function runTarget(target: TestTarget, inputs: Record<string, unknown>) {
 		inputs: nested ? testInputs(nested) : inputs,
 		onStepOutput: (id, outputs) => values.set(id, outputs)
 	});
+	// A paid diagnostic by the outer TestFactory cannot prove the nested target ran.
+	if (receipt.status === 'passed') {
+		const missing = missingCall(target.root, target.name, target.mock, receipt.paidCalls);
+		if (missing) throw new Error(missing);
+	}
 	const stepResults = receipt.steps
 		.filter((step) => step.status !== 'skipped')
 		.map((step) => ({
@@ -170,14 +186,15 @@ export async function runOneGateCase(
 	ctx: GateCase,
 	runner: NonNullable<TestFactoryGateOptions['runFactoryFn']>
 ): Promise<TestFactoryGateEntry> {
+	const { factory, mode } = ctx;
 	const targetPath = `designs/factories/${ctx.factory}/factory.json`;
 	const targetError = /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(ctx.factory)
 		? validateTargetFactoryFile(ctx.root, targetPath)
 		: 'E_INVALID_FACTORY_NAME: expected a registered factory name.';
 	if (targetError) {
 		return {
-			factory: ctx.factory,
-			mode: ctx.mode,
+			factory,
+			mode,
 			passed: false,
 			costUsd: 0,
 			paidCalls: 0,
@@ -190,10 +207,12 @@ export async function runOneGateCase(
 		const usage = spend.usage();
 		usage.costUsd = Math.max(usage.costUsd, receipt.costUsd);
 		usage.paidCalls = Math.max(usage.paidCalls, receipt.paidCalls);
-		const error = verifyTestFactoryReceipt({ ...receipt, ...usage }, ctx.mode, ctx.budgetUsd);
+		const error =
+			verifyTestFactoryReceipt({ ...receipt, ...usage }, ctx.mode, ctx.budgetUsd) ??
+			missingCall(ctx.root, ctx.factory, ctx.mode === 'mock', usage.paidCalls);
 		return {
-			factory: ctx.factory,
-			mode: ctx.mode,
+			factory,
+			mode,
 			passed: !error,
 			...usage,
 			stoppedAt: receipt.stoppedAt,
@@ -201,8 +220,8 @@ export async function runOneGateCase(
 		};
 	} catch (caught) {
 		return {
-			factory: ctx.factory,
-			mode: ctx.mode,
+			factory,
+			mode,
 			passed: false,
 			...spend.usage(),
 			error: caught instanceof Error ? caught.message : String(caught)
@@ -213,16 +232,8 @@ export async function runOneGateCase(
 function outerRunOptions(ctx: GateCase, path: string, modelCaller: FactoryRunModelCaller) {
 	const mock = ctx.mode === 'mock';
 	const outDir = join(ctx.outDir, ctx.factory, ctx.mode);
-	const target = {
-		root: ctx.root,
-		outDir,
-		name: ctx.factory,
-		path,
-		mock,
-		model: ctx.maxModel,
-		budgetUsd: ctx.budgetUsd,
-		modelCaller
-	};
+	const { root, factory: name, maxModel: model, budgetUsd } = ctx;
+	const target = { root, outDir, name, path, mock, model, budgetUsd, modelCaller };
 	return {
 		root: ctx.root,
 		outDir,
