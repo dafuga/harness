@@ -149,9 +149,16 @@ function shapeHint(shapeExample: unknown): string {
 	return `\n\nExpected output JSON shape (preserve these exact field names and array/object types, populated with real values from Facts):\n${preview}`;
 }
 
-function outputSchema(sample: unknown): z.ZodType {
-	if (Array.isArray(sample)) return z.array(z.unknown());
-	if (sample !== null && typeof sample === 'object') return z.looseObject({});
+function outputSchema(sample: unknown, depth = 0): z.ZodType {
+	if (depth >= 6) return z.unknown();
+	if (Array.isArray(sample)) return z.array(outputSchema(sample[0], depth + 1));
+	if (sample !== null && typeof sample === 'object') {
+		const fields = Object.entries(sample).map(([key, value]) => [
+			key,
+			outputSchema(value, depth + 1)
+		]);
+		return z.looseObject(Object.fromEntries(fields));
+	}
 	if (typeof sample === 'string') return z.string();
 	if (typeof sample === 'boolean') return z.boolean();
 	if (typeof sample === 'number') return z.number();
