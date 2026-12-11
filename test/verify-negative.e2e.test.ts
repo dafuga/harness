@@ -164,14 +164,12 @@ test('a hung test is stopped at its limit together with its children', async () 
 		const started = Date.now();
 		const { record } = await failing({ FIXTURE_HANG: marker }, ['--test-timeout', '1000'], repo);
 		expect(Date.now() - started).toBeLessThan(20_000);
-		expect(record.failures).toEqual([
-			'titles-page: test page timed out after 1000 ms',
-			...['empty', 'filled'].flatMap((state) =>
-				['desktop', 'tablet', 'mobile'].map(
-					(viewport) => `titles-page: missing screenshot for state ${state} at viewport ${viewport}`
-				)
+		const missing = ['empty', 'filled'].flatMap((state) =>
+			['desktop', 'tablet', 'mobile'].map(
+				(viewport) => `titles-page: missing screenshot for state ${state} at viewport ${viewport}`
 			)
-		]);
+		);
+		expect(record.failures).toEqual(['titles-page: test page timed out after 1000 ms', ...missing]);
 		await new Promise((resolve) => setTimeout(resolve, 2500));
 		expect(existsSync(marker)).toBe(false);
 	} finally {
