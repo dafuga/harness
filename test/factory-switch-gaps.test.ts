@@ -7,6 +7,7 @@ import { executeRunTargetSteps } from '../output/built-factories/TestFactory/ste
 import { executeSaveRunJson } from '../output/built-factories/UIDesignFactory/steps/save-run-json/save-run-json';
 import { executePlanSections } from '../output/built-factories/UIPlanFactory/steps/plan-sections/plan-sections';
 import planSectionsSamples from '../output/built-factories/UIPlanFactory/steps/plan-sections/samples.json';
+import freshEmberReply from './support/fixtures/ui-plan-ember-rejected-sections.json';
 import { executeSavePlan } from '../output/built-factories/UIPlanFactory/steps/save-plan/save-plan';
 import {
 	runTargetFactoryAction,
@@ -164,67 +165,102 @@ test('#1571: UIPlanFactory plan-sections catches plain prose output with E_CHECK
 	);
 });
 
-test('#1571: UIPlanFactory save-plan accepts post-#1549 aliased keys', async () => {
-	// Checked-in legacy replay ("plan-sections:ai-success" in plan-sections/samples.json):
-	// the original live receipt recorded output keys and the save-plan rejection but never stored values.
-	const scenario = (planSectionsSamples as unknown as Record<string, Record<string, unknown>>)[
-		'plan-sections:ai-success'
-	] as Record<string, unknown>;
-	const reply = (scenario['$model'] as Record<string, unknown>)['reply'] as Record<string, unknown>;
-	const legacyProse = reply['plan-sections output: page main sections'];
-	expect(typeof legacyProse).toBe('string');
-	expect(String(legacyProse)).toContain('1. Header / global navigation - Aurora Bikes logo');
+// Checked-in legacy replay ("plan-sections:ai-success" in plan-sections/samples.json):
+// the original live receipt recorded output keys and the save-plan rejection but never stored values.
+// The fresh fixture is the exact pre-fix live Ember reply, saved unchanged.
+const replayScenario = (planSectionsSamples as unknown as Record<string, Record<string, unknown>>)[
+	'plan-sections:ai-success'
+] as Record<string, unknown>;
+const replayReply = (replayScenario['$model'] as Record<string, unknown>)['reply'] as Record<
+	string,
+	unknown
+>;
+const replayProducerInput = {
+	'infer-data output': replayScenario['infer-data output'],
+	'artboard context': replayScenario['artboard context'],
+	'DOM element inventory': replayScenario['DOM element inventory'],
+	'rework feedback': replayScenario['rework feedback']
+};
 
-	const producerResult = await executePlanSections(
-		{
-			'infer-data output': scenario['infer-data output'],
-			'artboard context': scenario['artboard context'],
-			'DOM element inventory': scenario['DOM element inventory'],
-			'rework feedback': scenario['rework feedback']
-		},
-		{
+test.each([
+	{
+		name: 'checked-in replay',
+		reply: replayReply,
+		titles: [
+			'Header / global navigation',
+			'Hero',
+			'Key benefits strip',
+			'Product story sections',
+			'Specifications summary',
+			'Rider testimonials',
+			'Test-ride booking',
+			'Footer'
+		],
+		first: 'Aurora Bikes logo',
+		later: 'booking form with location and date fields'
+	},
+	{
+		name: 'fresh live Ember reply',
+		reply: freshEmberReply,
+		titles: [
+			'Header',
+			'Page introduction and remaining-count status',
+			'Question cards',
+			'Library picture'
+		],
+		first: 'Global banner for the approved Needs You Desktop artboard',
+		later: 'div.library-picture containing img'
+	}
+])(
+	'#1571: UIPlanFactory save-plan accepts post-#1549 aliased keys ($name)',
+	async ({ reply, titles, first, later }) => {
+		const producerResult = await executePlanSections(replayProducerInput, {
 			ai: { call: async () => ({}) },
 			tools: {},
-			model: async () => reply
-		}
-	);
-	const producerSections = producerResult['plan-sections output: page main sections'];
-	expect(Array.isArray(producerSections)).toBe(true);
-	const sections = producerSections as Array<{ id: string; title: string; content: string }>;
-	expect(sections).toHaveLength(8);
-	expect(sections[0]?.title).toContain('Header');
-	expect(sections[0]?.content).toContain('Aurora Bikes logo');
-	expect(sections[0]?.content).toContain('primary links (Bikes, Accessories, Support)');
-	const booking = sections.find((s) => s.title.includes('Test-ride booking'));
-	expect(booking?.content).toContain('booking form with location and date fields');
+			model: async () => reply as Record<string, unknown>
+		});
+		const sections = producerResult['plan-sections output: page main sections'] as Array<{
+			title: string;
+			content: string;
+		}>;
+		expect(sections).toHaveLength(titles.length);
+		expect(sections.map((s) => s.title)).toEqual(titles);
+		expect(sections[0]?.content).toContain(first);
+		expect(
+			sections
+				.slice(1)
+				.map((s) => s.content)
+				.join('\n')
+		).toContain(later);
 
-	const written: string[] = [];
-	const artifacts: string[] = [];
-	const result = await executeSavePlan(
-		{
-			'validated target name': 'hub-home',
-			'plan-sections output': producerSections,
-			'plan-shared output': [{ name: 'PageHeader', kind: 'component', description: 'Shared' }],
-			'change-fit classification per part': { PageHeader: 'keep' },
-			'shared library index': [{ name: 'PageHeader', path: 'shared/PageHeader' }],
-			'repo modules index': [{ name: 'PageHeader', path: 'src/PageHeader.tsx' }]
-		},
-		{
-			'filesystem.write-plan': async (_a, req) => {
-				written.push(String(req.path));
-				artifacts.push(JSON.stringify(req));
-				return { ok: true, path: req.path };
+		const written: string[] = [];
+		const contents: string[] = [];
+		const result = await executeSavePlan(
+			{
+				'validated target name': 'hub-home',
+				'plan-sections output': producerResult['plan-sections output: page main sections'],
+				'plan-shared output': [{ name: 'PageHeader', kind: 'component', description: 'Shared' }],
+				'change-fit classification per part': { PageHeader: 'keep' },
+				'shared library index': [{ name: 'PageHeader', path: 'shared/PageHeader' }],
+				'repo modules index': [{ name: 'PageHeader', path: 'src/PageHeader.tsx' }]
+			},
+			{
+				'filesystem.write-plan': async (_a, req) => {
+					written.push(String(req.path));
+					contents.push(String(req.content));
+					return { ok: true, path: req.path };
+				}
 			}
+		);
+		expect(written).toHaveLength(2);
+		expect(String(result['plan.md'])).toContain(titles[0]);
+		for (const artifact of contents) {
+			for (const title of titles) expect(artifact).toContain(title);
+			expect(artifact).toContain(first);
+			expect(artifact).toContain(later);
 		}
-	);
-	expect(written).toHaveLength(2);
-	expect(String(result['plan.md'])).toContain('Header');
-	for (const artifact of artifacts) {
-		expect(artifact).toContain('Header');
-		expect(artifact).toContain('Aurora Bikes logo');
-		expect(artifact).toContain('booking form with location and date fields');
 	}
-});
+);
 
 test('#1572: testerRunAction executes real commands and sshDcnuc3Action validates request', async () => {
 	const outDir = mkdtempSync(join(tmpdir(), 'harness-tester-real-'));
