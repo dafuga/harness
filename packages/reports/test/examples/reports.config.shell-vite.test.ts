@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, test, vi } from 'vitest';
+import { afterEach, beforeEach, onTestFinished, test, vi } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -167,36 +167,36 @@ test('Fails the catalog build when its data child hangs', { timeout: 30_000 }, a
 	const folder = mkdtempSync(join(tmpdir(), 'shell-catalog-hang-'));
 	const pidFile = join(folder, 'pids.txt');
 	mockHangingDataChild(pidFile);
-	try {
-		const started = Date.now();
-		const outcome = await loadShellConfig({
-			SHELL_FIXTURE_PAGE: 'catalog',
-			SHELL_FIXTURE_DATA_TIMEOUT_MS: '1500'
-		}).then(
-			() => 'resolved',
-			(error: Error) => error.message
-		);
-		const elapsed = Date.now() - started;
-		const pids = recordedPids(pidFile);
-		const survivors = [];
-		for (const pid of pids) if (await alive(pid)) survivors.push(pid);
-		expect(outcome).toMatch(/did not finish within 1500 ms/);
-		expect(pids.length).toBeGreaterThanOrEqual(2);
-		expect(survivors).toEqual([]);
-		expect(elapsed).toBeLessThan(15_000);
-		recordExampleCases(
-			{ unitId, symbol: 'default', state, evidence: 'examples-cases', file: `${state}.json` },
-			[
-				{
-					name: 'a catalog data child that never finishes fails loudly and its process tree stops',
-					input: { SHELL_FIXTURE_PAGE: 'catalog', SHELL_FIXTURE_DATA_TIMEOUT_MS: '1500' },
-					output: { failed: outcome !== 'resolved', processes: pids.length, survivors }
-				}
-			]
-		);
-	} finally {
+	// Runs on every outcome, including a test timeout that abandons the body.
+	onTestFinished(() => {
 		vi.doUnmock('node:child_process');
 		stopRecorded(pidFile);
 		rmSync(folder, { recursive: true, force: true });
-	}
+	});
+	const started = Date.now();
+	const outcome = await loadShellConfig({
+		SHELL_FIXTURE_PAGE: 'catalog',
+		SHELL_FIXTURE_DATA_TIMEOUT_MS: '1500'
+	}).then(
+		() => 'resolved',
+		(error: Error) => error.message
+	);
+	const elapsed = Date.now() - started;
+	const pids = recordedPids(pidFile);
+	const survivors = [];
+	for (const pid of pids) if (await alive(pid)) survivors.push(pid);
+	expect(outcome).toMatch(/did not finish within 1500 ms/);
+	expect(pids.length).toBeGreaterThanOrEqual(2);
+	expect(survivors).toEqual([]);
+	expect(elapsed).toBeLessThan(15_000);
+	recordExampleCases(
+		{ unitId, symbol: 'default', state, evidence: 'examples-cases', file: `${state}.json` },
+		[
+			{
+				name: 'a catalog data child that never finishes fails loudly and its process tree stops',
+				input: { SHELL_FIXTURE_PAGE: 'catalog', SHELL_FIXTURE_DATA_TIMEOUT_MS: '1500' },
+				output: { failed: outcome !== 'resolved', processes: pids.length, survivors }
+			}
+		]
+	);
 });
