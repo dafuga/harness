@@ -101,6 +101,7 @@ describe('measurePreviewBounds', () => {
 			edge: 0,
 			cropLightbox: false,
 			captureElement: false,
+			chatPicker: false,
 			includeUsageTooltip: false
 		});
 

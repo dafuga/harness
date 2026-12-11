@@ -26,9 +26,7 @@
 	} = $props();
 	const dueNow = $derived((reminders ?? []).filter((r) => reminderNextTime(r, now).due).length);
 	const summary = $derived(
-		reminders === null
-			? 'Waiting for your Mac…'
-			: dueNow ? `${dueNow} due now` : 'Nothing due now'
+		reminders === null ? 'Waiting for your Mac…' : dueNow ? `${dueNow} due now` : 'Nothing due now'
 	);
 </script>
 
