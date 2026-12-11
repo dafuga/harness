@@ -21,6 +21,7 @@ export type TrackerHostSession = z.infer<typeof hostSession>;
 
 export interface TrackerHostDispatchSettings {
 	now: () => number;
+	role?: 'hub' | 'spoke';
 	automaticEnabled?: () => boolean;
 	ladderConfig?: TrackerLadderConfig;
 }
@@ -91,12 +92,13 @@ export interface TrackerHostRunnerOptions {
 	legacyRunDirectory?: string;
 	now?: () => number;
 	automaticEnabled?(): boolean;
+	paused?(): boolean;
 }
 
 export interface CompletedTrackerPaneRun {
 	id: number;
 	itemId: string;
-	cli: 'codex' | 'claude';
+	cli: 'codex' | 'claude' | 'gemini';
 	outcome: string | null;
 	auto: string;
 	attempt: number;

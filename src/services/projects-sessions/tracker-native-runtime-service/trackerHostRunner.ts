@@ -52,7 +52,7 @@ export function trackerHostRunner(
 	routeFor: TrackerHostRoute,
 	options: TrackerHostRunnerOptions = {}
 ) {
-	const { tmux, legacyRunDirectory, now = Date.now, automaticEnabled } = options;
+	const { tmux, legacyRunDirectory, now = Date.now, automaticEnabled, paused } = options;
 	const items = new TrackerItemReadRepository(store.database, now);
 	const node = canonicalNode(store.node, {});
 	let inventory = emptyHostInventory();
@@ -69,7 +69,7 @@ export function trackerHostRunner(
 			},
 			async start(reservation: TrackerReservedStart, signal: AbortSignal, instructions: string) {
 				const item = items.getStored(reservation.run.item_id);
-				if (automaticHostHold(store, item, reservation.run, { now, automaticEnabled }))
+				if (automaticHostHold(store, item, reservation.run, { now, automaticEnabled, paused }))
 					return automaticLaunchBlocked;
 				const result = await launchApprovedItem(
 					{ driver, node, routeFor, store },

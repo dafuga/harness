@@ -28,26 +28,30 @@ import type {
 } from './trackerHostLaunch.types';
 import { clearTrackerQuotaHold, configuredTrackerProviderHold } from './trackerProviderHolds';
 import { trackerHostRunner } from './trackerHostRunner';
+import { trackerAutolaunchPaused } from './nativeTrackerDuePolicy';
 import { guardStartResources } from './trackerStartResourceGuard';
 import { antigravityClaudePool, trackerAntigravityQuotaRefresh } from './trackerQuotaReading';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 
 const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
 
+type TrackerHostLaunchEffects = {
+	tmuxExecutable?: string;
+	recoverDroppedSessions?: boolean;
+	automaticEnabled?(): boolean;
+	paused?(): boolean;
+	adapter?: TrackerHostAdapterConfig;
+	workerClient?: TrackerWorkerClient;
+	transcriptRoots?: readonly string[];
+	now?: () => number;
+	ladderConfig?: TrackerLadderConfig;
+	hostResources?: TrackerHostResources;
+};
+
 export function trackerHostLaunch(
 	store: TrackerPersistenceService,
 	config: TrackerHostLaunchConfig,
-	effects: {
-		tmuxExecutable?: string;
-		recoverDroppedSessions?: boolean;
-		automaticEnabled?(): boolean;
-		adapter?: TrackerHostAdapterConfig;
-		workerClient?: TrackerWorkerClient;
-		transcriptRoots?: readonly string[];
-		now?: () => number;
-		ladderConfig?: TrackerLadderConfig;
-		hostResources?: TrackerHostResources;
-	} = {}
+	effects: TrackerHostLaunchEffects = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
 	const { adapter } = effects;
 	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots);
@@ -60,18 +64,22 @@ export function trackerHostLaunch(
 		effects.hostResources ?? ('managed' in config ? new TrackerHostResourceAdapter() : undefined);
 	const routeFor = (item: TrackerHostRouteItem) =>
 		approvedRoute(item, repositories, node, opsWorkdir);
+	const { now, automaticEnabled, paused } = effects;
 	const host = trackerHostRunner(store, driver, routeFor, {
 		tmux: trackerLaunchTmux(config, node, effects.tmuxExecutable),
 		legacyRunDirectory: config.legacyRunDirectory,
 		verifyCommand: (run) =>
 			[...repositories.values()].find(({ repo }) => repo === run.source_repo)?.verify,
-		now: effects.now,
-		automaticEnabled: effects.automaticEnabled
+		now,
+		automaticEnabled,
+		paused
 	});
 	return {
 		runner: trackerCapacityRunner(host, store, config, {
-			...{ repositories, hostResources, routeFor },
-			now: effects.now
+			repositories,
+			hostResources,
+			routeFor,
+			now
 		}),
 		sessions: host.sessions,
 		policy: {
@@ -194,12 +202,13 @@ export function configuredHostDispatch(
 	settings: TrackerHostDispatchSettings
 ) {
 	const { launch, watchdog, adapter, workerClient } = effects ?? {};
-	const { now, automaticEnabled, ladderConfig } = settings;
+	const { now, role, automaticEnabled, ladderConfig } = settings;
 	return launch
 		? trackerHostLaunch(store, launch, {
 				workerClient,
 				hostResources: effects?.hostResources,
 				automaticEnabled,
+				paused: role ? () => trackerAutolaunchPaused(store, role) : undefined,
 				transcriptRoots: watchdog?.transcriptRoots,
 				recoverDroppedSessions: watchdog && ('tmux' in watchdog || 'driver' in watchdog),
 				adapter,

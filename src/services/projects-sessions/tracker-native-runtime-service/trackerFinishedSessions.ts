@@ -8,8 +8,8 @@ import type { CompletedTrackerPaneRun, TrackerSessionSweep } from './trackerHost
 /** Time for a finishing session to print its last words; the scheduler ticks every few seconds. */
 const finishedGrace = 30_000;
 const quietGrace = 20_000;
-/** A finished pane that never returns to an empty composer is closed once it has gone silent. */
-const stuckGrace = 10 * 60_000;
+/** A finished pane that never returns to an empty composer is closed before the 5m leak alert. */
+const stuckGrace = 2 * 60_000;
 const linkedWorkGrace = 15 * 60_000;
 const resumeCommand = {
 	codex: 'codex resume --all',

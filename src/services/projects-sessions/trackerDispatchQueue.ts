@@ -98,8 +98,8 @@ export class TrackerDispatchQueue {
 		const { policy, permitAutomatic } = this.options;
 		if (!permitAutomatic) return true;
 		const now = policyNow(this.options);
-		const { item, runs } = this.repository.readSnapshot(id);
-		const hold = automaticQueueHold(item, { policy, intent, now, queued, runs });
+		const { item, runs, due } = this.repository.readSnapshot(id);
+		const hold = automaticQueueHold(item, { policy, intent, now, queued, runs, due });
 		if (hold) {
 			const moved = transferHeldTrackerLaunch(this.repository, this.options, {
 				item,
