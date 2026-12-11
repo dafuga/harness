@@ -20,15 +20,14 @@ export function formatNativeTrackerItem(item: NativeTrackerItem): string {
 	return `[${item.id.slice(0, 6)}] ${item.title}  (${flags.join(', ')}; ${meta.join(' | ')})`;
 }
 
-const flagLabels = {
+const flagLabels: Partial<Record<string, string>> = {
 	ask: 'NEEDS DANIEL',
 	ping: 'PING for Chief of Staff',
 	'needs-options': 'NEEDS OPTIONS (Chief of Staff; not shown to Daniel)'
 };
 
 function flagLabel(item: NativeTrackerItem) {
-	const kind = trackerFlagKind(item);
-	return kind && flagLabels[kind];
+	return flagLabels[trackerFlagKind(item) ?? ''];
 }
 
 function trackerItemMetadata(item: NativeTrackerItem) {
@@ -43,6 +42,7 @@ function trackerItemMetadata(item: NativeTrackerItem) {
 		item.owner && `owner ${item.owner}`,
 		item.agent && `agent ${item.agent}`,
 		item.auto && 'auto-launch',
+		item.context_limit && `context limit ${item.context_limit.toLocaleString('en-US')} tokens`,
 		...trackerFollowThroughMetadata(item)
 	].filter(Boolean);
 }

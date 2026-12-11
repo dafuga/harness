@@ -19,6 +19,7 @@ export type TrackerHandoffTarget = {
 	pane: WatchdogPane;
 	id: string;
 	requested: number;
+	contextLimit?: number | null;
 	runId?: number;
 	cli?: WatchdogCli | 'gemini';
 	reason?: 'context' | 'codex-quota';

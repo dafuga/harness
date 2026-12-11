@@ -28,7 +28,7 @@ export async function trackerContextHandoffs(
 	const items = new TrackerItemReadRepository(store.database);
 	const handled = new Set<string>();
 	for (const pane of scan.panes) {
-		if (belowContextLimit(pane)) clearContextCompaction(store, pane);
+		if (belowContextLimit(scan, pane)) clearContextCompaction(store, pane);
 		const target = handoffTarget(store, scan, pane);
 		if (!target) continue;
 		handled.add(pane.key);

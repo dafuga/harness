@@ -3,7 +3,7 @@ import { trackerStoredSchedulingHold } from '../../../repositories/projects-sess
 import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { contextCloseKey } from './trackerContextHandoff';
-import { trackerHardContextLimit } from './trackerHandoffTarget';
+import { trackerContextLimits } from './trackerHandoffTarget';
 import { contextAlert } from './trackerHostWatchdogAlerts';
 import { handoffRunOwnership } from './trackerHostWatchdogState';
 import { isContextCheckpoint, trackerContextCheckpointPrefix } from './trackerWatchdogContext';
@@ -18,12 +18,13 @@ export async function hardStopGeminiHandoff(
 	const { store, driver, items, now } = host;
 	const { pane, id, runId } = target;
 	const tokens = pane.contextTokens ?? 0;
-	if (tokens <= trackerHardContextLimit) {
+	const { hard } = trackerContextLimits(target.contextLimit);
+	if (tokens <= hard) {
 		contextAlert(
 			store,
 			target,
 			now,
-			`Non-interactive Gemini session is above the soft cap; hard stop at ${trackerHardContextLimit.toLocaleString('en-US')}.`
+			`Non-interactive Gemini session is above the soft cap; hard stop at ${hard.toLocaleString('en-US')}.`
 		);
 		return true;
 	}
