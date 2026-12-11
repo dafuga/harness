@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"id": "script.module-relay",
+	"uid": "u_uj66nraogk",
+	"kind": "script",
+	"title": "module-relay",
+	"responsibility": "Owns the module-relay build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/module-relay.ts", "scripts/module-relay.types.ts"],
+		"symbols": ["runModuleRelay", "RemoteRelay", "RelayTarget"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "runModuleRelay.args",
+				"type": "string[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "runModuleRelay",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "ModuleRelayError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runModuleRelay",
+				"inputs": [
+					{
+						"name": "runModuleRelay.args",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runModuleRelay",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-bundles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-exchange",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-module-relay-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-protocol",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-queue",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-transfer",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-worker",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/module-relay.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/module-relay.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
