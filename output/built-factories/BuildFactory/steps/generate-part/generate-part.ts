@@ -3,9 +3,9 @@ const declared = ['INVALID_REQUEST', 'ITEM_NOT_FOUND', 'CAP_EXCEEDED', 'MODULE_U
 const fail = (code: string, message: string): never => { const e = new Error(message) as Error & { code: string }; e.code = code; throw e; };
 if (!input || typeof input !== 'object' || Array.isArray(input)) fail('INVALID_REQUEST', 'input must be an object');
 const waveContractsRaw = input['wave-contracts'] !== undefined ? input['wave-contracts'] : (input['waveContracts'] !== undefined ? input['waveContracts'] : input['waves']);
-const itemRaw = input['item'];
+const item = input['item'];
 const coderRaw = input['coder'];
-if (itemRaw === undefined || itemRaw === null || itemRaw === '') fail('INVALID_REQUEST', 'item is required');
+if (item === undefined || item === null || item === '') fail('INVALID_REQUEST', 'item is required');
 if (coderRaw === undefined || coderRaw === null || coderRaw === '') fail('INVALID_REQUEST', 'coder is required');
 let wavesRaw: unknown = waveContractsRaw;
 if (wavesRaw && typeof wavesRaw === 'object' && !Array.isArray(wavesRaw)) { const wo = wavesRaw as Record<string, unknown>; if (Array.isArray(wo['waves'])) wavesRaw = wo['waves']; if (Array.isArray(wo['wave-contracts'])) wavesRaw = wo['wave-contracts']; }
@@ -30,14 +30,20 @@ if (typeof value === 'string') { const t = value.trim(); if (t) candidates.push(
 if (Array.isArray(value)) { for (const v of value) collect(v, depth - 1); return; }
 if (value && typeof value === 'object') for (const k of Object.keys(value as Record<string, unknown>)) collect((value as Record<string, unknown>)[k], depth - 1);
 };
-collect(itemRaw, 5);
+// The queue supplies its selected contract. Older step callers can still select
+// a part directly through item when their wave has no selection.
+const firstWave = (wavesRaw as unknown[])[0];
+const queuedSelection = firstWave && typeof firstWave === 'object'
+  ? (firstWave as Record<string, unknown>)['selectedContractId']
+  : undefined;
+collect(typeof item === 'string' ? queuedSelection ?? item : item, 5);
 let matched: { part: string; contractId: string; waveId: string; waveIndex: number } | undefined = undefined;
 for (const cand of candidates) { const found = entries.find((e) => e.part === cand || e.contractId === cand); if (found) { matched = found; break; } }
 if (!matched) for (const cand of candidates) { const found = entries.find((e) => cand.length >= 3 && (e.part.endsWith(cand) || cand.endsWith(e.part) || e.contractId.endsWith(cand) || cand.endsWith(e.contractId))); if (found) { matched = found; break; } }
 if (!matched) fail('ITEM_NOT_FOUND', 'item not found in wave contracts');
 const entry = matched as { part: string; contractId: string; waveId: string; waveIndex: number };
 const prompt = 'Generate and wire one module or part from its wave contract. Return generated-part with part, contractId, waveId, path and complete content for part ' + entry.part + ' contract ' + entry.contractId + ' wave ' + entry.waveId + '. Use the coder and wave contract facts provided.';
-const replyUnknown: unknown = await deps.model({ prompt: prompt, facts: { 'wave-contracts': waveContractsRaw, item: itemRaw, coder: coderRaw } });
+const replyUnknown: unknown = await deps.model({ prompt: prompt, facts: { 'wave-contracts': waveContractsRaw, item, 'selected-contract': entry, coder: coderRaw } });
 if (!replyUnknown || typeof replyUnknown !== 'object' || Array.isArray(replyUnknown)) fail('INVALID_REQUEST', 'model reply must be an object');
 const reply = replyUnknown as Record<string, unknown>;
 const refusalReason = typeof reply['reason'] === 'string' ? (reply['reason'] as string) : (typeof reply['error'] === 'string' ? (reply['error'] as string) : 'model refused to generate the part');
