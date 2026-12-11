@@ -58,16 +58,12 @@ export async function executeCandidate(
 			`${plan.reason} Include this candidate in the combined release check.`
 		);
 	}
-	if (!allowsE2e() && hasPendingBrowserWork(plan, satisfied)) {
+	const blocked = blockedReason(plan, satisfied);
+	if (blocked)
 		return {
-			...finish(
-				'blocked',
-				[...satisfied.values()],
-				'This batch needs automated E2E or a full check. Submit the exact candidates on harbor-mbp-2.'
-			),
+			...finish('blocked', [...satisfied.values()], blocked),
 			requiredHost: 'harbor-mbp-2'
 		};
-	}
 	return await withSharedCheckLease(candidate, cache.remote, signal, async (leaseSignal) => {
 		refreshSharedProof(cache, plan.checks, satisfied);
 		if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
@@ -92,6 +88,25 @@ async function loadCandidatePlan(
 	signal.throwIfAborted();
 	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
 	return plan;
+}
+
+const nativeDesktopCheck =
+	/(?:^|[\\/\s'"])(?:native-desktop|game-native|mac-tracker-(?:inbox|realtime)|project-overview-(?:electron|publisher))\.spec\.ts\b|\btest:native\b|--project(?:=|\s+)native\b/;
+
+function blockedReason(
+	plan: CheckPlan,
+	satisfied: ReadonlyMap<string, CheckObservation>
+): string | undefined {
+	if (!allowsE2e() && hasPendingBrowserWork(plan, satisfied))
+		return 'This batch needs automated E2E or a full check. Submit the exact candidates on harbor-mbp-2.';
+	const hasDisplay =
+		process.platform !== 'linux' || Boolean(process.env.DISPLAY || process.env.WAYLAND_DISPLAY);
+	const pendingNative = plan.checks.some(
+		(check) =>
+			!satisfied.has(check.id) && nativeDesktopCheck.test(`${check.id} ${check.command.join(' ')}`)
+	);
+	if (pendingNative && (!allowsE2e() || !hasDisplay))
+		return 'This batch needs native desktop E2E, which requires a graphical display. Submit the exact candidates on harbor-mbp-2.';
 }
 
 function hasPendingBrowserWork(

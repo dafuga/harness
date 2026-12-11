@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { expect } from '../../../../../test/support/browserTest';
 import type { ElectronApplication, Page } from '../../../../../test/support/browserTest';
 import { enableFixtureStorage, nativeGoogleFixture } from './nativeGoogleFixture';
+import { isolateDesktopFixture } from './isolateDesktopFixture';
 import type { OverviewSnapshot } from '../../../../reports/src/lib/projects-sessions/project-overview/projectOverview.types';
 import type { HubSpy, HubSpyRecord } from './trackerOverviewPublisherFixture.types';
 export type { HubSpy, HubSpyRecord } from './trackerOverviewPublisherFixture.types';
@@ -129,7 +130,11 @@ export async function startHubSpy(overview?: OverviewSnapshot): Promise<HubSpy> 
 }
 
 /** Sets the profile before loading the compiled main. Electron can ignore --user-data-dir. */
-export async function makeTemporaryDesktopEntry(temp: string, desktopRoot: string, setup = '') {
+export async function makeTemporaryDesktopEntry(
+	temp: string,
+	desktopRoot: string,
+	setup = isolateDesktopFixture()
+) {
 	const entry = join(temp, 'entry');
 	const profile = join(temp, 'profile');
 	await mkdir(entry);
@@ -187,6 +192,7 @@ export async function seedHostedPage(
 	await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
 	await seedHostedSession(app, profile, OWNER, hub.origin);
 	await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+	await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeHidden();
 	await expect(
 		page
 			.getByRole('button', { name: 'Account', exact: true })
