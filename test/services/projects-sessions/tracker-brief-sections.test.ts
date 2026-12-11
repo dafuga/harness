@@ -49,9 +49,11 @@ test('each optional section appears only when its launch or task calls for it', 
 test('the brief states one handoff rule and keeps the watchdog checkpoint line', () => {
 	const text = brief();
 	expect(text).toContain("Hand off with a checkpoint note when most of what's loaded");
-	expect(text).toContain('or at 80k active context tokens as a backstop');
+	expect(text).toContain('or at 150k active context tokens as a backstop');
 	expect(text).toContain("don't paste full logs or transcripts");
-	expect(text).toContain('at 80,000 active context tokens at the latest), run tracker note abcdef');
+	expect(text).toContain(
+		'at 150,000 active context tokens at the latest), run tracker note abcdef'
+	);
 	expect(text).toContain('stopped: watchdog context handoff');
 	expect(text).not.toContain('8,000 chars');
 	expect(text).not.toContain('Neon medium');
