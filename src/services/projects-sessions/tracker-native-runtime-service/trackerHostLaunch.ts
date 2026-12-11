@@ -32,6 +32,7 @@ import { trackerAutolaunchPaused } from './nativeTrackerDuePolicy';
 import { guardStartResources } from './trackerStartResourceGuard';
 import { antigravityClaudePool, trackerAntigravityQuotaRefresh } from './trackerQuotaReading';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
+import { hasLocalMuseKey } from '../../../utils/projects-sessions/trackerMuseKey';
 
 const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
 
@@ -146,7 +147,8 @@ function trackerCapacityRunner(
 		},
 		capacity: () => ({
 			freeSlots: freeHostSessionSlots(store, config, hostResources),
-			projects: adapterProjectCapacity(config, repositories)
+			projects: adapterProjectCapacity(config, repositories),
+			capabilities: { museKey: hasLocalMuseKey() }
 		})
 	};
 }
