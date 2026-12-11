@@ -18,6 +18,7 @@ export interface TrackerDispatchRunner {
 		freeSlots: number;
 		projects: Record<string, { freePct: number; freeGB: number }>;
 		capabilities?: { museKey?: boolean };
+		museReady?: boolean;
 	};
 	stop?(run: TrackerRunReceipt, signal: AbortSignal): Promise<boolean>;
 	refresh?(signal: AbortSignal, runs: readonly TrackerRunReceipt[]): Promise<void>;

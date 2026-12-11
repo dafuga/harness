@@ -1,0 +1,123 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-native-runtime-service-tracker-muse-admission",
+	"uid": "u_asqkg64g37",
+	"kind": "service",
+	"title": "trackerMuseAdmission",
+	"responsibility": "Checks whether the task, native host and current Muse budget permit an Ember launch.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerMuseAdmission.ts"
+		],
+		"symbols": ["trackerMuseAdmission"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "trackerMuseAdmission.config",
+				"type": "TrackerHostLaunchConfig",
+				"required": true
+			},
+			{
+				"name": "trackerMuseAdmission.route",
+				"type": "TrackerHostTarget",
+				"required": true
+			},
+			{
+				"name": "trackerMuseAdmission.item",
+				"type": "TrackerDispatchItem",
+				"required": true
+			},
+			{
+				"name": "trackerMuseAdmission.now",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerMuseAdmission",
+				"type": "string | null"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerMuseAdmission",
+				"inputs": [
+					{
+						"name": "trackerMuseAdmission.config",
+						"type": "TrackerHostLaunchConfig",
+						"required": true
+					},
+					{
+						"name": "trackerMuseAdmission.route",
+						"type": "TrackerHostTarget",
+						"required": true
+					},
+					{
+						"name": "trackerMuseAdmission.item",
+						"type": "TrackerDispatchItem",
+						"required": true
+					},
+					{
+						"name": "trackerMuseAdmission.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMuseAdmission",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-muse-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-tracker-ember-route",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-tracker-dispatcher",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerMuseAdmission.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerMuseAdmission.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

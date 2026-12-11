@@ -1,4 +1,8 @@
 // @harness-uid u_gvqtr5mdwv
+import {
+	trackerMuseBudget,
+	trackerMuseBudgetHold
+} from '../../../utils/projects-sessions/trackerMuseBudget';
 import { trackerTaskTable } from '../tracker-native-runtime-service/trackerTaskTable';
 import { TrackerAdapterSourceRepository } from '../../../repositories/projects-sessions/TrackerAdapterSourceRepository';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
@@ -64,6 +68,8 @@ function autolaunchStatus(
 		quota_holds: Object.fromEntries(
 			trackerQuotaPools.map((pool) => [pool, trackerQuotaHold(store, pool)])
 		),
+		muse_quota: trackerMuseBudget(runtime.now()),
+		muse_quota_hold: trackerMuseBudgetHold(runtime.now()),
 		...trackerCodexPause(store, runtime.now()),
 		...trackerClaudePause(store, runtime.now()),
 		provider_preference: activeTrackerProviderPreference(store, runtime.now()),

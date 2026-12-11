@@ -7,6 +7,7 @@ import type {
 	TrackerDispatchPolicy
 } from '../../agents-providers/TrackerDispatcherService.types';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import { trackerTaskTable } from './trackerTaskTable';
 import { trackerHostCapacityHold } from './trackerHostAdmission';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
 import { trackerLaunchPlacement } from '../tracker-machine-service/trackerLaunchPlacement';
@@ -42,7 +43,13 @@ export function composeTrackerFleet(
 		// A held rehearsal node reports nothing about this computer's model use.
 		quotaUsage: options.hostEffectsHeld ? undefined : options.quotaUsage?.(runs, options)
 	});
-	const view: TrackerFleetView = { machines, now, samples: () => telemetry.samples?.() ?? [] };
+	const view: TrackerFleetView = {
+		machines,
+		now,
+		samples: () => telemetry.samples?.() ?? [],
+		taskTable: () =>
+			trackerTaskTable(machines.store, options.ladderConfig?.autolaunch?.modelStatusFile, now())
+	};
 	return {
 		samples: telemetry.samples,
 		tick: supervisedTelemetry(telemetry.tick, view, options),

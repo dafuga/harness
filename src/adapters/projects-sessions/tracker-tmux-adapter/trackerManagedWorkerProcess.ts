@@ -23,68 +23,7 @@ import { trackerManagedProviderEnvironment } from './trackerManagedProviderComma
 import { trackerCpuBudgetEnvironment } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { trackerStartupCause } from './trackerStartupCause';
 import { confirmGeminiWorktreeTrust } from './trackerClaudeTrust';
-
-export const workerScript = `#!/bin/sh
-set -u
-umask 077
-run_dir=$1
-token=$2
-shift 2
-remove_guest_auth() {
-	if [ "\${HARNESS_TRACKER_GUEST_AUTH_FILE:-}" = "$run_dir/guest-auth.json" ]; then
-		/bin/rm -f "$run_dir/guest-auth.json"
-	fi
-}
-capture_pane() {
-	"$HARNESS_TRACKER_TMUX" -L "$HARNESS_TRACKER_SOCKET" capture-pane -p -J -S -16 -t "=$HARNESS_TRACKER_PANE:" 2>/dev/null
-}
-record_pane_tail() {
-	if [ -n "\${HARNESS_TRACKER_PANE:-}" ]; then
-		capture_pane | /usr/bin/awk 'NF { lines[n++ % 6] = $0 } END { m = n < 6 ? n : 6; for (i = n - m; i < n; i++) print lines[i % 6] }' |
-			/usr/bin/head -c 600 > "$run_dir/pane-tail.tmp" && /bin/mv "$run_dir/pane-tail.tmp" "$run_dir/pane-tail"
-	fi
-}
-on_signal() {
-	sig=$1
-	trap - 0 HUP INT TERM
-	remove_guest_auth
-	record_pane_tail
-	[ -e "$run_dir/exit" ] || { printf '%s\\n' "$sig" > "$run_dir/exit.tmp" && /bin/mv "$run_dir/exit.tmp" "$run_dir/exit"; }
-	exit "$sig"
-}
-trap 'remove_guest_auth' 0
-for pair in 'HUP:129' 'INT:130' 'TERM:143'; do trap "on_signal \${pair#*:}" "\${pair%%:*}"; done
-printf '%s\\n' "$token" > "$run_dir/started.tmp" || exit 125
-/bin/mv "$run_dir/started.tmp" "$run_dir/started" || exit 125
-began=$(/bin/date +%s)
-"$@"
-result=$?
-remove_guest_auth
-if [ "$result" -ne 0 ] && [ -n "\${HARNESS_TRACKER_PANE:-}" ]; then
-	if [ "\${HARNESS_TRACKER_GEMINI:-}" = 1 ]; then
-		# Retain fixed diagnostics only. Provider error text can contain request data.
-		capture_pane | /usr/bin/awk '
-			{ line = tolower($0) }
-			line ~ /^[[:space:]]*(error:|fatal:|✖|✕)/ {
-				if (line ~ /resource_exhausted|http[[:space:]]+429|quota (reached|exhausted|exceeded)|exhausted your capacity/) {
-					cause = "Error: Gemini baseline quota exhausted"
-				} else {
-					cause = "Error: Gemini reported a provider failure"
-				}
-			}
-			END { if (cause != "") print cause }
-		' > "$run_dir/startup-error"
-	elif [ "$(($(/bin/date +%s) - began))" -le 60 ]; then
-		# Other providers retain their existing startup-only diagnostic.
-		capture_pane | /usr/bin/grep -iE '^[[:space:]]*(error|fatal):[[:space:]]' | /usr/bin/tail -n 1 |
-			/usr/bin/head -c 500 > "$run_dir/startup-error"
-	fi
-	if [ ! -s "$run_dir/startup-error" ]; then record_pane_tail; fi
-fi
-printf '%s\\n' "$result" > "$run_dir/exit.tmp"
-/bin/mv "$run_dir/exit.tmp" "$run_dir/exit"
-exit "$result"
-`;
+export { trackerManagedWorkerScript as workerScript } from './trackerManagedWorkerScript';
 
 function launchEnvironment(
 	{ tmux, trackerBin, trackerExecutable }: TrackerManagedTarget,
@@ -104,6 +43,7 @@ function launchEnvironment(
 		`HARNESS_TRACKER_SOCKET=${trackerSocket(node, socket)}`,
 		`HARNESS_TRACKER_PANE=${pane}`,
 		...(command.argv.includes('--prompt-interactive') ? ['HARNESS_TRACKER_GEMINI=1'] : []),
+		...(command.keyStdinFile ? [`HARNESS_TRACKER_KEY_STDIN_FILE=${command.keyStdinFile}`] : []),
 		...(command.image ? [`HARNESS_TASK_DOCKER_IMAGE=${command.image}`] : []),
 		...(command.image && guestAuthFile ? [`HARNESS_TRACKER_GUEST_AUTH_FILE=${guestAuthFile}`] : []),
 		...(cpuBudget ? trackerCpuBudgetEnvironment(cpuBudget) : [])
@@ -168,12 +108,16 @@ export function trackerSocket(node: string, socket?: TrackerManagedReceipt['sock
 	return socket ?? (node === 'harbor-mbp-2' ? 'claude' : 'default');
 }
 
+const museBriefRule =
+	'Muse sessions may not deploy to any environment. Leave deployment work to Claude Opus. For code changes, request stronger-model review through Chief of Staff before landing.';
+
 export function managedBrief(input: TrackerHostStartRequest, checkout?: string): string {
-	const { backend, itemId } = input;
+	const { backend, itemId, selection } = input;
 	const body = input.brief.startsWith(trackerSecretSafetyRule)
 		? input.brief.slice(trackerSecretSafetyRule.length).trimStart()
 		: input.brief.replace(trackerSecretSafetyRule + '\n\n', '');
-	const brief = [trackerSecretSafetyRule, checkout, body].filter(Boolean).join('\n\n');
+	const museRule = selection.provider === 'muse' ? museBriefRule : undefined;
+	const brief = [trackerSecretSafetyRule, checkout, museRule, body].filter(Boolean).join('\n\n');
 	const source = Buffer.from(brief);
 	if (backend !== 'docker' || source.length <= 15_900) return brief;
 	const completion = brief.lastIndexOf('## Completion and worktree cleanup');

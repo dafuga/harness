@@ -2528,16 +2528,6 @@
 				"required": true
 			},
 			{
-				"name": "trackerQuotaNotice.screen",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "trackerQuotaNotice.cli",
-				"type": "TrackerProvider",
-				"required": true
-			},
-			{
 				"name": "watchTrackerQuota.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -7807,29 +7797,6 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "trackerQuotaNotice",
-				"inputs": [
-					{
-						"name": "trackerQuotaNotice.screen",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "trackerQuotaNotice.cli",
-						"type": "TrackerProvider",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "trackerQuotaNotice",
-						"type": "string | null"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "watchTrackerQuota",
 				"inputs": [
 					{
@@ -9544,6 +9511,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-muse-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.agents-providers-classify-tracker-task",
 			"via": "import",
 			"origin": "derived"
@@ -9630,6 +9602,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-tracker-machine-status",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-muse-budget",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -9815,6 +9792,16 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-host-run-limits",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-muse-admission",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-quota-notice",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -37,9 +37,8 @@ import {
 	subscriptionRouteReason,
 	trackerModelRoute
 } from './trackerModelRoute';
+import { trackerDeployItem, trackerEmberRoute } from './trackerEmberRoute';
 import { trackerTaskType } from './trackerTaskType';
-
-const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
 
 export function trackerSelectionContext(
 	item: TrackerModelItem,
@@ -72,14 +71,16 @@ export function pickTrackerModel(
 ): TrackerModelSelection {
 	const ladder = ladderFrom(options.cfg);
 	const context = trackerSelectionContext(item, options);
-	const taskType = trackerTaskType(item);
+	const emberRoute = trackerEmberRoute(item, ladder, options);
 	const selection =
+		emberRoute ??
 		trackerExplicitModel(item, ladder, context.kind) ??
 		(item.model
 			? pinnedSelection(item, ladder, context)
 			: automaticSelection(item, ladder, context, options));
-	const hold = selection.rung.cli === 'gemini' ? geminiTaskHold(item) : null;
+	const hold = selection.rung.cli === 'gemini' && geminiTaskHold(item);
 	if (hold) throw new RangeError(hold);
+	const taskType = emberRoute && trackerDeployItem(item) ? 'deploy' : trackerTaskType(item);
 	return { ...selection, taskType };
 }
 
@@ -171,7 +172,7 @@ function routeNotes(
 	if (geminiPreferred) return [why, geminiPreferenceNote(geminiPreferred)];
 	if (preferred) return [why, claudePreferenceNote(preferred)];
 	if (geminiClaudeFallback) return [why, 'Claude fallback while Gemini and Codex are unavailable'];
-	return [why, claude ? resetWindowNote : ''];
+	return [why, claude ? 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon' : ''];
 }
 
 function raisedPinReason(
@@ -184,7 +185,6 @@ function raisedPinReason(
 		if (restrictions.length) return restrictions.join(', ');
 		if (route === 'live-deploy') return 'preprod or production deployment';
 	}
-	// Before the Codex reset Haiku is a normal choice for tests, docs and checks.
 	if (!claude && haiku && route !== 'visual' && !isHarnessModule(item))
 		return 'Haiku is reserved for visual and Harness module work';
 	return null;

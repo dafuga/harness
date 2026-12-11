@@ -18,6 +18,6 @@ export function trackerManagedUsage(
 	return async (run, signal) => {
 		if (run.cli === 'claude') return claude(run, signal);
 		if (run.cli === 'gemini') return gemini(run, signal);
-		return codex ? codex(run, signal) : undefined;
+		return run.cli === 'codex' && codex ? codex(run, signal) : undefined;
 	};
 }

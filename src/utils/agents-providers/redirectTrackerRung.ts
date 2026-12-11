@@ -9,6 +9,7 @@ import type {
 import { ladderFrom } from './parseTrackerModelSpec';
 import { activePreferenceEnd, namedDuringPreference } from './preferredClaudeRoute';
 import { hasExplicitModel } from './trackerExplicitModel';
+import { trackerDeployItem } from './trackerEmberRoute';
 import { trackerTaskType } from './trackerTaskType';
 
 /**
@@ -22,10 +23,24 @@ export function redirectTrackerRung(
 	choice: TrackerEarlierChoice,
 	options: TrackerModelSelectionOptions
 ): TrackerModelSelection | null {
+	if (options.taskTable?.defaultEmber) return pickedRedirect(item, choice, options);
+	if (choice.cli === 'muse' && trackerDeployItem(item))
+		return pickedRedirect({ ...item, model: choice.model }, choice, options);
 	if (hasExplicitModel(item)) return explicitRedirect(item, choice, options);
 	if (options.codexExhausted && choice.cli === 'codex')
 		return replaced(choice, pickTrackerModel({ ...item, model: undefined }, options));
 	return preferenceRedirect(item, choice, options);
+}
+
+function pickedRedirect(
+	item: TrackerModelItem,
+	choice: TrackerEarlierChoice,
+	options: TrackerModelSelectionOptions
+) {
+	const picked = pickTrackerModel(item, options);
+	return matchesPick(choice, picked) && choice.effort === picked.rung.effort
+		? null
+		: replaced(choice, picked);
 }
 
 function preferenceRedirect(
@@ -51,9 +66,15 @@ function explicitRedirect(
 	options: TrackerModelSelectionOptions
 ) {
 	const picked = pickTrackerModel(item, options);
-	const { model, effort } = picked.rung;
-	const same = model === choice.model && (!choice.effort || choice.effort === effort);
-	return same ? null : replaced(choice, picked);
+	return matchesPick(choice, picked) ? null : replaced(choice, picked);
+}
+
+function matchesPick(choice: TrackerEarlierChoice, { rung }: TrackerModelSelection) {
+	return (
+		rung.cli === choice.cli &&
+		rung.model === choice.model &&
+		(!choice.effort || choice.effort === rung.effort)
+	);
 }
 
 function replaced({ model }: TrackerEarlierChoice, picked: TrackerModelSelection) {

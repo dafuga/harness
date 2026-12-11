@@ -1,0 +1,138 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-tracker-muse-budget",
+	"uid": "u_q3wvoyuf3k",
+	"kind": "function",
+	"title": "trackerMuseBudget",
+	"responsibility": "Reads fresh monthly Muse budget observations and explains when Tracker must hold an Ember launch.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/utils/projects-sessions/trackerMuseBudget.ts"
+		],
+		"symbols": [
+			"trackerMuseBudget",
+			"trackerMuseBudgetHold"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerMuseBudget.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in UTC epoch milliseconds for the freshness check."
+			},
+			{
+				"name": "trackerMuseBudget.home",
+				"type": "string",
+				"required": false,
+				"description": "Service account home where the CoS usage sample is stored. Defaults to the current account home.",
+				"default": "homedir()"
+			},
+			{
+				"name": "trackerMuseBudgetHold.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in UTC epoch milliseconds for the freshness check."
+			},
+			{
+				"name": "trackerMuseBudgetHold.home",
+				"type": "string",
+				"required": false,
+				"description": "Service account home containing the CoS usage sample. Defaults to the current account home.",
+				"default": "homedir()"
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerMuseBudget",
+				"type": "{ checked_at: string; cap_usd: number; remaining_usd: number } | null",
+				"description": "Timestamp, observed monthly cap and remaining dollars from the portal, or null when unavailable."
+			},
+			{
+				"name": "trackerMuseBudgetHold",
+				"type": "string | null",
+				"description": "Launch hold reason for an unavailable, stale or exhausted budget sample, or null when a balance remains."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerMuseBudget",
+				"inputs": [
+					{
+						"name": "trackerMuseBudget.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in UTC epoch milliseconds for the freshness check."
+					},
+					{
+						"name": "trackerMuseBudget.home",
+						"type": "string",
+						"required": false,
+						"description": "Service account home where the CoS usage sample is stored. Defaults to the current account home.",
+						"default": "homedir()"
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMuseBudget",
+						"type": "{ checked_at: string; cap_usd: number; remaining_usd: number } | null",
+						"description": "Timestamp, observed monthly cap and remaining dollars from the portal, or null when unavailable."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMuseBudgetHold",
+				"inputs": [
+					{
+						"name": "trackerMuseBudgetHold.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in UTC epoch milliseconds for the freshness check."
+					},
+					{
+						"name": "trackerMuseBudgetHold.home",
+						"type": "string",
+						"required": false,
+						"description": "Service account home containing the CoS usage sample. Defaults to the current account home.",
+						"default": "homedir()"
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMuseBudgetHold",
+						"type": "string | null",
+						"description": "Launch hold reason for an unavailable, stale or exhausted budget sample, or null when a balance remains."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/trackerMuseBudget.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/trackerMuseBudget.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

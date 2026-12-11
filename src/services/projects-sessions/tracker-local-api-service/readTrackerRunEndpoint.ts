@@ -110,9 +110,10 @@ function itemPick(
 	options: TrackerLocalApiOptions
 ) {
 	const input = { ...item, brief: trackerBrief(item.notes_log) };
-	const { rung, kind, reason } =
+	const picked =
 		options.previewModel?.(item) ??
 		pickTrackerModelFromRuns(input, () => runs.finished(), pickOptions(item, runs, options));
+	const { rung, kind, reason } = picked;
 	return {
 		item_id: item.id,
 		rung: rung.id,
@@ -120,7 +121,7 @@ function itemPick(
 		cli: rung.cli,
 		effort: rung.effort,
 		kind,
-		task_type: trackerTaskType(input),
+		task_type: 'taskType' in picked ? picked.taskType : trackerTaskType(input),
 		pinned: Boolean(rung.pinned),
 		reason,
 		auto: Boolean(item.auto),

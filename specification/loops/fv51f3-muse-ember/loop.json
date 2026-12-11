@@ -1,0 +1,45 @@
+{
+	"name": "fv51f3-muse-ember",
+	"goal": "Prove native headless Ember launch with private credential stdin, tracker lifecycle, launch budget and model policy on the installed Tracker",
+	"createdAt": "2026-12-11T09:55:02.994Z",
+	"updatedAt": "2026-12-11T10:05:08.632Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-11T09:55:41.726Z",
+			"evidence": "Current model-status policy, native managed tmux, fresh Muse budget, private key stdin, and a real Tracker lifecycle canary define acceptance."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-11T10:05:06.460Z",
+			"evidence": "Model table drives pick/retry/admission, native launcher passes the brief and key stdin, and fleet placement requires a ready Muse host."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-11T10:05:08.632Z",
+			"evidence": "Routing red 10 failures before implementation. Focused legacy/routing/managed launcher suites passed 31 checks, including missing/exhausted budget, exact argv, stdin-only synthetic key, worker client, and recorded worker exit."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

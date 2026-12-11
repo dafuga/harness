@@ -12,6 +12,7 @@ import {
 	subscriptionRouteReason,
 	trackerModelRoute
 } from './trackerModelRoute';
+import { trackerEmberRoute } from './trackerEmberRoute';
 import { trackerTaskType } from './trackerTaskType';
 
 /** One rung up after a failed attempt or a lost session; evidence includes that attempt. */
@@ -21,6 +22,8 @@ export function retryTrackerModel(
 	options: TrackerRetryOptions = {}
 ): TrackerModelRung {
 	const ladder = ladderFrom(options.cfg);
+	const active = trackerEmberRoute(item, ladder, options, run.model);
+	if (active) return active.rung;
 	const context = trackerSelectionContext(item, options);
 	const explicit = trackerExplicitModel(item, ladder, context.kind);
 	if (explicit) return explicit.rung;

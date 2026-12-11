@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import { trackerManagedMuseHold } from '../../../adapters/projects-sessions/tracker-tmux-adapter/trackerManagedMuseCommand';
 import { statSync } from 'node:fs';
 import {
 	adapterProjectCapacity,
@@ -147,6 +148,9 @@ function trackerCapacityRunner(
 		},
 		capacity: () => ({
 			freeSlots: freeHostSessionSlots(store, config, hostResources),
+			...('managed' in config && config.managed.native
+				? { museReady: trackerManagedMuseHold(now()) === null }
+				: {}),
 			projects: adapterProjectCapacity(config, repositories),
 			capabilities: { museKey: hasLocalMuseKey() }
 		})

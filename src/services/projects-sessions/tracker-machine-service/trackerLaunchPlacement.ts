@@ -44,18 +44,19 @@ export function trackerLaunchPlacement(
 	if (item.repo) return undefined;
 	const project = (item.project ?? item.agent)?.toLowerCase();
 	if (!project) return undefined;
+	const cli = pickedCli(item, view);
+	if (!cli) return undefined;
 	const sessionSlots = launcherNodes(
 		view,
 		{
 			project,
 			onlyNode: trackerDesktopLaunchHost(item),
-			requiresMuseKey: trackerTaskNeedsMuseKey(item)
+			requiresMuseKey: trackerTaskNeedsMuseKey(item),
+			muse: cli === 'muse'
 		},
 		reserved
 	);
 	if (!sessionSlots.size) return undefined;
-	const cli = pickedCli(item, view.now());
-	if (!cli) return undefined;
 	const work = workShape(item, cli);
 	const placement = view.machines.place({
 		kind: work.kind,
@@ -73,13 +74,14 @@ export function trackerLaunchPlacement(
 	};
 }
 
-function pickedCli(item: TrackerModelItem, now: number): string | undefined {
+function pickedCli(item: TrackerModelItem, view: TrackerFleetView): string | undefined {
 	try {
-		return pickTrackerModel(item, { now }).rung.cli;
+		return pickTrackerModel(item, { now: view.now(), taskTable: view.taskTable?.() }).rung.cli;
 	} catch {
 		if (!trackerTaskNeedsMuseKey(item)) return undefined;
 		try {
-			return pickTrackerModel({ ...item, model: null, explicit_model: null }, { now }).rung.cli;
+			return pickTrackerModel({ ...item, model: null, explicit_model: null }, { now: view.now() })
+				.rung.cli;
 		} catch {
 			return undefined;
 		}
@@ -95,15 +97,18 @@ function runnerAcceptsPlacement(
 			freeSlots: number;
 			projects: Record<string, unknown>;
 			capabilities?: { museKey?: boolean };
+			museReady?: boolean;
 		} | null;
 	},
-	project: string,
-	requiresMuseKey: boolean | undefined,
+	requirements: { project: string; requiresMuseKey?: boolean; muse?: boolean },
 	fresh: (at?: string | null) => boolean
 ): boolean {
 	const { enabled, last_error, last_tick_at, capacity } = runner;
-	if (!capacity?.projects[project] || !enabled || last_error || !fresh(last_tick_at)) return false;
-	return !requiresMuseKey || capacity.capabilities?.museKey === true;
+	if (!capacity?.projects[requirements.project] || !enabled || last_error || !fresh(last_tick_at))
+		return false;
+	if (!requirements.requiresMuseKey && !requirements.muse) return true;
+	if (capacity.museReady === false || capacity.capabilities?.museKey === false) return false;
+	return capacity.museReady === true || capacity.capabilities?.museKey === true;
 }
 
 function launcherNodes(
@@ -111,8 +116,9 @@ function launcherNodes(
 	{
 		project,
 		onlyNode,
-		requiresMuseKey
-	}: { project: string; onlyNode?: string; requiresMuseKey?: boolean },
+		requiresMuseKey,
+		muse
+	}: { project: string; onlyNode?: string; requiresMuseKey?: boolean; muse?: boolean },
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): Map<string, number> {
 	const now = view.now();
@@ -124,7 +130,7 @@ function launcherNodes(
 			.filter((sample) => sample !== undefined)
 			.filter(({ node, at }) => fresh(at) && (!onlyNode || node === onlyNode))
 			.flatMap(({ node, runner }) => {
-				if (!runnerAcceptsPlacement(runner, project, requiresMuseKey, fresh)) return [];
+				if (!runnerAcceptsPlacement(runner, { project, requiresMuseKey, muse }, fresh)) return [];
 				const slots = runner.capacity!.freeSlots - (reserved?.get(node)?.sessions ?? 0);
 				return slots > 0 ? [[node, slots] as const] : [];
 			})

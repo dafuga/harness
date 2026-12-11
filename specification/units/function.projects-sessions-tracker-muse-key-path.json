@@ -1,0 +1,112 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-tracker-muse-key-path",
+	"uid": "u_xoczsl54xw",
+	"kind": "function",
+	"title": "trackerMuseKeyPath",
+	"responsibility": "Locates the provisioned Muse key and checks its metadata without reading the credential.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/utils/projects-sessions/trackerMuseKeyPath.ts"
+		],
+		"symbols": [
+			"trackerMuseKeyPath",
+			"trackerHasPrivateMuseKey"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerMuseKeyPath.home",
+				"type": "string",
+				"required": false,
+				"description": "Service account home containing the provisioned key. Defaults to the current account home.",
+				"default": "homedir()"
+			},
+			{
+				"name": "trackerHasPrivateMuseKey.path",
+				"type": "string",
+				"required": true,
+				"description": "Absolute path to the API key file whose ownership, mode and size are inspected."
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerMuseKeyPath",
+				"type": "string",
+				"description": "Absolute path to the expected owner-only Meta Model API key file."
+			},
+			{
+				"name": "trackerHasPrivateMuseKey",
+				"type": "boolean",
+				"description": "Whether the path is a nonempty regular file owned by the service account and readable only by its owner."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerMuseKeyPath",
+				"inputs": [
+					{
+						"name": "trackerMuseKeyPath.home",
+						"type": "string",
+						"required": false,
+						"description": "Service account home containing the provisioned key. Defaults to the current account home.",
+						"default": "homedir()"
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMuseKeyPath",
+						"type": "string",
+						"description": "Absolute path to the expected owner-only Meta Model API key file."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerHasPrivateMuseKey",
+				"inputs": [
+					{
+						"name": "trackerHasPrivateMuseKey.path",
+						"type": "string",
+						"required": true,
+						"description": "Absolute path to the API key file whose ownership, mode and size are inspected."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerHasPrivateMuseKey",
+						"type": "boolean",
+						"description": "Whether the path is a nonempty regular file owned by the service account and readable only by its owner."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/trackerMuseKeyPath.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/trackerMuseKeyPath.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

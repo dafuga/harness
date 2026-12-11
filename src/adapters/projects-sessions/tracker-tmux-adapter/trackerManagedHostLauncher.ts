@@ -31,6 +31,7 @@ import {
 	trackerSocket
 } from './trackerManagedWorkerProcess';
 import { stopManagedRun } from './trackerTmuxClose';
+import { trackerMuseBudgetHold } from '../../../utils/projects-sessions/trackerMuseBudget';
 import { trackerGeminiModelAvailable } from './trackerManagedGeminiCommand';
 import {
 	privateTrackerDirectory,
@@ -92,7 +93,15 @@ async function startManagedSession(
 	// Resolved before the attempt is reserved, so a broken link leaves nothing behind.
 	const { trackerBin, trackerExecutable, profiles } = executables();
 	const command = await trackerManagedProviderCommand(profiles, input, briefPath, platform);
-	if (!command || !validStartInput(input)) return { status: 'rejected' };
+	if (!validStartInput(input)) return { status: 'rejected' };
+	if (!command)
+		return {
+			status: 'rejected',
+			...(input.selection.provider === 'muse' && {
+				detail:
+					'Muse requires a native host with Muse Code, a private API key and an eligible launch policy'
+			})
+		};
 	const rejected = existsSync(runDirectory)
 		? undefined
 		: await managedProviderRejection(input, { trackerBin, command }, signal);
@@ -142,6 +151,10 @@ async function managedProviderRejection(
 	if (selection.provider === 'claude') {
 		const reason = await trackerClaudeAuthProblem(trackerBin, command, signal);
 		return reason ? { status: 'rejected', reason } : undefined;
+	}
+	if (selection.provider === 'muse') {
+		const detail = trackerMuseBudgetHold(Date.now());
+		return detail ? { status: 'rejected', detail } : undefined;
 	}
 	if (selection.provider !== 'gemini') return undefined;
 	const environment = trackerManagedProviderEnvironment(trackerBin, command);
