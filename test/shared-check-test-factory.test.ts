@@ -129,14 +129,17 @@ test('checkPlan adds TestFactory checks for factory commits and omits them for n
 		git(repo, 'add', '.');
 		git(repo, 'commit', '-qm', 'factory-change');
 		const c2 = git(repo, 'rev-parse', 'HEAD');
-		const p2 = await checkPlan(
-			{ repo, base: c1, commit: c2, tree: git(repo, 'rev-parse', `${c2}^{tree}`) },
-			false
-		);
-		expect(p2.mode).toBe('focused');
-		expect(p2.checks.map((c) => c.id)).toEqual(
-			expect.arrayContaining(['test-factory:DemoFactory:mock', 'test-factory:DemoFactory:live'])
-		);
+		const candidate = { repo, base: c1, commit: c2, tree: git(repo, 'rev-parse', `${c2}^{tree}`) };
+		for (const mode of ['focused', 'release']) {
+			const plan = await checkPlan(candidate, mode === 'release');
+			expect(plan.mode).toBe(mode);
+			expect(
+				plan.checks.map((c) => c.id),
+				mode
+			).toEqual(
+				expect.arrayContaining(['test-factory:DemoFactory:mock', 'test-factory:DemoFactory:live'])
+			);
+		}
 		expect(factoriesFromGitDiff(repo, c1, c2)).toEqual(['DemoFactory']);
 	} finally {
 		if (prevGh !== undefined) process.env.GITHUB_ACTIONS = prevGh;
