@@ -1,0 +1,139 @@
+{
+	"schemaVersion": 1,
+	"revision": "512ffa578964d27171bb04866261ec54db6f5ab5",
+	"bugClass": {
+		"id": "sqlite-lock-failure-masked-as-empty",
+		"title": "SQLite lock errors are swallowed as empty decision data",
+		"cause": "A SQLite read uses no busy timeout, so a concurrent write lock can make it fail immediately; broad error handling then converts that failure to an empty result, which callers interpret as a valid negative decision.",
+		"criteria": "A site exhibits this cause if either (1) SQLite is opened without a busy timeout and lock contention can fail a read, or (2) a database read catches broadly and returns an empty collection/default that callers treat as an authoritative negative or absent result. The second path qualifies independently of the missing timeout when database errors are indistinguishable from valid empty data.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "Database",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "open",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "new Database(",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "busyTimeout(",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "PRAGMA busy_timeout",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "catch { return []",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "catch(() => [])",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "catch {",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "return []",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "all",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "get",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "prepare",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "better-sqlite3",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "sqlite3",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"sqlite",
+			"busytimeout",
+			"busy_timeout",
+			"database",
+			"prepare",
+			"history",
+			"approval",
+			"catch",
+			"return"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 5
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "test/",
+				"weight": -4
+			},
+			{
+				"contains": "worker",
+				"weight": -2
+			},
+			{
+				"contains": "server",
+				"weight": -2
+			}
+		]
+	}
+}

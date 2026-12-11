@@ -2,7 +2,7 @@
 	"name": "approval-history-read",
 	"goal": "A failed read of the plan approval history waits for a short lock and is reported as unreadable, not as plan not approved (#1410)",
 	"createdAt": "2026-12-08T04:38:29.806Z",
-	"updatedAt": "2026-12-08T04:49:04.820Z",
+	"updatedAt": "2026-12-08T08:41:45.678Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:35:13.502Z",
+			"evidence": "siblings-54186519-790f-416c-8f04-6bb32ff82059.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:41:45.678Z",
+			"evidence": "Merged in PR #1411 as 6d15354a3d after the independent check on daniel-primary-mbp (tracker 9p90sb note of 8 Dec 06:28Z: red on base, green on the PR, focused tests, tsc, eslint, prettier, audit). Green record at abd5d43bdb: bun x vitest run test/commands/build-command/build-plan-history.test.ts, 6 of 6 pass. No app screen changed; no new test run was made for this record. Siblings (new class sqlite-lock-failure-masked-as-empty, scan at cb7336cc95, 48 of 4,140 candidates reviewed): 1 confirmed, 15 unconfirmed, 32 dismissed. A first scan lost one review batch and was run again with the class it had recorded. The confirmed site, tracker-change-feed/readTrackerChangeCursor.ts:26, turns any failed read of the recent runs into an empty list, which changes the cursor and wakes clients once; it decides nothing. Not fixed here. Test build 8 (khz1ab, 8 Dec, tip 93d7dbb0f7) started at its first try with this fix in. The lock of build 7's refused start was inferred, not reproduced, and a read that waits for a lock was not seen in a real build."
 		}
 	],
 	"evaluators": [

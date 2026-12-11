@@ -1,0 +1,4285 @@
+{
+	"schemaVersion": 1,
+	"revision": "512ffa578964d27171bb04866261ec54db6f5ab5",
+	"bugClass": {
+		"id": "null-cost-undercount",
+		"title": "Unpriced stopped work is counted as zero",
+		"cause": "Totals and budget checks use only an explicit printed cost field, treating null as zero even when the stopped operation has recorded tokens and a priced cost range.",
+		"criteria": "Another site exhibits this cause when a stopped or interrupted call has usage tokens but no explicit cost, and its aggregation or subsequent budget check omits the spend instead of deriving or accounting for the available priced range. The issue may occur in receipt totals, round totals, or the check before the next round independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "cost: null",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "cost ?? 0",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "cost || 0",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "totalCost",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "inputTokens",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "outputTokens",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "minCost",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "maxCost",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "status: \"stopped\"",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "reduce",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "sum",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"cost",
+			"tokens",
+			"receipt",
+			"budget",
+			"round",
+			"stopped",
+			"usage",
+			"price"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/examples/",
+				"weight": -3
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 12225,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "73c4a1528a8719ebb760",
+			"path": "src/commands/development-tooling/build-command/designPlanProposal.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Line 49 deducts each attempt’s `costUsd` from the planning budget. The excerpt does not show whether an interrupted attempt can carry token usage with no explicit cost, whether that cost is omitted, or whether a priced range is available."
+		},
+		{
+			"id": "c07a607ea1330cad08db",
+			"path": "src/commands/development-tooling/build-command/eyeRejudgeTable.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Line 37 totals paid review costs with `review.costUsd ?? 0`. This would count a null cost as zero, but the excerpt does not establish a stopped/interrupted review with usage tokens or an available priced range."
+		},
+		{
+			"id": "ba49b8ff4ebe0dfa4e07",
+			"path": "src/commands/development-tooling/build-command/buildTaskWaves.ts",
+			"line": 96,
+			"lastLine": 102,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "sum",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`sum` adds each row’s `costUsd`, and `spent` displays that sum (lines 96–102), but the excerpt does not show whether stopped work with recorded tokens and a priced range is represented in those rows or whether a later budget check uses this total."
+		},
+		{
+			"id": "3e7460ed0bdcb2711fde",
+			"path": "src/services/agents-providers/module-task-analytics-service/trackerRunRecords.ts",
+			"line": 95,
+			"lastLine": 96,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`trackerUsage` records token counts while setting `reportedCostUsd` to `null` (lines 95–96); the following `trackerRunCost` declaration begins but its pricing and downstream aggregation are not shown, so omission of priced stopped work is not established."
+		},
+		{
+			"id": "e78a6372146e4b6acee4",
+			"path": "src/commands/development-tooling/build-command/designPageDraw.ts",
+			"line": 86,
+			"lastLine": 86,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`designPageDraw` totals attempts using their `costUsd` fields (line 86), but the excerpt does not show how stopped attempts with token usage and priced ranges populate `costUsd`, or whether a subsequent budget check omits them."
+		},
+		{
+			"id": "4fd21151be5aff7d78e9",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/taskUsage.ts",
+			"line": 24,
+			"lastLine": 25,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "At lines 14–25, `taskUsage` extracts token counters and sets `reportedCostUsd` from `result.total_cost_usd`, which may be null. The excerpt does not show a stopped-call trigger, a priced range, or any aggregation or budget check that omits spend."
+		},
+		{
+			"id": "3d2b349f3e2bcabf9c19",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedCodexUsage.ts",
+			"line": 157,
+			"lastLine": 159,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "At lines 151–159, `codexTokenCounters` validates token counters and returns them in receipt usage. The excerpt does not show cost aggregation, a stopped-call trigger, or a budget check."
+		},
+		{
+			"id": "c82c84f07a8bb0f3866f",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskRunReport.ts",
+			"line": 98,
+			"lastLine": 99,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 98–99 average input/output tokens, while the excerpt shows `apiEquivalentUsd: allCost` but not how `allCost` is calculated or whether stopped calls with null cost are omitted. The suspected aggregation path is not visible."
+		},
+		{
+			"id": "e461ba2900934c6b0acc",
+			"path": "src/cli/program/analyticsMetrics.ts",
+			"line": 113,
+			"lastLine": 114,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 113–114 aggregate analytics input/output token counts using nullish-zero defaults. The excerpt shows tokens omitted when those event fields are null, but does not show costs, stopped calls, or priced cost ranges, so the candidate cause is not established."
+		},
+		{
+			"id": "ead4458ec80a37ee170e",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/taskGeneration.ts",
+			"line": 126,
+			"lastLine": 126,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 125–127 prefer terminal usage when it has input tokens or reported cost; otherwise they fall back to process observation. The excerpt does not show stopped-call status, a null explicit cost alongside tokens and a priced range, or a receipt or subsequent budget aggregation that omits spend."
+		},
+		{
+			"id": "c3435cdaaa5edb264b14",
+			"path": "src/commands/development-tooling/build-command/generateDesignPlan.ts",
+			"line": 136,
+			"lastLine": 137,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "The excerpt sums each generation step's `costUsd` into `result.generation.costUsd` (lines 132–136), establishing a cost total but not the candidate cause: it shows no stopped step, usage tokens, null/missing cost, priced range, or guard behavior. The undercount cannot be confirmed from this evidence."
+		},
+		{
+			"id": "eef21071613957cb6d8d",
+			"path": "src/services/agents-providers/module-task-analytics-service/modelRunPricing.ts",
+			"line": 105,
+			"lastLine": 106,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ecd1ce7e966011e1f926",
+			"path": "src/services/agents-providers/module-task-analytics-service/modelRunPricing.ts",
+			"line": 128,
+			"lastLine": 129,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9cb81c0b88112502b0b2",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskMetrics.ts",
+			"line": 56,
+			"lastLine": 57,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7f0b9b9c50c2a1201f1f",
+			"path": "src/cli/program/benchmark-service/benchmarkMetrics.ts",
+			"line": 39,
+			"lastLine": 46,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3332be9da8140a6aa6c0",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskMetrics.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cf0a2e2ae40cb2828e12",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskRunReport.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bb27944ffc2a9d4a40ab",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskRunReport.ts",
+			"line": 130,
+			"lastLine": 131,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1d41a626c146d42e657b",
+			"path": "src/workflows/agents-providers/recordJevAnalytics.ts",
+			"line": 53,
+			"lastLine": 54,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c3f912bf8e1d9cad0864",
+			"path": "src/commands/development-tooling/build-command/buildRetry.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "739a6847787f956553ef",
+			"path": "src/services/verification-evidence/native-video-recorder-service/nativeTimeline.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1b98f584a284c6c8ec4a",
+			"path": "src/adapters/agents-providers/provider-session-adapter/sumSessionUsage.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "sum",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f6f45d5b52d262f747ed",
+			"path": "src/commands/development-tooling/build-command/designSelfCheckContent.ts",
+			"line": 147,
+			"lastLine": 147,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f66e19002b8d598d52f3",
+			"path": "src/commands/development-tooling/build-command/generateDesignPlan.ts",
+			"line": 179,
+			"lastLine": 180,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "36de7b2e1eccb21d4416",
+			"path": "src/commands/development-tooling/build-command/part-tester/partEyeViews.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9d7ab03d8b8e2b511540",
+			"path": "src/commands/development-tooling/build-command/part-tester/partPictureChecks.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b8c497001f654b06ff82",
+			"path": "src/commands/development-tooling/build-command/part-tester/partThemes.ts",
+			"line": 100,
+			"lastLine": 100,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "49555a18213cd2646dff",
+			"path": "src/commands/development-tooling/build-command/part-tester/pictureCorners.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fc258ceab369a2efd3e0",
+			"path": "src/commands/development-tooling/build-command/part-tester/pictureCorners.ts",
+			"line": 105,
+			"lastLine": 105,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3f6e0d8b52f397c7ebfa",
+			"path": "src/commands/development-tooling/build-command/repeatedInstance.ts",
+			"line": 74,
+			"lastLine": 74,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ef2bd370adccf06156a9",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubUsageRows.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "158bc4db9c426afc0c8c",
+			"path": "src/commands/development-tooling/build-command/buildSlotBrief.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e45aa5bfab4be8ff2ae2",
+			"path": "src/commands/development-tooling/build-command/componentRegistryPublish.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6f329d23fc13383f8f66",
+			"path": "src/commands/development-tooling/build-command/designHostDrift.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c2f34f22aa93331635aa",
+			"path": "src/commands/development-tooling/build-command/designReferenceFills.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7a4552dae49623ac9af0",
+			"path": "src/commands/development-tooling/build-command/designShellPixelCompare.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "990b47b1d36b30c585c7",
+			"path": "src/commands/development-tooling/build-command/part-tester/partEyeSlot.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "89bb0d1ecac243b6b241",
+			"path": "src/commands/development-tooling/build-command/part-tester/partInteractChecks.ts",
+			"line": 93,
+			"lastLine": 100,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "779143561fe399227189",
+			"path": "src/commands/development-tooling/build-command/part-tester/partPhone.ts",
+			"line": 96,
+			"lastLine": 96,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b8ff8876f8c8bc4c8bbf",
+			"path": "src/commands/development-tooling/build-command/part-tester/partPicture.ts",
+			"line": 186,
+			"lastLine": 186,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "44b52f7abe2b2f072743",
+			"path": "src/commands/development-tooling/build-command/part-tester/pictureColour.ts",
+			"line": 94,
+			"lastLine": 102,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f27649fc87d19aada059",
+			"path": "src/commands/development-tooling/build-command/part-tester/swapProps.ts",
+			"line": 141,
+			"lastLine": 141,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "03518ecbd3d93537bcf5",
+			"path": "src/commands/development-tooling/build-command/segmentedControlRole.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d123e849d8d8a58c485e",
+			"path": "src/commands/development-tooling/build-command/sharedPartCrop.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6b480f3bbfea7a79fbbe",
+			"path": "src/commands/execution-runtimes/jobs-command/jobQueries.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "877d094ef74abc916c1e",
+			"path": "packages/hub/scripts/verify-home-release.ts",
+			"line": 111,
+			"lastLine": 111,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "18c6ee284e435929287d",
+			"path": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "456f51c45bbea7f70019",
+			"path": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bba5767b69f78ffd5141",
+			"path": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubSize.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "92b267a42e2886ebc34b",
+			"path": "packages/hub/src/routes/api/sync/syncGrants.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3d200f3db274d6b7d1bd",
+			"path": "packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ba11035dec15706771b1",
+			"path": "packages/hub/tests/e2e/hub-home-fixture-data.ts",
+			"line": 177,
+			"lastLine": 177,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0bb5d0532c849b389dd8",
+			"path": "packages/reports/src/routes/api/analytics-cpu/siteProcesses.ts",
+			"line": 44,
+			"lastLine": 51,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "sum",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eecd32e4b58fcfdcae4a",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/pictureInputTokens.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6e0b7e16ad169ae1f3c4",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/requestContext.ts",
+			"line": 3,
+			"lastLine": 3,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6c3fd3488461eec0dff8",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/requestContext.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7f9c6be999d8d417d433",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/requestContext.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0b494f34e37bff6123f2",
+			"path": "src/audit/development-tooling/reviewCleanCode.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f8b6e1d59f9719f03bf9",
+			"path": "src/cli/program/benchmark-service/benchmarkEvents.ts",
+			"line": 56,
+			"lastLine": 57,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "234f2e842d7388197980",
+			"path": "src/cli/program/benchmark-service/benchmarkMetrics.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f9e3598a776eede1d592",
+			"path": "src/commands/development-tooling/build-command/buildTaskWaves.ts",
+			"line": 125,
+			"lastLine": 125,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "sum",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8f12b9083b330e4f2899",
+			"path": "src/core/agents-providers/subagentBenchmarkTypes.ts",
+			"line": 16,
+			"lastLine": 17,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f2cc13407082e927ba64",
+			"path": "src/core/agents-providers/subagentBenchmarkTypes.ts",
+			"line": 78,
+			"lastLine": 79,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e38dcf26d151ef8eb406",
+			"path": "src/repositories/agents-providers/module-task-repository/taskUsage.ts",
+			"line": 14,
+			"lastLine": 15,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9250c906fe9d5d6558bf",
+			"path": "test/commands/build-command/buildWorkerFixture.ts",
+			"line": 17,
+			"lastLine": 18,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "adc4b49416d756e3a7c5",
+			"path": "packages/desktop/scripts/ios-acceptance-guards.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "21d38b00d0abe0ed1ad9",
+			"path": "packages/reports/src/components/explorer-ui/entity-relations/entityUsage.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "17a39193a9bf9ceff034",
+			"path": "src/cli/program/benchmark-service/benchmarkEvents.ts",
+			"line": 41,
+			"lastLine": 42,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0b69e39fd1bd00358fd1",
+			"path": "src/cli/program/manageUnitsStorage.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "11820b1e9a58ec1670ed",
+			"path": "src/utils/projects-sessions/trackerAttachmentDocumentBytes.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b91da3b8b23cd331e699",
+			"path": "packages/remote/src/utils/networking-security/remoteBytes.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "96058d05487681da016f",
+			"path": "packages/reports/db/seed-data/analytics-e2e.ts",
+			"line": 43,
+			"lastLine": 44,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "13fb6ec899019d90474e",
+			"path": "packages/reports/src/components/explorer-ui/entity-search/entitySearch.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b28d03898b71cc429318",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6c3731875faae598567d",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6bb0e0f7316cc19f06bd",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",
+			"line": 103,
+			"lastLine": 103,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "053bf49d5ab7a97d6464",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeCards.svelte",
+			"line": 52,
+			"lastLine": 52,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7a7b6c0d58a5afe6dba7",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeDialogs.svelte",
+			"line": 85,
+			"lastLine": 85,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "57f8cc21e34effb3a001",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeLive.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ad765945e08d7e38decb",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeMerge.ts",
+			"line": 148,
+			"lastLine": 148,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e65aaa7c4dd0ff039f44",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeProjectCard.svelte",
+			"line": 37,
+			"lastLine": 37,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "42349b81eb92b6f6afc9",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.ts",
+			"line": 83,
+			"lastLine": 84,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d6962157e9c8a25d3564",
+			"path": "packages/reports/src/components/shared-primitives/browser-errors/BrowserErrors.svelte",
+			"line": 10,
+			"lastLine": 10,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cfbd711b6ec3c145c2ea",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c164fd35f77cb5cd555f",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeLiveOverview.ts",
+			"line": 187,
+			"lastLine": 188,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1c00daf7f605c3d5698a",
+			"path": "packages/reports/src/lib/projects-sessions/project-overview/projectOverviewSnapshot.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d5ce46ed82e4648970e5",
+			"path": "packages/reports/src/lib/projects-sessions/project-overview/projectOverviewSnapshot.ts",
+			"line": 106,
+			"lastLine": 106,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5f1208c493ce9afe1d4e",
+			"path": "packages/reports/src/lib/projects-sessions/project-overview/projectOverviewSnapshot.ts",
+			"line": 196,
+			"lastLine": 196,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "34e54f59a68c39c3b3ac",
+			"path": "packages/reports/src/routes/api/analytics-cpu/siteProcesses.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "06bf2f4e9b30ed8a9d7c",
+			"path": "packages/reports/src/utils/explorer-ui/entityBehavior.ts",
+			"line": 118,
+			"lastLine": 118,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e78515f111d3f5b30e02",
+			"path": "packages/reports/src/utils/reports-media/audio-asset/audioAsset.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7ef410ed6fbc39c2a8dc",
+			"path": "packages/reports/tests/e2e/harness-evidence.spec.ts",
+			"line": 125,
+			"lastLine": 125,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ceccd8eec78a1e7f8f2a",
+			"path": "packages/reports/tests/e2e/project-activity-live.spec.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7bb42c77e4ef0ffcf61c",
+			"path": "packages/reports/tests/e2e/project-activity-live.spec.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "37c10add8e75caa15c18",
+			"path": "packages/reports/tests/e2e/support/component-previews/pluginKitPreviewAssertions.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "01505adf0555ab95dba3",
+			"path": "scripts/build-kernel/build-kernel.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dee193b401d60e80dfaa",
+			"path": "scripts/check-debt-ratchets.ts",
+			"line": 37,
+			"lastLine": 38,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "28ae7fc124045da32379",
+			"path": "scripts/check-debt-ratchets.ts",
+			"line": 104,
+			"lastLine": 105,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3e594c0961c12b6bea5d",
+			"path": "scripts/score-build-plan/compare.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2f0578ae3deb674aa92c",
+			"path": "scripts/score-build-plan/designReport.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "70280ec577d861cb6900",
+			"path": "scripts/score-build-plan/report.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f40dfe8e9237ff1c5609",
+			"path": "src/audit/development-tooling/adapters/blockHelpers.ts",
+			"line": 115,
+			"lastLine": 115,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "709702cfa36e14c425d1",
+			"path": "src/audit/development-tooling/blockRules.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5e844b773a82e641a5cc",
+			"path": "src/audit/development-tooling/listBox.ts",
+			"line": 38,
+			"lastLine": 44,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3df18d02b026930e787f",
+			"path": "src/cli/program/analyticsMetrics.types.ts",
+			"line": 29,
+			"lastLine": 30,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3dac3e88b03b61ea7313",
+			"path": "src/cli/program/console-install-service/consoleDataModules.ts",
+			"line": 57,
+			"lastLine": 58,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6f1145988d51db9bdc98",
+			"path": "src/cli/program/console-install-service/ConsoleInstallService.ts",
+			"line": 175,
+			"lastLine": 175,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "438d78f0cbee7ae93920",
+			"path": "src/cli/program/run-kernel-bench/kernel-benchmark-service/benchSamples.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c6ab7fc868ec5bdd8172",
+			"path": "src/core/reports-media/analyticsTypes.ts",
+			"line": 42,
+			"lastLine": 43,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3f211062ecd05bc54927",
+			"path": "src/serializers/development-tooling/GatewayContentSerializer.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7457fb5f304bde5314dd",
+			"path": "src/utils/agents-providers/redactSecrets.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0f6638884d5489dc6499",
+			"path": "src/utils/development-tooling/sibling-bug-sweep/scanCandidates.ts",
+			"line": 69,
+			"lastLine": 74,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b359c97c6d402077e590",
+			"path": "src/utils/development-tooling/unitMeasurements.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7e854bc21199ac5f2727",
+			"path": "src/utils/development-tooling/unitMeasurements.ts",
+			"line": 60,
+			"lastLine": 63,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0dbdd93945095fc21d93",
+			"path": "src/utils/development-tooling/unitMeasurements.ts",
+			"line": 173,
+			"lastLine": 173,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "14adccdb9d27fdaee8d7",
+			"path": "src/utils/execution-runtimes/resourceRequest.ts",
+			"line": 25,
+			"lastLine": 28,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "172863fd56bd2a7c9567",
+			"path": "src/utils/projects-sessions/sanitizeTrackerText.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b691641190bdc1cd3883",
+			"path": "src/utils/projects-sessions/storedTrackerAttachments.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b8d1269280b8aeb1322b",
+			"path": "src/validators/agents-providers/JevResponseValidator.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bea6cfd11e47773d2f06",
+			"path": "src/validators/development-tooling/contractFindings.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9ab2f1f81c453ebc8a64",
+			"path": "test/services/agents-providers/module-task-analytics-service.test.ts",
+			"line": 147,
+			"lastLine": 148,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0e6b37a91870b9a92d5c",
+			"path": "test/services/agents-providers/module-task-analytics-service.test.ts",
+			"line": 158,
+			"lastLine": 159,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b863b55e724e0595e914",
+			"path": "test/services/agents-providers/module-task-worker.test.ts",
+			"line": 133,
+			"lastLine": 134,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "576fed18868c0d976b07",
+			"path": "packages/hub/test/services/hub-reader-retention.test.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "405384c9575a9871314f",
+			"path": "packages/hub/test/services/hub-reader-retention.test.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e6274be6f0cf8671697d",
+			"path": "packages/hub/test/utils/hub-home-board-view.test.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b05426449712caf1b87e",
+			"path": "test/adapters/adapter.claude-benchmark.test.ts",
+			"line": 110,
+			"lastLine": 111,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3d448d74488e69a477ef",
+			"path": "test/adapters/agents-providers/module-task-runner.test.ts",
+			"line": 149,
+			"lastLine": 150,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d9a788371c6c1a79dae5",
+			"path": "test/adapters/agents-providers/module-task-runner.test.ts",
+			"line": 182,
+			"lastLine": 182,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aa95ece8beb10c0057ce",
+			"path": "test/adapters/claude-benchmark.test.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a24c0246ed0fb537f407",
+			"path": "test/analytics.test.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5688cae0e4006d76ab53",
+			"path": "test/analytics.test.ts",
+			"line": 114,
+			"lastLine": 115,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9482b7b067fd1404e38d",
+			"path": "test/commands/build-command/plan-split-stage-receipts.test.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "29a432801d8bd7dcfe01",
+			"path": "test/services/agents-providers/module-task.test.ts",
+			"line": 165,
+			"lastLine": 166,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f56268afd5fbe037dfcf",
+			"path": "test/services/service.benchmark.fixtures.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3f5bc71f25736f0e331a",
+			"path": "test/services/service.benchmark.test.ts",
+			"line": 161,
+			"lastLine": 161,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "36de44f8cf02c0466615",
+			"path": "test/support/moduleTaskContextFixture.ts",
+			"line": 35,
+			"lastLine": 37,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5d1a42773359dfcd03b0",
+			"path": "specification/designs/hub-board/source/screens.mjs",
+			"line": 86,
+			"lastLine": 86,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f7e76194b7b4fc4e33e4",
+			"path": "specification/designs/hub-home/mockup/modal-projects.js",
+			"line": 85,
+			"lastLine": 85,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0d67878202c391fda568",
+			"path": "test/adapters/agents-providers/module-task-runner-gemini.test.ts",
+			"line": 77,
+			"lastLine": 78,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d6b03bcb458cd302dce2",
+			"path": "test/adapters/agents-providers/provider-session.test.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "982acb08894bfe9492a6",
+			"path": "test/adapters/agents-providers/provider-session.test.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4c8f7f80740dbcbf5183",
+			"path": "test/adapters/agents-providers/provider-session.test.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "da252c73e7432f77dc4f",
+			"path": "test/adapters/codex-benchmark.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e7b98463e46a97f9a369",
+			"path": "test/analytics-attribution.e2e.test.ts",
+			"line": 93,
+			"lastLine": 94,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cf4bdd5bd6f7768a4dfc",
+			"path": "test/analytics.test.ts",
+			"line": 73,
+			"lastLine": 74,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bdf7e295dd0445ee8e0a",
+			"path": "test/benchmark-trials.test.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "37889249d36958fe2d23",
+			"path": "test/commands/build-command/part-sections.test.ts",
+			"line": 68,
+			"lastLine": 68,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "57e28c0f73700a5938ac",
+			"path": "test/services/agents-providers/agent-tool-safety.fixtures.ts",
+			"line": 123,
+			"lastLine": 123,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c010ab3ed84327ced06c",
+			"path": "test/services/service.benchmark.fixtures.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f5c9c1200788887d8085",
+			"path": "test/support/weakText.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "604bb4376e6c847c29a8",
+			"path": "packages/reports/test/utils/harness-failures.test.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4fb06922d0cdf13fc7ed",
+			"path": "test/analytics-attribution.e2e.test.ts",
+			"line": 136,
+			"lastLine": 137,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "321c3635334b0a59f89a",
+			"path": "test/analytics.e2e.test.ts",
+			"line": 103,
+			"lastLine": 103,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "45af786cdfcafa393d51",
+			"path": "test/benchmark-trials.test.ts",
+			"line": 106,
+			"lastLine": 106,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "45cfbe6c1277201b0653",
+			"path": "test/commands/build-command/componentRegistryImportRepos.ts",
+			"line": 95,
+			"lastLine": 95,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0086e9d68e6d9db62b11",
+			"path": "test/examples/workflow.analytics-html.test.ts",
+			"line": 55,
+			"lastLine": 56,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ef7ef55b768f62a33308",
+			"path": "test/services/kernel-portability.test.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c003e74df1b326d4e17d",
+			"path": "test/support/hostScale.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9818951422ebea49dddf",
+			"path": "test/utils/accounts-access/vault-lease.test.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0bdbfdcf4a0457517085",
+			"path": "packages/hub/test/examples/hub.service.native-handoff.cases.ts",
+			"line": 114,
+			"lastLine": 114,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "98ac0b8b14af082435ba",
+			"path": "test/adapters/agents-providers/picture-input-tokens.test.ts",
+			"line": 3,
+			"lastLine": 3,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2a3de44a1083ec15400a",
+			"path": "test/benchmark-trials.test.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "44e3fbf340cd0ceff531",
+			"path": "test/examples/function.benchmark-events.test.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1bfe2c9ae1242c1a7ed4",
+			"path": "test/examples/function.subagent-benchmark-types.test.ts",
+			"line": 12,
+			"lastLine": 13,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e1dea1a5263fb5b41892",
+			"path": "test/examples/function.subagent-benchmark-types.test.ts",
+			"line": 33,
+			"lastLine": 34,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0b28f88a96472cc737d5",
+			"path": "test/examples/workflow.benchmark-metrics.test.ts",
+			"line": 17,
+			"lastLine": 25,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "20d5dcf5062f609ada28",
+			"path": "test/examples/workflow.benchmark-metrics.test.ts",
+			"line": 86,
+			"lastLine": 86,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "206420e0af06f329cc11",
+			"path": "test/services/agents-providers/module-task.test.ts",
+			"line": 136,
+			"lastLine": 136,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f9afceff23ce255fb7b2",
+			"path": "packages/desktop/test/examples/desktop.script.remote-fixture.test.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "28cacf2e9ef97ab09e3e",
+			"path": "test/adapters/agents-providers/picture-input-tokens.test.ts",
+			"line": 39,
+			"lastLine": 43,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b25f651794fed8bb5165",
+			"path": "test/adapters/agents-providers/picture-input-tokens.test.ts",
+			"line": 63,
+			"lastLine": 69,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "900407eb0aebcc93d85c",
+			"path": "test/adapters/agents-providers/picture-input-tokens.test.ts",
+			"line": 73,
+			"lastLine": 81,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "054eea617123eca9aaf1",
+			"path": "test/adapters/agents-providers/picture-input-tokens.test.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "38652c5e1cb5d8612f59",
+			"path": "test/adapters/agents-providers/picture-input-tokens.test.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5f8193e7a0a24810f61c",
+			"path": "test/examples/adapter.codex-benchmark.test.ts",
+			"line": 118,
+			"lastLine": 118,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ca538daf6f28979999c3",
+			"path": "test/examples/function.benchmark-events.test.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9c3f66061df8f9dff892",
+			"path": "test/examples/workflow.run-benchmark.fixture.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e82def1bc1141d494bc8",
+			"path": "test/utils/agents-providers/tracker-run-records.test.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "598b95ed3322002afa83",
+			"path": "test/utils/agents-providers/tracker-run-records.test.ts",
+			"line": 122,
+			"lastLine": 122,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d7769377437c7758cdd5",
+			"path": "packages/reports/test/examples/reports.component.explorer-ui-entity-contract-service-methods.test.ts",
+			"line": 115,
+			"lastLine": 115,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "563191f62138aaab7ed9",
+			"path": "packages/reports/test/examples/reports.function.site-processes.test.ts",
+			"line": 89,
+			"lastLine": 95,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "479094474727dddbc30a",
+			"path": "test/examples/function.console-data-modules.test.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7806e305cab703a1f5c0",
+			"path": "test/examples/workflow.analytics-html.test.ts",
+			"line": 41,
+			"lastLine": 42,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ee6191aa6e1feeae6463",
+			"path": "test/examples/workflow.benchmark-metrics.test.ts",
+			"line": 110,
+			"lastLine": 110,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae15a0cfcdda390e4dd3",
+			"path": "test/examples/workflow.run-verify.test.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d2963ef1c43f57dbbc6c",
+			"path": "test/examples/workflow.benchmark-metrics.test.ts",
+			"line": 132,
+			"lastLine": 132,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6487d88081ff6f5f969b",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskMetrics.ts",
+			"line": 67,
+			"lastLine": 74,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "The aggregation preserves unknown data: `total` returns `null` if any value is missing (lines 67–74), and reports `unpricedExecutions` when cost bounds are absent. No stopped-call-to-zero path is visible."
+		},
+		{
+			"id": "e1a5465c76f533080340",
+			"path": "src/adapters/agents-providers/provider-session-adapter/sumSessionUsage.ts",
+			"line": 10,
+			"lastLine": 18,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "sum",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "`sumSessionUsage` aggregates token and reported-cost usage, returning `null` if any observation lacks that field (lines 5–18). It neither uses a printed cost as zero nor performs a budget check; stopped-call pricing is not established here."
+		},
+		{
+			"id": "4371f78ea2e4205e3543",
+			"path": "src/cli/program/benchmark-service/benchmarkMetrics.ts",
+			"line": 24,
+			"lastLine": 29,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "For error, timeout, interrupted, or running trials, the `reportedCostUsd` aggregate is `null` unless every trial meets the completed-status and reported-cost conditions (lines 24–29). This avoids counting missing stopped-call cost as zero."
+		},
+		{
+			"id": "cd1e128bb1cc44ce3d46",
+			"path": "src/commands/development-tooling/build-command/buildRetry.ts",
+			"line": 33,
+			"lastLine": 39,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "sum",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`roundCost` uses the recorded maximum when explicit `usd` is absent and carries the minimum-to-maximum range into the result (lines 33–39). The trigger described by the bug is accounted for."
+		},
+		{
+			"id": "0f36d7412b606e94f508",
+			"path": "src/services/agents-providers/module-task-analytics-service/modelRunPricing.ts",
+			"line": 83,
+			"lastLine": 91,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The excerpt prices usage only when a verified rate and complete token totals are available; otherwise it returns an unavailable result (lines 71–91). That is an explicit guard, not evidence of omitted spend in an aggregation or budget check."
+		},
+		{
+			"id": "339e5d282db7e7b48515",
+			"path": "src/services/agents-providers/module-task-analytics-service/modelRunPricing.types.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`PricedUsage` at line 10 only types usage with numeric input and output token fields; it shows no stopped-call cost aggregation or budget check."
+		},
+		{
+			"id": "740d7f3c8d69a78eb933",
+			"path": "src/services/agents-providers/module-task-analytics-service/modelRunRecord.ts",
+			"line": 68,
+			"lastLine": 69,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`usageAndCost` at lines 64–69 defaults a missing cost to `estimateApiCost(input.model, usage)` and records USD plus minimum and maximum estimates. This visibly accounts for token usage when no explicit cost is provided."
+		},
+		{
+			"id": "11e524134c0547d720e9",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskProviderExecutions.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`combineTurns` at lines 29–34 sums cost fields only when every turn has a non-null value; otherwise it preserves `null`, rather than counting the missing amount as zero. No stopped-call trigger or subsequent budget check is shown."
+		},
+		{
+			"id": "535b4673886d6a555f41",
+			"path": "packages/desktop/src/services/agents-providers/desktop-run-service/project-task-service/proposalUnits.ts",
+			"line": 33,
+			"lastLine": 34,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The `reduce` calls at lines 31–34 score component manifest words; they do not aggregate costs or usage or check a budget."
+		},
+		{
+			"id": "301037ce40bf2b4a9250",
+			"path": "packages/desktop/src/services/projects-sessions/project-session-service/git-source-adapter/GitSourceAdapter.ts",
+			"line": 129,
+			"lastLine": 129,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The `reduce` at lines 125–129 sums file sizes in kilobytes. It has no cost, token, stopped-call, or budget behavior."
+		},
+		{
+			"id": "146b41241b9bb84c1b91",
+			"path": "src/commands/development-tooling/build-command/designReferenceDrawing.ts",
+			"line": 126,
+			"lastLine": 126,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`spentUsd` at line 126 sums `costUsd` for design attempts, but the excerpt shows no null-cost stopped operation with token usage or available priced range. The required trigger and omission mechanism are not established."
+		},
+		{
+			"id": "8f60788e93a506b781fd",
+			"path": "src/services/agents-providers/module-task-analytics-service/modelRunRecord.types.ts",
+			"line": 45,
+			"lastLine": 46,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 45–46 declare nullable token fields, but show no stopped-call usage, aggregation, or budget check; no undercount mechanism is established."
+		},
+		{
+			"id": "ca90a164e743c0e7ddbb",
+			"path": "src/services/development-tooling/cpu-usage-service/cpu-process-adapter/CpuProcessAdapter.ts",
+			"line": 25,
+			"lastLine": 28,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 25–28 reduce CPU counters and sum CPU time values; the visible operation is unrelated to stopped calls, token usage, or cost aggregation."
+		},
+		{
+			"id": "eb7bc964c73b6d369017",
+			"path": "src/services/development-tooling/cpu-usage-service/cpu-process-adapter/cpuProcesses.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 21 reduces time-string components into CPU milliseconds. It has no cost or usage accounting path."
+		},
+		{
+			"id": "8d59d93e5b8d541fcb08",
+			"path": "src/services/development-tooling/cpu-usage-service/cpuMetrics.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 22 sums CPU group percentages for telemetry; it does not aggregate call costs or tokens."
+		},
+		{
+			"id": "7e6347c961c3eb329ac2",
+			"path": "src/services/execution-runtimes/job-backfill/historicalRecord.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 22 sums historical attempt durations in milliseconds and validates finite, nonnegative seconds before splitting them. This concerns elapsed time, not unpriced stopped work."
+		},
+		{
+			"id": "40a1828e0b71eec4a353",
+			"path": "src/services/execution-runtimes/resource-queue-service/ResourceMonitorService.ts",
+			"line": 118,
+			"lastLine": 119,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 118–119 sum CPU and memory reservations for running root jobs. No token or cost accounting appears."
+		},
+		{
+			"id": "d474c420bf1e6972ddf6",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerCosFreshness.ts",
+			"line": 84,
+			"lastLine": 84,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 84 sums an `earlier` alert count while folding duplicate alerts. This is notification metadata, with no stopped-call cost or token aggregation."
+		},
+		{
+			"id": "932f69dc64cbc5a1b267",
+			"path": "src/services/verification-evidence/native-video-recorder-service/nativeTimeline.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The reduction sums captured frame byte sizes (`capture.frames.reduce((sum, frame) => sum + frame.bytes, 0)`, line 37). This is video metadata aggregation; no stopped call, token usage, cost range, or budget check is shown."
+		},
+		{
+			"id": "81057b5ea27a4b76e40f",
+			"path": "src/workflows/agents-providers/recordJevAnalytics.ts",
+			"line": 26,
+			"lastLine": 27,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 26–27 copy `report.usage.input_tokens` and `output_tokens` into an analytics event. No cost aggregation, stopped-call path, cost range, or budget check is visible."
+		},
+		{
+			"id": "c9d58b68000800357450",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/requestContext.ts",
+			"line": 39,
+			"lastLine": 45,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 39–45 estimate pending input tokens from request parts and their shared prefix. This concerns request token accounting; no stopped operation or cost aggregation/budget omission is visible."
+		},
+		{
+			"id": "29a48527753d9f95b531",
+			"path": "src/commands/development-tooling/build-command/mockTaskRunner.ts",
+			"line": 40,
+			"lastLine": 41,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "inputTokens",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "outputTokens",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 40–41 return mock usage with zero input/output tokens and zero reported cost. This is an explicit mock result, with no stopped operation or recorded token usage indicating an omitted spend."
+		},
+		{
+			"id": "619f7e96bcc6c1d0ef12",
+			"path": "src/services/agents-providers/completion-hooks/moduleCompletionMeasurement.ts",
+			"line": 75,
+			"lastLine": 75,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 75 sums file sizes from a map, defaulting missing sizes to zero. The excerpt concerns verification file byte counts and shows no token, cost, stopped-call, or budget mechanism."
+		},
+		{
+			"id": "1ecd6ee6acdf3ae62173",
+			"path": "src/services/execution-runtimes/JobBackfillService.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The reduction at lines 65–67 sums attempt durations (`attempt.seconds`); this historical backfill path does not aggregate cost or token usage."
+		},
+		{
+			"id": "2fdcf6955ea4e7122096",
+			"path": "src/services/execution-runtimes/resource-queue-service/resource-monitor-service/host-resources-adapter/resourceCpu.ts",
+			"line": 23,
+			"lastLine": 24,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 22–24 reduce CPU time counters from host telemetry. No stopped operation, token usage, cost, receipt, or budget check is shown."
+		},
+		{
+			"id": "94157af88fde5f35ee12",
+			"path": "src/services/execution-runtimes/resource-queue-service/resource-policy/resourcePolicy.ts",
+			"line": 91,
+			"lastLine": 92,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 88–92 subtract running job CPU and memory reservations before granting queued jobs. This is resource accounting, with no cost or token aggregation."
+		},
+		{
+			"id": "a60e0448bb90a1710b04",
+			"path": "src/services/projects-sessions/tracker-notification-service/webhookBatch.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 77–79 compute the highest webhook delivery attempt count. The aggregation concerns retry attempts, not stopped calls or priced usage."
+		},
+		{
+			"id": "e95a3fdee2c6467258df",
+			"path": "src/services/verification-evidence/video-archive-service/batch.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 56–58 sum unique media byte lengths for video archive batching. This is media-size accounting and has no cost or token handling."
+		},
+		{
+			"id": "2501abf9b05e0b09ce3c",
+			"path": "src/services/verification-evidence/video-capture-service/captureSelection.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 24 counts declared video viewports and enforces a fixed 4096-slot cap. It does not aggregate cost or usage."
+		},
+		{
+			"id": "9b9b48414a8e9f066c57",
+			"path": "src/workflows/projects-sessions/generate-code/groupedImports.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 49 reduces source-text edits to produce updated contents. No stopped operation, token usage, cost, or budget check appears."
+		},
+		{
+			"id": "005c3cba20ce114b42fb",
+			"path": "src/adapters/verification-evidence/EvidenceTreeAdapter.ts",
+			"line": 137,
+			"lastLine": 137,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The excerpt shows `batchBufferBytes` summing byte sizes plus 128 bytes per item (lines 131–137); it has no stopped call, token usage, cost field, or budget aggregation."
+		},
+		{
+			"id": "a746a89db3487558fd86",
+			"path": "src/adapters/verification-evidence/source-profile-adapter/instrumentSource.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The `reduce` at line 27 applies source edits to a string in descending start order (lines 23–27). It does not aggregate operation usage or cost."
+		},
+		{
+			"id": "a3e8acae62c233c7836a",
+			"path": "src/commands/development-tooling/build-command/checkDesignPlan.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The excerpt totals `costUsd` from generation steps and compares it to the plan's `costUsd` (lines 80–82), but shows no stopped or interrupted step with token usage and missing cost. The required undercount mechanism is not established."
+		},
+		{
+			"id": "46be14b8de72e5c0ae9b",
+			"path": "src/commands/development-tooling/build-command/designHostDrift.ts",
+			"line": 67,
+			"lastLine": 68,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The reductions sum geometric box deltas (lines 67–68), not operation costs or token usage. No stopped call or cost budget check is shown."
+		},
+		{
+			"id": "c679e6f3bf1bafe5918b",
+			"path": "src/commands/development-tooling/build-command/designHostFlow.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The reduction sums element heights (line 49) for layout drift checks; the excerpt shows no cost or usage accounting."
+		},
+		{
+			"id": "cb3713a3e39b957532f1",
+			"path": "src/commands/development-tooling/build-command/designReferenceDefects.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The reduction counts visible DOM boxes (lines 39–43), unrelated to call costs, tokens, or budget checks."
+		},
+		{
+			"id": "9caf2733d836a33ccdec",
+			"path": "src/commands/development-tooling/build-command/designSelfCheckContent.ts",
+			"line": 61,
+			"lastLine": 62,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The reductions average DOM item widths and heights (lines 58–62); no cost or token aggregation is present."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/null-cost-undercount.json"
+}

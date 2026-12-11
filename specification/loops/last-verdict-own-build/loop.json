@@ -2,9 +2,11 @@
 	"name": "last-verdict-own-build",
 	"goal": "A part's round reads a kept verdict only when this build wrote it in an earlier round of the part (#1370)",
 	"createdAt": "2026-12-07T19:55:33.144Z",
-	"updatedAt": "2026-12-07T20:09:56.464Z",
+	"updatedAt": "2026-12-08T08:20:17.441Z",
 	"template": "bug-fix",
-	"templateLineage": ["bug-fix"],
+	"templateLineage": [
+		"bug-fix"
+	],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -46,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:14:20.340Z",
+			"evidence": "siblings-a61c35fc-ce9f-470e-8204-31f35d57f249.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:20:17.441Z",
+			"evidence": "Merged in PR #1383 as 29171d83d8 by the independent checker on daniel-primary-mbp (tracker 9p90sb note of 7 Dec 21:02Z, which names no check counts). Green record at 49a6edec98: bun x vitest run test/commands/build-command/build-last-verdict.test.ts, 4 of 4 pass. No app screen changed; no new test run was made for this record. Siblings (new class stale-run-artifact-reuse, scan at 512ffa5789, 48 of 14,834 candidates reviewed): 1 confirmed, 11 unconfirmed, 36 dismissed. The confirmed site, buildExistingJudge.ts:48, reads the tester's report of an existing part without clearing an older one first; the tester removes that file before it judges (partTesterCheck.ts:98), so only a tester that fails before that line leaves an older report to be read, and it cannot read as a pass. Not fixed here. Seen in a real build (test build 6, 9khwzhp8h7, 8 Dec) for the kept half: SegmentedControl, Work item list and Work list toolbar each failed round 1 and passed round 2 from their own verdict. A build's first round beside another build's verdict was not tried in a real build."
 		}
 	],
 	"evaluators": [

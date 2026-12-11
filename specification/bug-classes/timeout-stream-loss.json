@@ -1,0 +1,146 @@
+{
+	"schemaVersion": 1,
+	"revision": "512ffa578964d27171bb04866261ec54db6f5ab5",
+	"bugClass": {
+		"id": "timeout-stream-loss",
+		"title": "Timeouts discard process output and hide stalled or retried requests",
+		"cause": "When a timed-out subprocess is terminated, its output stream is discarded instead of being collected and attached to the timeout error. This loses diagnostic evidence needed to distinguish ongoing work from a stalled stream or retry.",
+		"criteria": "Classify a site when timeout handling stops or kills a child process or request runner but drops, fails to drain, or omits captured stdout/stderr or streamed response data from the resulting error or note. Include cases where diagnostics cannot distinguish work still in progress from a stalled stream or a retry. Treat each mechanism independently: output loss on process timeout qualifies, as does loss of stream or retry state that produces an equally uninformative timeout.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "execFile",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "spawn",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "Promise.race",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "AbortController.abort",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "child.kill(",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "stdio: 'ignore'",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "stdio: \"ignore\"",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "timeout:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "signal: controller.signal",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "for await (const chunk",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "response.body",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "retryCount",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "attemptNumber",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "onTimeout",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "stderr",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "stdout",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"timeout",
+			"stderr",
+			"stdout",
+			"stream",
+			"retry",
+			"abort",
+			"signal",
+			"child_process",
+			"output",
+			"attempt"
+		],
+		"pathHints": [
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 2
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -1
+			}
+		]
+	}
+}

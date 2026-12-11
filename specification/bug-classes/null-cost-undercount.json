@@ -1,0 +1,115 @@
+{
+	"schemaVersion": 1,
+	"revision": "512ffa578964d27171bb04866261ec54db6f5ab5",
+	"bugClass": {
+		"id": "null-cost-undercount",
+		"title": "Unpriced stopped work is counted as zero",
+		"cause": "Totals and budget checks use only an explicit printed cost field, treating null as zero even when the stopped operation has recorded tokens and a priced cost range.",
+		"criteria": "Another site exhibits this cause when a stopped or interrupted call has usage tokens but no explicit cost, and its aggregation or subsequent budget check omits the spend instead of deriving or accounting for the available priced range. The issue may occur in receipt totals, round totals, or the check before the next round independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "cost: null",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "cost ?? 0",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "cost || 0",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "totalCost",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "inputTokens",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "outputTokens",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "minCost",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "maxCost",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "status: \"stopped\"",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "reduce",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "sum",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"cost",
+			"tokens",
+			"receipt",
+			"budget",
+			"round",
+			"stopped",
+			"usage",
+			"price"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/examples/",
+				"weight": -3
+			}
+		]
+	}
+}

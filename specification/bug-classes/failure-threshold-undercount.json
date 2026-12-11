@@ -1,0 +1,137 @@
+{
+	"schemaVersion": 1,
+	"revision": "512ffa578964d27171bb04866261ec54db6f5ab5",
+	"bugClass": {
+		"id": "failure-threshold-undercount",
+		"title": "Fallback threshold ignores timeout failures",
+		"cause": "Failure counting is keyed to one failure representation, such as a judged verdict with a failing-row identifier, so other failed rounds (for example, worker timeouts before judgment) are omitted from the threshold and fallback activation can be delayed indefinitely.",
+		"criteria": "A site exhibits this cause if fallback or escalation depends on a count/threshold of failed attempts, but that count is updated only for one failure category or shape while another terminal failure path does not increment it. Either a timeout/interruption before evaluation is excluded, or a distinct failure outcome without the expected verdict/row metadata is excluded.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Promise.all(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "timeout",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "verdict",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "failedRow",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "failureCount",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "consecutiveFailures",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "fallbackThreshold",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "maxFailures",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "status === 'failed'",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "status: 'timeout'",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "AbortSignal.timeout",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "setTimeout",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "timeout",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "retry",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "fallback",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "increment",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "isFailure",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"failure",
+			"timeout",
+			"verdict",
+			"fallback",
+			"threshold",
+			"round",
+			"worker",
+			"retry"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 1
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	}
+}

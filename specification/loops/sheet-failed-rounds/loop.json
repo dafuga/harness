@@ -2,9 +2,11 @@
 	"name": "sheet-failed-rounds",
 	"goal": "The build sheet marks a part whose worker rounds all failed as FAIL with the last round's reason and the number of rounds, and counts it under fail (#1404)",
 	"createdAt": "2026-12-08T02:23:08.626Z",
-	"updatedAt": "2026-12-08T02:45:58.214Z",
+	"updatedAt": "2026-12-08T08:39:38.979Z",
 	"template": "bug-fix",
-	"templateLineage": ["bug-fix"],
+	"templateLineage": [
+		"bug-fix"
+	],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -46,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:28:07.208Z",
+			"evidence": "siblings-1c2cccfd-e972-4e1a-8394-23630dce4df8.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:39:38.979Z",
+			"evidence": "Merged in PR #1407 as d1469e041c after the independent check on daniel-primary-mbp (tracker 9p90sb note of 8 Dec 04:27Z: red on base, 34 of 34 focused tests, tsc, eslint, prettier, audit). Green record at eeb448a303: bun x vitest run test/commands/build-command/build-sheet-folders.test.ts, 3 of 3 pass. The sheet is a generated picture of the build, no app screen changed. No new test run was made for this record. Siblings (new class verdict-only-status, scan at 512ffa5789, 48 of 14,427 candidates reviewed): 0 confirmed, 5 unconfirmed, 43 dismissed. Seen on a real build's sheet (test build 7, k4fn2r, 8 Dec): Work list toolbar, whose three worker rounds failed, is marked FAIL and counted under fail ('11 parts, 8 pass, 1 fail, 2 not tested'). Its line named only the last round's ending, issue #1414, fixed by PR #1417 (8ff7a49f67, loop sheet-stopped-reason)."
 		}
 	],
 	"evaluators": [

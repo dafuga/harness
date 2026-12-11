@@ -2,7 +2,7 @@
 	"name": "slot-part-own-rows",
 	"goal": "The host cut of a part with a slot holds the part's own outer rows on this computer (#1393)",
 	"createdAt": "2026-12-07T22:41:40.154Z",
-	"updatedAt": "2026-12-07T23:11:46.535Z",
+	"updatedAt": "2026-12-08T08:28:39.075Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:21:01.744Z",
+			"evidence": "siblings-09a6a45f-4358-4c5c-bd6b-bd9b318e77b9.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-08T08:28:39.075Z",
+			"evidence": "Merged in PR #1396 as 3303d91726 after the independent check 33f5kh on daniel-primary-mbp (tracker 9p90sb note of 8 Dec 02:28Z). Green record at d261b7a85d: bun x vitest run test/commands/build-command/part-picture-align.test.ts test/commands/build-command/part-tester-picture-page.e2e.test.ts, 22 of 22 pass (11 and 11). No app screen changed; no new test run was made for this record. Siblings (new class slot-measurement-crop-truncation, scan at 512ffa5789, 48 of 2,161 candidates reviewed): 0 confirmed, 3 unconfirmed, 45 dismissed. Seen in a real build (test build 7, k4fn2r, 8 Dec): the reused Dialog frame passed as it is without a carried-over eye answer; test build 8 (khz1ab) passed all 7 reused parts the same way."
 		}
 	],
 	"evaluators": [

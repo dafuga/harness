@@ -1,0 +1,127 @@
+{
+	"schemaVersion": 1,
+	"revision": "512ffa578964d27171bb04866261ec54db6f5ab5",
+	"bugClass": {
+		"id": "threshold-sensitive-color-binning",
+		"title": "Small color-distance changes cause large area-share shifts",
+		"cause": "Colors are grouped independently in each image using a hard distance threshold. When two color distances fall on opposite sides of that cutoff, one image merges the colors while the other keeps them separate, making area-share results highly sensitive to tiny rendering differences.",
+		"criteria": "Another site exhibits this cause if it independently clusters or bins image colors with a fixed distance cutoff and a small color change can move a pair across that cutoff, changing the number of groups and substantially changing reported area shares. Either an explicit color-distance threshold or equivalent quantization/bin boundary is sufficient.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "colorDistance",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "deltaE",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "threshold",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "quantize",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "getImageData",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "pixelData",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "distance",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "deltaE",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "quantize",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "cluster",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "reduce",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "Map",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"color",
+			"colour",
+			"pixel",
+			"area",
+			"share",
+			"distance",
+			"threshold",
+			"cluster",
+			"palette",
+			"image"
+		],
+		"pathHints": [
+			{
+				"contains": "src/utils/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -1
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": -1
+			}
+		]
+	}
+}

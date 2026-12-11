@@ -1,0 +1,4406 @@
+{
+	"schemaVersion": 1,
+	"revision": "512ffa578964d27171bb04866261ec54db6f5ab5",
+	"bugClass": {
+		"id": "retry-checkpoint-loss",
+		"title": "Retries lose prior attempt work",
+		"cause": "A retry is queued from the task's original scaffold instead of the last attempt's checkpoint, and failed attempts do not persist changes to allowed files. Both leave later retries without prior work and cause repeated work from unchanged source.",
+		"criteria": "A site exhibits this cause if retry creation fails to use the preceding attempt's checkpoint commit as its base, or if an attempt that ends in error (including timeout) fails to checkpoint its allowed-file changes. Either condition is sufficient; evidence can include retry/attempt orchestration, commit or workspace-base selection, and error-finalization persistence paths.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "checkpointCommit",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "baseCommit",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "allowedFiles",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "requeue(",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "retry(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "timeLimit",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "attemptId",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "git.commit",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "git.checkout",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "requeue",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "retry",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "commit",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "checkout",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"attempt",
+			"retry",
+			"checkpoint",
+			"commit",
+			"scaffold",
+			"requeue",
+			"timeout",
+			"allowedfiles"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 12225,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "21bb27d674501d20b25b",
+			"path": "src/services/agents-providers/ModuleTaskWorkerService.ts",
+			"line": 99,
+			"lastLine": 101,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "On error, `run` calls `failAttempt` and then `finish`; `finish` passes `result.checkpointCommit` to the repository (lines 87–101). The excerpt does not show whether `failAttempt` checkpoints allowed-file changes or whether retries base from this commit."
+		},
+		{
+			"id": "886a792ded461dab6b19",
+			"path": "src/services/agents-providers/module-task-service/reviewModuleTask.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "`repairCheckpoint` checkpoints writes only when the verdict is `incomplete` and no checkpoint exists (lines 61–73). The excerpt does not establish whether error or timeout attempts use this path, so failed-attempt checkpoint loss is unproven."
+		},
+		{
+			"id": "010dc0135b753873cffe",
+			"path": "src/repositories/agents-providers/module-task-repository/taskSchemas.ts",
+			"line": 95,
+			"lastLine": 95,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 83–95 define optional attempt and checkpointCommit fields in a stored task result. The schema excerpt does not show retry creation using a checkpoint, nor whether failed attempts persist allowed-file changes."
+		},
+		{
+			"id": "97d8c4a539eb0fcc3c8a",
+			"path": "src/commands/development-tooling/build-command/buildTaskPorts.ts",
+			"line": 167,
+			"lastLine": 167,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 161–167 copy result.checkpointCommit into the returned build outcome. This shows checkpoint propagation, but not how retries choose their base or whether errored attempts checkpoint allowed-file changes."
+		},
+		{
+			"id": "3f5770582a05fcfba6bf",
+			"path": "src/services/agents-providers/module-task-service/acceptanceEvidence.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`acceptanceEvidence` requires a checkpoint commit on an accepted submission (lines 11–23), but this does not establish how failed attempts are finalized or how retries select their base."
+		},
+		{
+			"id": "a38d1e1be4b6cf9610d4",
+			"path": "src/cli/program/benchmark-service/benchmarkTrial.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 67–79 persist trial state between repair rounds, but the excerpt does not show workspace reset/base selection or whether failed edits are retained. It does not establish that retry attempts lose prior work."
+		},
+		{
+			"id": "6b0edcc721532e816c48",
+			"path": "test/completion-hooks.cases.ts",
+			"line": 89,
+			"lastLine": 89,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "At lines 77–89, the test accesses `run.result.checkpointCommit` to inspect a committed source file after a failed check, but this excerpt does not show the failed attempt's finalization path or how a subsequent retry chooses its base."
+		},
+		{
+			"id": "8c435413d0192d311e70",
+			"path": "test/services/agents-providers/module-task-worker-prune.test.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "At lines 30–42, the test checks that a successful review result's checkpoint contains `orders = 9`, then begins a separate worker configured to throw at line 42. It does not show that worker's error-finalization persistence or whether a retry uses an earlier checkpoint."
+		},
+		{
+			"id": "b1f955e74dfb7c547289",
+			"path": "src/commands/agents-providers/ModuleTaskCommand.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 98–100 expose `retry <id>` and delegate to `this.service.retry(id)`, with a description saying prior attempts are retained. The retry implementation and its base checkpoint selection are not included, so the cause cannot be established."
+		},
+		{
+			"id": "17ff7731c4ea0789de17",
+			"path": "src/services/agents-providers/module-task-worker-service/taskWorkspace.ts",
+			"line": 93,
+			"lastLine": 101,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 84–101 show `preserveTaskWork` derives changed files and creates a checkpoint commit from the result worktree. This demonstrates persistence on this path, but the excerpt does not show retry-base selection or whether this function runs for failed attempts."
+		},
+		{
+			"id": "fd838aef32b816ece079",
+			"path": "src/services/agents-providers/agent-tool-safety-service/reserveAgentTool.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "attemptId",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "`reserveAgentTool` uses `attemptId` only as part of admission context (lines 55–67). This excerpt shows no retry creation, checkpoint selection, or error-finalization persistence path."
+		},
+		{
+			"id": "c8c0534b9bfd4ace907e",
+			"path": "src/services/agents-providers/ModuleTaskWorkerService.ts",
+			"line": 170,
+			"lastLine": 173,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0045e165dff97be75c5b",
+			"path": "src/workflows/verification-evidence/run-verify/runVerify.ts",
+			"line": 93,
+			"lastLine": 94,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "978be11fb7664ff1d451",
+			"path": "src/workflows/verification-evidence/run-verify/runVerify.ts",
+			"line": 102,
+			"lastLine": 105,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e90e41b9f04270970d87",
+			"path": "src/workflows/verification-evidence/run-verify/runVerify.ts",
+			"line": 141,
+			"lastLine": 141,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eaf6f8a36f2296ceb2a4",
+			"path": "src/workflows/verification-evidence/run-verify/verifyPlanWorkflow.ts",
+			"line": 55,
+			"lastLine": 61,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "395dd5715441b6c79aac",
+			"path": "src/workflows/verification-evidence/run-verify/verifyPlanWorkflow.ts",
+			"line": 112,
+			"lastLine": 112,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a6fbb6652be3dd8809d4",
+			"path": "packages/hub/test/support/evidenceHistory.ts",
+			"line": 123,
+			"lastLine": 126,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "git.commit",
+					"weight": 4
+				},
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "418ac9324d21ff10354c",
+			"path": "src/commands/development-tooling/build-command/liveReceipt.ts",
+			"line": 175,
+			"lastLine": 175,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d268bc920b78dc33ef7e",
+			"path": "test/services/agents-providers/module-task-acceptance.test.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "145926e514d3b9c4c77f",
+			"path": "src/cli/program/benchmark-service/benchmark-definition/BenchmarkDefinitionValidator.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "044a43cc75b993bc7b01",
+			"path": "src/commands/development-tooling/build-command/buildTaskPorts.ts",
+			"line": 118,
+			"lastLine": 118,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e337f9542753d3692748",
+			"path": "test/build-command.e2e.test.ts",
+			"line": 182,
+			"lastLine": 182,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "29871bd191eb75e089f7",
+			"path": "test/commands/build-command/build-page-judge.test.ts",
+			"line": 138,
+			"lastLine": 138,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "22089ea5a88a8c418ff7",
+			"path": "test/commands/build-command/pageStatusFixture.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5cdd10b3af3a30556c79",
+			"path": "test/examples/service.reason-path.test.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d339928e2779b6b97324",
+			"path": "test/examples/service.reason-path.test.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eaf4f4682e0d6ae7a104",
+			"path": "test/examples/service.reason-path.test.ts",
+			"line": 72,
+			"lastLine": 72,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e05402d8767d477e4c3c",
+			"path": "test/examples/service.reason-path.test.ts",
+			"line": 94,
+			"lastLine": 94,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a3307f300f1c52b16d2c",
+			"path": "test/examples/service.reason-path.test.ts",
+			"line": 108,
+			"lastLine": 108,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3785a4b775d222f36955",
+			"path": "test/examples/service.reason-path.test.ts",
+			"line": 131,
+			"lastLine": 131,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3f36eeb454596496beca",
+			"path": "test/examples/service.verification.test.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d22bb4baf46b30e6a7a2",
+			"path": "test/services/record-assembly-skipped-builds.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6deff8dc45a890ae276b",
+			"path": "test/services/verify-scoped-builds.test.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae96da21582549a49987",
+			"path": "src/cli/program/benchmark-service/benchmarkEvaluate.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3c9a83d539fd532553f0",
+			"path": "src/cli/program/benchmark-service/benchmarkEvaluate.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f002ba4c035910c9c220",
+			"path": "src/cli/program/benchmark-service/benchmarkEvaluate.ts",
+			"line": 71,
+			"lastLine": 71,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8bc58d9b5fce5db55c82",
+			"path": "src/commands/projects-sessions/tracker-command/trackerLandPull.ts",
+			"line": 168,
+			"lastLine": 168,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "git.checkout",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "checkout",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "91034cfc4a6c8b0c9732",
+			"path": "test/examples/workflow.benchmark-definition.test.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aacb5dabde5c93e9e93a",
+			"path": "test/examples/workflow.benchmark-metrics.test.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c2fc20ccb1860cd260a3",
+			"path": "test/examples/workflow.benchmark-trial.test.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e74d77b85edf48c1d683",
+			"path": "test/score-build-plan-retries.test.ts",
+			"line": 32,
+			"lastLine": 38,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d5d0d3ae5526fd291235",
+			"path": "test/score-build-plan-retries.test.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0e4b81b02160791055fe",
+			"path": "test/services/agents-providers/module-task-worker.test.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2f4f79fdc06ce0aa7081",
+			"path": "test/services/agents-providers/module-task.test.ts",
+			"line": 81,
+			"lastLine": 84,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "24fc9a164852ef6f849f",
+			"path": "test/services/agents-providers/module-task.test.ts",
+			"line": 90,
+			"lastLine": 96,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "954d4c3256eb0a664faf",
+			"path": "test/services/service.benchmark.test.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "14714aeb2a63ecd03c4c",
+			"path": "test/support/benchmark.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b455ef39758c6872860c",
+			"path": "src/commands/development-tooling/build-command/buildTask.types.ts",
+			"line": 203,
+			"lastLine": 203,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "089db51acf7c68050466",
+			"path": "src/commands/projects-sessions/tracker-command/trackerLandPull.ts",
+			"line": 71,
+			"lastLine": 78,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "git.checkout",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "checkout",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e0ec67adb40715489d27",
+			"path": "src/services/agents-providers/AgentToolSafetyService.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "attemptId",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "676a241eedc9fcfbe502",
+			"path": "src/services/agents-providers/AgentToolSafetyService.ts",
+			"line": 67,
+			"lastLine": 75,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "attemptId",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a86b6290d625286955f0",
+			"path": "src/services/agents-providers/AgentToolSafetyService.ts",
+			"line": 102,
+			"lastLine": 102,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "attemptId",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "355e991dbfd8f89a804b",
+			"path": "src/services/agents-providers/AgentToolSafetyService.types.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "attemptId",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "120de2ade64c4b387521",
+			"path": "test/benchmark.e2e.test.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "67defc5d59479ddba6fc",
+			"path": "test/commands/build-command/build-task-retry.test.ts",
+			"line": 145,
+			"lastLine": 145,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7c1c7151cf5b4e29715f",
+			"path": "test/examples/repository.benchmark.test.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b9dd70c8a71a4a9f90f7",
+			"path": "test/examples/validator.benchmark-definition.test.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "181c1b6db4c241f62d56",
+			"path": "test/examples/validator.benchmark-definition.test.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6712001648873d55b685",
+			"path": "test/examples/workflow.benchmark-evaluate.test.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "da010f84d09e2fe8b821",
+			"path": "test/examples/workflow.benchmark-evaluate.test.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8f025f0a84ab7151137e",
+			"path": "test/examples/workflow.run-benchmark.fixtures.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c5e60427f9493030c717",
+			"path": "test/score-build-plan-retries.test.ts",
+			"line": 19,
+			"lastLine": 25,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "da0f0a30f0f1d30fdaec",
+			"path": "test/validators/benchmark-definition.test.ts",
+			"line": 8,
+			"lastLine": 16,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d23575a6533dffdd888b",
+			"path": "packages/hub/src/routes/api/sync/syncObjects.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "31c8afc772454f60f399",
+			"path": "src/repositories/agents-providers/ModuleTaskRepository.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "93308628485946b94886",
+			"path": "packages/reports/tests/e2e/harness-explorer-catalog.spec.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "62a7a3c3f4a7b7ea7d6f",
+			"path": "packages/reports/tests/e2e/harness-explorer-catalog.spec.ts",
+			"line": 142,
+			"lastLine": 142,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a32d463be22635fc2c12",
+			"path": "packages/reports/tests/e2e/harness-explorer-routes.spec.ts",
+			"line": 63,
+			"lastLine": 63,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eae06de53ec4c932b52c",
+			"path": "packages/reports/tests/e2e/harness-explorer-routes.spec.ts",
+			"line": 155,
+			"lastLine": 155,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c2a0ce0e92ca90b61f3b",
+			"path": "src/commands/development-tooling/build-command/componentRegistryPublish.ts",
+			"line": 82,
+			"lastLine": 87,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a2a7e56d872ade30ea34",
+			"path": "src/commands/development-tooling/build-command/componentRegistryPublish.ts",
+			"line": 92,
+			"lastLine": 92,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c5a6d8e68ed9551b7067",
+			"path": "src/repositories/verification-evidence/evidence-branch-repository/EvidenceBranchRepository.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e6c8f3d77756908b38ef",
+			"path": "test/units-check-contract.test.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6adb161cebdb3d70c015",
+			"path": "packages/reports/scripts/harness-emitted-seed.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0149074437738455223f",
+			"path": "packages/reports/scripts/harness-emitted-seed.ts",
+			"line": 58,
+			"lastLine": 65,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6fda05b0df3e49cd76b0",
+			"path": "packages/reports/scripts/harness-emitted-seed.ts",
+			"line": 68,
+			"lastLine": 68,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c981a3a3878a79fc9056",
+			"path": "packages/reports/scripts/harness-shells-seed.ts",
+			"line": 51,
+			"lastLine": 56,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4999b9b43d0d655d52c2",
+			"path": "packages/reports/scripts/harness-shells-seed.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "df03627096b0fe2e7c2a",
+			"path": "packages/reports/scripts/seed-harness-console.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aa5a32dd36e1a3ec8720",
+			"path": "packages/reports/tests/e2e/harness-explorer-catalog.spec.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e1bf04ab415119b46ad0",
+			"path": "packages/reports/tests/e2e/harness-explorer-catalog.spec.ts",
+			"line": 164,
+			"lastLine": 171,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d240adf4fa8f2c3c9036",
+			"path": "packages/reports/tests/e2e/support/activityFixture.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bfece053089fa0bfe9a7",
+			"path": "packages/reports/tests/e2e/support/activityFixture.ts",
+			"line": 72,
+			"lastLine": 72,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1d5d389acf6c39ca78e2",
+			"path": "packages/reports/tests/e2e/support/explorer.ts",
+			"line": 72,
+			"lastLine": 73,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eb98d6a70160db28ba73",
+			"path": "src/cli/program/history-sync-service/HistorySyncService.ts",
+			"line": 151,
+			"lastLine": 151,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e2aaa5d6615cef5ca54b",
+			"path": "src/commands/development-tooling/build-command/componentRegistryPublish.ts",
+			"line": 136,
+			"lastLine": 136,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2ece1428cdc5ce12ac90",
+			"path": "src/commands/development-tooling/build-command/designPlanArtboard.ts",
+			"line": 203,
+			"lastLine": 203,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a01d4966c9dab0219577",
+			"path": "src/repositories/git-source-history/CatalogRepository.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ca0435f2e0cbf905be98",
+			"path": "src/repositories/git-source-history/CatalogRepository.ts",
+			"line": 81,
+			"lastLine": 89,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bfe437eb0d4d33e3f105",
+			"path": "src/repositories/git-source-history/CatalogRepository.ts",
+			"line": 101,
+			"lastLine": 106,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "13372254d404b75d585e",
+			"path": "src/repositories/projects-sessions/TrackerIgnoreExpiryRepository.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7170d6248920d78c3b9b",
+			"path": "packages/desktop/test/services/planning-collaboration/local-design-canvases.test.ts",
+			"line": 45,
+			"lastLine": 47,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "checkout",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b8a4110afe2fbc94df82",
+			"path": "test/examples/workflow.run-explain.fixtures.ts",
+			"line": 70,
+			"lastLine": 70,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "934e52c5b475aa0694c8",
+			"path": "test/examples/workflow.verification-evidence-run-verify-verify-plan-workflow.test.ts",
+			"line": 185,
+			"lastLine": 190,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "00f2c1b631bc52761986",
+			"path": "test/explain-versions.e2e.test.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b3fd22f7af28719136c3",
+			"path": "packages/reports/test/support/harnessConsoleFixture.ts",
+			"line": 72,
+			"lastLine": 72,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "edba44464f16de781fe9",
+			"path": "packages/reports/test/support/harnessConsoleFixture.ts",
+			"line": 81,
+			"lastLine": 81,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0aa769f28de02ea0a950",
+			"path": "packages/reports/test/support/harnessConsoleFixture.ts",
+			"line": 105,
+			"lastLine": 109,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7664af282a11e69a6e86",
+			"path": "packages/reports/test/support/harnessConsoleFixture.ts",
+			"line": 140,
+			"lastLine": 140,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "36046020b9a2b75e7236",
+			"path": "packages/reports/test/support/harnessConsoleFixture.ts",
+			"line": 150,
+			"lastLine": 150,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6b36b01d8623e434426f",
+			"path": "packages/reports/test/support/harnessConsoleFixture.ts",
+			"line": 163,
+			"lastLine": 163,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9d4e42bc99f50cbf0fe0",
+			"path": "packages/reports/test/support/harnessConsoleFixture.ts",
+			"line": 173,
+			"lastLine": 180,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1aafab1c34ff6eac499e",
+			"path": "test/activity-project.e2e.test.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "558349ca125ccab0eebe",
+			"path": "test/activity-project.e2e.test.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "95cb5c148b21b05da554",
+			"path": "test/budget-artifacts.e2e.test.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bc69ac8aa7f3417fd097",
+			"path": "test/budget-artifacts.e2e.test.ts",
+			"line": 123,
+			"lastLine": 123,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0cc7118f3ba72caabc8e",
+			"path": "test/budget-artifacts.e2e.test.ts",
+			"line": 141,
+			"lastLine": 141,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "944d660123f8112d7a40",
+			"path": "test/budget-artifacts.e2e.test.ts",
+			"line": 150,
+			"lastLine": 150,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a8620329ee7b1592811c",
+			"path": "test/budget-calibration.e2e.test.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "43b69cf8102dd7b49162",
+			"path": "test/budget-comparability.e2e.test.ts",
+			"line": 138,
+			"lastLine": 138,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "576d60082ac6178266f8",
+			"path": "test/budget.e2e.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cd2d0a81d0a18d3bcab0",
+			"path": "test/budget.e2e.test.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3c86c2e121154d8d8659",
+			"path": "test/budget.e2e.test.ts",
+			"line": 92,
+			"lastLine": 98,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e7216f1e26935ad13851",
+			"path": "test/budget.e2e.test.ts",
+			"line": 102,
+			"lastLine": 102,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "348e8afc24be217bf3ee",
+			"path": "test/budget.e2e.test.ts",
+			"line": 131,
+			"lastLine": 131,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "21f7a2b2add3be18d465",
+			"path": "test/budget.e2e.test.ts",
+			"line": 154,
+			"lastLine": 154,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "40e552db5ddce799ac79",
+			"path": "test/build-design-input.test.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a36346508279b8605912",
+			"path": "test/build-design-input.test.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "85492c05bd59249c6ee8",
+			"path": "test/build-design-input.test.ts",
+			"line": 103,
+			"lastLine": 103,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "904c11f4943f55e39aba",
+			"path": "test/build-design-input.test.ts",
+			"line": 122,
+			"lastLine": 122,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4406509d49423dec73ee",
+			"path": "test/commands/build-command/build-extend-check.test.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d8eea06bad42ccae8003",
+			"path": "test/commands/build-command/build-extend-check.test.ts",
+			"line": 91,
+			"lastLine": 91,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "91e92052680cfeafb44e",
+			"path": "test/debt-ratchet-base.test.ts",
+			"line": 108,
+			"lastLine": 114,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "668eed92a0d3dc41b8e2",
+			"path": "test/examples/repository.project-work.fixtures.ts",
+			"line": 32,
+			"lastLine": 34,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "97ecd79ed0a5e9d6136d",
+			"path": "test/examples/repository.project-work.test.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f4d5d5a7efacd3852227",
+			"path": "test/examples/repository.project-work.test.ts",
+			"line": 58,
+			"lastLine": 62,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "090eb3bcf5a5e682013a",
+			"path": "test/examples/repository.project-work.test.ts",
+			"line": 109,
+			"lastLine": 109,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b23a39912d79324e1d01",
+			"path": "test/examples/script.debt-ratchet-base.test.ts",
+			"line": 46,
+			"lastLine": 52,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a6f95cb64d4e46831170",
+			"path": "test/examples/script.debt-ratchet-base.test.ts",
+			"line": 188,
+			"lastLine": 188,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "af4117645fc78d684d0e",
+			"path": "test/examples/workflow.run-explain.test.ts",
+			"line": 160,
+			"lastLine": 160,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "daef0482e5048036c3ff",
+			"path": "test/examples/workflow.verification-evidence-run-verify-verify-plan-workflow.test.ts",
+			"line": 71,
+			"lastLine": 71,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d8fe559f7e2b832d02ef",
+			"path": "test/examples/workflow.verification-evidence-run-verify-verify-plan-workflow.test.ts",
+			"line": 91,
+			"lastLine": 93,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9bfe28e91f37aa7785ed",
+			"path": "test/examples/workflow.verification-evidence-run-verify-verify-plan-workflow.test.ts",
+			"line": 118,
+			"lastLine": 118,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6fa69566f9cadd31ab04",
+			"path": "test/examples/workflow.verification-evidence-run-verify-verify-plan-workflow.test.ts",
+			"line": 147,
+			"lastLine": 147,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "658e3d7817882f3235eb",
+			"path": "test/explain-brevity.e2e.test.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "237ae9a21b86cc0aa2f7",
+			"path": "test/explain-steps.e2e.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3f98eed842498b9be5a8",
+			"path": "test/explain-versions.e2e.test.ts",
+			"line": 153,
+			"lastLine": 153,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c6025e8ab4c29ce6a388",
+			"path": "test/explain.e2e.test.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f65dcb888d884f7f4703",
+			"path": "test/explain.e2e.test.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8521af88b1b9392962ee",
+			"path": "test/explain.e2e.test.ts",
+			"line": 82,
+			"lastLine": 82,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9e62213dd00621e333de",
+			"path": "test/explain.e2e.test.ts",
+			"line": 94,
+			"lastLine": 94,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a9f1817c36a5cf2a88ce",
+			"path": "test/history-branches.e2e.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0681da8b20b554c5e064",
+			"path": "test/history-emitted.e2e.test.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ab3dd341b424c91f950f",
+			"path": "test/history-impact.e2e.test.ts",
+			"line": 55,
+			"lastLine": 55,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1ea529b5fc2bf7e831ac",
+			"path": "test/history-pairs.e2e.test.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3d3d40df838c761b40f5",
+			"path": "test/history-pairs.e2e.test.ts",
+			"line": 38,
+			"lastLine": 44,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ef71c97ab2fd648abf60",
+			"path": "test/history-reason-steps.e2e.test.ts",
+			"line": 26,
+			"lastLine": 33,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fc6c8e78197547c28ea7",
+			"path": "test/history-reasons.e2e.test.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6c1bd5795f45c4969ae3",
+			"path": "test/history-source.test.ts",
+			"line": 32,
+			"lastLine": 37,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1f5b24e51f63c202a16f",
+			"path": "test/hooks-commit-msg.e2e.test.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bff8c64c20cc1f8d43ef",
+			"path": "test/hooks-commit-msg.e2e.test.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "355fe2a02394151280a8",
+			"path": "test/hooks-commit-msg.e2e.test.ts",
+			"line": 119,
+			"lastLine": 122,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9b23a25725014534dcaf",
+			"path": "test/hooks-commit-msg.e2e.test.ts",
+			"line": 131,
+			"lastLine": 131,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "93d17922954345eb5aff",
+			"path": "test/hooks-commit-msg.e2e.test.ts",
+			"line": 142,
+			"lastLine": 148,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d9019197013faf971362",
+			"path": "test/hooks-commit-msg.e2e.test.ts",
+			"line": 157,
+			"lastLine": 157,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9730e512f7ed0b59c35b",
+			"path": "test/hooks-commit-msg.e2e.test.ts",
+			"line": 181,
+			"lastLine": 181,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "95bf36790e8943b61bf3",
+			"path": "test/hooks-shared-stages.e2e.test.ts",
+			"line": 23,
+			"lastLine": 31,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c0549d9cde3f8fc2f95f",
+			"path": "test/hooks-shared-stages.e2e.test.ts",
+			"line": 38,
+			"lastLine": 46,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "664ed1b76c75c0f4dbc9",
+			"path": "test/hooks-shared-stages.e2e.test.ts",
+			"line": 87,
+			"lastLine": 87,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "681a4fc39aa62101abe0",
+			"path": "test/hooks-shared-stages.e2e.test.ts",
+			"line": 103,
+			"lastLine": 109,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9657822a487132555394",
+			"path": "test/hooks-shared-stages.e2e.test.ts",
+			"line": 112,
+			"lastLine": 113,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a92045b43ec0c7538aab",
+			"path": "test/impact-uncertainty.e2e.test.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ad8dc84a51a5caf1c282",
+			"path": "test/impact-uncertainty.e2e.test.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6d71cb6736c8ec40d42c",
+			"path": "test/impact-uncertainty.e2e.test.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "90c495ab23a52d1360f7",
+			"path": "test/impact-uncertainty.e2e.test.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "979b0b85f7b1d187443f",
+			"path": "test/impact.e2e.test.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c8884aa3507fc684ef46",
+			"path": "test/impact.e2e.test.ts",
+			"line": 133,
+			"lastLine": 133,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b6463747bef6224f9fe8",
+			"path": "test/services/commit-message-cleanup.test.ts",
+			"line": 140,
+			"lastLine": 140,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b7dd8404c21e9aaec01a",
+			"path": "test/services/commit-message-cleanup.test.ts",
+			"line": 150,
+			"lastLine": 154,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fa871b803c926cf169b0",
+			"path": "test/services/commit-message-cleanup.test.ts",
+			"line": 163,
+			"lastLine": 166,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "509589912cc5afb0a1ee",
+			"path": "test/services/commit-message-cleanup.test.ts",
+			"line": 172,
+			"lastLine": 172,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e0bec935e7ccd3a7c76c",
+			"path": "test/services/commit-message.test.ts",
+			"line": 33,
+			"lastLine": 40,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "32167506c4bc46f2a800",
+			"path": "test/services/commit-message.test.ts",
+			"line": 57,
+			"lastLine": 59,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c5c9bae8cdc9106f487b",
+			"path": "test/services/commit-message.test.ts",
+			"line": 76,
+			"lastLine": 79,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "92c7f3f4baaea1093d58",
+			"path": "test/services/task-completion.test.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "549af83b33b5112a9bed",
+			"path": "test/services/task-completion.test.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "82e4ca4b5569fbef1377",
+			"path": "test/services/verification-evidence/video-archive.test.ts",
+			"line": 125,
+			"lastLine": 125,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "62fe7122fc9ca519bfd2",
+			"path": "test/services/verification-evidence/video-capture.test.ts",
+			"line": 169,
+			"lastLine": 169,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ba3d04ed92751b30855c",
+			"path": "test/shared-checks.fixture.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "094e39f28b136bf70f60",
+			"path": "test/shared-checks.fixture.ts",
+			"line": 174,
+			"lastLine": 174,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5c5722548ebddfb82ba9",
+			"path": "test/support/emittedRepo.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d9212bf05f2cb2c7feb8",
+			"path": "test/support/impactRepo.ts",
+			"line": 81,
+			"lastLine": 81,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b59613ad675af7531c7f",
+			"path": "test/support/rankRepo.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8cb0070bb052b42341f8",
+			"path": "test/support/taskAuditRepo.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a37d5d9e37119903672f",
+			"path": "test/support/verifyRepo.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7540579be321587db4ab",
+			"path": "test/support/verifyRepo.ts",
+			"line": 115,
+			"lastLine": 119,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "065214a29f93258d9d6d",
+			"path": "test/support/verifyRepo.ts",
+			"line": 148,
+			"lastLine": 148,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c09cd67f1d7ac3aea286",
+			"path": "test/support/videoCaptureFixture.ts",
+			"line": 141,
+			"lastLine": 141,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1793ed4c7bae59c81506",
+			"path": "test/support/videoCaptureLifecycle.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aec2ae44449459f4a765",
+			"path": "test/support/videoCaptureLifecycle.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4539a80343bf2c621e91",
+			"path": "test/support/videoCaptureLifecycle.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c4e153907933c6923e64",
+			"path": "test/verification-check-shared.test.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ea49ff3946c53d42bfb8",
+			"path": "test/verify-build.e2e.test.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "721d8e4ec66843b145ee",
+			"path": "test/verify-build.e2e.test.ts",
+			"line": 104,
+			"lastLine": 104,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "464cedcf35aad26b8813",
+			"path": "test/verify-measures.e2e.test.ts",
+			"line": 102,
+			"lastLine": 102,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "40ed67c9b6669c331c0f",
+			"path": "test/verify-measures.e2e.test.ts",
+			"line": 112,
+			"lastLine": 112,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "70e0d2b6e23a19308cbd",
+			"path": "test/verify-measures.e2e.test.ts",
+			"line": 121,
+			"lastLine": 121,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8b20a2812496cc734b4f",
+			"path": "test/verify-measures.e2e.test.ts",
+			"line": 147,
+			"lastLine": 147,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "675a8183f31bcd7929bc",
+			"path": "test/verify-negative.e2e.test.ts",
+			"line": 78,
+			"lastLine": 78,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d6865c08bab8baf31ff4",
+			"path": "test/verify-range.e2e.test.ts",
+			"line": 71,
+			"lastLine": 71,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "611be3c40433b9ebcceb",
+			"path": "test/verify-range.e2e.test.ts",
+			"line": 143,
+			"lastLine": 143,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0215bb6a6c0bfa197146",
+			"path": "test/verify-snapshot.e2e.test.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "51b437e59d0631014db0",
+			"path": "test/verify-snapshot.e2e.test.ts",
+			"line": 190,
+			"lastLine": 190,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1cb992c2e53f4b73a1d7",
+			"path": "test/verify-stamped-build.e2e.test.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a7374695adb9215bbae8",
+			"path": "test/verify-tools.e2e.test.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "054b3f07aa90c9d423e9",
+			"path": "test/writing-activation.e2e.test.ts",
+			"line": 34,
+			"lastLine": 42,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eddba6a3465db59799f4",
+			"path": "test/writing-activation.e2e.test.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fb010d3ad90901c43ee7",
+			"path": "test/examples/service.budget.test.ts",
+			"line": 34,
+			"lastLine": 40,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "checkout",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "912291cb01753b51d268",
+			"path": "src/workflows/verification-evidence/run-verify/runVerify.ts",
+			"line": 113,
+			"lastLine": 113,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 101–113 pass `baseCommit` into verification setup; the excerpt shows no retry or attempt checkpoint handling, so this is unrelated to the described retry-loss mechanism."
+		},
+		{
+			"id": "7e2f5e192c46ab03290f",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/VerificationService.types.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`baseCommit` is documented as the proven revision used for verification (lines 12–24). No retry or attempt-workspace behavior is visible."
+		},
+		{
+			"id": "27df86cbf69d49db211b",
+			"path": "src/services/development-tooling/ReasonPathService.ts",
+			"line": 47,
+			"lastLine": 52,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`ReasonPathService.between` uses `baseCommit` to enumerate commits in a revision range (lines 35–52), unrelated to retry attempt checkpoints."
+		},
+		{
+			"id": "0b7c750aab6a784ea8a8",
+			"path": "src/workflows/development-tooling/runExplain.ts",
+			"line": 49,
+			"lastLine": 53,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`explainedRange` resolves the requested base and head commits for explanation reporting (lines 37–53); no retry or attempt checkpoint handling is shown."
+		},
+		{
+			"id": "2c0e70ffb241de6c1d33",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/record-assembly-service/RecordAssemblyService.ts",
+			"line": 184,
+			"lastLine": 187,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 181–187 assemble verification-record source metadata from a verification context's base commit and record. This is not retry or attempt-base selection, and no retry trigger or missing guard is shown."
+		},
+		{
+			"id": "a2eb78683836956ab96d",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/record-assembly-service/RecordAssemblyService.types.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 13–20 define verification assembly context fields, including baseCommit and requestedBase. This is verification data, not retry orchestration or failed-attempt checkpoint persistence."
+		},
+		{
+			"id": "d94252a94613b5ab4dbe",
+			"path": "src/workflows/verification-evidence/run-verify/verifyPlanWorkflow.ts",
+			"line": 43,
+			"lastLine": 46,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 39–52 choose a trusted base commit to open a verification range against a commit. This is a verification planning path, not a retry path."
+		},
+		{
+			"id": "3bee7cb3c4777293d592",
+			"path": "src/workflows/verification-evidence/run-verify/verifyPlanWorkflow.types.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 8–17 type the local verification-planning input, where baseCommit describes a revision comparison. No retry or attempt finalization mechanism is shown."
+		},
+		{
+			"id": "215ccc934069750c43f8",
+			"path": "src/services/development-tooling/ReasonPathService.types.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 4–10 define a reason-comparison range and explain when its base commit is null. This is not retry checkpoint selection or persistence."
+		},
+		{
+			"id": "96aea22cf2636bddba00",
+			"path": "src/services/projects-sessions/trackerDispatchLanes.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 36–42 wrap queue claim/retry dispatch in failure isolation and select queued runs for retry. No workspace, checkpoint, or source-base handling is shown."
+		},
+		{
+			"id": "4130977928d005253c8d",
+			"path": "src/cli/program/persistReasons.ts",
+			"line": 28,
+			"lastLine": 36,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 19–33 persist explanation notes for a source commit and its parent or requested base. This reason-history path does not show retry orchestration or attempt checkpoint persistence."
+		},
+		{
+			"id": "0b8615c72c7b4f29e274",
+			"path": "packages/hub/test/services/hub-evidence-cache.test.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "git.commit",
+					"weight": 4
+				},
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 53–65 exercise evidence-cache behavior and create a commit for test data. No task retry, attempt checkpoint, or failed-attempt persistence path is visible."
+		},
+		{
+			"id": "5b5fad9f857c2070f042",
+			"path": "packages/hub/test/support/evidenceHistory.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "git.commit",
+					"weight": 4
+				},
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 19–31 create successive commits in a test evidence store. The excerpt concerns fixture setup and shows no retry or attempt workspace behavior."
+		},
+		{
+			"id": "6cf430edb4d15d7c18a9",
+			"path": "packages/hub/test/utils/hub-registry.test.ts",
+			"line": 33,
+			"lastLine": 34,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "git.commit",
+					"weight": 4
+				},
+				{
+					"kind": "call",
+					"value": "commit",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The excerpt is test fixture setup at packages/hub/test/utils/hub-registry.test.ts:29–34; it creates commits for evidence-registry refusal cases. No retry, attempt checkpoint selection, or error-finalization path is shown."
+		},
+		{
+			"id": "dad9c12900cd5f79aaab",
+			"path": "src/commands/development-tooling/build-command/buildInventory.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "src/commands/development-tooling/build-command/buildInventory.ts:61–73 reads a tree and records its revision as the inventory baseCommit for a build. This is inventory capture, with no retry trigger or failed-attempt persistence shown."
+		},
+		{
+			"id": "a653177e0d69269154d4",
+			"path": "src/commands/development-tooling/build-command/liveBuild.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "src/commands/development-tooling/build-command/liveBuild.ts:46–58 records inventory metadata and writes a receipt after inventory work. The excerpt shows no retry creation or attempt error-finalization path."
+		},
+		{
+			"id": "e5ac7459dd32cce7c3af",
+			"path": "src/commands/development-tooling/build-command/liveReceipt.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "src/commands/development-tooling/build-command/liveReceipt.ts:78–90 declares baseCommit as part of the receipt schema. This is data shape only; it does not show retry base selection or failure to checkpoint allowed-file changes."
+		},
+		{
+			"id": "44a3ab8fb4630cd96a24",
+			"path": "src/commands/development-tooling/build-command/liveTaskBuild.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "src/commands/development-tooling/build-command/liveTaskBuild.ts:25–37 passes the inventory's baseCommit into newTaskBuild as the build base. The trigger shown is starting a page build; no retry path or failed-attempt checkpoint behavior appears."
+		},
+		{
+			"id": "3339cadb17780f211c75",
+			"path": "src/commands/development-tooling/build-command/planChangeContext.ts",
+			"line": 94,
+			"lastLine": 94,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "src/commands/development-tooling/build-command/planChangeContext.ts:82–94 opens a commit tree at inventory.baseCommit to read the registry for planning. This is build context lookup, not retry creation or error-finalization persistence."
+		},
+		{
+			"id": "1fa3eec9f8df3913ba8a",
+			"path": "test/services/agents-providers/module-task-acceptance.test.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "test/services/agents-providers/module-task-acceptance.test.ts:29–37 checks acceptance evidence against a submitted checkpoint commit. This acceptance test does not show retry base selection or failed-attempt checkpoint persistence."
+		},
+		{
+			"id": "c8b251c2d6b816c18f9c",
+			"path": "test/services/agents-providers/module-task-worker.test.ts",
+			"line": 207,
+			"lastLine": 207,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "test/services/agents-providers/module-task-worker.test.ts:195–207 exercises verified submission acceptance and declared-check behavior. The excerpt contains no retry creation from a scaffold or failed-attempt persistence mechanism."
+		},
+		{
+			"id": "192474ccc8976063c52a",
+			"path": "test/support/moduleTaskCheckFixture.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This is test code at lines 44–56 asserting that a result contains a checkpoint commit and retry commands use resume with the same session and working directory. It does not show retry base selection or error-finalization persistence failing; the visible assertions support checkpoint/resume behavior."
+		},
+		{
+			"id": "a2206d9a850b80c4b96c",
+			"path": "packages/desktop/src/lib/stores/networking-security/remotePhone.svelte.ts",
+			"line": 51,
+			"lastLine": 53,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 45–53 show a user-invoked retry that asks the remote phone port for status. This is unrelated to task-attempt checkpointing."
+		},
+		{
+			"id": "3473ff408c1e6d4c6d5c",
+			"path": "packages/desktop/src/routes/+page.svelte",
+			"line": 115,
+			"lastLine": 115,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 111–118, `retryConnection` refreshes the tracker and calls `remote.phone.retry()`. This is a connection retry path with no task attempt, scaffold, checkpoint, or allowed-file persistence mechanism visible."
+		},
+		{
+			"id": "5bb77ae8c68c1b778fc2",
+			"path": "src/services/projects-sessions/trackerDispatchQueue.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 27–42, `TrackerDispatchQueue.retry` checks scheduling and permission state, prepares a queued run, and releases a reservation. This retries dispatch scheduling, not task attempts or checkpoint commits."
+		},
+		{
+			"id": "6d8106cbac92197a5448",
+			"path": "test/commands/build-command/build-live-parts.test.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 86–104, `baseCommit` is fixture data for a blocked build selection, while the test writes and commits `build.json`. No task retry creation or failed-attempt checkpoint persistence is shown."
+		},
+		{
+			"id": "a14eb52813d6bd367906",
+			"path": "test/commands/verify-plan.test.ts",
+			"line": 96,
+			"lastLine": 96,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 84–99, `baseCommit` is set to `null` in a verification-service test context. The excerpt does not show task retry orchestration or error-finalization persistence."
+		},
+		{
+			"id": "294e9154212af501c3e2",
+			"path": "test/examples/workflow.verification-evidence-run-verify-scoped-verify.test.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 20–32, `baseCommit` is null in a scoped-verification fixture. No retry or attempt checkpoint behavior is visible."
+		},
+		{
+			"id": "c9a795c526f0f5a152db",
+			"path": "test/support/moduleTaskEvidence.ts",
+			"line": 35,
+			"lastLine": 37,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "checkpointCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 35–37 use `task.result.checkpointCommit` to verify a submitted checkpoint for a test fixture. This is reviewer-side fixture validation, with no retry or failed-attempt persistence path shown."
+		},
+		{
+			"id": "f4a5d6f2f5ff73002b1b",
+			"path": "src/cli/program/benchmark-service/benchmark-definition/BenchmarkDefinitionValidator.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 40 declares `allowedFiles` as a required nonempty benchmark-definition field. The adjacent schema bounds timeout and repair counts; no retry base selection or error checkpoint behavior is shown."
+		},
+		{
+			"id": "db630abcce3ccdb922e9",
+			"path": "src/cli/program/benchmark-service/benchmarkDefinition.ts",
+			"line": 39,
+			"lastLine": 40,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 39–40 include `allowedFiles` in benchmark comparison metadata and fingerprinting for a pinned revision. This defines benchmark configuration; it shows no attempt retry or error-finalization path."
+		},
+		{
+			"id": "4d48191f2ee550538536",
+			"path": "src/commands/development-tooling/build-command/buildPartCode.ts",
+			"line": 134,
+			"lastLine": 134,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retry(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 134–136 call `ports.retry(part.task)` when a build part has already been attempted, then start `roundWork`. This drops a prior build verdict before work; no checkpoint or failed-attempt persistence behavior is shown."
+		},
+		{
+			"id": "810c23ce953f54c7ee7b",
+			"path": "src/guides/agents-providers/benchmark.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "allowedFiles",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 8 lists `allowedFiles` as benchmark guide input; lines 11–13 describe sequential trials and bounded repairs, while line 15 says checks are restored from the pinned commit for each evaluation. This is benchmark guidance, not evidence that retry creation or error finalization loses attempt work."
+		},
+		{
+			"id": "e4d21f623bb645cd12ac",
+			"path": "test/build-command.e2e.test.ts",
+			"line": 89,
+			"lastLine": 89,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 89–93 assert that build inventory records a `baseCommit` and then continues design routing after a tracker-note failure. This concerns build-command recovery, with no retry-attempt checkpoint path shown."
+		},
+		{
+			"id": "769340f08a148c6d7572",
+			"path": "test/commands/build-command/build-page-judge.test.ts",
+			"line": 125,
+			"lastLine": 132,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "baseCommit",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 125–132 set up a test of live-receipt persistence and construct inventory containing `baseCommit`. The excerpt tests receipt round-tripping; it shows no retry base selection or failed-attempt checkpoint behavior."
+		},
+		{
+			"id": "727b577dcb7aed0e91f8",
+			"path": "src/commands/projects-sessions/tracker-command/trackerLandPull.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "git.checkout",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "checkout",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 6–18 show checkout state used for serialized pull-request landing. No task retry or failed-attempt checkpoint persistence is visible."
+		},
+		{
+			"id": "c13202ae587cbdd7fa2e",
+			"path": "packages/desktop/test/services/planning-collaboration/local-design-canvases.test.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "checkout",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Test helper creates a Git checkout and commits an empty starting revision (lines 18–30); its checkout usage is unrelated to retry bases or attempt checkpointing."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/retry-checkpoint-loss.json"
+}
