@@ -185,9 +185,7 @@ function isAllowedFolderName(segment: string, parents: string[] = []): boolean {
 	return (
 		(/^[A-Z][A-Za-z0-9]*\.examples$/.test(segment) &&
 			`/${parents.join('/')}/`.includes('/src/components/')) ||
-		segment === '.codex' ||
-		segment === '.agents' ||
-		segment === '.github' ||
+		['.codex', '.agents', '.github'].includes(segment) ||
 		/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(segment) ||
 		/^[a-z0-9]+(?:[-.][a-z0-9]+)*\.spec\.ts$/.test(segment) ||
 		routeParameter.test(segment) ||
