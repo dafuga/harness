@@ -205,27 +205,24 @@ it('defaults temperature=0.2 on redraw steps and validates outputMode=text as st
 	});
 	expect(capturedBody?.response_format).toBeUndefined();
 });
-it('requires structured object replies for object outputs without dropping their contents', async () => {
+it('requires populated planner inventories and preserves additional fields', async () => {
 	const spec = { name: 'PlanFactory', steps: [] };
 	const key = 'element-inventory';
+	const data = { [key]: { artboards: [{ name: 'Inbox', elements: [{ label: 'Review' }] }] } };
 	const inventory = paidStepModel(
 		{
 			spec,
 			ledger: runLedger(spec),
 			tally: { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] },
 			caller: async ({ schema, model }) => {
-				expect(schema.safeParse({ [key]: 'text only' }).success).toBe(false);
-				expect(schema.safeParse({ [key]: {} }).success).toBe(false);
-				expect(schema.safeParse({ [key]: { artboards: [{ name: 7 }] } }).success).toBe(false);
-				const data = schema.parse({ [key]: { artboards: [{ name: 'Inbox' }] } });
-				return { model, costUsd: 0, data };
+				const invalid = ['text only', {}, { artboards: [] }, { artboards: [{ name: 7 }] }];
+				for (const value of invalid) expect(schema.safeParse({ [key]: value }).success).toBe(false);
+				return { model, costUsd: 0, data: schema.parse(data) };
 			}
 		},
 		{ id: 'infer-data', outputs: [key] },
 		{ model: 'claude-haiku-5-5', effort: 'max' },
 		{ [key]: { artboards: [{ name: 'Login' }] } }
 	);
-	await expect(inventory({ prompt: 'Inventory', facts: {} })).resolves.toEqual({
-		[key]: { artboards: [{ name: 'Inbox' }] }
-	});
+	await expect(inventory({ prompt: 'Inventory', facts: {} })).resolves.toEqual(data);
 });
