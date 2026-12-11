@@ -19,6 +19,7 @@
 			"TrackerGmailWatchAdapterConfig",
 			"GmailPayloadPart",
 			"GmailMessagePayload",
+			"GmailHttpFailure",
 			"GmailMessageRecord"
 		]
 	},

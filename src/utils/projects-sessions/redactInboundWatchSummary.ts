@@ -17,12 +17,12 @@ const API_KEY_PATTERN =
 const SIGNED_URL_PARAM_PATTERN =
 	/([?&](?:token|sig|signature|key|api_key|apikey|access_token|auth|code|secret|password|x-amz-signature|x-amz-credential|x-amz-security-token)=)([^&\s]+)/gi;
 const OTP_AFTER_LABEL_PATTERN =
-	/\b((?:verification|verify|security|login|sign-?in|one-?time|2fa|mfa|auth(?:entication)?|confirmation)?\s*(?:code|otp|pin|passcode)\s*(?:is|:|=|-)?\s*)(\d{4,8})\b/gi;
+	/\b((?:verification|verify|security|login|sign-?in|one-?time|2fa|mfa|auth(?:entication)?|confirmation)?\s*(?:code|otp|pin|passcode)\s*(?:is|:|=|-)?\s*)(\d{3,4}-\d{3,4}|\d{4,8})\b/gi;
 const OTP_BEFORE_LABEL_PATTERN =
-	/\b(\d{4,8})(\s+(?:is\s+your\s+)?(?:verification|security|login|one-?time|2fa|mfa)?\s*(?:code|otp|pin|passcode))\b/gi;
+	/\b(\d{3,4}-\d{3,4}|\d{4,8})(\s+(?:is\s+your\s+)?(?:verification|security|login|one-?time|2fa|mfa)?\s*(?:code|otp|pin|passcode))\b/gi;
 const SECRET_KV_PATTERN =
 	/\b((?:password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token)\s*[:=]\s*)([^\s,;]+)/gi;
-const LONG_BASE64_PATTERN = /\b[A-Za-z0-9+/]{48,}={0,2}\b/g;
+const LONG_BASE64_PATTERN = /(?:^|(?<=[\s:=,"']))[A-Za-z0-9+/_-]{48,}={0,2}(?=$|[\s,;"'&])/g;
 
 function stripHtmlAndControl(text: string): string {
 	return text
@@ -70,8 +70,14 @@ function redactSecrets(text: string): { text: string; redactedCount: number } {
 	return { text: current, redactedCount };
 }
 
+function safeIsoTime(receivedAt: number): string {
+	return Number.isFinite(receivedAt) && Math.abs(receivedAt) <= 8.64e15
+		? new Date(receivedAt).toISOString()
+		: 'unknown';
+}
+
 function formatHeader(input: InboundWatchRedactionInput, redactedSubject?: string): string {
-	const when = new Date(input.receivedAt).toISOString();
+	const when = safeIsoTime(input.receivedAt);
 	const accountPart = input.account ? ` (${input.account})` : '';
 	const subjectPart = redactedSubject ? ` | ${redactedSubject}` : '';
 	return `[watch:${input.channel}${accountPart}] from ${input.sender} at ${when}${subjectPart}: `;
@@ -93,7 +99,8 @@ export function redactInboundWatchSummary(
 	const subjectStep = input.subject
 		? redactSecrets(stripHtmlAndControl(input.subject))
 		: { text: '', redactedCount: 0 };
-	const senderClean = stripHtmlAndControl(input.sender).slice(0, 80) || 'unknown';
+	const senderStep = redactSecrets(stripHtmlAndControl(input.sender));
+	const senderClean = senderStep.text.slice(0, 80) || 'unknown';
 	const header = formatHeader(
 		{ ...input, sender: senderClean },
 		subjectStep.text ? subjectStep.text.slice(0, 120) : undefined
@@ -104,7 +111,7 @@ export function redactInboundWatchSummary(
 	return {
 		summary,
 		snippet,
-		redactedCount: bodyStep.redactedCount + subjectStep.redactedCount,
+		redactedCount: bodyStep.redactedCount + subjectStep.redactedCount + senderStep.redactedCount,
 		truncated
 	};
 }
