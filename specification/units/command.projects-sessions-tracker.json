@@ -2570,6 +2570,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "command.projects-sessions-modules-status",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.projects-sessions-tracker-command-format-native-tracker-job",
 			"via": "import",
 			"origin": "derived"

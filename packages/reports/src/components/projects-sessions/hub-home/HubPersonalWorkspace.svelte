@@ -34,6 +34,7 @@
 		receipt,
 		initialPage = 'home',
 		accountPanel,
+		homePanel,
 		onOpenVault,
 		vaultPending = 0,
 		vaultError = ''
@@ -111,6 +112,7 @@
 				? `${view.linkedComputers} linked computer${view.linkedComputers === 1 ? '' : 's'} shared across Work and Personal.`
 				: 'Computers are shared across Work and Personal.'}
 		</hx-p>
+		{@render homePanel?.()}
 	{/snippet}
 
 	{#snippet quota()}

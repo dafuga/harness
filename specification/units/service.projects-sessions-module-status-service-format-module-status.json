@@ -1,0 +1,80 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-module-status-service-format-module-status",
+	"uid": "u_ml4ywelmib",
+	"kind": "service",
+	"title": "formatModuleStatus",
+	"responsibility": "Formats the aggregate as a single human-readable line for either CLI.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/module-status-service/formatModuleStatus.ts"],
+		"symbols": ["formatModuleStatus"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "formatModuleStatus.status",
+				"type": "ModuleStatus",
+				"required": true,
+				"description": "Timestamped Harness and Harbor module report."
+			}
+		],
+		"outputs": [
+			{
+				"name": "formatModuleStatus",
+				"type": "unknown",
+				"description": "One line with contract and build counts, queue readings, device rates and ETA."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "formatModuleStatus",
+				"inputs": [
+					{
+						"name": "formatModuleStatus.status",
+						"type": "ModuleStatus",
+						"required": true,
+						"description": "Timestamped Harness and Harbor module report."
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatModuleStatus",
+						"type": "unknown",
+						"description": "One line with contract and build counts, queue readings, device rates and ETA."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-module-status-service-module-status-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/module-status-service/formatModuleStatus.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/module-status-service/formatModuleStatus.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -189,6 +189,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.projects-sessions-modules-status",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.projects-sessions-project-list",
 			"via": "dynamic-import",
 			"origin": "derived"
