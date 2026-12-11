@@ -65,6 +65,7 @@ export async function executeQueueWaveContracts(
       waveId: waveId,
       waveIndex: waveIndex,
       parts: parts.slice(),
+      ...(waveIndex === 0 && { selectedContractId: waveId + ":" + parts[0] }),
       partCount: parts.length,
       contracts: parts.map((part) => ({
         contractId: waveId + ":" + part,
