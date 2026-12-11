@@ -1,0 +1,273 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-watch",
+	"uid": "u_czg2fbhok3",
+	"kind": "service",
+	"title": "TrackerWatchService",
+	"responsibility": "Owns the TrackerWatchService service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/TrackerWatchService.ts",
+			"src/services/projects-sessions/TrackerWatchService.types.ts"
+		],
+		"symbols": [
+			"TrackerWatchService",
+			"TrackerWatchService.constructor",
+			"TrackerWatchService.add",
+			"TrackerWatchService.list",
+			"TrackerWatchService.remove",
+			"TrackerWatchService.applyEvent",
+			"TrackerWatchAddInput",
+			"TrackerWatchServiceOptions",
+			"TrackerWatchApplyResult"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerWatchService.constructor.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchService.constructor.items",
+				"type": "TrackerItemReadRepository",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchService.constructor.watches",
+				"type": "TrackerWatchRepository",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchService.constructor.options",
+				"type": "TrackerWatchServiceOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "TrackerWatchService.add.raw",
+				"type": "TrackerWatchAddInput",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchService.list.filter",
+				"type": "TrackerWatchFilter",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "TrackerWatchService.remove.watchId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchService.applyEvent.watchId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchService.applyEvent.rawEvent",
+				"type": "InboundWatchEvent",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerWatchService.add",
+				"type": "TrackerWatch"
+			},
+			{
+				"name": "TrackerWatchService.list",
+				"type": "TrackerWatch[]"
+			},
+			{
+				"name": "TrackerWatchService.remove",
+				"type": "TrackerWatch"
+			},
+			{
+				"name": "TrackerWatchService.applyEvent",
+				"type": "TrackerWatchApplyResult"
+			}
+		],
+		"errors": [
+			{
+				"name": "RangeError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "TrackerWatchService.add",
+				"inputs": [
+					{
+						"name": "TrackerWatchService.add.raw",
+						"type": "TrackerWatchAddInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchService.add",
+						"type": "TrackerWatch"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerWatchService.list",
+				"inputs": [
+					{
+						"name": "TrackerWatchService.list.filter",
+						"type": "TrackerWatchFilter",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchService.list",
+						"type": "TrackerWatch[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerWatchService.remove",
+				"inputs": [
+					{
+						"name": "TrackerWatchService.remove.watchId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchService.remove",
+						"type": "TrackerWatch"
+					}
+				],
+				"errors": [
+					{
+						"name": "RangeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerWatchService.applyEvent",
+				"inputs": [
+					{
+						"name": "TrackerWatchService.applyEvent.watchId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerWatchService.applyEvent.rawEvent",
+						"type": "InboundWatchEvent",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchService.applyEvent",
+						"type": "TrackerWatchApplyResult"
+					}
+				],
+				"errors": [
+					{
+						"name": "RangeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerWatchService.constructor",
+				"inputs": [
+					{
+						"name": "TrackerWatchService.constructor.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "TrackerWatchService.constructor.items",
+						"type": "TrackerItemReadRepository",
+						"required": true
+					},
+					{
+						"name": "TrackerWatchService.constructor.watches",
+						"type": "TrackerWatchRepository",
+						"required": true
+					},
+					{
+						"name": "TrackerWatchService.constructor.options",
+						"type": "TrackerWatchServiceOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-mock-inbound-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-redact-inbound-watch-summary",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-persistence",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/TrackerWatchService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/TrackerWatchService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
