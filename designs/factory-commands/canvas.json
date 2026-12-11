@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"title": "Factory commands",
+	"artboards": [
+		{
+			"file": "design-factory.html",
+			"title": "Design a factory"
+		},
+		{
+			"file": "plan-factory.html",
+			"title": "Plan a factory"
+		},
+		{
+			"file": "build-factory.html",
+			"title": "Build a factory"
+		},
+		{
+			"file": "optimize-factory.html",
+			"title": "Optimize a factory"
+		}
+	]
+}
