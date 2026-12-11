@@ -8,7 +8,7 @@
 	"states": [
 		{
 			"id": "returns-undefined-without-codex-profile",
-			"title": "Returns no usage reader without a profile",
+			"title": "Provides a usage reader without a Codex profile",
 			"coverage": "required"
 		},
 		{

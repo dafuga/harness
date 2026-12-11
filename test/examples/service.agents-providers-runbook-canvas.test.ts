@@ -58,7 +58,9 @@ test('Writes nothing when the content digest is unchanged', async () => {
 	const ports = makePorts();
 	const service = new RunbookCanvasService(ports, options);
 	await service.sync();
-	const [[saved]] = ports.saveState.mock.calls;
+	const saved = ports.saveState.mock.lastCall?.[0];
+	expect(saved).toMatchObject({ canvasId: 'F1', digest: expect.any(String) });
+	expect(saved?.pendingShare).toBeUndefined();
 
 	ports.loadState.mockResolvedValue(saved);
 	ports.create.mockClear();

@@ -140,7 +140,7 @@ operator verifies the stopped database and chooses a rollback.
   		"grok": { "url": "https://example.invalid/digest", "bearerFile": "/private/token" }
   	},
   	"webhook": "claude",
-  	"suggestions": ["abc123defg", "hjk456mnpq"]
+    "suggestions": ["abc123defg", "hjk456mnpq"]
   }
   ```
 
