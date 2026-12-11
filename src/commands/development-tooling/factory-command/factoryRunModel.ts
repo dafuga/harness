@@ -173,12 +173,25 @@ function outputSchema(sample: unknown, path: string, depth = 0): z.ZodType {
 	return z.unknown();
 }
 
-function stepSchema(step: FactoryRunStepSpec, sample: unknown, outputMode?: MuseOutputMode) {
-	if (outputMode === 'text') return z.string();
+// Claude rejects descriptive property names. Alias the whole row so an existing field0 cannot collide.
+function stepFields(outputs: string[], model: string, sample: unknown) {
+	const alias = model.startsWith('claude-') && outputs.some((key) => !/^[a-zA-Z0-9_-]+$/.test(key));
 	const values = sample && typeof sample === 'object' ? (sample as Record<string, unknown>) : {};
-	return z.object(
-		Object.fromEntries((step.outputs ?? []).map((key) => [key, outputSchema(values[key], key)]))
+	const names = outputs.map((key, i) => (alias ? 'field' + i : key));
+	const schema = z.object(
+		Object.fromEntries(outputs.map((key, i) => [names[i]!, outputSchema(values[key], key)]))
 	);
+	const mapping = outputs.map((key, i) => [names[i]!, key] as const);
+	const hint = alias
+		? '\nUse these JSON property names for the corresponding outputs: ' +
+			JSON.stringify(Object.fromEntries(mapping))
+		: '';
+	function restore(data: unknown) {
+		if (!alias) return data;
+		const parsed = schema.parse(data);
+		return Object.fromEntries(mapping.map(([name, key]) => [key, parsed[name]]));
+	}
+	return { schema, hint, restore };
 }
 
 // Diagnosis is text-only. Preserve the actual PNG in step outputs and receipts.
@@ -218,13 +231,15 @@ export function paidStepModel(
 		maxTokens?: number;
 		outputMode?: MuseOutputMode;
 	}) => {
-		const schema = stepSchema(step, shapeExample, request.outputMode);
+		const fields = stepFields(outputs, model, shapeExample);
+		const text = request.outputMode === 'text';
+		const schema = text ? z.string() : fields.schema;
 		const facts = modelFacts(ctx.spec.name, step.id, request.facts);
-		const basePrompt = `${request.prompt}${request.outputMode === 'text' ? '' : hint}\n\nFacts:\n${facts}`;
+		const basePrompt = `${request.prompt}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
 		let prompt = basePrompt;
 		for (let attempt = 1; attempt <= maxTries; attempt += 1) {
 			try {
-				return await callModelOnce(ctx, step, rung, {
+				const data = await callModelOnce(ctx, step, rung, {
 					model,
 					effort,
 					prompt,
@@ -234,6 +249,7 @@ export function paidStepModel(
 					maxTokens: request.maxTokens,
 					outputMode: request.outputMode
 				});
+				return text ? data : fields.restore(data);
 			} catch (error) {
 				if (attempt < maxTries && isMuseBadOutput(error)) {
 					prompt = retryHint(basePrompt, outputs, error);
