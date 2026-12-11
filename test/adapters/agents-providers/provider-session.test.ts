@@ -1,11 +1,14 @@
 import { mkdir, appendFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
+import { z } from 'zod';
 import { expect } from '../../verificationExpect';
 import { withTempDir } from '../../support/temporary';
 import { runCommand } from '../../support/cli';
 import { ProviderSessionAdapter } from '../../../src/adapters/agents-providers/ProviderSessionAdapter';
 import { ModuleTaskRunnerAdapter } from '../../../src/adapters/agents-providers/ModuleTaskRunnerAdapter';
+import { structuredDesignCall } from '../../../src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
+import * as processAdapter from '../../../src/adapters/agents-providers/module-task-runner-adapter/taskProcess';
 import {
 	contextStop,
 	defaultContextTokens,
@@ -68,7 +71,7 @@ test('Codex reads only its own appended rollout and distinguishes peak context f
 	});
 });
 
-test('Claude measures cache-inclusive context at message start and counts a streamed message once', () => {
+test('Claude measures cache-inclusive context at message start and counts a streamed message once', async () => {
 	const meter = new ProviderSessionAdapter('claude', 'unused');
 	const message = {
 		id: 'message-1',
@@ -79,7 +82,11 @@ test('Claude measures cache-inclusive context at message start and counts a stre
 			output_tokens: 1
 		}
 	};
-	meter.event(JSON.stringify({ type: 'stream_event', event: { type: 'message_start', message } }));
+	await expectStructuredStream(() => {
+		meter.event(
+			JSON.stringify({ type: 'stream_event', event: { type: 'message_start', message } })
+		);
+	});
 	expect(meter.sample().peakContextTokens).toBe(9500);
 	meter.event(
 		JSON.stringify({
@@ -98,6 +105,38 @@ test('Claude measures cache-inclusive context at message start and counts a stre
 		usage: { inputTokens: 9500, outputTokens: 9 }
 	});
 });
+
+async function expectStructuredStream(onMessageStart: () => void): Promise<void> {
+	const model = 'claude-haiku-5-5';
+	const result = { ok: true };
+	const run = vi.spyOn(processAdapter, 'taskProcess').mockImplementation(async (args) => {
+		if (!args.includes('--include-partial-messages')) {
+			return { code: 1, stdout: '', stop: 'meter-unavailable' };
+		}
+		onMessageStart();
+		return {
+			code: 0,
+			stdout: [
+				JSON.stringify({ type: 'system', subtype: 'init', model }),
+				JSON.stringify({ type: 'result', structured_output: result, total_cost_usd: 0.001 })
+			].join('\n')
+		};
+	});
+	try {
+		await expect(
+			structuredDesignCall('.', {
+				model,
+				effort: 'max',
+				prompt: 'Return a result.',
+				schema: z.object({ ok: z.boolean() }),
+				budget: 0.1,
+				signal: new AbortController().signal
+			})
+		).resolves.toMatchObject({ model, data: result, costUsd: 0.001 });
+	} finally {
+		run.mockRestore();
+	}
+}
 
 test('pre-request refusal sends no upstream call and preserves scoped authentication', async () => {
 	const operation = await runCommand(['bun', '-e', relayProbe], process.cwd());
