@@ -15,6 +15,7 @@ import {
 	launch,
 	prefer,
 	start,
+	verifyResearchPlacement,
 	withHost
 } from '../../support/trackerTaskTypeHost';
 
@@ -91,6 +92,7 @@ test('each launch records its task type and chosen rung', () =>
 		}
 		const history = new TrackerRunReadRepository(host.database, quotaNode);
 		expect(history.exportLocal().map((run) => run.task_type)).toContain('coordinator');
+		await verifyResearchPlacement();
 	}));
 
 test('after Opus fails twice the next launch goes to Fable', () =>
