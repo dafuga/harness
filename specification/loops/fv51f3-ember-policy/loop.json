@@ -2,7 +2,7 @@
 	"name": "fv51f3-ember-policy",
 	"goal": "Default easy and normal Tracker items to Ember when an independent review-policy heading precedes the current Ember routing rule, while historical routing stays inactive.",
 	"createdAt": "2026-12-11T16:15:30.602Z",
-	"updatedAt": "2026-12-11T16:15:45.608Z",
+	"updatedAt": "2026-12-11T16:17:00.943Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-11T16:16:58.522Z",
+			"evidence": "Immutable red recording at 1bbea2956e9. Unchanged Vitest routing fixture fails the ordinary README pick after adding the actual review-policy heading."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-11T16:17:00.943Z",
+			"evidence": "Match the current Ember policy heading even when a review heading precedes it. Historical Ember below another heading remains inactive."
 		},
 		{
 			"id": "green",

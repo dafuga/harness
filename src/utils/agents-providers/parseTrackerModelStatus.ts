@@ -2,8 +2,9 @@
 import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 
 const heading = /^#{1,4}[ \t]*Task-type rules.*$/im;
-const firstHeading = /^#{1,4}[ \t]+(.+)$/m;
+const policyHeading = /^#{1,4}[ \t]+(.+)$/gm;
 const emberDefault = /^EMBER DOES EVERYTHING NOT SUPER HARD; DEPLOYS = OPUS ONLY\b/i;
+const currentPolicy = /[(;,][ \t]*CURRENT[ \t]*(?=[,)]|$)/i;
 const neonDefault = /^#{1,4}[ \t]+DEFAULT[ \t]*=[ \t]*GEMINI 4 NEON(?:[ \t(]|$)/im;
 const antigravityDefault =
 	/^#{1,4}[ \t]+DEFAULT[ \t]*=[ \t]*ANTIGRAVITY CLAUDE AND GPT(?:[ \t(]|$)/im;
@@ -54,7 +55,10 @@ function ruleRows(text: string) {
 }
 
 function defaultRoute(text: string): TrackerTaskTable {
-	if (emberDefault.test(firstHeading.exec(text)?.[1] ?? '')) return { defaultEmber: true };
+	const hasEmberDefault = [...text.matchAll(policyHeading)].some(
+		([, title], index) => emberDefault.test(title) && (index === 0 || currentPolicy.test(title))
+	);
+	if (hasEmberDefault) return { defaultEmber: true };
 	if (antigravityDefault.test(text)) return { defaultAntigravity: true };
 	return neonDefault.test(text) ? { defaultGemini: 'neon' } : {};
 }
