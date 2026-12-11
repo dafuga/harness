@@ -40,6 +40,15 @@ function readReceipt(root: string): FactoryRunReceipt {
 	return JSON.parse(readFileSync(join(root, 'out', 'run-receipt.json'), 'utf8'));
 }
 
+it('TestFactory exercises a registered factory inside its self-check', async () => {
+	const summary = await runTestFactoryGate({
+		root: process.cwd(),
+		factories: ['TestFactory'],
+		modes: ['mock']
+	});
+	expect(summary.results[0]).toMatchObject({ passed: true, paidCalls: 0 });
+});
+
 it('mock run chains outputs from samples, makes zero paid calls and writes the receipt', async () => {
 	const { root, run, modelCaller, outsideAdapter } = relay('main', { mock: true });
 	const receipt = await run();
