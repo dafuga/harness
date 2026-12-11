@@ -213,7 +213,7 @@ export async function executeDrawFactory(input, deps) {
 
   const prompt = [
     'Draw factory.json for the checked brief, following factory.json v1.',
-    'Reply with a single JSON object under the field "factory.json".',
+    'Reply with exactly one top-level "factory.json" field. Its value is the spec itself, starting with schemaVersion and name.',
     'It must match the JSON Schema given in the fact "factory-spec-schema" exactly: use the exact field names, allowed values and types it lists, and add no fields it does not list.',
     'For data persistence use only one of the values the schema allows (for example memory, database, git or external).',
     'Derive the name, summary, steps, permissions, interface, states, flows, failures and data only from the "checked-brief" fact.',
@@ -240,7 +240,10 @@ export async function executeDrawFactory(input, deps) {
   else if (Object.prototype.hasOwnProperty.call(reply, 'schemaVersion')) raw = reply;
   else raw = undefined;
 
-  const factory = parseFactory(raw);
+  const draft = parseFactory(raw);
+  const factory = Object.keys(draft).length === 1 && Object.hasOwn(draft, 'factory.json')
+    ? parseFactory(draft['factory.json'])
+    : draft;
 
   const schema = toSchema(schemaRaw);
   if (schema) {
