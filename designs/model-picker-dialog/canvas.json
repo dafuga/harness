@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "ModelPickerDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Model picker dialog: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Model picker dialog: phone"
+		}
+	]
+}

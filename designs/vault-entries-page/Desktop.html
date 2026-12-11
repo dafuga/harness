@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-color-primary:#f3c33b;--hx-color-secondary:#b2b8bf;--hx-color-tertiary:#73b7ff;--hx-color-success:#228065;--hx-color-warning:#f3ad41;--hx-color-error:#ad434b;--hx-color-info:#4875a4;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-border:#d2d6dc;--hx-color-primary-soft:#f3c33b38;--hx-color-primary-tint:#f3c33b57;--hx-color-primary-wash:#f3c33b24;--hx-color-primary-line:#6e612f73;--hx-color-direct:#f2e0a8;--hx-color-primary-light:#ba9936;--hx-color-primary-contrast:#0d1a26;--hx-color-success-soft:#34d3992e;--hx-color-success-line:#22806566;--hx-color-added:#a9c8b7;--hx-color-warning-soft:#f3ad4124;--hx-color-warning-line:#f3ad4166;--hx-color-error-soft:#f2545b1f;--hx-color-error-line:#ad434b66;--hx-color-removed:#dab3ae;--hx-color-info-soft:#73b7ff29;--hx-color-info-line:#4875a466;--hx-color-indirect:#b7c4cd;--hx-color-scrim:#f2efe3db;--hx-color-scrim-strong:#f2efe3db;--hx-color-shadow:#0d1a2629;--hx-color-surface-raised:#e4e8ed;--hx-color-hover:#0d1a260d;--hx-color-selected:#0d1a2614;--hx-color-text-supporting:#3b4650;--hx-color-text-muted:#56606a;--hx-color-border-strong:#b2b8bf;--hx-color-accent:#6e612f;--hx-shadow-popover:0 8px 24px #0d1a2629;--hx-shadow-overlay:0 16px 40px #0d1a2629;--hx-shadow-dialog:0 24px 80px #0d1a2629;--hx-shadow-sheet:0 -24px 64px #0d1a2629;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-primary-ink:#6b4a00;--hx-color-warning-ink:#6e4c12;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success-ink:#0c6645;--hx-color-info-ink:#1b5a99;--hx-color-on-accent:#ffffff}
+:root[data-theme="dark"]{--hx-color-secondary:#2c4259;--hx-color-success:#34d399;--hx-color-error:#f2545b;--hx-color-info:#73b7ff;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-border:#1f3144;--hx-color-primary-soft:#f3c33b1f;--hx-color-primary-tint:#f3c33b38;--hx-color-primary-wash:#f3c33b0f;--hx-color-primary-line:#f3c33b73;--hx-color-direct:#5e552d;--hx-color-primary-light:#f3d06b;--hx-color-success-soft:#34d39924;--hx-color-success-line:#34d39966;--hx-color-added:#1b5b4e;--hx-color-error-soft:#f2545b24;--hx-color-error-line:#f2545b66;--hx-color-removed:#5d2e39;--hx-color-info-soft:#73b7ff24;--hx-color-info-line:#73b7ff66;--hx-color-indirect:#315172;--hx-color-scrim:#0d1a26cc;--hx-color-scrim-strong:#0d1a26eb;--hx-color-shadow:#0d1a26e6;--hx-color-surface-raised:#14273a;--hx-color-hover:#f2f5fa0d;--hx-color-selected:#f2f5fa14;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border-strong:#2c4259;--hx-color-accent:#f3c33b;--hx-shadow-popover:0 8px 24px #0d1a26e6;--hx-shadow-overlay:0 16px 40px #0d1a26e6;--hx-shadow-dialog:0 24px 80px #0d1a26e6;--hx-shadow-sheet:0 -24px 64px #0d1a26e6;--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success-ink:var(--hx-color-success);--hx-color-info-ink:var(--hx-color-info);--hx-color-on-accent:#0d1a26}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x720">
+<title>Vault</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:720px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);font-size:14px;line-height:1.4}
+.app{display:flex;width:1440px;height:720px;overflow:hidden}
+.sidebar{width:232px;flex:0 0 232px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);display:flex;flex-direction:column;padding:20px 12px}
+.brand{display:flex;align-items:center;gap:8px;padding:6px 10px 20px;font-weight:600;font-size:15px}
+.brand-mark{width:14px;height:14px;border-radius:4px;background:var(--hx-color-primary);flex:0 0 14px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;color:var(--hx-color-text-supporting);font-size:14px}
+.nav-item svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nav-foot{margin-top:auto}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;padding:28px 32px}
+.page-head{display:flex;align-items:center;justify-content:space-between;height:36px;margin-bottom:20px}
+.page-head h1{font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.add-btn{width:36px;height:36px;border:0;border-radius:10px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);display:grid;place-items:center;cursor:pointer;flex:0 0 36px}
+.add-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.entries{width:100%;max-width:720px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;overflow:hidden}
+.entry{display:flex;align-items:stretch;border-top:1px solid var(--hx-color-border)}
+.entry:first-child{border-top:0}
+.entry-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;height:60px;padding:0 16px;background:transparent;border:0;color:inherit;font:inherit;font-size:15px;font-weight:500;cursor:pointer;text-align:left}
+.lock{width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:var(--hx-color-primary-wash);color:var(--hx-color-primary-ink);display:grid;place-items:center}
+.lock svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.entry-name{flex:1;min-width:0}
+.chev{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:var(--hx-color-text-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.delete{flex:0 0 104px;border:0;background:var(--hx-color-error);color:var(--hx-color-on-error);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"></span><span>Harness Hub</span></div>
+    <nav class="nav">
+      <div class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8H4z"/></svg><span>Home</span></div>
+      <div class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span>Tasks</span></div>
+      <div class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/></svg><span>Reminders</span></div>
+      <div class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg><span>Agents</span></div>
+      <div class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Lists</span></div>
+      <div class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6l2 2h8v10H4z"/></svg><span>Projects</span></div>
+      <div class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Scheduled</span></div>
+      <div class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 12h6M9 16h6"/></svg><span>Plans</span></div>
+    </nav>
+    <div class="nav-foot">
+      <div class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span>Settings</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="page-head">
+      <h1>Vault</h1>
+      <button class="add-btn" type="button" aria-label="Add entry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </header>
+
+    <section class="entries">
+      <div class="entry">
+        <button class="entry-main" type="button">
+          <span class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+          <span class="entry-name">GitHub</span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="entry">
+        <button class="entry-main" type="button">
+          <span class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+          <span class="entry-name">Fastmail</span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="entry">
+        <button class="entry-main" type="button">
+          <span class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+          <span class="entry-name">Stripe</span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button class="delete" type="button">Delete</button>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

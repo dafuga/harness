@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubInviteDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "HubInviteDialog: desktop over Members"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Invite someone: phone sheet"
+		}
+	]
+}

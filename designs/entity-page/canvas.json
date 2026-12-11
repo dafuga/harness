@@ -37,6 +37,14 @@
 		{
 			"file": "EntityPagePhone.html",
 			"title": "Entity page on phone"
+		},
+		{
+			"file": "Desktop.html",
+			"title": "EntityPage: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Alpha activity entity page: phone"
 		}
 	]
 }

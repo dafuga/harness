@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubNewReminderDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "New reminder dialog: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "New reminder: phone sheet"
+		}
+	]
+}

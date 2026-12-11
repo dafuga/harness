@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "VaultImportDialog",
+  "decision": "approved",
+  "approvalItem": "1w6mzysa5q",
+  "revision": "3d71a605622755b385380191585e42c52c68ab42",
+  "artboards": [
+    {
+      "name": "Vault import: desktop",
+      "path": "designs/vault-import-dialog/Desktop.html",
+      "blob": "57f8dce9adca03b64192d78c479c5f99983dbd99"
+    },
+    {
+      "name": "VaultImportDialog: phone",
+      "path": "designs/vault-import-dialog/Phone.html",
+      "blob": "a61b3826106e975267ef8035fe6617cc4e27a41d"
+    }
+  ],
+  "library": []
+}

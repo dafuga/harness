@@ -19,6 +19,14 @@
 			"title": "Catalog: browse and filter (phone)",
 			"x": 2600,
 			"y": 0
+		},
+		{
+			"file": "Desktop.html",
+			"title": "Catalog: Components desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Components catalog: phone"
 		}
 	]
 }

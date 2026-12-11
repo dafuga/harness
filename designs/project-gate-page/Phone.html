@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="390x960">
+<title>Project gate: phone</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;background:var(--hx-color-background)}
+body{min-height:960px;font-family:var(--hx-font-family-body);color:var(--hx-color-text);font-size:15px;line-height:22px;-webkit-font-smoothing:antialiased}
+.screen{width:390px;height:960px;padding:28px 16px;display:flex;flex-direction:column;background:var(--hx-color-background)}
+button{font:inherit;color:inherit;cursor:pointer}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:32px;height:32px;flex:none}
+.mark-bg{fill:var(--hx-color-primary)}
+.mark-ink{fill:var(--hx-color-primary-contrast)}
+h1{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-0.01em}
+.tagline{margin-top:6px;color:var(--hx-color-text-supporting)}
+.actions{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid transparent;font-size:16px;font-weight:600;line-height:22px}
+.btn-primary{background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);border-color:var(--hx-color-primary-line)}
+.btn-secondary{background:var(--hx-color-surface);color:var(--hx-color-text);border-color:var(--hx-color-border-strong)}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:16px;overflow:hidden}
+.recent{margin-top:24px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 4px 0 16px;border-bottom:1px solid var(--hx-color-border)}
+h2{font-size:17px;line-height:22px;font-weight:600}
+.link-btn{min-height:44px;padding:0 12px;background:transparent;border:0;font-size:14px;font-weight:600;color:var(--hx-color-text-supporting);text-decoration:underline}
+.rows{list-style:none}
+.row{display:flex;align-items:center;gap:8px;min-height:70px;padding:0 12px 0 16px}
+.row+.row{border-top:1px solid var(--hx-color-border)}
+.row-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 0;background:transparent;border:0;text-align:left}
+.row-name{font-size:16px;line-height:22px;font-weight:600}
+.row-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.state{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;line-height:18px;font-weight:600}
+.state-ok{background:var(--hx-color-success-soft);color:var(--hx-color-success-ink)}
+.state-muted{background:var(--hx-color-selected);color:var(--hx-color-text-muted)}
+.chev{width:16px;height:16px;color:var(--hx-color-text-muted)}
+.clone{flex:none;min-height:44px;min-width:64px;padding:0 14px;border-radius:999px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);font-size:14px;font-weight:600;color:var(--hx-color-text)}
+.phone{margin-top:24px;padding:16px}
+.phone-text{color:var(--hx-color-text-supporting)}
+.quiet{margin-top:8px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px 0 0;background:transparent;border:0;font-size:15px;font-weight:600;color:var(--hx-color-text)}
+.more{margin-top:16px;display:flex;flex-direction:column;align-items:flex-start}
+.small-btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);font-size:14px;font-weight:600;color:var(--hx-color-text)}
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect class="mark-bg" x="0" y="0" width="32" height="32" rx="9"/>
+        <rect class="mark-ink" x="7" y="9" width="4" height="14" rx="1"/>
+        <rect class="mark-ink" x="14" y="9" width="4" height="14" rx="1"/>
+        <rect class="mark-ink" x="21" y="9" width="4" height="14" rx="1"/>
+      </svg>
+      <h1>Harness</h1>
+    </div>
+    <p class="tagline">Understand your project. Design what comes next.</p>
+  </header>
+
+  <div class="actions">
+    <button class="btn btn-primary" type="button">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Open project
+    </button>
+    <button class="btn btn-secondary" type="button">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      New project
+    </button>
+  </div>
+
+  <section class="card recent" aria-labelledby="recent-heading">
+    <div class="card-head">
+      <h2 id="recent-heading">Recent projects</h2>
+      <button class="link-btn" type="button">Project Overview</button>
+    </div>
+    <ul class="rows">
+      <li class="row">
+        <button class="row-main" type="button">
+          <span class="row-name">Harness</span>
+          <span class="row-meta">
+            <span>~/projects/harness</span>
+            <span>opened 23:40</span>
+          </span>
+        </button>
+        <svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </li>
+      <li class="row">
+        <button class="row-main" type="button">
+          <span class="row-name">Fluora</span>
+          <span class="row-meta">
+            <span class="state state-ok">On this device</span>
+            <span>opened yesterday</span>
+          </span>
+        </button>
+        <svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </li>
+      <li class="row">
+        <button class="row-main" type="button">
+          <span class="row-name">BuildFlexity</span>
+          <span class="row-meta">
+            <span class="state state-ok">On this device</span>
+            <span>opened 1 Dec</span>
+          </span>
+        </button>
+        <svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </li>
+      <li class="row">
+        <div class="row-main">
+          <span class="row-name">Elan</span>
+          <span class="row-meta">
+            <span class="state state-muted" role="status">Not on this device</span>
+          </span>
+        </div>
+        <button class="clone" type="button">Clone</button>
+      </li>
+      <li class="row">
+        <div class="row-main">
+          <span class="row-name">Nudge</span>
+          <span class="row-meta">
+            <span class="state state-muted" role="status">Not on this device</span>
+          </span>
+        </div>
+        <button class="clone" type="button">Clone</button>
+      </li>
+    </ul>
+  </section>
+
+  <section class="card phone">
+    <p class="phone-text">Open Harness on your iPhone or the web and sign in with the same Google account.</p>
+    <button class="quiet" type="button">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>
+      Linked devices
+    </button>
+  </section>
+
+  <div class="more">
+    <button class="small-btn" type="button">Connect shared projects</button>
+  </div>
+
+</div>
+</body>
+</html>

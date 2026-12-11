@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubNeedsYouPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Needs you: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Needs you: phone"
+		}
+	]
+}

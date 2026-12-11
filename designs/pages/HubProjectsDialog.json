@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubProjectsDialog",
+  "decision": "approved",
+  "approvalItem": "aw4vq8jer1",
+  "revision": "39c75ff1f9db27d0bbcc43a8a6cb7d44cad12c59",
+  "artboards": [
+    {
+      "name": "HubProjectsDialog: desktop",
+      "path": "designs/hub-projects-dialog/Desktop.html",
+      "blob": "88fd4c310f136c85b6afcb6ff4257d69d9f02d33"
+    },
+    {
+      "name": "Projects: phone",
+      "path": "designs/hub-projects-dialog/Phone.html",
+      "blob": "5c6b69b74e78c7af0ef4bcc63a4de8bf59e8b2d8"
+    }
+  ],
+  "library": []
+}

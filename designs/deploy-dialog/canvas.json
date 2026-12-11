@@ -17,6 +17,14 @@
 		{
 			"file": "DeployReadyPhone.html",
 			"title": "Ready to promote on iPhone"
+		},
+		{
+			"file": "Desktop.html",
+			"title": "Deploy dialog: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Deploy: phone"
 		}
 	]
 }

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<style data-design-tokens>
+:root{--bg:rgb(242,239,227);--side:rgb(242,240,231);--card:rgb(242,238,223);--drawer:rgb(242,245,250);--text:#1a2330;--muted:#6f7683;--border:#d9d5c4;--border2:#cfd6e0;--gold:#8a6a10;--ask:#f1e9cf;--askline:#d6c48a;--pink:#f6d9dc;--pinkt:#a3222e;--green:#cdeee0;--greent:#0c6645;--grey:#e3e6ea;--greyt:#444d58;--white:#fafcfe;--scrim:rgba(242,239,227,.0);--hx-color-background:#f2f5fa;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-border:#d5d9de;--hx-color-border-strong:#a9b1bb;--hx-color-primary:#755200;--hx-color-ask:#f1eede;--hx-color-ask-line:#cdc6a2;--hx-color-ask-head:#6e5a1f;--hx-color-option:#f6f5ef;--hx-color-option-line:#c9c4ac;--hx-color-chip-need:#f3dde1;--hx-color-chip-need-text:#2a1a20;--hx-color-chip-rec:#ecdfb4;--hx-color-chip-rec-text:#5e4500;--hx-color-chip-run:#d4eee2;--hx-color-chip-run-text:#0c6645;--hx-color-chip-grey:#e3e6eb;--hx-color-chip-grey-text:#33414f;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-selected:#e0e6ef;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--bg:#0d1a26;--side:#101f2d;--card:#14273a;--drawer:#101f2d;--text:#f2f5fa;--muted:#8fa1b8;--border:#1f3144;--border2:#2c4259;--gold:#f3c33b;--ask:#2a2a24;--askline:#6b5a22;--pink:#4a232a;--pinkt:#f2a0a5;--green:#12392f;--greent:#34d399;--grey:#1f3144;--greyt:#cbd5e1;--white:#14273a;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;--hx-color-ask:#1d2422;--hx-color-ask-line:#4a4630;--hx-color-ask-head:#e3c36a;--hx-color-option:#14273a;--hx-color-option-line:#2c4259;--hx-color-chip-need:#3a2430;--hx-color-chip-need-text:#f6c9d0;--hx-color-chip-rec:#3b3318;--hx-color-chip-rec-text:#f3c33b;--hx-color-chip-run:#123a30;--hx-color-chip-run-text:#34d399;--hx-color-chip-grey:#1f3144;--hx-color-chip-grey-text:#cbd5e1;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style><meta charset="utf-8"><meta name="artboard-size" content="1440x1120"><title>Tracker inbox item detail</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:1120px;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.45;display:flex}
+.side{width:220px;flex:none;background:var(--drawer);border-right:1px solid var(--border2);display:flex;flex-direction:column;padding:18px 12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:4px 10px 20px}
+.brand i{width:14px;height:14px;border-radius:3px;background:var(--gold);display:block}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}
+.nav a svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
+.nav a.on{background:var(--hx-color-selected);font-weight:600}
+.nav .n{margin-left:auto;min-width:18px;height:18px;border-radius:9px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.n.r{background:var(--hx-color-error);color:var(--hx-color-on-error)}
+.n.y{background:var(--hx-color-warning);color:var(--hx-color-text)}
+.spacer{flex:1}
+.main{flex:1;padding:32px 40px;display:flex;justify-content:center;align-items:flex-start;background:var(--bg)}
+.dlg{width:920px;background:var(--white);border:1px solid var(--border2);border-radius:14px;box-shadow:0 12px 40px color-mix(in srgb,var(--text) 14%,transparent);overflow:hidden}
+.hd{padding:24px 28px 18px;border-bottom:1px solid var(--border2);background:var(--drawer)}
+h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.meta{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--muted);font-size:13px}
+.dot{color:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.chip{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font-size:11.5px;font-weight:700}
+.chip.blk{background:var(--hx-color-warning-soft);color:var(--hx-color-warning-ink)}
+.chip.rec{background:var(--hx-color-chip-rec);color:var(--hx-color-chip-rec-text)}
+.bd{padding:22px 28px 28px;display:flex;flex-direction:column;gap:22px}
+.ask{background:var(--ask);border:1px solid var(--askline);border-radius:12px;padding:18px 20px}
+.askh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--hx-color-ask-head)}
+.askh svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+.q{font-size:16.5px;font-weight:700;margin:8px 0 14px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.opt{text-align:left;background:var(--white);border:1px solid var(--hx-color-option-line);border-radius:10px;padding:12px 14px;font:inherit;color:var(--text);display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.opt.recd{border-color:var(--hx-color-primary-line);box-shadow:inset 0 0 0 1px var(--hx-color-primary-line)}
+.ol{font-weight:700;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.oe{font-size:12.5px;color:var(--muted)}
+.sec{border:1px solid var(--border2);border-radius:12px;padding:18px 20px;background:var(--drawer);display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--border2);background:var(--white);color:var(--text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+.btn.pri{background:var(--hx-color-primary);border-color:var(--hx-color-primary);color:var(--hx-color-on-accent)}
+.btn.dis{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+label.fl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+textarea{width:100%;height:96px;resize:none;border:1px solid var(--hx-color-border-strong);border-radius:8px;background:var(--white);padding:10px 12px;font:inherit;color:var(--text)}
+.cnt{font-size:12px;color:var(--muted);font-weight:400;align-self:flex-end}
+.conf{border-top:1px dashed var(--border2);padding-top:16px;display:flex;flex-direction:column;gap:12px}
+.conf p{font-size:14.5px}
+blockquote{border-left:3px solid var(--askline);background:var(--card);padding:10px 14px;border-radius:0 8px 8px 0;font-size:14px}
+</style></head>
+<body>
+<aside class="side">
+<div class="brand"><i></i>Harness Hub</div>
+<nav class="nav">
+<a href="#home"><svg viewBox="0 0 16 16"><path d="M2 7l6-5 6 5v7H2z"/></svg>Home</a>
+<a href="#tasks" class="on"><svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10"/></svg>Tasks<span class="n r">3</span></a>
+<a href="#reminders"><svg viewBox="0 0 16 16"><path d="M4 11V7a4 4 0 018 0v4l1 1H3zM7 14h2"/></svg>Reminders<span class="n y">2</span></a>
+<a href="#agents"><svg viewBox="0 0 16 16"><circle cx="8" cy="6" r="3"/><path d="M3 14c1-3 9-3 10 0"/></svg>Agents</a>
+<a href="#projects"><svg viewBox="0 0 16 16"><path d="M2 4h5l1 2h6v7H2z"/></svg>Projects</a>
+<a href="#scheduled"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M2 7h12M5 1v3M11 1v3"/></svg>Scheduled</a>
+<a href="#plans"><svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 6h4M6 9h4"/></svg>Plans</a>
+</nav>
+<div class="spacer"></div>
+<nav class="nav"><a href="#settings"><svg viewBox="0 0 16 16"><path d="M2 5h8M12 5h2M2 11h2M6 11h8"/><circle cx="11" cy="5" r="1.5"/><circle cx="5" cy="11" r="1.5"/></svg>Settings</a></nav>
+</aside>
+<main class="main">
+<section class="dlg" role="dialog" aria-labelledby="t">
+<header class="hd">
+<h1 id="t">Weekly report export format</h1>
+<div class="meta"><span>Harness reports</span><span class="dot">·</span><span class="mono">8f3c21a</span><span class="dot">·</span><span class="chip blk">Blocked</span></div>
+</header>
+<div class="bd">
+<section class="ask">
+<div class="askh"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4M8 11v.5"/></svg>Needs you</div>
+<p class="q">Which export format should the weekly report use?</p>
+<div class="opts" role="group" aria-label="Choose an answer">
+<button class="opt recd"><span class="ol">Keep CSV only <span class="chip rec">Recommended</span></span><span class="oe">Exports one file per week.</span></button>
+<button class="opt"><span class="ol">Add a PDF copy</span><span class="oe">Builds a PDF next to each CSV.</span></button>
+<button class="opt"><span class="ol">Pause the export</span><span class="oe">Stops weekly exports until you restart them.</span></button>
+<button class="opt"><span class="ol">Other…</span><span class="oe">Write a different answer.</span></button>
+</div>
+</section>
+<section class="sec" aria-label="Confirm a write">
+<div class="row">
+<button class="btn"><svg viewBox="0 0 16 16"><path d="M3 13l1-3 7-7 2 2-7 7z"/></svg>Add note</button>
+<button class="btn"><svg viewBox="0 0 16 16"><path d="M4 14V2M4 3h8l-2 3 2 3H4"/></svg>Flag for follow-up</button>
+<button class="btn"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 11-1.5-3.5M13 2v3h-3"/></svg>Review again</button>
+</div>
+<label class="fl">Your text<textarea maxlength="512"></textarea><span class="cnt">0 / 512</span></label>
+<div class="row"><button class="btn dis" disabled>Review before sending</button></div>
+<div class="conf">
+<p>Send this note to <strong>Weekly report export format</strong>?</p>
+<blockquote>Use the CSV export for finance.</blockquote>
+<div class="row">
+<button class="btn pri"><svg viewBox="0 0 16 16"><path d="M2 8l12-6-4 12-2-5z"/></svg>Confirm and send</button>
+<button class="btn">Edit</button>
+<button class="btn ghost">Cancel</button>
+</div>
+</div>
+</section>
+</div>
+</section>
+</main>
+</body></html>

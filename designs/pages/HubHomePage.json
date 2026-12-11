@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubHomePage",
+  "decision": "approved",
+  "approvalItem": "ex5yh1g1nn",
+  "revision": "a24558144ced33ecf69feeb7d387a1e35fa164f7",
+  "artboards": [
+    {
+      "name": "Home: desktop",
+      "path": "designs/hub-drawn-pages/HomeDesktop.html",
+      "blob": "8206a3851785554b539b7182b53def3b761e8bd3"
+    },
+    {
+      "name": "Home: phone",
+      "path": "designs/hub-drawn-pages/HomePhone.html",
+      "blob": "6f9779dbb26fd7fbfb1dc75fd5196b6d3b6381b6"
+    }
+  ],
+  "library": []
+}

@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubJoinProjectPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Join a shared project: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Join a shared project: phone"
+		}
+	]
+}

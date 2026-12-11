@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubBlockersPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Blockers: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Blockers: phone"
+		}
+	]
+}
