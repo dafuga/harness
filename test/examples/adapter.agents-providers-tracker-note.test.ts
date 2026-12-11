@@ -6,17 +6,22 @@ import { QaSyncError } from '../../src/core/agents-providers/QaSyncError';
 
 const SYMBOL = 'TrackerNoteAdapter';
 
-test('Lists only open, non-sensitive items of its agent', async () => {
+test('Lists open and completed comment targets for its agent', async () => {
 	const rows = [
 		{ id: 'abc123def', title: 'QA', agent: 'app', status: 'open' },
 		{ id: 'ddd444', title: 'Closed', agent: 'app', status: 'done' },
 		{ id: 'zzz999', title: 'Other', agent: 'other', status: 'open' },
-		{ id: 'sss111', title: 'Secret', agent: 'app', status: 'open', sensitive: true }
+		{ id: 'sss111', title: 'Private fixture', agent: 'app', status: 'open', sensitive: true },
+		{ id: 'iii222', title: 'Ignored', agent: 'app', status: 'ignored' },
+		{ id: 'rrr333', title: 'Removed', agent: 'app', status: 'open', deleted: true }
 	];
 	const run = vi.fn(async () => JSON.stringify(rows));
-	const items = await new TrackerNoteAdapter({ agent: 'app', run }).openItems();
-	expect(items).toEqual([{ id: 'abc123', title: 'QA' }]);
-	expect(run).toHaveBeenCalledWith(['list', '--agent', 'app', '--json']);
+	const items = await new TrackerNoteAdapter({ agent: 'app', run }).commentItems();
+	expect(items).toEqual([
+		{ id: 'abc123def', title: 'QA' },
+		{ id: 'ddd444', title: 'Closed', done: true }
+	]);
+	expect(run).toHaveBeenCalledWith(['list', '--agent', 'app', '--status', 'all', '--json']);
 	recordExampleCases(
 		{
 			unitId: 'adapter.agents-providers-tracker-note',
@@ -27,7 +32,7 @@ test('Lists only open, non-sensitive items of its agent', async () => {
 		},
 		[
 			{
-				name: 'open non-sensitive item of agent app is listed with a six-character id',
+				name: 'open and completed items are listed with their full ids',
 				input: { agent: 'app', rows },
 				output: items
 			}
@@ -38,8 +43,8 @@ test('Lists only open, non-sensitive items of its agent', async () => {
 test('Rejects tracker output that is not a list', async () => {
 	const run = vi.fn(async () => '{}');
 	const adapter = new TrackerNoteAdapter({ agent: 'app', run });
-	await expect(adapter.openItems()).rejects.toBeInstanceOf(QaSyncError);
-	await expect(adapter.openItems()).rejects.toThrow('Tracker returned unreadable output.');
+	await expect(adapter.commentItems()).rejects.toBeInstanceOf(QaSyncError);
+	await expect(adapter.commentItems()).rejects.toThrow('Tracker returned unreadable output.');
 	recordExampleCases(
 		{
 			unitId: 'adapter.agents-providers-tracker-note',
