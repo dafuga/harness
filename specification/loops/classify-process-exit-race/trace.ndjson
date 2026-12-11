@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-11T02:14:14.663Z","name":"classify-process-exit-race","goal":"Return gone instead of protected when a tracked process exits before probes.executable resolves (#1590)","template":"bug-fix","templateLineage":["bug-fix"]}
