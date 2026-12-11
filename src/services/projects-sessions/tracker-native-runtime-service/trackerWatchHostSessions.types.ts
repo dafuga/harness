@@ -20,9 +20,22 @@ export interface WatchdogSessionScan {
 	/** Records the end of runs that stopped without closing their item. */
 	settle?: TrackerDispatcherService;
 	automaticEnabled?(): boolean;
+	autolaunchPaused?(): boolean;
 	dispatchAlerts?(): readonly TrackerWatchdogAlert[];
 	/** This computer's launcher cap, or null when it launches nothing. */
 	slotCap?: number | null;
 	idleWork?: { dispatch: TrackerDispatcherService; minutes: number };
 	roots?: readonly string[];
 }
+
+export type HostWatchdogOptions = Pick<
+	WatchdogSessionScan,
+	| 'now'
+	| 'launch'
+	| 'settle'
+	| 'idleWork'
+	| 'automaticEnabled'
+	| 'autolaunchPaused'
+	| 'slotCap'
+	| 'dispatchAlerts'
+>;

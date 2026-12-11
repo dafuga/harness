@@ -23,7 +23,7 @@ import type {
 	TrackerNativeRuntimeOptions
 } from '../TrackerNativeRuntimeService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { liveTrackerDuePolicy } from './nativeTrackerDuePolicy';
+import { liveTrackerDuePolicy, trackerAutolaunchPaused } from './nativeTrackerDuePolicy';
 import { grantsDelegation } from './trackerDueDelegation';
 import { spokeAutomaticPermit, spokeGrant } from './trackerHubPermits';
 
@@ -81,7 +81,8 @@ function nativeDispatch(
 		store,
 		options,
 		policy,
-		machines: fleet?.machines
+		machines: fleet?.machines,
+		duePolicy
 	});
 	return {
 		coordination: guarded.coordination,
@@ -132,16 +133,21 @@ function dispatchPermits(
 		store,
 		options,
 		policy,
-		machines
+		machines,
+		duePolicy
 	}: {
 		store: TrackerPersistenceService;
 		options: TrackerNativeRuntimeOptions;
 		policy: TrackerDispatchPolicy;
 		machines?: PeerStarts;
+		duePolicy?: () => TrackerDuePolicy;
 	}
 ) {
 	const localPermit = () =>
-		automaticEnabled(policy) && repository.launches.reserveAutomaticSlot(policy.now());
+		automaticEnabled(policy) &&
+		!trackerAutolaunchPaused(store, options.role) &&
+		!duePolicy?.().paused &&
+		repository.launches.reserveAutomaticSlot(policy.now());
 	if (options.role === 'spoke')
 		return { automatic: spokeAutomaticPermit(store, options, localPermit) ?? localPermit };
 	return {

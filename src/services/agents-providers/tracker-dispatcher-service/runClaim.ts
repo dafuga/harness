@@ -143,7 +143,7 @@ function claimHold(
 	if (eligibility) return eligibility;
 	if (!ownsLaunch(intent, policy)) return 'launch is assigned to a different computer';
 	if (hasOpenSession(snapshot, policy, now, run)) return 'item already has an open session';
-	if (intent.source !== 'due') return null;
+	if (intent.source !== 'due') return pausedAutomaticHold(snapshot, intent.source, Boolean(run));
 	const previouslyStarted = snapshot.runs.some(
 		({ auto_token, started_at }) => auto_token === intent.token && started_at !== null
 	);
@@ -151,6 +151,20 @@ function claimHold(
 	return (
 		dueItemHold(item, policy, now) ?? dueGrantHold(snapshot, { item, intent, grant }, policy, now)
 	);
+}
+
+function pausedAutomaticHold(
+	snapshot: TrackerDispatchSnapshot,
+	source: TrackerDispatchItem['launch'] extends infer L
+		? L extends { source: infer S }
+			? S
+			: never
+		: never,
+	retry: boolean
+) {
+	return snapshot.due?.paused && (source !== 'manual' || retry)
+		? 'automatic launch is paused'
+		: null;
 }
 
 function claimItemHold(

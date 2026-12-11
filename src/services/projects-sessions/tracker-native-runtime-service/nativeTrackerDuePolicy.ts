@@ -13,17 +13,24 @@ const peerPolicy = z.object({
 });
 const metaKey = 'due_scheduler_policy';
 
+export function trackerAutolaunchPaused(
+	store: TrackerPersistenceService,
+	role: 'hub' | 'spoke'
+): boolean {
+	return role === 'hub' ? store.getMeta(duePauseKey) === '1' : readPolicy(store)?.paused === true;
+}
+
 export function liveTrackerDuePolicy(
 	store: TrackerPersistenceService,
 	policy: TrackerDuePolicy,
 	role: 'hub' | 'spoke'
 ): TrackerDuePolicy {
-	if (role === 'hub')
-		return { ...policy, paused: policy.paused || store.getMeta(duePauseKey) === '1' };
+	const paused = policy.paused || trackerAutolaunchPaused(store, role);
+	if (role === 'hub') return { ...policy, paused };
 	const remote = readPolicy(store);
 	return {
 		...policy,
-		paused: policy.paused || remote?.paused === true,
+		paused,
 		hubAllowsLocal: policy.hubAllowsLocal !== false && remote?.local_due !== false
 	};
 }

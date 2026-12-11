@@ -27,7 +27,7 @@ import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { watchHostSessions } from './trackerWatchHostSessions';
 import { trackerHubMessageDelivery } from './trackerHubMessages';
 import { trackerAnswerDelivery } from './trackerAnswerDelivery';
-import type { WatchdogSessionScan } from './trackerWatchHostSessions.types';
+import type { HostWatchdogOptions } from './trackerWatchHostSessions.types';
 
 const slotAlerts = new Set(['orphan', 'finished', ...slotAlertKinds]);
 const recoveryFailures = new Set(['recovery-failed', 'handoff-failed']);
@@ -36,12 +36,9 @@ const sessionAlerts = new Set(['idle', 'context', 'overdue', 'startup']);
 export function trackerHostWatchdog(
 	store: TrackerPersistenceService,
 	config: NonNullable<TrackerHostEffects['watchdog']>,
-	options: Pick<
-		WatchdogSessionScan,
-		'now' | 'launch' | 'settle' | 'idleWork' | 'automaticEnabled' | 'slotCap' | 'dispatchAlerts'
-	>
+	options: HostWatchdogOptions
 ) {
-	const { now, automaticEnabled } = options;
+	const { now, automaticEnabled, autolaunchPaused } = options;
 	const driver = trackerWatchdogPort(config, store.node);
 	ensureTrackerRunSchema(store.database);
 	const scanTranscripts = trackerTranscriptScan(store, config.transcriptRoots ?? [], now);
@@ -76,7 +73,11 @@ export function trackerHostWatchdog(
 					// A broken pane scan must not also silence the alerts or the stuck-delivery ask.
 					const launchAlert =
 						chiefOfStaff &&
-						watchLaunchRequests(store, now(), !watchdogLaunchHold(automaticEnabled));
+						watchLaunchRequests(
+							store,
+							now(),
+							!watchdogLaunchHold(automaticEnabled, autolaunchPaused)
+						);
 					if (chiefOfStaff && !signal.aborted) await cos.run(signal, launchAlert);
 				}
 			} finally {
@@ -92,7 +93,7 @@ export function trackerHostWatchdog(
 export function configuredHostWatchdog(
 	runtime: Pick<
 		TrackerNativeRuntimeService,
-		'store' | 'now' | 'dispatch' | 'role' | 'scheduler' | 'fleetSamples'
+		'store' | 'now' | 'dispatch' | 'role' | 'scheduler' | 'fleetSamples' | 'duePreview'
 	>,
 	hostEffects?: Pick<TrackerHostEffects, 'watchdog' | 'launch'>,
 	automaticEnabled?: () => boolean
@@ -108,6 +109,7 @@ export function configuredHostWatchdog(
 		launch: trackerRecoveryLaunch(dispatch),
 		settle: dispatch,
 		automaticEnabled,
+		autolaunchPaused: () => runtime.duePreview.due().paused,
 		dispatchAlerts: role === 'hub' ? () => staleDispatchAlerts(runtime) : undefined,
 		idleWork,
 		slotCap: launch ? trackerHostSessionCap(store.node, launch) : null
@@ -171,11 +173,13 @@ function inspectHostWatchdog(
 		readItems,
 		now,
 		automaticEnabled,
+		autolaunchPaused,
 		slotCap = null
 	}: {
 		readItems: () => readonly TrackerItem[];
 		now: () => number;
 		automaticEnabled?(): boolean;
+		autolaunchPaused?(): boolean;
 		slotCap?: number | null;
 	}
 ) {
@@ -184,7 +188,7 @@ function inspectHostWatchdog(
 		if (!panes) return { computer: store.node, available: false, sessions: [], recovery: [] };
 		const rows = readItems();
 		const snapshot = watchdogSnapshot(store, rows, panes, now());
-		const automaticHold = watchdogLaunchHold(automaticEnabled);
+		const automaticHold = watchdogLaunchHold(automaticEnabled, autolaunchPaused);
 		const itemId = id ? items.resolve(id).id : undefined;
 		const slots = readTrackerSlotState(store, panes, { now: snapshot.now, cap: slotCap });
 		return {
@@ -208,6 +212,7 @@ function inspectHostWatchdog(
 	};
 }
 
-function watchdogLaunchHold(enabled?: () => boolean): string | null {
-	return enabled?.() === false ? 'automatic launcher disabled' : null;
+function watchdogLaunchHold(enabled?: () => boolean, paused?: () => boolean): string | null {
+	if (enabled?.() === false) return 'automatic launcher disabled';
+	return paused?.() === true ? 'automatic launch is paused' : null;
 }

@@ -13,6 +13,7 @@ import type {
 	TrackerDispatchItem,
 	TrackerDispatchPolicy,
 	TrackerDispatchResult,
+	TrackerDuePolicy,
 	TrackerLaunchIntent,
 	TrackerRunReceipt
 } from '../../agents-providers/TrackerDispatcherService';
@@ -32,23 +33,22 @@ export function automaticQueueHold(
 		intent,
 		now,
 		queued,
-		runs = []
+		runs = [],
+		due
 	}: {
 		policy?: TrackerDispatchPolicy;
 		intent: TrackerLaunchIntent;
 		now: number;
 		queued?: TrackerRunReceipt;
 		runs?: readonly TrackerRunReceipt[];
+		due?: TrackerDuePolicy;
 	}
 ) {
 	if (!item || item.launch?.token !== intent.token) return 'launch request changed or is missing';
 	if (!policy) return null;
-	const held = automaticRequestHold(
-		item,
-		policy,
-		now,
-		continuesStartedRun(intent.source, runs, policy)
-	);
+	const held =
+		automaticRequestHold(item, policy, now, continuesStartedRun(intent.source, runs, policy)) ??
+		pausedQueueHold(intent.source, due, Boolean(queued));
 	if (held) return held;
 	// Admit with the model, so a held provider never takes a fleet slot from another one.
 	const retrying = queued && queuedRung(item, queued, { runs, policy });
@@ -59,15 +59,33 @@ export function automaticHostHold(
 	store: TrackerPersistenceService,
 	item: TrackerItem,
 	run: TrackerRunReceipt,
-	{ now, automaticEnabled }: { now: () => number; automaticEnabled?: () => boolean }
+	{
+		now,
+		automaticEnabled,
+		paused
+	}: { now: () => number; automaticEnabled?: () => boolean; paused?: () => boolean }
 ) {
 	if (run.launch_source === 'manual' && run.attempt <= 1) return false;
 	const at = now();
-	if (automaticEnabled?.() === false || trackerStoredSchedulingHold(item, at)) return true;
+	if (hostAutomaticDisabled(automaticEnabled, paused) || trackerStoredSchedulingHold(item, at))
+		return true;
 	if (!item.due || isDueNow(item.due, trackerTimeZone, at)) return false;
 	if (run.launch_source !== 'recovery') return true;
 	const runs = dispatchRunRows(store.database, store.node, item.id);
 	return !continuesStartedRun(run.launch_source, runs, { node: store.node });
+}
+
+function pausedQueueHold(
+	source: TrackerLaunchIntent['source'],
+	due: TrackerDuePolicy | undefined,
+	retry: boolean
+) {
+	if (!due?.paused || (source === 'manual' && !retry)) return null;
+	return source === 'due' ? 'due scheduling is paused' : 'automatic launch is paused';
+}
+
+function hostAutomaticDisabled(automaticEnabled?: () => boolean, paused?: () => boolean) {
+	return automaticEnabled?.() === false || paused?.() === true;
 }
 
 function intendedRung(

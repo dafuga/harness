@@ -69,7 +69,7 @@ async function scanHostSessions(
 	);
 	adoptTrackerHandLaunches(hosts.store, rows, panes);
 	const snapshot = watchdogSnapshot(hosts.store, rows, panes, now);
-	const canLaunch = options.automaticEnabled?.() !== false;
+	const canLaunch = canLaunchWatchdog(options);
 	await inspectHostSessions(
 		hosts,
 		{
@@ -189,6 +189,12 @@ function sampleCodexRateLimits(
 	return watchCodexRateLimits(store, { now, ...(logRoots && { logRoots }), signal }).catch(
 		() => {}
 	);
+}
+
+function canLaunchWatchdog(
+	options: Pick<WatchdogSessionScan, 'automaticEnabled' | 'autolaunchPaused'>
+) {
+	return options.automaticEnabled?.() !== false && options.autolaunchPaused?.() !== true;
 }
 
 function idleWatchdogItem(item: TrackerItem | undefined, now: number): boolean {
