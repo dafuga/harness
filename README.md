@@ -1542,7 +1542,7 @@ do not inflate usage counts.
 
 ## Bug and Regression Loops
 
-Follow the canonical [bug and regression loop rules](AGENTS.md#bug-and-regression-loops) and [browser error rules](.codex/skills/harness/SKILL.md#bug-and-regression-loops).
+Follow the canonical [bug and regression loop rules](.codex/skills/harness/SKILL.md#bug-and-regression-loops) and [browser error rules](.codex/skills/harness/SKILL.md#bug-and-regression-loops).
 
 ### Experimental Codex gateway
 
