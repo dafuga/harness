@@ -10,3 +10,5 @@ export type Api = Awaited<ReturnType<typeof fixture>>['api'];
 export type Image = { file: string; sha256: string };
 
 export type Option = { id: string; direction: unknown; images: Image[] };
+
+export type GitTraceEvent = { event: string; argv?: string[] };
