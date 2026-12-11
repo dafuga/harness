@@ -1,6 +1,7 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
+import { runTestFactoryGate } from '../scripts/check-test-factory';
 import type { FactoryRunReceipt } from '../src/commands/development-tooling/factory-command/factoryRun.types';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { factoryRepos } from './support/factories/factoryDesignRepo';
@@ -143,3 +144,66 @@ it('a failing step with failurePolicy stop stops the run and the receipt names i
 	expect(existsSync(join(root, 'out', 'run-receipt.json'))).toBe(true);
 	expect(readReceipt(root).stoppedAt).toBe('explode');
 });
+
+it('runs the BuildFactory wave from a Tracker request in mock mode', async () => {
+	const summary = await runTestFactoryGate({
+		root: process.cwd(),
+		factories: ['BuildFactory'],
+		modes: ['mock']
+	});
+	expect(summary.results[0]).toMatchObject({ passed: true, paidCalls: 0 });
+});
+
+it('runTestFactoryGate passes DesignFactory in mock mode and rejects missing factories', async () => {
+	const pass = await runTestFactoryGate({
+		root: process.cwd(),
+		factories: ['DesignFactory'],
+		modes: ['mock']
+	});
+	expect(pass.passed).toBe(true);
+	expect(pass.results[0]).toMatchObject({
+		factory: 'DesignFactory',
+		mode: 'mock',
+		passed: true,
+		paidCalls: 0
+	});
+	const fail = await runTestFactoryGate({
+		root: process.cwd(),
+		factories: ['MissingFactory'],
+		modes: ['mock']
+	});
+	expect(fail.passed).toBe(false);
+	expect(fail.results[0]?.error).toContain('E_TARGET_NOT_FOUND');
+	const root = repos.make('test-factory-planted-');
+	for (const parent of ['designs/factories', 'output/built-factories']) {
+		cpSync(join(process.cwd(), parent, 'TestFactory'), join(root, parent, 'TestFactory'), {
+			recursive: true
+		});
+	}
+	writeTargetFixture(
+		root,
+		'designs/factories/Planted/factory.json',
+		JSON.stringify({
+			name: 'Planted',
+			schemaVersion: 1,
+			steps: [{ id: 'fail', kind: 'code', inputs: [], outputs: ['done'] }]
+		})
+	);
+	writeTargetFixture(
+		root,
+		'output/built-factories/Planted/steps/fail/fail.ts',
+		'export async function executeFail() { throw new Error("planted target failure"); }'
+	);
+	const planted = await runTestFactoryGate({ root, factories: ['Planted'], modes: ['mock'] });
+	expect(planted.results[0]).toMatchObject({
+		passed: false,
+		paidCalls: 0,
+		error: 'planted target failure'
+	});
+});
+
+function writeTargetFixture(root: string, rel: string, content: string): void {
+	const path = join(root, rel);
+	mkdirSync(join(path, '..'), { recursive: true });
+	writeFileSync(path, content, 'utf8');
+}

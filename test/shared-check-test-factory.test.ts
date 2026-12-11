@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
@@ -150,67 +150,6 @@ test('checkPlan adds TestFactory checks for factory commits and omits them for n
 		rmSync(repo, { recursive: true, force: true });
 	}
 }, 60_000);
-
-test('runs the BuildFactory wave from a Tracker request in mock mode', async () => {
-	const summary = await runTestFactoryGate({
-		root: process.cwd(),
-		factories: ['BuildFactory'],
-		modes: ['mock']
-	});
-	expect(summary.results[0]).toMatchObject({ passed: true, paidCalls: 0 });
-});
-
-test('runTestFactoryGate passes DesignFactory in mock mode and rejects missing factories', async () => {
-	const pass = await runTestFactoryGate({
-		root: process.cwd(),
-		factories: ['DesignFactory'],
-		modes: ['mock']
-	});
-	expect(pass.passed).toBe(true);
-	expect(pass.results[0]).toMatchObject({
-		factory: 'DesignFactory',
-		mode: 'mock',
-		passed: true,
-		paidCalls: 0
-	});
-	const fail = await runTestFactoryGate({
-		root: process.cwd(),
-		factories: ['MissingFactory'],
-		modes: ['mock']
-	});
-	expect(fail.passed).toBe(false);
-	expect(fail.results[0]?.error).toContain('E_TARGET_NOT_FOUND');
-	const root = mkdtempSync(join(tmpdir(), 'harness-test-factory-planted-'));
-	try {
-		for (const parent of ['designs/factories', 'output/built-factories']) {
-			cpSync(join(process.cwd(), parent, 'TestFactory'), join(root, parent, 'TestFactory'), {
-				recursive: true
-			});
-		}
-		writeFile(
-			root,
-			'designs/factories/Planted/factory.json',
-			JSON.stringify({
-				name: 'Planted',
-				schemaVersion: 1,
-				steps: [{ id: 'fail', kind: 'code', inputs: [], outputs: ['done'] }]
-			})
-		);
-		writeFile(
-			root,
-			'output/built-factories/Planted/steps/fail/fail.ts',
-			'export async function executeFail() { throw new Error("planted target failure"); }'
-		);
-		const planted = await runTestFactoryGate({ root, factories: ['Planted'], modes: ['mock'] });
-		expect(planted.results[0]).toMatchObject({
-			passed: false,
-			paidCalls: 0,
-			error: 'planted target failure'
-		});
-	} finally {
-		rmSync(root, { recursive: true, force: true });
-	}
-});
 
 test('runTestFactoryGate enforces Ember maxModel, budget cap, and fail-closed guards', async () => {
 	const calls: FactoryRunOptions[] = [];
