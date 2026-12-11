@@ -1,22 +1,19 @@
 // @harness-uid u_o7oheif734
 // @harness-uid u_7vekt3df01
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, normalize, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { FactorySpec } from '../../../../packages/factory-runtime/src';
 import { ExpectedCliError } from '../../../core/errors';
 import { hostOutsideAdapter } from '../../development-tooling/factory-command/factoryRunAdapters';
-import type {
-	FactoryOutsideAdapter,
-	FactoryRunReceipt
-} from '../../development-tooling/factory-command/factoryRun.types';
+import type { FactoryOutsideAdapter } from '../../development-tooling/factory-command/factoryRun.types';
 import { runFactory } from '../../development-tooling/factory-command/factoryRunRunner';
 import type { FactoryDesignOptions, FactoryDesignReceipt } from './factoryDesign.types';
-import { validateFactoryName } from './factoryDesignBrief';
-import { assertMockFactoryDesignSafe } from './factoryDesignMock';
+import { readFactoryBrief, validateFactoryName } from './factoryDesignBrief';
+import { buildDesignReceipt } from './factoryDesignReview';
+import { buildMockFactorySpec, assertMockFactoryDesignSafe } from './factoryDesignMock';
 
 const HARNESS_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 
@@ -47,7 +44,7 @@ function commitDesignFiles(root: string, designDir: string, req: Record<string, 
 	execFileSync('git', ['add', '--', ...files], { cwd: root, encoding: 'utf8' });
 	execFileSync(
 		'git',
-		['commit', '-m', String(req.message ?? 'feat: design factory'), '--', ...files],
+		['commit', '-m', 'chore: ' + String(req.message ?? 'design factory'), '--', ...files],
 		{
 			cwd: root,
 			encoding: 'utf8'
@@ -111,59 +108,6 @@ function validateDesignInputs(name: string, options: FactoryDesignOptions) {
 	return { budgetUsd, env, mock, item, targetRoot, designDir };
 }
 
-function buildAskResult(args: {
-	name: string;
-	ctx: { mock: boolean; item: string };
-	files: string[];
-	options: FactoryDesignOptions;
-	receipt: FactoryRunReceipt;
-}) {
-	const { name, ctx, files, options, receipt } = args;
-	const committed = receipt.steps.some(
-		(s) => s.stepId === 'commit-design' && s.status === 'passed'
-	);
-	return {
-		item: ctx.item,
-		commit: committed ? 'HEAD' : 'mock',
-		files,
-		notifier: ctx.mock ? ('fake' as const) : ('tracker' as const),
-		text: `DesignFactory completed for ${name}`,
-		sent: options.notifier?.sent ?? []
-	};
-}
-
-function buildDesignReceipt(
-	name: string,
-	ctx: { targetRoot: string; designDir: string; mock: boolean; item: string },
-	options: FactoryDesignOptions,
-	receipt: FactoryRunReceipt
-): FactoryDesignReceipt {
-	const factoryAbs = join(ctx.designDir, 'factory.json');
-	const sheetAbs = join(ctx.designDir, 'sheet.png');
-	const rawJson = existsSync(factoryAbs) ? readFileSync(factoryAbs, 'utf8') : '{}';
-	const sheetRel = existsSync(sheetAbs) ? relative(ctx.targetRoot, sheetAbs) : null;
-	const factoryRel = relative(ctx.targetRoot, factoryAbs);
-	const files = sheetRel ? [factoryRel, sheetRel] : [factoryRel];
-	return {
-		mode: ctx.mock ? 'MOCK' : 'LIVE',
-		name,
-		model: options.model ?? options.maxModel ?? 'muse-ember-1.1',
-		effort: 'medium',
-		factoryPath: factoryRel,
-		blob: createHash('sha256').update(rawJson).digest('hex'),
-		costUsd: receipt.costUsd,
-		paidCalls: receipt.paidCalls,
-		modelCalls: [],
-		selfFixRounds: 0,
-		selfCheck: { valid: true, issues: [], spec: JSON.parse(rawJson) as FactorySpec },
-		diagramPaths: { line: '', states: '', flows: '', data: '' },
-		sheetHtmlPath: relative(ctx.targetRoot, join(ctx.designDir, 'sheet.html')),
-		sheetPngPaths: { desktop: sheetRel, phone: sheetRel },
-		sheet: { path: sheetRel, width: 390, scrollWidth: 390 },
-		ask: buildAskResult({ name, ctx, files, options, receipt })
-	};
-}
-
 /** Check whether legacy `design factory` fallback is requested via CLI flag or env var. */
 export function isLegacyDesignFactory(
 	legacyFlag?: boolean,
@@ -176,15 +120,27 @@ export function isLegacyDesignFactory(
 	);
 }
 
-function buildRunInputs(name: string, item: string, options: FactoryDesignOptions) {
+function buildRunInputs(
+	name: string,
+	ctx: ReturnType<typeof validateDesignInputs>,
+	options: FactoryDesignOptions
+) {
 	const entries: Array<[string, unknown]> = [
 		['name', name],
-		['trackerItem', item],
+		['trackerItem', ctx.item],
 		['goal', options.goal],
 		['spec', options.specPath],
 		['from', options.from]
 	];
-	return Object.fromEntries(entries.filter(([, v]) => v !== undefined && v !== ''));
+	const inputs = Object.fromEntries(entries.filter(([, v]) => v !== undefined && v !== ''));
+	if (!ctx.mock) return { inputs };
+	if (options.specPath) inputs.goal = readFactoryBrief(ctx.targetRoot, options);
+	const draft = buildMockFactorySpec(
+		ctx.targetRoot,
+		name,
+		String(inputs.goal ?? '').split('\n')[0]
+	);
+	return { inputs, fixture: { 'draw-factory': { reply: { 'factory.json': draft } } } };
 }
 
 /** Run `harness design factory <Name>` through the built `DesignFactory` line. */
@@ -195,6 +151,7 @@ export async function runDesignViaFactory(
 	const ctx = validateDesignInputs(name, options);
 	const tmpRunDir = mkdtempSync(join(tmpdir(), `harness-design-factory-${name}-`));
 	try {
+		const outputs: { spec?: FactorySpec; commit?: string } = {};
 		const receipt = await runFactory('DesignFactory', {
 			root: HARNESS_ROOT,
 			outDir: tmpRunDir,
@@ -203,7 +160,11 @@ export async function runDesignViaFactory(
 			maxModel: options.maxModel,
 			budgetUsd: ctx.budgetUsd,
 			env: ctx.env,
-			inputs: buildRunInputs(name, ctx.item, options),
+			...buildRunInputs(name, ctx, options),
+			onStepOutput: (_, values) => {
+				if (values['factory.json']) outputs.spec = values['factory.json'] as FactorySpec;
+				if (typeof values.commit === 'string') outputs.commit = values.commit;
+			},
 			outsideAdapter: designOutsideAdapter(ctx.targetRoot, ctx.designDir, tmpRunDir, options)
 		});
 		if (receipt.status !== 'passed') {
@@ -213,7 +174,7 @@ export async function runDesignViaFactory(
 				`DesignFactory failed at ${where}: ${failed?.error ?? 'run failed'}`
 			);
 		}
-		return buildDesignReceipt(name, ctx, options, receipt);
+		return buildDesignReceipt(name, ctx, options, { receipt, ...outputs });
 	} finally {
 		rmSync(tmpRunDir, { recursive: true, force: true });
 	}
