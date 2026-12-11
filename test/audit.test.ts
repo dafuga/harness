@@ -196,7 +196,17 @@ test('audit honors local ignored finding baselines', async () => {
 test('every SvelteKit route segment form is a valid folder name, and nothing else in brackets is', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'harness-audit-'));
 	const valid = ['[id]', '[...path]', '[[lang]]', '[id=integer]', '[...rest=slug]', '(group)'];
-	const invalid = ['[..path]', '[Bad Name]', '[[lang]', '[id=]', '[...]'];
+	const invalid = ['[..path]', '[Bad Name]', '[[lang]', '[id=]', '[...]', 'InboxFactory'];
+	for (const area of [
+		'designs/factories',
+		'output/designs/factories',
+		'output/build-plans/factories',
+		'output/built-factories'
+	]) {
+		const dir = join(root, area, 'InboxFactory');
+		await mkdir(dir, { recursive: true });
+		await writeFile(join(dir, 'factory.json'), '{}');
+	}
 	for (const segment of [...valid, ...invalid]) {
 		await mkdir(join(root, 'src/routes/pages', segment), { recursive: true });
 		await writeFile(
