@@ -81,7 +81,9 @@ function outsideLines(part: FactoryPlannedPart, declaredOutsideActions?: string[
 		declaredOutsideActions !== undefined
 			? declaredOutsideActions.filter((a) => !a.startsWith('model-call'))
 			: part.designRowsCovered
-					.filter((row) => row.startsWith('permission:') && !row.startsWith('permission:model-call:'))
+					.filter(
+						(row) => row.startsWith('permission:') && !row.startsWith('permission:model-call:')
+					)
 					.map((row) => row.slice('permission:'.length));
 	return [
 		`Outside actions (${actions.join(', ')}) go only through deps: deps[<family>](action, request) — ALWAYS pass TWO arguments (first a string action name, second the request object), e.g. deps.git('commit', { paths, message }) or deps['git.commit']('commit', { paths, message }). Never pass the request object as the first argument. Families: ${families.join(', ')}. Each returns a result object or throws an Error with a code.`,
@@ -100,7 +102,8 @@ function depsType(
 	const fn =
 		'(action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>';
 	const fields = outsideActionFamilies(part, declaredOutsideActions).map(
-		(family) => `${/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(family) ? family : JSON.stringify(family)}: ${fn}`
+		(family) =>
+			`${/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(family) ? family : JSON.stringify(family)}: ${fn}`
 	);
 	if (ai)
 		fields.push(
@@ -141,6 +144,7 @@ function signatureLines(part: FactoryPlannedPart, declaredOutsideActions?: strin
 	}
 	return [
 		exportLine,
+		'When refusing an input, action, or bad model reply, throw an Error whose `code` is one of the declared Errors.',
 		...outsideLines(part, declaredOutsideActions),
 		toolLine(tools),
 		SHARED_MODEL_LINE,
