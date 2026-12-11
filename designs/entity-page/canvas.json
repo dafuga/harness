@@ -25,6 +25,18 @@
 		{
 			"file": "ComponentEntityUsedInMobile.html",
 			"title": "Component entity: Used In (phone)"
+		},
+		{
+			"file": "EntityPageDesktop.html",
+			"title": "Entity page on desktop"
+		},
+		{
+			"file": "EntityPageTablet.html",
+			"title": "Entity page on tablet"
+		},
+		{
+			"file": "EntityPagePhone.html",
+			"title": "Entity page on phone"
 		}
 	]
 }
