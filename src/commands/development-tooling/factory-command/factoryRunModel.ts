@@ -149,9 +149,24 @@ function shapeHint(shapeExample: unknown): string {
 	return `\n\nExpected output JSON shape (preserve these exact field names and array/object types, populated with real values from Facts):\n${preview}`;
 }
 
-function outputSchema(sample: unknown): z.ZodType {
-	if (Array.isArray(sample)) return z.array(z.unknown());
-	if (sample !== null && typeof sample === 'object') return z.looseObject({});
+const nonEmptyLists = new Set([
+	'element-inventory.artboards',
+	'element-inventory.artboards.elements'
+]);
+
+function outputSchema(sample: unknown, path: string, depth = 0): z.ZodType {
+	if (depth >= 6) return z.unknown();
+	if (Array.isArray(sample)) {
+		const items = z.array(outputSchema(sample[0], path, depth + 1));
+		return nonEmptyLists.has(path) ? items.min(1) : items;
+	}
+	if (sample !== null && typeof sample === 'object') {
+		const fields = Object.entries(sample).map(([key, value]) => [
+			key,
+			outputSchema(value, path + '.' + key, depth + 1)
+		]);
+		return z.looseObject(Object.fromEntries(fields));
+	}
 	if (typeof sample === 'string') return z.string();
 	if (typeof sample === 'boolean') return z.boolean();
 	if (typeof sample === 'number') return z.number();
@@ -162,7 +177,7 @@ function stepSchema(step: FactoryRunStepSpec, sample: unknown, outputMode?: Muse
 	if (outputMode === 'text') return z.string();
 	const values = sample && typeof sample === 'object' ? (sample as Record<string, unknown>) : {};
 	return z.object(
-		Object.fromEntries((step.outputs ?? []).map((key) => [key, outputSchema(values[key])]))
+		Object.fromEntries((step.outputs ?? []).map((key) => [key, outputSchema(values[key], key)]))
 	);
 }
 

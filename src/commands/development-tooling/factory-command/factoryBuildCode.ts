@@ -70,11 +70,15 @@ function inputCheck(part: FactoryPlannedPart): string[] {
 	];
 }
 
+const MOCK_DEPS =
+	'deps?: { mockStep?: (id: string, input: Record<string, unknown>) => Promise<Record<string, unknown>> }';
+
 function codePartModule(part: FactoryPlannedPart): string[] {
 	const outputs = part.contract.outputs.map((field) => `\t\t${JSON.stringify(field)}: '${field}',`);
 	return [
-		`export async function ${factoryStepExportName(part)}(input: Record<string, unknown>): Promise<Record<string, unknown>> {`,
+		`export async function ${factoryStepExportName(part)}(input: Record<string, unknown>, ${MOCK_DEPS}): Promise<Record<string, unknown>> {`,
 		...inputCheck(part),
+		`\tif (deps?.mockStep) return deps.mockStep(${JSON.stringify(part.stepId)}, input);`,
 		'\treturn {',
 		...outputs,
 		'\t};',
