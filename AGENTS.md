@@ -4,6 +4,16 @@ This is a Harness CLI project. Treat Harness as the operating contract for every
 
 The shared Harness rules live once, in `.codex/skills/harness/SKILL.md`: contracts first, bug and regression loops, measurement evidence, UI design patterns, module naming, responsibility categories, type files, screenshot evidence, concise writing. This file keeps only the rules specific to this repository.
 
+## Agent skills
+
+### Issue tracker
+
+Planning maps and their tickets are GitHub issues on `dafuga/harness`; `wayfinder` follows the Wayfinding operations there. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Harness contracts are the domain docs: start from `harness contracts map` and `harness info <topic>`.
+
 ## Required Harness Workflow
 
 - Read this file and `.codex/skills/harness/SKILL.md` before changing code. Module/pipeline coordinators read `.codex/skills/harness-coordinator/SKILL.md` instead of the full skill.
