@@ -9,6 +9,8 @@ import {
 	sizeOf,
 	trackerTaskRoute
 } from '../../../utils/agents-providers/classifyTrackerTask';
+import { hasExplicitModel } from '../../../utils/agents-providers/trackerExplicitModel';
+import { trackerMapWork } from '../../../utils/agents-providers/trackerMapEmberRoute';
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
 import type { TrackerWorkKind } from '../../../utils/projects-sessions/trackerMachine.types';
@@ -46,22 +48,13 @@ export function trackerLaunchPlacement(
 	if (!project) return undefined;
 	const cli = pickedCli(item, view);
 	if (!cli) return undefined;
-	const sessionSlots = launcherNodes(
-		view,
-		{
-			project,
-			onlyNode: trackerDesktopLaunchHost(item),
-			requiresMuseKey: trackerTaskNeedsMuseKey(item),
-			muse: cli === 'muse'
-		},
-		reserved
-	);
-	if (!sessionSlots.size) return undefined;
-	const work = workShape(item, cli);
+	const capacity = launcherCapacity(item, view, { project, cli }, reserved);
+	if (!capacity.slots.size) return undefined;
+	const work = workShape(item, capacity.cli);
 	const placement = view.machines.place({
 		kind: work.kind,
 		reserved,
-		sessionSlots,
+		sessionSlots: capacity.slots,
 		agentSession: !work.heavy
 	});
 	const best = placement.ranked.find(({ fits }) => fits);
@@ -72,6 +65,32 @@ export function trackerLaunchPlacement(
 		why: `${work.label} work; ${reasons}`,
 		demand: { cores: placement.needs_cores, ramGB: placement.needs_ram_gb }
 	};
+}
+
+function launcherCapacity(
+	item: TrackerModelItem,
+	view: TrackerFleetView,
+	{ project, cli }: { project: string; cli: string },
+	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
+) {
+	const requirements = {
+		project,
+		onlyNode: trackerDesktopLaunchHost(item),
+		requiresMuseKey: trackerTaskNeedsMuseKey(item),
+		muse: cli === 'muse'
+	};
+	const slots = launcherNodes(view, requirements, reserved);
+	if (slots.size || !requirements.muse || !mayPlaceMapFallback(item, view)) return { slots, cli };
+	return { slots: launcherNodes(view, { ...requirements, muse: false }, reserved), cli: 'codex' };
+}
+
+function mayPlaceMapFallback(item: TrackerModelItem, view: TrackerFleetView) {
+	return (
+		Boolean(view.taskTable?.()?.mapEmberEscapes) &&
+		trackerMapWork(item) &&
+		!hasExplicitModel(item) &&
+		!trackerTaskNeedsMuseKey(item)
+	);
 }
 
 function pickedCli(item: TrackerModelItem, view: TrackerFleetView): string | undefined {

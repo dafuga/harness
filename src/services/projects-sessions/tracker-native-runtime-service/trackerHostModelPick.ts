@@ -10,15 +10,20 @@ import { pickTrackerModelFromRuns } from '../../../utils/agents-providers/pickTr
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import { retryTrackerModel } from '../../../utils/agents-providers/retryTrackerModel';
 import { redirectTrackerRung } from '../../../utils/agents-providers/redirectTrackerRung';
+import { trackerMapRetry } from '../../../utils/agents-providers/trackerMapEmberRoute';
+import { trackerDeployItem } from '../../../utils/agents-providers/trackerEmberRoute';
+import { isAntigravityClaude } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import { trackerTaskType } from '../../../utils/agents-providers/trackerTaskType';
 import type {
 	TrackerDispatchItem,
-	TrackerRetryAttempt
+	TrackerRetryAttempt,
+	TrackerRunReceipt
 } from '../../agents-providers/TrackerDispatcherService.types';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerHostLaunchConfig } from './nativeTrackerHostEffects.types';
 import { trackerRetryEvidence } from './trackerItemModelEvidence';
+import { trackerQuotaHold } from './trackerProviderHolds';
 import { isCodexRateLimitExhausted } from './trackerCodexRateLimits';
 import {
 	hostGeminiOptions,
@@ -28,7 +33,7 @@ import {
 	trackerGeminiPreferredUntil
 } from './trackerProviderPreference';
 import { trackerTaskTable } from './trackerTaskTable';
-import { isAntigravityClaude } from '../../../utils/agents-providers/parseTrackerModelSpec';
+
 import type { TrackerHostRoute } from './trackerHostLaunch.types';
 import { trackerRouteBackend } from './trackerHostLaunchPort';
 
@@ -59,7 +64,7 @@ export function trackerHostModelPolicy(
 	// A retry is chosen before its failed attempt is saved, so that attempt joins the history.
 	const withEvidence = (
 		item: TrackerDispatchItem,
-		failing?: TrackerRetryAttempt,
+		failing?: TrackerRetryAttempt & Partial<TrackerRunReceipt>,
 		target?: string
 	) => {
 		const saved = history.list({ itemId: item.id });
@@ -77,15 +82,14 @@ export function trackerHostModelPolicy(
 		taskType: (item: TrackerDispatchItem) => trackerTaskType(item),
 		pickModel(item: TrackerDispatchItem, target?: string) {
 			try {
-				return pickTrackerModelFromRuns(
-					item,
-					() => history.finished(),
-					withEvidence(item, undefined, target)
-				);
+				const selection = withEvidence(item, undefined, target);
+				return pickTrackerModelFromRuns(item, () => history.finished(), selection);
 			} catch {
 				return { error: 'Tracker model cannot be selected for this task' };
 			}
 		},
+		mapFallback: (item: TrackerDispatchItem, run: TrackerRunReceipt) =>
+			trackerMapRetry(item, run, withEvidence(item, run), trackerDeployItem(item)),
 		retryModel: (item: TrackerDispatchItem, run: TrackerRetryAttempt) =>
 			retryTrackerModel(item, run, withEvidence(item, run)),
 		redirectPick: (item: TrackerDispatchItem, rung: TrackerEarlierChoice) =>
@@ -130,7 +134,8 @@ function hostSelection(
 			now: at,
 			claudePreferredUntil: trackerClaudePreferredUntil(store, at),
 			geminiPreferredUntil: trackerGeminiPreferredUntil(store, at),
-			codexExhausted: isCodexRateLimitExhausted(store, at),
+			codexExhausted:
+				Boolean(trackerQuotaHold(store, 'codex')) || isCodexRateLimitExhausted(store, at),
 			claudePreferredSince: trackerClaudePreferredSince(store, at),
 			taskTable: table
 		};

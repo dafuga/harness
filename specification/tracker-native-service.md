@@ -977,6 +977,23 @@ supervise`, and install starts it at once. The supervisor holds one lock per
   capacity or starts a run. Check `tracker status --json` for `muse_quota` and
   `tracker autolaunch status` for the hold reason. The sample gates launches
   against observed billed usage.
+- **Wayfinder and PR landing.** In the current Ember section of the hub's
+  model-status file, add a `- Map escape keywords: ...` line with comma-separated
+  terms. The hub syncs the list to runners. Wayfinder items and PR landing jobs
+  pick Ember max. A matching title or routing label, declared gate, sensitivity,
+  or `Model:` line sends the ticket to Sol medium. Launch selection and
+  `tracker pick` use the submitted title even when its display title was shortened.
+  When Ember cannot start or finishes blocked or failed, the dispatcher records
+  the cause and queues Sol once. If Codex quota is exhausted it uses Antigravity
+  Sonnet 5.5 medium. A fallback on a manual request retains that item's manual
+  authorization and can run during a fleet pause. Item holds still apply.
+- **Review Ember changes.** Register the authored PR on its item with
+  `tracker note ITEM "Ember pull request: https://github.com/OWNER/REPO/pull/PR"`.
+  Request a separate item titled `Sol review for OWNER/REPO#PR at HEAD-SHA`.
+  Complete that item after a passing Sol medium review. The landing authority
+  checks the recorded reviewer model, outcome, and exact rebased head before
+  authorizing the squash. A changed head requires another review. The PR note
+  carries authorship to a separate landing item.
 - **Learning.** A first launch reads finished runs on similar tasks, local and
   replicated, as `tracker pick` does. History only moves a task to a stronger
   rung. Pinned items ignore it, and retries step up the route without it.

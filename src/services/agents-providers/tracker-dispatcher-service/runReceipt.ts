@@ -15,9 +15,16 @@ import {
 	canonicalNode,
 	inactive,
 	matchesRequest,
-	minute
+	minute,
+	schedulingHold
 } from './launchEligibility';
-import { failedRunOutcome, giveUp, retryRung } from './runGiveUp';
+import {
+	failedRunOutcome,
+	giveUp,
+	hostResourceHold,
+	ordinaryRetry,
+	retryItemPatch
+} from './runGiveUp';
 
 export function etaFor(
 	item: TrackerDispatchItem | null,
@@ -148,7 +155,7 @@ export function failRun(
 	snapshot: TrackerDispatchSnapshot,
 	run: TrackerRunReceipt,
 	failure: {
-		outcome: 'failed' | 'rejected' | 'timed_out' | 'abandoned';
+		outcome: 'failed' | 'rejected' | 'timed_out' | 'abandoned' | 'blocked';
 		reason: string;
 		exitCode?: number | null;
 		startup?: boolean;
@@ -160,24 +167,15 @@ export function failRun(
 ): TrackerDispatchDecision {
 	const { item } = snapshot;
 	const finished = finishRun(run, { ...failure, outcome: failedRunOutcome(failure), now });
-	// A failed verification or rejection reopens completed work, whether or not a retry follows.
-	const reopen = failure.reopen ? { status: 'open' as const, appendNote: failure.note } : undefined;
-	// Recovery owns its budget and backoff across separate launch tokens.
-	if (
-		run.launch_source === 'recovery' ||
-		!item ||
-		!matchesRequest(item, run, policy) ||
-		unavailableRetry(item, failure.reopen) ||
-		retryDropHold({ ...item, ...reopen }, run, { policy, now })
-	)
-		return recordFailedRun(finished, reopen);
-	const choice = retryRung(item, finished, policy, failure.startup);
-	if (!choice) return recordFailedRun(finished, giveUp(snapshot, finished, reopen));
-	const pick = {
-		rung: choice,
-		kind: run.kind ?? item.kind,
-		reason: `retry after ${run.rung} ${failure.outcome}`
-	};
+	const fallback =
+		item && !hostResourceHold(finished.failure_reason)
+			? policy.mapFallback?.(item, finished)
+			: undefined;
+	const reopen = retryItemPatch(item, failure, fallback);
+	if (!item || retryHeld(item, run, { reopen, mapped: fallback !== undefined }, { policy, now }))
+		return recordFailedRun(finished, failure.reopen ? reopen : undefined);
+	const pick = fallback === undefined ? ordinaryRetry(item, finished, failure, policy) : fallback;
+	if (!pick) return recordFailedRun(finished, giveUp(snapshot, finished, reopen));
 	const retry = queueRun(
 		snapshot,
 		{ item, token: run.auto_token, pick, previous: run },
@@ -190,14 +188,32 @@ export function failRun(
 	};
 }
 
-/** Unstarted work on an open item keeps its retry; the claim holds it until the item is due. */
-function retryDropHold(
+function retryHeld(
 	item: TrackerDispatchItem,
 	run: TrackerRunReceipt,
+	{ reopen, mapped }: { reopen?: TrackerDispatchWrites['item']; mapped: boolean },
 	{ policy, now }: { policy: TrackerDispatchPolicy; now: number }
 ) {
-	const heldAtClaim = run.started_at === null && item.status === 'open';
-	return automaticRequestHold(item, policy, now, heldAtClaim);
+	// The watchdog owns retries across recovery tokens except for the bounded map fallback.
+	if (run.launch_source === 'recovery' && !mapped) return true;
+	if (
+		!item ||
+		!matchesRequest(item, run, policy) ||
+		unavailableRetry(item, reopen?.status === 'open')
+	)
+		return true;
+	return retryLaunchHold({ ...item, ...reopen }, run, mapped, { policy, now });
+}
+
+function retryLaunchHold(
+	item: TrackerDispatchItem,
+	run: TrackerRunReceipt,
+	mapped: boolean,
+	{ policy, now }: { policy: TrackerDispatchPolicy; now: number }
+) {
+	if (mapped && run.launch_source === 'manual') return Boolean(schedulingHold(item, now));
+	const continuing = run.started_at === null && item.status === 'open';
+	return Boolean(automaticRequestHold(item, policy, now, continuing || mapped));
 }
 
 function recordFailedRun(run: TrackerRunReceipt, item?: TrackerDispatchWrites['item']) {

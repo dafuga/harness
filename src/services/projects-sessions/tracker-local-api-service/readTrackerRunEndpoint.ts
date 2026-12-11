@@ -99,13 +99,17 @@ function pickOptions(
 
 // The preview needs to know when the item's model was written, as a launch does.
 function namedItem(items: TrackerItemReadRepository, idOrPrefix: string) {
-	const { id, clocks } = items.resolve(idOrPrefix);
+	const { id, clocks, submitted_title } = items.resolve(idOrPrefix);
 	const written = (JSON.parse(clocks) as Record<string, string>).model;
-	return { ...items.get(id), ...(written && { modelNamedAt: trackerClockMilliseconds(written) }) };
+	return {
+		...items.get(id),
+		submittedTitle: submitted_title,
+		...(written && { modelNamedAt: trackerClockMilliseconds(written) })
+	};
 }
 
 function itemPick(
-	item: TrackerItem & { modelNamedAt?: number },
+	item: TrackerItem & { modelNamedAt?: number; submittedTitle?: string | null },
 	runs: TrackerRunReadRepository,
 	options: TrackerLocalApiOptions
 ) {

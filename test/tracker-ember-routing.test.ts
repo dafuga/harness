@@ -80,3 +80,102 @@ it('parses Ember as a native provider with max reasoning', () => {
 		pickTrackerModel({ title: 'Update the README', model: 'muse-ember-1.1:max' }).rung
 	).toMatchObject(ember);
 });
+
+const mapKeywords =
+	'security, secrets, vault, credentials, keys, launcher, launch queue, dispatch queue, landing queue, landing code, tracker core, watchdog, deploy, deployment, attestation, multi-session, live-device, production, real clock and budgets, card entry, outside action, CoS alerts, Nudge pilot, Nudge talks-to-Mom';
+
+const mapOptions = {
+	...options,
+	taskTable: parseTrackerModelStatus(
+		'## EMBER DOES EVERYTHING NOT SUPER HARD; DEPLOYS = OPUS ONLY (CURRENT)\n' +
+			`- Map escape keywords: ${mapKeywords}\n`
+	)
+};
+const sol = { cli: 'codex', model: 'gpt-6.2-sol', effort: 'medium' };
+
+// Chief of Staff's December 11 sample, with the original GitHub issue titles.
+it.each([
+	[1503, 'Run the official harness-audit and prompt-audit and diff with the table'],
+	[1467, 'Show factory step status: harness optimize factory'],
+	[1456, 'Gemini Decisions trial 2: tracker model+effort pick side-by-side vs model-status rules'],
+	[1434, 'Land backlog batch 1: Tracker clean/recent PRs (13 PRs)'],
+	[
+		1332,
+		'Preserve designProductRules in split outlines, strip inline modal sections from overview pages, and lock Hub shell page canvas background'
+	],
+	[1299, 'Prepare open app design reviews as Needs-you cards for Daniel'],
+	[1114, 'Reconcile daily X digest (harness x-digest) with the new X feed adapter'],
+	[1096, 'Implement Telegram chat inbound watch adapter'],
+	[1091, 'Build mock-mode inbound watch schema, CLI (tracker watch), and secret-safe redactor'],
+	[981, "Build a factory's steps judged by the contract tester (harness build factory)"],
+	[972, 'Wayfinder adapter links a map to its charting item']
+])('starts ordinary sample #%i on Ember', (id, title) => {
+	expect(pickTrackerModel({ title: `harness#${id}: ${title}` }, mapOptions)).toMatchObject({
+		rung: ember,
+		reason: expect.stringMatching(/^default Ember/)
+	});
+});
+
+it.each([
+	[1496, 'Show sessions the real clock and budgets', 'real clock and budgets'],
+	[1310, 'Container browser viewer nav controls and private takeover for card entry', 'card entry'],
+	[1305, 'iPhone Vault approval polling, APNs push delivery and saved-account picker', 'vault'],
+	[
+		1254,
+		'Guard every outside action a factory step takes, with grants, shared limits and an audit log',
+		'outside action'
+	],
+	[
+		1058,
+		'Confidential checks & agent safety layer: Mac attestation verifier and Greymass SEV-SNP host',
+		'attestation'
+	],
+	[
+		1053,
+		'Tracker launcher & watchdog reliability: dispatch timeouts, stall alerts, and pane delivery',
+		'launcher'
+	],
+	[
+		1073,
+		'Route CoS alerts, digests, and Hub messages through provider-agnostic chiefChannel',
+		'CoS alerts'
+	],
+	[986, 'Build Nudge pilot 3 end to end with no hand-fixing', 'Nudge pilot'],
+	[
+		1259,
+		'Milestone 1: design, plan and build the Nudge talks-to-Mom factory in mock mode',
+		'Nudge talks-to-Mom'
+	]
+])('starts hard sample #%i on Sol and names the matching rule', (id, title, rule) => {
+	expect(pickTrackerModel({ title: `harness#${id}: ${title}` }, mapOptions)).toMatchObject({
+		rung: sol,
+		reason: `escaped: ${rule}`
+	});
+});
+
+it('applies labels, declared gates, and model metadata to map work', () => {
+	const title = 'Update the policy docs';
+	expect(
+		pickTrackerModel({ title, notes: 'Labels: wayfinder:task, security' }, mapOptions)
+	).toMatchObject({
+		rung: sol,
+		reason: 'escaped: security'
+	});
+	expect(pickTrackerModel({ title: 'Merge PR #1234' }, mapOptions).rung).toMatchObject(ember);
+	expect(
+		pickTrackerModel(
+			{ title: 'harness#1234: Update the examples', brief: '**Model:** gemini' },
+			mapOptions
+		)
+	).toMatchObject({ rung: sol, reason: 'escaped: Model line' });
+	expect(
+		pickTrackerModel(
+			{ title: 'harness#1234: Update the examples', notes: 'Gate: live-device' },
+			mapOptions
+		)
+	).toMatchObject({ rung: sol, reason: 'escaped: live-device' });
+	expect(pickTrackerModel({ title: 'harness#1234: Deploy to staging' }, mapOptions)).toMatchObject({
+		rung: sol,
+		reason: 'escaped: deployment'
+	});
+});

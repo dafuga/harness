@@ -1,0 +1,47 @@
+{
+	"name": "thbse5-ember-map-routing",
+	"goal": "Wayfinder and landing items pick Ember by default, explain Sol exceptions, and use bounded fallback without the Claude subscription; Ember changes require Sol review.",
+	"createdAt": "2026-12-11T18:58:47.673Z",
+	"updatedAt": "2026-12-11T19:14:58.259Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-11T18:59:04.747Z",
+			"evidence": "Verify map and landing defaults and exceptions, one Sol fallback and Sonnet only if Codex is unavailable, route reasons, and review of the Ember-authored diff before landing."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-11T19:14:56.280Z",
+			"evidence": "The picker and dispatch share synced map policy, use the submitted title and label/gate hints, and record bounded fallback before another worker starts. The landing authority gates Ember-authored PRs on the exact candidate and independent Sol run history."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-11T19:14:58.259Z",
+			"evidence": "All 20 Chief of Staff samples matched. SQLite dispatch coverage verified startup rejection, simulated HTTP 402, blocked exit, stale budget, Sol quota to Antigravity Sonnet, and fleet placement. The landing fixture rejected a stale head and a non-Sol review before accepting Sol medium on the exact head."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

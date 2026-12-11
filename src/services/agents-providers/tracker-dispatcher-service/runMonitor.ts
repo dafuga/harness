@@ -22,7 +22,7 @@ export function monitorRun(
 	const { item } = snapshot;
 	if (item?.deleted) return abandon(run, 'item deleted', clock.now);
 	if (item?.status === 'done') return monitorDone(snapshot, run, event, clock);
-	const ended = monitorEndedSession(run, event, clock.now);
+	const ended = monitorEndedSession(snapshot, run, event, clock);
 	if (ended) return ended;
 	if (run.state === 'verifying') {
 		if (!item) return skip('held', 'item missing during verification');
@@ -32,13 +32,35 @@ export function monitorRun(
 }
 
 function monitorEndedSession(
+	snapshot: TrackerDispatchSnapshot,
 	run: TrackerRunReceipt,
 	event: Extract<TrackerDispatchEvent, { type: 'monitor' }>,
-	now: number
+	clock: { policy: TrackerDispatchPolicy; now: number }
 ) {
+	const { now } = clock;
 	if (event.contextHandoff)
 		return abandon(run, 'Managed tmux session ended for context handoff', now, event.usage);
-	return event.session === 'lost' ? abandonLost(run, now, event.usage) : undefined;
+	if (event.session !== 'lost') return undefined;
+	return monitorLost(snapshot, run, event, clock);
+}
+
+function monitorLost(
+	snapshot: TrackerDispatchSnapshot,
+	run: TrackerRunReceipt,
+	event: Extract<TrackerDispatchEvent, { type: 'monitor' }>,
+	clock: { policy: TrackerDispatchPolicy; now: number }
+) {
+	const { item } = snapshot;
+	const reason = 'Managed tmux session disappeared';
+	const lost = finishRun(run, { outcome: 'abandoned', reason, now: clock.now, usage: event.usage });
+	const route = item && clock.policy.mapFallback?.(item, lost);
+	if (item?.status === 'blocked' && route) return monitorBlocked(snapshot, run, event, clock);
+	if (item && route !== undefined && item.status !== 'blocked')
+		return failRun(snapshot, run, { outcome: 'abandoned', reason, usage: event.usage }, clock);
+	return {
+		result: { status: 'recorded' as const, run: lost },
+		writes: { runs: [lost], failedRunId: run.id }
+	};
 }
 
 function monitorQueued(
@@ -85,16 +107,7 @@ function monitorRunning(
 			? abandon(run, 'item missing', now)
 			: skip('held', 'item missing');
 	}
-	if (item.status === 'blocked') {
-		return recordRun(
-			finishRun(run, {
-				outcome: 'blocked',
-				reason: item.blockedReason ?? null,
-				now,
-				usage: event.usage
-			})
-		);
-	}
+	if (item.status === 'blocked') return monitorBlocked(snapshot, run, event, clock);
 	if (event.session === 'exited' || event.exitCode != null)
 		return finishExitedRun(snapshot, run, event, clock);
 	// The session is still alive here, so ending the run could start a second one beside it.
@@ -114,8 +127,34 @@ function finishExitedRun(
 	const exit = `session exited without tracker done${code == null ? '' : ` (exit ${code})`}`;
 	const reason = event.diagnostic ? `${exit}: ${event.diagnostic}` : exit;
 	const failure = { outcome: 'failed', reason, exitCode: code, usage: event.usage } as const;
-	if (snapshot.item?.status === 'in_progress' && clock.policy.recoverDroppedSessions)
+	if (
+		snapshot.item?.status === 'in_progress' &&
+		clock.policy.recoverDroppedSessions &&
+		clock.policy.mapFallback?.(snapshot.item, finishRun(run, { ...failure, now: clock.now })) ===
+			undefined
+	)
 		return recordRun(finishRun(run, { ...failure, now: clock.now }));
+	return failRun(snapshot, run, failure, clock);
+}
+
+function monitorBlocked(
+	snapshot: TrackerDispatchSnapshot,
+	run: TrackerRunReceipt,
+	event: Extract<TrackerDispatchEvent, { type: 'monitor' }>,
+	clock: { policy: TrackerDispatchPolicy; now: number }
+) {
+	const item = snapshot.item!;
+	const { policy, now } = clock;
+	const failure = {
+		outcome: 'blocked' as const,
+		reason: item.blockedReason ?? 'run blocked',
+		usage: event.usage
+	};
+	const finished = finishRun(run, { ...failure, now });
+	// An explicit question holds the item for an answer. Never replace a live worker.
+	if (item.awaitingAnswer || !policy.mapFallback?.(item, finished)) return recordRun(finished);
+	if (event.session !== 'exited' && event.session !== 'lost' && event.exitCode == null)
+		return skip('held', 'waiting for the blocked worker to exit before fallback');
 	return failRun(snapshot, run, failure, clock);
 }
 
@@ -147,23 +186,6 @@ function activeSince(run: TrackerRunReceipt) {
 
 function pastRunCap(run: TrackerRunReceipt, policy: TrackerDispatchPolicy, now: number) {
 	return now - activeSince(run) > (policy.maxRunMinutes ?? 480) * minute;
-}
-
-function abandonLost(
-	run: TrackerRunReceipt,
-	now: number,
-	usage?: TrackerReceiptUsage
-): TrackerDispatchDecision {
-	const lost = finishRun(run, {
-		outcome: 'abandoned',
-		reason: 'Managed tmux session disappeared',
-		now,
-		usage
-	});
-	return {
-		result: { status: 'recorded', run: lost },
-		writes: { runs: [lost], failedRunId: run.id }
-	};
 }
 
 function abandon(run: TrackerRunReceipt, reason: string, now: number, usage?: TrackerReceiptUsage) {

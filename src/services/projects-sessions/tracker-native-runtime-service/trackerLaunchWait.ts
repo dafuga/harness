@@ -39,13 +39,15 @@ function localModelPreview(
 	item: TrackerItem,
 	pickModel: TrackerDispatchPolicy['pickModel']
 ) {
-	if (!currentTaskTable(runtime)?.defaultAntigravity) return undefined;
+	const table = currentTaskTable(runtime);
+	if (!table || !(table.defaultAntigravity ?? table.mapEmberEscapes)) return undefined;
 	const { store } = runtime;
 	const target = canonicalNode(item.launch_target ?? item.computer ?? store.node, {});
 	if (target !== store.node && target !== 'auto') return undefined;
 	const { item: dispatchItem } = new TrackerDispatchRepository(store).readSnapshot(item.id);
-	const pick = dispatchItem && pickModel(dispatchItem, store.node);
-	return pick && !('error' in pick) ? pick : undefined;
+	if (!dispatchItem) return undefined;
+	const pick = pickModel(dispatchItem, store.node);
+	return 'error' in pick ? undefined : pick;
 }
 
 function currentTaskTable({ store, ladderConfig, now }: TrackerNativeRuntimeService) {
