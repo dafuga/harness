@@ -29,6 +29,14 @@ export function assertMockFactoryDesignSafe(options: FactoryDesignOptions): void
 }
 
 function tryReadFixture(root: string, name: string): FactorySpec | null {
+	if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(name)) return null;
+	const project = join(root, 'test/support/factories', name + '.factory.json');
+	if (existsSync(project)) {
+		const fixture = JSON.parse(readFileSync(project, 'utf8')) as FactorySpec;
+		if (fixture?.name !== name)
+			throw new ExpectedCliError('Factory replay name must match ' + name);
+		return fixture;
+	}
 	if (name.toLowerCase() !== 'doorlock') return null;
 	const candidates = [
 		join(root, 'test/support/factories/door-lock.factory.json'),
