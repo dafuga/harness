@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-reports.module.projects-sessions-hub-home-home-tracker-agents",
+	"title": "reports.module.projects-sessions-hub-home-home-tracker-agents examples",
+	"kind": "headless",
+	"units": ["reports.module.projects-sessions-hub-home-home-tracker-agents"],
+	"builds": [],
+	"states": [
+		{
+			"id": "lists-no-agents-for-an-unavailable-overview",
+			"title": "Lists no agents for an unavailable overview",
+			"coverage": "required"
+		},
+		{
+			"id": "orders-needs-you-then-working-then-idle",
+			"title": "Orders needs-you, then working, then idle",
+			"coverage": "required"
+		},
+		{
+			"id": "marks-an-agent-offline-when-its-item-computer-is-offline",
+			"title": "Marks an agent offline when its item computer is offline",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/reports.module.projects-sessions-hub-home-home-tracker-agents.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"lists-no-agents-for-an-unavailable-overview",
+				"orders-needs-you-then-working-then-idle",
+				"marks-an-agent-offline-when-its-item-computer-is-offline"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"lists-no-agents-for-an-unavailable-overview",
+				"orders-needs-you-then-working-then-idle",
+				"marks-an-agent-offline-when-its-item-computer-is-offline"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"lists-no-agents-for-an-unavailable-overview",
+				"orders-needs-you-then-working-then-idle",
+				"marks-an-agent-offline-when-its-item-computer-is-offline"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
