@@ -11,6 +11,13 @@ const GIT_PUSH = shape(['ref', 'remote?'], ['ok', 'ref']);
 const TRACKER_READ = shape(['item'], ['content']);
 const TRACKER_COMMENT = shape(['item', 'body'], ['ok', 'item']);
 const FIXED: Record<string, FactoryActionShape> = {
+	'repo:read-design-inputs': FS_READ,
+	'repo:write-designs': FS_WRITE,
+	'repo:write-approved-json': FS_WRITE,
+	'git:commit-canvas': GIT_COMMIT,
+	'git:commit-approved': GIT_COMMIT,
+	'tracker:request-review': TRACKER_COMMENT,
+	'tracker:read-approval': TRACKER_READ,
 	'git:read': shape([], ['staged']),
 	'git:commit': GIT_COMMIT,
 	'git:push': GIT_PUSH,
