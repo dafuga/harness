@@ -19,7 +19,6 @@ afterEach(() => vi.useRealTimers());
 const item = 'leak000001';
 const pane = 'auto-leak00-r1';
 const statuses = ['open', 'in_progress', 'blocked', 'done', 'ignored'];
-
 const outcomes: Record<
 	string,
 	(hub: TrackerSlotFixture, provider: TrackerSlotProvider) => Promise<void>
@@ -197,20 +196,24 @@ test("the Chief of Staff message lists each computer's held slots when they fit"
 		const local = slotAlerts(hub);
 		const peer = { ...local[0], id: 'peer-alert', host: 'harbor-mbp-2', slots: '0/8 held' };
 		vi.useFakeTimers({ toFake: ['Date'], now: noon });
-		const send = async (alerts: typeof local) => {
-			// A fresh port has no half-hour wait after the previous message.
-			const config = { tmux: hub.tmux, chiefOfStaff: true };
-			const port = trackerWatchdogPort(config, 'daniel-primary-mbp');
+		const send = async (variant: string, reason: string, slots?: string) => {
+			const alerts = [...local, peer].map((alert) => ({
+				...alert,
+				id: `${variant}-${alert.id}`,
+				identity: `${variant}-${alert.identity}`,
+				reason,
+				slots: slots ?? alert.slots
+			}));
+			const port = trackerWatchdogPort({ tmux: hub.tmux, chiefOfStaff: true }, local[0].host);
 			const before = hub.tmuxInput().length;
 			await sendWatchdogAlerts(hub.runtime.store, port, alerts, new AbortController().signal);
 			return hub.tmuxInput().slice(before);
 		};
-		// Two full previews leave no room in the composer budget: they stay whole.
-		const full = await send([...local, peer]);
-		expect(full.split(local[0].reason)).toHaveLength(3);
+		const preview = 'Waiting for a tracker slot while the current session finishes.';
+		const full = await send('full', preview, '1/8 launcher slots. '.repeat(8).trim());
+		expect(full.split(preview)).toHaveLength(3);
 		expect(full).not.toContain('Slots by computer');
-		const brief = { reason: 'Idle run.' };
-		const message = await send([...local, peer].map((a) => ({ ...a, ...brief, id: 'b' + a.id })));
+		const message = await send('brief', 'Idle run.');
 		expect(message).toContain('Slots by computer: daniel-primary-mbp: 1/1 launcher slots');
 		expect(message).toContain('harbor-mbp-2: 0/8 held');
 		expect(message).toMatch(/Watchdog receipts: [\da-f]{24},[\da-f]{24}/);
