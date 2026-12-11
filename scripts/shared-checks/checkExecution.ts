@@ -12,7 +12,7 @@ import type { CheckQueue } from './checkQueue';
 import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
 import { allowsE2e, checkNeedsHeavyLane } from './checkScheduling';
-import { isTestFactoryCheck } from './checkTestFactory';
+import { candidateTestFactoryChecks, isTestFactoryCheck } from './checkTestFactory';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import type {
 	CandidateTree,
@@ -90,7 +90,12 @@ async function loadCandidatePlan(
 	signal: AbortSignal
 ): Promise<CheckPlan> {
 	const saved = release ? undefined : queue.plan(candidate);
-	const previous = saved?.importsChecked ? saved : undefined;
+	const previous =
+		saved?.importsChecked &&
+		!saved.checks.some(isTestFactoryCheck) &&
+		!candidateTestFactoryChecks(candidate).length
+			? saved
+			: undefined;
 	const plan = previous ?? (await checkPlan(candidate, release));
 	signal.throwIfAborted();
 	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);

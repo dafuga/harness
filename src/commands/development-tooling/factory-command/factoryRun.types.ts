@@ -108,6 +108,9 @@ export interface FactoryRunOptions {
 	maxModel?: string;
 	/** Live outside actions; default the host adapters. Never called in mock. */
 	outsideAdapter?: FactoryOutsideAdapter;
+	/** Replay host actions from samples while allowing explicitly bound local test actions. */
+	testActions?: ReadonlySet<string>;
+	onStepOutput?: (stepId: string, outputs: Record<string, unknown>) => void;
 	/** Optional override for `call-factory` steps ("one factory using another"). */
 	callFactory?: FactoryCallFactoryCaller;
 	sleep?: (ms: number) => Promise<void>;
@@ -188,6 +191,7 @@ export interface FactoryStepDepsContext {
 		rung?: FactoryAiLadderRung
 	) => (request: { prompt: string; facts: Record<string, unknown> }) => Promise<unknown>;
 	outsideAdapter: FactoryOutsideAdapter;
+	testActions?: ReadonlySet<string>;
 	callFactory?: FactoryCallFactoryCaller;
 }
 

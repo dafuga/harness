@@ -4,16 +4,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ExpectedCliError } from '../src/core/errors';
-import type {
-	FactoryRunOptions,
-	FactoryRunReceipt
-} from '../src/commands/development-tooling/factory-command/factoryRun.types';
+import { checkCommit, checkGit } from './shared-checks/checkGit';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import {
 	DEFAULT_TEST_FACTORY_BUDGET_USD,
 	DEFAULT_TEST_FACTORY_MAX_MODEL,
-	factoriesFromGitDiff,
-	validateTargetFactoryFile
+	configuredTestFactoryModel,
+	factoriesFromGitDiff
 } from './shared-checks/checkTestFactory';
 import type {
 	GateMode,
@@ -21,6 +18,7 @@ import type {
 	TestFactoryGateOptions,
 	TestFactoryGateSummary
 } from './shared-checks/checkTestFactory.types';
+import { runOneGateCase } from './shared-checks/runTestFactoryTarget';
 
 export { factoriesFromGitDiff };
 
@@ -28,7 +26,8 @@ export { factoriesFromGitDiff };
 export async function runTestFactoryGate(
 	options: TestFactoryGateOptions
 ): Promise<TestFactoryGateSummary> {
-	const maxModel = options.maxModel ?? DEFAULT_TEST_FACTORY_MAX_MODEL;
+	const maxModel =
+		options.maxModel ?? process.env.HARNESS_TEST_FACTORY_MODEL ?? DEFAULT_TEST_FACTORY_MAX_MODEL;
 	const budgetUsd = options.budgetUsd ?? DEFAULT_TEST_FACTORY_BUDGET_USD;
 	const runner = options.runFactoryFn ?? runFactory;
 	const results: TestFactoryGateEntry[] = [];
@@ -38,7 +37,7 @@ export async function runTestFactoryGate(
 			for (const mode of options.modes) {
 				results.push(
 					await runOneGateCase(
-						{ root: options.root, workDir, factory, mode, maxModel, budgetUsd },
+						{ root: options.root, outDir: workDir, factory, mode, maxModel, budgetUsd },
 						runner
 					)
 				);
@@ -57,88 +56,6 @@ export async function runTestFactoryGate(
 	};
 }
 
-async function runOneGateCase(
-	ctx: {
-		root: string;
-		workDir: string;
-		factory: string;
-		mode: GateMode;
-		maxModel: string;
-		budgetUsd: number;
-	},
-	runner: (name: string, options: FactoryRunOptions) => Promise<FactoryRunReceipt>
-): Promise<TestFactoryGateEntry> {
-	const isMock = ctx.mode === 'mock';
-	const targetPath = `designs/factories/${ctx.factory}/factory.json`;
-	const targetError = validateTargetFactoryFile(ctx.root, targetPath);
-	if (targetError) {
-		return {
-			factory: ctx.factory,
-			mode: ctx.mode,
-			passed: false,
-			costUsd: 0,
-			paidCalls: 0,
-			error: targetError
-		};
-	}
-	try {
-		const receipt = await runner('TestFactory', {
-			root: ctx.root,
-			outDir: join(ctx.workDir, ctx.factory, ctx.mode),
-			mock: isMock,
-			flow: isMock ? 'mock-test' : 'ai-test',
-			budgetUsd: isMock ? undefined : ctx.budgetUsd,
-			maxModel: isMock ? undefined : ctx.maxModel,
-			inputs: {
-				targetType: 'factory',
-				targetPath,
-				sampleInput: { content: 'ok', item: ctx.factory, environment: ctx.mode },
-				mode: isMock ? 'mock' : 'ai',
-				budgetUsd: isMock ? 0 : ctx.budgetUsd
-			}
-		});
-		const error = verifyReceipt(receipt, ctx.mode, ctx.budgetUsd);
-		return {
-			factory: ctx.factory,
-			mode: ctx.mode,
-			passed: !error,
-			costUsd: receipt.costUsd,
-			paidCalls: receipt.paidCalls,
-			stoppedAt: receipt.stoppedAt,
-			error
-		};
-	} catch (caught) {
-		return {
-			factory: ctx.factory,
-			mode: ctx.mode,
-			passed: false,
-			costUsd: 0,
-			paidCalls: 0,
-			error: caught instanceof Error ? caught.message : String(caught)
-		};
-	}
-}
-
-function verifyReceipt(
-	receipt: FactoryRunReceipt,
-	mode: GateMode,
-	budgetUsd: number
-): string | undefined {
-	if (receipt.status !== 'passed') {
-		const failed = receipt.steps.find((step) => step.status === 'failed');
-		return (
-			failed?.error ?? `TestFactory (${mode}) failed at ${receipt.stoppedAt ?? 'unknown step'}`
-		);
-	}
-	if (mode === 'mock' && receipt.paidCalls > 0) {
-		return `Mock run recorded ${receipt.paidCalls} paid call(s).`;
-	}
-	if (mode === 'live' && receipt.costUsd > budgetUsd) {
-		return `Live run cost $${receipt.costUsd.toFixed(4)} exceeded budget cap $${budgetUsd.toFixed(2)}.`;
-	}
-	return undefined;
-}
-
 function discoverAllFactories(root: string): string[] {
 	const dir = join(root, 'designs', 'factories');
 	if (!existsSync(dir)) return [];
@@ -148,8 +65,9 @@ function discoverAllFactories(root: string): string[] {
 		.sort();
 }
 
-function parseModes(value: string | undefined): GateMode[] {
-	if (!value || value === 'both') return ['mock', 'live'];
+function parseModes(value: string | undefined, liveConfigured: boolean): GateMode[] {
+	if (!value) return liveConfigured ? ['mock', 'live'] : ['mock'];
+	if (value === 'both') return ['mock', 'live'];
 	if (value === 'mock' || value === 'live') return [value];
 	throw new ExpectedCliError(`Expected --mode mock, live, or both; got "${value}".`);
 }
@@ -161,6 +79,13 @@ function parseBudget(value: string | undefined): number {
 		throw new ExpectedCliError(`Expected positive --budget-usd; got "${value}".`);
 	}
 	return parsed;
+}
+
+function matchesCheckout(root: string, head: string): boolean {
+	return (
+		checkCommit(root, head) === checkCommit(root, 'HEAD') &&
+		!checkGit(root, ['status', '--porcelain'])
+	);
 }
 
 async function runCli(): Promise<number> {
@@ -178,16 +103,19 @@ async function runCli(): Promise<number> {
 		}
 	});
 	const root = process.cwd();
+	if (values.head && !matchesCheckout(root, values.head))
+		throw new ExpectedCliError('Check out the requested factory gate head before running it.');
 	const factories = values.all
 		? discoverAllFactories(root)
 		: values.factory?.length
 			? [...new Set(values.factory)].sort()
 			: factoriesFromGitDiff(root, values.base ?? 'origin/main', values.head ?? 'HEAD');
+	const model = values['max-model'] ?? configuredTestFactoryModel();
 	const summary = await runTestFactoryGate({
 		root,
 		factories,
-		modes: parseModes(values.mode),
-		maxModel: values['max-model'] ?? DEFAULT_TEST_FACTORY_MAX_MODEL,
+		modes: parseModes(values.mode, Boolean(model)),
+		maxModel: model,
 		budgetUsd: parseBudget(values['budget-usd'])
 	});
 	if (values.json) console.log(JSON.stringify(summary, null, 2));
@@ -199,7 +127,8 @@ function printSummary(summary: TestFactoryGateSummary): void {
 	for (const r of summary.results) {
 		const status = r.passed ? 'PASS' : 'FAIL';
 		const detail = r.error ? ` — ${r.error}` : '';
-		console.log(
+		const print = r.passed ? console.log : console.error;
+		print(
 			`[test-factory] ${r.factory} (${r.mode}): ${status} ($${r.costUsd.toFixed(4)}, ${r.paidCalls} paid)${detail}`
 		);
 	}

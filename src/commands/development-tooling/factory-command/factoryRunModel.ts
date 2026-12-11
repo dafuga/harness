@@ -77,8 +77,13 @@ function reserve(
 ): number {
 	const base =
 		step.ai?.spendCap?.perRunUsd ?? ctx.spec.budget?.reserveBeforeCallUsd ?? DEFAULT_RESERVE_USD;
-	const amount = rung?.maxBudgetUsd !== undefined ? Math.min(base, rung.maxBudgetUsd) : base;
+	const amount = Math.min(
+		base,
+		rung?.maxBudgetUsd ?? Infinity,
+		ctx.testBudgetUsd === undefined ? Infinity : ctx.testBudgetUsd - ctx.ledger.spentUsd
+	);
 	try {
+		if (amount <= 0) throw new Error('No test budget remains for a model call.');
 		return ctx.ledger.reserve(amount);
 	} catch (error) {
 		throw coded('E_BUDGET_CAP', error instanceof Error ? error.message : String(error));

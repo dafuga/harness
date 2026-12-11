@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { factoriesFromGitDiff, runTestFactoryGate } from '../scripts/check-test-factory';
 import { checkPlan } from '../scripts/shared-checks/checkPlanning';
 import {
@@ -91,7 +91,7 @@ describe('changedFactories and testFactoryChecks', () => {
 		expect(changedFactories(changed, head)).toEqual(['DesignFactory', 'UIPlanFactory']);
 		expect(
 			changedFactories(changed, new Set(['designs/factories/DesignFactory/factory.json']))
-		).toEqual([]);
+		).toEqual(['DesignFactory']);
 	});
 
 	test('plans mock+live Ember locally and mock-only in CI (includeLive: false)', () => {
@@ -112,8 +112,8 @@ describe('changedFactories and testFactoryChecks', () => {
 
 test('checkPlan adds TestFactory checks for factory commits and omits them for non-factory commits', async () => {
 	const { repo, base } = initFactoryFixtureRepo();
-	const prevGh = process.env.GITHUB_ACTIONS;
-	delete process.env.GITHUB_ACTIONS;
+	vi.stubEnv('GITHUB_ACTIONS', undefined);
+	vi.stubEnv('HARNESS_TEST_FACTORY_MODEL', 'claude-haiku-5-5:max');
 	try {
 		writeFile(repo, 'src/value.ts', 'export const value = 2;\n');
 		git(repo, 'add', '.');
@@ -131,7 +131,8 @@ test('checkPlan adds TestFactory checks for factory commits and omits them for n
 		const c2 = git(repo, 'rev-parse', 'HEAD');
 		const candidate = { repo, base: c1, commit: c2, tree: git(repo, 'rev-parse', `${c2}^{tree}`) };
 		for (const mode of ['focused', 'release']) {
-			const plan = await checkPlan(candidate, mode === 'release');
+			const revision = mode === 'release' ? { ...candidate, base: c2 } : candidate;
+			const plan = await checkPlan(revision, mode === 'release');
 			expect(plan.mode).toBe(mode);
 			expect(
 				plan.checks.map((c) => c.id),
@@ -139,10 +140,13 @@ test('checkPlan adds TestFactory checks for factory commits and omits them for n
 			).toEqual(
 				expect.arrayContaining(['test-factory:DemoFactory:mock', 'test-factory:DemoFactory:live'])
 			);
+			expect(plan.checks.find((check) => check.id.endsWith(':live'))?.command).toContain(
+				'claude-haiku-5-5:max'
+			);
 		}
 		expect(factoriesFromGitDiff(repo, c1, c2)).toEqual(['DemoFactory']);
 	} finally {
-		if (prevGh !== undefined) process.env.GITHUB_ACTIONS = prevGh;
+		vi.unstubAllEnvs();
 		rmSync(repo, { recursive: true, force: true });
 	}
 }, 60_000);
@@ -167,6 +171,36 @@ test('runTestFactoryGate passes DesignFactory in mock mode and rejects missing f
 	});
 	expect(fail.passed).toBe(false);
 	expect(fail.results[0]?.error).toContain('E_TARGET_NOT_FOUND');
+	const root = mkdtempSync(join(tmpdir(), 'harness-test-factory-planted-'));
+	try {
+		for (const parent of ['designs/factories', 'output/built-factories']) {
+			cpSync(join(process.cwd(), parent, 'TestFactory'), join(root, parent, 'TestFactory'), {
+				recursive: true
+			});
+		}
+		writeFile(
+			root,
+			'designs/factories/Planted/factory.json',
+			JSON.stringify({
+				name: 'Planted',
+				schemaVersion: 1,
+				steps: [{ id: 'fail', kind: 'code', inputs: [], outputs: ['done'] }]
+			})
+		);
+		writeFile(
+			root,
+			'output/built-factories/Planted/steps/fail/fail.ts',
+			'export async function executeFail() { throw new Error("planted target failure"); }'
+		);
+		const planted = await runTestFactoryGate({ root, factories: ['Planted'], modes: ['mock'] });
+		expect(planted.results[0]).toMatchObject({
+			passed: false,
+			paidCalls: 0,
+			error: 'planted target failure'
+		});
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
 });
 
 test('runTestFactoryGate enforces Ember maxModel, budget cap, and fail-closed guards', async () => {
@@ -189,7 +223,7 @@ test('runTestFactoryGate enforces Ember maxModel, budget cap, and fail-closed gu
 	expect(calls[1]).toMatchObject({
 		mock: false,
 		flow: 'ai-test',
-		maxModel: 'muse-ember-1.1',
+		model: 'muse-ember-1.1',
 		budgetUsd: 0.25
 	});
 	const over = await runTestFactoryGate({

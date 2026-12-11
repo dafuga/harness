@@ -23,7 +23,6 @@ import { planCheck } from '../run-checks';
 import { candidateTestFactoryChecks } from './checkTestFactory';
 import { unitTestCommand } from './checkUnitWorkers';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
-
 const unitSmoke = 'test/resource-scripts.test.ts';
 const broadBrowser = new Set([
 	'test:e2e',
@@ -48,8 +47,7 @@ export const installCheckChromium = {
 export async function checkPlan(candidate: CandidateTree, release: boolean): Promise<CheckPlan> {
 	if (release) {
 		const plan = broadPlan('release');
-		const { repo, base, commit } = candidate;
-		plan.checks.unshift(...candidateTestFactoryChecks(repo, base, commit));
+		plan.checks.unshift(...candidateTestFactoryChecks(candidate));
 		return plan;
 	}
 	try {
@@ -71,6 +69,7 @@ async function smokePlan(candidate: CandidateTree): Promise<CheckPlan> {
 		mode: 'focused',
 		importsChecked: true,
 		checks: [
+			...candidateTestFactoryChecks(candidate),
 			smoke
 				? {
 						id: unitSmoke,
@@ -179,7 +178,7 @@ async function selectedPlan(
 						}
 					]),
 			...changedStaticFiles(changedPaths, head.config),
-			...candidateTestFactoryChecks(candidate.repo, candidate.base, candidate.commit, headPaths),
+			...candidateTestFactoryChecks(candidate, headPaths),
 			...planned.map((check) => ({
 				id: check.id,
 				cwd: check.cwd,

@@ -36,10 +36,10 @@ function queueFixture() {
 		}
 	};
 }
-function gitFixture(options: { headSha?: string; treeSha?: string } = {}) {
+function gitFixture(options: { headSha?: string; treeSha?: string; remote?: string } = {}) {
 	const commitSha = options.headSha ?? head;
 	const treeSha = options.treeSha ?? tree;
-	const original = { repo, branch: 'feature', sha: commitSha };
+	const original = { repo: options.remote ?? repo, branch: 'feature', sha: commitSha };
 	const open = {
 		headRefName: 'feature',
 		headRefOid: commitSha,
@@ -59,6 +59,8 @@ function gitFixture(options: { headSha?: string; treeSha?: string } = {}) {
 		rebase: vi.fn(async () => commitSha),
 		publish: vi.fn(async () => {}),
 		check: vi.fn(async () => ({ mode: 'focused' as const, checkCount: 1, tree: treeSha })),
+		factoryChanges: vi.fn(async () => false),
+		checkFactories: vi.fn(async () => {}),
 		pull: vi.fn(async () =>
 			merged ? { ...open, state: 'MERGED' as const, mergeCommit: { oid: squash } } : open
 		),
@@ -147,6 +149,26 @@ test('tracker land reuses a passing shared-check receipt for the same tree and b
 	const different = gitFixture({ headSha: '8'.repeat(40), treeSha: otherTree });
 	expect(await trackerLandPull({ id, pr }, primaryQueue, different, signal)).toContain('Merged');
 	expect(different.check).toHaveBeenCalledWith(id, '8'.repeat(40), base);
+	const factory = gitFixture({ headSha: '9'.repeat(40), treeSha: tree });
+	factory.factoryChanges.mockResolvedValue(true);
+	expect(await trackerLandPull({ id, pr }, primaryQueue, factory, signal)).toContain('Merged');
+	expect(factory.check).toHaveBeenCalledWith(id, '9'.repeat(40), base);
+});
+test('direct Harness landing blocks a changed factory when the exact gate fails', async () => {
+	const { port } = queueFixture();
+	const git = gitFixture({ remote: 'dafuga/harness' });
+	const queue = async (req: LandingRequest) => port(req, 'first');
+	git.factoryChanges.mockResolvedValue(true);
+	git.checkFactories.mockRejectedValueOnce(new Error('TestFactory rejected factory'));
+	const target = { id, pr, direct: true };
+	await expect(trackerLandPull(target, queue, git, signal)).rejects.toThrow(
+		'TestFactory rejected factory'
+	);
+	expect(git.checkFactories).toHaveBeenCalledWith(base, head);
+	expect(git.merge).not.toHaveBeenCalled();
+	expect(await trackerLandPull(target, queue, git, signal)).toContain('Merged');
+	expect(git.check).not.toHaveBeenCalled();
+	expect(git.merge).toHaveBeenCalledWith('dafuga/harness', pr, head);
 });
 test('slow check on one PR does not stall another ready PR in the landing queue and duplicate waits deduplicate', async () => {
 	const { port } = queueFixture();

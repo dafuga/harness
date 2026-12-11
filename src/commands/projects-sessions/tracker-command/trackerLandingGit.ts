@@ -66,6 +66,19 @@ function landingGitRefs(git: (...args: string[]) => Promise<string>) {
 		async tree(sha: string) {
 			return oid.parse(await git('rev-parse', sha + '^{tree}'));
 		},
+		async factoryChanges(base: string, head: string) {
+			return Boolean(
+				await git(
+					'diff',
+					'--name-only',
+					base,
+					head,
+					'--',
+					'designs/factories/',
+					'output/built-factories/'
+				)
+			);
+		},
 		async rebase(base: string, original: string, branch = 'main') {
 			await fetchOriginBranch(git, branch);
 			await git('cat-file', '-e', base + '^{commit}');
@@ -119,6 +132,14 @@ function landingCommands(runner: ReturnType<typeof landingRunner>, options?: Lan
 		},
 		check: (id: string, head: string, base: string) =>
 			runLandingCheck(runner, { id, head, base }, options),
+		async checkFactories(base: string, head: string) {
+			const output = await runner.command(
+				'bun',
+				['scripts/check-test-factory.ts', '--base', base, '--head', head],
+				options?.checkTimeoutMs ?? 3_600_000
+			);
+			if (output) console.log(output);
+		},
 		merge(repo: string, pr: number, head: string) {
 			return runner.command('gh', [
 				'pr',

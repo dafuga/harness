@@ -8,6 +8,7 @@ export type LandingPort = (request: LandingRequest) => Promise<LandingDecision>;
 export type Checkout = { sha: string; branch: string; repo: string };
 export type LandingGit = ReturnType<typeof trackerLandingGit>;
 export type CommonTicket = { repo: string; id: string; pr: number; ticket: string };
+export type LandingTarget = { id: string; pr: number; direct?: boolean };
 export interface PullSummary {
 	baseRefName: string;
 	state: string;
@@ -20,4 +21,5 @@ export interface CheckedReceipt {
 	mode: 'focused' | 'release';
 	checkCount: number;
 	tree: string;
+	factoryLiveChecked?: boolean;
 }

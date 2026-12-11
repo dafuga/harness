@@ -1,27 +1,35 @@
 // @harness-uid u_sbz3zzk4fx
 import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { checkGit } from './checkGit';
-import type { TestFactoryPlanOptions } from './checkTestFactory.types';
-import type { SharedCheck } from './sharedCheck.types';
+import type { FactoryRunReceipt } from '../../src/commands/development-tooling/factory-command/factoryRun.types';
+import type { GateMode, TestFactoryPlanOptions } from './checkTestFactory.types';
+import type { CandidateTree, SharedCheck } from './sharedCheck.types';
 
 export const DEFAULT_TEST_FACTORY_MAX_MODEL = 'muse-ember-1.1';
 export const DEFAULT_TEST_FACTORY_BUDGET_USD = 0.25;
+
+export function configuredTestFactoryModel(env = process.env): string | undefined {
+	if (env.GITHUB_ACTIONS === 'true') return undefined;
+	return (
+		env.HARNESS_TEST_FACTORY_MODEL ||
+		(existsSync(join(homedir(), '.config/muse/meta-api-key'))
+			? DEFAULT_TEST_FACTORY_MAX_MODEL
+			: undefined)
+	);
+}
 
 const FACTORY_PATH_PATTERNS = [
 	/^designs\/factories\/([^/]+)\//,
 	/^output\/built-factories\/([^/]+)\//
 ] as const;
 
-const TEST_FACTORY_PLAN = 'designs/factories/TestFactory/factory.json';
-const TEST_FACTORY_STEPS_PREFIX = 'output/built-factories/TestFactory/steps/';
-
-/** Extract unique sorted factory names touched by added or modified paths that still exist at head. */
+/** Extract unique sorted factory names touched by paths whose factory still exists at head. */
 export function changedFactories(
 	changedPaths: readonly string[],
 	headPaths: ReadonlySet<string>
 ): string[] {
-	if (!hasBuiltTestFactory(headPaths)) return [];
 	const names = new Set<string>();
 	for (const path of changedPaths) {
 		const name = factoryNameFromPath(path);
@@ -32,7 +40,7 @@ export function changedFactories(
 
 /** Discover changed factories from git diff between base and head. */
 export function factoriesFromGitDiff(root: string, base: string, head: string): string[] {
-	const changed = checkGit(root, ['diff', '--name-only', '--diff-filter=ACMR', base, head])
+	const changed = checkGit(root, ['diff', '--name-only', '--no-renames', base, head])
 		.split('\n')
 		.filter(Boolean);
 	return changedFactories(changed, treePaths(root, head));
@@ -54,8 +62,9 @@ export function testFactoryChecks(
 	headPaths: ReadonlySet<string>,
 	options: TestFactoryPlanOptions = {}
 ): SharedCheck[] {
-	const includeLive = options.includeLive ?? process.env.GITHUB_ACTIONS !== 'true';
-	const maxModel = options.maxModel ?? DEFAULT_TEST_FACTORY_MAX_MODEL;
+	const configured = configuredTestFactoryModel();
+	const includeLive = options.includeLive ?? Boolean(configured);
+	const maxModel = options.maxModel ?? configured ?? DEFAULT_TEST_FACTORY_MAX_MODEL;
 	const budgetUsd = options.budgetUsd ?? DEFAULT_TEST_FACTORY_BUDGET_USD;
 	return changedFactories(changedPaths, headPaths).flatMap((name) => {
 		const checks: SharedCheck[] = [
@@ -87,15 +96,25 @@ export function testFactoryChecks(
 
 /** Build TestFactory checks for a shared-checks candidate commit against its base. */
 export function candidateTestFactoryChecks(
-	repo: string,
-	base: string,
-	commit: string,
+	{ repo, base, commit }: CandidateTree,
 	headPaths?: ReadonlySet<string>
 ): SharedCheck[] {
-	const changed = checkGit(repo, ['diff', '--name-only', '--diff-filter=ACMR', base, commit])
+	const parent =
+		base === commit ? checkGit(repo, ['show', '-s', '--format=%P', commit]).split(' ')[0] : base;
+	if (!parent) return [];
+	const changed = checkGit(repo, [
+		'diff',
+		'--name-only',
+		'--no-renames',
+		parent,
+		commit,
+		'--',
+		'designs/factories/',
+		'output/built-factories/'
+	])
 		.split('\n')
 		.filter(Boolean);
-	return testFactoryChecks(changed, headPaths ?? treePaths(repo, commit));
+	return changed.length ? testFactoryChecks(changed, headPaths ?? treePaths(repo, commit)) : [];
 }
 
 /** Verify the real target factory.json exists and declares at least one step before running TestFactory. */
@@ -125,10 +144,22 @@ function factoryNameFromPath(path: string): string | undefined {
 	return undefined;
 }
 
-function hasBuiltTestFactory(headPaths: ReadonlySet<string>): boolean {
-	if (!headPaths.has(TEST_FACTORY_PLAN)) return false;
-	for (const path of headPaths) {
-		if (path.startsWith(TEST_FACTORY_STEPS_PREFIX)) return true;
+export function verifyTestFactoryReceipt(
+	receipt: FactoryRunReceipt,
+	mode: GateMode,
+	budgetUsd: number
+): string | undefined {
+	if (receipt.status !== 'passed') {
+		const failed = receipt.steps.find((step) => step.status === 'failed');
+		return (
+			failed?.error ?? `TestFactory (${mode}) failed at ${receipt.stoppedAt ?? 'unknown step'}`
+		);
 	}
-	return false;
+	if (mode === 'mock' && receipt.paidCalls > 0) {
+		return `Mock run recorded ${receipt.paidCalls} paid call(s).`;
+	}
+	if (mode === 'live' && receipt.costUsd > budgetUsd) {
+		return `Live run cost $${receipt.costUsd.toFixed(4)} exceeded budget cap $${budgetUsd.toFixed(2)}.`;
+	}
+	return undefined;
 }

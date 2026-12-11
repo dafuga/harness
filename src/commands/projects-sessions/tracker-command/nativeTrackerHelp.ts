@@ -12,7 +12,7 @@ export function printNativeTrackerHelp(): number {
 	console.log(
 		`Usage: tracker <command> [arguments] [--json]\nNative commands: ${nativeTrackerCommands}\n` +
 			'Drafts: draft create <json-file> | draft list\n' +
-			'Local: claim <item> <path...>, land <item> <PR> [--reconcile], instructions [--check] [file...]\n' +
+			'Local: claim <item> <path...>, land <item> <PR> [--direct | --reconcile], instructions [--check] [file...]\n' +
 			'Launch: launch <id> [--force], unlaunch <id> [--never], launch on <id>\n' +
 			'Context: update <id> --context-limit <tokens|default> (default 150000, maximum 200000)\n' +
 			'Run work on another computer: host-work <ssh|colima> <computer> -- <command> [args...]\n' +

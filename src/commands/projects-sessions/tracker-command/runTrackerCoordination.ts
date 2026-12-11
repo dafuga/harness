@@ -91,8 +91,9 @@ async function claim(config: TrackerNodeConfig, id: string, words: string[]) {
 
 async function land(config: TrackerNodeConfig, id: string, words: string[]) {
 	const reconcile = words.length === 2 && words[1] === '--reconcile';
-	if ((!reconcile && words.length !== 1) || !/^[1-9]\d{0,9}$/.test(words[0]))
-		throw new ExpectedCliError('Usage: tracker land ITEM PR');
+	const direct = words.length === 2 && words[1] === '--direct';
+	if ((!reconcile && !direct && words.length !== 1) || !/^[1-9]\d{0,9}$/.test(words[0]))
+		throw new ExpectedCliError('Usage: tracker land ITEM PR [--direct | --reconcile]');
 	const controller = new AbortController();
 	const abort = () => controller.abort();
 	process.once('SIGINT', abort);
@@ -100,7 +101,7 @@ async function land(config: TrackerNodeConfig, id: string, words: string[]) {
 	try {
 		console.log(
 			await (reconcile ? reconcileLanding : trackerLandPull)(
-				{ id, pr: Number(words[0]) },
+				{ id, pr: Number(words[0]), direct },
 				(req) => send(config, 'landing', { ...req }),
 				trackerLandingGit(process.cwd(), controller.signal),
 				controller.signal

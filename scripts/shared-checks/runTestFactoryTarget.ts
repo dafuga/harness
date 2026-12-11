@@ -1,0 +1,212 @@
+// @harness-uid u_sbz3zzk4fx
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type {
+	FactoryOutsideAdapter,
+	FactoryRunModelCaller
+} from '../../src/commands/development-tooling/factory-command/factoryRun.types';
+import {
+	pickFlow,
+	readRunSpec
+} from '../../src/commands/development-tooling/factory-command/factoryRunLoad';
+import { liveModelCaller } from '../../src/commands/development-tooling/factory-command/factoryRunModel';
+import { runFactory } from '../../src/commands/development-tooling/factory-command/factoryRunRunner';
+
+import type {
+	GateMode,
+	TestFactoryGateEntry,
+	TestFactoryGateOptions
+} from './checkTestFactory.types';
+import { validateTargetFactoryFile, verifyTestFactoryReceipt } from './checkTestFactory';
+
+const testFactoryLocalActions = new Set(['read-target-files:read', 'run-target-factory:run']);
+
+interface TestTarget {
+	root: string;
+	outDir: string;
+	name: string;
+	path: string;
+	mock: boolean;
+	budgetUsd: number;
+	model: string;
+	modelCaller: FactoryRunModelCaller;
+}
+
+function readJson(path: string) {
+	return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined;
+}
+
+function targetSample(root: string, name: string) {
+	const spec = readRunSpec(root, name);
+	const available: Record<string, unknown> = {};
+	const produced = new Set<string>();
+	for (const id of pickFlow(spec).steps) {
+		const step = spec.steps.find((entry) => entry.id === id);
+		if (!step) continue;
+		for (const [key, value] of Object.entries(stepSample(root, name, id))) {
+			if (!produced.has(key) && !Object.hasOwn(available, key)) available[key] = value;
+		}
+		for (const output of step.outputs ?? []) {
+			produced.add(output);
+			produced.add(output.split(': ')[0]!);
+		}
+	}
+	return available;
+}
+
+function stepSample(root: string, name: string, step: string) {
+	const dir = join(root, 'output/built-factories', name, 'steps', step);
+	const rows = readJson(join(dir, 'judge-rows.json'));
+	const samples = readJson(join(dir, 'samples.json'));
+	const success = Array.isArray(rows)
+		? new Set(rows.filter((row) => (row.scenario ?? 'success') === 'success').map((row) => row.id))
+		: undefined;
+	const sample = Object.entries(samples ?? {}).find(([id]) => !success || success.has(id))?.[1];
+	return Object.fromEntries(
+		Object.entries((sample ?? {}) as Record<string, unknown>).filter(
+			([key]) => !key.startsWith('$')
+		)
+	);
+}
+
+/** Share one budget across the tested factory and any diagnostic calls. */
+function testFactorySpend(root: string, budgetUsd: number) {
+	const call = liveModelCaller(root);
+	let costUsd = 0;
+	let paidCalls = 0;
+	const caller: FactoryRunModelCaller = async (request) => {
+		const maximum = Math.min(request.maxBudgetUsd, budgetUsd - costUsd);
+		if (maximum <= 0) throw new Error('TestFactory exhausted the shared live budget.');
+		const result = await call({ ...request, maxBudgetUsd: maximum });
+		paidCalls++;
+		costUsd += result.costUsd;
+		if (costUsd > budgetUsd) throw new Error('TestFactory exceeded the shared live budget.');
+		return result;
+	};
+	return { caller, usage: () => ({ costUsd, paidCalls }) };
+}
+
+async function runTarget(target: TestTarget, inputs: Record<string, unknown>) {
+	const values = new Map<string, Record<string, unknown>>();
+	const receipt = await runFactory(target.name, {
+		root: target.root,
+		outDir: join(target.outDir, 'target'),
+		mock: target.mock,
+		budgetUsd: target.mock ? undefined : target.budgetUsd,
+		model: target.mock ? undefined : target.model,
+		modelCaller: target.modelCaller,
+		testActions: new Set(),
+		inputs,
+		onStepOutput: (id, outputs) => values.set(id, outputs)
+	});
+	const stepResults = receipt.steps
+		.filter((step) => step.status !== 'skipped')
+		.map((step) => ({
+			stepId: step.stepId,
+			status: step.status,
+			output: values.get(step.stepId),
+			...(step.error && { error: step.error })
+		}));
+	return {
+		ok: receipt.status === 'passed',
+		stepResults,
+		targetOutputs: stepResults.at(-1) ?? {},
+		costUsd: receipt.costUsd,
+		paidCalls: receipt.paidCalls
+	};
+}
+
+function testFactoryTarget(target: TestTarget): FactoryOutsideAdapter {
+	return async (family, action, request) => {
+		if (family === 'read-target-files' && action === 'read' && request.path === target.path) {
+			return { content: readFileSync(join(target.root, target.path), 'utf8') };
+		}
+		if (family === 'run-target-factory' && action === 'run' && request.name === target.name) {
+			return runTarget(target, request.inputs as Record<string, unknown>);
+		}
+		throw new Error(`Unexpected TestFactory action: ${family}:${action}`);
+	};
+}
+
+type GateCase = Pick<TestTarget, 'root' | 'outDir' | 'budgetUsd'> & {
+	factory: string;
+	mode: GateMode;
+	maxModel: string;
+};
+
+export async function runOneGateCase(
+	ctx: GateCase,
+	runner: NonNullable<TestFactoryGateOptions['runFactoryFn']>
+): Promise<TestFactoryGateEntry> {
+	const targetPath = `designs/factories/${ctx.factory}/factory.json`;
+	const targetError = /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(ctx.factory)
+		? validateTargetFactoryFile(ctx.root, targetPath)
+		: 'E_INVALID_FACTORY_NAME: expected a registered factory name.';
+	if (targetError) {
+		return {
+			factory: ctx.factory,
+			mode: ctx.mode,
+			passed: false,
+			costUsd: 0,
+			paidCalls: 0,
+			error: targetError
+		};
+	}
+	const spend = testFactorySpend(ctx.root, ctx.budgetUsd);
+	try {
+		const receipt = await runner('TestFactory', outerRunOptions(ctx, targetPath, spend.caller));
+		const usage = spend.usage();
+		usage.costUsd = Math.max(usage.costUsd, receipt.costUsd);
+		usage.paidCalls = Math.max(usage.paidCalls, receipt.paidCalls);
+		const error = verifyTestFactoryReceipt({ ...receipt, ...usage }, ctx.mode, ctx.budgetUsd);
+		return {
+			factory: ctx.factory,
+			mode: ctx.mode,
+			passed: !error,
+			...usage,
+			stoppedAt: receipt.stoppedAt,
+			error
+		};
+	} catch (caught) {
+		return {
+			factory: ctx.factory,
+			mode: ctx.mode,
+			passed: false,
+			...spend.usage(),
+			error: caught instanceof Error ? caught.message : String(caught)
+		};
+	}
+}
+
+function outerRunOptions(ctx: GateCase, path: string, modelCaller: FactoryRunModelCaller) {
+	const mock = ctx.mode === 'mock';
+	const outDir = join(ctx.outDir, ctx.factory, ctx.mode);
+	const target = {
+		root: ctx.root,
+		outDir,
+		name: ctx.factory,
+		path,
+		mock,
+		model: ctx.maxModel,
+		budgetUsd: ctx.budgetUsd,
+		modelCaller
+	};
+	return {
+		root: ctx.root,
+		outDir,
+		mock,
+		flow: mock ? 'mock-test' : 'ai-test',
+		budgetUsd: mock ? undefined : ctx.budgetUsd,
+		model: mock ? undefined : ctx.maxModel,
+		modelCaller,
+		testActions: testFactoryLocalActions,
+		outsideAdapter: testFactoryTarget(target),
+		inputs: {
+			targetType: 'factory',
+			targetPath: path,
+			sampleInput: targetSample(ctx.root, ctx.factory),
+			mode: mock ? 'mock' : 'ai',
+			budgetUsd: mock ? 0 : ctx.budgetUsd
+		}
+	};
+}
