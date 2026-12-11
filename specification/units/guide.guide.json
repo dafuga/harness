@@ -221,6 +221,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "guide.projects-sessions-framework",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "guide.resources",
 			"via": "import",
 			"origin": "derived"

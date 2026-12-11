@@ -12,6 +12,7 @@ import {
 } from '../../rules/explorer-ui/catalog';
 import { availableGuideTopics as uniqueGuideTopics, findGuideByTopic } from './topics';
 import { activityGuide } from '../projects-sessions/activity';
+import { frameworkGuide } from '../projects-sessions/framework';
 import { analyticsGuide, reportGuide } from '../reports-media/analytics';
 import { buildGuide } from './build';
 import { cleanCodeGuide } from './cleanCode';
@@ -33,6 +34,7 @@ export const guides: Guide[] = [
 	gameGuide,
 	analyticsGuide,
 	activityGuide,
+	frameworkGuide,
 	reportGuide,
 	cleanCodeGuide,
 	uiDesignGuide,
