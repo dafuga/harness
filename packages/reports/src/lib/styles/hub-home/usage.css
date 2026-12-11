@@ -105,4 +105,15 @@
 	.hh-home .hh-usage-columns {
 		grid-template-columns: minmax(0, 1fr);
 	}
+	/* The task list puts each title on its own line, with its numbers under it. */
+	.hh-home .hh-usage-column:last-child .hh-usage-name {
+		grid-column: 1 / -1;
+	}
+	.hh-home .hh-usage-column:last-child .hh-usage-tokens {
+		grid-column: 1;
+		text-align: left;
+	}
+	.hh-home .hh-usage-column:last-child .hh-usage-share {
+		grid-column: 3;
+	}
 }

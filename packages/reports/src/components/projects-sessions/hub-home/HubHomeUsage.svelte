@@ -59,7 +59,8 @@
 		<hx-div class="hh-usage-notes">
 			<hx-p
 				>Share is an estimate: tokens weighted by API list price, not the provider's own quota
-				count. Antigravity use is not counted.</hx-p
+				count. Rows marked No price are left out of the shares. The Antigravity desktop app is not
+				counted.</hx-p
 			>
 			{#each hubUsageCoverage(usage.coverage) as line (line)}
 				<hx-p>{line}</hx-p>
