@@ -15,7 +15,7 @@
 		"symbols": [
 			"TrackerNoteAdapter",
 			"TrackerNoteAdapter.constructor",
-			"TrackerNoteAdapter.openItems",
+			"TrackerNoteAdapter.commentItems",
 			"TrackerNoteAdapter.note",
 			"TrackerNoteAdapterConfig",
 			"TrackerNoteAdapterConfig"
@@ -42,7 +42,7 @@
 		],
 		"outputs": [
 			{
-				"name": "TrackerNoteAdapter.openItems",
+				"name": "TrackerNoteAdapter.commentItems",
 				"type": "Promise<QaTrackerItem[]>"
 			},
 			{
@@ -59,11 +59,11 @@
 		"errorStatus": "unknown",
 		"operations": [
 			{
-				"name": "TrackerNoteAdapter.openItems",
+				"name": "TrackerNoteAdapter.commentItems",
 				"inputs": [],
 				"outputs": [
 					{
-						"name": "TrackerNoteAdapter.openItems",
+						"name": "TrackerNoteAdapter.commentItems",
 						"type": "Promise<QaTrackerItem[]>"
 					}
 				],

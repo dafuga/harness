@@ -8,7 +8,7 @@
 	"states": [
 		{
 			"id": "lists-only-open-items-of-the-agent",
-			"title": "Lists only open, non-sensitive items of its agent",
+			"title": "Lists open and completed comment targets for its agent",
 			"coverage": "required"
 		},
 		{

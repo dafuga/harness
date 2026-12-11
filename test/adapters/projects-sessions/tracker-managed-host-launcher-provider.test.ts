@@ -44,7 +44,7 @@ test(
 
 async function verifyLostProvider(
 	launcher: ReturnType<typeof trackerManagedHostLauncher>,
-	{ repo, key }: TrackerHostStartRequest,
+	{ repo, key }: { repo: string; key: string },
 	attempts: string,
 	signal: AbortSignal
 ) {
@@ -80,7 +80,11 @@ function pointLink(link: string, target: string) {
 	renameSync(`${link}.next`, link);
 }
 
-function launchInput(repo: string, runId: number, itemId: string): TrackerHostStartRequest {
+function launchInput(
+	repo: string,
+	runId: number,
+	itemId: string
+): TrackerHostStartRequest & { repo: string } {
 	return {
 		node,
 		runId,
@@ -99,8 +103,9 @@ test(
 	'a headless Muse worker receives the native brief, Tracker client and key stdin, then exits',
 	{ timeout: 30_000 },
 	() =>
-		withTempRepo(async ({ root, git }) => {
-			git('commit', '--allow-empty', '-m', 'Fixture source');
+		withTempRepo(async (repo) => {
+			const { root } = repo;
+			seedManagedFixtureOrigin(repo);
 			const paths = managedFixtureBindings(root);
 			setupMockMuse(root);
 			vi.stubEnv('HOME', root);
