@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { executeDrawFactory } from '../output/built-factories/DesignFactory/steps/draw-factory/draw-factory';
+import { loadRunStep } from '../src/commands/development-tooling/factory-command/factoryRunLoad';
 import { factorySharedInputs } from '../src/commands/development-tooling/factory-command/factorySharedInputs';
 import { loadDoorLockFixture } from './support/factories/doorLockFixture';
 import {
@@ -42,6 +42,10 @@ test('runDesignViaFactory runs DesignFactory in mock mode with zero paid calls',
 });
 
 test('DesignFactory validates the Haiku draft inside the structured reply envelope', async () => {
+	const { fn: executeDrawFactory } = await loadRunStep(
+		join(process.cwd(), 'output', 'built-factories', 'DesignFactory', 'steps'),
+		{ id: 'draw-factory' }
+	);
 	const draft = loadDoorLockFixture();
 	const writes: string[] = [];
 	const run = (reply: Record<string, unknown>) =>
