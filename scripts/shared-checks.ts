@@ -11,10 +11,15 @@ import {
 	pinCandidate,
 	unpinCandidate
 } from './shared-checks/checkGit';
+import { drainCheckQueue, startCheckDrainer } from './shared-checks/checkDrainer';
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
 import { trackerNote, trackerRecordReceipt } from './shared-checks/checkTrackerCli';
 import { reportCompleted, workCheckQueue } from './shared-checks/checkWorker';
-import type { CheckCliDependencies, CheckRequest } from './shared-checks/sharedCheck.types';
+import type {
+	CandidateTree,
+	CheckCliDependencies,
+	CheckRequest
+} from './shared-checks/sharedCheck.types';
 
 const usage =
 	'bun run check [--commit SHA] [--item ID] [--priority urgent|normal|low] [--release] [--exact] [--supersede REQUEST_ID] [--json]';
@@ -49,23 +54,20 @@ export async function runSharedChecks(
 		}
 		process.on('SIGTERM', stop);
 		process.on('SIGINT', stop);
-		const request = values.serve ? undefined : submit(queue, values);
+		if (!values.serve && !values.drain)
+			return await awaitResult(queue, submit(queue, values), values, abort.signal);
 		const { executeCandidate } = await import('./shared-checks/checkExecution');
 		if (getPriority() < 10) setPriority(10);
+		const worker = {
+			run: (candidate: CandidateTree, release: boolean, signal: AbortSignal) =>
+				executeCandidate(queue, candidate, release, signal),
+			note: deps.note,
+			recordReceipt: deps.recordReceipt,
+			signal: abort.signal
+		};
+		if (values.drain) return await drainCheckQueue(queue, worker);
 		while (!abort.signal.aborted) {
-			await workCheckQueue(queue, {
-				run: (candidate, release, signal) => executeCandidate(queue, candidate, release, signal),
-				note: deps.note,
-				recordReceipt: deps.recordReceipt,
-				signal: abort.signal
-			});
-			const result = request && queue.result(request.id);
-			if (result) {
-				if (values.json)
-					console.log(JSON.stringify({ schemaVersion: 1, ...result, commit: request!.commit }));
-				else console.log(JSON.stringify(result, null, 2));
-				return result.status === 'passed' ? 0 : 1;
-			}
+			await workCheckQueue(queue, worker);
 			await Bun.sleep(500);
 		}
 		return 130;
@@ -74,6 +76,32 @@ export async function runSharedChecks(
 		process.off('SIGINT', stop);
 		queue.close();
 	}
+}
+
+/** Wait for the request's result; a detached worker runs the batch, so stopping this client stops only the wait. */
+async function awaitResult(
+	queue: CheckQueue,
+	request: CheckRequest,
+	values: ReturnType<typeof checkArguments>,
+	signal: AbortSignal
+): Promise<number> {
+	let probed = 0;
+	while (!signal.aborted) {
+		const result = queue.result(request.id);
+		if (result) {
+			if (values.json)
+				console.log(JSON.stringify({ schemaVersion: 1, ...result, commit: request.commit }));
+			else console.log(JSON.stringify(result, null, 2));
+			return result.status === 'passed' ? 0 : 1;
+		}
+		if (Date.now() - probed >= 5_000) {
+			probed = Date.now();
+			const worker = startCheckDrainer(queue, process.argv[1]!);
+			if (worker) console.error(worker);
+		}
+		await Bun.sleep(500);
+	}
+	return 130;
 }
 
 function checkArguments(args: string[]) {
@@ -88,6 +116,7 @@ function checkArguments(args: string[]) {
 			json: { type: 'boolean' },
 			help: { type: 'boolean' },
 			serve: { type: 'boolean' },
+			drain: { type: 'boolean' },
 			cancel: { type: 'string' },
 			supersede: { type: 'string' },
 			'ci-base': { type: 'string' }
@@ -98,6 +127,8 @@ function checkArguments(args: string[]) {
 		Object.keys(values).some((key) => !['cancel', 'json'].includes(key))
 	)
 		throw new ExpectedCliError('--cancel can only be combined with --json.');
+	if (values.drain && Object.keys(values).length > 1)
+		throw new ExpectedCliError('--drain runs the queue worker alone.');
 	if (values.supersede !== undefined && values.serve)
 		throw new ExpectedCliError('--supersede requires a candidate submission.');
 	for (const id of [values.cancel, values.supersede]) {
