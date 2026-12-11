@@ -143,7 +143,8 @@ async function runTarget(target: TestTarget, inputs: Record<string, unknown>) {
 		onStepOutput: (id, outputs) => values.set(id, outputs)
 	});
 	// A paid diagnostic by the outer TestFactory cannot prove the nested target ran.
-	if (receipt.status === 'passed') {
+	// In a self-check the nested target enforces its own calls. Diagnosis may be a no-op.
+	if (!nested && receipt.status === 'passed') {
 		const missing = missingCall(target.root, target.name, target.mock, receipt.paidCalls);
 		if (missing) throw new Error(missing);
 	}
@@ -191,16 +192,8 @@ export async function runOneGateCase(
 	const targetError = /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(ctx.factory)
 		? validateTargetFactoryFile(ctx.root, targetPath)
 		: 'E_INVALID_FACTORY_NAME: expected a registered factory name.';
-	if (targetError) {
-		return {
-			factory,
-			mode,
-			passed: false,
-			costUsd: 0,
-			paidCalls: 0,
-			error: targetError
-		};
-	}
+	const failed = { factory, mode, passed: false };
+	if (targetError) return { ...failed, costUsd: 0, paidCalls: 0, error: targetError };
 	const spend = testFactorySpend(ctx.root, ctx.budgetUsd);
 	try {
 		const receipt = await runner('TestFactory', outerRunOptions(ctx, targetPath, spend.caller));
@@ -210,19 +203,11 @@ export async function runOneGateCase(
 		const error =
 			verifyTestFactoryReceipt({ ...receipt, ...usage }, ctx.mode, ctx.budgetUsd) ??
 			missingCall(ctx.root, ctx.factory, ctx.mode === 'mock', usage.paidCalls);
-		return {
-			factory,
-			mode,
-			passed: !error,
-			...usage,
-			stoppedAt: receipt.stoppedAt,
-			error
-		};
+		const { stoppedAt } = receipt;
+		return { factory, mode, passed: !error, ...usage, stoppedAt, error };
 	} catch (caught) {
 		return {
-			factory,
-			mode,
-			passed: false,
+			...failed,
 			...spend.usage(),
 			error: caught instanceof Error ? caught.message : String(caught)
 		};

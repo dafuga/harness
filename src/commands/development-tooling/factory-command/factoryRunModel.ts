@@ -181,6 +181,13 @@ function stepSchema(step: FactoryRunStepSpec, sample: unknown, outputMode?: Muse
 	);
 }
 
+// Diagnosis is text-only. Preserve the actual PNG in step outputs and receipts.
+function diagnosisFact(key: string, value: unknown) {
+	return key === 'resultSheetPng' && typeof value === 'string' && value.startsWith('iVBOR')
+		? '[PNG omitted from diagnosis]'
+		: value;
+}
+
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
 export function paidStepModel(
 	ctx: FactoryPaidModelContext,
@@ -200,7 +207,9 @@ export function paidStepModel(
 		outputMode?: MuseOutputMode;
 	}) => {
 		const schema = stepSchema(step, shapeExample, request.outputMode);
-		const basePrompt = `${request.prompt}${request.outputMode === 'text' ? '' : hint}\n\nFacts:\n${JSON.stringify(request.facts, null, 2)}`;
+		const diagnosis = ctx.spec.name === 'TestFactory' && step.id === 'diagnose-failures';
+		const facts = JSON.stringify(request.facts, diagnosis ? diagnosisFact : undefined, 2);
+		const basePrompt = `${request.prompt}${request.outputMode === 'text' ? '' : hint}\n\nFacts:\n${facts}`;
 		let prompt = basePrompt;
 		for (let attempt = 1; attempt <= maxTries; attempt += 1) {
 			try {

@@ -93,17 +93,22 @@ function runContext(cfg: FactoryRunConfig, options: FactoryRunOptions): FactoryR
 		tally,
 		testBudgetUsd: options.testActions ? options.budgetUsd : undefined
 	};
-	const host = options.outsideAdapter ?? hostOutsideAdapter(cfg.root, cfg.outDir);
+	const host = runHost(cfg, options);
 	const usd = options.budgetUsd ?? cfg.spec.budget?.maxRunUsd;
 	const budget = usd === undefined ? {} : { budget: usd };
 	return {
 		tally,
 		paid,
-		outsideAdapter: cfg.mock && !options.testActions ? mockHostGuard : host,
+		outsideAdapter: host,
 		bag: { ...factorySharedInputs(), ...budget, ...options.inputs, mock: cfg.mock },
 		receipts: [],
 		sleep: options.sleep ?? ((ms) => new Promise<void>((done) => setTimeout(done, ms)))
 	};
+}
+
+function runHost(cfg: FactoryRunConfig, options: FactoryRunOptions) {
+	if (cfg.mock && !options.testActions) return mockHostGuard;
+	return options.outsideAdapter ?? hostOutsideAdapter(cfg.root, cfg.outDir);
 }
 
 /** Merge step outputs into the run bag, aliasing `<name>: <description>` keys to `<name>`. */
@@ -137,6 +142,22 @@ async function ensureDeclaredSubFactoryRan(
 	}
 }
 
+function checkGateExit(
+	factory: string,
+	step: FactoryRunStepSpec,
+	result: Awaited<ReturnType<typeof runFactoryRunStep>>
+) {
+	if (
+		factory === 'TestFactory' &&
+		step.id === 'gate-exit' &&
+		step.outputs?.includes('exitCode') &&
+		result.receipt.status === 'passed' &&
+		(result.outputs.exitCode !== 0 || result.outputs.gateResult !== 'passed')
+	) {
+		result.receipt = { ...result.receipt, status: 'failed', error: 'E_TEST_FACTORY_GATE_FAILED' };
+	}
+}
+
 async function runFlowStep(
 	cfg: FactoryRunConfig,
 	ctx: FactoryRunContext,
@@ -151,6 +172,8 @@ async function runFlowStep(
 		return rawCaller(req);
 	};
 	const stepInput = factoryStepInput(ctx.bag, step, ctx.receipts);
+	const first = cfg.modelLadder?.[0];
+	const sample = loaded.model?.reply;
 	const result = await runFactoryRunStep({
 		loaded: { ...loaded, model: options.fixture?.[step.id] ?? loaded.model },
 		deps: {
@@ -163,14 +186,14 @@ async function runFlowStep(
 			outsideAdapter: ctx.outsideAdapter,
 			testActions: options.testActions,
 			callFactory,
-			paidModel: paidStepModel(ctx.paid, step, cfg.modelLadder?.[0], loaded.model?.reply),
-			paidModelForRung: (rung) =>
-				paidStepModel(ctx.paid, step, rung ?? cfg.modelLadder?.[0], loaded.model?.reply)
+			paidModel: paidStepModel(ctx.paid, step, first, sample),
+			paidModelForRung: (rung) => paidStepModel(ctx.paid, step, rung ?? first, sample)
 		},
 		input: stepInput,
 		sleep: ctx.sleep
 	});
 	if (!subFactoryCalled) await ensureDeclaredSubFactoryRan(step, stepInput, result, callFactory);
+	checkGateExit(cfg.spec.name, step, result);
 	ctx.receipts.push(result.receipt);
 	mergeStepOutputs(ctx.bag, result.outputs);
 	options.onStepOutput?.(step.id, result.outputs);
