@@ -27,7 +27,10 @@ test(
 			const end = await call('continue', start.item, '--mock', '--mock-review', start.item);
 			expect(end.observations.at(-1)).toMatchObject({ stage: 'video', costUsd: 0 });
 			expect(end.status).toBe('complete');
-			expect(await call('status', start.item, '--mock', '--json')).toEqual(end);
+			expect(await call('status', start.item, '--mock', '--json')).toEqual({
+				...end,
+				factoriesBuilt: 0
+			});
 		}),
 	30_000
 );
@@ -81,7 +84,7 @@ test(
 					true,
 					env
 				);
-				expect(JSON.parse(status.stdout)).toEqual(recorded);
+				expect(JSON.parse(status.stdout)).toEqual({ ...recorded, factoriesBuilt: 0 });
 			});
 			expect(JSON.parse((await run('cancel', 'testitem')).stdout).status).toBe('cancelled');
 			expect(JSON.parse((await run('continue', 'testitem')).stdout).status).toBe('cancelled');
