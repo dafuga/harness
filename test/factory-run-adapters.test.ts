@@ -94,7 +94,17 @@ it('wires colon-qualified UIBuildFactory actions in shapes and host adapters', a
 		ok: true,
 		affordable: true
 	});
-	expect(await outside('tester', 'run', { target: 'part-1' })).toEqual({ ok: true, passed: true });
+	expect(await outside('tester', 'run', { command: 'echo pass' })).toMatchObject({
+		ok: true,
+		passed: true,
+		stdout: 'pass',
+		exitCode: 0
+	});
+	expect(await outside('tester', 'run', { command: 'exit 1' })).toMatchObject({
+		ok: true,
+		passed: false,
+		exitCode: 1
+	});
 	expect(await outside('spend', 'reserve', { amountUsd: 0.25 })).toEqual({
 		ok: true,
 		reservedUsd: 0.25

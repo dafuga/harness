@@ -26,6 +26,13 @@
 			}
 		},
 		{
+			"action": "run-target-factory",
+			"scope": "execute target factory built steps via factoryRunRunner",
+			"limits": {
+				"maxPerRun": 5
+			}
+		},
+		{
 			"action": "write-test-artifacts",
 			"scope": "output/test-runs only",
 			"limits": {
@@ -110,7 +117,8 @@
 			],
 			"placement": "server",
 			"outsideActions": [
-				"read-target-files"
+				"read-target-files",
+				"run-target-factory"
 			],
 			"mock": {
 				"mode": "local-fake",

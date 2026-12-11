@@ -117,6 +117,7 @@ export interface FactoryDesignCliOptions {
 	approve?: string;
 	model?: string;
 	maxModel?: string;
+	legacy?: boolean;
 	json?: boolean;
 }
 

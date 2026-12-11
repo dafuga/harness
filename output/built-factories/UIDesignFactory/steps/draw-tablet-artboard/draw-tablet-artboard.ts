@@ -26,7 +26,9 @@ export async function executeDrawTabletArtboard(input: Record<string, unknown>, 
   if (!deps || typeof deps !== 'object' || typeof deps.model !== 'function') {
     fail('INVALID_REQUEST', 'deps.model must be a function');
   }
-  const prompt = 'Draw tablet artboard in parallel inheriting desktop HTML content colour tokens and shared shell. Adapt desktop artboard 1440x900 to tablet canvas 768x1024 keeping header nav with CTA hero section and pricing cards. Use a 2-column pricing grid for tablet stacking hero content and preserving shared shell structure. Return tablet-artboard describing tablet layout and tablet-html with complete tablet HTML inheriting desktop content and tokens.';
+  const pageName = typeof assetsObj['page-name'] === 'string' ? assetsObj['page-name'] : 'target page';
+  const canvasName = typeof assetsObj['canvas-name'] === 'string' ? assetsObj['canvas-name'] : 'target canvas';
+  const prompt = `Draw the tablet artboard (768x1024) for page "${pageName}" on canvas "${canvasName}", inheriting desktop-html content, colour tokens, and shared shell from loaded-assets. Adapt the desktop layout cleanly to tablet width without horizontal overflow. Return tablet-artboard (concise layout description) and tablet-html (complete standalone HTML document inheriting desktop content and tokens).`;
   const facts: Record<string, unknown> = {
     'desktop-artboard': desktopArtboard,
     'desktop-html': desktopHtml,

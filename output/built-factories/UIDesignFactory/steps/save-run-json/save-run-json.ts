@@ -6,7 +6,10 @@ function failWith(code: string, message: string): never {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-export async function executeSaveRunJson(input: Record<string, unknown>): Promise<Record<string, unknown>> {
+export async function executeSaveRunJson(
+  input: Record<string, unknown>,
+  deps?: { fs?: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }
+): Promise<Record<string, unknown>> {
   if (!isRecord(input)) {
     failWith('INVALID_REQUEST', 'input must be an object');
   }
@@ -40,9 +43,6 @@ export async function executeSaveRunJson(input: Record<string, unknown>): Promis
   }
   if (renderedArtboards.length === 0) {
     failWith('INVALID_REQUEST', 'rendered-artboards must not be empty');
-  }
-  if (revisedArtboards.length === 0) {
-    failWith('INVALID_REQUEST', 'revised-artboards must not be empty');
   }
   if (!revisedHtml.includes('<')) {
     failWith('INVALID_REQUEST', 'revised-html must contain markup');
@@ -120,6 +120,7 @@ export async function executeSaveRunJson(input: Record<string, unknown>): Promis
   if (typeof reviewedRaw === 'number' && reviewedRaw >= 0) {
     reviewedCount = reviewedRaw;
   }
+  const effectiveArtboards = revisedArtboards.length > 0 ? revisedArtboards : renderedArtboards;
   const core: Record<string, unknown> = {
     'artifact': 'run.json',
     'version': 1,
@@ -133,11 +134,13 @@ export async function executeSaveRunJson(input: Record<string, unknown>): Promis
     'counts': {
       'rendered-artboards': renderedArtboards.length,
       'revised-artboards': revisedArtboards.length,
+      'effective-artboards': effectiveArtboards.length,
       'total-artboards': renderedArtboards.length + revisedArtboards.length
     },
     'self-check-report': selfCheckReport,
     'rendered-artboards': renderedArtboards,
     'revised-artboards': revisedArtboards,
+    'effective-artboards': effectiveArtboards,
     'revised-html': revisedHtml,
     'revised-html-length': revisedHtml.length
   };
@@ -148,5 +151,18 @@ export async function executeSaveRunJson(input: Record<string, unknown>): Promis
     serialized = '';
   }
   const runJson: Record<string, unknown> = { ...core, 'serialized': serialized };
+  const fsWriter = deps && typeof deps.fs === 'function' ? deps.fs : undefined;
+  if (fsWriter) {
+    const rawCanvas = typeof input['canvas-name'] === 'string' && input['canvas-name'].trim() ? input['canvas-name'].trim() : (titles[0] || 'design');
+    const canvasSlug = rawCanvas.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'design';
+    await fsWriter('write', { path: 'run.json', content: JSON.stringify(core, null, 2) });
+    await fsWriter('write', { path: 'design/' + canvasSlug + '.html', content: revisedHtml });
+    for (const [key, file] of [['desktop-html', 'desktop.html'], ['tablet-html', 'tablet.html'], ['phone-html', 'phone.html']] as const) {
+      const htmlVal = input[key];
+      if (typeof htmlVal === 'string' && htmlVal.trim().length > 0) {
+        await fsWriter('write', { path: 'design/' + canvasSlug + '-' + file, content: htmlVal });
+      }
+    }
+  }
   return { 'run-json': runJson };
 }

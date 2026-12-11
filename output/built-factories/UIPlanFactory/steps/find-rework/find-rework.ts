@@ -298,9 +298,13 @@ export async function executeFindRework(input: Record<string, unknown>, deps: { 
 if (!isRecord(input)) {
 throw makeError('INVALID_INPUT', 'input must be an object');
 }
+const ALLOWED_PLAN_FLAGS = new Set(['--from', '--mock', '--replies', '--shared-only', '--follow']);
 for (const key of Object.keys(input)) {
-if (key.startsWith('-') && key !== '--from') {
+if (key.startsWith('-') && !ALLOWED_PLAN_FLAGS.has(key)) {
+const val = input[key];
+if (val !== undefined && val !== null && val !== false && val !== '') {
 throw makeError('DISALLOWED_FLAG', 'flag ' + key + ' is not allowed');
+}
 }
 }
 const disallowedSingle = input['disallowedFlag'];

@@ -16,7 +16,9 @@ export async function executeDrawDesktopArtboard(input: Record<string, unknown>,
   if (typeof validatedRecord['page-name'] !== 'string' || (validatedRecord['page-name'] as string).length === 0) { throw makeError('INVALID_REQUEST', 'validated-request page-name must be a non-empty string'); }
   if (typeof validatedRecord['canvas-name'] !== 'string' || (validatedRecord['canvas-name'] as string).length === 0) { throw makeError('INVALID_REQUEST', 'validated-request canvas-name must be a non-empty string'); }
   if (!deps || typeof deps.model !== 'function') { throw makeError('INVALID_REQUEST', 'deps.model must be a function'); }
-  const prompt = 'Draw the desktop artboard first for the desktop-home canvas (up to 3 tries with validation feedback, 15m call timeout), or re-render shared shell only when --shell-only is set. Use the facts to produce desktop-artboard and desktop-html. Address review feedback about header nav overlap, CTA contrast, and pricing cards in a 3-column grid.';
+  const pageName = String(validatedRecord['page-name']);
+  const canvasName = String(validatedRecord['canvas-name']);
+  const prompt = `Draw the desktop artboard (1440x900) for page "${pageName}" on canvas "${canvasName}" (up to 3 tries with validation feedback, 15m call timeout), or re-render shared shell only when --shell-only is set. Ground the HTML in loaded-assets (brief, existing HTML/tokens, references, shared shell), validated-request, and review-feedback. Return desktop-artboard (concise description) and desktop-html (complete standalone HTML document using the page's real content and design tokens).`;
   const facts: Record<string, unknown> = { 'loaded-assets': loadedAssets, 'review-feedback': reviewFeedback, 'previous-commit': previousCommit, 'validated-request': validatedRequest };
   const reply = await deps.model({ prompt: prompt, facts: facts });
   if (!reply || typeof reply !== 'object' || Array.isArray(reply)) { throw makeError('INVALID_REQUEST', 'model reply must be an object'); }

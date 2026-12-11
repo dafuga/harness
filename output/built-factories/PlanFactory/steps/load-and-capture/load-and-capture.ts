@@ -103,6 +103,53 @@ function parseDesign(content: string, fallback: string): { artboards: string[]; 
   }
   return { artboards: artboards.slice(0, 20), library: library.slice(0, 50), layout: layout.slice(0, 20) };
 }
+function isHtmlDocument(text: string): boolean {
+  const trimmed = text.trim().toLowerCase();
+  return trimmed.startsWith('<!doctype html') || trimmed.startsWith('<html') || trimmed.includes('<body') || trimmed.includes('<main');
+}
+function designDir(designRef: string): string {
+  const slash = designRef.lastIndexOf('/');
+  return slash > 0 ? designRef.slice(0, slash) : '';
+}
+async function resolveRealHtml(
+  readDesign: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>,
+  designRef: string,
+  content: string,
+  validated: Record<string, unknown>,
+  kind: 'artboard' | 'library'
+): Promise<{ html: string; source: 'real' | 'synthetic' } | null> {
+  const inlineKey = kind === 'artboard' ? 'artboard-html' : 'library-html';
+  const inlineHtml = validated[inlineKey];
+  if (typeof inlineHtml === 'string' && isHtmlDocument(inlineHtml)) {
+    return { html: inlineHtml, source: 'real' };
+  }
+  if (kind === 'artboard' && isHtmlDocument(content)) {
+    return { html: content, source: 'real' };
+  }
+  const dir = designDir(designRef);
+  const pathKey = kind === 'artboard' ? 'artboard-html-path' : 'library-html-path';
+  const explicitPath = typeof validated[pathKey] === 'string' ? (validated[pathKey] as string).trim() : '';
+  const siblings = kind === 'artboard'
+    ? ['artboards.html', 'design.html', 'sheet.html', 'index.html']
+    : ['library.html', 'shared-library.html'];
+  const candidates: string[] = [];
+  if (explicitPath) candidates.push(explicitPath);
+  if (dir) {
+    for (const file of siblings) candidates.push(dir + '/' + file);
+  }
+  for (const path of candidates) {
+    try {
+      const res = await readDesign('read', { path });
+      const text = res && typeof res['content'] === 'string' ? (res['content'] as string) : '';
+      if (text.length > 0 && text !== content && isHtmlDocument(text)) {
+        return { html: text, source: 'real' };
+      }
+    } catch {
+      // sibling HTML not present; try next candidate
+    }
+  }
+  return null;
+}
 function buildArtboardHtml(planName: string, artboards: string[]): string {
   const parts: string[] = [];
   for (let i = 0; i < artboards.length; i += 1) {
@@ -180,9 +227,12 @@ export async function executeLoadAndCapture(
     fail('DESIGN_NOT_APPROVED', 'Design is not approved');
   }
   const parsed = parseDesign(content, planName);
+  const resolvedArtboard = await resolveRealHtml(readDesign, designRef, content, validated, 'artboard');
+  const artboardHtml = resolvedArtboard ? resolvedArtboard.html : buildArtboardHtml(planName, parsed.artboards);
+  const artboardCaptureSource = resolvedArtboard ? resolvedArtboard.source : 'synthetic';
   let artboardResult: Record<string, unknown>;
   try {
-    artboardResult = await capture('capture', { html: buildArtboardHtml(planName, parsed.artboards), width: 1440 });
+    artboardResult = await capture('capture', { html: artboardHtml, width: 1440 });
   } catch (error) {
     return failFromError(error, 'VALIDATION_FAILED', 'Failed to capture artboards');
   }
@@ -193,9 +243,12 @@ export async function executeLoadAndCapture(
   const artboardPngText = artboardPng as string;
   const artboardFormatRaw = artboardResult ? artboardResult['format'] : undefined;
   const artboardFormat = typeof artboardFormatRaw === 'string' && artboardFormatRaw.length > 0 ? artboardFormatRaw : 'png';
+  const resolvedLibrary = await resolveRealHtml(readDesign, designRef, content, validated, 'library');
+  const libraryHtml = resolvedLibrary ? resolvedLibrary.html : buildLibraryHtml(planName, parsed.library);
+  const libraryCaptureSource = resolvedLibrary ? resolvedLibrary.source : 'synthetic';
   let libraryResult: Record<string, unknown>;
   try {
-    libraryResult = await capture('capture', { html: buildLibraryHtml(planName, parsed.library), width: 1200 });
+    libraryResult = await capture('capture', { html: libraryHtml, width: 1200 });
   } catch (error) {
     return failFromError(error, 'VALIDATION_FAILED', 'Failed to capture the shared library');
   }
@@ -214,7 +267,8 @@ export async function executeLoadAndCapture(
     png: artboardPngText,
     format: artboardFormat,
     width: 1440,
-    order: index + 1
+    order: index + 1,
+    captureSource: artboardCaptureSource
   }));
   const libraryCaptures = parsed.library.map((name, index) => ({
     id: slugify(name),
@@ -224,7 +278,8 @@ export async function executeLoadAndCapture(
     png: libraryPngText,
     format: libraryFormat,
     width: 1200,
-    order: index + 1
+    order: index + 1,
+    captureSource: libraryCaptureSource
   }));
   const layoutCrops: Array<Record<string, unknown>> = [];
   for (let a = 0; a < parsed.artboards.length; a += 1) {

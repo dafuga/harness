@@ -471,6 +471,9 @@
 			"after": [
 				"redraw-problem-layouts"
 			],
+			"outsideActions": [
+				"fs:write"
+			],
 			"placement": "host:local",
 			"mock": {
 				"mode": "local-fake",
