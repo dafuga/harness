@@ -49,14 +49,14 @@ export async function commitFiles(
 	const index = join(temp, 'index');
 	try {
 		await git.run(['read-tree', parent], undefined, { GIT_INDEX_FILE: index });
-		await stageFiles(git, files, index);
+		const indexEntries = await stageFiles(git, files, index);
 		const tree = (await git.run(['write-tree'], undefined, { GIT_INDEX_FILE: index }))
 			.toString()
 			.trim();
 		const commit = (await git.run(['commit-tree', tree, '-p', parent, '-m', message]))
 			.toString()
 			.trim();
-		await planCommit(git, files, { parent, branch, commit, temp });
+		await planCommit(git, files, { parent, branch, commit, temp, indexEntries });
 		return { commit, parent, branch, paths: Object.keys(files) };
 	} finally {
 		await rm(temp, { recursive: true, force: true });
