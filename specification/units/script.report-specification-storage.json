@@ -18,7 +18,7 @@
 			{
 				"name": "specificationStorageReport",
 				"type": "Promise<{ units: { files: number; bytes: number }; budgetLedger: { bytes: number; lines: number }; operatorHeadsUpBytes: { units: number; budgetLedger: number }; warnings: string[] }>",
-				"description": "Report object with the file count and summed bytes of the .json files found recursively under specification/units below the root argument, the byte size and line count of specification/budgets/ledger.ndjson, the two heads-up levels (16777216 bytes for units and 2097152 bytes for the ledger), and any warnings reached. A missing path counts as zero, symbolic links under specification/units are skipped, and a warning is added only when the summed unit bytes or the ledger bytes are at or above that level.",
+				"description": "Report object with the file count and summed bytes of the .json files found recursively under specification/units below the root argument, the byte size and line count of specification/budgets/ledger.ndjson, the two heads-up levels (33554432 bytes for units and 2097152 bytes for the ledger), and any warnings reached. A missing path counts as zero, symbolic links under specification/units are skipped, and a warning is added only when the summed unit bytes or the ledger bytes are at or above that level.",
 				"examples": [
 					{
 						"units": {
@@ -30,7 +30,7 @@
 							"lines": 421
 						},
 						"operatorHeadsUpBytes": {
-							"units": 16777216,
+							"units": 33554432,
 							"budgetLedger": 2097152
 						},
 						"warnings": []
@@ -45,7 +45,7 @@
 							"lines": 10342
 						},
 						"operatorHeadsUpBytes": {
-							"units": 16777216,
+							"units": 33554432,
 							"budgetLedger": 2097152
 						},
 						"warnings": ["Budget ledger is at or above the 2097152-byte operator heads-up."]
@@ -53,18 +53,18 @@
 					{
 						"units": {
 							"files": 1204,
-							"bytes": 17650213
+							"bytes": 34650213
 						},
 						"budgetLedger": {
 							"bytes": 2098000,
 							"lines": 9870
 						},
 						"operatorHeadsUpBytes": {
-							"units": 16777216,
+							"units": 33554432,
 							"budgetLedger": 2097152
 						},
 						"warnings": [
-							"Unit JSON store is at or above the 16777216-byte operator heads-up.",
+							"Unit JSON store is at or above the 33554432-byte operator heads-up.",
 							"Budget ledger is at or above the 2097152-byte operator heads-up."
 						]
 					}
