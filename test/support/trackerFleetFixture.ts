@@ -48,6 +48,7 @@ export function fleet(extra: Partial<TrackerNativeRuntimeOptions> = {}) {
 	const peer = new TrackerNativeRuntimeService(peerDatabase, {
 		...base(peerNode),
 		role: 'spoke',
+		buildJobRunner: extra.buildJobRunner,
 		links: [{ secret: fixtureSecret, transport: (request) => send(request), now }]
 	});
 	const tick = async () => {

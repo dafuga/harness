@@ -1487,6 +1487,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.projects-sessions-tracker-build-job-runner-configured-tracker-build-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.projects-sessions-tracker-github-comment",
 			"via": "import",
 			"origin": "derived"

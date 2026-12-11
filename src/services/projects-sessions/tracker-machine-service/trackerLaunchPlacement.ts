@@ -1,4 +1,5 @@
 import type {
+	TrackerBuildJobKind,
 	TrackerPlacedLaunch,
 	TrackerFleetView,
 	TrackerPlacementReservation
@@ -32,26 +33,23 @@ export function trackerDesktopLaunchHost(item: TrackerModelItem): string | undef
 
 /**
  * The best computer for a task, among those whose launcher is polling, maps the task's project
- * and has a free slot. The score uses the work estimate and both host resources.
+ * and has room for its workload. Command jobs use their step's compute demand and do not
+ * require a model session slot. The score uses the work estimate and both host resources.
  * Returns undefined when none is known to fit, or when the task names a local checkout.
  */
 export function trackerLaunchPlacement(
 	item: TrackerModelItem & { repo?: string | null },
 	view: TrackerFleetView,
-	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
+	reserved?: ReadonlyMap<string, TrackerPlacementReservation>,
+	{ job }: { job?: TrackerBuildJobKind } = {}
 ): TrackerPlacedLaunch | undefined {
 	if (item.repo) return undefined;
 	const project = (item.project ?? item.agent)?.toLowerCase();
 	if (!project) return undefined;
-	const sessionSlots = launcherNodes(
-		view,
-		{ project, onlyNode: trackerDesktopLaunchHost(item) },
-		reserved
-	);
+	const sessionSlots = launcherNodes(view, { project, job, item }, reserved);
 	if (!sessionSlots.size) return undefined;
-	const cli = pickedCli(item, view.now());
-	if (!cli) return undefined;
-	const work = workShape(item, cli);
+	const work = job ? jobWork(job) : sessionWork(item, view.now());
+	if (!work) return undefined;
 	const placement = view.machines.place({
 		kind: work.kind,
 		reserved,
@@ -76,11 +74,22 @@ function pickedCli(item: TrackerModelItem, now: number): string | undefined {
 	}
 }
 
+function jobWork(job: TrackerBuildJobKind) {
+	const kind: TrackerWorkKind = job === 'build' ? 'build' : 'browser-tests';
+	return { kind, heavy: true, label: `${job} job` };
+}
+
+function sessionWork(item: TrackerModelItem, now: number) {
+	const cli = pickedCli(item, now);
+	return cli ? workShape(item, cli) : undefined;
+}
+
 function launcherNodes(
 	view: TrackerFleetView,
-	{ project, onlyNode }: { project: string; onlyNode?: string },
+	{ project, item, job }: { project: string; item: TrackerModelItem; job?: TrackerBuildJobKind },
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): Map<string, number> {
+	const onlyNode = job ? undefined : trackerDesktopLaunchHost(item);
 	const now = view.now();
 	const fresh = (at?: string | null) => Boolean(at) && Math.abs(now - Date.parse(at!)) <= runnerAge;
 	return new Map(
@@ -89,9 +98,10 @@ function launcherNodes(
 			.map((value) => trackerMachineSample.safeParse(value).data)
 			.filter((sample) => sample !== undefined)
 			.filter(({ node, at }) => fresh(at) && (!onlyNode || node === onlyNode))
-			.flatMap(({ node, runner: { enabled, last_error, last_tick_at, capacity } }) => {
-				if (!capacity?.projects[project] || !enabled || last_error || !fresh(last_tick_at))
-					return [];
+			.filter(({ runner }) => runner.enabled && !runner.last_error && fresh(runner.last_tick_at))
+			.flatMap(({ node, runner: { capacity } }) => {
+				if (!capacity?.projects[project]) return [];
+				if (job) return [[node, 1] as const];
 				const slots = capacity.freeSlots - (reserved?.get(node)?.sessions ?? 0);
 				return slots > 0 ? [[node, slots] as const] : [];
 			})

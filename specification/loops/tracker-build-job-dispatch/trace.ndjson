@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-03T17:40:52.298Z","name":"tracker-build-job-dispatch","goal":"Keep approved command jobs out of the model session dispatcher","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-03T17:40:53.259Z","loop":"tracker-build-job-dispatch","step":"spec","evidence":"A build review answer unblocks the normal dispatcher before the signed command worker can claim it."}
+{"event":"step.completed","timestamp":"2026-12-03T17:40:54.073Z","loop":"tracker-build-job-dispatch","step":"coverage","evidence":"The signed job fixture had no session dispatcher. Check the production dispatch candidate query after each approval."}

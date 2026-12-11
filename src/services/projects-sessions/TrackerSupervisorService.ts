@@ -76,6 +76,7 @@ export class TrackerSupervisorService {
 			this.runtime;
 		const chiefMessages = chiefMessageWorker(this.runtime);
 		const ticks = {
+			...buildJobWorker(this.runtime),
 			...ignoreExpiryWorker(this.runtime),
 			...chiefReviewWorker(this.runtime),
 			...(telemetry && { telemetry }),
@@ -99,6 +100,10 @@ export class TrackerSupervisorService {
 			(signal: AbortSignal) => Promise<void>
 		][];
 	}
+}
+
+function buildJobWorker({ buildJobs }: TrackerNativeRuntimeService) {
+	return buildJobs && { 'build-jobs': buildJobs.tick };
 }
 
 function ignoreExpiryWorker({ ignoreExpiry }: TrackerNativeRuntimeService) {

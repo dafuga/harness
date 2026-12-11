@@ -6,6 +6,8 @@ export type TrackerPlacementReservation = TrackerWorkDemand & { sessions: number
 
 export type TrackerPlacedLaunch = { node: string; why: string; demand: TrackerWorkDemand };
 
+export type TrackerBuildJobKind = 'design-change' | 'plan' | 'build';
+
 export type TrackerFleetView = {
 	machines: TrackerMachineService;
 	/** The latest fleet reports, with each launcher's routes and free slots. */

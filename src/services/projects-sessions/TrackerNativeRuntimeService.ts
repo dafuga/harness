@@ -67,6 +67,7 @@ export class TrackerNativeRuntimeService {
 	readonly telemetry?: (signal: AbortSignal) => Promise<void>;
 	readonly fleetSamples?: () => readonly unknown[];
 	readonly machines: TrackerMachineService;
+	readonly buildJobs: ReturnType<typeof composeTrackerResponder>['buildJobs'];
 	readonly now: () => number;
 	private readonly links: TrackerSpokeLoopService[];
 	constructor(database: SqliteDatabase, options: TrackerNativeRuntimeOptions) {
@@ -100,7 +101,9 @@ export class TrackerNativeRuntimeService {
 		this.watchdog = configuredHostWatchdog(this, hostEffects, options.automaticEnabled);
 		this.items = composeItemApi(this, runs, fleet.apiOptions(options), { recurring, dispatch });
 		this.backups = composeTrackerBackups(this, options);
-		this.sync = composeTrackerResponder(this, runs, fleet.syncOptions, composed);
+		const delivery = composeTrackerResponder(this, runs, fleet.syncOptions, composed);
+		this.buildJobs = delivery.buildJobs;
+		this.sync = delivery.sync;
 	}
 	get admin() {
 		return trackerAutolaunchAdmin(this.store, this);

@@ -1,0 +1,170 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-build-job",
+	"uid": "u_y6fc2rd2ni",
+	"kind": "service",
+	"title": "TrackerBuildJobService",
+	"responsibility": "Place approved build steps on available fleet hosts, renew leases and commit their results to the tracked build atomically.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/TrackerBuildJobService.ts",
+			"src/services/projects-sessions/TrackerBuildJobService.types.ts"
+		],
+		"symbols": [
+			"TrackerBuildJobService",
+			"TrackerBuildJobService.constructor",
+			"TrackerBuildJobService.exchange",
+			"TrackerBuildJobFinish",
+			"TrackerBuildJobResponse"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "TrackerBuildJobService.constructor.store",
+				"type": "TrackerPersistenceService",
+				"required": true,
+				"description": "Tracker persistence service that owns the item journal and lease transaction."
+			},
+			{
+				"name": "TrackerBuildJobService.constructor.view",
+				"type": "TrackerFleetView",
+				"required": true,
+				"description": "Current fleet telemetry, placement service and clock."
+			},
+			{
+				"name": "TrackerBuildJobService.exchange.host",
+				"type": "string",
+				"required": true,
+				"description": "Authenticated Tracker node requesting the claim, renewal or finish."
+			},
+			{
+				"name": "TrackerBuildJobService.exchange.request",
+				"type": "TrackerBuildJobRequest",
+				"required": true,
+				"description": "A claim request or a lease token with its renewal or terminal outcome."
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerBuildJobService.exchange",
+				"type": "TrackerBuildJobResponse",
+				"description": "A leased job or empty claim, or a receipt reporting whether the lease action was accepted."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "TrackerBuildJobService.exchange",
+				"inputs": [
+					{
+						"name": "TrackerBuildJobService.exchange.host",
+						"type": "string",
+						"required": true,
+						"description": "Authenticated Tracker node requesting the claim, renewal or finish."
+					},
+					{
+						"name": "TrackerBuildJobService.exchange.request",
+						"type": "TrackerBuildJobRequest",
+						"required": true,
+						"description": "A claim request or a lease token with its renewal or terminal outcome."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerBuildJobService.exchange",
+						"type": "TrackerBuildJobResponse",
+						"description": "A leased job or empty claim, or a receipt reporting whether the lease action was accepted."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerBuildJobService.constructor",
+				"inputs": [
+					{
+						"name": "TrackerBuildJobService.constructor.store",
+						"type": "TrackerPersistenceService",
+						"required": true,
+						"description": "Tracker persistence service that owns the item journal and lease transaction."
+					},
+					{
+						"name": "TrackerBuildJobService.constructor.view",
+						"type": "TrackerFleetView",
+						"required": true,
+						"description": "Current fleet telemetry, placement service and clock."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerBuildJobService.constructor",
+						"type": "unknown",
+						"description": "Build job authority backed by the supplied Tracker store."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "repository.projects-sessions-tracker-build-job",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-operation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-jobs-tracker-build-job-wire",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-jobs-tracker-build-jobs-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-jobs-tracker-build-review",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-machine-service-tracker-launch-placement",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-persistence",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/TrackerBuildJobService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/TrackerBuildJobService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
