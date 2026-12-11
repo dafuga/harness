@@ -20,8 +20,9 @@ export function surfaceSummary(results: CanaryResult[]): string {
 }
 
 /** The flag words for a release that did not pass: what is unproven, and the ways forward. */
-export function releaseAskArgs(release: string, results: CanaryResult[]): string[] {
+export function releaseAskArgs(release: string, results: CanaryResult[]): string[] | undefined {
 	const open = results.filter((result) => result.state !== 'passed');
+	if (!open.length) return undefined;
 	// Another tap cannot settle an unconfirmed surface, so only unseen ones recommend tapping.
 	const broken = open.some((result) => result.state !== 'not-seen');
 	const options = [tapAll, keepBlocked];

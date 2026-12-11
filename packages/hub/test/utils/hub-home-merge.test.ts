@@ -90,8 +90,10 @@ test('work synced between computers appears once, preserving artifacts at the sa
 		planning: { promotions: [], artifacts: { design: { summary: 'Fixture design' } } }
 	};
 	second.plans = [withDesign];
+	primary.providerPreference = { provider: 'claude', until: '2026-11-25T13:00:00Z' };
 	const merged = mergeHomeSnapshots([primary, second]);
 	expect(merged?.plans).toEqual([withDesign]);
+	expect(merged?.providerPreference).toEqual(primary.providerPreference);
 	const later = { ...plan, updatedAt: '2026-11-25T11:00:00Z' };
 	primary.plans = [later];
 	expect(mergeHomeSnapshots([second, primary])?.plans).toEqual([later]);

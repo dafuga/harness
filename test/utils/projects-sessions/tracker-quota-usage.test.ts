@@ -53,7 +53,9 @@ test('reads numeric usage from Claude subagents, Codex rollouts and Gemini trans
 			codexTokens(100, 10, 2),
 			codexTokens(100, 10, 1.5),
 			codex('gpt-6.1-terra', 0.5),
-			codexTokens(125, 12, 0.5)
+			codexTokens(125, 12, 0.5),
+			{ type: 'session_meta', payload: { cwd } },
+			codexTokens(150, 15, 0.25)
 		]);
 		await fixture(join(root, 'gemini', 'project', 'chats', 'session.jsonl'), [
 			{
@@ -80,11 +82,12 @@ test('reads numeric usage from Claude subagents, Codex rollouts and Gemini trans
 			Object.fromEntries(reading.hour.models.map(({ model, tokens }) => [model, tokens]))
 		).toEqual({
 			'Claude Opus': 55,
+			'Codex Sol': 165,
 			'Codex Terra': 27,
 			Gemini: 115
 		});
-		expect(reading.day.models.find(({ model }) => model === 'Codex Sol')?.tokens).toBe(110);
-		expect(reading.day.consumers.find((row) => row.itemId === itemId)?.tokens).toBe(192);
+		expect(reading.day.models.find(({ model }) => model === 'Codex Sol')?.tokens).toBe(275);
+		expect(reading.day.consumers.find((row) => row.itemId === itemId)?.tokens).toBe(357);
 		expect(JSON.stringify(reading)).not.toMatch(/private|secret-marker|rollout|messageId/);
 	} finally {
 		await rm(root, { recursive: true, force: true });

@@ -17,7 +17,6 @@ export async function localDesignCanvases(
 ): Promise<DesignCanvasPage> {
 	const service = new DesignCanvasService(root);
 	const names = service.names();
-	const name = asked ?? names[0];
 	for (const found of names) await inside(root, service.folder(found));
 	if (asked && !names.includes(asked))
 		throw new CanvasOutsideProjectError(`This project has no canvas named ${asked}.`);
@@ -30,8 +29,19 @@ export async function localDesignCanvases(
 		branch,
 		branches: [branch],
 		canvases: names.map((entry) => summary(service, entry)),
-		canvas: name ? service.read(name) : null
+		canvas: asked === null ? firstReadableCanvas(service, names) : service.read(asked)
 	};
+}
+
+function firstReadableCanvas(service: DesignCanvasService, names: string[]) {
+	for (const name of names) {
+		try {
+			return service.read(name);
+		} catch {
+			// The catalog still shows the unreadable entry so it can be repaired.
+		}
+	}
+	return null;
 }
 
 function summary(service: DesignCanvasService, name: string) {
