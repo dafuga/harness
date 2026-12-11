@@ -149,13 +149,16 @@ function shapeHint(shapeExample: unknown): string {
 	return `\n\nExpected output JSON shape (preserve these exact field names and array/object types, populated with real values from Facts):\n${preview}`;
 }
 
-function outputSchema(sample: unknown, path = '', depth = 0): z.ZodType {
+const nonEmptyLists = new Set([
+	'element-inventory.artboards',
+	'element-inventory.artboards.elements'
+]);
+
+function outputSchema(sample: unknown, path: string, depth = 0): z.ZodType {
 	if (depth >= 6) return z.unknown();
 	if (Array.isArray(sample)) {
 		const items = z.array(outputSchema(sample[0], path, depth + 1));
-		return path === 'element-inventory.artboards' || path === 'element-inventory.artboards.elements'
-			? items.min(1)
-			: items;
+		return nonEmptyLists.has(path) ? items.min(1) : items;
 	}
 	if (sample !== null && typeof sample === 'object') {
 		const fields = Object.entries(sample).map(([key, value]) => [
