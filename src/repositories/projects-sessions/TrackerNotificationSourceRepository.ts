@@ -1,4 +1,5 @@
 // @harness-uid u_o3bwaj4ogu
+import type { SqliteDatabase } from '../../core/development-tooling/sqliteTypes';
 import type {
 	TrackerItemCallback,
 	TrackerNotificationItem,
@@ -8,6 +9,7 @@ import type {
 import type { TrackerPersistenceService } from '../../services/projects-sessions/TrackerPersistenceService';
 import { TrackerItemReadRepository } from './TrackerItemReadRepository';
 import type {
+	TrackerNotificationAgentSummary,
 	TrackerNotificationSourceOptions,
 	TrackerStoredNotificationAgent,
 	TrackerStoredNotificationItem
@@ -50,7 +52,7 @@ export class TrackerNotificationSourceRepository implements TrackerNotificationS
 	}
 
 	item(id: string): TrackerNotificationItem | undefined {
-		const row = this.raw(id);
+		const row = rawNotificationItem(this.store.database, id);
 		return row ? this.notificationItem(row) : undefined;
 	}
 
@@ -65,6 +67,34 @@ export class TrackerNotificationSourceRepository implements TrackerNotificationS
 			: undefined;
 	}
 
+	/** List retained registrations, including ones whose old bindings are unavailable. */
+	listAgents(): TrackerNotificationAgentSummary[] {
+		const rows = this.store.database
+			.prepare('SELECT name, target FROM agents ORDER BY name')
+			.all() as Pick<TrackerStoredNotificationAgent, 'name' | 'target'>[];
+		return rows.map(({ name, target }) => agentSummary(name, JSON.parse(target)));
+	}
+
+	/** Only destinations already authorized on this node can be registered. */
+	registerAgent(
+		name: string,
+		target: { url?: string; cmd?: string },
+		now: number
+	): TrackerNotificationAgentSummary | undefined {
+		if (!this.options.resolveDestination(target)) return undefined;
+		this.store.database
+			.prepare(
+				`INSERT INTO agents(name, target, created_at) VALUES (?, ?, ?)
+				ON CONFLICT(name) DO UPDATE SET target = excluded.target`
+			)
+			.run(name, JSON.stringify({ ...target, node: this.node }), now);
+		return agentSummary(name, target);
+	}
+
+	removeAgent(name: string): boolean {
+		return this.store.database.prepare('DELETE FROM agents WHERE name = ?').run(name).changes > 0;
+	}
+
 	maxSeq(): number {
 		return this.store.maxSeq();
 	}
@@ -74,7 +104,7 @@ export class TrackerNotificationSourceRepository implements TrackerNotificationS
 	}
 
 	publicItem(id: string): ReturnType<TrackerItemReadRepository['getStored']> | null {
-		return this.raw(id) ? this.itemRead.getStored(id) : null;
+		return rawNotificationItem(this.store.database, id) ? this.itemRead.getStored(id) : null;
 	}
 
 	digest(now: number): ReturnType<TrackerItemReadRepository['digest']> {
@@ -94,12 +124,6 @@ export class TrackerNotificationSourceRepository implements TrackerNotificationS
 			.some((run) => run.auto_token === token && run.started_at != null);
 	}
 
-	private raw(id: string): TrackerStoredNotificationItem | undefined {
-		return this.store.database.prepare('SELECT * FROM items WHERE id = ?').get(id) as
-			| TrackerStoredNotificationItem
-			| undefined;
-	}
-
 	private notificationItem(row: TrackerStoredNotificationItem): TrackerNotificationItem {
 		return { ...row, clocks: JSON.parse(row.clocks), callback: this.callback(row.callback) };
 	}
@@ -112,4 +136,19 @@ export class TrackerNotificationSourceRepository implements TrackerNotificationS
 		const destination = this.options.resolveDestination(stored);
 		return destination ? { node: stored.node, ...destination, legacyTarget: value } : null;
 	}
+}
+
+function rawNotificationItem(
+	database: SqliteDatabase,
+	id: string
+): TrackerStoredNotificationItem | undefined {
+	return database.prepare('SELECT * FROM items WHERE id = ?').get(id) as
+		| TrackerStoredNotificationItem
+		| undefined;
+}
+
+function agentSummary(name: string, target: { url?: string; cmd?: string }) {
+	if (!target.url) return { name, target: 'command' };
+	const host = URL.canParse(target.url) ? new URL(target.url).host : '';
+	return { name, target: host ? `webhook ${host}` : 'webhook' };
 }

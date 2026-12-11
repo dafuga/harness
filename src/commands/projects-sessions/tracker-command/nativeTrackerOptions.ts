@@ -135,6 +135,7 @@ export const nativeTrackerCommandOptions = new Map<
 	['reply', {}],
 	['autolaunch', { until: text }],
 	['adapter', nativeTrackerAdapterOptions],
+	['agent', { url: text, cmd: text }],
 	['backup', { to: text }],
 	['job', { cmd: text, 'wake-on': text, timeout: text }],
 	['start', {}],
