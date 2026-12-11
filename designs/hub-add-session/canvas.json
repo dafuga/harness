@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"title": "Hub home: Add session dialog (closed, open, ID not recognised)",
+	"artboards": [
+		{
+			"file": "HomeDesktop.html",
+			"title": "Home: Add session control (desktop)"
+		},
+		{
+			"file": "DialogDesktop.html",
+			"title": "Add session dialog (desktop)"
+		},
+		{
+			"file": "DialogErrorDesktop.html",
+			"title": "Add session: ID not recognised (desktop)"
+		},
+		{
+			"file": "HomePhone.html",
+			"title": "Home: Add session control (phone)"
+		},
+		{
+			"file": "SheetPhone.html",
+			"title": "Add session full-screen sheet (phone)"
+		},
+		{
+			"file": "SheetErrorPhone.html",
+			"title": "Add session: ID not recognised (phone)"
+		}
+	]
+}
