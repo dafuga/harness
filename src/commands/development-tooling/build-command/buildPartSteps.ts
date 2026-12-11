@@ -1,9 +1,10 @@
 // @harness-uid u_kw7hf3onif
-import type { BuildLadderStep, StepSpec } from './buildPartLadder.types';
+import type { BuildLadderStep, StepSpec, StoredLadderStep } from './buildPartLadder.types';
 import type { BuildPart, TaskBuildStage } from './buildTask.types';
 import { commandModel } from './commandModelRoute';
 
-const haikuStep = (way: 'wire' | 'write', step: BuildLadderStep): StepSpec => ({
+/** A rung a coder runs: the build's by default, the fallback coder in its place when its turn comes. */
+const coderStep = (way: 'wire' | 'write', step: BuildLadderStep): StepSpec => ({
 	way,
 	step,
 	model: commandModel,
@@ -11,7 +12,10 @@ const haikuStep = (way: 'wire' | 'write', step: BuildLadderStep): StepSpec => ({
 	paid: true
 });
 
-/** Pure: the ladder of one part, rung by rung: script wire, Haiku wire x2, Haiku write x3. */
+/**
+ * Pure: the ladder of one part, rung by rung: script wire, wire x2, write x3. A rung is named for
+ * the round it is, never for the model that writes it.
+ */
 export function buildSteps(hasShortlist: boolean, canScriptWire: boolean): StepSpec[] {
 	const steps: StepSpec[] = [];
 	if (hasShortlist && canScriptWire)
@@ -22,12 +26,11 @@ export function buildSteps(hasShortlist: boolean, canScriptWire: boolean): StepS
 			audit: true,
 			paid: false
 		});
-	if (hasShortlist)
-		steps.push(haikuStep('wire', 'haiku-wire-1'), haikuStep('wire', 'haiku-wire-2'));
+	if (hasShortlist) steps.push(coderStep('wire', 'wire-1'), coderStep('wire', 'wire-2'));
 	steps.push(
-		haikuStep('write', 'haiku-write-1'),
-		haikuStep('write', 'haiku-write-2'),
-		haikuStep('write', 'haiku-write-3')
+		coderStep('write', 'write-1'),
+		coderStep('write', 'write-2'),
+		coderStep('write', 'write-3')
 	);
 	return steps;
 }
@@ -41,9 +44,16 @@ const spentStep = (row: TaskBuildStage) =>
 	row.step !== undefined &&
 	(rowTurns(row) > 0 || (row.step === 'script-wire' && row.cause !== 'infra'));
 
-/** Pure: the ladder steps a part has spent across a build and every continue. */
+/**
+ * Pure: the rung a stored step names. A row kept before #1443 names it for Haiku (`haiku-write-2`):
+ * it is the same rung, spent all the same.
+ */
+const ladderRung = (step?: StoredLadderStep) =>
+	step?.replace(/^haiku-/, '') as BuildLadderStep | undefined;
+
+/** Pure: the ladder steps a part has spent across a build and every continue, by their names now. */
 export const stepsSpent = (part: Pick<BuildPart, 'stages'>) =>
-	new Set(part.stages.filter(spentStep).map((row) => row.step));
+	new Set(part.stages.filter(spentStep).map((row) => ladderRung(row.step)));
 
 /** Pure: the ladder steps a part may still take. `steps` is its ladder; the build's is write-only. */
 export function stepsLeft(

@@ -106,6 +106,12 @@ export const round = (
 	...(tester ? [stage('tester', { cause: 'code', ...tester })] : [])
 ];
 export const verdict = (said: string) => ({ detail: `judge ${judge.hash}: ${said}` });
+/** How a receipt keeps the steps of rows: named for Haiku before #1443, for the round alone since. */
+export const keptAs = [
+	['haiku-write-N', (rows: TaskBuildStage[]) => rows],
+	['write-N', (rows: TaskBuildStage[]) => rows.map((row) => ({ ...row, step: sinceRename(row) }))]
+] as const;
+const sinceRename = ({ step }: TaskBuildStage) => step?.replace('haiku-', '') as typeof step;
 
 /** A run the ladder asks again at no charge: it spent no turn of the part. */
 const free = { cause: 'infra' as const, turns: 0, costUsd: 0 };
@@ -173,8 +179,8 @@ export const faults = {
 /**
  * A judged build of the Pill alone: `outcome` is its worker, run by run; the tester's verdict names
  * failing rows until a run passes, and a run that reports no judged turn leaves no verdict. Gives
- * who the build asked to write each round. The fake worker reports the model it was asked for, as
- * a real one does.
+ * who the build asked to write each round, who wrote it and the step its row is kept under. The
+ * fake worker reports the model it was asked for, as a real one does.
  */
 export async function pillRounds(
 	outcome: (run: number) => Partial<WorkerOutcome>,
@@ -199,7 +205,8 @@ export async function pillRounds(
 	};
 	const result = await runTaskBuild(receipt, buildPlanFixture(), fake.ports, async () => undefined);
 	const pill = result.taskBuild!.parts[0];
-	const wrote = pill.stages.filter((row) => row.stage === 'code').map((row) => row.actor);
-	return { fake, coders, result, pill, wrote };
+	const written = pill.stages.filter((row) => row.stage === 'code');
+	const [wrote, steps] = [written.map((row) => row.actor), written.map((row) => row.step)];
+	return { fake, coders, result, pill, wrote, steps };
 }
 export const pillReceipt = () => receiptFixture(buildPlanFixture(), { parts: 'Pill' });

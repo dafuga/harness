@@ -11,7 +11,7 @@ import type { Dropped, LayoutPort, PartLayout, PlanLayout, PlanLayouts } from '.
 import type { JudgeNotes, JudgeScope } from './buildLookGate.types';
 import type { EyeChoice } from './part-tester/partEyeReview.types';
 import type { HandedPart, HandoffPort } from './buildFailureHandoff.types';
-import type { BuildLadderStep, BuildWay } from './buildPartLadder.types';
+import type { BuildWay, StoredLadderStep } from './buildPartLadder.types';
 import type { CostRange, WorkerOutcome } from './buildRetry.types';
 import type { NamedCoder, Turns } from './buildRoundCoder.types';
 import type { BuildCause, BuildPartKind } from './buildPartKind.types';
@@ -65,7 +65,7 @@ export interface TaskBuildStage {
 	/** Why a failed row failed: Haiku's code (retry it), the contract or test, the budget, auth, infra, a broken user of a shared unit, or an existing component that differs from the design. */
 	cause?: BuildCause;
 	way?: BuildWay;
-	step?: BuildLadderStep;
+	step?: StoredLadderStep;
 	computer?: string;
 }
 
@@ -97,7 +97,7 @@ export interface BuildPart extends PartChange, PartLayout, HandedPart, ListedPar
 	checkpoint?: string;
 	landed?: string;
 	way?: BuildWay;
-	step?: BuildLadderStep;
+	step?: StoredLadderStep;
 	computer?: string;
 	stages: TaskBuildStage[];
 }

@@ -4,13 +4,20 @@ import type { BuildCause, TaskBuildStage, WorkerOutcome } from './buildTask.type
 
 export type BuildWay = 'script-wire' | 'wire' | 'write';
 
+/** A rung of a part's ladder, named for the round it is: whichever coder writes it (#1443). */
 export type BuildLadderStep =
 	| 'script-wire'
-	| 'haiku-wire-1'
-	| 'haiku-wire-2'
-	| 'haiku-write-1'
-	| 'haiku-write-2'
-	| 'haiku-write-3';
+	| 'wire-1'
+	| 'wire-2'
+	| 'write-1'
+	| 'write-2'
+	| 'write-3';
+
+/** The same rungs as receipts named them before #1443, when only Haiku wrote a round. */
+export type LegacyLadderStep = `haiku-${Exclude<BuildLadderStep, 'script-wire'>}`;
+
+/** A step as a receipt holds it: by its name of now, or of before in a row kept from then. */
+export type StoredLadderStep = BuildLadderStep | LegacyLadderStep;
 
 export interface ReadyModuleInput {
 	name: string;

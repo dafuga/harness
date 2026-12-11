@@ -2,14 +2,16 @@
 import { z } from 'zod';
 
 const way = z.enum(['script-wire', 'wire', 'write']);
-const ladderStep = z.enum([
-	'script-wire',
+const rungs = ['script-wire', 'wire-1', 'wire-2', 'write-1', 'write-2', 'write-3'] as const;
+/** The names receipts kept before #1443 hold for the same rungs: they are still read. */
+const legacyRungs = [
 	'haiku-wire-1',
 	'haiku-wire-2',
 	'haiku-write-1',
 	'haiku-write-2',
 	'haiku-write-3'
-]);
+] as const;
+const ladderStep = z.enum([...rungs, ...legacyRungs]);
 
 const stage = z.object({
 	stage: z.enum(['contracts', 'code', 'tester']),

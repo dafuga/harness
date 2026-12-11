@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { runPartLadder } from '../../../src/commands/development-tooling/build-command/buildPartLadder';
+import { stepsLeft } from '../../../src/commands/development-tooling/build-command/buildPartSteps';
 import type { TaskBuildStage } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import { taskBuildSchema } from '../../../src/commands/development-tooling/build-command/buildTaskSchema';
 import { taskBuildPorts } from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
@@ -10,6 +11,7 @@ import {
 	checkFailed,
 	ended,
 	faults,
+	keptAs,
 	listStops,
 	pillReceipt,
 	pillRounds,
@@ -25,24 +27,15 @@ import {
 } from './buildPartLadderFixture';
 
 describe('the ladder in the part build', () => {
-	test('steps a part spent in an earlier build are not run again', async () => {
-		const { part, calls, ports } = setup({
-			shortlist: [],
-			runTester: async () => ({ passed: false, detail: 'row e9 missing' })
-		});
-		part.stages.push({
-			stage: 'code',
-			actor: 'claude-haiku-5-5',
-			result: 'fail',
-			detail: 'worker committed x',
-			minutes: 1,
-			costUsd: 0.1,
-			turns: 2,
-			step: 'haiku-write-1'
-		});
+	test.each(keptAs)('two steps kept as %s leave the third (#1443)', async (_, kept) => {
+		const tested = { passed: false, detail: 'row e9 missing' };
+		const { receipt, part, calls, ports } = setup({ shortlist: [], runTester: async () => tested });
+		part.stages.push(...kept([...round(1, {}), ...round(2, {})]));
+		// A receipt is read back through its schema: it takes a step by its name of before or of now.
+		expect(stepsLeft(taskBuildSchema.parse(receipt.taskBuild).parts[0])).toBe(1);
 		await runPartLadder(part, ports);
-		expect(calls.map((c) => c.step)).toEqual(['haiku-write-2', 'haiku-write-3']);
-		expect(part.stages.at(-1)).toMatchObject({ stage: 'tester', cause: 'contract' });
+		expect(calls.map((c) => c.step)).toEqual(['write-3']);
+		expect(part.stages.at(-1)).toMatchObject({ cause: 'contract', step: 'write-3' });
 	});
 
 	test('a named cause and the turns of a worker are recorded on its code row', async () => {
@@ -70,13 +63,13 @@ describe('the ladder stops where the build says so', () => {
 			return { status: 'failed', error: 'check failed', costUsd: 0.1, checkPassed: false };
 		};
 		expect(await runPartLadder(hooked.part, hooked.ports)).toBe(false);
-		expect(hooked.calls.map((c) => c.step)).toEqual(['haiku-write-1']);
+		expect(hooked.calls.map((c) => c.step)).toEqual(['write-1']);
 		const judged = setup({
 			shortlist: [],
 			runTester: async () => ({ passed: false, detail: 'compat', stop: true, cause: 'compat' })
 		});
 		expect(await runPartLadder(judged.part, judged.ports)).toBe(false);
-		expect(judged.calls.map((c) => c.step)).toEqual(['haiku-write-1']);
+		expect(judged.calls.map((c) => c.step)).toEqual(['write-1']);
 		expect(judged.part.stages.at(-1)).toMatchObject({ stage: 'tester', cause: 'compat' });
 	});
 
@@ -99,11 +92,14 @@ describe('the coder of a round (#1371)', () => {
 		// The Sonnet round first loses the network: it is asked again, and its cost is the build's.
 		const lost = { ...failed, error: 'fetch failed', turns: 0, costUsd: 0 };
 		const third = [lost, { turns: 1, costUsd: 1.2 }];
-		const { fake, coders, result, pill, wrote } = await pillRounds(
+		const { fake, coders, result, pill, wrote, steps } = await pillRounds(
 			(run) => third[run - 3] ?? failed
 		);
 		expect(coders).toEqual(['default', 'default', sonnet, sonnet]);
 		expect(wrote).toEqual([...Array(2).fill('claude-haiku-5-5'), ...Array(2).fill(sonnet.model)]);
+		// A step names the round, never a model: the rounds Sonnet wrote are no Haiku steps (#1443).
+		expect(steps.slice(2).join()).not.toContain('haiku');
+		expect(steps).toEqual(['write-1', 'write-2', 'write-3', 'write-3']);
 		expect(pill.stages.at(-1)).toMatchObject({ stage: 'tester', result: 'pass' });
 		// The part keeps its one task: Sonnet's round is the same task run again.
 		expect(fake.added.map((task) => [task.id, task.model])).toEqual([
@@ -213,7 +209,10 @@ describe('the rounds that count towards the Sonnet round (#1371, #1402, #1413, #
 			receipt.taskBuild!.parts[0].stages = [queued, ...first, ...rounds];
 			// A receipt is read back through its schema: a continue never replaces a named coder either.
 			Object.assign(receipt, { taskBuild: taskBuildSchema.parse(receipt.taskBuild) });
-			expect((await pillRounds(() => ({ turns: 1 }), receipt)).coders[0]).toEqual(coder);
+			const { coders, steps } = await pillRounds(() => ({ turns: 1 }), receipt);
+			expect(coders[0]).toEqual(coder);
+			// The round a continue writes is kept under the new name of the next step left (#1443).
+			expect(steps.at(-1)).toMatch(/^write-[23]$/);
 		}
 	);
 });

@@ -25,22 +25,22 @@ describe('Phase 3 wire-first ladder order and wire-only audit', () => {
 		expect(taskBuildSchema.safeParse(receipt.taskBuild).success).toBe(true);
 	});
 
-	test('wire-only audit refusal blocks tester admission and passes refusal into haiku-wire-2', async () => {
+	test('wire-only audit refusal blocks tester admission and passes refusal into wire-2', async () => {
 		const { part, calls, tested, ports } = setup({
 			auditWireOnly: ({ source }) =>
 				source.includes('bad') ? [{ rule: 'wire-only', message: 'native <div> found' }] : [],
 			scriptWire: () => '<div>bad</div>',
 			runStep: async (call) => {
 				calls.push(call);
-				const source = call.step === 'haiku-wire-2' ? '<Pill label={label} />' : '<div>bad</div>';
+				const source = call.step === 'wire-2' ? '<Pill label={label} />' : '<div>bad</div>';
 				return { status: 'review', checkpoint: 'chk', costUsd: 0.01, checkPassed: true, source };
 			}
 		});
 		expect(await runPartLadder(part, ports)).toBe(true);
-		expect(calls.map((c) => c.step)).toEqual(['script-wire', 'haiku-wire-1', 'haiku-wire-2']);
-		expect(tested).toEqual(['haiku-wire-2']);
+		expect(calls.map((c) => c.step)).toEqual(['script-wire', 'wire-1', 'wire-2']);
+		expect(tested).toEqual(['wire-2']);
 		expect(calls[2].refusal).toContain('native <div> found');
-		expect(part).toMatchObject({ way: 'wire', step: 'haiku-wire-2', computer: 'dcnuc3' });
+		expect(part).toMatchObject({ way: 'wire', step: 'wire-2', computer: 'dcnuc3' });
 	});
 });
 
@@ -52,11 +52,11 @@ describe('Phase 3 full retry sequence', () => {
 		expect(await runPartLadder(part, ports)).toBe(false);
 		expect(calls.map((c) => `${c.step}:${c.model}:${c.intelligence}`)).toEqual([
 			'script-wire:script:max',
-			'haiku-wire-1:claude-haiku-5-5:max',
-			'haiku-wire-2:claude-haiku-5-5:max',
-			'haiku-write-1:claude-haiku-5-5:max',
-			'haiku-write-2:claude-haiku-5-5:max',
-			'haiku-write-3:claude-haiku-5-5:max'
+			'wire-1:claude-haiku-5-5:max',
+			'wire-2:claude-haiku-5-5:max',
+			'write-1:claude-haiku-5-5:max',
+			'write-2:claude-haiku-5-5:max',
+			'write-3:claude-haiku-5-5:max'
 		]);
 		// Wire-only audit runs only on script/Haiku wiring attempts, never on write attempts.
 		expect(audited).toHaveLength(3);
@@ -65,7 +65,7 @@ describe('Phase 3 full retry sequence', () => {
 			result: 'fail',
 			cause: 'contract',
 			way: 'write',
-			step: 'haiku-write-3'
+			step: 'write-3'
 		});
 	});
 });
@@ -102,9 +102,9 @@ describe('Phase 1 infra retries and inline wire brief', () => {
 			}
 		});
 		expect(await runPartLadder(part, ports)).toBe(true);
-		expect(calls.map((c) => c.step)).toEqual(['haiku-write-1', 'haiku-write-1', 'haiku-write-1']);
+		expect(calls.map((c) => c.step)).toEqual(['write-1', 'write-1', 'write-1']);
 		expect(part.stages.filter((s) => s.cause === 'infra')).toHaveLength(2);
-		expect(part).toMatchObject({ way: 'write', step: 'haiku-write-1' });
+		expect(part).toMatchObject({ way: 'write', step: 'write-1' });
 	});
 
 	test('wireBrief includes crop, contract rows, typed shortlist inputs and retry refusal inline', () => {
