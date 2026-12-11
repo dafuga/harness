@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-adapter.projects-sessions-tracker-quota-usage-quota-transcript-fields",
+	"title": "adapter.projects-sessions-tracker-quota-usage-quota-transcript-fields examples",
+	"kind": "headless",
+	"units": ["adapter.projects-sessions-tracker-quota-usage-quota-transcript-fields"],
+	"builds": [],
+	"states": [
+		{
+			"id": "attempt-from-path",
+			"title": "The attempt hash is read from worktree and brief paths, slash or dash separated",
+			"coverage": "required"
+		},
+		{
+			"id": "attempt-rejected",
+			"title": "Other text or non-strings give undefined",
+			"coverage": "required"
+		},
+		{
+			"id": "object-and-line",
+			"title": "quotaObject and quotaLine only return plain objects",
+			"coverage": "required"
+		},
+		{
+			"id": "count-and-timestamp",
+			"title": "Counts accept only non-negative safe integers; timestamps only strings",
+			"coverage": "required"
+		},
+		{
+			"id": "session-hash",
+			"title": "Session ids are a 24-hex digest of provider and value",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/adapter.projects-sessions-tracker-quota-usage-quota-transcript-fields.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"attempt-from-path",
+				"attempt-rejected",
+				"object-and-line",
+				"count-and-timestamp",
+				"session-hash"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"attempt-from-path",
+				"attempt-rejected",
+				"object-and-line",
+				"count-and-timestamp",
+				"session-hash"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"attempt-from-path",
+				"attempt-rejected",
+				"object-and-line",
+				"count-and-timestamp",
+				"session-hash"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

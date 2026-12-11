@@ -1,0 +1,103 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-tracker-machine-status",
+	"title": "function.projects-sessions-tracker-machine-status examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-tracker-machine-status"],
+	"builds": [],
+	"states": [
+		{
+			"id": "healthy-is-ok",
+			"title": "A fresh healthy sample is ok",
+			"coverage": "required"
+		},
+		{
+			"id": "offline-cases",
+			"title": "No sample or a sample over five minutes old means offline",
+			"coverage": "required"
+		},
+		{
+			"id": "load-thresholds",
+			"title": "The five-minute load decides busy and overloaded",
+			"coverage": "required"
+		},
+		{
+			"id": "memory-and-disk",
+			"title": "Low reclaimable memory and low disk space give busy with reasons",
+			"coverage": "required"
+		},
+		{
+			"id": "swap-growth-under-pressure",
+			"title": "Swap growth counts only under memory pressure",
+			"coverage": "required"
+		},
+		{
+			"id": "utilization-and-roles",
+			"title": "Utilization is clamped and roles follow node names",
+			"coverage": "required"
+		},
+		{
+			"id": "ram-slots-and-session-hold",
+			"title": "Mac RAM slots and session holds ignore load on Macs",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-tracker-machine-status.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"healthy-is-ok",
+				"offline-cases",
+				"load-thresholds",
+				"memory-and-disk",
+				"swap-growth-under-pressure",
+				"utilization-and-roles",
+				"ram-slots-and-session-hold"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"healthy-is-ok",
+				"offline-cases",
+				"load-thresholds",
+				"memory-and-disk",
+				"swap-growth-under-pressure",
+				"utilization-and-roles",
+				"ram-slots-and-session-hold"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"healthy-is-ok",
+				"offline-cases",
+				"load-thresholds",
+				"memory-and-disk",
+				"swap-growth-under-pressure",
+				"utilization-and-roles",
+				"ram-slots-and-session-hold"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

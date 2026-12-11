@@ -1,0 +1,59 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-workflow.agents-providers-run-x-digest-send-slack-who-am-i",
+	"title": "workflow.agents-providers-run-x-digest-send-slack-who-am-i examples",
+	"kind": "headless",
+	"units": ["workflow.agents-providers-run-x-digest-send-slack-who-am-i"],
+	"builds": [],
+	"states": [
+		{
+			"id": "ids",
+			"title": "Returns only the three ids and calls auth.test safely",
+			"coverage": "required"
+		},
+		{
+			"id": "refused",
+			"title": "A refusal or incomplete reply throws a fixed error",
+			"coverage": "required"
+		},
+		{
+			"id": "transport-failure",
+			"title": "Network and non-JSON failures give the same error",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/workflow.agents-providers-run-x-digest-send-slack-who-am-i.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["ids", "refused", "transport-failure"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["ids", "refused", "transport-failure"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["ids", "refused", "transport-failure"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

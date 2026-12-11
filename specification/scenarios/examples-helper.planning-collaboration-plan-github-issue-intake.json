@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-helper.planning-collaboration-plan-github-issue-intake",
+	"title": "helper.planning-collaboration-plan-github-issue-intake examples",
+	"kind": "headless",
+	"units": ["helper.planning-collaboration-plan-github-issue-intake"],
+	"builds": [],
+	"states": [
+		{
+			"id": "unlabeled-new-issue-launches",
+			"title": "A new unlabeled open issue on a task source auto-launches",
+			"coverage": "required"
+		},
+		{
+			"id": "skips",
+			"title": "Pull requests, old issues and filtered labels are skipped",
+			"coverage": "required"
+		},
+		{
+			"id": "backfill-and-mapped",
+			"title": "Backfill admits old open issues, and mapped issues ignore filters",
+			"coverage": "required"
+		},
+		{
+			"id": "labels-at-opening-block-launch",
+			"title": "A label present at opening prevents launch; a later one does not",
+			"coverage": "required"
+		},
+		{
+			"id": "tracked-or-nontask-no-launch",
+			"title": "Tracked, closed or non-task issues never launch",
+			"coverage": "required"
+		},
+		{
+			"id": "state-events",
+			"title": "Only closed and reopened events with ids and valid times become state events",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/helper.planning-collaboration-plan-github-issue-intake.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"unlabeled-new-issue-launches",
+				"skips",
+				"backfill-and-mapped",
+				"labels-at-opening-block-launch",
+				"tracked-or-nontask-no-launch",
+				"state-events"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"unlabeled-new-issue-launches",
+				"skips",
+				"backfill-and-mapped",
+				"labels-at-opening-block-launch",
+				"tracked-or-nontask-no-launch",
+				"state-events"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"unlabeled-new-issue-launches",
+				"skips",
+				"backfill-and-mapped",
+				"labels-at-opening-block-launch",
+				"tracked-or-nontask-no-launch",
+				"state-events"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.execution-runtimes-scripted-deploy-parity",
+	"title": "function.execution-runtimes-scripted-deploy-parity examples",
+	"kind": "headless",
+	"units": ["function.execution-runtimes-scripted-deploy-parity"],
+	"builds": [],
+	"states": [
+		{
+			"id": "clean",
+			"title": "Matching profiles are not blocked and carry a digest",
+			"coverage": "required"
+		},
+		{
+			"id": "absent-target",
+			"title": "An undeclared environment is absent and skipped",
+			"coverage": "required"
+		},
+		{
+			"id": "unexplained-declared-diff",
+			"title": "A declared difference without a reason blocks",
+			"coverage": "required"
+		},
+		{
+			"id": "allowed-diff",
+			"title": "A reviewed reason for a field does not block",
+			"coverage": "required"
+		},
+		{
+			"id": "observed-drift",
+			"title": "Live drift from the declared profile ignores allowed reasons",
+			"coverage": "required"
+		},
+		{
+			"id": "migration-drift",
+			"title": "Candidate migrations not applied on the target are reported",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.execution-runtimes-scripted-deploy-parity.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"clean",
+				"absent-target",
+				"unexplained-declared-diff",
+				"allowed-diff",
+				"observed-drift",
+				"migration-drift"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"clean",
+				"absent-target",
+				"unexplained-declared-diff",
+				"allowed-diff",
+				"observed-drift",
+				"migration-drift"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"clean",
+				"absent-target",
+				"unexplained-declared-diff",
+				"allowed-diff",
+				"observed-drift",
+				"migration-drift"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
