@@ -206,6 +206,7 @@ it('requires populated planner inventories and preserves additional fields', asy
 	);
 	await expect(inventory({ prompt: 'Inventory', facts: {} })).resolves.toEqual(data);
 	const ui = { name: 'UIPlanFactory', steps: [] };
+	const label = 'infer-data output: non-visual data and behaviour needs';
 	const png = 'iVBORw0KGgo' + 'A'.repeat(410980);
 	const facts = {
 		'DOM element inventory': [{ selector: 'button.review' }],
@@ -217,14 +218,22 @@ it('requires populated planner inventories and preserves additional fields', asy
 			spec: ui,
 			ledger: runLedger(ui),
 			tally: { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] },
-			caller: async ({ model, prompt }) => {
+			caller: async ({ model, prompt, schema }) => {
 				expect.soft(prompt.length).toBeLessThan(2000);
 				expect(prompt).toContain('button.review');
-				return { model, costUsd: 0, data: { needs: 'Review' } };
+				const json = z.toJSONSchema(schema, { io: 'input' });
+				expect(Object.keys(json.properties ?? {})).toEqual(['field0', 'field1']);
+				expect(prompt).toContain(label);
+				return { model, costUsd: 0, data: { field0: 'Review', field1: 'Keep' } };
 			}
 		},
-		{ id: 'infer-data', outputs: ['needs'] }
+		{ id: 'infer-data', outputs: [label, 'field0'] },
+		{ model: 'claude-haiku-5-5', effort: 'max' },
+		{ [label]: 'Example', field0: 'Example' }
 	);
-	await infer({ prompt: 'Infer from inventory only', facts });
+	expect(await infer({ prompt: 'Infer from inventory only', facts })).toEqual({
+		[label]: 'Review',
+		field0: 'Keep'
+	});
 	expect(facts['artboard captures'][0].png).toBe(png);
 });
