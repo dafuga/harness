@@ -49,7 +49,7 @@ export function retryStart<
 
 function fallbackRedirect(
 	item: TrackerDispatchItem,
-	run: TrackerRunReceipt,
+	run: TrackerRunReceipt & { cli: TrackerLaunchPick['rung']['cli'] },
 	policy: TrackerDispatchPolicy
 ) {
 	const fresh = policy.redirectPick?.(item, run);
