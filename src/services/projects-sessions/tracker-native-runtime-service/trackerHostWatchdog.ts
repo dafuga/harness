@@ -9,6 +9,7 @@ import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerHostSessionCap } from './trackerHostAdmission';
 import { watchLaunchRequests } from './trackerWatchLaunchRequests';
+import { trackerRelayHealthFor } from './trackerRelayHealthFor';
 import { trackerCosRound } from './trackerCosRound';
 import type { TrackerHostEffects } from './nativeTrackerHostEffects.types';
 import {
@@ -46,11 +47,13 @@ export function trackerHostWatchdog(
 	const chiefOfStaff = config.chiefOfStaff === true && store.node === 'daniel-primary-mbp';
 	const readItems = () => items.list({ status: 'all', limit: -1 });
 	let liveSessions = new Set<string>();
+	const relayHealth = chiefOfStaff ? trackerRelayHealthFor(config.relays, now) : undefined;
 	const cos = trackerCosRound(store, driver, {
 		now,
 		local: () => [
 			...localAlerts(store, items, now(), liveSessions),
-			...(options.dispatchAlerts?.() ?? [])
+			...(options.dispatchAlerts?.() ?? []),
+			...(relayHealth?.alerts() ?? [])
 		]
 	});
 	const pollSessions = watchHostSessions(
@@ -69,6 +72,7 @@ export function trackerHostWatchdog(
 				try {
 					if (config.transcriptRoots?.length) await scanTranscripts(signal);
 					liveSessions = (await pollSessions(signal)) ?? liveSessions;
+					await relayHealth?.check(signal);
 				} finally {
 					// A broken pane scan must not also silence the alerts or the stuck-delivery ask.
 					const launchAlert =
