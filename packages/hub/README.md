@@ -120,3 +120,21 @@ Replace the bundle atomically and reload that agent. To stop monitoring, boot
 out the LaunchAgent. Its state is in
 `~/.local/state/harness/hub-home-monitor.json` and contains only the observed
 condition, alert timing, and unverified reading count.
+
+### Paid speech fallback and mock mode
+
+Browsers without built-in on-device speech recognition (such as Firefox) can
+fall back to `POST /api/speech` using a project-scoped OpenAI key
+(`HARNESS_SPEECH_OPENAI_API_KEY`, provisioned via Credential Vault into the Hub
+secret store) and `gpt-4o-mini-transcribe` (`HARNESS_SPEECH_OPENAI_MODEL`).
+Per-actor usage is capped in D1 (`0010-speech-usage.sql`) at **5 minutes
+(300 seconds) per UTC day** (`HARNESS_SPEECH_DAILY_LIMIT_SECONDS`).
+
+- **Mock mode**: set `HARNESS_SPEECH_MOCK=1` in `local` or `staging` to use the
+  deterministic, network-free `MockSpeechProvider` (`default`, `empty`,
+  `rate-limited`, `unavailable`, and `timeout` fixtures; logs `[speech][MOCK]`
+  and returns `mock: true`).
+- **Production guard**: when `HARNESS_ENVIRONMENT=production`, setting
+  `HARNESS_SPEECH_MOCK=1` fails closed (`500 speech-mock-forbidden`).
+- **Fixture refresh**: update `mockSpeechProvider.ts` and `speech.test.ts`
+  whenever the OpenAI Audio Transcriptions API contract changes.
