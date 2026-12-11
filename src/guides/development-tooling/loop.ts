@@ -17,6 +17,8 @@ export const loopGuide: Guide = {
 		'Built-in loops cover feature, fix, bug-fix, regression-prevention, refactor, and visual-change work.',
 		'Choose bug-fix for failing-test-first repairs; choose regression-prevention for root-cause repairs with enforced guards.',
 		'Record failing and passing proof from the same unchanged regression test; retry repairs and keep verification pending while checks fail.',
+		'When the repair changes tracked build configuration, declare exact paths on the red record with --fix-input package.json playwright.config.ts. Green inherits those paths and runs the same command on the committed fix. The records retain both sets of file hashes. Tests, fixtures, harness.verify.json and all undeclared runner files stay frozen.',
+		'Command and benchmark proof can run in projects with legacy scenario manifests. If the command emits screenshots, Harness validates the committed scenario manifests to resolve those captures.',
 		'For prevention, wire the guard into normal verification and prove reintroducing the original failure makes it fail in isolation, then restore and prove it passes.',
 		'Use loop siblings in a bug-fix loop after the green checkpoint. It records the root cause and evaluates similar sites on committed source.',
 		'Use loop siblings --report-only for a read-only sweep, or --repair with a trusted --test-command to dispatch confirmed sites in separate worktrees.',

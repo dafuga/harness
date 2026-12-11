@@ -31,7 +31,7 @@
 				"name": "RegressionProofService.constructor.root",
 				"type": "string",
 				"required": true,
-				"description": "The repository root that run() snapshots the input commit from, reads scenario manifests from and saves regression records into. The constructor stores it without checking, so an invalid root is only detected when run() first reads from it.",
+				"description": "The repository root that run() snapshots the input commit from, reads committed scenario manifests from when screenshots need resolving, and saves regression records into. The constructor stores it without checking, so an invalid root is only detected when run() first reads from it.",
 				"examples": ["/workspace/project/checkouts/app", "/workspace/project/src/app"]
 			},
 			{
@@ -471,7 +471,7 @@
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "Thrown through fail() for each explicit refusal during run(), such as a commit without a parent, misdeclared outputs, a profile that differs from the red record, a timeout or unfinished command, snapshot drift or undeclared output writes, a red run that exits 0 or lacks its assertion, a green run that does not pass, no named regression test or a test that is untracked or product source, scenario errors or capture failures, and a capture run with no retained evidence. Other failures, such as an I/O or parse error, propagate unchanged."
+						"description": "Thrown through fail() for each explicit refusal during run(), such as a commit without a parent, misdeclared outputs, a profile that differs from the red record, a timeout or unfinished command, snapshot drift or undeclared output writes, a red run that exits 0 or lacks its assertion, a green run that does not pass, no named regression test or a test that is untracked or product source, scenario errors when screenshots are emitted, capture failures, and a capture run with no retained evidence. Other failures, such as an I/O or parse error, propagate unchanged."
 					}
 				],
 				"errorStatus": "declared"
@@ -653,7 +653,7 @@
 						"name": "RegressionProofService.constructor.root",
 						"type": "string",
 						"required": true,
-						"description": "The repository root that run() snapshots the input commit from, reads scenario manifests from and saves regression records into. The constructor stores it without checking, so an invalid root is only detected when run() first reads from it.",
+						"description": "The repository root that run() snapshots the input commit from, reads committed scenario manifests from when screenshots need resolving, and saves regression records into. The constructor stores it without checking, so an invalid root is only detected when run() first reads from it.",
 						"examples": ["/workspace/project/checkouts/app", "/workspace/project/src/app"]
 					}
 				],

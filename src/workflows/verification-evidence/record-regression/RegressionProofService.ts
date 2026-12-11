@@ -32,13 +32,16 @@ export class RegressionProofService {
 	constructor(private readonly root: string) {}
 
 	async run(input: RegressionRun): Promise<RegressionRecord> {
-		const config = await snapshotConfig(this.root, input.commit);
+		const tree = await CommitTreeAdapter.open(this.root, input.commit);
+		const config = await snapshotConfig(tree);
 		const snapshot = await SnapshotAdapter.create(this.root, input.commit, config.outputs);
 		const directory = await mkdtemp(join(tmpdir(), 'harness-regression-'));
 		try {
 			if (snapshot.misdeclared().length) fail('Regression outputs may not cover tracked files.');
 			for (const path of config.link) await snapshot.link(this.root, path);
-			const observed = await observeRegression(snapshot, directory, input, config.scenarios);
+			const observed = await observeRegression(snapshot, directory, input, () =>
+				readScenarios(this.root, tree)
+			);
 			if (input.phase === 'capture' && !observed.captures.length && !observed.measurements.length)
 				fail('A capture run must retain screenshots or benchmark observations.');
 			const record = await sealRegression(this.root, input, observed);
@@ -59,15 +62,17 @@ async function sourceIdentity(root: string, commit: string) {
 	return { commit, tree, parent };
 }
 
-async function snapshotConfig(root: string, commit: string) {
-	const tree = await CommitTreeAdapter.open(root, commit);
+async function snapshotConfig(tree: CommitTreeAdapter) {
 	const listed = (await tree.list()).some((entry) => entry.path === 'harness.verify.json');
-	const config = listed
+	return listed
 		? verifyConfigSchema.parse(JSON.parse(await tree.read('harness.verify.json')))
 		: defaultVerifyConfig;
+}
+
+async function readScenarios(root: string, tree: CommitTreeAdapter) {
 	const scenarios = await new ScenarioRepository(root).read(tree);
 	if (scenarios.errors.length) fail(scenarios.errors.join('; '));
-	return { ...config, scenarios: scenarios.manifests };
+	return scenarios.manifests;
 }
 
 export function environmentProfile(
@@ -102,7 +107,7 @@ async function observeRegression(
 	snapshot: SnapshotAdapter,
 	directory: string,
 	input: RegressionRun,
-	scenarios: ScenarioManifest[]
+	readScenarios: () => Promise<ScenarioManifest[]>
 ): Promise<Observation> {
 	const startedAt = new Date().toISOString(),
 		profile = environmentProfile(input.env);
@@ -130,6 +135,9 @@ async function observeRegression(
 	checkResult(input, result, output.toString('utf8'));
 	const captures = gatherCaptures(directory, 'focused');
 	if (captures.failures.length) fail(captures.failures.join('; '));
+	const scenarios = captures.gathered.some(({ capture }) => capture.kind === 'screenshot')
+		? await readScenarios()
+		: [];
 	const measurements = benchmarkMeasurements(captures.gathered, {
 		profile: machineProfile().id,
 		commit: input.commit
@@ -162,7 +170,8 @@ async function sealRegression(
 		source: await sourceIdentity(root, input.commit),
 		tests: input.tests,
 		units: input.units,
-		inputs: await regressionFiles(root, input.commit, input.tests),
+		inputs: await regressionFiles(root, input.commit, input.tests, input.fixInputs),
+		...(input.fixInputs?.length ? { fixInputs: input.fixInputs } : {}),
 		command: input.command,
 		assertion: input.assertion,
 		profile,

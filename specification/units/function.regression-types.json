@@ -42,7 +42,7 @@
 			{
 				"name": "regressionRecordSchema",
 				"type": "typeof regressionRecordSchema",
-				"description": "The strict zod schema of a committed regression record: source commit, tree and parent SHAs, the tests, fixtures, runner configuration and lockfiles frozen at the failing commit, and the focused run's status, exit code and output log. It matters when a red, green or capture phase result is kept for history, and it never grants full verification or a budget baseline."
+				"description": "The strict zod schema of a committed regression record: source commit, tree and parent SHAs, the input blob hashes at the tested commit and any configuration paths declared on red as fix inputs, and the focused run's status, exit code and output log. It matters when a red, green or capture phase result is kept for history, and it never grants full verification or a budget baseline."
 			},
 			{
 				"name": "regressionViewSchema",
