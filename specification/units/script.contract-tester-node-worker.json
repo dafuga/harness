@@ -1,0 +1,118 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-node-worker",
+	"uid": "u_oqv5hzjrxw",
+	"kind": "script",
+	"title": "nodeWorker",
+	"responsibility": "Run prepared callable and CLI contract cases in a separate Bun process.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/nodeWorker.ts"],
+		"symbols": ["runNodeCase", "runNodeWorker"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "runNodeCase.test",
+				"type": "NodeCase",
+				"required": true,
+				"description": "One schema-checked case bound to its registered source and fixtures."
+			}
+		],
+		"outputs": [
+			{
+				"name": "runNodeCase",
+				"type": "Promise<CaseResult>",
+				"description": "Case result and elapsed time, distinguishing setup and assertion failures."
+			},
+			{
+				"name": "runNodeWorker",
+				"type": "Promise<void>",
+				"description": "Writes one result per input case as a single JSON array on stdout."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "runNodeCase",
+				"inputs": [
+					{
+						"name": "runNodeCase.test",
+						"type": "NodeCase",
+						"required": true,
+						"description": "One schema-checked case bound to its registered source and fixtures."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runNodeCase",
+						"type": "Promise<CaseResult>",
+						"description": "Case result and elapsed time, distinguishing setup and assertion failures."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runNodeWorker",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "runNodeWorker",
+						"type": "Promise<void>",
+						"description": "Writes one result per input case as a single JSON array on stdout."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-callable",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-case-schema",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-execute-cli-case",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-fake-dependencies",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-workspace-fixture",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/nodeWorker.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/nodeWorker.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
