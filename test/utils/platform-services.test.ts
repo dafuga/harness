@@ -88,6 +88,45 @@ test.skipIf(!mac)(
 	}
 );
 
+test('a process that exits or is replaced before its program is read is gone, not protected', async () => {
+	const started = 'Fri Dec 11 02:02:02 2026';
+	const exitedPid = 999_999_999;
+	const exitedVerdict = await classifyProcess(
+		{ pid: exitedPid, started },
+		{
+			authority: () => null,
+			group: 1,
+			probes: {
+				facts: async () => ({ parent: 1, group: exitedPid, terminal: '??', started, name: 'node' }),
+				executable: async () => null,
+				ran: async () => ({ ok: false, out: '' })
+			}
+		}
+	);
+	expect(exitedVerdict.standing).toBe('gone');
+
+	let factCalls = 0;
+	const replacedVerdict = await classifyProcess(
+		{ pid: process.pid, started },
+		{
+			authority: () => null,
+			group: 1,
+			probes: {
+				facts: async () => ({
+					parent: 1,
+					group: process.pid,
+					terminal: '??',
+					started: ++factCalls === 1 ? started : 'Fri Dec 11 02:02:03 2026',
+					name: 'node'
+				}),
+				executable: async () => null,
+				ran: async () => ({ ok: false, out: '' })
+			}
+		}
+	);
+	expect(replacedVerdict.standing).toBe('gone');
+});
+
 test.skipIf(!mac)(
 	'another process under the same id is not the one that was followed',
 	async () => {
