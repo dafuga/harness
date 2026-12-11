@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Member row",
+      "image": "main-2.png",
+      "elementIds": [
+        "e52"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "clipped",
+      "reason": "The section is described as three member rows, but the crop shows only the Daniel Fugere row. The Maya Chen and Luis Ortega rows, which belong to the same section, are missing.",
+      "model": "claude-haiku-5-5",
+      "sha256": "39c16f4c754d368c4bb26b41d9a3b0b94379fd90662c240b7384135068d40ea4",
+      "priorFailures": [
+        "clipped: The section is described as three member rows, but the crop shows only the Daniel Fugere row. The Maya Chen and Luis Ortega rows, which belong to the same section, are missing."
+      ],
+      "retries": []
+    }
+  ]
+}
