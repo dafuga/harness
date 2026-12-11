@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"title": "Game preview: play the level, optional live AI video",
+	"artboards": [
+		{
+			"file": "GamePreviewDesktop.html",
+			"title": "Game preview on desktop: play the level, AI video off"
+		},
+		{
+			"file": "GamePreviewTablet.html",
+			"title": "Game preview on tablet: canvas first, controls below"
+		},
+		{
+			"file": "GamePreviewPhone.html",
+			"title": "Game preview on phone: canvas, pad and two actions"
+		},
+		{
+			"file": "GamePreviewLiveDialog.html",
+			"title": "Live AI video dialog: off until started, stops after 60 seconds"
+		}
+	]
+}
