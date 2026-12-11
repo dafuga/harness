@@ -1,20 +1,22 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, expect, test } from 'vitest';
 import { resourceRequestSchema } from '../../src/core/execution-runtimes/resourceTypes';
-import { observeResources, resourceQueueFixture, snapshot } from '../support/resourceFixture';
+import { resourceRequest } from '../../src/utils/execution-runtimes/resourceRequest';
+import {
+	abandonedJob,
+	observeResources,
+	resourceQueueFixture,
+	snapshot
+} from '../support/resourceFixture';
 const cleanup: Array<() => void> = [];
-afterEach(() => {
-	cleanup.splice(0).forEach((f) => f());
-});
+afterEach(() => cleanup.splice(0).forEach((f) => f()));
 test('queued cancellation releases reservations without ever starting the callback', async () => {
 	const observe = observeResources(['service.resource-monitor'], 'queued-admission-and-cleanup');
 	const { service } = resourceQueueFixture(cleanup),
 		abort = new AbortController();
-	let started = false;
-	let release!: () => void;
-	const hold = new Promise<void>((resolve) => {
-		release = resolve;
-	});
+	let started = false,
+		release!: () => void;
+	const hold = new Promise<void>((r) => void (release = r));
 	const running = service.run(resourceRequestSchema.parse({ cpus: 6 }), () => hold);
 	while (!service.queue.all().some((j) => j.state === 'running')) await delay(10);
 	const waiting = service.run(
@@ -141,9 +143,7 @@ test('parallel nested tasks share a bounded parent budget instead of each borrow
 		secondStarted = false,
 		release!: () => void;
 	await service.run(resourceRequestSchema.parse({}), async (context) => {
-		const hold = new Promise<void>((resolve) => {
-			release = resolve;
-		});
+		const hold = new Promise<void>((r) => void (release = r));
 		const first = service.run(
 			resourceRequestSchema.parse({}),
 			async () => {
@@ -155,9 +155,7 @@ test('parallel nested tasks share a bounded parent budget instead of each borrow
 		while (!firstStarted) await delay(10);
 		const second = service.run(
 			resourceRequestSchema.parse({}),
-			async () => {
-				secondStarted = true;
-			},
+			async () => void (secondStarted = true),
 			{ env: context.env }
 		);
 		await delay(80);
@@ -188,18 +186,14 @@ test('a queued sibling cannot block the descendant needed to release its ancesto
 				async (child) => {
 					sibling = service.run(
 						resourceRequestSchema.parse({}),
-						async () => {
-							order.push('sibling');
-						},
+						async () => void order.push('sibling'),
 						{ env: root.env }
 					);
 					while (!service.queue.all().some((j) => j.parentId === root.id && j.state === 'queued'))
 						await delay(5);
 					await service.run(
 						resourceRequestSchema.parse({}),
-						async () => {
-							order.push('descendant');
-						},
+						async () => void order.push('descendant'),
 						{ env: child.env, waitTimeoutMs: 1000 }
 					);
 				},
@@ -211,4 +205,11 @@ test('a queued sibling cannot block the descendant needed to release its ancesto
 	});
 	expect(order).toEqual(['descendant', 'sibling']);
 	expect(service.queue.all()).toEqual([]);
+});
+
+test('a dead owner running job does not reduce auto-sized headroom', async () => {
+	const { service } = resourceQueueFixture(cleanup);
+	service.queue.add(abandonedJob());
+	const flags = { priority: 'agent-test', cpus: 'auto', memoryMib: 'auto' };
+	expect(await resourceRequest(flags, service, {})).toMatchObject({ cpus: 9, memoryMiB: 4864 });
 });
