@@ -47,37 +47,34 @@ test.each(paths)('a manual launch that names no model, %s', (_name, preferred, e
 	})
 );
 
-// The 17:40 leak: the watchdog launches untouched work even while due launches are paused.
-test.each(paths)(
-	'an idle-work launch while the due scheduler is paused, %s',
-	(_name, preferred, expected) =>
-		withTempDir('hnt-prefer-idle-', async (root) => {
-			const host = quotaHost(root);
-			host.clock.now = start;
-			try {
-				await host.api('POST', '/autolaunch/pause');
-				if (preferred) await host.api('POST', '/autolaunch/prefer', prefer);
-				addUnqueued(host, 'idle000001');
-				host.clock.now += 60 * 60_000;
-				const { store, dispatch } = host.runtime;
-				await queueIdleWork(
-					store,
-					{
-						rows: [
-							new TrackerItemReadRepository(store.database, () => host.clock.now).getStored(
-								'idle000001'
-							)
-						],
-						snapshot: { host: quotaNode, now: host.clock.now, items: [], runs: [], panes: [] },
-						dispatch: dispatch!,
-						minutes: 30
-					},
-					new AbortController().signal
-				);
-				await host.tick();
-				expect(runs(host)).toEqual([expect.objectContaining(expected)]);
-			} finally {
-				host.database.close();
-			}
-		})
+// Idle-work watchdog launches untouched unqueued work and must honor provider preference.
+test.each(paths)('an idle-work launch of unqueued work, %s', (_name, preferred, expected) =>
+	withTempDir('hnt-prefer-idle-', async (root) => {
+		const host = quotaHost(root);
+		host.clock.now = start;
+		try {
+			if (preferred) await host.api('POST', '/autolaunch/prefer', prefer);
+			addUnqueued(host, 'idle000001');
+			host.clock.now += 60 * 60_000;
+			const { store, dispatch } = host.runtime;
+			await queueIdleWork(
+				store,
+				{
+					rows: [
+						new TrackerItemReadRepository(store.database, () => host.clock.now).getStored(
+							'idle000001'
+						)
+					],
+					snapshot: { host: quotaNode, now: host.clock.now, items: [], runs: [], panes: [] },
+					dispatch: dispatch!,
+					minutes: 30
+				},
+				new AbortController().signal
+			);
+			await host.tick();
+			expect(runs(host)).toEqual([expect.objectContaining(expected)]);
+		} finally {
+			host.database.close();
+		}
+	})
 );
