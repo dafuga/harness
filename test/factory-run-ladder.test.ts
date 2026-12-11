@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import { z } from 'zod';
@@ -10,51 +10,35 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunModel';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { factoryRepos } from './support/factories/factoryDesignRepo';
-import { writeRelayFactory } from './support/factories/factoryRunFixture';
+import { setupLadderRelay } from './support/factories/factoryRunFixture';
 
 const repos = factoryRepos();
 afterEach(() => repos.cleanup());
 
 const INPUTS = { goal: 'Ship the note', trackerItem: 'it-42' };
 
-function setupLadderRelay(prefix: string) {
-	const root = repos.make(prefix);
-	writeRelayFactory(root);
-	const planPath = join(root, 'designs', 'factories', 'Relay', 'factory.json');
-	const spec = JSON.parse(readFileSync(planPath, 'utf8'));
-	const draft = spec.steps.find((s: { id: string }) => s.id === 'draft');
-	draft.ai = {
-		model: 'muse-ember-1.1',
-		effort: 'medium',
-		modelLadder: [
-			{ model: 'muse-ember-1.1', effort: 'medium', maxBudgetUsd: 0.05 },
-			{ model: 'claude-haiku-5-5', effort: 'max', maxBudgetUsd: 0.2 },
-			{ model: 'claude-sonnet-5-5', effort: 'medium', maxBudgetUsd: 0.5 }
-		],
-		spendCap: { perRunUsd: 0.5 }
-	};
-	writeFileSync(planPath, JSON.stringify(spec, null, '\t'));
-	return root;
-}
+const relayOptions = {
+	flow: 'main',
+	outDir: 'out',
+	inputs: INPUTS,
+	env: {},
+	sleep: async () => undefined
+};
 
 it('climbs the AI model ladder in mock mode with ladderFixture (0 paid calls) and records passing rung', async () => {
-	const root = setupLadderRelay('factory-run-ladder-mock-');
+	const root = setupLadderRelay(repos.make('factory-run-ladder-mock-'));
 	const modelCaller = vi.fn();
 	const receipt = await runFactory('Relay', {
 		root,
-		flow: 'main',
-		outDir: 'out',
+		...relayOptions,
 		mock: true,
-		inputs: INPUTS,
-		env: {},
 		modelCaller,
 		ladderFixture: {
 			draft: {
 				'muse-ember-1.1': { error: 'self-check failed on ember', errorCode: 'E_CHECK_FAILED' },
 				'claude-haiku-5-5:max': { data: { draft: 'haiku-fixed draft' } }
 			}
-		},
-		sleep: async () => undefined
+		}
 	});
 
 	expect(receipt.status).toBe('passed');
@@ -74,7 +58,7 @@ it('climbs the AI model ladder in mock mode with ladderFixture (0 paid calls) an
 });
 
 it('climbs the AI model ladder in live mode from Ember to Haiku max on failed check', async () => {
-	const root = setupLadderRelay('factory-run-ladder-live-');
+	const root = setupLadderRelay(repos.make('factory-run-ladder-live-'));
 	const called: Array<{ model: string; effort: string; maxBudgetUsd: number }> = [];
 	const modelCaller = vi.fn(
 		async (req: { model: string; effort: string; maxBudgetUsd: number }) => {
@@ -89,13 +73,9 @@ it('climbs the AI model ladder in live mode from Ember to Haiku max on failed ch
 
 	const receipt = await runFactory('Relay', {
 		root,
-		flow: 'main',
-		outDir: 'out',
-		inputs: INPUTS,
-		env: {},
+		...relayOptions,
 		modelCaller,
-		outsideAdapter,
-		sleep: async () => undefined
+		outsideAdapter
 	});
 
 	expect(receipt.status).toBe('passed');
