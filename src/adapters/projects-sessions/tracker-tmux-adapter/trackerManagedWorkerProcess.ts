@@ -116,7 +116,7 @@ export function managedBrief(input: TrackerHostStartRequest, checkout?: string):
 	const body = input.brief.startsWith(trackerSecretSafetyRule)
 		? input.brief.slice(trackerSecretSafetyRule.length).trimStart()
 		: input.brief.replace(trackerSecretSafetyRule + '\n\n', '');
-	const museRule = selection.provider === 'muse' ? museBriefRule : undefined;
+	const museRule = selection?.provider === 'muse' ? museBriefRule : undefined;
 	const brief = [trackerSecretSafetyRule, checkout, museRule, body].filter(Boolean).join('\n\n');
 	const source = Buffer.from(brief);
 	if (backend !== 'docker' || source.length <= 15_900) return brief;

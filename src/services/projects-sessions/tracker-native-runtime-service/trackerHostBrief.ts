@@ -24,6 +24,7 @@ import { trackerContextLimits } from './trackerHandoffTarget';
 import { buildFlexityIssueHandling } from '../tracker-adapter-poll-service/githubIntakeRecord';
 
 function trackerLaunchRules(soft: number, hard: number) {
+	const handoffK = `${Math.round(soft / 1000)}k`;
 	return [
 		'Never merge into a Greymass repository (stop at PR). For other repos, work on a branch and open a PR; merge only if Daniel authorized it or standing authorization for Harness PRs covers it. Production deploys/promotions require Daniel’s explicit approval.',
 		'Outgoing messages/emails/posts on Daniel’s behalf must use `tracker draft create <file.json>` (Daniel approves the exact draft by tapping Send in Chief of Staff chat). Before raising a problem or asking Daniel, run `tracker check "<topic>"`; reuse existing items and if ignored, do not raise it again.',
@@ -37,7 +38,7 @@ function trackerLaunchRules(soft: number, hard: number) {
 		'If a Harness or tracker command your work needs (factory commands included) has a bug, fix the command yourself (fix commands, not outputs) unless another live item already owns that exact fix: check with `tracker check "<topic>"`. Test the fix, land it as above, record it on your item, then rerun the command. Do not block on the bug or hand-edit what the command should produce.',
 		'',
 		'## Keep context small',
-		`Target <=${soft.toLocaleString('en-US')} active context tokens (${hard.toLocaleString('en-US')} hard stop for non-interactive Gemini). Start from this brief; use \`tracker show <id>\` (never full history, \`--json\` dumps, or prior transcripts).`,
+		`Hand off with a checkpoint note when most of what's loaded no longer matters for the next step, or at ${handoffK} active context tokens as a backstop (${hard.toLocaleString('en-US')} hard stop for non-interactive Gemini). Re-reading a large stale context each turn is the main token cost; don't paste full logs or transcripts. Start from this brief and \`tracker show <id>\` (never full history, \`--json\` dumps, or prior transcripts).`,
 		'Coordinators: read `.codex/skills/harness-coordinator/SKILL.md` (not the full UI `SKILL.md`) and keep state in concise tracker notes rather than chat.'
 	].join('\n');
 }
@@ -97,7 +98,7 @@ export function formatTrackerHostBrief(
 		trackerAnswerBrief(item),
 		`Start by running \`tracker start ${id}\`.`,
 		'Keep working through verification. Pause when the task is done, a true blocker prevents further work, or you file a context checkpoint.',
-		`At ${soft.toLocaleString('en-US')} active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
+		`To hand off (at ${soft.toLocaleString('en-US')} active context tokens at the latest), run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
 		'',
 		completion,
 		'',
