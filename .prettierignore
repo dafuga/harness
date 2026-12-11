@@ -15,6 +15,7 @@ work
 
 # Harness writes these records with canonical JSON and checks their bytes.
 /specification/units/**/*.json
+/specification/loops/*/loop.json
 
 target
 **/src/pages/*/plan.json
