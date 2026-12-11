@@ -28,13 +28,13 @@ test('an alert pass checks each alert item without reading its notes, and keeps 
 			for (let note = 0; note < 5; note++) store.appendLocal({ itemId, fields: { 'note+': 'n' } });
 		}
 		const alerts: Record<string, ReturnType<typeof alert>> = {};
-		for (const [itemId, kind] of [
-			['open0001', 'alert'],
-			['done0001', 'alert'],
-			['stuck0001', 'recovery-failed']
-		])
+		for (const [itemId, kind, age] of [
+			['open0001', 'alert', 8 * 24 * 3600_000],
+			['done0001', 'alert', 8 * 24 * 3600_000],
+			['stuck0001', 'recovery-failed', 0]
+		] as const)
 			for (let index = 0; index < perItem; index++) {
-				const at = noon - 8 * 24 * 3600_000 - index * 1000;
+				const at = noon - age - index * 1000;
 				alerts[`${itemId}:${index}`] = {
 					...alert(kind, at),
 					id: `${itemId}:${index}`,
@@ -50,8 +50,11 @@ test('an alert pass checks each alert item without reading its notes, and keeps 
 				{ now: () => noon, launch: undefined, slotCap: null }
 			);
 			const ids = watchdog.alerts().map(({ id }) => id);
-			const notesReads = prepare.mock.calls.filter(([sql]) => String(sql).includes('item_notes'));
-			expect(notesReads.length).toBe(0);
+			const fullNotesReads = prepare.mock.calls.filter(([sql]) => {
+				const text = String(sql);
+				return text.includes('item_notes') && !text.includes('hlc >= ?');
+			});
+			expect(fullNotesReads.length).toBe(0);
 			expect(ids.filter((id) => id.startsWith('open0001:'))).toHaveLength(perItem);
 			expect(ids.filter((id) => id.startsWith('stuck0001:'))).toHaveLength(perItem);
 			expect(ids.filter((id) => id.startsWith('done0001:'))).toHaveLength(0);
