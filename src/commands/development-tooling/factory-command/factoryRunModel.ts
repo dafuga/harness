@@ -70,13 +70,18 @@ export function runLedger(spec: FactoryRunSpec, budgetUsd?: number): FactorySpen
 	return new FactorySpendLedger({ maxRunUsd, reserveBeforeCallUsd: DEFAULT_RESERVE_USD });
 }
 
+function stepReserve(ctx: FactoryPaidModelContext, step: FactoryRunStepSpec) {
+	return (
+		step.ai?.spendCap?.perRunUsd ?? ctx.spec.budget?.reserveBeforeCallUsd ?? DEFAULT_RESERVE_USD
+	);
+}
+
 function reserve(
 	ctx: FactoryPaidModelContext,
 	step: FactoryRunStepSpec,
 	rung?: FactoryAiLadderRung
 ): number {
-	const base =
-		step.ai?.spendCap?.perRunUsd ?? ctx.spec.budget?.reserveBeforeCallUsd ?? DEFAULT_RESERVE_USD;
+	const base = stepReserve(ctx, step);
 	const amount = Math.min(
 		base,
 		rung?.maxBudgetUsd ?? Infinity,
@@ -144,9 +149,21 @@ function shapeHint(shapeExample: unknown): string {
 	return `\n\nExpected output JSON shape (preserve these exact field names and array/object types, populated with real values from Facts):\n${preview}`;
 }
 
-function stepSchema(step: FactoryRunStepSpec, outputMode?: MuseOutputMode) {
+function outputSchema(sample: unknown): z.ZodType {
+	if (Array.isArray(sample)) return z.array(z.unknown());
+	if (sample !== null && typeof sample === 'object') return z.looseObject({});
+	if (typeof sample === 'string') return z.string();
+	if (typeof sample === 'boolean') return z.boolean();
+	if (typeof sample === 'number') return z.number();
+	return z.unknown();
+}
+
+function stepSchema(step: FactoryRunStepSpec, sample: unknown, outputMode?: MuseOutputMode) {
 	if (outputMode === 'text') return z.string();
-	return z.object(Object.fromEntries((step.outputs ?? []).map((o) => [o, z.unknown()])));
+	const values = sample && typeof sample === 'object' ? (sample as Record<string, unknown>) : {};
+	return z.object(
+		Object.fromEntries((step.outputs ?? []).map((key) => [key, outputSchema(values[key])]))
+	);
 }
 
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
@@ -167,7 +184,7 @@ export function paidStepModel(
 		maxTokens?: number;
 		outputMode?: MuseOutputMode;
 	}) => {
-		const schema = stepSchema(step, request.outputMode);
+		const schema = stepSchema(step, shapeExample, request.outputMode);
 		const basePrompt = `${request.prompt}${request.outputMode === 'text' ? '' : hint}\n\nFacts:\n${JSON.stringify(request.facts, null, 2)}`;
 		let prompt = basePrompt;
 		for (let attempt = 1; attempt <= maxTries; attempt += 1) {
