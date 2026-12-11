@@ -1,3 +1,4 @@
+import { drawHubFixture } from './support/factories/factoryRunFixture';
 import { expect, test } from 'vitest';
 import { executeAiVisionReview } from '../output/built-factories/UIDesignFactory/steps/ai-vision-review/ai-vision-review';
 import { executeDrawDesktopArtboard } from '../output/built-factories/UIDesignFactory/steps/draw-desktop-artboard/draw-desktop-artboard';
@@ -55,6 +56,21 @@ test('#1585: UIDesignFactory draw-desktop prompt uses requested page/canvas, not
 	expect(capturedPrompt).toContain('NeedsYou');
 	expect(capturedPrompt).toContain('needs-you');
 	expect(capturedPrompt.toLowerCase()).not.toContain('pricing cards');
+	const { boards, prompts, check } = await drawHubFixture(
+		'NeedsYou',
+		'<main><h1>Needs you</h1></main>'
+	);
+	expect.soft(check?.status).toBe('passed');
+	expect(boards).toHaveLength(3);
+	for (const board of boards) {
+		expect.soft(board).toContain('data-brand-mark="modular-h"');
+		expect.soft(board).toContain('class="hs-sidebar"');
+		expect.soft(board).toContain('class="hs-tabbar"');
+		expect.soft(board).toContain('Scheduled');
+	}
+	for (const prompt of prompts) expect.soft(prompt).toContain('--hx-color-surface');
+	const broken = await drawHubFixture('Tasks', '<main></main>');
+	expect(broken.check?.status).toBe('failed');
 });
 
 test('#1585: UIDesignFactory save-run-json writes run.json and HTML artifacts via fs:write', async () => {

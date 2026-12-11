@@ -23,6 +23,7 @@ import type {
 import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { createSubFactoryCaller } from './factoryRunCallFactory';
 import { runFactoryRunStep } from './factoryRunStep';
+import { prepareDesignStep } from '../build-command/designSelfCheckShell';
 import { factorySharedInputs } from './factorySharedInputs';
 
 /**
@@ -165,6 +166,7 @@ async function runFlowStep(
 	options: FactoryRunOptions
 ) {
 	const loaded = await loadRunStep(cfg.stepsDir, step);
+	const sample = prepareDesignStep(cfg.spec.name, cfg.root, step.id, loaded);
 	const rawCaller = options.callFactory ?? createSubFactoryCaller(cfg, ctx, options, runFactory);
 	let subFactoryCalled = false;
 	const callFactory: typeof rawCaller = async (req) => {
@@ -173,7 +175,6 @@ async function runFlowStep(
 	};
 	const stepInput = factoryStepInput(ctx.bag, step, ctx.receipts);
 	const first = cfg.modelLadder?.[0];
-	const sample = loaded.model?.reply;
 	const result = await runFactoryRunStep({
 		loaded: { ...loaded, model: options.fixture?.[step.id] ?? loaded.model },
 		deps: {
