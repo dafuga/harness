@@ -11,6 +11,7 @@ import {
 	readBuiltFactoriesCount,
 	runFactoryBuild
 } from '../src/commands/development-tooling/factory-command/factoryBuildRunner';
+import { loadStepExport } from '../src/commands/development-tooling/factory-command/factoryBuildCode';
 import { factoryRepos } from './support/factories/factoryDesignRepo';
 import { DOOR_LOCK_PLAN } from './support/factories/factoryPlanRepo';
 import {
@@ -143,6 +144,19 @@ it('retries once: a syntax error fixed on retry passes with the retry code', asy
 
 it('runs the written code on each row: right code passes, wrong output fails', async () => {
 	const pin = part(await approved('factory-build-judge-'), 'verify-pin');
+	const run = await loadStepExport(mockStepCode(pin), 'execute' + pin.name);
+	if (typeof run === 'string') throw new Error(run);
+	const calls: unknown[] = [];
+	const deps = {
+		mockStep: async (id: string, input: unknown) => {
+			calls.push([id, input]);
+			return { pinValid: false };
+		}
+	};
+	await expect(run({}, deps)).rejects.toThrow('missing input');
+	const inputs = Object.fromEntries(pin.contract.inputs.map((key) => [key, '1234']));
+	await expect(run(inputs, deps)).resolves.toEqual({ pinValid: false });
+	expect(calls).toEqual([[pin.stepId, inputs]]);
 	const right = await judgeFactoryStep(pin, mockStepCode(pin));
 	expect(right.verdicts.every((v) => v.passed)).toBe(true);
 	const wrong = await judgeFactoryStep(pin, WRONG_PIN);
