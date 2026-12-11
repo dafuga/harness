@@ -171,6 +171,11 @@ database.close();
 console.log(JSON.stringify(writes));
 `;
 
+// The writers need about 2 s alone but passed 15 s on a loaded shared check, so the limits only
+// stop a stuck writer. The test outlasts its children so the child's failure is the one reported.
+const concurrentBackupChildTimeoutMs = 120_000;
+export const concurrentBackupTestTimeoutMs = concurrentBackupChildTimeoutMs + 60_000;
+
 /** Distinct winner counts across fresh shared folders, one count per observed outcome. */
 export async function concurrentBackupWinners(root: string): Promise<number[]> {
 	const attempts = 256;
@@ -181,7 +186,7 @@ export async function concurrentBackupWinners(root: string): Promise<number[]> {
 			['second', 'first']
 		].map(async (ids) => {
 			const args = ['-e', concurrentBackupWriter, root, ...ids, String(attempts)];
-			const { stdout } = await run('bun', args, { timeout: 15_000 });
+			const { stdout } = await run('bun', args, { timeout: concurrentBackupChildTimeoutMs });
 			return new Set(JSON.parse(stdout) as number[]);
 		})
 	);
