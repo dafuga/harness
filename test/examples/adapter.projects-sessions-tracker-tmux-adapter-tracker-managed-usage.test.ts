@@ -5,10 +5,10 @@ import { expect } from '../verificationExpect';
 
 const unitId = 'adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-usage';
 
-test('Returns no usage reader without a profile', () => {
+test('Provides a usage reader without a Codex profile', () => {
 	const result = trackerManagedUsage('/nonexistent/run', undefined, []);
 
-	expect(result).toBeUndefined();
+	expect(typeof result).toBe('function');
 
 	recordExampleCases(
 		{
@@ -20,9 +20,9 @@ test('Returns no usage reader without a profile', () => {
 		},
 		[
 			{
-				name: 'Omits the Codex reader when no profile is given',
+				name: 'Keeps the native usage reader available without a Codex profile',
 				input: { directory: '/nonexistent/run', profile: undefined, transcriptRoots: [] },
-				output: { readerPresent: result !== undefined }
+				output: { type: typeof result }
 			}
 		]
 	);

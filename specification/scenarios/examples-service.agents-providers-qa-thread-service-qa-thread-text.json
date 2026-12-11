@@ -3,9 +3,7 @@
 	"id": "examples-service.agents-providers-qa-thread-service-qa-thread-text",
 	"title": "service.agents-providers-qa-thread-service-qa-thread-text examples",
 	"kind": "headless",
-	"units": [
-		"service.agents-providers-qa-thread-service-qa-thread-text"
-	],
+	"units": ["service.agents-providers-qa-thread-service-qa-thread-text"],
 	"builds": [],
 	"states": [
 		{

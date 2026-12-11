@@ -3,9 +3,7 @@
 	"id": "examples-service.networking-security-tracker-sync-auth",
 	"title": "service.networking-security-tracker-sync-auth examples",
 	"kind": "headless",
-	"units": [
-		"service.networking-security-tracker-sync-auth"
-	],
+	"units": ["service.networking-security-tracker-sync-auth"],
 	"builds": [],
 	"states": [
 		{

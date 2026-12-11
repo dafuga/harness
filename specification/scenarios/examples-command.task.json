@@ -3,9 +3,7 @@
 	"id": "examples-command.task",
 	"title": "command.task examples",
 	"kind": "headless",
-	"units": [
-		"command.task"
-	],
+	"units": ["command.task"],
 	"builds": [],
 	"states": [
 		{

@@ -3,9 +3,7 @@
 	"id": "examples-command.projects-sessions-tracker-command-harness-self",
 	"title": "command.projects-sessions-tracker-command-harness-self examples",
 	"kind": "headless",
-	"units": [
-		"command.projects-sessions-tracker-command-harness-self"
-	],
+	"units": ["command.projects-sessions-tracker-command-harness-self"],
 	"builds": [],
 	"states": [
 		{
