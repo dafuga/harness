@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="390x1500">
+<title>Blockers: phone</title>
+<style>
+*{box-sizing:border-box}
+html{margin:0;padding:0;background:var(--hx-color-background)}
+body{margin:0;width:390px;min-height:1500px;display:flex;flex-direction:column;overflow-x:hidden;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:15px;line-height:20px;-webkit-font-smoothing:antialiased}
+.top{padding:16px 16px 14px;border-bottom:1px solid var(--hx-color-border)}
+.eyebrow{margin:0;font-size:12px;line-height:16px;font-weight:600;color:var(--hx-color-text-muted)}
+.title{margin:4px 0 0;font-size:28px;line-height:34px;font-weight:700;color:var(--hx-color-text)}
+.summary{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--hx-color-border);background:var(--hx-color-background)}
+.chip{appearance:none;min-height:44px;margin:0;padding:0 16px;border-radius:22px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text-supporting);font-family:inherit;font-size:14px;font-weight:600;line-height:20px;cursor:pointer}
+.chip.is-on{background:var(--hx-color-primary);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-contrast)}
+.list{display:flex;flex-direction:column;gap:12px;padding:12px 16px 0}
+.group{margin:0;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;overflow:hidden}
+.group-head{display:flex;align-items:center;gap:8px;margin:0;min-height:48px;padding:12px 16px;border-bottom:1px solid var(--hx-color-border);font-size:16px;line-height:22px;font-weight:700;color:var(--hx-color-text)}
+.dot{flex:none;width:10px;height:10px}
+.dot-decision{color:var(--hx-color-primary)}
+.dot-cost{color:var(--hx-color-warning)}
+.dot-access{color:var(--hx-color-error)}
+.dot-waiting{color:var(--hx-color-info)}
+.dot-person{color:var(--hx-color-tertiary)}
+.dot-technical{color:var(--hx-color-secondary)}
+.items{list-style:none;margin:0;padding:0}
+.item{display:flex;align-items:center;gap:8px;min-height:44px;padding:12px 16px;border-top:1px solid var(--hx-color-border)}
+.item:first-child{border-top:0}
+.item-main{flex:1;min-width:0}
+.item-title{margin:0;font-size:15px;line-height:20px;font-weight:600;color:var(--hx-color-text);overflow-wrap:anywhere}
+.tag{display:inline-flex;align-items:center;align-self:flex-start;min-height:22px;margin:6px 0 0;padding:0 8px;border-radius:11px;font-size:12px;line-height:16px;font-weight:600}
+.tag-dup{background:var(--hx-color-info-soft);color:var(--hx-color-info-ink)}
+.tag-recheck{background:var(--hx-color-warning-soft);color:var(--hx-color-warning-ink)}
+.item-meta{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--hx-color-text-muted);overflow-wrap:anywhere}
+.need{color:var(--hx-color-error-ink);font-weight:600}
+.chev{flex:none;width:20px;height:20px;color:var(--hx-color-text-muted)}
+.home-ind{width:134px;height:5px;margin:auto auto 8px;border-radius:3px;background:var(--hx-color-text)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <p class="eyebrow">Blockers</p>
+  <h1 class="title">8 blockers</h1>
+  <p class="summary">3 need you · 2 wait on another item · duplicates merged</p>
+</header>
+
+<div class="filters">
+  <button type="button" class="chip is-on" aria-pressed="true">All</button>
+  <button type="button" class="chip" aria-pressed="false">Decision</button>
+  <button type="button" class="chip" aria-pressed="false">Cost</button>
+  <button type="button" class="chip" aria-pressed="false">Access</button>
+  <button type="button" class="chip" aria-pressed="false">Waiting</button>
+  <button type="button" class="chip" aria-pressed="false">Person</button>
+  <button type="button" class="chip" aria-pressed="false">Technical</button>
+</div>
+
+<main class="list">
+
+  <section class="group">
+    <h2 class="group-head"><svg class="dot dot-decision" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg><span>Your decision · 2</span></h2>
+    <ul class="items">
+      <li class="item">
+        <div class="item-main">
+          <p class="item-title">Approve the notification service spec</p>
+          <p class="item-meta">Notes Coder · <span class="need">Needs you</span> · 46m</p>
+        </div>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </li>
+      <li class="item">
+        <div class="item-main">
+          <p class="item-title">Choose the canvas opening layout</p>
+          <p class="item-meta">Harness Coder · <span class="need">Needs you</span> · 2h</p>
+        </div>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </li>
+    </ul>
+  </section>
+
+  <section class="group">
+    <h2 class="group-head"><svg class="dot dot-cost" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg><span>Payment / cost · 1</span></h2>
+    <ul class="items">
+      <li class="item">
+        <div class="item-main">
+          <p class="item-title">Allow up to $5 of live checkout tests</p>
+          <p class="item-meta">Shop Coder · <span class="need">Needs you</span> · 12m</p>
+        </div>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </li>
+    </ul>
+  </section>
+
+  <section class="group">
+    <h2 class="group-head"><svg class="dot dot-access" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg><span>Credential / access · 1</span></h2>
+    <ul class="items">
+      <li class="item">
+        <div class="item-main">
+          <p class="item-title">Add a script-only sign-in for the payment dashboard</p>
+          <p class="tag tag-dup">2 duplicates merged</p>
+          <p class="item-meta">Shop Coder · Orchestrator · 1d</p>
+        </div>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </li>
+    </ul>
+  </section>
+
+  <section class="group">
+    <h2 class="group-head"><svg class="dot dot-waiting" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg><span>Waiting on another item · 2</span></h2>
+    <ul class="items">
+      <li class="item">
+        <div class="item-main">
+          <p class="item-title">Blocked, waiting on “Secret-safe sign-in”: create the live webhook</p>
+          <p class="item-meta">Shop Coder · Waits on item · 2d</p>
+        </div>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </li>
+      <li class="item">
+        <div class="item-main">
+          <p class="item-title">Blocked, waiting on “Blockers API”: build the iPhone view</p>
+          <p class="tag tag-recheck">Rechecking</p>
+          <p class="item-meta">Harness Coder · Waits on item · 5h</p>
+        </div>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </li>
+    </ul>
+  </section>
+
+  <section class="group">
+    <h2 class="group-head"><svg class="dot dot-person" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg><span>External person · 1</span></h2>
+    <ul class="items">
+      <li class="item">
+        <div class="item-main">
+          <p class="item-title">Wait for the vendor to enable test mode</p>
+          <p class="item-meta">Shop Coder · Owner · 3d</p>
+        </div>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </li>
+    </ul>
+  </section>
+
+  <section class="group">
+    <h2 class="group-head"><svg class="dot dot-technical" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg><span>Technical · 1</span></h2>
+    <ul class="items">
+      <li class="item">
+        <div class="item-main">
+          <p class="item-title">Repair the failing browser test on main</p>
+          <p class="tag tag-dup">3 duplicates merged</p>
+          <p class="item-meta">Harness Coder · Orchestrator · 4h</p>
+        </div>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </li>
+    </ul>
+  </section>
+
+</main>
+
+<div class="home-ind" aria-hidden="true"></div>
+
+</body>
+</html>

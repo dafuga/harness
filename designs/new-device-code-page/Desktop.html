@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x900">
+<title>New device code: desktop</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:1440px;height:900px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);font-size:14px;line-height:1.45}
+.app{display:flex;width:1440px;height:900px;background:var(--hx-color-background)}
+.sidebar{width:220px;flex-shrink:0;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);padding:20px 12px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:8px;padding:6px 10px 22px;font-weight:700;font-size:15px;color:var(--hx-color-text)}
+.brand-mark{width:10px;height:10px;border-radius:3px;background:var(--hx-color-primary);flex-shrink:0}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--hx-color-text-supporting);font-size:14px}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nav-settings{margin-top:auto}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:56px;flex-shrink:0;background:var(--hx-color-background);border-bottom:1px solid var(--hx-color-border)}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:40px}
+.card{width:600px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px;padding:40px 44px}
+h1{margin:0;font-size:26px;line-height:1.25;font-weight:700;color:var(--hx-color-text)}
+.account{margin-top:8px;font-size:14px;color:var(--hx-color-text-muted)}
+.code-box{margin-top:32px;padding:28px 16px;text-align:center;background:var(--hx-color-background);border:1px solid var(--hx-color-border);border-radius:10px}
+.code{font-size:56px;font-weight:700;letter-spacing:.14em;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--hx-color-text);margin:0}
+.waiting{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.waiting-line{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--hx-color-text-supporting)}
+.spinner{width:18px;height:18px;flex-shrink:0;transform-origin:50% 50%;animation:spin 1s linear infinite}
+.spinner .track{fill:none;stroke:var(--hx-color-border-strong);stroke-width:2.5}
+.spinner .arc{fill:none;stroke:var(--hx-color-info);stroke-width:2.5;stroke-linecap:round}
+@keyframes spin{to{transform:rotate(360deg)}}
+.expiry{font-size:14px;color:var(--hx-color-text-muted);font-variant-numeric:tabular-nums}
+.actions{margin-top:28px;display:flex;justify-content:center}
+.btn{height:40px;padding:0 18px;border-radius:8px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--hx-color-border);display:flex;flex-direction:column;gap:12px}
+.footer-note{margin:0;font-size:13px;color:var(--hx-color-text-muted);line-height:1.5}
+.device{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--hx-color-text-supporting)}
+.device svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.device-label{color:var(--hx-color-text-muted)}
+.device-name{font-weight:600;color:var(--hx-color-text)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"></span><span>Harness Hub</span></div>
+    <nav class="nav" aria-label="Main">
+      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z"/></svg>Home</span>
+      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="3" height="10" rx=".5"/><rect x="6.5" y="3" width="3" height="10" rx=".5"/><path d="M11 3.5l2.6 9.2"/></svg>Tasks</span>
+      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 11V7.2a4 4 0 0 1 8 0V11l1 1.3H3z"/><path d="M6.6 14a1.5 1.5 0 0 0 2.8 0"/></svg>Reminders</span>
+      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="5" width="10" height="8" rx="2.5"/><path d="M8 2.5V5M6 9h.01M10 9h.01"/></svg>Agents</span>
+      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5a1 1 0 0 1 1-1h2.7l1.4 1.6h4.9a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>Projects</span>
+      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg>Scheduled</span>
+      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5.5L12 5v8.5H4z"/><path d="M9.5 2.5V5H12M6.5 8h3M6.5 10.5h3"/></svg>Plans</span>
+    </nav>
+    <nav class="nav nav-settings" aria-label="Settings">
+      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h5M10.5 4.5h3M2.5 11.5h2M7.5 11.5h6"/><circle cx="9" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/></svg>Settings</span>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar"></header>
+    <main class="stage">
+      <section class="card">
+        <div class="header">
+          <h1>Enter this code on your iPhone or Mac</h1>
+          <p class="account">daniel.fugere@gmail.com</p>
+        </div>
+
+        <div class="code-box">
+          <p class="code">K7Q-4MP</p>
+        </div>
+
+        <div class="waiting">
+          <div class="waiting-line">
+            <svg class="spinner" viewBox="0 0 18 18" aria-hidden="true">
+              <circle class="track" cx="9" cy="9" r="7"/>
+              <path class="arc" d="M9 2a7 7 0 0 1 7 7"/>
+            </svg>
+            <span>Waiting for approval from a trusted device…</span>
+          </div>
+          <div class="expiry">Code expires in 4:32</div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" type="button">Get a new code</button>
+        </div>
+
+        <div class="footer">
+          <p class="footer-note">Open Harness on a device you already use; it will ask you to type this code.</p>
+          <div class="device">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="6.5" rx="1"/><path d="M2 12.5h12"/></svg>
+            <span class="device-label">This device</span>
+            <span class="device-name">harbor-mbp-2 (MacBook Pro, macOS)</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

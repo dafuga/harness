@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "VaultPairingDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "VaultPairingDialog: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Pair a computer: phone"
+		}
+	]
+}

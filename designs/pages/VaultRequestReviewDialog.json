@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "VaultRequestReviewDialog",
+  "decision": "approved",
+  "approvalItem": "kxde3ng6rs",
+  "revision": "22d3280a664900ee78d936529cc3b0df091925bd",
+  "artboards": [
+    {
+      "name": "Vault request review: desktop",
+      "path": "designs/vault-request-review-dialog/Desktop.html",
+      "blob": "0202afafd68a742b25c89f964188d258ccb9b42c"
+    },
+    {
+      "name": "Review request: phone",
+      "path": "designs/vault-request-review-dialog/Phone.html",
+      "blob": "bf9ecfdbed73f3563d6d6c9646a504391aca6f85"
+    }
+  ],
+  "library": []
+}

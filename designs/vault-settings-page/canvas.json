@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "VaultSettingsPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "VaultSettingsPage: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "VaultSettingsPage: phone"
+		}
+	]
+}

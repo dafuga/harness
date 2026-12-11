@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artboard-size" content="390x1200">
+<title>Review request</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{width:390px;background:var(--hx-color-background);overflow:hidden}
+body{width:390px;font-family:var(--hx-font-family-body);color:var(--hx-color-text);background:var(--hx-color-background);overflow:hidden}
+.sheet{width:100%;padding:8px 16px 24px;display:flex;flex-direction:column;gap:12px;background:var(--hx-color-background)}
+.grabber{align-self:center;width:36px;height:5px;border-radius:3px;background:var(--hx-color-border-strong)}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:4px}
+h1{font-size:20px;line-height:26px;font-weight:700;color:var(--hx-color-text)}
+.close{width:44px;height:44px;border-radius:22px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);color:var(--hx-color-text-supporting);display:grid;place-items:center;cursor:pointer;padding:0;flex-shrink:0}
+.close svg{width:18px;height:18px}
+.card{width:100%;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column}
+.card h2{font-size:15px;line-height:20px;font-weight:700;color:var(--hx-color-text);margin-bottom:4px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:40px;padding:9px 0;border-top:1px solid var(--hx-color-border)}
+.label{font-size:14px;line-height:20px;color:var(--hx-color-text-supporting);flex-shrink:0}
+.value{font-size:14px;line-height:20px;font-weight:600;color:var(--hx-color-text);text-align:right;min-width:0}
+.note{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--hx-color-text-muted);margin-top:2px}
+.reason{font-size:15px;line-height:21px;font-weight:600;color:var(--hx-color-text);padding:9px 0;border-top:1px solid var(--hx-color-border)}
+.status{font-size:13px;line-height:18px;color:var(--hx-color-text-muted);padding:8px 0 0}
+.fp{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:20px;color:var(--hx-color-text);padding:2px 0 8px}
+.disclose{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0;border:0;border-top:1px solid var(--hx-color-border);background:transparent;color:var(--hx-color-text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
+.chev{width:16px;height:16px;flex-shrink:0;transform:rotate(180deg)}
+.cmd{margin-top:4px;background:var(--hx-color-background);border:1px solid var(--hx-color-border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:20px;color:var(--hx-color-text-supporting)}
+.cmd span{display:block}
+.stack{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:40px;padding:9px 0;border-top:1px solid var(--hx-color-border)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:20px;font-weight:600;color:var(--hx-color-text);text-align:left}
+.field-label{display:block;font-size:13px;line-height:18px;font-weight:600;color:var(--hx-color-text-supporting);margin:6px 0}
+.field{display:block;width:100%;height:48px;border-radius:12px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-background);color:var(--hx-color-text);font:inherit;font-size:18px;letter-spacing:.2em;padding:0 14px}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.btn-primary{width:100%;height:50px;border-radius:12px;border:0;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.btn-deny{width:100%;height:48px;border-radius:12px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-error-ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<main class="sheet" role="dialog" aria-modal="true" aria-labelledby="review-title">
+  <div class="grabber" aria-hidden="true"></div>
+
+  <header class="top">
+    <h1 id="review-title">Review request</h1>
+    <button type="button" class="close" aria-label="Close">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <section class="card" aria-labelledby="req-h">
+    <h2 id="req-h">Request</h2>
+    <div class="row"><span class="label">Broker</span><span class="value">Atlas-Mac</span></div>
+    <div class="row"><span class="label">Service</span><span class="value">github.com</span></div>
+    <div class="row"><span class="label">Action</span><span class="value">Sign in</span></div>
+    <div class="row"><span class="label">Account</span><span class="value">daniel@github<span class="note">Comes from the vault item 'GitHub'.</span></span></div>
+    <div class="row"><span class="label">Tracker item</span><span class="value">TRK-2041</span></div>
+    <div class="row"><span class="label">Session</span><span class="value">s-7f3a</span></div>
+    <p class="reason">Push the design branch for Harness UI Work</p>
+    <p class="status">Verification code only · No password is sent</p>
+    <div class="row"><span class="label">Time left</span><span class="value">42s</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="fp-h">
+    <h2 id="fp-h">Session key fingerprint</h2>
+    <p class="fp">SHA256:4f:9a:1c:7e:22:b0</p>
+    <button type="button" class="disclose" aria-expanded="true">
+      <span>Command details</span>
+      <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="cmd">
+      <span>git</span>
+      <span>push</span>
+      <span>origin</span>
+      <span>design/j8xn9q-missing-screens</span>
+    </div>
+    <div class="stack"><span class="label">Directory</span><span class="mono">/home/harness/projects/harness</span></div>
+    <div class="row"><span class="label">Linux UID</span><span class="value">1001</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="code-h">
+    <h2 id="code-h">Required verification code</h2>
+    <label class="field-label" for="otc">One-time code</label>
+    <input id="otc" class="field" type="password" autocomplete="one-time-code" inputmode="numeric">
+  </section>
+
+  <div class="actions">
+    <button type="button" class="btn-primary" aria-disabled="true" aria-label="Approve with Face ID">Approve with Face ID</button>
+    <button type="button" class="btn-deny">Deny</button>
+  </div>
+</main>
+</body>
+</html>

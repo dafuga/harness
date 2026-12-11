@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "VaultAddLoginDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Add login: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Add login: phone"
+		}
+	]
+}

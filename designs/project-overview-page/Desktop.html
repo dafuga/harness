@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x900">
+<title>Projects: desktop</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:1440px;height:900px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);font-size:13px;line-height:1.4}
+.artboard{width:1440px;height:900px;display:flex;background:var(--hx-color-background);overflow:hidden}
+
+/* sidebar */
+.sidebar{width:220px;flex:0 0 220px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);display:flex;flex-direction:column;padding:20px 12px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 22px;font-weight:700;font-size:14px;color:var(--hx-color-text);text-decoration:none}
+.logo{width:10px;height:10px;border-radius:2px;background:var(--hx-color-primary);flex:none}
+.nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--hx-color-text-supporting);text-decoration:none;font-size:13px}
+.nav a.on{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.settings{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--hx-color-text-supporting);text-decoration:none;font-size:13px}
+
+/* main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 32px;background:var(--hx-color-background);border-bottom:1px solid var(--hx-color-border)}
+.eyebrow{margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--hx-color-text-muted)}
+h1{margin:0;font-size:22px;line-height:1.2;font-weight:700}
+.summary{margin:4px 0 0;color:var(--hx-color-text-muted);font-size:13px}
+.computer{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 12px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.computer .ico{width:14px;height:14px}
+
+.content{padding:24px 32px;display:flex;flex-direction:column;gap:22px;min-width:0}
+
+/* chips and buttons */
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.chip.dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.chip-error{background:var(--hx-color-error-soft);color:var(--hx-color-error-ink)}
+.chip-warning{background:var(--hx-color-warning-soft);color:var(--hx-color-warning-ink)}
+.chip-success{background:var(--hx-color-success-soft);color:var(--hx-color-success-ink)}
+.chip-info{background:var(--hx-color-info-soft);color:var(--hx-color-info-ink)}
+.chip-muted{background:color-mix(in srgb, var(--hx-color-secondary) 25%, transparent);color:var(--hx-color-text-supporting)}
+.btn{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text);border-radius:8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+
+/* filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filter{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);color:var(--hx-color-text-supporting);border-radius:999px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.filter.on{background:var(--hx-color-selected);border-color:var(--hx-color-border-strong);color:var(--hx-color-text)}
+.filter .n{font-variant-numeric:tabular-nums;color:var(--hx-color-text-muted);font-weight:700}
+
+/* sections */
+.section{display:flex;flex-direction:column;gap:10px;min-width:0}
+.section-head{display:flex;align-items:center;gap:10px}
+h2{margin:0;font-size:11px;letter-spacing:.08em;font-weight:700;color:var(--hx-color-text-supporting)}
+.count{font-size:12px;color:var(--hx-color-text-muted);font-weight:600;font-variant-numeric:tabular-nums}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+/* cards */
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h3{margin:0;font-size:15px;font-weight:700}
+.sub{color:var(--hx-color-text-muted);font-size:12px}
+.line{margin:0;font-size:12px;color:var(--hx-color-text-supporting)}
+.item{border:1px solid var(--hx-color-border);background:var(--hx-color-background);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:11px;color:var(--hx-color-text-muted)}
+.fx-id{font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:11px;color:var(--hx-color-text-supporting)}
+.item-text{margin:0;font-size:13px;font-weight:600}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--hx-color-info-ink)}
+.label{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--hx-color-text-muted)}
+.milestone{display:flex;flex-direction:column;gap:4px;padding-top:8px;border-top:1px solid var(--hx-color-border)}
+.milestone-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12px}
+.date{font-variant-numeric:tabular-nums;font-weight:600}
+</style>
+</head>
+<body>
+<div class="artboard">
+
+  <aside class="sidebar">
+    <a class="brand" href="home.html" title="Logo; links to home"><span class="logo"></span>Harness</a>
+    <ul class="nav">
+      <li><a href="home.html"><svg class="ico" viewBox="0 0 16 16"><path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"/></svg>Home</a></li>
+      <li><a href="tasks.html"><svg class="ico" viewBox="0 0 16 16"><rect x="2.5" y="3" width="3" height="10" rx=".5"/><rect x="6.5" y="3" width="3" height="6" rx=".5"/><rect x="10.5" y="3" width="3" height="8" rx=".5"/></svg>Tasks</a></li>
+      <li><a href="reminders.html"><svg class="ico" viewBox="0 0 16 16"><path d="M4 11.5V7.5a4 4 0 0 1 8 0v4l1 1H3z"/><path d="M6.5 14h3"/></svg>Reminders</a></li>
+      <li><a href="agents.html"><svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="9" r="4.5"/><path d="M8 4.5V2.5"/></svg>Agents</a></li>
+      <li><a class="on" href="projects.html" aria-current="page"><svg class="ico" viewBox="0 0 16 16"><path d="M2.5 4.5h4l1.5 1.5h5.5v6.5h-11z"/></svg>Projects</a></li>
+      <li><a href="scheduled.html"><svg class="ico" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v2.5M10.5 2v2.5"/></svg>Scheduled</a></li>
+      <li><a href="plans.html"><svg class="ico" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>Plans</a></li>
+    </ul>
+    <a class="settings" href="settings.html"><svg class="ico" viewBox="0 0 16 16"><path d="M3 5h10M3 11h10"/><circle cx="6" cy="5" r="1.5"/><circle cx="10" cy="11" r="1.5"/></svg>Settings</a>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">PROJECTS</p>
+        <h1>1 project is waiting on you</h1>
+        <p class="summary">5 projects · 1 live session</p>
+      </div>
+      <div class="computer">
+        <svg class="ico" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></svg>
+        <span title="Computer name">fixture-computer</span>
+        <span class="chip chip-warning dot" title="Status">busy</span>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <div class="filters" role="group">
+        <button type="button" class="filter on" aria-pressed="true"><span title="Selected filter">All</span><span class="n" title="Count for All">5</span></button>
+        <button type="button" class="filter" aria-pressed="false"><span>Needs you</span><span class="n" title="Count for Needs you">1</span></button>
+        <button type="button" class="filter" aria-pressed="false"><span>Blocked</span><span class="n" title="Count for Blocked">1</span></button>
+        <button type="button" class="filter" aria-pressed="false"><span>Active</span><span class="n" title="Count for Active">1</span></button>
+        <button type="button" class="filter" aria-pressed="false"><span>Quiet</span><span class="n" title="Count for Quiet">1</span></button>
+        <button type="button" class="filter" aria-pressed="false"><span>Done</span><span class="n" title="Count for Done">1</span></button>
+      </div>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>NEEDS ATTENTION</h2>
+          <span class="count" title="Count of projects in this section">2</span>
+        </div>
+        <div class="grid-2">
+
+          <article class="card">
+            <div class="card-top">
+              <h3>fixture-needs</h3>
+              <span class="chip chip-error dot" title="Project state">Needs you</span>
+            </div>
+            <p class="sub">No live session</p>
+            <div class="item">
+              <div class="meta">
+                <span class="chip chip-error" title="Item state">NEEDS YOU</span>
+                <span>updated 20 Nov, 20:41</span>
+                <span class="fx-id" title="Item id">fx-1</span>
+              </div>
+              <p class="item-text">Synthetic question for the owner?</p>
+              <div><button type="button" class="btn" title="Opens the item in a detail view">Open item</button></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <h3>fixture-blocked</h3>
+              <span class="chip chip-warning dot" title="Project state">Blocked</span>
+            </div>
+            <p class="sub">No live session</p>
+            <div class="item">
+              <div class="meta">
+                <span class="chip chip-warning" title="Item state">BLOCKED</span>
+                <span>updated 20 Nov, 20:41</span>
+                <span class="fx-id" title="Item id">fx-2</span>
+              </div>
+              <p class="item-text">Synthetic blocked reason</p>
+              <div><button type="button" class="btn" title="Opens the item in a detail view">Open item</button></div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <div class="grid-3">
+
+        <section class="section">
+          <div class="section-head">
+            <h2>ACTIVE</h2>
+            <span class="count" title="Count of projects in this section">1</span>
+          </div>
+          <article class="card">
+            <div class="card-top">
+              <h3>fixture-active</h3>
+              <span class="chip chip-success dot" title="Project state">Active</span>
+            </div>
+            <p class="sub">1 live session</p>
+            <div class="item">
+              <span class="kicker">IN PROGRESS</span>
+              <p class="item-text">Synthetic live item</p>
+              <div class="meta">
+                <span class="chip chip-muted" title="Item estimate">No ETA</span>
+                <span>In progress · Live · updated 20 Nov, 20:41</span>
+              </div>
+              <div class="milestone">
+                <span class="label">LAST MILESTONE</span>
+                <div class="milestone-row">
+                  <span class="date">20 Nov, 20:41</span>
+                </div>
+                <p class="line">Synthetic milestone</p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>QUIET</h2>
+            <span class="count" title="Count of projects in this section">1</span>
+          </div>
+          <article class="card">
+            <div class="card-top">
+              <h3>fixture-quiet</h3>
+              <span class="chip chip-muted dot" title="Project state">Quiet</span>
+            </div>
+            <p class="sub">No live session</p>
+            <p class="line">1 in progress</p>
+          </article>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>DONE</h2>
+            <span class="count" title="Count of projects in this section">1</span>
+          </div>
+          <article class="card">
+            <div class="card-top">
+              <h3>fixture-done</h3>
+              <span class="chip chip-info dot" title="Project state">Done</span>
+            </div>
+            <p class="sub">No live session</p>
+            <p class="line">2 done</p>
+          </article>
+        </section>
+
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="390x1120">
+<title>Game Views: phone</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px}
+body{height:1120px;display:flex;flex-direction:column;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:15px;line-height:1.4;overflow:hidden}
+.top{display:flex;flex-direction:column;gap:2px;padding:8px 16px 12px;border-bottom:1px solid var(--hx-color-border);background:var(--hx-color-background)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--hx-color-text-supporting);text-decoration:none;font-size:14px;font-weight:500;align-self:flex-start}
+.back svg{width:16px;height:16px}
+h1{font-size:22px;font-weight:700;line-height:1.2}
+main{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:13px;font-weight:600;color:var(--hx-color-text-supporting)}
+.select{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border:1px solid var(--hx-color-border-strong);border-radius:8px;background:var(--hx-color-surface);font-size:15px;color:var(--hx-color-text)}
+.select svg{width:18px;height:18px;color:var(--hx-color-text-muted)}
+.seg{display:flex;gap:4px;padding:4px;border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-background)}
+.seg button{flex:1;min-height:44px;border:1px solid transparent;border-radius:7px;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--hx-color-text-supporting)}
+.seg button[aria-pressed="true"]{background:var(--hx-color-selected);border-color:var(--hx-color-border-strong);color:var(--hx-color-text);font-weight:700}
+.row{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font:inherit;font-size:15px;font-weight:600;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text)}
+.btn svg{width:18px;height:18px}
+.primary{flex:1;background:var(--hx-color-primary);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-contrast)}
+.icon{width:44px;padding:0}
+.icon svg{width:20px;height:20px}
+.sec-head{display:flex;flex-direction:column;gap:6px}
+h2{font-size:19px;font-weight:700}
+.sub{font-size:14px;color:var(--hx-color-text-muted)}
+.outline{align-self:stretch;background:transparent}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.danger{min-height:44px;padding:0 12px;border:1px solid var(--hx-color-error-line);background:transparent;color:var(--hx-color-error-ink);font-size:14px}
+.input{display:flex;align-items:center;min-height:44px;padding:10px 12px;border:1px solid var(--hx-color-border-strong);border-radius:8px;background:var(--hx-color-surface);font-size:15px;color:var(--hx-color-text);flex:1;min-width:0}
+.titlerow{display:flex;align-items:center;gap:8px}
+.tag{flex:none;padding:3px 10px;border-radius:999px;background:var(--hx-color-selected);color:var(--hx-color-text-muted);font-size:12px;font-weight:600}
+.area{min-height:88px;align-items:flex-start;line-height:1.45}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+nav{display:flex;border-top:1px solid var(--hx-color-border);background:var(--hx-color-background);padding:6px 4px 10px}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;justify-content:center;text-decoration:none;color:var(--hx-color-text-supporting);font-size:12px;font-weight:600}
+nav a svg{width:22px;height:22px}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="back" href="#project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>← Back to project</a>
+<h1>Game Views</h1>
+</header>
+<main>
+<section class="card" aria-label="View bar">
+<div class="field">
+<span class="lbl">View</span>
+<div class="select" role="combobox" aria-label="View"><span>The courtyard</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+</div>
+<div class="seg" role="group" aria-label="Game sections">
+<button aria-pressed="false">Preview</button>
+<button aria-pressed="false">Checkpoints</button>
+<button aria-pressed="true">Mechanics</button>
+</div>
+<div class="row">
+<button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New view</button>
+<button class="btn icon" aria-label="View settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div>
+</section>
+
+<section class="sec-head" aria-label="Mechanics">
+<h2>Mechanics</h2>
+<p class="sub">Rules the game follows in every view. Editing them never changes the checkpoints.</p>
+</section>
+<button class="btn outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add mechanic</button>
+
+<article class="card" aria-label="Mechanic: Movement and collision">
+<div class="field">
+<div class="mhead"><span class="lbl">Title</span><button class="btn danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Remove</button></div>
+<div class="titlerow"><div class="input" role="textbox" aria-label="Title">Movement and collision</div><span class="tag">movement</span></div>
+</div>
+<div class="field">
+<span class="lbl">Description</span>
+<div class="input area" role="textbox" aria-multiline="true" aria-label="Description">Move independently from the view. Collect the key before passing the door.</div>
+</div>
+<div class="field">
+<span class="lbl">Inputs</span>
+<div class="input mono" role="textbox" aria-label="Inputs">x, y, choice</div>
+</div>
+<div class="field">
+<span class="lbl">Events</span>
+<div class="input mono" role="textbox" aria-label="Events">key-collected, door-opened</div>
+</div>
+</article>
+</main>
+<nav aria-label="Main">
+<a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+<a href="#tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="11" rx="1"/><rect x="16" y="4" width="4" height="7" rx="1"/></svg>Tasks</a>
+<a href="#reminders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg>Reminders</a>
+<a href="#agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M3 13v2M21 13v2"/><circle cx="9.5" cy="13.5" r="1"/><circle cx="14.5" cy="13.5" r="1"/></svg>Agents</a>
+<a href="#more"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>More</a>
+</nav>
+</body>
+</html>
