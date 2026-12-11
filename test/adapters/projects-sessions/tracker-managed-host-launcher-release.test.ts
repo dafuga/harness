@@ -14,6 +14,7 @@ import type { TrackerHostStartRequest } from '../../../src/services/projects-ses
 import { managedFixtureBindings } from '../../support/trackerManagedProcessFixture';
 import { providerProgram } from '../../support/trackerManagedProviderProgram';
 import { withTempRepo } from '../../support/temporary';
+import { seedManagedFixtureOrigin } from '../../support/trackerManagedGitFixture';
 
 const node = 'daniel-primary-mbp';
 const signal = new AbortController().signal;
@@ -23,8 +24,9 @@ test(
 	'a launcher built before an activation gives later sessions the repointed Harness executable',
 	{ timeout: 30_000 },
 	() =>
-		withTempRepo(async ({ root, git }) => {
-			git('commit', '--allow-empty', '-m', 'Fixture source');
+		withTempRepo(async (repo) => {
+			const { root } = repo;
+			seedManagedFixtureOrigin(repo);
 			const paths = managedFixtureBindings(root);
 			const tools = join(root, 'tools');
 			mkdirSync(tools, { mode: 0o700 });

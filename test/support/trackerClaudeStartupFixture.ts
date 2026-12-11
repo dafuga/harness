@@ -9,6 +9,7 @@ import type {
 	TrackerHostStartRequest
 } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import { withTempRepo } from './temporary';
+import { seedManagedFixtureOrigin } from './trackerManagedGitFixture';
 import type { TemporaryRepo } from './temporary.types';
 import { onIdleHost } from './trackerHostResourceFixture';
 import {
@@ -92,17 +93,28 @@ export async function verifyClaudeStartupRejection(
 
 /** The trust dialog is confirmed once, and only for a checkout of one of Daniel's repositories. */
 export async function verifyOwnedWorktreeTrust(repo: TemporaryRepo) {
-	repo.git('remote', 'add', 'origin', 'https://github.com/dafuga/fixture.git');
-	await withClaudeLaunch(repo, 'untrusted', async ({ root, database, tick }) => {
-		await tick();
-		await tick();
-		expect(readFileSync(join(root, 'trust-keys'), 'utf8').trim().split('\n')).toEqual([
-			expect.stringMatching(/send-keys -t \S+ Down Enter$/)
-		]);
-		expect(database.prepare('SELECT state,outcome FROM runs').all()).toEqual([
-			{ state: 'running', outcome: null }
-		]);
-	});
+	await withClaudeLaunch(
+		repo,
+		'untrusted',
+		async ({ root, database, tick }) => {
+			await tick();
+			await tick();
+			expect(readFileSync(join(root, 'trust-keys'), 'utf8').trim().split('\n')).toEqual([
+				expect.stringMatching(/send-keys -t \S+ Down Enter$/)
+			]);
+			expect(database.prepare('SELECT state,outcome FROM runs').all()).toEqual([
+				{ state: 'running', outcome: null }
+			]);
+		},
+		(origin) => {
+			repo.git('remote', 'set-url', 'origin', 'git@github.com:dafuga/fixture.git');
+			repo.git(
+				'config',
+				'core.sshCommand',
+				`/bin/sh -c 'exec /usr/bin/git-upload-pack "${origin}"'`
+			);
+		}
+	);
 }
 
 export async function verifyClaudeLinkage(repo: TemporaryRepo) {
@@ -163,16 +175,19 @@ function storeLongTitle(database: DatabaseSync) {
 }
 
 async function withClaudeLaunch(
-	{ root, git }: TemporaryRepo,
+	repo: TemporaryRepo,
 	mode: keyof typeof startupCauses | 'ready',
 	prove: (context: {
 		root: string;
 		database: DatabaseSync;
 		runtime: TrackerNativeRuntimeService;
 		tick: () => Promise<unknown>;
-	}) => Promise<void>
+	}) => Promise<void>,
+	configureOrigin?: (origin: string) => void
 ) {
-	git('commit', '--allow-empty', '-m', 'Fixture source');
+	const { root } = repo;
+	const origin = seedManagedFixtureOrigin(repo);
+	configureOrigin?.(origin);
 	const { config, profiles } = managedFixtureBindings(root);
 	writeFileSync(join(profiles.accountHome, '.claude-session-fixture'), mode);
 	const database = new DatabaseSync(':memory:');
