@@ -69,7 +69,11 @@ export async function startManagedWorkers(
 			status: 'started',
 			session: { key: input.key, state: 'exited', exitCode: 0 }
 		});
-		if (started.status === 'started' && started.session.worktree)
+		if (
+			started.status === 'started' &&
+			'worktree' in started.session &&
+			typeof started.session.worktree === 'string'
+		)
 			worktrees.push(started.session.worktree);
 	}
 	return worktrees;
