@@ -10,6 +10,8 @@ import { pickTrackerModelFromRuns } from '../../../utils/agents-providers/pickTr
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import { retryTrackerModel } from '../../../utils/agents-providers/retryTrackerModel';
 import { redirectTrackerRung } from '../../../utils/agents-providers/redirectTrackerRung';
+import { classifyTrackerTask } from '../../../utils/agents-providers/classifyTrackerTask';
+import { matchingQualityIncident } from '../../../utils/agents-providers/trackerModelIncident';
 import { trackerTaskType } from '../../../utils/agents-providers/trackerTaskType';
 import type {
 	TrackerDispatchItem,
@@ -54,43 +56,48 @@ export function trackerHostModelPolicy(
 	const history = new TrackerRunReadRepository(store.database, store.node);
 	const items = new TrackerItemReadRepository(store.database, now);
 	const { maxRetries, defaultEtaMinutes, stallMinutes, maxRunMinutes } = config;
-	const clock = { now: now ?? Date.now, platform };
-	const selection = hostSelection(store, config, ladderConfig?.autolaunch, clock);
-	// A retry is chosen before its failed attempt is saved, so that attempt joins the history.
+	const selection = hostSelection(store, config, ladderConfig?.autolaunch, {
+		now: now ?? Date.now,
+		platform
+	});
 	const withEvidence = (
 		item: TrackerDispatchItem,
 		failing?: TrackerRetryAttempt,
 		target?: string
-	) => {
-		const saved = history.list({ itemId: item.id });
-		const notes = items.getStored(item.id).notes_log;
-		return {
-			...selection(target ?? item.launch?.target ?? '', item, routeFor),
-			evidence: trackerRetryEvidence(saved, notes, failing)
-		};
-	};
+	) => ({
+		...selection(target ?? item.launch?.target ?? '', item, routeFor),
+		evidence: trackerRetryEvidence(
+			history.list({ itemId: item.id }),
+			items.getStored(item.id).notes_log,
+			failing
+		),
+		qualityIncidents: history.incidents()
+	});
 	return {
 		maxRetries,
 		defaultEtaMinutes,
 		stallMinutes,
 		maxRunMinutes,
 		taskType: (item: TrackerDispatchItem) => trackerTaskType(item),
-		pickModel(item: TrackerDispatchItem, target?: string) {
-			try {
-				return pickTrackerModelFromRuns(
-					item,
-					() => history.finished(),
-					withEvidence(item, undefined, target)
-				);
-			} catch {
-				return { error: 'Tracker model cannot be selected for this task' };
-			}
-		},
+		pickModel: (item: TrackerDispatchItem, target?: string) =>
+			safePickModel(item, history, withEvidence(item, undefined, target)),
 		retryModel: (item: TrackerDispatchItem, run: TrackerRetryAttempt) =>
-			retryTrackerModel(item, run, withEvidence(item, run)),
+			safeRetryModel(item, run, withEvidence(item, run)),
 		redirectPick: (item: TrackerDispatchItem, rung: TrackerEarlierChoice) =>
 			redirectHostPick(item, rung, withEvidence(item))
 	};
+}
+
+function safePickModel(
+	item: TrackerDispatchItem,
+	history: TrackerRunReadRepository,
+	options: TrackerModelSelectionOptions
+) {
+	try {
+		return pickTrackerModelFromRuns(item, () => history.finished(), options);
+	} catch {
+		return { error: 'Tracker model cannot be selected for this task' };
+	}
 }
 
 function hostSelection(
@@ -137,6 +144,18 @@ function hostSelection(
 	};
 }
 
+function safeRetryModel(
+	item: TrackerDispatchItem,
+	run: TrackerRetryAttempt,
+	options: TrackerModelSelectionOptions
+) {
+	try {
+		return retryTrackerModel(item, run, options);
+	} catch {
+		return null;
+	}
+}
+
 function redirectHostPick(
 	item: TrackerDispatchItem,
 	rung: TrackerEarlierChoice,
@@ -144,6 +163,10 @@ function redirectHostPick(
 ) {
 	const redirected = redirectTrackerRung(item, rung, options);
 	if (redirected || item.model) return redirected;
+	if (matchingQualityIncident(rung, classifyTrackerTask(item), options.qualityIncidents)) {
+		const picked = pickTrackerModel(item, options);
+		return picked.rung.model === rung.model && picked.rung.effort === rung.effort ? null : picked;
+	}
 	if (options.allowanceOrder) {
 		if (!shouldReplaceAllowancePick(item, rung, options.allowanceOrder)) return null;
 		const picked = pickTrackerModel(item, options);

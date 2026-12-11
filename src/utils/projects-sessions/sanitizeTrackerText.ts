@@ -49,3 +49,13 @@ export function sanitizeTrackerText(text: string): string {
 		text
 	);
 }
+
+/** @pure True when free text matches any known credential or secret pattern. */
+export function containsTrackerSecret(text: string): boolean {
+	return CREDENTIAL_PATTERNS.some((pattern) => {
+		pattern.lastIndex = 0;
+		const matched = pattern.test(text);
+		pattern.lastIndex = 0;
+		return matched;
+	});
+}

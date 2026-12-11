@@ -6,6 +6,7 @@ import { pickTrackerModel, trackerSelectionContext } from './pickTrackerModel';
 import type { TrackerRetryOptions, TrackerRetryRun } from './pickTrackerModel.types';
 import { nextRouteRung } from './preferredClaudeRoute';
 import { geminiOverflowPick, geminiOverflowRungs, trackerEscalation } from './trackerEscalation';
+import { incidentFallbackSteps, skipQualityIncidents } from './trackerModelIncident';
 import { trackerExplicitModel } from './trackerExplicitModel';
 import {
 	fixedModuleRouteReason,
@@ -27,6 +28,34 @@ export function retryTrackerModel(
 	// Only the item's current pin binds a retry. The failed attempt's own model never does.
 	if (item.model) return pickTrackerModel(item, options).rung;
 	const plan = trackerModelRoute(item, ladder, context);
+	const candidate = selectRetryCandidate(item, run, { ladder, context, options, plan });
+	if (!options.qualityIncidents?.length) return candidate;
+	const index = plan.steps.findIndex(
+		(step) => step.model === candidate.model && step.effort === candidate.effort
+	);
+	const steps = index >= 0 ? plan.steps.slice(index) : [candidate, ...plan.steps];
+	return skipQualityIncidents(steps, 0, {
+		kind: context.kind,
+		incidents: options.qualityIncidents,
+		fallbackSteps: incidentFallbackSteps(ladder, plan.steps, context.claude)
+	}).rung;
+}
+
+function selectRetryCandidate(
+	item: TrackerModelItem,
+	run: TrackerRetryRun,
+	{
+		ladder,
+		context,
+		options,
+		plan
+	}: {
+		ladder: TrackerModelRung[];
+		context: ReturnType<typeof trackerSelectionContext>;
+		options: TrackerRetryOptions;
+		plan: ReturnType<typeof trackerModelRoute>;
+	}
+): TrackerModelRung {
 	const ordinary = ordinaryRetry(ladder, run, { context, options, plan });
 	if (ordinary) return ordinary;
 	const next = nextRouteRung(plan, run);
