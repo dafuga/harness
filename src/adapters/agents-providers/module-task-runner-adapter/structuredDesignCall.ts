@@ -122,6 +122,7 @@ function designCommand(request: DesignCall) {
 		...(request.images?.length ? ['--input-format', 'stream-json'] : []),
 		'--output-format',
 		'stream-json',
+		'--include-partial-messages',
 		'--model',
 		request.model,
 		'--effort',
