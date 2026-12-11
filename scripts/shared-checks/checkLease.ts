@@ -19,11 +19,14 @@ export async function withSharedCheckLease<T>(
 	const lost = new AbortController();
 	const target = { repo, remote, ref, owner: randomUUID() };
 	let held = await claimCheckLease(target, signal);
+	let leaseExpiresAt = Date.now() + leaseMs;
 	const timer = setInterval(() => {
 		try {
 			held = writeLease(target, held);
+			leaseExpiresAt = Date.now() + leaseMs;
 		} catch {
-			lost.abort(new ExpectedCliError('The shared check lease could not be renewed.'));
+			if (Date.now() + renewalMs >= leaseExpiresAt || leaseSuperseded(target, held))
+				lost.abort(new ExpectedCliError('The shared check lease could not be renewed.'));
 		}
 	}, renewalMs);
 	try {
@@ -59,6 +62,14 @@ async function claimCheckLease(target: CheckLeaseTarget, signal: AbortSignal): P
 function readLease({ repo, remote, ref }: CheckLeaseTarget): string | undefined {
 	const listed = checkGit(repo, ['ls-remote', '--refs', remote, ref]);
 	return listed ? listed.split('\t')[0] : undefined;
+}
+
+function leaseSuperseded(target: CheckLeaseTarget, held: string): boolean {
+	try {
+		return readLease(target) !== held;
+	} catch {
+		return false;
+	}
 }
 
 function expiry({ repo, remote, ref }: CheckLeaseTarget, oid: string): number {

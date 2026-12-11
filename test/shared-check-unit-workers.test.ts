@@ -11,6 +11,7 @@ import {
 	runSplitUnitCheck
 } from '../scripts/shared-checks/checkPrimaryDispatch';
 import {
+	preferredUnitWorkers,
 	unitTestCommand,
 	unitWorkerArguments,
 	unitWorkerBudget
@@ -60,6 +61,38 @@ describe('shared release unit workers', () => {
 		expect(primaryShardBootstrap({ repo: '', base: commit, commit: 'bad; value', tree })).toBe(
 			'exit 75'
 		);
+	});
+});
+
+describe('shared check worker caps', () => {
+	test('caps Playwright batch checks and honors HARNESS_SHARED_CHECK_MAX_WORKERS', async () => {
+		expect(
+			unitWorkerArguments(
+				{
+					id: 'batch:playwright:.:2',
+					command: ['bun', 'x', '--no-install', 'playwright', 'test', 'a.spec.ts']
+				},
+				2
+			)
+		).toEqual(['bun', 'x', '--no-install', 'playwright', 'test', 'a.spec.ts', '--workers=2']);
+		const home = mkdtempSync(join(tmpdir(), 'harness-workers-'));
+		try {
+			const idle = snapshot({
+				usableCores: 10,
+				logicalCores: 10,
+				cpuAvailableCores: 10,
+				memoryTotalBytes: 32_768 * mib,
+				memoryAvailableBytes: 16_384 * mib
+			});
+			const resources = { home, snapshot: async () => idle };
+			expect(await preferredUnitWorkers(resources, {}, 4)).toBe(4);
+			expect(await preferredUnitWorkers(resources, {}, 2)).toBe(2);
+			expect(
+				await preferredUnitWorkers(resources, { HARNESS_SHARED_CHECK_MAX_WORKERS: '1' }, 4)
+			).toBe(1);
+		} finally {
+			rmSync(home, { recursive: true, force: true });
+		}
 	});
 });
 
