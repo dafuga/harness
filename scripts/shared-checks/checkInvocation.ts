@@ -10,6 +10,7 @@ import { assignBrowserTestPorts } from './checkPorts';
 import { runUnitAcrossHosts } from './checkPrimaryDispatch';
 import { backgroundArguments, checkEnvironment, checkTypeConfig } from './checkScheduling';
 import {
+	isPlaywrightBatchCheck,
 	isRootUnitCheck,
 	isVitestBatchCheck,
 	preferredUnitWorkers,
@@ -20,8 +21,12 @@ import type { SharedCheck } from './sharedCheck.types';
 export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
 	const { resources, env, signal } = snapshot;
 	const usesWorkers =
-		isRootUnitCheck(check) || isVitestBatchCheck(check) || check.id === 'test:e2e';
-	const preferred = usesWorkers ? await preferredUnitWorkers(resources, env) : 1;
+		isRootUnitCheck(check) ||
+		isVitestBatchCheck(check) ||
+		isPlaywrightBatchCheck(check) ||
+		check.id === 'test:e2e';
+	const cap = check.browser ? 2 : 4;
+	const preferred = usesWorkers ? await preferredUnitWorkers(resources, env, cap) : 1;
 	let started = false;
 	const reserve = (workers: number, waitTimeoutMs?: number) =>
 		resources.run(

@@ -27,7 +27,12 @@ export function isVitestBatchCheck(check: SharedCheck): boolean {
 	return check.id.startsWith('batch:vitest:') && check.command[3] === 'vitest';
 }
 
+export function isPlaywrightBatchCheck(check: SharedCheck): boolean {
+	return check.id.startsWith('batch:playwright:') && check.command[3] === 'playwright';
+}
+
 export function unitWorkerArguments(check: SharedCheck, workers: number): string[] {
+	if (isPlaywrightBatchCheck(check)) return [...check.command, `--workers=${workers}`];
 	return !isRootUnitCheck(check) && !isVitestBatchCheck(check)
 		? check.command
 		: [...check.command, `--maxWorkers=${workers}`, '--minWorkers=1'];
@@ -39,10 +44,16 @@ export function unitShard(check: SharedCheck, index: 1 | 2): SharedCheck {
 
 export async function preferredUnitWorkers(
 	resources: Pick<ResourceQueueService, 'home' | 'snapshot'>,
-	env: Record<string, string | undefined>
+	env: Record<string, string | undefined>,
+	cap = 4
 ): Promise<number> {
 	const inherited = env.HARNESS_RESOURCE_LEASE ? Number(env.HARNESS_RESOURCE_CPUS) || 1 : 4;
-	return unitWorkerBudget(await resources.snapshot(), resourceConfig(resources.home), inherited);
+	const configured = Number(env.HARNESS_SHARED_CHECK_MAX_WORKERS);
+	const ceiling =
+		Number.isInteger(configured) && configured > 0
+			? Math.min(inherited, configured, cap)
+			: Math.min(inherited, cap);
+	return unitWorkerBudget(await resources.snapshot(), resourceConfig(resources.home), ceiling);
 }
 
 export function unitWorkerBudget(
