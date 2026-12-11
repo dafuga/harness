@@ -88,6 +88,14 @@ function pickedCli(item: TrackerModelItem, view: TrackerFleetView): string | und
 	}
 }
 
+function museCapabilityReady(capacity: {
+	capabilities?: { museKey?: boolean };
+	museReady?: boolean;
+}): boolean {
+	if (capacity.museReady === false || capacity.capabilities?.museKey === false) return false;
+	return capacity.museReady === true || capacity.capabilities?.museKey === true;
+}
+
 function runnerAcceptsPlacement(
 	runner: {
 		enabled?: boolean | null;
@@ -107,8 +115,7 @@ function runnerAcceptsPlacement(
 	if (!capacity?.projects[requirements.project] || !enabled || last_error || !fresh(last_tick_at))
 		return false;
 	if (!requirements.requiresMuseKey && !requirements.muse) return true;
-	if (capacity.museReady === false || capacity.capabilities?.museKey === false) return false;
-	return capacity.museReady === true || capacity.capabilities?.museKey === true;
+	return museCapabilityReady(capacity);
 }
 
 function launcherNodes(
