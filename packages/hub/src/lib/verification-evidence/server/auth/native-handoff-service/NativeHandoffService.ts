@@ -18,12 +18,8 @@ import type {
 	SessionRecord
 } from '../../../../../models/accounts-access/HubAuthStore.types';
 import { authFail } from '../../../../../utils/accounts-access/authFail';
-import { normalizeCode, userCode } from './authSecrets';
-import {
-	randomToken,
-	safeEqual,
-	sha256Url
-} from '../../../../../utils/verification-evidence/authSecrets';
+import { nativeExchangeChallenge, normalizeCode, userCode } from './authSecrets';
+import { randomToken, safeEqual } from '../../../../../utils/verification-evidence/authSecrets';
 
 export const HANDOFF_TTL = 5 * 60 * 1000;
 
@@ -195,8 +191,10 @@ export class NativeHandoffService {
 	/** Verifier, nonce, resource, audience, action, environment and origin must all match. */
 	private async bound(record: NativeExchangeRecord, input: NativeExchangeInput): Promise<boolean> {
 		const { secrets, environment, origin } = this.options;
+		if (input.enrollment && record.callback === undefined) return false;
+		const challenge = await nativeExchangeChallenge(input);
 		const checks = [
-			safeEqual(record.challenge, await sha256Url(input.verifier)),
+			challenge !== null && safeEqual(record.challenge, challenge),
 			safeEqual(record.nonceHash, await secrets.hash('native-nonce', input.nonce)),
 			record.resource === input.resource,
 			record.audience === NATIVE_AUDIENCE,

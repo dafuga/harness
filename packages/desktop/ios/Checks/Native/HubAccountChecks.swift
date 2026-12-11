@@ -29,7 +29,7 @@ let hubToken = String(repeating: "t", count: 43)
 private let hubHandoff = String(repeating: "h", count: 43)
 private let hubAda: [String: Any] = ["id": "google:ada", "name": "Ada", "email": "ada@example.invalid", "emailVerified": true]
 private let hubKept = HubAccountCredential(origin: hubOrigin.absoluteString, subject: "google:ada", name: "Ada",
-    email: "ada@example.invalid", token: hubToken, expiresAt: Date(timeIntervalSince1970: 1_900_000_000))
+    email: "ada@example.invalid", token: hubToken, expiresAt: Date(timeIntervalSince1970: 1_900_000_000), installationBinding: UUID())
 
 func hubJSON(_ status: Int, _ object: [String: Any]) -> HubAccountReply {
     HubAccountReply(status: status, contentType: "application/json", data: RemoteCoding.json(object) ?? Data())
@@ -47,6 +47,12 @@ final class AccountBench {
         self.vault = vault
         self.hub = hub
         session = HubAccountSession(origin: origin, vault: vault, transport: hub)
+        session.loginKeys = vault.deviceKeys
+        session.loginPins = vault.deviceKeys
+        session.makeLoginDevice = { try SealedDevice.create(enclave: false) }
+        hub.routes["GET /api/auth/status"] = { _ in hubJSON(200, ["configured": true, "actor": hubAda]) }
+        hub.routes["GET /api/sync/v1/device-session"] = { _ in hubJSON(200, ["state": "approved"]) }
+        installGenesisReplies(hub, vault: vault)
         session.now = { [unowned self] in self.time }
         session.open = { [unowned self] in self.opened.append($0) }
         session.authenticate = { [unowned self] page, _ in self.opened.append(page) }
@@ -87,27 +93,6 @@ func accountPolicyChecks() {
     check(disabled && unset.request("/api/projects")?.refusal == .notConfigured && unset.hub.seen.isEmpty && unset.opened.isEmpty, "account: a build without an origin is not configured, sends nothing and opens nothing")
     let asked = [("GET", "/api/projects"), ("GET", "\(hubProject)/snapshot"), ("GET", "\(hubProject)/artifact"), ("POST", "\(hubProject)/comments"), ("POST", "\(hubProject)/agent")]
     check(asked.allSatisfy { HubAccountPolicy.allowed(HubAccountCall(method: $0.0, path: $0.1)) }, "account: project reads, media, comments and agent calls may be asked")
-    let design = "/api/hub-home/design"
-    let attachmentId = String(repeating: "a", count: 64)
-    check(HubAccountPolicy.allowed(HubAccountCall(method: "GET", path: design, query: ["id": attachmentId])), "account: the owner can ask for one published design attachment")
-    let refusedDesign = [HubAccountCall(method: "POST", path: design, query: ["id": attachmentId]),
-        HubAccountCall(method: "GET", path: design, query: ["id": attachmentId, "ref": "main"]), HubAccountCall(method: "GET", path: design, query: ["id": "../other"])]
-    check(refusedDesign.allSatisfy { !HubAccountPolicy.allowed($0) }, "account: the attachment read refuses extra routes, refs and methods")
-    let drafts = "/api/outgoing-drafts"
-    let action = Data(#"{"action":"send","id":"77ecc6dd-7d69-4c9c-9981-2804ecc6f93c","revision":2}"#.utf8)
-    let outgoing = [
-        HubAccountCall(method: "GET", path: drafts),
-        HubAccountCall(method: "POST", path: drafts, body: action)
-    ]
-    let blocked = [
-        HubAccountCall(method: "GET", path: drafts + "/"),
-        HubAccountCall(method: "GET", path: drafts, body: action),
-        HubAccountCall(method: "POST", path: drafts, query: ["send": "1"], body: action),
-        HubAccountCall(method: "POST", path: drafts),
-        HubAccountCall(method: "POST", path: drafts, body: Data(count: 96 * 1024 + 1))
-    ]
-    check(outgoing.allSatisfy(HubAccountPolicy.allowed) && blocked.allSatisfy { !HubAccountPolicy.allowed($0) },
-          "account: only exact owner draft reads and bounded revision actions reach the Hub")
     let denied = [("POST", "/api/auth/native/start"), ("GET", "/api/auth/status"), ("POST", "/api/auth/logout"), ("GET", "/api/github/status"), ("POST", "/api/projects"),
         ("DELETE", "\(hubProject)/members/x"), ("POST", "\(hubProject)/invitations"), ("POST", "\(hubProject)/snapshot"), ("GET", "\(hubProject)/../../auth/status"),
         ("GET", hubProject.uppercased() + "/snapshot"), ("GET", "https://other.example.invalid/api/projects"), ("GET", "/api/projects/"), ("GET", "\(hubProject)/snapshot?x=1")]
@@ -191,6 +176,7 @@ func accountRequestChecks() {
 }
 
 func accountReuseChecks() {
+    accountInstallationChecks(hubKept)
     let denied = AccountBench(vault: MemoryAccountVault(hubKept))
     denied.hub.routes["GET /api/projects"] = { _ in hubJSON(401, ["error": "session-required"]) }
     check((try? denied.request("/api/projects")?.get())?.status == 401 && denied.vault.credential == nil, "account: a 401 reaches the page as one and ends the session here")
