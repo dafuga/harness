@@ -24,21 +24,21 @@ When a session asks for a vault login, its request waits in the broker as `pendi
 
 ## Fields
 
-| Field | Source | Shown as |
-| --- | --- | --- |
-| Requester session | `input.session` | Name, muted id |
-| Tracker item | `input.item` | Link to item |
-| Project / environment | `input.project`, `input.environment` | Chips |
-| Host | `input.host` | Text |
-| Site and action | `input.site`, `input.action` | Title line |
-| Account alias | `input.account` | Text |
-| Method | `input.method` | Text (`api-token`, `oauth-device`, `browser`) |
-| Mode | `input.mode` | `read` or `write`, write visually marked |
-| Lease length | `input.leaseMs` | Minutes |
-| Recipe | `input.recipe` | Digest group, revision, review date |
-| Origins | `input.origins` | List, one per row |
-| Expiry | `expiresAt` | Countdown, muted when expired |
-| Runner fingerprint | `runnerFingerprint` | Muted, last 8 chars only |
+| Field                 | Source                               | Shown as                                      |
+| --------------------- | ------------------------------------ | --------------------------------------------- |
+| Requester session     | `input.session`                      | Name, muted id                                |
+| Tracker item          | `input.item`                         | Link to item                                  |
+| Project / environment | `input.project`, `input.environment` | Chips                                         |
+| Host                  | `input.host`                         | Text                                          |
+| Site and action       | `input.site`, `input.action`         | Title line                                    |
+| Account alias         | `input.account`                      | Text                                          |
+| Method                | `input.method`                       | Text (`api-token`, `oauth-device`, `browser`) |
+| Mode                  | `input.mode`                         | `read` or `write`, write visually marked      |
+| Lease length          | `input.leaseMs`                      | Minutes                                       |
+| Recipe                | `input.recipe`                       | Digest group, revision, review date           |
+| Origins               | `input.origins`                      | List, one per row                             |
+| Expiry                | `expiresAt`                          | Countdown, muted when expired                 |
+| Runner fingerprint    | `runnerFingerprint`                  | Muted, last 8 chars only                      |
 
 Absent values render as muted "not recorded", never red.
 
