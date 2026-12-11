@@ -99,8 +99,9 @@ test(
 	'a headless Muse worker receives the native brief, Tracker client and key stdin, then exits',
 	{ timeout: 30_000 },
 	() =>
-		withTempRepo(async ({ root, git }) => {
-			git('commit', '--allow-empty', '-m', 'Fixture source');
+		withTempRepo(async (repo) => {
+			const { root } = repo;
+			seedManagedFixtureOrigin(repo);
 			const paths = managedFixtureBindings(root);
 			setupMockMuse(root);
 			vi.stubEnv('HOME', root);
