@@ -7,7 +7,7 @@ export const fixtureScript = String.raw`
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 
 const [mode, target] = process.argv.slice(2);
@@ -88,7 +88,10 @@ if (mode === 'page' && env.FIXTURE_DAEMON) {
 	Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 700);
 }
 if (mode === 'page' && env.FIXTURE_HANG) {
-	spawn(process.execPath, ['-e', 'setTimeout(() => require("fs").writeFileSync(process.argv[1], "late"), 1500)', env.FIXTURE_HANG], { stdio: 'ignore' });
+	process.title = basename(env.FIXTURE_HANG);
+	writeFileSync(env.FIXTURE_HANG + '.parent', String(process.pid));
+	const child = spawn(process.execPath, ['-e', 'setTimeout(() => require("fs").writeFileSync(process.argv[1], "late"), 1500)', env.FIXTURE_HANG], { stdio: 'ignore' });
+	writeFileSync(env.FIXTURE_HANG + '.child', String(child.pid));
 	process.on('SIGTERM', () => {});
 	setInterval(() => {}, 1000);
 } else if (!dir || env.TAKE_SCREENSHOT !== '1') {

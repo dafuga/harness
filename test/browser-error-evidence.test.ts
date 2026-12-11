@@ -6,6 +6,7 @@ import { CheckRunService } from '../src/services/check-run-service/CheckRunServi
 import { verificationRecordSchema } from '../src/core/verificationTypes';
 import { recordView } from '../src/utils/development-tooling/recordView';
 import { verificationSample } from './support/verificationSample';
+import { recordedTestProcess, stopOwnedTestProcesses } from './support/ownedTestProcesses';
 
 // Leave time beyond the runner deadline for resource admission and cleanup.
 vi.setConfig({ testTimeout: 30_000 });
@@ -43,7 +44,7 @@ for (const exitCode of [0, 1]) {
 				runner: 'playwright',
 				target: 'orders.spec.ts',
 				cwd: '.',
-				command: `'${process.execPath.replaceAll("'", "'\\''")}' writer.cjs`,
+				command: `'${process.execPath.replaceAll("'", "'\\''")}' '${join(root, 'writer.cjs').replaceAll("'", "'\\''")}'`,
 				timeoutMs: 10_000
 			});
 			expect(outcome.passed).toBe(exitCode === 0);
@@ -74,7 +75,10 @@ for (const exitCode of [0, 1]) {
 				browserErrors: [diagnostics]
 			});
 		} finally {
-			await rm(root, { recursive: true, force: true });
+			const writer = recordedTestProcess(join(root, 'writer.pid'), join(root, 'writer.cjs'));
+			await stopOwnedTestProcesses([writer]).finally(() =>
+				rm(root, { recursive: true, force: true })
+			);
 		}
 	});
 }
@@ -82,6 +86,7 @@ for (const exitCode of [0, 1]) {
 async function writeDiagnostics(root: string, exitCode: number) {
 	const writer = `const fs = require('node:fs');
 const path = require('node:path');
+fs.writeFileSync(path.join(${JSON.stringify(root)}, 'writer.pid'), String(process.pid));
 const directory = process.env.HARNESS_EVIDENCE_DIR;
 fs.mkdirSync(directory, { recursive: true });
 fs.writeFileSync(path.join(directory, 'browser-errors.ndjson'), ${JSON.stringify(JSON.stringify(diagnostics) + '\n')});
@@ -115,7 +120,10 @@ for (const mode of ['malformed', 'timeout']) {
 			);
 			expect(await readFile(file, 'utf8')).toContain('Orders unavailable');
 		} finally {
-			await rm(root, { recursive: true, force: true });
+			const writer = recordedTestProcess(join(root, 'writer.pid'), join(root, 'writer.cjs'));
+			await stopOwnedTestProcesses([writer]).finally(() =>
+				rm(root, { recursive: true, force: true })
+			);
 		}
 	});
 }
@@ -137,7 +145,7 @@ async function runDiagnosticCheck(root: string, timeoutMs: number) {
 		runner: 'playwright',
 		target: 'orders.spec.ts',
 		cwd: '.',
-		command: `'${process.execPath.replaceAll("'", "'\\''")}' writer.cjs`,
+		command: `'${process.execPath.replaceAll("'", "'\\''")}' '${join(root, 'writer.cjs').replaceAll("'", "'\\''")}'`,
 		timeoutMs
 	});
 }
