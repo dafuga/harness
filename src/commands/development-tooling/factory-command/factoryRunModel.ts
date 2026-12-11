@@ -188,6 +188,18 @@ function diagnosisFact(key: string, value: unknown) {
 		: value;
 }
 
+function modelFacts(name: string, step: string, facts: Record<string, unknown>) {
+	// UIPlanFactory infer-data asks only for the DOM inventory. Later steps still need the captures.
+	if (name === 'UIPlanFactory' && step === 'infer-data') {
+		const entries = Object.entries(facts).filter(
+			([key]) => key.toLowerCase().replace(/[^a-z0-9]/g, '') === 'domelementinventory'
+		);
+		return JSON.stringify(Object.fromEntries(entries));
+	}
+	const diagnosis = name === 'TestFactory' && step === 'diagnose-failures';
+	return JSON.stringify(facts, diagnosis ? diagnosisFact : undefined, 2);
+}
+
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
 export function paidStepModel(
 	ctx: FactoryPaidModelContext,
@@ -207,8 +219,7 @@ export function paidStepModel(
 		outputMode?: MuseOutputMode;
 	}) => {
 		const schema = stepSchema(step, shapeExample, request.outputMode);
-		const diagnosis = ctx.spec.name === 'TestFactory' && step.id === 'diagnose-failures';
-		const facts = JSON.stringify(request.facts, diagnosis ? diagnosisFact : undefined, 2);
+		const facts = modelFacts(ctx.spec.name, step.id, request.facts);
 		const basePrompt = `${request.prompt}${request.outputMode === 'text' ? '' : hint}\n\nFacts:\n${facts}`;
 		let prompt = basePrompt;
 		for (let attempt = 1; attempt <= maxTries; attempt += 1) {

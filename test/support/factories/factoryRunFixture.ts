@@ -1,6 +1,6 @@
 import { tmpdir } from 'node:os';
 import { runFactory } from '../../../src/commands/development-tooling/factory-command/factoryRunRunner';
-import { mkdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** Built step code for the tiny Relay factory: brief -> draft (AI) -> publish, plus two bad steps. */
@@ -197,4 +197,23 @@ export async function drawHubFixture(page: string, body: string) {
 	} finally {
 		rmSync(outDir, { force: true, recursive: true });
 	}
+}
+
+export function setupLadderRelay(root: string) {
+	writeRelayFactory(root);
+	const planPath = join(root, 'designs', 'factories', 'Relay', 'factory.json');
+	const spec = JSON.parse(readFileSync(planPath, 'utf8'));
+	const draft = spec.steps.find((s: { id: string }) => s.id === 'draft');
+	draft.ai = {
+		model: 'muse-ember-1.1',
+		effort: 'medium',
+		modelLadder: [
+			{ model: 'muse-ember-1.1', effort: 'medium', maxBudgetUsd: 0.05 },
+			{ model: 'claude-haiku-5-5', effort: 'max', maxBudgetUsd: 0.2 },
+			{ model: 'claude-sonnet-5-5', effort: 'medium', maxBudgetUsd: 0.5 }
+		],
+		spendCap: { perRunUsd: 0.5 }
+	};
+	writeFileSync(planPath, JSON.stringify(spec, null, '\t'));
+	return root;
 }
