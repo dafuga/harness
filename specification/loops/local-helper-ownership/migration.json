@@ -4760,6 +4760,13 @@
 	],
 	"followUps": [
 		{
+			"unit": "planning.function.plan-commit",
+			"name": "planCommit",
+			"commit": "32e91c1020be82ca74cc7cab0f8d07c6169ac502",
+			"reason": "Avoid duplicate Git LFS work when saving design options (#1599).",
+			"definition": "b83483c0eaa43e9ae75648f3fea4853a9d0d3a753e2e145cff3ffa62d656ba65"
+		},
+		{
 			"unit": "function.required-reasons",
 			"name": "presentUnits",
 			"commit": "65ff00fe35eb6e3887461ff2bc244f1b01e67008",
