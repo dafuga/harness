@@ -7,6 +7,10 @@ description: Use this repository's Harness generators, audits, loops and revisio
 
 Use this skill whenever you are planning, implementing, reviewing, or verifying code in this Harness CLI project.
 
+## Module Types
+
+Harness organizes work into two module types, both using `harness design|plan|build`: **UI modules** (visual pages, components, and features under `ui <Name>`) and **factory modules** (non-visual lines of code and AI-powered steps running in a context under granted permissions under `factory <Name>`). See `GLOSSARY.md` for the shared vocabulary covering steps, placement, permissions, grants, limits, guards, receipts, and runtime execution.
+
 ## Contracts first
 
 Start with `harness contracts map <source-path-or-folder>` to find the owning contracts and their recorded dependencies/dependents. Use `harness contracts list --area <category>` or `harness contracts search "term" -i --limit 10`, then `harness contracts show <id-or-path>` before opening implementation. Add `--json` for structured output; search also supports `--regex`, `--folder` and `--kind`. Run `harness info contracts` for examples and exact matching rules.
