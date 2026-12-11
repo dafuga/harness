@@ -14,6 +14,7 @@
 			"src/services/projects-sessions/tracker-adapter-poll-service/applyTrackerIntakeEvents.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/commitTrackerIntake.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/githubIntakeRecord.ts",
+			"src/services/projects-sessions/tracker-adapter-poll-service/githubIssueReference.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/manageTrackerAdapterSource.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/manageTrackerAdapterSource.types.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/readTrackerIntake.ts",
@@ -68,10 +69,10 @@
 			"isBuildFlexityTester",
 			"readGithubIntakeRecord",
 			"githubCommentEvent",
-			"matchesGithubIssue",
 			"followUpInstructions",
 			"planGithubFollowUp",
 			"hasFollowUpRequest",
+			"matchesGithubIssue",
 			"addTrackerAdapterSource",
 			"changeTrackerAdapterSource",
 			"unlinkedRepository",
@@ -281,26 +282,6 @@
 				"required": true
 			},
 			{
-				"name": "matchesGithubIssue.source",
-				"type": "TrackerAdapterSource",
-				"required": true
-			},
-			{
-				"name": "matchesGithubIssue.record",
-				"type": "Pick<TrackerAdapterIntakeRecord, 'key'>",
-				"required": true
-			},
-			{
-				"name": "matchesGithubIssue.item",
-				"type": "TrackerAdapterCandidate",
-				"required": true
-			},
-			{
-				"name": "matchesGithubIssue.matchesItem",
-				"type": "TrackerAdapterIntakePolicy['matchesItem']",
-				"required": false
-			},
-			{
 				"name": "followUpInstructions.policy",
 				"type": "TrackerGithubFollowUpPolicy",
 				"required": true
@@ -329,6 +310,26 @@
 				"name": "hasFollowUpRequest.body",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "matchesGithubIssue.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "matchesGithubIssue.record",
+				"type": "Pick<TrackerAdapterIntakeRecord, 'key'>",
+				"required": true
+			},
+			{
+				"name": "matchesGithubIssue.item",
+				"type": "TrackerAdapterCandidate",
+				"required": true
+			},
+			{
+				"name": "matchesGithubIssue.matchesItem",
+				"type": "TrackerAdapterIntakePolicy['matchesItem']",
+				"required": false
 			},
 			{
 				"name": "addTrackerAdapterSource.owner",
@@ -497,10 +498,6 @@
 				"type": "TrackerAdapterCommentEvent | null"
 			},
 			{
-				"name": "matchesGithubIssue",
-				"type": "boolean"
-			},
-			{
 				"name": "followUpInstructions",
 				"type": "string"
 			},
@@ -510,6 +507,10 @@
 			},
 			{
 				"name": "hasFollowUpRequest",
+				"type": "boolean"
+			},
+			{
+				"name": "matchesGithubIssue",
 				"type": "boolean"
 			},
 			{
@@ -941,39 +942,6 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "matchesGithubIssue",
-				"inputs": [
-					{
-						"name": "matchesGithubIssue.source",
-						"type": "TrackerAdapterSource",
-						"required": true
-					},
-					{
-						"name": "matchesGithubIssue.record",
-						"type": "Pick<TrackerAdapterIntakeRecord, 'key'>",
-						"required": true
-					},
-					{
-						"name": "matchesGithubIssue.item",
-						"type": "TrackerAdapterCandidate",
-						"required": true
-					},
-					{
-						"name": "matchesGithubIssue.matchesItem",
-						"type": "TrackerAdapterIntakePolicy['matchesItem']",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "matchesGithubIssue",
-						"type": "boolean"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "followUpInstructions",
 				"inputs": [
 					{
@@ -1036,6 +1004,39 @@
 				"outputs": [
 					{
 						"name": "hasFollowUpRequest",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "matchesGithubIssue",
+				"inputs": [
+					{
+						"name": "matchesGithubIssue.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "matchesGithubIssue.record",
+						"type": "Pick<TrackerAdapterIntakeRecord, 'key'>",
+						"required": true
+					},
+					{
+						"name": "matchesGithubIssue.item",
+						"type": "TrackerAdapterCandidate",
+						"required": true
+					},
+					{
+						"name": "matchesGithubIssue.matchesItem",
+						"type": "TrackerAdapterIntakePolicy['matchesItem']",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchesGithubIssue",
 						"type": "boolean"
 					}
 				],

@@ -2,7 +2,7 @@
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { recordWatchdogAlert } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
-import { matchesGithubIssue } from './githubIntakeRecord';
+import { matchesGithubIssue } from './githubIssueReference';
 import type { TrackerAdapterRepository } from '../../../repositories/projects-sessions/TrackerAdapterRepository';
 import type {
 	TrackerAdapterCandidate,
