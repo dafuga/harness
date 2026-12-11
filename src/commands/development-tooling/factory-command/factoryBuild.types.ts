@@ -1,4 +1,11 @@
 // @harness-uid u_kw7hf3onif
+export type FactoryJsonValue = unknown;
+export type FactoryJsonRecord = Record<string, unknown>;
+export type FactoryStepCall = () => Promise<unknown>;
+export interface FactoryTaskPromptOptions {
+	upstreamOutputs?: FactoryJsonRecord;
+	outsideActions?: string[];
+}
 import type { FactoryBuildSheetPaths } from './factoryBuildSheet.types';
 import type { z } from 'zod';
 import type {

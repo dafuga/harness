@@ -1,3 +1,4 @@
+// @harness-uid u_xvkvfukw3p
 // @harness-uid u_relayhealth2
 /** One reverse-forward relay LaunchAgent on the hub computer. */
 export interface TrackerRelayConfig {

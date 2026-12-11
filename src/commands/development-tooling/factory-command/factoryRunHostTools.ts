@@ -1,7 +1,9 @@
+// @harness-uid u_op6cgsqhdq
 // @harness-uid u_7vekt3ht01
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
+import type { FactoryJsonRecord } from './factoryBuild.types';
 import type { FactoryRunReceipt } from './factoryRun.types';
 
 function coded(code: string, message: string): Error {
@@ -40,10 +42,7 @@ function runShellCapture(
 }
 
 /** Run a command on dcnuc3 wrapped in `tracker host-work ssh dcnuc3 -- ssh dcnuc3 ...`. */
-export function sshDcnuc3Action(
-	root: string,
-	request: Record<string, unknown>
-): Record<string, unknown> {
+export function sshDcnuc3Action(root: string, request: FactoryJsonRecord): FactoryJsonRecord {
 	const command = optText(request.command);
 	if (!command) throw coded('E_BAD_ACTION_REQUEST', 'ssh:dcnuc3 requires a command');
 	const cwd = optText(request.cwd);
@@ -109,8 +108,8 @@ function parseTargetRunOpts(request: Record<string, unknown>) {
 export async function runTargetFactoryAction(
 	root: string,
 	outDir: string,
-	request: Record<string, unknown>
-): Promise<Record<string, unknown>> {
+	request: FactoryJsonRecord
+): Promise<FactoryJsonRecord> {
 	const name = resolveTargetFactoryName(root, request);
 	if (!name) {
 		throw coded('E_BAD_ACTION_REQUEST', 'run-target-factory requires name or planPath');
@@ -184,8 +183,8 @@ async function runTargetTest(
 export async function testerRunAction(
 	root: string,
 	outDir: string,
-	request: Record<string, unknown>
-): Promise<Record<string, unknown>> {
+	request: FactoryJsonRecord
+): Promise<FactoryJsonRecord> {
 	const command = optText(request.command);
 	const cwd = request.cwd ? resolve(root, String(request.cwd)) : root;
 	if (command && !command.startsWith('page-test ')) {

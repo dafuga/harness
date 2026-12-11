@@ -54,6 +54,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "factory-runtime.validator.factory-spec-call-factory-schema",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
 			"via": "import",
 			"origin": "derived"

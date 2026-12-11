@@ -14,6 +14,7 @@
 			"src/services/agents-providers/tracker-dispatcher-service/dueGrantHold.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchEligibility.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchIntent.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/launchIntent.types.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/providerRedirect.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/recoveryIntent.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/recoveryPick.ts",
@@ -108,6 +109,7 @@
 			"chooseDueTarget",
 			"requestLaunch",
 			"previewDueLaunch",
+			"TrackerDueLaunchPreview",
 			"currentPick",
 			"retryStart",
 			"recoveryIntent",
@@ -1812,7 +1814,7 @@
 				"outputs": [
 					{
 						"name": "previewDueLaunch",
-						"type": "unknown"
+						"type": "TrackerDueLaunchPreview"
 					}
 				],
 				"errors": [],

@@ -1,3 +1,4 @@
+// @harness-uid u_j6yk4auwza
 export type FactoryCallFactoryMode = 'mock' | 'live';
 
 /** Configuration for a typed call-factory step ("one factory using another", Milestone 2). */

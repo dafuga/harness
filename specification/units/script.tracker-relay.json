@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "script.tracker-relay",
+	"uid": "u_xybbacivmy",
 	"kind": "script",
 	"title": "tracker-relay",
 	"responsibility": "Owns the tracker-relay build or maintenance script.",

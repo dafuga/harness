@@ -615,6 +615,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.planning-collaboration-design-command-factory-design-via-factory",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.planning-collaboration-design-command-register-design-edits",
 			"via": "import",
 			"origin": "derived"

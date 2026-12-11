@@ -10,6 +10,8 @@
 	"owns": {
 		"source": ["packages/factory-runtime/src/validators/factory-spec/FactorySpec.types.ts"],
 		"symbols": [
+			"FactoryCallFactoryConfig",
+			"FactoryCallFactoryMode",
 			"FactoryEnvironment",
 			"FactoryBudgetCapPolicy",
 			"FactoryStepKind",
@@ -40,6 +42,7 @@
 			"FactoryStepBase",
 			"FactoryCodeStep",
 			"FactoryAiStep",
+			"FactoryCallFactoryStep",
 			"FactoryStep",
 			"FactoryFieldSpec",
 			"FactoryErrorSpec",
@@ -66,7 +69,13 @@
 		"operations": [],
 		"initialization": []
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-call-factory-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "packages/factory-runtime/src/validators/factory-spec/FactorySpec.types.ts",

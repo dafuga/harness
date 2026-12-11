@@ -8,13 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/utils/projects-sessions/trackerMuseBudget.ts"
-		],
-		"symbols": [
-			"trackerMuseBudget",
-			"trackerMuseBudgetHold"
-		]
+		"source": ["src/utils/projects-sessions/trackerMuseBudget.ts"],
+		"symbols": ["trackerMuseBudget", "trackerMuseBudgetHold"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -29,8 +24,8 @@
 				"name": "trackerMuseBudget.home",
 				"type": "string",
 				"required": false,
-				"description": "Service account home where the CoS usage sample is stored. Defaults to the current account home.",
-				"default": "homedir()"
+				"default": "homedir()",
+				"description": "Service account home where the CoS usage sample is stored. Defaults to the current account home."
 			},
 			{
 				"name": "trackerMuseBudgetHold.now",
@@ -42,8 +37,8 @@
 				"name": "trackerMuseBudgetHold.home",
 				"type": "string",
 				"required": false,
-				"description": "Service account home containing the CoS usage sample. Defaults to the current account home.",
-				"default": "homedir()"
+				"default": "homedir()",
+				"description": "Service account home containing the CoS usage sample. Defaults to the current account home."
 			}
 		],
 		"outputs": [
@@ -74,8 +69,8 @@
 						"name": "trackerMuseBudget.home",
 						"type": "string",
 						"required": false,
-						"description": "Service account home where the CoS usage sample is stored. Defaults to the current account home.",
-						"default": "homedir()"
+						"default": "homedir()",
+						"description": "Service account home where the CoS usage sample is stored. Defaults to the current account home."
 					}
 				],
 				"outputs": [
@@ -101,8 +96,8 @@
 						"name": "trackerMuseBudgetHold.home",
 						"type": "string",
 						"required": false,
-						"description": "Service account home containing the CoS usage sample. Defaults to the current account home.",
-						"default": "homedir()"
+						"default": "homedir()",
+						"description": "Service account home containing the CoS usage sample. Defaults to the current account home."
 					}
 				],
 				"outputs": [

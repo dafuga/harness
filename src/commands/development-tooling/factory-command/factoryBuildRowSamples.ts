@@ -1,5 +1,10 @@
 // @harness-uid u_kw7hf3onif
-import type { FactoryModelScript, FactoryRowSamples } from './factoryBuild.types';
+import type {
+	FactoryJsonRecord,
+	FactoryJsonValue,
+	FactoryModelScript,
+	FactoryRowSamples
+} from './factoryBuild.types';
 import type { FactoryJudgeRow } from './factoryPlan.types';
 import { withSharedInputs } from './factorySharedInputs';
 
@@ -14,7 +19,7 @@ export function rowInput(row: FactoryJudgeRow, names: string[], samples?: Factor
 }
 
 /** Split a row sample's reserved `$model` and `$actions` scripts (replies or error codes) from its inputs. */
-export function splitScripts(sample: Record<string, unknown>) {
+export function splitScripts(sample: FactoryJsonRecord) {
 	const { $model, $actions, ...input } = sample;
 	return {
 		input,
@@ -25,7 +30,7 @@ export function splitScripts(sample: Record<string, unknown>) {
 
 /** The row's inputs with its `$model` and `$actions` scripts put back, as samples.json keeps them. */
 export function keptSample(
-	input: Record<string, unknown>,
+	input: FactoryJsonRecord,
 	model?: FactoryModelScript,
 	actions?: Record<string, FactoryModelScript>
 ) {
@@ -36,6 +41,6 @@ export function keptSample(
 	};
 }
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: FactoryJsonValue): value is FactoryJsonRecord {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

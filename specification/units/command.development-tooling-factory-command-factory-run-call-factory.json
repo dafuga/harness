@@ -1,0 +1,116 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-factory-command-factory-run-call-factory",
+	"uid": "u_mxkjzo6o2w",
+	"kind": "command",
+	"title": "factoryRunCallFactory",
+	"responsibility": "Owns the factoryRunCallFactory command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/factory-command/factoryRunCallFactory.ts"],
+		"symbols": ["createSubFactoryCaller"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "createSubFactoryCaller.cfg",
+				"type": "FactoryRunConfig",
+				"required": true
+			},
+			{
+				"name": "createSubFactoryCaller.ctx",
+				"type": "FactoryRunContext",
+				"required": true
+			},
+			{
+				"name": "createSubFactoryCaller.options",
+				"type": "FactoryRunOptions",
+				"required": true
+			},
+			{
+				"name": "createSubFactoryCaller.runChild",
+				"type": "RunFactoryFn",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "createSubFactoryCaller",
+				"type": "FactoryCallFactoryCaller"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [
+			{
+				"name": "createSubFactoryCaller",
+				"inputs": [
+					{
+						"name": "createSubFactoryCaller.cfg",
+						"type": "FactoryRunConfig",
+						"required": true
+					},
+					{
+						"name": "createSubFactoryCaller.ctx",
+						"type": "FactoryRunContext",
+						"required": true
+					},
+					{
+						"name": "createSubFactoryCaller.options",
+						"type": "FactoryRunOptions",
+						"required": true
+					},
+					{
+						"name": "createSubFactoryCaller.runChild",
+						"type": "RunFactoryFn",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "createSubFactoryCaller",
+						"type": "FactoryCallFactoryCaller"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-module-unit-test-factory",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/factory-command/factoryRunCallFactory.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/factory-command/factoryRunCallFactory.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

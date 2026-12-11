@@ -1,0 +1,150 @@
+{
+	"schemaVersion": 1,
+	"id": "script.gemini-decisions-trials",
+	"uid": "u_nsvdrl2bs3",
+	"kind": "script",
+	"title": "gemini-decisions-trials",
+	"responsibility": "Owns the gemini-decisions-trials build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/gemini-decisions-trials.ts"],
+		"symbols": ["parseTrialArgs", "runSelectedTrials"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "parseTrialArgs.argv",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "runSelectedTrials.parsed",
+				"type": "ParsedTrialArgs",
+				"required": true
+			},
+			{
+				"name": "runSelectedTrials.options",
+				"type": "Omit<TrialRunOptions, 'live' | 'maxRunUsd'>",
+				"required": false,
+				"default": {}
+			}
+		],
+		"outputs": [
+			{
+				"name": "parseTrialArgs",
+				"type": "ParsedTrialArgs"
+			},
+			{
+				"name": "runSelectedTrials",
+				"type": "Promise<TrialSideBySideReport[]>"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "parseTrialArgs",
+				"inputs": [
+					{
+						"name": "parseTrialArgs.argv",
+						"type": "readonly string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseTrialArgs",
+						"type": "ParsedTrialArgs"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runSelectedTrials",
+				"inputs": [
+					{
+						"name": "runSelectedTrials.parsed",
+						"type": "ParsedTrialArgs",
+						"required": true
+					},
+					{
+						"name": "runSelectedTrials.options",
+						"type": "Omit<TrialRunOptions, 'live' | 'maxRunUsd'>",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "runSelectedTrials",
+						"type": "Promise<TrialSideBySideReport[]>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.gemini-decisions-trials-eye-checks-trial",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.gemini-decisions-trials-flag-triage-trial",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.gemini-decisions-trials-metrics",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.gemini-decisions-trials-model-pick-trial",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/gemini-decisions-trials.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/gemini-decisions-trials.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,3 +1,4 @@
+// @harness-uid u_mxkjzo6o2w
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type {

@@ -1,3 +1,5 @@
+// @harness-uid u_nsvdrl2bs3
+import { ExpectedCliError } from '../src/core/errors';
 import { runEyeChecksTrial } from './gemini-decisions-trials/eyeChecksTrial';
 import { runFlagTriageTrial } from './gemini-decisions-trials/flagTriageTrial';
 import { formatTrialReportMarkdown } from './gemini-decisions-trials/metrics';
@@ -29,7 +31,9 @@ export function parseTrialArgs(argv: readonly string[]): ParsedTrialArgs {
 			) {
 				trial = next;
 			} else {
-				throw new Error(`Unknown trial "${next}". Expected all|eye-checks|model-pick|flag-triage.`);
+				throw new ExpectedCliError(
+					`Unknown trial "${next}". Expected all|eye-checks|model-pick|flag-triage.`
+				);
 			}
 		} else if (arg === '--max-usd' && argv[i + 1]) {
 			maxRunUsd = Number(argv[++i]);
@@ -43,7 +47,7 @@ export async function runSelectedTrials(
 	options: Omit<TrialRunOptions, 'live' | 'maxRunUsd'> = {}
 ): Promise<TrialSideBySideReport[]> {
 	if (parsed.live && !(options.apiKey ?? process.env.GEMINI_API_KEY)) {
-		throw new Error('Live mode (--live) requires GEMINI_API_KEY from Harness Vault.');
+		throw new ExpectedCliError('Live mode (--live) requires GEMINI_API_KEY from Harness Vault.');
 	}
 	const runOpts: TrialRunOptions = { ...options, live: parsed.live, maxRunUsd: parsed.maxRunUsd };
 	const targets: TrialName[] =

@@ -9,12 +9,14 @@
 	"status": "active",
 	"owns": {
 		"source": [
+			"scripts/check-test-factory.ts",
 			"scripts/run-checks.ts",
 			"scripts/run-checks.types.ts",
 			"scripts/shared-checks.ts",
 			"scripts/shared-checks/checkBatching.ts",
 			"scripts/shared-checks/checkBatching.types.ts",
 			"scripts/shared-checks/checkCache.ts",
+			"scripts/shared-checks/checkDrainer.ts",
 			"scripts/shared-checks/checkExecution.ts",
 			"scripts/shared-checks/checkExecution.types.ts",
 			"scripts/shared-checks/checkGit.ts",
@@ -35,12 +37,16 @@
 			"scripts/shared-checks/checkQueue.ts",
 			"scripts/shared-checks/checkScheduling.ts",
 			"scripts/shared-checks/checkStall.ts",
+			"scripts/shared-checks/checkTestFactory.ts",
+			"scripts/shared-checks/checkTestFactory.types.ts",
 			"scripts/shared-checks/checkTrackerCli.ts",
 			"scripts/shared-checks/checkUnitWorkers.ts",
 			"scripts/shared-checks/checkWorker.ts",
 			"scripts/shared-checks/sharedCheck.types.ts"
 		],
 		"symbols": [
+			"factoriesFromGitDiff",
+			"runTestFactoryGate",
 			"checkSteps",
 			"runSteps",
 			"checkParts",
@@ -60,6 +66,8 @@
 			"SharedCheckCache.source",
 			"SharedCheckCache.save",
 			"SharedCheckCache.publish",
+			"drainCheckQueue",
+			"startCheckDrainer",
 			"executeCandidate",
 			"CheckOutcome",
 			"CheckSnapshot",
@@ -129,12 +137,25 @@
 			"trackCheckStep",
 			"watchWorkerStall",
 			"stalledResults",
+			"DEFAULT_TEST_FACTORY_MAX_MODEL",
+			"DEFAULT_TEST_FACTORY_BUDGET_USD",
+			"changedFactories",
+			"factoriesFromGitDiff",
+			"testFactoryChecks",
+			"candidateTestFactoryChecks",
+			"validateTargetFactoryFile",
+			"GateMode",
+			"TestFactoryPlanOptions",
+			"TestFactoryGateOptions",
+			"TestFactoryGateEntry",
+			"TestFactoryGateSummary",
 			"trackerNote",
 			"trackerAlert",
 			"trackerRecordReceipt",
 			"unitTestCommand",
 			"isRootUnitCheck",
 			"isVitestBatchCheck",
+			"isPlaywrightBatchCheck",
 			"unitWorkerArguments",
 			"unitShard",
 			"preferredUnitWorkers",
@@ -162,6 +183,11 @@
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "runTestFactoryGate.options",
+				"type": "TestFactoryGateOptions",
+				"required": true
+			},
 			{
 				"name": "runSteps.steps",
 				"type": "readonly string[]",
@@ -277,6 +303,26 @@
 			{
 				"name": "SharedCheckCache.publish.checks",
 				"type": "readonly SharedCheck[]",
+				"required": true
+			},
+			{
+				"name": "drainCheckQueue.queue",
+				"type": "CheckQueue",
+				"required": true
+			},
+			{
+				"name": "drainCheckQueue.deps",
+				"type": "CheckWorkerDependencies",
+				"required": true
+			},
+			{
+				"name": "startCheckDrainer.queue",
+				"type": "CheckQueue",
+				"required": true
+			},
+			{
+				"name": "startCheckDrainer.entry",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -707,6 +753,77 @@
 				"required": true
 			},
 			{
+				"name": "changedFactories.changedPaths",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "changedFactories.headPaths",
+				"type": "ReadonlySet<string>",
+				"required": true
+			},
+			{
+				"name": "factoriesFromGitDiff.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "factoriesFromGitDiff.base",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "factoriesFromGitDiff.head",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "testFactoryChecks.changedPaths",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "testFactoryChecks.headPaths",
+				"type": "ReadonlySet<string>",
+				"required": true
+			},
+			{
+				"name": "testFactoryChecks.options",
+				"type": "TestFactoryPlanOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "candidateTestFactoryChecks.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "candidateTestFactoryChecks.base",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "candidateTestFactoryChecks.commit",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "candidateTestFactoryChecks.headPaths",
+				"type": "ReadonlySet<string>",
+				"required": true
+			},
+			{
+				"name": "validateTargetFactoryFile.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "validateTargetFactoryFile.targetPath",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "trackerNote.item",
 				"type": "string",
 				"required": true
@@ -747,6 +864,11 @@
 				"required": true
 			},
 			{
+				"name": "isPlaywrightBatchCheck.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
 				"name": "unitWorkerArguments.check",
 				"type": "SharedCheck",
 				"required": true
@@ -775,6 +897,12 @@
 				"name": "preferredUnitWorkers.env",
 				"type": "Record<string, string | undefined>",
 				"required": true
+			},
+			{
+				"name": "preferredUnitWorkers.cap",
+				"type": "number",
+				"required": false,
+				"default": 4
 			},
 			{
 				"name": "unitWorkerBudget.sample",
@@ -900,6 +1028,24 @@
 		],
 		"errorStatus": "declared",
 		"operations": [
+			{
+				"name": "runTestFactoryGate",
+				"inputs": [
+					{
+						"name": "runTestFactoryGate.options",
+						"type": "TestFactoryGateOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runTestFactoryGate",
+						"type": "Promise<TestFactoryGateSummary>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "runSteps",
 				"inputs": [
@@ -1178,6 +1324,52 @@
 					{
 						"name": "SharedCheckCache.publish",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "drainCheckQueue",
+				"inputs": [
+					{
+						"name": "drainCheckQueue.queue",
+						"type": "CheckQueue",
+						"required": true
+					},
+					{
+						"name": "drainCheckQueue.deps",
+						"type": "CheckWorkerDependencies",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drainCheckQueue",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "startCheckDrainer",
+				"inputs": [
+					{
+						"name": "startCheckDrainer.queue",
+						"type": "CheckQueue",
+						"required": true
+					},
+					{
+						"name": "startCheckDrainer.entry",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "startCheckDrainer",
+						"type": "string | undefined"
 					}
 				],
 				"errors": [],
@@ -2273,6 +2465,142 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "changedFactories",
+				"inputs": [
+					{
+						"name": "changedFactories.changedPaths",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "changedFactories.headPaths",
+						"type": "ReadonlySet<string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "changedFactories",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "factoriesFromGitDiff",
+				"inputs": [
+					{
+						"name": "factoriesFromGitDiff.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "factoriesFromGitDiff.base",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "factoriesFromGitDiff.head",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "factoriesFromGitDiff",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "testFactoryChecks",
+				"inputs": [
+					{
+						"name": "testFactoryChecks.changedPaths",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "testFactoryChecks.headPaths",
+						"type": "ReadonlySet<string>",
+						"required": true
+					},
+					{
+						"name": "testFactoryChecks.options",
+						"type": "TestFactoryPlanOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "testFactoryChecks",
+						"type": "SharedCheck[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "candidateTestFactoryChecks",
+				"inputs": [
+					{
+						"name": "candidateTestFactoryChecks.repo",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "candidateTestFactoryChecks.base",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "candidateTestFactoryChecks.commit",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "candidateTestFactoryChecks.headPaths",
+						"type": "ReadonlySet<string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "candidateTestFactoryChecks",
+						"type": "SharedCheck[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "validateTargetFactoryFile",
+				"inputs": [
+					{
+						"name": "validateTargetFactoryFile.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "validateTargetFactoryFile.targetPath",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "validateTargetFactoryFile",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerNote",
 				"inputs": [
 					{
@@ -2378,6 +2706,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "isPlaywrightBatchCheck",
+				"inputs": [
+					{
+						"name": "isPlaywrightBatchCheck.check",
+						"type": "SharedCheck",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isPlaywrightBatchCheck",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "unitWorkerArguments",
 				"inputs": [
 					{
@@ -2435,6 +2781,12 @@
 						"name": "preferredUnitWorkers.env",
 						"type": "Record<string, string | undefined>",
 						"required": true
+					},
+					{
+						"name": "preferredUnitWorkers.cap",
+						"type": "number",
+						"required": false,
+						"default": 4
 					}
 				],
 				"outputs": [
@@ -2596,6 +2948,16 @@
 	"dependencies": [
 		{
 			"unit": "adapter.commit-tree",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-types",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -28,6 +28,8 @@
 			"src/services/projects-sessions/tracker-notification-service/notificationRules.ts",
 			"src/services/projects-sessions/tracker-notification-service/notificationState.types.ts",
 			"src/services/projects-sessions/tracker-notification-service/notificationTick.ts",
+			"src/services/projects-sessions/tracker-notification-service/outboxHistory.ts",
+			"src/services/projects-sessions/tracker-notification-service/outboxHistory.types.ts",
 			"src/services/projects-sessions/tracker-notification-service/outboxRouting.ts",
 			"src/services/projects-sessions/tracker-notification-service/outboxRouting.types.ts",
 			"src/services/projects-sessions/tracker-notification-service/scheduledReminders.ts",
@@ -122,6 +124,7 @@
 			"CallbackRow",
 			"WebhookPayload",
 			"OutboxRow",
+			"SettledOutbox",
 			"ReminderRow",
 			"DirectReminderBrief",
 			"FlagRow",
@@ -132,6 +135,11 @@
 			"TrackerNotificationState",
 			"WebhookEntryDetails",
 			"runNotificationTick",
+			"outboxRow",
+			"hasOutboxRow",
+			"sentOutboxRows",
+			"outboxCounts",
+			"OutboxState",
 			"nextOutbox",
 			"OutboxRecipient",
 			"OutboxGroup",
@@ -712,6 +720,52 @@
 				"required": false,
 				"default": null,
 				"description": "Optional IDs to scan for completion callbacks. Omit to scan all items."
+			},
+			{
+				"name": "outboxRow.state",
+				"type": "OutboxState",
+				"required": true
+			},
+			{
+				"name": "outboxRow.key",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hasOutboxRow.state",
+				"type": "OutboxState",
+				"required": true
+			},
+			{
+				"name": "hasOutboxRow.key",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "sentOutboxRows.state",
+				"type": "OutboxState",
+				"required": true
+			},
+			{
+				"name": "sentOutboxRows.itemId",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "sentOutboxRows.kinds",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "sentOutboxRows.since",
+				"type": "number",
+				"required": false,
+				"default": 0
+			},
+			{
+				"name": "outboxCounts.state",
+				"type": "OutboxState",
+				"required": true
 			},
 			{
 				"name": "nextOutbox.state",
@@ -2469,6 +2523,104 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "outboxRow",
+				"inputs": [
+					{
+						"name": "outboxRow.state",
+						"type": "OutboxState",
+						"required": true
+					},
+					{
+						"name": "outboxRow.key",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "outboxRow",
+						"type": "OutboxRow | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasOutboxRow",
+				"inputs": [
+					{
+						"name": "hasOutboxRow.state",
+						"type": "OutboxState",
+						"required": true
+					},
+					{
+						"name": "hasOutboxRow.key",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasOutboxRow",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sentOutboxRows",
+				"inputs": [
+					{
+						"name": "sentOutboxRows.state",
+						"type": "OutboxState",
+						"required": true
+					},
+					{
+						"name": "sentOutboxRows.itemId",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "sentOutboxRows.kinds",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "sentOutboxRows.since",
+						"type": "number",
+						"required": false,
+						"default": 0
+					}
+				],
+				"outputs": [
+					{
+						"name": "sentOutboxRows",
+						"type": "OutboxRow[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "outboxCounts",
+				"inputs": [
+					{
+						"name": "outboxCounts.state",
+						"type": "OutboxState",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "outboxCounts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "nextOutbox",

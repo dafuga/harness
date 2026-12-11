@@ -1,6 +1,8 @@
 // @harness-uid u_r7qgepnoax
+import type { CommandFailureInput } from './nativeTrackerCli.types';
+
 /** Bounded cause of a failed landing command: exit code, signal and the last stderr lines. */
-export function describeCommandFailure(error: unknown): string {
+export function describeCommandFailure(error: CommandFailureInput): string {
 	const e = (error && typeof error === 'object' ? error : {}) as Record<string, unknown>;
 	const stderr =
 		typeof e.stderr === 'string'

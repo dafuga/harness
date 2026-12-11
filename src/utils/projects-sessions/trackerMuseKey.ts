@@ -1,3 +1,4 @@
+// @harness-uid u_wbg5fu643y
 import { readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';

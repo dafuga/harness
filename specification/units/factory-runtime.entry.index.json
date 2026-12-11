@@ -14,6 +14,7 @@
 			"validateFactorySpec",
 			"FactoryDiagramSerializer",
 			"renderFactoryDiagram",
+			"callFactoryConfigSchema",
 			"FAILURE_POLICY_PATTERN",
 			"MILESTONE_2_RESERVED_KEYS",
 			"PLACEMENT_PATTERN",
@@ -106,6 +107,8 @@
 			"FactoryStepGuard",
 			"FactoryStepImplementation",
 			"FactoryStepOutcome",
+			"FactorySubFactoryCaller",
+			"FactorySubFactoryRequest",
 			"AiLadderSource",
 			"FactoryAiConfig",
 			"FactoryAiEffort",
@@ -115,6 +118,9 @@
 			"FactoryAiValidationCheck",
 			"FactoryBudget",
 			"FactoryBudgetCapPolicy",
+			"FactoryCallFactoryConfig",
+			"FactoryCallFactoryMode",
+			"FactoryCallFactoryStep",
 			"FactoryCodeStep",
 			"FactoryContext",
 			"FactoryDataPersistence",
@@ -169,6 +175,11 @@
 		},
 		{
 			"unit": "factory-runtime.validator.factory-spec-ai-model-ladder",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.validator.factory-spec-call-factory-schema",
 			"via": "reexport",
 			"origin": "derived"
 		},
