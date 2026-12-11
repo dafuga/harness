@@ -78,6 +78,7 @@ async function runSingleSubMode(
 		modelCaller: deps.options.modelCaller,
 		museAdapter: deps.options.museAdapter,
 		outsideAdapter: deps.options.outsideAdapter,
+		testActions: deps.options.testActions ? new Set() : undefined,
 		sleep: deps.options.sleep
 	});
 	deps.ctx.tally.costUsd += childReceipt.costUsd;

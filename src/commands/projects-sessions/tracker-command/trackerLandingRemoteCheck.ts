@@ -46,7 +46,12 @@ export function verifyCheckReceipt(
 		receipt.tree !== expectedTree
 	)
 		throw new ExpectedCliError('Shared check did not verify the exact landing tree');
-	return { mode: receipt.mode, checkCount: receipt.checks.length, tree: receipt.tree };
+	return {
+		mode: receipt.mode,
+		checkCount: receipt.checks.length,
+		tree: receipt.tree,
+		factoryLiveChecked: receipt.checks.some(({ id }) => /^test-factory:.+:live$/.test(id))
+	};
 }
 
 export function e2eRequiredHost(stdout: string): string | undefined {

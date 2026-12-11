@@ -32,7 +32,8 @@ function outsideCall(ctx: FactoryStepDepsContext, family: string) {
 			);
 		}
 		ctx.tally.actions.push({ stepId: ctx.step.id, action: name, request, mock: ctx.mock });
-		if (!ctx.mock) return ctx.outsideAdapter(family, action, request);
+		if (ctx.testActions?.has(name) || (!ctx.mock && !ctx.testActions))
+			return ctx.outsideAdapter(family, action, request);
 		const script = ctx.actions[name];
 		if (!script) {
 			throw coded(

@@ -4,7 +4,8 @@ import type {
 	CommonTicket,
 	LandingGit,
 	LandingPort,
-	Checkout
+	Checkout,
+	LandingTarget
 } from './trackerLandPull.types';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { setInterval, clearInterval } from 'node:timers';
@@ -15,13 +16,15 @@ import { assertPull, sameCheckout } from './trackerLandingRemoteCheck';
 
 /** Prepare and verify outside the exclusive merge slot; hold the hub slot only for final merge. */
 export async function trackerLandPull(
-	target: { id: string; pr: number },
+	target: LandingTarget,
 	queue: LandingPort,
 	git: LandingGit,
 	signal: AbortSignal
 ) {
 	const { id, pr } = target;
 	let original = await git.checkout();
+	if (target.direct && original.repo.toLowerCase() !== 'dafuga/harness')
+		throw new ExpectedCliError('Managed direct landing is available for dafuga/harness only.');
 	for (let attempt = 0; attempt < 4; attempt++) {
 		const common: CommonTicket = { repo: original.repo, id, pr, ticket: randomUUID() };
 		const candidate = await prepareLanding(original, target, { common, queue, git });
@@ -92,7 +95,7 @@ async function executeMerge(
 
 async function prepareLanding(
 	original: Checkout,
-	{ id, pr }: { id: string; pr: number },
+	{ id, pr, direct }: LandingTarget,
 	{ common, queue, git }: { common: CommonTicket; queue: LandingPort; git: LandingGit }
 ) {
 	const baseBranch = await git.defaultBranch();
@@ -102,7 +105,9 @@ async function prepareLanding(
 	const base = await git.base(baseBranch);
 	const head = await git.rebase(base, original.sha, baseBranch);
 	await git.publish(original.branch, original.sha, head);
-	await ensureChecked(common, { id, head, base }, queue, git);
+	const factoryChanges = await git.factoryChanges(base, head);
+	if (!direct) await ensureChecked(common, { id, head, base, factoryChanges }, queue, git);
+	else if (factoryChanges) await git.checkFactories(base, head);
 	const checked = await git.checkout();
 	if (!sameCheckout(checked, { ...original, sha: head }) || (await git.base(baseBranch)) !== base)
 		throw new ExpectedCliError(`Checked candidate or ${baseBranch} moved during focused checks`);
@@ -112,14 +117,23 @@ async function prepareLanding(
 
 async function ensureChecked(
 	common: CommonTicket,
-	target: { id: string; head: string; base: string },
+	target: { id: string; head: string; base: string; factoryChanges: boolean },
 	queue: LandingPort,
 	git: LandingGit
 ) {
 	const tree = await git.tree(target.head);
-	const existing = await queue({ ...common, action: 'lookup-receipt', base: target.base, tree });
-	if (hasMatchingReceipt(existing, target.base, tree)) return;
+	if (!target.factoryChanges) {
+		const existing = await queue({ ...common, action: 'lookup-receipt', base: target.base, tree });
+		if (
+			existing.allowed &&
+			existing.receipt?.base === target.base &&
+			existing.receipt.tree === tree
+		)
+			return;
+	}
 	const checked: CheckedReceipt | void = await git.check(target.id, target.head, target.base);
+	if (target.factoryChanges && !checked?.factoryLiveChecked)
+		await git.checkFactories(target.base, target.head);
 	await queue({
 		...common,
 		action: 'record-receipt',
@@ -129,10 +143,6 @@ async function ensureChecked(
 		mode: checked?.mode ?? 'focused',
 		checkCount: checked?.checkCount ?? 1
 	}).catch(() => {});
-}
-
-function hasMatchingReceipt(reply: LandingDecision, base: string, tree: string) {
-	return reply.allowed && reply.receipt?.base === base && reply.receipt.tree === tree;
 }
 
 async function waitForTurn(poll: () => Promise<LandingDecision>, signal: AbortSignal) {

@@ -90,7 +90,8 @@ function runContext(cfg: FactoryRunConfig, options: FactoryRunOptions): FactoryR
 		spec: cfg.spec,
 		ledger: runLedger(cfg.spec, options.budgetUsd),
 		caller: cfg.mock ? mockPaidCallGuard : live,
-		tally
+		tally,
+		testBudgetUsd: options.testActions ? options.budgetUsd : undefined
 	};
 	const host = options.outsideAdapter ?? hostOutsideAdapter(cfg.root, cfg.outDir);
 	const usd = options.budgetUsd ?? cfg.spec.budget?.maxRunUsd;
@@ -98,7 +99,7 @@ function runContext(cfg: FactoryRunConfig, options: FactoryRunOptions): FactoryR
 	return {
 		tally,
 		paid,
-		outsideAdapter: cfg.mock ? mockHostGuard : host,
+		outsideAdapter: cfg.mock && !options.testActions ? mockHostGuard : host,
 		bag: { ...factorySharedInputs(), ...budget, ...options.inputs, mock: cfg.mock },
 		receipts: [],
 		sleep: options.sleep ?? ((ms) => new Promise<void>((done) => setTimeout(done, ms)))
@@ -160,6 +161,7 @@ async function runFlowStep(
 			modelLadder: cfg.modelLadder,
 			pinnedModel: cfg.pinnedModel,
 			outsideAdapter: ctx.outsideAdapter,
+			testActions: options.testActions,
 			callFactory,
 			paidModel: paidStepModel(ctx.paid, step, cfg.modelLadder?.[0], loaded.model?.reply),
 			paidModelForRung: (rung) =>
@@ -171,6 +173,7 @@ async function runFlowStep(
 	if (!subFactoryCalled) await ensureDeclaredSubFactoryRan(step, stepInput, result, callFactory);
 	ctx.receipts.push(result.receipt);
 	mergeStepOutputs(ctx.bag, result.outputs);
+	options.onStepOutput?.(step.id, result.outputs);
 	return result.receipt.status === 'failed' && step.failurePolicy !== 'continue';
 }
 

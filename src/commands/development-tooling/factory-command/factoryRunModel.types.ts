@@ -7,4 +7,5 @@ export interface FactoryPaidModelContext {
 	ledger: FactorySpendLedger;
 	caller: FactoryRunModelCaller;
 	tally: FactoryRunTally;
+	testBudgetUsd?: number;
 }
