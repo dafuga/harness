@@ -1,4 +1,5 @@
 // @harness-uid u_vqnqshfas2
+import { hasOutboxRow, outboxRow } from './outboxHistory';
 import { nextReminderSlotAt } from '../../../helpers/attention-timing/nextReminderSlotAt';
 import type {
 	TrackerNotificationItem,
@@ -32,7 +33,7 @@ function firstEscalation(
 	const { status, needs_daniel: flag } = item.clocks;
 	const blocked =
 		item.status === 'blocked' && status === flag
-			? state.outbox.get(`blocked|${item.id}|${status}`)
+			? outboxRow(state, `blocked|${item.id}|${status}`)
 			: undefined;
 	if (!blocked) return { nextAt: now, escalation: 0 };
 	const firstAt = blocked.sentAt ?? Math.max(blocked.nextAt, now);
@@ -115,8 +116,8 @@ function nextFlagEscalation(
 	{ options, now }: { options: TrackerNotificationOptions; now: number }
 ): number {
 	if (options.webhook?.reminderTimes?.length) return nextEscalation(now, options);
-	const original = state.outbox.get(`needs_daniel|${row.key}|0`);
-	const blocked = state.outbox.get(`blocked|${item.id}|${item.clocks.needs_daniel}`);
+	const original = outboxRow(state, `needs_daniel|${row.key}|0`);
+	const blocked = outboxRow(state, `blocked|${item.id}|${item.clocks.needs_daniel}`);
 	const first = original ?? blocked;
 	return nextAskAt(row.escalation, first?.sentAt ?? first?.createdAt ?? now, now);
 }
@@ -138,7 +139,7 @@ export function scanWebhookDue(
 		const at = dueTime(item.due, source.tz);
 		if (at === null || at > now) continue;
 		const key = `due|${item.id}|${item.clocks.due}`;
-		if (state.outbox.has(key)) continue;
+		if (hasOutboxRow(state, key)) continue;
 		const event = itemEvent(item, 'due', { key, node: source.node, now }, { at });
 		enqueueEvent(state, event, { key, now });
 	}

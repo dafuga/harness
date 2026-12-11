@@ -1,0 +1,110 @@
+{
+	"schemaVersion": 1,
+	"revision": "01a8322640dad972bec0127a3e0988e099bd0b6b",
+	"bugClass": {
+		"id": "per-record-full-item-reads",
+		"title": "Full item reads repeated in record loops",
+		"cause": "A repeated or periodic pass loads and serializes each stored item in full, including large or unused fields such as notes, just to inspect status or one field. Use a narrow, memoized read for the needed field instead.",
+		"criteria": "Classify a site when a loop over many stored records performs a full item read or serialization per record merely to inspect status or another small field, especially in a recurring pass. Each qualifying read path is sufficient on its own; serialization of notes or equivalent attached data strengthens the match. Do not classify a site when full reads are needed for the data being processed or are reused through a cache.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "getStored",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "get",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "Promise.all",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": ".map(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "forEach(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "setInterval(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "notes",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "JSON.stringify(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "status",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "serialize",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "readFile",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["alerts", "runs", "sessions", "status", "notes", "repository", "serialize"],
+		"pathHints": [
+			{
+				"contains": "src/repositories/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "worker",
+				"weight": -2
+			},
+			{
+				"contains": "server",
+				"weight": -1
+			}
+		]
+	}
+}
