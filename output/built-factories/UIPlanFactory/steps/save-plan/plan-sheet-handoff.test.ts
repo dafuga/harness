@@ -1,5 +1,6 @@
 import { writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PNG } from 'pngjs';
 import { expect, test, vi } from 'vitest';
 import { withTempRepo } from '../../../../../test/support/temporary';
 import { hostOutsideAdapter } from '../../../../../src/commands/development-tooling/factory-command/factoryRunAdapters';
@@ -38,33 +39,24 @@ const badge = {
 	rows: ['1'],
 	hash: 'b'.repeat(64)
 };
-const captures = [
-	{
-		id: 'desk',
-		width: 4,
-		height: 3,
-		format: 'png',
-		png: 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAYAAAC09K7GAAAAJElEQVR4AQ3BsQ0AIBAAoSOxsrZ2/y31wT73IYTWCCG0RgihD0AnAXgSXrb1AAAAAElFTkSuQmCC'
-	}
-];
+// Each crop needs its own visible contrast, independent of the printed row label.
+function capturePng(width: number) {
+	const image = new PNG({ width, height: 3 });
+	image.data.fill(255);
+	image.data.writeUInt32BE(0x123456ff, 0);
+	image.data.writeUInt32BE(0xa04512ff, (width + 2) * 4);
+	return PNG.sync.write(image).toString('base64');
+}
+
+const captures = [{ id: 'desk', width: 4, height: 3, format: 'png', png: capturePng(4) }];
 const crops = {
 	header: { artboardId: 'desk', x: 0, y: 0, width: 2, height: 1 },
-	'shared components': { Badge: { artboardId: 'desk', x: 2, y: 1, width: 1, height: 1 } }
+	'shared components': { Badge: { artboardId: 'desk', x: 2, y: 1, width: 2, height: 1 } }
 };
 const responsive = [
 	...captures,
-	{
-		id: 'tablet',
-		width: 5,
-		height: 3,
-		png: 'iVBORw0KGgoAAAANSUhEUgAAAAUAAAADCAYAAABbNsX4AAAAFUlEQVR4AWNkBQIGNMDEgAUwMWABAAW2ABppKEhQAAAAAElFTkSuQmCC'
-	},
-	{
-		id: 'phone',
-		width: 6,
-		height: 3,
-		png: 'iVBORw0KGgoAAAANSUhEUgAAAAYAAAADCAYAAACwAX77AAAAFUlEQVR4AWNkAwIGLICJAQdgYsABAAf4AB4DHAqwAAAAAElFTkSuQmCC'
-	}
+	{ id: 'tablet', width: 5, height: 3, png: capturePng(5) },
+	{ id: 'phone', width: 6, height: 3, png: capturePng(6) }
 ];
 const input = {
 	'validated target name': 'Inbox',
