@@ -1,4 +1,5 @@
 // @harness-uid u_qoyaywfkzk
+import type { FactoryTokenCall, FactoryTokenReport, FactoryTokens } from './factoryRunModel.types';
 import type { z } from 'zod';
 import type {
 	FactoryAiEffort,
@@ -13,6 +14,7 @@ import type { FactoryModelScript } from './factoryBuild.types';
 
 /** One paid structured model call for an AI step (structuredDesignCall by default). */
 export interface FactoryRunModelRequest {
+	onUsage?: (model: string, usage?: FactoryTokens) => void;
 	stepId: string;
 	model: string;
 	effort: string;
@@ -27,7 +29,7 @@ export interface FactoryRunModelRequest {
 
 export type FactoryRunModelCaller = (
 	request: FactoryRunModelRequest
-) => Promise<{ model: string; costUsd: number; data: unknown }>;
+) => Promise<{ model: string; costUsd: number; data: unknown; usage?: FactoryTokens }>;
 
 /** The parts of a factory.json step the run reads. */
 export interface FactoryRunStepSpec {
@@ -157,12 +159,14 @@ export interface FactoryRunReceipt {
 	costUsd: number;
 	paidCalls: number;
 	modelCalls: number;
+	tokenUsage?: FactoryTokenReport;
 	actions: FactoryRecordedAction[];
 	receiptPath: string;
 }
 
 /** Per-run counters the deps write to. */
 export interface FactoryRunTally {
+	tokenCalls?: FactoryTokenCall[];
 	costUsd: number;
 	paidCalls: number;
 	modelCalls: number;

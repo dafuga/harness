@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { cliUsage } from './factoryRunUsage';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import type { FactoryRunModelRequest } from './factoryRun.types';
 
@@ -99,6 +100,7 @@ export async function claudeSubscription(
 		.catch(() => undefined);
 	if (!result) return fail('E_MODEL_EXEC', 'Claude Code unavailable.');
 	const output = result.stdout.toString('utf8');
+	request.onUsage?.(HAIKU, cliUsage('claude', output));
 	if (result.code !== 0 || /"is_error"\s*:\s*true/.test(output)) {
 		if (
 			/(?:usage|weekly|rate|session|credit)[ _-]*limit|hit your limit|out of.*usage/i.test(

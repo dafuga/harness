@@ -1,17 +1,16 @@
+import {
+	repos,
+	haiku,
+	subscription,
+	claudeSubscription
+} from './support/factories/factorySubscriptionFixture';
 import { factoryCommandModel } from '../src/commands/development-tooling/factory-command/registerFactoryRun';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { MuseMetaAdapter } from '../packages/factory-runtime/src';
 import {
-	liveModelCaller,
 	paidStepModel,
 	runLedger
 } from '../src/commands/development-tooling/factory-command/factoryRunModel';
-import { factoryRepos } from './support/factories/factoryDesignRepo';
-
-const repos = factoryRepos();
 afterEach(() => {
 	vi.unstubAllEnvs();
 	vi.restoreAllMocks();
@@ -24,35 +23,6 @@ vi.mock('../src/adapters/agents-providers/module-task-runner-adapter/structuredD
 	}
 }));
 
-function subscription() {
-	const root = repos.make('factory-subscription-');
-	vi.spyOn(MuseMetaAdapter.prototype, 'callStructured').mockRejectedValue(
-		new Error('paid Muse reached')
-	);
-	vi.stubEnv('PATH', root).stubEnv('HOME', root);
-	for (const key of ['OPENAI_API_KEY', 'CODEX_API_KEY', 'OPENAI_BASE_URL', 'CODEX_HOME'])
-		vi.stubEnv(key, 'synthetic');
-	const set = (name: string, value: string) => writeFileSync(join(root, name), value);
-	set('status', 'Logged in using ChatGPT');
-	set('reply', '{"draft":"ready"}');
-	set('calls', '');
-	writeFileSync(
-		join(root, 'codex'),
-		`#!/bin/sh
-[ -z "$OPENAI_API_KEY$CODEX_API_KEY$OPENAI_BASE_URL$CODEX_HOME" ] || exit 91
-if [ "$1 $2" = "login status" ]; then /bin/cat "$HOME/status" >&2; exit 0; fi
-echo "$@" >> "$HOME/calls"
-/bin/cat > "$HOME/input"
-case "$*" in *gpt-6-luna*) if [ -f "$HOME/fail" ]; then /bin/cat "$HOME/fail" >&2; exit 1; fi;; esac
-if [ -f "$HOME/denied" ]; then echo "access denied" >&2; exit 1; fi
-/bin/cat "$HOME/reply"
-`,
-		{ mode: 0o700 }
-	);
-	const read = (name: string) => readFileSync(join(root, name), 'utf8');
-	return { root, caller: liveModelCaller(root, new MuseMetaAdapter()), read, set };
-}
-
 it('uses only forced ChatGPT for Luna and legacy requests, with a single Terra low fallback', async () => {
 	const { caller, read, set } = subscription();
 	const req = {
@@ -64,7 +34,13 @@ it('uses only forced ChatGPT for Luna and legacy requests, with a single Terra l
 		schema: z.object({ draft: z.string() })
 	};
 	const result = { model: req.model, data: { draft: 'ready' }, costUsd: 0 };
-	await expect(caller(req)).resolves.toEqual(result);
+	const onUsage = vi.fn();
+	await expect(caller({ ...req, onUsage })).resolves.toEqual(result);
+	expect(onUsage).toHaveBeenCalledWith(req.model, {
+		inputTokens: 100,
+		cachedInputTokens: 75,
+		outputTokens: 11
+	});
 	await expect(caller({ ...req, model: 'claude-legacy' })).resolves.toEqual(result);
 	await expect(caller({ ...req, model: 'muse-ember-1.1' })).resolves.toEqual(result);
 	set('fail', 'model is unavailable');
@@ -138,56 +114,21 @@ it('fails closed on missing login, malformed output and exhausted subscription m
 	await expect(caller(request)).rejects.toMatchObject({ code: 'E_MODEL_AUTH' });
 });
 
-const haiku = 'claude-haiku-5-5';
-function claudeSubscription() {
-	const mock = subscription();
-	const keys =
-		'ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CODE_USE_BEDROCK';
-	for (const key of keys.split(' ')) vi.stubEnv(key, 'synthetic');
-	writeFileSync(
-		join(mock.root, 'claude'),
-		`#!/bin/sh
-[ -z "$ANTHROPIC_API_KEY$ANTHROPIC_AUTH_TOKEN$ANTHROPIC_BASE_URL$CLAUDE_CODE_OAUTH_TOKEN$CLAUDE_CODE_USE_BEDROCK" ] || exit 92
-if [ "$*" = "auth status --json" ]; then /bin/cat "$HOME/status"; exit 0; fi
-echo "$@" >> "$HOME/calls"
-/bin/cat > "$HOME/input"
-/bin/cat "$HOME/reply"
-`,
-		{ mode: 0o700 }
-	);
-	const status = {
-		loggedIn: true,
-		authMethod: 'claude.ai',
-		apiProvider: 'firstParty',
-		subscriptionType: 'max'
-	};
-	mock.set('status', JSON.stringify(status));
-	const result = '{"draft":"ready"}';
-	mock.set(
-		'reply',
-		JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result })
-	);
-	const request = {
-		stepId: 'draft',
-		model: haiku,
-		effort: 'medium',
-		maxBudgetUsd: 1,
-		prompt: 'Review this',
-		schema: z.object({ draft: z.string() }),
-		images: ['aW1hZ2U=']
-	};
-	return { ...mock, status, request };
-}
-
 it('pins Claude Code Haiku and delivers the prompt and eye images with no paid environment', async () => {
 	const { request, caller, read, set } = claudeSubscription();
 	expect(factoryCommandModel({ model: haiku })).toBe(haiku + ':medium');
-	await expect(caller(request)).resolves.toEqual({
+	const onUsage = vi.fn();
+	await expect(caller({ ...request, onUsage })).resolves.toEqual({
 		model: haiku,
 		costUsd: 0,
 		data: { draft: 'ready' }
 	});
 	expect(read('calls').trim().split('\n')).toHaveLength(1);
+	expect(onUsage).toHaveBeenCalledWith(haiku, {
+		inputTokens: 55,
+		cachedInputTokens: 30,
+		outputTokens: 7
+	});
 	expect(read('calls')).toContain('-p --model ' + haiku);
 	expect(read('calls')).toContain('--strict-mcp-config');
 	set('reply', '{}');

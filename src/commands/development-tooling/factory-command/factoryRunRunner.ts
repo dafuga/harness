@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { tokenReport } from './factoryRunUsage';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -209,6 +210,7 @@ function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptParts) {
 		costUsd: parts.tally.costUsd,
 		paidCalls: parts.tally.paidCalls,
 		modelCalls: parts.tally.modelCalls,
+		tokenUsage: tokenReport(parts.tally.tokenCalls),
 		actions: parts.tally.actions,
 		receiptPath
 	};

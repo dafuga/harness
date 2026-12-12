@@ -1,4 +1,5 @@
 // @harness-uid u_mxkjzo6o2w
+import { appendChildUsage } from './factoryRunUsage';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -102,6 +103,7 @@ async function runSingleSubMode(
 	deps.ctx.tally.costUsd += childReceipt.costUsd;
 	deps.ctx.tally.paidCalls += childReceipt.paidCalls;
 	deps.ctx.tally.modelCalls += childReceipt.modelCalls;
+	appendChildUsage(deps.ctx.tally, childReceipt.tokenUsage);
 	if (childReceipt.status !== 'passed' || !target.checked()) {
 		throw coded(
 			'E_SUB_FACTORY_FAILED',
