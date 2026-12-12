@@ -69,6 +69,21 @@ function partMap<T extends z.ZodType>(keys: string[], value: T) {
 	return z.strictObject(Object.fromEntries(keys.map((key) => [key, value])));
 }
 
+function selectionMap(keys: string[], shared: Set<string>, artboardId: z.ZodType<string>) {
+	if (!keys.length) return z.record(label, z.looseObject({ selector: label, artboardId }));
+	const section = label.describe(
+		'Use one exact domBounds selector or join section selectors with comma and space.'
+	);
+	const instance = label.describe(
+		'For one measured instance copy exactly one domBounds selector. No commas or lists. For a compound use its tight measured parent when the four edges match.'
+	);
+	const fields = keys.map((key) => {
+		const selector = shared.has(key) ? instance : section;
+		return [key, z.strictObject({ selector, artboardId })] as const;
+	});
+	return z.strictObject(Object.fromEntries(fields));
+}
+
 function cropDiagnostic(
 	crop: { artboardId: string; x: number; y: number; width: number; height: number },
 	selectedId: string | undefined,
@@ -89,17 +104,10 @@ export function cropFields(facts?: Record<string, unknown>) {
 	const measured = measuredCrops(facts?.['artboard captures']);
 	const boards = z.array(board).parse(facts?.['artboard captures'] ?? []);
 	const artboardId = boards.length ? z.enum(boards.map((b) => b.id)) : label;
-	const selector = label.describe(
-		'Exact domBounds selector on the selected board. Use one measured instance for each shared item. For a section join only its selected selectors with comma and space.'
-	);
-	const selection = { selector, artboardId };
 	const box = { artboardId, ...coordinates };
 	const schema = z
 		.strictObject({
-			[selectionKey]: partMap(
-				keys,
-				keys.length ? z.strictObject(selection) : z.looseObject(selection)
-			),
+			[selectionKey]: selectionMap(keys, shared, artboardId),
 			[cropsKey]: partMap(
 				keys,
 				keys.length
@@ -129,6 +137,10 @@ export function cropFields(facts?: Record<string, unknown>) {
 					ctx.addIssue({
 						code: 'custom',
 						path: [selectionKey, name, 'selector'],
+						params:
+							shared.has(name) && selected[name].selector.includes(',')
+								? { diagnostic: 'E_CROP_SHARED_SELECTOR_COUNT' }
+								: undefined,
 						message: 'Expected the tight measured crop on the selected board.'
 					});
 			}
