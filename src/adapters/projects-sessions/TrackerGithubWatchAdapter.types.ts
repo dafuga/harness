@@ -1,3 +1,4 @@
+// @harness-uid u_2n76neamq7
 export interface TrackerGithubWatchAdapterConfig {
 	/** Owning GitHub login or app/name, and the repository authorized for this transport. */
 	account: string;
