@@ -47,9 +47,27 @@ if (new Set(parts.map((id) => id.toLowerCase())).size !== parts.length || parts.
 const { item } = input;
 if (item !== undefined && (typeof item !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(item)))
 	fail('INVALID_INPUT', 'Invalid build item');
+// A plan records required integration. Only a separate check in the running app can prove it.
+const scope = input.applicationScope;
+const required = 'Verify navigation through the existing entry opens this view before accepting the build. A standalone render is insufficient.';
+const integration = isRec(scope) && Array.isArray(scope.targetPaths) ? {
+	routePath: scope.routePath,
+	entryPath: scope.entryPath,
+	viewPath: scope.targetPaths[0],
+	mount: scope.mount,
+	acceptance: required,
+	status: 'pending'
+} : undefined;
+const scopeNotes = integration && isRec(scope) ? [
+	'', 'Application integration (pending)', String(integration.entryPath) + ' → ' + String(integration.viewPath),
+	String(scope.mount), required, String(scope.dataNeeds),
+	...(Array.isArray(scope.actions) ? scope.actions : []),
+	...(Array.isArray(scope.gaps) ? scope.gaps.map(gap => 'Gap — ' + String(gap)) : []), ''
+].join(NL) : '';
 const plan = {
 	...(item === undefined ? {} : { item }),
 	schemaVersion: 1,
+	...(integration ? { applicationScope: scope, integration } : {}),
 	name: planName,
 	run,
 	dir,
@@ -61,8 +79,8 @@ const plan = {
 	dataNeeds: input['infer-data output: non-visual data and behaviour needs'] ?? input['infer-data output'] ?? null
 };
 const files = {
-	'plan.txt': planTxt,
-	'plan.md': planMd,
+	'plan.txt': planTxt + scopeNotes,
+	'plan.md': planMd + scopeNotes,
 	'plan.json': JSON.stringify(plan)
 };
 const live = input['routing decision: normal, mock, or shared-only'] === 'normal';
@@ -94,8 +112,8 @@ if (live) {
 	}
 }
 return {
-	'plan.txt': planTxt,
-	'plan.md': planMd,
+	'plan.txt': planTxt + scopeNotes,
+	'plan.md': planMd + scopeNotes,
 	'output/build-plans/<name>/run-*': dir
 };
 }

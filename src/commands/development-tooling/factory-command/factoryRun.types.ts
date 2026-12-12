@@ -83,6 +83,8 @@ export type FactoryOutsideAdapter = (
 
 export interface FactoryRunOptions {
 	root?: string;
+	/** Application checkout may differ from the directory containing the factory. */
+	applicationRoot?: string;
 	/** factory.json path; default designs/factories/<Name>/factory.json. */
 	planPath?: string;
 	/** Built steps folder; default output/built-factories/<Name>/steps. */

@@ -25,6 +25,8 @@ import { createSubFactoryCaller } from './factoryRunCallFactory';
 import { runFactoryRunStep } from './factoryRunStep';
 import { prepareDesignStep } from '../build-command/designSelfCheckShell';
 import { factorySharedInputs } from './factorySharedInputs';
+import { verifyPlanScope } from './factoryPlanScopePaths';
+import { scopedPlanStep } from './factoryPlanScope';
 
 /**
  * A step's input: the run inputs merged with every earlier step's outputs (later outputs win),
@@ -61,10 +63,7 @@ function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunCon
 		? resolvePlanModelLadder({ model: options.model, maxModel: options.maxModel, env })
 		: undefined;
 	const spec = readRunSpec(root, name, options.planPath);
-	const stepsDir = resolve(
-		root,
-		options.stepsDir ?? join('output', 'built-factories', name, 'steps')
-	);
+	const stepsDir = resolve(root, options.stepsDir ?? `output/built-factories/${name}/steps`);
 	return {
 		root,
 		mock,
@@ -161,11 +160,12 @@ function checkGateExit(
 
 async function runFlowStep(
 	cfg: FactoryRunConfig,
-	ctx: FactoryRunContext,
+	ctx: FactoryRunContext & { scope: ReturnType<typeof verifyPlanScope> },
 	step: FactoryRunStepSpec,
 	options: FactoryRunOptions
 ) {
 	const loaded = await loadRunStep(cfg.stepsDir, step);
+	loaded.fn = scopedPlanStep(ctx.scope, step.id, loaded.fn);
 	const sample = prepareDesignStep(cfg.spec.name, cfg.root, step.id, loaded);
 	const rawCaller = options.callFactory ?? createSubFactoryCaller(cfg, ctx, options, runFactory);
 	let subFactoryCalled = false;
@@ -205,7 +205,8 @@ async function runFlowStep(
 export async function runFactory(name: string, options: FactoryRunOptions) {
 	const cfg = parseRunConfig(name, options);
 	const flow = pickFlow(cfg.spec, options.flow);
-	const ctx = runContext(cfg, options);
+	const scope = verifyPlanScope(name, options.applicationRoot ?? cfg.root, options.inputs);
+	const ctx = { ...runContext(cfg, options), scope };
 	let stoppedAt: string | undefined;
 	for (const id of flow.steps) {
 		const step = cfg.spec.steps.find((s) => s.id === id);
