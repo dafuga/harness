@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { cropReviewFields } from './factoryRunCropFields';
 import { z } from 'zod';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -174,6 +175,8 @@ export function stepFields(
 	sample: unknown,
 	facts?: Record<string, unknown>
 ) {
+	if (outputs.includes('vision-checked crops') && outputs.includes('crop batch verdicts'))
+		return cropReviewFields(facts?.[cropsKey]);
 	if (outputs.includes(selectionKey) && outputs.includes(cropsKey)) return cropFields(facts);
 	const alias = model.startsWith('claude-') && outputs.some((key) => !/^[a-zA-Z0-9_-]+$/.test(key));
 	const values = isRecord(sample) ? sample : {};
@@ -196,6 +199,7 @@ export function stepFields(
 
 // The legacy replay contains numbered prose. New calls must follow the structured producer contract.
 export function modelShape(name: string, step: FactoryRunStepSpec, sample?: FactoryJsonValue) {
+	if (name === 'UIPlanFactory' && step.id === 'review-crops') return undefined;
 	if (
 		name === 'UIPlanFactory' &&
 		step.id === 'plan-sections' &&
