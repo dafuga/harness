@@ -87,9 +87,9 @@ function fakeSubscription(root: string) {
 	writeFileSync(
 		join(root, 'codex'),
 		`#!${process.execPath}
-const fs = require('node:fs');
+const fs = require('node:fs'), out = process.argv.indexOf('--output-last-message');
 if (process.argv[2] === 'login') { console.error('Logged in using ChatGPT'); process.exit(0); }
-if (process.argv[2] !== 'exec' || !process.argv.includes('forced_login_method="chatgpt"')) process.exit(81);
+if (process.argv[2] !== 'exec' || out < 0 || !process.argv.includes('--json') || !process.argv.includes('forced_login_method="chatgpt"')) process.exit(81);
 const prompt = fs.readFileSync(0,'utf8');
 const index = process.argv.indexOf('--output-schema');
 const schema = JSON.parse(index < 0 ? prompt.split('Return only JSON matching this schema: ').at(-1) : fs.readFileSync(process.argv[index+1], 'utf8'));
@@ -106,7 +106,8 @@ if(row.id === 'review-crops' && (images.length !== 3 || index < 0 || schema.requ
 if(row.id === 'review-parts-sheet' && images.length < 1) process.exit(84);
 if(row.id === 'check-tables-and-pictures' && images.length < 3) process.exit(85);
 fs.appendFileSync(__dirname+'/calls',row.id+'\\n');
-console.log(JSON.stringify(row.reply));
+fs.writeFileSync(process.argv[out+1],JSON.stringify(row.reply));
+console.log(JSON.stringify({type:'turn.completed'}));
 `,
 		{ mode: 0o700 }
 	);
