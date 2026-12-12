@@ -1,3 +1,4 @@
+import { mergeHomeSnapshots } from '../../../reports/src/components/projects-sessions/hub-home/hubHomeMerge';
 import { hubHomeReads } from '../../src/components/projects-sessions/hubHomeReads';
 import { LinkedHomeService } from '../../src/services/networking-security/LinkedHomeService';
 import type { BrowserComputerService } from '../../src/services/networking-security/BrowserComputerService';
@@ -168,4 +169,32 @@ test('MOCK only a linked read can carry chat sessions, never the hosted queue', 
 		reads.close();
 		linked.close();
 	}
+});
+
+test('model prompts and replies never become published milestones', async () => {
+	const { write, fetcher, item } = fixture();
+	await write(message);
+	item.notes_log.push({
+		at: '2026-12-12T00:01:00.000Z',
+		text: formatHubReplyNote('model12345-11111111', 'Private reply')
+	});
+	const stored = buildHomeSnapshot(
+		await readTrackerSources(fetcher, true),
+		noProviders,
+		Date.parse(at)
+	);
+	expect(JSON.stringify(stored)).not.toMatch(/Private reply|Hello|11111111/);
+});
+
+test('a busier legacy Chief row cannot hide the linked session', async () => {
+	const { snapshot } = fixture('cos');
+	const home = await snapshot();
+	const chief = home.agents[0];
+	const legacy = { ...chief, chatSessionId: undefined, state: 'working' as const, messages: [] };
+	const other = { ...home, agents: [legacy] };
+	for (const pair of [
+		[home, other],
+		[other, home]
+	])
+		expect(mergeHomeSnapshots(pair)?.agents[0].chatSessionId).toBe(session.id);
 });
