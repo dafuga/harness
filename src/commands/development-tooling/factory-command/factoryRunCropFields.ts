@@ -40,3 +40,80 @@ export function cropReviewFields(crops: unknown) {
 		'\nInspect the supplied captures. Return only "vision-checked crops" with one {id,artboardId,batchId,status,issues} per exact crop key and "crop batch verdicts" with one {batchId,verdict,notes} per batch. Use pass or fail, list issues as strings and describe each batch. Do not generate pictures.';
 	return { schema, hint, restore: (data: unknown) => data };
 }
+
+export const selectionKey = 'selected DOM elements per main section and shared component';
+export const cropsKey = 'union bounding box crops';
+const board = z.object({ id: label, width: z.number().optional(), height: z.number().optional() });
+const coordinates = {
+	x: z.int().nonnegative(),
+	y: z.int().nonnegative(),
+	width: z.int().positive(),
+	height: z.int().positive()
+};
+
+function plannedKeys(facts: Record<string, unknown>) {
+	const sections = z.array(z.object({ id: label })).min(1);
+	const shared = z.array(z.object({ name: label })).parse(facts['plan-shared output']);
+	const keys = [
+		...sections.parse(facts['plan-sections output']).map((s) => s.id),
+		...shared.map((s) => s.name)
+	];
+	if (new Set(keys.map((k) => k.toLowerCase())).size !== keys.length || keys.includes('__proto__'))
+		throw new ExpectedCliError('Duplicate or invalid section ID or shared component name.');
+	return keys;
+}
+
+function partMap<T extends z.ZodType>(keys: string[], value: T) {
+	if (!keys.length) return z.record(label, value);
+	return z.strictObject(Object.fromEntries(keys.map((key) => [key, value])));
+}
+
+function cropDiagnostic(
+	crop: { artboardId: string; x: number; y: number; width: number; height: number },
+	selectedId: string | undefined,
+	boards: z.infer<typeof board>[]
+) {
+	if (crop.artboardId !== selectedId) return 'E_CROP_BOARD_MISMATCH';
+	const match = boards.find((b) => b.id === crop.artboardId);
+	if (!match) return boards.length ? 'E_CROP_BOARD_MISMATCH' : undefined;
+	const { width, height } = match;
+	if ((width && crop.x + crop.width > width) || (height && crop.y + crop.height > height))
+		return 'E_CROP_OUT_OF_BOUNDS';
+	if (crop.width === width && crop.height === height) return 'E_CROP_FULL_BOARD';
+	return undefined;
+}
+
+export function cropFields(facts?: Record<string, unknown>) {
+	const keys = facts ? plannedKeys(facts) : [];
+	const boards = z.array(board).parse(facts?.['artboard captures'] ?? []);
+	const artboardId = boards.length ? z.enum(boards.map((b) => b.id)) : label;
+	const selection = { selector: label, artboardId };
+	const box = { artboardId, ...coordinates };
+	const schema = z
+		.strictObject({
+			[selectionKey]: partMap(
+				keys,
+				keys.length ? z.strictObject(selection) : z.looseObject(selection)
+			),
+			[cropsKey]: partMap(keys, keys.length ? z.strictObject(box) : z.looseObject(box))
+		})
+		.superRefine((row, ctx) => {
+			const { [selectionKey]: selected, [cropsKey]: crops } = row;
+			const names = Object.keys(crops);
+			if (!names.length || names.length !== Object.keys(selected).length) {
+				ctx.addIssue({
+					code: 'custom',
+					message: 'Selections and crops must match by part.'
+				});
+				return;
+			}
+			for (const name of names) {
+				const diagnostic = cropDiagnostic(crops[name], selected[name]?.artboardId, boards);
+				if (diagnostic)
+					ctx.addIssue({ code: 'custom', params: { diagnostic }, message: diagnostic });
+			}
+		});
+	const hint =
+		'\nUse two flat maps keyed by exact section ID and shared component name. For every part select a DOM selector and crop its bounding box on the same artboardId. Use integer pixel coordinates, never a full board.';
+	return { schema, hint, restore: (data: unknown) => data };
+}
