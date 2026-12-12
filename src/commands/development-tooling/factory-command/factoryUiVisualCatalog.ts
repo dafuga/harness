@@ -20,15 +20,16 @@ export const reviewedVisualCatalog: readonly ReviewedVisualEntry[] = [
 				target:
 					'packages/reports/src/components/projects-sessions/hub-home/HubHomeDashboard.svelte',
 				componentChecks: [
-					'Show “Your work, at a glance.” once. The shell supplies the only Home h1, Work / Personal switch and Chief of Staff dock. Do not duplicate them.',
+					'Show “Your work, at a glance.” once as supporting text. The shell owns the only Home h1, Work / Personal switch and Chief of Staff dock. Do not add a page heading or duplicate shell controls. Reject an extra heading in the dashboard.',
 					'Keep four square cards in order, even at zero. Use 4/2/2 columns at 1440/768/390, gaps 20/16/12px and card padding 24/18/12px. Match the warm #f2efe3 canvas and Inter or system sans typography, never default serif.',
+					'Let the grid set each card’s width. Use box-sizing: border-box and aspect-ratio: 1 / 1 so the height follows the actual card width at every breakpoint. No fixed pixel heights, fixed grid row heights or width overrides. Reject non-square cards at any supplied size.',
 					'Each card starts with a rounded icon tile beside two stacked identity labels. Document: Inbox / To review. Circled plus: Work / Projects. Clock: Work / Projects. People: Work / Team.',
-					'Near the bottom pair Needs you, Blocked, In progress and Agents with their live counts inline. Bold 24/20/15px labels and larger 1.15em dark gold counts with a small gap. Show 0. Sum work and personal for both.',
+					'Near the bottom, use bold labels for Needs you, Blocked, In progress and Agents. Set 24px on desktop (1440px), 20px on tablet (768px) and 15px on phone (390px). Keep larger dark gold counts inline at 1.15em relative to the label with a small gap. Reject 24px tablet labels or detached counts. Show 0. Sum work and personal for both.',
 					'Keep Open inbox, View task, View tasks and View agents visible with arrows and exact authorized destinations. Gold first action and top accent, outlined secondary actions.',
 					'Use separate block-safe containers for computers and quota below the grid, never a paragraph wrapper. Space the centered dot between available summaries. No inline reply list, form or approval. Never hardcode status or counts.'
 				],
 				appChecks: [
-					'Verify a single Home heading, working Work / Personal switch, existing navigation and working dock labeled Chief on phone in the assembled app.',
+					'At 1440×900, 768×1024 and 390×844 in the assembled app, verify exactly one visible Home h1 in the shell and none in the dashboard. Measure each card after shell layout and check equal width and height, label sizes and inline counts. Verify the Work / Personal switch, navigation and working dock labeled Chief on phone.',
 					'Verify summary-only integration separates linked-computer status from actionable replies and quota details. Check live values, all four destinations and zero counts in the app.'
 				]
 			},
