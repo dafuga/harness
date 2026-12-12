@@ -127,9 +127,7 @@ export async function verifyApiGuard(
 	const original = readFileSync(file, 'utf8');
 	const rows = JSON.parse(original);
 	const reply = rows.find((row: { id: string }) => row.id === 'code-part').reply;
-	const code = JSON.parse(reply['ui-part-code']);
-	code.files[1].content = '<button data-part="PayButton">Stripped API</button>';
-	reply['ui-part-code'] = JSON.stringify(code);
+	reply.files[1].content = '<button data-part="PayButton">Stripped API</button>';
 	writeFileSync(file, JSON.stringify(rows));
 	const args = [...release.args, '--mode', 'resume', '--out', join(root, 'invalid-api')];
 	const result = await publicUi('build', args);

@@ -34,9 +34,7 @@ function setCandidate(root: string, content: string) {
 	const replies = join(root, 'fake-bin/replies.json');
 	const rows = JSON.parse(readFileSync(replies, 'utf8'));
 	const reply = rows.find((r: { id: string }) => r.id === 'code-part').reply;
-	const candidate = JSON.parse(reply['ui-part-code']);
-	candidate.files[0] = { path, content };
-	reply['ui-part-code'] = JSON.stringify(candidate);
+	reply.files[0] = { path, content };
 	writeFileSync(replies, JSON.stringify(rows));
 }
 

@@ -22,12 +22,10 @@ function invalidReply(root: string, link = false) {
 	const path = join(root, 'fake-bin/replies.json');
 	const rows = JSON.parse(readFileSync(path, 'utf8'));
 	const reply = rows.find((row: { id: string }) => row.id === 'code-part').reply;
-	const code = JSON.parse(reply['ui-part-code']);
-	code.files[0].content = link
+	reply.files[0].content = link
 		? script + '<section data-part="cart-summary"><a href="/tasks">View tasks</a></section>'
 		: script +
 			'<section data-part="cart-summary">{#each entries as entry (entry.title)}<p>{entry.count}</p>{/each}</section>';
-	reply['ui-part-code'] = JSON.stringify(code);
 	writeFileSync(path, JSON.stringify(rows));
 }
 
