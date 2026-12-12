@@ -6,7 +6,7 @@ import type { FactoryRunOptions } from './factoryRun.types';
 import type { FactoryStepFn } from './factoryBuild.types';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { catalog, digest } from './uiWiringRegistry';
-import { planUi, uiStates, type wiring } from './uiWiringPlan';
+import { missingFactories, planUi, uiStates, type wiring } from './uiWiringPlan';
 import { wiringSheet, wiringText } from './uiWiringSheet';
 import { verifyUi } from './uiWiringSource';
 import { readWiring } from './uiWiringProof';
@@ -86,7 +86,13 @@ async function save(
 		if (key in result) result[key] = decorate(plan, key, result[key]);
 	return { plan, result: { ...result, uiWiring: plan } };
 }
-function buildInstructions(plan: z.infer<typeof wiring>) {
+function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) {
+	if (draft)
+		return [
+			'Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button, link or interactive element using the matching action prop below. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
+			JSON.stringify(plan.bindings.map(({ kind, label, prop }) => ({ kind, label, prop })))
+		].join('\n');
+
 	return [
 		'Use only direct Svelte $props() bindings for these actions and fields. No inline callbacks, runtime imports or glue. Add data-action="propName" with onclick={propName} or the appropriate event. Add data-field="propName" to the element displaying {propName}. Return ui-part-code as JSON text {files:[{path,content}]}.',
 		JSON.stringify(plan.bindings),
@@ -103,8 +109,9 @@ function publish(
 	const json = JSON.stringify(plan, null, 2) + '\n';
 	const { path } = files.write('ui-wiring.json', json);
 	const sheet = files.write('ui-wiring.html', wiringSheet(plan)).path;
+	const gaps = missingFactories(plan);
 	const adapter =
-		build && !plan.issues.length
+		build && !plan.issues.length && !gaps.length
 			? files.write('ui-bindings.mjs', bindingModule(plan)).path
 			: undefined;
 	ctx.tally.uiWiring = {
@@ -112,6 +119,7 @@ function publish(
 		sheet,
 		sha256: digest(json),
 		issues: plan.issues,
+		...(gaps.length ? { missingFactories: gaps } : {}),
 		...(adapter ? { adapter } : {})
 	};
 }
@@ -124,8 +132,14 @@ function buildStep(
 ): FactoryStepFn {
 	return async (input, deps) => {
 		const plan = readWiring(root, input);
-		const output = record.parse(await fn(input, promptModel(deps, buildInstructions(plan))));
-		const issues = verifyUi(plan, output['ui-part-code']);
+		const draft = Boolean(
+			input.planPath &&
+			input.approvedPlan &&
+			plan.bindings.length &&
+			plan.bindings.every((b) => b.moduleSha256 === null)
+		);
+		const output = record.parse(await fn(input, promptModel(deps, buildInstructions(plan, draft))));
+		const issues = verifyUi(plan, output['ui-part-code'], draft ? input.approvedPlan : undefined);
 		publish(cfg, ctx, { ...plan, issues }, true);
 		if (issues.length)
 			throw Object.assign(Error('UI wiring failed: ' + issues.slice(0, 4).join(' / ')), {

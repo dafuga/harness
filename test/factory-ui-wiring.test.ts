@@ -1,3 +1,4 @@
+import { digest } from '../src/commands/development-tooling/factory-command/uiWiringRegistry';
 import { test, expect, vi } from 'vitest';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -5,7 +6,10 @@ import { withTempRepo } from './support/temporary';
 import { planUi, uiStates } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
 import { wiringSheet } from '../src/commands/development-tooling/factory-command/uiWiringSheet';
-import { bindUi } from '../src/commands/development-tooling/factory-command/uiWiringBinding';
+import {
+	bindUi,
+	bindingModule
+} from '../src/commands/development-tooling/factory-command/uiWiringBinding';
 import { readWiring } from '../src/commands/development-tooling/factory-command/uiWiringProof';
 
 const path = 'src/Cart.svelte';
@@ -131,4 +135,59 @@ test('rechecks a committed plan and detects drift in a supplying module', () =>
 		write(repo.root, modulePath, readFileSync(join(repo.root, modulePath), 'utf8') + ' // changed');
 		expect(() => readWiring(repo.root, request)).toThrow();
 		expect(() => readWiring(repo.root, { ...request, name: 'Other' })).toThrow();
+	}));
+
+test('a declared missing factory permits a pinned page draft but never an assembly binding', () =>
+	withTempRepo((repo) => {
+		const plan = planUi(repo.root, 'Cart', inventory, { bindings, states });
+		expect(plan.issues).toEqual([]);
+		expect(plan.bindings).toHaveLength(2);
+		expect(plan.bindings[0].moduleSha256).toBeNull();
+		const visual = source
+			.replace('onclick={openCart}', 'disabled')
+			.replace('openCart,total', 'total=0');
+		expect(verifyUi(plan, wave(visual), { shared: [] })).toEqual([]);
+		for (const invalid of [
+			visual + '<button>New</button>',
+			visual.replace('total=0', 'other,total=0'),
+			visual.replace('disabled', 'onclick={()=>fetch("/") }')
+		])
+			expect(verifyUi(plan, wave(invalid), { shared: [] })).not.toEqual([]);
+		expect(wiringSheet(plan)).toContain('Missing factory');
+		const planPath = 'plans/Cart/plan.json',
+			wiringPath = 'plans/Cart/ui-wiring.json';
+		const bytes = JSON.stringify({ name: 'Cart' });
+		write(repo.root, planPath, bytes);
+		repo.git('add', '.');
+		repo.git('commit', '-qm', 'approve plan');
+		const planCommit = repo.git('rev-parse', 'HEAD');
+		write(repo.root, wiringPath, JSON.stringify(plan));
+		repo.git('add', '.');
+		repo.git('commit', '-qm', 'approve mappings');
+		const request = {
+			name: 'Cart',
+			planPath,
+			planCommit,
+			planSha256: digest(bytes),
+			wiringPath,
+			wiringCommit: repo.git('rev-parse', 'HEAD')
+		};
+		expect(readWiring(repo.root, request)).toEqual(plan);
+		expect(() => bindUi(plan, path, { read: vi.fn(), dispatch: vi.fn() })).toThrow(/registration/i);
+		expect(() => bindingModule(plan)).toThrow(/registration/i);
+		expect(
+			planUi(repo.root, 'Cart', inventory, { bindings: bindings.slice(1), states }).issues.join(' ')
+		).toContain('Unmapped action');
+		expect(
+			planUi(repo.root, 'Cart', inventory, {
+				bindings: bindings.map((b) => ({ ...b, step: 'unresolved' })),
+				states
+			}).issues.length
+		).toBeGreaterThan(0);
+		write(repo.root, planPath, JSON.stringify({ name: 'Cart', rev: 2 }));
+		repo.git('add', '.');
+		repo.git('commit', '-qm', 'different page revision');
+		expect(() =>
+			readWiring(repo.root, { ...request, wiringCommit: repo.git('rev-parse', 'HEAD') })
+		).toThrow();
 	}));

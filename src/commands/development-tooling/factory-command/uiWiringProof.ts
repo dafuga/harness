@@ -45,7 +45,15 @@ function committedPlan(root: string, commit: string, input: Record<string, unkno
 		.parse(input.planPath);
 	const raw = pinned(root, commit, path);
 	if (digest(raw) !== input.planSha256) throw Error();
-	return z.object({ name: z.string(), uiWiring: z.unknown().optional() }).parse(JSON.parse(raw));
+	const data = JSON.parse(raw);
+	if (input.approvedPlan && !isDeepStrictEqual(input.approvedPlan, data)) throw Error();
+	return z.object({ name: z.string(), uiWiring: z.unknown().optional() }).parse(data);
+}
+const revision = z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/);
+function mappingCommit(root: string, commit: string, input: Record<string, unknown>) {
+	const other = revision.parse(input.wiringCommit ?? commit);
+	if (other !== commit) committedPlan(root, other, input);
+	return other;
 }
 function selection(root: string, commit: string, input: Record<string, unknown>) {
 	const target = input.buildName ?? input.name;
@@ -56,7 +64,8 @@ function selection(root: string, commit: string, input: Record<string, unknown>)
 		.string()
 		.regex(/^(?:[\w-]+\/)*ui-wiring\.json$/)
 		.parse(input.wiringPath);
-	const plan = wiring.parse(JSON.parse(pinned(root, commit, path)));
+	const ownerCommit = mappingCommit(root, commit, input);
+	const plan = wiring.parse(JSON.parse(pinned(root, ownerCommit, path)));
 	if (approved?.uiWiring && !isDeepStrictEqual(plan, approved.uiWiring)) throw Error();
 	return plan;
 }
