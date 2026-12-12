@@ -1,9 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { createHash } from 'node:crypto';
-import { lstatSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
-import { basename, dirname, join } from 'node:path';
+import { lstatSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type { Page } from '@playwright/test';
 import { compile } from 'svelte/compiler';
@@ -12,6 +10,8 @@ import { loadChromium } from '../../../services/planning-collaboration/design-ca
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
+import { uiStage, withUiResource } from './factoryRunUiStage';
+import { uiRuntime, forgetUiRuntime } from './factoryRunUiRuntime';
 
 const origin = 'https://candidate.invalid';
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -93,95 +93,79 @@ function components(root: string, input: ReturnType<typeof candidate>) {
 	return modules;
 }
 
-// Bundle only trusted runtime exports. Candidate imports resolve in the offline browser, never on disk.
-async function runtime(modules: Map<string, string>) {
-	const dir = mkdtempSync(join(tmpdir(), 'ui-runtime-'));
-	try {
-		const resolve = createRequire(import.meta.url).resolve;
-		const client = join(dirname(resolve('svelte/package.json')), 'src/index-client.js');
-		const internal = ['client', 'disclose-version', 'flags/legacy'];
-		const names = ['svelte', ...internal.map((name) => 'svelte/internal/' + name)];
-		const entrypoints = names.map((name, i) => {
-			const path = join(dir, 'lib' + i + '.js');
-			writeFileSync(path, 'export * from ' + JSON.stringify(i ? resolve(name) : client));
-			return path;
-		});
-		const chunks = { splitting: true, naming: '[name].[ext]' };
-		const built = await Bun.build({ entrypoints, target: 'browser', format: 'esm', ...chunks });
-		requireProof(built.success, 'Svelte runtime bundle failed');
-		for (const output of built.outputs)
-			modules.set(new URL(output.path, origin).pathname, await output.text());
-		const imports = Object.fromEntries(names.map((name, i) => [name, '/lib' + i + '.js']));
-		const complete = Object.values(imports).every((path) => modules.get(path));
-		requireProof(complete, 'Missing runtime');
-		return JSON.stringify({ imports });
-	} finally {
-		rmSync(dir, { recursive: true, force: true });
-	}
-}
-
 async function observe(page: Page, part: string, width: number) {
 	const height = 844;
-	await page.setViewportSize({ width, height });
-	await page.goto(origin + '/', { waitUntil: 'load', timeout: 15000 });
-	const results = await page.locator('[data-part]').evaluateAll(
-		(nodes, part) =>
-			nodes.map((node) => {
-				if (node.getAttribute('data-part') === part)
-					node.scrollIntoView({ block: 'center', behavior: 'instant' });
-				const view = node.ownerDocument.defaultView!;
-				const box = node.getBoundingClientRect();
-				const painted = node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
-				const inView = box.bottom > 0 && box.top < view.innerHeight;
-				const visible = painted && box.width > 0 && box.height > 0 && inView;
-				const label = (node as HTMLElement).innerText?.trim();
-				const meaningful = Boolean(label || node.querySelector('svg,img,button,input'));
-				const contained = view.document.documentElement.scrollWidth <= view.innerWidth;
-				const fits = contained && box.left >= 0 && box.right <= view.innerWidth;
-				return { part: node.getAttribute('data-part'), visible, meaningful, fits };
-			}),
-		part
+	await uiStage('viewport-' + width, () => page.setViewportSize({ width, height }));
+	await uiStage('navigate-' + width, () =>
+		page.goto(origin + '/', { waitUntil: 'load', timeout: 15000 })
+	);
+	const results = await uiStage('inspect-' + width, () =>
+		page.locator('[data-part]').evaluateAll(
+			(nodes, part) =>
+				nodes.map((node) => {
+					if (node.getAttribute('data-part') === part)
+						node.scrollIntoView({ block: 'center', behavior: 'instant' });
+					const view = node.ownerDocument.defaultView!;
+					const box = node.getBoundingClientRect();
+					const painted = node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+					const inView = box.bottom > 0 && box.top < view.innerHeight;
+					const visible = painted && box.width > 0 && box.height > 0 && inView;
+					const label = (node as HTMLElement).innerText?.trim();
+					const meaningful = Boolean(label || node.querySelector('svg,img,button,input'));
+					const contained = view.document.documentElement.scrollWidth <= view.innerWidth;
+					const fits = contained && box.left >= 0 && box.right <= view.innerWidth;
+					return { part: node.getAttribute('data-part'), visible, meaningful, fits };
+				}),
+			part
+		)
 	);
 	const matches = results.filter((result) => result.part === part);
 	const expected = { part, visible: true, meaningful: true, fits: true };
 	requireProof(isDeepStrictEqual(matches, [expected]), 'Invalid rendered part');
-	const bytes = await page.screenshot({ type: 'png', timeout: 10000 });
+	const bytes = await uiStage('screenshot-' + width, () =>
+		page.screenshot({ type: 'png', timeout: 10000 })
+	);
 	const facts = mediaFacts(bytes, 'image/png');
 	requireProof(isDeepStrictEqual(facts, { kind: 'image', width, height }), 'Invalid capture');
 	return { width, height, bytes, sha256: hash(bytes) };
 }
 
 async function render(root: string, modules: Map<string, string>, part: string) {
-	const browser = await (await loadChromium(root)).launch({ chromiumSandbox: true });
-	try {
-		const context = await browser.newContext({ offline: true, serviceWorkers: 'block' });
-		try {
-			const errors = new Set<string>();
-			await context.route('**/*', (route) => {
-				const url = new URL(route.request().url());
-				const body = modules.get(url.pathname);
-				if (url.origin !== origin || !body) {
-					errors.add('request');
-					return route.abort();
+	const chromium = await uiStage('browser-load', () => loadChromium(root));
+	return withUiResource(
+		'browser',
+		() => chromium.launch({ chromiumSandbox: true }),
+		(browser) =>
+			withUiResource(
+				'context',
+				() => browser.newContext({ offline: true, serviceWorkers: 'block' }),
+				async (context) => {
+					const errors = new Set<string>();
+					await uiStage('route-install', () =>
+						context.route('**/*', (route) => {
+							const url = new URL(route.request().url());
+							const body = modules.get(url.pathname);
+							if (url.origin !== origin || !body) {
+								errors.add('request');
+								return route.abort();
+							}
+							const contentType =
+								url.pathname === '/' ? 'text/html; charset=utf-8' : 'text/javascript';
+							return route.fulfill({ contentType, body });
+						})
+					);
+					const page = await uiStage('page-open', () => context.newPage());
+					page.on('pageerror', () => errors.add('render'));
+					page.on('console', (message) => {
+						if (message.type() === 'error') errors.add('console');
+					});
+					const shots = [];
+					for (const width of [1440, 390]) shots.push(await observe(page, part, width));
+					requireProof(!errors.size, 'Render or resource error');
+					return shots;
 				}
-				const contentType = url.pathname === '/' ? 'text/html; charset=utf-8' : 'text/javascript';
-				return route.fulfill({ contentType, body });
-			});
-			const page = await context.newPage();
-			page.on('pageerror', () => errors.add('render'));
-			page.on('console', (message) => {
-				if (message.type() === 'error') errors.add('console');
-			});
-			const shots = [];
-			for (const width of [1440, 390]) shots.push(await observe(page, part, width));
-			requireProof(!errors.size, 'Render or resource error');
-			return shots;
-		} finally {
-			await context.close();
-		}
-	} finally {
-		await browser.close();
-	}
+			)
+	);
 }
 
 /** Render the exact generated target in an isolated browser before eye review. */
@@ -198,7 +182,7 @@ export async function runUiPartTester(
 		requireProof(outDir, 'Missing run directory');
 		mkdirSync(outDir, { recursive: true });
 		requireProof(lstatSync(outDir).isDirectory(), 'Invalid run directory');
-		const imports = await runtime(modules);
+		const imports = await uiRuntime(outDir, modules);
 		const csp =
 			"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
 		const html = `<!doctype html><meta http-equiv="Content-Security-Policy" content="${csp}"><link rel="icon" href="data:,"><script type="importmap">${imports}</script><body><script type="module" src="/mount.js"></script>`;
@@ -214,6 +198,7 @@ export async function runUiPartTester(
 		});
 		return { ok: true, passed: true, ...input.proof, screenshots };
 	} catch (error) {
+		forgetUiRuntime(outDir);
 		if ((error as Error & { code?: string })?.code === 'PART_REVIEW_FAILED') throw error;
 		throw Object.assign(new Error('UI part verification failed'), { code: 'PART_REVIEW_FAILED' });
 	}
