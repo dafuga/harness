@@ -1,0 +1,67 @@
+{
+	"name": "ejasrb-snapshot",
+	"goal": "Retry only checkout timeouts once, preserve safe Git diagnostics and reclaim only owned snapshots.",
+	"createdAt": "2026-12-12T05:59:45.245Z",
+	"updatedAt": "2026-12-12T06:06:22.651Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:00:06.793Z",
+			"evidence": "Issue #1461: slow checkout or exit 255 leaves partial files and registrations. Inject after Git add and require a bounded retry, safe diagnostics and targeted cleanup."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:02:19.472Z",
+			"evidence": "test/shared-checks.test.ts checks empty snapshot list only on success. Extend shared-check-orphans.test.ts with registered and partial checkout failures, a departed worker, live and ambiguous siblings."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:03:42.529Z",
+			"evidence": "2c6f2221af Harness red: node_modules/.bin/vitest run test/shared-check-orphans.test.ts --maxWorkers=1. Six failures including ENOTEMPTY: directory not empty."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:05:49.874Z",
+			"evidence": "8235d0a66a limits add to five minutes, retries one timeout, restricts stderr and verifies ownership before cleanup."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:06:22.651Z",
+			"evidence": "Harness green 8235d0a66a5685a1eb9fd5f331727f3435eae8ed matched 2c6f2221af environment, command and unchanged test. All nine passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
