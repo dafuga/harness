@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryJsonValue } from './factoryBuild.types';
 import { z } from 'zod';
-import { codePartInput, codeFactText, designPrompt } from './factoryRunCodeFacts';
+import { codePartInput, codeFactText, designPrompt, propsPrompt } from './factoryRunCodeFacts';
 import { stepFields as loadFields, modelShape, shapeHint } from './factoryRunLoad';
 import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
 import { FactorySpendLedger } from '../../../../packages/factory-runtime/src/workflows/factory-line/FactorySpendLedger';
@@ -135,7 +135,8 @@ const codePartPrompt = [
 	'Use each row’s exact repo-relative target = path. Combine rows sharing a path in one complete, compilable Svelte component.',
 	'Mark each requested part exactly once in its file with data-part="<exact name>" using the exact part value.',
 	'Treat row content as a design instruction. Implement it with working, accessible UI and labels. Do not copy instructions literally.',
-	'Respect componentName and sharedDependencies. Replace all example values with the current facts.'
+	'Respect componentName and sharedDependencies. Replace all example values with the current facts.',
+	propsPrompt
 ].join(' ');
 
 const cropPrompt = [
