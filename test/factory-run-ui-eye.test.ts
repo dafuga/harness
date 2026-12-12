@@ -131,6 +131,8 @@ it('attaches both approved images then one populated set per part to the actual 
 	expect(hook).toHaveBeenCalledExactlyOnceWith(raw);
 	const { images, paths, input } = seen[0];
 	expect(images).toEqual([png, responsivePng, ...populated.map((shot) => shot.png)]);
+	expect(input).toContain('R1: 1440px=#3, 768px=#4, 390px=#5');
+	expect(input).toContain('R2: 1440px=#6, 768px=#7, 390px=#8');
 	expect(paths.some((path) => existsSync(path))).toBe(false);
 	expect(input).not.toMatch(/iVBOR|spoof|forged|private fixture|secret source|local|data:image/);
 	for (const check of [/reject.*empty/i, /populated/i]) expect(input).toMatch(check);
