@@ -1,0 +1,24 @@
+{
+  "item": "y7jdbg",
+  "mock": false,
+  "branch": "build/y7jdbg",
+  "requestedBranch": "build/y7jdbg",
+  "file": "build.json",
+  "name": "Settings",
+  "from": "8b5e5eec3de1dbd9b9b5b123bb638ce1618d2253",
+  "target": "page",
+  "parts": [
+    "settings-overview",
+    "settings-access-cards",
+    "CardFrame"
+  ],
+  "mode": "create",
+  "concurrency": 1,
+  "status": "initial",
+  "receiptStatus": "initial",
+  "resumable": true,
+  "trackerItem": "y7jdbg",
+  "planPath": ".cache/harness/y7jdbg/plan-37DE33C9-DD14-414A-9097-5BCD7E5097E0/files/output/build-plans/Settings/run-1/plan.json",
+  "planCommit": "8b5e5eec3de1dbd9b9b5b123bb638ce1618d2253",
+  "planSha256": "22a598de72a44fe52fd074bb1eeb5791d79b003f1469e38981bb902a6add95a5"
+}
