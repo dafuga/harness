@@ -1,13 +1,13 @@
 // @harness-uid u_kw7hf3onif
 import { createHash } from 'node:crypto';
-import { lstatSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import type { Page } from '@playwright/test';
 import { compile } from 'svelte/compiler';
 import { z } from 'zod';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
-import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
+import { captureUiPart, saveUiPart } from './factoryRunUiPartCapture';
+import { uiPartMount } from './factoryRunUiFixtureMount';
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
 import { uiStage, withUiResource } from './factoryRunUiStage';
@@ -93,44 +93,7 @@ function components(root: string, input: ReturnType<typeof candidate>) {
 	return modules;
 }
 
-async function observe(page: Page, part: string, width: number) {
-	const height = 844;
-	await uiStage('viewport-' + width, () => page.setViewportSize({ width, height }));
-	await uiStage('navigate-' + width, () =>
-		page.goto(origin + '/', { waitUntil: 'load', timeout: 15000 })
-	);
-	const results = await uiStage('inspect-' + width, () =>
-		page.locator('[data-part]').evaluateAll(
-			(nodes, part) =>
-				nodes.map((node) => {
-					if (node.getAttribute('data-part') === part)
-						node.scrollIntoView({ block: 'center', behavior: 'instant' });
-					const view = node.ownerDocument.defaultView!;
-					const box = node.getBoundingClientRect();
-					const painted = node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
-					const inView = box.bottom > 0 && box.top < view.innerHeight;
-					const visible = painted && box.width > 0 && box.height > 0 && inView;
-					const label = (node as HTMLElement).innerText?.trim();
-					const meaningful = Boolean(label || node.querySelector('svg,img,button,input'));
-					const contained = view.document.documentElement.scrollWidth <= view.innerWidth;
-					const fits = contained && box.left >= 0 && box.right <= view.innerWidth;
-					return { part: node.getAttribute('data-part'), visible, meaningful, fits };
-				}),
-			part
-		)
-	);
-	const matches = results.filter((result) => result.part === part);
-	const expected = { part, visible: true, meaningful: true, fits: true };
-	requireProof(isDeepStrictEqual(matches, [expected]), 'Invalid rendered part');
-	const bytes = await uiStage('screenshot-' + width, () =>
-		page.screenshot({ type: 'png', timeout: 10000 })
-	);
-	const facts = mediaFacts(bytes, 'image/png');
-	requireProof(isDeepStrictEqual(facts, { kind: 'image', width, height }), 'Invalid capture');
-	return { width, height, bytes, sha256: hash(bytes) };
-}
-
-async function render(root: string, modules: Map<string, string>, part: string) {
+async function render(root: string, modules: Map<string, string>, part: string, fixture: boolean) {
 	const chromium = await uiStage('browser-load', () => loadChromium(root));
 	return withUiResource(
 		'browser',
@@ -159,8 +122,7 @@ async function render(root: string, modules: Map<string, string>, part: string) 
 					page.on('console', (message) => {
 						if (message.type() === 'error') errors.add('console');
 					});
-					const shots = [];
-					for (const width of [1440, 390]) shots.push(await observe(page, part, width));
+					const shots = await captureUiPart(page, part, fixture);
 					requireProof(!errors.size, 'Render or resource error');
 					return shots;
 				}
@@ -182,20 +144,17 @@ export async function runUiPartTester(
 		requireProof(outDir, 'Missing run directory');
 		mkdirSync(outDir, { recursive: true });
 		requireProof(lstatSync(outDir).isDirectory(), 'Invalid run directory');
+		const selected = input.files.find((file) => file.path === input.proof.target);
+		requireProof(selected, 'Missing component');
+		const { entry, fixture } = await uiPartMount(request, input.proof.target, selected.content);
 		const imports = await uiRuntime(outDir, modules);
 		const csp =
 			"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
 		const html = `<!doctype html><meta http-equiv="Content-Security-Policy" content="${csp}"><link rel="icon" href="data:,"><script type="importmap">${imports}</script><body><script type="module" src="/mount.js"></script>`;
-		const entry = `import {mount} from "svelte"; import App from "/${input.proof.target}"; mount(App,{target:document.body});`;
 		modules.set('/', html);
 		modules.set('/mount.js', entry);
-		const shots = await render(root, modules, input.proof.part);
-		const dir = mkdtempSync(join(outDir, 'part-'));
-		const screenshots = shots.map(({ bytes, ...shot }) => {
-			const path = join(dir, shot.width + '.png');
-			writeFileSync(path, bytes, { flag: 'wx' });
-			return { ...shot, path };
-		});
+		const shots = await render(root, modules, input.proof.part, fixture);
+		const screenshots = saveUiPart(outDir, shots);
 		return { ok: true, passed: true, ...input.proof, screenshots };
 	} catch (error) {
 		forgetUiRuntime(outDir);
