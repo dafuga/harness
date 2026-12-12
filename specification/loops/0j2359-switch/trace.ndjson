@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-12T00:11:25.412Z","name":"0j2359-switch","goal":"Run all command targets through the factory runtime, remove legacy routes and prove public CLI dispatch with offline tests.","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-12T00:12:23.561Z","loop":"0j2359-switch","step":"spec","evidence":"Daniel and 9b29r4 require factory dispatch for all public creation verbs, no legacy flags or environment, no page builds."}

@@ -1,0 +1,48 @@
+import { Command } from 'commander';
+import { afterEach, expect, test, vi } from 'vitest';
+import { BuildCommand } from '../../../src/commands/development-tooling/BuildCommand';
+import { DesignCommand } from '../../../src/commands/planning-collaboration/DesignCommand';
+import { runFactory } from '../../../src/commands/development-tooling/factory-command/factoryRunRunner';
+
+vi.mock('../../../src/commands/development-tooling/factory-command/factoryRunRunner', () => ({
+	runFactory: vi.fn(async () => ({ status: 'passed' }))
+}));
+
+afterEach(() => {
+	vi.restoreAllMocks();
+	vi.clearAllMocks();
+	vi.unstubAllEnvs();
+});
+
+function cli() {
+	const program = new Command().exitOverride().configureOutput({ writeErr: () => {} });
+	const build = new BuildCommand();
+	build.register(program);
+	build.registerPlan(program);
+	new DesignCommand().register(program);
+	return program;
+}
+
+for (const [verb, factory] of Object.entries({
+	design: 'UIDesignFactory',
+	plan: 'UIPlanFactory',
+	build: 'UIBuildFactory'
+})) {
+	test.each(['ui', 'page', 'component', 'feature'])(
+		'%s via ' + verb + ' uses the built factory even with retired environment overrides',
+		async (kind) => {
+			vi.stubEnv('HARNESS_LEGACY_COMMANDS', '1');
+			vi.stubEnv('HARNESS_BUILD_MOCK', '1');
+			vi.spyOn(console, 'log').mockImplementation(() => {});
+			await cli().parseAsync([verb, kind, 'Demo', '--mock', '--budget-usd', '1'], { from: 'user' });
+			expect(runFactory).toHaveBeenCalledExactlyOnceWith(
+				factory,
+				expect.objectContaining({
+					mock: true,
+					budgetUsd: 1,
+					inputs: expect.objectContaining({ name: 'Demo' })
+				})
+			);
+		}
+	);
+}

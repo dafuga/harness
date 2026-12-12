@@ -41,6 +41,7 @@ it('plans DoorLock offline in mock mode with contracts, AI-step #1255 judge rows
 	const root = approvedRepo('factory-plan-mock-');
 
 	const receipt = await mockPlan(root);
+	expect(receipt.factory).toBe('FactoryPlanFactory');
 	expect(receipt.mode).toBe('MOCK');
 	expect(receipt.costUsd).toBe(0);
 	expect(receipt.model).toBe(FACTORY_PLAN_MODEL);
