@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-12T06:04:43.830Z","name":"d6wpkk","goal":"Preserve supervised clients and drainers and reattach only the original exact request after caller loss","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-12T06:05:37.873Z","loop":"d6wpkk","step":"spec","evidence":"After SSH loss, preserve detached worker and supervisor. If the waiting client reports caller loss, watch only its pending request with bounded retries."}
+{"event":"step.completed","timestamp":"2026-12-12T06:05:39.188Z","loop":"d6wpkk","step":"coverage","evidence":"Remote resume simulates only a surviving client. Housekeeping omits pid 1 drainers and run.sh. Extend both fixtures and exercise a temporary queue."}
