@@ -41,7 +41,8 @@ export function syntheticPhone() {
 			)
 				throw new Error('Invalid unlock scope');
 			const next = await challenge(paths.submit);
-			const sealed = vault.seal(runnerPublicKey, scope.requestId, Buffer.from(key));
+			const value = mode === 'wrong-key' ? randomBytes(32).toString('base64url') : key;
+			const sealed = vault.seal(runnerPublicKey, scope.requestId, Buffer.from(value));
 			if (mode === 'scope') scope.tabId = 'different';
 			const data = mode === 'deny' ? { decision: 'deny' } : { ...scope, sealed };
 			const signed = proof(paths.submit, data, next.nonce);

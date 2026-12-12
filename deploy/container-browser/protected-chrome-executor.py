@@ -53,13 +53,25 @@ def verify_engine(home):
     return socket
 
 
-def health(home, socket):
+def verified_container(home, socket):
     state = home / '.harness' / 'container-browser' / 'google-slack'
     docker = ['/opt/homebrew/bin/docker', '--config', str(state), '--host', f'unix://{socket}']
     mount_format = '{{range .Mounts}}{{if eq .Destination "/profile"}}{{.Type}} {{.Name}}{{end}}{{end}}'
     mount = output([*docker, 'inspect', '--format', mount_format, CONTAINER]).strip()
     if mount != b'volume harness-browser-google-slack-profile':
         raise RuntimeError('The protected Chrome profile is not on its dedicated Docker volume.')
+    return docker
+
+
+def phone_relay(home, socket):
+    """One private HTTP exchange on inherited pipes from the paired native transport."""
+    docker = verified_container(home, socket)
+    return [*docker, 'exec', '-i', CONTAINER, 'socat', '-T8', 'STDIO',
+            'UNIX-CONNECT:/tmp/protected/phone.sock']
+
+
+def health(home, socket):
+    docker = verified_container(home, socket)
     probe = ['timeout', '-k', '3', '35', '/usr/bin/python3', '/opt/browser/protected-chrome-health.py']
     status = output([*docker, 'exec', CONTAINER, *probe], timeout=45).decode('ascii').strip()
     return status if status in STATUSES else 'unknown'
@@ -86,10 +98,14 @@ def record_health(directory, status, send_alert):
 
 def main(args):
     os.umask(0o077)
-    if args not in (['verify-storage'], ['health']) and (len(args) != 4 or args[0] != 'report'):
-        raise RuntimeError('Use verify-storage, health, or report STATUS TRACKER_EXECUTABLE TRACKER_ITEM.')
+    if args not in (['verify-storage'], ['health'], ['phone-relay']) and (len(args) != 4 or args[0] != 'report'):
+        raise RuntimeError('Use verify-storage, health, phone-relay, or report STATUS TRACKER_EXECUTABLE TRACKER_ITEM.')
     home = executor_home()
     socket = verify_engine(home)
+    if args == ['phone-relay']:
+        if sys.stdin.isatty() or sys.stdout.isatty():
+            raise RuntimeError('Private transport pipes required.')
+        run(phone_relay(home, socket), stderr=DEVNULL, check=True, timeout=10)
     if args == ['health']:
         print(health(home, socket))
     if args[0] == 'report':
