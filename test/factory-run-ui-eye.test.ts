@@ -7,11 +7,8 @@ import { PNG } from 'pngjs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { BoundedCommandAdapter } from '../src/adapters/execution-runtimes/BoundedCommandAdapter';
 import { readRunSpec } from '../src/commands/development-tooling/factory-command/factoryRunLoad';
-import {
-	liveModelCaller,
-	paidStepModel,
-	runLedger
-} from '../src/commands/development-tooling/factory-command/factoryRunModel';
+import * as model from '../src/commands/development-tooling/factory-command/factoryRunModel';
+import { uiTestBinding, uiTestFiles, uiTestRow } from './support/factories/uiCodeReply';
 
 const digest = (png: string) =>
 	createHash('sha256').update(Buffer.from(png, 'base64')).digest('hex');
@@ -21,8 +18,7 @@ function render(width: number, height: number, shade: number) {
 	for (let i = 0; i < width * height * 2; i += 4) image.data[i] = shade;
 	return PNG.sync.write(image, { filterType: 0, deflateLevel: 1 }).toString('base64');
 }
-const png = render(4, 4, 1);
-const responsivePng = render(5, 6, 2);
+const [png, responsivePng] = [render(4, 4, 1), render(5, 6, 2)];
 const design = {
 	name: 'Reports',
 	item: 'test42',
@@ -41,40 +37,37 @@ const base = {
 	'part-tester-results': rows.map((row) => ({ ...row, ok: true, passed: true }))
 };
 function shots(populated: boolean) {
-	const desktop = populated ? [1440, 900] : [1440, 844];
 	const phone = [390, 844];
-	const sizes = populated ? [desktop, [768, 1024], phone] : [desktop, phone];
+	const sizes = populated ? [[1440, 900], [768, 1024], phone] : [[1440, 844], phone];
 	return rows.flatMap((row, i) =>
 		sizes.map(([width, height], j) => {
 			const png = render(width, height, i * 10 + j);
-			return {
-				...row,
-				width,
-				height,
-				png,
-				sha256: digest(png),
-				state: populated ? 'populated' : 'unpopulated'
-			};
+			const state = populated ? 'populated' : 'unpopulated';
+			return { ...row, width, height, png, sha256: digest(png), state };
 		})
 	);
 }
-const populated = shots(true);
-const unpopulated = shots(false);
+const [populated, unpopulated] = [shots(true), shots(false)];
 const trusted = {
 	...base,
 	'approved design': { ...design, responsivePng, responsiveSheetSha256: digest(responsivePng) },
 	'tested screenshots': populated,
 	'visual fixture': fixture
 };
+const props = { title: 'private fixture' };
 const raw = { ...base, 'ui-part-code': 'spoof', 'tested screenshots': [{ png: 'forged' }] };
+const bind = uiTestBinding([uiTestRow(rows[0].target, rows[0].part, design.planSha256)]);
+const files = uiTestFiles(rows[0].target, rows[0].part);
 const reply = { 'part-review-result': { passed: false } };
 afterEach(() => void vi.restoreAllMocks());
 
 function setup(
 	uiEyeFacts?: (facts: Record<string, unknown>) => Record<string, unknown>,
 	id = 'test-part-and-eye-review',
-	name = 'UIBuildFactory'
+	name = 'UIBuildFactory',
+	uiCodeFacts?: typeof bind
 ) {
+	const code = id === 'code-part';
 	const spec = { ...readRunSpec(process.cwd(), 'UIBuildFactory'), name };
 	const seen: { input: string; paths: string[]; images: string[] }[] = [];
 	const transport = { missing: false };
@@ -88,7 +81,7 @@ function setup(
 		const paths = args.flatMap((arg, i) => (arg === '-i' ? [args[i + 1]] : []));
 		const images = paths.map((path) => readFileSync(path, 'base64'));
 		seen.push({ input: String(opts.input), paths, images });
-		const text = JSON.stringify(reply);
+		const text = JSON.stringify(code ? files : reply);
 		if (transport.missing) unlinkSync(file);
 		else writeFileSync(file, text);
 		const item = { type: 'agent_message', text: transport.missing ? text : 'ignored' };
@@ -105,25 +98,23 @@ function setup(
 		return { code: 0, stderr: '', stdout };
 	});
 	const tally = { modelCalls: 0, paidCalls: 0, costUsd: 0, actions: [] };
-	const caller = liveModelCaller(process.cwd());
-	const ctx = { spec, tally, caller, ledger: runLedger(spec), uiEyeFacts };
-	const call = paidStepModel(ctx, { id, outputs: ['part-review-result'] }, undefined, reply);
+	const caller = vi.fn(model.liveModelCaller(process.cwd()));
+	const ctx = { spec, tally, caller, ledger: model.runLedger(spec), uiEyeFacts, uiCodeFacts };
+	const outputs = [code ? 'ui-part-code' : 'part-review-result'];
+	const call = model.paidStepModel(ctx, { id, outputs }, undefined, code ? undefined : reply);
 	const run = (facts: Record<string, unknown> = raw) =>
 		call({ prompt: 'Review every judge row.', facts });
-	return { run, seen, transport, command };
+	return { run, seen, transport, command, caller };
 }
 
 it('attaches both approved images then one populated set per part to the actual subscription command', async () => {
+	const extra = { paths: ['/temp/local'], source: 'secret source' };
 	const hook = vi.fn(() => ({
 		...trusted,
-		'module-test-result': {
-			...base['module-test-result'],
-			paths: ['/temp/local'],
-			source: 'secret source'
-		},
-		'judge-rows': rows.map((row) => ({ ...row, props: { title: 'private fixture' } })),
+		'module-test-result': { ...base['module-test-result'], ...extra },
+		'judge-rows': rows.map((row) => ({ ...row, props })),
 		'raw source': 'secret source',
-		props: { title: 'private fixture' }
+		props
 	}));
 	const { run, seen, transport } = setup(hook);
 	await expect(run()).resolves.toEqual(reply);
@@ -150,7 +141,6 @@ it('attaches both approved images then one populated set per part to the actual 
 	transport.missing = true;
 	await expect(run()).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
 });
-
 it('keeps unpopulated screenshots distinct from a proven empty state without a fixture', async () => {
 	const { run, seen } = setup(() => ({
 		...base,
@@ -163,7 +153,6 @@ it('keeps unpopulated screenshots distinct from a proven empty state without a f
 	expect(seen[0].input).toContain('unpopulated');
 	expect(seen[0].input).not.toContain('visual fixture');
 });
-
 const blank = render(390, 844, 255);
 const invalid = [
 	['blank render with matching digest', { png: blank, sha256: digest(blank) }],
@@ -195,22 +184,32 @@ it.each([
 	await expect(run()).rejects.toMatchObject({ code: 'E_UI_EYE_FACTS' });
 	expect(command).not.toHaveBeenCalled();
 });
-
-it.each([
-	['code-part', 'UIBuildFactory'],
-	['test-part-and-eye-review', 'TestFactory']
-])('never binds eye fixtures in %s of %s', async (id, name) => {
+const supplied = { ...trusted, 'visual fixture': { ...fixture, props } };
+it('rejects code-part without a trusted map before eye or provider access', async () => {
 	const hook = vi.fn(() => trusted);
-	const { run, seen } = setup(hook, id, name);
-	const props = { title: 'private fixture' };
-	const supplied = { ...trusted, 'visual fixture': { ...fixture, props } };
-	await run(id === 'code-part' ? supplied : base);
+	const { run, seen, command, caller } = setup(hook, 'code-part');
+	await expect(run(supplied)).rejects.toMatchObject({ code: 'E_UI_CODE_FACTS' });
+	expect(hook).not.toHaveBeenCalled();
+	expect(command).not.toHaveBeenCalled();
+	expect(caller).not.toHaveBeenCalled();
+	expect(seen).toEqual([]);
+});
+it('sends only the trusted code sheet and never binds eye fixtures in code-part', async () => {
+	const hook = vi.fn(() => trusted);
+	const { run, seen } = setup(hook, 'code-part', 'UIBuildFactory', bind);
+	await expect(run(supplied)).resolves.toEqual({ 'ui-part-code': JSON.stringify(files) });
+	expect(hook).not.toHaveBeenCalled();
+	expect(seen).toHaveLength(1);
+	expect(seen[0].images).toEqual([bind({})['approved design'].png]);
+	expect(seen[0].input).not.toMatch(/private fixture|visualFixtureSha256|iVBOR|tested screenshots/);
+});
+it('never binds eye fixtures in test-part-and-eye-review of TestFactory', async () => {
+	const hook = vi.fn(() => trusted);
+	const { run, seen } = setup(hook, 'test-part-and-eye-review', 'TestFactory');
+	await run(base);
 	expect(hook).not.toHaveBeenCalled();
 	expect(seen[0].images).toEqual([]);
-	if (id === 'code-part')
-		expect(seen[0].input).not.toMatch(/private fixture|visualFixtureSha256|iVBOR/);
 });
-
 it('preserves the original review without a host hook', async () => {
 	const { run, seen } = setup();
 	await run(base);
