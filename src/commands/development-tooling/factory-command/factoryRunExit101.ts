@@ -22,7 +22,10 @@ export function execIdentity(backtrace: boolean) {
 		observe,
 		label,
 		exited: (status: number) => code === status && !signal,
-		signalLabel: () => (signal ? label() : undefined)
+		signalLabel(details = true) {
+			if (!signal) return undefined;
+			return details ? label() : 'signal=' + signal;
+		}
 	};
 }
 
@@ -37,7 +40,7 @@ function textFallback(stderr: string, observed: number) {
 export function exit101Diagnostic(project: string) {
 	if (process.env.HARNESS_FACTORY_EXIT101_DIAGNOSTIC !== '1') return undefined;
 	const backtrace = process.env.RUST_BACKTRACE === '1';
-	const json = backtrace && process.env.HARNESS_FACTORY_EXIT101_JSON === '1';
+	const retainAll = backtrace && process.env.HARNESS_FACTORY_EXIT101_JSON === '1';
 	const identity = execIdentity(backtrace);
 	const chunks: Buffer[] = [];
 	let length = 0;
@@ -68,5 +71,5 @@ export function exit101Diagnostic(project: string) {
 			};
 		}
 	}
-	return { onSpawn, save, backtrace, json, signalLabel: identity.signalLabel };
+	return { onSpawn, save, backtrace, retainAll, signalLabel: identity.signalLabel };
 }

@@ -1,6 +1,14 @@
-# Private factory exit 101 diagnostic
+# Factory subscription transport and private exit 101 diagnostics
 
-Capture is off by default. For the single plan diagnostic authorized by Chief of Staff (CoS), prefix the existing command in the same shell invocation with `HARNESS_FACTORY_EXIT101_DIAGNOSTIC=1 RUST_BACKTRACE=1`. Keep both switches out of profiles, environment files, project settings and services. The switches grant no permission to run or retry.
+Every factory subscription request uses `codex exec --json --output-last-message` after the existing ChatGPT login check. The factory makes a single exec attempt using the selected model, prompt, images and output schema. An unavailable Luna request fails without a Terra retry. Explicit Terra requests still use Terra.
+
+Ordinary runs keep both bounded streams in memory and use a fresh 0600 final-message file in a 0700 directory outside the project. Acceptance requires a direct zero exit, EOF on both streams, agreement with the bounded adapter, the original private inode and successful output validation. The combined pipe limit and the separate final-message read limit are each 8 MiB. JSONL events never supply the answer.
+
+Success and failure both trigger cleanup of the original file and directory. If unlink fails, the factory attempts to clear the original file through its verified descriptor. It refuses to follow or delete replacements. An otherwise successful call fails if cleanup cannot be verified. Ordinary errors include only bounded classifications, exit or signal information and counts.
+
+## Optional stderr capture
+
+Persistent diagnostics are off by default. For the single plan diagnostic authorized by Chief of Staff (CoS), prefix the existing command in the same shell invocation with `HARNESS_FACTORY_EXIT101_DIAGNOSTIC=1 RUST_BACKTRACE=1`. Keep both switches out of profiles, environment files, project settings and services. The switches grant no permission to run or retry.
 
 Only the exact value `1` on both parent switches forwards the backtrace request to the factory's `codex exec` child. The login probe receives neither switch. The diagnostic switch alone still enables private capture without requesting a backtrace. Backtrace alone enables neither feature. The shared child environment stays unchanged.
 
@@ -8,7 +16,7 @@ The existing 8 MiB combined output limit still applies. In this two-switch mode,
 
 ## Structured diagnostics for a separately authorized run
 
-Set all three switches together for that invocation only, using `HARNESS_FACTORY_EXIT101_DIAGNOSTIC=1 RUST_BACKTRACE=1 HARNESS_FACTORY_EXIT101_JSON=1`. Every value must be exactly `1`. Only this combination adds `--json --output-last-message` to the subscription exec. It keeps the selected model, prompt, images and output schema. Login remains unchanged. Each request gets one attempt with no fallback or retry.
+Set all three switches together for that invocation only, using `HARNESS_FACTORY_EXIT101_DIAGNOSTIC=1 RUST_BACKTRACE=1 HARNESS_FACTORY_EXIT101_JSON=1`. Every value must be exactly `1`. Only this combination retains both streams and the nonempty original final message. The JSON switch controls retention. It does not change the command or authorize another attempt.
 
 On success and failure, this mode retains the raw stdout JSONL and stderr in a fresh private directory as `<digest>.stdout.jsonl` and `<digest>.stderr`. The two streams share the existing 8 MiB limit. `stdoutBytes` counts captured stdout bytes. Exact capture requires both pipe EOFs, agreement with the adapter and verified readback of both files. A forced cutoff can leave partial streams. Other processes can inherit the pipes, so the direct exit status alone cannot identify who wrote the bytes.
 

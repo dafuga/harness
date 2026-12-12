@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { stripVTControlCharacters } from 'node:util';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { diagnosticAnswer } from './factoryRunExit101Json';
+import { subscriptionAnswer } from './factoryRunExit101Json';
 import { exit101Diagnostic } from './factoryRunExit101';
 import { panicReason } from './factoryRunPanic';
 import type { BoundedCommandResult } from '../../../adapters/execution-runtimes/BoundedCommandAdapter.types';
@@ -76,7 +76,7 @@ function classify(line: string) {
 	return causes.find(([pattern]) => pattern.test(line))?.[1];
 }
 
-// Keep the existing model fallback tied to the final CLI error, never an earlier log or prompt.
+// Classify only the final CLI error here, excluding earlier logs and prompt text.
 function failureDetail(stderr: string) {
 	const text = stderr.trim();
 	let start = text.lastIndexOf('\n') + 1;
@@ -133,7 +133,6 @@ function executionError(
 }
 
 function failedAttempt(
-	model: string,
 	{ code, stderr, stdout }: BoundedCommandResult,
 	input: string,
 	diagnostic: ReturnType<typeof exit101Diagnostic>
@@ -148,7 +147,7 @@ function failedAttempt(
 				: reason;
 		return saved ? summary + ' [' + saved.label + ']' : summary;
 	}
-	if (model !== TERRA && unavailable.test(failureDetail(stderr))) return undefined;
+	if (code === 0) return 'unverified command completion';
 	return failureReason(stderr);
 }
 
@@ -166,41 +165,41 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 	const { input, args } = await subscriptionInput(cwd, request);
 	const images = request.images ?? [];
 	const attachments = [...args, ...(await imageArguments(cwd, images))];
-	for (const model of request.model === TERRA ? [TERRA] : [LUNA, TERRA]) {
-		await requireLogin(command, cwd);
-		const diagnostic = exit101Diagnostic(project);
-		const run = async (onSpawn = diagnostic?.onSpawn, extra: string[] = [], failure = () => '') => {
+	const model = request.model === TERRA ? TERRA : LUNA;
+	await requireLogin(command, cwd);
+	const diagnostic = exit101Diagnostic(project);
+	const retain = diagnostic?.retainAll === true;
+	const backtrace = diagnostic?.backtrace === true;
+	const stderrOnly = retain ? undefined : diagnostic;
+	const output = await subscriptionAnswer(
+		project,
+		{ retain, backtrace },
+		async (observe, extra, failure) => {
 			try {
 				return await command.run('codex', subscriptionArgs(model, [...attachments, ...extra]), {
 					cwd,
-					env: diagnostic?.backtrace ? { ...env, RUST_BACKTRACE: '1' } : env,
-					onSpawn,
+					env: backtrace ? { ...env, RUST_BACKTRACE: '1' } : env,
+					onSpawn(child) {
+						observe(child);
+						stderrOnly?.onSpawn(child);
+					},
 					input,
 					timeoutMs: 300000
 				});
 			} catch (err) {
 				throw executionError(childFailure(err) + failure(), input, images.length);
 			}
-		};
-		if (diagnostic?.json) {
-			const output = await diagnosticAnswer(project, run, (result, label, signalLabel) => {
-				const why = failedAttempt(model, result, input, undefined) ?? 'model unavailable';
-				const exit = { code: result.code, signalLabel };
-				return executionError(why + ' [' + label + ']', input, images.length, exit);
-			});
-			return { model, costUsd: 0, data: subscriptionData(request, output) };
-		}
-		const result = await run();
-		if (result.code === 0)
-			return { model, costUsd: 0, data: subscriptionData(request, result.stdout.toString('utf8')) };
-		const reason = failedAttempt(model, result, input, diagnostic);
-		if (reason)
-			throw executionError(reason, input, images.length, {
+		},
+		(result, label, signal) => {
+			const reason = failedAttempt(result, input, stderrOnly);
+			const signalLabel = stderrOnly?.signalLabel() ?? signal;
+			return executionError(label ? reason + ' [' + label + ']' : reason, input, images.length, {
 				code: result.code,
-				signalLabel: diagnostic?.signalLabel()
+				signalLabel
 			});
-	}
-	throw modelError('E_MODEL_EXEC', 'Codex subscription request failed.');
+		}
+	);
+	return { model, costUsd: 0, data: subscriptionData(request, output) };
 }
 
 /** Legacy provider hints cannot select a paid transport. Keep project config out of the CLI. */

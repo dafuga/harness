@@ -169,7 +169,8 @@ it.each([
 	vi.stubEnv(String(key), value);
 	install('ordinary');
 	const res = await liveModelCaller(home)(request);
-	expect(res.data).toEqual({ result: 'from stdout' });
-	expect(seen()[1]).toMatchObject({ structured: false, file: null });
-	expect(made.length).toBe(0);
+	expect(res.data).toEqual({ result: 'from file' });
+	expect(seen()[1]).toMatchObject({ structured: true });
+	expect(made.length).toBe(1);
+	expect(fs.existsSync(made[0])).toBe(false);
 });
