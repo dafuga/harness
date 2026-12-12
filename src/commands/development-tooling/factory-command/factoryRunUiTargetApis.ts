@@ -159,7 +159,7 @@ export function assertUiTargetApis(
 	planCommit: unknown,
 	prepared: unknown,
 	code: unknown
-): void {
+) {
 	try {
 		const paths = targets(prepared);
 		if (typeof planCommit !== 'string' || typeof code !== 'string') invalid();
@@ -169,11 +169,13 @@ export function assertUiTargetApis(
 			candidate.set(file.path, file.content);
 		}
 		if (paths.size) invalid();
-		for (const target of readUiTargetApis(root, planCommit, prepared)) {
+		const facts = readUiTargetApis(root, planCommit, prepared);
+		for (const target of facts) {
 			const source = candidate.get(target.path);
 			if (!source) invalid();
 			checkGenerated(root, target, source);
 		}
+		return facts;
 	} catch {
 		throw Object.assign(new Error('Generated target does not preserve its pinned component API.'), {
 			code: 'PART_REVIEW_FAILED'

@@ -5,16 +5,15 @@ import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { compile } from 'svelte/compiler';
 import { z } from 'zod';
-import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
-import { captureUiPart, saveUiPart } from './factoryRunUiPartCapture';
+import { assertUiTargetFields } from './factoryRunUiTargetFields';
+import { render } from './factoryRunUiBrowser';
+import { saveUiPart } from './factoryRunUiPartCapture';
 import { hubStyles } from './factoryUiHubCss';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
-import { uiStage, withUiResource } from './factoryRunUiStage';
 import { uiRuntime, forgetUiRuntime } from './factoryRunUiRuntime';
 
-const origin = 'https://candidate.invalid';
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 const text = z.string().regex(/\S/);
 const identity = { part: text, target: text, path: text, componentName: text, content: text };
@@ -94,48 +93,6 @@ function components(root: string, input: ReturnType<typeof candidate>) {
 	return modules;
 }
 
-async function render(
-	root: string,
-	modules: Map<string, string>,
-	part: string,
-	{ fixture, mount }: Awaited<ReturnType<typeof uiPartMount>>
-) {
-	const chromium = await uiStage('browser-load', () => loadChromium(root));
-	return withUiResource(
-		'browser',
-		() => chromium.launch({ chromiumSandbox: true }),
-		(browser) =>
-			withUiResource(
-				'context',
-				() => browser.newContext({ offline: true, serviceWorkers: 'block' }),
-				async (context) => {
-					const errors = new Set<string>();
-					await uiStage('route-install', () =>
-						context.route('**/*', (route) => {
-							const url = new URL(route.request().url());
-							const body = modules.get(url.pathname);
-							if (url.origin !== origin || !body) {
-								errors.add('request');
-								return route.abort();
-							}
-							const contentType =
-								url.pathname === '/' ? 'text/html; charset=utf-8' : 'text/javascript';
-							return route.fulfill({ contentType, body });
-						})
-					);
-					const page = await uiStage('page-open', () => context.newPage());
-					page.on('pageerror', () => errors.add('render'));
-					page.on('console', (message) => {
-						if (message.type() === 'error') errors.add('console');
-					});
-					const shots = await captureUiPart(page, part, fixture, mount);
-					requireProof(!errors.size, 'Render or resource error');
-					return shots;
-				}
-			)
-	);
-}
-
 /** Render the exact generated target in an isolated browser before eye review. */
 export async function runUiPartTester(
 	root: string,
@@ -144,7 +101,13 @@ export async function runUiPartTester(
 ): Promise<Record<string, unknown>> {
 	try {
 		const input = candidate(request);
-		assertUiTargetApis(root, request.planCommit, input.prepared, request['ui-part-code']);
+		const facts = assertUiTargetApis(
+			root,
+			request.planCommit,
+			input.prepared,
+			request['ui-part-code']
+		);
+		if (request.visualFixture !== undefined) assertUiTargetFields(facts, request['ui-part-code']);
 		const modules = components(root, input);
 		requireProof(isUiPartTesterHost(), 'UI rendering requires harbor-mbp-2');
 		requireProof(outDir, 'Missing run directory');
