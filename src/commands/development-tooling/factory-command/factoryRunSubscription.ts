@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { stripVTControlCharacters } from 'node:util';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { diagnosticAnswer } from './factoryRunExit101Json';
 import { exit101Diagnostic } from './factoryRunExit101';
 import { panicReason } from './factoryRunPanic';
 import type { BoundedCommandResult } from '../../../adapters/execution-runtimes/BoundedCommandAdapter.types';
@@ -151,16 +152,6 @@ function failedAttempt(
 	return failureReason(stderr);
 }
 
-function execOptions(
-	env: Record<string, string | undefined>,
-	diagnostic: ReturnType<typeof exit101Diagnostic>
-) {
-	return {
-		env: diagnostic?.backtrace ? { ...env, RUST_BACKTRACE: '1' } : env,
-		onSpawn: diagnostic?.onSpawn
-	};
-}
-
 async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest, project: string) {
 	const command = new BoundedCommandAdapter();
 	const env = { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined };
@@ -174,16 +165,30 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 		if (login?.code !== 0 || (login.stderr + login.stdout).trim() !== 'Logged in using ChatGPT')
 			throw modelError('E_MODEL_AUTH', 'Factory calls require a ChatGPT login in Codex.');
 		const diagnostic = exit101Diagnostic(project);
-		const result = await command
-			.run('codex', subscriptionArgs(model, attachments), {
-				cwd,
-				...execOptions(env, diagnostic),
-				input,
-				timeoutMs: 300000
-			})
-			.catch((err: unknown) => {
-				throw executionError(childFailure(err), input, images.length);
+		const run = async (onSpawn = diagnostic?.onSpawn, extra: string[] = [], failure = () => '') => {
+			try {
+				return await command.run('codex', subscriptionArgs(model, [...attachments, ...extra]), {
+					cwd,
+					env: diagnostic?.backtrace ? { ...env, RUST_BACKTRACE: '1' } : env,
+					onSpawn,
+					input,
+					timeoutMs: 300000
+				});
+			} catch (err) {
+				throw executionError(childFailure(err) + failure(), input, images.length);
+			}
+		};
+		if (diagnostic?.backtrace && process.env.HARNESS_FACTORY_EXIT101_JSON === '1') {
+			const output = await diagnosticAnswer(project, run, (result, label, signalLabel) => {
+				const why = failedAttempt(model, result, input, undefined) ?? 'model unavailable';
+				return executionError(why + ' [' + label + ']', input, images.length, {
+					code: result.code,
+					signalLabel
+				});
 			});
+			return { model, costUsd: 0, data: subscriptionData(request, output) };
+		}
+		const result = await run();
 		if (result.code === 0)
 			return { model, costUsd: 0, data: subscriptionData(request, result.stdout.toString('utf8')) };
 		const reason = failedAttempt(model, result, input, diagnostic);
