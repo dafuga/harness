@@ -14,7 +14,8 @@
 			"trackerItem": "TRACKER-42",
 			"status": "approved",
 			"approved": true,
-			"designApproved": true
+			"designApproved": true,
+			"dir": "output/build-plans/Checkout-Redesign/run-1"
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -46,8 +47,7 @@
 				}
 			}
 		},
-		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1",
-		"plan.json": "{\"schemaVersion\":1,\"name\":\"Checkout Redesign\",\"run\":\"run-1\",\"dir\":\"output/build-plans/Checkout-Redesign/run-1\",\"parts\":[\"cart\",\"payment\",\"confirmation\"]}"
+		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1"
 	},
 	"publish-and-post-review:cli": {
 		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
@@ -64,7 +64,8 @@
 			"trackerItem": "TRACKER-42",
 			"status": "approved",
 			"approved": true,
-			"designApproved": true
+			"designApproved": true,
+			"dir": "output/build-plans/Checkout-Redesign/run-1"
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -97,8 +98,7 @@
 				}
 			}
 		},
-		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1",
-		"plan.json": "{\"schemaVersion\":1,\"name\":\"Checkout Redesign\",\"run\":\"run-1\",\"dir\":\"output/build-plans/Checkout-Redesign/run-1\",\"parts\":[\"cart\",\"payment\",\"confirmation\"]}"
+		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1"
 	},
 	"publish-and-post-review:call-tools-inputs-shape": {
 		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
@@ -115,7 +115,8 @@
 			"trackerItem": "TRACKER-42",
 			"status": "approved",
 			"approved": true,
-			"designApproved": true
+			"designApproved": true,
+			"dir": "output/build-plans/Checkout-Redesign/run-1"
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -147,8 +148,7 @@
 				}
 			}
 		},
-		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1",
-		"plan.json": "{\"schemaVersion\":1,\"name\":\"Checkout Redesign\",\"run\":\"run-1\",\"dir\":\"output/build-plans/Checkout-Redesign/run-1\",\"parts\":[\"cart\",\"payment\",\"confirmation\"]}"
+		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1"
 	},
 	"publish-and-post-review:failure": {
 		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
@@ -165,7 +165,8 @@
 			"trackerItem": "TRACKER-42",
 			"status": "approved",
 			"approved": true,
-			"designApproved": true
+			"designApproved": true,
+			"dir": "output/build-plans/Checkout-Redesign/run-1"
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -191,8 +192,7 @@
 				}
 			}
 		},
-		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1",
-		"plan.json": "{\"schemaVersion\":1,\"name\":\"Checkout Redesign\",\"run\":\"run-1\",\"dir\":\"output/build-plans/Checkout-Redesign/run-1\",\"parts\":[\"cart\",\"payment\",\"confirmation\"]}"
+		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1"
 	},
 	"publish-and-post-review:call-refused-action": {
 		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
@@ -235,7 +235,8 @@
 			"trackerItem": "TRACKER-42",
 			"status": "approved",
 			"approved": true,
-			"designApproved": true
+			"designApproved": true,
+			"dir": "output/build-plans/Checkout-Redesign/run-1"
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -267,7 +268,6 @@
 				}
 			}
 		},
-		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1",
-		"plan.json": "{\"schemaVersion\":1,\"name\":\"Checkout Redesign\",\"run\":\"run-1\",\"dir\":\"output/build-plans/Checkout-Redesign/run-1\",\"parts\":[\"cart\",\"payment\",\"confirmation\"]}"
+		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1"
 	}
 }

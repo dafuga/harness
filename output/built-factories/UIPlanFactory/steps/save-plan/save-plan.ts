@@ -23,7 +23,11 @@ const shared = settled.slice(0, uniqueShared.length);
 const ids = [...sections.map((section) => section.id), ...shared.map((part) => part.name)];
 const parts = [...new Map(ids.map((id) => [id.toLowerCase(), id])).values()];
 if (parts.length > 100) fail('INVALID_INPUT', 'Too many parts for a UI build request');
+const { item } = input;
+if (item !== undefined && (typeof item !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(item)))
+	fail('INVALID_INPUT', 'Invalid build item');
 const plan = {
+	...(item === undefined ? {} : { item }),
 	schemaVersion: 1,
 	name: planName,
 	run,
@@ -52,8 +56,8 @@ for (const [file, content] of Object.entries(files)) {
 	}
 }
 return {
-	...files,
-	'output/build-plans/<name>/run-*': dir,
-	'shared component marks': shared.map((part) => part.name)
+	'plan.txt': planTxt,
+	'plan.md': planMd,
+	'output/build-plans/<name>/run-*': dir
 };
 }

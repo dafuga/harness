@@ -163,6 +163,8 @@ export async function executeCheckTablesAndPictures(
 		step: 'check-tables-and-pictures',
 		check: 'passed',
 		name: input['validated target name'],
+		dir,
+		...(input.item === undefined ? {} : { item: input.item }),
 		publishWarnings: [],
 		inputsHash: await inputsHash(facts),
 		costUsd: reviewCost(input['step-receipts']),
