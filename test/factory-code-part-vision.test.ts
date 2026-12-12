@@ -1,0 +1,181 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { afterEach, expect, it, vi } from 'vitest';
+import { BoundedCommandAdapter } from '../src/adapters/execution-runtimes/BoundedCommandAdapter';
+import {
+	liveModelCaller,
+	paidStepModel,
+	runLedger
+} from '../src/commands/development-tooling/factory-command/factoryRunModel';
+import { readRunSpec } from '../src/commands/development-tooling/factory-command/factoryRunLoad';
+
+type Facts = Record<string, unknown>;
+const png =
+	'iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAYAAAC09K7GAAAAJElEQVR4AQ3BsQ0AIBAAoSOxsrZ2/y31wT73IYTWCCG0RgihD0AnAXgSXrb1AAAAAElFTkSuQmCC';
+const responsivePng =
+	'iVBORw0KGgoAAAANSUhEUgAAAAUAAAADCAYAAABbNsX4AAAAFUlEQVR4AWNkBQIGNMDEgAUwMWABAAW2ABppKEhQAAAAAElFTkSuQmCC';
+const digest = (image: string) =>
+	createHash('sha256').update(Buffer.from(image, 'base64')).digest('hex');
+const design = {
+	name: 'Reports',
+	item: 'test42',
+	planCommit: 'c'.repeat(40),
+	planSha256: 'a'.repeat(64),
+	sheetSha256: digest(png),
+	png,
+	instructions: ['Use “Due soon” on narrow screens.']
+};
+const responsive = { ...design, responsivePng, responsiveSheetSha256: digest(responsivePng) };
+const path = 'src/ReportCard.svelte';
+const apis = [
+	{
+		path,
+		componentName: 'ReportCard',
+		blob: 'b'.repeat(40),
+		props: [
+			{ name: 'items', type: '{ label: string; due: string }[]', optional: false },
+			{ name: 'count', type: 'string', optional: true }
+		]
+	}
+];
+const rows = {
+	'wave-work': { order: ['Summary'] },
+	'prepared-targets': [{ path }],
+	'judge-rows': [{ part: 'Summary', path }]
+};
+const bound = (reference: Facts) => ({
+	...rows,
+	'approved design': reference,
+	'target APIs': apis
+});
+const raw = {
+	...rows,
+	'approved design': { ...design, name: 'Spoof' },
+	'target APIs': ['spoofed'],
+	'judge-rows': [{ part: 'discard-me' }]
+};
+const reply = { 'ui-part-code': JSON.stringify({ files: [{ path, content: '<section />' }] }) };
+
+afterEach(() => {
+	vi.restoreAllMocks();
+});
+
+function setup(uiCodeFacts?: (facts: Facts) => Facts, name = 'UIBuildFactory', id = 'code-part') {
+	const spec = readRunSpec(process.cwd(), name);
+	const tally = { modelCalls: 0, paidCalls: 0, costUsd: 0, actions: [] };
+	const seen: { input: string; images: string[]; paths: string[] }[] = [];
+	const command = vi
+		.spyOn(BoundedCommandAdapter.prototype, 'run')
+		.mockImplementation(async (_, args = [], opts = {}) => {
+			const login = args.join(' ') === 'login status';
+			if (!login) {
+				const paths = args.flatMap((arg, i) => (arg === '-i' ? [args[i + 1]] : []));
+				seen.push({
+					input: String(opts.input),
+					paths,
+					images: paths.map((file) => readFileSync(file, 'base64'))
+				});
+			}
+			return {
+				code: 0,
+				stderr: '',
+				stdout: Buffer.from(login ? 'Logged in using ChatGPT' : JSON.stringify(reply))
+			};
+		});
+	const ctx = {
+		spec,
+		tally,
+		ledger: runLedger(spec),
+		caller: liveModelCaller(process.cwd()),
+		uiCodeFacts
+	};
+	const call = paidStepModel(ctx, { id, outputs: ['ui-part-code'] }, undefined, reply);
+	const run = (facts: Facts = raw) => call({ prompt: 'Implement parts', facts });
+	return { run, seen, command, tally };
+}
+
+it('delivers both approved sheets in order to the subscription with only replacement facts', async () => {
+	const hook = vi.fn(() => bound(responsive));
+	const { run, seen, tally } = setup(hook);
+	await expect(run()).resolves.toEqual(reply);
+	expect(hook).toHaveBeenCalledExactlyOnceWith(raw);
+	expect(seen).toHaveLength(1);
+	const { input, images, paths } = seen[0];
+	expect(images).toEqual([png, responsivePng]);
+	expect(paths.some((file) => existsSync(file))).toBe(false);
+	expect(input).not.toMatch(/iVBOR|Spoof|spoofed|discard-me/);
+	const facts = JSON.parse(input.split('Facts:\n')[1].split('\n\nReturn only JSON')[0]);
+	expect(facts).toEqual(
+		bound({ ...responsive, png: '[attached image 1]', responsivePng: '[attached image 2]' })
+	);
+	expect(tally.paidCalls).toBe(0);
+	expect(responsive.png).toBe(png);
+});
+
+it('requires exact labels, responsive fidelity, constrained scope and the existing public API', async () => {
+	const { run, seen } = setup(() => bound(responsive));
+	await run();
+	const prompt = seen[0].input.split('Facts:\n')[0];
+	for (const pattern of [
+		/every judge row/i,
+		/exact.*labels/i,
+		/responsive.*primary/i,
+		/desktop.*tablet.*phone/i,
+		/instructions/i,
+		/do not invent/i,
+		/preserve.*target APIs/i,
+		/prop names.*types.*optional/i,
+		/data-part/
+	])
+		expect(prompt).toMatch(pattern);
+});
+
+it('supports a parts sheet alone, ignoring arbitrary nested images and paths', async () => {
+	const { run, seen } = setup(() => ({
+		...bound(design),
+		'wave-work': {
+			...rows['wave-work'],
+			png: responsivePng,
+			extra: 'data:image/png;base64,' + responsivePng
+		},
+		png: '/untrusted/private.png'
+	}));
+	await run();
+	expect(seen[0].images).toEqual([png]);
+	expect(seen[0].input).not.toMatch(/iVBOR|data:image|private.png|attached image 2/);
+});
+
+it('never promotes request-supplied design or APIs without a trusted binding', async () => {
+	const { run, seen } = setup();
+	await run({ ...raw, 'wave-work': { png: responsivePng }, png: '/untrusted/private.png' });
+	expect(seen[0].images).toEqual([]);
+	expect(seen[0].input).toContain('discard-me');
+	expect(seen[0].input).not.toMatch(
+		/iVBOR|Spoof|spoofed|private.png|attached image|approved design":/
+	);
+});
+
+it.each([
+	{ ...design, png: undefined },
+	{ ...design, png: '/untrusted/private.png' },
+	{ ...design, sheetSha256: digest(responsivePng) },
+	{ ...responsive, responsivePng: undefined },
+	{ ...responsive, responsiveSheetSha256: undefined },
+	{ ...responsive, responsiveSheetSha256: digest(png) },
+	{ ...design, png: 'bm90IGEgcG5n', sheetSha256: digest('bm90IGEgcG5n') }
+])('rejects invalid bound sheets before invoking any provider %#', async (reference) => {
+	const { run, command } = setup(() => bound(reference));
+	await expect(run()).rejects.toMatchObject({ code: 'E_UI_CODE_FACTS' });
+	expect(command).not.toHaveBeenCalled();
+});
+
+it.each([
+	['UIPlanFactory', 'code-part'],
+	['UIBuildFactory', 'other']
+])('isolates the callback from %s %s', async (name, id) => {
+	const hook = vi.fn(() => bound(responsive));
+	const { run, seen } = setup(hook, name, id);
+	await run({ value: 'unrelated' });
+	expect(hook).not.toHaveBeenCalled();
+	expect(seen[0].images).toEqual([]);
+});
