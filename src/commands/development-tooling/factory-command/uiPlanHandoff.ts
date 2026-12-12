@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { assertUiNavigation } from './uiBuildNavigation';
+import { readUiNavigation } from './factoryRunUiNavigation';
 import { buildEye, publicFields } from './uiBuildEye';
 import { readUiVisualFixture } from './factoryRunUiVisualFixture';
 import { buildDesign } from './uiBuildDesign';
@@ -184,6 +186,8 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 		// Validate the full wave before even the first render, using only completed step outputs.
 		const apis = readUiTargetApis(root, binding.planCommit, evidence['prepared-targets']);
 		assertUiTargetFields(apis, evidence['ui-part-code']);
+		const navigation = readUiNavigation(root, binding.planCommit, apis);
+		assertUiNavigation(navigation, evidence['ui-part-code']);
 		const reply = await host(family, action, { ...enriched, visualFixture: fixture });
 		eye.record(req, reply);
 		return reply;
@@ -206,7 +210,8 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 				trusted[key] = evidence[key];
 			}
 			const apis = readUiTargetApis(root, binding.planCommit, trusted['prepared-targets']);
-			return { ...trusted, 'approved design': design, 'target APIs': apis };
+			const navigation = readUiNavigation(root, binding.planCommit, apis);
+			return { ...trusted, 'approved design': design, 'target APIs': apis, navigation };
 		},
 		onStepOutput(_step: string, outputs: Record<string, unknown>) {
 			for (const key of evidenceKeys) if (Object.hasOwn(outputs, key)) evidence[key] = outputs[key];

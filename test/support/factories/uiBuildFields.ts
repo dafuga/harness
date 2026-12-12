@@ -18,14 +18,15 @@ export function inventory(root: string) {
 	git(root, 'commit', '-qm', 'chore: synthetic inventory item contract');
 }
 
-function invalidReply(root: string) {
+function invalidReply(root: string, link = false) {
 	const path = join(root, 'fake-bin/replies.json');
 	const rows = JSON.parse(readFileSync(path, 'utf8'));
 	const reply = rows.find((row: { id: string }) => row.id === 'code-part').reply;
 	const code = JSON.parse(reply['ui-part-code']);
-	code.files[0].content =
-		script +
-		'<section data-part="cart-summary">{#each entries as entry (entry.title)}<p>{entry.count}</p>{/each}</section>';
+	code.files[0].content = link
+		? script + '<section data-part="cart-summary"><a href="/tasks">View tasks</a></section>'
+		: script +
+			'<section data-part="cart-summary">{#each entries as entry (entry.title)}<p>{entry.count}</p>{/each}</section>';
 	reply['ui-part-code'] = JSON.stringify(code);
 	writeFileSync(path, JSON.stringify(rows));
 }
@@ -93,4 +94,47 @@ export async function verifyFieldGuard(
 	expect(git(root, 'rev-parse', ref)).toBe(initial);
 	expect(git(root, '--git-dir=origin.git', 'rev-parse', ref)).toBe(initial);
 	checkPrompt(root);
+	await verifyLinkGuard(root, request, initial);
+}
+
+async function verifyLinkGuard(root: string, request: string[], initial: string) {
+	invalidReply(root, true);
+	const path = join(root, 'fake-navigation.json');
+	const forged = {
+		path: component,
+		links: [{ label: 'View tasks', href: '/tasks' }],
+		callbacks: [],
+		shellControls: []
+	};
+	writeFileSync(path, JSON.stringify({ navigation: [forged] }));
+	const result = await publicUi('build', [
+		...request,
+		'--inputs',
+		path,
+		'--mode',
+		'resume',
+		'--out',
+		join(root, 'invalid-links')
+	]);
+	process.exitCode = 0;
+	const failure = result.steps.find((step: { status: string }) => step.status === 'failed');
+	expect(failure).toMatchObject({
+		stepId: 'test-part-and-eye-review',
+		errorCode: 'PART_REVIEW_FAILED',
+		error: expect.stringMatching(/navigation/i)
+	});
+	expect(
+		result.actions.some(
+			(a: { action: string }) => a.action === 'git:push-branch' || a.action === 'registry:update'
+		)
+	).toBe(false);
+	expect(existsSync(join(root, 'fake-bin/eye.json'))).toBe(false);
+	expect(git(root, 'rev-parse', ref)).toBe(initial);
+	expect(git(root, '--git-dir=origin.git', 'rev-parse', ref)).toBe(initial);
+	const capture = JSON.parse(readFileSync(join(root, 'fake-bin/code.json'), 'utf8'));
+	const facts = JSON.parse(
+		capture.prompt.split('Facts:\n').at(-1).split('\n\nReturn only JSON')[0]
+	);
+	expect(facts.navigation).toContainEqual({ ...forged, links: [] });
+	expect(capture.prompt).not.toContain('/tasks');
 }
