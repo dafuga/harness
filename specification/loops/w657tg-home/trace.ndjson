@@ -1,2 +1,4 @@
 {"event":"loop.created","timestamp":"2026-12-12T04:47:47.200Z","name":"w657tg-home","goal":"Only active local sessions accept encrypted Home messages and project keyed replies under fake handoff","template":"feature","templateLineage":["feature"]}
 {"event":"step.completed","timestamp":"2026-12-12T04:48:36.528Z","loop":"w657tg-home","step":"spec","evidence":"Issue 1071, frozen #1758, fake Home read and write, no live or visual work"}
+{"event":"step.completed","timestamp":"2026-12-12T04:59:03.526Z","loop":"w657tg-home","step":"implement","evidence":"Linked registry read, exact message routing, keyed session replies, hosted fallback refusal and milestone privacy on #1758."}
+{"event":"step.completed","timestamp":"2026-12-12T04:59:05.072Z","loop":"w657tg-home","step":"test","evidence":"Red 332a2cb5e78 c795460f524 e3f5a38d156. Green 62 Hub and 6 Desktop including in-memory Tracker, scoped tsc and ESLint. Shared and installed checks deferred."}

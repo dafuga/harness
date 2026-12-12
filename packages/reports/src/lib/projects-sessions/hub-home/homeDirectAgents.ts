@@ -23,10 +23,11 @@ export const controlledIdPattern = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 export const noSubAgents = (): HomeAgent['subAgents'] => ({ sessions: 0, tasks: [] });
 
 export function isDirectAgent(
-	agent: Pick<HomeAgent, 'id' | 'name'>,
+	agent: Pick<HomeAgent, 'id' | 'name' | 'chatSessionId'>,
 	added: readonly string[] = []
 ): boolean {
 	return (
+		Boolean(agent.chatSessionId && agent.id === 'chat-' + agent.chatSessionId) ||
 		agent.id in directAgentNames ||
 		Object.values(directAgentNames).includes(agent.name) ||
 		added.includes(agent.id)

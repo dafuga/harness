@@ -48,10 +48,12 @@ function withLiveWork(winner: HomeAgent, entries: HomeAgent[]): HomeAgent {
 }
 
 function mergeAgents(all: HomeAgent[]): HomeAgent[] {
-	const wins = (a: HomeAgent, b: HomeAgent) =>
-		precedence[a.state] !== precedence[b.state]
+	const wins = (a: HomeAgent, b: HomeAgent) => {
+		if (Boolean(a.chatSessionId) !== Boolean(b.chatSessionId)) return Boolean(a.chatSessionId);
+		return precedence[a.state] !== precedence[b.state]
 			? precedence[a.state] < precedence[b.state]
 			: Date.parse(a.since) > Date.parse(b.since);
+	};
 	const byId = Map.groupBy(all, (agent) => agent.id);
 	return newest(all, (agent) => agent.id, wins)
 		.map((winner) => withLiveWork(winner, byId.get(winner.id) ?? [winner]))

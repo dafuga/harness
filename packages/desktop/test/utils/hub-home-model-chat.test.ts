@@ -43,7 +43,7 @@ test.each(['chat', 'cos'])(
 				body: JSON.stringify({ role, provider: 'agy', model: 'fixture', effort: 'medium' })
 			});
 			expect(created.status).toBe(201);
-			const { id } = await created.json();
+			const { id } = (await created.json()) as { id: string };
 			async function read() {
 				const sources = await readTrackerSources(fetcher, 'linked');
 				const home = buildHomeSnapshot(sources, noProviders, Date.now());

@@ -5,6 +5,7 @@ export const TRACKER_TIMEOUT_MS = 1500;
 
 /** The only tracker reads the overview may issue. Each is a fixed GET path on the local API. */
 export const TRACKER_GET_URLS = {
+	chatSessions: `${TRACKER_ORIGIN}/chat-sessions`,
 	items: `${TRACKER_ORIGIN}/items?status=all&limit=-1`,
 	homeRuns: `${TRACKER_ORIGIN}/runs?limit=500&include_active=1`,
 	runs: `${TRACKER_ORIGIN}/runs?limit=500`,
@@ -13,6 +14,18 @@ export const TRACKER_GET_URLS = {
 	quotaUsage: `${TRACKER_ORIGIN}/quota-usage`,
 	providerPreference: `${TRACKER_ORIGIN}/autolaunch/preference`
 } as const;
+
+// Discard private provider metadata before projecting any Home data.
+export const trackerChats = z.array(
+	z.object({
+		id: z.uuid(),
+		item_id: z.string().regex(/^[a-z0-9]{10}$/),
+		role: z.enum(['chat', 'cos']),
+		state: z.enum(['active', 'stopped']),
+		model: z.string().min(1).max(128),
+		node: z.string().min(1).max(200)
+	})
+);
 
 export const ITEM_STATUSES: ReadonlySet<string> = new Set([
 	'open',

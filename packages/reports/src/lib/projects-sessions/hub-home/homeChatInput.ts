@@ -20,7 +20,7 @@ export const homeRunId = z.string().regex(/^[^\s#]{1,100}#[1-9][0-9]{0,15}$/);
 
 /**
  * One Home write: a note on an agent's item, an answer to its open ask, a message typed into
- * Chief of Staff's pane (item `cos`) or into the one live run it names, or a reminder tap.
+ * Chief of Staff's pane, an exact run or an active linked model chat, or a reminder tap.
  */
 export const homeChatInput = z
 	.object({
@@ -33,6 +33,7 @@ export const homeChatInput = z
 		option: z.number().int().min(1).max(4).optional(),
 		confirmed: z.literal(true).optional(),
 		reviewScreenshot: z.string().max(reviewScreenshotMax).refine(isReviewScreenshot).optional(),
+		chatSessionId: chatId.optional(),
 		runId: homeRunId.optional(),
 		armed: z.string().datetime().optional(),
 		until: z.string().datetime().optional()
@@ -50,10 +51,15 @@ export const homeChatInput = z
 				value.text.startsWith('Request changes\n'))
 	)
 	.refine((value) => value.runId === undefined || value.kind === 'message')
-	.refine(
-		(value) =>
-			value.kind !== 'message' ||
-			(value.agentId === 'cos' ? value.itemId === 'cos' && !value.runId : Boolean(value.runId))
+	.refine((value) =>
+		value.chatSessionId !== undefined
+			? value.kind === 'message' &&
+				!value.runId &&
+				value.question === null &&
+				/^[a-z0-9]{10}$/.test(value.itemId) &&
+				(value.agentId === 'cos' || value.agentId === 'chat-' + value.chatSessionId)
+			: value.kind !== 'message' ||
+				(value.agentId === 'cos' ? value.itemId === 'cos' && !value.runId : Boolean(value.runId))
 	)
 	.refine((value) => value.kind.startsWith('reminder-') === (value.armed !== undefined))
 	.refine((value) => (value.kind === 'reminder-snooze') === (value.until !== undefined));

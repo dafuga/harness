@@ -13,6 +13,17 @@ export function showsHomeChatTarget(snapshot: OwnerHomeSnapshot, message: HomeCh
 				(entry) => entry.itemId === message.itemId && entry.at === message.armed
 			)
 		);
+	if (message.chatSessionId)
+		return (
+			message.kind === 'message' &&
+			!message.runId &&
+			snapshot.agents.some(
+				(agent) =>
+					agent.id === message.agentId &&
+					agent.itemId === message.itemId &&
+					agent.chatSessionId === message.chatSessionId
+			)
+		);
 	// Any computer's Tracker can take a Chief of Staff message; sync carries it to that pane.
 	if (message.kind === 'message')
 		return (
@@ -21,12 +32,14 @@ export function showsHomeChatTarget(snapshot: OwnerHomeSnapshot, message: HomeCh
 				(agent) =>
 					agent.id === message.agentId &&
 					agent.itemId === message.itemId &&
+					Boolean(agent.runId) &&
 					agent.runId === message.runId
 			)
 		);
 	if (message.kind === 'note')
 		return snapshot.agents.some(
-			(agent) => agent.id === message.agentId && agent.itemId === message.itemId
+			(agent) =>
+				!agent.chatSessionId && agent.id === message.agentId && agent.itemId === message.itemId
 		);
 	return Boolean(
 		snapshot.openAsks?.some(

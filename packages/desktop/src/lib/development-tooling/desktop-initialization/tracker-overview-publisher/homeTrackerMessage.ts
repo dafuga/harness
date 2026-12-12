@@ -1,4 +1,5 @@
 // @harness-uid u_zjp5ubofwd
+import { hubMessageId } from '../../../../../../../src/utils/projects-sessions/hubSessionMessages';
 import type {
 	HomeChatInput,
 	HomeChatReceipt,
@@ -9,8 +10,7 @@ import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/pr
 const messagesUrl = 'http://127.0.0.1:7701/messages';
 
 /**
- * Hands one Hub message to the Tracker, which types it into Chief of Staff's pane or the exact
- * run named. A run this computer does not show live for that agent's item is refused here.
+ * Send only to the exact active chat or run shown on this Mac, or the legacy Chief channel.
  */
 export async function deliverHomeMessage(
 	input: HomeChatInput,
@@ -32,15 +32,31 @@ export async function deliverHomeMessage(
 		});
 		const body = (await response.json().catch(() => null)) as { id?: unknown } | null;
 		if (!response.ok) return { id, status: response.status < 500 ? 'refused' : 'unconfirmed' };
-		return typeof body?.id === 'string'
-			? { id, status: 'sent', messageId: body.id }
-			: { id, status: 'unconfirmed' };
+		return messageReceipt(input, body?.id);
 	} catch {
 		return { id, status: 'unconfirmed' };
 	}
 }
 
+function messageReceipt(input: HomeChatInput, messageId: unknown): HomeChatReceipt {
+	const { id } = input;
+	if (input.chatSessionId && messageId !== hubMessageId(input.itemId, id))
+		return { id, status: 'unconfirmed' };
+	return typeof messageId === 'string'
+		? { id, status: 'sent', messageId }
+		: { id, status: 'unconfirmed' };
+}
+
 function messageTarget(input: HomeChatInput, home: Pick<OwnerHomeSnapshot, 'agents'>) {
+	if (input.chatSessionId) {
+		const active = home.agents.some(
+			(agent) =>
+				agent.chatSessionId === input.chatSessionId &&
+				agent.id === input.agentId &&
+				agent.itemId === input.itemId
+		);
+		return active && !input.runId ? { kind: 'chat', sessionId: input.chatSessionId } : null;
+	}
 	// Chief of Staff is always reachable: the Tracker keeps its chat even with no current item.
 	if (input.agentId === 'cos') return input.itemId === 'cos' && !input.runId ? 'cos' : null;
 	const agent = home.agents.find(

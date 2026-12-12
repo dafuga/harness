@@ -17,7 +17,7 @@ export function createHomeChatWriter(fetcher: typeof fetch = fetch) {
 	return async (input: unknown, origin: HomeAnswerOrigin = 'mac') => {
 		const message = homeChatInput.safeParse(input);
 		if (!message.success) throw new RemoteFailure('invalid-message');
-		const sources = await readTrackerSources(fetcher, true).catch(() => null);
+		const sources = await readTrackerSources(fetcher, 'linked').catch(() => null);
 		const home = buildHomeSnapshot(sources, noProviders, Date.now());
 		return deliverHomeChat(message.data, home, fetcher, origin);
 	};

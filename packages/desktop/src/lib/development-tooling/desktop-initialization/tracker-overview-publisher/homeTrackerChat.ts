@@ -118,6 +118,9 @@ function chatPath(input: HomeChatInput, agents: HomeAgent[], ask: HomeOpenAsk | 
 		input.kind === 'answer'
 			? ask?.question === input.question
 			: input.kind === 'note' &&
-				agents.some((entry) => entry.id === input.agentId && entry.itemId === input.itemId);
+				agents.some(
+					(entry) =>
+						!entry.chatSessionId && entry.id === input.agentId && entry.itemId === input.itemId
+				);
 	return open ? `/items/${input.itemId}/${input.kind}` : null;
 }

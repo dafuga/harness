@@ -1,4 +1,6 @@
 // @harness-uid u_nves237tvx
+import type { z } from 'zod';
+import type { trackerChats } from './trackerReadTargets';
 import type { HomeProviderPreference } from '../hub-home/hubHome.types';
 import type { TrackerMachineRunRef } from '../../../../../../src/utils/projects-sessions/trackerMachine.types';
 import type { HomeComputerResources } from '../hub-home/homeLive.types';
@@ -109,6 +111,7 @@ export type TrackerMachineRecord = {
 
 /** Validated item, run, and machine records from the tracker. */
 export type TrackerSources = {
+	chatSessions?: z.infer<typeof trackerChats>;
 	providerPreference?: HomeProviderPreference;
 	items: TrackerItemRecord[];
 	runs: TrackerRunRecord[];

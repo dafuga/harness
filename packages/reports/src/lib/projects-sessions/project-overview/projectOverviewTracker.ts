@@ -1,10 +1,7 @@
 // @harness-uid u_nves237tvx
 import type { TrackerAttachmentListingSource } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
 import { trackerAttachmentFields } from '../../../../../../src/utils/projects-sessions/trackerAttachments';
-import {
-	trackerPlanningSchema,
-	trackerStageSchema
-} from '../../../../../../src/utils/projects-sessions/trackerPlanning';
+import * as planning from '../../../../../../src/utils/projects-sessions/trackerPlanning';
 import { readHomeAskConfirm, readHomeAskOptions } from '../hub-home/homeAskOptions';
 import type { HomeAskInput } from '../hub-home/hubHome.types';
 import { z } from 'zod';
@@ -12,6 +9,7 @@ import type { MachineStatus } from './projectOverview.types';
 import type * as Tracker from './projectOverviewTracker.types';
 import {
 	TRACKER_GET_URLS,
+	trackerChats,
 	ITEM_STATUSES,
 	MACHINE_STATUSES,
 	trackerMachineAgentsSchema,
@@ -25,23 +23,25 @@ import { readTrackerPreference } from './readTrackerPreference';
 // Home reads the full item list and active runs. Leave time for the linked device to send it.
 const homeTrackerReadMs = 8000;
 
-/** Read and validate items, runs and machines. The native tracker exposes machines in /status. */
+/** Only linked Home may read the local model chat registry. Published Home uses true. */
 export async function readTrackerSources(
 	fetcher: typeof fetch,
-	includeHomeFields = false
+	mode: boolean | 'linked' = false
 ): Promise<Tracker.TrackerSources> {
+	const includeHomeFields = Boolean(mode);
 	const timeoutMs = includeHomeFields ? homeTrackerReadMs : undefined;
-	const [items, runs, machines, providerPreference] = await Promise.all([
+	const runsUrl = includeHomeFields ? TRACKER_GET_URLS.homeRuns : TRACKER_GET_URLS.runs;
+	const [items, runs, machines, providerPreference, chats] = await Promise.all([
 		getTrackerJson(fetcher, TRACKER_GET_URLS.items, timeoutMs),
-		getTrackerJson(
-			fetcher,
-			includeHomeFields ? TRACKER_GET_URLS.homeRuns : TRACKER_GET_URLS.runs,
-			timeoutMs
-		),
+		getTrackerJson(fetcher, runsUrl, timeoutMs),
 		getTrackerJson(fetcher, TRACKER_GET_URLS.machines, timeoutMs),
-		includeHomeFields ? readTrackerPreference(fetcher) : undefined
+		includeHomeFields ? readTrackerPreference(fetcher) : undefined,
+		mode === 'linked'
+			? getTrackerJson(fetcher, TRACKER_GET_URLS.chatSessions).catch(() => undefined)
+			: undefined
 	]);
 	return {
+		...(mode === 'linked' && { chatSessions: trackerChats.safeParse(chats).data }),
 		...(providerPreference && { providerPreference }),
 		items: asList(items, 'items').map((item) => parseItem(item, includeHomeFields)),
 		runs: asList(runs, 'runs').map((run) => parseRun(run, includeHomeFields)),
@@ -110,8 +110,8 @@ function homeFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRe
 		launchToken: typeof row.auto === 'string' ? row.auto : null,
 		answer: typeof row.answer === 'string' ? row.answer : null,
 		answeredAt: optionalTime(row.answered_at, 'item answered_at'),
-		stage: trackerStageSchema.safeParse(row.stage).data ?? null,
-		planning: trackerPlanningSchema.safeParse(row.planning).data
+		stage: planning.trackerStageSchema.safeParse(row.stage).data ?? null,
+		planning: planning.trackerPlanningSchema.safeParse(row.planning).data
 	};
 }
 
