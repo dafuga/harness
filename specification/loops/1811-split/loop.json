@@ -1,0 +1,67 @@
+{
+	"name": "1811-split",
+	"goal": "Lend only reviewed tests from a larger focused request. Verify every remaining step on MB2 before passing.",
+	"createdAt": "2026-12-12T06:13:28.712Z",
+	"updatedAt": "2026-12-12T06:16:53.441Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:13:54.989Z",
+			"evidence": "A normal larger exact focused plan contains smoke, unrelated tests and static work. Only reviewed steps may leave MB2."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:13:56.495Z",
+			"evidence": "Previously only entire plans were accepted. Test mixed success, omitted local step and failing MB2 remainder through temporary Git and SQLite."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:16:02.882Z",
+			"evidence": "cca151789ca recorded reviewed subset offered: expected false to be true with fake planning and command adapters."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:16:06.493Z",
+			"evidence": "Sign full plan and selection, then wait for MB2, execute remaining steps and verify ordered keys and final tree lease."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:16:53.441Z",
+			"evidence": "cfe497dc99a Harness paired success, missing-step rejection and failed MB2 remainder pending."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

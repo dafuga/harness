@@ -1,4 +1,5 @@
 // @harness-uid u_sbz3zzk4fx
+import { lstatSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
@@ -8,9 +9,10 @@ import {
 	type IsolatedResult
 } from '../../src/utils/reports-media/run-isolated/runIsolated';
 import type { TrackerPlacement } from '../../src/utils/projects-sessions/trackerMachine.types';
+import { publishNucOffer } from './checkLease';
 import { trustedCheckRemote } from './checkCache';
 import type { CheckSnapshot } from './checkExecution.types';
-import { allowsE2e, backgroundArguments } from './checkScheduling';
+import { allowsE2e, backgroundArguments, validNucJob } from './checkScheduling';
 import { isRootUnitCheck, unitShard } from './checkUnitWorkers';
 import type { CandidateTree, SharedCheck } from './sharedCheck.types';
 
@@ -148,4 +150,38 @@ export function primaryShardBootstrap({ commit, tree }: CandidateTree): string {
 		'[ -f scripts/shared-checks/checkPrimaryShard.ts ] || exit 75',
 		`bun scripts/shared-checks/checkPrimaryShard.ts '${commit}' '${tree}'`
 	].join('\n');
+}
+
+export function nucEnabled(home: string): boolean {
+	try {
+		return (
+			process.platform === 'darwin' &&
+			process.env.GITHUB_ACTIONS !== 'true' &&
+			Number(process.env.TRACKER_RUN_ID) > 0 &&
+			JSON.parse(readFileSync(join(homedir(), '.config/harness/tracker.json'), 'utf8')).node ===
+				'harbor-mbp-2' &&
+			!lstatSync(join(home, 'exact-worker'), { throwIfNoEntry: false }) &&
+			!lstatSync(join(home, 'exact-pull'), { throwIfNoEntry: false }) &&
+			readFileSync(join(home, 'linux-worker'), 'utf8').trim() === 'dcnuc3'
+		);
+	} catch {
+		return false;
+	}
+}
+
+export async function runNuc(
+	home: string,
+	job: CandidateTree & { signature: string; owner?: string; expected: string },
+	nonce: string,
+	signal: AbortSignal
+) {
+	signal.throwIfAborted();
+	const { repo, base, commit, tree, signature, owner, expected } = job;
+	if (!owner || !validNucJob([base, commit, tree, nonce, signature])) return undefined;
+	const expires = Date.now() + 900_000;
+	const enabled = () =>
+		!signal.aborted && Date.now() < expires && nucEnabled(home) && trustedCheckRemote(repo);
+	if (!enabled()) return undefined;
+	const offer = { base, commit, tree, nonce, signature, owner, expires };
+	return (await publishNucOffer(repo, offer, expected, enabled)) ? expected : undefined;
 }

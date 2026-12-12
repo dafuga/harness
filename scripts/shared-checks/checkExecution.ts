@@ -11,16 +11,10 @@ import { checkPlan, installCheckChromium, installCheckDependencies } from './che
 import type { CheckQueue } from './checkQueue';
 import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
-import { allowsE2e, checkNeedsHeavyLane } from './checkScheduling';
+import { allowsE2e, checkNeedsHeavyLane, candidateOutcome } from './checkScheduling';
 import { candidateTestFactoryChecks, isTestFactoryCheck } from './checkTestFactory';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
-import type {
-	CandidateTree,
-	CheckObservation,
-	CheckPlan,
-	CandidateRun,
-	SharedCheck
-} from './sharedCheck.types';
+import type { CandidateTree, CheckObservation, CheckPlan, CandidateRun } from './sharedCheck.types';
 
 // The worker holds the queue latch and a lease, so load pressure may delay a start but not pin it.
 const workerLoadWaitCapMs = 10 * 60_000;
@@ -140,24 +134,6 @@ async function runCandidateChecks(
 	}
 }
 
-function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, started: number) {
-	return (
-		status: CheckOutcome['status'],
-		checks: CheckObservation[],
-		detail = plan.reason
-	): CheckOutcome => ({
-		status,
-		mode: plan.mode,
-		base: candidate.base,
-		testedCommit: candidate.commit,
-		workerRssBytes: process.memoryUsage().rss,
-		tree: candidate.tree,
-		checks,
-		detail,
-		elapsedMs: Math.round(performance.now() - started)
-	});
-}
-
 async function runPlan(
 	{ plan, satisfied }: { plan: CheckPlan; satisfied: ReadonlyMap<string, CheckObservation> },
 	snapshot: CheckSnapshot,
@@ -197,15 +173,44 @@ async function runPlan(
 		);
 		return failed;
 	} finally {
-		const executed = new Set(
-			observed.filter(({ source }) => source === 'executed').map(({ id }) => id)
-		);
-		cache.publish(plan.checks.filter((check) => executed.has(check.id) && cache.source(check)));
-		if (
-			!failed &&
-			observed.length === plan.checks.length &&
-			(plan.mode === 'focused' || plan.mode === 'release')
-		)
-			cache.publishCandidateReceipt(plan.mode);
+		publishChecks(cache, plan, observed, failed);
 	}
+}
+function publishChecks(
+	cache: SharedCheckCache,
+	plan: CheckPlan,
+	observed: CheckObservation[],
+	failed?: string
+) {
+	const executed = new Set(
+		observed.filter(({ source }) => source === 'executed').map(({ id }) => id)
+	);
+	cache.publish(plan.checks.filter((check) => executed.has(check.id) && cache.source(check)));
+	if (
+		!failed &&
+		observed.length === plan.checks.length &&
+		(plan.mode === 'focused' || plan.mode === 'release')
+	)
+		cache.publishCandidateReceipt(plan.mode);
+}
+
+// Keep mixed evidence private until the dispatcher validates the final lease and base.
+export async function completeNucPlan(
+	input: Omit<CandidateRun, 'cache'>,
+	linux: CheckObservation[],
+	signal: AbortSignal
+) {
+	const { queue, candidate, plan } = input;
+	const cache = new SharedCheckCache(queue, candidate, '');
+	const known = new Map(linux.map((step) => [step.id, step]));
+	const { failed, observed } = await runCandidateChecks({ ...input, cache }, known, signal);
+	signal.throwIfAborted();
+	if (failed || observed.length !== plan.checks.length) return undefined;
+	const byId = new Map(observed.map((step) => [step.id, step]));
+	for (const check of plan.checks) {
+		const step = byId.get(check.id);
+		if (step?.source !== 'executed' || step.key !== (known.get(check.id)?.key ?? checkKey(check)))
+			return undefined;
+	}
+	return plan.checks.map((check) => byId.get(check.id)!);
 }

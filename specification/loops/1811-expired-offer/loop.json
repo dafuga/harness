@@ -1,0 +1,67 @@
+{
+	"name": "1811-expired-offer",
+	"goal": "Safely replace an expired Git offer after a stopped MB2 publisher without displacing a live offer.",
+	"createdAt": "2026-12-12T06:10:38.994Z",
+	"updatedAt": "2026-12-12T06:13:27.678Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:10:56.717Z",
+			"evidence": "A stopped MB2 publisher leaves a fixed offer ref which prevents all later challenges."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:10:59.978Z",
+			"evidence": "The fake remote always started empty. Plant valid live and expired offers before starting the dispatcher."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:12:50.998Z",
+			"evidence": "0c40cedf0fd reproduced single active offer: expected false to be true."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:12:52.847Z",
+			"evidence": "Validate canonical offer, expiry and CAS predecessor before replacement."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:13:27.678Z",
+			"evidence": "15facd5c4c2 expired and busy offer controls passed against local bare origin."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
