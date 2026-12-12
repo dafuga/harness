@@ -92,6 +92,7 @@ function toolProbe(home: string) {
 	writeFileSync(
 		file,
 		`
+  import {execFileSync} from 'node:child_process';
   import {startCheckDrainer} from ${JSON.stringify(drainer)};
   import {checkEnvironment} from ${JSON.stringify(scheduling)};
   import {pinnedToolchain} from ${JSON.stringify(kernel)};
@@ -102,7 +103,11 @@ function toolProbe(home: string) {
    const env=checkEnvironment(process.env);
    let tool='rustup unavailable';
    try{tool=pinnedToolchain('cargo',{cwd:home,env}).command;}catch{}
-   await Bun.write(home+'/result',JSON.stringify({tool,path:env.PATH,leaked:!!env.SYNTHETIC_SECRET}));
+   const cargo=execFileSync('cargo',['--version'],{env,encoding:'utf8'}).trim();
+   await Bun.write(home+'/result',JSON.stringify({
+    cargo,tool,path:env.PATH,leaked:!!env.SYNTHETIC_SECRET,
+    toolchain:env.RUSTUP_TOOLCHAIN,rustupHome:env.RUSTUP_HOME,cargoHome:env.CARGO_HOME
+   }));
   }
  `
 	);
@@ -110,21 +115,26 @@ function toolProbe(home: string) {
 	return file;
 }
 
-test.each(['home', 'custom', 'already-present', 'precedence'])(
+test.each(['home', 'custom', 'already-present', 'precedence', 'relative'])(
 	'detached checks find pinned rustup with %s Cargo lookup',
 	async (mode) => {
 		const home = mkdtempSync(join(tmpdir(), 'check cargo '));
 		try {
-			const cargo = join(home, mode === 'custom' ? 'cargo root' : '.cargo');
+			const custom = mode === 'custom' || mode === 'precedence';
+			const cargo = join(home, custom ? 'cargo root' : '.cargo');
+			const fallback = mode === 'relative' ? 'relative' : undefined;
+			const cargoHome = custom ? cargo : fallback;
 			const bin = join(cargo, 'bin'),
 				first = join(home, 'first');
-			const initial = mode === 'already-present' ? [first, bin] : [first];
+			const initial =
+				mode === 'already-present' || mode === 'precedence' ? [first, bin, bin] : [first];
 			const script =
 				'#!/bin/sh\n[ "$*" = "which --toolchain 1.99.0 cargo" ] || exit 1\necho "${0%/*}/cargo"\n';
 			for (const path of [bin, first]) {
 				mkdirSync(path, { recursive: true });
-				if (path === bin || mode === 'precedence')
-					writeFileSync(join(path, 'rustup'), script, { mode: 0o700 });
+				writeFileSync(join(path, 'rustup'), script, { mode: 0o700 });
+				const version = path === bin ? '1.99.0' : '1.72.0';
+				writeFileSync(join(path, 'cargo'), `#!/bin/sh\necho cargo ${version}\n`, { mode: 0o700 });
 			}
 			const bun = execFileSync('which', ['bun'], { encoding: 'utf8' }).trim();
 			execFileSync(bun, [toolProbe(home)], {
@@ -132,15 +142,21 @@ test.each(['home', 'custom', 'already-present', 'precedence'])(
 				env: {
 					HOME: home,
 					PATH: initial.join(delimiter),
-					CARGO_HOME: mode === 'custom' ? cargo : undefined,
+					CARGO_HOME: cargoHome,
+					RUSTUP_TOOLCHAIN: 'deliberate',
+					RUSTUP_HOME: join(home, 'rustup root'),
 					SYNTHETIC_SECRET: 'unrelated'
 				}
 			});
 			const result = join(home, 'result');
 			await expect.poll(() => existsSync(result), { timeout: 10000 }).toBe(true);
 			const proof = JSON.parse(readFileSync(result, 'utf8'));
-			expect(proof.tool).toBe(join(mode === 'precedence' ? first : bin, 'cargo'));
-			expect(proof.path.split(delimiter)).toEqual([first, bin]);
+			expect(proof.cargo).toBe('cargo 1.99.0');
+			expect(proof.tool).toBe(join(bin, 'cargo'));
+			expect(proof.toolchain).toBe('deliberate');
+			expect(proof.rustupHome).toBe(join(home, 'rustup root'));
+			expect(proof.cargoHome).toBe(cargoHome);
+			expect(proof.path.split(delimiter)).toEqual([bin, first]);
 			expect(proof.leaked).toBe(false);
 		} finally {
 			rmSync(home, { recursive: true, force: true });
