@@ -91,16 +91,16 @@ function stubs(root: string, fault: string) {
 	write(
 		join(root, 'codex'),
 		`#!${process.execPath}
-const fs=require('node:fs'),path=__dirname+'/calls';
+const fs=require('node:fs'),path=__dirname+'/calls',out=process.argv.indexOf('--output-last-message');
 fs.writeFileSync(__dirname+'/invoked','1');
 if(process.argv[2]==='login'){console.error('Logged in using ChatGPT');process.exit(0)}
-if(process.argv[2]!=='exec'||!process.argv.includes('gpt-6-luna'))process.exit(81);
-const input=fs.readFileSync(0,'utf8');
+if(process.argv[2]!=='exec'||out<0||!process.argv.includes('gpt-6-luna')||!process.argv.includes('--json'))process.exit(81);
 const calls=fs.existsSync(path)?JSON.parse(fs.readFileSync(path,'utf8')):[];
 const schema=process.argv.indexOf('--output-schema');
 if(!calls.length&&schema>0)fs.copyFileSync(process.argv[schema+1],__dirname+'/infer-schema');
-fs.writeFileSync(path,JSON.stringify([...calls,input]));
-console.log(JSON.stringify(JSON.parse(fs.readFileSync(__dirname+'/answers','utf8'))[calls.length]));
+fs.writeFileSync(path,JSON.stringify([...calls,fs.readFileSync(0,'utf8')]));
+fs.writeFileSync(process.argv[out+1],JSON.stringify(JSON.parse(fs.readFileSync(__dirname+'/answers','utf8'))[calls.length]));
+console.log(JSON.stringify({type:'turn.completed'}));
 `
 	);
 	for (const [width, height] of Object.values(sizes))
