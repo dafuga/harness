@@ -37,19 +37,7 @@
 		"$actions": {
 			"target:prepare": {
 				"reply": {
-					"ok": true,
-					"prepared": [
-						{
-							"target": "production-web",
-							"host": "dcnuc3",
-							"status": "prepared",
-							"parts": [
-								"shell",
-								"dashboard",
-								"settings"
-							]
-						}
-					]
+					"ok": true
 				}
 			}
 		}
@@ -92,19 +80,7 @@
 		"$actions": {
 			"target:prepare": {
 				"reply": {
-					"ok": true,
-					"prepared": [
-						{
-							"target": "production-web",
-							"host": "dcnuc3",
-							"status": "prepared",
-							"parts": [
-								"shell",
-								"dashboard",
-								"settings"
-							]
-						}
-					]
+					"ok": true
 				}
 			}
 		}
@@ -147,19 +123,7 @@
 		"$actions": {
 			"target:prepare": {
 				"reply": {
-					"ok": true,
-					"prepared": [
-						{
-							"target": "production-web",
-							"host": "dcnuc3",
-							"status": "prepared",
-							"parts": [
-								"shell",
-								"dashboard",
-								"settings"
-							]
-						}
-					]
+					"ok": true
 				}
 			}
 		}

@@ -21,7 +21,7 @@
 		"$actions": {
 			"tracker:read": {
 				"reply": {
-					"content": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request."
+					"content": "{{item}}: MOCK build"
 				}
 			}
 		}

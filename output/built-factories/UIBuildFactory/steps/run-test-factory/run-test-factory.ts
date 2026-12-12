@@ -1,73 +1,56 @@
-export async function executeRunTestFactory(input: Record<string, unknown>, deps: { 'test-factory': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const makeError = (code: string, message: string): Error & { code: string } => {
-    const err = new Error(message) as Error & { code: string };
-    err.code = code;
-    return err;
-  };
-  const asRecord = (value: unknown): Record<string, unknown> | null => {
-    if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-      return value as Record<string, unknown>;
-    }
-    return null;
-  };
-  const landed = asRecord(input['landed-parts']) ?? {};
-  const targetValue = landed['target'];
-  const branchValue = landed['branch'];
-  const target = typeof targetValue === 'string' && targetValue.length > 0 ? targetValue : typeof branchValue === 'string' && branchValue.length > 0 ? branchValue : 'production-web';
-  const partsValue = landed['parts'];
-  const partsText = Array.isArray(partsValue) ? partsValue.map((part) => typeof part === 'string' ? part : '').filter((part) => part.length > 0).join(', ') : '';
-  const budgetUsd = 0.5;
-  const modes: string[] = ['mock', 'live'];
-  const prompt = 'Run TestFactory on the built UI page for target ' + target + (partsText.length > 0 ? ' (parts: ' + partsText + ')' : '') + ' in mock mode always and in live AI mode within a $0.50 budget cap. Return test-factory-result with ok and passed fields. The build fails if TestFactory fails.';
-  const modelReply = await deps.model({ prompt: prompt, facts: input });
-  const request: Record<string, unknown> = { target: target, modes: modes, budgetUsd: budgetUsd };
-  let toolReply: Record<string, unknown> = {};
-  try {
-    toolReply = await deps['test-factory']('invoke', request);
-  } catch (caught) {
-    let existingCode: string | undefined = undefined;
-    if (caught !== null && typeof caught === 'object') {
-      const codeValue = (caught as { code?: unknown }).code;
-      if (typeof codeValue === 'string' && codeValue.length > 0) {
-        existingCode = codeValue;
-      }
-    }
-    if (existingCode === 'BUDGET_CAP_EXCEEDED' || existingCode === 'TEST_FACTORY_FAILED') {
-      throw caught;
-    }
-    throw makeError('TEST_FACTORY_FAILED', 'TEST_FACTORY_FAILED: TestFactory failed on ' + target);
-  }
-  const toolOkValue = toolReply['ok'];
-  const toolPassedValue = toolReply['passed'];
-  if (toolOkValue === false || toolPassedValue === false) {
-    throw makeError('TEST_FACTORY_FAILED', 'TEST_FACTORY_FAILED: TestFactory did not pass on ' + target);
-  }
-  let ok = typeof toolOkValue === 'boolean' ? toolOkValue : typeof toolPassedValue === 'boolean' ? toolPassedValue : true;
-  let passed = typeof toolPassedValue === 'boolean' ? toolPassedValue : ok;
-  const modelObject = asRecord(modelReply);
-  let modelResult = modelObject ? asRecord(modelObject['test-factory-result']) : null;
-  if (!modelResult && modelObject && (typeof modelObject['ok'] === 'boolean' || typeof modelObject['passed'] === 'boolean')) {
-    modelResult = modelObject;
-  }
-  if (modelResult) {
-    const modelBudget = modelResult['budgetUsd'];
-    if (typeof modelBudget === 'number' && modelBudget > budgetUsd) {
-      throw makeError('BUDGET_CAP_EXCEEDED', 'BUDGET_CAP_EXCEEDED: TestFactory budget cap $0.50 exceeded');
-    }
-    const modelOkValue = modelResult['ok'];
-    const modelPassedValue = modelResult['passed'];
-    if (modelOkValue === false || modelPassedValue === false) {
-      throw makeError('TEST_FACTORY_FAILED', 'TEST_FACTORY_FAILED: TestFactory did not pass on ' + target);
-    }
-    if (typeof modelOkValue === 'boolean') {
-      ok = modelOkValue;
-    }
-    if (typeof modelPassedValue === 'boolean') {
-      passed = modelPassedValue;
-    }
-  }
-  if (!ok || !passed) {
-    throw makeError('TEST_FACTORY_FAILED', 'TEST_FACTORY_FAILED: TestFactory did not pass on ' + target);
-  }
-  return { 'test-factory-result': { ok: ok, passed: passed } };
+function fail(message: string, code = 'TEST_FACTORY_FAILED'): never {
+	throw Object.assign(new Error(message), { code });
+}
+
+function record(value: unknown) {
+	if (!value || typeof value !== 'object' || Array.isArray(value))
+		fail('Missing TestFactory result');
+	return value as Record<string, unknown>;
+}
+
+function requirePass(result: Record<string, unknown>, budgetUsd: number) {
+	if (typeof result.budgetUsd === 'number' && result.budgetUsd > budgetUsd)
+		fail('TestFactory exceeded its budget', 'BUDGET_CAP_EXCEEDED');
+	if (
+		result.refused === true ||
+		(result.ok !== undefined && result.ok !== true) ||
+		(result.passed !== undefined && result.passed !== true) ||
+		(result.ok !== true && result.passed !== true)
+	)
+		fail('TestFactory did not pass');
+}
+
+export async function executeRunTestFactory(
+	input: Record<string, unknown>,
+	deps: {
+		'test-factory': (
+			action: string,
+			request: Record<string, unknown>
+		) => Promise<Record<string, unknown>>;
+		model: (request: {
+			prompt: string;
+			facts: Record<string, unknown>;
+		}) => Promise<Record<string, unknown>>;
+	}
+): Promise<Record<string, unknown>> {
+	const landed = record(input['landed-parts']);
+	const target = landed.target ?? landed.branch;
+	if (typeof target !== 'string' || !target.trim()) fail('Missing test target');
+	const request = input['validated-request'] as Record<string, unknown> | undefined;
+	const mock = request?.mock === true;
+	const modes = mock ? ['mock'] : ['mock', 'live'];
+	const budgetUsd = mock ? 0 : 0.5;
+	const reply = record(
+		await deps.model({
+			prompt:
+				'Review TestFactory results for the built target. Return test-factory-result with ok and passed booleans. Reject missing or failed evidence.',
+			facts: input
+		})
+	);
+	if (reply.refused === true || reply.ok === false || reply.passed === false)
+		fail('TestFactory review refused');
+	requirePass(record(reply['test-factory-result'] ?? reply), budgetUsd);
+	const result = await deps['test-factory']('invoke', { target, modes, budgetUsd });
+	requirePass(record(result), budgetUsd);
+	return { 'test-factory-result': { ok: true, passed: true } };
 }

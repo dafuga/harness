@@ -24,16 +24,18 @@ export async function executeLandWave(input: Record<string, unknown>, deps: { gi
  for (const entry of results) { if (!entry || typeof entry !== 'object') { continue; } const rec = entry as Record<string, unknown>; if (rec['testerPassed'] === false || rec['eyeReviewPassed'] === false || rec['passed'] === false || rec['ok'] === false) { throw fail('PART_REVIEW_FAILED', 'a UI part failed review'); } const partValue = rec['part']; if (typeof partValue === 'string' && partValue.trim().length > 0) { const name = partValue.trim(); if (parts.indexOf(name) === -1) { parts.push(name); } } const targetValue = rec['target']; if (!target && typeof targetValue === 'string' && targetValue.trim().length > 0) { target = targetValue.trim(); } }
  if (parts.length === 0) { throw fail('INVALID_BUILD_REQUEST', 'no UI parts found in part-review-result'); }
  if (!deps || typeof deps.git !== 'function' || typeof deps.registry !== 'function') { throw fail('INVALID_BUILD_REQUEST', 'git and registry deps are required'); }
- const branch = target ? target : 'main';
+ const initial = input['initial-receipt'] as Record<string, unknown> | undefined;
+ const branch = typeof initial?.branch === 'string' ? initial.branch : target;
+ if (!branch) throw fail('INVALID_BUILD_REQUEST', 'missing build branch');
  const remote = 'origin';
  let gitResult: Record<string, unknown>;
  try { gitResult = await deps.git('push-branch', { branch: branch, remote: remote }); } catch (error) { throw normalize(error, 'BUILD_CANCELLED'); }
- if (!gitResult || typeof gitResult !== 'object' || gitResult['ok'] === false) { throw fail('BUILD_CANCELLED', 'git push-branch failed'); }
+ if (!gitResult || typeof gitResult !== 'object' || gitResult['ok'] !== true || (gitResult.branch !== undefined && gitResult.branch !== branch)) { throw fail('BUILD_CANCELLED', 'git push-branch failed'); }
  const landedBranch = typeof gitResult['branch'] === 'string' && (gitResult['branch'] as string).trim().length > 0 ? (gitResult['branch'] as string) : branch;
  let registryResult: Record<string, unknown>;
  try { registryResult = await deps.registry('update', { parts: parts }); } catch (error) { throw normalize(error, 'BUILD_CANCELLED'); }
- if (!registryResult || typeof registryResult !== 'object' || registryResult['ok'] === false) { throw fail('BUILD_CANCELLED', 'registry update failed'); }
- const updated = registryResult['updated'] !== undefined ? registryResult['updated'] : parts.length;
+ if (!registryResult || typeof registryResult !== 'object' || registryResult['ok'] !== true) { throw fail('BUILD_CANCELLED', 'registry update failed'); }
+ const updated = typeof registryResult['updated'] === 'number' ? registryResult['updated'] : parts.length;
  const landedParts: Record<string, unknown> = { branch: landedBranch, remote: remote, target: target ? target : landedBranch, parts: parts, updated: updated };
  return { 'landed-parts': landedParts };
  }

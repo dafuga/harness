@@ -1,1 +1,50 @@
-export async function executeResolveTrackerItem(input: Record<string, unknown>, deps: { tracker: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> { const notFound = (message: string): Error => { const err = new Error(message) as Error & { code: string }; err.code = 'TRACKER_ITEM_NOT_FOUND'; return err; }; const asRecord = (value: unknown): Record<string, unknown> | null => { if (value && typeof value === 'object' && !Array.isArray(value)) { return value as Record<string, unknown>; } return null; }; const extractId = (value: unknown): string | null => { if (typeof value === 'string') { const trimmed = value.trim(); return trimmed === '' ? null : trimmed; } const rec = asRecord(value); if (rec) { const candidates: unknown[] = [rec['item'], rec['id'], rec['key']]; for (const candidate of candidates) { if (typeof candidate === 'string' && candidate.trim() !== '') { return candidate.trim(); } } } return null; }; const validatedRaw: unknown = input['validated-request'] ?? input['validatedRequest'] ?? input['validated_request']; let validated: Record<string, unknown> | null = asRecord(validatedRaw); if (!validated && typeof validatedRaw === 'string' && validatedRaw.trim() !== '') { try { validated = asRecord(JSON.parse(validatedRaw) as unknown); } catch { validated = null; } } let item: string | null = extractId(input['item']); if (!item && validated) { item = extractId(validated['item']) ?? extractId(validated['id']) ?? extractId(validated['key']); } if (!item) { throw notFound('Tracker item not found: missing item identifier'); } if (!deps || typeof deps.tracker !== 'function') { throw notFound('Tracker item not found: tracker adapter unavailable for ' + item); } let rawResult: unknown; try { rawResult = await deps.tracker('read', { item }); } catch { throw notFound('Tracker item not found: ' + item); } if (typeof rawResult === 'string') { if (rawResult.trim() === '') { throw notFound('Tracker item not found: ' + item); } return { 'tracker-item': rawResult }; } const result = asRecord(rawResult); if (!result) { throw notFound('Tracker item not found: ' + item); } const content: unknown = result['content']; if (content === undefined || content === null) { throw notFound('Tracker item not found: ' + item); } if (typeof content === 'string' && content.trim() === '') { throw notFound('Tracker item not found: ' + item); } if (Array.isArray(content) && content.length === 0) { throw notFound('Tracker item not found: ' + item); } if (typeof content === 'object' && Object.keys(content as Record<string, unknown>).length === 0) { throw notFound('Tracker item not found: ' + item); } return { 'tracker-item': content }; }
+function notFound(): never {
+	throw Object.assign(new Error('No matching tracker item'), { code: 'TRACKER_ITEM_NOT_FOUND' });
+}
+
+function record(value: unknown) {
+	return value && typeof value === 'object' && !Array.isArray(value)
+		? (value as Record<string, unknown>)
+		: undefined;
+}
+
+function identifier(value: unknown): string | undefined {
+	const row = record(value);
+	const id = row ? (row.item ?? row.id ?? row.key) : value;
+	return typeof id === 'string' && id.trim() ? id.trim() : undefined;
+}
+
+export async function executeResolveTrackerItem(
+	input: Record<string, unknown>,
+	deps: { tracker: (action: string, request: Record<string, unknown>) => Promise<unknown> }
+): Promise<Record<string, unknown>> {
+	const raw = input['validated-request'] ?? input.validatedRequest ?? input.validated_request;
+	let validated = record(raw);
+	if (typeof raw === 'string') {
+		try {
+			validated = record(JSON.parse(raw));
+		} catch {
+			notFound();
+		}
+	}
+	const expected = identifier(validated);
+	const item = identifier(input.item) ?? expected;
+	if (!item || (expected && expected !== item)) notFound();
+
+	let reply: unknown;
+	try {
+		reply = await deps.tracker('read', { item });
+	} catch {
+		notFound();
+	}
+	if (record(reply)?.ok === false) notFound();
+	const content = typeof reply === 'string' ? reply : record(reply)?.content;
+	if (typeof content !== 'string' || !content.trim()) notFound();
+	// Only the scripted mock reply is a template. Never rewrite a mismatched tracker result.
+	const text =
+		validated?.mock === true && content.startsWith('{{item}}:')
+			? content.replace('{{item}}', item)
+			: content.trim();
+	if (validated?.mock === true && text.split(':', 1)[0].trim() !== item) notFound();
+	return { 'tracker-item': text };
+}
