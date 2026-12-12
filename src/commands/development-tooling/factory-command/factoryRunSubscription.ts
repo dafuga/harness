@@ -98,6 +98,53 @@ function failureReason(stderr: string) {
 	return classify(failureDetail(tail)) ?? 'execution failed';
 }
 
+// Exit 101 alone is inconclusive. Only fixed labels and bounded coordinates can cross this boundary.
+const panicSubsystems = [
+	'core',
+	'exec',
+	'cli',
+	'app-server',
+	'app-server-client',
+	'codex-api',
+	'codex-client',
+	'state',
+	'protocol',
+	'auth',
+	'config',
+	'model-provider'
+];
+
+function panicLocation(location: string) {
+	const match =
+		/^(?:codex-rs\/)?([a-z-]+)\/src\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.rs:([1-9]\d{0,5}):([1-9]\d{0,4}):$/.exec(
+			location
+		);
+	const subsystem = panicSubsystems.find((name) => name === match?.[1]);
+	return match && subsystem ? ` in ${subsystem} ${Number(match[2])}:${Number(match[3])}` : '';
+}
+
+function panicKind(line: string) {
+	if (/^byte index \d+ is not a char boundary/.test(line)) return ' (string boundary)';
+	if (line.startsWith('called `Option::unwrap()` on a `None` value')) return ' (missing value)';
+	if (line.startsWith('called `Result::unwrap()` on an `Err` value')) return ' (failed result)';
+	if (line.startsWith('index out of bounds:')) return ' (index out of bounds)';
+	return '';
+}
+
+function exit101Reason(stderr: string, input: string) {
+	const header =
+		/^thread '[^'\r\n]{1,128}'(?: \(\d{1,20}\))? panicked at ([^\r\n]{1,1024}\.rs:\d+:\d+:)$/;
+	const lines = stripVTControlCharacters(stderr.slice(-65536)).split(/\r?\n/);
+	for (let i = lines.length - 1; i >= 0; i--) {
+		const found = header.exec(lines[i]);
+		if (!found) continue;
+		if (stripVTControlCharacters(input).includes(found[0])) return 'inconclusive failure';
+		return 'Rust panic' + panicLocation(found[1]) + panicKind(lines[i + 1] ?? '');
+	}
+	const reason = failureReason(stderr);
+	return reason === 'execution failed' ? 'inconclusive failure' : reason;
+}
+
 function childFailure(error: unknown) {
 	if (!(error instanceof Error)) return 'execution failed';
 	if (error.message.startsWith('Command timed out')) return 'command timeout';
@@ -120,6 +167,12 @@ function executionError(reason: string, input: string, count: number, exit?: num
 	);
 }
 
+function failedAttempt(model: string, code: number, stderr: string, input: string) {
+	if (code === 101) return exit101Reason(stderr, input);
+	if (model !== TERRA && unavailable.test(failureDetail(stderr))) return undefined;
+	return failureReason(stderr);
+}
+
 async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest) {
 	const command = new BoundedCommandAdapter();
 	const env = { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined };
@@ -139,9 +192,8 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 			});
 		if (result.code === 0)
 			return { model, costUsd: 0, data: subscriptionData(request, result.stdout.toString('utf8')) };
-		const detail = failureDetail(result.stderr);
-		if (model === TERRA || !unavailable.test(detail))
-			throw executionError(failureReason(result.stderr), input, images.length, result.code);
+		const reason = failedAttempt(model, result.code, result.stderr, input);
+		if (reason) throw executionError(reason, input, images.length, result.code);
 	}
 	throw modelError('E_MODEL_EXEC', 'Codex subscription request failed.');
 }
