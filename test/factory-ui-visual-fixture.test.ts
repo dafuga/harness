@@ -15,6 +15,8 @@ vi.mock('../src/commands/development-tooling/factory-command/factoryRunUiPartHos
 vi.mock('../src/commands/development-tooling/factory-command/factoryRunUiVisualFixture', () => ({
 	uiVisualFixtureProps: select
 }));
+// The verifier is a sibling PR. Mock its unresolved local ID on the standalone tester branch.
+vi.mock('./factoryRunUiVisualFixture', () => ({ uiVisualFixtureProps: select }));
 afterEach(() => {
 	vi.unstubAllGlobals();
 	vi.resetAllMocks();
@@ -34,6 +36,7 @@ test('mounts only the selected tester props, escapes Snippet text and binds thre
 		expect(select).toHaveBeenCalledWith(
 			expect.objectContaining({ ...f.request, visualFixture: f.fixture })
 		);
+		expect(select.mock.calls[0][0].visualFixture).toBe(f.fixture);
 		expect(f.sizes).toEqual(sizes);
 		for (const html of f.html) {
 			expect(html).toContain('&lt;/span&gt;&lt;img');
@@ -49,7 +52,14 @@ test('mounts only the selected tester props, escapes Snippet text and binds thre
 			codeSha256: digest(f.code)
 		});
 		expect(JSON.stringify(result)).not.toContain('Synthetic invoice');
-		expect(f.modules.get('/' + f.target)).not.toContain('Synthetic invoice');
+		const product = f.modules.get('/' + f.target);
+		expect(product).toContain('No invoices');
+		expect(product).not.toMatch(
+			/Synthetic invoice|visual-fixture|build-approvals|uiVisualFixtureProps|createRawSnippet|snippetText/
+		);
+		expect(f.modules.get('/mount.js')).not.toMatch(
+			/visual-fixture|build-approvals|factoryRunUiVisualFixture/
+		);
 		expect(f.modules.get('/')).not.toContain('Synthetic invoice');
 		expect(readFileSync(join(f.root, f.target), 'utf8')).toBe(f.component);
 		expect(repo.git('status', '--porcelain', '--', 'src')).toBe('');
