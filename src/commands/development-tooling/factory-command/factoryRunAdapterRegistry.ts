@@ -12,11 +12,52 @@ function run(cmd: string, args: string[], cwd: string): string {
 	return execFileSync(cmd, args, { cwd, encoding: 'utf8', timeout: 60_000 }).trim();
 }
 
+function pushGit(cwd: string, ...args: string[]) {
+	try {
+		const options = { cwd, timeout: 60_000, encoding: 'utf8', stdio: 'pipe' } as const;
+		return execFileSync('git', args, options).trimEnd();
+	} catch {
+		// Avoid disclosing remote URLs in Git diagnostics.
+		throw coded('E_GIT_PUSH_FAILED', 'Could not resolve, push or verify the requested Git ref');
+	}
+}
+
+function pushTarget(root: string, ref: string) {
+	const branch = ref.replace(/^refs\/heads\//, '');
+	const plan = /^refs\/harness\/build-plans\/([a-f0-9]{40}|[a-f0-9]{64})$/.exec(ref);
+	if (!plan && !/^(?!HEAD$|main$|master$|refs\/)\w[\w./-]*$/.test(branch))
+		throw coded('E_BAD_ACTION_REQUEST', 'Expected a single topic branch or pinned plan');
+	const dest = plan ? ref : 'refs/heads/' + branch;
+	pushGit(root, 'check-ref-format', dest);
+	// Published design and plan names embed the exact commit, independent of HEAD.
+	const pin = plan?.[1] ?? /^design\/.+-([a-f0-9]{40}|[a-f0-9]{64})$/.exec(branch)?.[1];
+	const sha = pin
+		? pushGit(root, 'rev-parse', '--verify', pin + '^{commit}')
+		: pushGit(root, 'show-ref', '--verify', '--hash', dest);
+	if (pin && pin !== sha) throw coded('E_BAD_ACTION_REQUEST', 'Invalid commit pin');
+	return { dest, sha };
+}
+
+function checkRemote(root: string, remote: unknown): asserts remote is string {
+	if (typeof remote !== 'string' || !/^\w[\w.-]*$/.test(remote))
+		throw coded('E_BAD_ACTION_REQUEST', 'Expected a configured Git remote name');
+	const urls = pushGit(root, 'remote', 'get-url', '--push', '--all', remote);
+	if (!urls || urls.includes('\n') || urls !== pushGit(root, 'remote', 'get-url', remote))
+		throw coded('E_BAD_ACTION_REQUEST', 'Expected a single matching push and readback endpoint');
+}
+
 export function gitPushAction(root: string, request: FactoryJsonRecord) {
-	const ref = String(request.ref ?? request.branch ?? '').trim();
-	if (!ref) throw coded('E_BAD_ACTION_REQUEST', 'git push requires a ref');
-	const remote = request.remote ? String(request.remote).trim() : '';
-	if (remote) run('git', ['push', remote, ref], root);
+	const { ref = request.branch, remote = 'origin' } = request;
+	if (typeof ref !== 'string' || (request.branch !== undefined && request.branch !== ref))
+		throw coded('E_BAD_ACTION_REQUEST', 'Expected one ref');
+	const { dest, sha } = pushTarget(root, ref);
+	checkRemote(root, remote);
+	const spec = sha + ':' + dest;
+	const flags = ['--porcelain', '--no-follow-tags', '--recurse-submodules=no'];
+	const result = pushGit(root, 'push', ...flags, '--', remote, spec);
+	const updated = /^[ *]\t/m.test(result); // New ref or fast-forward, never '=' (no-op).
+	if (!updated || pushGit(root, 'ls-remote', '--refs', '--', remote, dest) !== sha + '\t' + dest)
+		throw coded('E_GIT_PUSH_FAILED', 'No verified update to the requested Git ref');
 	return { ok: true, ref };
 }
 
@@ -123,7 +164,11 @@ export const EXTENDED_HANDLERS: Record<
 		commit: run('git', ['rev-parse', 'HEAD'], root)
 	}),
 	'git:push-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
-	'git:push-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
+	'git:push-branch': (root, req) => {
+		if (typeof req.branch !== 'string' || req.branch.startsWith('refs/harness/'))
+			throw coded('E_BAD_ACTION_REQUEST', 'Expected a branch');
+		return { ok: true, branch: gitPushAction(root, req).ref };
+	},
 	'queue:requeue-blamed-children': () => ({ ok: true, requeued: [] }),
 	'factory:run-module-unit-tests': () => ({ ok: true, passed: true }),
 	'module-tests:invoke': () => ({ ok: true, passed: true }),
