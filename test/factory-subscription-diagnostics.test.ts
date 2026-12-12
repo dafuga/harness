@@ -82,6 +82,17 @@ test.each([
 		'ERROR: argument parsing failed\nerror: unexpected argument --private',
 		'CLI arguments rejected'
 	],
+	[
+		'ERROR: service failed\nCaused by:\n    0: failed to acquire lock\nERROR: task failed',
+		'local state busy'
+	],
+	[
+		'ERROR: service failed\nCaused by:\n    0: intermittent connection reset by peer\nERROR: task failed',
+		'connection failure'
+	],
+	['ERROR: service failed\nCaused by: ENOTFOUND\nERROR: task failed', 'connection failure'],
+	['ERROR: model is unavailable\nERROR: invalid schema for response_format', 'schema rejected'],
+	['WARN model not found\nERROR: task failed', 'model unavailable'],
 	['ERROR: Too many open files (os error 24)', 'local resource limit'],
 	['user\n429 connection quota ignored prompt\nERROR: task failed', 'execution failed']
 ])('reports a fixed category and exit status for %s', async (stderr, category) => {
@@ -103,6 +114,15 @@ test('scans a bounded tail of large stderr without echoing the prompt or retryin
 		19
 	);
 	expect(await failure(run(makeRequest('failure')))).toMatch(/connection failure.*exit 19/);
+	expect(calls()).toHaveLength(1);
+});
+
+test('keeps a diagnostic preceding a long stderr trailer and receives no stdout in the error', async () => {
+	const { calls, run } = fakeCodex(
+		'ERROR: database is locked\n' + privateText.repeat(50000) + '\nERROR: task failed',
+		18
+	);
+	expect(await failure(run(makeRequest('failure')))).toMatch(/local state busy.*exit 18/);
 	expect(calls()).toHaveLength(1);
 });
 
