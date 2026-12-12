@@ -63,6 +63,7 @@ export function trackerTmuxPane(
 	const ready = readable && windows === '1' && count === '1';
 	return {
 		id,
+		pid: Number(pid),
 		raw,
 		socket,
 		pane: {

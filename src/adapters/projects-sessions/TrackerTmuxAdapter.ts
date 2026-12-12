@@ -155,14 +155,13 @@ export class TrackerTmuxAdapter {
 
 	/** Close an unattended owned run only while the same single pane is idle or abandoned. */
 	async closeIdle(input: TrackerTmuxClose, signal: AbortSignal): Promise<boolean> {
-		const { attempt, stillComplete } = input;
 		const names = closePaneNames(input);
 		if (!names) return false;
 		const candidate = closePaneCandidate(input, await this.layouts(signal, names));
 		if (!candidate) return false;
 		const observed = await this.capture(candidate, signal);
-		if (!closableScreen(input, observed.pane) || !stillComplete()) return false;
-		return killUnchangedPane(observed, attempt, (args) =>
+		if (!closableScreen(input, observed.pane)) return false;
+		return killUnchangedPane(observed, input, (args) =>
 			this.command(observed.socket, args, signal)
 		);
 	}

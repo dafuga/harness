@@ -12,6 +12,7 @@ export interface TrackerTmuxAdapterConfig {
 export interface TrackerTmuxPane {
 	pane: WatchdogPane;
 	id: string;
+	pid: number;
 	raw: string;
 	socket: string;
 }

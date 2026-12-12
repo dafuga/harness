@@ -1,5 +1,6 @@
 // @harness-uid u_fyf7e7kyi5
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import type { TrackerRunReceipt } from '../../../services/agents-providers/TrackerDispatcherService.types';
 import { attemptKey } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
@@ -11,6 +12,10 @@ import {
 import type { TrackerManagedReceipt } from './trackerManagedHostLauncher.types';
 import { trackerSocket } from './trackerManagedWorkerProcess';
 import { watchdogManualPrefix } from '../../../services/projects-sessions/WatchdogPaneService';
+import {
+	processDescendants,
+	signalProcesses
+} from '../../../utils/development-tooling/processDescendants';
 import type { TrackerTmuxClose, TrackerTmuxPane } from '../TrackerTmuxAdapter.types';
 import { matchesTrackerTmuxPane, trackerPaneFormat, trackerSessionName } from './trackerTmuxPane';
 
@@ -37,10 +42,14 @@ export function closePaneCandidate(input: TrackerTmuxClose, layouts: TrackerTmux
 /** Let the tmux server recheck the pane's identity and owner in the command that kills it. */
 export async function killUnchangedPane(
 	observed: TrackerTmuxPane,
-	attempt: string | undefined,
+	{ attempt, cli, stillComplete }: TrackerTmuxClose,
 	command: (args: string[]) => ReturnType<typeof runTrackerHostCommand>
 ): Promise<boolean> {
-	const { id, raw } = observed;
+	const { id, raw, pid } = observed;
+	// Capture parent links while the pane still exists. Gemini can outlive the terminal hangup.
+	const owned =
+		attempt && cli === 'gemini' && pid > 1 ? await processDescendants(pid).survivors() : [];
+	if (!stillComplete()) return false;
 	const identity = `#{==:${trackerPaneFormat},${raw}}`;
 	const owner = `#{==:#{HARNESS_TRACKER_ATTEMPT},${attempt ?? ''}}`;
 	const guard = `#{&&:${identity},${owner}}`;
@@ -53,7 +62,13 @@ export async function killUnchangedPane(
 		guard,
 		`display-message -p ${closed} ; kill-session -t ${id}`
 	]);
-	return result.code === 0 && result.stdout.trim() === closed;
+	if (result.code !== 0 || result.stdout.trim() !== closed) return false;
+	if (owned.length) {
+		await signalProcesses(owned, 'SIGTERM');
+		await delay(250);
+		await signalProcesses(owned, 'SIGKILL');
+	}
+	return true;
 }
 
 export async function stopManagedRun(
