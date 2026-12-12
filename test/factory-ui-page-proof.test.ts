@@ -61,7 +61,7 @@ test.each([
 	['wrong task', full.replace('Assignment 1', 'Assignment 0')],
 	['hidden action', full.replace('<button>', '<button hidden>')],
 	['wrong action', full.replace('Open chat', 'Review')],
-	['phone only', full + '<style>@media(max-width:400px){article:last-child{display:none}}</style>']
+	['phone only', full + '<style>@media(max-width:400px){article:last-of-type{display:none}}</style>']
 ])('rejects %s before eye review', async (_, html) => {
 	await expect(render(html)).rejects.toMatchObject({
 		code: 'PART_REVIEW_FAILED',
