@@ -143,8 +143,10 @@ const codePartPrompt = [
 const cropPrompt = [
 	'Return two flat maps with identical keys, one key for each exact section id from plan-sections output and each exact shared name from plan-shared output.',
 	'No nested shared components or extra keys. Use the actual capture artboardId for both values of each key.',
-	'For "selected DOM elements per main section and shared component" return {selector, artboardId} from a single capture. Use exact measured domBounds selectors from that board. For a section use one tight region or join its exact selectors with comma and space. Respect exclusions and omit unrelated siblings, repeated lists and surrounding shell.',
-	'For "union bounding box crops" return {artboardId, x, y, width, height} as the tight union of only the selected rectangles. For each shared item choose one representative visible instance, never all repetitions, a navigation rail or its surrounding container.',
+	'For "selected DOM elements per main section and shared component" copy exact domBounds selectors from one capture. Respect exclusions and omit unrelated siblings and surrounding shell.',
+	'For a compound part prefer a single measured parent when it contains exactly the intended content and has the same four edges as the tight union of its children. Equal dimensions alone do not establish ancestry.',
+	'Only sections may join multiple exact selectors with comma and space in one selector string. For "union bounding box crops" return {artboardId, x, y, width, height} for the tight union of the selected rectangles.',
+	'For each plan-shared name choose one representative visible instance. Return {"selector":"<one exact domBounds selector>","artboardId":"<capture id>"}, never multiple selectors, commas, arrays or a section list. Copy its x, y, width and height unchanged into the matching crop. Never include repeated instances, a navigation rail or a larger wrapper.',
 	'Use integer pixel bounds within the rendered artboard, nonnegative x and y, and positive width and height. Select a strict subregion, never the whole artboard. Do not invent geometry.'
 ].join(' ');
 
