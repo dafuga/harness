@@ -2,7 +2,7 @@
 	"name": "nuc-focused-worker",
 	"goal": "One authenticated NUC claim inside the queue latch with safe failure recovery",
 	"createdAt": "2026-12-12T05:06:10.410Z",
-	"updatedAt": "2026-12-12T05:15:51.667Z",
+	"updatedAt": "2026-12-12T05:19:47.218Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T05:19:47.218Z",
+			"evidence": "affc915492 passed all 16 MOCK cases on the unchanged 4d6256e119 corpus. Scripts match 6deed09fe9."
 		},
 		{
 			"id": "siblings",
