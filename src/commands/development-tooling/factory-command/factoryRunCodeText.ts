@@ -16,6 +16,8 @@ const reserved = new Set([
 	'mandatory parts'
 ]);
 const privateFacts = new Set([
+	'prop declarations',
+	'propDeclarations',
 	'candidateFeedback',
 	'candidate',
 	'navigation feedback',

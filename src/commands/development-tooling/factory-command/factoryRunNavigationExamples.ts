@@ -2,11 +2,23 @@ import { z } from 'zod';
 import { modelError } from './factoryRunOutput';
 import { uiNavigation, type UiNavigation } from './factoryRunUiNavigation';
 
+import type { PropTarget } from './factoryRunPropDeclarations.types';
 import type { CandidateFeedback, Guidance } from './factoryRunNavigationExamples.types';
 export type { CandidateFeedback } from './factoryRunNavigationExamples.types';
 
 export const feedbackKey = 'candidate feedback';
-export const candidateFeedback = z.discriminatedUnion('stage', [
+export const candidateFeedback = z.union([
+	z.strictObject({
+		stage: z.literal('api'),
+		path: z.string(),
+		prop: z.string(),
+		reason: z.enum(['missing prop', 'prop type mismatch', 'prop optionality mismatch'])
+	}),
+	z.strictObject({
+		stage: z.literal('api'),
+		path: z.string(),
+		reason: z.enum(['unexpected required prop', 'unexpected optional prop'])
+	}),
 	z.strictObject({
 		stage: z.literal('navigation'),
 		path: z.string(),
@@ -46,26 +58,39 @@ function verifiedRows(input: unknown, targets: readonly { path: string }[]) {
 	return rows.data;
 }
 
+function verifyTarget(
+	issue: CandidateFeedback,
+	prepared: unknown,
+	targets: readonly PropTarget[],
+	navigation?: UiNavigation
+) {
+	if (!('path' in issue)) return;
+	const { path } = issue;
+	if (
+		!Array.isArray(prepared) ||
+		!prepared.some((row) => row?.path === path && row.target === path)
+	)
+		invalid();
+	if (issue.stage === 'navigation') {
+		if (!navigation?.some((row) => row.path === path)) invalid();
+		return;
+	}
+	const matches = targets.filter((t) => t.path === path);
+	if (matches.length !== 1) invalid();
+	if ('prop' in issue && !matches[0].props.some((p) => p.name === issue.prop)) invalid();
+}
+
 // Only the host can identify an eligible pre-render refusal. Never interpret exception text.
 export function candidateGuidance(
 	source: Record<string, unknown>,
-	targets: readonly { path: string }[]
+	targets: readonly PropTarget[]
 ): Guidance {
 	const result: Guidance = {};
 	if (source.navigation !== undefined) result.navigation = verifiedRows(source.navigation, targets);
 	if (source[feedbackKey] === undefined) return result;
 	const parsed = candidateFeedback.safeParse(source[feedbackKey]);
 	if (!parsed.success) invalid();
-	if (parsed.data.stage === 'navigation') {
-		const { path } = parsed.data;
-		const prepared = source['prepared-targets'];
-		if (!result.navigation?.some((row) => row.path === path)) invalid();
-		if (
-			!Array.isArray(prepared) ||
-			!prepared.some((row) => row?.path === path && row.target === path)
-		)
-			invalid();
-	}
+	verifyTarget(parsed.data, source['prepared-targets'], targets, result.navigation);
 	result[feedbackKey] = parsed.data;
 	return result;
 }
@@ -75,14 +100,27 @@ function anchors({ path, links }: UiNavigation[number]) {
 		const reload = href.startsWith('/?page=') ? ' data-sveltekit-reload' : '';
 		return `<a href="${href}"${reload}>${label}</a>`;
 	});
-	return lines.length
-		? ['Literal anchors for ' + path, ...lines].join('\n')
-		: 'No links for ' + path;
+	if (!lines.length) return 'No links for ' + path;
+	const pageLabels = links
+		.filter((link) => link.href.startsWith('/?page='))
+		.map((link) => link.label);
+	if (pageLabels.length)
+		lines.push(
+			'Required data-sveltekit-reload on ' +
+				pageLabels.join(', ') +
+				'. Keep the bare attribute on every one of these anchors.'
+		);
+	return ['Literal anchors for ' + path, ...lines].join('\n');
 }
 
 function repairAdvice(issue: CandidateFeedback) {
 	const request =
 		'Correct the rejection in candidate feedback and return the complete file bundle. ';
+	if (issue.stage === 'api')
+		return (
+			request +
+			'Use the verbatim props for the identified file. Restore all pinned top-level and nested fields and remove any extra props.'
+		);
 	if (issue.stage === 'navigation')
 		return (
 			request +
