@@ -1058,9 +1058,9 @@
 			},
 			{
 				"name": "runCommandLine.config",
-				"type": "{ name: 'FactoryPlanFactory' | 'FactoryBuildFactory'; budgetUsd: number }",
+				"type": "{ name: 'FactoryPlanFactory' | 'FactoryBuildFactory'; budgetUsd: number; onReceipt?: (receipt: FactoryRunStepReceipt) => void; }",
 				"required": true,
-				"description": "Command factory name and positive run budget in USD."
+				"description": "Command factory name, positive USD budget and optional stage receipt observer."
 			},
 			{
 				"name": "runCommandLine.inputs",
@@ -3761,9 +3761,9 @@
 				"inputs": [
 					{
 						"name": "runCommandLine.config",
-						"type": "{ name: 'FactoryPlanFactory' | 'FactoryBuildFactory'; budgetUsd: number }",
+						"type": "{ name: 'FactoryPlanFactory' | 'FactoryBuildFactory'; budgetUsd: number; onReceipt?: (receipt: FactoryRunStepReceipt) => void; }",
 						"required": true,
-						"description": "Command factory name and positive run budget in USD."
+						"description": "Command factory name, positive USD budget and optional stage receipt observer."
 					},
 					{
 						"name": "runCommandLine.inputs",
