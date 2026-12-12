@@ -2,7 +2,7 @@
 	"name": "nuc-focused-worker",
 	"goal": "One authenticated NUC claim inside the queue latch with safe failure recovery",
 	"createdAt": "2026-12-12T05:06:10.410Z",
-	"updatedAt": "2026-12-12T05:06:19.955Z",
+	"updatedAt": "2026-12-12T05:15:51.667Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T05:09:52.964Z",
+			"evidence": "4d6256e119 recorded zero claims while busy instead of one, using Linux mock transport."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T05:15:51.667Z",
+			"evidence": "Keep MB2 authority, allow one focused NUC peer, validate immutable inputs and fail closed."
 		},
 		{
 			"id": "green",

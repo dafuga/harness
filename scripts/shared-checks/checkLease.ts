@@ -11,9 +11,9 @@ export async function withSharedCheckLease<T>(
 	candidate: CandidateTree,
 	remote: string | undefined,
 	signal: AbortSignal,
-	check: (signal: AbortSignal) => Promise<T>,
-	requireOwnership = false
+	...operation: [check: (signal: AbortSignal) => Promise<T>, requireOwnership?: boolean]
 ): Promise<T> {
+	const [check, requireOwnership = false] = operation;
 	if (!remote && requireOwnership) throw new ExpectedCliError('A peer needs a shared check lease.');
 	if (!remote) return await check(signal);
 	const { repo, tree } = candidate;

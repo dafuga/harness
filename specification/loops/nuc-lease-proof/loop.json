@@ -2,7 +2,7 @@
 	"name": "nuc-lease-proof",
 	"goal": "Reject a peer receipt after the Git lease is superseded",
 	"createdAt": "2026-12-12T05:10:32.562Z",
-	"updatedAt": "2026-12-12T05:11:27.395Z",
+	"updatedAt": "2026-12-12T05:15:49.303Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T05:15:45.054Z",
+			"evidence": "Require current ownership on peer results while keeping ordinary queue lease handling."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T05:15:49.303Z",
+			"evidence": "Same command passed at 11fa408778, accepted control and rejected replaced owner."
 		},
 		{
 			"id": "siblings",
