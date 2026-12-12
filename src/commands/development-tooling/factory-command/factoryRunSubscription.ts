@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { stripVTControlCharacters } from 'node:util';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { exit101Diagnostic } from './factoryRunExit101';
 import { panicReason } from './factoryRunPanic';
 import type { BoundedCommandResult } from '../../../adapters/execution-runtimes/BoundedCommandAdapter.types';
 import { modelError, subscriptionInput, subscriptionData } from './factoryRunOutput';
@@ -125,18 +126,24 @@ function executionError(reason: string, input: string, count: number, exit?: num
 function failedAttempt(
 	model: string,
 	{ code, stderr, stdout }: BoundedCommandResult,
-	input: string
+	input: string,
+	diagnostic: ReturnType<typeof exit101Diagnostic>
 ) {
 	if (code === 101) {
+		const saved = diagnostic?.save(stderr);
 		const reason = panicReason(stderr, input) ?? failureReason(stderr);
-		if (reason !== 'execution failed') return reason;
-		return `inconclusive failure (stderr ${Buffer.byteLength(stderr)} B, stdout ${stdout.length} B)`;
+		const size = saved?.length ?? Buffer.byteLength(stderr);
+		const summary =
+			reason === 'execution failed'
+				? `inconclusive failure (stderr ${size} B, stdout ${stdout.length} B)`
+				: reason;
+		return saved ? summary + ' [' + saved.label + ']' : summary;
 	}
 	if (model !== TERRA && unavailable.test(failureDetail(stderr))) return undefined;
 	return failureReason(stderr);
 }
 
-async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest) {
+async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest, project: string) {
 	const command = new BoundedCommandAdapter();
 	const env = { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined };
 	const { input, args } = await subscriptionInput(cwd, request);
@@ -148,14 +155,21 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 			.catch(() => undefined);
 		if (login?.code !== 0 || (login.stderr + login.stdout).trim() !== 'Logged in using ChatGPT')
 			throw modelError('E_MODEL_AUTH', 'Factory calls require a ChatGPT login in Codex.');
+		const diagnostic = exit101Diagnostic(project);
 		const result = await command
-			.run('codex', subscriptionArgs(model, attachments), { cwd, env, input, timeoutMs: 300000 })
+			.run('codex', subscriptionArgs(model, attachments), {
+				cwd,
+				env,
+				input,
+				timeoutMs: 300000,
+				onSpawn: diagnostic?.onSpawn
+			})
 			.catch((err: unknown) => {
 				throw executionError(childFailure(err), input, images.length);
 			});
 		if (result.code === 0)
 			return { model, costUsd: 0, data: subscriptionData(request, result.stdout.toString('utf8')) };
-		const reason = failedAttempt(model, result, input);
+		const reason = failedAttempt(model, result, input, diagnostic);
 		if (reason) throw executionError(reason, input, images.length, result.code);
 	}
 	throw modelError('E_MODEL_EXEC', 'Codex subscription request failed.');
@@ -163,13 +177,13 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 
 /** Legacy provider hints cannot select a paid transport. Keep project config out of the CLI. */
 export function liveModelCaller(
-	_cwd: string,
+	project: string,
 	_museAdapter?: Run.FactoryRunOptions['museAdapter']
 ): Run.FactoryRunModelCaller {
 	return async (request: FactorySubscriptionRequest) => {
 		const cwd = await mkdtemp(join(tmpdir(), 'factory-subscription-'));
 		try {
-			return await subscriptionCall(cwd, request);
+			return await subscriptionCall(cwd, request, project);
 		} finally {
 			await rm(cwd, { recursive: true, force: true });
 		}
