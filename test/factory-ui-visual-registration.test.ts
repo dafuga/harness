@@ -12,6 +12,7 @@ import {
 // From the approved identities and committed plans, independently of the catalog.
 // Each hash covers the six values in pin order, then sorted [part, target] pairs.
 const approved = {
+	Plans: 'd9aed712bfa71fdd47bb5de7c1f21141192a7436612e7939c217d55faa5d144e',
 	ProjectDetail: 'b80c0a5eb51b010a7a32e95277bf06eae3b50a7c7ffd2702f14e984703e28b42',
 	Reminders: 'ef892fc2a0c695f8d02c7376bf731f77143b0cff3f190a67e3bc70e56ebc0464',
 	Agents: 'd09f1a319d535b7e7b15c0df0729d0c939792894a00580649cef9b7b39178e82',
@@ -40,9 +41,9 @@ function identity(entry: ReviewedVisualEntry) {
 	return digest([...pins.map((key) => entry[key]), pairs]);
 }
 
-it('registers exactly the eleven approved designs and 36 part and target pairs', () => {
+it('registers exactly the twelve approved designs and 39 part and target pairs', () => {
 	expect(reviewedVisualCatalog.map((row) => row.name).sort()).toEqual(Object.keys(approved).sort());
-	expect(reviewedVisualCatalog.flatMap((row) => row.rows)).toHaveLength(36);
+	expect(reviewedVisualCatalog.flatMap((row) => row.rows)).toHaveLength(39);
 });
 
 it.each(Object.entries(approved))(
@@ -197,4 +198,23 @@ it('keeps the single Reminders heading in app acceptance even with the tile part
 		expect(app).toContain(text);
 	expect(button.componentChecks.join(' ')).toMatch(/label.*onclick/);
 	expect(button.appChecks.join(' ')).toMatch(/New reminder.*full width.*creation/);
+});
+
+it('keeps Plans progress on the tile and live scope and actions in app acceptance', () => {
+	const plans = reviewedVisualCatalog.find(({ name }) => name === 'Plans')!;
+	const [page, tile, frame] = plans.rows;
+	const crossed = [{ part: tile.part, target: page.target }];
+	expect(() => visualChecklist(plans, crossed)).toThrow(/pinned checklist/);
+	expect(page.componentChecks.join(' ')).toMatch(
+		/Plans.*count.*Project plans, progress and next steps.*4\/2\/2/
+	);
+	expect(page.appChecks.join(' ')).toMatch(
+		/HubHome.*HubPersonalWorkspace.*HubHomeDialogs.*HubHomePlans.*scope.*Chief on phone/
+	);
+	expect(tile.componentChecks.join(' ')).toMatch(
+		/project.*status.*title.*completed.*total.*dark gold.*zero.*unavailable/
+	);
+	expect(tile.appChecks.join(' ')).toMatch(/Open steps.*selected plan/);
+	expect(frame.componentChecks.join(' ')).toMatch(/CardFrame unchanged.*heading.*count.*rows/);
+	expect(frame.componentChecks.join(' ')).not.toMatch(/Open steps|progress/);
 });
