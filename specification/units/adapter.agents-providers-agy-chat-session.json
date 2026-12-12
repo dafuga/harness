@@ -1,0 +1,379 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.agents-providers-agy-chat-session",
+	"uid": "u_322ulp4h7j",
+	"kind": "adapter",
+	"title": "AgyChatSessionAdapter",
+	"responsibility": "Stream assistant text and tool activity from one agy process, settle each turn and resume the same conversation after a restart.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/agents-providers/AgyChatSessionAdapter.ts",
+			"src/adapters/agents-providers/AgyChatSessionAdapter.types.ts",
+			"src/adapters/agents-providers/agy-chat-session-adapter/watchAgyStream.ts"
+		],
+		"symbols": [
+			"AgyChatSessionAdapterConfig",
+			"ModelChatDelta",
+			"ModelChatError",
+			"ModelChatSessionAdapter",
+			"ModelChatStatus",
+			"AgyChatSessionAdapter",
+			"AgyChatSessionAdapter.constructor",
+			"AgyChatSessionAdapter.conversationId",
+			"AgyChatSessionAdapter.status",
+			"AgyChatSessionAdapter.onDelta",
+			"AgyChatSessionAdapter.sendTurn",
+			"AgyChatSessionAdapter.stop",
+			"ModelChatDelta",
+			"UnsubscribeDelta",
+			"ModelChatStatus",
+			"ModelChatSessionAdapter",
+			"ModelChatError",
+			"AgyProcess",
+			"AgyChatSessionAdapterConfig",
+			"PendingTurn",
+			"AgyEvent",
+			"conversation",
+			"watchAgyStream"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "AgyChatSessionAdapter.constructor.config",
+				"type": "AgyChatSessionAdapterConfig",
+				"required": true,
+				"description": "Base model, effort, positive turn timeout in milliseconds, optional conversation ID and the caller’s process launcher."
+			},
+			{
+				"name": "AgyChatSessionAdapter.onDelta.listener",
+				"type": "(delta: ModelChatDelta) => void",
+				"required": true,
+				"description": "Receives text fragments and tool start or completion notices in stream order."
+			},
+			{
+				"name": "AgyChatSessionAdapter.sendTurn.text",
+				"type": "string",
+				"required": true,
+				"description": "User message encoded as a single JSON line, including any embedded newlines."
+			},
+			{
+				"name": "watchAgyStream.child",
+				"type": "AgyProcess",
+				"required": true,
+				"description": "Process whose stdout carries newline-delimited events. Its stderr is drained separately."
+			},
+			{
+				"name": "watchAgyStream.resume",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Conversation ID expected on restart, or undefined for a new conversation."
+			},
+			{
+				"name": "watchAgyStream.accept",
+				"type": "(event: AgyEvent) => void",
+				"required": true,
+				"description": "Consumes validated initialization, text, tool and successful result events."
+			},
+			{
+				"name": "watchAgyStream.fail",
+				"type": "(error: ModelChatError) => void",
+				"required": true,
+				"description": "Receives a structured provider, protocol, pipe or process failure."
+			}
+		],
+		"outputs": [
+			{
+				"name": "AgyChatSessionAdapter.conversationId",
+				"type": "string | undefined",
+				"description": "Last confirmed or supplied conversation ID, initially undefined for a new session."
+			},
+			{
+				"name": "AgyChatSessionAdapter.status",
+				"type": "ModelChatStatus",
+				"description": "Current session state, initially idle, then responding or using a tool during a turn, and stopped after cancellation."
+			},
+			{
+				"name": "AgyChatSessionAdapter.onDelta",
+				"type": "UnsubscribeDelta",
+				"description": "Unsubscribes this listener from later deltas."
+			},
+			{
+				"name": "AgyChatSessionAdapter.sendTurn",
+				"type": "Promise<string>",
+				"description": "Resolves with the complete assistant reply. A failed turn is never replayed automatically."
+			},
+			{
+				"name": "AgyChatSessionAdapter.stop",
+				"type": "void",
+				"description": "Cancels any pending turn, releases listeners and stops the process. Repeating the call is safe."
+			},
+			{
+				"name": "conversation",
+				"type": "ZodString",
+				"description": "Validates a nonempty conversation identifier before use in the stream or resume arguments."
+			},
+			{
+				"name": "watchAgyStream",
+				"type": "void",
+				"description": "Attaches process observers and decodes successive turns until the process closes."
+			}
+		],
+		"errors": [
+			{
+				"name": "ZodError",
+				"type": "thrown",
+				"description": "Invalid model, effort, conversation ID or timer range prevents construction."
+			},
+			{
+				"name": "busy",
+				"type": "ModelChatError",
+				"description": "Another turn is pending."
+			},
+			{
+				"name": "stopped",
+				"type": "ModelChatError",
+				"description": "The session was stopped before or during this turn."
+			},
+			{
+				"name": "timeout",
+				"type": "ModelChatError",
+				"description": "The turn exceeded its deadline."
+			},
+			{
+				"name": "observer",
+				"type": "ModelChatError",
+				"description": "A delta listener threw while handling this turn."
+			},
+			{
+				"name": "process",
+				"type": "ModelChatError",
+				"description": "The launcher or a process pipe failed."
+			},
+			{
+				"name": "protocol",
+				"type": "ModelChatError",
+				"description": "An event is malformed, out of order or for a different conversation."
+			},
+			{
+				"name": "provider",
+				"type": "ModelChatError",
+				"description": "The terminal result reports a non-success status."
+			},
+			{
+				"name": "exit",
+				"type": "ModelChatError",
+				"description": "The process closed before returning a result."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "AgyChatSessionAdapter.conversationId",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "AgyChatSessionAdapter.conversationId",
+						"type": "string | undefined",
+						"description": "Last confirmed or supplied conversation ID, initially undefined for a new session."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "AgyChatSessionAdapter.status",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "AgyChatSessionAdapter.status",
+						"type": "ModelChatStatus",
+						"description": "Current session state, initially idle, then responding or using a tool during a turn, and stopped after cancellation."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "AgyChatSessionAdapter.onDelta",
+				"inputs": [
+					{
+						"name": "AgyChatSessionAdapter.onDelta.listener",
+						"type": "(delta: ModelChatDelta) => void",
+						"required": true,
+						"description": "Receives text fragments and tool start or completion notices in stream order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgyChatSessionAdapter.onDelta",
+						"type": "UnsubscribeDelta",
+						"description": "Unsubscribes this listener from later deltas."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "AgyChatSessionAdapter.sendTurn",
+				"inputs": [
+					{
+						"name": "AgyChatSessionAdapter.sendTurn.text",
+						"type": "string",
+						"required": true,
+						"description": "User message encoded as a single JSON line, including any embedded newlines."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgyChatSessionAdapter.sendTurn",
+						"type": "Promise<string>",
+						"description": "Resolves with the complete assistant reply. A failed turn is never replayed automatically."
+					}
+				],
+				"errors": [
+					{
+						"name": "busy",
+						"type": "ModelChatError",
+						"description": "Another turn is pending."
+					},
+					{
+						"name": "stopped",
+						"type": "ModelChatError",
+						"description": "The session was stopped before or during this turn."
+					},
+					{
+						"name": "timeout",
+						"type": "ModelChatError",
+						"description": "The turn exceeded its deadline."
+					},
+					{
+						"name": "observer",
+						"type": "ModelChatError",
+						"description": "A delta listener threw while handling this turn."
+					},
+					{
+						"name": "process",
+						"type": "ModelChatError",
+						"description": "The launcher or a process pipe failed."
+					},
+					{
+						"name": "protocol",
+						"type": "ModelChatError",
+						"description": "An event is malformed, out of order or for a different conversation."
+					},
+					{
+						"name": "provider",
+						"type": "ModelChatError",
+						"description": "The terminal result reports a non-success status."
+					},
+					{
+						"name": "exit",
+						"type": "ModelChatError",
+						"description": "The process closed before returning a result."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "AgyChatSessionAdapter.stop",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "AgyChatSessionAdapter.stop",
+						"type": "void",
+						"description": "Cancels any pending turn, releases listeners and stops the process. Repeating the call is safe."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "watchAgyStream",
+				"inputs": [
+					{
+						"name": "watchAgyStream.child",
+						"type": "AgyProcess",
+						"required": true,
+						"description": "Process whose stdout carries newline-delimited events. Its stderr is drained separately."
+					},
+					{
+						"name": "watchAgyStream.resume",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Conversation ID expected on restart, or undefined for a new conversation."
+					},
+					{
+						"name": "watchAgyStream.accept",
+						"type": "(event: AgyEvent) => void",
+						"required": true,
+						"description": "Consumes validated initialization, text, tool and successful result events."
+					},
+					{
+						"name": "watchAgyStream.fail",
+						"type": "(error: ModelChatError) => void",
+						"required": true,
+						"description": "Receives a structured provider, protocol, pipe or process failure."
+					}
+				],
+				"outputs": [
+					{
+						"name": "watchAgyStream",
+						"type": "void",
+						"description": "Attaches process observers and decodes successive turns until the process closes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "AgyChatSessionAdapter.constructor",
+				"inputs": [
+					{
+						"name": "AgyChatSessionAdapter.constructor.config",
+						"type": "AgyChatSessionAdapterConfig",
+						"required": true,
+						"description": "Base model, effort, positive turn timeout in milliseconds, optional conversation ID and the caller’s process launcher."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgyChatSessionAdapter.constructor",
+						"type": "AgyChatSessionAdapter",
+						"description": "Creates an idle session. The first turn starts the process."
+					}
+				],
+				"errors": [
+					{
+						"name": "ZodError",
+						"type": "thrown",
+						"description": "Invalid model, effort, conversation ID or timer range prevents construction."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/agents-providers/AgyChatSessionAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/agents-providers/AgyChatSessionAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
