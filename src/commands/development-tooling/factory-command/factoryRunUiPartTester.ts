@@ -10,6 +10,7 @@ import { compile } from 'svelte/compiler';
 import { z } from 'zod';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
+import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
 
 const origin = 'https://candidate.invalid';
@@ -191,8 +192,8 @@ export async function runUiPartTester(
 ): Promise<Record<string, unknown>> {
 	try {
 		const input = candidate(request);
+		assertUiTargetApis(root, request.planCommit, input.prepared, request['ui-part-code']);
 		const modules = components(root, input);
-		const { proof } = input;
 		requireProof(isUiPartTesterHost(), 'UI rendering requires harbor-mbp-2');
 		requireProof(outDir, 'Missing run directory');
 		mkdirSync(outDir, { recursive: true });
@@ -201,17 +202,17 @@ export async function runUiPartTester(
 		const csp =
 			"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
 		const html = `<!doctype html><meta http-equiv="Content-Security-Policy" content="${csp}"><link rel="icon" href="data:,"><script type="importmap">${imports}</script><body><script type="module" src="/mount.js"></script>`;
-		const entry = `import {mount} from "svelte"; import App from "/${proof.target}"; mount(App,{target:document.body});`;
+		const entry = `import {mount} from "svelte"; import App from "/${input.proof.target}"; mount(App,{target:document.body});`;
 		modules.set('/', html);
 		modules.set('/mount.js', entry);
-		const shots = await render(root, modules, proof.part);
+		const shots = await render(root, modules, input.proof.part);
 		const dir = mkdtempSync(join(outDir, 'part-'));
 		const screenshots = shots.map(({ bytes, ...shot }) => {
 			const path = join(dir, shot.width + '.png');
 			writeFileSync(path, bytes, { flag: 'wx' });
 			return { ...shot, path };
 		});
-		return { ok: true, passed: true, ...proof, screenshots };
+		return { ok: true, passed: true, ...input.proof, screenshots };
 	} catch (error) {
 		if ((error as Error & { code?: string })?.code === 'PART_REVIEW_FAILED') throw error;
 		throw Object.assign(new Error('UI part verification failed'), { code: 'PART_REVIEW_FAILED' });

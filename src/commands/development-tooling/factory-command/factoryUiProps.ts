@@ -1,5 +1,6 @@
 import { parse } from 'svelte/compiler';
 import ts from 'typescript';
+import { safeUiPropDefault } from './factoryUiPropDefaults';
 import {
 	propsDeclaration,
 	propsType
@@ -70,18 +71,23 @@ function localFields(file: ts.SourceFile, key: string) {
 	return unsupported();
 }
 
-function runeProps(file: ts.SourceFile, node: ts.VariableDeclaration) {
+function runeProps(file: ts.SourceFile, node: ts.VariableDeclaration, standalone: boolean) {
 	const fields = propFields(file, propsType(node));
 	if (!ts.isObjectBindingPattern(node.name)) unsupported();
 	const keys = node.name.elements.map((entry) => {
 		if (entry.dotDotDotToken) unsupported();
-		return name(entry.propertyName ?? entry.name);
+		const key = name(entry.propertyName ?? entry.name);
+		const field = fields.find((prop) => prop.name === key);
+		if (!field) unsupported();
+		if (standalone && !safeUiPropDefault(entry.initializer, field.type, field.optional))
+			unsupported();
+		return key;
 	});
 	if (keys.length !== fields.length || fields.some((f) => !keys.includes(f.name))) unsupported();
 	return fields;
 }
 
-function legacyProps(file: ts.SourceFile) {
+function legacyProps(file: ts.SourceFile, standalone: boolean) {
 	return file.statements.flatMap((s) => {
 		if (
 			!ts.isVariableStatement(s) ||
@@ -91,13 +97,15 @@ function legacyProps(file: ts.SourceFile) {
 		if (!(s.declarationList.flags & ts.NodeFlags.Let)) return [];
 		return s.declarationList.declarations.map((d) => {
 			if (!d.type) unsupported();
-			return { name: name(d.name), type: signature(d.type), optional: !!d.initializer };
+			const type = signature(d.type);
+			if (standalone && !safeUiPropDefault(d.initializer, type, false)) unsupported();
+			return { name: name(d.name), type, optional: !!d.initializer };
 		});
 	});
 }
 
 /** Read the instance script syntactically. No module evaluation, resolution or compiler host. */
-export function uiProps(source: string) {
+export function uiProps(source: string, standalone = false) {
 	const instance = parse(source, { modern: true }).instance;
 	if (!instance) return [];
 	const { start, end } = instance.content as typeof instance.content & {
@@ -112,7 +120,7 @@ export function uiProps(source: string) {
 		ts.ScriptKind.TS
 	);
 	const node = propsDeclaration(file);
-	const legacy = legacyProps(file);
+	const legacy = legacyProps(file, standalone);
 	if (node && legacy.length) unsupported();
-	return node ? runeProps(file, node) : legacy;
+	return node ? runeProps(file, node, standalone) : legacy;
 }
