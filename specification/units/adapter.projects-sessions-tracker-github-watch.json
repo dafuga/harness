@@ -1,0 +1,156 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-github-watch",
+	"uid": "u_2n76neamq7",
+	"kind": "adapter",
+	"title": "TrackerGithubWatchAdapter",
+	"responsibility": "Read new GitHub issue comments, inline comments and submitted reviews for active watches through a repository-scoped transport and return redacted matches.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/projects-sessions/TrackerGithubWatchAdapter.ts",
+			"src/adapters/projects-sessions/TrackerGithubWatchAdapter.types.ts"
+		],
+		"symbols": [
+			"TrackerGithubWatchAdapter",
+			"TrackerGithubWatchAdapter.constructor",
+			"TrackerGithubWatchAdapter.poll",
+			"TrackerGithubWatchAdapterConfig"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "TrackerGithubWatchAdapter.constructor.config",
+				"type": "TrackerGithubWatchAdapterConfig",
+				"required": true,
+				"description": "Owning login, authorized repository, injected HTTP transport and optional millisecond clock for rate limit resets."
+			},
+			{
+				"name": "TrackerGithubWatchAdapter.poll.watches",
+				"type": "readonly TrackerWatch[]",
+				"required": true,
+				"description": "Active GitHub watches select a repository and issue or pull number. An exact sender can opt in to self or bot replies."
+			},
+			{
+				"name": "TrackerGithubWatchAdapter.poll.parentSignal",
+				"type": "AbortSignal",
+				"required": false,
+				"default": "undefined",
+				"description": "Optional caller cancellation signal. When omitted, only the twelve-second poll timeout applies."
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerGithubWatchAdapter.poll",
+				"type": "Promise<InboundWatchPollResult>",
+				"description": "Chronological redacted matches per watch, ID and page validator cursors, or a sanitized read error with optional retry delay and no partial progress."
+			}
+		],
+		"errors": [
+			{
+				"name": "AbortError",
+				"type": "thrown",
+				"description": "Caller cancellation propagates the parent signal’s abort reason."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "TrackerGithubWatchAdapter.poll",
+				"inputs": [
+					{
+						"name": "TrackerGithubWatchAdapter.poll.watches",
+						"type": "readonly TrackerWatch[]",
+						"required": true,
+						"description": "Active GitHub watches select a repository and issue or pull number. An exact sender can opt in to self or bot replies."
+					},
+					{
+						"name": "TrackerGithubWatchAdapter.poll.parentSignal",
+						"type": "AbortSignal",
+						"required": false,
+						"default": "undefined",
+						"description": "Optional caller cancellation signal. When omitted, only the twelve-second poll timeout applies."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerGithubWatchAdapter.poll",
+						"type": "Promise<InboundWatchPollResult>",
+						"description": "Chronological redacted matches per watch, ID and page validator cursors, or a sanitized read error with optional retry delay and no partial progress."
+					}
+				],
+				"errors": [
+					{
+						"name": "AbortError",
+						"type": "thrown",
+						"description": "Caller cancellation propagates the parent signal’s abort reason."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerGithubWatchAdapter.constructor",
+				"inputs": [
+					{
+						"name": "TrackerGithubWatchAdapter.constructor.config",
+						"type": "TrackerGithubWatchAdapterConfig",
+						"required": true,
+						"description": "Owning login, authorized repository, injected HTTP transport and optional millisecond clock for rate limit resets."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerGithubWatchAdapter.constructor",
+						"type": "TrackerGithubWatchAdapter",
+						"description": "GitHub watch adapter bound to the supplied repository and transport."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-mock-inbound-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-redact-inbound-watch-summary",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-adapter-poll",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/TrackerGithubWatchAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/TrackerGithubWatchAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
