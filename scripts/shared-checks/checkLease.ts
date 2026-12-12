@@ -11,7 +11,10 @@ export async function withSharedCheckLease<T>(
 	candidate: CandidateTree,
 	remote: string | undefined,
 	signal: AbortSignal,
-	...operation: [check: (signal: AbortSignal) => Promise<T>, requireOwnership?: boolean]
+	...operation: [
+		check: (signal: AbortSignal, owner?: string) => Promise<T>,
+		requireOwnership?: boolean
+	]
 ): Promise<T> {
 	const [check, requireOwnership = false] = operation;
 	if (!remote && requireOwnership) throw new ExpectedCliError('A peer needs a shared check lease.');
@@ -32,7 +35,7 @@ export async function withSharedCheckLease<T>(
 		}
 	}, renewalMs);
 	try {
-		const result = await check(AbortSignal.any([signal, lost.signal]));
+		const result = await check(AbortSignal.any([signal, lost.signal]), target.owner);
 		lost.signal.throwIfAborted();
 		if (requireOwnership) {
 			signal.throwIfAborted();
@@ -117,4 +120,82 @@ function pushLease({ repo, remote, ref }: CheckLeaseTarget, prior: string | unde
 		remote,
 		`${oid}:${ref}`
 	]);
+}
+
+const nucPrefix = 'refs/harness/nuc/v1/';
+const offerRef = nucPrefix + 'offer';
+
+function message(value: unknown) {
+	return JSON.stringify(value) + '\n';
+}
+
+function readNucRefs(repo: string, refs: string[]) {
+	const lines = checkGit(repo, ['ls-remote', '--refs', 'origin', ...refs]).split('\n');
+	return refs.map((ref) => lines.find((line) => line.endsWith('\t' + ref))?.split('\t')[0]);
+}
+
+function validClaim(repo: string, ref: string, offer: string, claim: string) {
+	checkGit(repo, ['fetch', '--no-tags', '--no-auto-gc', '--no-write-fetch-head', 'origin', ref]);
+	const { worker } = JSON.parse(checkGit(repo, ['show', '-s', '--format=%B', claim]));
+	return (
+		typeof worker === 'string' &&
+		/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(worker) &&
+		claim === emptyCheckCommit(repo, message({ offer, worker }), false)
+	);
+}
+
+// Delete only this challenge's observed refs. A concurrent replacement must survive.
+function revokeOffer(repo: string, refs: string[], offer: string) {
+	const current = readNucRefs(repo, refs);
+	const remove = refs.filter((ref, i) => current[i] && (ref !== offerRef || current[i] === offer));
+	if (remove.length)
+		checkGit(repo, [
+			'push',
+			'--quiet',
+			'--no-verify',
+			'--atomic',
+			...remove.map((ref) => '--force-with-lease=' + ref + ':' + current[refs.indexOf(ref)]),
+			'origin',
+			...remove.map((ref) => ':' + ref)
+		]);
+	return current;
+}
+
+export async function publishNucOffer(
+	repo: string,
+	job: { nonce: string; expires: number },
+	receipt: string,
+	signal: AbortSignal,
+	enabled: () => boolean
+) {
+	const refs = [offerRef, nucPrefix + 'claims/' + job.nonce, nucPrefix + 'results/' + job.nonce];
+	const offer = emptyCheckCommit(repo, message(job), true);
+	const target = { repo, remote: 'origin', ref: offerRef, owner: job.nonce };
+	pushLease(target, undefined, offer);
+	let claim: string | undefined, result: string | undefined;
+	let final;
+	try {
+		const deadline = Date.now() + 45_000;
+		while (!signal.aborted && enabled() && Date.now() < job.expires) {
+			const [active, worker, output] = readNucRefs(repo, refs);
+			if (active !== offer || (claim && worker !== claim)) return false;
+			if (!claim && Date.now() >= deadline) return false;
+			if (worker && !claim) {
+				if (!validClaim(repo, refs[1], offer, worker)) return false;
+				claim = worker;
+			}
+			if (output) {
+				if (!claim || output !== emptyCheckCommit(repo, message({ offer, claim, receipt }), false))
+					return false;
+				result = output;
+				break;
+			}
+			await Bun.sleep(1000);
+		}
+	} finally {
+		final = revokeOffer(repo, refs, offer);
+	}
+	return (
+		!!result && !signal.aborted && final[0] === offer && final[1] === claim && final[2] === result
+	);
 }

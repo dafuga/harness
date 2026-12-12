@@ -173,17 +173,16 @@ async function dispatchNuc(
 			candidate,
 			'origin',
 			bounded,
-			async (lease) => {
+			async (lease, owner) => {
 				clearTimeout(claim);
 				lease.throwIfAborted();
-				const output = await runNuc(
+				return runNuc(
 					queue.home,
 					{ ...candidate, signature: nucReceipt(candidate, plan, 'plan') },
 					nonce,
-					lease
+					lease,
+					{ owner, expected }
 				);
-				lease.throwIfAborted();
-				return output;
 			},
 			true
 		).finally(() => clearTimeout(claim));

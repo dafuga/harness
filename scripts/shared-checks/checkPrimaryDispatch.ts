@@ -1,5 +1,5 @@
 // @harness-uid u_sbz3zzk4fx
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
@@ -9,6 +9,7 @@ import {
 	type IsolatedResult
 } from '../../src/utils/reports-media/run-isolated/runIsolated';
 import type { TrackerPlacement } from '../../src/utils/projects-sessions/trackerMachine.types';
+import { publishNucOffer } from './checkLease';
 import { trustedCheckRemote } from './checkCache';
 import type { CheckSnapshot } from './checkExecution.types';
 import { allowsE2e, backgroundArguments, validNucJob } from './checkScheduling';
@@ -159,6 +160,8 @@ export function nucEnabled(home: string): boolean {
 			Number(process.env.TRACKER_RUN_ID) > 0 &&
 			JSON.parse(readFileSync(join(homedir(), '.config/harness/tracker.json'), 'utf8')).node ===
 				'harbor-mbp-2' &&
+			!lstatSync(join(home, 'exact-worker'), { throwIfNoEntry: false }) &&
+			!lstatSync(join(home, 'exact-pull'), { throwIfNoEntry: false }) &&
 			readFileSync(join(home, 'linux-worker'), 'utf8').trim() === 'dcnuc3'
 		);
 	} catch {
@@ -168,48 +171,17 @@ export function nucEnabled(home: string): boolean {
 
 export async function runNuc(
 	home: string,
-	{ base, commit, tree, signature }: CandidateTree & { signature: string },
+	{ repo, base, commit, tree, signature }: CandidateTree & { signature: string },
 	nonce: string,
-	signal: AbortSignal
+	signal: AbortSignal,
+	{ owner, expected }: { owner?: string; expected: string }
 ) {
-	const job = [base, commit, tree, nonce, signature];
-	if (!validNucJob(job)) return undefined;
-	const command =
-		[
-			'cd "$HOME/.local/state/harness/shared-checks/linux-runtime" || exit 75',
-			'export PATH="$HOME/.local/bin:$HOME/.bun/bin:$HOME/.cargo/bin:$PATH"',
-			'exec /usr/bin/flock -n -F ../linux-worker.lock /usr/bin/timeout -k 10 900 bun scripts/shared-checks/checkPrimaryShard.ts --nuc'
-		].join('\n') +
-		' ' +
-		job.join(' ');
-	const result = await runIsolated({
-		command: tracker,
-		args: [
-			'host-work',
-			'ssh',
-			'dcnuc3',
-			'--',
-			'/usr/bin/ssh',
-			'-tt',
-			'-q',
-			'-o',
-			'BatchMode=yes',
-			'-o',
-			'StrictHostKeyChecking=yes',
-			'-o',
-			'ConnectTimeout=5',
-			'-o',
-			'ForwardAgent=no',
-			'--',
-			'dcnuc3',
-			command
-		],
-		cwd: home,
-		env: process.env,
-		signal,
-		timeoutMs: 930_000,
-		log: join(home, 'logs', 'nuc-' + nonce + '.log'),
-		maxLogBytes: 4096
-	});
-	return result.status === 'passed' ? readFileSync(result.log.path, 'utf8').trim() : undefined;
+	signal.throwIfAborted();
+	if (!owner || !validNucJob([base, commit, tree, nonce, signature])) return;
+	const enabled = () => nucEnabled(home) && trustedCheckRemote(repo);
+	if (!enabled()) return;
+	const expires = Date.now() + 900_000;
+	const job = { base, commit, tree, nonce, signature, owner, expires };
+	const accepted = await publishNucOffer(repo, job, expected, signal, enabled);
+	if (accepted && enabled() && Date.now() < expires) return expected;
 }
