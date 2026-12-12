@@ -3,18 +3,17 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { prepareUiTargets } from '../src/commands/development-tooling/factory-command/factoryRunUiTargets';
 import { withTempRepo } from './support/temporary';
-import { chain, example, imported, pinned, sources, write } from './support/uiTargetDependencies';
+import {
+	chain,
+	example,
+	imported,
+	invalidSource,
+	pinned,
+	shapes,
+	sources,
+	write
+} from './support/uiTargetDependencies';
 
-const shapes: [string, string[], string[][]][] = [
-	['Home', ['Summary'], []],
-	['Scheduled', ['Overview', 'RunTile'], []],
-	['Tasks', ['TasksPage', 'TaskTile'], [[], ['Frame']]],
-	['Projects', ['ProjectsPage', 'ProjectTile'], [['ProjectTile']]],
-	['Settings', ['SettingsPage', 'AccessTile'], [[], ['SettingsPage']]],
-	['TaskDetail', ['TaskPage', 'Status'], [['Status']]],
-	['NeedsYouAnswer', ['AnswerPage', 'Prompt', 'Choice'], [['Prompt', 'Choice']]],
-	['Vault', ['View', 'Requests', 'Chief'], [chain]]
-];
 test.each(shapes)(
 	'retains exact %s dependencies as evidence without expanding the wave',
 	async (_, components, deps) => {
@@ -49,8 +48,7 @@ test('a remaining target can reference a planned sibling without re-adding its f
 	});
 });
 const bad = expect.objectContaining({ code: 'INVALID_BUILD_REQUEST' });
-type Plan = ReturnType<typeof example>;
-const wrong: [string, (p: Plan) => void][] = [
+const wrong: [string, (p: ReturnType<typeof example>) => void][] = [
 	[
 		'unknown',
 		(p) => {
@@ -123,8 +121,10 @@ test.each(wrong)(
 		});
 	}
 );
-type Repo = Parameters<typeof example>[0];
-const unsafe: [string, (r: Repo, p: Plan) => void][] = [
+const unsafe: [
+	string,
+	(r: Parameters<typeof example>[0], p: ReturnType<typeof example>) => void
+][] = [
 	['absent source', (r) => unlinkSync(join(r.root, sources.shell))],
 	['duplicate source', (r) => write(r, 'packages/other/src/Shell.svelte', '<p/>')],
 	['unrelated component', (r) => write(r, sources.workspace, '<p>Shell</p>')],
@@ -151,6 +151,14 @@ const unsafe: [string, (r: Repo, p: Plan) => void][] = [
 	[
 		'dynamic alias',
 		(r) => write(r, sources.config, 'export default {kit:{alias:{$libapp:pick()}}}')
+	],
+	['type-only reference', (r) => write(r, sources.workspace, invalidSource.typeOnly)],
+	['duplicate alias', (r) => write(r, sources.config, invalidSource.duplicateAlias)],
+	[
+		'unlisted mount',
+		(_, p) => {
+			p.applicationScope.mount = p.integration.mount = 'Entry via Workspace';
+		}
 	],
 	[
 		'linked source',

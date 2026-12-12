@@ -1,0 +1,67 @@
+{
+	"name": "0j2359-dependencies",
+	"goal": "Verify committed target and entry-chain dependencies without granting additional write access.",
+	"createdAt": "2026-12-12T04:23:47.160Z",
+	"updatedAt": "2026-12-12T04:30:54.229Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:24:23.166Z",
+			"evidence": "Five of eight public bindings fail target preparation because dependencies may use a planned component name or a pinned entry chain. Require exact identity and keep those references read-only."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:24:24.671Z",
+			"evidence": "Existing target tests cover a shared component name and unknown names but no scoped sibling references or rendered shell imports. Extend temporary Git coverage with real shapes and invalid sources."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:30:19.763Z",
+			"evidence": "5ecda05c6fa seven red cases including five pages, partial resume and ambiguous identity"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:30:24.542Z",
+			"evidence": "Verify declared sibling paths and the pinned component chain before target preparation without changing write grants."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:30:54.229Z",
+			"evidence": "Same isolated 34 tests pass at ed330ea9625."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

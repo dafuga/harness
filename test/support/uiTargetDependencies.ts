@@ -93,3 +93,19 @@ export function pinned(repo: TemporaryRepo, approvedPlan: ReturnType<typeof exam
 		plan
 	};
 }
+
+export const shapes: [string, string[], string[][]][] = [
+	['Home', ['Summary'], []],
+	['Scheduled', ['Overview', 'RunTile'], []],
+	['Tasks', ['TasksPage', 'TaskTile'], [[], ['Frame']]],
+	['Projects', ['ProjectsPage', 'ProjectTile'], [['ProjectTile']]],
+	['Settings', ['SettingsPage', 'AccessTile'], [[], ['SettingsPage']]],
+	['TaskDetail', ['TaskPage', 'Status'], [['Status']]],
+	['NeedsYouAnswer', ['AnswerPage', 'Prompt', 'Choice'], [['Prompt', 'Choice']]],
+	['Vault', ['View', 'Requests', 'Chief'], [chain]]
+];
+
+export const invalidSource = {
+	typeOnly: '<script lang="ts">import type Shell from "./Shell.svelte";</script><Shell />',
+	duplicateAlias: "export default {kit:{alias:{$libapp:'../other/src',$libapp:'../library/src'}}}"
+};
