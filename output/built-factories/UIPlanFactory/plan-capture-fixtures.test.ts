@@ -28,6 +28,8 @@ async function load(id: string) {
 test('scripted loader binds three distinct PNGs to the requested artboard widths', async () => {
 	const { fn, deps } = await load('load-and-capture');
 	const result = await fn({ manifestPath: 'design/checkout-page.manifest.json' }, deps);
+	if (!result || typeof result !== 'object' || !('artboard captures' in result))
+		throw Error('Missing artboard captures');
 	const boards = result['artboard captures'] as Array<{
 		id: string;
 		width: number;
