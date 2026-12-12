@@ -60,14 +60,16 @@ test('readUiTargetApis binds declared props to the pinned blob and ignores chang
 			}
 		]);
 	}));
-test('allows standalone fallback values, optional additions and reordered bindings', () =>
+test('allows standalone fallback values and reordered bindings, refusing extra optional props', () =>
 	withTempRepo((repo) => {
 		const commit = pin(repo);
 		const next = script(
 			'count:string; ' + fields.replace('count:string;', '') + '; hint?:string',
 			"count='3', heading='', rows=[], hint"
 		);
-		expect(() => check(repo.root, commit, [row], code(next))).not.toThrow();
+		expect(() => check(repo.root, commit, [row], code(next))).toThrow();
+		const exact = next.replace('; hint?:string', '').replace(', hint', '');
+		expect(() => check(repo.root, commit, [row], code(exact))).not.toThrow();
 	}));
 test('rejects removed, weakened, unbound, renamed and structurally incompatible declarations', () =>
 	withTempRepo((repo) => {

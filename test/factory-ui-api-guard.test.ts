@@ -30,7 +30,11 @@ function exercise(run: (check: (source: string) => void) => void) {
 	return withTempRepo(({ root, git }) => {
 		mkdirSync(join(root, 'src'));
 		writeFileSync(join(root, path), script('scope,tiles,label,slot'));
-		git('add', path);
+		writeFileSync(
+			join(root, 'src/panel.types.ts'),
+			"export type PanelScope='all'|'mine'; export interface PanelTile {id:string;label:string}"
+		);
+		git('add', path, 'src/panel.types.ts');
 		git('commit', '-qm', 'declared target');
 		const commit = git('rev-parse', 'HEAD');
 		expect(readUiTargetApis(root, commit, prepared)).toMatchObject([
