@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { FactoryRunStepReceipt as HostReceipt } from '../../../../packages/factory-runtime/src';
 import type { writePartContracts } from './factoryPlanContracts';
 import type { FactorySpec } from '../../../../packages/factory-runtime/src';
 import type { z } from 'zod';
@@ -148,6 +149,7 @@ export interface FactoryPlanApprovalDiff {
 }
 
 export interface FactoryPlanOptions {
+	onReceipt?: (receipt: HostReceipt) => void;
 	root?: string;
 	budgetUsd?: number;
 	outDir?: string;

@@ -5,13 +5,18 @@ import {
 	FactoryLineRunner,
 	validateFactorySpec,
 	type FactorySpec,
+	type FactoryRunStepReceipt,
 	type FactoryStepImplementation
 } from '../../../../packages/factory-runtime/src';
 import { ExpectedCliError } from '../../../core/errors';
 
 /** Host steps are bound here, never loaded from the project being built. */
 export async function runCommandLine(
-	config: { name: 'FactoryPlanFactory' | 'FactoryBuildFactory'; budgetUsd: number },
+	config: {
+		name: 'FactoryPlanFactory' | 'FactoryBuildFactory';
+		budgetUsd: number;
+		onReceipt?: (receipt: FactoryRunStepReceipt) => void;
+	},
 	inputs: Record<string, unknown>,
 	steps: Record<string, FactoryStepImplementation>,
 	grants: Record<string, string[]>
@@ -32,6 +37,7 @@ export async function runCommandLine(
 		}
 	});
 	const result = await runner.start({ runId: randomUUID(), inputs }).result;
+	for (const receipt of result.receipts) config.onReceipt?.(receipt);
 	if (result.status !== 'passed') {
 		const failure = result.receipts.find((r) => r.result === 'failed');
 		throw new ExpectedCliError(

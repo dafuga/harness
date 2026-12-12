@@ -83,7 +83,7 @@ export async function runFactoryPlan(
 	const approvalHashes = 'designs/factories/' + name + '/approved.json';
 	const factory = 'FactoryPlanFactory';
 	const state = await runCommandLine(
-		{ name: factory, budgetUsd },
+		{ name: factory, budgetUsd, onReceipt: options.onReceipt },
 		{ approvedDesign, approvalHashes, root, outDir, trackerItem: options.item ?? '' },
 		{
 			'read-approved-design': () => ({

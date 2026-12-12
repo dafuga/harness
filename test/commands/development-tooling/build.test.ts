@@ -115,3 +115,15 @@ test('validation and cancellation preserve existing receipts', () =>
 		expect(readBuildAction('cancel', 'sample', true)?.status).toBe('cancelled');
 		expect(readBuildAction('continue', 'sample', true)?.status).toBe('cancelled');
 	}));
+
+test('TestFactory exercises both host factory lines with their real stage outputs', async () => {
+	const { runTestFactoryGate } = await import('../../../scripts/check-test-factory');
+	const report = await runTestFactoryGate({
+		root: process.cwd(),
+		factories: ['FactoryPlanFactory', 'FactoryBuildFactory'],
+		modes: ['mock']
+	});
+	expect(report.results).toHaveLength(2);
+	for (const entry of report.results)
+		expect(entry).toMatchObject({ passed: true, paidCalls: 0, costUsd: 0 });
+}, 30000);

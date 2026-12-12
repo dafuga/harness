@@ -110,7 +110,7 @@ export async function runFactoryBuild(
 	const factory = 'FactoryBuildFactory';
 	const outDir = resolve(root, options.outDir ?? join('output', 'built-factories', name));
 	const state = await runCommandLine(
-		{ name: factory, budgetUsd },
+		{ name: factory, budgetUsd, onReceipt: options.onReceipt },
 		{ name, root },
 		{
 			'check-approvals': () => ({
