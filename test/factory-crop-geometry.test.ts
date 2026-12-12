@@ -70,3 +70,79 @@ test('refuses partial, empty and ambiguous measurement sets', () => {
 	])
 		expect(() => cropFields({ ...facts, 'artboard captures': captures })).toThrow();
 });
+
+// #1775. Desktop measurements with synthetic names. The heading and section overlap.
+const heading = { x: 264, y: 160, width: 1144, height: 88 };
+const header = { ...heading, height: 166 };
+const grid = { ...heading, y: 365, height: 272 };
+const cards = [264, 555, 846, 1137].map((x, i) => ({
+	selector: '.card-' + i,
+	...grid,
+	width: 271,
+	x
+}));
+const compound = cropFields({
+	'plan-sections output': [{ id: 'header' }, { id: 'grid' }],
+	'plan-shared output': [{ name: 'Heading' }],
+	'artboard captures': [
+		{
+			id: wide,
+			width: 1440,
+			height: 900,
+			domBounds: [
+				{ selector: 'header', ...header },
+				{ selector: '.heading', ...heading },
+				{ selector: 'h1', ...heading, height: 53 },
+				{ selector: 'p', x: 264, y: 220, width: 560, height: 28 },
+				{ selector: '.filter', x: 264, y: 271, width: 168, height: 55 },
+				{ selector: 'ul', ...grid },
+				...cards
+			]
+		}
+	]
+}).schema;
+
+function proposal(selector: string, height = heading.height) {
+	return {
+		[selectionKey]: {
+			header: { selector: 'h1, p, .filter', artboardId: wide },
+			grid: { selector: cards.map((c) => c.selector).join(', '), artboardId: wide },
+			Heading: { selector, artboardId: wide }
+		},
+		[cropsKey]: {
+			header: { artboardId: wide, ...header },
+			grid: { artboardId: wide, ...grid },
+			Heading: { artboardId: wide, ...heading, height }
+		}
+	};
+}
+
+test('requires a single shared selector even when its children have identical union bounds', () => {
+	const children = proposal('h1, p');
+	expect(compound.safeParse(children).error?.issues).toMatchObject([
+		{
+			path: [selectionKey, 'Heading', 'selector'],
+			params: { diagnostic: 'E_CROP_SHARED_SELECTOR_COUNT' }
+		}
+	]);
+	expect(children).toEqual(proposal('h1, p'));
+	const exact = proposal('.heading');
+	expect(compound.parse(exact)).toEqual(exact);
+	for (const bad of [proposal('.heading', 87), proposal('header'), proposal('.unknown')]) {
+		const errors = compound.safeParse(bad).error?.issues;
+		expect(errors).toHaveLength(1);
+		expect(errors?.[0]).not.toHaveProperty('params.diagnostic');
+	}
+});
+
+test('the wire schema distinguishes a single shared selector from section lists', () => {
+	const json = z.toJSONSchema(compound, { io: 'input' });
+	expect(json.properties?.[selectionKey]).toMatchObject({
+		properties: {
+			Heading: { properties: { selector: { description: expect.stringContaining('No commas') } } },
+			grid: {
+				properties: { selector: { description: expect.stringContaining('comma and space') } }
+			}
+		}
+	});
+});
