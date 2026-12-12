@@ -1,0 +1,47 @@
+{
+	"name": "psx4xz-profile",
+	"goal": "Only a fresh signed iPhone decision opens encrypted Chrome state. Refusal, replay and crashes leave it locked.",
+	"createdAt": "2026-12-12T13:56:06.485Z",
+	"updatedAt": "2026-12-12T14:02:01.650Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T13:56:49.033Z",
+			"evidence": "Issue #1880. Only an enrolled device can seal a profile key to each cold start. No legacy migration or live use. Offline refusal, replay, persistence and crash checks."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-12T14:01:49.410Z",
+			"evidence": "Protected image gates display on the enrolled Vault signature, seals a bounded snapshot after Chrome exits and restores only in tmpfs."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-12T14:02:01.650Z",
+			"evidence": "19 offline container, phone and gate checks passed on dcnuc3. Host relay fixture and bash syntax passed. MB2 Docker proof pending."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

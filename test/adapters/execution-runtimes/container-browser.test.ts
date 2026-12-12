@@ -1,4 +1,9 @@
-import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { connect } from 'node:net';
+import { syntheticPhone } from '../../support/protectedChromeUnlock';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { expect, test } from 'vitest';
@@ -101,7 +106,7 @@ test('the protected Chrome image has a separate profile and disables remote debu
 		]
 	});
 	const protectedMode = entrypoint.match(/\n\s*protected-chrome\)([\s\S]*?);;/u)?.[1];
-	expect(protectedMode).toContain('/profile/google-chrome');
+	expect(protectedMode).toContain('/tmp/protected/home/google-chrome');
 	expect(protectedMode).toContain('google-chrome-stable');
 	expect(protectedMode).not.toMatch(
 		/--remote-debugging|--enable-automation|--headless|--no-sandbox/u
@@ -132,3 +137,81 @@ test('docker runs against the dedicated socket with a config holding no credenti
 		expect(written).not.toMatch(/credsStore|auths/u);
 	});
 });
+
+test('MOCK phone binds encrypted Chrome state to one signed start', async () => {
+	await withTempDir('profile-', async (root) => {
+		const phone = syntheticPhone();
+		const store = join(root, 'store');
+		await mkdir(store);
+		const start = (i: number) => startProfile(root, phone.pins, i);
+		const marker = 'only-in-memory';
+		let run = await start(0);
+		try {
+			const approve = await phone.decision(run.connect);
+			expect(await approve()).toEqual({ status: 'completed' });
+			await run.ready;
+			await writeFile(run.file, marker);
+			run.child.stdin.end('save\n');
+			expect((await run.done)[0]).toBe(0);
+			const archive = join(store, 'profile.enc');
+			const saved = await readFile(archive);
+			expect(saved.includes(marker)).toBe(false);
+			const cases = 'deny scope forged replay expired wrong-key approve corrupt'.split(' ');
+			for (const [i, mode] of cases.entries()) {
+				run = await start(i + 1);
+				if (mode === 'corrupt') await writeFile(archive, saved.subarray(0, -1));
+				const submit =
+					mode === 'replay' ? () => approve(run.connect) : await phone.decision(run.connect, mode);
+				if (mode === 'expired') await writeFile(join(root, String(i + 1), 'expire'), '1');
+				if (mode === 'approve') {
+					expect(await submit()).toEqual({ status: 'completed' });
+					await run.ready;
+					expect(await readFile(run.file, 'utf8')).toBe(marker);
+					run.child.kill('SIGKILL');
+				} else {
+					await expect(submit()).rejects.toThrow('Unlock refused');
+					expect(existsSync(run.file)).toBe(false);
+				}
+				await run.done;
+				if (mode !== 'corrupt') expect((await readFile(archive)).equals(saved)).toBe(true);
+			}
+		} finally {
+			run.child.kill();
+		}
+	});
+});
+
+async function startProfile(root: string, pins: Record<string, string>, index: number) {
+	const work = join(root, String(index));
+	await mkdir(work);
+	const socket = join(work, 'phone.sock');
+	const child = spawn(
+		'python3',
+		[
+			'test/support/protectedChromeProfile.py',
+			'deploy/container-browser/protected-profile.py',
+			join(root, 'store'),
+			work
+		],
+		{
+			env: { PATH: process.env.PATH, ...pins }
+		}
+	);
+	const done = once(child, 'exit');
+	const ready = once(child.stdout, 'data');
+
+	try {
+		await expect.poll(() => existsSync(socket) || child.exitCode !== null).toBe(true);
+		expect(child.exitCode).toBeNull();
+		return {
+			child,
+			done,
+			ready,
+			connect: () => connect(socket),
+			file: join(work, 'home', 'marker')
+		};
+	} catch (error) {
+		child.kill();
+		throw error;
+	}
+}

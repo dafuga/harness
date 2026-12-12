@@ -36,5 +36,23 @@ def verify_reporting(record):
         assert sent == ['alert', 'alert']
 
 
-verify_reporting(run_path(sys.argv[1])['record_health'])
+def verify_relay(relay):
+    home = Path('/fixture')
+    socket = home / 'docker.sock'
+    relay.__globals__['output'] = lambda _: b'volume unrelated'
+    try:
+        relay(home, socket)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError('Unexpected profile volume admitted')
+    relay.__globals__['output'] = lambda _: b'volume harness-browser-google-slack-profile'
+    command = relay(home, socket)
+    assert command[-7:] == ['exec', '-i', 'harness-browser-google-slack', 'socat', '-T8',
+                           'STDIO', 'UNIX-CONNECT:/tmp/protected/phone.sock']
+
+
+executor = run_path(sys.argv[1])
+verify_reporting(executor['record_health'])
+verify_relay(executor['phone_relay'])
 print('Tracker alert routing, suppression, delivery retry and rearming passed.')
