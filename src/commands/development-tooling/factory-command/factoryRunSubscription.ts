@@ -187,10 +187,8 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 				if (!deadline.expired(err))
 					throw executionError(childFailure(err) + failure(), input, images.length);
 			}
-			throw modelError(
-				'E_MODEL_TIMEOUT',
-				'Model command timeout. (' + deadline.summary() + ')' + failure()
-			);
+			const message = `Model command timeout. (${deadline.summary()})`;
+			throw modelError('E_MODEL_TIMEOUT', message + failure());
 		},
 		(result, label, signal) => {
 			const reason = failedAttempt(result, input, stderrOnly);
