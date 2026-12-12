@@ -1,5 +1,4 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { factoryRepos, git } from './support/factories/factoryDesignRepo';
 import { fakeBrowser } from './support/factories/uiBuildEye';
 import {
@@ -32,6 +31,8 @@ const code = 'code-part';
 const modules = 'run-module-unit-tests';
 const review = 'test-part-and-eye-review';
 const navigation = { stage: 'navigation', path, reason: 'dynamic link value' };
+const stripped = '<section data-part="cart">Cart</section>';
+const api = { stage: 'api', path, prop: 'entries', reason: 'missing prop' };
 const pinned = { stage: 'fields', reason: 'invalid pinned fields' };
 
 afterEach(() => {
@@ -50,15 +51,8 @@ async function run(candidates: string[], failure = '') {
 			.mockImplementationOnce(fakeBrowser)
 			.mockRejectedValueOnce(new Error('Unapproved component navigation (dynamic link value).'));
 	const root = repos.make('ui-repair-');
-	const result = await build(root, grants, candidates, failure);
+	const result = await build(root, grants, candidates, { failure });
 	const { receipt, prompts } = result;
-	const saved = JSON.parse(
-		readFileSync('.cache/harness/factory-builds/live/testitem/receipt.json', 'utf8')
-	);
-	expect(saved).toEqual(receipt);
-	expect(result.cli.status).toBe(receipt.status);
-	expect(result.cli.stoppedAt).toBe(receipt.stoppedAt);
-	expect(result.cli.steps).toEqual(receipt.steps);
 	const tip = git(root, 'rev-parse', ref);
 	expect(git(root, '--git-dir=origin.git', 'rev-parse', ref)).toBe(tip);
 	if (receipt.status === 'failed') {
@@ -98,10 +92,8 @@ test('one navigation repair repeats the gates and publishes only the replacement
 		{ ...passed, stepId: review, candidateAttempt: 2, modelCalls: 1 }
 	]);
 	const checked = receipt.actions.filter((a) => a.action === 'module-tests:invoke');
-	expect(checked.map((a) => JSON.parse(String(a.request.part)).files[0].content)).toEqual([
-		dynamic,
-		valid
-	]);
+	const contents = checked.map((a) => JSON.parse(String(a.request.part)).files[0].content);
+	expect(contents).toEqual([dynamic, valid]);
 	expect(launch).toHaveBeenCalledTimes(2);
 	expect(git(root, 'rev-parse', tip + '~~~')).toBe(planCommit);
 	expect(git(root, '--git-dir=origin.git', 'show', tip + ':' + path)).toBe(valid);
@@ -130,6 +122,7 @@ const compile = valid + '<p>PRIVATE_BAD</section>';
 const other = { ...navigation, reason: 'unknown destination' };
 
 test.each([
+	[stripped, api],
 	[fields, pinned],
 	[compile, moduleRefusal('COMPILE_FAILED')]
 ] as const)(
@@ -149,6 +142,13 @@ test.each([
 
 test.each([
 	[dynamic, navigation, valid.replace('/?page=orders', '/PRIVATE_BAD'), other],
+	[stripped, api, dynamic, navigation],
+	[dynamic, navigation, stripped, api],
+	[fields, pinned, stripped, api],
+	[stripped, api, fields, pinned],
+	[stripped, api, stripped, api],
+	[compile, moduleRefusal('COMPILE_FAILED'), stripped, api],
+	[stripped, api, missing, moduleRefusal('MISSING_MARKER')],
 	[fields, pinned, dynamic, navigation],
 	[compile, moduleRefusal('COMPILE_FAILED'), fields, pinned],
 	[wrong, moduleRefusal('WRONG_PLACEMENT'), missing, moduleRefusal('MISSING_MARKER')],
@@ -194,14 +194,12 @@ test('authentication failure stops before any generation', async () => {
 test.each([
 	['transport', code, 'E_MODEL_EXEC', 0],
 	['schema', code, 'E_MODEL_OUTPUT', 0],
-	['api', review, 'PART_REVIEW_FAILED', 0],
 	['browser', review, 'PART_REVIEW_FAILED', 2],
 	['eye', review, 'PART_REVIEW_FAILED', 2]
 ] as const)(
 	'no repair for %s failure',
 	async (failure, stoppedAt, errorCode, renders) => {
-		const candidate = failure === 'api' ? '<section data-part="cart">Cart</section>' : valid;
-		const { receipt, prompts, calls } = await run([candidate, valid], failure);
+		const { receipt, prompts, calls } = await run([valid, valid], failure);
 		expect(receipt).toMatchObject({ status: 'failed', stoppedAt });
 		expect(calls).toEqual(failure === 'eye' ? ['files', 'part-review-result'] : ['files']);
 		expect(launch).toHaveBeenCalledTimes(renders);

@@ -169,7 +169,12 @@ function verifyEye(expected: string) {
 	expect(prompt).not.toMatch(/PRIVATE_FALLBACK|FORGED|candidate feedback/);
 }
 
-export async function build(root: string, grants: unknown[], candidates: string[], failure = '') {
+export async function build(
+	root: string,
+	grants: unknown[],
+	candidates: string[],
+	{ failure = '', prepare }: { failure?: string; prepare?: (root: string) => void } = {}
+) {
 	fakeCommands(root, candidates, failure);
 	stubBundle();
 	git(root, 'init', '--bare', '-q', 'origin.git');
@@ -177,6 +182,7 @@ export async function build(root: string, grants: unknown[], candidates: string[
 	git(root, 'switch', '-qc', 'plan/testitem');
 	mkdirSync(join(root, 'src'));
 	inventory(root);
+	prepare?.(root);
 	const pins = plan(root);
 	grants.push({
 		path,
@@ -196,6 +202,13 @@ export async function build(root: string, grants: unknown[], candidates: string[
 	process.chdir(root);
 	const cli = await publicUi('build', ['--inputs', 'inputs.json']);
 	const receipt: FactoryRunReceipt = JSON.parse(readFileSync('build/run-receipt.json', 'utf8'));
+	const saved = JSON.parse(
+		readFileSync('.cache/harness/factory-builds/live/testitem/receipt.json', 'utf8')
+	);
+	expect(saved).toEqual(receipt);
+	expect(cli.status).toBe(receipt.status);
+	expect(cli.stoppedAt).toBe(receipt.stoppedAt);
+	expect(cli.steps).toEqual(receipt.steps);
 	const calls = readFileSync('fake-bin/calls', 'utf8').trim().split('\n');
 	const prompts = calls
 		.filter((k) => k === 'files')
