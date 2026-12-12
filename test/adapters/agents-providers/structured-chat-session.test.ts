@@ -55,3 +55,27 @@ test('MOCK malformed output fails closed without leaking diagnostics', async () 
 	});
 	expect(first.kill).toHaveBeenCalledOnce();
 });
+
+test('MOCK a new hold prevents an already admitted session resuming', async () => {
+	const { factory, row, first, hold, spawn } = fixture('codex');
+	const session = factory.create(row);
+	const turn = session.sendTurn('first');
+	finish(first, [thread, answer, complete]);
+	await expect(turn).resolves.toBe('ok');
+	hold.mockReturnValue('exhausted');
+	await expect(session.sendTurn('next')).rejects.toMatchObject({ code: 'process' });
+	expect(spawn).toHaveBeenCalledOnce();
+	expect(session.conversationId).toBe(id);
+});
+test('MOCK classifies stderr on failed exit without passing raw text to callers', async () => {
+	const { factory, row, first } = fixture('codex');
+	const turn = factory.create(row).sendTurn('hello');
+	first.stderr.write('401 Unauthorized private diagnostic');
+	finish(first, [], 1);
+	await expect(turn).rejects.toMatchObject({
+		code: 'provider',
+		status: 'auth',
+		exitCode: 1,
+		message: expect.not.stringContaining('private')
+	});
+});

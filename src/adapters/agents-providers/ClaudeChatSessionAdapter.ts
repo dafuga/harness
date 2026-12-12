@@ -18,7 +18,7 @@ const frame = z.object({
 	result: z.string().optional(),
 	error: z.string().optional(),
 	errors: z.array(z.string()).optional(),
-	message: z.object({ content: z.array(block) }).optional(),
+	message: z.object({ content: z.union([z.array(block), z.string()]) }).optional(),
 	event: z
 		.object({
 			type: z.string(),
@@ -29,15 +29,26 @@ const frame = z.object({
 		.optional()
 });
 
-type Emit = Parameters<ChatInvocation['receive']>[1];
-type Frame = z.infer<typeof frame>;
-
-function stream(event: NonNullable<Frame['event']>, tools: Map<number, string>, emit: Emit) {
-	const { type, index = 0, delta, content_block: content } = event;
+function stream(
+	event: NonNullable<z.infer<typeof frame>['event']>,
+	tools: Map<number, string>,
+	emit: Parameters<ChatInvocation['receive']>[1]
+) {
+	const { type, delta } = event;
 	if (type === 'content_block_delta' && delta?.type === 'text_delta' && delta.text) {
 		emit({ type: 'text', text: delta.text });
 		return true;
 	}
+	toolEvent(event, tools, emit);
+	return false;
+}
+
+function toolEvent(
+	event: NonNullable<z.infer<typeof frame>['event']>,
+	tools: Map<number, string>,
+	emit: Parameters<ChatInvocation['receive']>[1]
+) {
+	const { type, index = 0, content_block: content } = event;
 	if (type === 'content_block_start' && content?.type === 'tool_use' && content.name) {
 		tools.set(index, content.name);
 		emit({ type: 'tool', name: content.name, active: true });
@@ -46,27 +57,31 @@ function stream(event: NonNullable<Frame['event']>, tools: Map<number, string>, 
 		emit({ type: 'tool', name: tools.get(index)!, active: false });
 		tools.delete(index);
 	}
-	return false;
 }
 
-function resultText(data: Frame, id: string) {
+function resultText(data: z.infer<typeof frame>, id: string) {
 	if (data.is_error || data.subtype !== 'success')
 		throw providerFailure(data.errors?.join(' ') ?? data.result ?? '');
 	if (data.session_id !== id || !data.result) throw Error();
 	return data.result;
 }
 
+function snapshot(data: z.infer<typeof frame>, emit: Parameters<ChatInvocation['receive']>[1]) {
+	const content = data.message?.content;
+	if (!Array.isArray(content)) return;
+	for (const part of content) {
+		if (part.type === 'text' && part.text) emit({ type: 'text', text: part.text });
+	}
+}
+
 function output() {
 	const tools = new Map<number, string>();
 	let partial = false;
-	return (data: Frame, emit: Emit) => {
+	return (data: z.infer<typeof frame>, emit: Parameters<ChatInvocation['receive']>[1]) => {
 		if (data.type === 'stream_event' && data.event) {
 			partial = stream(data.event, tools, emit) || partial;
 		} else if (data.type === 'assistant') {
-			if (!partial)
-				for (const part of data.message?.content ?? []) {
-					if (part.type === 'text' && part.text) emit({ type: 'text', text: part.text });
-				}
+			if (!partial) snapshot(data, emit);
 			partial = false;
 		}
 	};

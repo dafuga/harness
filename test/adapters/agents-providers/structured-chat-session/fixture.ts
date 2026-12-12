@@ -37,7 +37,7 @@ export function fixture(
 	const spawn = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second);
 	const authorize = vi.fn(() => true);
 	const hold = vi.fn<() => string | null>(() => null);
-	const auth = vi.fn<() => Promise<string | undefined>>(async () => undefined);
+	const auth = vi.fn<() => Promise<'claude-sign-in' | undefined>>(async () => undefined);
 	const factory = new TrackerChatProviderAdapter({
 		timeoutMs: 2000,
 		spawn,

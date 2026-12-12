@@ -10,18 +10,7 @@ test('MOCK Claude streams fragmented lines without duplicating assistant snapsho
 	session.onDelta(delta);
 	const turn = session.sendTurn('hello\nworld');
 	await Promise.resolve();
-	const frame = (event: object) => ({ type: 'stream_event', session_id: id, event });
-	const events = lines(
-		init,
-		frame({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'o' } }),
-		frame({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'k' } }),
-		frame({
-			type: 'content_block_start',
-			index: 1,
-			content_block: { type: 'tool_use', name: 'Read' }
-		}),
-		frame({ type: 'content_block_stop', index: 1 })
-	);
+	const events = claudeEvents();
 	first.stdout.write(events.slice(0, 9));
 	first.stdout.write(events.slice(9));
 	expect(delta.mock.calls.flat()).toEqual([
@@ -82,3 +71,18 @@ test('MOCK Claude quota result never becomes a reply', async () => {
 	finish(first, [init, { ...result, is_error: true, result: 'Rate limit exceeded' }]);
 	await expect(turn).rejects.toMatchObject({ code: 'provider', status: 'quota' });
 });
+
+function claudeEvents() {
+	const frame = (event: object) => ({ type: 'stream_event', session_id: id, event });
+	return lines(
+		init,
+		frame({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'o' } }),
+		frame({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'k' } }),
+		frame({
+			type: 'content_block_start',
+			index: 1,
+			content_block: { type: 'tool_use', name: 'Read' }
+		}),
+		frame({ type: 'content_block_stop', index: 1 })
+	);
+}

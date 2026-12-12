@@ -32,6 +32,11 @@ function protocolError(error: unknown) {
 		: failure('protocol');
 }
 
+function exitFailure(diagnostic: string, exitCode: number | null) {
+	const problem = providerFailure(diagnostic);
+	return Object.assign(problem.status === 'failed' ? failure('exit') : problem, { exitCode });
+}
+
 function watch(
 	turn: ChatInvocation,
 	signal: AbortSignal,
@@ -66,8 +71,7 @@ function watch(
 			done();
 			return;
 		}
-		const problem = providerFailure(diagnostic);
-		done(Object.assign(problem.status === 'failed' ? failure('exit') : problem, { exitCode }));
+		done(exitFailure(diagnostic, exitCode));
 	});
 	child.stdin.end(turn.input);
 }

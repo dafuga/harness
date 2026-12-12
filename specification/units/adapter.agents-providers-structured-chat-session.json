@@ -1,0 +1,343 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.agents-providers-structured-chat-session",
+	"uid": "u_h6wxtx7qcc",
+	"kind": "adapter",
+	"title": "StructuredChatSessionAdapter",
+	"responsibility": "Manage one structured child process per chat turn, publish deltas and accept a reply only after successful exit.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/agents-providers/StructuredChatSessionAdapter.ts",
+			"src/adapters/agents-providers/StructuredChatSessionAdapter.types.ts"
+		],
+		"symbols": [
+			"providerFailure",
+			"StructuredChatSessionAdapter",
+			"StructuredChatSessionAdapter.constructor",
+			"StructuredChatSessionAdapter.status",
+			"StructuredChatSessionAdapter.conversationId",
+			"StructuredChatSessionAdapter.onDelta",
+			"StructuredChatSessionAdapter.stop",
+			"StructuredChatSessionAdapter.sendTurn",
+			"StructuredChatSessionAdapterConfig",
+			"ChatInvocation",
+			"ChatLaunch"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "providerFailure.detail",
+				"type": "string",
+				"required": true,
+				"description": "Diagnostic text examined locally for authentication or quota failures."
+			},
+			{
+				"name": "StructuredChatSessionAdapter.constructor.config",
+				"type": "StructuredChatSessionAdapterConfig",
+				"required": true,
+				"description": "Model, effort, deadline in milliseconds, optional resume UUID, scoped transport and optional preflight."
+			},
+			{
+				"name": "StructuredChatSessionAdapter.constructor.launch",
+				"type": "ChatLaunch",
+				"required": true,
+				"description": "Starts a scoped process with the current prompt, resume UUID and cancellation signal."
+			},
+			{
+				"name": "StructuredChatSessionAdapter.onDelta.listener",
+				"type": "(delta: ModelChatDelta) => void",
+				"required": true,
+				"description": "Receives ordered text fragments and tool activity during a turn."
+			},
+			{
+				"name": "StructuredChatSessionAdapter.sendTurn.text",
+				"type": "string",
+				"required": true,
+				"description": "User prompt written to standard input, never to the argument list."
+			}
+		],
+		"outputs": [
+			{
+				"name": "providerFailure",
+				"type": "ModelChatError",
+				"description": "A classified provider error without the original diagnostic text."
+			},
+			{
+				"name": "StructuredChatSessionAdapter.status",
+				"type": "ModelChatStatus",
+				"description": "Current turn state, initially idle and permanently stopped after cancellation."
+			},
+			{
+				"name": "StructuredChatSessionAdapter.conversationId",
+				"type": "string | undefined",
+				"description": "UUID supplied for resume or confirmed by the last successful turn."
+			},
+			{
+				"name": "StructuredChatSessionAdapter.onDelta",
+				"type": "UnsubscribeDelta",
+				"description": "Removes the subscription when called."
+			},
+			{
+				"name": "StructuredChatSessionAdapter.stop",
+				"type": "void",
+				"description": "Cancels the active turn and releases all subscriptions."
+			},
+			{
+				"name": "StructuredChatSessionAdapter.sendTurn",
+				"type": "Promise<string>",
+				"description": "Resolves with the final assistant reply after the provider reports success and exits cleanly."
+			}
+		],
+		"errors": [
+			{
+				"name": "ZodError",
+				"type": "thrown",
+				"description": "Invalid model, effort, conversation ID or timer range prevents construction."
+			},
+			{
+				"name": "busy",
+				"type": "ModelChatError",
+				"description": "Another turn is pending."
+			},
+			{
+				"name": "stopped",
+				"type": "ModelChatError",
+				"description": "The session was stopped before or during this turn."
+			},
+			{
+				"name": "timeout",
+				"type": "ModelChatError",
+				"description": "The turn exceeded its deadline."
+			},
+			{
+				"name": "observer",
+				"type": "ModelChatError",
+				"description": "A delta listener threw while handling this turn."
+			},
+			{
+				"name": "process",
+				"type": "ModelChatError",
+				"description": "The launcher or a process pipe failed."
+			},
+			{
+				"name": "protocol",
+				"type": "ModelChatError",
+				"description": "An event is malformed, out of order or for a different conversation."
+			},
+			{
+				"name": "provider",
+				"type": "ModelChatError",
+				"description": "Authentication, quota or another provider failure prevented a successful turn."
+			},
+			{
+				"name": "exit",
+				"type": "ModelChatError",
+				"description": "The provider exited unsuccessfully, even if it already emitted a reply."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "providerFailure",
+				"inputs": [
+					{
+						"name": "providerFailure.detail",
+						"type": "string",
+						"required": true,
+						"description": "Diagnostic text examined locally for authentication or quota failures."
+					}
+				],
+				"outputs": [
+					{
+						"name": "providerFailure",
+						"type": "ModelChatError",
+						"description": "A classified provider error without the original diagnostic text."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "StructuredChatSessionAdapter.status",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "StructuredChatSessionAdapter.status",
+						"type": "ModelChatStatus",
+						"description": "Current turn state, initially idle and permanently stopped after cancellation."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "StructuredChatSessionAdapter.conversationId",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "StructuredChatSessionAdapter.conversationId",
+						"type": "string | undefined",
+						"description": "UUID supplied for resume or confirmed by the last successful turn."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "StructuredChatSessionAdapter.onDelta",
+				"inputs": [
+					{
+						"name": "StructuredChatSessionAdapter.onDelta.listener",
+						"type": "(delta: ModelChatDelta) => void",
+						"required": true,
+						"description": "Receives ordered text fragments and tool activity during a turn."
+					}
+				],
+				"outputs": [
+					{
+						"name": "StructuredChatSessionAdapter.onDelta",
+						"type": "UnsubscribeDelta",
+						"description": "Removes the subscription when called."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "StructuredChatSessionAdapter.stop",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "StructuredChatSessionAdapter.stop",
+						"type": "void",
+						"description": "Cancels the active turn and releases all subscriptions."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "StructuredChatSessionAdapter.sendTurn",
+				"inputs": [
+					{
+						"name": "StructuredChatSessionAdapter.sendTurn.text",
+						"type": "string",
+						"required": true,
+						"description": "User prompt written to standard input, never to the argument list."
+					}
+				],
+				"outputs": [
+					{
+						"name": "StructuredChatSessionAdapter.sendTurn",
+						"type": "Promise<string>",
+						"description": "Resolves with the final assistant reply after the provider reports success and exits cleanly."
+					}
+				],
+				"errors": [
+					{
+						"name": "busy",
+						"type": "ModelChatError",
+						"description": "Another turn is pending."
+					},
+					{
+						"name": "stopped",
+						"type": "ModelChatError",
+						"description": "The session was stopped before or during this turn."
+					},
+					{
+						"name": "timeout",
+						"type": "ModelChatError",
+						"description": "The turn exceeded its deadline."
+					},
+					{
+						"name": "observer",
+						"type": "ModelChatError",
+						"description": "A delta listener threw while handling this turn."
+					},
+					{
+						"name": "process",
+						"type": "ModelChatError",
+						"description": "The launcher or a process pipe failed."
+					},
+					{
+						"name": "protocol",
+						"type": "ModelChatError",
+						"description": "An event is malformed, out of order or for a different conversation."
+					},
+					{
+						"name": "provider",
+						"type": "ModelChatError",
+						"description": "Authentication, quota or another provider failure prevented a successful turn."
+					},
+					{
+						"name": "exit",
+						"type": "ModelChatError",
+						"description": "The provider exited unsuccessfully, even if it already emitted a reply."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "StructuredChatSessionAdapter.constructor",
+				"inputs": [
+					{
+						"name": "StructuredChatSessionAdapter.constructor.config",
+						"type": "StructuredChatSessionAdapterConfig",
+						"required": true,
+						"description": "Model, effort, deadline in milliseconds, optional resume UUID, scoped transport and optional preflight."
+					},
+					{
+						"name": "StructuredChatSessionAdapter.constructor.launch",
+						"type": "ChatLaunch",
+						"required": true,
+						"description": "Starts a scoped process with the current prompt, resume UUID and cancellation signal."
+					}
+				],
+				"outputs": [
+					{
+						"name": "StructuredChatSessionAdapter.constructor",
+						"type": "StructuredChatSessionAdapter",
+						"description": "Creates an idle session that waits for a message before starting a process."
+					}
+				],
+				"errors": [
+					{
+						"name": "ZodError",
+						"type": "thrown",
+						"description": "Invalid model, effort, conversation ID or timer range prevents construction."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-agy-chat-session",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/agents-providers/StructuredChatSessionAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/agents-providers/StructuredChatSessionAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
