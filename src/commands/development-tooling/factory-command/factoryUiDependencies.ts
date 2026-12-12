@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { verifyUiMounts } from './factoryUiDependencySource';
 
@@ -71,7 +72,8 @@ function readMounts(
 export function dependencyGuard(
 	plan: z.infer<typeof uiPlan>,
 	resolve: (name: string, declared?: string) => string,
-	read: (file: string) => string
+	read: (file: string) => string,
+	files: ReadonlyMap<string, string>
 ) {
 	const shared = new Set(plan.shared.map((row) => row.name));
 	return (part: string, path: string, dependencies: string[]) => {
@@ -79,6 +81,15 @@ export function dependencyGuard(
 		for (const name of dependencies) {
 			const matches = plan.sections.filter((row) => row.componentName === name || row.id === name);
 			if (name === part || matches.length + Number(shared.has(name)) > 1) reject();
+			if (
+				navigation(
+					plan,
+					{ name, part, path, count: matches.length + Number(shared.has(name)) },
+					files,
+					read
+				)
+			)
+				continue;
 			if (shared.has(name)) continue;
 			if (!plan.sections.some((s) => s.id === part && s.path === path)) reject();
 			const match = matches[0];
@@ -128,4 +139,56 @@ function checkSibling(
 	)
 		reject();
 	resolve(match.componentName, match.path);
+}
+
+// The reviewed dialog dispatches selected === 'projects' to HubHomeProjects.
+// Its chosen project.id drives readProject. Re-review the entry and both sources if that selection flow changes.
+function navigation(
+	plan: z.infer<typeof uiPlan>,
+	ref: { name: string; part: string; path: string; count: number },
+	files: ReadonlyMap<string, string>,
+	read: (file: string) => string
+) {
+	if (ref.name !== 'Projects' || plan.name !== 'ProjectDetail') return false;
+	if (ref.count || plan.item !== 'djpf3t' || ref.part !== 'project-identity-actions') reject();
+	for (const file of files.keys()) if (file.endsWith('/Projects.svelte')) reject();
+	if (!plan.sections.some((s) => s.id === ref.part && s.path === ref.path)) reject();
+	verifyProjects(plan, ref.path, read);
+	return true;
+}
+
+function verifyProjects(
+	plan: z.infer<typeof uiPlan>,
+	path: string,
+	read: (file: string) => string
+) {
+	const scope = targetScope(plan, path);
+	const actions = z.object({ actions: names }).safeParse(plan.applicationScope);
+	if (
+		scope.appRoot !== 'packages/hub/src' ||
+		path !== scope.appRoot + '/built/pages/HubProjectDetailPage.svelte' ||
+		scope.entryPath !== scope.appRoot + '/components/projects-sessions/HubHome.svelte' ||
+		scope.routePath !== scope.appRoot + '/routes/+page.svelte' ||
+		!actions.success ||
+		!actions.data.actions.includes('Back to Projects') ||
+		!/\bProjects\b/.test(scope.mount)
+	)
+		reject();
+	const home = 'packages/reports/src/components/projects-sessions/hub-home/';
+	const dialogs = home + 'HubHomeDialogs.svelte';
+	const projects = home + 'HubHomeProjects.svelte';
+	verifyIntegration(plan.integration, scope, path);
+	verifyUiMounts(
+		scope,
+		new Map([
+			['HubHome', scope.entryPath],
+			['HubHomeDialogs', dialogs],
+			['HubHomeProjects', projects]
+		]),
+		read
+	);
+	const digest = createHash('sha256')
+		.update(JSON.stringify([read(scope.entryPath), read(dialogs), read(projects)]))
+		.digest('hex');
+	if (digest !== '97c78ebb5e0eeb730fa3e8500ec1baf9cfa53b150f4828c4aef478e54e43af03') reject();
 }

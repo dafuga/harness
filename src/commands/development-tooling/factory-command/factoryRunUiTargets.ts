@@ -182,7 +182,7 @@ export function prepareUiTargets(root: string, req: Record<string, unknown>) {
 	checkIdentity(request, approved);
 	const entries = catalog(approved);
 	const resolve = (name: string, declared?: string) => resolveFile(root, files, name, declared);
-	const check = dependencyGuard(approved, resolve, read);
+	const check = dependencyGuard(approved, resolve, read, files);
 	const prepared = settled(request.plan, approved.parts).map((value) => {
 		const part = partName(value);
 		const entry = entries.get(part);

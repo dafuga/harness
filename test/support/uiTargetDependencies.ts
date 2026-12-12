@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { TemporaryRepo } from './temporary.types';
 
@@ -109,3 +109,47 @@ export const invalidSource = {
 	typeOnly: '<script lang="ts">import type Shell from "./Shell.svelte";</script><Shell />',
 	duplicateAlias: "export default {kit:{alias:{$libapp:'../other/src',$libapp:'../library/src'}}}"
 };
+
+export function projectNavigation(repo: TemporaryRepo, variant: string) {
+	const plan = example(
+		repo,
+		['HubProjectDetailPage'],
+		[[variant === 'unknown' ? 'OtherProjects' : 'Projects']]
+	);
+	const root = 'packages/hub/src';
+	const entryPath = root + '/components/projects-sessions/HubHome.svelte';
+	const routePath = root + '/routes/+page.svelte';
+	const path = root + '/built/pages/HubProjectDetailPage.svelte';
+	const mount =
+		'Preserve selected project from HubHomeDialogs and HubHomeProjects. Mount inside the existing Projects flow and coordinate the parent with Projects.';
+	const home = 'packages/reports/src/components/projects-sessions/hub-home/';
+	for (const file of [
+		entryPath,
+		routePath,
+		'packages/hub/svelte.config.js',
+		home + 'HubHomeDialogs.svelte',
+		home + 'HubHomeProjects.svelte'
+	]) {
+		const source = readFileSync(file, 'utf8');
+		write(
+			repo,
+			file,
+			variant === 'changed' ? source.replace('chosen = project.id', 'chosen = undefined') : source
+		);
+	}
+	if (variant === 'ambiguous') write(repo, root + '/Projects.svelte', '<p>Projects</p>');
+	Object.assign(plan, { item: 'djpf3t', name: 'ProjectDetail' });
+	Object.assign(plan.sections[0], { path, id: 'project-identity-actions' });
+	plan.parts[0] = plan.sections[0].id;
+	Object.assign(plan.applicationScope, {
+		page: plan.name,
+		appRoot: root,
+		routePath,
+		entryPath,
+		targetPaths: [path],
+		mount,
+		actions: variant === 'missing' ? [] : ['Back to Projects']
+	});
+	Object.assign(plan.integration, { entryPath, routePath, viewPath: path, mount });
+	return pinned(repo, plan);
+}
