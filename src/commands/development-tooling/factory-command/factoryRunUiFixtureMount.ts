@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { frame, reviewedProps } from './factoryUiReviewedProps';
 import { uiProps } from './factoryUiProps';
 
 const snippet = z.strictObject({ snippetText: z.string().regex(/\S/) });
@@ -17,9 +18,18 @@ function literal(data: unknown) {
 	return JSON.stringify(JSON.stringify(data)).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e');
 }
 
-function mountData(source: string, selected: unknown) {
+function mountFields(target: string, source: string) {
+	return reviewedProps(target, source) ?? uiProps(source);
+}
+function hasChild(fields: ReturnType<typeof uiProps>) {
+	return fields.some((f) => f.name === 'children' && f.type === 'Snippet' && !f.optional);
+}
+function isSnippet(value: unknown) {
+	return value && typeof value === 'object' && 'snippetText' in value;
+}
+function mountData(target: string, source: string, selected: unknown) {
 	const props = z.record(z.string(), z.json()).parse(selected);
-	const fields = uiProps(source);
+	const fields = mountFields(target, source);
 	const snippets: string[] = [];
 	for (const [name, value] of Object.entries(props)) {
 		const field = fields.find((f) => f.name === name);
@@ -28,7 +38,12 @@ function mountData(source: string, selected: unknown) {
 			if (!field.optional) throw Error();
 			props[name] = escapeText(snippet.parse(value).snippetText);
 			snippets.push(name);
-		} else if (value && typeof value === 'object' && 'snippetText' in value) throw Error();
+		} else if (isSnippet(value)) throw Error();
+	}
+	if (target === frame) {
+		if (!hasChild(fields)) throw Error();
+		props.children = 'Child content';
+		snippets.push('children');
 	}
 	return { props, snippets };
 }
@@ -52,7 +67,7 @@ export async function uiPartMount(
 	const verifier = './factoryRunUiVisualFixture';
 	const { uiVisualFixtureProps } = await import(verifier);
 	const selected: unknown = uiVisualFixtureProps(request);
-	const { props, snippets } = mountData(source, selected);
+	const { props, snippets } = mountData(target, source, selected);
 	const entry = `import {mount,createRawSnippet} from "svelte"; ${component}
  const props=JSON.parse(${literal(props)});
  for(const name of JSON.parse(${literal(snippets)})){
@@ -63,6 +78,11 @@ export async function uiPartMount(
 	return {
 		fixture: true,
 		entry,
-		mount: pageSlot || target.endsWith('/VaultRequests.svelte') ? { target, props } : undefined
+		mount:
+			pageSlot ||
+			target.endsWith('/VaultRequests.svelte') ||
+			target === 'packages/hub/src/components/projects-sessions/VaultChief.svelte'
+				? { target, props }
+				: undefined
 	};
 }

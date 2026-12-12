@@ -61,10 +61,44 @@ test.each([
 	['wrong task', full.replace('Assignment 1', 'Assignment 0')],
 	['hidden action', full.replace('<button>', '<button hidden>')],
 	['wrong action', full.replace('Open chat', 'Review')],
-	['phone only', full + '<style>@media(max-width:400px){article:last-of-type{display:none}}</style>']
+	[
+		'phone only',
+		full + '<style>@media(max-width:400px){article:last-of-type{display:none}}</style>'
+	]
 ])('rejects %s before eye review', async (_, html) => {
 	await expect(render(html)).rejects.toMatchObject({
 		code: 'PART_REVIEW_FAILED',
 		message: expect.stringContaining('Required page content')
 	});
+});
+
+test('only isolated Vault shell clearance may be empty and it must reserve inert space', async () => {
+	const page = await browser.newPage();
+	let html = '';
+	const mount = {
+		target: 'packages/hub/src/components/projects-sessions/VaultChief.svelte',
+		props: { chiefLabel: 'Chief of Staff', phoneLabel: 'Chief' }
+	};
+	const valid =
+		'<div data-part="vault-chief" data-chief-label="Chief of Staff" data-phone-label="Chief" aria-hidden="true" style="height:64px;pointer-events:none"></div>';
+	try {
+		await page.route('**/*', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+		html = valid;
+		expect(await captureUiPart(page, 'vault-chief', true, mount)).toHaveLength(3);
+		await expect(captureUiPart(page, 'vault-chief', true)).rejects.toThrow('Invalid rendered part');
+		for (html of [
+			valid + valid,
+			valid.replace('64px', '1px'),
+			valid.replace('none', 'auto'),
+			valid.replace('true', 'false'),
+			valid.replace('</div>', '<button>Chief</button></div>'),
+			valid.replace('Chief of Staff', 'Other')
+		]) {
+			await expect(captureUiPart(page, 'vault-chief', true, mount)).rejects.toThrow(
+				'Invalid rendered part'
+			);
+		}
+	} finally {
+		await page.close();
+	}
 });
