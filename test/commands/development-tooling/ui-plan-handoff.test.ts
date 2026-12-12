@@ -38,6 +38,9 @@ vi.mock('../../../src/services/planning-collaboration/design-canvas-service/load
 const repos = factoryRepos();
 const original = process.exitCode;
 const initialRoot = process.cwd();
+const planSource = String.raw`<section data-part="cart-summary">
+	Cart · "Café" C:\checkout\new
+</section>`;
 afterEach(() => {
 	process.exitCode = original;
 	if (process.cwd() !== initialRoot) process.chdir(initialRoot);
@@ -46,10 +49,6 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 	repos.cleanup();
 });
-
-const planSource = String.raw`<section data-part="cart-summary">
-	Cart · "Café" C:\checkout\new
-</section>`;
 function verifyBuild(root: string, commit: string, sha: string, checkout: string) {
 	const remote = (...args: string[]) => git(root, '--git-dir=origin.git', ...args);
 	const branch = 'refs/heads/build/testitem';
