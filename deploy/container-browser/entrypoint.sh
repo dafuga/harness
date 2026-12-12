@@ -12,6 +12,7 @@ case "$#" in
   *) echo 'Expected one browser mode.' >&2; exit 1 ;;
 esac
 bus=
+keeper=
 case "${1-chromium}" in
   chromium)
     profile=/profile/chromium
@@ -19,11 +20,14 @@ case "${1-chromium}" in
       --password-store=basic)
     ;;
   protected-chrome)
-    profile=/profile/google-chrome
+    ulimit -c 0
+    export HOME=/tmp/protected/home XDG_CONFIG_HOME=/tmp/protected/home/.config
+    profile=/tmp/protected/home/google-chrome
+    coproc VAULT { exec python3 -I /opt/browser/protected-profile.py; }
+    keeper=$VAULT_PID
+    read -r state <&"${VAULT[0]}" && [[ "$state" == ready ]] || exit 1
     launch=(setsid /usr/bin/google-chrome-stable --force-renderer-accessibility)
     install -d -m 700 "$profile"
-    exec 9>"$profile/.harness-profile.lock"
-    flock -n 9 || { echo 'The protected Chrome profile is already in use.' >&2; exit 1; }
     install -d -m 700 /tmp/harness-chrome-session
     rm -f /tmp/harness-chrome-session/bus
     dbus-daemon --session --address="$DBUS_SESSION_BUS_ADDRESS" --nofork >/dev/null 2>&1 &
@@ -78,10 +82,16 @@ stop() {
   kill -TERM "$browser" 2>/dev/null || true
   wait "$browser" 2>/dev/null || true
   kill "$display" 2>/dev/null || true
-  if [[ -n "$bus" ]]; then kill "$bus" 2>/dev/null || true; fi
+  if [[ -n "$bus" ]]; then
+    kill "$bus" 2>/dev/null || true
+    # Never snapshot an active process group.
+    kill -0 -- "-$browser" 2>/dev/null && exit 1
+    printf 'save\n' >&"${VAULT[1]}"
+    wait "$keeper"
+  fi
   exit 0
 }
 trap stop TERM INT
 # Either one exiting ends the container, and Docker's restart policy brings both back.
-wait -n "$browser" "$display" ${bus:+"$bus"}
+wait -n "$browser" "$display" ${bus:+"$bus"} ${keeper:+"$keeper"}
 exit 1

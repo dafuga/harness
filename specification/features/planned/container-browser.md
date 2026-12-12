@@ -182,8 +182,35 @@ the display and Docker socket.
 
 Keep the dedicated Colima disks on the executor Mac's FileVault-enabled Data
 volume under the private executor home. Verify the actual disk paths and
-FileVault state before enabling admission. A Docker volume persists the profile
-and relies on host disk encryption for protection at rest.
+FileVault state before enabling admission. Use a new empty volume. The protected target refuses legacy plaintext files.
+Do not migrate an existing session. The volume holds an AES-256-GCM archive
+bound to the container hostname. Keep the hostname stable across recreation.
+Use the confined container arguments with `--read-only`,
+`--tmpfs=/tmp:rw,nosuid,nodev,size=1g,mode=1777`, equal memory and memory-swap
+limits and no automatic restart. Keep the only persistent mount at `/profile`.
+
+Pin the enrolled approver's public P-256 point (uncompressed, unpadded base64url)
+as `PROFILE_APPROVER`, its device ID as `PROFILE_DEVICE` and the enrolled origin
+as `PROFILE_BROKER` in executor-controlled container configuration. During startup
+route each paired private-browser challenge, offer and submit HTTP exchange through
+`protected-chrome-executor.py phone-relay` on private pipes. Never expose the
+Docker socket to the phone or agents. The unlock socket closes after one submission.
+A missing response expires after 60 seconds. A refusal or invalid submission ends
+the attempt before the display starts.
+
+Require Face ID for every unlock. Match action `unlock-profile`, field `profile-key`,
+origin `https://profile.harness.invalid`, executor and tab ID equal to the pinned
+hostname, and the lowercase SHA-256 digest of `unlock-profile/v1/<hostname>`.
+The phone seals a dedicated device-only random 32-byte key as an unpadded
+base64url string to the fresh runner using the single-field private entry protocol.
+Never substitute a login password. Native integration and pairing remain separate
+prerequisites for activation.
+
+The running home and caches live on tmpfs. A graceful stop writes a fresh nonce
+and atomically replaces the authenticated archive after Chrome exits. A crash
+discards unsaved changes with the container's tmpfs. A failed save, including a
+snapshot over 256 MiB, leaves the previous snapshot intact. Check the container
+exit code before removing it. Loss of the phone key requires fresh enrollment.
 
 The private executor uses the `harness-google-chrome` Colima profile with VZ,
 no host mounts, and no shared Docker context. Name the container
@@ -241,6 +268,9 @@ Build `deploy/container-browser` with
 networking and checks the virtual screen and absence of a debug listener. An
 in-container HTTP fixture verifies a website session is retained after container
 recreation and distinguishes an expired session from a network failure.
+The synthetic phone signs a fresh unlock on each start. The test also kills
+and restarts the container and checks that an unsaved marker disappeared.
+The offline unit fixture needs Python 3.11+ with cryptography and tar data filters.
 
 On harbor-mbp-2, point `HARNESS_TEST_PRIVATE_BROWSER_SOCKET` at an idle,
 separate Docker engine capped at two CPUs and four GiB, with the reviewed

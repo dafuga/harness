@@ -143,40 +143,7 @@ test('MOCK phone binds encrypted Chrome state to one signed start', async () => 
 		const phone = syntheticPhone();
 		const store = join(root, 'store');
 		await mkdir(store);
-		async function start(index: number) {
-			const work = join(root, String(index));
-			await mkdir(work);
-			const socket = join(work, 'phone.sock');
-			const child = spawn(
-				'python3',
-				[
-					'test/support/protectedChromeProfile.py',
-					'deploy/container-browser/protected-profile.py',
-					store,
-					work
-				],
-				{
-					env: { PATH: process.env.PATH, ...phone.pins }
-				}
-			);
-			const done = once(child, 'exit');
-			const ready = once(child.stdout, 'data');
-			ready.catch(() => {});
-			try {
-				await expect.poll(() => existsSync(socket) || child.exitCode !== null).toBe(true);
-				expect(child.exitCode).toBeNull();
-				return {
-					child,
-					done,
-					ready,
-					connect: () => connect(socket),
-					file: join(work, 'home', 'marker')
-				};
-			} catch (error) {
-				child.kill();
-				throw error;
-			}
-		}
+		const start = (i: number) => startProfile(root, phone.pins, i);
 		const marker = 'only-in-memory';
 		let run = await start(0);
 		try {
@@ -189,15 +156,8 @@ test('MOCK phone binds encrypted Chrome state to one signed start', async () => 
 			const archive = join(store, 'profile.enc');
 			const saved = await readFile(archive);
 			expect(saved.includes(marker)).toBe(false);
-			for (const [i, mode] of [
-				'deny',
-				'scope',
-				'forged',
-				'replay',
-				'expired',
-				'approve',
-				'corrupt'
-			].entries()) {
+			const cases = 'deny scope forged replay expired wrong-key approve corrupt'.split(' ');
+			for (const [i, mode] of cases.entries()) {
 				run = await start(i + 1);
 				if (mode === 'corrupt') await writeFile(archive, saved.subarray(0, -1));
 				const submit =
@@ -220,3 +180,38 @@ test('MOCK phone binds encrypted Chrome state to one signed start', async () => 
 		}
 	});
 });
+
+async function startProfile(root: string, pins: Record<string, string>, index: number) {
+	const work = join(root, String(index));
+	await mkdir(work);
+	const socket = join(work, 'phone.sock');
+	const child = spawn(
+		'python3',
+		[
+			'test/support/protectedChromeProfile.py',
+			'deploy/container-browser/protected-profile.py',
+			join(root, 'store'),
+			work
+		],
+		{
+			env: { PATH: process.env.PATH, ...pins }
+		}
+	);
+	const done = once(child, 'exit');
+	const ready = once(child.stdout, 'data');
+
+	try {
+		await expect.poll(() => existsSync(socket) || child.exitCode !== null).toBe(true);
+		expect(child.exitCode).toBeNull();
+		return {
+			child,
+			done,
+			ready,
+			connect: () => connect(socket),
+			file: join(work, 'home', 'marker')
+		};
+	} catch (error) {
+		child.kill();
+		throw error;
+	}
+}

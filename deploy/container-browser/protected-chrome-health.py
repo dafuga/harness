@@ -14,7 +14,7 @@ import gi
 gi.require_version('Atspi', '2.0')
 from gi.repository import Atspi, GLib
 
-PROFILE = Path('/profile/google-chrome')
+PROFILE = Path('/tmp/protected/home/google-chrome')
 GOOGLE_ACCOUNT_PAGE = 'https://myaccount.google.com/security'
 PROBE_LOCK = Path('/tmp/harness-chrome-session/probe.lock')
 

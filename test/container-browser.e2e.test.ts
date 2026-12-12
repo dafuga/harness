@@ -9,6 +9,7 @@ import {
 	containerBrowserName
 } from '../src/adapters/execution-runtimes/container-browser-adapter/containerBrowserArgs';
 import { dockerHost } from '../src/adapters/execution-runtimes/container-browser-adapter/dockerHost';
+import { syntheticPhone } from './support/protectedChromeUnlock';
 import { withTempDir } from './support/temporary';
 
 const exec = promisify(execFile);
@@ -56,15 +57,10 @@ test.skipIf(!process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET)(
 		]);
 		await withTempDir('protected-chrome-', async (config) => {
 			const socket = process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET!;
-			const docker = dockerHost({ socket, config }).docker;
-			const profile = `chrome-test-${randomBytes(6).toString('hex')}`;
-			const name = containerBrowserName(profile);
-			const seccomp = resolve(import.meta.dirname, '../deploy/vault/seccomp.json');
-			const args = containerBrowserArgs({ profile }, seccomp).slice(0, -1);
-			const start = () => docker([...args, '--network=none', 'harness-protected-chrome:test']);
-			const inside = (...command: string[]) => docker(['exec', name, ...command], 5000);
+			const { docker, inside, start, unlock, name } = protectedContainer(socket, config);
 			try {
 				await start();
+				await unlock();
 				expect(await docker(['port', name])).toBe('');
 				expect(await inside('dpkg-query', '-W', '-f=${Package}', 'google-chrome-stable')).toBe(
 					'google-chrome-stable'
@@ -79,6 +75,13 @@ test.skipIf(!process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET)(
 				await docker(['stop', '--time=30', name], 60_000);
 				await docker(['rm', name]);
 				await start();
+				await unlock();
+				expect(await waitForChrome(inside)).toBe('RFB 003.008');
+				await inside('touch', '/tmp/protected/home/crash-marker');
+				await docker(['kill', name]);
+				await docker(['start', name]);
+				await unlock();
+				await inside('test', '!', '-e', '/tmp/protected/home/crash-marker');
 				expect(await waitForChrome(inside)).toBe('RFB 003.008');
 				await expect(chromeSessionFixture(docker, name, 'restart')).resolves.toBe(
 					'ready\nreauth-required\nunknown'
@@ -103,7 +106,7 @@ async function chromeSessionFixture(
 
 async function waitForChrome(inside: (...command: string[]) => Promise<string>): Promise<string> {
 	const readScreen =
-		'lock=$(readlink /profile/google-chrome/SingletonLock) && ' +
+		'lock=$(readlink /tmp/protected/home/google-chrome/SingletonLock) && ' +
 		'test "$(cat "/proc/${lock##*-}/comm")" = chrome && ' +
 		'xprop -root _NET_CLIENT_LIST | grep -q "window id # 0x" || exit 1';
 	for (let attempt = 0; attempt < 40; attempt++) {
@@ -116,4 +119,42 @@ async function waitForChrome(inside: (...command: string[]) => Promise<string>):
 		await new Promise((done) => setTimeout(done, 500));
 	}
 	throw new Error('Stock Chrome did not start on the virtual display.');
+}
+
+function protectedContainer(socket: string, config: string) {
+	const { docker, stream } = dockerHost({ socket, config });
+	const phone = syntheticPhone();
+	const profile = `chrome-test-${randomBytes(6).toString('hex')}`;
+	const name = containerBrowserName(profile);
+	const seccomp = resolve(import.meta.dirname, '../deploy/vault/seccomp.json');
+	const args = containerBrowserArgs({ profile }, seccomp).slice(0, -1);
+	const start = () =>
+		docker([
+			...args.filter((arg) => !arg.startsWith('--restart=')),
+			'--network=none',
+			'--read-only',
+			'--tmpfs=/tmp:rw,nosuid,nodev,size=1g,mode=1777',
+			...Object.entries(phone.pins).map(([key, value]) => `--env=${key}=${value}`),
+			'harness-protected-chrome:test'
+		]);
+	const inside = (...command: string[]) => docker(['exec', name, ...command], 5000);
+	const unlock = async () => {
+		const address = '/tmp/protected/phone.sock';
+		await expect
+			.poll(
+				() =>
+					inside('test', '-S', address).then(
+						() => true,
+						() => false
+					),
+				{ timeout: 10000 }
+			)
+			.toBe(true);
+		await inside('test', '!', '-e', '/tmp/protected/home');
+		const submit = await phone.decision(() =>
+			stream(['exec', '-i', name, 'socat', 'STDIO', 'UNIX-CONNECT:' + address])
+		);
+		expect(await submit()).toEqual({ status: 'completed' });
+	};
+	return { docker, inside, start, unlock, name };
 }
