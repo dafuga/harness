@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { stripVTControlCharacters } from 'node:util';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { commandDeadline, requireLogin } from './factoryRunLogin';
 import { subscriptionAnswer } from './factoryRunExit101Json';
 import { exit101Diagnostic } from './factoryRunExit101';
 import { panicReason } from './factoryRunPanic';
@@ -152,13 +153,6 @@ function failedAttempt(
 }
 
 const env = { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined };
-async function requireLogin(command: BoundedCommandAdapter, cwd: string) {
-	const login = await command
-		.run('codex', ['login', 'status'], { cwd, env, timeoutMs: 10000 })
-		.catch(() => undefined);
-	if (login?.code !== 0 || (login.stderr + login.stdout).trim() !== 'Logged in using ChatGPT')
-		throw modelError('E_MODEL_AUTH', 'Factory calls require a ChatGPT login in Codex.');
-}
 
 async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest, project: string) {
 	const command = new BoundedCommandAdapter();
@@ -166,7 +160,7 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 	const images = request.images ?? [];
 	const attachments = [...args, ...(await imageArguments(cwd, images))];
 	const model = request.model === TERRA ? TERRA : LUNA;
-	await requireLogin(command, cwd);
+	await requireLogin(command, cwd, env);
 	const diagnostic = exit101Diagnostic(project);
 	const retain = diagnostic?.retainAll === true;
 	const backtrace = diagnostic?.backtrace === true;
@@ -175,8 +169,10 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 		project,
 		{ retain, backtrace },
 		async (observe, extra, failure) => {
+			const argv = subscriptionArgs(model, [...attachments, ...extra]);
+			const deadline = commandDeadline(300000);
 			try {
-				return await command.run('codex', subscriptionArgs(model, [...attachments, ...extra]), {
+				const result = await command.run('codex', argv, {
 					cwd,
 					env: backtrace ? { ...env, RUST_BACKTRACE: '1' } : env,
 					onSpawn(child) {
@@ -184,11 +180,17 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 						stderrOnly?.onSpawn(child);
 					},
 					input,
-					timeoutMs: 300000
+					timeoutMs: deadline.timeoutMs
 				});
+				if (!deadline.expired()) return result;
 			} catch (err) {
-				throw executionError(childFailure(err) + failure(), input, images.length);
+				if (!deadline.expired(err))
+					throw executionError(childFailure(err) + failure(), input, images.length);
 			}
+			throw modelError(
+				'E_MODEL_TIMEOUT',
+				'Model command timeout. (' + deadline.summary() + ')' + failure()
+			);
 		},
 		(result, label, signal) => {
 			const reason = failedAttempt(result, input, stderrOnly);
