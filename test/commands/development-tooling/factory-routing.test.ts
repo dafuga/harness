@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import {
-	stepFields,
-	modelShape,
-	shapeHint,
-	readRunSpec
-} from '../../../src/commands/development-tooling/factory-command/factoryRunLoad';
+import * as loader from '../../../src/commands/development-tooling/factory-command/factoryRunLoad';
 import { Command } from 'commander';
 import { afterEach, expect, test, vi } from 'vitest';
 import { BuildCommand } from '../../../src/commands/development-tooling/BuildCommand';
@@ -134,7 +129,7 @@ const selection = { 'needs-you': chosen, WorkSwitch: { ...chosen, selector: '.wo
 const boxes = { 'needs-you': rectangle, WorkSwitch: { ...rectangle, y: 12 } };
 const response = { [selected]: selection, [crops]: boxes };
 
-const factory = readRunSpec(process.cwd(), 'UIPlanFactory');
+const factory = loader.readRunSpec(process.cwd(), 'UIPlanFactory');
 const planStep = (id: string) => factory.steps.find((s) => s.id === id)!;
 async function cropFields(facts: Record<string, unknown> = cropFacts) {
 	const step = planStep('select-and-crop');
@@ -142,9 +137,9 @@ async function cropFields(facts: Record<string, unknown> = cropFacts) {
 		[selected]: { hero: { selector: 'section.hero' } },
 		[crops]: { hero: rectangle }
 	};
-	const example = modelShape('UIPlanFactory', step, sample);
-	expect(shapeHint(example)).not.toContain('hero');
-	return stepFields(labels, 'gpt-6-luna', example, facts);
+	const example = loader.modelShape('UIPlanFactory', step, sample);
+	expect(loader.shapeHint(example)).not.toContain('hero');
+	return loader.stepFields(labels, 'gpt-6-luna', example, facts);
 }
 
 test('live crop maps follow this plan and survive the subscription JSON schema', async () => {
@@ -187,12 +182,12 @@ test('crop review requests observations for the actual batches and never model-m
 	const verdicts = 'crop batch verdicts';
 	const pictures = 'multi-size responsive pictures';
 	const sample = { [checked]: [{ id: 'hero' }], [verdicts]: [], [pictures]: [{ png: 'fake' }] };
-	const example = modelShape('UIPlanFactory', step, sample);
-	expect(shapeHint(example)).toBe('');
+	const example = loader.modelShape('UIPlanFactory', step, sample);
+	expect(loader.shapeHint(example)).toBe('');
 	const batchId = 'batch-1';
 	const box = { ...rectangle, batchId };
 	const grouped = { 'needs-you': box, WorkSwitch: { ...box, y: 12 } };
-	const { schema, hint, restore } = stepFields(step.outputs!, 'gpt-6-luna', example, {
+	const { schema, hint, restore } = loader.stepFields(step.outputs!, 'gpt-6-luna', example, {
 		[crops]: grouped
 	});
 	const json = z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' });
