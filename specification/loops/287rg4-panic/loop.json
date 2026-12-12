@@ -1,0 +1,67 @@
+{
+	"name": "287rg4-panic",
+	"goal": "Distinguish a Rust panic marker from an unexplained Codex exit 101 without exposing child output.",
+	"createdAt": "2026-12-12T02:32:20.775Z",
+	"updatedAt": "2026-12-12T02:34:35.600Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T02:32:22.412Z",
+			"evidence": "Projects, Plans and Scheduled report execution failed at exit 101 with zero or three images. No raw live diagnostic is available. Exit code alone cannot establish a panic."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T02:32:23.275Z",
+			"evidence": "The existing diagnostics tests cover generic process failures, not Rust panic headers, echoed prompts, source allowlisting, arbitrary paths or malformed coordinates."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T02:32:44.948Z",
+			"evidence": "Committed synthetic exit 101 cases collapse authentic-looking headers and unknown failures into execution failed."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T02:34:30.278Z",
+			"evidence": "Identify anchored Rust panic headers on exit 101 and withhold source names, payloads and unrecognized location data. Never retry a 101 exit."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T02:34:35.600Z",
+			"evidence": "596a8821031 failed before 3fd7d26386f passed the identical 15 offline cases. 53 focused tests passed with scoped tsc and lint. Earlier real failures remain inconclusive."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
