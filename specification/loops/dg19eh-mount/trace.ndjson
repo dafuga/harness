@@ -1,0 +1,4 @@
+{"event":"loop.created","timestamp":"2026-12-12T13:44:57.222Z","name":"dg19eh-mount","goal":"Reject partial page mounts and identify each captured target before eye review","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-12T13:47:46.165Z","loop":"dg19eh-mount","step":"spec","evidence":"gvDcPP was SectionHeading. Distinguish every target and reject a heading-only Agents page before eye review."}
+{"event":"step.completed","timestamp":"2026-12-12T13:47:47.184Z","loop":"dg19eh-mount","step":"coverage","evidence":"Old test mocked inspect and never checked per-target paths. Real Chromium now exercises missing headings, rows, titles and actions at three widths."}
+{"event":"step.completed","timestamp":"2026-12-12T13:49:38.027Z","loop":"dg19eh-mount","step":"red","evidence":"42bbbff415 10 regressions fail before repair. Chromium accepted heading-only page, hidden buttons and wrong titles."}
