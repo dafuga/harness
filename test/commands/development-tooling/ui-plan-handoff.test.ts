@@ -111,6 +111,11 @@ async function publishPlan(root: string) {
 	]);
 	const fail = plan.steps.find((s: { status: string }) => s.status === 'failed');
 	expect(plan.status, JSON.stringify(fail)).toBe('passed');
+	const source = JSON.parse(readFileSync(join(root, 'inputs.json'), 'utf8'));
+	const observed = JSON.parse(readFileSync(join(root, 'fake-bin/compared.json'), 'utf8'));
+	expect(observed).toEqual(source['earlier approved board']);
+	expect(observed).toMatchObject({ decision: 'approved', approvalItem: expect.any(String) });
+	expect(observed.artboards).toHaveLength(2);
 	const commit = git(root, 'rev-parse', 'HEAD');
 	const published = git(
 		root,
@@ -128,6 +133,15 @@ async function publishPlan(root: string) {
 	expect(JSON.parse(actual.toString())).toMatchObject({
 		name: 'synthetic',
 		item: 'testitem',
+		shared: [
+			{
+				name: 'PayButton',
+				path: 'src/PayButton.svelte',
+				componentName: 'PayButton',
+				content: 'Pay now',
+				sharedDependencies: []
+			}
+		],
 		parts: ['cart-summary', 'PayButton']
 	});
 	const sheetPath = path.replace(/plan.json$/, 'parts-sheet.png');
