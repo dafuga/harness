@@ -22,6 +22,7 @@ import type {
 } from './factoryRunRunner.types';
 import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { createSubFactoryCaller } from './factoryRunCallFactory';
+import { selectFactoryStep } from './factorySheetReview';
 import { runFactoryRunStep } from './factoryRunStep';
 import { prepareDesignStep } from '../build-command/designSelfCheckShell';
 import { factorySharedInputs } from './factorySharedInputs';
@@ -206,12 +207,12 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	const cfg = parseRunConfig(name, options);
 	const flow = pickFlow(cfg.spec, options.flow);
 	const ctx = runContext(cfg, options);
+	const select = selectFactoryStep(name, flow.name, cfg, options);
 	let stoppedAt: string | undefined;
 	for (const id of flow.steps) {
-		const step = cfg.spec.steps.find((s) => s.id === id);
-		if (!step) throw new ExpectedCliError(`Flow ${flow.name} names unknown step ${id}.`);
+		const { step, config } = select(id);
 		if (stoppedAt) ctx.receipts.push(skipped(id, `not run: ${stoppedAt} stopped the run`));
-		else if (await runFlowStep(cfg, ctx, step, options)) stoppedAt = id;
+		else if (await runFlowStep(config, ctx, step, options)) stoppedAt = id;
 	}
 	for (const step of cfg.spec.steps.filter((s) => !flow.steps.includes(s.id))) {
 		ctx.receipts.push(skipped(step.id, `not in flow ${flow.name}`));
