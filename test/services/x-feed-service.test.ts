@@ -1,6 +1,11 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { onTestFinished, afterEach, expect, test, vi } from 'vitest';
 import {
 	AgentToolSafetyService,
+	XFeedError,
 	MockXFeedAdapter,
 	XFeedService,
 	createXFeedProvider,
@@ -143,5 +148,72 @@ test.each([
 	async (mockCase, code, message) => {
 		const reader = new XFeedService({ development: true, mock: true, mockCase, log: () => {} });
 		await expect(reader.read('following')).rejects.toMatchObject({ code, message });
+	}
+);
+
+function privateFeed() {
+	const root = mkdtempSync(join(tmpdir(), 'x-feed-'));
+	onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+	const stateDir = join(root, 'private');
+	const fake = new MockXFeedAdapter();
+	const readFeed = vi.fn(fake.readFeed.bind(fake));
+	const alert = vi.fn();
+	let minutes = 0;
+	const now = () => new Date(fixedNow().getTime() + minutes * 60_000);
+	const service = () =>
+		new XFeedService({ provider: { mock: false, readFeed }, stateDir, now, alert });
+	return { stateDir, service, alert, readFeed, advance: (n: number) => (minutes += n) };
+}
+
+test('private readers share one bounded pass, filter after caching and respect both clocks', async () => {
+	const { stateDir, service, readFeed, advance } = privateFeed();
+
+	const fresh = { source: 'following', fresh: true } as const;
+	const pair = await Promise.all([service().read({ ...fresh, limit: 1 }), service().read(fresh)]);
+	expect(readFeed).toHaveBeenCalledTimes(1);
+	expect(pair.map((item) => item.cached).sort()).toEqual([false, true]);
+	expect(pair.map((item) => item.posts.length)).toEqual([1, 2]);
+	const limits = { maxPosts: 40, maxScrolls: 15, minPauseMs: 2000, maxPauseMs: 4000 };
+	expect(readFeed).toHaveBeenCalledWith('following', fixedNow(), expect.objectContaining(limits));
+	const cache = join(stateDir, 'cache.json');
+	expect(statSync(stateDir).mode & 0o777).toBe(0o700);
+	expect(statSync(cache).mode & 0o777).toBe(0o600);
+	advance(14);
+	await expect(service().read(fresh)).resolves.toMatchObject({
+		cached: true,
+		fetchedAt: fixedNow().toISOString()
+	});
+	await expect(service().read('mentions')).rejects.toMatchObject({ code: 'cooldown' });
+	advance(5);
+	await service().read('following');
+	expect(readFeed).toHaveBeenCalledTimes(1);
+	advance(1);
+	await service().read('following');
+	expect(readFeed).toHaveBeenCalledTimes(2);
+	writeFileSync(cache, '{');
+	await expect(service().read(fresh)).rejects.toMatchObject({ code: 'cooldown' });
+	advance(15);
+	await expect(service().read(fresh)).resolves.toMatchObject({ cached: false });
+	expect(readFeed).toHaveBeenCalledTimes(3);
+});
+
+test.each(['signed-out', 'site-check', 'rate-limited'] as const)(
+	'private %s stops the entire pass and all readers for an hour',
+	async (code) => {
+		const { service, alert, readFeed, advance } = privateFeed();
+
+		readFeed.mockRejectedValueOnce(new XFeedError(code, 'unsafe page dump'));
+		for (const source of ['all', 'mentions'] as const) {
+			await expect(service().read(source)).rejects.toMatchObject({
+				code,
+				message: expect.not.stringContaining('unsafe')
+			});
+			if (source === 'all') advance(59);
+		}
+		expect(readFeed).toHaveBeenCalledTimes(1);
+		expect(alert).toHaveBeenCalledExactlyOnceWith(code);
+		advance(1);
+		await service().read('following');
+		expect(readFeed).toHaveBeenCalledTimes(2);
 	}
 );
