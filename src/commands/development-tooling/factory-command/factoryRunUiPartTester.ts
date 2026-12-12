@@ -94,7 +94,12 @@ function components(root: string, input: ReturnType<typeof candidate>) {
 	return modules;
 }
 
-async function render(root: string, modules: Map<string, string>, part: string, fixture: boolean) {
+async function render(
+	root: string,
+	modules: Map<string, string>,
+	part: string,
+	{ fixture, mount }: Awaited<ReturnType<typeof uiPartMount>>
+) {
 	const chromium = await uiStage('browser-load', () => loadChromium(root));
 	return withUiResource(
 		'browser',
@@ -123,7 +128,7 @@ async function render(root: string, modules: Map<string, string>, part: string, 
 					page.on('console', (message) => {
 						if (message.type() === 'error') errors.add('console');
 					});
-					const shots = await captureUiPart(page, part, fixture);
+					const shots = await captureUiPart(page, part, fixture, mount);
 					requireProof(!errors.size, 'Render or resource error');
 					return shots;
 				}
@@ -148,7 +153,7 @@ export async function runUiPartTester(
 		const selected = input.files.find((file) => file.path === input.proof.target);
 		requireProof(selected, 'Missing component');
 		const styles = hubStyles(root, request, input.proof);
-		const { entry, fixture } = await uiPartMount(
+		const mounted = await uiPartMount(
 			request,
 			input.proof.target,
 			selected.content,
@@ -156,9 +161,9 @@ export async function runUiPartTester(
 		);
 		const imports = await uiRuntime(outDir, modules);
 		modules.set('/', documentHtml(imports, styles));
-		modules.set('/mount.js', entry);
-		const shots = await render(root, modules, input.proof.part, fixture);
-		const screenshots = saveUiPart(outDir, shots);
+		modules.set('/mount.js', mounted.entry);
+		const shots = await render(root, modules, input.proof.part, mounted);
+		const screenshots = saveUiPart(outDir, shots, input.proof);
 		return { ok: true, passed: true, ...input.proof, screenshots };
 	} catch (error) {
 		forgetUiRuntime(outDir);

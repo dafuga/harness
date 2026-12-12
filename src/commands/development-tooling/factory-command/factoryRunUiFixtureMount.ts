@@ -60,5 +60,9 @@ export async function uiPartMount(
  props[name]=createRawSnippet(()=>({render:()=>"<span>"+text+"</span>"}));
  }
  mount(App,{target:${mountTarget},props});`;
-	return { fixture: true, entry };
+	return {
+		fixture: true,
+		entry,
+		mount: pageSlot || target.endsWith('/VaultRequests.svelte') ? { target, props } : undefined
+	};
 }
