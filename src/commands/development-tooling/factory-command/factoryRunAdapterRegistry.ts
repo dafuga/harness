@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import type { FactoryJsonRecord } from './factoryBuild.types';
+import { readBuildReceipt } from './factoryRunEffects';
 import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './factoryRunHostTools';
 
 function coded(code: string, message: string): Error {
@@ -131,33 +132,12 @@ export const EXTENDED_HANDLERS: Record<
 	'plan:verify': () => ({ ok: true, approved: true }),
 	'registry:read': () => ({ ok: true, entries: [] }),
 	'registry:push': (root, req) => gitPushAction(root, req),
-	'registry:settle-parts': (_root, req) => ({
-		ok: true,
-		settled: Array.isArray(req.parts) && req.parts.length > 0 ? req.parts : ['part-1']
-	}),
-	'registry:update': () => ({ ok: true, updated: true }),
 	'ssh:dcnuc3': (root, req) => sshDcnuc3Action(root, req),
 	'budget:check': () => ({ ok: true, affordable: true }),
 	'tester:run': (root, req, outDir) => testerRunAction(root, outDir ?? root, req),
-	'test:run-part-tester': () => ({ ok: true, passed: true }),
-	'part-tester:run': () => ({ ok: true, passed: true }),
-	'judge:prepare': () => ({ ok: true, prepared: true }),
-	'target:prepare': (_root, req) => ({
-		ok: true,
-		prepared:
-			Array.isArray(req.targets) && req.targets.length > 0 ? req.targets : ['production-web']
-	}),
-	'receipt:read': (_root, req) => ({
-		ok: true,
-		receipt: {
-			id: 'receipt-1',
-			item: String(req.item ?? 'item-1'),
-			branch: String(req.branch ?? 'main'),
-			status: 'continue',
-			action: 'continue',
-			resumable: true
-		}
-	}),
+	// Missing live effects stay unwired. The runner reports E_ACTION_NOT_WIRED
+	// and mock replay continues to use each step's scripted actions.
+	'receipt:read': readBuildReceipt,
 	'git:create-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
 	'git:commit-wave-parts': (root) => ({
 		ok: true,
@@ -170,10 +150,6 @@ export const EXTENDED_HANDLERS: Record<
 		return { ok: true, branch: gitPushAction(root, req).ref };
 	},
 	'queue:requeue-blamed-children': () => ({ ok: true, requeued: [] }),
-	'factory:run-module-unit-tests': () => ({ ok: true, passed: true }),
-	'module-tests:invoke': () => ({ ok: true, passed: true }),
-	'factory:run-test-factory': () => ({ ok: true, passed: true }),
-	'test-factory:invoke': () => ({ ok: true, passed: true }),
 	'task:add': (_root, req) => ({ id: String(req.id ?? 'pending'), ok: true }),
 	'spend:reserve': (_root, req) => ({ ok: true, reservedUsd: Number(req.amountUsd ?? 0) })
 };
