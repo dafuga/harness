@@ -90,9 +90,11 @@ test('posts through the Slack adapter to the one DM, and a send-only bind cannot
 vi.mock('../../../src/adapters/agents-providers/x-feed-adapter/createXFeedProvider', () => ({
 	createXFeedProvider: vi.fn()
 }));
-vi.mock('../../../src/adapters/execution-runtimes/container-browser-adapter/colimaRuntime', () => ({
-	ensureColima: () => {
-		throw new Error('Digest bypassed the shared feed provider');
+vi.mock('../../../src/adapters/execution-runtimes/ContainerBrowserAdapter', () => ({
+	ContainerBrowserAdapter: class {
+		constructor() {
+			throw new Error('Digest bypassed the shared feed provider');
+		}
 	}
 }));
 
@@ -107,17 +109,15 @@ async function collection() {
 	expect(homedir()).toBe(home);
 	const config = join(home, 'config.json');
 	await writeFile(config, JSON.stringify(digestConfig()));
-	const readFeed = vi
-		.fn<XFeedProvider['readFeed']>()
-		.mockImplementation(async (source) => [
-			{
-				id: source === 'forYou' ? '2' : '1',
-				author: 'demo',
-				name: 'Demo',
-				text: source,
-				counts: ''
-			}
-		]);
+	const readFeed = vi.fn<XFeedProvider['readFeed']>().mockImplementation(async (source) => [
+		{
+			id: source === 'forYou' ? '2' : '1',
+			author: 'demo',
+			name: 'Demo',
+			text: source,
+			counts: ''
+		}
+	]);
 	const provider = { mock: false, readFeed };
 	vi.mocked(createXFeedProvider).mockReturnValue(provider);
 	const log = vi.spyOn(console, 'log').mockImplementation(() => {});
