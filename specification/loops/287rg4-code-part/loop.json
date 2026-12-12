@@ -2,7 +2,7 @@
 	"name": "287rg4-code-part",
 	"goal": "Deliver canonical Svelte file bundles for every code-part request and precise crop maps grounded in the current plan.",
 	"createdAt": "2026-12-12T01:36:58.122Z",
-	"updatedAt": "2026-12-12T01:39:22.209Z",
+	"updatedAt": "2026-12-12T01:42:01.471Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T01:41:49.738Z",
+			"evidence": "Send the canonical serialized files example for every build row count, use flat crop maps, pass actual facts to stepFields, and suppress fixture keys."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T01:42:01.471Z",
+			"evidence": "f6d957b646f passed the same committed build and plan ladder tests. Combined synthetic public plan reported by 0j2359 with schema 72a7ac23383."
 		},
 		{
 			"id": "siblings",

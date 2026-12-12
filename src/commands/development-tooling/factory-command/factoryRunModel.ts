@@ -146,6 +146,15 @@ function stepPrompt(name: string, id: string, prompt: string, facts: Record<stri
 	return prompt;
 }
 
+function stepOutput(name: string, step: Run.FactoryRunStepSpec, sample?: FactoryJsonValue) {
+	const example =
+		name === 'UIBuildFactory' && step.id === 'code-part'
+			? codePartShape
+			: modelShape(name, step, sample);
+	const hint = name === 'UIPlanFactory' && step.id === 'select-and-crop' ? '' : shapeHint(example);
+	return { example, hint };
+}
+
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
 export function paidStepModel(
 	ctx: FactoryPaidModelContext,
@@ -156,12 +165,7 @@ export function paidStepModel(
 	const outputs = step.outputs ?? [];
 	const model = rung?.model ?? step.ai?.model ?? LUNA;
 	const effort = rung?.effort ?? step.ai?.effort ?? 'medium';
-	const example =
-		ctx.spec.name === 'UIBuildFactory' && step.id === 'code-part'
-			? codePartShape
-			: modelShape(ctx.spec.name, step, shapeExample);
-	const hint =
-		ctx.spec.name === 'UIPlanFactory' && step.id === 'select-and-crop' ? '' : shapeHint(example);
+	const { example, hint } = stepOutput(ctx.spec.name, step, shapeExample);
 	// Allow the previous three-argument loader while the facts-aware schema lands.
 	const stepFields: (
 		outputs: string[],

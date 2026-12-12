@@ -145,14 +145,7 @@ it('checks declared child receipts before reviewing a built UI module', async ()
 	expect(trace).toEqual(['child', 'review', 'child', 'child', 'child', 'review']);
 });
 
-it.each([1, 3])('requests a serialized file bundle for %i build rows', async (count) => {
-	const spec = readRunSpec(process.cwd(), 'UIBuildFactory');
-	const step = spec.steps.find((s) => s.id === 'code-part')!;
-	const { fn, actions, model } = await loadRunStep(
-		'output/built-factories/UIBuildFactory/steps',
-		step
-	);
-	const tally = { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] };
+function buildFixture(count: number) {
 	const rows = ['Header', 'Summary', 'Details'].slice(0, count).map((part, i) => {
 		const componentName = i < 2 ? 'Account' : 'Info';
 		const path = 'packages/reports/src/' + componentName + '.svelte';
@@ -174,7 +167,16 @@ it.each([1, 3])('requests a serialized file bundle for %i build rows', async (co
 			.map((r) => '<section data-part="' + r.part + '"></section>')
 			.join('')
 	}));
-	const data = { 'ui-part-code': JSON.stringify({ files }) };
+	return { rows, targets, files, data: { 'ui-part-code': JSON.stringify({ files }) } };
+}
+
+it.each([1, 3])('requests a serialized file bundle for %i build rows', async (count) => {
+	const spec = readRunSpec(process.cwd(), 'UIBuildFactory');
+	const step = spec.steps.find((s) => s.id === 'code-part')!;
+	const dir = 'output/built-factories/UIBuildFactory/steps';
+	const { fn, actions, model } = await loadRunStep(dir, step);
+	const tally = { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] };
+	const { rows, targets, files, data } = buildFixture(count);
 	const paidModel = paidStepModel(
 		{
 			spec,
@@ -209,9 +211,7 @@ it.each([1, 3])('requests a serialized file bundle for %i build rows', async (co
 		mock: false,
 		paidModel,
 		testActions: new Set(),
-		outsideAdapter: async () => {
-			throw Error('No external actions');
-		}
+		outsideAdapter: () => Promise.reject(Error('No external actions'))
 	});
 	await expect(
 		fn({ 'judge-rows': rows, 'prepared-targets': targets, 'wave-work': { items: rows } }, deps)
