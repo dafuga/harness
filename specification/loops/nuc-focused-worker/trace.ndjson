@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-12T05:06:10.410Z","name":"nuc-focused-worker","goal":"One authenticated NUC claim inside the queue latch with safe failure recovery","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-12T05:06:19.192Z","loop":"nuc-focused-worker","step":"spec","evidence":"A long exact batch blocks unrelated focused CLI work. Keep the same latch while assigning one eligible peer request."}
+{"event":"step.completed","timestamp":"2026-12-12T05:06:19.955Z","loop":"nuc-focused-worker","step":"coverage","evidence":"shared-check-detached-worker tests only client exit. Add overlapping exact requests with a competing drainer and injected transport failures."}
