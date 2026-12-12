@@ -120,7 +120,8 @@ public struct BrokerPushTarget: Equatable, Sendable {
     private let brokerFingerprint: String
 
     public init?(userInfo: [AnyHashable: Any]) {
-        guard let target = userInfo["vaultRequest"] as? [String: String],
+        guard userInfo.count == 2, userInfo["aps"] is [String: Any],
+              let target = userInfo["vaultRequest"] as? [String: String],
               Set(target.keys) == ["requestId", "broker"],
               let requestID = target["requestId"], BrokerProtocol.validRequestID(requestID),
               let broker = target["broker"],
