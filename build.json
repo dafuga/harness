@@ -1,0 +1,25 @@
+{
+  "item": "8ag3qc",
+  "mock": false,
+  "branch": "build/8ag3qc",
+  "requestedBranch": "build/8ag3qc",
+  "file": "build.json",
+  "name": "Vault",
+  "from": "f03368d1875e70032c6935ac38b20191b5b8854e",
+  "target": "page",
+  "parts": [
+    "vault-heading-controls",
+    "vault-requests",
+    "vault-chief",
+    "CardFrame"
+  ],
+  "mode": "create",
+  "concurrency": 1,
+  "status": "initial",
+  "receiptStatus": "initial",
+  "resumable": true,
+  "trackerItem": "8ag3qc",
+  "planPath": "output/factory-runs/8ag3qc-vault/plan-dbd0dfc9-terra-f5b86f3a-cc30-4f2c-9b5e-93baa1aed038/files/output/build-plans/Vault/run-1/plan.json",
+  "planCommit": "f03368d1875e70032c6935ac38b20191b5b8854e",
+  "planSha256": "4236cdbc7f1327aee91a57f163f9a90fba5f5c74f0ec8c0ae02850b503f5bd97"
+}
