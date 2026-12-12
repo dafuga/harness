@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { verifiedPageDependency } from './factoryUiPageDependencies';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { lstatSync } from 'node:fs';
@@ -201,7 +202,9 @@ export function prepareUiTargets(root: string, req: Record<string, unknown>) {
 		const content = entry.content ?? entry.description;
 		if (!content?.trim()) invalid('Missing component content');
 		const sharedDependencies = entry.sharedDependencies ?? [];
-		if (sharedDependencies.some((name) => name === part || !shared.has(name)))
+		const verified = (name: string) =>
+			verifiedPageDependency(files, request.planSha256, part, name);
+		if (sharedDependencies.some((name) => name === part || !(shared.has(name) || verified(name))))
 			invalid('Unknown shared dependency');
 		const row = { part, target: path, path, componentName, content, sharedDependencies };
 		checkBinding(value, row);

@@ -1,7 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { basename, dirname } from 'node:path';
 import { z } from 'zod';
-import { uiProps } from './factoryUiProps';
+import ts from 'typescript';
+import { reminderFacts, sameReminderApi } from './factoryUiReminderApi';
+import { reviewedProps } from './factoryUiReviewedProps';
+import { uiInstance, uiProps } from './factoryUiProps';
 
 const target = z.object({
 	part: z.string().min(1),
@@ -101,7 +104,24 @@ export function readUiTargetApis(root: string, planCommit: string, prepared: unk
 			const blob = blobAt(root, planCommit, path);
 			if (!blob) continue;
 			const source = local(root, 'cat-file', 'blob', blob);
-			const props = uiProps(new TextDecoder('utf-8', { fatal: true }).decode(source));
+			const text = new TextDecoder('utf-8', { fatal: true }).decode(source);
+			const reminder = reminderFacts(path, text, (file) => {
+				const id = blobAt(root, planCommit, file);
+				if (!id) invalid();
+				const data = local(root, 'cat-file', 'blob', id);
+				return ts.createSourceFile(
+					'types.ts',
+					new TextDecoder('utf-8', { fatal: true }).decode(data),
+					ts.ScriptTarget.Latest,
+					true,
+					ts.ScriptKind.TS
+				);
+			});
+			if (reminder) {
+				facts.push({ path, componentName, blob, ...reminder });
+				continue;
+			}
+			const props = uiProps(text);
 			facts.push({ path, componentName, blob, props });
 		}
 		if (JSON.stringify(facts).length > 65536) invalid();
@@ -121,6 +141,18 @@ function compatible(original: ReturnType<typeof uiProps>, candidate: ReturnType<
 	return [...next.values()].every((prop) => prop.optional);
 }
 
+function checkGenerated(
+	root: string,
+	target: ReturnType<typeof readUiTargetApis>[number],
+	source: string
+) {
+	const prior = () => uiInstance(local(root, 'cat-file', 'blob', target.blob).toString());
+	if (sameReminderApi(target.path, prior, source)) return;
+	const reviewed = reviewedProps(target.path, source, target.blob);
+	if (reviewed && reviewed.length !== target.props.length) invalid();
+	const fields = reviewed ?? uiProps(source, true);
+	if (!compatible(target.props, fields)) invalid();
+}
 /** Recompute the pinned declarations before rendering. Never trust model-supplied API claims. */
 export function assertUiTargetApis(
 	root: string,
@@ -139,7 +171,8 @@ export function assertUiTargetApis(
 		if (paths.size) invalid();
 		for (const target of readUiTargetApis(root, planCommit, prepared)) {
 			const source = candidate.get(target.path);
-			if (!source || !compatible(target.props, uiProps(source, true))) invalid();
+			if (!source) invalid();
+			checkGenerated(root, target, source);
 		}
 	} catch {
 		throw Object.assign(new Error('Generated target does not preserve its pinned component API.'), {

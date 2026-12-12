@@ -105,9 +105,9 @@ function legacyProps(file: ts.SourceFile, standalone: boolean) {
 }
 
 /** Read the instance script syntactically. No module evaluation, resolution or compiler host. */
-export function uiProps(source: string, standalone = false) {
+export function uiInstance(source: string) {
 	const instance = parse(source, { modern: true }).instance;
-	if (!instance) return [];
+	if (!instance) return undefined;
 	const { start, end } = instance.content as typeof instance.content & {
 		start: number;
 		end: number;
@@ -119,6 +119,15 @@ export function uiProps(source: string, standalone = false) {
 		true,
 		ts.ScriptKind.TS
 	);
+	if (
+		(file as ts.SourceFile & { parseDiagnostics: readonly ts.Diagnostic[] }).parseDiagnostics.length
+	)
+		unsupported();
+	return file;
+}
+export function uiProps(source: string, standalone = false) {
+	const file = uiInstance(source);
+	if (!file) return [];
 	const node = propsDeclaration(file);
 	const legacy = legacyProps(file, standalone);
 	if (node && legacy.length) unsupported();
