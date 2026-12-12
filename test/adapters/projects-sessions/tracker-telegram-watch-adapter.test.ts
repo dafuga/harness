@@ -113,6 +113,8 @@ it('MOCK never reads without an active binding or after cancellation', async () 
 			{ ...watch, channel: 'gmail' }
 		])
 	).toEqual({ events: [], cursors: {} });
+	const invalid = await adapter.poll([{ ...watch, cursor: 'corrupt' }]);
+	expect(invalid.error?.retryable).toBe(false);
 	await expect(adapter.poll([watch], AbortSignal.abort())).rejects.toMatchObject({
 		name: 'AbortError'
 	});

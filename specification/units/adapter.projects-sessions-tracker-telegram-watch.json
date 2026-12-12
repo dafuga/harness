@@ -40,6 +40,7 @@
 				"name": "TrackerTelegramWatchAdapter.poll.signal",
 				"type": "AbortSignal",
 				"required": false,
+				"default": "undefined (omitted)",
 				"description": "Optional cancellation signal passed to each history read."
 			}
 		],
@@ -47,7 +48,7 @@
 			{
 				"name": "TrackerTelegramWatchAdapter.poll",
 				"type": "Promise<InboundWatchPollResult>",
-				"description": "Ordered redacted matches and exclusive per-watch message cursors. Read failures return a retryable error without events or cursor changes."
+				"description": "Redacted matches and per-watch cursors. Invalid watermarks return a non-retryable error. History failures are retryable. Neither failure advances cursors or returns events."
 			}
 		],
 		"errors": [
@@ -72,6 +73,7 @@
 						"name": "TrackerTelegramWatchAdapter.poll.signal",
 						"type": "AbortSignal",
 						"required": false,
+						"default": "undefined (omitted)",
 						"description": "Optional cancellation signal passed to each history read."
 					}
 				],
@@ -79,7 +81,7 @@
 					{
 						"name": "TrackerTelegramWatchAdapter.poll",
 						"type": "Promise<InboundWatchPollResult>",
-						"description": "Ordered redacted matches and exclusive per-watch message cursors. Read failures return a retryable error without events or cursor changes."
+						"description": "Redacted matches and per-watch cursors. Invalid watermarks return a non-retryable error. History failures are retryable. Neither failure advances cursors or returns events."
 					}
 				],
 				"errors": [

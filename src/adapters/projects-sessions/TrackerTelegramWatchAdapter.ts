@@ -27,10 +27,13 @@ function activeChats(watches: readonly TrackerWatch[], account: string) {
 	return chats;
 }
 
+function pollFailure(message: string, retryable: boolean): InboundWatchPollResult {
+	return { events: [], cursors: {}, error: { retryable, message } };
+}
+
 function watermark(watch: TrackerWatch): number {
 	const value = Number(watch.cursor);
-	if (!Number.isSafeInteger(value) || value < 0) throw new Error('Invalid Telegram cursor');
-	return value;
+	return Number.isSafeInteger(value) && value >= 0 ? value : NaN;
 }
 
 function matchReply(
@@ -76,6 +79,9 @@ export class TrackerTelegramWatchAdapter implements InboundWatchAdapter {
 					afterMessageId: Math.min(...group.map(watermark)),
 					sinceMs: Math.min(...group.map((w) => w.createdAt))
 				};
+				if (Number.isNaN(request.afterMessageId)) {
+					return pollFailure('Invalid Telegram cursor', false);
+				}
 				const history = await this.config.readHistory(request, signal);
 				signal?.throwIfAborted();
 				const ordered = history
@@ -86,11 +92,7 @@ export class TrackerTelegramWatchAdapter implements InboundWatchAdapter {
 			return result;
 		} catch {
 			signal?.throwIfAborted();
-			return {
-				events: [],
-				cursors: {},
-				error: { retryable: true, message: 'Telegram history unavailable' }
-			};
+			return pollFailure('Telegram history unavailable', true);
 		}
 	}
 
