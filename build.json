@@ -1,10 +1,10 @@
 {
   "item": "xtzw4j",
-  "mock": false,
+  "trackerItem": "xtzw4j",
   "branch": "build/xtzw4j",
   "requestedBranch": "build/xtzw4j",
-  "file": "build.json",
   "name": "Home",
+  "file": "build.json",
   "from": "bf8c4638ae901885e0c9502e6c4eca82bd3051f1",
   "target": "page",
   "parts": [
@@ -12,11 +12,20 @@
     "CardFrame"
   ],
   "mode": "create",
+  "mock": false,
+  "updated": 2,
   "concurrency": 1,
-  "status": "initial",
-  "receiptStatus": "initial",
-  "resumable": true,
-  "trackerItem": "xtzw4j",
+  "status": "completed",
+  "state": "completed",
+  "outcome": "completed",
+  "testFactoryPassed": true,
+  "receiptStatus": "completed",
+  "resumable": false,
+  "waveCommit": "80f2f4b1bff76640c7ee7a8afa92e93bcea9fd1a",
+  "paths": [
+    "packages/reports/src/components/projects-sessions/hub-home/HubHomeDashboard.svelte",
+    "packages/hub/src/built/components/shared-primitives/CardFrame.svelte"
+  ],
   "planPath": "output/factory-runs/xtzw4j/plan-8475494-terra/files/output/build-plans/Home/run-1/plan.json",
   "planCommit": "bf8c4638ae901885e0c9502e6c4eca82bd3051f1",
   "planSha256": "4446b69777b488f8cad98f0fe1c42e1dda1eb5dad3d625fa07536fc5b1766299"
