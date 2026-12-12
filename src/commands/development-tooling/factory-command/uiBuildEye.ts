@@ -79,6 +79,11 @@ function snapshots(
 export function publicFields(input: Record<string, unknown>) {
 	const clean = { ...input };
 	for (const key of [
+		'candidate feedback',
+		'navigation feedback',
+		'repairFeedback',
+		'candidateAttempt',
+		'repaired',
 		'uiTheme',
 		'visual checklist',
 		'navigation',

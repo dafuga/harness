@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { buildRepair } from './uiBuildRepair';
 import { assertUiNavigation } from './uiBuildNavigation';
 import { readUiNavigation } from './factoryRunUiNavigation';
 import { buildEye, publicFields } from './uiBuildEye';
@@ -152,28 +153,13 @@ function visualFixture(
 	return readUiVisualFixture(root, { ...binding, designBindingSha256 }, visualFixtureSha256);
 }
 
-const evidenceKeys = [
-	'validated-request',
-	'tracker-item',
-	'initial-receipt',
-	'settled-plan',
-	'prepared-targets',
-	'judge-rows',
-	'dependency-waves',
-	'wave-work',
-	'ui-part-code',
-	'module-test-result',
-	'part-review-result',
-	'landed-parts',
-	'test-factory-result'
-];
-
 /** Only completed steps can provide host evidence. Never take it from arbitrary CLI inputs. */
 export function uiBuildHost(root: string, outDir: string, request: Record<string, unknown>) {
 	const binding = bind(root, request);
 	const design = reference(root, binding, request.designBindingSha256);
 	const host = hostOutsideAdapter(root, outDir);
 	const evidence: Record<string, unknown> = {};
+	const repair = buildRepair(evidence);
 	const fixture = visualFixture(root, binding, request);
 	const eye = buildEye(outDir, design, fixture, evidence);
 	const outsideAdapter: FactoryOutsideAdapter = async (family, action, req) => {
@@ -185,6 +171,7 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 		assertUiTargetFields([...apis, ...additions], evidence['ui-part-code']);
 		const navigation = readUiNavigation(root, binding.planCommit, apis);
 		assertUiNavigation(navigation, evidence['ui-part-code']);
+		repair.beforeRender();
 		const reply = await host(family, action, { ...enriched, ...eye.testerFields });
 		eye.record(req, reply);
 		return reply;
@@ -197,7 +184,7 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 	};
 	return {
 		inputs,
-		outsideAdapter,
+		outsideAdapter: repair.bind(outsideAdapter),
 		uiEyeFacts: eye.uiEyeFacts,
 		uiCodeFacts(facts: Record<string, unknown>) {
 			const trusted: Record<string, unknown> = {};
@@ -210,10 +197,14 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 			const navigation = readUiNavigation(root, binding.planCommit, apis);
 			const additions = uiNewTargetContracts(fixture, trusted['prepared-targets']);
 			if (additions.length) trusted['new target contracts'] = additions;
-			return { ...trusted, 'approved design': design, 'target APIs': apis, navigation };
+			return {
+				...trusted,
+				...repair.codeFacts(),
+				'approved design': design,
+				'target APIs': apis,
+				navigation
+			};
 		},
-		onStepOutput(_step: string, outputs: Record<string, unknown>) {
-			for (const key of evidenceKeys) if (Object.hasOwn(outputs, key)) evidence[key] = outputs[key];
-		}
+		onStepOutput: (_step: string, outputs: Record<string, unknown>) => repair.retain(outputs)
 	};
 }

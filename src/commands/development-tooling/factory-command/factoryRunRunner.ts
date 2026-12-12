@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryJsonRecord } from './factoryBuild.types';
+import { runCandidateFlow, unresolved } from './uiCandidateRun';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
@@ -74,10 +75,6 @@ function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunCon
 		modelLadder,
 		pinnedModel: Boolean(options.model)
 	};
-}
-
-function skipped(stepId: string, error?: string): FactoryRunStepReceipt {
-	return { stepId, status: 'skipped', attempts: 0, costUsd: 0, outputs: [], error };
 }
 
 /**
@@ -209,16 +206,9 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	const cfg = parseRunConfig(name, options);
 	const flow = pickFlow(cfg.spec, options.flow);
 	const ctx = runContext(cfg, options);
-	let stoppedAt: string | undefined;
-	for (const id of flow.steps) {
-		const step = cfg.spec.steps.find((s) => s.id === id);
-		if (!step) throw new ExpectedCliError(`Flow ${flow.name} names unknown step ${id}.`);
-		if (stoppedAt) ctx.receipts.push(skipped(id, `not run: ${stoppedAt} stopped the run`));
-		else if (await runFlowStep(cfg, ctx, step, options)) stoppedAt = id;
-	}
-	for (const step of cfg.spec.steps.filter((s) => !flow.steps.includes(s.id))) {
-		ctx.receipts.push(skipped(step.id, `not in flow ${flow.name}`));
-	}
+	const stoppedAt = await runCandidateFlow(cfg, ctx, flow, (step) =>
+		runFlowStep(cfg, ctx, step, options)
+	);
 	const parts = { name, flow: flow.name, stoppedAt, receipts: ctx.receipts, tally: ctx.tally };
 	return writeRunReceipt(cfg, parts);
 }
@@ -226,7 +216,7 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptParts) {
 	mkdirSync(cfg.outDir, { recursive: true });
 	const receiptPath = join(cfg.outDir, 'run-receipt.json');
-	const failed = parts.stoppedAt ?? parts.receipts.find((r) => r.status === 'failed')?.stepId;
+	const failed = parts.stoppedAt ?? parts.receipts.find(unresolved)?.stepId;
 	const receipt: FactoryRunReceipt = {
 		name: parts.name,
 		flow: parts.flow,
