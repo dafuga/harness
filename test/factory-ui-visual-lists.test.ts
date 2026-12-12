@@ -149,31 +149,30 @@ it.each(plans)('keeps $name lists, actions and shared props in their own review 
 });
 
 it.each([
-	['Tasks', 'across your workspaces', 'Work', 'project', 'status', 'Open task'],
-	[
-		'Projects',
-		'Shared workspaces and recent activity',
-		'badge',
-		'initial',
-		'sharing',
-		'Open project'
-	],
-	[
-		'Scheduled',
-		'Europe/Lisbon',
-		'All, Tracker and Claude',
-		'Lisbon time',
-		'recurrence',
-		'Open chat'
-	]
+	{
+		name: 'Tasks',
+		heading: ['across your workspaces', 'Work'],
+		card: ['project', 'status'],
+		action: 'Open task'
+	},
+	{
+		name: 'Projects',
+		heading: ['Shared workspaces and recent activity', 'badge'],
+		card: ['initial', 'sharing'],
+		action: 'Open project'
+	},
+	{
+		name: 'Scheduled',
+		heading: ['Europe/Lisbon', 'All, Tracker and Claude'],
+		card: ['Lisbon time', 'recurrence'],
+		action: 'Open chat'
+	}
 ])(
-	'requires the approved %s content and leaves action verification to the app',
-	(name, subtitle, control, mark, detail, action) => {
+	'requires the approved $name content and leaves action verification to the app',
+	({ name, heading, card, action }) => {
 		const [page, tile] = listVisualEntries.find((entry) => entry.name === name)!.rows;
-		for (const word of [name, subtitle, control])
-			expect(page.componentChecks.join(' ')).toContain(word);
-		for (const word of [mark, detail, action])
-			expect(tile.componentChecks.join(' ')).toContain(word);
+		for (const word of [name, ...heading]) expect(page.componentChecks.join(' ')).toContain(word);
+		for (const word of [...card, action]) expect(tile.componentChecks.join(' ')).toContain(word);
 		expect(tile.appChecks.join(' ')).toContain(action);
 	}
 );
