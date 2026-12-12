@@ -58,6 +58,7 @@ function initFactoryFixtureRepo(): { repo: string; base: string } {
 	writeFile(repo, step, 'export const ok = 1;\n');
 	writeFile(repo, 'designs/factories/DemoFactory/factory.json', '{"name":"DemoFactory","v":1}');
 	writeFile(repo, 'src/utils/value.ts', 'export const value = 1;\n');
+	writeFile(repo, 'test/value.test.ts', 'import "../src/utils/value";');
 	return { repo, base: commitFiles(repo, 'base') };
 }
 
@@ -122,7 +123,7 @@ test('checkPlan keeps design sheets focused and checks code, unknown files and f
 		writeFile(repo, 'src/utils/value.ts', 'export const value = 2;\n');
 		const mixed = await checkPlan(candidate(repo, base, 'mixed'), false);
 		const checks = mixed.checks.map((c) => c.id);
-		expect(checks).toContain('static:types:.');
+		expect(checks).toContain('test/value.test.ts');
 		expect(checks.some((id) => id.startsWith('test-factory:'))).toBe(false);
 
 		writeFile(repo, 'designs/dialog/other.json', '{}');
