@@ -4,6 +4,7 @@ import { PNG } from 'pngjs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { factoryRepos, git } from '../../support/factories/factoryDesignRepo';
+import { verifyInitialResume, verifyDesignFacts } from '../../support/factories/uiBuildDesign';
 import { uiProject, publicUi } from '../../support/factories/uiPlanProject';
 
 vi.mock('../../../src/commands/development-tooling/factory-command/factoryPlanTable', () => ({
@@ -188,10 +189,18 @@ test('public plan persists the build input in local Git before build', async () 
 			}))
 		})
 	});
-	const build = await publicUi('build', request);
+	const release = await verifyInitialResume(root, request, commit, sha, path);
+	const build = await publicUi('build', [
+		...release.args,
+		'--mode',
+		'resume',
+		'--out',
+		join(root, 'resumed')
+	]);
 	const failure = build.steps.find((s: { status: string }) => s.status === 'failed');
 	expect(build.status, JSON.stringify(failure)).toBe('passed');
 	verifyBuild(root, commit, sha);
+	verifyDesignFacts(root, release);
 	expect(readFileSync(join(root, 'tracker.log'), 'utf8')).toContain('testitem');
 }, 30000);
 
