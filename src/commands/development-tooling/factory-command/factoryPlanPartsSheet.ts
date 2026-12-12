@@ -53,15 +53,19 @@ function matchParts(content: unknown) {
 	return parts.map((part) => {
 		const matches = [crops, shared].filter((group) => Object.hasOwn(group, part));
 		if (matches.length !== 1) invalid('missing or ambiguous crop for ' + part);
-		const { x, y, width, height, artboardId } = box.parse(matches[0][part]);
-		const source = artboardId ?? (captures.length === 1 ? captures[0].id : undefined);
-		const image = source && boards.get(source);
-		if (!image) invalid('missing or ambiguous artboard for ' + part);
-		if (x + width > image.width || y + height > image.height)
-			invalid('crop outside artboard for ' + part);
-		if (width === image.width && height === image.height) invalid('whole artboard for ' + part);
-		return { part, image, x, y, width, height };
+		return matchCrop(part, matches[0][part], boards);
 	});
+}
+
+function matchCrop(part: string, value: unknown, boards: Map<string, PNG>) {
+	const { x, y, width, height, artboardId } = box.parse(value);
+	const source = artboardId ?? (boards.size === 1 ? boards.keys().next().value : undefined);
+	const image = source && boards.get(source);
+	if (!image) invalid('missing or ambiguous artboard for ' + part);
+	if (x + width > image.width || y + height > image.height)
+		invalid('crop outside artboard for ' + part);
+	if (width === image.width && height === image.height) invalid('whole artboard for ' + part);
+	return { part, image, x, y, width, height };
 }
 
 // Five columns of seven pixels per glyph. No browser, platform fonts or external resources.
