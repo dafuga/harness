@@ -136,6 +136,20 @@ function reviewChecks(rows: z.infer<typeof evidence>['judge-rows']) {
 	}));
 }
 
+function captureIndex(input: z.infer<typeof evidence>, first: number) {
+	const lines = input['judge-rows'].map(({ part, target }, i) => {
+		const captures = input['tested screenshots'].flatMap((shot, j) =>
+			shot.part === part && shot.target === target ? [shot.width + 'px=#' + (first + j)] : []
+		);
+		return 'R' + (i + 1) + ': ' + captures.join(', ');
+	});
+	return [
+		'Match every check ID to the same numbered judge row and its own capture set. Attachment numbers below include the design references.',
+		...lines,
+		'Compare each isolated component with its corresponding portion of the sheet and its own componentChecks. Keep all checks. Do not transfer a sibling’s controls or the complete page layout to a different component. Check all required controls on their owning row and reject extra controls where forbidden.'
+	].join('\n');
+}
+
 export function eyeInput(bound: Record<string, unknown>) {
 	const parsed = evidence.safeParse(bound);
 	if (!parsed.success) invalid();
@@ -151,6 +165,7 @@ export function eyeInput(bound: Record<string, unknown>) {
 		verifiedBytes(responsivePng, metadata.responsiveSheetSha256);
 		Object.assign(approved, { responsivePng: attach(responsivePng) });
 	}
+	const index = captureIndex(input, images.length + 1);
 	const shots = input['tested screenshots'].map((shot) => {
 		checkRender(shot);
 		return { ...shot, png: attach(shot.png) };
@@ -163,7 +178,8 @@ export function eyeInput(bound: Record<string, unknown>) {
 		'approved design': approved,
 		'tested screenshots': shots
 	};
-	const prompt = checklistKey in reviewed ? eyePrompt + ' ' + checklistEyePrompt : eyePrompt;
+	const prompt =
+		(checklistKey in reviewed ? eyePrompt + ' ' + checklistEyePrompt : eyePrompt) + '\n' + index;
 	return { facts, images, json: JSON.stringify(facts, null, 2), prompt };
 }
 

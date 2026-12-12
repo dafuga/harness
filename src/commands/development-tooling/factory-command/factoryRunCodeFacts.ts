@@ -1,3 +1,4 @@
+import { detailGuidance } from './factoryRunDetailGuidance';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { Guidance } from './factoryRunNavigationExamples.types';
@@ -192,6 +193,7 @@ export function designPrompt(
 			'For each path in new target contracts use exactly its declared props in order with inline typed $props() destructuring. All props are required. Preserve nested field names, types and order.',
 			"For these new targets use [] for arrays, '' for strings, 0 for numbers and false for booleans as the only defaults. Render the supplied data and an empty state without sample values or fallback data.",
 			'For these files use no imports, callbacks, actions, links, forms or submissions. Never use fixture files or reproduce their values.',
+			detailGuidance(facts['approved design'], facts[contractsKey]),
 			selectionGuidance(facts['approved design'], facts[contractsKey])
 		].join(' ') + guidance
 	);
