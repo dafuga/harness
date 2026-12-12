@@ -1,0 +1,15 @@
+{
+	"close-detail:call": {
+		"onBack": "closeTaskDetail",
+		"selectedBoard": "active"
+	},
+	"close-detail:failure": {},
+	"close-detail:transition": {
+		"onBack": "closeTaskDetail",
+		"selectedBoard": "active"
+	},
+	"close-detail:flow-replay": {
+		"onBack": "closeTaskDetail",
+		"selectedBoard": "active"
+	}
+}

@@ -1,0 +1,14 @@
+{
+	"open-chat:call": {
+		"onOpenChat": "openAgentChatOverlay",
+		"id": "task-891",
+		"title": "Review github.com on TaskDetail",
+		"chatAvailable": true,
+		"chatTarget": {
+			"itemId": "task-891",
+			"title": "Review github.com on TaskDetail",
+			"agent": "Ada"
+		}
+	},
+	"open-chat:failure": {}
+}

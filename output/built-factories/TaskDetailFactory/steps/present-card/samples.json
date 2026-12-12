@@ -1,0 +1,10 @@
+{
+	"present-card:call": {
+		"project": "harness",
+		"state": "running",
+		"rowStatus": "active",
+		"startedAt": "2026-12-12T22:15:00Z",
+		"now": 1797119700000
+	},
+	"present-card:failure": {}
+}

@@ -1,0 +1,35 @@
+[
+	{
+		"id": "read-card:call",
+		"lane": "call",
+		"description": "Verify read-card returns declared outputs [project, title, id, agent, currentWork, latestNote, state, rowStatus, startedAt] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"cards",
+			"selectedItemId",
+			"authorized"
+		],
+		"expectedOutputFields": [
+			"project",
+			"title",
+			"id",
+			"agent",
+			"currentWork",
+			"latestNote",
+			"state",
+			"rowStatus",
+			"startedAt"
+		],
+		"fixture": "mock-read-card"
+	},
+	{
+		"id": "read-card:failure",
+		"lane": "failure",
+		"description": "Verify read-card honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-read-card"
+	}
+]

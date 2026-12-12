@@ -1,0 +1,10 @@
+{
+	"resolve-chat:call": {
+		"id": "task-891",
+		"title": "Review github.com on TaskDetail",
+		"agent": "Ada",
+		"chatHandlerAvailable": true,
+		"offline": false
+	},
+	"resolve-chat:failure": {}
+}
