@@ -54,6 +54,7 @@ function view(html: string, width: number) {
 			bottom: 45
 		}),
 		ownerDocument: {
+			body: { hasAttribute: () => false },
 			defaultView: {
 				innerWidth: width,
 				innerHeight: 844,
