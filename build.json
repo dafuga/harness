@@ -1,0 +1,24 @@
+{
+  "item": "a732d4",
+  "mock": false,
+  "branch": "build/a732d4",
+  "requestedBranch": "build/a732d4",
+  "file": "build.json",
+  "name": "TaskDetail",
+  "from": "67ee9b8e9c3835eb3f71ac94281ae066d4f51c0d",
+  "target": "page",
+  "parts": [
+    "task-heading",
+    "task-status",
+    "CardFrame"
+  ],
+  "mode": "create",
+  "concurrency": 1,
+  "status": "initial",
+  "receiptStatus": "initial",
+  "resumable": true,
+  "trackerItem": "a732d4",
+  "planPath": "output/factory-runs/TaskDetail-332E791D-8783-46D1-AF4A-86D16E4C830C/files/output/build-plans/TaskDetail/run-1/plan.json",
+  "planCommit": "67ee9b8e9c3835eb3f71ac94281ae066d4f51c0d",
+  "planSha256": "86822544045c51d1cf0843b99603be9fc310775d8c30f3e154f20c3eaf2e5448"
+}
