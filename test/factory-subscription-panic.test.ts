@@ -1,3 +1,6 @@
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { afterEach, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { BoundedCommandAdapter } from '../src/adapters/execution-runtimes/BoundedCommandAdapter';
@@ -5,6 +8,7 @@ import { liveModelCaller } from '../src/commands/development-tooling/factory-com
 
 afterEach(() => {
 	vi.restoreAllMocks();
+	vi.unstubAllEnvs();
 });
 
 const secret = 'PRIVATE_FIXTURE';
@@ -113,4 +117,84 @@ it.each([
 	);
 	expect(result).toContain('app-server 53:11');
 	expect(result).toContain(kind);
+});
+
+it.each(
+	[
+		[frame + '\n' + message + '\n' + secret.repeat(7000), 'core 1234:56 (failed result)'],
+		[
+			secret.repeat(8000) + '\n' + frame + '\n' + message + '\n' + secret.repeat(8000),
+			'core 1234:56'
+		],
+		["thread 'main' panicked at 'PRIVATE_FIXTURE', exec/src/lib.rs:32:7", 'exec 32:7'],
+		['panicked at codex-rs/exec/src/lib.rs:73:4: ' + secret, 'exec 73:4'],
+		[header + 'core/src/client.rs:77:9: failed to spawn thread: ' + secret, 'thread creation'],
+		[header + 'core/src/client.rs:33:4:\nToo many open files (os error 24)', 'descriptor limit'],
+		[
+			"thread 'main' has overflowed its stack\nfatal runtime error: stack overflow, aborting",
+			'stack overflow'
+		]
+	].map(([stderr, expected], i) => ({ stderr, expected, i }))
+)('classifies a bounded diagnostic $i', async ({ stderr, expected }) => {
+	const result = await diagnostic(stderr);
+	expect(result).toContain(expected);
+});
+
+it('counts inconclusive output without classifying a panic header copied into input', async () => {
+	expect(await diagnostic('')).toMatch(/inconclusive.*stderr 0 B.*stdout 15 B/);
+	const echoed = frame + '\n' + message;
+	expect(await diagnostic('user\n' + echoed, 0, 'gpt-6-luna', { prompt: echoed })).not.toContain(
+		'Rust panic'
+	);
+});
+
+it('captures independent fast exit 101 diagnostics through simultaneous real child pipes', async () => {
+	const home = mkdtempSync(join(tmpdir(), 'panic-probe-'));
+	try {
+		vi.stubEnv('HOME', home).stubEnv('PATH', home);
+		writeFileSync(
+			join(home, 'codex'),
+			`#!${process.execPath}
+const fs = require('node:fs');
+if (process.argv[2] === 'login') { console.error('Logged in using ChatGPT'); process.exit(0); }
+const input = fs.readFileSync(0,'utf8');
+if (input.includes('head-case')) {
+ process.stderr.write("thread 'main' panicked at exec/src/lib.rs:91:7:\\n");
+ process.stderr.write('PRIVATE_FIXTURE'.repeat(7000));
+} else if (input.includes('last-case')) {
+ process.stderr.write('PRIVATE_FIXTURE'.repeat(7000));
+ process.stderr.write("\\nthread 'main' panicked at core/src/client.rs:81:2:\\n");
+} else {
+ process.stdout.write('PRIVATE_FIXTURE');
+}
+process.exitCode = 101;
+`,
+			{ mode: 0o700 }
+		);
+		const caller = liveModelCaller(home);
+		const outcomes = await Promise.allSettled(
+			['head-case', 'last-case', 'unknown'].map((prompt, i) =>
+				caller({
+					stepId: 'infer-data',
+					model: 'gpt-6-luna',
+					effort: 'medium',
+					maxBudgetUsd: 1,
+					schema: z.object({ result: z.string() }),
+					prompt,
+					...(i === 1 ? { images: Array(3).fill('aW1hZ2U=') } : {})
+				})
+			)
+		);
+		const results = outcomes.map((outcome) =>
+			outcome.status === 'rejected' ? String(outcome.reason) : 'unexpected success'
+		);
+		expect(results).toEqual([
+			expect.stringMatching(/exec 91:7.*exit 101.*0 images/),
+			expect.stringMatching(/core 81:2.*exit 101.*3 images/),
+			expect.stringMatching(/inconclusive.*stderr 0 B.*stdout 15 B/)
+		]);
+		expect(results.join(' ')).not.toMatch(/PRIVATE|\.rs|panic-probe|head-case|last-case/);
+	} finally {
+		rmSync(home, { recursive: true, force: true });
+	}
 });

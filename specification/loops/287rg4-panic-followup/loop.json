@@ -1,0 +1,61 @@
+{
+	"name": "287rg4-panic-followup",
+	"goal": "Recover bounded Rust exit 101 evidence missed before a large trailer or in an alternate panic format, without storing raw output.",
+	"createdAt": "2026-12-12T02:43:47.684Z",
+	"updatedAt": "2026-12-12T02:43:50.435Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T02:43:49.438Z",
+			"evidence": "ProjectDetail exits 101 inconclusively after 6339 input bytes and no images. The adapter limits both streams to 8 MiB but the classifier retains only the last 64 KiB. No live stderr was retained."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T02:43:50.435Z",
+			"evidence": "Exercise bounded child I/O with concurrent synthetic failures, fast exit, static diagnostics in the head and middle, alternative panic layouts, noisy trailers, prompt echoes, empty stderr and no raw payload retention."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
