@@ -177,7 +177,6 @@ it.each([
 		expect.objectContaining({ code: 'E_UI_CODE_FACTS' })
 	);
 });
-
 it.each([
 	[
 		'33e963686bbffc72f169cc976fb18ec2da862f89840757f7369729a347738012',
@@ -211,6 +210,7 @@ it.each([
 				'approved design': { planSha256: sha },
 				'new target contracts': rows
 			});
+		expect(prompt(planSha256)).toContain('max-width: 320px');
 		expect(prompt(planSha256)).toContain('Open ' + item);
 		expect(prompt(planSha256)).toContain('data-' + item + '-id');
 		expect(prompt(planSha256)).toContain('no imports, callbacks, actions, links');
