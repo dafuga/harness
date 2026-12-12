@@ -54,6 +54,9 @@ body {margin:0}`
 	put(root, hub + 'lib/styles/hub.css', '.from-hub{display:grid}');
 	put(root, hub + 'lib/styles/hub-list.css', '.from-list{display:flex}');
 	put(root, reports + 'base.css', '.other-app{color:red}');
+	featureSources(root);
+}
+function featureSources(root: string) {
 	put(
 		root,
 		hub + 'components/projects-sessions/HubHome.svelte',

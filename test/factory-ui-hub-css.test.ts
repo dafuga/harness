@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { withTempRepo } from './support/temporary';
 import { browser, desk, hub, layout, pin, put, reports, setup, shared } from './support/uiHubCss';
 import { runUiPartTester } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTester';
-import { hubStyles } from '../src/commands/development-tooling/factory-command/factoryUiHubCss';
+const styles = () => import('../src/commands/development-tooling/factory-command/factoryUiHubCss');
 
 const { load } = vi.hoisted(() => ({ load: vi.fn() }));
 vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromium', () => ({
@@ -22,7 +22,10 @@ function stub(html: string[]) {
 	vi.stubGlobal('Bun', {
 		build: async () => ({
 			success: true,
-			outputs: [0, 1, 2, 3].map((i) => ({ path: './lib' + i + '.js', text: async () => '' }))
+			outputs: [0, 1, 2, 3].map((i) => ({
+				path: './lib' + i + '.js',
+				text: async () => 'export {};'
+			}))
 		})
 	});
 }
@@ -61,6 +64,7 @@ test('isolated tester mounts the verified Hub cascade and explicit light theme b
 	}));
 test('defaults to the app theme only when unregistered and never takes freeform CSS or theme overrides', () =>
 	withTempRepo(async (repo) => {
+		const { hubStyles } = await styles();
 		const req = setup(repo);
 		const html: string[] = [];
 		stub(html);
@@ -77,7 +81,8 @@ test('defaults to the app theme only when unregistered and never takes freeform 
 		expect(() => hubStyles(repo.root, req, { ...req, part: 'spoof' })).toThrow();
 	}));
 test('shared Hub feature styles require a Hub co-target in the pinned plan', () =>
-	withTempRepo((repo) => {
+	withTempRepo(async (repo) => {
+		const { hubStyles } = await styles();
 		const req = setup(repo, [shared + 'Panel.svelte', hub + 'Card.svelte']);
 		const style = hubStyles(repo.root, req, req);
 		expect(style?.css).toContain('.hs-test-scope');
@@ -90,7 +95,8 @@ test.each([
 	'packages/reports/src/Panel.svelte',
 	shared + 'Panel.svelte'
 ])('isolates non-Hub plan %s', (path) =>
-	withTempRepo((repo) => {
+	withTempRepo(async (repo) => {
+		const { hubStyles } = await styles();
 		const req = setup(repo, [path]);
 		expect(
 			hubStyles(
@@ -103,6 +109,7 @@ test.each([
 );
 test('rejects external CSS, import traversal, unapproved siblings, escapes, style breakout and runtime fonts before browser load', () =>
 	withTempRepo(async (repo) => {
+		const { hubStyles } = await styles();
 		const req = setup(repo);
 		stub([]);
 		for (const css of [
@@ -125,7 +132,8 @@ test('rejects external CSS, import traversal, unapproved siblings, escapes, styl
 		expect(load).not.toHaveBeenCalled();
 	}));
 test('missing tokens, symlink blobs and a layout with arbitrary imports fail closed', () =>
-	withTempRepo((repo) => {
+	withTempRepo(async (repo) => {
+		const { hubStyles } = await styles();
 		const req = setup(repo);
 		const check = () => {
 			const planCommit = pin(repo);
