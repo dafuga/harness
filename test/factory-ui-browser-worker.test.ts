@@ -9,7 +9,7 @@ import { BoundedCommandAdapter } from '../src/adapters/execution-runtimes/Bounde
 import { syntheticPng } from './support/syntheticPng';
 const params = [
 	process.cwd(),
-	new Map([['/', 'private']]),
+	new Map([['/', 'SYNTHETIC_MODULE_MARKER_5CNEFY']]),
 	'part',
 	{ fixture: false, entry: '' }
 ] as const;
@@ -41,7 +41,7 @@ test('a stuck page opens a fresh browser worker once and returns only checked im
 		expect(out).toHaveLength(2);
 		expect(run).toHaveBeenCalledTimes(2);
 		expect(run.mock.calls[0][2]?.timeoutMs).toBeGreaterThan(0);
-		expect(run.mock.calls[0][1]?.join(' ')).not.toContain('private');
+		expect(run.mock.calls[0][1]?.join(' ')).not.toContain('SYNTHETIC_MODULE_MARKER_5CNEFY');
 	} finally {
 		run.mockRestore();
 	}
