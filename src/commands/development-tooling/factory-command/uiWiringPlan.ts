@@ -49,8 +49,8 @@ export const wiring = z.strictObject({
 		.array(
 			binding.extend({
 				module: z.string().min(1).max(512),
-				moduleSha256: sha,
-				definitionSha256: sha
+				moduleSha256: sha.nullable(),
+				definitionSha256: sha.nullable()
 			})
 		)
 		.max(500),
@@ -125,4 +125,12 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		states: data.states,
 		issues
 	});
+}
+
+export function missingFactories(plan: z.infer<typeof wiring>) {
+	return [
+		...new Set(
+			plan.bindings.filter((b) => !b.moduleSha256 || !b.definitionSha256).map((b) => b.factory)
+		)
+	];
 }

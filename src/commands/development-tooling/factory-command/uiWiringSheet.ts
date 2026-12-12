@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { z } from 'zod';
-import type { wiring } from './uiWiringPlan';
+import { missingFactories, type wiring } from './uiWiringPlan';
 function escape(text: string) {
 	return text
 		.replaceAll('&', '&amp;')
@@ -24,6 +24,9 @@ export function wiringText(plan: z.infer<typeof wiring>) {
 		'',
 		'## Factory ownership',
 		...rows,
+		...missingFactories(plan).map(
+			(f) => '- Missing factory · ' + f + ' · register before assembly'
+		),
 		'',
 		'## UI states',
 		...states,
@@ -50,6 +53,9 @@ export function wiringSheet(plan: z.infer<typeof wiring>) {
  <style>body{font:16px/1.45 system-ui;margin:4vw auto;padding:0 5vw;max-width:1120px;color:#182c3a;background:#f0f4f8}h1{font-size:2.3rem;margin:0 0 .25em}h2{margin:1.5em 0 .65em}h3,p{margin:.4em 0}small{color:#00746f;font-weight:700;text-transform:uppercase;letter-spacing:.08em}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}article{background:white;border-radius:.75em;padding:1.15em;overflow-wrap:anywhere;border:1px solid #d4dfe6}code{font-size:.8rem;color:#425763}aside{background:#fff3cc;padding:1rem;border-radius:.6rem;overflow-wrap:anywhere}</style>
  <main><small>UI plan · Factory ownership</small><h1>${e(plan.target)}</h1>
  ${plan.issues.length ? '<aside><strong>Needs review</strong>' + plan.issues.map((i) => '<p>' + e(i) + '</p>').join('') + '</aside>' : ''}
+ ${missingFactories(plan)
+		.map((f) => '<aside>Missing factory · ' + e(f) + ' · register before assembly</aside>')
+		.join('')}
  <h2>Actions and data · ${cards.length}</h2><section>${cards.join('')}</section>
  <h2>UI states</h2><section>${states.join('')}</section></main></html>`;
 }

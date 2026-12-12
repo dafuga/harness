@@ -161,7 +161,14 @@ export interface FactoryRunReceipt {
 	paidCalls: number;
 	modelCalls: number;
 	tokenUsage?: FactoryTokenReport;
-	uiWiring?: { path: string; sheet: string; sha256: string; issues: string[]; adapter?: string };
+	uiWiring?: {
+		path: string;
+		sheet: string;
+		sha256: string;
+		issues: string[];
+		missingFactories?: string[];
+		adapter?: string;
+	};
 	actions: FactoryRecordedAction[];
 	receiptPath: string;
 }

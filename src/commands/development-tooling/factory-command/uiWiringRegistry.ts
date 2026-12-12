@@ -76,12 +76,25 @@ export function resolveOwner(
 	row: { factory: string; step: string; port: string; kind: string }
 ) {
 	const { factory, step, kind } = row;
+	segment.parse(factory);
+	segment.parse(step);
+	port.parse(row.port);
+	if (
+		[factory, step, row.port].some((s) =>
+			/^(unresolved|unknown|missing|none|tbd|todo|n\/a)$/i.test(s)
+		)
+	)
+		throw Error();
+	const module = 'output/built-factories/' + factory + '/steps/' + step + '/' + step + '.ts';
+	if (
+		!lstatSync(join(root, 'designs/factories', factory, 'factory.json'), { throwIfNoEntry: false })
+	)
+		return { module, moduleSha256: null, definitionSha256: null };
 	const { data, hash } = definition(root, factory);
 	const found = data.steps.find((s) => s.id === step);
 	if (!found) throw Error();
 	const list = kind === 'action' ? found.inputs : found.outputs;
 	if (!list.includes(row.port)) throw Error();
-	const module = 'output/built-factories/' + factory + '/steps/' + step + '/' + step + '.ts';
 	const bytes = local(root, module);
 	if (!hasEntry(bytes, step)) throw Error();
 	return { module, definitionSha256: hash, moduleSha256: digest(bytes) };

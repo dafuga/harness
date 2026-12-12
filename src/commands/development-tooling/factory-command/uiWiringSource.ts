@@ -2,6 +2,7 @@
 import { parse, type AST } from 'svelte/compiler';
 import ts from 'typescript';
 import { z } from 'zod';
+import { draftBindings } from './uiWiringDraft';
 import { uiInstance } from './factoryUiProps';
 import type { wiring } from './uiWiringPlan';
 
@@ -180,7 +181,7 @@ function sourceBindings(source: string, expected: Set<string>) {
 	for (const prop of props) issues.push('Unmapped prop ' + prop);
 	return issues;
 }
-export function verifyUi(plan: z.infer<typeof wiring>, code: unknown) {
+export function verifyUi(plan: z.infer<typeof wiring>, code: unknown, approved?: unknown) {
 	const issues = [...plan.issues];
 	const paths = new Set(plan.bindings.map((b) => b.component));
 	const seen = new Set<string>();
@@ -197,7 +198,10 @@ export function verifyUi(plan: z.infer<typeof wiring>, code: unknown) {
 		const bindings = plan.bindings.filter((b) => b.component === path);
 		const expected = new Set(bindings.map((b) => b.kind + ' ' + b.prop));
 		try {
-			for (const issue of sourceBindings(content, expected)) issues.push(path + ' — ' + issue);
+			const findings = approved
+				? draftBindings(content, path, plan, { approved, walk, literal })
+				: sourceBindings(content, expected);
+			for (const issue of findings) issues.push(path + ' — ' + issue);
 		} catch {
 			issues.push(path + ' — hand-written glue or unsupported component source');
 		}
