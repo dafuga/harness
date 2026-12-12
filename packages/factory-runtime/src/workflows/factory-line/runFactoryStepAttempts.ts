@@ -126,9 +126,8 @@ async function runSingleRung(
 				error: `rung "${rung.model}" exceeded per-rung budget`
 			};
 		}
-		if (outcome.failure !== undefined) {
+		if (outcome.failure !== undefined)
 			return { passed: false, error: outcome.failure, feedback: outcome.failure, rungCostUsd };
-		}
 		const output = outcome.output ?? {};
 		const verdict = await state.check(output);
 		if (verdict === true) return { passed: true, output, rungCostUsd };
