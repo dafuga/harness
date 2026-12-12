@@ -1,14 +1,7 @@
 import { execFileSync } from 'node:child_process';
 
-const receiptStates = new Set([
-	'initial',
-	'continue',
-	'in-progress',
-	'running',
-	'cancelled',
-	'failed',
-	'completed'
-]);
+const activeStates = new Set(['initial', 'continue', 'in-progress', 'running']);
+const terminalStates = new Set(['cancelled', 'failed', 'completed']);
 
 function unavailable(): never {
 	throw Object.assign(new Error('No matching live build.json on the local build branch.'), {
@@ -56,6 +49,19 @@ function matchesBranch(receipt: Record<string, unknown>, branch: string, request
 	);
 }
 
+function validateReceiptState(receipt: Record<string, unknown>) {
+	const { status, resumable } = receipt;
+	if (typeof status !== 'string') unavailable();
+	if (terminalStates.has(status)) return;
+	if (!activeStates.has(status)) unavailable();
+	// The generated validator assumes every nonterminal receipt can resume.
+	if (resumable !== undefined && resumable !== true) {
+		throw Object.assign(new Error('Build receipt does not allow continuation.'), {
+			code: 'INVALID_BUILD_REQUEST'
+		});
+	}
+}
+
 /** Preserve cancellation, budget and terminal state for the request validator. */
 export function readBuildReceipt(root: string, request: Record<string, unknown>) {
 	const { item } = request;
@@ -68,8 +74,7 @@ export function readBuildReceipt(root: string, request: Record<string, unknown>)
 	const receipt = committedReceipt(root, branch);
 	if (receipt.item !== item || receipt.mock !== false || receipt.file !== 'build.json')
 		return unavailable();
-	if (typeof receipt.status !== 'string' || !receiptStates.has(receipt.status))
-		return unavailable();
 	if (!matchesBranch(receipt, branch, request.branch)) return unavailable();
+	validateReceiptState(receipt);
 	return { ok: true, receipt };
 }
