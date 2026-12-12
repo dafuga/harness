@@ -2,7 +2,7 @@
 	"name": "287rg4-subscription",
 	"goal": "Prove live factory calls use ChatGPT only and fail closed without API or paid provider fallback.",
 	"createdAt": "2026-12-12T00:22:13.062Z",
-	"updatedAt": "2026-12-12T00:22:46.119Z",
+	"updatedAt": "2026-12-12T00:29:45.846Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T00:29:35.018Z",
+			"evidence": "744e000e3f8 bun x vitest run test/factory-run-subscription.test.ts failed 3/3 with paid Claude reached. Repeated in a fixed environment for paired proof."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T00:29:41.145Z",
+			"evidence": "a0b6086085d guards login, isolates Codex, limits models, validates text and JSON and accounts for zero API cost."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T00:29:45.846Z",
+			"evidence": "a0b6086085d passed the recorded unchanged three fake CLI cases in the same fixed environment."
 		},
 		{
 			"id": "siblings",
