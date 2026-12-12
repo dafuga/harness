@@ -2,7 +2,7 @@
 	"name": "qv7d35-backfill",
 	"goal": "Bound root backfill by queue age and identify the blocker on wait and timeout",
 	"createdAt": "2026-12-12T06:00:13.311Z",
-	"updatedAt": "2026-12-12T06:02:13.206Z",
+	"updatedAt": "2026-12-12T06:04:29.165Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T06:04:23.730Z",
+			"evidence": "05f4f304b2 skips unfitting roots for up to five minutes. Monitor reports queued head label, CPU, memory and elapsed seconds."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T06:04:29.165Z",
+			"evidence": "Harness green 05f4f304b2 on unchanged red tests from 8b6745835a. Six focused files passed 50/50 on Linux with isolated fixtures. Strict focused TypeScript, ESLint, Prettier and diff checks passed."
 		},
 		{
 			"id": "siblings",

@@ -16,7 +16,6 @@ function record(symbol: string, state: string, cases: Parameters<typeof recordEx
 		file = `${state}.json`;
 	recordExampleCases({ unitId, symbol, state, evidence: 'examples-cases', file }, cases);
 }
-
 const SAMPLE: ResourceSnapshot = {
 	status: 'available',
 	sampledAt: 1794700000000,
@@ -28,7 +27,6 @@ const SAMPLE: ResourceSnapshot = {
 	memoryAvailableBytes: 12884901888,
 	memoryPressure: 'normal'
 };
-
 const JOB_ID = '550e8400-e29b-41d4-a716-446655440001';
 const REQUEST: ResourceRequest = {
 	priority: 'coding',
@@ -36,7 +34,6 @@ const REQUEST: ResourceRequest = {
 	memoryMiB: 1536,
 	label: 'Build verification'
 };
-
 function fakeQueue(state: { previous?: ResourceSnapshot; jobs?: unknown[] }) {
 	const patches: Array<{ id: string; fields: Record<string, unknown> }> = [];
 	const queue = {
@@ -72,7 +69,6 @@ test('Returns the cached snapshot inside the poll interval', async () => {
 			adapter: countingAdapter(counter)
 		});
 		const result = await service.snapshot();
-
 		expect(result).toEqual(previous);
 		expect(counter.calls).toBe(0);
 		record('snapshot', 'returns-the-cached-snapshot-inside-the-poll-interval', [
@@ -95,7 +91,6 @@ test('Heartbeat records a hold notice when sampling fails', async () => {
 			adapter: countingAdapter(counter, true)
 		});
 		await service.heartbeat(JOB_ID);
-
 		expect(patches).toHaveLength(1);
 		expect(patches[0].id).toBe(JOB_ID);
 		expect(patches[0].fields.notice).toBe('Resource monitoring failed; subsequent work is held');
@@ -126,7 +121,6 @@ test('Wait admits a queued job once it is scheduled as running', async () => {
 			adapter: countingAdapter(counter)
 		});
 		await service.wait(JOB_ID, REQUEST, { waitTimeoutMs: 300000 });
-
 		expect(counter.calls).toBeGreaterThan(0);
 		record('wait', 'wait-admits-a-queued-job-once-it-is-scheduled-as-running', [
 			{
