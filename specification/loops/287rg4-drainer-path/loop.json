@@ -2,7 +2,7 @@
 	"name": "287rg4-drainer-path",
 	"goal": "Allow detached shared checks to find the pinned Rust toolchain from an otherwise minimal PATH.",
 	"createdAt": "2026-12-12T02:13:19.978Z",
-	"updatedAt": "2026-12-12T02:13:22.800Z",
+	"updatedAt": "2026-12-12T02:14:53.268Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T02:14:53.268Z",
+			"evidence": "951c7e2fadd fails both missing-path homes and omits the fallback when an earlier executable exists. Already present path remains valid."
 		},
 		{
 			"id": "implement",

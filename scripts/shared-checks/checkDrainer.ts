@@ -2,7 +2,8 @@
 import { Database } from 'bun:sqlite';
 import { spawn } from 'node:child_process';
 import { closeSync, mkdirSync, openSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { homedir } from 'node:os';
+import { delimiter, isAbsolute, join, resolve } from 'node:path';
 import type { CheckQueue } from './checkQueue';
 import { workCheckQueue } from './checkWorker';
 import type { CheckWorkerDependencies } from './sharedCheck.types';
@@ -22,6 +23,19 @@ export async function drainCheckQueue(
 	return 130;
 }
 
+// The first waiting client starts the worker for everyone, sometimes from a minimal SSH shell.
+function drainerEnvironment() {
+	const env = { ...process.env };
+	const root =
+		env.CARGO_HOME && isAbsolute(env.CARGO_HOME) ? env.CARGO_HOME : join(homedir(), '.cargo');
+	const bin = join(root, 'bin');
+	const path = env.PATH ?? '/usr/bin:/bin';
+	if (!bin.includes(delimiter) && !path.split(delimiter).includes(bin)) {
+		env.PATH = path ? path + delimiter + bin : bin;
+	}
+	return env;
+}
+
 /**
  * Start a detached queue worker when requests wait and none holds the latch. The worker runs in its
  * own session with output in the queue's log folder, so stopping the submitting client, or a caller
@@ -36,6 +50,7 @@ export function startCheckDrainer(queue: CheckQueue, entry: string): string | un
 	try {
 		const child = spawn(process.execPath, [resolve(entry), '--drain'], {
 			detached: true,
+			env: drainerEnvironment(),
 			stdio: ['ignore', output, output]
 		});
 		child.unref();
