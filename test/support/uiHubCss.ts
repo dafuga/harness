@@ -139,7 +139,9 @@ export function browser(html: string[]) {
 		goto: () => {},
 		screenshot: () => syntheticPng(width, 844),
 		locator: () => ({
-			evaluateAll: () => [{ part: 'part0', visible: true, meaningful: true, fits: true }]
+			evaluateAll: (_fn: unknown, part: string) => [
+				{ part, visible: true, meaningful: true, fits: true }
+			]
 		})
 	};
 	const context = {
