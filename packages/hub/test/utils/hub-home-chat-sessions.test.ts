@@ -1,4 +1,8 @@
-import { expect, test } from 'vitest';
+import { hubHomeReads } from '../../src/components/projects-sessions/hubHomeReads';
+import { LinkedHomeService } from '../../src/services/networking-security/LinkedHomeService';
+import type { BrowserComputerService } from '../../src/services/networking-security/BrowserComputerService';
+import type { BrowserApi } from '../../src/utils/browserApi';
+import { expect, test, vi } from 'vitest';
 import { createHomeChatWriter } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
 import { composedMessage } from '../../../reports/src/components/projects-sessions/hub-home/hubHomeMessages';
 import { listedHomeSnapshot } from '../../../reports/src/lib/projects-sessions/hub-home/homeDirectAgents';
@@ -63,12 +67,12 @@ function fixture(role = 'chat') {
 		return Response.json({ id, item: item.id, status: 'stored' }, { status: 201 });
 	}) as unknown as typeof fetch;
 	async function snapshot() {
-		const sources = await readTrackerSources(fetcher, true);
+		const sources = await readTrackerSources(fetcher, 'linked');
 		return listedHomeSnapshot(
 			parseHomePayload(buildHomeSnapshot(sources, noProviders, Date.parse(at)))
 		);
 	}
-	return { row, item, posts, snapshot, write: createHomeChatWriter(fetcher) };
+	return { row, item, posts, fetcher, snapshot, write: createHomeChatWriter(fetcher) };
 }
 
 test.each(['chat', 'cos'])(
@@ -126,4 +130,42 @@ test('rejects mixed targets and refuses a stale or hidden chat without a POST', 
 	row.state = 'stopped';
 	expect(await write(message)).toMatchObject({ status: 'refused' });
 	expect(posts).toEqual([]);
+});
+
+test('MOCK only a linked read can carry chat sessions, never the hosted queue', async () => {
+	const { fetcher, snapshot, write } = fixture();
+	expect((await readTrackerSources(fetcher, true)).chatSessions).toBeUndefined();
+	const send = vi.fn(async () => ({ status: 'queued' }));
+	const api = {
+		send,
+		get: async () => ({ computers: [{ hostId: 'a'.repeat(64), name: 'Mac', online: true }] })
+	} as unknown as BrowserApi;
+	const reads = hubHomeReads({
+		api,
+		actor: () => 'owner',
+		home: vi.fn(),
+		refresh: vi.fn(),
+		linked: vi.fn()
+	});
+	const linked = new LinkedHomeService(
+		api,
+		'owner',
+		() => ({ home: snapshot, chat: write, close: vi.fn() }) as unknown as BrowserComputerService
+	);
+	try {
+		expect(await reads.send(message)).toEqual({ id: message.id, status: 'refused' });
+		expect(send).not.toHaveBeenCalled();
+		expect(await linked.read()).toMatchObject({ answered: 1 });
+		expect(await linked.chat(message)).toMatchObject({
+			status: 'sent',
+			messageId: 'model12345-11111111'
+		});
+		const result = await linked.read();
+		expect(
+			result.snapshot?.agents.find((agent) => agent.id === message.agentId)?.messages
+		).toMatchObject([{ text: 'Hello', status: 'stored' }]);
+	} finally {
+		reads.close();
+		linked.close();
+	}
 });

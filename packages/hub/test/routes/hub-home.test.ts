@@ -183,3 +183,27 @@ test('only the signed-in owner can read a pinned canvas currently listed on Home
 		await close();
 	}
 });
+
+test('a linked Chief session cannot be queued on the hosted fallback', async () => {
+	const { db, close } = await sheets();
+	try {
+		const fixture = overviewFixture();
+		const serve = (request: Request) => serveHubHome(request, { ...fixture.homeDeps(), db });
+		const bearer = await fixture.native();
+		const cookie = await fixture.browser();
+		await serve(homeRequest('PUT', { bearer }, '', payload));
+		const session = {
+			id,
+			agentId: 'cos',
+			itemId: 'model12345',
+			kind: 'message',
+			question: null,
+			text: 'Hello',
+			chatSessionId: '1a2b3c4d-3672-47a5-9091-cbe673325f27'
+		};
+		const response = await serve(homeRequest('POST', { cookie }, '/chat', session));
+		expect(await response.json()).toEqual({ id, status: 'refused' });
+	} finally {
+		await close();
+	}
+});
