@@ -5,7 +5,7 @@ import {
 	selectionKey
 } from '../src/commands/development-tooling/factory-command/factoryRunCropFields';
 
-function measured(selector: string, x: number, y: number, width: number, height: number) {
+function measured(selector: string, ...[x, y, width, height]: [number, number, number, number]) {
 	return { selector, x, y, width, height };
 }
 
@@ -61,7 +61,7 @@ const all = '.work, .personal, .new, .card0, .card1, .card2, .card3';
 
 test('rejects the exact agenda union crossing 55 pixels of a separate heading', () => {
 	const clipped = proposal(measured(all, 264, 193, 1144, 362));
-	const before = structuredClone(clipped);
+	const before = globalThis.structuredClone(clipped);
 	expect(schema.safeParse(clipped).error?.issues).toMatchObject([
 		{ code: 'custom', params: { diagnostic: 'E_CROP_SECTION_OVERLAP' } }
 	]);

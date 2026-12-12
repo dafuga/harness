@@ -99,6 +99,12 @@ function cropDiagnostic(
 	return undefined;
 }
 
+const sectionOverlap = {
+	path: [cropsKey],
+	params: { diagnostic: 'E_CROP_SECTION_OVERLAP' },
+	message: 'Main sections on one capture must have disjoint measured bounds.'
+};
+
 export function cropFields(facts?: Record<string, unknown>) {
 	const { keys, shared } = facts ? plannedKeys(facts) : { keys: [], shared: new Set<string>() };
 	const measured = measuredCrops(facts?.['artboard captures']);
@@ -119,6 +125,7 @@ export function cropFields(facts?: Record<string, unknown>) {
 					: z.looseObject(box)
 			)
 		})
+		.refine((row) => !measured || !overlappingSections(row[cropsKey], shared), sectionOverlap)
 		.superRefine((row, ctx) => {
 			const { [selectionKey]: selected, [cropsKey]: crops } = row;
 			const names = Object.keys(crops);
@@ -129,13 +136,6 @@ export function cropFields(facts?: Record<string, unknown>) {
 				});
 				return;
 			}
-			if (measured && overlappingSections(crops, shared))
-				ctx.addIssue({
-					code: 'custom',
-					path: [cropsKey],
-					params: { diagnostic: 'E_CROP_SECTION_OVERLAP' },
-					message: 'Main sections on one capture must have disjoint measured bounds.'
-				});
 			for (const name of names) {
 				const diagnostic = cropDiagnostic(crops[name], selected[name]?.artboardId, boards);
 				if (diagnostic)
