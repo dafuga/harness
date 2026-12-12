@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type {
 	TrackerAdapterLease,
 	TrackerAdapterPollDependencies,
+	TrackerGithubAdapterProvider,
 	TrackerGithubComment,
 	TrackerGithubIssue,
 	TrackerGithubTimelineEvent
@@ -11,6 +12,7 @@ export interface TrackerAdapterFixtureOptions {
 	node?: string;
 	lease?: TrackerAdapterLease;
 	database?: DatabaseSync;
+	provider?: Partial<TrackerGithubAdapterProvider>;
 	redactText?: TrackerAdapterPollDependencies['redactText'];
 	intakePolicy?: TrackerAdapterPollDependencies['intakePolicy'];
 }

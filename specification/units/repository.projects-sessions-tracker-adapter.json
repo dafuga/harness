@@ -16,6 +16,7 @@
 			"TrackerAdapterRepository",
 			"TrackerAdapterRepository.constructor",
 			"TrackerAdapterRepository.link",
+			"TrackerAdapterRepository.hasLiveIssueLink",
 			"TrackerAdapterRepository.linkByKey",
 			"TrackerAdapterRepository.hasFollowUp",
 			"TrackerAdapterRepository.saveLink",
@@ -51,6 +52,16 @@
 			},
 			{
 				"name": "TrackerAdapterRepository.link.externalId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerAdapterRepository.hasLiveIssueLink.sourceId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerAdapterRepository.hasLiveIssueLink.externalId",
 				"type": "string",
 				"required": true
 			},
@@ -131,6 +142,10 @@
 				"type": "TrackerAdapterLink | undefined"
 			},
 			{
+				"name": "TrackerAdapterRepository.hasLiveIssueLink",
+				"type": "boolean"
+			},
+			{
 				"name": "TrackerAdapterRepository.linkByKey",
 				"type": "TrackerAdapterLink | undefined"
 			},
@@ -192,6 +207,29 @@
 					{
 						"name": "TrackerAdapterRepository.link",
 						"type": "TrackerAdapterLink | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerAdapterRepository.hasLiveIssueLink",
+				"inputs": [
+					{
+						"name": "TrackerAdapterRepository.hasLiveIssueLink.sourceId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerAdapterRepository.hasLiveIssueLink.externalId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerAdapterRepository.hasLiveIssueLink",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
