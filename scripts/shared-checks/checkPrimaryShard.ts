@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { trustedCheckRemote } from './checkCache';
-import { allowsNuc, nucReceipt, validNucJob } from './checkScheduling';
+import { allowsNuc, nucReceipt, nucSelection, validNucJob } from './checkScheduling';
 import { homedir, getPriority, setPriority } from 'node:os';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
@@ -110,8 +110,10 @@ export async function nucWorker(
 		return 75;
 	const candidate = { repo, base, commit, tree };
 	const plan = await checkPlan(candidate, false);
-	if (!allowsNuc(plan) || nucReceipt(candidate, plan, 'plan') !== signature) return 75;
-	if (!(await executeNuc(candidate, plan, signal))) return 75;
+	const selected = nucSelection(plan);
+	if (!selected || !allowsNuc(selected) || nucReceipt(candidate, plan, 'plan') !== signature)
+		return 75;
+	if (!(await executeNuc(candidate, selected, signal))) return 75;
 	signal.throwIfAborted();
 	console.log(nucReceipt(candidate, plan, nonce));
 	return 0;
