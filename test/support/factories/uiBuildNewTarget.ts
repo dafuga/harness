@@ -44,7 +44,7 @@ function checkFacts(root: string, populated: boolean) {
 	const code = JSON.parse(readFileSync(join(root, 'fake-bin/code.json'), 'utf8'));
 	const eye = JSON.parse(readFileSync(join(root, 'fake-bin/eye.json'), 'utf8'));
 	const facts = (prompt: string) =>
-		JSON.parse(prompt.split('Facts:\n').at(-1).split('\n\nReturn only JSON')[0]);
+		JSON.parse((prompt.split('Facts:\n').at(-1) ?? '').split('\n\nReturn only JSON')[0]);
 	const generation = facts(code.prompt);
 	const review = facts(eye.prompt);
 	const declared = generation['new target contracts'];
@@ -66,12 +66,22 @@ function checkFacts(root: string, populated: boolean) {
 		);
 }
 
-export async function verifyNewTarget(
-	root: string,
-	plan: { commit: string; sha: string; path: string },
-	populated: boolean
-) {
-	const design = prepareDesign(root, plan.commit, plan.sha, plan.path, [{ path, contract, props }]);
+async function rejectUnknownField(root: string, args: string[]) {
+	setCandidate(root, source.replace('request.task', 'request.unknown'));
+	const result = await publicUi('build', [...args, '--out', join(root, 'bad-field')]);
+	process.exitCode = 0;
+	expect(result.status).toBe('failed');
+	expect(result.steps.find((s: { status: string }) => s.status === 'failed')).toMatchObject({
+		stepId: 'test-part-and-eye-review',
+		errorCode: 'PART_REVIEW_FAILED',
+		error: expect.stringContaining('request.unknown')
+	});
+	const ref = 'refs/heads/build/testitem';
+	expect(git(root, 'rev-parse', ref)).toBe(git(root, '--git-dir=origin.git', 'rev-parse', ref));
+	expect(git(root, 'ls-tree', '--name-only', ref, '--', path)).toBe('');
+}
+
+function forgedInput(root: string) {
 	const forged = join(root, 'forged-contract.json');
 	writeFileSync(
 		forged,
@@ -85,9 +95,18 @@ export async function verifyNewTarget(
 			]
 		})
 	);
+	return forged;
+}
+
+export async function verifyNewTarget(
+	root: string,
+	plan: { commit: string; sha: string; path: string },
+	populated: boolean
+) {
+	const design = prepareDesign(root, plan, [{ path, contract, props }]);
 	const args = [
 		'--inputs',
-		forged,
+		forgedInput(root),
 		'--input',
 		'planPath=' + plan.path,
 		'--input',
@@ -98,7 +117,12 @@ export async function verifyNewTarget(
 		'designBindingSha256=' + design.pin
 	];
 	const observed = vi.spyOn(mount, 'uiPartMount');
-	if (populated) args.push('--input', 'visualFixtureSha256=' + design.fixturePin);
+	if (populated) {
+		args.push('--input', 'visualFixtureSha256=' + design.fixturePin);
+		await rejectUnknownField(root, args);
+		expect(observed).not.toHaveBeenCalled();
+		args.push('--mode', 'resume');
+	}
 	setCandidate(root, source);
 	const result = await publicUi('build', args);
 	const failure = result.steps.find((s: { status: string }) => s.status === 'failed');

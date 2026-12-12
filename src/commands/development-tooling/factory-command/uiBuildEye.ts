@@ -79,6 +79,7 @@ export function publicFields(input: Record<string, unknown>) {
 	const clean = { ...input };
 	for (const key of [
 		'navigation',
+		'new target contracts',
 		'uiCodeFacts',
 		'uiEyeFacts',
 		'visualFixture',

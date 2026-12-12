@@ -2,7 +2,7 @@
 import { assertUiNavigation } from './uiBuildNavigation';
 import { readUiNavigation } from './factoryRunUiNavigation';
 import { buildEye, publicFields } from './uiBuildEye';
-import { readUiVisualFixture } from './factoryRunUiVisualFixture';
+import { readUiVisualFixture, uiNewTargetContracts } from './factoryRunUiVisualFixture';
 import { buildDesign } from './uiBuildDesign';
 import { assertUiTargetFields } from './factoryRunUiTargetFields';
 import { readUiTargetApis } from './factoryRunUiTargetApis';
@@ -41,12 +41,8 @@ function git(root: string, ...args: string[]) {
 }
 
 function planBytes(root: string, path: string, commit: string) {
-	if (
-		git(root, 'rev-parse', '--verify', commit + '^{commit}')
-			.toString()
-			.trim() !== commit
-	)
-		reject('Expected a commit.');
+	const resolved = git(root, 'rev-parse', '--verify', commit + '^{commit}');
+	if (resolved.toString().trim() !== commit) reject('Expected a commit.');
 	const entry = git(root, 'ls-tree', '-z', commit, '--', path).toString();
 	const blob = /^100(?:644|755) blob ([a-f0-9]+)\t/.exec(entry)?.[1];
 	if (!blob || entry.slice(entry.indexOf('\t') + 1) !== path + '\0') reject('Missing plan blob.');
@@ -185,7 +181,8 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 		if (family !== 'part-tester' || action !== 'run') return host(family, action, enriched);
 		// Validate the full wave before even the first render, using only completed step outputs.
 		const apis = readUiTargetApis(root, binding.planCommit, evidence['prepared-targets']);
-		assertUiTargetFields(apis, evidence['ui-part-code']);
+		const additions = uiNewTargetContracts(fixture, evidence['prepared-targets']);
+		assertUiTargetFields([...apis, ...additions], evidence['ui-part-code']);
 		const navigation = readUiNavigation(root, binding.planCommit, apis);
 		assertUiNavigation(navigation, evidence['ui-part-code']);
 		const reply = await host(family, action, { ...enriched, visualFixture: fixture });
@@ -211,6 +208,8 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 			}
 			const apis = readUiTargetApis(root, binding.planCommit, trusted['prepared-targets']);
 			const navigation = readUiNavigation(root, binding.planCommit, apis);
+			const additions = uiNewTargetContracts(fixture, trusted['prepared-targets']);
+			if (additions.length) trusted['new target contracts'] = additions;
 			return { ...trusted, 'approved design': design, 'target APIs': apis, navigation };
 		},
 		onStepOutput(_step: string, outputs: Record<string, unknown>) {
