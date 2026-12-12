@@ -4,7 +4,17 @@ Capture is off by default. For the single plan diagnostic authorized by Chief of
 
 Only the exact value `1` on both parent switches forwards the backtrace request to the factory's `codex exec` child. The login probe receives neither switch. The diagnostic switch alone still enables private capture without requesting a backtrace. Backtrace alone enables neither feature. The shared child environment stays unchanged.
 
-The existing 8 MiB combined output limit still applies. Login probes, successful calls and other exit codes produce no diagnostic file. Exit 101 remains terminal, including when the CLI reports an unavailable model.
+The existing 8 MiB combined output limit still applies. In this two-switch mode, login probes, successful calls and other exit codes produce no diagnostic file. Exit 101 remains terminal, including when the CLI reports an unavailable model.
+
+## Structured diagnostics for a separately authorized run
+
+Set all three switches together for that invocation only, using `HARNESS_FACTORY_EXIT101_DIAGNOSTIC=1 RUST_BACKTRACE=1 HARNESS_FACTORY_EXIT101_JSON=1`. Every value must be exactly `1`. Only this combination adds `--json --output-last-message` to the subscription exec. It keeps the selected model, prompt, images and output schema. Login remains unchanged. Each request gets one attempt with no fallback or retry.
+
+On success and failure, this mode retains the raw stdout JSONL and stderr in a fresh private directory as `<digest>.stdout.jsonl` and `<digest>.stderr`. The two streams share the existing 8 MiB limit. `stdoutBytes` counts captured stdout bytes. Exact capture requires both pipe EOFs, agreement with the adapter and verified readback of both files. A forced cutoff can leave partial streams. Other processes can inherit the pipes, so the direct exit status alone cannot identify who wrote the bytes.
+
+The CLI writes the final message to a separate, exclusively created `harness-factory-answer-<random>/last-message` under the same physical system temporary root. The directory is 0700 and the original file is 0600. The factory keeps nonempty messages there even on failure or invalid output. It removes only verified empty placeholders and leaves changed paths untouched. It reads the original descriptor only after direct exit zero and exact capture. A missing, replaced, linked, non-private, empty, oversized (over 8 MiB) or invalid UTF-8 message fails closed. Only the final message goes through the usual output validation. The JSONL stream is never an answer.
+
+Keep all three private outputs locally after diagnosis until CoS explicitly authorizes disposal. No private paths or raw streams belong in shared evidence. Successful calls return the usual validated result without diagnostic metadata.
 
 ## Interpreting the sanitized error
 
@@ -24,4 +34,4 @@ Every capture has a fresh owner-only directory (0700) and an exclusively created
 
 Treat the file as sensitive. The CLI may echo prompt data or credentials. Verify the SHA-256 locally and inspect only with an authorized private, non-logging workflow. Never print the stream, attach it, include it in Git, send it to a model or copy it to receipts, Tracker or shared evidence.
 
-Keep the private file until CoS confirms diagnosis. Only then delete the matching file and its empty directory. Temporary storage can be cleared by the operating system.
+For stderr-only capture, keep the private file until CoS confirms diagnosis. Only then delete the matching file and its empty directory. Temporary storage can be cleared by the operating system.

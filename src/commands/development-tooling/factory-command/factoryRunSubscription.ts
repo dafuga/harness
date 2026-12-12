@@ -152,18 +152,22 @@ function failedAttempt(
 	return failureReason(stderr);
 }
 
+const env = { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined };
+async function requireLogin(command: BoundedCommandAdapter, cwd: string) {
+	const login = await command
+		.run('codex', ['login', 'status'], { cwd, env, timeoutMs: 10000 })
+		.catch(() => undefined);
+	if (login?.code !== 0 || (login.stderr + login.stdout).trim() !== 'Logged in using ChatGPT')
+		throw modelError('E_MODEL_AUTH', 'Factory calls require a ChatGPT login in Codex.');
+}
+
 async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest, project: string) {
 	const command = new BoundedCommandAdapter();
-	const env = { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined };
 	const { input, args } = await subscriptionInput(cwd, request);
 	const images = request.images ?? [];
 	const attachments = [...args, ...(await imageArguments(cwd, images))];
 	for (const model of request.model === TERRA ? [TERRA] : [LUNA, TERRA]) {
-		const login = await command
-			.run('codex', ['login', 'status'], { cwd, env, timeoutMs: 10000 })
-			.catch(() => undefined);
-		if (login?.code !== 0 || (login.stderr + login.stdout).trim() !== 'Logged in using ChatGPT')
-			throw modelError('E_MODEL_AUTH', 'Factory calls require a ChatGPT login in Codex.');
+		await requireLogin(command, cwd);
 		const diagnostic = exit101Diagnostic(project);
 		const run = async (onSpawn = diagnostic?.onSpawn, extra: string[] = [], failure = () => '') => {
 			try {
@@ -178,13 +182,11 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 				throw executionError(childFailure(err) + failure(), input, images.length);
 			}
 		};
-		if (diagnostic?.backtrace && process.env.HARNESS_FACTORY_EXIT101_JSON === '1') {
+		if (diagnostic?.json) {
 			const output = await diagnosticAnswer(project, run, (result, label, signalLabel) => {
 				const why = failedAttempt(model, result, input, undefined) ?? 'model unavailable';
-				return executionError(why + ' [' + label + ']', input, images.length, {
-					code: result.code,
-					signalLabel
-				});
+				const exit = { code: result.code, signalLabel };
+				return executionError(why + ' [' + label + ']', input, images.length, exit);
 			});
 			return { model, costUsd: 0, data: subscriptionData(request, output) };
 		}

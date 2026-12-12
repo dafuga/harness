@@ -110,7 +110,8 @@ export function privateAnswer(project: string) {
 	const fd = fs.openSync(path, O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600);
 	function close() {
 		try {
-			verify(fd, path, owner);
+			// Keep nonempty evidence even on failure. Only remove an unused placeholder.
+			if (verify(fd, path, owner) !== 0) return;
 			fs.unlinkSync(path);
 			if (sameNode(owner, privateDir(dir))) fs.rmdirSync(dir);
 		} catch {

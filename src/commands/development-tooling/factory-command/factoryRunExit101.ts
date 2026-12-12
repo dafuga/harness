@@ -37,6 +37,7 @@ function textFallback(stderr: string, observed: number) {
 export function exit101Diagnostic(project: string) {
 	if (process.env.HARNESS_FACTORY_EXIT101_DIAGNOSTIC !== '1') return undefined;
 	const backtrace = process.env.RUST_BACKTRACE === '1';
+	const json = backtrace && process.env.HARNESS_FACTORY_EXIT101_JSON === '1';
 	const identity = execIdentity(backtrace);
 	const chunks: Buffer[] = [];
 	let length = 0;
@@ -67,5 +68,5 @@ export function exit101Diagnostic(project: string) {
 			};
 		}
 	}
-	return { onSpawn, save, backtrace, signalLabel: identity.signalLabel };
+	return { onSpawn, save, backtrace, json, signalLabel: identity.signalLabel };
 }
