@@ -1,0 +1,24 @@
+{
+	"name": "qyfwza-hub-review",
+	"goal": "Verify UIDesignFactory sheets for nine Hub destinations and three details, with labelled tablet navigation and no app build",
+	"createdAt": "2026-12-11T23:46:48.916Z",
+	"updatedAt": "2026-12-12T00:03:54.908Z",
+	"completion": {
+		"version": 1,
+		"kind": "planning"
+	},
+	"steps": [
+		{
+			"id": "draw",
+			"title": "Generate 12 Hub designs through UIDesignFactory with the approved shell and within the shared allowance",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:03:54.908Z",
+			"evidence": "UIDesignFactory d6ced357e0c in .cache/harness/qyfwza/runs/review-v1 (9 selected), review-v2 (NeedsYouAnswer), review-v3 (Settings and Scheduled). Approved per-device input. Subscription Luna, three draw steps and self-check per page. Stopped before automated vision and publishing."
+		},
+		{
+			"id": "review",
+			"title": "Inspect all three sizes, tablet navigation, chat clearance and overview and report paths",
+			"status": "pending"
+		}
+	]
+}
