@@ -30,6 +30,37 @@ function settlement(markdown: unknown) {
 	];
 }
 
+function checkedPictures(input: Record<string, unknown>) {
+	const captures = input['artboard captures'];
+	const pictures = input['multi-size responsive pictures'];
+	const supplied = input['final pictures'] ?? input.finalPictures;
+	if (input['routing decision: normal, mock, or shared-only'] !== 'normal')
+		return supplied ?? pictures;
+	if (
+		!Array.isArray(captures) ||
+		captures.length !== 3 ||
+		!Array.isArray(pictures) ||
+		pictures.length !== 3 ||
+		(supplied !== undefined && JSON.stringify(supplied) !== JSON.stringify(pictures))
+	)
+		fail('INVALID_INPUT', 'Expected the three reviewed responsive pictures');
+	for (const [i, picture] of pictures.entries()) {
+		const source = captures[i];
+		if (
+			!record(picture) ||
+			!record(source) ||
+			typeof picture.png !== 'string' ||
+			!picture.png.startsWith('iVBORw0KGgo') ||
+			source.png !== picture.png ||
+			source.id !== picture.id ||
+			source.width !== picture.width ||
+			source.height !== picture.height
+		)
+			fail('INVALID_INPUT', 'Responsive picture does not match the captured artboard');
+	}
+	return pictures;
+}
+
 function checkFacts(input: Record<string, unknown>) {
 	if (!record(input)) fail('INVALID_INPUT', 'Input must be an object.');
 	const markdown = input['plan.md'] ?? input.planMd;
@@ -53,8 +84,7 @@ function checkFacts(input: Record<string, unknown>) {
 		'change-plan': input['change-plan'] ?? input.changePlan,
 		'parts sheet review verdict': verdict,
 		'final tables': input['final tables'] ?? input.finalTables ?? settlement(markdown),
-		'final pictures':
-			input['final pictures'] ?? input.finalPictures ?? input['multi-size responsive pictures']
+		'final pictures': checkedPictures(input)
 	};
 	for (const [key, value] of Object.entries(facts)) {
 		if (!present(value)) fail('INVALID_INPUT', 'Missing mandatory input: ' + key);
@@ -173,7 +203,9 @@ export async function executeCheckTablesAndPictures(
 			'plan.txt',
 			'plan.md',
 			'plan.json',
-			...(input['routing decision: normal, mock, or shared-only'] === 'normal' ? ['parts-sheet.png'] : []),
+			...(input['routing decision: normal, mock, or shared-only'] === 'normal'
+				? ['parts-sheet.png']
+				: []),
 			'check.json',
 			'run.json'
 		],

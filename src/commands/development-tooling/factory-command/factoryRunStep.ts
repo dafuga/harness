@@ -6,6 +6,7 @@ import {
 } from '../../../../packages/factory-runtime/src';
 import { attemptLimit } from '../../../../packages/factory-runtime/src/workflows/factory-line/factoryLinePlan';
 import type { FactoryRunRungRecord, FactoryRunStepReceipt } from './factoryRun.types';
+import { planVisionRun } from './factoryRunVision';
 import { factoryRunDeps } from './factoryRunDeps';
 import type { FactoryStepRun } from './factoryRunStep.types';
 
@@ -61,6 +62,7 @@ async function attemptStep(
 	rung?: FactoryAiLadderRung,
 	rungIndex?: number
 ): Promise<Record<string, unknown>> {
+	run = planVisionRun(run);
 	const paidModel =
 		rung && run.deps.paidModelForRung ? run.deps.paidModelForRung(rung) : run.deps.paidModel;
 	const deps = factoryRunDeps({

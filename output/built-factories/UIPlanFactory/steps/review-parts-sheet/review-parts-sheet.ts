@@ -12,12 +12,28 @@ function present(value: unknown) {
 	return record(value) && Object.keys(value).length > 0;
 }
 
-// Compare the saved section headings and settlement rows with the reviewed crops.
-function partsSheet(markdown: unknown) {
+// Only scripted replay may synthesize a stand-in from the plan text.
+function mockSheet(markdown: unknown) {
 	if (typeof markdown !== 'string') return;
 	const rows = markdown.split('\n').filter((line) => /^### \d+\. |^\| /.test(line));
 	if (!rows.some((line) => line.startsWith('### '))) return;
 	return rows.join('\n');
+}
+
+function reviewImage(input: Record<string, unknown>) {
+	const supplied = input['generated parts sheet'];
+	const route = input['routing decision: normal, mock, or shared-only'];
+	if (route === 'mock') return supplied ?? mockSheet(input['plan.md']);
+	if (route === 'normal') {
+		if (
+			!record(supplied) ||
+			typeof supplied.png !== 'string' ||
+			!supplied.png.startsWith('iVBORw0KGgo')
+		)
+			fail('INVALID_INPUT', 'The current saved PNG parts sheet is required');
+		return { png: supplied.png };
+	}
+	return supplied;
 }
 
 function review(reply: unknown) {
@@ -78,7 +94,7 @@ export async function executeReviewPartsSheet(
 	const facts = {
 		'plan.txt': input['plan.txt'],
 		'plan.md': input['plan.md'],
-		'generated parts sheet': input['generated parts sheet'] ?? partsSheet(input['plan.md']),
+		'generated parts sheet': reviewImage(input),
 		'vision-checked crops': input['vision-checked crops']
 	};
 	for (const [key, value] of Object.entries(facts)) {
