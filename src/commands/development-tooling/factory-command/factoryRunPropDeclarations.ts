@@ -103,3 +103,37 @@ export function propDeclarations(targets: PropTarget[]) {
 		].join('\n') + '\n'
 	);
 }
+
+// These two non-record signatures belong only to the reviewed Reminders source blobs.
+export const chipLeading = "'monitor' | 'dot'";
+export const mouseHandler = '(event: MouseEvent) => void';
+export function approvedReminderFields(api: PropTarget & { blob: string; componentName: string }) {
+	const root = 'packages/hub/src/built/';
+	const page =
+		api.path === root + 'pages/HubRemindersPage.svelte' &&
+		api.componentName === 'HubRemindersPage' &&
+		api.blob === 'a207bb9c2863441dbcf0f7d7af84929faed0e49c';
+	const button =
+		api.path === root + 'components/shared-primitives/NewReminderButton.svelte' &&
+		api.componentName === 'NewReminderButton' &&
+		api.blob === '468453e5fc591928f386c53f566493ec53b99517';
+	function rootHandler(name: string) {
+		return (button && name === 'onclick') || (page && name === 'onNewReminder');
+	}
+	function allowed(fields: PropFields, owner: string) {
+		return fields.every(({ name, type, optional }) => {
+			if (type === chipLeading)
+				return page && owner === 'HubRemindersChip' && name === 'leading' && !optional;
+			if (type !== mouseHandler) return true;
+			if (!optional) return false;
+			if (!owner) return rootHandler(name);
+			return page && owner === 'HubRemindersRow' && ['onOpen', 'onDone', 'onSnooze'].includes(name);
+		});
+	}
+	return (
+		allowed(api.props, '') &&
+		(api.typeShapes ?? []).every(
+			(shape) => !('fields' in shape) || allowed(shape.fields, shape.name)
+		)
+	);
+}

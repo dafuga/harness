@@ -11,7 +11,7 @@ import {
 	guidancePrompt,
 	selectionGuidance
 } from './factoryRunNavigationExamples';
-import { normalizedType, propDeclarations } from './factoryRunPropDeclarations';
+import * as declarationsFor from './factoryRunPropDeclarations';
 import { contractsKey } from './factoryRunCodeText';
 export { codeFactText } from './factoryRunCodeText';
 import { modelError } from './factoryRunOutput';
@@ -40,7 +40,8 @@ const field = z.strictObject({
 		.string()
 		.max(65536)
 		.regex(/^(?:[A-Za-z_$][\w$]*|\{ [\w$[\]{}?;: ]+ \})(?:\[\])*$/)
-		.refine(normalizedType),
+		.refine(declarationsFor.normalizedType)
+		.or(z.enum([declarationsFor.chipLeading, declarationsFor.mouseHandler])),
 	optional: z.boolean()
 });
 const typeImport = z
@@ -83,6 +84,7 @@ const apis = z.array(
 			typeImports: z.array(typeImport).min(1).max(64).refine(uniqueNames).optional(),
 			typeShapes: z.array(typeShape).min(1).max(64).refine(uniqueNames).optional()
 		})
+		.refine(declarationsFor.approvedReminderFields)
 		.refine((api) => api.typeImports?.every((row) => allowedImport(api.path, row)) ?? true)
 );
 
@@ -184,7 +186,10 @@ export function designPrompt(
 		}
 ) {
 	const rules = designInstructions + (facts[checklistKey] ? ' ' + checklistCodePrompt : '');
-	const props = propDeclarations([...(facts['target APIs'] ?? []), ...(facts[contractsKey] ?? [])]);
+	const props = declarationsFor.propDeclarations([
+		...(facts['target APIs'] ?? []),
+		...(facts[contractsKey] ?? [])
+	]);
 	const guidance = (props ? '\n' + props : '') + guidancePrompt(facts);
 	if (!facts[contractsKey]) return rules + guidance;
 	return (
