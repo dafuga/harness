@@ -47,6 +47,17 @@ function numberField(source: AnyRecord, keys: string[]): number | undefined {
   }
   return undefined;
 }
+function boardSize(source: AnyRecord): Pick<ArtboardEntry, 'width' | 'height'> {
+  const horizontal = pickField(source, ['width', 'viewportWidth']);
+  const vertical = pickField(source, ['height', 'viewportHeight']);
+  if (!horizontal.key && !vertical.key) return { width: undefined, height: undefined };
+  const width = horizontal.key ? numberField(source, [horizontal.key]) : undefined;
+  const height = vertical.key ? numberField(source, [vertical.key]) : undefined;
+  if (!width || !height || !Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1) {
+    fail('INVALID_INPUT', 'Declared artboards require positive integer width and height.');
+  }
+  return { width, height };
+}
 function firstArray(source: AnyRecord, keys: string[]): unknown[] {
   for (let i = 0; i < keys.length; i++) {
     const value = source[keys[i]];
@@ -246,13 +257,17 @@ export async function executeLoadAndCapture(input: Record<string, unknown>, deps
   if (!isRecord(input)) {
     fail('INVALID_INPUT', 'input is missing');
   }
-  async function captureHtml(html: string, width: number | undefined): Promise<{ png: string; format: string }> {
+  async function captureHtml(html: string, width: number | undefined, height?: number): Promise<{ png: string; format: string }> {
     let lastMessage = 'capture failed';
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const request: Record<string, unknown> = { html };
         if (typeof width === 'number') {
           request.width = width;
+        }
+        if (height !== undefined) {
+          request.artboard = true;
+          request.height = height;
         }
         const reply = await deps['playwright.launch']('launch', request);
         if (!isRecord(reply)) {
@@ -420,7 +435,7 @@ export async function executeLoadAndCapture(input: Record<string, unknown>, deps
         const fallbackId = hyphenate(idText || nameText) || ('artboard-' + String(i + 1));
         htmlText = `<main id='${fallbackId}' class='artboard'><h1>${nameText}</h1></main>`;
       }
-      artboards.push({ id: idText || hyphenate(nameText) || ('artboard-' + String(i + 1)), name: nameText, width: numberField(item, ['width', 'viewportWidth']), height: numberField(item, ['height', 'viewportHeight']), html: htmlText });
+      artboards.push({ id: idText || hyphenate(nameText) || ('artboard-' + String(i + 1)), name: nameText, ...boardSize(item), html: htmlText });
     }
   }
   if (artboards.length === 0) {
@@ -428,7 +443,7 @@ export async function executeLoadAndCapture(input: Record<string, unknown>, deps
     if (htmlCandidate) {
       const pageName = stringField(manifestData, ['page', 'name', 'title']) || 'Main Artboard';
       const pageId = stringField(manifestData, ['id', 'page']) || 'main';
-      artboards.push({ id: hyphenate(pageId) || 'main', name: pageName, width: numberField(manifestData, ['width']), height: numberField(manifestData, ['height']), html: htmlCandidate });
+      artboards.push({ id: hyphenate(pageId) || 'main', name: pageName, ...boardSize(manifestData), html: htmlCandidate });
     }
   }
   if (artboards.length === 0) {
@@ -462,7 +477,7 @@ export async function executeLoadAndCapture(input: Record<string, unknown>, deps
   const artboardCaptures: AnyRecord[] = [];
   for (let i = 0; i < artboards.length; i++) {
     const artboard = artboards[i];
-    const shot = await captureHtml(artboard.html, artboard.width);
+    const shot = await captureHtml(artboard.html, artboard.width, artboard.height);
     const entry: AnyRecord = { id: artboard.id, name: artboard.name, format: shot.format, png: shot.png };
     if (typeof artboard.width === 'number') {
       entry.width = artboard.width;
