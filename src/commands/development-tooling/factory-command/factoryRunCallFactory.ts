@@ -1,47 +1,36 @@
 // @harness-uid u_mxkjzo6o2w
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import type {
 	FactoryCallFactoryCaller,
 	FactoryCallFactoryRequest,
 	FactoryRunOptions,
 	FactoryOutsideAdapter,
-	FactoryRunReceipt
+	FactoryRunReceipt,
+	FactoryRunStepSpec
 } from './factoryRun.types';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import { bindUiTestChild, uiTestChild } from './factoryRunUiModuleTests';
 import { runModuleUnitTestFactory } from './moduleUnitTestFactory';
-
-type RunFactoryFn = (name: string, options: FactoryRunOptions) => Promise<FactoryRunReceipt>;
+import type { runFactory } from './factoryRunRunner';
+import type { runFactoryRunStep } from './factoryRunStep';
 
 function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
 }
 
 function subFactoryExists(root: string, name: string): boolean {
-	return (
-		existsSync(join(root, 'designs', 'factories', name, 'factory.json')) &&
-		existsSync(join(root, 'output', 'built-factories', name, 'steps'))
-	);
-}
-
-function defaultFlowFor(
-	factory: string,
-	mode: 'mock' | 'live',
-	requested?: string
-): string | undefined {
-	if (requested) return requested;
-	if (factory !== 'TestFactory') return undefined;
-	return mode === 'mock' ? 'mock-test' : 'ai-test';
+	const design = join(root, 'designs', 'factories', name, 'factory.json');
+	return existsSync(design) && existsSync(join(root, 'output', 'built-factories', name, 'steps'));
 }
 
 function buildSubFactoryInputs(
-	factory: string,
 	mode: 'mock' | 'live',
 	parentName: string,
 	request: FactoryCallFactoryRequest
 ): Record<string, unknown> {
-	if (factory !== 'TestFactory') return { ...request.inputs, mode };
+	if (request.factory !== 'TestFactory') return { ...request.inputs, mode };
 	const sampleInput =
 		request.inputs.sampleInput && typeof request.inputs.sampleInput === 'object'
 			? { content: 'ok', ...(request.inputs.sampleInput as Record<string, unknown>) }
@@ -69,13 +58,11 @@ function childTarget(
 	) {
 		const out = join(cfg.outDir, 'sub-factories', request.factory, mode);
 		const ui = uiTestChild(request.inputs, mode === 'live' ? out : undefined);
-		return {
-			...ui,
-			inputs: { ...ui.inputs, mode, budgetUsd: mode === 'mock' ? 0 : request.budgetUsd }
-		};
+		const budgetUsd = mode === 'mock' ? 0 : request.budgetUsd;
+		return { ...ui, inputs: { ...ui.inputs, mode, budgetUsd } };
 	}
 	return {
-		inputs: buildSubFactoryInputs(request.factory, mode, cfg.spec.name, request),
+		inputs: buildSubFactoryInputs(mode, cfg.spec.name, request),
 		outsideAdapter: options.outsideAdapter,
 		testActions: options.testActions ? new Set<string>() : undefined,
 		checked: () => true
@@ -87,18 +74,20 @@ async function runSingleSubMode(
 		cfg: FactoryRunConfig;
 		ctx: FactoryRunContext;
 		options: FactoryRunOptions;
-		runChild: RunFactoryFn;
+		runChild: typeof runFactory;
 	},
 	request: FactoryCallFactoryRequest,
 	mode: 'mock' | 'live'
 ): Promise<FactoryRunReceipt> {
 	const isMock = mode === 'mock';
+	let flow = request.flow;
+	if (!flow && request.factory === 'TestFactory') flow = isMock ? 'mock-test' : 'ai-test';
 	const target = childTarget(deps.cfg, deps.options, request, mode);
 	const childReceipt = await deps.runChild(request.factory, {
 		root: deps.cfg.root,
 		outDir: join(deps.cfg.outDir, 'sub-factories', request.factory, mode),
 		mock: isMock,
-		flow: defaultFlowFor(request.factory, mode, request.flow),
+		flow,
 		budgetUsd: isMock ? undefined : (request.budgetUsd ?? 0.5),
 		inputs: target.inputs,
 		model: deps.options.model,
@@ -124,12 +113,8 @@ async function runSingleSubMode(
 
 function validateUiCall(cfg: FactoryRunConfig, request: FactoryCallFactoryRequest) {
 	if (cfg.spec.name !== 'UIBuildFactory' || request.factory !== 'TestFactory') return;
-	const modes = request.modes ?? [];
-	if (
-		request.flow ||
-		request.budgetUsd !== 0.5 ||
-		(!cfg.mock && (modes.length !== 2 || modes[0] !== 'mock' || modes[1] !== 'live'))
-	)
+	const both = isDeepStrictEqual(request.modes, ['mock', 'live']);
+	if (request.flow || request.budgetUsd !== 0.5 || (!cfg.mock && !both))
 		throw coded('E_SUB_FACTORY_FAILED', 'Invalid UI TestFactory modes or budget');
 }
 
@@ -150,16 +135,12 @@ async function missingChild(
 	return runModuleUnitTestFactory(request, modes);
 }
 
-/**
- * Default sub-factory caller for `call-factory` steps ("one factory using another").
- * Runs built sub-factories (e.g. TestFactory) via `runFactory` in mock and/or capped live mode,
- * or runs module unit-test contracts when targeting a module factory like ModuleUnitTestFactory.
- */
+/** Run built children in the declared modes. Only ModuleUnitTestFactory has a built-in fallback. */
 export function createSubFactoryCaller(
 	cfg: FactoryRunConfig,
 	ctx: FactoryRunContext,
 	options: FactoryRunOptions,
-	runChild: RunFactoryFn
+	runChild: typeof runFactory
 ): FactoryCallFactoryCaller {
 	const deps = { cfg, ctx, options, runChild };
 	return async (request) => {
@@ -182,14 +163,10 @@ export function createSubFactoryCaller(
 }
 
 /** Keep child evidence local to one step, outside the JSON request and model facts. */
-export function stepFactoryCalls(
-	cfg: FactoryRunConfig,
-	ctx: FactoryRunContext,
-	options: FactoryRunOptions,
-	runChild: RunFactoryFn
-) {
+export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCaller>) {
+	const [cfg, ctx, options] = args;
 	const ui = cfg.spec.name === 'UIBuildFactory';
-	const caller = options.callFactory ?? createSubFactoryCaller(cfg, ctx, options, runChild);
+	const caller = options.callFactory ?? createSubFactoryCaller(...args);
 	let called = false;
 	let child: Record<string, unknown> | undefined;
 	let verified: Record<string, unknown> | undefined;
@@ -216,4 +193,24 @@ export function stepFactoryCalls(
 		return verified;
 	};
 	return { callFactory, outsideAdapter, called: () => called, verified: () => verified };
+}
+
+export async function finishFactoryCalls(
+	calls: ReturnType<typeof stepFactoryCalls>,
+	step: FactoryRunStepSpec,
+	inputs: Record<string, unknown>,
+	result: Awaited<ReturnType<typeof runFactoryRunStep>>
+) {
+	if (result.receipt.status !== 'passed' || step.kind !== 'call-factory' || !step.callFactory)
+		return;
+	try {
+		if (!calls.called())
+			result.outputs.subFactoryResult = await calls.callFactory({ ...step.callFactory, inputs });
+		if (calls.verified()) result.outputs['test-factory-result'] = calls.verified();
+	} catch (error) {
+		const errorCode = (error as { code?: string } | null)?.code;
+		const message = error instanceof Error ? error.message : String(error);
+		result.receipt = { ...result.receipt, status: 'failed', error: message, errorCode };
+		result.outputs = {};
+	}
 }
