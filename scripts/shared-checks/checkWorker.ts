@@ -1,4 +1,5 @@
 // @harness-uid u_sbz3zzk4fx
+import { nucEnabled } from './checkPrimaryDispatch';
 import { hostname } from 'node:os';
 import {
 	CandidateConflict,
@@ -28,7 +29,11 @@ export async function workCheckQueue(
 			const first = waiting[0];
 			if (first) {
 				const batch = waiting.filter((request) => batchCompatible(first, request)).slice(0, 24);
-				await finishBatch(queue, batch, deps);
+				const local = () => finishBatch(queue, batch, deps);
+				if (first.exact && nucEnabled(queue.home)) {
+					const { alongsideNuc } = await import('./checkDrainer');
+					await alongsideNuc(queue, first, deps, local);
+				} else await local();
 			}
 		}
 		await reportCompleted(queue, deps);

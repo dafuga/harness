@@ -1,11 +1,11 @@
 // @harness-uid u_sbz3zzk4fx
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { getPriority, homedir, hostname } from 'node:os';
 import { join, relative } from 'node:path';
 
 import { isHeavyTestCommand } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
-import type { CheckPlan } from './sharedCheck.types';
+import type { CandidateTree, CheckPlan, SharedCheck } from './sharedCheck.types';
 
 export function checkNeedsHeavyLane(plan: CheckPlan): boolean {
 	return (
@@ -57,4 +57,92 @@ export function checkTypeConfig(root: string, cwd: string, files: string[]): str
 		{ flag: 'wx' }
 	);
 	return config;
+}
+
+// Only reviewed, network-free root tests. A new runner or setup shape needs a separate review.
+const linuxTests = new Set([
+	'test/resource-scripts.test.ts',
+	'test/cli/render-unit.test.ts',
+	'test/tracker-ember-routing.test.ts',
+	'test/commands/projects-sessions/tracker-ask-options-cli.test.ts'
+]);
+const linuxSources = new Set([
+	...linuxTests,
+	'src/cli/program/renderUnit.ts',
+	'src/utils/agents-providers/redirectTrackerRung.ts',
+	'src/commands/projects-sessions/tracker-command/nativeTrackerRequest.ts'
+]);
+const sync = ['reports', 'desktop', 'hub']
+	.map((name) => 'bun run --cwd packages/' + name + ' svelte-kit sync')
+	.join(' && ');
+
+function linuxCheck({ id, command, cwd, timeoutMs }: SharedCheck): boolean {
+	if (cwd !== '.') return false;
+	if (linuxTests.has(id))
+		return (
+			timeoutMs === 600_000 &&
+			command.length === 3 &&
+			command[0] === '/bin/sh' &&
+			command[1] === '-c' &&
+			command[2] === 'bun x vitest run ' + id
+		);
+	return timeoutMs === undefined && linuxStatic(id, command);
+}
+
+function linuxStatic(id: string, command: string[]): boolean {
+	const prefix =
+		id === 'static:lint:.'
+			? ['bun', 'x', '--no-install', 'eslint', '--no-warn-ignored', '--']
+			: ['tsc-files'];
+	if (id !== 'static:lint:.' && id !== 'static:types:.') return false;
+	return (
+		command.length > prefix.length &&
+		prefix.every((arg, i) => command[i] === arg) &&
+		command.slice(prefix.length).every((path) => linuxSources.has(path))
+	);
+}
+
+export function allowsNuc(plan: CheckPlan): boolean {
+	const setup = plan.setup ?? [];
+	return (
+		plan.importsChecked === true &&
+		!checkNeedsHeavyLane(plan) &&
+		setup.length <= 1 &&
+		setup.every(
+			(step) =>
+				step.id === 'setup:1' &&
+				step.cwd === undefined &&
+				step.timeoutMs === 300_000 &&
+				JSON.stringify(step.command) === JSON.stringify(['/bin/sh', '-c', sync])
+		) &&
+		plan.checks.some((check) => linuxTests.has(check.id)) &&
+		new Set(plan.checks.map((check) => check.id)).size === plan.checks.length &&
+		plan.checks.every(linuxCheck)
+	);
+}
+
+function digest(value: unknown): string {
+	return createHash('sha256').update(JSON.stringify(value)).digest('hex');
+}
+
+export function nucKey(check: SharedCheck): string {
+	return digest(['1', 'linux', 'x64', check]);
+}
+
+// SSH authenticates the peer. Bind its success to a fresh challenge and every ordered input.
+export function nucReceipt(
+	{ base, commit, tree }: CandidateTree,
+	plan: CheckPlan,
+	nonce: string
+): string {
+	return digest(['dcnuc3-v1', nonce, base, commit, tree, plan]);
+}
+
+export function validNucJob(args: string[]): boolean {
+	return (
+		args.length === 5 &&
+		args.slice(0, 3).every((id) => /^[0-9a-f]{40}$/.test(id)) &&
+		/^[a-f0-9-]{36}$/.test(args[3]) &&
+		/^[a-f0-9]{64}$/.test(args[4])
+	);
 }

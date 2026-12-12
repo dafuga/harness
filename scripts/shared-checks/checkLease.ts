@@ -11,8 +11,10 @@ export async function withSharedCheckLease<T>(
 	candidate: CandidateTree,
 	remote: string | undefined,
 	signal: AbortSignal,
-	check: (signal: AbortSignal) => Promise<T>
+	...operation: [check: (signal: AbortSignal) => Promise<T>, requireOwnership?: boolean]
 ): Promise<T> {
+	const [check, requireOwnership = false] = operation;
+	if (!remote && requireOwnership) throw new ExpectedCliError('A peer needs a shared check lease.');
 	if (!remote) return await check(signal);
 	const { repo, tree } = candidate;
 	const ref = `refs/harness/check-inflight/v1/${tree}`;
@@ -32,6 +34,11 @@ export async function withSharedCheckLease<T>(
 	try {
 		const result = await check(AbortSignal.any([signal, lost.signal]));
 		lost.signal.throwIfAborted();
+		if (requireOwnership) {
+			signal.throwIfAborted();
+			if (readLease(target) !== held || Date.now() >= leaseExpiresAt)
+				throw new ExpectedCliError('The peer no longer owns the shared check lease.');
+		}
 		return result;
 	} finally {
 		clearInterval(timer);
