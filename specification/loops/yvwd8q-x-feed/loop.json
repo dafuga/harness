@@ -1,0 +1,67 @@
+{
+	"name": "yvwd8q-x-feed",
+	"goal": "Prove one private refresh per cooldown and no retries on X safety stops using fake providers.",
+	"createdAt": "2026-12-12T04:27:09.019Z",
+	"updatedAt": "2026-12-12T04:39:20.279Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:27:36.426Z",
+			"evidence": "#1112 and #1109 require a global 15 minute floor, private 20 minute snapshots, and immediate 60 minute safety stops."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:28:36.213Z",
+			"evidence": "test/services/x-feed-service.test.ts covers one mock failure only. Exercise multiple service instances sharing disk across concurrent reads, expiry, corruption and repeated safety errors."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:29:13.166Z",
+			"evidence": "3517ecfedf recorded red. Two provider calls and three unsafe messages."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:35:10.193Z",
+			"evidence": "Serialize private reads, reserve before provider access, sanitize stops and cap each feed. Shared CLI and broker requests honor cooldown."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:39:20.279Z",
+			"evidence": "Recorded 3517ecfedf red and a5d9416dd4 green in one shell. Unchanged test/services/x-feed-service.test.ts passed 12/12."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -17,6 +17,7 @@ export async function runXFeed(options: RunXFeedOptions): Promise<number> {
 		const service = new XFeedService({ provider, now: options.now, log: stderr });
 		const snapshot = await service.read({
 			source: options.source,
+			fresh: options.fresh,
 			since: options.since,
 			limit: options.limit
 		});
@@ -38,7 +39,8 @@ export async function runXFeed(options: RunXFeedOptions): Promise<number> {
 }
 
 function formatText(snapshot: XFeedSnapshot): string {
-	const badge = snapshot.mock ? ' [MOCK]' : '';
+	const cached = snapshot.cached ? ' [cached ' + snapshot.fetchedAt + ']' : '';
+	const badge = snapshot.mock ? ' [MOCK]' : cached;
 	const header = `X feed (${snapshot.source})${badge}: ${snapshot.posts.length} post(s)`;
 	if (!snapshot.posts.length) return header;
 	const lines = snapshot.posts.map(

@@ -1,0 +1,216 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-x-feed-service-x-feed-state",
+	"uid": "u_x6yqp44rc7",
+	"kind": "service",
+	"title": "xFeedState",
+	"responsibility": "Serialize X feed readers and atomically store private JSON outside Git working trees.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/x-feed-service/xFeedState.ts"],
+		"symbols": ["readState", "writeState", "withFeedLock"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readState.directory",
+				"type": "string",
+				"required": true,
+				"description": "Private directory held under the refresh lock."
+			},
+			{
+				"name": "readState.name",
+				"type": "string",
+				"required": true,
+				"description": "Snapshot or guard filename inside the private directory."
+			},
+			{
+				"name": "writeState.directory",
+				"type": "string",
+				"required": true,
+				"description": "Private directory held under the refresh lock."
+			},
+			{
+				"name": "writeState.name",
+				"type": "string",
+				"required": true,
+				"description": "Snapshot or guard filename to replace atomically."
+			},
+			{
+				"name": "writeState.value",
+				"type": "object",
+				"required": true,
+				"description": "Validated snapshot groups or a reservation with an optional safety stop."
+			},
+			{
+				"name": "withFeedLock.stateDir",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Local cache path outside Git. Undefined selects ~/.harness/x-feed."
+			},
+			{
+				"name": "withFeedLock.read",
+				"type": "(directory: string) => Promise<T>",
+				"required": true,
+				"description": "Read or refresh while holding the exclusive lock in the resolved directory."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readState",
+				"type": "unknown",
+				"description": "Untrusted JSON for schema validation, undefined for absence or null for invalid syntax.",
+				"unknownReason": "Untrusted JSON for schema validation, undefined for absence or null for invalid syntax."
+			},
+			{
+				"name": "writeState",
+				"type": "void",
+				"description": "Returns after the private record has been renamed into place."
+			},
+			{
+				"name": "withFeedLock",
+				"type": "Promise<T>",
+				"description": "Resolves with the callback result after releasing the lock."
+			}
+		],
+		"errors": [
+			{
+				"name": "XFeedError",
+				"type": "thrown",
+				"description": "Private state cannot be accessed safely or the refresh lock is busy."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readState",
+				"inputs": [
+					{
+						"name": "readState.directory",
+						"type": "string",
+						"required": true,
+						"description": "Private directory held under the refresh lock."
+					},
+					{
+						"name": "readState.name",
+						"type": "string",
+						"required": true,
+						"description": "Snapshot or guard filename inside the private directory."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readState",
+						"type": "unknown",
+						"description": "Untrusted JSON for schema validation, undefined for absence or null for invalid syntax.",
+						"unknownReason": "Untrusted JSON for schema validation, undefined for absence or null for invalid syntax."
+					}
+				],
+				"errors": [
+					{
+						"name": "XFeedError",
+						"type": "thrown",
+						"description": "Private state cannot be accessed safely or the refresh lock is busy."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "writeState",
+				"inputs": [
+					{
+						"name": "writeState.directory",
+						"type": "string",
+						"required": true,
+						"description": "Private directory held under the refresh lock."
+					},
+					{
+						"name": "writeState.name",
+						"type": "string",
+						"required": true,
+						"description": "Snapshot or guard filename to replace atomically."
+					},
+					{
+						"name": "writeState.value",
+						"type": "object",
+						"required": true,
+						"description": "Validated snapshot groups or a reservation with an optional safety stop."
+					}
+				],
+				"outputs": [
+					{
+						"name": "writeState",
+						"type": "void",
+						"description": "Returns after the private record has been renamed into place."
+					}
+				],
+				"errors": [
+					{
+						"name": "XFeedError",
+						"type": "thrown",
+						"description": "Private state cannot be accessed safely or the refresh lock is busy."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "withFeedLock",
+				"inputs": [
+					{
+						"name": "withFeedLock.stateDir",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Local cache path outside Git. Undefined selects ~/.harness/x-feed."
+					},
+					{
+						"name": "withFeedLock.read",
+						"type": "(directory: string) => Promise<T>",
+						"required": true,
+						"description": "Read or refresh while holding the exclusive lock in the resolved directory."
+					}
+				],
+				"outputs": [
+					{
+						"name": "withFeedLock",
+						"type": "Promise<T>",
+						"description": "Resolves with the callback result after releasing the lock."
+					}
+				],
+				"errors": [
+					{
+						"name": "XFeedError",
+						"type": "thrown",
+						"description": "Private state cannot be accessed safely or the refresh lock is busy."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.agents-providers-x-feed-service-xfeed-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/x-feed-service/xFeedState.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/x-feed-service/xFeedState.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

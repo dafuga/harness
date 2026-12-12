@@ -4,7 +4,7 @@
 	"uid": "u_yjorl3yung",
 	"kind": "service",
 	"title": "XFeedService",
-	"responsibility": "Provides read-only X feed reads and the read_my_x_feed broker tool over an XFeedProvider adapter.",
+	"responsibility": "Serve authorized feed and broker requests with bounded private reads or isolated mock fixtures.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -27,20 +27,20 @@
 				"name": "XFeedService.constructor.options",
 				"type": "XFeedServiceOptions",
 				"required": true,
-				"description": "Provider or development mock configuration, clock override, and log sink."
+				"description": "Provider or development mock, clock, private state path, safety alert and log sink."
 			},
 			{
 				"name": "XFeedService.read.target",
 				"type": "XFeedSource | XFeedRequest",
 				"required": true,
-				"description": "Feed source name or request object specifying source, optional since window, and optional limit."
+				"description": "Authorized source or request with optional freshness, time window and limit."
 			},
 			{
 				"name": "XFeedService.read.assertCurrent",
 				"type": "() => void",
 				"required": false,
 				"default": "undefined (omitted)",
-				"description": "Optional grant recheck callback invoked at the read boundary."
+				"description": "Recheck authorization at entry, after waiting, before reads and before returning posts."
 			},
 			{
 				"name": "xFeedSource.input",
@@ -53,8 +53,8 @@
 				"name": "xFeedRequest.input",
 				"type": "unknown",
 				"required": true,
-				"description": "Model-supplied tool input is checked at runtime against allowed source, since, and limit fields.",
-				"unknownReason": "Model-supplied tool input is checked at runtime against allowed source, since, and limit fields."
+				"description": "Strict broker proposal with optional source, since, limit and boolean fresh fields.",
+				"unknownReason": "Strict broker proposal with optional source, since, limit and boolean fresh fields."
 			}
 		],
 		"outputs": [
@@ -66,7 +66,7 @@
 			{
 				"name": "XFeedService.read",
 				"type": "Promise<XFeedSnapshot>",
-				"description": "Normalized snapshot of parsed posts with source, mock flag, and optional window/limit metadata."
+				"description": "Filtered posts and request metadata, with cache status and fetch time for non-mock reads."
 			},
 			{
 				"name": "XFeedService.agentTool",
@@ -88,7 +88,7 @@
 			{
 				"name": "XFeedError",
 				"type": "thrown",
-				"description": "Mock mode is off outside development, arguments are invalid, or the provider returned an unavailable/blocked/unreadable feed."
+				"description": "Invalid request, disabled mock, unavailable private state, cooldown, safety block or unreadable provider response."
 			}
 		],
 		"errorStatus": "declared",
@@ -100,28 +100,28 @@
 						"name": "XFeedService.read.target",
 						"type": "XFeedSource | XFeedRequest",
 						"required": true,
-						"description": "Feed source name or request object specifying source, optional since window, and optional limit."
+						"description": "Authorized source or request with optional freshness, time window and limit."
 					},
 					{
 						"name": "XFeedService.read.assertCurrent",
 						"type": "() => void",
 						"required": false,
 						"default": "undefined (omitted)",
-						"description": "Optional grant recheck callback invoked at the read boundary."
+						"description": "Recheck authorization at entry, after waiting, before reads and before returning posts."
 					}
 				],
 				"outputs": [
 					{
 						"name": "XFeedService.read",
 						"type": "Promise<XFeedSnapshot>",
-						"description": "Normalized snapshot of parsed posts with source, mock flag, and optional window/limit metadata."
+						"description": "Filtered posts and request metadata, with cache status and fetch time for non-mock reads."
 					}
 				],
 				"errors": [
 					{
 						"name": "XFeedError",
 						"type": "thrown",
-						"description": "Invalid arguments or unavailable, blocked, or unreadable feed."
+						"description": "Invalid request, disabled mock, unavailable private state, cooldown, safety block or unreadable provider response."
 					}
 				],
 				"errorStatus": "declared"
@@ -167,8 +167,8 @@
 						"name": "xFeedRequest.input",
 						"type": "unknown",
 						"required": true,
-						"description": "Model-supplied tool input is checked at runtime against allowed source, since, and limit fields.",
-						"unknownReason": "Model-supplied tool input is checked at runtime against allowed source, since, and limit fields."
+						"description": "Strict broker proposal with optional source, since, limit and boolean fresh fields.",
+						"unknownReason": "Strict broker proposal with optional source, since, limit and boolean fresh fields."
 					}
 				],
 				"outputs": [
@@ -190,13 +190,14 @@
 						"name": "XFeedService.constructor.options",
 						"type": "XFeedServiceOptions",
 						"required": true,
-						"description": "Provider or development mock configuration, clock override, and log sink."
+						"description": "Provider or development mock, clock, private state path, safety alert and log sink."
 					}
 				],
 				"outputs": [
 					{
 						"name": "XFeedService.constructor",
-						"type": "unknown"
+						"type": "XFeedService",
+						"description": "Read-only feed and broker service."
 					}
 				],
 				"errors": [
@@ -243,6 +244,11 @@
 		},
 		{
 			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-xfeed-cache",
 			"via": "import",
 			"origin": "derived"
 		},

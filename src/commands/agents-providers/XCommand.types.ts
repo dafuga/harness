@@ -5,5 +5,6 @@ export interface XFeedCommandOptions {
 	source: XFeedSource;
 	since?: string;
 	limit?: number;
+	fresh?: boolean;
 	json?: boolean;
 }

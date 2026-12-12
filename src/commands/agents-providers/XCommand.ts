@@ -16,6 +16,7 @@ export class XCommand {
 			)
 			.option('--since <window>', 'Only include posts since duration (e.g. 24h) or ISO timestamp.')
 			.option('--limit <n>', 'Maximum number of posts to return.', parseLimit)
+			.option('--fresh', 'Request a refresh subject to the 15-minute cooldown.')
 			.option('--json', 'Output structured JSON.')
 			.action(runFeed);
 	}

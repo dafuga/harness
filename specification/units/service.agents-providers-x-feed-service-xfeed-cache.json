@@ -1,0 +1,184 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-x-feed-service-xfeed-cache",
+	"uid": "u_dtxjvsjhjy",
+	"kind": "service",
+	"title": "XFeedCacheService",
+	"responsibility": "Share private snapshots for twenty minutes and enforce account-wide refresh and safety windows.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/x-feed-service/XFeedCacheService.ts"],
+		"symbols": ["XFeedCacheService", "XFeedCacheService.constructor", "XFeedCacheService.read"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "XFeedCacheService.constructor.options",
+				"type": "XFeedServiceOptions",
+				"required": true,
+				"description": "Trusted state directory override and optional safety notification sink."
+			},
+			{
+				"name": "XFeedCacheService.constructor.now",
+				"type": "() => Date",
+				"required": true,
+				"description": "Clock for cache freshness, cooldown and backoff boundaries."
+			},
+			{
+				"name": "XFeedCacheService.read.sources",
+				"type": "readonly XFeedReadableSource[]",
+				"required": true,
+				"description": "Authorized feeds to load together in one bounded pass."
+			},
+			{
+				"name": "XFeedCacheService.read.fresh",
+				"type": "boolean",
+				"required": true,
+				"description": "Request a refresh before expiry, subject to the cooldown and backoff."
+			},
+			{
+				"name": "XFeedCacheService.read.load",
+				"type": "(source: XFeedReadableSource) => Promise<XPost[]>",
+				"required": true,
+				"description": "Read and normalize one authorized feed without retrying."
+			},
+			{
+				"name": "XFeedCacheService.read.assertCurrent",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Recheck permission after lock acquisition and before each provider read."
+			}
+		],
+		"outputs": [
+			{
+				"name": "XFeedCacheService.read",
+				"type": "Promise<{ groups: XPost[][]; cached: boolean; fetchedAt: string }>",
+				"description": "Per-source posts, cache hit flag and oldest fetch timestamp in UTC."
+			}
+		],
+		"errors": [
+			{
+				"name": "XFeedError",
+				"type": "thrown",
+				"description": "A cooldown, safety stop, unavailable state or provider failure prevents this read."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "XFeedCacheService.read",
+				"inputs": [
+					{
+						"name": "XFeedCacheService.read.sources",
+						"type": "readonly XFeedReadableSource[]",
+						"required": true,
+						"description": "Authorized feeds to load together in one bounded pass."
+					},
+					{
+						"name": "XFeedCacheService.read.fresh",
+						"type": "boolean",
+						"required": true,
+						"description": "Request a refresh before expiry, subject to the cooldown and backoff."
+					},
+					{
+						"name": "XFeedCacheService.read.load",
+						"type": "(source: XFeedReadableSource) => Promise<XPost[]>",
+						"required": true,
+						"description": "Read and normalize one authorized feed without retrying."
+					},
+					{
+						"name": "XFeedCacheService.read.assertCurrent",
+						"type": "() => void",
+						"required": false,
+						"default": "undefined (omitted)",
+						"description": "Recheck permission after lock acquisition and before each provider read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "XFeedCacheService.read",
+						"type": "Promise<{ groups: XPost[][]; cached: boolean; fetchedAt: string }>",
+						"description": "Per-source posts, cache hit flag and oldest fetch timestamp in UTC."
+					}
+				],
+				"errors": [
+					{
+						"name": "XFeedError",
+						"type": "thrown",
+						"description": "A cooldown, safety stop, unavailable state or provider failure prevents this read."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "XFeedCacheService.constructor",
+				"inputs": [
+					{
+						"name": "XFeedCacheService.constructor.options",
+						"type": "XFeedServiceOptions",
+						"required": true,
+						"description": "Trusted state directory override and optional safety notification sink."
+					},
+					{
+						"name": "XFeedCacheService.constructor.now",
+						"type": "() => Date",
+						"required": true,
+						"description": "Clock for cache freshness, cooldown and backoff boundaries."
+					}
+				],
+				"outputs": [
+					{
+						"name": "XFeedCacheService.constructor",
+						"type": "XFeedCacheService",
+						"description": "Cache coordinator for an injected feed provider."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-x-digest-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-x-feed-state",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-xfeed-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/x-feed-service/XFeedCacheService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/x-feed-service/XFeedCacheService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -4,7 +4,7 @@
 	"uid": "u_wqj4w5kpog",
 	"kind": "workflow",
 	"title": "runXFeed",
-	"responsibility": "Executes `harness x feed` via createXFeedProvider and XFeedService and writes JSON or text output.",
+	"responsibility": "Pass feed requests through the guarded service and render text or JSON results.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -21,7 +21,7 @@
 				"name": "runXFeed.options",
 				"type": "RunXFeedOptions",
 				"required": true,
-				"description": "Feed source, window, limit, JSON flag, and optional environment/clock/stream overrides."
+				"description": "Feed source, freshness request, window, limit, output mode and optional environment, clock and streams."
 			}
 		],
 		"outputs": [
@@ -47,7 +47,7 @@
 						"name": "runXFeed.options",
 						"type": "RunXFeedOptions",
 						"required": true,
-						"description": "Feed source, window, limit, JSON flag, and optional environment/clock/stream overrides."
+						"description": "Feed source, freshness request, window, limit, output mode and optional environment, clock and streams."
 					}
 				],
 				"outputs": [

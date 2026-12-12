@@ -4,8 +4,8 @@
 	"uid": "u_h4vbtytxz5",
 	"kind": "service",
 	"title": "xFeed",
-	"responsibility": "Owns the xFeed service workflow.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Define feed requests, provider limits, safety codes and snapshot metadata.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["src/services/agents-providers/x-feed-service/xFeed.types.ts"],
@@ -13,16 +13,18 @@
 			"XFeedSource",
 			"XFeedReadableSource",
 			"XFeedMockCase",
+			"XFeedStop",
 			"XFeedErrorCode",
 			"XFeedReadOptions",
 			"XFeedRequest",
 			"XFeedSnapshot",
+			"XFeedLimits",
 			"XFeedProvider",
 			"XFeedServiceOptions"
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [],
 		"errors": [],
