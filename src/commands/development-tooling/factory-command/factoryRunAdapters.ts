@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, normalize, relative, resolve } from 'node:path';
-import { parseArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/artboardSize';
 import type { FactoryOutsideAdapter } from './factoryRun.types';
+import { parseArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/artboardSize';
 import {
 	DESIGN_ACTIONS,
 	EXTENDED_HANDLERS,

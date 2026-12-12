@@ -96,3 +96,21 @@ test('never starts capture for an unapproved design', async () => {
 	).rejects.toMatchObject({ code: 'DESIGN_NOT_APPROVED' });
 	expect(launch).not.toHaveBeenCalled();
 });
+
+test.each([
+	{ width: 1440 },
+	{ width: '1440', height: 900 },
+	{ width: 320, height: 100.5 },
+	{ width: 4097, height: 900 },
+	{ width: 320, height: 8193 }
+])(
+	'render adapter rejects an unsupported artboard %o instead of silently taking a sheet',
+	async (size) => {
+		await withTempDir('plan-bad-size-', async (root) => {
+			const host = hostOutsideAdapter(root, root);
+			await expect(
+				host('playwright.launch', 'launch', { html, artboard: true, ...size })
+			).rejects.toMatchObject({ code: 'E_BAD_ACTION_REQUEST' });
+		});
+	}
+);
