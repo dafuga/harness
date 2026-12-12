@@ -101,7 +101,7 @@ if (row.id === 'plan-change-fit') {
  fs.writeFileSync(__dirname+'/compared.json',JSON.stringify(facts['earlier approved board']));
 }
 const images = process.argv.flatMap((arg,i) => arg === '-i' ? [fs.readFileSync(process.argv[i+1])] : []);
-if(row.id === 'code-part') fs.writeFileSync(__dirname+'/code.json',JSON.stringify({prompt,images:images.map(b=>require('node:crypto').createHash('sha256').update(b).digest('hex'))}));
+if(['code-part','test-part-and-eye-review'].includes(row.id)) fs.writeFileSync(__dirname+(row.id==='code-part'?'/code.json':'/eye.json'),JSON.stringify({prompt,images:images.map(b=>require('node:crypto').createHash('sha256').update(b).digest('hex'))}));
 if(row.id === 'code-part' && fs.existsSync(__dirname+'/interrupt')) process.exit(79);
 if(row.id === 'review-crops' && (images.length !== 3 || index < 0 || schema.required.length !== 2)) process.exit(83);
 if(row.id === 'review-parts-sheet' && images.length < 1) process.exit(84);

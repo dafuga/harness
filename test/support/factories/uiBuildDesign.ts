@@ -1,5 +1,13 @@
+import { verifyReview } from './uiBuildEye';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import {
+	existsSync,
+	mkdirSync,
+	readdirSync,
+	readFileSync,
+	unlinkSync,
+	writeFileSync
+} from 'node:fs';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
 import { expect } from 'vitest';
@@ -8,6 +16,7 @@ import { publicUi } from './uiPlanProject';
 
 const hash = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 const instructions = ['Show payment status only. Keep the existing button API.'];
+const marker = 'FIXTURE_ONLY_SENTINEL';
 const ref = 'refs/heads/build/testitem';
 
 function prepareDesign(root: string, planCommit: string, planSha256: string, path: string) {
@@ -28,7 +37,17 @@ function prepareDesign(root: string, planCommit: string, planSha256: string, pat
 	const json = JSON.stringify(design);
 	writeFileSync(join(dir, 'design.json'), json);
 	writeFileSync(join(dir, 'responsive-sheet.png'), png);
-	return { pin: hash(json), sheetSha256, responsiveSheetSha256 };
+	const pin = hash(json);
+	const fixture = JSON.stringify({
+		item: design.item,
+		name: design.name,
+		planCommit,
+		planSha256,
+		designBindingSha256: pin,
+		targets: [{ path: 'src/PayButton.svelte', props: { paymentLabel: marker } }]
+	});
+	writeFileSync(join(dir, 'visual-fixture.json'), fixture);
+	return { pin, fixturePin: hash(fixture), sheetSha256, responsiveSheetSha256 };
 }
 
 export async function verifyInitialResume(
@@ -54,7 +73,10 @@ export async function verifyInitialResume(
 		JSON.stringify({
 			'approved design': { png: 'UNTRUSTED', instructions: ['UNTRUSTED'] },
 			'target APIs': ['UNTRUSTED'],
-			uiCodeFacts: 'UNTRUSTED'
+			uiCodeFacts: 'UNTRUSTED',
+			uiEyeFacts: 'UNTRUSTED',
+			visualFixture: { props: { paymentLabel: 'UNTRUSTED' } },
+			'tested screenshots': ['UNTRUSTED']
 		})
 	);
 	const run = await publicUi('build', [...request, '--inputs', untrusted]);
@@ -78,7 +100,17 @@ export async function verifyInitialResume(
 		planSha256: sha,
 		planCommit: commit
 	});
-	const args = [...request, '--input', 'designBindingSha256=' + design.pin];
+	const bound = [...request, '--input', 'designBindingSha256=' + design.pin];
+	await expect(
+		publicUi('build', [...bound, '--input', 'visualFixtureSha256=' + '0'.repeat(64)])
+	).rejects.toThrow(/visual fixture/);
+	const args = [
+		...bound,
+		'--input',
+		'visualFixtureSha256=' + design.fixturePin,
+		'--inputs',
+		untrusted
+	];
 	return { args, initial, ...design };
 }
 
@@ -114,6 +146,9 @@ export function verifyDesignFacts(
 	expect(git(root, 'rev-parse', ref + '~~')).toBe(release.initial);
 	const capture = JSON.parse(readFileSync(join(root, 'fake-bin/code.json'), 'utf8'));
 	expect(capture.images).toEqual([release.sheetSha256, release.responsiveSheetSha256]);
+	verifyReview(root, release);
+	expect(capture.prompt).not.toContain(marker);
+	expect(capture.prompt).not.toContain(release.fixturePin);
 	expect(capture.prompt).toContain(instructions[0]);
 	expect(capture.prompt).toContain('[attached image 2]');
 	expect(capture.prompt).not.toContain('iVBORw0KGgo');
