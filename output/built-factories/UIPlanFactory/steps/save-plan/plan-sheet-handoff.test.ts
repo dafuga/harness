@@ -202,6 +202,10 @@ test('verified renderer commits six run files or refuses before a legacy writer 
 		expect(paidModel.mock.calls[0][0].facts['generated parts sheet']).toEqual({
 			png: readFileSync(join(root, path)).toString('base64')
 		});
+		expect(paidModel.mock.calls[0][0].facts['parts sheet rows']).toMatchObject([
+			{ row: '01', partId: section.id, title: section.title, kind: 'section' },
+			{ row: '02', partId: badge.name, kind: 'shared' }
+		]);
 		expect(git('rev-parse', 'HEAD:' + path)).toBe(git('hash-object', path));
 		expect(JSON.parse(git('show', 'HEAD:' + prefix + 'plan.json'))).toMatchObject({
 			sections: [section],
