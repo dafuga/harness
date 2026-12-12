@@ -43,6 +43,7 @@ if [ "$1 $2" = "login status" ]; then /bin/cat "$HOME/status" >&2; exit 0; fi
 echo "$@" >> "$HOME/calls"
 previous=""
 for arg in "$@"; do
+  if [ "$previous" = "--output-last-message" ]; then answer="$arg"; fi
   if [ "$previous" = "-i" ]; then
     /bin/cat "$arg" >> "$HOME/attached" || exit 92
     echo "$arg" >> "$HOME/paths"
@@ -51,8 +52,8 @@ for arg in "$@"; do
 done
 /bin/cat > "$HOME/input"
 case "$*" in *gpt-6-luna*) if [ -f "$HOME/fail" ]; then /bin/cat "$HOME/fail" >&2; exit 1; fi;; esac
-if [ -f "$HOME/denied" ]; then echo "access denied" >&2; exit 1; fi
-/bin/cat "$HOME/reply"
+/bin/cat "$HOME/reply" > "$answer" || exit 93
+echo '{"type":"turn.completed"}'
 `,
 		{ mode: 0o700 }
 	);
@@ -60,7 +61,7 @@ if [ -f "$HOME/denied" ]; then echo "access denied" >&2; exit 1; fi
 	return { caller: liveModelCaller(root, new MuseMetaAdapter()), read, set, root };
 }
 
-it('uses only forced ChatGPT for Luna and legacy requests, with a single Terra low fallback', async () => {
+it('uses forced ChatGPT once per request with Terra only when selected', async () => {
 	const { caller, read, set } = subscription();
 	const req = {
 		stepId: 'draft',
@@ -75,7 +76,9 @@ it('uses only forced ChatGPT for Luna and legacy requests, with a single Terra l
 	await expect(caller({ ...req, model: 'claude-haiku-5-5' })).resolves.toEqual(result);
 	await expect(caller({ ...req, model: 'muse-ember-1.1' })).resolves.toEqual(result);
 	set('fail', 'model is unavailable');
-	await expect(caller(req)).resolves.toEqual({ ...result, model: 'gpt-6.1-terra' });
+	await expect(caller(req)).rejects.toMatchObject({ code: 'E_MODEL_EXEC' });
+	const model = 'gpt-6.1-terra';
+	await expect(caller({ ...req, model })).resolves.toEqual({ ...result, model });
 	const calls = read('calls').trim().split('\n');
 	expect(calls).toHaveLength(5);
 	for (const [i, args] of calls.entries()) {
@@ -91,7 +94,7 @@ it('uses only forced ChatGPT for Luna and legacy requests, with a single Terra l
 		expect(args).not.toContain(req.prompt);
 	}
 	set('reply', '{"draft":false}');
-	await expect(caller(req)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
+	await expect(caller({ ...req, model })).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
 	set('fail', 'unauthorized private diagnostic');
 	await expect(caller(req)).rejects.toMatchObject({
 		code: 'E_MODEL_EXEC',
@@ -99,7 +102,7 @@ it('uses only forced ChatGPT for Luna and legacy requests, with a single Terra l
 	});
 	set('status', 'Logged in using an API key');
 	await expect(caller(req)).rejects.toMatchObject({ code: 'E_MODEL_AUTH' });
-	expect(read('calls').trim().split('\n')).toHaveLength(8);
+	expect(read('calls').trim().split('\n')).toHaveLength(7);
 });
 
 it('preserves raw text, system instructions and facts on an unpinned live step without paid calls', async () => {
@@ -121,7 +124,7 @@ it('preserves raw text, system instructions and facts on an unpinned live step w
 		expect(read('input')).toContain(text);
 	expect(tally).toMatchObject({ costUsd: 0, paidCalls: 0 });
 });
-it('fails closed on missing login, malformed output and exhausted subscription models', async () => {
+it('fails closed on missing login, malformed output and an unavailable model', async () => {
 	const { caller, read, set } = subscription();
 	const request = {
 		stepId: 'draft',
@@ -138,9 +141,8 @@ it('fails closed on missing login, malformed output and exhausted subscription m
 	set('reply', 'not JSON');
 	await expect(caller(request)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
 	set('fail', 'model is unavailable');
-	set('denied', 'yes');
 	await expect(caller(request)).rejects.toMatchObject({ code: 'E_MODEL_EXEC' });
-	expect(read('calls').trim().split('\n')).toHaveLength(3);
+	expect(read('calls').trim().split('\n')).toHaveLength(2);
 	vi.stubEnv('PATH', '/nonexistent');
 	await expect(caller(request)).rejects.toMatchObject({ code: 'E_MODEL_AUTH' });
 });

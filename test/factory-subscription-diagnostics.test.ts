@@ -38,7 +38,12 @@ const id = fs.readFileSync(process.argv[process.argv.indexOf('-i')+1],'utf8');
 const schema = JSON.parse(fs.readFileSync(process.argv[process.argv.indexOf('--output-schema')+1],'utf8'));
 if (!input.includes(id+' ${privateText}') || !schema.required.includes('result')) process.exit(93);
 fs.appendFileSync(__dirname+'/calls',JSON.stringify({id,cwd})+'\\n');
-if (id === 'success') { console.log(JSON.stringify({result:id})); }
+if (id === 'success') {
+ const out = process.argv.indexOf('--output-last-message');
+ if (out < 0 || !process.argv.includes('--json')) process.exit(94);
+ fs.writeFileSync(process.argv[out+1],JSON.stringify({result:id}));
+ console.log(JSON.stringify({type:'turn.completed'}));
+}
 else {
  process.stderr.write(fs.readFileSync(__dirname+'/diagnostic'));
  process.exitCode = ${exit};

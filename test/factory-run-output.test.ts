@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { BoundedCommandAdapter } from '../src/adapters/execution-runtimes/BoundedCommandAdapter';
@@ -14,14 +14,17 @@ afterEach(() => {
 });
 
 function fakeCodex(output: string) {
+	const adapter = new BoundedCommandAdapter();
+	const run = adapter.run.bind(adapter);
 	const calls: string[][] = [];
 	const schemas: unknown[] = [];
 	const paths: string[] = [];
 	vi.spyOn(BoundedCommandAdapter.prototype, 'run').mockImplementation(
-		async (command, args = []) => {
+		async (command, args = [], options = {}) => {
 			expect(command).toBe('codex');
-			const login = args.join(' ') === 'login status';
-			if (!login) calls.push(args);
+			if (args.join(' ') === 'login status')
+				return { code: 0, stderr: 'Logged in using ChatGPT', stdout: Buffer.alloc(0) };
+			calls.push(args);
 			const i = args.indexOf('--output-schema');
 			if (i >= 0) {
 				const path = args[i + 1];
@@ -29,11 +32,11 @@ function fakeCodex(output: string) {
 				expect(statSync(path).mode & 0o777).toBe(0o600);
 				schemas.push(JSON.parse(readFileSync(path, 'utf8')));
 			}
-			return {
-				code: 0,
-				stderr: '',
-				stdout: Buffer.from(login ? 'Logged in using ChatGPT' : output)
-			};
+			const out = args.indexOf('--output-last-message');
+			expect(out).toBeGreaterThan(0);
+			writeFileSync(args[out + 1], output);
+			const script = "console.log(JSON.stringify({type:'turn.completed'}))";
+			return run(process.execPath, ['-e', script], { onSpawn: options.onSpawn });
 		}
 	);
 	return { calls, schemas, paths, caller: liveModelCaller(process.cwd()) };

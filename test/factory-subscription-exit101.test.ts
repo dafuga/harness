@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { BoundedCommandAdapter } from '../src/adapters/execution-runtimes/BoundedCommandAdapter';
 import { liveModelCaller } from '../src/commands/development-tooling/factory-command/factoryRunSubscription';
 
 const flag = 'HARNESS_FACTORY_EXIT101_DIAGNOSTIC';
@@ -68,6 +67,9 @@ else {
  process.stderr.write(Buffer.from([0,255,194,10,240,159,153,130]));
  process.stderr.write(Buffer.alloc(${bytes.length - head.length - tail.length - binary.length},97));
  process.stderr.write(${JSON.stringify(tail.toString())});
+ const out=process.argv.indexOf('--output-last-message');
+ if(out<0||!process.argv.includes('--json'))process.exit(94);
+ fs.writeFileSync(process.argv[out+1],'{"result":"ok"}');
  process.stdout.write('SYNTHETIC_STDOUT');
  process.exitCode=${code};
 }`,
@@ -131,21 +133,9 @@ it.each([undefined, '', 'true', '0', '/tmp/unsafe'])(
 	}
 );
 it('does not store a different failure or a successful response', async () => {
-	const run = vi
-		.spyOn(BoundedCommandAdapter.prototype, 'run')
-		.mockImplementation(async (_cmd, args = []) => {
-			if (args[0] === 'login')
-				return { code: 0, stdout: Buffer.alloc(0), stderr: 'Logged in using ChatGPT' };
-			return { code: 17, stdout: Buffer.alloc(0), stderr: 'SYNTHETIC_SECRET' };
-		});
+	cli(17);
 	await failure();
-	run
-		.mockResolvedValueOnce({ code: 0, stdout: Buffer.alloc(0), stderr: 'Logged in using ChatGPT' })
-		.mockResolvedValueOnce({
-			code: 0,
-			stdout: Buffer.from('{"result":"ok"}'),
-			stderr: 'SYNTHETIC_SECRET'
-		});
+	cli(0);
 	await expect(liveModelCaller(root)(request)).resolves.toMatchObject({ data: { result: 'ok' } });
 	expect(directories()).toHaveLength(0);
 });
@@ -186,9 +176,9 @@ it.each(['symlink', 'existing', 'denied'])(
 it('cannot place evidence under a selected project ancestor', async () => {
 	cli();
 	const message = await failure('/');
-	expect(message.includes('diagnostic unavailable')).toBe(true);
+	expect(message).toContain('final message setup unavailable');
 	expect(directories()).toHaveLength(0);
-	expect(attempts()).toBe(1);
+	expect(fs.existsSync(join(root, 'attempts'))).toBe(false);
 });
 it('refuses a swapped parent before writing any private bytes', async () => {
 	cli();
