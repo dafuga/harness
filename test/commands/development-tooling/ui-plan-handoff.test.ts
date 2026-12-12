@@ -14,7 +14,19 @@ vi.mock('../../../src/commands/development-tooling/factory-command/factoryPlanTa
 		file: string
 	) => {
 		const viewport = typeof size === 'number' ? { width: size, height: 844 } : size;
-		writeFileSync(file, PNG.sync.write(new PNG({ ...viewport, fill: true })));
+		const capture = new PNG(viewport);
+		capture.data.fill(255);
+		// Give the synthetic cart summary and payment button distinct visible content.
+		for (const [top, width, color] of [
+			[15, 120, '172f4aff'],
+			[64, 64, '00746fff']
+		] as const) {
+			for (let y = top; y < top + 10; y++) {
+				const start = 4 * (y * viewport.width + 20);
+				capture.data.fill(Buffer.from(color, 'hex'), start, start + width * 4);
+			}
+		}
+		writeFileSync(file, PNG.sync.write(capture));
 	}
 }));
 // Only replace external browser observations and the Bun runtime bundler under Node.
