@@ -78,6 +78,7 @@ function snapshots(
 export function publicFields(input: Record<string, unknown>) {
 	const clean = { ...input };
 	for (const key of [
+		'navigation',
 		'uiCodeFacts',
 		'uiEyeFacts',
 		'visualFixture',

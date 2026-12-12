@@ -100,10 +100,12 @@ test('checks every candidate before dispatching even the first part', () => {
 		/navigation/i
 	);
 });
-test('only accepts direct use of callbacks approved on this exact component', () => {
+test('rejects guessed callbacks even when injected into a navigation row', () => {
 	const candidate = JSON.stringify({
 		files: [{ path, content: '<button onclick={onOpen}>Open</button>' }]
 	});
-	expect(() => assertUiNavigation([{ ...row, callbacks: ['onOpen'] }], candidate)).not.toThrow();
+	expect(() => assertUiNavigation([{ ...row, callbacks: ['onOpen'] }], candidate)).toThrow(
+		/navigation/i
+	);
 	expect(() => assertUiNavigation(navigation, candidate)).toThrow(/navigation/i);
 });
