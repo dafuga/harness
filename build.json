@@ -1,10 +1,10 @@
 {
   "item": "djpf3t",
-  "mock": false,
+  "trackerItem": "djpf3t",
   "branch": "build/djpf3t",
   "requestedBranch": "build/djpf3t",
-  "file": "build.json",
   "name": "ProjectDetail",
+  "file": "build.json",
   "from": "a33f306f36eca34c7e886e41a29fd0cc149d3c39",
   "target": "page",
   "parts": [
@@ -13,11 +13,21 @@
     "HubFrame"
   ],
   "mode": "create",
+  "mock": false,
+  "updated": 3,
   "concurrency": 1,
-  "status": "initial",
-  "receiptStatus": "initial",
-  "resumable": true,
-  "trackerItem": "djpf3t",
+  "status": "completed",
+  "state": "completed",
+  "outcome": "completed",
+  "testFactoryPassed": true,
+  "receiptStatus": "completed",
+  "resumable": false,
+  "waveCommit": "b2d09b0f5e29d73ca085ec2d20e8cbc791016b48",
+  "paths": [
+    "packages/hub/src/built/pages/HubProjectDetailPage.svelte",
+    "packages/hub/src/components/projects-sessions/ProjectAppTile.svelte",
+    "packages/hub/src/components/shared-primitives/HubFrame.svelte"
+  ],
   "planPath": "output/factory-runs/djpf3t-approved-7481546738ed/591FED23-0E63-4911-AC3B-A78DA0CA2167/files/output/build-plans/ProjectDetail/run-1/plan.json",
   "planCommit": "a33f306f36eca34c7e886e41a29fd0cc149d3c39",
   "planSha256": "4d50838778b4c644ff0cba1f0f5d879ea3fa1f2b3e0b3bd9b608f543e91a272c"
