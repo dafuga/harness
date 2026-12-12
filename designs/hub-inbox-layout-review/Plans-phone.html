@@ -1264,6 +1264,61 @@ main .ny-chat{position:fixed;right:16px;bottom:90px;z-index:20;display:inline-fl
 main .ny-chat .ny-chat-ico{width:20px;height:20px;color:var(--ny-gold)}
 main .ny-grid{margin-top:36px}main .ny-progress-row{display:flex;flex-direction:column;gap:7px;margin:18px 0 0;color:var(--ny-text-muted);font-size:13px;font-weight:600}main .ny-progress{height:7px;overflow:hidden;border-radius:99px;background:var(--ny-chip)}main .ny-progress span{display:block;height:100%;border-radius:inherit;background:var(--ny-gold-ink)}main .ny-tile--first .ny-progress span{background:var(--ny-gold)}main .ny-state{font-weight:700;color:var(--ny-text-supporting)}main .ny-q{font-size:20px}@media(max-width:1000px){main{padding-top:32px}main .ny-grid{margin-top:22px;gap:14px}main .hx-card{padding:16px}main .ny-progress-row{margin-top:14px}main .ny-q{font-size:18px}}@media(max-width:560px){main{padding-top:24px}main .ny-wrap{padding:0 16px}main .ny-title{font-size:30px}main .ny-summary{font-size:13px}main .ny-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px;gap:10px}main .hx-card{aspect-ratio:1/1;min-height:0;padding:11px;border-radius:14px}main .ny-tile-head{gap:7px}main .ny-glyph{width:28px;height:28px}main .ny-glyph .ny-glyph-ico{width:16px;height:16px}main .ny-project{font-size:13px}main .ny-kind{font-size:10px;gap:3px;white-space:normal}main .ny-progress-row{gap:5px;margin-top:10px;font-size:10px}main .ny-progress{height:5px}main .ny-q{font-size:13px;margin:10px 0 7px}main .ny-review{height:44px;padding:0 9px;font-size:12px;gap:5px}}@media(prefers-reduced-motion:reduce){main *,main *::before,main *::after{scroll-behavior:auto!important;transition:none!important}}
 main .ny-wrap .ny-filter button,main .ny-wrap .ny-tabs button,main .ny-wrap .ny-review,main .ny-wrap .ny-back,main .ny-wrap .ny-home-link{min-width:44px;min-height:44px}main .ny-wrap .ny-filter button,main .ny-wrap .ny-tabs button,main .ny-wrap .ny-review,main .ny-wrap .ny-back,main .ny-wrap .ny-home-link,main .ny-open-project,main .ny-open-chat,main .ny-app-open{font-family:inherit}main .ny-wrap .ny-open-project,main .ny-wrap .ny-open-chat,main .ny-wrap .ny-app-open,main .ny-wrap .ny-tabs button{font-size:14px;font-weight:600}main .ny-wrap .ny-open-project,main .ny-wrap .ny-open-chat{min-width:44px;min-height:44px;padding-inline:14px;background:#f3c33b;color:#0d1a26}main .ny-wrap .ny-app-open{min-width:44px;min-height:44px}main .ny-wrap .ny-review,main .ny-wrap .ny-back,main .ny-wrap .ny-home-link,main .ny-wrap .ny-open-project,main .ny-wrap .ny-open-chat,main .ny-wrap .ny-app-open,main .ny-wrap .ny-tabs button{transition:filter .15s ease,transform .15s ease}main .ny-wrap .ny-review:active,main .ny-wrap .ny-back:active,main .ny-wrap .ny-home-link:active,main .ny-wrap .ny-open-project:active,main .ny-wrap .ny-open-chat:active,main .ny-wrap .ny-app-open:active,main .ny-wrap .ny-tabs button:active,main .ny-wrap .ny-filter button:active{filter:brightness(.94);transform:translateY(1px)}@media(min-width:720px) and (max-width:1099px){main{padding-top:24px}}@media(max-width:719px){main{padding-top:24px}main .ny-wrap .ny-back{margin-bottom:14px}main .ny-wrap .ny-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){main .ny-wrap .ny-review,main .ny-wrap .ny-back,main .ny-wrap .ny-home-link,main .ny-wrap .ny-open-project,main .ny-wrap .ny-open-chat,main .ny-wrap .ny-app-open,main .ny-wrap .ny-tabs button{transition:none}main .ny-wrap .ny-review:active,main .ny-wrap .ny-back:active,main .ny-wrap .ny-home-link:active,main .ny-wrap .ny-open-project:active,main .ny-wrap .ny-open-chat:active,main .ny-wrap .ny-app-open:active,main .ny-wrap .ny-tabs button:active,main .ny-wrap .ny-filter button:active{transform:none}}
+@media (prefers-color-scheme: dark) {
+  main.ny {
+    --hx-color-background: inherit;
+    --hx-color-surface: inherit;
+    --hx-color-surface-raised: inherit;
+    --hx-color-surface-card: inherit;
+    --hx-color-surface-card-line: inherit;
+    --hx-color-chip-grey: inherit;
+    --hx-color-selected: inherit;
+    --hx-color-text: inherit;
+    --hx-color-text-supporting: inherit;
+    --hx-color-text-muted: inherit;
+    --hx-color-border: inherit;
+    --hx-color-border-strong: inherit;
+    --hx-color-primary-soft: inherit;
+    --hx-color-primary-line: inherit;
+    --hx-color-primary-ink: inherit;
+    --hx-color-info: inherit;
+    color-scheme: dark;
+  }
+
+  main.ny .hx-card.ny-tile--first {
+    background: linear-gradient(180deg, rgba(243, 195, 59, 0.12) 0%, var(--ny-card) 58%) !important;
+  }
+
+  main.ny .ny-tile--first .ny-kind {
+    color: var(--ny-text-supporting);
+  }
+
+  main.ny .ny-tile--first .ny-review,
+  main.ny .ny-new,
+  main.ny .ny-open-project,
+  main.ny .ny-open-chat {
+    background: #f3c33b;
+    border-color: #f3c33b;
+    color: #0d1a26;
+  }
+
+  main.ny:has(.ny-new) .ny-tile--first .ny-review {
+    background: var(--ny-card);
+    border-color: var(--ny-card-line);
+    color: var(--ny-text);
+  }
+
+  main.ny .ny-chat {
+    border: 0;
+    background: #111b2d;
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24), 0 12px 28px rgba(0, 0, 0, 0.42);
+  }
+
+  main.ny .ny-chat .ny-chat-ico {
+    color: #f3c33b;
+  }
+}
 }</style></head><body><div class="home-scheme"><div class="home-page hh-home"><header class="hh-topbar"><a class="hh-brand" aria-label="Harness"><span class="hh-brand-mark"><svg data-brand-mark="modular-h" aria-hidden="true" fill="currentColor" width="22" height="22" viewBox="0 0 32 32"><rect x="0" y="0" width="10" height="10"/><rect x="22" y="0" width="10" height="10"/><rect x="11" y="11" width="10" height="10"/><rect x="0" y="22" width="10" height="10"/><rect x="22" y="22" width="10" height="10"/></svg></span></a><span class="hh-crumb">Home</span><div class="hh-account"><button class="hh-account-trigger"><span class="hh-avatar hh-avatar-me">A</span><span class="hh-account-name">Account</span></button></div></header><div class="hs-shell"><nav class="hs-sidebar" aria-label="Pages"><div class="hs-brand">Harness Hub</div><button class="hs-nav-item" data-page="home"><span class="hs-nav-label">Home</span></button><button class="hs-nav-item" data-page="tasks"><span class="hs-nav-label">Tasks</span></button><button class="hs-nav-item" data-page="reminders"><span class="hs-nav-label">Reminders</span></button><button class="hs-nav-item" data-page="agents"><span class="hs-nav-label">Agents</span></button><button class="hs-nav-item" data-page="projects"><span class="hs-nav-label">Projects</span></button><button class="hs-nav-item" data-page="scheduled"><span class="hs-nav-label">Scheduled</span></button><button class="hs-nav-item" data-page="plans"><span class="hs-nav-label">Plans</span></button><button class="hs-nav-item" data-page="settings"><span class="hs-nav-label">Settings</span></button><button class="hs-nav-item"><span class="hs-nav-label">Vault</span></button></nav><div class="hs-main"><div class="hs-content design-page">
 <main class="ny" aria-labelledby="ny-title">
 <div class="ny-wrap"><div class="ny-head"><div><div class="ny-title-row"><h1 class="ny-title" id="ny-title">Plans</h1><span class="hx-pill">4</span></div><p class="ny-summary">Project plans, progress and next steps.</p></div></div><ul class="ny-grid" role="list"><li><article class="hx-card ny-tile ny-tile--first" aria-labelledby="ny-q1"><div class="ny-tile-head"><span class="ny-glyph ny-glyph--mark"><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5M5 19h15"/><path d="M8 16l4-5 3 2 5-7"/></svg></span><div class="ny-meta"><p class="ny-project">Harness</p><p class="ny-kind"><span class="ny-state">In progress</span></p></div></div><div class="ny-progress-row"><span>3/8 steps</span><div class="ny-progress" role="img" aria-label="3 of 8 steps complete"><span style="width:37.5%"></span></div></div><p class="ny-q" id="ny-q1">Project overview</p><button class="ny-review" type="button">Open steps <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></article></li><li><article class="hx-card ny-tile ny-tile--calm" aria-labelledby="ny-q2"><div class="ny-tile-head"><span class="ny-glyph ny-glyph--calm"><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h3"/></svg></span><div class="ny-meta"><p class="ny-project">Nudge</p><p class="ny-kind"><span class="ny-state">In review</span></p></div></div><div class="ny-progress-row"><span>0/8 steps</span><div class="ny-progress" role="img" aria-label="0 of 8 steps complete"><span style="width:0%"></span></div></div><p class="ny-q" id="ny-q2">Reminder rollout</p><button class="ny-review" type="button">Open steps <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></article></li><li><article class="hx-card ny-tile" aria-labelledby="ny-q3"><div class="ny-tile-head"><span class="ny-glyph"><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span><div class="ny-meta"><p class="ny-project">Harbor</p><p class="ny-kind"><span class="ny-state">Approved</span></p></div></div><div class="ny-progress-row"><span>0/5 steps</span><div class="ny-progress" role="img" aria-label="0 of 5 steps complete"><span style="width:0%"></span></div></div><p class="ny-q" id="ny-q3">Test environment</p><button class="ny-review" type="button">Open steps <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></article></li><li><article class="hx-card ny-tile ny-tile--quiet" aria-labelledby="ny-q4"><div class="ny-tile-head"><span class="ny-glyph ny-glyph--quiet"><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6"/><path d="M4 4h16v16H4z"/></svg></span><div class="ny-meta"><p class="ny-project">Fluora</p><p class="ny-kind"><span class="ny-state">Done</span></p></div></div><div class="ny-progress-row"><span>4/4 steps</span><div class="ny-progress" role="img" aria-label="4 of 4 steps complete"><span style="width:100%"></span></div></div><p class="ny-q" id="ny-q4">Palette refresh</p><button class="ny-review" type="button">Open steps <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></article></li></ul></div>
