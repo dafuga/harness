@@ -1,0 +1,47 @@
+{
+	"name": "wehb1s-telegram-watch",
+	"goal": "Prove scoped Telegram history, safe summaries, restart dedup and leased backoff with synthetic data only",
+	"createdAt": "2026-12-12T04:09:55.936Z",
+	"updatedAt": "2026-12-12T04:14:18.406Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:10:22.172Z",
+			"evidence": "Issues #1089, #1090 and #1096. Explicit account and self ID, non-consuming chat history, threadId as reply target, per-watch message cursor, mock only."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:14:13.066Z",
+			"evidence": "Injected history only. Match exact numeric IDs, strip raw text, group by chat and return individual watermarks to TrackerWatchPollService."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:14:18.406Z",
+			"evidence": "11 passed in adapter, watch, poll and redactor suites on dcnuc3 with one worker. Synthetic history and isolated SQLite only."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
