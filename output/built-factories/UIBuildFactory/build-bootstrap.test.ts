@@ -6,7 +6,7 @@ import { executeFinishBuild as finish } from './steps/finish-build/finish-build'
 const input = {
 	name: 'Widget',
 	item: 'b123',
-	from: 'main',
+	from: 'e'.repeat(40),
 	target: 'component',
 	concurrency: 1,
 	parts: ['base', 'widget'],
@@ -23,6 +23,7 @@ const initial = {
 	resumable: true
 };
 const progress = {
+	commit: 'd'.repeat(40),
 	...initial,
 	status: 'running',
 	landedParts: ['base'],
@@ -67,6 +68,8 @@ test('resume requires a real receipt and preserves existing progress without ano
 	expect(push).not.toHaveBeenCalled();
 });
 test.each([
+	{ commit: undefined },
+	{ commit: 'HEAD' },
 	{ branch: 'build/other' },
 	{ from: 'other' },
 	{ name: 'Other' },
@@ -96,8 +99,10 @@ test('a similarly named tracker item or bare git success cannot authorize first 
 		code: 'BUILD_CANCELLED'
 	});
 });
-const landed = { branch, commit: 'b'.repeat(40), target: input.target, parts: input.parts };
+const paths = ['packages/reports/src/Widget.svelte'];
+const landed = { branch, commit: 'b'.repeat(40), target: paths[0], paths, parts: input.parts };
 const final = {
+	'prepared-targets': paths,
 	'initial-receipt': initial,
 	'landed-parts': landed,
 	'test-factory-result': { passed: true }
@@ -111,6 +116,9 @@ test('final receipt follows the wave commit and a verified push', async () => {
 		expectedCommit: landed.commit,
 		receipt: expect.objectContaining({
 			status: 'completed',
+			target: input.target,
+			paths,
+			waveCommit: landed.commit,
 			resumable: false,
 			testFactoryPassed: true
 		})
@@ -128,3 +136,34 @@ test.each([{ branch: 'build/other' }, { remote: 'other' }, { commit: undefined }
 		expect(push).not.toHaveBeenCalled();
 	}
 );
+
+test('refuses mismatched prepared paths and refuses to mark a partial wave complete', async () => {
+	const push = vi.fn(git);
+	const other = 'src/Other.svelte';
+	await expect(
+		finish(
+			{ ...final, 'landed-parts': { ...landed, target: other, paths: [other] } },
+			{ git: push }
+		)
+	).rejects.toThrow();
+	await expect(
+		finish({ ...final, 'landed-parts': { ...landed, parts: ['widget'] } }, { git: push })
+	).rejects.toThrow();
+	expect(push).not.toHaveBeenCalled();
+});
+test('a resumed last wave accounts for previously landed parts without rebuilding them', async () => {
+	const result = await finish(
+		{ ...final, 'initial-receipt': progress, 'landed-parts': { ...landed, parts: ['widget'] } },
+		{ git }
+	);
+	expect(result.receipt).toMatchObject({
+		parts: input.parts,
+		status: 'completed',
+		resumable: false
+	});
+});
+test('resume cannot rely on shorthand or missing source identity', async () => {
+	const receipt = vi.fn(async () => ({ ok: true, receipt: progress }));
+	await expect(validate({ ...input, from: 'main' }, { receipt })).rejects.toThrow();
+	expect(receipt).not.toHaveBeenCalled();
+});
