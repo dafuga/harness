@@ -102,3 +102,39 @@ test('only isolated Vault shell clearance may be empty and it must reserve inert
 		await page.close();
 	}
 });
+
+test.each(['HubProjectDetailPage', 'HubTaskDetailPage'])(
+	'checks %s actions in the same mounted page beyond the heading marker',
+	async (name) => {
+		const page = await browser.newPage();
+		const project = name === 'HubProjectDetailPage';
+		const mount = {
+			target: 'packages/hub/src/built/pages/' + name + '.svelte',
+			props: project
+				? { name: 'Demo', apps: [{ name: 'Desktop', actionLabel: 'Open' }] }
+				: { title: 'Demo' }
+		};
+		const header =
+			'<header data-part="detail"><h2>Demo</h2>' +
+			(project ? '<button>Open project</button>' : '') +
+			'</header>';
+		const action = project
+			? '<article>Desktop<button>Open</button></article>'
+			: '<button>Open chat</button>';
+		let html = '';
+		const verify = () => captureUiPart(page, 'detail', true, mount);
+		try {
+			await page.route('**/*', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+			html = '<main data-page-slot><div>' + header + action + '</div></main>';
+			expect(await verify()).toHaveLength(3);
+			for (html of [
+				'<main data-page-slot>' + header + '</main>' + action,
+				'<main data-page-slot>' + header + '<div hidden>' + action + '</div></main>',
+				'<main data-page-slot>' + header + '</main>'
+			])
+				await expect(verify()).rejects.toThrow('Required page content');
+		} finally {
+			await page.close();
+		}
+	}
+);
