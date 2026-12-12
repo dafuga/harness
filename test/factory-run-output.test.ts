@@ -150,7 +150,10 @@ it('retains the three actual responsive captures even with older review input de
 		png: 'iVBORw0KGgo' + i
 	}));
 	const facts = {
-		'union bounding box crops': { inbox: { x: 1 } },
+		'union bounding box crops': {
+			inbox: { artboardId: 'wide', batchId: 'batch-1', x: 1, y: 0, width: 20, height: 30 },
+			Badge: { artboardId: 'small', batchId: 'batch-1', x: 2, y: 4, width: 30, height: 40 }
+		},
 		'artboard captures': boards,
 		'rendered artboard': boards[0],
 		'layout crops': [{ id: 'unused' }]
@@ -170,4 +173,44 @@ it('retains the three actual responsive captures even with older review input de
 	expect(caller).not.toHaveBeenCalledWith(
 		expect.objectContaining({ prompt: expect.stringMatching(/iVBOR|unused/) })
 	);
+});
+
+it('constrains both review arrays and leaves picture production to the step', async () => {
+	const label = z.string().min(1);
+	const verdict = z.enum(['pass', 'fail']);
+	const review = z.strictObject({
+		id: label,
+		artboardId: label,
+		batchId: label,
+		status: verdict,
+		issues: z.array(z.string())
+	});
+	const batch = z.strictObject({ batchId: label, verdict, notes: label });
+	const schema = z.strictObject({
+		'vision-checked crops': z.array(review),
+		'crop batch verdicts': z.array(batch)
+	});
+	const data = {
+		'vision-checked crops': [
+			{ id: 'header', artboardId: 'hub-tablet', batchId: 'batch-1', status: 'pass', issues: [] },
+			{ id: 'Badge', artboardId: 'hub-phone', batchId: 'batch-1', status: 'pass', issues: [] }
+		],
+		'crop batch verdicts': [
+			{ batchId: 'batch-1', verdict: 'pass', notes: 'No clipped text or overlap in either box' }
+		]
+	};
+	const { caller, schemas } = fakeCodex(JSON.stringify(data));
+	const request = {
+		stepId: 'review-crops',
+		model: 'gpt-6-luna',
+		effort: 'medium',
+		maxBudgetUsd: 1,
+		prompt: 'Review crops',
+		schema
+	};
+	await expect(caller(request)).resolves.toMatchObject({ data });
+	expect(schemas).toEqual([
+		expect.objectContaining({ required: Object.keys(data), additionalProperties: false })
+	]);
+	expect(JSON.stringify(schemas)).not.toContain('multi-size responsive pictures');
 });

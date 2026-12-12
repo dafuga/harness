@@ -34,7 +34,7 @@ function closedSchema(node: unknown): boolean {
 		const types = Array.isArray(node.type) ? node.type : [node.type];
 		return types.every((type) => ['string', 'boolean', 'number', 'integer', 'null'].includes(type));
 	}
-	if (node.additionalProperties !== undefined && node.additionalProperties !== false) return false;
+	if (node.additionalProperties) return false;
 	const { properties, required } = node;
 	if (!object(properties) || !Array.isArray(required)) return false;
 	if (
@@ -53,7 +53,7 @@ function outputShape(request: FactoryRunModelRequest) {
 	const sections = request.stepId === 'plan-sections' && source.properties?.[sectionKey];
 	const schema = sections
 		? z.toJSONSchema(z.strictObject({ [sectionKey]: z.array(section).min(1) }), options)
-		: structuredClone(source);
+		: globalThis.structuredClone(source);
 	const strict = schema.type === 'object' && closedSchema(schema);
 	const hint = sections
 		? ' Use null for test, rows or hash when absent. Never invent evidence.'

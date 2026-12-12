@@ -2,7 +2,7 @@
 	"name": "287rg4-output-json",
 	"goal": "Constrain subscription JSON when supported and distinguish empty, malformed and schema-invalid replies without exposing values.",
 	"createdAt": "2026-12-12T01:45:27.386Z",
-	"updatedAt": "2026-12-12T01:47:59.980Z",
+	"updatedAt": "2026-12-12T01:51:39.228Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T01:51:35.254Z",
+			"evidence": "Use the supported CLI schema flag on compatible outputs, preserve section metadata and actual captures, and classify parse failures without raw errors."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T01:51:39.228Z",
+			"evidence": "7f0dc296adb passed the same eight cases. Synthetic Bun replay separately verified the exact two-field review fixture and three byte-identical PNG attachments with cleanup."
 		},
 		{
 			"id": "siblings",
