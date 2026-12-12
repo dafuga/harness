@@ -1,7 +1,7 @@
 // @harness-uid u_o3ryl56fze
 import { setTimeout as delay } from 'node:timers/promises';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
-import { mib } from '../../../core/execution-runtimes/resourceTypes';
+import { mib, resourcePriorities } from '../../../core/execution-runtimes/resourceTypes';
 import type {
 	ResourceConfig,
 	ResourceJob,
@@ -60,12 +60,12 @@ export class ResourceMonitorService {
 	async wait(id: string, request: ResourceRequest, options: RunOptions): Promise<void> {
 		const began = Date.now(),
 			timeout = options.waitTimeoutMs ?? 1800000;
-		let stated = '';
+		const reporter = waitReporter(options);
 		let lastSample: ResourceSnapshot | undefined;
 		let lastJobs: ResourceJob[] = [];
 		const check = () =>
 			checkWaiting(options, began + timeout, () =>
-				timeoutMessage(stated, lastSample, request, lastJobs)
+				timeoutMessage(reporter.message(), lastSample, request, lastJobs)
 			);
 		while (true) {
 			check();
@@ -81,13 +81,47 @@ export class ResourceMonitorService {
 			if (!job) throw new ExpectedCliError('Resource request disappeared');
 			this.checkParent(job);
 			if (job.state === 'running') return;
-			if (job.notice && job.notice !== stated) {
-				stated = job.notice;
-				options.onWaiting?.(stated);
-			}
+			reporter.update(
+				job.notice,
+				resourcePressure(sample, config) ? undefined : queuedAhead(lastJobs, job)
+			);
 			await delay(config.pollMs, undefined, { signal: options.signal });
 		}
 	}
+}
+
+// Repository rows are in sequence order. Only earlier jobs in the same pool can hold this request.
+function queuedAhead(jobs: ResourceJob[], job: ResourceJob): ResourceJob | undefined {
+	for (const priority of resourcePriorities) {
+		const head = jobs.find(
+			(other) =>
+				other.state === 'queued' && other.parentId === job.parentId && other.priority === priority
+		);
+		if (head) return head.id === job.id ? undefined : head;
+	}
+	return undefined;
+}
+
+function waitReporter(options: RunOptions) {
+	let stated = '';
+	let ahead: ResourceJob | undefined;
+	return {
+		message: () => waitReason(stated, ahead),
+		update(reason: string | null, head?: ResourceJob) {
+			// Another grant clears the shared notice even when this job is still queued.
+			const notice = reason ?? (head ? 'Waiting for CPU and memory reservations' : '');
+			if (notice && (notice !== stated || head?.id !== ahead?.id))
+				options.onWaiting?.(waitReason(notice, head));
+			stated = notice;
+			ahead = head;
+		}
+	};
+}
+
+function waitReason(reason: string, head?: ResourceJob): string {
+	if (!head) return reason;
+	const seconds = Math.max(0, Math.floor((Date.now() - head.createdAt) / 1000));
+	return `${reason}; queued ahead: ${head.label} (${head.cpus} cores/${head.memoryMiB} MiB, queued ${seconds}s)`;
 }
 
 function checkCapacity(

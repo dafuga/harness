@@ -2,7 +2,7 @@
 	"name": "qv7d35-backfill",
 	"goal": "Bound root backfill by queue age and identify the blocker on wait and timeout",
 	"createdAt": "2026-12-12T06:00:13.311Z",
-	"updatedAt": "2026-12-12T06:00:58.449Z",
+	"updatedAt": "2026-12-12T06:02:13.206Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T06:02:13.206Z",
+			"evidence": "Harness recorded 8b6745835a: expected [] to deeply equal [ \"first\" ]; protected Heavy check missing from timeout."
 		},
 		{
 			"id": "implement",
