@@ -21,6 +21,7 @@ const scope = {
 	actions: ['Pending or History', 'Back to Home'],
 	gaps: ['No request details.']
 };
+const dataKey = 'infer-data output: non-visual data and behaviour needs';
 const fields = { content: 'Tile', test: null, hash: null, rows: null };
 const name = 'CardFrame';
 const frame = { name, componentName: name, path: card, sharedLibraryPath: card };
@@ -62,7 +63,7 @@ function replies(fault: string) {
 	const path = fault === 'shared' ? scope.entryPath : card;
 	const passed = { artboardId, batchId, status: 'pass', issues: [] };
 	return [
-		{ 'infer-data output: non-visual data and behaviour needs': needs },
+		{ [dataKey]: needs },
 		{ 'plan-sections output: page main sections': tiles },
 		{ 'plan-shared output: shared components': [{ ...shared, path }] },
 		{
@@ -80,7 +81,6 @@ function replies(fault: string) {
 		...['plan-change-fit', 'review-parts-sheet', 'check-tables-and-pictures'].map(sample)
 	];
 }
-
 function write(file: string, body: string | Buffer) {
 	mkdirSync(dirname(file), { recursive: true });
 	writeFileSync(file, body, { mode: 0o700 });
@@ -97,6 +97,8 @@ if(process.argv[2]==='login'){console.error('Logged in using ChatGPT');process.e
 if(process.argv[2]!=='exec'||!process.argv.includes('gpt-6-luna'))process.exit(81);
 const input=fs.readFileSync(0,'utf8');
 const calls=fs.existsSync(path)?JSON.parse(fs.readFileSync(path,'utf8')):[];
+const schema=process.argv.indexOf('--output-schema');
+if(!calls.length&&schema>0)fs.copyFileSync(process.argv[schema+1],__dirname+'/infer-schema');
 fs.writeFileSync(path,JSON.stringify([...calls,input]));
 console.log(JSON.stringify(JSON.parse(fs.readFileSync(__dirname+'/answers','utf8'))[calls.length]));
 `
@@ -135,11 +137,8 @@ function run(fault = '', applicationScope: typeof scope | null = scope) {
 	git(root, 'switch', '-q', '-c', 'plan/testitem');
 	write(file('manifest.json'), JSON.stringify(manifest));
 	const prior = { approved: true, id: 'prior', sections: ['tile0'] };
-	const inputs = {
-		pageExists: true,
-		'earlier approved board': prior,
-		...(applicationScope && { applicationScope })
-	};
+	const base = { pageExists: true, 'earlier approved board': prior };
+	const inputs = applicationScope ? { ...base, applicationScope } : base;
 	write(file('inputs.json'), JSON.stringify(inputs));
 	const flags = ['plan', 'ui', 'Vault', '--model', 'gpt-6-luna'];
 	const files = ['--manifest', 'manifest.json', '--inputs', 'inputs.json'];
@@ -153,9 +152,8 @@ function run(fault = '', applicationScope: typeof scope | null = scope) {
 	const log = file('result/run-receipt.json');
 	const receipt = existsSync(log) ? JSON.parse(read(log)) : undefined;
 	const plan = file('result/files/output/build-plans/Vault/run-1/plan.json');
-	return { calls, plan, receipt, result };
+	return { calls, plan, receipt, result, schema: file('infer-schema') };
 }
-
 test.each([true, false])('public plan scope opt-in %s', (scoped) => {
 	const { calls, plan, receipt, result } = run('', scoped ? scope : null);
 	expect(result.status, receipt?.stoppedAt ?? result.stderr).toBe(0);
@@ -207,10 +205,13 @@ test.each([
 	['data', 'infer-data'],
 	['shared', 'plan-shared']
 ])('rejects %s response before save', (fault, step) => {
-	const { result, plan, receipt } = run(fault);
+	const { result, plan, receipt, schema } = run(fault);
 	expect(result.status).toBe(1);
 	expect(receipt.stoppedAt).toBe(step);
-	const errorCode = fault === 'shared' ? 'E_MODEL_OUTPUT' : 'E_PLAN_SCOPE';
+	const field = JSON.parse(read(schema)).properties[dataKey];
+	if (field.enum !== undefined) expect(field.enum).toEqual([scope.dataNeeds]);
+	const strict = fault === 'shared' || (fault === 'data' && field.enum !== undefined);
+	const errorCode = strict ? 'E_MODEL_OUTPUT' : 'E_PLAN_SCOPE';
 	expect(receipt.steps).toContainEqual(
 		expect.objectContaining({ stepId: step, status: 'failed', errorCode })
 	);
