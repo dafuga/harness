@@ -117,6 +117,9 @@ describe('MOCK NUC Git pull (file protocol only)', () => {
 		expect(run).not.toHaveBeenCalled();
 		expect(q.ref(q.claim)).toBe(mode === 'claimed' ? emptyCheckCommit(home, 'other\n', false) : '');
 	});
+});
+
+describe('MOCK NUC publication fences', () => {
 	test.each(['lease', 'offer', 'claim', 'result', 'stop', 'failure', 'bad receipt'])(
 		'suppresses publication after %s',
 		async (mode) => {
