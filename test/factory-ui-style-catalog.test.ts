@@ -86,21 +86,21 @@ test('ignores later commits, replacements, dirty files and ambient repository ov
 
 test('requires a full local commit object even for names resolving to commits', () => {
 	const { root, oid, git } = repository();
-	const tag = git('rev-parse', 'HEAD^{tree}');
+	const tree = git('rev-parse', 'HEAD^{tree}');
 	const otherWidth = 'a'.repeat(64);
 	git('branch', otherWidth);
-	for (const ref of ['HEAD', oid.slice(0, 12), oid + '^{}', otherWidth, tag, '0'.repeat(40)]) {
+	for (const ref of ['HEAD', oid.slice(0, 12), oid + '^{}', otherWidth, tree, '0'.repeat(40)]) {
 		expect(() => readUiStyleCatalog(root, ref)).toThrow();
 	}
 });
 
 test.each([stylesheet, config])(
-	'rejects missing and symlinked %s even with valid blob text',
+	'rejects missing and symlinked %s as catalog inputs',
 	(path) => {
 		const { root, commit } = repository();
 		rmSync(join(root, path));
 		const missing = commit();
-		symlinkSync(path === stylesheet ? css : canonical, join(root, path));
+		symlinkSync(path === stylesheet ? css : 'real-config.ts', join(root, path));
 		const linked = commit();
 		for (const oid of [missing, linked]) expect(() => readUiStyleCatalog(root, oid)).toThrow();
 	}
