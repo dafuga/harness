@@ -4,7 +4,11 @@ import { PNG } from 'pngjs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { factoryRepos, git } from '../../support/factories/factoryDesignRepo';
-import { verifyInitialResume, verifyDesignFacts } from '../../support/factories/uiBuildDesign';
+import {
+	verifyInitialResume,
+	verifyDesignFacts,
+	verifyApiGuard
+} from '../../support/factories/uiBuildDesign';
 import { uiProject, publicUi } from '../../support/factories/uiPlanProject';
 
 vi.mock('../../../src/commands/development-tooling/factory-command/factoryPlanTable', () => ({
@@ -27,7 +31,9 @@ vi.mock('../../../src/services/planning-collaboration/design-canvas-service/load
 	loadChromium: async () => ({ launch: async () => fakeBrowser() })
 }));
 
+const rendered = vi.fn();
 function fakeBrowser() {
+	rendered();
 	let dimensions = { width: 0, height: 0 };
 	const page = {
 		on: vi.fn(),
@@ -189,14 +195,12 @@ test('public plan persists the build input in local Git before build', async () 
 			}))
 		})
 	});
-	const release = await verifyInitialResume(root, request, commit, sha, path);
-	const build = await publicUi('build', [
-		...release.args,
-		'--mode',
-		'resume',
-		'--out',
-		join(root, 'resumed')
-	]);
+	const release = await verifyInitialResume(root, request, { commit, sha, path });
+	rendered.mockClear();
+	await verifyApiGuard(root, release);
+	expect(rendered).not.toHaveBeenCalled();
+	const output = join(root, 'resumed');
+	const build = await publicUi('build', [...release.args, '--mode', 'resume', '--out', output]);
 	const failure = build.steps.find((s: { status: string }) => s.status === 'failed');
 	expect(build.status, JSON.stringify(failure)).toBe('passed');
 	verifyBuild(root, commit, sha);

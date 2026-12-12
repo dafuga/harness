@@ -1,4 +1,7 @@
 // @harness-uid u_kw7hf3onif
+import { buildDesign } from './uiBuildDesign';
+import { readUiTargetApis } from './factoryRunUiTargetApis';
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -13,22 +16,42 @@ function reject(reason: string): never {
 }
 
 function git(root: string, ...args: string[]) {
-	return execFileSync('git', ['--no-replace-objects', '--literal-pathspecs', ...args], {
-		cwd: root,
-		env: { ...process.env, GIT_ALLOW_PROTOCOL: '', GIT_NO_LAZY_FETCH: '1' },
-		stdio: ['ignore', 'pipe', 'pipe'],
-		timeout: 5000,
-		maxBuffer: 8 * 1024 * 1024
-	});
+	return execFileSync(
+		'git',
+		['--git-dir=.git', '--no-replace-objects', '--literal-pathspecs', ...args],
+		{
+			cwd: root,
+			env: {
+				PATH: process.env.PATH,
+				GIT_ALLOW_PROTOCOL: '',
+				GIT_NO_LAZY_FETCH: '1',
+				GIT_CONFIG_NOSYSTEM: '1',
+				GIT_CONFIG_GLOBAL: '/dev/null'
+			},
+			stdio: ['ignore', 'pipe', 'pipe'],
+			timeout: 5000,
+			maxBuffer: 8 * 1024 * 1024
+		}
+	);
 }
 
 function planBytes(root: string, path: string, commit: string) {
-	if (git(root, 'cat-file', '-t', commit).toString().trim() !== 'commit')
+	if (
+		git(root, 'rev-parse', '--verify', commit + '^{commit}')
+			.toString()
+			.trim() !== commit
+	)
 		reject('Expected a commit.');
 	const entry = git(root, 'ls-tree', '-z', commit, '--', path).toString();
 	const blob = /^100(?:644|755) blob ([a-f0-9]+)\t/.exec(entry)?.[1];
 	if (!blob || entry.slice(entry.indexOf('\t') + 1) !== path + '\0') reject('Missing plan blob.');
-	return git(root, 'cat-file', 'blob', blob);
+	const bytes = git(root, 'cat-file', 'blob', blob);
+	const id = createHash(blob.length === 64 ? 'sha256' : 'sha1')
+		.update('blob ' + bytes.length + '\0')
+		.update(bytes)
+		.digest('hex');
+	if (id !== blob) reject('Invalid committed blob identity.');
+	return bytes;
 }
 
 function readPlan(root: string, path: string, commit: string, sha256: string) {
@@ -105,9 +128,21 @@ function bind(root: string, inputs: Record<string, unknown>) {
 	return { approvedPlan: plan, planCommit, planPath, planSha256, item, buildName: name };
 }
 
+function reference(root: string, binding: ReturnType<typeof bind>, pin: unknown) {
+	const { planPath, planCommit, item, planSha256, buildName: name } = binding;
+	const sheetPath = planPath.slice(0, -'plan.json'.length) + 'parts-sheet.png';
+	try {
+		const bytes = planBytes(root, sheetPath, planCommit);
+		return buildDesign(root, { item, name, planCommit, planSha256 }, bytes, pin);
+	} catch {
+		return reject('Invalid design binding or committed parts sheet.');
+	}
+}
+
 /** Only completed steps can provide host evidence. Never take it from arbitrary CLI inputs. */
 export function uiBuildHost(root: string, outDir: string, request: Record<string, unknown>) {
 	const binding = bind(root, request);
+	const design = reference(root, binding, request.designBindingSha256);
 	const host = hostOutsideAdapter(root, outDir);
 	const evidence: Record<string, unknown> = {};
 	const outsideAdapter: FactoryOutsideAdapter = (family, action, req) =>
@@ -121,6 +156,16 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 	return {
 		inputs,
 		outsideAdapter,
+		uiCodeFacts(facts: Record<string, unknown>) {
+			const trusted: Record<string, unknown> = {};
+			for (const key of ['wave-work', 'prepared-targets', 'judge-rows']) {
+				if (!Object.hasOwn(evidence, key) || !isDeepStrictEqual(evidence[key], facts[key]))
+					reject('Missing or inconsistent code inputs.');
+				trusted[key] = evidence[key];
+			}
+			const apis = readUiTargetApis(root, binding.planCommit, trusted['prepared-targets']);
+			return { ...trusted, 'approved design': design, 'target APIs': apis };
+		},
 		onStepOutput(_step: string, outputs: Record<string, unknown>) {
 			for (const key of [
 				'validated-request',

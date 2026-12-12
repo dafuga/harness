@@ -100,6 +100,8 @@ export interface FactoryRunOptions {
 	env?: Record<string, string | undefined>;
 	/** Live structured model call; default structuredDesignCall / MuseMetaAdapter. Never called in mock. */
 	modelCaller?: FactoryRunModelCaller;
+	/** Host-only replacement facts for a live UI code step, outside the input bag. */
+	uiCodeFacts?: (facts: Record<string, unknown>) => Record<string, unknown>;
 	/** Optional Muse/Meta adapter for muse-* models in live mode. */
 	museAdapter?: MuseMetaAdapter;
 	/** Pin a single AI model rung (`model` or `model:effort`). */

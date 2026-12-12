@@ -50,13 +50,12 @@ function fixtureReply(id: string, reply: Record<string, unknown>) {
 			}
 		];
 	cropReply(id, reply);
-	if (id === 'code-part')
-		reply['ui-part-code'] = JSON.stringify({
-			files: [
-				{ path, content: '<section data-part="cart-summary">Checkout navigation</section>' },
-				{ path: shared, content: '<button data-part="PayButton">Pay now</button>' }
-			]
-		});
+	if (id === 'code-part') {
+		const content =
+			'<script lang="ts">let { paymentLabel = "Pay now" }: { paymentLabel: string } = $props();</script><button data-part="PayButton">{paymentLabel}</button>';
+		const cart = { path, content: '<section data-part="cart-summary">Cart</section>' };
+		reply['ui-part-code'] = JSON.stringify({ files: [cart, { path: shared, content }] });
+	}
 	if (id === 'test-part-and-eye-review') {
 		const verdict = { testerPassed: true, eyeReviewPassed: true, notes: 'Synthetic review' };
 		reply['part-review-result'] = {
@@ -150,16 +149,14 @@ esac
 		{ id: 'phone', name: 'Phone Checkout', width: 390, height: 844, html }
 	];
 	writeFileSync(join(root, 'manifest.json'), JSON.stringify(manifest));
-	writeFileSync(
-		join(root, 'inputs.json'),
-		JSON.stringify({
-			pageExists: true,
-			'earlier approved board': earlierBoard()
-		})
-	);
+	const inputs = { pageExists: true, 'earlier approved board': earlierBoard() };
+	writeFileSync(join(root, 'inputs.json'), JSON.stringify(inputs));
 	mkdirSync(join(root, 'src'));
 	writeFileSync(join(root, 'src/Checkout.svelte'), '<main>Cart</main>');
-	writeFileSync(join(root, 'src/PayButton.svelte'), '<button>Pay</button>');
+	writeFileSync(
+		join(root, 'src/PayButton.svelte'),
+		'<script lang="ts">type Props = {paymentLabel: string}; let {paymentLabel}: Props = $props();</script><button>{paymentLabel}</button><!--PRIVATE_SOURCE-->'
+	);
 	git(root, 'add', 'src', 'manifest.json', 'inputs.json');
 	git(root, 'commit', '-q', '-m', 'chore: synthetic design inputs');
 }
