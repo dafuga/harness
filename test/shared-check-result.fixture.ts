@@ -113,6 +113,7 @@ const transportProof = String.raw`
 	import { CheckQueue } from './scripts/shared-checks/checkQueue';
 	import { nucReceipt } from './scripts/shared-checks/checkScheduling';
 	const [repo,remote,first,second,mode] = process.argv.slice(1);
+	Object.defineProperty(process, "platform", { value: "darwin" });
 	const queue = new CheckQueue(process.env.HOME);
 	const id = 'test/resource-scripts.test.ts';
 	const plan = {mode:'focused', importsChecked:true,checks:[
@@ -146,6 +147,7 @@ const transportProof = String.raw`
 		if (mode==='lost') git('update-ref',lease,first);
 		if (mode==='replace') git('update-ref',prefix+'offer',first);
 		if (mode==='disable') writeFileSync(queue.home+'/linux-worker','off');
+		if (mode==='cancel') queue.cancel(repo,'peer');
 		put('results/'+job.nonce,{offer,claim:mode==='mismatch'?first:claim,receipt});
 	};
 	for (const [id,commit] of [['primary',first],['peer',second]])

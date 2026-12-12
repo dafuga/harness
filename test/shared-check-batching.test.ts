@@ -198,7 +198,8 @@ test.each([
 	'mismatch',
 	'lost',
 	'replace',
-	'disable'
+	'disable',
+	'cancel'
 ])(
 	'MOCK Git pull under the MB2 queue lease with %s',
 	(mode) => {
@@ -207,8 +208,10 @@ test.each([
 			const proof = isolatedTransport(home, mode);
 			expect(proof.attempted, 'Git-only transport').toBe(false);
 			expect(proof.offered).toBe(!mode.startsWith('exact-'));
-			expect(proof.pending).toEqual(mode === 'valid' ? [] : ['peer']);
-			expect(proof.status).toBe(mode === 'valid' ? 'passed' : undefined);
+			expect(proof.pending).toEqual(mode === 'valid' || mode === 'cancel' ? [] : ['peer']);
+			expect(proof.status).toBe(
+				mode === 'valid' ? 'passed' : mode === 'cancel' ? 'cancelled' : undefined
+			);
 			if (mode === 'lost')
 				expect(proof.refs).toMatch(/^refs\/harness\/check-inflight\/v1\/[a-f0-9]{40}$/);
 			else expect(proof.refs).toBe(mode === 'replace' ? 'refs/harness/nuc/v1/offer' : '');
