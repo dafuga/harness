@@ -43,6 +43,12 @@ test('select-and-crop sees every measured board, tight section boundaries and on
 				for (const term of [
 					'tight',
 					'one representative',
+					'{"selector":"<one exact domBounds selector>","artboardId":"<capture id>"}',
+					'never multiple selectors',
+					'measured parent',
+					'same four edges',
+					'Only sections',
+					'Copy its x, y, width and height unchanged',
 					'never the whole artboard',
 					'exclusions',
 					'domBounds'
