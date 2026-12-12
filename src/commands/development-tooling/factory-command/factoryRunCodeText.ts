@@ -1,3 +1,4 @@
+import { feedbackKey } from './factoryRunNavigationExamples';
 import { checklistKey } from './factoryRunUiChecklist';
 export const contractsKey = 'new target contracts';
 function projectedValue(key: string, value: unknown) {
@@ -7,8 +8,20 @@ function projectedValue(key: string, value: unknown) {
 		? '[image omitted]'
 		: value;
 }
-const reserved = new Set([checklistKey, 'navigation', contractsKey, 'mandatory parts']);
+const reserved = new Set([
+	checklistKey,
+	feedbackKey,
+	'navigation',
+	contractsKey,
+	'mandatory parts'
+]);
 const privateFacts = new Set([
+	'candidateFeedback',
+	'candidate',
+	'navigation feedback',
+	'navigationFeedback',
+	'navigation examples',
+	'navigationExamples',
 	'ui-part-code',
 	'files',
 	'mandatoryParts',
