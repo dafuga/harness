@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { factoryPlanPartsSheet } from './factoryPlanPartsSheet';
 import { createMockLadderCaller } from '../../../../packages/factory-runtime/src';
 import { actionReplyReason, actionRequestReason } from './factoryActionShapes';
 import type { FactoryModelScript } from './factoryBuild.types';
@@ -21,9 +22,14 @@ function placeholderReply(outputs: string[]): Record<string, unknown> {
 	return Object.fromEntries(outputs.map((field) => [field, `${field} (MOCK)`]));
 }
 
+function planWrite(step: string, request: Record<string, unknown>) {
+	if (step !== 'save-plan' || request.encoding !== 'parts-sheet') return request;
+	return { ...request, encoding: 'base64', content: factoryPlanPartsSheet(request.content) };
+}
+
 function outsideCall(ctx: FactoryStepDepsContext, family: string) {
 	const declared = new Set(ctx.step.outsideActions ?? []);
-	return async (action: string, request: Record<string, unknown> = {}) => {
+	const call = async (action: string, request: Record<string, unknown> = {}) => {
 		const name = `${family}:${action}`;
 		if (!declared.has(name) && !declared.has(family)) {
 			throw coded(
@@ -31,11 +37,21 @@ function outsideCall(ctx: FactoryStepDepsContext, family: string) {
 				`step ${ctx.step.id} did not declare outside action ${name} (declared: ${[...declared].join(', ') || 'none'})`
 			);
 		}
+		if (name === 'filesystem.write-plan:write-plan') request = planWrite(ctx.step.id, request);
 		ctx.tally.actions.push({ stepId: ctx.step.id, action: name, request, mock: ctx.mock });
 		if (ctx.testActions?.has(name) || (!ctx.mock && !ctx.testActions))
 			return ctx.outsideAdapter(family, action, request);
 		return scriptedAction(ctx, name, request);
 	};
+	// A legacy writer would silently serialize the crop request as JSON under a PNG name.
+	if (
+		ctx.step.id === 'save-plan' &&
+		family === 'filesystem.write-plan' &&
+		(declared.has(family) || declared.has(family + ':write-plan'))
+	) {
+		return Object.assign(call, { supportsPartsSheet: true });
+	}
+	return call;
 }
 
 function scriptedAction(
