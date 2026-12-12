@@ -1,11 +1,12 @@
 // @harness-uid u_kw7hf3onif
-import type { FactoryJsonValue } from './factoryBuild.types';
+import type { FactoryJsonRecord as Facts, FactoryJsonValue } from './factoryBuild.types';
 import { z } from 'zod';
 import { codePartInput, codeFactText, designPrompt, propsPrompt } from './factoryRunCodeFacts';
 import { stepFields as loadFields, modelShape, shapeHint } from './factoryRunLoad';
 import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
 import { FactorySpendLedger } from '../../../../packages/factory-runtime/src/workflows/factory-line/FactorySpendLedger';
 import type * as Run from './factoryRun.types';
+import { eyeInput } from './factoryRunUiEye';
 import { LUNA, modelError } from './factoryRunSubscription';
 import type { FactoryPaidModelContext, FactorySubscriptionRequest } from './factoryRunModel.types';
 
@@ -92,12 +93,10 @@ function planFacts(spec: Run.FactoryRunStepSpec, facts: Record<string, unknown>)
 	return Object.fromEntries(Object.entries(facts).filter(([key]) => keys.has(key)));
 }
 
-function modelFacts(
-	ctx: FactoryPaidModelContext,
-	spec: Run.FactoryRunStepSpec,
-	facts: Record<string, unknown>
-) {
+function modelFacts(ctx: FactoryPaidModelContext, spec: Run.FactoryRunStepSpec, facts: Facts) {
 	const { name } = ctx.spec;
+	if (name === 'UIBuildFactory' && spec.id === 'test-part-and-eye-review' && ctx.uiEyeFacts)
+		return eyeInput(ctx.uiEyeFacts(facts));
 	if (name === 'UIBuildFactory' && spec.id === 'code-part') {
 		const code = codePartInput(facts, ctx.uiCodeFacts);
 		return { ...code, json: JSON.stringify(code.facts, codeFactText, 2) };
@@ -196,11 +195,13 @@ export function paidStepModel(
 			'prompt' | 'systemPrompt' | 'temperature' | 'maxTokens' | 'outputMode'
 		> & { facts: Record<string, unknown> }
 	) => {
-		const { facts, images, json } = modelFacts(ctx, step, request.facts);
+		const input = modelFacts(ctx, step, request.facts);
+		const { facts, images, json } = input;
 		const fields = stepFields(outputs, model, example, facts);
 		const text = request.outputMode === 'text';
 		const schema = text ? z.string() : fields.schema;
-		const promptText = stepPrompt(ctx.spec.name, step.id, request.prompt, facts);
+		const promptText =
+			'prompt' in input ? input.prompt : stepPrompt(ctx.spec.name, step.id, request.prompt, facts);
 		const basePrompt = `${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${json}`;
 		const data = await callModelOnce(ctx, step, rung, {
 			systemPrompt: request.systemPrompt,

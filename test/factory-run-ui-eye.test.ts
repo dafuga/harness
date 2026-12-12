@@ -201,10 +201,8 @@ it.each([
 ])('never binds eye fixtures in %s of %s', async (id, name) => {
 	const hook = vi.fn(() => trusted);
 	const { run, seen } = setup(hook, id, name);
-	const supplied = {
-		...trusted,
-		'visual fixture': { ...fixture, props: { title: 'private fixture' } }
-	};
+	const props = { title: 'private fixture' };
+	const supplied = { ...trusted, 'visual fixture': { ...fixture, props } };
 	await run(id === 'code-part' ? supplied : base);
 	expect(hook).not.toHaveBeenCalled();
 	expect(seen[0].images).toEqual([]);
