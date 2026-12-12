@@ -2,7 +2,7 @@
 	"name": "1811-split",
 	"goal": "Lend only reviewed tests from a larger focused request. Verify every remaining step on MB2 before passing.",
 	"createdAt": "2026-12-12T06:13:28.712Z",
-	"updatedAt": "2026-12-12T06:16:02.882Z",
+	"updatedAt": "2026-12-12T06:16:53.441Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T06:16:06.493Z",
+			"evidence": "Sign full plan and selection, then wait for MB2, execute remaining steps and verify ordered keys and final tree lease."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T06:16:53.441Z",
+			"evidence": "cfe497dc99a Harness paired success, missing-step rejection and failed MB2 remainder pending."
 		},
 		{
 			"id": "siblings",

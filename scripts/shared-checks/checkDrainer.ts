@@ -138,26 +138,40 @@ async function offerNuc(
 	}
 }
 
+async function prepareNuc(primary: CheckRequest, batch: CheckRequest[]) {
+	const started = performance.now();
+	const { repo, commit } = batch[0];
+	const base = checkMain(repo);
+	if (checkGit(repo, ['merge-base', base, commit]) !== base) return undefined;
+	const candidate = combineCandidates(base, batch);
+	if (candidate.tree === checkGit(repo, ['rev-parse', primary.commit + '^{tree}']))
+		return undefined;
+	const plan = await checkPlan(candidate, false);
+	const selected = nucSelection(plan);
+	if (!selected) return undefined;
+	const linux: CheckObservation[] = selected.checks.map((check) => ({
+		id: check.id,
+		key: nucKey(check),
+		source: 'executed'
+	}));
+	const nonce = randomUUID();
+	const expected = nucReceipt(candidate, plan, nonce);
+	const signature = nucReceipt(candidate, plan, 'plan');
+	const detail =
+		'Executed on dcnuc3: ' + linux.map((c) => c.id).join(', ') + '. Receipt ' + expected;
+	return { started, candidate, plan, selected, linux, nonce, expected, signature, detail };
+}
+
 async function dispatchNuc(
 	queue: CheckQueue,
 	primary: CheckRequest,
 	batch: CheckRequest[],
 	{ signal, active }: { signal: AbortSignal; active: Promise<void> }
 ) {
-	const started = performance.now();
-	const { repo, commit } = batch[0];
-	const base = checkMain(repo);
-	if (checkGit(repo, ['merge-base', base, commit]) !== base) return false;
-	const candidate = combineCandidates(base, batch);
-	if (candidate.tree === checkGit(repo, ['rev-parse', primary.commit + '^{tree}'])) return false;
-	const plan = await checkPlan(candidate, false);
-	const selected = nucSelection(plan);
-	if (!selected) return false;
-	const linux: CheckObservation[] = selected.checks.map((check) => ({
-		id: check.id,
-		key: nucKey(check),
-		source: 'executed'
-	}));
+	const work = await prepareNuc(primary, batch);
+	if (!work) return false;
+	const { started, candidate, plan, selected, linux, nonce, expected, signature } = work;
+	const { repo, commit, base } = candidate;
 	const cancelled = new AbortController();
 	const inspect = () => {
 		if (queue.interrupted(batch)) cancelled.abort();
@@ -166,8 +180,6 @@ async function dispatchNuc(
 	try {
 		inspect();
 		const bounded = AbortSignal.any([signal, cancelled.signal, AbortSignal.timeout(960_000)]);
-		const nonce = randomUUID();
-		const expected = nucReceipt(candidate, plan, nonce);
 		const claim = setTimeout(() => cancelled.abort(), 15_000);
 		const proof = await withSharedCheckLease(
 			candidate,
@@ -176,14 +188,9 @@ async function dispatchNuc(
 			async (lease, owner) => {
 				clearTimeout(claim);
 				lease.throwIfAborted();
-				const receipt = await runNuc(
-					queue.home,
-					{ ...candidate, signature: nucReceipt(candidate, plan, 'plan') },
-					nonce,
-					lease,
-					{ owner, expected }
-				);
-				if (receipt !== expected) return;
+				const job = { ...candidate, signature, owner, expected };
+				const receipt = await runNuc(queue.home, job, nonce, lease);
+				if (receipt !== expected) return undefined;
 				if (selected === plan) return linux;
 				await active;
 				lease.throwIfAborted();
@@ -198,10 +205,8 @@ async function dispatchNuc(
 			.pending()
 			.filter((r) => r.repo === repo && r.commit === commit && r.exact && !r.base && !r.release);
 		if (queue.interrupted(batch)) return true;
-		const detail =
-			'Executed on dcnuc3: ' + linux.map((c) => c.id).join(', ') + '. Receipt ' + expected;
 		const result = {
-			...candidateOutcome(candidate, plan, started)('passed', proof, detail),
+			...candidateOutcome(candidate, plan, started)('passed', proof, work.detail),
 			batch: matching.map((r) => r.commit)
 		};
 		queue.finish(new Map(matching.map((r) => [r.id, result])), matching);

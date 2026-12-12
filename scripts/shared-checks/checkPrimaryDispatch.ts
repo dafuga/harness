@@ -171,17 +171,17 @@ export function nucEnabled(home: string): boolean {
 
 export async function runNuc(
 	home: string,
-	{ repo, base, commit, tree, signature }: CandidateTree & { signature: string },
+	job: CandidateTree & { signature: string; owner?: string; expected: string },
 	nonce: string,
-	signal: AbortSignal,
-	{ owner, expected }: { owner?: string; expected: string }
+	signal: AbortSignal
 ) {
 	signal.throwIfAborted();
-	if (!owner || !validNucJob([base, commit, tree, nonce, signature])) return;
-	const enabled = () => nucEnabled(home) && trustedCheckRemote(repo);
-	if (!enabled()) return;
+	const { repo, base, commit, tree, signature, owner, expected } = job;
+	if (!owner || !validNucJob([base, commit, tree, nonce, signature])) return undefined;
 	const expires = Date.now() + 900_000;
-	const job = { base, commit, tree, nonce, signature, owner, expires };
-	const accepted = await publishNucOffer(repo, job, expected, signal, enabled);
-	if (accepted && enabled() && Date.now() < expires) return expected;
+	const enabled = () =>
+		!signal.aborted && Date.now() < expires && nucEnabled(home) && trustedCheckRemote(repo);
+	if (!enabled()) return undefined;
+	const offer = { base, commit, tree, nonce, signature, owner, expires };
+	return (await publishNucOffer(repo, offer, expected, enabled)) ? expected : undefined;
 }

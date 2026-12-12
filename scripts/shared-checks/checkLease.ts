@@ -1,6 +1,7 @@
 // @harness-uid u_sbz3zzk4fx
 import { ExpectedCliError } from '../../src/core/errors';
-import { validNucJob } from './checkScheduling';
+import { clearInterval, setInterval } from 'node:timers';
+import { expiredNucMessage } from './checkScheduling';
 import { randomUUID } from 'node:crypto';
 import { checkGit, emptyCheckCommit } from './checkGit';
 import type { CandidateTree, CheckLeaseTarget } from './sharedCheck.types';
@@ -113,16 +114,11 @@ function writeLease(target: CheckLeaseTarget, prior: string | undefined): string
 }
 
 function pushLease({ repo, remote, ref }: CheckLeaseTarget, prior: string | undefined, oid = '') {
-	checkGit(repo, [
-		'push',
-		'--quiet',
-		'--no-verify',
-		`--force-with-lease=${ref}:${prior ?? ''}`,
-		remote,
-		`${oid}:${ref}`
-	]);
+	const lease = `--force-with-lease=${ref}:${prior ?? ''}`;
+	checkGit(repo, [...pushOptions, lease, remote, `${oid}:${ref}`]);
 }
 
+const pushOptions = ['push', '--quiet', '--no-verify', '--no-follow-tags'];
 const nucPrefix = 'refs/harness/nuc/v1/';
 const offerRef = nucPrefix + 'offer';
 
@@ -157,25 +153,17 @@ function revokeOffer(repo: string, refs: string[], offer: string) {
 			(ref) => '--force-with-lease=' + ref + ':' + current[refs.indexOf(ref)]
 		);
 		const deletes = remove.map((ref) => ':' + ref);
-		checkGit(repo, ['push', '--quiet', '--no-verify', '--atomic', ...leases, 'origin', ...deletes]);
+		checkGit(repo, [...pushOptions, '--atomic', ...leases, 'origin', ...deletes]);
 	}
 	return current;
 }
 
 function expiredOffer(repo: string) {
 	const [prior] = readNucRefs(repo, [offerRef]);
-	if (!prior) return;
+	if (!prior) return undefined;
 	fetchRef(repo, offerRef);
-	const job = JSON.parse(checkGit(repo, ['show', '-s', '--format=%B', prior]));
-	const { base, commit, tree, nonce, signature, owner, expires } = job;
-	const canonical = message({ base, commit, tree, nonce, signature, owner, expires });
-	if (
-		!Number.isSafeInteger(expires) ||
-		expires >= Date.now() ||
-		!validNucJob([base, commit, tree, nonce, signature]) ||
-		typeof owner !== 'string' ||
-		emptyCheckCommit(repo, canonical, false) !== prior
-	)
+	const canonical = expiredNucMessage(checkGit(repo, ['show', '-s', '--format=%B', prior]));
+	if (!canonical || emptyCheckCommit(repo, canonical, false) !== prior)
 		throw new ExpectedCliError('Another shared check offer is active.');
 	return prior;
 }
@@ -184,39 +172,49 @@ export async function publishNucOffer(
 	repo: string,
 	job: { nonce: string; expires: number },
 	receipt: string,
-	signal: AbortSignal,
 	enabled: () => boolean
 ) {
 	const refs = [offerRef, nucPrefix + 'claims/' + job.nonce, nucPrefix + 'results/' + job.nonce];
 	const offer = emptyCheckCommit(repo, message(job), true);
 	const target = { repo, remote: 'origin', ref: offerRef, owner: job.nonce };
 	const prior = expiredOffer(repo);
-	if (signal.aborted || !enabled()) return false;
+	if (!enabled()) return false;
 	pushLease(target, prior, offer);
-	let claim: string | undefined, result: string | undefined;
-	let final;
+	let proof, final;
 	try {
-		const deadline = Date.now() + 45_000;
-		while (!signal.aborted && enabled() && Date.now() < job.expires) {
-			const [active, worker, output] = readNucRefs(repo, refs);
-			if (active !== offer || (claim && worker !== claim)) return false;
-			if (!claim && Date.now() >= deadline) return false;
-			if (worker && !claim) {
-				if (!validClaim(repo, refs[1], offer, worker)) return false;
-				claim = worker;
-			}
-			if (output) {
-				if (!claim || output !== emptyCheckCommit(repo, message({ offer, claim, receipt }), false))
-					return false;
-				result = output;
-				break;
-			}
-			await Bun.sleep(1000);
-		}
+		proof = await awaitResult(repo, refs, { offer, receipt }, enabled);
 	} finally {
 		final = revokeOffer(repo, refs, offer);
 	}
-	return (
-		!!result && !signal.aborted && final[0] === offer && final[1] === claim && final[2] === result
-	);
+	return !!proof && enabled() && final.every((oid, i) => oid === proof[i]);
+}
+
+async function awaitResult(
+	repo: string,
+	refs: string[],
+	{ offer, receipt }: { offer: string; receipt: string },
+	enabled: () => boolean
+) {
+	let claim: string | undefined;
+	const deadline = Date.now() + 45_000;
+	while (enabled()) {
+		const current = readNucRefs(repo, refs);
+		const [active, worker, output] = current;
+		if (active !== offer) return undefined;
+		if (!claim) {
+			if (Date.now() >= deadline) return undefined;
+			if (worker && !validClaim(repo, refs[1], offer, worker)) return undefined;
+			claim = worker;
+		} else if (claim !== worker) return undefined;
+		if (output) return verified(current, receipt, repo);
+		await Bun.sleep(1000);
+	}
+	return undefined;
+}
+
+function verified(current: (string | undefined)[], receipt: string, repo: string) {
+	const [offer, claim, output] = current;
+	return claim && output === emptyCheckCommit(repo, message({ offer, claim, receipt }), false)
+		? current
+		: undefined;
 }

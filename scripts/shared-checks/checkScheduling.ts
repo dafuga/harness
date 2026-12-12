@@ -12,7 +12,7 @@ export function checkNeedsHeavyLane(plan: CheckPlan): boolean {
 	return (
 		plan.mode !== 'focused' ||
 		[...(plan.setup ?? []), ...plan.checks].some(
-			(check) => check.browser || isHeavyTestCommand(check.command)
+			(check) => Boolean(check.browser) || isHeavyTestCommand(check.command)
 		)
 	);
 }
@@ -138,7 +138,7 @@ export function nucSelection(plan: CheckPlan): CheckPlan | undefined {
 		!plan.checks.some((c) => c.id.startsWith('static:')) ||
 		new Set(plan.checks.map((c) => c.id)).size !== plan.checks.length
 	)
-		return;
+		return undefined;
 	const selected = { ...plan, checks: plan.checks.filter((c) => linuxTests.has(c.id)) };
 	return allowsNuc(selected) ? selected : undefined;
 }
@@ -180,4 +180,19 @@ export function validNucJob(args: string[]): boolean {
 		/^[a-f0-9-]{36}$/.test(args[3]) &&
 		/^[a-f0-9]{64}$/.test(args[4])
 	);
+}
+
+export function expiredNucMessage(raw: string): string | undefined {
+	const { base, commit, tree, nonce, signature, owner, expires } = JSON.parse(raw);
+	const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+	if (
+		!Number.isSafeInteger(expires) ||
+		expires >= Date.now() ||
+		!uuid.test(owner) ||
+		!uuid.test(nonce)
+	)
+		return undefined;
+	const args = [base, commit, tree, nonce, signature];
+	if (!args.every((v) => typeof v === 'string') || !validNucJob(args)) return undefined;
+	return JSON.stringify({ base, commit, tree, nonce, signature, owner, expires }) + '\n';
 }
