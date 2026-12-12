@@ -25,7 +25,7 @@ async function fixture(repo: TemporaryRepo, refusePlan = false) {
 	const receipt = await runFactory('UIPlanFactory', {
 		mock: true,
 		flow: 'plan-ui-mock',
-		inputs: { ...inputs, runId: 42 },
+		inputs: { ...inputs, runId: 42, item: 'UI-1042' },
 		outDir,
 		testActions: new Set([write]),
 		sleep: async () => {},
@@ -72,7 +72,12 @@ test('publish requests exactly the five nested files written in this run and ign
 		);
 		for (const file of files) {
 			expect(repo.git('show', commit + ':out/files/' + folder + '/' + file)).toBe(
-				String(bag[file]).trim()
+				String(
+					file === 'plan.json'
+						? receipt.actions.find((a) => a.action === write && a.request.path === paths[2])
+								?.request.content
+						: bag[file]
+				).trim()
 			);
 		}
 	});
@@ -85,12 +90,15 @@ test('the committed plan carries section and shared identities directly into bui
 			receipt.actions.filter((a) => a.action === write).map((a) => a.request.path),
 			'nested plan write'
 		).toEqual(paths);
+		expect(bag).not.toHaveProperty('plan.json');
+		expect(bag).not.toHaveProperty('shared component marks');
 		await publish();
 		const plan = JSON.parse(repo.git('show', 'HEAD:out/files/' + paths[2]));
 		const sections = bag['plan-sections output: page main sections'] as { id: string }[];
 		const shared = bag['plan-shared output: shared components'] as { name: string }[];
 		expect(plan).toMatchObject({
 			schemaVersion: 1,
+			item: 'UI-1042',
 			name: 'synthetic',
 			run: 'run-42',
 			dir: folder,
@@ -107,7 +115,6 @@ test('the committed plan carries section and shared identities directly into bui
 			{
 				...plan,
 				mock: true,
-				item: 'synthetic',
 				concurrency: 1,
 				mode: 'create',
 				target: 'dev',
@@ -115,7 +122,11 @@ test('the committed plan carries section and shared identities directly into bui
 			},
 			{ receipt: async () => ({ receipt: { status: 'initial' } }) }
 		);
-		expect(validated['validated-request']).toMatchObject({ name: plan.name, parts: plan.parts });
+		expect(validated['validated-request']).toMatchObject({
+			name: plan.name,
+			parts: plan.parts,
+			item: 'UI-1042'
+		});
 	});
 });
 
@@ -132,8 +143,8 @@ test('missing, escaped or mismatched run evidence never reaches git', async () =
 	await withTempRepo(async (repo) => {
 		const { publish, commits, refs } = await fixture(repo);
 		for (const patch of [
-			{ 'plan.json': undefined },
-			{ 'plan.json': '{}' },
+			{ 'run.json': undefined },
+			{ 'run.json': '{}' },
 			{ 'output/build-plans/<name>/run-*': undefined },
 			{ 'output/build-plans/<name>/run-*': 'output/build-plans/../run-42' },
 			{ 'output/build-plans/<name>/run-*': folder + '-other' }
@@ -144,5 +155,21 @@ test('missing, escaped or mismatched run evidence never reaches git', async () =
 		}
 		expect(commits).toEqual([]);
 		expect(refs).toEqual([]);
+	});
+});
+
+test('the run binds its tracker item and publishes with only actual shared output', async () => {
+	await withTempRepo(async (repo) => {
+		const { bag, publish } = await fixture(repo);
+		expect(JSON.parse(String(bag['run.json']))).toMatchObject({ item: 'UI-1042', dir: folder });
+		await expect(
+			publish({
+				'plan-shared output: shared components': undefined,
+				'shared component marks': undefined
+			})
+		).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+		await expect(publish({ item: 'another' })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+		await publish({ 'shared component marks': undefined });
+		expect(JSON.parse(repo.git('show', 'HEAD:out/files/' + paths[2])).item).toBe('UI-1042');
 	});
 });

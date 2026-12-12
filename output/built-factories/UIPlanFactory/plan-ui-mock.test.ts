@@ -43,7 +43,13 @@ test('plan-ui-mock carries actual capture and plan outputs into all five recorde
 	expect(writes.map((r) => r.path)).toEqual(
 		files.map((f) => 'output/build-plans/synthetic/run-1/' + f)
 	);
-	expect(writes.map((r) => r.content)).toEqual(files.map((f) => values[f]));
+	const plan = JSON.parse(String(writes[2].content));
+	expect(plan.name).toBe('synthetic');
+	expect(plan).not.toHaveProperty('item');
+	expect(plan.sections).toEqual(values['plan-sections output: page main sections']);
+	expect(writes.map((r) => r.content)).toEqual(
+		files.map((f) => (f === 'plan.json' ? JSON.stringify(plan) : values[f]))
+	);
 	expect(values['plan.md']).toContain('Build Plan: synthetic');
 	expect(JSON.parse(String(values['check.json']))).toMatchObject({ status: 'passed' });
 	expect(JSON.parse(String(values['run.json']))).toMatchObject({
