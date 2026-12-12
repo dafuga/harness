@@ -65,6 +65,8 @@ function setup(api: unknown, bind = true) {
 	}));
 	const uiCodeFacts = vi.fn(() => ({
 		...work,
+		'wave-work': { ...work['wave-work'], visualFixture: { props: 'FIXTURE_ONLY' } },
+		'prepared-targets': [{ path, source: 'RAW_PRIVATE_SOURCE', props: { title: 'FIXTURE_ONLY' } }],
 		'approved design': design,
 		'target APIs': [api],
 		'visual fixture': { props: { tiles: 'FIXTURE_ONLY' } },
@@ -153,6 +155,28 @@ it('never gives command-supplied shapes or fixtures authority without the host h
 });
 
 it.each([
+	'./types',
+	'../../lib/area.types.ts',
+	'./model.d.ts',
+	'$lib/types',
+	'$shared/items.types',
+	'$desktop/items.types'
+])('retains the original pinned declaration specifier %s', async (from) => {
+	const api = {
+		...base,
+		path: 'packages/reports/src/components/panels/Inventory.svelte',
+		typeImports: [{ ...typeImports[0], from }]
+	};
+	const { facts } = await setup(api).run();
+	expect(facts['target APIs']).toEqual([api]);
+});
+
+it.each([
+	{ typeImports: [{ ...typeImports[0], from: '$reports/../outside.types' }] },
+	{ typeImports: [{ ...typeImports[0], from: './runtime.ts' }] },
+	{ typeImports: [{ ...typeImports[0], from: 'svelte' }] },
+	{ typeShapes: [{ ...entry, fields: [...fields, fields[0]] }] },
+	{ typeShapes: [{ ...scope, values: ['both', 'both'] }] },
 	{ typeImports: [{ ...typeImports[0], imported: 'Entry' }] },
 	{ typeImports: [{ ...typeImports[0], imported: '' }] },
 	{ typeImports: [{ ...typeImports[0], imported: 'Tile as Entry' }] },
