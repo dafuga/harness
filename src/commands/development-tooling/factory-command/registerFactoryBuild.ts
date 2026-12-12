@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { factoryCommandModel } from './registerFactoryRun';
 import type { Command } from 'commander';
 import type { FactoryBuildCliOptions } from './factoryBuild.types';
 import { runFactoryBuild } from './factoryBuildRunner';
@@ -13,10 +14,7 @@ export function registerFactoryBuild(build: Command): void {
 		.option('--budget-usd <amount>', 'Maximum spend in USD for the coding calls.')
 		.option('--out <dir>', 'Output folder for built steps, judge rows and receipt.')
 		.option('--parts <n>', 'Build only the first n parts in wave order; opens no PR.')
-		.option(
-			'--model <model>',
-			'Use a single AI model (e.g. muse-ember-1.1) instead of the default ladder.'
-		)
+		.option('--model <model>', 'Use gpt-6-luna or gpt-6.1-terra:low.')
 		.option(
 			'--max-model <model>',
 			'Cap the AI model ladder at this model (or set HARNESS_FACTORY_MAX_MODEL).'
@@ -30,7 +28,7 @@ export function registerFactoryBuild(build: Command): void {
 				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
 				outDir: options.out,
 				parts: options.parts ? Number(options.parts) : undefined,
-				model: options.model,
+				model: factoryCommandModel(options),
 				maxModel: options.maxModel,
 				mock: options.mock,
 				resume: options.resume,

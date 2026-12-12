@@ -6,6 +6,7 @@ export interface FactoryTaskPromptOptions {
 	upstreamOutputs?: FactoryJsonRecord;
 	outsideActions?: string[];
 }
+import type { FactoryRunStepReceipt as HostReceipt } from '../../../../packages/factory-runtime/src';
 import type { FactoryBuildSheetPaths } from './factoryBuildSheet.types';
 import type { z } from 'zod';
 import type {
@@ -148,6 +149,7 @@ export interface FactoryBuildModelCall {
 }
 
 export interface FactoryBuildOptions {
+	onReceipt?: (receipt: HostReceipt) => void;
 	root?: string;
 	budgetUsd?: number;
 	outDir?: string;
@@ -179,6 +181,7 @@ export interface FactoryBuildCliOptions {
 }
 
 export interface FactoryBuildReceipt {
+	factory: 'FactoryBuildFactory';
 	mode: 'MOCK' | 'LIVE';
 	name: string;
 	model: FactoryBuildModelId;

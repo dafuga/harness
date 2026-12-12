@@ -49,6 +49,7 @@ it('builds the approved plan in dependency order with --mock and 0 paid calls', 
 	const root = await approved('factory-build-order-');
 	expect(readBuiltFactoriesCount(root)).toBe(0);
 	const receipt = await runFactoryBuild('DoorLock', { root, mock: true });
+	expect(receipt.factory).toBe('FactoryBuildFactory');
 	expect(receipt.status).toBe('complete');
 	expect(receipt.waves[0]).toEqual(['read-sensor']);
 	expect(receipt.waves.at(-1)).toEqual(['actuate-lock']);

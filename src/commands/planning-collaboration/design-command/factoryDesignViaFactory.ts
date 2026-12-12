@@ -108,18 +108,6 @@ function validateDesignInputs(name: string, options: FactoryDesignOptions) {
 	return { budgetUsd, env, mock, item, targetRoot, designDir };
 }
 
-/** Check whether legacy `design factory` fallback is requested via CLI flag or env var. */
-export function isLegacyDesignFactory(
-	legacyFlag?: boolean,
-	env: Record<string, string | undefined> = process.env
-): boolean {
-	return (
-		legacyFlag === true ||
-		env.HARNESS_LEGACY_COMMANDS === '1' ||
-		env.HARNESS_LEGACY_DESIGN_FACTORY === '1'
-	);
-}
-
 function buildRunInputs(
 	name: string,
 	ctx: ReturnType<typeof validateDesignInputs>,
@@ -152,7 +140,18 @@ export async function runDesignViaFactory(
 	const tmpRunDir = mkdtempSync(join(tmpdir(), `harness-design-factory-${name}-`));
 	try {
 		const outputs: { spec?: FactorySpec; commit?: string } = {};
+		const caller = options.modelCaller;
 		const receipt = await runFactory('DesignFactory', {
+			modelCaller: caller
+				? async (request) => {
+						const response = await caller({
+							...request,
+							role: request.stepId === 'draw-factory' ? 'draw' : 'self-fix'
+						});
+						const key = request.model.startsWith('claude-') ? 'field0' : 'factory.json';
+						return { ...response, data: { [key]: response.data } };
+					}
+				: undefined,
 			root: HARNESS_ROOT,
 			outDir: tmpRunDir,
 			mock: ctx.mock,

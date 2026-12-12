@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { factoryCommandModel } from './registerFactoryRun';
 import type { Command } from 'commander';
 import type { FactoryPlanCliOptions } from './factoryPlan.types';
 import { approveFactoryPlan, runFactoryPlan } from './factoryPlanRunner';
@@ -19,7 +20,7 @@ async function runCli(name: string, options: FactoryPlanCliOptions) {
 		mock: options.mock,
 		item: options.item,
 		maxModel: options.maxModel,
-		model: options.model
+		model: factoryCommandModel(options)
 	});
 	if (options.json) {
 		console.log(JSON.stringify(receipt, null, 2));
@@ -46,10 +47,7 @@ export function registerFactoryPlan(plan: Command): void {
 		.option('--out <dir>', 'Folder inside the repo for plan.json and the review table picture.')
 		.option('--item <id>', 'Tracker item that receives the review question.')
 		.option('--approve <commit>', 'Record approval of plan.json at <commit> in approved.json.')
-		.option(
-			'--max-model <model>',
-			'Cap the AI model ladder at <model> (e.g. muse-ember-1.1 to disable Claude fallback).'
-		)
+		.option('--max-model <model>', 'Cap the model ladder.')
 		.option('--model <model>', 'Pin a single AI model rung (`model` or `model:effort`).')
 		.option('--mock', 'Run offline: a fake model and a fake tracker, zero paid calls.')
 		.option('--json', 'Print the complete plan receipt as JSON.')

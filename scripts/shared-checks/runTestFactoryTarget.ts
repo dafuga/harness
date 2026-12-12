@@ -1,4 +1,5 @@
 // @harness-uid u_sbz3zzk4fx
+import { runCommandFactoryTarget } from './runCommandFactoryTarget';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type {
@@ -114,6 +115,8 @@ function missingCall(root: string, name: string, mock: boolean, calls: number) {
 }
 
 async function runTarget(target: TestTarget, inputs: Record<string, unknown>) {
+	if (target.name === 'FactoryPlanFactory' || target.name === 'FactoryBuildFactory')
+		return runCommandFactoryTarget(target);
 	const values = new Map<string, Record<string, unknown>>();
 	// The self-check tests TestFactory by running it against a different real factory.
 	const nested =

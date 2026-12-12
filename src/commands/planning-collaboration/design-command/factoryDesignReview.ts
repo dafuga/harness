@@ -110,7 +110,7 @@ export async function buildDesignReceipt(
 		effort,
 		costUsd: receipt.costUsd,
 		paidCalls: receipt.paidCalls,
-		modelCalls: [],
+		modelCalls: designCalls(receipt, !ctx.mock && !options.modelCaller),
 		selfFixRounds: 0,
 		selfCheck: checked
 	};
@@ -164,4 +164,16 @@ function liveReviewFiles(
 			sent: options.notifier?.sent ?? []
 		}
 	};
+}
+
+function designCalls(receipt: FactoryRunReceipt, paid: boolean) {
+	return receipt.steps.flatMap((step) =>
+		(step.rungHistory ?? []).map((rung) => ({
+			role: step.stepId === 'draw-factory' ? ('draw' as const) : ('self-fix' as const),
+			model: rung.model,
+			effort: rung.effort,
+			costUsd: rung.costUsd,
+			paid
+		}))
+	);
 }

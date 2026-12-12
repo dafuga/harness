@@ -6,16 +6,16 @@ import { join } from 'node:path';
 import { loadRunStep } from '../src/commands/development-tooling/factory-command/factoryRunLoad';
 import { factorySharedInputs } from '../src/commands/development-tooling/factory-command/factorySharedInputs';
 import { loadDoorLockFixture } from './support/factories/doorLockFixture';
-import {
-	isLegacyDesignFactory,
-	runDesignViaFactory
-} from '../src/commands/planning-collaboration/design-command/factoryDesignViaFactory';
+import { Command } from 'commander';
+import { registerFactoryDesign } from '../src/commands/planning-collaboration/design-command/registerFactoryDesign';
+import { runDesignViaFactory } from '../src/commands/planning-collaboration/design-command/factoryDesignViaFactory';
 
-test('isLegacyDesignFactory defaults to DesignFactory and honors flag/env fallbacks', () => {
-	expect(isLegacyDesignFactory(undefined, {})).toBe(false);
-	expect(isLegacyDesignFactory(true, {})).toBe(true);
-	expect(isLegacyDesignFactory(false, { HARNESS_LEGACY_COMMANDS: '1' })).toBe(true);
-	expect(isLegacyDesignFactory(false, { HARNESS_LEGACY_DESIGN_FACTORY: '1' })).toBe(true);
+test('design factory rejects the retired legacy switch', () => {
+	const design = new Command('design').exitOverride().configureOutput({ writeErr: () => {} });
+	registerFactoryDesign(design);
+	expect(() => design.parse(['factory', 'DoorLock', '--legacy'], { from: 'user' })).toThrow(
+		/unknown option/
+	);
 });
 
 test('runDesignViaFactory runs DesignFactory in mock mode with zero paid calls', async () => {

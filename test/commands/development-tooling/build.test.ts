@@ -2,10 +2,12 @@ import { existsSync } from 'node:fs';
 import { afterEach, expect, test, vi } from 'vitest';
 import { withTempDir } from '../../support/temporary';
 import { measureWorkload } from '../../support/measureWorkload';
+import { buildRequest } from '../../../src/commands/development-tooling/build-command/buildStages';
 import {
-	startBuild,
-	manageBuild
-} from '../../../src/commands/development-tooling/build-command/mockBuild';
+	recordBuild,
+	readBuildAction
+} from '../../../src/commands/development-tooling/factory-command/uiBuildReceipt';
+import type { FactoryRunReceipt } from '../../../src/commands/development-tooling/factory-command/factoryRun.types';
 import {
 	assertOfflineEnvironment,
 	stagePlan
@@ -30,33 +32,33 @@ async function inWorkspace(run: () => Promise<void> | void) {
 	});
 }
 
+const receipt: FactoryRunReceipt = {
+	name: 'UIBuildFactory',
+	flow: 'build-approved-ui-page',
+	mode: 'mock',
+	status: 'passed',
+	steps: [],
+	costUsd: 0,
+	paidCalls: 0,
+	modelCalls: 0,
+	actions: [],
+	receiptPath: 'receipt.json'
+};
+
 test.each(['component', 'page', 'feature'] as BuildKind[])(
-	'MOCK %s waits for review and runs entirely offline',
+	'Offline %s reads the factory receipt without repeating work',
 	(kind) =>
 		inWorkspace(async () => {
-			const network = vi.fn(() => {
-				throw new Error('unexpected network call');
-			});
-			vi.stubGlobal('fetch', network);
-			vi.stubEnv('PATH', '');
-			vi.stubEnv('HARNESS_BUILD_MOCK', '1');
-			const receipt = await measureWorkload(
+			const result = await measureWorkload(
 				'command.development-tooling-build',
 				'offline-' + kind,
 				() => {
-					const start = startBuild(kind, 'Demo', { goal: 'Exercise the pipeline', from: 'sample' });
-					expect(start).toMatchObject({ mode: 'MOCK', status: 'review' });
-					expect(manageBuild('continue', 'sample')).toEqual(start);
-					return manageBuild('continue', 'sample', true, 'sample');
+					const start = recordBuild(kind, true, receipt);
+					expect(readBuildAction('status', kind, true)).toEqual(start);
+					return readBuildAction('continue', kind, true);
 				}
 			);
-			expect(receipt.status).toBe('complete');
-			expect(receipt.observations.map((o) => o.stage)).toEqual(stagePlan(kind));
-			expect(
-				receipt.observations.every((o) => o.costUsd === 0 && o.actor.startsWith('MOCK '))
-			).toBe(true);
-			expect(manageBuild('continue', 'sample')).toEqual(receipt);
-			expect(network).not.toHaveBeenCalled();
+			expect(result).toMatchObject({ name: 'UIBuildFactory', status: 'passed', paidCalls: 0 });
 		})
 );
 
@@ -69,16 +71,13 @@ test.each([
 	'e2e-failure',
 	'budget-stop',
 	'missing-video-marker'
-])('MOCK stops on %s', (scenario) =>
-	inWorkspace(() => {
-		vi.stubEnv('HARNESS_BUILD_MOCK_SCENARIO', scenario);
-		startBuild('feature', 'Demo', { from: 'sample', mock: true });
-		const receipt = manageBuild('continue', 'sample', true, 'sample');
-		expect(receipt.status).toBe('blocked');
-		expect(receipt.observations.at(-1)?.result).toBe('fail');
-		expect(manageBuild('continue', 'sample', true)).toEqual(receipt);
-	})
-);
+])('MOCK identifies %s', (scenario) => {
+	const request = buildRequest('feature', 'Demo', { goal: 'Fixture', video: true }, 'sample');
+	const observations = stagePlan('feature', true).map((stage) =>
+		mockStageAdapter(scenario).run(stage, request)
+	);
+	expect(observations.filter((o) => o.result === 'fail')).toHaveLength(1);
+});
 
 test('MOCK fallback identifies the alternate implementation fixture', () => {
 	const adapter = mockStageAdapter('build-escalation');
@@ -100,23 +99,31 @@ test('MOCK refuses live destinations and production before writing', () =>
 			expect(() => assertOfflineEnvironment({ [key]: 'live' })).toThrow(/isolated/);
 		}
 		vi.stubEnv('NODE_ENV', 'production');
-		expect(() => startBuild('page', 'Demo', { goal: 'A', mock: true })).toThrow(/isolated/);
+		expect(() => recordBuild('sample', true, receipt)).toThrow(/isolated/);
 		expect(existsSync('.cache')).toBe(false);
 	}));
 
-test('dry-run, validation and cancellation preserve existing receipts', () =>
+test('validation and cancellation preserve existing receipts', () =>
 	inWorkspace(() => {
-		const options = { goal: 'A', from: 'sample', mock: true };
-		expect(
-			startBuild('component', 'Demo', { ...options, dryRun: true, video: true }).stages
-		).toContain('video');
-		expect(() => startBuild('page', 'Demo', { ...options, budgetUsd: 'Infinity' })).toThrow(
-			/Budget/
-		);
-		expect(() => startBuild('page', 'Demo', { ...options, from: '../invalid' })).toThrow(/item/);
+		expect(() => recordBuild('../invalid', true, receipt)).toThrow(/item/);
+		expect(() =>
+			buildRequest('page', 'Demo', { goal: 'A', budgetUsd: 'Infinity' }, 'sample')
+		).toThrow(/Budget/);
 		expect(existsSync('.cache')).toBe(false);
-		startBuild('component', 'Demo', options);
-		expect(() => startBuild('feature', 'Other', options)).toThrow(/already exists/);
-		expect(manageBuild('cancel', 'sample', true).status).toBe('cancelled');
-		expect(manageBuild('continue', 'sample', true, 'sample').status).toBe('cancelled');
+		recordBuild('sample', true, { ...receipt, status: 'failed', stoppedAt: 'code-part' });
+		expect(() => readBuildAction('continue', 'sample', true)).toThrow(/code-part/);
+		expect(readBuildAction('cancel', 'sample', true)?.status).toBe('cancelled');
+		expect(readBuildAction('continue', 'sample', true)?.status).toBe('cancelled');
 	}));
+
+test('TestFactory exercises both host factory lines with their real stage outputs', async () => {
+	const { runTestFactoryGate } = await import('../../../scripts/check-test-factory');
+	const report = await runTestFactoryGate({
+		root: process.cwd(),
+		factories: ['FactoryPlanFactory', 'FactoryBuildFactory'],
+		modes: ['mock']
+	});
+	expect(report.results).toHaveLength(2);
+	for (const entry of report.results)
+		expect(entry).toMatchObject({ passed: true, paidCalls: 0, costUsd: 0 });
+}, 30000);

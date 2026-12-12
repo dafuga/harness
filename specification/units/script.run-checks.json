@@ -42,6 +42,7 @@
 			"scripts/shared-checks/checkTrackerCli.ts",
 			"scripts/shared-checks/checkUnitWorkers.ts",
 			"scripts/shared-checks/checkWorker.ts",
+			"scripts/shared-checks/runCommandFactoryTarget.ts",
 			"scripts/shared-checks/runTestFactoryTarget.ts",
 			"scripts/shared-checks/sharedCheck.types.ts"
 		],

@@ -1,122 +1,58 @@
-import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join, delimiter } from 'node:path';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { runHarness } from './support/cli';
 import { withTempDir, withTempRepo } from './support/temporary';
 
-test(
-	'build uses the offline tracker across CLI invocations',
-	() =>
-		withTempDir('build-command-', async (root) => {
-			const call = async (...args: string[]) =>
-				JSON.parse((await runHarness(['build', ...args], root)).stdout);
-			const start = await call(
-				'feature',
-				'Offline walkthrough',
-				'--goal',
-				'Exercise the feature journey',
-				'--mock'
-			);
-			expect(start.status).toBe('review');
-			expect(start.observations.map((o: { stage: string }) => o.stage)).toEqual([
-				'inventory',
-				'design'
-			]);
-			expect(await call('continue', start.item, '--mock')).toEqual(start);
-			const end = await call('continue', start.item, '--mock', '--mock-review', start.item);
-			expect(end.observations.at(-1)).toMatchObject({ stage: 'video', costUsd: 0 });
-			expect(end.status).toBe('complete');
-			expect(await call('status', start.item, '--mock', '--json')).toEqual({
-				...end,
-				factoriesBuilt: 0
-			});
-		}),
-	30_000
-);
-
-test(
-	'live inventory survives an interrupted tracker note and resumes in another checkout',
-	() =>
-		withTempRepo(async ({ root, git }) => {
-			const bin = await trackerFixture(root);
-			await writeFile(join(root, 'README.md'), 'project');
-			git('add', 'README.md');
-			git('commit', '-qm', 'fixture');
-			const base = git('rev-parse', 'HEAD');
-			const env = { PATH: bin + delimiter + process.env.PATH, HARNESS_ANALYTICS_DISABLED: '1' };
-			const run = (...args: string[]) => runHarness(['build', ...args], root, true, env);
-			const start = await runHarness(
-				['build', 'page', 'List', '--from', 'testitem'],
-				root,
-				false,
-				env
-			);
-			expect(start.exitCode).toBe(1);
-			expect(start.stderr).toMatch(/Tracker note failed/);
-			const before = JSON.parse((await run('status', 'testitem')).stdout);
-			expect(before).toMatchObject({
-				mode: 'live',
-				status: 'recording-inventory',
-				goal: 'A single list',
-				inventory: { baseCommit: base, operation: 'create' }
-			});
-			const recorded = JSON.parse((await run('continue', 'testitem')).stdout);
-			expect(recorded).toMatchObject({
-				status: 'design-routed',
-				designRoute: {
-					item: 'designchild',
-					model: 'selected-by-launcher',
-					effort: 'high',
-					cli: 'claude'
-				}
-			});
-			expect(JSON.parse(await readFile(join(bin, 'tracker.json'), 'utf8')).notes_log).toHaveLength(
-				1
-			);
-			expect(git('rev-parse', 'HEAD')).toBe(base);
-			expect(git('show', 'build/testitem:README.md')).toBe('project');
-			await withTempDir('build-receipt-clone-', async (clone) => {
-				execFileSync('git', ['clone', '-q', root, clone]);
-				const status = await runHarness(
-					['build', 'status', 'testitem', '--json'],
-					clone,
-					true,
-					env
+test.each([
+	['design', 'UIDesignFactory'],
+	['plan', 'UIPlanFactory'],
+	['build', 'UIBuildFactory']
+])(
+	'%s ui executes the built factory through the public CLI',
+	async (verb, name) => {
+		await withTempDir('factory-command-', async (root) => {
+			const env = { HARNESS_LEGACY_COMMANDS: '1', HARNESS_LEGACY_DESIGN_FACTORY: '1' };
+			const args = [
+				verb,
+				'ui',
+				'Fixture',
+				'--mock',
+				'--json',
+				...(verb === 'plan' ? [] : ['--goal', 'Exercise command dispatch']),
+				'--item',
+				'testitem',
+				'--out',
+				'result'
+			];
+			const result = await runHarness(args, root, false, env);
+			const receipt = JSON.parse(await readFile(join(root, 'result', 'run-receipt.json'), 'utf8'));
+			expect(receipt).toMatchObject({ name, mode: 'mock', paidCalls: 0, costUsd: 0 });
+			expect(receipt.steps[0].status).toBe('passed');
+			expect(result.exitCode).toBe(receipt.status === 'passed' ? 0 : 1);
+			expect(JSON.parse(result.stdout)).toMatchObject(receipt);
+			if (verb === 'build') {
+				const status = JSON.parse(
+					(await runHarness(['build', 'status', 'testitem', '--mock'], root)).stdout
 				);
-				expect(JSON.parse(status.stdout)).toEqual({ ...recorded, factoriesBuilt: 0 });
-			});
-			expect(JSON.parse((await run('cancel', 'testitem')).stdout).status).toBe('cancelled');
-			expect(JSON.parse((await run('continue', 'testitem')).stdout).status).toBe('cancelled');
-		}),
-	60_000
+				expect(status).toMatchObject(receipt);
+			}
+		});
+	},
+	60000
 );
 
-async function trackerFixture(root: string) {
-	const bin = join(root, 'bin');
-	await mkdir(bin);
-	await writeFile(
-		join(bin, 'tracker'),
-		`#!/usr/bin/env node
-const fs = require('node:fs');
-const path = require('node:path');
-const store = path.join(__dirname,'tracker.json');
-const state = fs.existsSync(store) ? JSON.parse(fs.readFileSync(store)) : {notes_log:[]};
-const [action, ,note] = process.argv.slice(2);
-if (action === 'show') console.log(JSON.stringify({ id:'testitem', title:'A single list', ...state }));
-else if (action === 'list') console.log('[]');
-else if (action === 'add') console.log(JSON.stringify({id:'designchild',parent:'testitem',project:'harness',title:process.argv[3]}));
-else if (action === 'unlaunch' && process.argv[3] === 'designchild' && note === '--never') process.exit(0);
-else if (action === 'pick' && process.argv[3] === 'designchild') console.log(JSON.stringify({item_id:'designchild',task_type:'design',model:'selected-by-launcher',effort:'high',cli:'claude'}));
-else if (action === 'note') {
-	state.notes_log.push({text:note}); fs.writeFileSync(store,JSON.stringify(state));
-	if (state.notes_log.length===1) process.exit(1);
-} else process.exit(2);
-`,
-		{ mode: 0o755 }
-	);
-	return bin;
-}
+test('design factory rejects the old CLI flag before drawing', async () => {
+	await withTempDir('factory-command-', async (root) => {
+		const result = await runHarness(
+			['design', 'factory', 'Demo', '--legacy', '--mock'],
+			root,
+			false
+		);
+		expect(result.exitCode).not.toBe(0);
+		expect(result.stderr).toMatch(/unknown option.*legacy/i);
+	});
+}, 30000);
 
 test(
 	'dry run uses the committed registry and lists ambiguous component names',

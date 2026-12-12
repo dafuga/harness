@@ -1,4 +1,7 @@
 // @harness-uid u_kw7hf3onif
+import type { FactoryRunStepReceipt as HostReceipt } from '../../../../packages/factory-runtime/src';
+import type { writePartContracts } from './factoryPlanContracts';
+import type { FactorySpec } from '../../../../packages/factory-runtime/src';
 import type { z } from 'zod';
 import type {
 	FactoryAiEffort,
@@ -146,6 +149,7 @@ export interface FactoryPlanApprovalDiff {
 }
 
 export interface FactoryPlanOptions {
+	onReceipt?: (receipt: HostReceipt) => void;
 	root?: string;
 	budgetUsd?: number;
 	outDir?: string;
@@ -214,6 +218,9 @@ export interface FactoryPlanReceipt {
 }
 
 /** plan.json plus the review commit and question (the ask is not stored in plan.json). */
+export type Design = FactorySpec;
+export type Written = Awaited<ReturnType<typeof writePartContracts>>;
 export interface FactoryPlanRunResult extends FactoryPlanReceipt {
+	factory: 'FactoryPlanFactory';
 	ask: CommitAndAskResult;
 }
