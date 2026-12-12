@@ -30,7 +30,7 @@ async function sleep(ms: number): Promise<void> {
   });
 }
 
-export async function executePollTrackerForApproval(input: Record<string, unknown>, deps: { tracker: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
+function reviewRequest(input: Record<string, unknown>) {
   if (!isRecord(input)) {
     throw makeCodedError('INVALID_REQUEST', 'Input must be an object.');
   }
@@ -59,10 +59,15 @@ export async function executePollTrackerForApproval(input: Record<string, unknow
     throw makeCodedError('INVALID_REQUEST', 'validated-request budget-usd must be a finite non-negative number.');
   }
   const budgetUsd: number = budgetRaw;
+  return { publishedCommit, trackerItem, pageName, canvasName, budgetUsd, mock: validatedRequestRaw.mock === true };
+}
+
+function outcomeFor(request: ReturnType<typeof reviewRequest>) {
+  const { publishedCommit, trackerItem, pageName, canvasName, budgetUsd, mock } = request;
   // A true mock flag in validated-request is normal here. The tracker read goes through deps, and mock guards belong to the deps adapters.
-  const buildReviewOutcome = (state: string, approved: boolean, attemptsCount: number, contentText: string, reason: string, errorCode?: string): Record<string, unknown> => {
+  return (state: string, approved: boolean, attemptsCount: number, contentText: string, reason: string, errorCode?: string): Record<string, unknown> => {
     const reviewOutcome: Record<string, unknown> = {
-      state: state,
+      state, mock,
       status: state,
       'published-commit': publishedCommit,
       commit: publishedCommit,
@@ -84,52 +89,46 @@ export async function executePollTrackerForApproval(input: Record<string, unknow
     }
     return { 'review-outcome': reviewOutcome };
   };
+}
+
+// Bind the decision and the complete commit on the same pinned line. Other notes
+// may mention unrelated reviews, previously published commits or approval requests.
+function pinnedDecision(content: string, commit: string) {
+  if (/\b(?:unapproved|not (?:yet )?approved?|no approval|(?:pending|awaiting) approval|approval (?:pending|withdrawn|revoked)|changes requested)\b/i.test(content)) return;
+  const lines = content.split(/\r?\n/).map(line => line.trim());
+  const pins = lines.filter(line => /^(?:status:\s*existing-approved\.\s*(?:the )?)?pinned\b/i.test(line));
+  if (pins.length !== 1) return;
+  const pin = pins[0].toLowerCase();
+  const match = pin.match(/^(status:\s*existing-approved\.\s*(?:the )?)?pinned(?: reviewer comment)?\s*:?\s+approved?\s+(?:for commit )?([a-f0-9]{7,64})(?=$|\.(?:\s|$)| was recorded\b)/);
+  if (!match || match[2] !== commit.toLowerCase()) return;
+  return match[1] ? 'existing-approved' : 'approved-handoff';
+}
+
+export async function executePollTrackerForApproval(input: Record<string, unknown>, deps: { tracker: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
+  const request = reviewRequest(input);
+  const { publishedCommit, trackerItem, budgetUsd } = request;
+  const buildReviewOutcome = outcomeFor(request);
+  if (publishedCommit === 'no-publish') {
+    return buildReviewOutcome('awaiting-review', false, 0, '', 'Local design has no published commit to approve.');
+  }
   if (budgetUsd <= 0) {
     return buildReviewOutcome('budget-capped', false, 0, '', 'Budget cap hit before hand-off to plan-and-build.', 'BUDGET_CAP_HIT');
   }
-  const commitLower = publishedCommit.toLowerCase();
   let lastContent = '';
   for (let attemptIndex = 0; attemptIndex < MAX_POLLS; attemptIndex += 1) {
     const attemptsCount = attemptIndex + 1;
-    let reply: Record<string, unknown>;
-    try {
-      reply = await deps.tracker('read', { item: trackerItem });
-    } catch (caught) {
-      let rawCode: unknown = undefined;
-      if (typeof caught === 'object' && caught !== null) {
-        rawCode = (caught as { code?: unknown }).code;
-      }
-      const code = typeof rawCode === 'string' && KNOWN_ERROR_CODES.includes(rawCode) ? rawCode : 'PREFLIGHT_FAILED';
-      const message = caught instanceof Error && caught.message.length > 0 ? caught.message : 'Tracker read failed.';
-      throw makeCodedError(code, message, 'failed');
-    }
-    if (!isRecord(reply)) {
-      throw makeCodedError('PREFLIGHT_FAILED', 'Tracker read returned no text content.', 'failed');
-    }
-    const rawContent: unknown = reply.content;
-    if (typeof rawContent !== 'string') {
-      throw makeCodedError('PREFLIGHT_FAILED', 'Tracker read returned no text content.', 'failed');
-    }
-    const contentText: string = rawContent;
+    const contentText = await readReview(trackerItem, deps);
     lastContent = contentText;
     const lower = contentText.toLowerCase();
-    const mentionsCommit = commitLower.length > 0 && lower.includes(commitLower);
-    const mentionsPinned = lower.includes('pinned');
-    const mentionsApproval = lower.includes('approv');
-    const approvalNegated = lower.includes('not approved') || lower.includes('no approval') || lower.includes('awaiting approval') || lower.includes('pending approval') || lower.includes('approval pending') || lower.includes('unapproved');
-    const alreadyRecordedApproval = lower.includes('existing-approved') || lower.includes('existing approved') || lower.includes('already approved') || lower.includes('previously approved') || lower.includes('pre-approved');
     const budgetCappedText = lower.includes('budget-capped') || lower.includes('budget cap hit') || lower.includes('budget-cap-hit') || lower.includes('budget exceeded');
-    const hexTokens = lower.match(/[0-9a-f]{7,40}/g) ?? [];
-    const hasForeignCommitToken = hexTokens.some((token) => token !== commitLower && !token.includes(commitLower) && !commitLower.includes(token));
-    const approvalForThisCommit = !approvalNegated && mentionsApproval && (mentionsCommit || (mentionsPinned && !hasForeignCommitToken));
-    const existingApprovalForThisCommit = !approvalNegated && alreadyRecordedApproval && mentionsApproval && (mentionsCommit || mentionsPinned || lower.includes('existing'));
     if (budgetCappedText) {
       return buildReviewOutcome('budget-capped', false, attemptsCount, contentText, 'Tracker reported a budget cap before hand-off to plan-and-build.', 'BUDGET_CAP_HIT');
     }
-    if (existingApprovalForThisCommit) {
+    const decision = pinnedDecision(contentText, publishedCommit);
+    if (decision === 'existing-approved') {
       return buildReviewOutcome('existing-approved', true, attemptsCount, contentText, 'Tracker already records approval for the published commit.');
     }
-    if (approvalForThisCommit) {
+    if (decision === 'approved-handoff') {
       return buildReviewOutcome('approved-handoff', true, attemptsCount, contentText, 'Pinned approval for the published commit found in tracker; hand off to plan and build.');
     }
     if (attemptIndex < MAX_POLLS - 1) {
@@ -137,4 +136,27 @@ export async function executePollTrackerForApproval(input: Record<string, unknow
     }
   }
   return buildReviewOutcome('awaiting-review', false, MAX_POLLS, lastContent, 'No pinned approval for the published commit was found while polling; stopping in awaiting-review.');
+}
+
+async function readReview(trackerItem: string, deps: Parameters<typeof executePollTrackerForApproval>[1]) {
+  let reply: Record<string, unknown>;
+  try {
+    reply = await deps.tracker('read', { item: trackerItem });
+  } catch (caught) {
+    let rawCode: unknown = undefined;
+    if (typeof caught === 'object' && caught !== null) {
+      rawCode = (caught as { code?: unknown }).code;
+    }
+    const code = typeof rawCode === 'string' && KNOWN_ERROR_CODES.includes(rawCode) ? rawCode : 'PREFLIGHT_FAILED';
+    const message = caught instanceof Error && caught.message.length > 0 ? caught.message : 'Tracker read failed.';
+    throw makeCodedError(code, message, 'failed');
+  }
+  if (!isRecord(reply)) {
+    throw makeCodedError('PREFLIGHT_FAILED', 'Tracker read returned no text content.', 'failed');
+  }
+  const rawContent: unknown = reply.content;
+  if (typeof rawContent !== 'string') {
+    throw makeCodedError('PREFLIGHT_FAILED', 'Tracker read returned no text content.', 'failed');
+  }
+  return rawContent;
 }
