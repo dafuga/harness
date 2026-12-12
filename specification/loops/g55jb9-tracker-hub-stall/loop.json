@@ -1,0 +1,67 @@
+{
+	"name": "g55jb9-tracker-hub-stall",
+	"goal": "Keep the Tracker hub responsive with 50 polling sessions and a journal with more than 100,000 operations, while preserving replica clock ordering.",
+	"createdAt": "2026-12-12T01:40:01.667Z",
+	"updatedAt": "2026-12-12T01:45:04.126Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:40:45.812Z",
+			"evidence": "Live PID 66176 blocked in SQLite pread during a local API timeout. With 113k journal operations, max(hlc) consumed 454k SQLite VM instructions within each write transaction. A leading clock index should reduce this to an ordered lookup."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:40:47.037Z",
+			"evidence": "Strengthen the existing new-store and legacy-store initialization cases to verify that SQLite can find the clock floor through an index ordered by HLC. Existing journal semantics tests already cover later local clocks after a future replica operation."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:42:55.126Z",
+			"evidence": "The committed new-store and migrated-store cases both failed because the SQLite VM program did not contain Last. The Harness committed regression recorder reproduced the named assertion."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:42:58.603Z",
+			"evidence": "Commit 80e34e1877f adds a non-unique HLC-first index on the existing ops table during transactional initialization. Local writes use the same max(hlc) query and retain replica ordering."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:45:04.126Z",
+			"evidence": "The unchanged committed plan assertion passed for new and existing stores at 80e34e1877f. Focused SQLite journal, hub sync, native sync, local API and watchdog unit tests also passed: 23 total."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
