@@ -1,5 +1,5 @@
-import type ts from 'typescript';
-import { instanceProps, uiInstance } from './factoryUiProps';
+import ts from 'typescript';
+import { instanceProps, uiInstance, uiTypeMembers } from './factoryUiProps';
 import { propAliases } from './factoryUiPropAliases';
 import { typeBindings } from './factoryUiTypePaths';
 import { uiTypeFacts } from './factoryUiTypeFacts';
@@ -15,6 +15,30 @@ function expanded(file: ts.SourceFile | undefined, standalone: boolean) {
 	return { props, aliases };
 }
 
+// Verify references within an already approved declaration blob without
+// opening transitive imports. Only exported shapes accepted by uiTypeFacts qualify.
+function checkDeclaration(source: ts.SourceFile | undefined, key: string) {
+	if (!source) invalid();
+	const aliases = propAliases(source);
+	const node = aliases.resolve(key);
+	if (!node) invalid();
+	if (ts.isUnionTypeNode(node)) return;
+	if (!ts.isTypeLiteralNode(node)) invalid();
+	uiTypeMembers(node.members, 0, aliases);
+	if (aliases.used.size) invalid();
+}
+
+function verifyBinding(
+	entry: { name: string; from: string; imported?: string },
+	modulePath: string | undefined,
+	facts: ReturnType<typeof uiTypeFacts>,
+	load: (path: string) => ts.SourceFile | undefined
+) {
+	if (entry.from === 'svelte') return;
+	if (!modulePath || !facts.typeShapes?.some((s) => s.name === entry.name)) invalid();
+	checkDeclaration(load(modulePath), entry.imported ?? entry.name);
+}
+
 function pinnedImports(
 	path: string,
 	file: ts.SourceFile | undefined,
@@ -22,10 +46,11 @@ function pinnedImports(
 	load: (path: string) => ts.SourceFile | undefined
 ) {
 	const imports = new Map<string, { name: string; from: string; imported?: string }>();
-	if (!original.aliases?.used.size) return imports;
+	if (!file || !original.aliases?.used.size) return imports;
+	const bindings = typeBindings(path, file, original.aliases.used);
 	const facts = uiTypeFacts(path, file, original.props, load);
 	for (const entry of facts.typeImports ?? []) {
-		if (entry.from !== 'svelte' && !facts.typeShapes?.some((s) => s.name === entry.name)) invalid();
+		verifyBinding(entry, bindings.get(entry.name)?.path, facts, load);
 		imports.set(entry.name, entry);
 	}
 	for (const key of original.aliases.used) if (!imports.has(key)) invalid();
@@ -33,7 +58,6 @@ function pinnedImports(
 }
 
 function candidateProps(path: string, source: string, expected: ReturnType<typeof pinnedImports>) {
-	if (!source.trim()) invalid();
 	const file = uiInstance(source);
 	const { props, aliases } = expanded(file, true);
 	if (!file || !aliases) return props;
@@ -42,8 +66,7 @@ function candidateProps(path: string, source: string, expected: ReturnType<typeo
 	for (const key of aliases.used) {
 		const pinned = expected.get(key);
 		const found = imports.get(key);
-		if (!pinned || !found || found.from !== pinned.from || found.imported !== pinned.imported)
-			invalid();
+		if (!pinned || found?.from !== pinned.from || found.imported !== pinned.imported) invalid();
 	}
 	return props;
 }

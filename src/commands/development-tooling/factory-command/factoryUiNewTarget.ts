@@ -2,7 +2,7 @@ import { propAliases } from './factoryUiPropAliases';
 import ts from 'typescript';
 import { z } from 'zod';
 import { propsDeclaration } from '../../../services/development-tooling/source-index-service/componentSyntax';
-import { instanceProps, uiInstance } from './factoryUiProps';
+import { instanceProps, uiInstance, orderedDataType } from './factoryUiProps';
 
 function invalid(): never {
 	throw new Error('Invalid new UI target contract');
@@ -70,33 +70,23 @@ function bindings(node: ts.VariableDeclaration, contract: z.infer<typeof newTarg
 	if (expected.size) invalid();
 }
 
-// The signed grammar permits only flat records of scalar fields in an array.
-function orderedType(type: string) {
-	if (!type.startsWith('{ ')) return type;
-	return (
-		'{ ' +
-		type
-			.slice(2, -4)
-			.split('; ')
-			.sort((a, b) => (a.split(':')[0] < b.split(':')[0] ? -1 : 1))
-			.join('; ') +
-		' }[]'
-	);
-}
-
 export function assertNewTarget(source: string, contract: z.infer<typeof newTargetContract>) {
 	const file = uiInstance(source);
 	if (!file) invalid();
+	checkDataFields(file, contract);
+	const node = propsDeclaration(file);
+	if (!node?.initializer || !ts.isCallExpression(node.initializer)) invalid();
+	if (node.initializer.arguments.length || node.initializer.typeArguments) invalid();
+	if (!node.type) invalid();
+	bindings(node, contract);
+}
+
+function checkDataFields(file: ts.SourceFile, contract: z.infer<typeof newTargetContract>) {
 	const aliases = propAliases(file);
 	const fields = instanceProps(file, true, aliases);
 	if (aliases.used.size || fields.length !== contract.length) invalid();
 	for (const field of fields) {
 		const expected = contract.find((f) => f.name === field.name);
-		if (!expected || field.optional || field.type !== orderedType(expected.type)) invalid();
+		if (!expected || field.optional || field.type !== orderedDataType(expected.type)) invalid();
 	}
-	const node = propsDeclaration(file);
-	if (!node?.initializer || !ts.isCallExpression(node.initializer)) invalid();
-	if (node.initializer.arguments.length || node.initializer.typeArguments) invalid();
-	if (!node.type || !ts.isTypeLiteralNode(node.type)) invalid();
-	bindings(node, contract);
 }

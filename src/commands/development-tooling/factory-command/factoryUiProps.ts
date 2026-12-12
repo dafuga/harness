@@ -43,11 +43,15 @@ function signature(node: ts.TypeNode, depth = 0, aliases?: ReturnType<typeof pro
 	}
 	if (ts.isTypeLiteralNode(node)) {
 		const fields = uiTypeMembers(node.members, depth + 1, aliases);
-		if (aliases) fields.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+		if (aliases) fields.sort((a, b) => (a.name < b.name ? -1 : 1));
 		return (
 			'{ ' + fields.map((f) => f.name + (f.optional ? '?' : '') + ': ' + f.type).join('; ') + ' }'
 		);
 	}
+	return scalarType(node);
+}
+
+function scalarType(node: ts.TypeNode) {
 	switch (node.kind) {
 		case ts.SyntaxKind.StringKeyword:
 			return 'string';
@@ -58,6 +62,14 @@ function signature(node: ts.TypeNode, depth = 0, aliases?: ReturnType<typeof pro
 		default:
 			return unsupported();
 	}
+}
+
+// Reuse exactly the same ordering for bounded, already validated fixture types.
+export function orderedDataType(type: string) {
+	const file = ts.createSourceFile('data.ts', 'type Data = ' + type, ts.ScriptTarget.Latest);
+	const node = file.statements[0];
+	if (!ts.isTypeAliasDeclaration(node)) unsupported();
+	return signature(node.type, 0, propAliases(file));
 }
 
 // Keep the published spelling and declaration order for model facts.
@@ -88,7 +100,7 @@ function runeProps(
 	const fields = propFields(file, propsType(node), aliases);
 	if (!ts.isObjectBindingPattern(node.name)) unsupported();
 	const keys = node.name.elements.map((entry) => {
-		if (entry.dotDotDotToken) unsupported();
+		if (entry.dotDotDotToken || !ts.isIdentifier(entry.name)) unsupported();
 		const key = name(entry.propertyName ?? entry.name);
 		const field = fields.find((prop) => prop.name === key);
 		if (!field) unsupported();
@@ -141,6 +153,20 @@ export function uiInstance(source: string) {
 	return file;
 }
 
+// A second rune, arguments or a shadowed binding cannot establish a trusted API.
+function validateRune(file: ts.SourceFile, node: ts.VariableDeclaration | undefined) {
+	function check(current: ts.Node) {
+		if (ts.isIdentifier(current) && current.text === '$props') {
+			const call = current.parent;
+			if (!ts.isCallExpression(call) || call !== node?.initializer || call.arguments.length)
+				unsupported();
+			if (call.typeArguments && (node.type || call.typeArguments.length !== 1)) unsupported();
+		}
+		ts.forEachChild(current, check);
+	}
+	check(file);
+}
+
 export function instanceProps(
 	file: ts.SourceFile | undefined,
 	standalone = false,
@@ -148,6 +174,7 @@ export function instanceProps(
 ) {
 	if (!file) return [];
 	const node = propsDeclaration(file);
+	if (aliases) validateRune(file, node);
 	const legacy = legacyProps(file, standalone, aliases);
 	if (node && legacy.length) unsupported();
 	return node ? runeProps(file, node, standalone, aliases) : legacy;

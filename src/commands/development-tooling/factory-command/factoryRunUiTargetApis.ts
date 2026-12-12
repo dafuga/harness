@@ -143,6 +143,16 @@ export function readUiTargetApis(root: string, planCommit: string, prepared: unk
 	return pinnedTargets(root, planCommit, prepared).facts;
 }
 
+function waveSources(paths: Map<string, string>, code: string) {
+	const candidate = new Map<string, string>();
+	for (const file of files.parse(JSON.parse(code)).files) {
+		if (!paths.delete(file.path) || !file.content.trim()) invalid();
+		candidate.set(file.path, file.content);
+	}
+	if (paths.size) invalid();
+	return candidate;
+}
+
 /** Return only trusted pinned API differences. Any malformed input or unverifiable
  * declaration anywhere in the wave terminates the check without repair feedback. */
 export function checkUiTargetApis(
@@ -154,12 +164,7 @@ export function checkUiTargetApis(
 	try {
 		const paths = targets(prepared);
 		if (typeof planCommit !== 'string' || typeof code !== 'string') invalid();
-		const candidate = new Map<string, string>();
-		for (const file of files.parse(JSON.parse(code)).files) {
-			if (!paths.delete(file.path) || !file.content.trim()) invalid();
-			candidate.set(file.path, file.content);
-		}
-		if (paths.size) invalid();
+		const candidate = waveSources(paths, code);
 		const { sources, load } = pinnedTargets(root, planCommit, prepared);
 		let reason: ReturnType<typeof apiCompatibility>;
 		for (const [path, file] of sources) {
