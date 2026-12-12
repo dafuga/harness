@@ -2,7 +2,7 @@
 	"name": "287rg4-panic",
 	"goal": "Distinguish a Rust panic marker from an unexplained Codex exit 101 without exposing child output.",
 	"createdAt": "2026-12-12T02:32:20.775Z",
-	"updatedAt": "2026-12-12T02:32:44.948Z",
+	"updatedAt": "2026-12-12T02:34:35.600Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T02:34:30.278Z",
+			"evidence": "Identify anchored Rust panic headers on exit 101 and withhold source names, payloads and unrecognized location data. Never retry a 101 exit."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T02:34:35.600Z",
+			"evidence": "596a8821031 failed before 3fd7d26386f passed the identical 15 offline cases. 53 focused tests passed with scoped tsc and lint. Earlier real failures remain inconclusive."
 		},
 		{
 			"id": "siblings",
