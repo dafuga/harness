@@ -35,6 +35,12 @@ const field = (name: string, type: string) => ({ name, type, optional: false });
 const plan = 'a'.repeat(64);
 it.each([
 	[
+		'34bc2c7b3eda31f92a0ab378c99b715caa9bb3f192d59b232ce3aa3e11529a18',
+		'plan',
+		'HubPlansPage',
+		'PlanProgressTile'
+	],
+	[
 		'22a598de72a44fe52fd074bb1eeb5791d79b003f1469e38981bb902a6add95a5',
 		'setting',
 		'HubSettingsPage',
@@ -88,7 +94,10 @@ it.each([
 		if (item === 'run') expect(prompt(planSha256)).toContain('aria-pressed');
 		if (item === 'setting')
 			expect(prompt(planSha256)).toContain('gold-to-white background gradient');
-		if (item === 'setting') expect(prompt(planSha256)).toContain('actionLabel');
+		if (item === 'plan') {
+			expect(prompt(planSha256)).toContain('Open steps');
+			expect(prompt(planSha256)).toContain('openStepsLabel');
+		} else if (item === 'setting') expect(prompt(planSha256)).toContain('actionLabel');
 		else
 			expect(prompt(planSha256)).toContain(
 				'Open ' + (['agent', 'run'].includes(item) ? 'chat' : item)
@@ -96,7 +105,7 @@ it.each([
 		expect(prompt(planSha256)).toContain('inline SVG arrow');
 		expect(prompt(planSha256).includes('checkerboard')).toBe(item === 'project');
 		expect(prompt(planSha256).includes('iconKind')).toBe(
-			['task', 'agent', 'setting'].includes(item)
+			['task', 'agent', 'setting', 'plan'].includes(item)
 		);
 		expect(prompt(planSha256)).toContain('data-' + item + '-id');
 		expect(prompt(planSha256)).toContain('no imports, callbacks, actions, links');

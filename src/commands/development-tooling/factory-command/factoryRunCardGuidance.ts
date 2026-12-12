@@ -2,6 +2,14 @@ import { z } from 'zod';
 import type { PropTarget } from './factoryRunPropDeclarations.types';
 const selections = [
 	{
+		plan: '34bc2c7b3eda31f92a0ab378c99b715caa9bb3f192d59b232ce3aa3e11529a18',
+		item: 'plan',
+		page: 'HubPlansPage',
+		tile: 'PlanProgressTile',
+		advice:
+			'Use openStepsLabel for the Open steps button text and disabled={!row.canOpen} in the grid, disabled={!canOpen} in the single tile. Keep the button visible below the title in both. Draw iconKind chart, list, check and palette as inline SVG. Show completedSteps/totalSteps steps and a proportional progress bar, including zero. Use dark gold for a complete bar. Guard the ratio with a conditional for totalSteps > 0 and use plain arithmetic without Math or other globals. Draw the bar with a width percentage.'
+	},
+	{
 		plan: '22a598de72a44fe52fd074bb1eeb5791d79b003f1469e38981bb902a6add95a5',
 		item: 'setting',
 		advice:
@@ -61,7 +69,8 @@ export function selectionGuidance(design: unknown, targets: PropTarget[]): strin
 }
 
 function cardInstructions(pin: (typeof selections)[number]) {
-	const label = ['agent', 'run'].includes(pin.item) ? 'chat' : pin.item;
+	const action = pin.item === 'plan' ? 'steps' : pin.item;
+	const label = ['agent', 'run'].includes(pin.item) ? 'chat' : action;
 	const key = 'data-' + pin.item + '-id';
 	return [
 		'Render the complete responsive card grid in the page and the same individual card in the tile.',
