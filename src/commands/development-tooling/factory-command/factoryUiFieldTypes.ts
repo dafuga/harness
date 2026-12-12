@@ -69,6 +69,7 @@ interface Array<T> {
  join(separator?:string):string; slice(start?:number,end?:number):T[];
 }
 interface MouseEvent {}
+declare function Boolean<T>(value:T):boolean;
 declare function $state<T>(value:T):T;
 type Snippet=()=>void;
 declare function __each<T>(a:T[],fn:(item:T,index:number)=>void):void;

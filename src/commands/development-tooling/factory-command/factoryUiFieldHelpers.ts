@@ -79,6 +79,7 @@ class PureHelpers {
 	constructor(private readonly checker: ts.TypeChecker) {}
 	verify(fn: ts.FunctionDeclaration | ts.ArrowFunction) {
 		if (this.checked.has(fn)) return;
+		if (!fn.body && ts.isFunctionDeclaration(fn) && fn.name?.text === 'Boolean') return;
 		if (!fn.body || this.active.has(fn)) throw new UnsupportedFieldUsage();
 		signature(fn, this.checker);
 		this.active.add(fn);

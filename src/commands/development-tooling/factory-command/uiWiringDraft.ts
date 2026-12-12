@@ -8,11 +8,23 @@ import type { wiring } from './uiWiringPlan';
 
 // Visual page contracts precede runtime callbacks. Shared primitives have their own
 // pinned API. Page and tile prop names may repeat across the composed page.
+function runtimeImport(s: ts.Statement) {
+	if (!ts.isImportDeclaration(s)) return false;
+	const clause = s.importClause;
+	if (!clause || clause.name) return true;
+	if (clause.isTypeOnly) return false;
+	const list = clause.namedBindings;
+	return (
+		!list ||
+		!ts.isNamedImports(list) ||
+		!list.elements.length ||
+		list.elements.some((e) => !e.isTypeOnly)
+	);
+}
 function fields(source: string) {
 	const file = uiInstance(source);
 	const d = file && propsDeclaration(file);
-	if (file?.statements.some((s) => ts.isImportDeclaration(s) && !s.importClause?.isTypeOnly))
-		throw Error();
+	if (file?.statements.some(runtimeImport)) return undefined;
 	if (!d) return [];
 	if (!ts.isObjectBindingPattern(d.name)) throw Error();
 	return d.name.elements.map((e) => (e.propertyName ?? e.name).getText());
@@ -30,6 +42,12 @@ const roles = [
 	'slider',
 	'option'
 ];
+function isShared(approved: unknown, plan: z.infer<typeof wiring>, path: string) {
+	return (
+		shared.parse(approved).shared.some((s) => s.path === path) &&
+		!plan.bindings.some((b) => b.component === path)
+	);
+}
 export function draftBindings(
 	source: string,
 	path: string,
@@ -45,17 +63,15 @@ export function draftBindings(
 	}
 ) {
 	const doc = parse(source, { modern: true });
-	if (doc.module || /\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|import)\s*\(/.test(source))
-		throw Error();
-	if (
-		shared.parse(approved).shared.some((s) => s.path === path) &&
-		!plan.bindings.some((b) => b.component === path)
-	)
-		return [];
+	if (doc.module) return ['Unexpected module script. Use only an instance script.'];
+	if (/\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|import)\s*\(/.test(source))
+		return ['Hand-written network call or dynamic import. Use pinned props only.'];
+	const props = fields(source);
+	if (!props)
+		return ['Unexpected runtime import. Inline the visual markup and use import type only.'];
+	if (isShared(approved, plan, path)) return [];
 	const known = new Set(plan.bindings.map((b) => b.prop));
-	const issues = fields(source)
-		.filter((key) => !known.has(key))
-		.map((key) => 'Unmapped prop ' + key);
+	const issues = props.filter((key) => !known.has(key)).map((key) => 'Unmapped prop ' + key);
 	const declared = new Set(plan.bindings.map((b) => b.kind + ' ' + b.prop));
 	walk(doc.fragment, (n) => {
 		if (

@@ -164,3 +164,15 @@ test('recognizes reviewed Reminders handlers and local literal scope updates onl
 	])
 		expect(() => run(bad)).toThrow();
 });
+
+test('checks Boolean coercion inside a pinned Reminders-style filter', () => {
+	expect(() =>
+		check('const visible=$derived(tiles.filter(row=>Boolean(row.label)))')
+	).not.toThrow();
+	expect(() =>
+		check('const visible=$derived(tiles.filter(row=>Boolean(row.unknownLabel)))')
+	).toThrow();
+	expect(() =>
+		check('const visible=$derived(tiles.filter(row=>Boolean(fetch(row.label))))')
+	).toThrow();
+});
