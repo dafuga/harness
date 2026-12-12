@@ -10,7 +10,9 @@ export type * from './hubSessionMessages.types';
 /** A message id names its thread item, so a reply needs nothing else: `<item id>-<8 hex>`. */
 export const hubMessageIdPattern = /^([0-9a-z]{10})-([0-9a-f]{8})$/;
 const id = '([0-9a-z]{10}-[0-9a-f]{8})';
-const sent = new RegExp(`^Hub message ${id} to (Chief of Staff|run ([^\\s#]+)#(\\d+)): `);
+const sent = new RegExp(
+	`^Hub message ${id} to (Chief of Staff|chat ([0-9a-f-]{36})|run ([^\\s#]+)#(\\d+)): `
+);
 const delivered = new RegExp(`^Hub message ${id} delivered to (\\S+)(?: as (\\S+))?$`);
 const waiting = new RegExp(`^Hub message ${id} waiting: `);
 const refused = new RegExp(`^Hub message ${id} not delivered: `);
@@ -33,6 +35,7 @@ export function hubMessageItem(messageId: string): string | null {
 }
 
 export function hubMessageTargetLabel(target: HubMessageTarget): string {
+	if (target.kind === 'chat') return 'chat ' + target.sessionId;
 	return target.kind === 'cos' ? 'Chief of Staff' : `run ${target.node}#${target.runId}`;
 }
 
@@ -73,10 +76,10 @@ export function hubPaneMessage(messageId: string, text: string): string {
 export function parseHubMessageNote(text: string): HubMessageEvent | null {
 	const message = sent.exec(text);
 	if (message) {
-		const [head, messageId, , node, run] = message;
-		const target: HubMessageTarget = node
-			? { kind: 'run', node, runId: Number(run) }
-			: { kind: 'cos' };
+		const [head, messageId, , sessionId, node, run] = message;
+		let target: HubMessageTarget = { kind: 'cos' };
+		if (sessionId) target = { kind: 'chat', sessionId };
+		else if (node) target = { kind: 'run', node, runId: Number(run) };
 		return { type: 'message', id: messageId, target, text: text.slice(head.length) };
 	}
 	const done = delivered.exec(text);
@@ -129,11 +132,18 @@ function applyEvent(message: HubThreadMessage, event: HubMessageEvent, at: strin
 		if (event.attempt) message.attempt = event.attempt;
 	} else if (event.type === 'waiting' && message.status === 'stored') {
 		message.reason = event.reason;
-	} else if (event.type === 'refused' && message.status === 'stored') {
+	} else if (event.type === 'refused' && canRefuse(message)) {
 		message.status = 'refused';
 		message.reason = event.reason;
 	} else if (event.type === 'reply') {
 		message.replies.push({ text: event.text, at });
 		if (message.status !== 'refused') message.status = 'acknowledged';
 	}
+}
+
+function canRefuse(message: HubThreadMessage) {
+	return (
+		message.status === 'stored' ||
+		(message.status === 'delivered' && message.target.kind === 'chat')
+	);
 }

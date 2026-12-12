@@ -1,0 +1,17 @@
+{
+	"name": "cj0x4b-chat-registry",
+	"goal": "Prove local chat persistence, keyed replies, failure receipts and isolation from worker runs using synthetic SQLite and injected adapters.",
+	"createdAt": "2026-12-12T04:28:26.821Z",
+	"updatedAt": "2026-12-12T04:28:39.167Z",
+	"completion": {
+		"version": 1,
+		"kind": "coding"
+	},
+	"steps": [
+		{
+			"id": "fixtures",
+			"title": "Exercise local routes, recovery and worker isolation with fake adapters",
+			"status": "pending"
+		}
+	]
+}

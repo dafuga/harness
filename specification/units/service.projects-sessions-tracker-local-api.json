@@ -4,7 +4,7 @@
 	"uid": "u_g7kdpz7bel",
 	"kind": "service",
 	"title": "TrackerLocalApiService",
-	"responsibility": "Serve the local Tracker item API, including stage promotion artifact writes and result rejection through the item journal.",
+	"responsibility": "Serve local Tracker items, stage artifacts, result rejection and journaled messages, including node-owned model chat sessions with automatic keyed replies.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -18,6 +18,9 @@
 			"src/services/projects-sessions/tracker-local-api-service/readTrackerChiefReviews.ts",
 			"src/services/projects-sessions/tracker-local-api-service/readTrackerRunEndpoint.ts",
 			"src/services/projects-sessions/tracker-local-api-service/recordCosFlag.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerChatDelivery.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerChatRegistry.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerChatSessions.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerChiefReview.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerChiefReview.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalActor.ts",
@@ -87,7 +90,26 @@
 			"trackerWatchEndpoint",
 			"writeTrackerItem",
 			"TrackerItemRoute",
-			"TrackerItemWrite"
+			"TrackerItemWrite",
+			"TrackerChatSession",
+			"TrackerChatTurn",
+			"TrackerChatDelivery",
+			"TrackerChatRegistry",
+			"chatEndpoint",
+			"TrackerChatDelivery.constructor",
+			"TrackerChatRegistry.constructor",
+			"TrackerChatDelivery.start",
+			"TrackerChatDelivery.release",
+			"TrackerChatDelivery.stop",
+			"TrackerChatDelivery.drain",
+			"TrackerChatRegistry.list",
+			"TrackerChatRegistry.get",
+			"TrackerChatRegistry.chief",
+			"TrackerChatRegistry.insert",
+			"TrackerChatRegistry.update",
+			"TrackerChatRegistry.enqueue",
+			"TrackerChatRegistry.next",
+			"TrackerChatRegistry.advance"
 		]
 	},
 	"contract": {
@@ -96,23 +118,27 @@
 			{
 				"name": "TrackerLocalApiService.constructor.store",
 				"type": "TrackerPersistenceService",
-				"required": true
+				"required": true,
+				"description": "SQLite journal and owning node. Chat queue changes commit with their thread notes."
 			},
 			{
 				"name": "TrackerLocalApiService.constructor.items",
 				"type": "TrackerItemReadRepository",
-				"required": true
+				"required": true,
+				"description": "Thread and item reader for the same Tracker database."
 			},
 			{
 				"name": "TrackerLocalApiService.constructor.options",
 				"type": "TrackerLocalApiOptions",
 				"required": false,
-				"default": {}
+				"default": {},
+				"description": "Optional local services. Supplying chatAdapter initializes local chat storage and recovers pending turns. Without it no chat provider runs."
 			},
 			{
 				"name": "TrackerLocalApiService.handle.request",
 				"type": "Request",
-				"required": true
+				"required": true,
+				"description": "Loopback request including chat session listing, creation, resume, stop and targeted messages."
 			},
 			{
 				"name": "mentionsItemId.reason",
@@ -393,17 +419,20 @@
 			{
 				"name": "trackerMessageEndpoint.request",
 				"type": "Request",
-				"required": true
+				"required": true,
+				"description": "Session lifecycle request, Hub message or keyed reply."
 			},
 			{
 				"name": "trackerMessageEndpoint.parts",
 				"type": "string[]",
-				"required": true
+				"required": true,
+				"description": "Decoded path segments beginning with chat-sessions or messages."
 			},
 			{
 				"name": "trackerMessageEndpoint.dependencies",
 				"type": "MessageDependencies",
-				"required": true
+				"required": true,
+				"description": "Journal, item reader, actor and optional node-local adapter delivery."
 			},
 			{
 				"name": "storeTrackerPeerMessage.target",
@@ -566,12 +595,134 @@
 				"name": "writeTrackerItem.ports",
 				"type": "TrackerLocalApiDependencies",
 				"required": true
+			},
+			{
+				"name": "TrackerChatDelivery.constructor.deps",
+				"type": "TrackerLocalApiDependencies",
+				"required": true,
+				"description": "Local journal, thread reader and injected adapter factory for the owning node."
+			},
+			{
+				"name": "TrackerChatDelivery.start.row",
+				"type": "TrackerChatSession",
+				"required": true,
+				"description": "Session configuration and thread identity from this node’s registry."
+			},
+			{
+				"name": "TrackerChatDelivery.release.id",
+				"type": "string",
+				"required": true,
+				"description": "Exact session UUID on the owning node."
+			},
+			{
+				"name": "TrackerChatDelivery.stop.row",
+				"type": "TrackerChatSession",
+				"required": true,
+				"description": "Session configuration and thread identity from this node’s registry."
+			},
+			{
+				"name": "TrackerChatDelivery.drain.row",
+				"type": "TrackerChatSession",
+				"required": true,
+				"description": "Session configuration and thread identity from this node’s registry."
+			},
+			{
+				"name": "TrackerChatRegistry.constructor.store",
+				"type": "TrackerPersistenceService",
+				"required": true,
+				"description": "Tracker database, node identity and clock used by this registry."
+			},
+			{
+				"name": "TrackerChatRegistry.get.id",
+				"type": "string",
+				"required": true,
+				"description": "Exact session UUID on the owning node."
+			},
+			{
+				"name": "TrackerChatRegistry.insert.row",
+				"type": "TrackerChatSession",
+				"required": true,
+				"description": "Session configuration and thread identity from this node’s registry."
+			},
+			{
+				"name": "TrackerChatRegistry.update.row",
+				"type": "TrackerChatSession",
+				"required": true,
+				"description": "Session configuration and thread identity from this node’s registry."
+			},
+			{
+				"name": "TrackerChatRegistry.update.conversation",
+				"type": "string",
+				"required": false,
+				"description": "Provider conversation identifier. Defaults to retaining the previous value.",
+				"default": null
+			},
+			{
+				"name": "TrackerChatRegistry.enqueue.session",
+				"type": "string",
+				"required": true,
+				"description": "Exact local session UUID for the pending queue."
+			},
+			{
+				"name": "TrackerChatRegistry.enqueue.id",
+				"type": "string",
+				"required": true,
+				"description": "Keyed Hub message identifier for this turn."
+			},
+			{
+				"name": "TrackerChatRegistry.enqueue.text",
+				"type": "string",
+				"required": true,
+				"description": "Validated single-line message for the adapter."
+			},
+			{
+				"name": "TrackerChatRegistry.next.session",
+				"type": "string",
+				"required": true,
+				"description": "Exact local session UUID for the pending queue."
+			},
+			{
+				"name": "TrackerChatRegistry.advance.id",
+				"type": "string",
+				"required": true,
+				"description": "Keyed Hub message identifier for this turn."
+			},
+			{
+				"name": "TrackerChatRegistry.advance.done",
+				"type": "boolean",
+				"required": true,
+				"description": "True removes the completed turn. False marks a stored turn delivered."
+			},
+			{
+				"name": "chatEndpoint.request",
+				"type": "Request",
+				"required": true,
+				"description": "Local HTTP request for chat session management."
+			},
+			{
+				"name": "chatEndpoint.parts",
+				"type": "string[]",
+				"required": true,
+				"description": "Decoded path segments beginning with chat-sessions."
+			},
+			{
+				"name": "chatEndpoint.deps",
+				"type": "MessageDependencies",
+				"required": true,
+				"description": "Local journal, thread reader and injected adapter factory for the owning node."
+			},
+			{
+				"name": "chatEndpoint.chats",
+				"type": "TrackerChatDelivery",
+				"required": true,
+				"description": "The local session registry and serialized turn delivery service."
 			}
 		],
 		"outputs": [
 			{
 				"name": "TrackerLocalApiService.handle",
-				"type": "Promise<Response>"
+				"type": "Promise<Response>",
+				"description": "HTTP response with local session rows, a stored receipt or a sanitized failure. Final chat replies appear on the thread."
 			},
 			{
 				"name": "planChiefReviewStep",
@@ -651,7 +802,8 @@
 			},
 			{
 				"name": "trackerMessageEndpoint",
-				"type": "Promise<{ status: number; body: object } | undefined>"
+				"type": "Promise<{ status: number; body: object } | undefined>",
+				"description": "Session rows or message receipt with HTTP status, or undefined for an unmatched route."
 			},
 			{
 				"name": "storeTrackerPeerMessage",
@@ -680,10 +832,81 @@
 			{
 				"name": "writeTrackerItem",
 				"type": "Promise<Response | undefined>"
+			},
+			{
+				"name": "TrackerChatDelivery.start",
+				"type": "ModelChatSessionAdapter | undefined",
+				"description": "Existing or newly opened adapter, or undefined when the provider is unavailable."
+			},
+			{
+				"name": "TrackerChatDelivery.release",
+				"type": "void",
+				"description": "Stops and detaches the in-memory adapter."
+			},
+			{
+				"name": "TrackerChatDelivery.stop",
+				"type": "void",
+				"description": "Persists the stopped state, cancels the adapter and refuses outstanding turns."
+			},
+			{
+				"name": "TrackerChatDelivery.drain",
+				"type": "void",
+				"description": "Schedules pending turns serially and journals keyed replies or refusal receipts."
+			},
+			{
+				"name": "TrackerChatRegistry.list",
+				"type": "TrackerChatSession[]",
+				"description": "Sessions on this node ordered by creation time and identifier."
+			},
+			{
+				"name": "TrackerChatRegistry.get",
+				"type": "TrackerChatSession",
+				"description": "Local session with the supplied exact UUID."
+			},
+			{
+				"name": "TrackerChatRegistry.chief",
+				"type": "TrackerChatSession | undefined",
+				"description": "Active local Chief of Staff chat, if configured."
+			},
+			{
+				"name": "TrackerChatRegistry.insert",
+				"type": "void",
+				"description": "Adds the chat row inside the thread creation transaction."
+			},
+			{
+				"name": "TrackerChatRegistry.update",
+				"type": "void",
+				"description": "Persists state and conversation identity with a new update time."
+			},
+			{
+				"name": "TrackerChatRegistry.enqueue",
+				"type": "void",
+				"description": "Stores one pending turn alongside its journal message."
+			},
+			{
+				"name": "TrackerChatRegistry.next",
+				"type": "TrackerChatTurn | undefined",
+				"description": "Oldest pending turn, or undefined for an empty queue."
+			},
+			{
+				"name": "TrackerChatRegistry.advance",
+				"type": "void",
+				"description": "Changes queue state in the same transaction as the journal receipt."
+			},
+			{
+				"name": "chatEndpoint",
+				"type": "Promise<{ status: number; body: object } | undefined>",
+				"description": "Session list or lifecycle response, or undefined for an unmatched method or path."
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown",
+				"description": "The local journal or chat registry could not initialize. Request handling converts failures to HTTP responses."
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "TrackerLocalApiService.handle",
@@ -691,17 +914,19 @@
 					{
 						"name": "TrackerLocalApiService.handle.request",
 						"type": "Request",
-						"required": true
+						"required": true,
+						"description": "Loopback request including chat session listing, creation, resume, stop and targeted messages."
 					}
 				],
 				"outputs": [
 					{
 						"name": "TrackerLocalApiService.handle",
-						"type": "Promise<Response>"
+						"type": "Promise<Response>",
+						"description": "HTTP response with local session rows, a stored receipt or a sanitized failure. Final chat replies appear on the thread."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "mentionsItemId",
@@ -1232,27 +1457,37 @@
 					{
 						"name": "trackerMessageEndpoint.request",
 						"type": "Request",
-						"required": true
+						"required": true,
+						"description": "Session lifecycle request, Hub message or keyed reply."
 					},
 					{
 						"name": "trackerMessageEndpoint.parts",
 						"type": "string[]",
-						"required": true
+						"required": true,
+						"description": "Decoded path segments beginning with chat-sessions or messages."
 					},
 					{
 						"name": "trackerMessageEndpoint.dependencies",
 						"type": "MessageDependencies",
-						"required": true
+						"required": true,
+						"description": "Journal, item reader, actor and optional node-local adapter delivery."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerMessageEndpoint",
-						"type": "Promise<{ status: number; body: object } | undefined>"
+						"type": "Promise<{ status: number; body: object } | undefined>",
+						"description": "Session rows or message receipt with HTTP status, or undefined for an unmatched route."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "TrackerItemRequestError",
+						"type": "thrown",
+						"description": "Invalid message or session configuration, unknown local session or conflicting active Chief of Staff chat."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "storeTrackerPeerMessage",
@@ -1545,6 +1780,361 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerChatDelivery.start",
+				"inputs": [
+					{
+						"name": "TrackerChatDelivery.start.row",
+						"type": "TrackerChatSession",
+						"required": true,
+						"description": "Session configuration and thread identity from this node’s registry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatDelivery.start",
+						"type": "ModelChatSessionAdapter | undefined",
+						"description": "Existing or newly opened adapter, or undefined when the provider is unavailable."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatDelivery.release",
+				"inputs": [
+					{
+						"name": "TrackerChatDelivery.release.id",
+						"type": "string",
+						"required": true,
+						"description": "Exact session UUID on the owning node."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatDelivery.release",
+						"type": "void",
+						"description": "Stops and detaches the in-memory adapter."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "The provider failed to stop."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatDelivery.stop",
+				"inputs": [
+					{
+						"name": "TrackerChatDelivery.stop.row",
+						"type": "TrackerChatSession",
+						"required": true,
+						"description": "Session configuration and thread identity from this node’s registry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatDelivery.stop",
+						"type": "void",
+						"description": "Persists the stopped state, cancels the adapter and refuses outstanding turns."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "The provider could not stop or the journal could not persist cancellation."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatDelivery.drain",
+				"inputs": [
+					{
+						"name": "TrackerChatDelivery.drain.row",
+						"type": "TrackerChatSession",
+						"required": true,
+						"description": "Session configuration and thread identity from this node’s registry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatDelivery.drain",
+						"type": "void",
+						"description": "Schedules pending turns serially and journals keyed replies or refusal receipts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatRegistry.list",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerChatRegistry.list",
+						"type": "TrackerChatSession[]",
+						"description": "Sessions on this node ordered by creation time and identifier."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "SQLite could not complete the local chat list operation."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatRegistry.get",
+				"inputs": [
+					{
+						"name": "TrackerChatRegistry.get.id",
+						"type": "string",
+						"required": true,
+						"description": "Exact session UUID on the owning node."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatRegistry.get",
+						"type": "TrackerChatSession",
+						"description": "Local session with the supplied exact UUID."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "No session on this node matches the exact UUID or the database read failed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatRegistry.chief",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerChatRegistry.chief",
+						"type": "TrackerChatSession | undefined",
+						"description": "Active local Chief of Staff chat, if configured."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "SQLite could not complete the local chat chief operation."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatRegistry.insert",
+				"inputs": [
+					{
+						"name": "TrackerChatRegistry.insert.row",
+						"type": "TrackerChatSession",
+						"required": true,
+						"description": "Session configuration and thread identity from this node’s registry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatRegistry.insert",
+						"type": "void",
+						"description": "Adds the chat row inside the thread creation transaction."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "SQLite could not complete the local chat insert operation."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatRegistry.update",
+				"inputs": [
+					{
+						"name": "TrackerChatRegistry.update.row",
+						"type": "TrackerChatSession",
+						"required": true,
+						"description": "Session configuration and thread identity from this node’s registry."
+					},
+					{
+						"name": "TrackerChatRegistry.update.conversation",
+						"type": "string",
+						"required": false,
+						"description": "Provider conversation identifier. Defaults to retaining the previous value.",
+						"default": null
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatRegistry.update",
+						"type": "void",
+						"description": "Persists state and conversation identity with a new update time."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "SQLite could not complete the local chat update operation."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatRegistry.enqueue",
+				"inputs": [
+					{
+						"name": "TrackerChatRegistry.enqueue.session",
+						"type": "string",
+						"required": true,
+						"description": "Exact local session UUID for the pending queue."
+					},
+					{
+						"name": "TrackerChatRegistry.enqueue.id",
+						"type": "string",
+						"required": true,
+						"description": "Keyed Hub message identifier for this turn."
+					},
+					{
+						"name": "TrackerChatRegistry.enqueue.text",
+						"type": "string",
+						"required": true,
+						"description": "Validated single-line message for the adapter."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatRegistry.enqueue",
+						"type": "void",
+						"description": "Stores one pending turn alongside its journal message."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "SQLite could not complete the local chat enqueue operation."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatRegistry.next",
+				"inputs": [
+					{
+						"name": "TrackerChatRegistry.next.session",
+						"type": "string",
+						"required": true,
+						"description": "Exact local session UUID for the pending queue."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatRegistry.next",
+						"type": "TrackerChatTurn | undefined",
+						"description": "Oldest pending turn, or undefined for an empty queue."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "SQLite could not complete the local chat next operation."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatRegistry.advance",
+				"inputs": [
+					{
+						"name": "TrackerChatRegistry.advance.id",
+						"type": "string",
+						"required": true,
+						"description": "Keyed Hub message identifier for this turn."
+					},
+					{
+						"name": "TrackerChatRegistry.advance.done",
+						"type": "boolean",
+						"required": true,
+						"description": "True removes the completed turn. False marks a stored turn delivered."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatRegistry.advance",
+						"type": "void",
+						"description": "Changes queue state in the same transaction as the journal receipt."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "The turn was already advanced or its receipt could not be persisted."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "chatEndpoint",
+				"inputs": [
+					{
+						"name": "chatEndpoint.request",
+						"type": "Request",
+						"required": true,
+						"description": "Local HTTP request for chat session management."
+					},
+					{
+						"name": "chatEndpoint.parts",
+						"type": "string[]",
+						"required": true,
+						"description": "Decoded path segments beginning with chat-sessions."
+					},
+					{
+						"name": "chatEndpoint.deps",
+						"type": "MessageDependencies",
+						"required": true,
+						"description": "Local journal, thread reader and injected adapter factory for the owning node."
+					},
+					{
+						"name": "chatEndpoint.chats",
+						"type": "TrackerChatDelivery",
+						"required": true,
+						"description": "The local session registry and serialized turn delivery service."
+					}
+				],
+				"outputs": [
+					{
+						"name": "chatEndpoint",
+						"type": "Promise<{ status: number; body: object } | undefined>",
+						"description": "Session list or lifecycle response, or undefined for an unmatched method or path."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "The request is invalid, conflicts with another session or could not be persisted."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [
@@ -1554,18 +2144,21 @@
 					{
 						"name": "TrackerLocalApiService.constructor.store",
 						"type": "TrackerPersistenceService",
-						"required": true
+						"required": true,
+						"description": "SQLite journal and owning node. Chat queue changes commit with their thread notes."
 					},
 					{
 						"name": "TrackerLocalApiService.constructor.items",
 						"type": "TrackerItemReadRepository",
-						"required": true
+						"required": true,
+						"description": "Thread and item reader for the same Tracker database."
 					},
 					{
 						"name": "TrackerLocalApiService.constructor.options",
 						"type": "TrackerLocalApiOptions",
 						"required": false,
-						"default": {}
+						"default": {},
+						"description": "Optional local services. Supplying chatAdapter initializes local chat storage and recovers pending turns. Without it no chat provider runs."
 					}
 				],
 				"outputs": [
@@ -1574,12 +2167,75 @@
 						"type": "unknown"
 					}
 				],
-				"errors": [],
-				"errorStatus": "none-found"
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "SQLite could not initialize the optional chat registry or restore its pending queue."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatDelivery.constructor",
+				"inputs": [
+					{
+						"name": "TrackerChatDelivery.constructor.deps",
+						"type": "TrackerLocalApiDependencies",
+						"required": true,
+						"description": "Local journal, thread reader and injected adapter factory for the owning node."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatDelivery.constructor",
+						"type": "TrackerChatDelivery",
+						"description": "Delivery owner that recovers unfinished local turns on startup."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "SQLite could not prepare the chat registry or recover pending messages."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatRegistry.constructor",
+				"inputs": [
+					{
+						"name": "TrackerChatRegistry.constructor.store",
+						"type": "TrackerPersistenceService",
+						"required": true,
+						"description": "Tracker database, node identity and clock used by this registry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatRegistry.constructor",
+						"type": "TrackerChatRegistry",
+						"description": "Local registry after the idempotent SQLite migration."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "SQLite could not prepare the chat registry or recover pending messages."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-agy-chat-session",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "adapter.projects-sessions-mock-inbound-watch",
 			"via": "import",

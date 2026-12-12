@@ -1,4 +1,6 @@
 // @harness-uid u_g7kdpz7bel
+import type { TrackerChatDelivery } from './trackerChatDelivery';
+import { chatEndpoint } from './trackerChatSessions';
 import { randomUUID } from 'node:crypto';
 import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
@@ -26,6 +28,11 @@ export async function trackerMessageEndpoint(
 	parts: string[],
 	dependencies: MessageDependencies
 ): Promise<{ status: number; body: object } | undefined> {
+	const { chats } = dependencies;
+	if (parts[0] === 'chat-sessions') {
+		if (!chats) return { status: 503, body: { error: 'chat adapter unavailable' } };
+		return chatEndpoint(request, parts, dependencies, chats);
+	}
 	if (request.method !== 'POST') return undefined;
 	if (parts.length === 1) return storeMessage(await readItemBody(request), dependencies);
 	if (parts.length === 3 && parts[2] === 'reply')
@@ -57,10 +64,28 @@ export function storeTrackerPeerMessage(
 function storeMessage(body: Record<string, unknown>, dependencies: MessageDependencies) {
 	const text = messageText(body.text);
 	if (typeof body.id !== 'string' || !uuid.test(body.id)) throw trackerItemError('invalid id');
-	const target = messageTarget(body.target);
+	const { chats } = dependencies;
+	const value = body.target as { kind?: unknown; sessionId?: unknown } | undefined;
+	if (value?.kind === 'chat') {
+		if (typeof value.sessionId !== 'string') throw trackerItemError('invalid chat session');
+		if (!chats) return { status: 503, body: { error: 'chat adapter unavailable' } };
+		return storeChat(chats, value.sessionId, { key: body.id, text }, dependencies);
+	}
+	if (body.target === 'cos' && chats) {
+		const chief = chats.registry.chief();
+		if (chief) return storeChat(chats, chief.id, { key: body.id, text }, dependencies);
+	}
+	return storeChannel(messageTarget(body.target), body.id, text, dependencies);
+}
+function storeChannel(
+	target: RequestTarget,
+	key: string,
+	text: string,
+	dependencies: MessageDependencies
+) {
 	const itemId =
 		target.kind === 'cos' ? cosChatItem(dependencies) : exactItem(dependencies, target.item);
-	const id = hubMessageId(itemId, body.id);
+	const id = hubMessageId(itemId, key);
 	if (!id) throw trackerItemError('invalid message item');
 	const receipt = { id, item: itemId, status: 'stored' };
 	if (thread(dependencies.items, itemId).some((message) => message.id === id))
@@ -151,4 +176,26 @@ function cosChatItem({ store, items, options, actor }: MessageDependencies): str
 	});
 	store.appendLocal({ itemId: plan.itemId, fields: plan.fields, actor });
 	return plan.itemId;
+}
+
+function storeChat(
+	chats: TrackerChatDelivery,
+	session: string,
+	{ key, text }: { key: string; text: string },
+	deps: MessageDependencies
+) {
+	const row = chats.registry.get(session);
+	if (row.state !== 'active')
+		return { status: 409, body: { status: 'refused', error: 'chat stopped' } };
+	const item = exactItem(deps, row.item_id);
+	const id = hubMessageId(item, key);
+	if (!id) throw trackerItemError('invalid message item');
+	const body = { id, item, status: 'stored' };
+	if (thread(deps.items, item).some((message) => message.id === id)) return { status: 200, body };
+	const note = formatHubMessageNote(id, { kind: 'chat', sessionId: session }, text);
+	deps.store.appendLocal({ itemId: item, fields: { 'note+': note }, actor: deps.actor }, () =>
+		chats.registry.enqueue(session, id, text)
+	);
+	chats.drain(row);
+	return { status: 201, body };
 }

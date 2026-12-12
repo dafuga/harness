@@ -75,7 +75,7 @@ function deliverySession(
 	itemId: string,
 	{ target }: HubThreadMessage
 ): Destination | { refused: string } | null {
-	if (target.kind === 'cos' || target.node !== store.node) return null;
+	if (target.kind !== 'run' || target.node !== store.node) return null;
 	const run = store.database
 		.prepare('SELECT item_id, state, ended_at, tmux, cli, started_at FROM runs WHERE id = ?')
 		.get(target.runId) as LocalRun | undefined;
