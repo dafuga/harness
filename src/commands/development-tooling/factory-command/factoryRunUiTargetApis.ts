@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { basename, dirname } from 'node:path';
 import { z } from 'zod';
-import { uiProps } from './factoryUiProps';
+import { uiProps, uiInstance, instanceProps } from './factoryUiProps';
+import { uiDeclaration, uiTypeFacts } from './factoryUiTypeFacts';
 
 const target = z.object({
 	part: z.string().min(1),
@@ -84,6 +86,28 @@ function blobAt(root: string, commit: string, path: string) {
 	return undefined;
 }
 
+function pinnedSource(root: string, blob: string) {
+	const bytes = local(root, 'cat-file', 'blob', blob);
+	const id = createHash(blob.length === 64 ? 'sha256' : 'sha1')
+		.update('blob ' + bytes.length + '\0')
+		.update(bytes)
+		.digest('hex');
+	if (id !== blob) invalid();
+	return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+}
+
+function declarations(root: string, commit: string) {
+	const cache = new Map<string, ReturnType<typeof uiDeclaration> | undefined>();
+	return (path: string) => {
+		if (!cache.has(path)) {
+			if (cache.size >= 64) invalid();
+			const blob = blobAt(root, commit, path);
+			cache.set(path, blob ? uiDeclaration(pinnedSource(root, blob)) : undefined);
+		}
+		return cache.get(path);
+	};
+}
+
 /** prepared must be the verified target:prepare output, never command or model input. */
 export function readUiTargetApis(root: string, planCommit: string, prepared: unknown) {
 	try {
@@ -97,12 +121,13 @@ export function readUiTargetApis(root: string, planCommit: string, prepared: unk
 		)
 			invalid();
 		const facts = [];
+		const load = declarations(root, planCommit);
 		for (const [path, componentName] of paths) {
 			const blob = blobAt(root, planCommit, path);
 			if (!blob) continue;
-			const source = local(root, 'cat-file', 'blob', blob);
-			const props = uiProps(new TextDecoder('utf-8', { fatal: true }).decode(source));
-			facts.push({ path, componentName, blob, props });
+			const file = uiInstance(pinnedSource(root, blob));
+			const props = instanceProps(file);
+			facts.push({ path, componentName, blob, props, ...uiTypeFacts(path, file, props, load) });
 		}
 		if (JSON.stringify(facts).length > 65536) invalid();
 		return facts;
