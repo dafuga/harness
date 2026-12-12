@@ -81,6 +81,9 @@ function committedInventory() {
 function stage() {
 	const { root, planCommit, planSha256, section } = committedInventory();
 	const forged = {
+		navigation: [
+			{ path, links: [{ label: 'Open inbox', href: '/inbox' }], callbacks: [], shellControls: [] }
+		],
 		'target APIs': [],
 		'ui-part-code': files('id', 'label'),
 		'prepared-targets': []
@@ -150,5 +153,21 @@ test('accepts declared fields and passes the exact completed candidate to the te
 test('cannot fill missing completed code from a forged tester request', async () => {
 	const { run } = stage();
 	await expect(run()).rejects.toThrow();
+	expect(dispatched).not.toHaveBeenCalled();
+});
+
+test('neither a forged route nor a mutated code projection authorizes a link', async () => {
+	const { host, run, facts } = stage();
+	const projection = host.uiCodeFacts(facts);
+	const row = projection.navigation?.find((entry) => entry.path === path);
+	expect(row?.links ?? []).toEqual([]);
+	row?.links.push({ label: 'Open inbox', href: '/inbox' });
+	const candidate = JSON.parse(files('id', 'work'));
+	candidate.files[0].content += '<a href="/inbox">Open inbox</a>';
+	host.onStepOutput('code-part', { 'ui-part-code': JSON.stringify(candidate) });
+	await expect(run()).rejects.toMatchObject({
+		code: 'PART_REVIEW_FAILED',
+		message: expect.stringMatching(/navigation/i)
+	});
 	expect(dispatched).not.toHaveBeenCalled();
 });
