@@ -189,30 +189,32 @@ test('focused checks batch vitest and playwright files per workspace and bisect 
 	}
 }, 120_000);
 
-test.skipIf(process.platform !== 'linux')(
-	'MOCK sends one immutable job through pinned SSH with the queue host lease',
-	() => {
+test.each([
+	'valid',
+	'exact-worker',
+	'exact-pull',
+	'replay',
+	'foreign',
+	'mismatch',
+	'lost',
+	'replace',
+	'disable'
+])(
+	'MOCK Git pull under the MB2 queue lease with %s',
+	(mode) => {
 		const home = mkdtempSync(join(tmpdir(), 'shared-check-transport-'));
 		try {
-			const { result, args, job, sibling } = isolatedTransport(home);
-			expect(result).toEqual({ valid: 'MOCK' });
-			expect(sibling).toEqual(['untouched']);
-			expect(args.slice(0, 5)).toEqual(['host-work', 'ssh', 'dcnuc3', '--', '/usr/bin/ssh']);
-			expect(args.filter((arg) => arg === 'host-work')).toHaveLength(1);
-			expect(args).toContain('StrictHostKeyChecking=yes');
-			expect(args).toContain('ForwardAgent=no');
-			expect(args[args.lastIndexOf('--') + 1]).toBe('dcnuc3');
-			expect(job).toEqual([
-				'scripts/shared-checks/checkPrimaryShard.ts',
-				'--nuc',
-				'a'.repeat(40),
-				'b'.repeat(40),
-				'c'.repeat(40),
-				'e'.repeat(36),
-				'd'.repeat(64)
-			]);
+			const proof = isolatedTransport(home, mode);
+			expect(proof.attempted, 'Git-only transport').toBe(false);
+			expect(proof.offered).toBe(!mode.startsWith('exact-'));
+			expect(proof.pending).toEqual(mode === 'valid' ? [] : ['peer']);
+			expect(proof.status).toBe(mode === 'valid' ? 'passed' : undefined);
+			if (mode === 'lost')
+				expect(proof.refs).toMatch(/^refs\/harness\/check-inflight\/v1\/[a-f0-9]{40}$/);
+			else expect(proof.refs).toBe(mode === 'replace' ? 'refs/harness/nuc/v1/offer' : '');
 		} finally {
 			rmSync(home, { recursive: true, force: true });
 		}
-	}
+	},
+	15000
 );

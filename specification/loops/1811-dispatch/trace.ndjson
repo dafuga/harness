@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-12T06:04:37.110Z","name":"1811-dispatch","goal":"Keep MB2 authoritative when a competing exact worker is configured or appears during dispatch.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-12T06:05:01.351Z","loop":"1811-dispatch","step":"spec","evidence":"A queue with exact-worker or exact-pull must never lend work to dcnuc3 or accept its result after ownership changes."}
+{"event":"step.completed","timestamp":"2026-12-12T06:05:02.315Z","loop":"1811-dispatch","step":"coverage","evidence":"The fake peer only tested static opt-out. Plant competing markers before election, during lease acquisition and during transport."}

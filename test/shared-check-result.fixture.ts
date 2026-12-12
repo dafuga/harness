@@ -106,47 +106,82 @@ export function isolatedNucResult(mode: string) {
 	}
 }
 
-const transportProof = `
-	import { runNuc } from './scripts/shared-checks/checkPrimaryDispatch';
-	const candidate = {base:'a'.repeat(40),commit:'b'.repeat(40),tree:'c'.repeat(40),signature:'d'.repeat(64)};
-	const signal = new AbortController().signal;
-	const run = job => runNuc(process.env.HOME, job, 'e'.repeat(36), signal);
-	const valid = await run(candidate);
-	const invalid = await run({...candidate,commit:candidate.commit+';exit'});
-	console.log(JSON.stringify({valid,invalid}));
+const transportProof = String.raw`
+	import { mock } from 'bun:test';
+	import { writeFileSync } from 'node:fs';
+	import { checkGit, emptyCheckCommit } from './scripts/shared-checks/checkGit';
+	import { CheckQueue } from './scripts/shared-checks/checkQueue';
+	import { nucReceipt } from './scripts/shared-checks/checkScheduling';
+	const [repo,remote,first,second,mode] = process.argv.slice(1);
+	const queue = new CheckQueue(process.env.HOME);
+	const id = 'test/resource-scripts.test.ts';
+	const plan = {mode:'focused', importsChecked:true,checks:[
+		{id,cwd:'.',timeoutMs:600000,command:['/bin/sh','-c','bun x vitest run '+id]}
+	]};
+	let attempted = false, offered = false;
+	mock.module('./src/utils/reports-media/run-isolated/runIsolated',()=>({
+		runIsolated: async () => { attempted = true; throw Error('unexpected command'); }
+	}));
+	mock.module('./scripts/shared-checks/checkCache',()=>({ trustedCheckRemote: r => r === repo }));
+	mock.module('./scripts/shared-checks/checkPlanning',()=>({ checkPlan: async () => plan }));
+	const { workCheckQueue } = await import('./scripts/shared-checks/checkWorker');
+	const prefix = 'refs/harness/nuc/v1/';
+	const git = (...args) => checkGit(remote,args);
+	const put = (ref,data) => {
+		const oid = emptyCheckCommit(remote,JSON.stringify(data)+'\n',true);
+		git('update-ref',prefix+ref,oid,'0'.repeat(40));
+		return oid;
+	};
+	const fakeWorker = () => {
+		const offer = git('for-each-ref','--format=%(objectname)',prefix+'offer');
+		if (!offer || offered) return;
+		offered = true;
+		const job = JSON.parse(git('show','-s','--format=%B',offer));
+		const lease = 'refs/harness/check-inflight/v1/'+job.tree;
+		const owner = git('show','-s','--format=%B',lease).split('\n')[2];
+		if (!owner || job.owner !== owner || job.commit !== second || job.expires <= Date.now() ||
+			job.expires > Date.now()+900000 || job.signature !== nucReceipt(job,plan,'plan')) throw Error('invalid offer');
+		const claim = put('claims/'+job.nonce,{offer:mode==='foreign'?first:offer,worker:crypto.randomUUID()});
+		const receipt = nucReceipt(job,plan,mode==='replay'?'old':job.nonce);
+		if (mode==='lost') git('update-ref',lease,first);
+		if (mode==='replace') git('update-ref',prefix+'offer',first);
+		if (mode==='disable') writeFileSync(queue.home+'/linux-worker','off');
+		put('results/'+job.nonce,{offer,claim:mode==='mismatch'?first:claim,receipt});
+	};
+	for (const [id,commit] of [['primary',first],['peer',second]])
+		queue.add({id,repo,commit,exact:true,release:false,priority:'normal'});
+	const timer = setInterval(fakeWorker,50);
+	try {
+		await workCheckQueue(queue,{signal:AbortSignal.timeout(6000),note:async()=>{},
+			run:async()=>{await Bun.sleep(200);return {status:'passed',checks:[],elapsedMs:200}}});
+		console.log(JSON.stringify({attempted,offered,status:queue.result('peer')?.status,
+			pending:queue.pending().map(r=>r.id),refs:git('for-each-ref','--format=%(refname)','refs/harness')}));
+	} finally { clearInterval(timer); queue.close(); }
 `;
 
-export function isolatedTransport(home: string) {
-	const bin = join(home, '.local/bin');
-	mkdirSync(bin, { recursive: true });
-	mkdirSync(join(home, '.local/state/harness/shared-checks/linux-runtime'), { recursive: true });
-	writeFileSync(join(home, 'sibling'), 'untouched');
-	writeFileSync(
-		join(bin, 'tracker'),
-		[
-			'#!/bin/sh',
-			'set -eu',
-			'printf "%s\\n" "$@" >> "$HOME/args"',
-			'for arg do last="$arg"; done',
-			'exec /bin/sh -c "$last"'
-		].join('\n'),
-		{ mode: 0o700 }
-	);
-	writeFileSync(
-		join(bin, 'bun'),
-		['#!/bin/sh', 'set -eu', 'printf "%s\\n" "$@" > "$HOME/job"', 'echo MOCK'].join('\n'),
-		{ mode: 0o700 }
-	);
-	const output = execFileSync('bun', ['-e', transportProof], {
-		env: { HOME: home, PATH: process.env.PATH },
-		encoding: 'utf8',
-		timeout: 15000
-	});
-	const read = (name: string) => readFileSync(join(home, name), 'utf8').trim().split('\n');
-	return {
-		result: JSON.parse(output),
-		args: read('args'),
-		job: read('job'),
-		sibling: read('sibling')
-	};
+export function isolatedTransport(home: string, mode: string) {
+	const { folder, repo, first, second } = fixture();
+	try {
+		const remote = join(folder, 'origin.git');
+		git(repo, 'clone', '--bare', '--quiet', repo, remote);
+		git(repo, 'remote', 'add', 'origin', remote);
+		mkdirSync(join(home, '.config/harness'), { recursive: true });
+		writeFileSync(join(home, '.config/harness/tracker.json'), '{"node":"harbor-mbp-2"}');
+		writeFileSync(join(home, 'linux-worker'), 'dcnuc3');
+		if (mode.startsWith('exact-')) writeFileSync(join(home, mode), 'reserved');
+		const output = execFileSync('bun', ['-e', transportProof, repo, remote, first, second, mode], {
+			env: {
+				HOME: home,
+				PATH: process.env.PATH,
+				TRACKER_RUN_ID: '1',
+				GIT_ALLOW_PROTOCOL: 'file',
+				GIT_CONFIG_NOSYSTEM: '1'
+			},
+			encoding: 'utf8',
+			timeout: 12000
+		});
+		return JSON.parse(output);
+	} finally {
+		rmSync(folder, { recursive: true, force: true });
+	}
 }
