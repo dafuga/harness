@@ -2,7 +2,7 @@
 	"name": "1811-expired-offer",
 	"goal": "Safely replace an expired Git offer after a stopped MB2 publisher without displacing a live offer.",
 	"createdAt": "2026-12-12T06:10:38.994Z",
-	"updatedAt": "2026-12-12T06:10:59.978Z",
+	"updatedAt": "2026-12-12T06:12:50.998Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T06:12:50.998Z",
+			"evidence": "0c40cedf0fd reproduced single active offer: expected false to be true."
 		},
 		{
 			"id": "implement",

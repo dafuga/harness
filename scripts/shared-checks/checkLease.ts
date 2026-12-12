@@ -1,5 +1,6 @@
 // @harness-uid u_sbz3zzk4fx
 import { ExpectedCliError } from '../../src/core/errors';
+import { validNucJob } from './checkScheduling';
 import { randomUUID } from 'node:crypto';
 import { checkGit, emptyCheckCommit } from './checkGit';
 import type { CandidateTree, CheckLeaseTarget } from './sharedCheck.types';
@@ -161,6 +162,31 @@ function revokeOffer(repo: string, refs: string[], offer: string) {
 	return current;
 }
 
+function expiredOffer(repo: string) {
+	const [prior] = readNucRefs(repo, [offerRef]);
+	if (!prior) return;
+	checkGit(repo, [
+		'fetch',
+		'--no-tags',
+		'--no-auto-gc',
+		'--no-write-fetch-head',
+		'origin',
+		offerRef
+	]);
+	const job = JSON.parse(checkGit(repo, ['show', '-s', '--format=%B', prior]));
+	const { base, commit, tree, nonce, signature, owner, expires } = job;
+	const canonical = message({ base, commit, tree, nonce, signature, owner, expires });
+	if (
+		!Number.isSafeInteger(expires) ||
+		expires >= Date.now() ||
+		!validNucJob([base, commit, tree, nonce, signature]) ||
+		typeof owner !== 'string' ||
+		emptyCheckCommit(repo, canonical, false) !== prior
+	)
+		throw new ExpectedCliError('Another shared check offer is active.');
+	return prior;
+}
+
 export async function publishNucOffer(
 	repo: string,
 	job: { nonce: string; expires: number },
@@ -171,7 +197,9 @@ export async function publishNucOffer(
 	const refs = [offerRef, nucPrefix + 'claims/' + job.nonce, nucPrefix + 'results/' + job.nonce];
 	const offer = emptyCheckCommit(repo, message(job), true);
 	const target = { repo, remote: 'origin', ref: offerRef, owner: job.nonce };
-	pushLease(target, undefined, offer);
+	const prior = expiredOffer(repo);
+	if (signal.aborted || !enabled()) return false;
+	pushLease(target, prior, offer);
 	let claim: string | undefined, result: string | undefined;
 	let final;
 	try {
