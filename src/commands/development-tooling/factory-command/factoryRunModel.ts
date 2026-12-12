@@ -104,7 +104,8 @@ function modelFacts(
 	}
 	if (name !== 'UIPlanFactory') {
 		const diagnosis = name === 'TestFactory' && spec.id === 'diagnose-failures';
-		return { facts, json: JSON.stringify(facts, diagnosis ? diagnosisFact : undefined, 2) };
+		const json = JSON.stringify(facts, diagnosis ? diagnosisFact : undefined, 2);
+		return { facts, images: undefined, json };
 	}
 	const images = new Map<string, number>();
 	const json = JSON.stringify(planFacts(spec, facts), (key, value: unknown) => {
