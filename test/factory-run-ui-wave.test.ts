@@ -25,15 +25,15 @@ function hash(value: string) {
 	return createHash('sha256').update(value).digest('hex');
 }
 
-function prepare({ root, git }: TemporaryRepo) {
+function prepare({ root, git }: TemporaryRepo, existing: boolean) {
 	for (const path of ['src', 'packages/web/src', 'designs/Page']) mkdirSync(join(root, path), { recursive: true });
 	writeFileSync(join(root, planPath), JSON.stringify(approvedPlan));
 	for (const path of paths) writeFileSync(join(root, path), 'original');
-	writeFileSync(
+	if (existing) writeFileSync(
 		join(root, registry),
 		JSON.stringify({ components: { Other: { keep: true } }, 'landed-parts': ['Other'] })
 	);
-	git('add', '--', ...paths, planPath, registry);
+	git('add', '--', ...paths, planPath, ...(existing ? [registry] : []));
 	git('commit', '-qm', 'plan');
 	const planCommit = git('rev-parse', 'HEAD');
 	const receipt = {
@@ -55,8 +55,8 @@ function prepare({ root, git }: TemporaryRepo) {
 	return { ...receipt, commit: baseCommit };
 }
 
-function context(repo: TemporaryRepo) {
-	const initial = prepare(repo);
+function context(repo: TemporaryRepo, existing = true) {
+	const initial = prepare(repo, existing);
 	const code = JSON.stringify({ files }, null, 2);
 	const rows = parts.map((part, i) => {
 		const path = paths[i === 2 ? 1 : 0];
@@ -108,10 +108,10 @@ function actions(root: string, input: Row) {
 	};
 }
 
-test('lands only the reviewed bytes and registry on both build refs without changing the checkout', () =>
+test.each([true, false])('lands only reviewed files and registry on both refs (existing registry %s)', existing =>
 	withTempRepo(async (repo) => {
 		const { root, git } = repo;
-		const { input, remote, base } = context(repo);
+		const { input, remote, base } = context(repo, existing);
 		const before = git('status', '--porcelain');
 		const output = await executeLandWave(input, actions(root, input));
 		const commit = remote();
@@ -129,8 +129,8 @@ test('lands only the reviewed bytes and registry on both build refs without chan
 			expect(blob(file.path)).toBe(git('hash-object', '.git/expected'));
 		}
 		const saved = JSON.parse(git('--git-dir=origin.git', 'show', commit + ':' + registry));
-		expect(saved.components.Other).toEqual({ keep: true });
-		expect(saved['landed-parts']).toEqual(['Other', ...parts]);
+		if (existing) expect(saved.components.Other).toEqual({ keep: true });
+		expect(saved['landed-parts']).toEqual(existing ? ['Other', ...parts] : parts);
 		for (const row of input['prepared-targets'])
 			expect(saved.components[row.part]).toMatchObject({
 				path: row.path, planSha256, codeSha256: hash(input['ui-part-code'])
@@ -162,16 +162,12 @@ test('rejects invalid proof, unsafe paths and stale or unverified publication', 
 			[{ ...files[0], path: 'src/../other.svelte' }, files[1]]
 		]) {
 			const code = JSON.stringify({ files: changed });
-			await expect(
-				attempt({
-					'ui-part-code': code,
-					'module-test-result': { ok: true, passed: true, codeSha256: hash(code) }
-				})
-			).rejects.toMatchObject(failure);
+			const tests = { ok: true, passed: true, codeSha256: hash(code) };
+			await expect(attempt({ 'ui-part-code': code, 'module-test-result': tests })).rejects.toMatchObject(failure);
 		}
-		await expect(executeLandWave(input, { ...deps, registry: async () => ({ ok: true }) })).rejects.toMatchObject(
-			failure
-		);
+		const unverified = async () => ({ ok: true });
+		await expect(executeLandWave(input, { ...deps, registry: unverified })).rejects.toMatchObject(failure);
+		await expect(executeLandWave(input, { ...deps, git: unverified })).rejects.toMatchObject(failure);
 		const req = { branch, parts, baseCommit: base, remote: 'origin', wave: true };
 		const candidate = await deps.registry('update', req);
 		expect(candidate).toMatchObject({ ok: true, updated: parts.length });
