@@ -1,0 +1,67 @@
+{
+	"name": "287rg4-subscription",
+	"goal": "Prove live factory calls use ChatGPT only and fail closed without API or paid provider fallback.",
+	"createdAt": "2026-12-12T00:22:13.062Z",
+	"updatedAt": "2026-12-12T00:29:45.846Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:22:43.508Z",
+			"evidence": "Legacy steps reach paid Muse or Claude. Require forced ChatGPT, Luna then Terra low only, fake CLI and no network."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:22:46.119Z",
+			"evidence": "factory-run-ladder.test.ts injected a Muse fixture and accepted its API request, missing the subscription CLI boundary, auth rejection and fallback. Replace the two live cases with a fake executable and traps for both paid paths."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:29:35.018Z",
+			"evidence": "744e000e3f8 bun x vitest run test/factory-run-subscription.test.ts failed 3/3 with paid Claude reached. Repeated in a fixed environment for paired proof."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:29:41.145Z",
+			"evidence": "a0b6086085d guards login, isolates Codex, limits models, validates text and JSON and accounts for zero API cost."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:29:45.846Z",
+			"evidence": "a0b6086085d passed the recorded unchanged three fake CLI cases in the same fixed environment."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

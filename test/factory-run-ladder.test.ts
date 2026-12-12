@@ -1,10 +1,6 @@
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { MuseMetaAdapter } from '../packages/factory-runtime/src';
 import {
-	liveModelCaller,
 	paidStepModel,
 	runLedger
 } from '../src/commands/development-tooling/factory-command/factoryRunModel';
@@ -91,84 +87,6 @@ it('climbs the AI model ladder in live mode from Ember to Haiku max on failed ch
 	});
 });
 
-function museFixture(root: string, content: string) {
-	const keyFilePath = join(root, 'meta-api-key');
-	writeFileSync(keyFilePath, 'test-key\n', { mode: 0o600 });
-	let capturedBody: Record<string, unknown> | undefined;
-	const fetchImpl = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
-		capturedBody = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
-		return Response.json({
-			model: 'muse-ember-1.1',
-			choices: [{ message: { content } }],
-			usage: { prompt_tokens: 100, completion_tokens: 40 }
-		});
-	});
-	const adapter = new MuseMetaAdapter({
-		keyFilePath,
-		fetchImpl: fetchImpl as unknown as typeof globalThis.fetch,
-		env: {}
-	});
-	return { adapter, body: () => capturedBody };
-}
-
-it('forwards systemPrompt, outputMode, maxTokens, and design-step temperature=0.2 through liveModelCaller', async () => {
-	const root = repos.make('factory-run-muse-design-');
-	const { adapter, body } = museFixture(root, '<html><body>Design</body></html>');
-	const caller = liveModelCaller(root, adapter);
-	const res = await caller({
-		stepId: 'draw-page-design',
-		model: 'muse-ember-1.1',
-		effort: 'medium',
-		systemPrompt: 'System instructions',
-		prompt: 'User design prompt',
-		schema: z.string(),
-		maxBudgetUsd: 0.2,
-		outputMode: 'text'
-	});
-	expect(res.data).toBe('<html><body>Design</body></html>');
-	expect(body()).toEqual({
-		model: 'muse-ember-1.1',
-		messages: [
-			{ role: 'system', content: 'System instructions' },
-			{ role: 'user', content: 'User design prompt' }
-		],
-		max_tokens: 131072,
-		temperature: 0.2
-	});
-});
-
-it('defaults temperature=0.2 on redraw steps and validates outputMode=text as string in paidStepModel', async () => {
-	const root = repos.make('factory-run-muse-redraw-');
-	const { adapter, body } = museFixture(root, '<!doctype html><html><body>Redrawn</body></html>');
-	const spec = { name: 'UIDesignFactory', budget: { maxRunUsd: 2 }, steps: [] };
-	const step = {
-		id: 'redraw-problem-layouts',
-		outputs: ['revised-html'],
-		ai: { model: 'muse-ember-1.1', effort: 'medium' as const }
-	};
-	const model = paidStepModel(
-		{
-			spec,
-			ledger: runLedger(spec),
-			caller: liveModelCaller(root, adapter),
-			tally: { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] }
-		},
-		step
-	);
-	const html = await model({
-		systemPrompt: 'Return raw HTML only.',
-		prompt: 'Fix the clipped dialog.',
-		facts: { artboard: 'phone' },
-		outputMode: 'text'
-	});
-	expect(html).toBe('<!doctype html><html><body>Redrawn</body></html>');
-	expect(body()).toMatchObject({
-		model: 'muse-ember-1.1',
-		max_tokens: 131072,
-		temperature: 0.2
-	});
-	expect(body()?.response_format).toBeUndefined();
-});
 it('requires populated planner inventories and preserves additional fields', async () => {
 	const spec = { name: 'PlanFactory', steps: [] };
 	const key = 'element-inventory';

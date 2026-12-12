@@ -1,8 +1,9 @@
-import { afterEach, expect, it, vi } from 'vitest';
-import type { MuseMetaAdapter } from '../packages/factory-runtime/src';
-import type { FactoryPlannedPart } from '../src/commands/development-tooling/factory-command/factoryPlan.types';
+import { afterEach, expect, it } from 'vitest';
+import type {
+	FactoryPlannedPart,
+	FactoryPlanModelCaller
+} from '../src/commands/development-tooling/factory-command/factoryPlan.types';
 import {
-	createPlanLiveCaller,
 	partContractReply,
 	runFactoryPlan
 } from '../src/commands/development-tooling/factory-command/factoryPlanRunner';
@@ -22,48 +23,36 @@ function setupRepo(prefix: string) {
 	return { root, spec, parts: synthesizeFactoryParts(spec) };
 }
 
-function createQuirkyEmberMuse(parts: FactoryPlannedPart[]): MuseMetaAdapter {
-	const callStructured = vi.fn(
-		async (req: {
-			model: string;
-			prompt: string;
-			schema?: {
-				safeParse: (v: unknown) => {
-					success: boolean;
-					error?: { issues: Array<{ message: string }> };
-				};
-			};
-		}) => {
-			const part = parts.find((candidate) => req.prompt.includes(candidate.unitId))!;
-			const base = partContractReply(part);
-			const mutated = {
-				...base,
-				testRows: base.testRows.map((row, idx) =>
-					idx === 0
-						? {
-								...row,
-								lane: 'unit',
-								scenario: 'happy_path',
-								checkMode: 'tools_inputs_shape',
-								expectedError: 'E_SHOULD_BE_STRIPPED',
-								fixture: null
-							}
-						: row
-				)
-			};
-			if (req.schema) {
-				const checked = req.schema.safeParse(mutated);
-				if (!checked.success) {
-					throw Object.assign(
-						new Error(`E_MUSE_BAD_OUTPUT: ${checked.error?.issues[0]?.message ?? 'bad'}`),
-						{ code: 'E_MUSE_BAD_OUTPUT', retryable: true }
-					);
-				}
+function quirkyPlanCaller(parts: FactoryPlannedPart[]): FactoryPlanModelCaller {
+	return async (req) => {
+		const part = parts.find((candidate) => req.prompt.includes(candidate.unitId))!;
+		const base = partContractReply(part);
+		const mutated = {
+			...base,
+			testRows: base.testRows.map((row, idx) =>
+				idx === 0
+					? {
+							...row,
+							lane: 'unit',
+							scenario: 'happy_path',
+							checkMode: 'tools_inputs_shape',
+							expectedError: 'E_SHOULD_BE_STRIPPED',
+							fixture: null
+						}
+					: row
+			)
+		};
+		if (req.schema) {
+			const checked = req.schema.safeParse(mutated);
+			if (!checked.success) {
+				throw Object.assign(
+					new Error(`E_MUSE_BAD_OUTPUT: ${checked.error?.issues[0]?.message ?? 'bad'}`),
+					{ code: 'E_MUSE_BAD_OUTPUT', retryable: true }
+				);
 			}
-			return { model: req.model, costUsd: 0.001, data: mutated };
 		}
-	);
-	return { callStructured } as unknown as MuseMetaAdapter;
+		return { model: req.model, costUsd: 0.001, data: mutated };
+	};
 }
 
 it('shows allowed enum values in the contract prompt', async () => {
@@ -94,7 +83,6 @@ it('shows allowed enum values in the contract prompt', async () => {
 
 it('strips unknown keys on testRow (e.g. expectedError) and maps near-miss enum values on Ember', async () => {
 	const { root, parts } = setupRepo('factory-plan-normalize-');
-	const fakeMuse = createQuirkyEmberMuse(parts);
 
 	const receipt = await runFactoryPlan('DoorLock', {
 		root,
@@ -102,7 +90,7 @@ it('strips unknown keys on testRow (e.g. expectedError) and maps near-miss enum 
 		item: 'it-1542',
 		maxModel: 'muse-ember-1.1',
 		notifier: createFakeAskNotifier(),
-		modelCaller: createPlanLiveCaller(root, fakeMuse)
+		modelCaller: quirkyPlanCaller(parts)
 	});
 
 	expect(receipt.model).toBe('muse-ember-1.1');

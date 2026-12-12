@@ -4,11 +4,9 @@ import {
 	loadRunStep
 } from '../src/commands/development-tooling/factory-command/factoryRunLoad';
 import { afterEach, expect, it } from 'vitest';
-import type { MuseMetaAdapter } from '../packages/factory-runtime/src';
 import {
 	FACTORY_BUILD_MODEL,
 	FACTORY_BUILD_MODEL_LADDER,
-	createBuildLiveCaller,
 	mockStepCode,
 	runFactoryBuild
 } from '../src/commands/development-tooling/factory-command/factoryBuildRunner';
@@ -69,24 +67,23 @@ it('retries Muse schema failures on Ember before failing when capped at Ember', 
 	expect(calls).toEqual(['muse-ember-1.1', 'muse-ember-1.1']);
 });
 
-it('routes muse-* models through MuseMetaAdapter in createBuildLiveCaller', async () => {
+it('records the model and cost from the injected build caller', async () => {
+	const root = await approvedPlanRepo(repos.make('factory-build-injected-'));
+	const parts = readDoorLockPlan(root).parts;
 	const received: string[] = [];
-	const fakeMuse = {
-		callStructured: async (req: { model: string }) => {
-			received.push(req.model);
-			return { model: req.model, costUsd: 0.005, data: { code: 'export async function x() {}' } };
-		}
-	} as unknown as MuseMetaAdapter;
-	const caller = createBuildLiveCaller(process.cwd(), fakeMuse);
-	const res = await caller({
-		role: 'code',
-		unitId: 'u1',
+	const res = await runFactoryBuild('DoorLock', {
+		root,
+		parts: 1,
 		model: 'muse-ember-1.1',
-		effort: 'medium',
-		prompt: 'write code',
-		schema: {} as never,
-		maxBudgetUsd: 0.5
+		prRunner: createFakePrRunner(''),
+		issueOpener: createFakeIssueOpener(),
+		modelCaller: async (req) => {
+			received.push(req.model);
+			const part = parts.find((p) => p.unitId === req.unitId)!;
+			return { model: req.model, costUsd: 0.005, data: { code: mockStepCode(part) } };
+		}
 	});
+	expect(res.status).toBe('partial');
 	expect(received).toEqual(['muse-ember-1.1']);
 	expect(res.costUsd).toBe(0.005);
 });
