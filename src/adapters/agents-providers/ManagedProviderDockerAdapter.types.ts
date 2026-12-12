@@ -46,3 +46,23 @@ export interface DockerVolumeResources {
 	storage?: string;
 	task?: string;
 }
+
+export interface MockManagedTask {
+	mode: 'MOCK';
+	provider: 'claude' | 'codex';
+	task: string;
+	owner: string;
+	worktree: string;
+	container: string;
+}
+
+export interface MockManagedMachine {
+	run(task: string, signal: AbortSignal): Promise<string>;
+	active(): MockManagedTask[];
+	finish(owner: string, result: string | Error): boolean;
+}
+
+export interface PendingMockTask {
+	handles: MockManagedTask;
+	settle(result: string | Error): void;
+}
