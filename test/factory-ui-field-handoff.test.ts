@@ -24,28 +24,24 @@ const part = 'stock-list';
 const planPath = 'plans/plan.json';
 const script = `<script lang="ts">import type { Product as Entry } from './stock.types';
 let { tiles=[] }: { tiles:Entry[] }=$props();</script>`;
-const files = (key: string, label: string) =>
-	JSON.stringify({
-		files: [
-			{
-				path,
-				content:
-					script +
-					'<section data-part="stock-list">{#each tiles as tile (tile.' +
-					key +
-					')}<p>{tile.' +
-					label +
-					'}</p>{/each}</section>'
-			}
-		]
-	});
+function files(key: string, ...fields: string[]) {
+	const body = fields.map((field) => '{tile.' + field + '}').join(' ');
+	const content =
+		script +
+		'<section data-part="stock-list">{#each tiles as tile (tile.' +
+		key +
+		')}<p>' +
+		body +
+		'</p>{/each}</section>';
+	return JSON.stringify({ files: [{ path, content }] });
+}
 
 afterEach(() => {
 	dispatched.mockClear();
 	repos.cleanup();
 });
 
-function stage() {
+function committedInventory() {
 	const root = repos.make('ui-field-binding-');
 	const section = {
 		id: part,
@@ -79,6 +75,11 @@ function stage() {
 	git(root, 'commit', '-qm', 'chore: synthetic inventory plan');
 	const planCommit = git(root, 'rev-parse', 'HEAD');
 	writeFileSync(declaration, 'export type Product={title:string;count:number};');
+	return { root, planCommit, planSha256, section };
+}
+
+function stage() {
+	const { root, planCommit, planSha256, section } = committedInventory();
 	const forged = {
 		'target APIs': [],
 		'ui-part-code': files('id', 'label'),
@@ -121,7 +122,8 @@ test('rechecks the complete generated candidate against committed types before t
 	expect(shape.fields.map((f) => f.name)).toEqual(['id', 'label', 'work', 'personal']);
 	// Even a mutated projection cannot grant permission for fields missing at the pinned commit.
 	shape.fields.push({ name: 'title', type: 'string', optional: false });
-	const code = files('title', 'count');
+	const undeclared = ['icon', 'category', 'subtitle', 'count', 'href', 'actionLabel'];
+	const code = files('title', ...undeclared);
 	host.onStepOutput('code-part', { 'ui-part-code': code });
 	const error = await run().catch((reason: unknown) => reason);
 	expect(dispatched).not.toHaveBeenCalled();
@@ -129,8 +131,8 @@ test('rechecks the complete generated candidate against committed types before t
 		code: 'PART_REVIEW_FAILED',
 		message: expect.stringContaining('tile.title')
 	});
-	expect(error).toMatchObject({ message: expect.stringContaining('tile.count') });
-	expect(String(error)).not.toContain('<section');
+	for (const field of undeclared) expect(String(error)).toContain('tile.' + field);
+	expect(String(error)).not.toMatch(/<section|stock.types|PRIVATE|\.svelte/);
 });
 
 test('accepts declared fields and passes the exact completed candidate to the tester', async () => {
