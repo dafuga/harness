@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import { prepareUiTargets } from '../src/commands/development-tooling/factory-command/factoryRunUiTargets';
 import { withTempRepo } from './support/temporary';
 import {
+	projectNavigation,
 	chain,
 	example,
 	imported,
@@ -207,3 +208,14 @@ test.each(unsafe)('rejects %s in a committed app chain', async (_, change) => {
 		expect(() => prepareUiTargets(repo.root, req)).toThrowError(bad);
 	});
 });
+test.each(['valid', 'ambiguous', 'changed', 'missing', 'unknown'])(
+	'ProjectDetail navigation %s',
+	async (variant) => {
+		await withTempRepo((repo) => {
+			const request = projectNavigation(repo, variant);
+			const prepare = () => prepareUiTargets(repo.root, request).prepared;
+			if (variant !== 'valid') expect(prepare).toThrow();
+			else expect(prepare().map((r) => r.sharedDependencies)).toEqual([['Projects'], []]);
+		});
+	}
+);
