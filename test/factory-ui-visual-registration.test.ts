@@ -9,8 +9,7 @@ import {
 	visualChecklist
 } from '../src/commands/development-tooling/factory-command/factoryRunUiChecklist';
 
-// From the approved identities and committed plans, independently of the catalog.
-// Each hash covers the six values in pin order, then sorted [part, target] pairs.
+// Hash approved pins in order, then sorted [part, target] pairs from committed plans.
 const approved = {
 	Plans: 'd9aed712bfa71fdd47bb5de7c1f21141192a7436612e7939c217d55faa5d144e',
 	ProjectDetail: 'b80c0a5eb51b010a7a32e95277bf06eae3b50a7c7ffd2702f14e984703e28b42',
