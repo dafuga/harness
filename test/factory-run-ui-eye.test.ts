@@ -133,8 +133,7 @@ it('attaches both approved images then one populated set per part to the actual 
 	expect(images).toEqual([png, responsivePng, ...populated.map((shot) => shot.png)]);
 	expect(paths.some((path) => existsSync(path))).toBe(false);
 	expect(input).not.toMatch(/iVBOR|spoof|forged|private fixture|secret source|local|data:image/);
-	expect(input).toMatch(/reject.*empty/i);
-	expect(input).toMatch(/populated/i);
+	for (const check of [/reject.*empty/i, /populated/i]) expect(input).toMatch(check);
 	const facts = JSON.parse(input.split('Facts:\n')[1].split('\n\nReturn only JSON')[0]);
 	expect(facts).toEqual({
 		...trusted,
