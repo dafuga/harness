@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { withTempRepo } from './support/temporary';
 import { browser, desk, hub, layout, pin, put, reports, setup, shared } from './support/uiHubCss';
 import { runUiPartTester } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTester';
-const styles = () => import('../src/commands/development-tooling/factory-command/factoryUiHubCss');
+import { hubStyles } from '../src/commands/development-tooling/factory-command/factoryUiHubCss';
 
 const { load } = vi.hoisted(() => ({ load: vi.fn() }));
 vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromium', () => ({
@@ -64,7 +64,6 @@ test('isolated tester mounts the verified Hub cascade and explicit light theme b
 	}));
 test('defaults to the app theme only when unregistered and never takes freeform CSS or theme overrides', () =>
 	withTempRepo(async (repo) => {
-		const { hubStyles } = await styles();
 		const req = setup(repo);
 		const html: string[] = [];
 		stub(html);
@@ -82,7 +81,6 @@ test('defaults to the app theme only when unregistered and never takes freeform 
 	}));
 test('shared Hub feature styles require a Hub co-target in the pinned plan', () =>
 	withTempRepo(async (repo) => {
-		const { hubStyles } = await styles();
 		const req = setup(repo, [shared + 'Panel.svelte', hub + 'Card.svelte']);
 		const style = hubStyles(repo.root, req, req);
 		expect(style?.css).toContain('.hs-test-scope');
@@ -96,7 +94,6 @@ test.each([
 	shared + 'Panel.svelte'
 ])('isolates non-Hub plan %s', (path) =>
 	withTempRepo(async (repo) => {
-		const { hubStyles } = await styles();
 		const req = setup(repo, [path]);
 		expect(
 			hubStyles(
@@ -109,7 +106,6 @@ test.each([
 );
 test('rejects external CSS, import traversal, unapproved siblings, escapes, style breakout and runtime fonts before browser load', () =>
 	withTempRepo(async (repo) => {
-		const { hubStyles } = await styles();
 		const req = setup(repo);
 		stub([]);
 		for (const css of [
@@ -133,7 +129,6 @@ test('rejects external CSS, import traversal, unapproved siblings, escapes, styl
 	}));
 test('missing tokens, symlink blobs and a layout with arbitrary imports fail closed', () =>
 	withTempRepo(async (repo) => {
-		const { hubStyles } = await styles();
 		const req = setup(repo);
 		const check = () => {
 			const planCommit = pin(repo);
@@ -154,4 +149,25 @@ test('missing tokens, symlink blobs and a layout with arbitrary imports fail clo
 		);
 		put(repo.root, layout, "<script>import '../lib/styles/other.css';</script>");
 		check();
+	}));
+
+test('a later Reports target in the same run inherits neither Hub theme nor shell rules', () =>
+	withTempRepo(async (repo) => {
+		const req = setup(repo, [
+			shared + 'Panel.svelte',
+			hub + 'Card.svelte',
+			'packages/reports/src/Reports.svelte'
+		]);
+		const html: string[] = [];
+		stub(html);
+		for (const row of req['prepared-targets'])
+			await runUiPartTester(repo.root, { ...req, ...row }, join(repo.root, 'out'));
+		expect(html).toHaveLength(3);
+		expect(html[0]).toContain('data-theme="light" class="home-scheme"');
+		expect(html[0]).toContain('<body class="home-page hh-home">');
+		expect(html[0]).toContain('.hs-test-scope');
+		expect(html[1]).toContain('.from-hub');
+		expect(html[1]).not.toContain('.hs-test-scope');
+		expect(html[2]).not.toMatch(/data-theme|data-hub-theme|\.from-hub|\.hs-test|hx-font-family/);
+		expect(html[2]).toContain('src="/mount.js"');
 	}));
