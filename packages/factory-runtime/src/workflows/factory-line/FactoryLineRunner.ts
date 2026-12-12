@@ -42,9 +42,19 @@ export class FactoryLineRunner {
 				throw new FactoryLineError('duplicate adapter for "' + adapter.placement + '"');
 			this.adapters.set(adapter.placement, adapter);
 		}
-		if (options.scriptedAi && options.placements)
-			throw new FactoryLineError('scripted AI requires local mock execution');
+		this.validateReplay();
 		this.validatePlacements();
+	}
+
+	private validateReplay(): void {
+		const { spec, scriptedAi, placements } = this.options;
+		if (scriptedAi && placements)
+			throw new FactoryLineError('scripted AI requires local mock execution');
+		if (spec.context.environment !== 'mock' || scriptedAi) return;
+		const missing = spec.steps.find(
+			(step) => step.kind === 'ai' && step.mock.mode === 'scripted-replay'
+		);
+		if (missing) throw new FactoryLineError('missing scripted AI adapter for ' + missing.id);
 	}
 
 	private validatePlacements(): void {
