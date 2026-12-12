@@ -122,7 +122,7 @@ it('routes client output to leased SSH and accounts for its receipt without loca
 			events.push(name + ':' + call.mode);
 			expect(signal.aborted).toBe(false);
 			expect(call).not.toHaveProperty('actions');
-			const { runId, branchKey, attempt, inputs } = structuredClone(call);
+			const { runId, branchKey, attempt, inputs } = globalThis.structuredClone(call);
 			return {
 				runId,
 				branchKey,
@@ -166,4 +166,27 @@ it('rejects a foreign SSH receipt instead of publishing its output', async () =>
 	const result = await runner.start({ runId: 'one' }).result;
 	expect(result.status).toBe('failed');
 	expect(result.error).toMatch(/receipt/);
+});
+
+it('charges failed native host work and withholds its output', async () => {
+	const spec = lineSpec([{ id: 'a', placement: 'host:worker', outputs: ['x'] }]);
+	const host = hostPlacement('worker', {
+		withLease: (_host, _signal, work) => work(),
+		async ssh(_host, { runId, branchKey, attempt, mode }) {
+			expect(mode).toBe('native');
+			return {
+				runId,
+				branchKey,
+				attempt,
+				result: 'failed',
+				error: 'remote failure',
+				costUsd: 2,
+				output: { x: 1 }
+			};
+		}
+	});
+	const runner = new FactoryLineRunner({ spec, steps: {}, placements: [host] });
+	const result = await runner.start({ runId: 'one' }).result;
+	expect(result).toMatchObject({ status: 'failed', error: 'remote failure', spentUsd: 2 });
+	expect(result.receipts[0]).toMatchObject({ costUsd: 2, output: {} });
 });

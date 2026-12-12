@@ -168,3 +168,8 @@ it('binds one server object per call across steps and concurrent runs', async ()
 	const results = await Promise.all(['x', 'y'].map((runId) => runner.start({ runId }).result));
 	expect(results.map((result) => result.data.value)).toEqual(['x2', 'y2']);
 });
+
+it('requires actual server wiring for the implicit server placement', () => {
+	const spec = lineSpec([{ id: 'a' }]);
+	expect(() => new FactoryLineRunner({ spec, steps: {} })).toThrow('no adapter for "server"');
+});
