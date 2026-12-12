@@ -152,3 +152,43 @@ test('refuses missing, linked, aliased or substituted files and directories', ()
 		symlinkSync(other, dir);
 		expect(read).toThrow();
 	}));
+
+test('declared prop-free and new components accept only empty tester inputs alongside typed targets', () =>
+	withTempRepo((repo) => {
+		const { root, git } = repo;
+		const { binding, document, pin } = setupFixture(repo);
+		const empty = 'src/Empty.svelte',
+			fresh = 'src/New.svelte';
+		writeFileSync(join(root, empty), '<p>Static</p>');
+		git('add', empty);
+		git('commit', '-qm', 'static component');
+		binding.planCommit = document.planCommit = git('rev-parse', 'HEAD');
+		for (const [part, target] of [
+			['Empty', empty],
+			['New', fresh]
+		]) {
+			binding.approvedPlan.sections.push({ id: part, path: target, componentName: part });
+			const row = { part, path: target, target, planSha256: binding.planSha256 };
+			const visualFixture = readUiVisualFixture(root, binding, pin());
+			const req = { ...binding, ...row, visualFixture, 'prepared-targets': [row] };
+			expect(uiVisualFixtureProps(req)).toEqual({});
+			expect(Object.isFrozen(uiVisualFixtureProps(req))).toBe(true);
+			const extra = { path: target, props: { label: 'unexpected' } };
+			expect(() =>
+				readUiVisualFixture(
+					root,
+					binding,
+					pin({ ...document, targets: [...document.targets, extra] })
+				)
+			).toThrow();
+			expect(() =>
+				readUiVisualFixture(root, binding, pin({ ...document, targets: [frame] }))
+			).toThrow();
+		}
+	}));
+test('rejects duplicate JSON keys, including escaped duplicates', () =>
+	withTempRepo((repo) => {
+		const { binding, document, pin } = setupFixture(repo);
+		const json = JSON.stringify(document).replace('"item":', '"\\u0069tem":"duplicate","item":');
+		expect(() => readUiVisualFixture(repo.root, binding, pin(json))).toThrow();
+	}));

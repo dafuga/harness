@@ -29,19 +29,8 @@ export function setupFixture({ root, git }: TemporaryRepo, slot = 'slot?:Snippet
 		shared: [shared]
 	};
 	const plan = JSON.stringify(approvedPlan);
-	mkdirSync(join(root, 'src'));
-	mkdirSync(join(root, 'plans'));
+	writeTargets(root, slot);
 	writeFileSync(join(root, planPath), plan);
-	writeFileSync(
-		join(root, path),
-		'<script lang="ts">let {scope,entries,slot}:{scope:Scope;entries:Entry[];' +
-			slot +
-			'}=$props();</script>'
-	);
-	writeFileSync(
-		join(root, frame.path),
-		'<script lang="ts">let {title,rows}:{title:string;rows:{label:string;count:number}[]}=$props();</script>'
-	);
 	git('add', 'src', 'plans');
 	git('commit', '-qm', 'typed targets');
 	const planCommit = git('rev-parse', 'HEAD'),
@@ -75,4 +64,20 @@ export function setupFixture({ root, git }: TemporaryRepo, slot = 'slot?:Snippet
 	const row = { part: section.id, path, target: path, planSha256 };
 	const request = { ...binding, ...row, 'prepared-targets': [row] };
 	return { file, dir, document, binding, pin, request };
+}
+
+function writeTargets(root: string, slot: string) {
+	mkdirSync(join(root, 'src'));
+	mkdirSync(join(root, 'plans'));
+
+	writeFileSync(
+		join(root, path),
+		'<script lang="ts">let {scope,entries,slot}:{scope:Scope;entries:Entry[];' +
+			slot +
+			'}=$props();</script>'
+	);
+	writeFileSync(
+		join(root, frame.path),
+		'<script lang="ts">let {title,rows}:{title:string;rows:{label:string;count:number}[]}=$props();</script>'
+	);
 }
