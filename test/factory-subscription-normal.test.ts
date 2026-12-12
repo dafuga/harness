@@ -161,3 +161,16 @@ it.each(['ok', 'unavailable'])(
 		cleaned();
 	}
 );
+
+it('fails closed without leaving raw output when removal of the original file is denied', async () => {
+	install('ok');
+	const unlink = fs.unlinkSync;
+	vi.spyOn(fs, 'unlinkSync').mockImplementation((file) => {
+		if (made.some((dir) => join(dir, 'last-message') === file)) throw Error('PRIVATE_UNLINK');
+		unlink(file);
+	});
+	const failure = await liveModelCaller(home)(request).catch((e: Error) => e);
+	expect(failure).toMatchObject({ code: 'E_MODEL_EXEC' });
+	expect(String(failure)).not.toContain('PRIVATE');
+	expect(fs.statSync(seen(luna)).size).toBe(0);
+});

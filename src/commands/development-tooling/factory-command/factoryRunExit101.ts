@@ -22,7 +22,10 @@ export function execIdentity(backtrace: boolean) {
 		observe,
 		label,
 		exited: (status: number) => code === status && !signal,
-		signalLabel: (details = true) => (signal ? (details ? label() : 'signal=' + signal) : undefined)
+		signalLabel(details = true) {
+			if (!signal) return undefined;
+			return details ? label() : 'signal=' + signal;
+		}
 	};
 }
 

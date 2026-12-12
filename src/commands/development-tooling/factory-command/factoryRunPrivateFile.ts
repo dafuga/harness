@@ -100,6 +100,17 @@ function readAnswer(fd: number, path: string, owner: fs.Stats) {
 	return value;
 }
 
+function unlinkAnswer(fd: number, path: string, owner: fs.Stats) {
+	try {
+		fs.unlinkSync(path);
+	} catch {
+		// A denied unlink must not leave the ordinary answer readable. Only truncate
+		// the original verified descriptor, never a path, link or replacement.
+		if (verify(fd, path, owner) > 0) fs.ftruncateSync(fd, 0);
+		throw Error();
+	}
+}
+
 // A failed child may leave a partial answer. Only remove our own directory entry,
 // including when the child already unlinked it. Never follow or remove a replacement.
 function releaseAnswer(fd: number, path: string, owner: fs.Stats, retain: boolean) {
@@ -109,7 +120,7 @@ function releaseAnswer(fd: number, path: string, owner: fs.Stats, retain: boolea
 	if (entry) {
 		if (!sameNode(entry, fs.fstatSync(fd))) throw Error();
 		if (retain && verify(fd, path, owner) !== 0) return;
-		fs.unlinkSync(path);
+		unlinkAnswer(fd, path, owner);
 	}
 	if (sameNode(owner, privateDir(dir))) fs.rmdirSync(dir);
 }

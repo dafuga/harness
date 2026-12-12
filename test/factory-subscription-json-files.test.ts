@@ -115,9 +115,11 @@ it('cannot place an answer under an enclosing project', async () => {
 	expect(await failure('/')).toMatchObject({ code: 'E_MODEL_EXEC' });
 	expect(fs.existsSync(join(home, 'exec'))).toBe(false);
 });
-it.each(['stdout', 'stderr', 'mismatch'])(
-	'rejects a zero exit with incomplete %s proof',
-	async (mode) => {
+const missingProof = ['stdout', 'stderr', 'mismatch', 'direct exit'];
+it.each(missingProof.flatMap((mode) => [true, false].map((retain) => ({ mode, retain }))))(
+	'rejects incomplete $mode proof with retention $retain',
+	async ({ mode, retain }) => {
+		if (!retain) vi.stubEnv('HARNESS_FACTORY_EXIT101_DIAGNOSTIC', undefined);
 		const run = vi.spyOn(BoundedCommandAdapter.prototype, 'run');
 		run.mockResolvedValueOnce({
 			code: 0,
@@ -136,15 +138,23 @@ it.each(['stdout', 'stderr', 'mismatch'])(
 			stdout.write(answer);
 			if (mode !== 'stdout') stdout.end();
 			if (mode !== 'stderr') stderr.end();
-			child.emit('exit', 0, null);
+			if (mode !== 'direct exit') child.emit('exit', 0, null);
 			await new Promise((resolve) => globalThis.setTimeout(resolve, 5));
 			stdout.destroy();
 			stderr.destroy();
 			return { code: 0, stdout: answer, stderr: mode === 'mismatch' ? 'PRIVATE_WRONG' : '' };
 		});
 		const error = await failure();
-		expect(error.message).toContain('capture=possibly-truncated');
-		expect(error.message).not.toContain('capture=exact');
+		expect(error).toMatchObject({ code: 'E_MODEL_EXEC' });
+		if (!retain) {
+			expect(error.message).not.toMatch(/SHA-256|capture=|pipeBytes|child=/);
+			expect(made.length).toBe(1);
+			expect(fs.existsSync(made[0])).toBe(false);
+		} else if (mode === 'direct exit') expect(error.message).toContain('exit=unknown');
+		else {
+			expect(error.message).toContain('capture=possibly-truncated');
+			expect(error.message).not.toContain('capture=exact');
+		}
 		expect(run).toHaveBeenCalledTimes(2);
 	}
 );
