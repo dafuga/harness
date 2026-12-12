@@ -112,7 +112,7 @@ test.each(['a new store', 'an older store'])(
 		]);
 		// Alias e is the lookup, run once per claim, for the event that ended it.
 		expect(steps.filter((step) => /^(SCAN|SEARCH) e\b/u.test(step))).toEqual([
-			expect.stringMatching(/^SEARCH e USING .*\(item_id=\? AND hlc>\?\)$/u)
+			expect.stringMatching(/^SEARCH e USING INDEX ops_tracker_area \(item_id=\? AND hlc>\?\)$/u)
 		]);
 	}
 );
