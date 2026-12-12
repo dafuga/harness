@@ -130,12 +130,14 @@ esac
 		'filesystem.read-design-manifest:read-design-manifest'
 	];
 	const manifest = JSON.parse(read.reply.content);
-	manifest.artboards.push({
-		...manifest.artboards[0],
-		id: 'tablet',
-		name: 'Tablet Checkout',
-		width: 900
-	});
+	// Keep these board IDs and selectors paired with the fake subscription replies.
+	const html =
+		'<main><section class="cart-summary">Cart</section><button id="pay-now">Pay now</button></main>';
+	manifest.artboards = [
+		{ id: 'desktop', name: 'Desktop Checkout', width: 1440, height: 900, html },
+		{ id: 'tablet', name: 'Tablet Checkout', width: 834, height: 1194, html },
+		{ id: 'phone', name: 'Phone Checkout', width: 390, height: 844, html }
+	];
 	writeFileSync(join(root, 'manifest.json'), JSON.stringify(manifest));
 	writeFileSync(
 		join(root, 'inputs.json'),
