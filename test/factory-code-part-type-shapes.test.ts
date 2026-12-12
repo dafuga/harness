@@ -65,7 +65,11 @@ function setup(api: unknown, bind = true) {
 	}));
 	const uiCodeFacts = vi.fn(() => ({
 		...work,
-		'wave-work': { ...work['wave-work'], visualFixture: { props: 'FIXTURE_ONLY' } },
+		'wave-work': {
+			...work['wave-work'],
+			props: ['FIXTURE_ONLY'],
+			visualFixture: { props: 'FIXTURE_ONLY' }
+		},
 		'prepared-targets': [{ path, source: 'RAW_PRIVATE_SOURCE', props: { title: 'FIXTURE_ONLY' } }],
 		'approved design': design,
 		'target APIs': [api],

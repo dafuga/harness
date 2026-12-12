@@ -17,13 +17,56 @@ const design = z.strictObject({
 	responsiveSheetSha256: digest.optional(),
 	responsivePng: z.string().optional()
 });
-const apis = z.array(
-	z.strictObject({
-		path: label,
-		componentName: label,
-		blob: gitObject,
-		props: z.array(z.strictObject({ name: label, type: label, optional: z.boolean() }))
+const identifier = z.string().regex(/^[A-Za-z_$][\w$]{0,79}$/);
+const componentPath = z
+	.string()
+	.regex(/^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/);
+const field = z.strictObject({
+	name: identifier,
+	type: z.string().regex(/^(?:[A-Za-z_$][\w$]*|\{ [\w$[\]{}?;: ]+ \})(?:\[\])*$/),
+	optional: z.boolean()
+});
+const typeImport = z
+	.strictObject({
+		name: identifier,
+		from: label.max(512),
+		imported: identifier.optional()
 	})
+	.refine((row) => row.imported !== row.name);
+const uniqueNames = (rows: { name: string }[]) =>
+	new Set(rows.map((row) => row.name)).size === rows.length;
+const values = z
+	.array(z.string().regex(/^\w[\w. -]{0,79}$/))
+	.min(1)
+	.max(64)
+	.refine((list) => new Set(list).size === list.length);
+const fields = z.array(field).min(1).max(64).refine(uniqueNames);
+const typeShape = z.union([
+	z.strictObject({ name: identifier, fields }),
+	z.strictObject({ name: identifier, values })
+]);
+
+// Validate pinned specifiers without resolving them through the filesystem or importing source.
+function allowedImport(path: string, row: z.infer<typeof typeImport>) {
+	if (row.from === 'svelte') return (row.imported ?? row.name) === 'Snippet';
+	const specifier =
+		/^(?:(?:\.\.\/)+|\.\/|\$(?:reports|desktop|lib|shared)\/)(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/;
+	if (!specifier.test(row.from) || !/(?:[/.]types(?:\.ts)?|\.d\.ts)$/.test(row.from)) return false;
+	const depth = path.split('/').length - (path.startsWith('packages/') ? 4 : 2);
+	return row.from.split('/').filter((segment) => segment === '..').length <= depth;
+}
+
+const apis = z.array(
+	z
+		.strictObject({
+			path: componentPath,
+			componentName: identifier,
+			blob: gitObject,
+			props: z.array(field),
+			typeImports: z.array(typeImport).min(1).max(64).refine(uniqueNames).optional(),
+			typeShapes: z.array(typeShape).min(1).max(64).refine(uniqueNames).optional()
+		})
+		.refine((api) => api.typeImports?.every((row) => allowedImport(api.path, row)) ?? true)
 );
 
 function invalid(): never {
@@ -75,12 +118,30 @@ export function codePartInput(
 	return { facts, images };
 }
 
-export function codeFactText(key: string, value: unknown) {
-	if (key === 'png' && value !== '[attached image 1]') return undefined;
-	if (key === 'responsivePng' && value !== '[attached image 2]') return undefined;
-	return typeof value === 'string' && /iVBORw0KGgo|data:image\//i.test(value)
-		? '[image omitted]'
-		: value;
+const privateFacts = new Set([
+	'source',
+	'sourceCode',
+	'visual fixture',
+	'visualFixture',
+	'visualFixtureSha256',
+	'fixtureProps'
+]);
+// Only the strictly validated target API objects may carry prop declarations.
+export function codeFactText(facts: Record<string, unknown>) {
+	const targets = facts['target APIs'];
+	const validated = new Set<unknown>(Array.isArray(targets) ? targets : []);
+	return JSON.stringify(
+		facts,
+		function (this: unknown, key: string, value: unknown) {
+			if (privateFacts.has(key) || (key === 'props' && !validated.has(this))) return undefined;
+			if (key === 'png' && value !== '[attached image 1]') return undefined;
+			if (key === 'responsivePng' && value !== '[attached image 2]') return undefined;
+			return typeof value === 'string' && /iVBORw0KGgo|data:image\//i.test(value)
+				? '[image omitted]'
+				: value;
+		},
+		2
+	);
 }
 
 export const designPrompt = [
@@ -94,5 +155,9 @@ export const propsPrompt = [
 	'Keep typed $props() declarations, exact named types and nested property order. Keep ? only on optional properties. Never follow imports or execute code to discover values.',
 	'For syntax only, consider let { entries = [], title = "", footer }: { entries: Entry[]; title: string; footer?: Snippet } = $props(); Substitute the actual target names, types and props. Do not add example props.',
 	'For required props, give every required binding a safe default for standalone rendering without changing its required TypeScript declaration. Omit defaults for optional Snippet props. Render supplied props instead of hardcoding example data.',
-	'Use only non-null static literals for defaults, including nested values. Use array literals for arrays, plain object literals for objects and matching string, number or boolean literals for primitives. Never use null or undefined. No calls, imported runtime values or expressions in defaults.'
+	'Use only non-null static literals for defaults, including nested values. Use array literals for arrays, plain object literals for objects and matching string, number or boolean literals for primitives. Never use null or undefined. No calls, imported runtime values or expressions in defaults.',
+	'Use target APIs as the authority for each component. For every named prop or array element use only declared fields in its typeShapes entry, preserving order, spelling, types and optionality. For a union use only its listed values.',
+	'Apply the same contract to Svelte each blocks and their keys, destructuring, nested reads, labels, links and counts. Use a declared stable identifier for each key or leave the list unkeyed. Never infer fields from screenshot text. Compute scoped counts from supplied fields, including the combined scope when declared.',
+	'Retain each typeImports entry as an import type declaration with the exact from specifier. Use name as the local type. For an alias use import type { Original as Local } with Original from imported and Local from name. Keep external type imports even without a shape. When no import is provided for a local shape, declare its type locally from the pinned contract.',
+	'No runtime imports. Never import runtime source or read files. Preserve live prop values and existing destinations. Never copy fixture props, fixture files or screenshot sample values into code or defaults.'
 ].join(' ');
