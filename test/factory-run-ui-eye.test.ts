@@ -138,6 +138,7 @@ it('attaches both approved images then one populated set per part to the actual 
 	const facts = JSON.parse(input.split('Facts:\n')[1].split('\n\nReturn only JSON')[0]);
 	expect(facts).toEqual({
 		...trusted,
+		'review checks': rows.map((row) => ({ ...row, checkIds: expect.any(Array) })),
 		'approved design': {
 			...trusted['approved design'],
 			png: '[attached image 1]',
