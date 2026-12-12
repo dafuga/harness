@@ -1,177 +1,119 @@
-<!-- @harness-uid u_vtdir4z4f6 -->
-<script module lang="ts">
-	export const example = {
-		heading: 'Work',
-		count: '7 · 2 due now',
-		rows: [
-			{ title: 'Run the weekly approvals', dueLabel: 'Due now', sourceLabel: 'Atlas · Weekly' },
-			{
-				title: 'Check the Birch payment balance',
-				dueLabel: 'Due now',
-				sourceLabel: 'Birch · Daily'
-			},
-			{ title: 'Renew the Cedar test build', dueLabel: 'Today 18:00', sourceLabel: 'Cedar' },
-			{ title: 'Review the Delta store listing', dueLabel: 'Tomorrow 09:00', sourceLabel: 'Delta' },
-			{ title: 'Send the Atlas invoice', dueLabel: 'Wed 2 Dec', sourceLabel: 'Atlas · Monthly' },
-			{
-				title: 'Rotate the Birch signing key',
-				dueLabel: 'Fri 4 Dec',
-				sourceLabel: 'Birch · Due Mon 7 Dec'
-			},
-			{ title: 'Plan the Cedar January release', dueLabel: 'Mon 7 Dec', sourceLabel: 'Cedar' }
-		]
-	};
-</script>
-
 <script lang="ts">
-	// @harness-tier molecule
-	let {
-		heading,
-		count,
-		rows
-	}: {
-		heading: string;
-		count: string;
-		rows: {
-			title: string;
-			dueLabel: string;
-			sourceLabel: string;
-		}[];
-	} = $props();
+  let { heading = "", count = "", rows = [] }: { heading: string; count: string; rows: { title: string; dueLabel: string; sourceLabel: string }[] } = $props();
 </script>
 
-<section class="card-frame">
-	<header class="card-frame-head">
-		<h2 class="card-frame-heading">{heading}</h2>
-		<span class="card-frame-count">{count}</span>
-	</header>
-	<ul class="card-frame-list">
-		{#each rows as row, index (index)}
-			<li class="card-frame-row">
-				<div class="card-frame-main">
-					<p class="card-frame-title">{row.title}</p>
-					<p class="card-frame-meta">
-						<span class="card-frame-due">{row.dueLabel}</span>
-						<span class="card-frame-source">{row.sourceLabel}</span>
-					</p>
-				</div>
-				<span class="card-frame-actions" aria-hidden="true">
-					<span class="card-frame-icon">
-						<svg viewBox="0 0 16 16">
-							<path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
-						</svg>
-					</span>
-					<span class="card-frame-icon">
-						<svg viewBox="0 0 16 16">
-							<circle cx="8" cy="8" r="5.5" />
-							<path d="M8 5v3l2 1.5" />
-						</svg>
-					</span>
-				</span>
-			</li>
-		{/each}
-	</ul>
+<section class="hx-card cf-frame" data-part="CardFrame">
+  <header class="cf-head">
+    <h2 class="cf-heading">{heading}</h2>
+    {#if count !== ""}
+      <span class="hx-pill cf-count">{count}</span>
+    {/if}
+  </header>
+
+  {#if rows.length === 0}
+    <p class="cf-empty">No items.</p>
+  {:else}
+    <ul class="cf-list">
+      {#each rows as row}
+        <li class="cf-row">
+          <span class="cf-title">{row.title}</span>
+          <span class="cf-meta">
+            {#if row.dueLabel}
+              <span class="cf-due">{row.dueLabel}</span>
+            {/if}
+            {#if row.sourceLabel}
+              <span class="cf-source">{row.sourceLabel}</span>
+            {/if}
+          </span>
+        </li>
+      {/each}
+    </ul>
+  {/if}
 </section>
 
 <style>
-	.card-frame {
-		background: var(--hx-surface);
-		border: 1px solid var(--hx-border);
-		border-radius: var(--hx-radius-card);
-		overflow: hidden;
-		color: var(--hx-text);
-	}
+  .cf-frame {
+    width: 100%;
+    padding: 18px;
+    box-sizing: border-box;
+    border-radius: 16px;
+    border: 1px solid #dde1e7;
+    background: #ffffff;
+    color: #0f172a;
+  }
 
-	.card-frame-head {
-		display: flex;
-		align-items: baseline;
-		gap: var(--hx-space-2);
-		padding: var(--hx-space-3) var(--hx-space-4);
-		border-bottom: 1px solid var(--hx-border);
-	}
+  .cf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
 
-	.card-frame-heading {
-		margin: 0;
-		font-size: var(--hx-font-size-body);
-		font-weight: 600;
-	}
+  .cf-heading {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #0f172a;
+  }
 
-	.card-frame-count {
-		color: var(--hx-text-muted);
-		font-size: var(--hx-font-size-caption);
-	}
+  .cf-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 9999px;
+    background: #faecc4;
+    border: 1px solid #e2c05b;
+    color: #5c4308;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    box-sizing: border-box;
+  }
 
-	.card-frame-list {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
+  .cf-empty {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #64748b;
+  }
 
-	.card-frame-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--hx-space-3);
-		min-height: 44px;
-		padding: var(--hx-space-3) var(--hx-space-4);
-		border-bottom: 1px solid var(--hx-border);
-	}
+  .cf-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
 
-	.card-frame-row:last-child {
-		border-bottom: none;
-	}
+  .cf-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 8px;
+    border-top: 1px solid #edf0f4;
+  }
 
-	.card-frame-main {
-		min-width: 0;
-	}
+  .cf-row:first-child {
+    padding-top: 0;
+    border-top: none;
+  }
 
-	.card-frame-title {
-		margin: 0;
-		font-size: var(--hx-font-size-body);
-	}
+  .cf-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #0f172a;
+  }
 
-	.card-frame-meta {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--hx-space-2);
-		margin: var(--hx-space-1) 0 0;
-		color: var(--hx-text-muted);
-		font-size: var(--hx-font-size-caption);
-	}
-
-	.card-frame-due {
-		padding: 0 var(--hx-space-2);
-		border-radius: var(--hx-radius-pill);
-		border: 1px solid var(--hx-border);
-		background: var(--hx-surface-muted);
-		color: var(--hx-text);
-	}
-
-	.card-frame-actions {
-		display: flex;
-		flex: none;
-		gap: var(--hx-space-2);
-	}
-
-	.card-frame-icon svg {
-		width: 16px;
-		height: 16px;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.5;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-
-	.card-frame-icon {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 32px;
-		height: 32px;
-		border: 1px solid var(--hx-border);
-		border-radius: var(--hx-radius-pill);
-		color: var(--hx-text-muted);
-	}
+  .cf-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: #475569;
+  }
 </style>

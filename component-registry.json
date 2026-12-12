@@ -1,0 +1,30 @@
+{
+  "components": {
+    "plans-overview": {
+      "part": "plans-overview",
+      "path": "packages/hub/src/built/pages/HubPlansPage.svelte",
+      "planSha256": "34bc2c7b3eda31f92a0ab378c99b715caa9bb3f192d59b232ce3aa3e11529a18",
+      "codeSha256": "4f601083492adc9a384db469c24de015353472aea7d8b969b26bb6145a42c81d",
+      "item": "2ymwv1"
+    },
+    "plan-progress-tiles": {
+      "part": "plan-progress-tiles",
+      "path": "packages/hub/src/components/projects-sessions/PlanProgressTile.svelte",
+      "planSha256": "34bc2c7b3eda31f92a0ab378c99b715caa9bb3f192d59b232ce3aa3e11529a18",
+      "codeSha256": "4f601083492adc9a384db469c24de015353472aea7d8b969b26bb6145a42c81d",
+      "item": "2ymwv1"
+    },
+    "CardFrame": {
+      "part": "CardFrame",
+      "path": "packages/hub/src/built/components/shared-primitives/CardFrame.svelte",
+      "planSha256": "34bc2c7b3eda31f92a0ab378c99b715caa9bb3f192d59b232ce3aa3e11529a18",
+      "codeSha256": "4f601083492adc9a384db469c24de015353472aea7d8b969b26bb6145a42c81d",
+      "item": "2ymwv1"
+    }
+  },
+  "landed-parts": [
+    "plans-overview",
+    "plan-progress-tiles",
+    "CardFrame"
+  ]
+}
