@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { stripVTControlCharacters } from 'node:util';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { modelError, subscriptionInput, subscriptionData } from './factoryRunOutput';
@@ -38,29 +39,84 @@ async function imageArguments(cwd: string, images: readonly string[]) {
 	return args;
 }
 
-// Never include child output, the prompt, file names or credentials in a receipt.
-function failureReason(detail: string) {
-	if (/context (?:length|window)|input too (?:large|long)|request too large|\b413\b/i.test(detail))
-		return 'input limit';
-	if (/unauthorized|authentication|forbidden|\b40[13]\b/i.test(detail)) return 'login rejected';
-	if (/rate limit|usage limit|quota|\b429\b/i.test(detail)) return 'usage limit';
-	if (/disconnected|connection|timed? out|stream closed|network|\b50[0234]\b/i.test(detail))
-		return 'connection failure';
-	if (/unexpected argument|invalid value|unknown option/i.test(detail))
-		return 'CLI arguments rejected';
+// Only static labels may cross the command boundary. Never return captured text or a child error.
+const causes: ReadonlyArray<[RegExp, string]> = [
+	[/command output limit exceeded/i, 'output limit'],
+	[
+		/invalid (?:json )?schema|invalid_json_schema|unsupported schema|response_format.{0,160}schema/i,
+		'schema rejected'
+	],
+	[/context (?:length|window)|input too (?:large|long)|request too large|\b413\b/i, 'input limit'],
+	[
+		/unauthorized|authentication|forbidden|token refresh failed|refresh_token_reused|\b40[13]\b/i,
+		'login rejected'
+	],
+	[/rate[_ -]?limit|usage limit|too many requests|quota|\b429\b/i, 'usage limit'],
+	[
+		/database (?:is )?(?:locked|busy)|sqlite_busy|failed to acquire (?:a |the )?lock|lock (?:contention|timeout)|already locked/i,
+		'local state busy'
+	],
+	[
+		/too many open files|resource temporarily unavailable|no space left|\b(?:EMFILE|ENFILE|EAGAIN|ENOSPC)\b/i,
+		'local resource limit'
+	],
+	[
+		/disconnected|connection|timed? out|timeout|stream closed|network|reconnecting|failed to send request|error sending request|\b(?:ECONNRESET|ECONNREFUSED|ETIMEDOUT|EPIPE|ENOTFOUND|EAI_AGAIN|50[0234])\b/i,
+		'connection failure'
+	],
+	[/unexpected argument|invalid value|unknown option/i, 'CLI arguments rejected'],
+	[unavailable, 'model unavailable']
+];
+
+function classify(line: string) {
+	return causes.find(([pattern]) => pattern.test(line))?.[1];
+}
+
+// Keep the existing model fallback tied to the final CLI error, never an earlier log or prompt.
+function failureDetail(stderr: string) {
+	const text = stderr.trim();
+	let start = text.lastIndexOf('\n') + 1;
+	for (const match of text.matchAll(/(^|\n)error:/gi)) start = match.index + match[1].length;
+	const end = text.indexOf('\n', start);
+	return text.slice(start, end === -1 ? text.length : end);
+}
+
+function failureReason(stderr: string) {
+	// Codex can echo a large input between the initial diagnostic and the terminal error.
+	const tail = stderr.slice(-65536);
+	const sample = stderr.length > 65536 ? stderr.slice(0, 8192) + '\n' + tail : tail;
+	const lines = stripVTControlCharacters(sample).split('\n');
+	const diagnostic =
+		/^(?:error\b|warn\b|caused by:|reconnecting\b|\d{4}-\d\d-\d\dT\S+\s+(?:warn|error)\b)/i;
+	for (let i = lines.length - 1; i >= 0; i--) {
+		const line = lines[i].trim();
+		const cause = /^\d{1,2}: /.test(line) && /^caused by:/i.test(lines[i - 1]?.trim() ?? '');
+		if (!cause && !diagnostic.test(line)) continue;
+		const reason = classify(line);
+		if (reason) return reason;
+	}
+	return classify(failureDetail(tail)) ?? 'execution failed';
+}
+
+function childFailure(error: unknown) {
+	if (!(error instanceof Error)) return 'execution failed';
+	if (error.message.startsWith('Command timed out')) return 'command timeout';
+	if ('code' in error && typeof error.code === 'string') {
+		if (['ENOENT', 'EACCES', 'ENOEXEC'].includes(error.code)) return 'CLI launch failed';
+		if (['EAGAIN', 'ENFILE', 'EMFILE', 'ENOMEM'].includes(error.code))
+			return 'local resource limit';
+	}
+	const reason = classify(error.message.slice(0, 1024));
+	if (reason) return reason;
+	if ('stderr' in error && typeof error.stderr === 'string') return failureReason(error.stderr);
 	return 'execution failed';
 }
 
-function failureDetail(stderr: string) {
-	const lines = stderr.trim().split('\n').reverse();
-	return lines.find((line) => /^error:/i.test(line)) ?? lines[0] ?? '';
-}
-
-function executionError(detail: string, input: string, count: number) {
+function executionError(reason: string, input: string, count: number, exit?: number) {
 	const bytes = Buffer.byteLength(input);
 	return modelError(
 		'E_MODEL_EXEC',
-		`Codex ${failureReason(detail)} (${bytes} bytes, ${count} images).`
+		`Codex ${reason} (exit ${exit ?? 'unavailable'}, ${bytes} bytes, ${count} image${count === 1 ? '' : 's'}).`
 	);
 }
 
@@ -79,13 +135,13 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 		const result = await command
 			.run('codex', subscriptionArgs(model, attachments), { cwd, env, input, timeoutMs: 300000 })
 			.catch((err: unknown) => {
-				throw executionError(err instanceof Error ? err.message : '', input, images.length);
+				throw executionError(childFailure(err), input, images.length);
 			});
 		if (result.code === 0)
 			return { model, costUsd: 0, data: subscriptionData(request, result.stdout.toString('utf8')) };
 		const detail = failureDetail(result.stderr);
 		if (model === TERRA || !unavailable.test(detail))
-			throw executionError(detail, input, images.length);
+			throw executionError(failureReason(result.stderr), input, images.length, result.code);
 	}
 	throw modelError('E_MODEL_EXEC', 'Codex subscription request failed.');
 }
