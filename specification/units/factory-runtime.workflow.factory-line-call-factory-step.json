@@ -4,7 +4,7 @@
 	"uid": "u_xjg6gtmol7",
 	"kind": "workflow",
 	"title": "callFactoryStep",
-	"responsibility": "Makes one call of a step implementation: reserves the AI spend before the call, runs it under its timeout and the run's stop signal, then settles or releases the reservation.",
+	"responsibility": "Gives one step a guarded action function limited to the call lifetime. Handles timeout, cancellation, reservations and settlement of additional step costs.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -17,30 +17,40 @@
 			{
 				"name": "callFactoryStep.run",
 				"type": "FactoryLineRun",
-				"required": true
+				"required": true,
+				"description": "Current run with its clock, adapters, budget, cancellation and event bus."
 			},
 			{
 				"name": "callFactoryStep.step",
 				"type": "FactoryStep",
-				"required": true
+				"required": true,
+				"description": "Declared step that owns this invocation and any allowed AI tool names."
 			},
 			{
 				"name": "callFactoryStep.context",
 				"type": "FactoryCallContext",
-				"required": true
+				"required": true,
+				"description": "Branch inputs, attempt and model state before the call receives its signal and guarded actions."
+			},
+			{
+				"name": "callFactoryStep.guard",
+				"type": "FactoryPermissionGuard",
+				"required": true,
+				"description": "Guard created at attempt admission and bound to this call’s signal before entering step code."
 			}
 		],
 		"outputs": [
 			{
 				"name": "callFactoryStep",
-				"type": "Promise<FactoryStepOutcome>"
+				"type": "Promise<FactoryStepOutcome>",
+				"description": "Step output and additional reported cost. The guard charges the branch directly."
 			}
 		],
 		"errors": [
 			{
 				"name": "FactoryLineError",
 				"type": "thrown",
-				"description": "Rejects when the step has no implementation, when the budget refuses the reservation, when the step times out (retryable), or when the run stops (cancelled). Errors thrown by the implementation pass through."
+				"description": "Rejects missing implementations, permission or budget refusals, timeouts and cancellation. Implementation errors propagate."
 			}
 		],
 		"errorStatus": "declared",
@@ -51,32 +61,43 @@
 					{
 						"name": "callFactoryStep.run",
 						"type": "FactoryLineRun",
-						"required": true
+						"required": true,
+						"description": "Current run with its clock, adapters, budget, cancellation and event bus."
 					},
 					{
 						"name": "callFactoryStep.step",
 						"type": "FactoryStep",
-						"required": true
+						"required": true,
+						"description": "Declared step that owns this invocation and any allowed AI tool names."
 					},
 					{
 						"name": "callFactoryStep.context",
 						"type": "FactoryCallContext",
-						"required": true
+						"required": true,
+						"description": "Branch inputs, attempt and model state before the call receives its signal and guarded actions."
+					},
+					{
+						"name": "callFactoryStep.guard",
+						"type": "FactoryPermissionGuard",
+						"required": true,
+						"description": "Guard created at attempt admission and bound to this call’s signal before entering step code."
 					}
 				],
 				"outputs": [
 					{
 						"name": "callFactoryStep",
-						"type": "Promise<FactoryStepOutcome>"
+						"type": "Promise<FactoryStepOutcome>",
+						"description": "Step output and additional reported cost. The guard charges the branch directly."
 					}
 				],
 				"errors": [
 					{
 						"name": "FactoryLineError",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "Rejects missing implementations, permission or budget refusals, timeouts and cancellation. Implementation errors propagate."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
@@ -99,6 +120,11 @@
 		},
 		{
 			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-permission-guard",
 			"via": "import",
 			"origin": "derived"
 		}

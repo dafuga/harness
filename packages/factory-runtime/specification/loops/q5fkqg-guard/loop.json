@@ -1,0 +1,47 @@
+{
+	"name": "q5fkqg-guard",
+	"goal": "Prove only declared, currently granted and within-limit actions reach app adapters, including AI tools, with one audit verdict per request.",
+	"createdAt": "2026-12-11T22:39:52.378Z",
+	"updatedAt": "2026-12-12T00:00:00.841Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-11T23:52:24.351Z",
+			"evidence": "Issue #1254 and specification/features/planned/factory-permission-guard.md cover the #1236 and #1237 decisions."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:00:00.414Z",
+			"evidence": "The admission hook creates FactoryPermissionGuard. Only a signal-bound request reaches a step. MemoryFactoryGrantStore and MemoryFactoryLimitCounter provide offline adapters."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:00:00.841Z",
+			"evidence": "Added factory-permission-guard and factory-guard-limits tests plus a shared offline fixture. Updated the admission test to reject injected adapters. Execution awaits the MB2 slot."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -14,9 +14,9 @@ import { FactorySpendLedger } from './FactorySpendLedger';
 import { MemoryFactoryReceiptStore } from './MemoryFactoryReceiptStore';
 import { systemFactoryClock } from './systemFactoryClock';
 
-/** Until the permission guard (#1254) plugs in, every step is let through with no outside adapters. */
+/** Default attempt admission. No hook can grant outside access. */
 export const openFactoryStepGuard: FactoryStepGuard = {
-	enter: () => ({ allowed: true, actions: {} })
+	enter: () => ({ allowed: true })
 };
 
 /** Runs a validated factory's line in-process: an app or the Harness CLI imports it; there is no service. */
@@ -24,7 +24,8 @@ export class FactoryLineRunner {
 	private readonly plan: FactoryLinePlan;
 
 	constructor(private readonly options: FactoryLineRunnerOptions) {
-		this.plan = planFactoryLine(options.spec);
+		this.options = { ...options, spec: structuredClone(options.spec) };
+		this.plan = planFactoryLine(this.options.spec);
 	}
 
 	start(request: FactoryRunRequest): FactoryRunHandle {
@@ -33,6 +34,9 @@ export class FactoryLineRunner {
 		return {
 			runId: request.runId,
 			result: scheduler.execute(),
+			get actionAudit() {
+				return run.actionAudit.slice();
+			},
 			deliver: (event, payload) => run.events.deliver(event, payload),
 			cancel: (reason = 'run cancelled') =>
 				run.controller.abort(new FactoryLineError(reason, { cancelled: true }))
@@ -47,6 +51,8 @@ export class FactoryLineRunner {
 			steps: options.steps,
 			callFactory: options.callFactory,
 			guard: options.guard ?? openFactoryStepGuard,
+			permissions: options.permissions,
+			actionAudit: [],
 			clock: options.clock ?? systemFactoryClock,
 			checks: options.checks ?? {},
 			stepTimeoutMs: options.stepTimeoutMs ?? {},
