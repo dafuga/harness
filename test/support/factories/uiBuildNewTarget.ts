@@ -24,7 +24,7 @@ const privateMarker = 'PRIVATE_NEW_TARGET_SAMPLE';
 const props = {
 	requests: [{ agent: privateMarker, task: 'Private fake task', status: 'Pending' }]
 };
-const source =
+export const source =
 	'<script lang="ts">let { requests = [] }: { requests: ' +
 	type +
 	' } = $props();</script>' +

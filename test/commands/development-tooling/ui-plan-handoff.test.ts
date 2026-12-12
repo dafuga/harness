@@ -1,4 +1,4 @@
-import { stubBundle, verifyNewTarget } from '../../support/factories/uiBuildNewTarget';
+import { source, stubBundle, verifyNewTarget } from '../../support/factories/uiBuildNewTarget';
 import { inventory, verifyFieldGuard } from '../../support/factories/uiBuildFields';
 import { fakeBrowser, rendered, verifyBlank } from '../../support/factories/uiBuildEye';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -38,6 +38,9 @@ vi.mock('../../../src/services/planning-collaboration/design-canvas-service/load
 const repos = factoryRepos();
 const original = process.exitCode;
 const initialRoot = process.cwd();
+const planSource = String.raw`<section data-part="cart-summary">
+	Cart · "Café" C:\checkout\new
+</section>`;
 afterEach(() => {
 	process.exitCode = original;
 	if (process.cwd() !== initialRoot) process.chdir(initialRoot);
@@ -46,8 +49,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 	repos.cleanup();
 });
-
-function verifyBuild(root: string, commit: string, sha: string) {
+function verifyBuild(root: string, commit: string, sha: string, checkout: string) {
 	const remote = (...args: string[]) => git(root, '--git-dir=origin.git', ...args);
 	const branch = 'refs/heads/build/testitem';
 	const tip = remote('rev-parse', branch);
@@ -74,9 +76,6 @@ function verifyBuild(root: string, commit: string, sha: string) {
 	);
 	const registry = JSON.parse(remote('show', tip + ':component-registry.json'));
 	expect(registry['landed-parts']).toEqual(parts);
-	const checkout = String.raw`<section data-part="cart-summary">
-	Cart · "Café" C:\checkout\new
-</section>`;
 	const args = ['--git-dir=origin.git', 'cat-file', 'blob', tip + ':' + paths[0]];
 	expect(execFileSync('git', args, { cwd: root })).toEqual(Buffer.from(checkout));
 	const files = paths.map((path, i) => {
@@ -179,7 +178,7 @@ test('public plan persists the build input in local Git before build', async () 
 	const build = await publicUi('build', [...release.args, '--mode', 'resume', '--out', output]);
 	const failure = build.steps.find((s: { status: string }) => s.status === 'failed');
 	expect(build.status, JSON.stringify(failure)).toBe('passed');
-	verifyBuild(root, commit, sha);
+	verifyBuild(root, commit, sha, planSource);
 	verifyDesignFacts(root, release);
 	expect(readFileSync(join(root, 'tracker.log'), 'utf8')).toContain('testitem');
 }, 45000);
@@ -214,7 +213,7 @@ test.each([true, false])(
 		const plan = await publishPlan(root);
 		stubBundle();
 		await verifyNewTarget(root, plan, populated);
-		verifyBuild(root, plan.commit, plan.sha);
+		verifyBuild(root, plan.commit, plan.sha, source);
 	},
 	30000
 );
