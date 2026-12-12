@@ -1,3 +1,8 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { readUiNavigation } from '../src/commands/development-tooling/factory-command/factoryRunUiNavigation';
 import { createHash } from 'node:crypto';
 import { expect, it, vi } from 'vitest';
 import {
@@ -106,4 +111,82 @@ it.each([
 	const { run, caller } = capture(navigation);
 	await expect(run()).rejects.toMatchObject({ code: 'E_UI_CODE_FACTS' });
 	expect(caller).not.toHaveBeenCalled();
+});
+
+// Substitute reviewed data only. The reader runs real Git against a private repository.
+vi.mock('../src/commands/development-tooling/factory-command/factoryUiNavigationContracts', () => ({
+	navigationContracts: [
+		{
+			path: 'src/Inventory.svelte',
+			sources: {
+				'src/Inventory.svelte': '32e8bc30f4de107e0bb171846cf13e11e8179a7c',
+				'src/route.txt': '81b1d9c769501723f210d1113cd22584241eeb32'
+			},
+			links: [{ label: 'Inspect stock', href: '/?page=stock' }],
+			shellControls: ['scope switch']
+		}
+	]
+}));
+
+function repository() {
+	const root = mkdtempSync(join(tmpdir(), 'ui-navigation-'));
+	const git = (...args: string[]) =>
+		execFileSync(
+			'git',
+			[
+				'-c',
+				'user.name=Synthetic',
+				'-c',
+				'user.email=test@example.invalid',
+				'-c',
+				'commit.gpgSign=false',
+				...args
+			],
+			{ cwd: root, encoding: 'utf8' }
+		).trim();
+	git('init', '-q');
+	mkdirSync(join(root, 'src'));
+	const route = join(root, 'src/route.txt');
+	writeFileSync(route, link.href);
+	writeFileSync(join(root, path), '<section>Stock</section>');
+	writeFileSync(join(root, second), '<span>Summary</span>');
+	const commit = () => {
+		git('add', 'src');
+		git('commit', '-qm', 'fixture');
+		return git('rev-parse', 'HEAD');
+	};
+	const pinned = commit();
+	const apis = targets.map((api) => ({ ...api, blob: git('rev-parse', pinned + ':' + api.path) }));
+	const read = (id = pinned, input: unknown = apis) => readUiNavigation(root, id, input);
+	return { root, route, commit, read, pinned, apis };
+}
+
+it('reads only exact committed source grants and denies changed, spoofed or missing inputs', () => {
+	const { root, route, commit, read, pinned, apis } = repository();
+	try {
+		writeFileSync(route, '/inbox');
+		expect(read()).toEqual([row, empty]);
+		expect(read(pinned, [])).toEqual([]);
+		expect(read(pinned, [apis[1]])).toEqual([empty]);
+		expect(() => read('HEAD')).toThrow(/verify navigation/);
+		expect(() => read(pinned, [...apis, apis[0]])).toThrow(/verify navigation/);
+		expect(() => read(pinned, [{ ...apis[0], blob: '0'.repeat(40) }])).toThrow(/verify navigation/);
+		expect(() => read(pinned, [{ ...apis[0], path: 'src/Absent.svelte' }])).toThrow(
+			/verify navigation/
+		);
+		expect(() => read(pinned, [{ ...apis[0], path: 'src/../Inventory.svelte' }])).toThrow(
+			/verify navigation/
+		);
+		const changed = commit();
+		expect(() => read(changed)).toThrow(/verify navigation/);
+		expect(read()).toEqual([row, empty]);
+		rmSync(route);
+		const missing = commit();
+		expect(() => read(missing)).toThrow(/verify navigation/);
+		symlinkSync(link.href, route);
+		const symlink = commit();
+		expect(() => read(symlink)).toThrow(/verify navigation/);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
 });
