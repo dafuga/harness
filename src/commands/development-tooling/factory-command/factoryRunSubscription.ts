@@ -2,35 +2,14 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { z } from 'zod';
+import { modelError, subscriptionInput, subscriptionData } from './factoryRunOutput';
+export { modelError } from './factoryRunOutput';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import type * as Run from './factoryRun.types';
 import type { FactorySubscriptionRequest } from './factoryRunModel.types';
 
 export const LUNA = 'gpt-6-luna';
 const TERRA = 'gpt-6.1-terra';
-
-export function modelError(code: string, message: string): Error {
-	return Object.assign(new Error(`${code}: ${message}`), { code });
-}
-
-function subscriptionInput(request: Run.FactoryRunModelRequest) {
-	const format =
-		request.outputMode === 'text'
-			? 'Return raw text only.'
-			: 'Return only JSON matching this schema: ' +
-				JSON.stringify(z.toJSONSchema(request.schema, { io: 'input', unrepresentable: 'any' }));
-	return [request.systemPrompt, request.prompt, format].filter(Boolean).join('\n\n');
-}
-
-function subscriptionData(request: Run.FactoryRunModelRequest, output: string) {
-	try {
-		if (!output.trim()) throw new Error();
-		return request.schema.parse(request.outputMode === 'text' ? output : JSON.parse(output));
-	} catch {
-		throw modelError('E_MODEL_OUTPUT', 'Codex returned an invalid factory response.');
-	}
-}
 
 function subscriptionArgs(model: string, attachments: string[]) {
 	const flags = ['exec', '--ephemeral', '--ignore-user-config', '--ignore-rules'];
@@ -88,9 +67,9 @@ function executionError(detail: string, input: string, count: number) {
 async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest) {
 	const command = new BoundedCommandAdapter();
 	const env = { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined };
-	const input = subscriptionInput(request);
+	const { input, args } = await subscriptionInput(cwd, request);
 	const images = request.images ?? [];
-	const attachments = await imageArguments(cwd, images);
+	const attachments = [...args, ...(await imageArguments(cwd, images))];
 	for (const model of request.model === TERRA ? [TERRA] : [LUNA, TERRA]) {
 		const login = await command
 			.run('codex', ['login', 'status'], { cwd, env, timeoutMs: 10000 })

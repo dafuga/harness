@@ -87,6 +87,7 @@ function planFacts(spec: Run.FactoryRunStepSpec, facts: Record<string, unknown>)
 	)
 		return facts;
 	const keys = new Set(spec.inputs);
+	if (spec.id === 'review-crops') keys.add('artboard captures');
 	return Object.fromEntries(Object.entries(facts).filter(([key]) => keys.has(key)));
 }
 
