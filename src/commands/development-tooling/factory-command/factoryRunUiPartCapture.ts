@@ -1,0 +1,101 @@
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import type { Page } from '@playwright/test';
+import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
+import { uiStage } from './factoryRunUiStage';
+
+const origin = 'https://candidate.invalid';
+const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+function requireProof(condition: unknown, reason: string): asserts condition {
+	if (!condition) throw Object.assign(new Error(reason), { code: 'PART_REVIEW_FAILED' });
+}
+
+async function inspect(page: Page, part: string, fixture: boolean, width: number) {
+	const results = await uiStage('inspect-' + width, () =>
+		page.locator('[data-part]').evaluateAll(
+			(nodes, selected) => {
+				const part = typeof selected === 'string' ? selected : selected.part;
+				const hasContent = (node: Element) => {
+					const label = (node as HTMLElement).innerText?.trim();
+					return Boolean(
+						label ||
+						(typeof selected === 'string'
+							? node.querySelector('svg,img,button,input')
+							: Array.from(node.querySelectorAll('img,svg')).some((image) => {
+									const rect = image.getBoundingClientRect();
+									const drawn =
+										image.tagName === 'IMG'
+											? (image as HTMLImageElement).naturalWidth > 0
+											: image.querySelector('path,circle,rect,polygon,line,use');
+									return (
+										drawn &&
+										rect.width > 0 &&
+										rect.height > 0 &&
+										image.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+									);
+								}))
+					);
+				};
+				return nodes.map((node) => {
+					if (node.getAttribute('data-part') === part)
+						node.scrollIntoView({ block: 'center', behavior: 'instant' });
+					const view = node.ownerDocument.defaultView!;
+					const box = node.getBoundingClientRect();
+					const painted = node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+					const inView = box.bottom > 0 && box.top < view.innerHeight;
+					const visible = painted && box.width > 0 && box.height > 0 && inView;
+					const meaningful = hasContent(node);
+					const contained = view.document.documentElement.scrollWidth <= view.innerWidth;
+					const fits = contained && box.left >= 0 && box.right <= view.innerWidth;
+					return { part: node.getAttribute('data-part'), visible, meaningful, fits };
+				});
+			},
+			fixture ? { part } : part
+		)
+	);
+	return results.filter((result) => result.part === part);
+}
+
+async function observe(page: Page, part: string, [width, height]: number[], fixture: boolean) {
+	await uiStage('viewport-' + width, () => page.setViewportSize({ width, height }));
+	await uiStage('navigate-' + width, () =>
+		page.goto(origin + '/', { waitUntil: 'load', timeout: 15000 })
+	);
+	const matches = await inspect(page, part, fixture, width);
+	const expected = { part, visible: true, meaningful: true, fits: true };
+	requireProof(isDeepStrictEqual(matches, [expected]), 'Invalid rendered part');
+	const bytes = await uiStage('screenshot-' + width, () =>
+		page.screenshot({ type: 'png', timeout: 10000 })
+	);
+	const facts = mediaFacts(bytes, 'image/png');
+	requireProof(isDeepStrictEqual(facts, { kind: 'image', width, height }), 'Invalid capture');
+	return { width, height, bytes, sha256: hash(bytes) };
+}
+
+export async function captureUiPart(page: Page, part: string, fixture: boolean) {
+	const sizes = fixture
+		? [
+				[1440, 900],
+				[768, 1024],
+				[390, 844]
+			]
+		: [
+				[1440, 844],
+				[390, 844]
+			];
+	const shots = [];
+	for (const size of sizes) shots.push(await observe(page, part, size, fixture));
+	return shots;
+}
+
+export function saveUiPart(outDir: string, shots: Awaited<ReturnType<typeof captureUiPart>>) {
+	const dir = mkdtempSync(join(outDir, 'part-'));
+	return shots.map(({ bytes, ...shot }) => {
+		const path = join(dir, shot.width + '.png');
+		writeFileSync(path, bytes, { flag: 'wx' });
+		requireProof(hash(readFileSync(path)) === shot.sha256, 'Capture digest mismatch');
+		return { ...shot, path };
+	});
+}
