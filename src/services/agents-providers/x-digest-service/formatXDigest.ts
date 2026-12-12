@@ -32,8 +32,8 @@ export function formatXDigest(feeds: XFeeds, day: string): string[] {
 
 function line(post: XPost): string {
 	const text = clean(post.text) || '(no text)';
-	const figures = `♥ ${post.likes} · ↻ ${post.reposts}`;
-	const link = `<https://x.com/${post.author}/status/${post.id}|open>`;
+	const figures = `♥ ${post.counts.likes} · ↻ ${post.counts.reposts}`;
+	const link = `<${post.link}|open>`;
 	return `• ${clean(post.name) || post.author} (${clean(post.author)}): ${text}\n  ${figures} · ${link}`;
 }
 

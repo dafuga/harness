@@ -84,7 +84,6 @@ export function hubPreview(id: string, shown: ProjectSnapshot) {
 
 function hubCases(): PreviewCases {
 	return {
-		'hub.component.agents-providers-xfeed-panel': { mock: true },
 		'hub.component.projects-sessions-delivered-features': { project: 'Northstar Store' },
 		'hub.component.projects-sessions-hub-agent-dock': {},
 		'hub.component.account-menu': { projectId: project.id },

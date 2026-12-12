@@ -88,8 +88,17 @@ export type {
 	AgentToolScope,
 	PreparedAgentTool
 } from '../services/agents-providers/AgentToolSafetyService.types';
+export { MockXFeedAdapter } from '../adapters/agents-providers/MockXFeedAdapter';
+export { createXFeedProvider } from '../adapters/agents-providers/x-feed-adapter/createXFeedProvider';
+export { XFeedError } from '../services/agents-providers/x-feed-service/XFeedError';
 export { XFeedService, xFeedToolName } from '../services/agents-providers/XFeedService';
+export type { XPost, XPostCount, XPostCounts } from '../core/agents-providers/xDigest.types';
 export type {
+	XFeedErrorCode,
+	XFeedMockCase,
+	XFeedProvider,
+	XFeedReadOptions,
+	XFeedRequest,
 	XFeedSnapshot,
 	XFeedSource
 } from '../services/agents-providers/x-feed-service/xFeed.types';

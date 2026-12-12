@@ -1,0 +1,124 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.agents-providers-x-feed-adapter-create-xfeed-provider",
+	"uid": "u_nmh5njeszi",
+	"kind": "adapter",
+	"title": "createXFeedProvider",
+	"responsibility": "Selects MockXFeedAdapter or a live XFeedProvider from environment while enforcing the production guard.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/agents-providers/x-feed-adapter/createXFeedProvider.ts",
+			"src/adapters/agents-providers/x-feed-adapter/createXFeedProvider.types.ts"
+		],
+		"symbols": ["createXFeedProvider", "CreateXFeedProviderOptions"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "createXFeedProvider.env",
+				"type": "Readonly<Record<string, string | undefined>>",
+				"required": true,
+				"description": "Environment map checked for HARNESS_X_FEED_MOCK, HARNESS_X_FEED_MOCK_CASE, NODE_ENV, and HARNESS_ENV."
+			},
+			{
+				"name": "createXFeedProvider.options",
+				"type": "CreateXFeedProviderOptions",
+				"required": false,
+				"default": {},
+				"description": "Optional live provider factory and logger sink."
+			}
+		],
+		"outputs": [
+			{
+				"name": "createXFeedProvider",
+				"type": "XFeedProvider",
+				"description": "Selected read-only X feed provider."
+			}
+		],
+		"errors": [
+			{
+				"name": "XFeedError",
+				"type": "thrown",
+				"description": "Mock mode requested in production, unknown mock case, or live provider unconfigured."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "createXFeedProvider",
+				"inputs": [
+					{
+						"name": "createXFeedProvider.env",
+						"type": "Readonly<Record<string, string | undefined>>",
+						"required": true,
+						"description": "Environment map checked for HARNESS_X_FEED_MOCK, HARNESS_X_FEED_MOCK_CASE, NODE_ENV, and HARNESS_ENV."
+					},
+					{
+						"name": "createXFeedProvider.options",
+						"type": "CreateXFeedProviderOptions",
+						"required": false,
+						"default": {},
+						"description": "Optional live provider factory and logger sink."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createXFeedProvider",
+						"type": "XFeedProvider",
+						"description": "Selected read-only X feed provider."
+					}
+				],
+				"errors": [
+					{
+						"name": "XFeedError",
+						"type": "thrown",
+						"description": "Mock mode requested in production, unknown mock case, or live provider unconfigured."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-mock-xfeed",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-mock-xfeed",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-xfeed-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/agents-providers/x-feed-adapter/createXFeedProvider.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/agents-providers/x-feed-adapter/createXFeedProvider.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

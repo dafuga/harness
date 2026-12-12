@@ -173,6 +173,10 @@ export const commandLoaders = {
 		const m = await import('../commands/agents-providers/XDigestCommand');
 		new m.XDigestCommand().register(program);
 	},
+	x: async (program: Command) => {
+		const m = await import('../commands/agents-providers/XCommand');
+		new m.XCommand().register(program);
+	},
 	'response-check': async (program: Command) => {
 		const m = await import('./program/ResponseCheckCommand');
 		m.registerResponseCheckCommand(program);

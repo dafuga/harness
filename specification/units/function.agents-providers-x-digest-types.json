@@ -11,6 +11,8 @@
 		"source": ["src/core/agents-providers/xDigest.types.ts"],
 		"symbols": [
 			"XFeedKind",
+			"XPostCount",
+			"XPostCounts",
 			"XPost",
 			"XFeeds",
 			"XBlock",

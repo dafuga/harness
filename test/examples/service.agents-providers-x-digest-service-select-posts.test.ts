@@ -7,7 +7,15 @@ import type { XFeeds, XPost } from '../../src/core/agents-providers/xDigest.type
 const unitId = 'service.agents-providers-x-digest-service-select-posts';
 
 function post(id: string, likes: number, reposts = 0, replies = 0): XPost {
-	return { id, author: 'a', name: 'A', text: 't', likes, reposts, replies };
+	return {
+		id,
+		author: 'a',
+		name: 'A',
+		time: 'not recorded',
+		text: 't',
+		link: `https://x.com/a/status/${id}`,
+		counts: { likes, reposts, replies }
+	};
 }
 
 const ids = (posts: XPost[]) => posts.map((item) => item.id);

@@ -45,7 +45,7 @@ async function probeChromium(docker: ContainerBrowserHost): Promise<void> {
 		const page = await cdp.attach(pages[0]);
 		await page.evaluate(`document.body.innerHTML = ${JSON.stringify(fixture)}`);
 		const posts = parseXPosts(await page.evaluate(readPostsScript)).map(
-			({ id, author, text, likes }) => ({ id, author, text, likes })
+			({ id, author, text, counts }) => ({ id, author, text, likes: counts.likes })
 		);
 		const result = {
 			published: await docker.docker(['port', `harness-browser-${profile}`]),
