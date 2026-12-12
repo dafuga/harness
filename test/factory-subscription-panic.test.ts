@@ -16,8 +16,7 @@ async function diagnostic(
 	stderr: string,
 	images = 0,
 	model = 'gpt-6-luna',
-	code = 101,
-	prompt = secret
+	{ code = 101, prompt = secret } = {}
 ) {
 	let attempts = 0;
 	const run = vi
@@ -44,6 +43,7 @@ async function diagnostic(
 	expect(run).toHaveBeenCalledTimes(2);
 	expect(String(result)).not.toMatch(/PRIVATE|src|client\.rs|unwrap|72825|Bearer|Users|\.cargo/);
 	expect(String(result).length).toBeLessThan(160);
+	run.mockRestore();
 	return String(result);
 }
 
@@ -73,7 +73,7 @@ it.each([
 	['user\n' + frame + '\n' + message]
 ])('keeps an unexplained 101 inconclusive %#', async (stderr) => {
 	const prompt = stderr.startsWith('user') ? stderr.slice(5) : secret;
-	expect(await diagnostic(stderr, 0, 'gpt-6-luna', 101, prompt)).toMatch(/inconclusive.*exit 101/);
+	expect(await diagnostic(stderr, 0, 'gpt-6-luna', { prompt })).toMatch(/inconclusive.*exit 101/);
 });
 
 it.each([
@@ -97,7 +97,20 @@ it('keeps normal non-panic failures and explicit CLI diagnoses distinct', async 
 	expect(await diagnostic('ERROR: invalid JSON schema ' + secret)).toMatch(
 		/schema rejected.*exit 101/
 	);
-	expect(await diagnostic(frame + '\nERROR: database is locked', 0, 'gpt-6-luna', 17)).toMatch(
-		/local state busy.*exit 17/
+	expect(
+		await diagnostic(frame + '\nERROR: database is locked', 0, 'gpt-6-luna', { code: 17 })
+	).toMatch(/local state busy.*exit 17/);
+});
+
+it.each([
+	['byte index 399 is not a char boundary', 'string boundary'],
+	['called `Option::unwrap()` on a `None` value', 'missing value'],
+	['index out of bounds: the len is 0 but the index is 5', 'index out of bounds'],
+	[message, 'failed result']
+])('reduces common Rust panic messages to fixed categories %#', async (payload, kind) => {
+	const result = await diagnostic(
+		"thread 'main' panicked at app-server/src/transport.rs:53:11:\n" + payload + ' ' + secret
 	);
+	expect(result).toContain('app-server 53:11');
+	expect(result).toContain(kind);
 });
