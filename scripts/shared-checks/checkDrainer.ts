@@ -30,8 +30,9 @@ function drainerEnvironment() {
 		env.CARGO_HOME && isAbsolute(env.CARGO_HOME) ? env.CARGO_HOME : join(homedir(), '.cargo');
 	const bin = join(root, 'bin');
 	const path = env.PATH ?? '/usr/bin:/bin';
-	if (!bin.includes(delimiter) && !path.split(delimiter).includes(bin)) {
-		env.PATH = path ? path + delimiter + bin : bin;
+	if (!bin.includes(delimiter)) {
+		const entries = path ? path.split(delimiter) : [];
+		env.PATH = [...new Set([bin, ...entries])].join(delimiter);
 	}
 	return env;
 }
