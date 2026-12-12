@@ -46,6 +46,16 @@ test('Classifies paths by workspace and repository rules', () => {
 		'source',
 		'other'
 	]);
+	for (const file of ['Desktop.html', 'canvas.json', 'sheets/Phone.png']) {
+		const path = 'designs/dialog/' + file;
+		expect(classifyPath(path, config).classification, path).toBe('ignored');
+		expect(classifyPath('designs/factories/Demo/' + file, config).classification).toBe('other');
+		expect(classifyPath(path, { ...config, global: [path] }).classification).toBe('global');
+		expect(classifyPath('packages/web/' + path, config).classification).toBe('other');
+	}
+	for (const file of ['app.ts', 'data.json', 'canvas.json.js', 'sheet.svg', 'index.html.ts']) {
+		expect(classifyPath('designs/dialog/' + file, config).classification, file).toBe('other');
+	}
 	const cases = inputs.map((path, index) => ({
 		name: path,
 		input: { path, config },
