@@ -12,7 +12,6 @@ import {
 	trackerPlanningPromotionFields
 } from '../../utils/projects-sessions/trackerPlanning';
 import { chaseProjection } from './tracker-schema-adapter/chaseProjection';
-
 export const trackerItemFields = [
 	'kind',
 	'title',
@@ -214,7 +213,6 @@ export class TrackerSchemaAdapter {
 		return value;
 	}
 }
-
 export type {
 	TrackerDatabaseIdentity,
 	TrackerSchemaAdapterConfig
