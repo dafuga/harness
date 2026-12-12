@@ -51,13 +51,20 @@ test.each([
 );
 
 test('selection requests exact sheet keys and unambiguous source artboards', async () => {
-	const deps = capture({
+	const reply = {
 		'selected DOM elements per main section and shared component': {
-			header: { selector: 'header' }
+			header: { selector: 'header', artboardId: 'desk' },
+			Badge: { selector: '.badge', artboardId: 'desk' }
 		},
-		'union bounding box crops': { header: { artboardId: 'desk', x: 1, y: 2, width: 3, height: 4 } }
-	});
-	await executeSelectAndCrop(input, deps);
+		'union bounding box crops': {
+			header: { artboardId: 'desk', x: 1, y: 2, width: 30, height: 24 },
+			Badge: { artboardId: 'desk', x: 2, y: 3, width: 8, height: 7 }
+		}
+	};
+	const deps = capture(reply);
+	expect(await executeSelectAndCrop(input, deps)).toEqual(reply);
+	expect(deps.calls[0], 'require two flat maps').toMatch(/two flat maps/i);
+	expect(deps.calls[0]).not.toMatch(/nested shared components/i);
 	for (const text of ['artboardId', 'section id', 'shared components', 'width', 'height'])
 		expect(deps.calls[0]).toContain(text);
 });
