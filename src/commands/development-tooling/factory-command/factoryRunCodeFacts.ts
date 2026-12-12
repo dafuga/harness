@@ -117,6 +117,13 @@ function declarations(
 	return supplied.data;
 }
 
+function navigation(value: unknown, targets: z.infer<typeof apis>) {
+	const nav = uiNavigation.safeParse(value);
+	if (!nav.success || nav.data.length !== targets.length) invalid();
+	if (nav.data.some((row, i) => row.path !== targets[i].path)) invalid();
+	return nav.data;
+}
+
 export function codePartInput(
 	raw: Record<string, unknown>,
 	bind: FactoryPaidModelContext['uiCodeFacts']
@@ -124,65 +131,54 @@ export function codePartInput(
 	const source = bind ? bind(raw) : raw;
 	const facts: Record<string, unknown> = {};
 	for (const key of ['wave-work', 'prepared-targets', 'judge-rows']) facts[key] = source[key];
-	const images: string[] = [];
-	if (bind) {
-		const approved = design.safeParse(source['approved design']);
-		const targets = apis.safeParse(source['target APIs']);
-		if (!approved.success || !targets.success) invalid();
-		const { png, responsivePng, ...metadata } = approved.data;
-		images.push(checkedSheet(png, metadata.sheetSha256));
-		if (responsivePng !== undefined || metadata.responsiveSheetSha256 !== undefined) {
-			if (responsivePng === undefined) invalid();
-			images.push(checkedSheet(responsivePng, metadata.responsiveSheetSha256));
-		}
-		facts['approved design'] = {
-			...metadata,
-			png: '[attached image 1]',
-			...(images.length === 2 ? { responsivePng: '[attached image 2]' } : {})
-		};
-		Object.assign(facts, visualChecklist(metadata, source['judge-rows']));
-		facts['target APIs'] = targets.data;
-		if (source[contractsKey] !== undefined)
-			facts[contractsKey] = declarations(source, targets.data, metadata.planSha256);
-		if (source.navigation !== undefined) {
-			const nav = uiNavigation.safeParse(source.navigation);
-			if (!nav.success || nav.data.length !== targets.data.length) invalid();
-			for (const [i, row] of nav.data.entries()) {
-				if (row.path !== targets.data[i].path) invalid();
-			}
-			facts.navigation = nav.data;
-		}
-	}
-	return { facts, images };
+	return { facts, images: bind ? bindDesign(source, facts) : [] };
 }
 
+function bindDesign(source: Record<string, unknown>, facts: Record<string, unknown>) {
+	const approved = design.safeParse(source['approved design']);
+	const targets = apis.safeParse(source['target APIs']);
+	if (!approved.success || !targets.success) invalid();
+	const { png, responsivePng, ...metadata } = approved.data;
+	const images = [checkedSheet(png, metadata.sheetSha256)];
+	if (responsivePng !== undefined || metadata.responsiveSheetSha256 !== undefined) {
+		if (responsivePng === undefined) invalid();
+		images.push(checkedSheet(responsivePng, metadata.responsiveSheetSha256));
+	}
+	facts['approved design'] = {
+		...metadata,
+		png: '[attached image 1]',
+		...(images.length === 2 ? { responsivePng: '[attached image 2]' } : {})
+	};
+	Object.assign(facts, visualChecklist(metadata, source['judge-rows']));
+	facts['target APIs'] = targets.data;
+	if (source[contractsKey] !== undefined)
+		facts[contractsKey] = declarations(source, targets.data, metadata.planSha256);
+	if (source.navigation !== undefined)
+		facts.navigation = navigation(source.navigation, targets.data);
+	return images;
+}
+
+export const styleKey = /^ui[ _-]*style[ _-]*catalog$/i;
 const reserved = new Set([checklistKey, 'navigation', contractsKey]);
-const privateFacts = new Set([
-	'uiTheme',
-	'source',
-	'sourceCode',
-	'visual fixture',
-	'visualFixture',
-	'visualFixtureSha256',
-	'fixtureProps'
-]);
+const fixtureKeys = ['visual fixture', 'visualFixture', 'visualFixtureSha256', 'fixtureProps'];
+const privateFacts = new Set(['uiTheme', 'source', 'sourceCode', ...fixtureKeys]);
+function omitImage(key: string, value: unknown) {
+	if (key === 'png') return value !== '[attached image 1]';
+	return key === 'responsivePng' && value !== '[attached image 2]';
+}
 // Only validated existing APIs and new target declarations may carry prop declarations.
 export function codeFactText(facts: Record<string, unknown>) {
 	const rows = [facts['target APIs'], facts[contractsKey]];
 	const validated = new Set<unknown>(rows.flatMap((row) => (Array.isArray(row) ? row : [])));
-	return JSON.stringify(
-		facts,
-		function (this: unknown, key: string, value: unknown) {
-			if (this !== facts && reserved.has(key)) return undefined;
-			if (privateFacts.has(key) || (key === 'props' && !validated.has(this))) return undefined;
-			if (key === 'png' && value !== '[attached image 1]') return undefined;
-			if (key === 'responsivePng' && value !== '[attached image 2]') return undefined;
-			return typeof value === 'string' && /iVBORw0KGgo|data:image\//i.test(value)
-				? '[image omitted]'
-				: value;
-		},
-		2
-	);
+	function project(this: unknown, key: string, value: unknown) {
+		if (this !== facts && (reserved.has(key) || styleKey.test(key))) return undefined;
+		if (privateFacts.has(key) || (key === 'props' && !validated.has(this))) return undefined;
+		if (omitImage(key, value)) return undefined;
+		return typeof value === 'string' && /iVBORw0KGgo|data:image\//i.test(value)
+			? '[image omitted]'
+			: value;
+	}
+	return JSON.stringify(facts, project, 2);
 }
 
 const designInstructions = [

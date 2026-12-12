@@ -1,14 +1,15 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryJsonRecord as Facts, FactoryJsonValue } from './factoryBuild.types';
 import { z } from 'zod';
-import { codePartInput, codeFactText, designPrompt, propsPrompt } from './factoryRunCodeFacts';
+import * as Code from './factoryRunCodeFacts';
 import { stepFields as loadFields, modelShape, shapeHint } from './factoryRunLoad';
 import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
 import { FactorySpendLedger } from '../../../../packages/factory-runtime/src/workflows/factory-line/FactorySpendLedger';
 import type * as Run from './factoryRun.types';
 import { eyeInput, unboundEyeInput } from './factoryRunUiEye';
 import { LUNA, modelError } from './factoryRunSubscription';
-import type { FactoryPaidModelContext, FactorySubscriptionRequest } from './factoryRunModel.types';
+import type { FactoryPaidModelContext as Context } from './factoryRunModel.types';
+import type * as Model from './factoryRunModel.types';
 
 export { liveModelCaller } from './factoryRunSubscription';
 
@@ -24,17 +25,13 @@ export function runLedger(spec: Run.FactoryRunSpec, budgetUsd?: number): Factory
 	return new FactorySpendLedger({ maxRunUsd, reserveBeforeCallUsd: DEFAULT_RESERVE_USD });
 }
 
-function stepReserve(ctx: FactoryPaidModelContext, step: Run.FactoryRunStepSpec) {
+function stepReserve(ctx: Context, step: Run.FactoryRunStepSpec) {
 	return (
 		step.ai?.spendCap?.perRunUsd ?? ctx.spec.budget?.reserveBeforeCallUsd ?? DEFAULT_RESERVE_USD
 	);
 }
 
-function reserve(
-	ctx: FactoryPaidModelContext,
-	step: Run.FactoryRunStepSpec,
-	rung?: FactoryAiLadderRung
-): number {
+function reserve(ctx: Context, step: Run.FactoryRunStepSpec, rung?: FactoryAiLadderRung): number {
 	const base = stepReserve(ctx, step);
 	const amount = Math.min(
 		base,
@@ -50,10 +47,10 @@ function reserve(
 }
 
 async function callModelOnce(
-	ctx: FactoryPaidModelContext,
+	ctx: Context,
 	step: Run.FactoryRunStepSpec,
 	rung: FactoryAiLadderRung | undefined,
-	params: Omit<FactorySubscriptionRequest, 'stepId' | 'maxBudgetUsd'>
+	params: Omit<Model.FactorySubscriptionRequest, 'stepId' | 'maxBudgetUsd'>
 ) {
 	const held = reserve(ctx, step, rung);
 	try {
@@ -75,7 +72,7 @@ function diagnosisFact(key: string, value: unknown) {
 		: value;
 }
 
-function planFacts(spec: Run.FactoryRunStepSpec, facts: Record<string, unknown>) {
+function planFacts(spec: Run.FactoryRunStepSpec, facts: Facts) {
 	if (spec.id === 'infer-data') {
 		return Object.fromEntries(
 			Object.entries(facts).filter(
@@ -93,40 +90,49 @@ function planFacts(spec: Run.FactoryRunStepSpec, facts: Record<string, unknown>)
 	return Object.fromEntries(Object.entries(facts).filter(([key]) => keys.has(key)));
 }
 
-function modelFacts(ctx: FactoryPaidModelContext, spec: Run.FactoryRunStepSpec, facts: Facts) {
+function modelStyles(catalog: Context['uiStyleCatalog']) {
+	return catalog && { tokens: catalog.tokens, breakpoints: catalog.breakpoints };
+}
+
+function modelFacts(ctx: Context, spec: Run.FactoryRunStepSpec, facts: Facts) {
 	const { name } = ctx.spec;
 	if (name === 'UIBuildFactory' && spec.id === 'test-part-and-eye-review')
 		return ctx.uiEyeFacts ? eyeInput(ctx.uiEyeFacts(facts)) : unboundEyeInput(facts);
 	if (name === 'UIBuildFactory' && spec.id === 'code-part') {
-		const code = codePartInput(facts, ctx.uiCodeFacts);
-		return { ...code, json: codeFactText(code.facts) };
+		const uiStyleCatalog = modelStyles(ctx.uiStyleCatalog);
+		const code = Code.codePartInput(facts, ctx.uiCodeFacts);
+		const json = Code.codeFactText({ ...code.facts, uiStyleCatalog });
+		return { ...code, styles: uiStyleCatalog, json };
 	}
 	if (name !== 'UIPlanFactory') {
 		const diagnosis = name === 'TestFactory' && spec.id === 'diagnose-failures';
 		const json = JSON.stringify(facts, diagnosis ? diagnosisFact : undefined, 2);
 		return { facts, images: undefined, json };
 	}
+	return planInput(ctx, spec, facts);
+}
+
+function planInput(ctx: Context, spec: Run.FactoryRunStepSpec, facts: Facts) {
 	const images = new Map<string, number>();
-	const json = JSON.stringify(planFacts(spec, facts), (key, value: unknown) => {
+	const selected = planFacts(spec, facts);
+	const planning = ['plan-sections', 'plan-shared'].includes(spec.id);
+	const styles = planning && modelStyles(ctx.uiStyleCatalog);
+	const plan = planning ? { ...selected, uiStyleCatalog: styles } : selected;
+	const json = JSON.stringify(plan, function (this: unknown, key, value: unknown) {
+		if (planning && Code.styleKey.test(key) && (this !== plan || key !== 'uiStyleCatalog'))
+			return undefined;
 		if (typeof value !== 'string' || key !== 'png' || !value.startsWith('iVBORw0KGgo'))
 			return value;
 		const index = images.get(value) ?? images.size + 1;
 		images.set(value, index);
 		return `[attached image ${index}]`;
 	});
-	return { facts, json, images: [...images.keys()] };
+	return { facts, styles, json, images: [...images.keys()] };
 }
 
-const codePartShape = {
-	'ui-part-code': JSON.stringify({
-		files: [
-			{
-				path: 'packages/reports/src/.../Target.svelte',
-				content: '<section data-part="Header">...</section>'
-			}
-		]
-	})
-};
+const path = 'packages/reports/src/.../Target.svelte';
+const content = '<section data-part="Header">...</section>';
+const codePartShape = { 'ui-part-code': JSON.stringify({ files: [{ path, content }] }) };
 
 const codePartPrompt = [
 	'Implement every judge row in wave-work dependency order, including a single row. No markdown.',
@@ -135,7 +141,7 @@ const codePartPrompt = [
 	'Mark each requested part exactly once in its file with data-part="<exact name>" using the exact part value.',
 	'Treat row content as a design instruction. Implement it with working, accessible UI and labels. Do not copy instructions literally.',
 	'Respect componentName and sharedDependencies. Use the existing application shell and its scope control. Do not duplicate the scope switch or navigation. Read the supplied scope and avoid inert controls.',
-	propsPrompt
+	Code.propsPrompt
 ].join(' ');
 
 const cropPrompt = [
@@ -146,20 +152,17 @@ const cropPrompt = [
 	'Use integer pixel bounds within the rendered artboard, nonnegative x and y, and positive width and height.'
 ].join(' ');
 
-function codeInstructions(facts: Record<string, unknown>) {
-	return facts['approved design'] ? codePartPrompt + ' ' + designPrompt(facts) : codePartPrompt;
-}
-
-function stepPrompt(name: string, id: string, prompt: string, facts: Record<string, unknown>) {
-	if (name === 'UIPlanFactory' && id === 'infer-data') {
+function stepPrompt(name: string, id: string, prompt: string, facts: Facts) {
+	if (name === 'UIBuildFactory' && id === 'code-part')
+		return codePartPrompt + (facts['approved design'] ? ' ' + Code.designPrompt(facts) : '');
+	if (name !== 'UIPlanFactory') return prompt;
+	if (id === 'infer-data') {
 		const inventory = facts['DOM element inventory'];
 		const text = typeof inventory === 'string' ? inventory : JSON.stringify(inventory);
 		const suffix = '\nDOM element inventory:\n' + text;
 		if (text && prompt.endsWith(suffix)) return prompt.slice(0, -suffix.length);
 	}
-	if (name === 'UIBuildFactory' && id === 'code-part') return codeInstructions(facts);
-	if (name === 'UIPlanFactory' && id === 'select-and-crop') return cropPrompt;
-	return prompt;
+	return id === 'select-and-crop' ? cropPrompt : prompt;
 }
 
 function stepOutput(name: string, step: Run.FactoryRunStepSpec, sample?: FactoryJsonValue) {
@@ -171,9 +174,15 @@ function stepOutput(name: string, step: Run.FactoryRunStepSpec, sample?: Factory
 	return { example, hint };
 }
 
+function stylePrompt(input: ReturnType<typeof modelFacts>) {
+	return 'styles' in input && input.styles
+		? ' Use only exact uiStyleCatalog.tokens names as var(--name), with no literal style values, fallbacks or invented tokens. Use only uiStyleCatalog.breakpoints in px for media and container thresholds. Keep the output schema unchanged.'
+		: '';
+}
+
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
 export function paidStepModel(
-	ctx: FactoryPaidModelContext,
+	ctx: Context,
 	step: Run.FactoryRunStepSpec,
 	rung?: FactoryAiLadderRung,
 	shapeExample?: FactoryJsonValue
@@ -182,19 +191,8 @@ export function paidStepModel(
 	const model = rung?.model ?? step.ai?.model ?? LUNA;
 	const effort = rung?.effort ?? step.ai?.effort ?? 'medium';
 	const { example, hint } = stepOutput(ctx.spec.name, step, shapeExample);
-	// Allow the previous three-argument loader while the facts-aware schema lands.
-	const stepFields: (
-		outputs: string[],
-		model: string,
-		example: unknown,
-		facts: Record<string, unknown>
-	) => ReturnType<typeof loadFields> = loadFields;
-	return async (
-		request: Pick<
-			Run.FactoryRunModelRequest,
-			'prompt' | 'systemPrompt' | 'temperature' | 'maxTokens' | 'outputMode'
-		> & { facts: Record<string, unknown> }
-	) => {
+	const stepFields: Model.StepFields = loadFields;
+	return async (request: Model.StepRequest) => {
 		const input = modelFacts(ctx, step, request.facts);
 		const { facts, images, json } = input;
 		const fields = stepFields(outputs, model, example, facts);
@@ -202,7 +200,7 @@ export function paidStepModel(
 		const schema = text ? z.string() : fields.schema;
 		const promptText =
 			'prompt' in input ? input.prompt : stepPrompt(ctx.spec.name, step.id, request.prompt, facts);
-		const basePrompt = `${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${json}`;
+		const basePrompt = `${promptText}${stylePrompt(input)}${text ? '' : hint + fields.hint}\n\nFacts:\n${json}`;
 		const data = await callModelOnce(ctx, step, rung, {
 			systemPrompt: request.systemPrompt,
 			outputMode: request.outputMode,
