@@ -185,6 +185,8 @@ function storeChat(
 	deps: MessageDependencies
 ) {
 	const row = chats.registry.get(session);
+	const problem = chats.unavailable(row);
+	if (problem) return { status: 503, body: { status: 'refused', error: problem } };
 	if (row.state !== 'active')
 		return { status: 409, body: { status: 'refused', error: 'chat stopped' } };
 	const item = exactItem(deps, row.item_id);
@@ -193,9 +195,11 @@ function storeChat(
 	const body = { id, item, status: 'stored' };
 	if (thread(deps.items, item).some((message) => message.id === id)) return { status: 200, body };
 	const note = formatHubMessageNote(id, { kind: 'chat', sessionId: session }, text);
-	deps.store.appendLocal({ itemId: item, fields: { 'note+': note }, actor: deps.actor }, () =>
-		chats.registry.enqueue(session, id, text)
-	);
-	chats.drain(row);
+	const local = row.node === deps.store.node;
+	const fields = local ? { 'note+': note } : { 'note+': note, chatHost: row.node };
+	deps.store.appendLocal({ itemId: item, fields, actor: deps.actor }, () => {
+		if (local) chats.registry.enqueue(session, id, text);
+	});
+	if (local) chats.drain(row);
 	return { status: 201, body };
 }

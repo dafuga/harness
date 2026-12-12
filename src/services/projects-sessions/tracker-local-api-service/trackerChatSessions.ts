@@ -14,22 +14,34 @@ export async function chatEndpoint(
 	chats: TrackerChatDelivery
 ): Promise<{ status: number; body: object } | undefined> {
 	const { registry } = chats;
-	if (parts.length === 1 && request.method === 'GET') return { status: 200, body: registry.list() };
+	if (request.method === 'GET') return readChat(parts, deps, chats);
 	if (request.method !== 'POST') return undefined;
 	if (parts.length === 3 && parts[2] === 'stop') {
 		const row = registry.get(parts[1]);
+		if (row.node !== deps.store.node) throw trackerItemError('stop chat on ' + row.node, 409);
 		chats.stop(row);
 		return { status: 200, body: registry.get(row.id) };
 	}
 	if (parts.length !== 1) return undefined;
 	const body = await readItemBody(request);
-	return 'sessionId' in body ? resumeChat(body, chats) : createChat(body, deps, chats);
+	return 'sessionId' in body ? resumeChat(body, chats, deps) : createChat(body, deps, chats);
 }
-function resumeChat(body: Record<string, unknown>, chats: TrackerChatDelivery) {
+function readChat(parts: string[], deps: MessageDependencies, chats: TrackerChatDelivery) {
+	if (parts.length === 1) return { status: 200, body: chats.registry.list() };
+	if (parts.length === 2 && parts[1] === 'capabilities')
+		return { status: 200, body: deps.options.chatNodes?.() ?? [] };
+	return undefined;
+}
+function resumeChat(
+	body: Record<string, unknown>,
+	chats: TrackerChatDelivery,
+	deps: MessageDependencies
+) {
 	const { registry } = chats;
 	if (typeof body.sessionId !== 'string' || Object.keys(body).length !== 1)
 		throw trackerItemError('invalid chat resume');
 	const row = registry.get(body.sessionId);
+	if (row.node !== deps.store.node) throw trackerItemError('resume chat on ' + row.node, 409);
 	if (row.state === 'active') return { status: 200, body: row };
 	if (row.role === 'cos' && registry.chief())
 		throw trackerItemError('Chief chat already active', 409);
@@ -47,7 +59,7 @@ function resumeChat(body: Record<string, unknown>, chats: TrackerChatDelivery) {
 function choice<T extends string>(value: unknown, choices: readonly T[]): value is T {
 	return typeof value === 'string' && choices.some((option) => option === value);
 }
-function settings(body: Record<string, unknown>, node: string) {
+export function chatSettings(body: Record<string, unknown>, node: string) {
 	const { role, provider, model, effort, project = null, node: owner = node } = body;
 	if (
 		owner !== node ||
@@ -69,7 +81,10 @@ function createChat(
 	chats: TrackerChatDelivery
 ) {
 	const { store, items, options, actor } = deps;
-	const config = settings(body, store.node);
+	const node = chatHost(body, deps);
+	const config = chatSettings(body, node);
+	const problem = chats.unavailable(config);
+	if (problem) return { status: 503, body: { status: 'refused', error: problem } };
 	if (config.role === 'cos' && chats.registry.chief())
 		throw trackerItemError('Chief chat already active', 409);
 	const title =
@@ -88,14 +103,21 @@ function createChat(
 		created_at: now,
 		updated_at: now
 	};
-	if (!chats.start(row)) return { status: 503, body: { error: 'chat adapter unavailable' } };
+	if (node === store.node && !chats.start(row))
+		return { status: 503, body: { error: 'chat adapter unavailable' } };
+	const fields =
+		options.chatNodes && row.role === 'chat' ? { ...plan.fields, chatSession: row } : plan.fields;
 	try {
-		store.appendLocal({ itemId: row.item_id, fields: plan.fields, actor }, () =>
-			chats.registry.insert(row)
-		);
+		store.appendLocal({ itemId: row.item_id, fields, actor }, () => chats.registry.insert(row));
 	} catch (error) {
 		chats.release(row.id);
 		throw error;
 	}
 	return { status: 201, body: row };
+}
+
+function chatHost(body: Record<string, unknown>, deps: MessageDependencies) {
+	return deps.options.chatNodes && body.role === 'chat' && validName(body.node)
+		? body.node
+		: deps.store.node;
 }
