@@ -1,5 +1,6 @@
 // @harness-uid u_xjg6gtmol7
 import type { FactoryStep } from '../../validators/factory-spec/FactorySpec.types';
+import type { FactoryPermissionGuard } from './FactoryPermissionGuard';
 import { FactoryLineError } from './FactoryLineError';
 import type { FactoryCallContext, FactoryLineRun } from './factoryLineRun.types';
 import type { FactoryStepOutcome } from './FactoryLineRunner.types';
@@ -41,7 +42,8 @@ function mapSubFactoryInputs(
 export async function callFactoryStep(
 	run: FactoryLineRun,
 	step: FactoryStep,
-	context: FactoryCallContext
+	context: FactoryCallContext,
+	guard: FactoryPermissionGuard
 ): Promise<FactoryStepOutcome> {
 	const implementation = run.steps[step.id];
 	const subCaller = step.kind === 'call-factory' ? run.callFactory : undefined;
@@ -55,6 +57,8 @@ export async function callFactoryStep(
 			implementation
 				? implementation({
 						...context,
+						step: structuredClone(step),
+						actions: guard.enter(controller.signal),
 						signal: controller.signal,
 						waitForEvent: (name) => run.events.wait(name, controller.signal)
 					})

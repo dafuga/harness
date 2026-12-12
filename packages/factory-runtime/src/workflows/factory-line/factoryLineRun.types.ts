@@ -18,6 +18,8 @@ import type {
 	FactoryStepImplementation,
 	FactorySubFactoryCaller
 } from './FactoryLineRunner.types';
+import type { FactoryPermissionGuard } from './FactoryPermissionGuard';
+import type { FactoryActionAudit, FactoryPermissionOptions } from './FactoryPermissionGuard.types';
 import type { FactorySpendLedger } from './FactorySpendLedger';
 
 /** Everything one run shares across its steps. */
@@ -27,6 +29,8 @@ export interface FactoryLineRun {
 	steps: Record<string, FactoryStepImplementation>;
 	callFactory?: FactorySubFactoryCaller;
 	guard: FactoryStepGuard;
+	permissions?: FactoryPermissionOptions;
+	actionAudit: FactoryActionAudit[];
 	clock: FactoryClock;
 	checks: Record<string, FactoryExitCheck>;
 	stepTimeoutMs: Record<string, number>;
@@ -64,7 +68,7 @@ export interface FactoryLinePlan {
 	groupOf: Map<string, FactoryParallelGroup>;
 }
 
-export type FactoryCallContext = Omit<FactoryStepContext, 'signal' | 'waitForEvent'>;
+export type FactoryCallContext = Omit<FactoryStepContext, 'signal' | 'waitForEvent' | 'actions'>;
 
 export interface FactoryAttemptResult {
 	output: FactoryDataBag;
@@ -80,9 +84,9 @@ export interface FactoryReceiptTiming {
 }
 
 export interface FactoryRungRunState {
+	guard: FactoryPermissionGuard;
 	attempt: number;
 	tally: { costUsd: number; rungHistory: FactoryRungAttemptRecord[] };
-	actions: Record<string, unknown>;
 	check: FactoryExitCheck;
 	feedback?: string;
 	rung?: FactoryAiLadderRung;

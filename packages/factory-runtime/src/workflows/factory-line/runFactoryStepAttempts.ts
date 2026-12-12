@@ -4,6 +4,7 @@ import type {
 	FactoryStep
 } from '../../validators/factory-spec/FactorySpec.types';
 import { resolveAiModelLadder } from '../../validators/factory-spec/aiModelLadder';
+import { FactoryPermissionGuard } from './FactoryPermissionGuard';
 import { callFactoryStep } from './callFactoryStep';
 import { FactoryLineError, errorMessage } from './FactoryLineError';
 import type {
@@ -75,11 +76,17 @@ async function enterGuard(
 	run: FactoryLineRun,
 	step: FactoryStep,
 	branch: FactoryBranchTask,
-	attempt: number
-): Promise<Record<string, unknown>> {
-	const request = { factory: run.spec.name, step, branchKey: branch.key, attempt };
+	state: Pick<FactoryRungRunState, 'attempt' | 'tally'>
+): Promise<FactoryPermissionGuard> {
+	const { attempt, tally } = state;
+	const request = {
+		factory: run.spec.name,
+		step: structuredClone(step),
+		branchKey: branch.key,
+		attempt
+	};
 	const decision = await run.guard.enter(request);
-	if (decision.allowed) return decision.actions;
+	if (decision.allowed) return new FactoryPermissionGuard(run, step, tally);
 	throw new FactoryLineError(`guard refused step "${step.id}": ${decision.reason}`);
 }
 
@@ -103,20 +110,12 @@ async function runSingleRung(
 	let feedback = state.feedback;
 	let rungCostUsd = 0;
 	for (let round = 1; round <= rounds; round += 1) {
-		const call = {
-			...base,
-			...fanOut,
-			attempt: state.attempt,
-			round,
-			rung,
-			rungIndex,
-			feedback,
-			actions: state.actions
-		};
-		const outcome = await callFactoryStep(run, step, call);
-		const stepCost = outcome.costUsd ?? 0;
-		state.tally.costUsd += stepCost;
-		rungCostUsd += stepCost;
+		const attempt = state.attempt;
+		const call = { ...base, ...fanOut, attempt, round, rung, rungIndex, feedback };
+		const before = state.tally.costUsd;
+		const outcome = await callFactoryStep(run, step, call, state.guard);
+		state.tally.costUsd += outcome.costUsd ?? 0;
+		rungCostUsd += state.tally.costUsd - before;
 		if (rung?.maxBudgetUsd !== undefined && rungCostUsd > rung.maxBudgetUsd) {
 			return {
 				passed: false,
@@ -145,9 +144,9 @@ async function runAttempt(
 	branch: FactoryBranchTask,
 	state: { attempt: number; tally: { costUsd: number; rungHistory: FactoryRungAttemptRecord[] } }
 ): Promise<FactoryAttemptResult> {
-	const actions = await enterGuard(run, step, branch, state.attempt);
+	const guard = await enterGuard(run, step, branch, state);
 	const check = exitCheckFor(run, step);
-	const rungState: FactoryRungRunState = { ...state, actions, check };
+	const rungState: FactoryRungRunState = { ...state, guard, check };
 	if (step.kind !== 'ai') {
 		const res = await runSingleRung(run, step, branch, rungState);
 		if (res.passed) return { output: res.output, costUsd: state.tally.costUsd };

@@ -4,7 +4,7 @@
 	"uid": "u_tvv3624y6f",
 	"kind": "workflow",
 	"title": "runFactoryStepAttempts",
-	"responsibility": "Runs one branch through its tries: guard, bounded fix loop with its exit check, backoff between retries; guard and budget refusals are never retried.",
+	"responsibility": "Applies attempt admission, fix loops, model fallback and retry policy. Ignores hook-supplied actions and stops on guard or budget refusals.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -17,23 +17,27 @@
 			{
 				"name": "runFactoryStepAttempts.run",
 				"type": "FactoryLineRun",
-				"required": true
+				"required": true,
+				"description": "Shared state including admission hook, budget and permissions."
 			},
 			{
 				"name": "runFactoryStepAttempts.step",
 				"type": "FactoryStep",
-				"required": true
+				"required": true,
+				"description": "Declared step with attempt, model, validation and backoff policies."
 			},
 			{
 				"name": "runFactoryStepAttempts.branch",
 				"type": "FactoryBranchTask",
-				"required": true
+				"required": true,
+				"description": "Input and upstream results for this branch of the step."
 			}
 		],
 		"outputs": [
 			{
 				"name": "runFactoryStepAttempts",
-				"type": "Promise<FactoryAttemptsOutcome>"
+				"type": "Promise<FactoryAttemptsOutcome>",
+				"description": "Final branch outcome, attempts, spend and model history, including any refusal reason."
 			}
 		],
 		"errors": [],
@@ -45,27 +49,31 @@
 					{
 						"name": "runFactoryStepAttempts.run",
 						"type": "FactoryLineRun",
-						"required": true
+						"required": true,
+						"description": "Shared state including admission hook, budget and permissions."
 					},
 					{
 						"name": "runFactoryStepAttempts.step",
 						"type": "FactoryStep",
-						"required": true
+						"required": true,
+						"description": "Declared step with attempt, model, validation and backoff policies."
 					},
 					{
 						"name": "runFactoryStepAttempts.branch",
 						"type": "FactoryBranchTask",
-						"required": true
+						"required": true,
+						"description": "Input and upstream results for this branch of the step."
 					}
 				],
 				"outputs": [
 					{
 						"name": "runFactoryStepAttempts",
-						"type": "Promise<FactoryAttemptsOutcome>"
+						"type": "Promise<FactoryAttemptsOutcome>",
+						"description": "Final branch outcome, attempts, spend and model history, including any refusal reason."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
@@ -103,6 +111,11 @@
 		},
 		{
 			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-permission-guard",
 			"via": "import",
 			"origin": "derived"
 		}

@@ -1,0 +1,171 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-factory-permission-guard",
+	"uid": "u_3dg2yxddyj",
+	"kind": "workflow",
+	"title": "FactoryPermissionGuard",
+	"responsibility": "Checks each action against the step or named AI tool, design permission, current consent and shared limits. Audits each decision before dispatch and isolates mock requests.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/factory-runtime/src/workflows/factory-line/FactoryPermissionGuard.ts",
+			"packages/factory-runtime/src/workflows/factory-line/FactoryPermissionGuard.types.ts"
+		],
+		"symbols": [
+			"FactoryPermissionGuard",
+			"FactoryPermissionGuard.constructor",
+			"FactoryPermissionGuard.enter",
+			"FactoryActionRequest",
+			"FactoryActions",
+			"FactoryActionAdapter",
+			"FactoryGrantQuery",
+			"FactoryGrant",
+			"FactoryGrantStore",
+			"FactoryLimitUse",
+			"FactoryLimitCounter",
+			"FactoryActionAudit",
+			"FactoryPermissionOptions",
+			"FactoryPermissionRun",
+			"FactoryActionPlan"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "FactoryPermissionGuard.constructor.run",
+				"type": "FactoryPermissionRun",
+				"required": true,
+				"description": "Factory design, run ID, host adapters, audit list, clock and spend ledger."
+			},
+			{
+				"name": "FactoryPermissionGuard.constructor.step",
+				"type": "FactoryStep",
+				"required": true,
+				"description": "Trusted step declaration used to authorize direct actions and named tools."
+			},
+			{
+				"name": "FactoryPermissionGuard.constructor.tally",
+				"type": "{ costUsd: number }",
+				"required": true,
+				"description": "Branch spend charged at dispatch, even if a later request fails."
+			},
+			{
+				"name": "FactoryPermissionGuard.enter.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Call lifetime. An aborted signal stops new action dispatch."
+			}
+		],
+		"outputs": [
+			{
+				"name": "FactoryPermissionGuard.enter",
+				"type": "FactoryActions",
+				"description": "Frozen request function for this call. The host adapters remain private."
+			}
+		],
+		"errors": [
+			{
+				"name": "FactoryLineError",
+				"type": "thrown",
+				"description": "A request rejects on inactive calls, missing permission, refused limits or failed auditing. Provider errors propagate after approval."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "FactoryPermissionGuard.enter",
+				"inputs": [
+					{
+						"name": "FactoryPermissionGuard.enter.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Call lifetime. An aborted signal stops new action dispatch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryPermissionGuard.enter",
+						"type": "FactoryActions",
+						"description": "Frozen request function for this call. The host adapters remain private."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "FactoryPermissionGuard.constructor",
+				"inputs": [
+					{
+						"name": "FactoryPermissionGuard.constructor.run",
+						"type": "FactoryPermissionRun",
+						"required": true,
+						"description": "Factory design, run ID, host adapters, audit list, clock and spend ledger."
+					},
+					{
+						"name": "FactoryPermissionGuard.constructor.step",
+						"type": "FactoryStep",
+						"required": true,
+						"description": "Trusted step declaration used to authorize direct actions and named tools."
+					},
+					{
+						"name": "FactoryPermissionGuard.constructor.tally",
+						"type": "{ costUsd: number }",
+						"required": true,
+						"description": "Branch spend charged at dispatch, even if a later request fails."
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryPermissionGuard.constructor",
+						"type": "unknown",
+						"description": "Guard bound to one attempt of the step."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-spend-ledger",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/FactoryPermissionGuard.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/FactoryPermissionGuard.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
