@@ -13,6 +13,8 @@ export interface FactoryPaidModelContext {
 	caller: FactoryRunModelCaller;
 	tally: FactoryRunTally;
 	testBudgetUsd?: number;
+	/** Host-only replacement facts for UIBuildFactory code-part. */
+	uiCodeFacts?: (facts: Record<string, unknown>) => Record<string, unknown>;
 }
 
 /** Only the transient CLI request carries the original base64 data, in prompt reference order. */
