@@ -38,7 +38,7 @@ export async function executeReviewCrops(input: Record<string, unknown>, deps: {
     return typeof label === 'string' && /^(pass|passed|approved)$/i.test(label.trim());
   };
   if (!Array.isArray(verdicts) || !verdicts.every(passed) || !Array.isArray(checkedCrops) || !checkedCrops.every(passed)) {
-    fail('E_CHECK_FAILED', 'Every crop and batch must pass vision review');
+    fail('CHECK_FAILED', 'Every crop and batch must pass vision review');
   }
   return { 'vision-checked crops': checkedCrops, 'crop batch verdicts': verdicts, 'multi-size responsive pictures': pictures };
 }

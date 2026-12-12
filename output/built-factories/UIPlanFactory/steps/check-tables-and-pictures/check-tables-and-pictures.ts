@@ -67,7 +67,7 @@ function checkedObject(value: unknown, field: string) {
 		try {
 			value = JSON.parse(value);
 		} catch {
-			fail('E_CHECK_FAILED', field + ' must contain valid JSON');
+			fail('CHECK_FAILED', field + ' must contain valid JSON');
 		}
 	}
 	if (
@@ -80,7 +80,7 @@ function checkedObject(value: unknown, field: string) {
 		value.error ||
 		(Array.isArray(value.errors) && value.errors.length)
 	)
-		fail('E_CHECK_FAILED', 'Invalid or unsuccessful ' + field);
+		fail('CHECK_FAILED', 'Invalid or unsuccessful ' + field);
 	return value;
 }
 
@@ -93,14 +93,14 @@ function verifiedReply(reply: unknown, facts: Record<string, unknown>) {
 	const check = checkedObject(source['check.json'], 'check.json');
 	const run = checkedObject(source['run.json'], 'run.json');
 	if (check.status !== 'passed' || run.status !== 'completed' || run.check !== 'passed')
-		fail('E_CHECK_FAILED', 'Final table and picture checks must pass');
+		fail('CHECK_FAILED', 'Final table and picture checks must pass');
 	for (const [field, key] of [
 		['tablesChecked', 'final tables'],
 		['picturesChecked', 'final pictures']
 	]) {
 		const items = facts[key];
 		if (Array.isArray(items) && check[field] !== undefined && check[field] !== items.length)
-			fail('E_CHECK_FAILED', 'Incomplete coverage of ' + key);
+			fail('CHECK_FAILED', 'Incomplete coverage of ' + key);
 	}
 	return check;
 }

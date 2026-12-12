@@ -42,7 +42,7 @@ function review(reply: unknown) {
 			)
 				fail('AI_VALIDATION_FAILED', 'missing parts sheet verdict or feedback');
 			if (!/^(pass|passed|approved)(?:\s*[-:]\s*complete and accurate)?$/i.test(verdict.trim()))
-				fail('E_CHECK_FAILED', 'Parts sheet did not pass review');
+				fail('AI_VALIDATION_FAILED', 'Parts sheet did not pass review');
 			return {
 				'parts sheet review verdict': verdict,
 				'completeness and accuracy feedback': feedback
