@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { basename, dirname } from 'node:path';
 import { z } from 'zod';
+import { reminderFacts, sameReminderApi } from './factoryUiReminderApi';
 import { apiCompatibility } from './factoryUiApiCompatibility';
 import { uiInstance, instanceProps } from './factoryUiProps';
 import { uiDeclaration, uiTypeFacts } from './factoryUiTypeFacts';
@@ -127,8 +128,14 @@ function pinnedTargets(root: string, planCommit: string, prepared: unknown) {
 		for (const [path, componentName] of paths) {
 			const blob = blobAt(root, planCommit, path);
 			if (!blob) continue;
-			const file = uiInstance(pinnedSource(root, blob));
+			const source = pinnedSource(root, blob);
+			const file = uiInstance(source);
 			sources.set(path, file);
+			const reminder = reminderFacts(path, source, load);
+			if (reminder) {
+				facts.push({ path, componentName, blob, ...reminder });
+				continue;
+			}
 			const props = instanceProps(file);
 			facts.push({ path, componentName, blob, props, ...uiTypeFacts(path, file, props, load) });
 		}
@@ -168,7 +175,9 @@ export function checkUiTargetApis(
 		const { sources, load } = pinnedTargets(root, planCommit, prepared);
 		let reason: ReturnType<typeof apiCompatibility>;
 		for (const [path, file] of sources) {
-			const issue = apiCompatibility(path, file, candidate.get(path) ?? invalid(), load);
+			const source = candidate.get(path) ?? invalid();
+			if (sameReminderApi(path, file, source)) continue;
+			const issue = apiCompatibility(path, file, source, load);
 			reason ??= issue;
 		}
 		return reason;
