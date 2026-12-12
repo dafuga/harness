@@ -2,7 +2,7 @@
 	"name": "yvwd8q-x-feed",
 	"goal": "Prove one private refresh per cooldown and no retries on X safety stops using fake providers.",
 	"createdAt": "2026-12-12T04:27:09.019Z",
-	"updatedAt": "2026-12-12T04:35:10.193Z",
+	"updatedAt": "2026-12-12T04:39:20.279Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T04:39:20.279Z",
+			"evidence": "Recorded 3517ecfedf red and a5d9416dd4 green in one shell. Unchanged test/services/x-feed-service.test.ts passed 12/12."
 		},
 		{
 			"id": "siblings",

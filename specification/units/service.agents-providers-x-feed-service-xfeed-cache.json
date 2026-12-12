@@ -48,8 +48,8 @@
 				"name": "XFeedCacheService.read.assertCurrent",
 				"type": "() => void",
 				"required": false,
-				"description": "Recheck permission after lock acquisition and before each provider read.",
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Recheck permission after lock acquisition and before each provider read."
 			}
 		],
 		"outputs": [
@@ -93,8 +93,8 @@
 						"name": "XFeedCacheService.read.assertCurrent",
 						"type": "() => void",
 						"required": false,
-						"description": "Recheck permission after lock acquisition and before each provider read.",
-						"default": "undefined (omitted)"
+						"default": "undefined (omitted)",
+						"description": "Recheck permission after lock acquisition and before each provider read."
 					}
 				],
 				"outputs": [
