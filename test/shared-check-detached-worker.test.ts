@@ -183,6 +183,7 @@ test.each(['split', 'split-omit', 'split-fail'])(
 			if (mode === 'split-fail') {
 				expect(proof.local).toEqual(['static:types:.']);
 				expect(proof.status).not.toBe('passed');
+				expect(proof.pending).toEqual(['peer']);
 				return;
 			}
 			expect(proof.local).toEqual(['static:types:.', 'test/other.test.ts']);

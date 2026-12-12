@@ -136,7 +136,7 @@ const transportProof = String.raw`
 		runIsolated: async () => { attempted = true; throw Error('unexpected command'); }
 	}));
 	mock.module('./scripts/shared-checks/checkCache',()=>({ ...cache, trustedCheckRemote: r => r === repo }));
-	mock.module('./scripts/shared-checks/checkPlanning',()=>({ checkPlan: async () => plan }));
+	mock.module('./scripts/shared-checks/checkPlanning',()=>({ checkPlan: async () => plan,installCheckDependencies:{id:"mock-install"},installCheckChromium:{id:"mock-browser"} }));
 	const { workCheckQueue } = await import('./scripts/shared-checks/checkWorker');
 	const prefix = 'refs/harness/nuc/v1/';
 	const git = (...args) => checkGit(remote,args);
