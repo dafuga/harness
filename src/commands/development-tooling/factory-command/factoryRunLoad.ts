@@ -88,6 +88,17 @@ export async function loadRunStep(
 	return { fn: loaded, ...sampleScripts(dir) };
 }
 
+// Text-only plan steps need field types without example content in the prompt.
+const dataLabel = 'infer-data output: non-visual data and behaviour needs';
+const dataShape = { [dataLabel]: '' };
+const changeShape = {
+	'change-fit classification per part: keep/adapt/new/replace': '',
+	'change-plan': ''
+};
+const planTextShapes = new Map<string, Record<string, string>>([
+	['infer-data', dataShape],
+	['plan-change-fit', changeShape]
+]);
 const sectionLabel = 'plan-sections output: page main sections';
 const nonEmptyLists = new Set([
 	sectionLabel,
@@ -114,6 +125,24 @@ function outputSchema(sample: unknown, path: string, depth = 0): z.ZodType {
 	return z.unknown();
 }
 
+function fieldSchema(
+	outputs: string[],
+	names: string[],
+	values: Record<string, unknown>,
+	facts?: Record<string, unknown>
+) {
+	const scope = facts?.applicationScope;
+	if (scope !== undefined && outputs.includes(dataLabel)) {
+		const needs = isRecord(scope) ? scope.dataNeeds : undefined;
+		if (outputs.length !== 1 || typeof needs !== 'string' || !needs.trim())
+			throw new ExpectedCliError('Expected one scoped infer-data field and nonempty dataNeeds.');
+		return z.strictObject({ [names[0]]: z.enum([needs]) });
+	}
+	return z.object(
+		Object.fromEntries(outputs.map((key, i) => [names[i], outputSchema(values[key], key)]))
+	);
+}
+
 // Claude rejects descriptive property names. Alias the whole row so an existing field0 cannot collide.
 export function stepFields(
 	outputs: string[],
@@ -128,9 +157,7 @@ export function stepFields(
 	const alias = model.startsWith('claude-') && outputs.some((key) => !/^[a-zA-Z0-9_-]+$/.test(key));
 	const values = isRecord(sample) ? sample : {};
 	const names = outputs.map((key, i) => (alias ? 'field' + i : key));
-	const schema = z.object(
-		Object.fromEntries(outputs.map((key, i) => [names[i], outputSchema(values[key], key)]))
-	);
+	const schema = fieldSchema(outputs, names, values, facts);
 	const mapping = outputs.map((key, i) => [names[i], key] as const);
 	const hint = alias
 		? '\nUse these JSON property names for the corresponding outputs: ' +
@@ -147,6 +174,8 @@ export function stepFields(
 // The legacy replay contains numbered prose. New calls must follow the structured producer contract.
 export function modelShape(name: string, step: FactoryRunStepSpec, sample?: FactoryJsonValue) {
 	if (name !== 'UIPlanFactory') return sample;
+	const text = planTextShapes.get(step.id);
+	if (text && step.outputs?.every((key) => Object.hasOwn(text, key))) return text;
 	if (step.id === 'review-crops' || step.id === 'plan-shared') return undefined;
 	if (step.id === 'plan-sections' && step.outputs?.includes(sectionLabel))
 		return {
@@ -156,6 +185,7 @@ export function modelShape(name: string, step: FactoryRunStepSpec, sample?: Fact
 }
 
 export function shapeHint(shapeExample: unknown): string {
+	if (shapeExample === dataShape || shapeExample === changeShape) return '';
 	if (shapeExample === undefined || (isRecord(shapeExample) && cropsKey in shapeExample)) return '';
 	const json = JSON.stringify(shapeExample);
 	if (!json) return '';
