@@ -61,6 +61,18 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
         return try Curve25519.KeyAgreement.PublicKey(rawRepresentation: key)
     }
 
+    /// The caller pins the reviewed destination and recipe before requesting biometric access.
+    func sealCard(
+        _ record: Data, now: Int64, agreement: (P256.KeyAgreement.PublicKey) throws -> SharedSecret
+    ) throws -> Data {
+        guard action == "fill-card", fields == ["card-number", "expiry-month", "expiry-year", "security-code"]
+        else { throw BrokerError.invalidRequest }
+        _ = try recipient(now: now)
+        let card = try VaultCard.open(record, agreement: agreement)
+        guard card.validForEntry else { throw BrokerError.invalidCredential }
+        return try seal([card.number, card.month, card.year, card.verificationCode], now: now)
+    }
+
     func seal(_ value: String, now: Int64) throws -> Data {
         try seal([value], now: now)
     }
