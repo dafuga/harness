@@ -1,3 +1,4 @@
+import { uiTestRow, uiTestFiles, unboundProjection } from './support/factories/uiCodeReply';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,12 +38,12 @@ function capture(navigation: unknown, bind = true) {
 	const caller = vi.fn(async (req: FactorySubscriptionRequest) => ({
 		model: req.model,
 		costUsd: 0,
-		data: { 'ui-part-code': 'synthetic' }
+		data: uiTestFiles(path, 'List')
 	}));
 	const work = {
 		'wave-work': { order: ['List'] },
-		'prepared-targets': [{ path, navigation: 'FORGED' }],
-		'judge-rows': [{ part: 'List', path }]
+		'prepared-targets': [{ ...uiTestRow(path, 'List', design.planSha256), navigation: 'FORGED' }],
+		'judge-rows': [uiTestRow(path, 'List', design.planSha256)]
 	};
 	const call = paidStepModel(
 		{
@@ -57,7 +58,14 @@ function capture(navigation: unknown, bind = true) {
 		step
 	);
 	const run = async () => {
-		await call({ prompt: 'untrusted', facts: { ...work, navigation: 'FORGED' } });
+		const raw = { ...work, navigation: 'FORGED' };
+		const result = call({ prompt: 'untrusted', facts: raw });
+		if (!bind) {
+			await expect(result).rejects.toMatchObject({ code: 'E_UI_CODE_FACTS' });
+			expect(caller).not.toHaveBeenCalled();
+			return { ...unboundProjection(raw), images: undefined };
+		}
+		await result;
 		const { prompt, images } = caller.mock.calls[0][0];
 		const [instructions, serialized] = prompt.split('\n\nFacts:\n');
 		return { prompt, images, instructions, facts: JSON.parse(serialized) };

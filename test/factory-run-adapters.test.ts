@@ -1,3 +1,4 @@
+import { uiTestBinding, uiTestRow, uiTestFiles } from './support/factories/uiCodeReply';
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
@@ -170,11 +171,14 @@ it('keeps UI model requests aligned with the declared plan and build inputs', as
 		'rework feedback': 'Show name',
 		unrelated: 'A'.repeat(50000)
 	};
+	const file = 'src/Inventory.svelte';
+	const rows = ['shell', 'settings'].map((part) => uiTestRow(file, part, 'a'.repeat(64)));
 	const run = async (name: string, id: string, sample: Record<string, string>) => {
 		const spec = readRunSpec(process.cwd(), name);
 		const step = spec.steps.find((s) => s.id === id)!;
 		const call = paidStepModel(
 			{
+				uiCodeFacts: uiTestBinding(rows),
 				spec,
 				ledger: runLedger(spec),
 				tally: { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] },
@@ -188,7 +192,7 @@ it('keeps UI model requests aligned with the declared plan and build inputs', as
 					}
 					expect(prompt).toContain('every judge row');
 					expect(prompt).not.toContain('Code one UI part');
-					return { model, costUsd: 0, data: { 'ui-part-code': 'module' } };
+					return { model, costUsd: 0, data: uiTestFiles(file, 'shell', 'settings') };
 				}
 			},
 			step,
@@ -197,8 +201,7 @@ it('keeps UI model requests aligned with the declared plan and build inputs', as
 		);
 		return call({
 			prompt: id === 'code-part' ? 'Code one UI part' : 'Plan sections',
-			facts:
-				id === 'code-part' ? { 'judge-rows': [{ part: 'shell' }, { part: 'settings' }] } : facts
+			facts: id === 'code-part' ? { 'judge-rows': rows, 'prepared-targets': rows } : facts
 		});
 	};
 	await expect(run('UIPlanFactory', 'plan-sections', { [label]: 'legacy prose' })).resolves.toEqual(

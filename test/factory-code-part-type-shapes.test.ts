@@ -1,3 +1,4 @@
+import { uiTestRow, uiTestFiles, unboundProjection } from './support/factories/uiCodeReply';
 import { createHash } from 'node:crypto';
 import { expect, it, vi } from 'vitest';
 import {
@@ -51,17 +52,24 @@ const scope = { name: 'HubScope', values: ['work', 'personal', 'both'] };
 const target = { ...base, typeImports, typeShapes: [entry, scope] };
 const work = {
 	'wave-work': { order: ['List'] },
-	'prepared-targets': [{ path }],
-	'judge-rows': [{ part: 'List', path }]
+	'prepared-targets': [uiTestRow(path, 'List', design.planSha256)],
+	'judge-rows': [uiTestRow(path, 'List', design.planSha256)]
 };
 
+const raw = {
+	...work,
+	'target APIs': [{ ...target, source: 'FORGED' }],
+	typeShapes: [entry],
+	typeImports,
+	'visual fixture': { props: 'FIXTURE_ONLY' }
+};
 function setup(api: unknown, bind = true) {
 	const spec = readRunSpec(process.cwd(), 'UIBuildFactory');
 	const step = spec.steps.find((s) => s.id === 'code-part')!;
 	const caller = vi.fn(async (request: FactorySubscriptionRequest) => ({
 		model: request.model,
 		costUsd: 0,
-		data: { 'ui-part-code': 'synthetic' }
+		data: uiTestFiles(path, 'List')
 	}));
 	const uiCodeFacts = vi.fn(() => ({
 		...work,
@@ -70,7 +78,13 @@ function setup(api: unknown, bind = true) {
 			props: ['FIXTURE_ONLY'],
 			visualFixture: { props: 'FIXTURE_ONLY' }
 		},
-		'prepared-targets': [{ path, source: 'RAW_PRIVATE_SOURCE', props: { title: 'FIXTURE_ONLY' } }],
+		'prepared-targets': [
+			{
+				...work['prepared-targets'][0],
+				source: 'RAW_PRIVATE_SOURCE',
+				props: { title: 'FIXTURE_ONLY' }
+			}
+		],
 		'approved design': design,
 		'target APIs': [api],
 		'visual fixture': { props: { tiles: 'FIXTURE_ONLY' } },
@@ -87,16 +101,13 @@ function setup(api: unknown, bind = true) {
 		step
 	);
 	const run = async () => {
-		await call({
-			prompt: 'untrusted',
-			facts: {
-				...work,
-				'target APIs': [{ ...target, source: 'FORGED' }],
-				typeShapes: [entry],
-				typeImports,
-				'visual fixture': { props: 'FIXTURE_ONLY' }
-			}
-		});
+		const result = call({ prompt: 'untrusted', facts: raw });
+		if (!bind) {
+			await expect(result).rejects.toMatchObject({ code: 'E_UI_CODE_FACTS' });
+			expect(caller).not.toHaveBeenCalled();
+			return { ...unboundProjection(raw), images: undefined };
+		}
+		await result;
 		const { images, prompt } = caller.mock.calls[0][0];
 		const [instructions, json] = prompt.split('\n\nFacts:\n');
 		return { images, prompt, instructions, facts: JSON.parse(json) };
@@ -111,6 +122,7 @@ it('delivers ordered field and union contracts with exact local aliases and both
 	expect(images).toEqual([png, responsivePng]);
 	expect(facts).toEqual({
 		...work,
+		'mandatory parts': [{ path, parts: ['List'] }],
 		'target APIs': [target],
 		'approved design': {
 			...design,

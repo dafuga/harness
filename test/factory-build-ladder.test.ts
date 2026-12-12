@@ -1,3 +1,4 @@
+import { uiTestBinding, uiTestRow } from './support/factories/uiCodeReply';
 import {
 	paidStepModel,
 	runLedger
@@ -149,15 +150,7 @@ function buildFixture(count: number) {
 	const rows = ['Header', 'Summary', 'Details'].slice(0, count).map((part, i) => {
 		const componentName = i < 2 ? 'Account' : 'Info';
 		const path = 'packages/reports/src/' + componentName + '.svelte';
-		return {
-			part,
-			target: path,
-			path,
-			componentName,
-			content: 'Show ' + part,
-			sharedDependencies: [],
-			planSha256: 'a'.repeat(64)
-		};
+		return uiTestRow(path, part, 'a'.repeat(64));
 	});
 	const targets = [...new Set(rows.map((r) => r.path))];
 	const files = targets.map((path) => ({
@@ -170,7 +163,7 @@ function buildFixture(count: number) {
 	return { rows, targets, files, data: { 'ui-part-code': JSON.stringify({ files }) } };
 }
 
-it.each([1, 3])('requests a serialized file bundle for %i build rows', async (count) => {
+it.each([1, 3])('serializes files for %i build rows', async (count) => {
 	const spec = readRunSpec(process.cwd(), 'UIBuildFactory');
 	const step = spec.steps.find((s) => s.id === 'code-part')!;
 	const dir = 'output/built-factories/UIBuildFactory/steps';
@@ -179,6 +172,7 @@ it.each([1, 3])('requests a serialized file bundle for %i build rows', async (co
 	const { rows, targets, files, data } = buildFixture(count);
 	const paidModel = paidStepModel(
 		{
+			uiCodeFacts: uiTestBinding(rows),
 			spec,
 			tally,
 			ledger: runLedger(spec),
@@ -186,7 +180,7 @@ it.each([1, 3])('requests a serialized file bundle for %i build rows', async (co
 				expect(prompt).not.toContain('Code one UI part');
 				expect(prompt).not.toContain('export function ShellPart');
 				for (const term of [
-					'one JSON string',
+					'one JSON object',
 					'distinct prepared .svelte path',
 					'data-part="<exact name>"',
 					'design instruction',
@@ -197,7 +191,8 @@ it.each([1, 3])('requests a serialized file bundle for %i build rows', async (co
 				])
 					expect(prompt).toContain(term);
 				expect(schema.safeParse({ 'ui-part-code': { files } }).success).toBe(false);
-				return { data: schema.parse(data), model, costUsd: 0 };
+				expect(schema.safeParse(data).success).toBe(false);
+				return { data: schema.parse({ files }), model, costUsd: 0 };
 			}
 		},
 		step,
@@ -214,7 +209,7 @@ it.each([1, 3])('requests a serialized file bundle for %i build rows', async (co
 		outsideAdapter: () => Promise.reject(Error('No external actions'))
 	});
 	await expect(
-		fn({ 'judge-rows': rows, 'prepared-targets': targets, 'wave-work': { items: rows } }, deps)
+		fn({ 'judge-rows': rows, 'prepared-targets': rows, 'wave-work': { items: rows } }, deps)
 	).resolves.toEqual(data);
 	expect(tally.modelCalls).toBe(1);
 });

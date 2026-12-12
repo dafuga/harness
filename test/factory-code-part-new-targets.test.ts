@@ -1,3 +1,4 @@
+import { uiTestRow, uiTestFiles } from './support/factories/uiCodeReply';
 import { compile } from 'svelte/compiler';
 import { createHash } from 'node:crypto';
 import { expect, it, vi } from 'vitest';
@@ -19,15 +20,7 @@ const key = 'new target contracts';
 const type = '{ agent: string; task: string; status: string }[]';
 const field = { name: 'requests', type, optional: false };
 const contract = { path, componentName: 'Inbox', props: [field] };
-const row = {
-	part: 'summary',
-	path,
-	target: path,
-	componentName: 'Inbox',
-	planSha256: 'd'.repeat(64),
-	content: 'List requests',
-	sharedDependencies: []
-};
+const row = uiTestRow(path, 'summary', 'd'.repeat(64));
 const png =
 	'iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAYAAAC09K7GAAAAJElEQVR4AQ3BsQ0AIBAAoSOxsrZ2/y31wT73IYTWCCG0RgihD0AnAXgSXrb1AAAAAElFTkSuQmCC';
 const design = {
@@ -42,17 +35,21 @@ const design = {
 const production = `<script lang="ts">let { requests = [] }: { requests: ${type} } = $props();</script>
 <section data-part="summary">{#each requests as r}<p>{r.agent} {r.task} {r.status}</p>{:else}<p>Empty</p>{/each}</section>`;
 
-function setup(contracts: unknown, patch: Record<string, unknown> = {}) {
+function setup(
+	contracts: unknown,
+	patch: Record<string, unknown> = {},
+	extra: { path: string; content: string }[] = []
+) {
 	const spec = readRunSpec(process.cwd(), 'UIBuildFactory');
 	const step = spec.steps.find((s) => s.id === 'code-part')!;
 	const caller = vi.fn(async (req: FactorySubscriptionRequest) => ({
 		model: req.model,
 		costUsd: 0,
-		data: { 'ui-part-code': code(production) }
+		data: { files: [{ path, content: production }, ...extra] }
 	}));
 	const work = {
 		'prepared-targets': [row],
-		'judge-rows': [row],
+		'judge-rows': patch['prepared-targets'] ?? [row],
 		'wave-work': { order: ['summary'], [key]: 'FORGED', props: ['SAMPLE'] }
 	};
 	const call = paidStepModel(
@@ -193,20 +190,15 @@ it('keeps new declarations apart from existing targets and their navigation', as
 			shellControls: []
 		}
 	];
-	const { facts } = await setup([contract], {
-		'target APIs': [existing],
-		navigation,
-		'prepared-targets': [
-			row,
-			{
-				...row,
-				part: 'other',
-				path: existing.path,
-				target: existing.path,
-				componentName: existing.componentName
-			}
-		]
-	}).run();
+	const { facts } = await setup(
+		[contract],
+		{
+			'target APIs': [existing],
+			navigation,
+			'prepared-targets': [row, uiTestRow(existing.path, 'other', row.planSha256)]
+		},
+		uiTestFiles(existing.path, 'other').files
+	).run();
 	expect(facts[key]).toEqual([contract]);
 	expect(facts['target APIs']).toEqual([existing]);
 	expect(facts.navigation).toEqual(navigation);

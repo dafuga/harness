@@ -4,6 +4,8 @@ import type { FactoryPaidModelContext } from './factoryRunModel.types';
 import { newTargetContract } from './factoryUiNewTarget';
 import { checklistKey, visualChecklist, checklistCodePrompt } from './factoryRunUiChecklist';
 import { uiNavigation } from './factoryRunUiNavigation';
+import { contractsKey } from './factoryRunCodeText';
+export { codeFactText } from './factoryRunCodeText';
 import { modelError } from './factoryRunOutput';
 
 const label = z.string().regex(/\S/);
@@ -90,10 +92,9 @@ function checkedSheet(png: string, expected?: string) {
 	return png;
 }
 
-const contractsKey = 'new target contracts';
 const component = { path: componentPath, componentName: identifier };
 const newRow = z.strictObject({ ...component, props: newTargetContract });
-const preparedRow = z.object({ ...component, target: componentPath, planSha256: digest });
+export const preparedRow = z.object({ ...component, target: componentPath, planSha256: digest });
 
 function declarations(
 	source: Record<string, unknown>,
@@ -117,6 +118,27 @@ function declarations(
 	return supplied.data;
 }
 
+function approvedSheets(approved: z.infer<typeof design>, images: string[]) {
+	const { png, responsivePng, ...metadata } = approved;
+	images.push(checkedSheet(png, metadata.sheetSha256));
+	if (responsivePng !== undefined || metadata.responsiveSheetSha256 !== undefined) {
+		if (responsivePng === undefined) invalid();
+		images.push(checkedSheet(responsivePng, metadata.responsiveSheetSha256));
+	}
+	return {
+		...metadata,
+		png: '[attached image 1]',
+		...(images.length === 2 ? { responsivePng: '[attached image 2]' } : {})
+	};
+}
+function targetNavigation(input: unknown, targets: z.infer<typeof apis>) {
+	const nav = uiNavigation.safeParse(input);
+	if (!nav.success || nav.data.length !== targets.length) invalid();
+	for (const [i, row] of nav.data.entries()) {
+		if (row.path !== targets[i].path) invalid();
+	}
+	return nav.data;
+}
 export function codePartInput(
 	raw: Record<string, unknown>,
 	bind: FactoryPaidModelContext['uiCodeFacts']
@@ -129,60 +151,17 @@ export function codePartInput(
 		const approved = design.safeParse(source['approved design']);
 		const targets = apis.safeParse(source['target APIs']);
 		if (!approved.success || !targets.success) invalid();
-		const { png, responsivePng, ...metadata } = approved.data;
-		images.push(checkedSheet(png, metadata.sheetSha256));
-		if (responsivePng !== undefined || metadata.responsiveSheetSha256 !== undefined) {
-			if (responsivePng === undefined) invalid();
-			images.push(checkedSheet(responsivePng, metadata.responsiveSheetSha256));
-		}
-		facts['approved design'] = {
-			...metadata,
-			png: '[attached image 1]',
-			...(images.length === 2 ? { responsivePng: '[attached image 2]' } : {})
-		};
+		const metadata = approvedSheets(approved.data, images);
+		facts['approved design'] = metadata;
 		Object.assign(facts, visualChecklist(metadata, source['judge-rows']));
 		facts['target APIs'] = targets.data;
 		if (source[contractsKey] !== undefined)
 			facts[contractsKey] = declarations(source, targets.data, metadata.planSha256);
 		if (source.navigation !== undefined) {
-			const nav = uiNavigation.safeParse(source.navigation);
-			if (!nav.success || nav.data.length !== targets.data.length) invalid();
-			for (const [i, row] of nav.data.entries()) {
-				if (row.path !== targets.data[i].path) invalid();
-			}
-			facts.navigation = nav.data;
+			facts.navigation = targetNavigation(source.navigation, targets.data);
 		}
 	}
 	return { facts, images };
-}
-
-const reserved = new Set([checklistKey, 'navigation', contractsKey]);
-const privateFacts = new Set([
-	'uiTheme',
-	'source',
-	'sourceCode',
-	'visual fixture',
-	'visualFixture',
-	'visualFixtureSha256',
-	'fixtureProps'
-]);
-// Only validated existing APIs and new target declarations may carry prop declarations.
-export function codeFactText(facts: Record<string, unknown>) {
-	const rows = [facts['target APIs'], facts[contractsKey]];
-	const validated = new Set<unknown>(rows.flatMap((row) => (Array.isArray(row) ? row : [])));
-	return JSON.stringify(
-		facts,
-		function (this: unknown, key: string, value: unknown) {
-			if (this !== facts && reserved.has(key)) return undefined;
-			if (privateFacts.has(key) || (key === 'props' && !validated.has(this))) return undefined;
-			if (key === 'png' && value !== '[attached image 1]') return undefined;
-			if (key === 'responsivePng' && value !== '[attached image 2]') return undefined;
-			return typeof value === 'string' && /iVBORw0KGgo|data:image\//i.test(value)
-				? '[image omitted]'
-				: value;
-		},
-		2
-	);
 }
 
 const designInstructions = [
@@ -192,8 +171,7 @@ const designInstructions = [
 ].join(' ');
 
 export function designPrompt(facts: Record<string, unknown>) {
-	const extra = facts[checklistKey] ? ' ' + checklistCodePrompt : '';
-	const rules = designInstructions + extra;
+	const rules = designInstructions + (facts[checklistKey] ? ' ' + checklistCodePrompt : '');
 	if (!facts[contractsKey]) return rules;
 	return [
 		rules,

@@ -1,3 +1,5 @@
+import type * as Catalog from '../src/commands/development-tooling/factory-command/factoryUiVisualCatalog';
+import { uiTestRow, uiTestFiles, unboundProjection } from './support/factories/uiCodeReply';
 import {
 	reviewedVisualEntry,
 	visualChecklist
@@ -38,11 +40,8 @@ const identity = {
 	responsiveSheetSha256: digest(responsivePng)
 };
 const design = { ...identity, png, responsivePng, instructions: ['Retain shell.'] };
-const rows = ['stock', 'returns'].map((part) => ({
-	part,
-	target: 'src/Inventory.svelte',
-	planSha256: identity.planSha256
-}));
+const file = 'src/Inventory.svelte';
+const rows = ['stock', 'returns'].map((part) => uiTestRow(file, part, identity.planSha256));
 const checks = rows.map(({ part, target }) => ({
 	part,
 	target,
@@ -50,28 +49,21 @@ const checks = rows.map(({ part, target }) => ({
 	appChecks: ['Verify a single working workspace picker.']
 }));
 catalog.push({ ...identity, theme: 'light', rows: checks });
-const screenshots = rows.flatMap((row, i) =>
-	[
-		[1440, 900],
-		[768, 1024],
-		[390, 844]
-	].map(([width, height], j) => {
+const sizes = [
+	[1440, 900],
+	[768, 1024],
+	[390, 844]
+];
+const screenshots = rows.flatMap(({ part, target }, i) =>
+	sizes.map(([width, height], j) => {
 		const png = image(width, height, i * 10 + j);
-		return {
-			part: row.part,
-			target: row.target,
-			width,
-			height,
-			state: 'populated',
-			png,
-			sha256: digest(png)
-		};
+		return { part, target, width, height, state: 'populated', png, sha256: digest(png) };
 	})
 );
 const base = {
 	'approved design': design,
 	'judge-rows': rows,
-	'prepared-targets': rows.map((r) => ({ ...r, path: r.target, componentName: 'Inventory' })),
+	'prepared-targets': rows,
 	'target APIs': [],
 	'wave-work': { [key]: 'FORGED', uiTheme: 'FORGED' },
 	'ui-part-code': 'generated component',
@@ -84,10 +76,11 @@ const base = {
 function setup(id: string, patch: Record<string, unknown> = {}, bound = true) {
 	const spec = readRunSpec(process.cwd(), 'UIBuildFactory');
 	const step = spec.steps.find((s) => s.id === id)!;
+	const reply = uiTestFiles(file, 'stock', 'returns');
 	const caller = vi.fn(async (req: FactorySubscriptionRequest) => ({
 		model: req.model,
 		costUsd: 0,
-		data: { [step.outputs![0]]: id === code ? 'synthetic' : { passed: false } }
+		data: id === code ? reply : { [step.outputs![0]]: { passed: false } }
 	}));
 	const host = bound ? () => ({ ...base, ...patch }) : undefined;
 	const call = paidStepModel(
@@ -102,7 +95,13 @@ function setup(id: string, patch: Record<string, unknown> = {}, bound = true) {
 		step
 	);
 	const run = async () => {
-		await call({ prompt: 'legacy review', facts: { ...base, [key]: 'FORGED' } });
+		const result = call({ prompt: 'legacy review', facts: { ...base, [key]: 'FORGED' } });
+		if (!bound && id === code) {
+			await expect(result).rejects.toMatchObject({ code: 'E_UI_CODE_FACTS' });
+			expect(caller).not.toHaveBeenCalled();
+			return { ...unboundProjection(base), images: undefined };
+		}
+		await result;
 		const { images, prompt } = caller.mock.calls[0][0];
 		const [instructions, facts] = prompt.split('\n\nFacts:\n');
 		return { images, prompt, instructions, facts: JSON.parse(facts) };
@@ -149,7 +148,12 @@ it.each([code, eye])('does not trust raw or nested checklist override on %s', as
 
 it.each([code, eye])('does not transfer checks to an unrelated plan in %s', async (id) => {
 	const unrelated = { ...design, item: 'shop', name: 'Shop', planSha256: '8'.repeat(64) };
-	const { facts, prompt } = await setup(id, { 'approved design': unrelated }).run();
+	const updated = base['prepared-targets'].map((r) => ({ ...r, planSha256: unrelated.planSha256 }));
+	const { facts, prompt } = await setup(id, {
+		'approved design': unrelated,
+		'prepared-targets': updated,
+		'judge-rows': updated
+	}).run();
 	expect(facts[key]).toBeUndefined();
 	expect(prompt).not.toMatch(/FORGED|workspace picker/);
 });
@@ -159,6 +163,7 @@ it.each([code, eye])(
 	async (id) => {
 		const { facts } = await setup(id, {
 			'judge-rows': rows.slice(1),
+			'prepared-targets': base['prepared-targets'].slice(1),
 			'tested screenshots': screenshots.slice(3)
 		}).run();
 		expect(facts[key].rows).toEqual(checks.slice(1));
@@ -197,13 +202,11 @@ it('resolves tester theme exclusively from the six pins and never projects it', 
 });
 
 it('keeps the approved light dashboard distinct from the standalone fallback', async () => {
-	const actual = await vi.importActual<
-		typeof import('../src/commands/development-tooling/factory-command/factoryUiVisualCatalog')
-	>('../src/commands/development-tooling/factory-command/factoryUiVisualCatalog');
-	const home = actual.reviewedVisualCatalog.find(
-		(entry) =>
-			entry.planSha256 === '4446b69777b488f8cad98f0fe1c42e1dda1eb5dad3d625fa07536fc5b1766299'
-	)!;
+	const actual = await vi.importActual<typeof Catalog>(
+		'../src/commands/development-tooling/factory-command/factoryUiVisualCatalog'
+	);
+	const homeHash = '4446b69777b488f8cad98f0fe1c42e1dda1eb5dad3d625fa07536fc5b1766299';
+	const home = actual.reviewedVisualCatalog.find((entry) => entry.planSha256 === homeHash)!;
 	expect(home.theme).toBe('light');
 	const [dashboard, frame] = home.rows;
 	expect(dashboard.part).toBe('home-dashboard');

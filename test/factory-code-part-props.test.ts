@@ -1,3 +1,4 @@
+import { uiTestRow, uiTestFiles, unboundProjection } from './support/factories/uiCodeReply';
 import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { readRunSpec } from '../src/commands/development-tooling/factory-command/factoryRunLoad';
@@ -35,8 +36,8 @@ async function capture(bound: boolean) {
 	const step = spec.steps.find((s) => s.id === 'code-part')!;
 	const facts = {
 		'wave-work': { order: ['List'] },
-		'prepared-targets': [{ path }],
-		'judge-rows': [{ part: 'List', path }]
+		'prepared-targets': [uiTestRow(path, 'List', design.planSha256)],
+		'judge-rows': [uiTestRow(path, 'List', design.planSha256)]
 	};
 	let prompt = '';
 	const call = paidStepModel(
@@ -49,12 +50,18 @@ async function capture(bound: boolean) {
 				: undefined,
 			caller: async (req) => {
 				prompt = req.prompt;
-				return { model: 'synthetic', costUsd: 0, data: { 'ui-part-code': 'synthetic' } };
+				return { model: 'synthetic', costUsd: 0, data: uiTestFiles(path, 'List') };
 			}
 		},
 		step
 	);
-	await call({ prompt: 'Implement', facts });
+	const result = call({ prompt: 'Implement', facts });
+	if (!bound) {
+		await expect(result).rejects.toMatchObject({ code: 'E_UI_CODE_FACTS' });
+		expect(prompt).toBe('');
+		return unboundProjection(facts);
+	}
+	await result;
 	const [instructions, serialized] = prompt.split('\n\nFacts:\n');
 	return { instructions, facts: JSON.parse(serialized) };
 }
