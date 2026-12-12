@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-12T04:47:47.200Z","name":"w657tg-home","goal":"Only active local sessions accept encrypted Home messages and project keyed replies under fake handoff","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-12T04:48:36.528Z","loop":"w657tg-home","step":"spec","evidence":"Issue 1071, frozen #1758, fake Home read and write, no live or visual work"}
