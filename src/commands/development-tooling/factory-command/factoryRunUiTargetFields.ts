@@ -1,3 +1,4 @@
+import { UnsupportedFieldUsage } from './uiFieldRefusal';
 import { z } from 'zod';
 import { fieldContext, targets } from './factoryUiFieldTypes';
 import { fieldProgram } from './factoryUiFieldScope';
@@ -27,15 +28,25 @@ function check(apis: unknown, code: unknown) {
 	return [...errors].slice(0, 12);
 }
 
+const reasons = new WeakMap<Error, 'invalid pinned fields' | 'unsupported pinned field usage'>();
+export function fieldCandidateReason(error: unknown) {
+	return error instanceof Error ? reasons.get(error) : undefined;
+}
+
 /** The host supplies facts from readUiTargetApis, never from the generated reply. */
 export function assertUiTargetFields(apis: unknown, code: unknown): void {
+	let reason: ReturnType<typeof fieldCandidateReason>;
 	let message = 'Unsupported or invalid pinned component field usage.';
 	try {
 		const errors = check(apis, code);
 		if (!errors.length) return;
+		reason = 'invalid pinned fields';
 		message = 'Invalid pinned component fields: ' + errors.join(', ') + '.';
-	} catch {
+	} catch (error) {
+		if (error instanceof UnsupportedFieldUsage) reason = 'unsupported pinned field usage';
 		// Parser and type checker diagnostics can contain source or file paths.
 	}
-	throw Object.assign(new Error(message), { code: 'PART_REVIEW_FAILED' });
+	const rejection = Object.assign(new Error(message), { code: 'PART_REVIEW_FAILED' });
+	if (reason) reasons.set(rejection, reason);
+	throw rejection;
 }

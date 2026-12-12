@@ -1,3 +1,4 @@
+import { UnsupportedFieldUsage } from './uiFieldRefusal';
 import { parse, type AST } from 'svelte/compiler';
 import ts from 'typescript';
 
@@ -8,7 +9,7 @@ function variables(statement: ts.VariableStatement, file: ts.SourceFile) {
 			const name = d.name.getText(file);
 			const value = d.initializer?.getText(file);
 			if (legacy && ts.isIdentifier(d.name)) return 'const ' + name + '=__props.' + name + ';';
-			if (!value) throw Error();
+			if (!value) throw new UnsupportedFieldUsage();
 			const rhs = /^\$props\s*\(\s*\)$/.test(value) ? '__props' : value;
 			return 'const ' + name + '=(' + rhs + ');';
 		})
@@ -32,7 +33,7 @@ function script(text: string) {
 			if (ts.isImportDeclaration(s) && typesOnly(s.importClause)) return '';
 			if (ts.isVariableStatement(s)) return variables(s, file);
 			if (ts.isFunctionDeclaration(s) && s.name && s.body) return s.getText(file);
-			throw Error();
+			throw new UnsupportedFieldUsage();
 		})
 		.join('\n');
 }
@@ -52,7 +53,7 @@ class Scope {
 		return nodes.map((n) => this.visit(n)).join('\n');
 	}
 	private each(n: AST.EachBlock) {
-		if (!n.context) throw Error();
+		if (!n.context) throw new UnsupportedFieldUsage();
 		const binding = this.text(n.context) + (n.index ? ',' + n.index : '');
 		const key = n.key ? '(' + this.text(n.key) + ');' : '';
 		const list = this.text(n.expression);
@@ -91,12 +92,12 @@ class Scope {
 	}
 	private elementOrExpression(n: AST.TemplateNode): string {
 		if ('attributes' in n && 'fragment' in n && elements.has(n.type)) {
-			if (n.type === 'Component' && n.name.includes('.')) throw Error();
+			if (n.type === 'Component' && n.name.includes('.')) throw new UnsupportedFieldUsage();
 			return this.nodes(n.attributes) + this.fragment(n.fragment);
 		}
 		if ('expression' in n && expressions.has(n.type))
 			return n.expression ? '(' + this.text(n.expression) + ');' : '';
-		throw Error();
+		throw new UnsupportedFieldUsage();
 	}
 }
 const elements = new Set(['RegularElement', 'Component', 'SvelteFragment', 'SvelteHead']);
@@ -111,7 +112,7 @@ const expressions = new Set([
 ]);
 export function fieldProgram(source: string) {
 	const root = parse(source, { modern: true });
-	if (root.module || /@ts-|\b__(?:props|each)\b/.test(source)) throw Error();
+	if (root.module || /@ts-|\b__(?:props|each)\b/.test(source)) throw new UnsupportedFieldUsage();
 	const scope = new Scope(source);
 	const declarations = root.instance ? script(scope.text(root.instance.content)) : '';
 	return declarations + '\n' + scope.fragment(root.fragment);
