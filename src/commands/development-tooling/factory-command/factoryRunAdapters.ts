@@ -1,8 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import { execFileSync } from 'node:child_process';
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, isAbsolute, join, normalize, relative, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import type { FactoryOutsideAdapter } from './factoryRun.types';
 import {
 	DESIGN_ACTIONS,
@@ -12,6 +12,7 @@ import {
 	isOutsideActionWired,
 	unwiredOutsideActions
 } from './factoryRunAdapterRegistry';
+import { runArtifacts } from './factoryRunCommit';
 import { shootSheetPng } from './factoryPlanTable';
 
 export { isOutsideActionWired, unwiredOutsideActions };
@@ -22,17 +23,6 @@ function coded(code: string, message: string): Error {
 
 function run(cmd: string, args: string[], cwd: string): string {
 	return execFileSync(cmd, args, { cwd, encoding: 'utf8', timeout: 60_000 }).trim();
-}
-
-/** A written path stays inside the run's files folder. */
-function insideFiles(filesDir: string, path: unknown): string {
-	const raw = String(path ?? '').trim();
-	const target = isAbsolute(raw) ? normalize(raw) : resolve(filesDir, raw);
-	const rel = relative(filesDir, target);
-	if (!raw || !rel || rel.startsWith('..') || isAbsolute(rel)) {
-		throw coded('E_PATH_OUTSIDE', `write path ${String(path)} leaves the run folder`);
-	}
-	return target;
 }
 
 function bytes(request: Record<string, unknown>): string | Buffer {
@@ -46,22 +36,19 @@ function bytes(request: Record<string, unknown>): string | Buffer {
 
 function fsAction(
 	root: string,
-	filesDir: string,
+	artifacts: ReturnType<typeof runArtifacts>,
 	action: string,
 	request: Record<string, unknown>
 ) {
 	if (action.startsWith('read')) {
 		return { content: readFileSync(resolve(root, String(request.path)), 'utf8') };
 	}
-	const path = insideFiles(filesDir, request.path);
-	mkdirSync(dirname(path), { recursive: true });
-	writeFileSync(path, bytes(request));
-	return { ok: true, path };
+	return artifacts.write(request.path, bytes(request));
 }
 
 function gitAction(
 	root: string,
-	filesDir: string,
+	artifacts: ReturnType<typeof runArtifacts>,
 	action: string,
 	request: Record<string, unknown>
 ) {
@@ -70,11 +57,7 @@ function gitAction(
 		return { staged: staged ? staged.split('\n') : [] };
 	}
 	if (action !== 'commit') throw coded('E_ACTION_NOT_WIRED', `git:${action} has no live adapter`);
-	const paths = (request.paths as unknown[] | undefined) ?? [];
-	const files = paths.map((p) => relative(root, insideFiles(filesDir, p)));
-	run('git', ['add', '--', ...files], root);
-	run('git', ['commit', '-m', String(request.message ?? 'factory run'), '--', ...files], root);
-	return { commit: run('git', ['rev-parse', 'HEAD'], root) };
+	return artifacts.commit(request);
 }
 
 const TRACKER_READ_ACTIONS = new Set(['read-item', 'read']);
@@ -164,7 +147,8 @@ export const mockHostGuard: FactoryOutsideAdapter = async (family: string, actio
  * reads the index and commits those files, tracker reads and notes the item, render shoots HTML.
  */
 export function hostOutsideAdapter(root: string, outDir: string): FactoryOutsideAdapter {
-	const filesDir = join(outDir, 'files');
+	const filesDir = resolve(outDir, 'files');
+	const artifacts = runArtifacts(root, filesDir);
 	return async (family, action, request) => {
 		const exact = EXTENDED_HANDLERS[`${family}:${action}`];
 		if (exact) return exact(root, request, outDir);
@@ -172,11 +156,11 @@ export function hostOutsideAdapter(root: string, outDir: string): FactoryOutside
 		checkDesignRequest(root, filesDir, key, request);
 		const [target, mappedAction] = DESIGN_ACTIONS[key] ??
 			FAMILY_ALIASES[family] ?? [family, action];
-		if (target === 'fs') return fsAction(root, filesDir, mappedAction, request);
+		if (target === 'fs') return fsAction(root, artifacts, mappedAction, request);
 		if (target === 'git') {
 			return mappedAction === 'push'
 				? gitPushAction(root, request)
-				: gitAction(root, filesDir, mappedAction, request);
+				: gitAction(root, artifacts, mappedAction, request);
 		}
 		if (target === 'tracker') return trackerAction(root, mappedAction, request);
 		if (target === 'render') return renderAction(root, request);
