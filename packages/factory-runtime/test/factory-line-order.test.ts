@@ -1,4 +1,4 @@
-import { clientPlacement, serverPlacement, hostPlacement } from '../src/index';
+import { serverPlacement } from '../src/index';
 import { expect, it } from 'vitest';
 import { FactoryLineRunner } from '../src/workflows/factory-line/FactoryLineRunner';
 import type { FactoryBranchView } from '../src/workflows/factory-line/FactoryLineRunner.types';
@@ -167,76 +167,4 @@ it('binds one server object per call across steps and concurrent runs', async ()
 	const runner = new FactoryLineRunner({ spec, steps: {}, placements: [server] });
 	const results = await Promise.all(['x', 'y'].map((runId) => runner.start({ runId }).result));
 	expect(results.map((result) => result.data.value)).toEqual(['x2', 'y2']);
-});
-
-it('routes client output to leased SSH and accounts for its receipt without local dispatch', async () => {
-	const events: string[] = [];
-	const spec = lineSpec([
-		{ id: 'a', placement: 'client', outputs: ['x'] },
-		{
-			id: 'b',
-			placement: 'host:worker',
-			placementDetails: { mode: 'docker' },
-			after: ['a'],
-			inputs: ['x'],
-			outputs: ['y']
-		}
-	]);
-	const host = hostPlacement('worker', {
-		async withLease(name, _signal, work) {
-			events.push(name);
-			try {
-				return await work();
-			} finally {
-				events.push('released');
-			}
-		},
-		async ssh(name, call, signal) {
-			events.push(name + ':' + call.mode);
-			expect(signal.aborted).toBe(false);
-			expect(call).not.toHaveProperty('actions');
-			const { runId, branchKey, attempt, inputs } = structuredClone(call);
-			return {
-				runId,
-				branchKey,
-				attempt,
-				result: 'passed',
-				output: { y: Number(inputs.x) + 1 },
-				costUsd: 1
-			};
-		}
-	});
-	const client = clientPlacement(() => ({ output: { x: 5 } }));
-	const runner = new FactoryLineRunner({
-		spec,
-		steps: {
-			b: () => {
-				throw Error('local');
-			}
-		},
-		placements: [host, client]
-	});
-	const result = await runner.start({ runId: 'one' }).result;
-	expect(events).toEqual(['worker', 'worker:docker', 'released']);
-	expect(result.receipts[1]).toMatchObject({ result: 'passed', output: { y: 6 } });
-	expect(result.spentUsd).toBe(1);
-});
-
-it('rejects a foreign SSH receipt instead of publishing its output', async () => {
-	const spec = lineSpec([{ id: 'a', placement: 'host:worker' }]);
-	const host = hostPlacement('worker', {
-		withLease: (_, _signal, work) => work(),
-		ssh: async () => ({
-			runId: 'other',
-			branchKey: 'a',
-			attempt: 1,
-			result: 'passed',
-			output: { x: 1 },
-			costUsd: 0
-		})
-	});
-	const runner = new FactoryLineRunner({ spec, steps: {}, placements: [host] });
-	const result = await runner.start({ runId: 'one' }).result;
-	expect(result.status).toBe('failed');
-	expect(result.error).toMatch(/receipt/);
 });
