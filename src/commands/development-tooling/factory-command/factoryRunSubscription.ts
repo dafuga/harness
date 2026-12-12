@@ -115,11 +115,19 @@ function childFailure(error: unknown) {
 	return 'execution failed';
 }
 
-function executionError(reason: string, input: string, count: number, exit?: number) {
+function executionError(
+	reason: string,
+	input: string,
+	count: number,
+	exit?: { code: number; signalLabel?: string }
+) {
+	const signal = exit?.signalLabel;
+	if (signal) reason += ' [' + signal + ']';
+	const termination = signal ? 'signal termination' : 'exit ' + (exit?.code ?? 'unavailable');
 	const bytes = Buffer.byteLength(input);
 	return modelError(
 		'E_MODEL_EXEC',
-		`Codex ${reason} (exit ${exit ?? 'unavailable'}, ${bytes} bytes, ${count} image${count === 1 ? '' : 's'}).`
+		`Codex ${reason} (${termination}, ${bytes} bytes, ${count} image${count === 1 ? '' : 's'}).`
 	);
 }
 
@@ -143,6 +151,16 @@ function failedAttempt(
 	return failureReason(stderr);
 }
 
+function execOptions(
+	env: Record<string, string | undefined>,
+	diagnostic: ReturnType<typeof exit101Diagnostic>
+) {
+	return {
+		env: diagnostic?.backtrace ? { ...env, RUST_BACKTRACE: '1' } : env,
+		onSpawn: diagnostic?.onSpawn
+	};
+}
+
 async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest, project: string) {
 	const command = new BoundedCommandAdapter();
 	const env = { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined };
@@ -159,10 +177,9 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 		const result = await command
 			.run('codex', subscriptionArgs(model, attachments), {
 				cwd,
-				env,
+				...execOptions(env, diagnostic),
 				input,
-				timeoutMs: 300000,
-				onSpawn: diagnostic?.onSpawn
+				timeoutMs: 300000
 			})
 			.catch((err: unknown) => {
 				throw executionError(childFailure(err), input, images.length);
@@ -170,7 +187,11 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 		if (result.code === 0)
 			return { model, costUsd: 0, data: subscriptionData(request, result.stdout.toString('utf8')) };
 		const reason = failedAttempt(model, result, input, diagnostic);
-		if (reason) throw executionError(reason, input, images.length, result.code);
+		if (reason)
+			throw executionError(reason, input, images.length, {
+				code: result.code,
+				signalLabel: diagnostic?.signalLabel()
+			});
 	}
 	throw modelError('E_MODEL_EXEC', 'Codex subscription request failed.');
 }
