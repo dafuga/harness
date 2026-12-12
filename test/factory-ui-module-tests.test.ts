@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { runModuleUnitTestFactory } from '../src/commands/development-tooling/factory-command/moduleUnitTestFactory';
+import type * as UiAdapters from '../src/commands/development-tooling/factory-command/factoryRunUiModuleTests';
 import type { FactoryRunOptions } from '../src/commands/development-tooling/factory-command/factoryRun.types';
 
 const header = 'packages/reports/src/Panel.svelte';
@@ -100,9 +101,7 @@ test('ModuleUnitTestFactory compiles each prepared file and matches literal mark
 
 async function adapters() {
 	const path = '../src/commands/development-tooling/factory-command/factoryRunUiModuleTests.ts';
-	return import(path) as Promise<
-		typeof import('../src/commands/development-tooling/factory-command/factoryRunUiModuleTests')
-	>;
+	return import(path) as Promise<typeof UiAdapters>;
 }
 
 test('UI actions refuse commands, altered inputs, symlinks, and caller-supplied passes', async () => {
