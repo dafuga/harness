@@ -3,6 +3,12 @@ import { designPrompt } from '../src/commands/development-tooling/factory-comman
 const root = 'packages/hub/src/';
 it.each([
 	[
+		'4236cdbc7f1327aee91a57f163f9a90fba5f5c74f0ec8c0ae02850b503f5bd97',
+		'Vault',
+		'VaultRequests',
+		'<button type="button" disabled>'
+	],
+	[
 		'750ee6571e1538e2bcb6163b9fc566e21eae1ea9a2b055ad0ef0592d9b559bd8',
 		'NeedsYouAnswer',
 		'NeedsYouChoice',
@@ -15,10 +21,15 @@ it.each([
 		'data-task-id'
 	]
 ])('binds only reviewed %s detail controls', (sha, page, tile, key) => {
-	const paths = [
-		root + 'built/pages/Hub' + page + 'Page.svelte',
-		root + 'components/projects-sessions/' + tile + '.svelte'
-	];
+	const paths =
+		page === 'Vault'
+			? ['VaultRequests', 'VaultView', 'VaultChief'].map(
+					(name) => root + 'components/projects-sessions/' + name + '.svelte'
+				)
+			: [
+					root + 'built/pages/Hub' + page + 'Page.svelte',
+					root + 'components/projects-sessions/' + tile + '.svelte'
+				];
 	if (page === 'NeedsYouAnswer')
 		paths.push(root + 'components/projects-sessions/NeedsYouPrompt.svelte');
 	const prompt = (planSha256: string, files: string[]) =>
@@ -97,6 +108,8 @@ it.each([
 		if (item === 'plan') {
 			expect(prompt(planSha256)).toContain('Open steps');
 			expect(prompt(planSha256)).toContain('openStepsLabel');
+			expect(prompt(planSha256)).toContain('PlanProgressTile');
+			expect(prompt(planSha256)).toContain('one progress bar per card');
 		} else if (item === 'setting') expect(prompt(planSha256)).toContain('actionLabel');
 		else
 			expect(prompt(planSha256)).toContain(
