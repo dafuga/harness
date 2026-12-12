@@ -1,0 +1,24 @@
+{
+  "item": "fgjjp9",
+  "mock": false,
+  "branch": "build/fgjjp9",
+  "requestedBranch": "build/fgjjp9",
+  "file": "build.json",
+  "name": "Scheduled",
+  "from": "981f884dfe7682874a4b82de0d8d804f582948a1",
+  "target": "page",
+  "parts": [
+    "scheduled-overview",
+    "scheduled-run-tiles",
+    "CardFrame"
+  ],
+  "mode": "create",
+  "concurrency": 1,
+  "status": "initial",
+  "receiptStatus": "initial",
+  "resumable": true,
+  "trackerItem": "fgjjp9",
+  "planPath": "output/factory-runs/fgjjp9-0577b86/4BB8C97C-C342-4B1B-9A97-9DE814CE0284/files/output/build-plans/Scheduled/run-1/plan.json",
+  "planCommit": "981f884dfe7682874a4b82de0d8d804f582948a1",
+  "planSha256": "bd867c73d275adcd0c30b61761242b910949176f93911769300d3825dc913e96"
+}
