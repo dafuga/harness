@@ -1,4 +1,5 @@
 // @harness-uid u_qoyaywfkzk
+import type { CandidateAttempt } from './uiCandidateRun.types';
 import type { z } from 'zod';
 import type {
 	FactoryAiEffort,
@@ -138,7 +139,7 @@ export interface FactoryRunRungRecord {
 	error?: string;
 }
 
-export interface FactoryRunStepReceipt {
+export interface FactoryRunStepReceipt extends CandidateAttempt {
 	stepId: string;
 	status: FactoryRunStepStatus;
 	attempts: number;

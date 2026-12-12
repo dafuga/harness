@@ -48,7 +48,7 @@ const refusal = Symbol('navigation refusal');
 function invalid(reason = 'unsupported syntax'): never {
 	throw Object.assign(new Error('Unapproved component navigation (' + reason + ').'), {
 		code: 'PART_REVIEW_FAILED',
-		[refusal]: true
+		[refusal]: reason
 	});
 }
 
@@ -174,12 +174,18 @@ function visit(input: unknown, row: UiNavigation[number]) {
 	for (const [key, child] of Object.entries(input)) if (!skipChild(input, key)) visit(child, row);
 }
 
+const reasons = new WeakMap<Error, { stage: 'navigation'; path: string; reason: string }>();
+export function navigationCandidateReason(error: unknown) {
+	return error instanceof Error ? reasons.get(error) : undefined;
+}
 export function assertUiNavigation(navigation: unknown, code: unknown): void {
+	let verified: string | undefined;
 	try {
 		const rows = new Map(uiNavigation.parse(navigation).map((r) => [r.path, r]));
 		const { files } = candidate.parse(JSON.parse(z.string().parse(code)));
 		if (new Set(files.map((f) => f.path)).size !== files.length) invalid();
 		for (const { path, content } of files) {
+			verified = rows.get(path)?.path;
 			const row = rows.get(path) ?? { path, links: [], callbacks: [], shellControls: [] };
 			const root = parse(content, { modern: true });
 			if (root.module) invalid();
@@ -187,7 +193,16 @@ export function assertUiNavigation(navigation: unknown, code: unknown): void {
 			visit(root.fragment, row);
 		}
 	} catch (error) {
-		if (error instanceof Error && refusal in error) throw error;
-		invalid();
+		failNavigation(error, verified);
 	}
+}
+
+function failNavigation(error: unknown, verified?: string): never {
+	if (error instanceof Error && refusal in error) {
+		const reason = error[refusal];
+		if (verified && typeof reason === 'string' && reason !== 'unsupported syntax')
+			reasons.set(error, { stage: 'navigation', path: verified, reason });
+		throw error;
+	}
+	invalid();
 }

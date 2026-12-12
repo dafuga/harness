@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { rememberFailure, singleCandidateStep } from './uiCandidateRun';
 import {
 	resolveAiModelLadder,
 	type FactoryAiLadderRung,
@@ -138,7 +139,7 @@ async function runAiStepLadder(
 				costUsd: tally.costUsd - beforeRung,
 				error: errorText(error)
 			});
-			if (!canClimbOn(error)) return { error, rungHistory };
+			if (singleCandidateStep(step) || !canClimbOn(error)) return { error, rungHistory };
 		}
 	}
 	return { error: lastError, rungHistory };
@@ -151,19 +152,17 @@ function failedReceipt(info: {
 	error: unknown;
 	rungHistory?: FactoryRunRungRecord[];
 }): { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> } {
-	return {
-		receipt: {
-			stepId: info.stepId,
-			status: 'failed',
-			attempts: info.attempt,
-			costUsd: info.costUsd,
-			outputs: [],
-			...(info.rungHistory ? { rungHistory: info.rungHistory } : {}),
-			error: errorText(info.error),
-			errorCode: errorCode(info.error)
-		},
-		outputs: {}
+	const receipt: FactoryRunStepReceipt = {
+		stepId: info.stepId,
+		status: 'failed',
+		attempts: info.attempt,
+		costUsd: info.costUsd,
+		outputs: [],
+		...(info.rungHistory ? { rungHistory: info.rungHistory } : {}),
+		error: errorText(info.error),
+		errorCode: errorCode(info.error)
 	};
+	return { receipt: rememberFailure(receipt, info.error), outputs: {} };
 }
 
 /**
@@ -174,7 +173,7 @@ export async function runFactoryRunStep(
 	run: FactoryStepRun
 ): Promise<{ receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> }> {
 	const { step, tally } = run.deps;
-	const limit = attemptLimit(step as unknown as FactoryStep);
+	const limit = singleCandidateStep(step) ? 1 : attemptLimit(step as unknown as FactoryStep);
 	const before = tally.costUsd;
 	let last: unknown;
 	for (let attempt = 1; attempt <= limit; attempt += 1) {
