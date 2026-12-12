@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryJsonValue } from './factoryBuild.types';
 import { z } from 'zod';
+import { codePartInput, codeFactText, designPrompt } from './factoryRunCodeFacts';
 import { stepFields as loadFields, modelShape, shapeHint } from './factoryRunLoad';
 import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
 import { FactorySpendLedger } from '../../../../packages/factory-runtime/src/workflows/factory-line/FactorySpendLedger';
@@ -91,10 +92,19 @@ function planFacts(spec: Run.FactoryRunStepSpec, facts: Record<string, unknown>)
 	return Object.fromEntries(Object.entries(facts).filter(([key]) => keys.has(key)));
 }
 
-function modelFacts(name: string, spec: Run.FactoryRunStepSpec, facts: Record<string, unknown>) {
+function modelFacts(
+	ctx: FactoryPaidModelContext,
+	spec: Run.FactoryRunStepSpec,
+	facts: Record<string, unknown>
+) {
+	const { name } = ctx.spec;
+	if (name === 'UIBuildFactory' && spec.id === 'code-part') {
+		const code = codePartInput(facts, ctx.uiCodeFacts);
+		return { ...code, json: JSON.stringify(code.facts, codeFactText, 2) };
+	}
 	if (name !== 'UIPlanFactory') {
 		const diagnosis = name === 'TestFactory' && spec.id === 'diagnose-failures';
-		return { json: JSON.stringify(facts, diagnosis ? diagnosisFact : undefined, 2) };
+		return { facts, json: JSON.stringify(facts, diagnosis ? diagnosisFact : undefined, 2) };
 	}
 	const images = new Map<string, number>();
 	const json = JSON.stringify(planFacts(spec, facts), (key, value: unknown) => {
@@ -104,7 +114,7 @@ function modelFacts(name: string, spec: Run.FactoryRunStepSpec, facts: Record<st
 		images.set(value, index);
 		return `[attached image ${index}]`;
 	});
-	return { json, images: [...images.keys()] };
+	return { facts, json, images: [...images.keys()] };
 }
 
 const codePartShape = {
@@ -135,6 +145,10 @@ const cropPrompt = [
 	'Use integer pixel bounds within the rendered artboard, nonnegative x and y, and positive width and height.'
 ].join(' ');
 
+function codeInstructions(facts: Record<string, unknown>) {
+	return facts['approved design'] ? codePartPrompt + ' ' + designPrompt : codePartPrompt;
+}
+
 function stepPrompt(name: string, id: string, prompt: string, facts: Record<string, unknown>) {
 	if (name === 'UIPlanFactory' && id === 'infer-data') {
 		const inventory = facts['DOM element inventory'];
@@ -142,7 +156,7 @@ function stepPrompt(name: string, id: string, prompt: string, facts: Record<stri
 		const suffix = '\nDOM element inventory:\n' + text;
 		if (text && prompt.endsWith(suffix)) return prompt.slice(0, -suffix.length);
 	}
-	if (name === 'UIBuildFactory' && id === 'code-part') return codePartPrompt;
+	if (name === 'UIBuildFactory' && id === 'code-part') return codeInstructions(facts);
 	if (name === 'UIPlanFactory' && id === 'select-and-crop') return cropPrompt;
 	return prompt;
 }
@@ -180,11 +194,11 @@ export function paidStepModel(
 			'prompt' | 'systemPrompt' | 'temperature' | 'maxTokens' | 'outputMode'
 		> & { facts: Record<string, unknown> }
 	) => {
-		const fields = stepFields(outputs, model, example, request.facts);
+		const { facts, images, json } = modelFacts(ctx, step, request.facts);
+		const fields = stepFields(outputs, model, example, facts);
 		const text = request.outputMode === 'text';
 		const schema = text ? z.string() : fields.schema;
-		const { json, images } = modelFacts(ctx.spec.name, step, request.facts);
-		const promptText = stepPrompt(ctx.spec.name, step.id, request.prompt, request.facts);
+		const promptText = stepPrompt(ctx.spec.name, step.id, request.prompt, facts);
 		const basePrompt = `${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${json}`;
 		const data = await callModelOnce(ctx, step, rung, {
 			systemPrompt: request.systemPrompt,
