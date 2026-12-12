@@ -15,7 +15,15 @@
 			"status": "approved",
 			"approved": true,
 			"designApproved": true,
-			"dir": "output/build-plans/Checkout-Redesign/run-1"
+			"dir": "output/build-plans/Checkout-Redesign/run-1",
+			"outputs": [
+				"plan.txt",
+				"plan.md",
+				"plan.json",
+				"parts-sheet.png",
+				"check.json",
+				"run.json"
+			]
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -65,7 +73,15 @@
 			"status": "approved",
 			"approved": true,
 			"designApproved": true,
-			"dir": "output/build-plans/Checkout-Redesign/run-1"
+			"dir": "output/build-plans/Checkout-Redesign/run-1",
+			"outputs": [
+				"plan.txt",
+				"plan.md",
+				"plan.json",
+				"parts-sheet.png",
+				"check.json",
+				"run.json"
+			]
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -116,7 +132,15 @@
 			"status": "approved",
 			"approved": true,
 			"designApproved": true,
-			"dir": "output/build-plans/Checkout-Redesign/run-1"
+			"dir": "output/build-plans/Checkout-Redesign/run-1",
+			"outputs": [
+				"plan.txt",
+				"plan.md",
+				"plan.json",
+				"parts-sheet.png",
+				"check.json",
+				"run.json"
+			]
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -166,7 +190,15 @@
 			"status": "approved",
 			"approved": true,
 			"designApproved": true,
-			"dir": "output/build-plans/Checkout-Redesign/run-1"
+			"dir": "output/build-plans/Checkout-Redesign/run-1",
+			"outputs": [
+				"plan.txt",
+				"plan.md",
+				"plan.json",
+				"parts-sheet.png",
+				"check.json",
+				"run.json"
+			]
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -236,7 +268,15 @@
 			"status": "approved",
 			"approved": true,
 			"designApproved": true,
-			"dir": "output/build-plans/Checkout-Redesign/run-1"
+			"dir": "output/build-plans/Checkout-Redesign/run-1",
+			"outputs": [
+				"plan.txt",
+				"plan.md",
+				"plan.json",
+				"parts-sheet.png",
+				"check.json",
+				"run.json"
+			]
 		},
 		"shared component marks": [
 			"components/Button.mark",

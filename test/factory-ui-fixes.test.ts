@@ -182,18 +182,15 @@ test.each([
 			model: async () => reply
 		});
 		const sections = producerResult['plan-sections output: page main sections'] as Array<{
+			id: string;
 			title: string;
 			content: string;
 		}>;
 		expect(sections).toHaveLength(titles.length);
 		expect(sections.map((s) => s.title)).toEqual(titles);
 		expect(sections[0]?.content).toContain(first);
-		expect(
-			sections
-				.slice(1)
-				.map((s) => s.content)
-				.join('\n')
-		).toContain(later);
+		const laterContent = sections.slice(1).map((s) => s.content);
+		expect(laterContent.join('\n')).toContain(later);
 
 		const written: string[] = [];
 		const contents: string[] = [];
@@ -214,7 +211,14 @@ test.each([
 				}
 			}
 		);
-		expect(written).toHaveLength(2);
+		const dir = 'output/build-plans/hub-home/run-1';
+		expect(written).toEqual(['plan.txt', 'plan.md', 'plan.json'].map((file) => dir + '/' + file));
+		const saved = JSON.parse(contents[2]);
+		expect(saved).toMatchObject({ schemaVersion: 1, name: 'hub-home', dir, sections });
+		expect(saved.shared).toMatchObject([
+			{ name: 'PageHeader', content: 'Shared', decision: 'reuse-repo' }
+		]);
+		expect(saved.parts).toEqual([...sections.map((section) => section.id), 'PageHeader']);
 		expect(String(result['plan.md'])).toContain(titles[0]);
 		for (const artifact of contents) {
 			for (const title of titles) expect(artifact).toContain(title);

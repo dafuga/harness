@@ -24,6 +24,7 @@ const section = {
 };
 const badge = {
 	name: 'Badge',
+	description: 'Indicates the current unread count',
 	componentName: 'Badge',
 	path: 'src/shared/Badge.svelte',
 	content: 'Show unread count',
@@ -109,12 +110,17 @@ test('verified renderer commits six run files or refuses before a legacy writer 
 		git('add', 'seed');
 		git('commit', '-qm', 'seed');
 		const host = hostOutsideAdapter(root, join(root, 'out'));
-		const actions: unknown[] = [];
+		const actions: {
+			stepId: string;
+			action: string;
+			request: Record<string, unknown>;
+			mock: boolean;
+		}[] = [];
 		const deps = factoryRunDeps({
 			step: { id: 'save-plan', outsideActions: [writer] },
 			mock: true,
 			testActions: new Set([writer + ':write-plan']),
-			tally: { paidCalls: 0, modelCalls: 0, costUsd: 0, actions: actions as never[] },
+			tally: { paidCalls: 0, modelCalls: 0, costUsd: 0, actions },
 			actions: {},
 			outsideAdapter: host,
 			paidModel: async () => {

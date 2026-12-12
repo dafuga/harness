@@ -169,7 +169,14 @@ export async function executeCheckTablesAndPictures(
 		inputsHash: await inputsHash(facts),
 		costUsd: reviewCost(input['step-receipts']),
 		costScope: 'through review-parts-sheet',
-		outputs: ['plan.txt', 'plan.md', 'plan.json', 'check.json', 'run.json'],
+		outputs: [
+			'plan.txt',
+			'plan.md',
+			'plan.json',
+			...(input['routing decision: normal, mock, or shared-only'] === 'normal' ? ['parts-sheet.png'] : []),
+			'check.json',
+			'run.json'
+		],
 		published: false
 	};
 	const files = { 'check.json': JSON.stringify(check), 'run.json': JSON.stringify(run) };
