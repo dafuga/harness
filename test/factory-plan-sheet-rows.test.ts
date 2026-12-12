@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { PNG } from 'pngjs';
 import { expect, test, vi } from 'vitest';
 import { withTempRepo } from './support/temporary';
+import { printSheetLabel, visibleInk } from './support/factories/factorySheetLabels';
 import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
 import { runFactoryRunStep as execute } from '../src/commands/development-tooling/factory-command/factoryRunStep';
 import type { FactoryStepRun } from '../src/commands/development-tooling/factory-command/factoryRunStep.types';
@@ -37,11 +38,21 @@ function pictures(fault: string) {
 		['clipped', 2]
 	]);
 	const width = widths.get(fault) ?? 4;
-	for (let y = 2; y < 6; y++) board.data.fill(0, (y * 24 + 12) * 4, (y * 24 + 12 + width) * 4);
-	board.data.fill(75, 24 * 8 * 4);
+	for (let y = 2; y < 6; y++)
+		board.data.fill(Buffer.from('000000ff', 'hex'), (y * 24 + 12) * 4, (y * 24 + 12 + width) * 4);
+	board.data.fill(Buffer.from('4b4b4bff', 'hex'), 24 * 8 * 4);
+	visibleInk(board, 0);
+	visibleInk(board, 8);
 	const image = new PNG({ width: 408, height: 224, fill: true });
-	for (const i of [0, 1])
+	for (const i of [0, 1]) {
+		printSheetLabel(
+			image,
+			64 + i * 80,
+			'0' + (i + 1),
+			fault === 'mislabel' && i === 1 ? 'OtherTag' : parts[i]
+		);
 		PNG.bitblt(board, image, 0, (fault === 'swapped' ? 1 - i : i) * 8, 20, 8, 24, 116 + i * 80);
+	}
 	const png = PNG.sync.write(image).toString('base64');
 	const capture = {
 		id: 'wide',
@@ -129,11 +140,20 @@ test('verified row identities follow rendered order, independent of check order 
 			{
 				row: '01',
 				partId: parts[0],
+				printedLabel: 'TOOLBAR-ACTIONS',
+				labelVerified: true,
 				kind: 'section',
 				title: 'Message actions',
 				componentName: 'Toolbar'
 			},
-			{ row: '02', partId: parts[1], kind: 'shared', componentName: 'SharedTag' }
+			{
+				row: '02',
+				partId: parts[1],
+				printedLabel: 'SHAREDTAG',
+				labelVerified: true,
+				kind: 'shared',
+				componentName: 'SharedTag'
+			}
 		]);
 		expect(facts[sheet]).toEqual({
 			png: readFileSync(join(output, 'parts-sheet.png')).toString('base64')
@@ -157,7 +177,7 @@ test.each(['missing', 'clipped'])(
 		});
 	}
 );
-test.each(['swapped', 'duplicate', 'order', 'wrong ids', 'absent', 'tampered'])(
+test.each(['mislabel', 'swapped', 'duplicate', 'order', 'wrong ids', 'absent', 'tampered'])(
 	'rejects %s evidence before review',
 	async (fault) => {
 		await withTempRepo(async ({ root }) => {

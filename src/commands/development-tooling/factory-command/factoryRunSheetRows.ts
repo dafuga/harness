@@ -1,5 +1,6 @@
 import type { PNG } from 'pngjs';
 import { z } from 'zod';
+import { checkedSheetLabel, labelKey } from './factoryRunSheetLabels';
 
 // Native-pixel layout of factoryPlanPartsSheet. A renderer layout change must be verified here too.
 const layout = { margin: 24, header: 64, label: 52, rowGap: 72 };
@@ -55,7 +56,7 @@ function orderedRows(json: string, dir: string) {
 			componentName
 		}))
 	];
-	const unique = new Set(saved.parts.map((part) => part.toLowerCase()));
+	const unique = new Set(saved.parts.map(labelKey));
 	if (saved.dir !== dir || unique.size !== rows.length || saved.parts.length !== rows.length)
 		invalid();
 	return rows.map((row, i) => {
@@ -129,13 +130,15 @@ export function verifiedSheetRows(
 		const cropFor = matchedCrops(input, rows.length);
 		const boardFor = sourceBoards(input['artboard captures'], decode);
 		let y = layout.header;
-		for (const { partId } of rows) {
-			const crop = cropFor(partId);
+		const verified = rows.map((row) => {
+			const label = checkedSheetLabel(sheet, y, row.row, row.partId);
+			const crop = cropFor(row.partId);
 			checkPixels(sheet, y + layout.label, boardFor(crop.artboardId), crop);
 			y += crop.height + layout.rowGap;
-		}
+			return { ...row, ...label };
+		});
 		if (y !== sheet.height) invalid();
-		return rows;
+		return verified;
 	} catch {
 		return invalid();
 	}

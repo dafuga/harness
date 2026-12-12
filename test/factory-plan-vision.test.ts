@@ -3,6 +3,7 @@ import { unlinkSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { expect, test, vi } from 'vitest';
 import { withTempRepo } from './support/temporary';
+import { printSheetLabel, visibleInk } from './support/factories/factorySheetLabels';
 import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
 import { runFactoryRunStep as execute } from '../src/commands/development-tooling/factory-command/factoryRunStep';
 import type { FactoryStepRun } from '../src/commands/development-tooling/factory-command/factoryRunStep.types';
@@ -18,13 +19,15 @@ const writer = 'filesystem.write-plan';
 const path = dir + '/parts-sheet.png';
 function capture(width: number, height = 3) {
 	const image = new PNG({ width, height });
-	image.data.fill(width);
+	image.data.fill(255);
+	if (width > 1) visibleInk(image, 0);
 	return { id: 'board-' + width, width, height, png: PNG.sync.write(image).toString('base64') };
 }
 const image = new PNG({ width: 408, height: 138, fill: true });
-for (const y of [116, 117]) image.data.fill(4, 4 * (408 * y + 24), 4 * (408 * y + 26));
-const png = PNG.sync.write(image).toString('base64');
 const boards = [capture(4), capture(5), capture(6)];
+printSheetLabel(image, 64, '01', 'Badge');
+PNG.bitblt(PNG.sync.read(Buffer.from(boards[0].png, 'base64')), image, 0, 0, 2, 2, 24, 116);
+const png = PNG.sync.write(image).toString('base64');
 const plan = {
 	[folder]: dir,
 	'plan.txt': 'Inbox',
