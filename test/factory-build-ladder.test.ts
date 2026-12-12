@@ -1,3 +1,7 @@
+import {
+	paidStepModel,
+	runLedger
+} from '../src/commands/development-tooling/factory-command/factoryRunModel';
 import { factoryRunDeps } from '../src/commands/development-tooling/factory-command/factoryRunDeps';
 import {
 	readRunSpec,
@@ -139,4 +143,78 @@ it('checks declared child receipts before reviewing a built UI module', async ()
 	});
 	await expect(invoke('passed', false)).rejects.toMatchObject({ code: 'TEST_FACTORY_FAILED' });
 	expect(trace).toEqual(['child', 'review', 'child', 'child', 'child', 'review']);
+});
+
+it.each([1, 3])('requests a serialized file bundle for %i build rows', async (count) => {
+	const spec = readRunSpec(process.cwd(), 'UIBuildFactory');
+	const step = spec.steps.find((s) => s.id === 'code-part')!;
+	const { fn, actions, model } = await loadRunStep(
+		'output/built-factories/UIBuildFactory/steps',
+		step
+	);
+	const tally = { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] };
+	const rows = ['Header', 'Summary', 'Details'].slice(0, count).map((part, i) => {
+		const componentName = i < 2 ? 'Account' : 'Info';
+		const path = 'packages/reports/src/' + componentName + '.svelte';
+		return {
+			part,
+			target: path,
+			path,
+			componentName,
+			content: 'Show ' + part,
+			sharedDependencies: [],
+			planSha256: 'a'.repeat(64)
+		};
+	});
+	const targets = [...new Set(rows.map((r) => r.path))];
+	const files = targets.map((path) => ({
+		path,
+		content: rows
+			.filter((r) => r.path === path)
+			.map((r) => '<section data-part="' + r.part + '"></section>')
+			.join('')
+	}));
+	const data = { 'ui-part-code': JSON.stringify({ files }) };
+	const paidModel = paidStepModel(
+		{
+			spec,
+			tally,
+			ledger: runLedger(spec),
+			caller: async ({ prompt, model, schema }) => {
+				expect(prompt).not.toContain('Code one UI part');
+				expect(prompt).not.toContain('export function ShellPart');
+				for (const term of [
+					'one JSON string',
+					'distinct prepared .svelte path',
+					'data-part="<exact name>"',
+					'design instruction',
+					'No markdown',
+					'files',
+					'every judge row',
+					...targets
+				])
+					expect(prompt).toContain(term);
+				expect(schema.safeParse({ 'ui-part-code': { files } }).success).toBe(false);
+				return { data: schema.parse(data), model, costUsd: 0 };
+			}
+		},
+		step,
+		undefined,
+		model?.reply
+	);
+	const deps = factoryRunDeps({
+		step,
+		tally,
+		actions,
+		mock: false,
+		paidModel,
+		testActions: new Set(),
+		outsideAdapter: async () => {
+			throw Error('No external actions');
+		}
+	});
+	await expect(
+		fn({ 'judge-rows': rows, 'prepared-targets': targets, 'wave-work': { items: rows } }, deps)
+	).resolves.toEqual(data);
+	expect(tally.modelCalls).toBe(1);
 });
