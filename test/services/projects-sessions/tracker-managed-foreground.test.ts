@@ -30,7 +30,7 @@ import {
 } from '../../support/trackerManagedLaunchAssertions';
 
 import { verifyInPlaceBrief } from '../../support/trackerInPlaceFixture';
-import { expectedTokenUsage } from '../../support/trackerCodexUsageExpectation';
+import { expectedTokenUsage, verifyLinuxUsage } from '../../support/trackerCodexUsageExpectation';
 import {
 	verifyClaudeLinkage,
 	verifyClaudeStartupRejection,
@@ -169,6 +169,7 @@ async function proveNativeUsage(repo: TemporaryRepo, competing: boolean, ops?: s
 			outcome: 'done',
 			...expectedTokenUsage(Boolean(competing || ops))
 		});
+		await verifyLinuxUsage(root, config, database, competing || !!ops);
 	} finally {
 		database.close();
 		vi.unstubAllEnvs();

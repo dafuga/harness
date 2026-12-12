@@ -55,7 +55,7 @@ export function trackerManagedHostLauncher(
 	return {
 		readUsage: trackerManagedUsage(
 			directory,
-			platform === 'darwin' ? profiles.native?.profile : undefined,
+			platform === 'darwin' || platform === 'linux' ? profiles.native?.profile : undefined,
 			transcriptRoots
 		),
 		inspect: ({ node, keys }, signal) =>
