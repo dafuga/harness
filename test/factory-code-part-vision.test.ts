@@ -34,10 +34,13 @@ const props = [
 	{ name: 'count', type: 'string', optional: true }
 ];
 const apis = [{ path, componentName: 'ReportCard', blob: 'b'.repeat(40), props }];
+const part = 'Summary';
+const { planSha256 } = design;
+const row = { part, path, target: path, componentName: 'ReportCard', planSha256 };
 const rows = {
-	'wave-work': { order: ['Summary'] },
-	'prepared-targets': [{ path }],
-	'judge-rows': [{ part: 'Summary', path }]
+	'wave-work': { order: [part] },
+	'prepared-targets': [row],
+	'judge-rows': [{ ...row, status: 'pending-review' }]
 };
 const bound = (reference: Record<string, unknown>) => ({
 	...rows,
@@ -50,10 +53,10 @@ const raw = {
 	'target APIs': ['spoofed'],
 	'judge-rows': [{ part: 'discard-me' }]
 };
-const reply = { 'ui-part-code': JSON.stringify({ files: [{ path, content: '<section />' }] }) };
-
+const content = '<div data-part="Summary"></div>\n<style>div{font-family:"Segoe UI"}</style>';
+const wire = { files: [{ path, content }] };
+const reply = { 'ui-part-code': JSON.stringify(wire) };
 afterEach(() => void vi.restoreAllMocks());
-
 function setup(
 	uiCodeFacts?: (facts: Record<string, unknown>) => Record<string, unknown>,
 	name = 'UIBuildFactory',
@@ -73,7 +76,7 @@ function setup(
 		const paths = args.flatMap((arg, i) => (arg === '-i' ? [args[i + 1]] : []));
 		const images = paths.map((path) => readFileSync(path, 'base64'));
 		seen.push({ input: String(opts.input), paths, images });
-		const text = JSON.stringify(reply);
+		const text = JSON.stringify(name === 'UIBuildFactory' && id === 'code-part' ? wire : reply);
 		if (transport.missing) unlinkSync(file);
 		else writeFileSync(file, text);
 		const item = { type: 'agent_message', text: transport.missing ? text : 'ignored' };
@@ -105,11 +108,12 @@ it('delivers both approved sheets in order to the subscription with only replace
 	const { input, images, paths } = seen[0];
 	expect(images).toEqual([png, responsivePng]);
 	expect(paths.some((file) => existsSync(file))).toBe(false);
-	expect(input).not.toMatch(/iVBOR|Spoof|spoofed|discard-me/);
+	expect(input).not.toMatch(/iVBOR|Spoof|spoofed|discard-me|ui-part-code/);
 	const facts = JSON.parse(input.split('Facts:\n')[1].split('\n\nReturn only JSON')[0]);
-	expect(facts).toEqual(
-		bound({ ...responsive, png: '[attached image 1]', responsivePng: '[attached image 2]' })
-	);
+	expect(facts).toEqual({
+		...bound({ ...responsive, png: '[attached image 1]', responsivePng: '[attached image 2]' }),
+		'mandatory parts': [{ path, parts: [part] }]
+	});
 	expect(tally.paidCalls).toBe(0);
 	expect(responsive.png).toBe(png);
 	transport.missing = true;
@@ -150,13 +154,10 @@ it('supports a parts sheet alone, ignoring arbitrary nested images and paths', a
 });
 
 it('never promotes request-supplied design or APIs without a trusted binding', async () => {
-	const { run, seen } = setup();
-	await run({ ...raw, 'wave-work': { png: responsivePng }, png: '/untrusted/private.png' });
-	expect(seen[0].images).toEqual([]);
-	expect(seen[0].input).toContain('discard-me');
-	expect(seen[0].input).not.toMatch(
-		/iVBOR|Spoof|spoofed|private.png|attached image|approved design":/
-	);
+	const { run, command } = setup();
+	const request = { ...raw, 'wave-work': { png: responsivePng }, png: '/untrusted/private.png' };
+	await expect(run(request)).rejects.toMatchObject({ code: 'E_UI_CODE_FACTS' });
+	expect(command).not.toHaveBeenCalled();
 });
 
 it.each([
