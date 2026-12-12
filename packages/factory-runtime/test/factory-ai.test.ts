@@ -172,3 +172,48 @@ it('requires all scenarios, approved prompt, validation and mock context', () =>
 	delete f.sample.refusedAction;
 	expect(f.start).toThrow(/fixture/i);
 });
+
+it('never falls through to a provider handler when the scripted adapter is missing', () => {
+	const { spec, bypass } = replay();
+	const steps = { talk: bypass, sendGuardianSms: () => undefined };
+	expect(() => new runtime.FactoryLineRunner({ spec, steps })).toThrow(/scripted AI/i);
+	expect(bypass).not.toHaveBeenCalled();
+});
+
+it('expires a minute charge at exactly sixty seconds while retaining run spend', async () => {
+	const f = replay('modelFailure');
+	f.step.ai.spendCap.perMinuteUsd = 0.05;
+	f.step.ai.timeoutMs = 61000;
+	f.sample.modelFailure[0].delayMs = 60000;
+	const handle = f.start();
+	await f.clock.advance(60000);
+	const result = await handle.result;
+	expect(result.status).toBe('passed');
+	expect(result.spentUsd).toBeCloseTo(0.09);
+});
+
+it('rejects a tool with an undeclared action and never logs it as allowed', async () => {
+	const f = replay();
+	f.sample.success[0].tools[0].action = 'twilio:dial';
+	const handle = f.start();
+	expect((await handle.result).status).toBe('failed');
+	expect(handle.actionAudit).toMatchObject([
+		{ result: 'refused', reason: 'MOCK: action not declared by step' }
+	]);
+	expect(f.events).toHaveLength(1);
+});
+
+it('supports a one-shot scripted request with a cancellable signal', async () => {
+	const f = replay();
+	const adapter = runtime.scriptedModel(f.sample.success[0], f.clock);
+	const controller = new globalThis.AbortController();
+	const request = {
+		rung: { model: f.step.ai.model, effort: f.step.ai.effort },
+		prompt: 'Ask about today.',
+		inputs: {},
+		signal: controller.signal
+	};
+	expect(await adapter.call(request)).toMatchObject({ output: f.sample.success[0].output });
+	controller.abort();
+	await expect(adapter.call(request)).rejects.toThrow();
+});
