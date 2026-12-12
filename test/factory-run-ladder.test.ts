@@ -1,3 +1,11 @@
+import {
+	cliUsage,
+	appendChildUsage,
+	tokenReport,
+	usageRecorder
+} from '../src/commands/development-tooling/factory-command/factoryRunUsage';
+import type { FactoryRunTally } from '../src/commands/development-tooling/factory-command/factoryRun.types';
+import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import {
@@ -62,7 +70,12 @@ it('climbs the AI model ladder in live mode from Ember to Haiku max on failed ch
 			if (req.model === 'muse-ember-1.1') {
 				throw Object.assign(new Error('judge failed'), { code: 'E_CHECK_FAILED' });
 			}
-			return { model: req.model, costUsd: 0.04, data: { draft: 'haiku live draft' } };
+			return {
+				model: req.model,
+				costUsd: 0.04,
+				usage: { inputTokens: 42, cachedInputTokens: 12, outputTokens: 9 },
+				data: { draft: 'haiku live draft' }
+			};
 		}
 	);
 	const outsideAdapter = vi.fn(async () => ({ commit: 'abc123' }));
@@ -75,6 +88,20 @@ it('climbs the AI model ladder in live mode from Ember to Haiku max on failed ch
 	});
 
 	expect(receipt.status).toBe('passed');
+	expect(JSON.parse(readFileSync(receipt.receiptPath, 'utf8')).tokenUsage).toMatchObject({
+		calls: [
+			{ model: 'muse-ember-1.1', stepId: 'draft', inputTokens: null },
+			{
+				model: 'claude-haiku-5-5',
+				stepId: 'draft',
+				inputTokens: 42,
+				cachedInputTokens: 12,
+				outputTokens: 9
+			}
+		],
+		totals: { inputTokens: 42, cachedInputTokens: 12, outputTokens: 9, totalTokens: 51 },
+		missingCalls: 1
+	});
 	expect(called).toEqual([
 		{ model: 'muse-ember-1.1', effort: 'medium', maxBudgetUsd: 0.05 },
 		{ model: 'claude-haiku-5-5', effort: 'max', maxBudgetUsd: 0.2 }
@@ -168,4 +195,34 @@ it('keeps shell controls outside both isolated page calls', async () => {
 			call({ prompt: 'Include shell controls', facts: {}, outputMode: 'text' })
 		).resolves.toBe('checked');
 	}
+});
+
+it('includes nested Gemini usage once and preserves unknown counters', () => {
+	const tally: FactoryRunTally = { modelCalls: 0, paidCalls: 0, costUsd: 0, actions: [] };
+	const child = cliUsage(
+		'gemini',
+		JSON.stringify({
+			event: 'result',
+			result: {
+				usage: {
+					input_tokens: 13957,
+					output_tokens: 244,
+					thinking_tokens: 201,
+					cache_read_tokens: 8591
+				}
+			}
+		})
+	);
+	appendChildUsage(
+		tally,
+		tokenReport([{ model: 'gemini-4-hydrogen', factory: 'child', stepId: 'eye', ...child }])
+	);
+	const direct = usageRecorder(tally, 'page', 'code');
+	direct.report('terra', { inputTokens: 100, cachedInputTokens: 75, outputTokens: 11 });
+	direct.finish('terra');
+	usageRecorder(tally, 'page', 'retry').finish('terra');
+	expect(tokenReport(tally.tokenCalls)).toMatchObject({
+		missingCalls: 1,
+		totals: { inputTokens: 14057, cachedInputTokens: 8666, outputTokens: 255, totalTokens: 14312 }
+	});
 });

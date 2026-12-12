@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { codexMessage, usageRecorder } from './factoryRunUsage';
 import type { FactoryJsonValue } from './factoryBuild.types';
 import { HAIKU, claudeSubscription } from './factoryRunClaude';
 import { z } from 'zod';
@@ -39,7 +40,7 @@ function subscriptionData(request: Run.FactoryRunModelRequest, output: string) {
 }
 
 function subscriptionArgs(model: string) {
-	const flags = ['exec', '--ephemeral', '--ignore-user-config', '--ignore-rules'];
+	const flags = ['exec', '--json', '--ephemeral', '--ignore-user-config', '--ignore-rules'];
 	const sandbox = ['--skip-git-repo-check', '--sandbox', 'read-only'];
 	const config = [
 		'approval_policy="never"',
@@ -68,8 +69,8 @@ async function subscriptionCall(cwd: string, request: Run.FactoryRunModelRequest
 		const result = await command
 			.run('codex', subscriptionArgs(model), { cwd, env, input, timeoutMs: 300000 })
 			.catch(() => undefined);
-		if (result?.code === 0)
-			return { model, costUsd: 0, data: subscriptionData(request, result.stdout.toString('utf8')) };
+		const message = codexMessage(request, model, result);
+		if (result?.code === 0) return { model, costUsd: 0, data: subscriptionData(request, message) };
 		if (!result || !unavailable.test(result.stderr)) break;
 	}
 	throw coded('E_MODEL_EXEC', 'Codex subscription request failed.');
@@ -135,13 +136,21 @@ async function callModelOnce(
 	params: Omit<Run.FactoryRunModelRequest, 'stepId' | 'maxBudgetUsd'>
 ) {
 	const held = reserve(ctx, step, rung);
+	const usage = usageRecorder(ctx.tally, ctx.spec.name, step.id);
 	try {
-		const res = await ctx.caller({ ...params, stepId: step.id, maxBudgetUsd: held });
+		const res = await ctx.caller({
+			...params,
+			onUsage: usage.report,
+			stepId: step.id,
+			maxBudgetUsd: held
+		});
+		usage.finish(res.model, res.usage);
 		ctx.ledger.settle(held, res.costUsd);
 		if (res.costUsd > 0) ctx.tally.paidCalls += 1;
 		ctx.tally.costUsd += res.costUsd;
 		return res.data;
 	} catch (error) {
+		usage.finish(params.model);
 		ctx.ledger.release(held);
 		throw error;
 	}
