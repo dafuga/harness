@@ -1,4 +1,5 @@
 // @harness-uid u_vkx5vqjo6s
+import ts from 'typescript';
 import type { ExportScan, Source, Located } from './scanExports.types';
 import type { ExportedSymbol } from '../../core/development-tooling/sourceTypes';
 import type { ContractItem } from '../../core/development-tooling/unitTypes';
@@ -33,7 +34,8 @@ export function scanExports(code: string): ExportScan {
 	const symbols = located
 		.sort((left, right) => left.index - right.index)
 		.map(({ index: _index, ...symbol }) => symbol);
-	return { symbols: scanSymbolErrors(code, symbols), errors: thrownErrors(masked, code) };
+	const file = ts.createSourceFile('exports.ts', code, ts.ScriptTarget.Latest, true);
+	return { symbols: scanSymbolErrors(file, symbols), errors: thrownErrors(masked, file) };
 }
 
 function matches(source: Source, pattern: RegExp): RegExpExecArray[] {
@@ -151,9 +153,9 @@ function listSymbols(match: RegExpExecArray): Located[] {
 		.map((name) => ({ index: match.index, name, kind, inputs: [] }) satisfies Located);
 }
 
-function thrownErrors(masked: string, code: string): string[] {
+function thrownErrors(masked: string, file: ts.SourceFile): string[] {
 	const thrown = [...masked.matchAll(/\bthrow\s+new\s+([\w$.]+)/g)].map((match) => match[1]);
-	const failed = callsCliFail(code) ? ['ExpectedCliError'] : [];
+	const failed = callsCliFail(file) ? ['ExpectedCliError'] : [];
 	const http = [...masked.matchAll(/\berror\(\s*(\d{3})\b/g)].map(
 		(match) => `HttpError ${match[1]}`
 	);

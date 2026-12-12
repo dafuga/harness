@@ -2,9 +2,18 @@
 import ts from 'typescript';
 import type { ExportedSymbol } from '../../core/development-tooling/sourceTypes';
 
+function errorSource(code: string | ts.SourceFile): ts.SourceFile {
+	return typeof code === 'string'
+		? ts.createSourceFile('exports.ts', code, ts.ScriptTarget.Latest, true)
+		: code;
+}
+
 /** Bind observed throws to their declaration; indirect calls remain explicitly uncertain. */
-export function scanSymbolErrors(code: string, symbols: ExportedSymbol[]): ExportedSymbol[] {
-	const file = ts.createSourceFile('exports.ts', code, ts.ScriptTarget.Latest, true);
+export function scanSymbolErrors(
+	code: string | ts.SourceFile,
+	symbols: ExportedSymbol[]
+): ExportedSymbol[] {
+	const file = errorSource(code);
 	const declarations = errorDeclarations(file);
 	const failures = failBindings(file, declarations);
 	return symbols.map((symbol) => {
@@ -14,8 +23,8 @@ export function scanSymbolErrors(code: string, symbols: ExportedSymbol[]): Expor
 }
 
 /** Whether the file calls the CLI `fail` through an import binding that no local name shadows. */
-export function callsCliFail(code: string): boolean {
-	const file = ts.createSourceFile('exports.ts', code, ts.ScriptTarget.Latest, true);
+export function callsCliFail(code: string | ts.SourceFile): boolean {
+	const file = errorSource(code);
 	const failures = failBindings(file, new Map());
 	let found = false;
 	const visit = (node: ts.Node): void => {
