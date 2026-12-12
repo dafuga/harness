@@ -1,0 +1,24 @@
+{
+  "item": "2ymwv1",
+  "mock": false,
+  "branch": "build/2ymwv1",
+  "requestedBranch": "build/2ymwv1",
+  "file": "build.json",
+  "name": "Plans",
+  "from": "09e43371296cef65b5348af3e374da7949e5bad0",
+  "target": "page",
+  "parts": [
+    "plans-overview",
+    "plan-progress-tiles",
+    "CardFrame"
+  ],
+  "mode": "create",
+  "concurrency": 1,
+  "status": "initial",
+  "receiptStatus": "initial",
+  "resumable": true,
+  "trackerItem": "2ymwv1",
+  "planPath": "output/factory-runs/2ymwv1-approved-6995dfdb7676/601AD3CE-9880-4DE5-9D25-582D1C2C3F59/files/output/build-plans/Plans/run-1/plan.json",
+  "planCommit": "09e43371296cef65b5348af3e374da7949e5bad0",
+  "planSha256": "34bc2c7b3eda31f92a0ab378c99b715caa9bb3f192d59b232ce3aa3e11529a18"
+}
