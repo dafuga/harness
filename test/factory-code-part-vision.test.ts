@@ -67,6 +67,7 @@ function setup(
 	const spec = readRunSpec(process.cwd(), name);
 	const tally = { modelCalls: 0, paidCalls: 0, costUsd: 0, actions: [] };
 	const seen: { input: string; images: string[]; paths: string[] }[] = [];
+	const transport = { missing: false };
 	const command = vi
 		.spyOn(BoundedCommandAdapter.prototype, 'run')
 		.mockImplementation(async (_, args = [], opts = {}) => {
@@ -94,12 +95,12 @@ function setup(
 	};
 	const call = paidStepModel(ctx, { id, outputs: ['ui-part-code'] }, undefined, reply);
 	const run = (facts: Record<string, unknown> = raw) => call({ prompt: 'Implement parts', facts });
-	return { run, seen, command, tally };
+	return { run, seen, transport, command, tally };
 }
 
 it('delivers both approved sheets in order to the subscription with only replacement facts', async () => {
 	const hook = vi.fn(() => bound(responsive));
-	const { run, seen, tally } = setup(hook);
+	const { run, seen, transport, tally } = setup(hook);
 	await expect(run()).resolves.toEqual(reply);
 	expect(hook).toHaveBeenCalledExactlyOnceWith(raw);
 	expect(seen).toHaveLength(1);
@@ -113,6 +114,8 @@ it('delivers both approved sheets in order to the subscription with only replace
 	);
 	expect(tally.paidCalls).toBe(0);
 	expect(responsive.png).toBe(png);
+	transport.missing = true;
+	await expect(run()).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
 });
 
 it('requires exact labels, responsive fidelity, constrained scope and the existing public API', async () => {

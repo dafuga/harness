@@ -83,6 +83,7 @@ function setup(
 ) {
 	const spec = { ...readRunSpec(process.cwd(), 'UIBuildFactory'), name };
 	const seen: { input: string; paths: string[]; images: string[] }[] = [];
+	const transport = { missing: false };
 	const command = vi
 		.spyOn(BoundedCommandAdapter.prototype, 'run')
 		.mockImplementation(async (_, args = [], opts = {}) => {
@@ -111,7 +112,7 @@ function setup(
 	const call = paidStepModel(ctx, { id, outputs: ['part-review-result'] }, undefined, reply);
 	const run = (facts: Record<string, unknown> = raw) =>
 		call({ prompt: 'Review every judge row.', facts });
-	return { run, seen, command };
+	return { run, seen, transport, command };
 }
 
 it('attaches both approved images then one populated set per part to the actual subscription command', async () => {
@@ -126,7 +127,7 @@ it('attaches both approved images then one populated set per part to the actual 
 		'raw source': 'secret source',
 		props: { title: 'private fixture' }
 	}));
-	const { run, seen } = setup(hook);
+	const { run, seen, transport } = setup(hook);
 	await expect(run()).resolves.toEqual(reply);
 	expect(hook).toHaveBeenCalledExactlyOnceWith(raw);
 	const { images, paths, input } = seen[0];
@@ -148,6 +149,8 @@ it('attaches both approved images then one populated set per part to the actual 
 			png: '[attached image ' + (i + 3) + ']'
 		}))
 	});
+	transport.missing = true;
+	await expect(run()).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
 });
 
 it('keeps unpopulated screenshots distinct from a proven empty state without a fixture', async () => {
