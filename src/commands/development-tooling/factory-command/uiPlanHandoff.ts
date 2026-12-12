@@ -185,7 +185,7 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 		assertUiTargetFields([...apis, ...additions], evidence['ui-part-code']);
 		const navigation = readUiNavigation(root, binding.planCommit, apis);
 		assertUiNavigation(navigation, evidence['ui-part-code']);
-		const reply = await host(family, action, { ...enriched, visualFixture: fixture });
+		const reply = await host(family, action, { ...enriched, ...eye.testerFields });
 		eye.record(req, reply);
 		return reply;
 	};
