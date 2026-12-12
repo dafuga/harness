@@ -34,24 +34,63 @@ const FIXED: Record<string, FactoryActionShape> = {
 	'registry:read': shape(['ref?', 'path?'], ['ok', 'entries']),
 	'registry:push': GIT_PUSH,
 	'registry:settle-parts': shape(['parts?', 'plan?'], ['ok', 'settled']),
-	'registry:update': shape(['parts?', 'components?'], ['ok', 'updated']),
+	// Replay has no Git tip. The live wave adapter requires and verifies baseCommit.
+	'registry:update': shape(
+		['parts', 'branch', 'baseCommit?'],
+		['ok', 'updated', 'commit', 'branch', 'paths']
+	),
 	'ssh:dcnuc3': shape(['command', 'cwd?'], ['ok', 'stdout']),
 	'budget:check': shape(['amountUsd?', 'budgetUsd?'], ['ok', 'affordable']),
 	'tester:run': shape(['target?', 'command?'], ['ok', 'passed']),
 	'test:run-part-tester': shape(['part?', 'target?'], ['ok', 'passed']),
-	'part-tester:run': shape(['part?', 'target?'], ['ok', 'passed']),
+	'part-tester:run': shape(
+		['part', 'target'],
+		['ok', 'passed', 'part', 'target', 'codeSha256', 'planSha256', 'rowSha256', 'screenshots']
+	),
 	'judge:prepare': shape(['targets?', 'plan?'], ['ok', 'prepared']),
-	'target:prepare': shape(['targets?', 'plan?'], ['ok', 'prepared']),
-	'receipt:read': shape(['item?', 'branch?'], ['ok', 'receipt']),
+	'target:prepare': shape(['targets', 'plan'], ['ok', 'prepared', 'judgeRows']),
+	'receipt:read': shape(['item', 'branch?'], ['ok', 'receipt', 'commit']),
+	'receipt:write': shape(['item', 'branch', 'receipt'], ['ok', 'branch', 'commit', 'receipt']),
 	'git:create-build-branch': shape(['branch?', 'item?'], ['ok', 'branch']),
 	'git:commit-wave-parts': shape(['paths?', 'message?'], ['ok', 'commit']),
 	'git:push-build-branch': shape(['branch?', 'remote?'], ['ok', 'branch']),
-	'git:push-branch': shape(['branch?', 'remote?'], ['ok', 'branch']),
+	'git:push-branch': shape(
+		[
+			'branch',
+			'remote?',
+			'receipt?',
+			'expectedCommit?',
+			'wave?',
+			'parts?',
+			'baseCommit?',
+			'commit?'
+		],
+		['ok', 'branch', 'commit', 'receipt', 'paths', 'updated']
+	),
 	'queue:requeue-blamed-children': shape(['children?', 'failures?'], ['ok', 'requeued']),
 	'factory:run-module-unit-tests': shape(['part?', 'contract?'], ['ok', 'passed']),
-	'module-tests:invoke': shape(['part?', 'contract?'], ['ok', 'passed']),
+	'module-tests:invoke': shape(
+		['part'],
+		[
+			'ok',
+			'passed',
+			'status',
+			'factory',
+			'modes',
+			'edgeCasesChecked',
+			'costUsd',
+			'paidCalls',
+			'codeSha256',
+			'planSha256',
+			'paths',
+			'parts'
+		]
+	),
 	'factory:run-test-factory': shape(['target?', 'modes?', 'budgetUsd?'], ['ok', 'passed']),
-	'test-factory:invoke': shape(['target?', 'modes?', 'budgetUsd?'], ['ok', 'passed']),
+	'test-factory:invoke': shape(
+		['target', 'modes', 'budgetUsd'],
+		['ok', 'passed', 'codeSha256', 'receipts']
+	),
 	'task:add': shape(['title', 'body?'], ['id', 'ok']),
 	'spend:reserve': shape(['amountUsd', 'stepId?'], ['ok', 'reservedUsd'])
 };

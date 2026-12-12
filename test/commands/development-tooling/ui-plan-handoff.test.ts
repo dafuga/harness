@@ -1,0 +1,186 @@
+import { afterEach, expect, test, vi } from 'vitest';
+import { writeFileSync, readFileSync } from 'node:fs';
+import { PNG } from 'pngjs';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+import { factoryRepos, git } from '../../support/factories/factoryDesignRepo';
+import { uiProject, publicUi } from '../../support/factories/uiPlanProject';
+
+vi.mock('../../../src/commands/development-tooling/factory-command/factoryPlanTable', () => ({
+	shootSheetPng: async (_root: string, _html: string, width: number, file: string) =>
+		writeFileSync(
+			file,
+			PNG.sync.write(new PNG({ width, height: width === 390 ? 844 : 900, fill: true }))
+		)
+}));
+// Only replace external browser observations and the Bun runtime bundler under Node.
+vi.mock('node:os', async (original) => ({
+	...(await original<object>()),
+	hostname: () => 'harbor-mbp-2.local'
+}));
+vi.mock('../../../src/services/planning-collaboration/design-canvas-service/loadChromium', () => ({
+	loadChromium: async () => ({ launch: async () => fakeBrowser() })
+}));
+
+function fakeBrowser() {
+	let dimensions = { width: 0, height: 0 };
+	const page = {
+		on: vi.fn(),
+		goto: vi.fn(),
+		setViewportSize: (size: typeof dimensions) => {
+			dimensions = size;
+		},
+		locator: () => ({
+			evaluateAll: (_fn: unknown, part: string) => [
+				{ part, visible: true, meaningful: true, fits: true }
+			]
+		}),
+		screenshot: () => PNG.sync.write(new PNG({ ...dimensions, fill: true }))
+	};
+	const context = { newPage: async () => page, route: vi.fn(), close: vi.fn() };
+	return { newContext: async () => context, close: vi.fn() };
+}
+const repos = factoryRepos();
+const original = process.exitCode;
+const initialRoot = process.cwd();
+afterEach(() => {
+	process.exitCode = original;
+	if (process.cwd() !== initialRoot) process.chdir(initialRoot);
+	vi.restoreAllMocks();
+	vi.unstubAllEnvs();
+	vi.unstubAllGlobals();
+	repos.cleanup();
+});
+
+function verifyBuild(root: string, commit: string, sha: string) {
+	const remote = (...args: string[]) => git(root, '--git-dir=origin.git', ...args);
+	const branch = 'refs/heads/build/testitem';
+	const tip = remote('rev-parse', branch);
+	expect(git(root, 'rev-parse', branch)).toBe(tip);
+	expect(remote('rev-parse', tip + '~~~')).toBe(commit);
+	const waveCommit = remote('rev-parse', tip + '~');
+	const receipt = JSON.parse(remote('show', tip + ':build.json'));
+	const parts = ['cart-summary', 'PayButton'];
+	const paths = ['src/Checkout.svelte', 'src/PayButton.svelte'];
+	expect(receipt).toMatchObject({
+		item: 'testitem',
+		status: 'completed',
+		planCommit: commit,
+		planSha256: sha,
+		parts,
+		paths,
+		waveCommit,
+		testFactoryPassed: true,
+		resumable: false,
+		mock: false
+	});
+	expect(remote('rev-parse', waveCommit + ':build.json')).toBe(
+		remote('rev-parse', tip + '~~:build.json')
+	);
+	const registry = JSON.parse(remote('show', tip + ':component-registry.json'));
+	expect(registry['landed-parts']).toEqual(parts);
+	const files = paths.map((path, i) => {
+		const content = remote('show', tip + ':' + path);
+		expect(content).toContain('data-part="' + parts[i] + '"');
+		return { path, content };
+	});
+	const codeSha256 = createHash('sha256').update(JSON.stringify({ files })).digest('hex');
+	for (const [i, part] of parts.entries())
+		expect(registry.components[part]).toMatchObject({
+			part,
+			path: paths[i],
+			planSha256: sha,
+			codeSha256
+		});
+	expect(git(root, 'rev-parse', 'HEAD')).toBe(commit);
+	expect(git(root, 'diff', '--name-only', 'HEAD', '--', 'src')).toBe('');
+}
+
+async function publishPlan(root: string) {
+	const plan = await publicUi('plan', [
+		'--manifest',
+		join(root, 'manifest.json'),
+		'--inputs',
+		join(root, 'inputs.json'),
+		'--from',
+		'testitem'
+	]);
+	const fail = plan.steps.find((s: { status: string }) => s.status === 'failed');
+	expect(plan.status, JSON.stringify(fail)).toBe('passed');
+	const commit = git(root, 'rev-parse', 'HEAD');
+	const published = git(
+		root,
+		'--git-dir=origin.git',
+		'rev-parse',
+		'refs/harness/build-plans/' + commit
+	);
+	expect(published).toBe(commit);
+	const paths = git(root, 'ls-tree', '-r', '--name-only', commit)
+		.split('\n')
+		.filter((p) => p.endsWith('/plan.json'));
+	expect(paths).toHaveLength(1);
+	const path = paths[0];
+	const actual = readFileSync(join(root, path));
+	expect(JSON.parse(actual.toString())).toMatchObject({
+		name: 'synthetic',
+		item: 'testitem',
+		parts: ['cart-summary', 'PayButton']
+	});
+	const sheetPath = path.replace(/plan.json$/, 'parts-sheet.png');
+	const sheet = readFileSync(join(root, sheetPath));
+	expect(PNG.sync.read(sheet).height).toBeGreaterThan(100);
+	expect(git(root, '--git-dir=origin.git', 'rev-parse', commit + ':' + sheetPath)).toBe(
+		git(root, 'hash-object', sheetPath)
+	);
+	const sha = createHash('sha256').update(actual).digest('hex');
+	return { commit, sha, path, actual };
+}
+
+test('public plan persists the build input in local Git before build', async () => {
+	const root = repos.make('ui-plan-public-');
+	uiProject(root);
+	process.chdir(root);
+	const { commit, sha, path, actual } = await publishPlan(root);
+	const request = [
+		'--input',
+		'planPath=' + path,
+		'--input',
+		'planCommit=' + commit,
+		'--input',
+		'planSha256=' + sha
+	];
+	await expect(publicUi('build', [...request, '--parts', 'not-in-plan'])).rejects.toThrow(
+		/parts differ/
+	);
+	await expect(
+		publicUi('build', [...request, '--input', 'planSha256=' + '0'.repeat(64)])
+	).rejects.toThrow(/planSha256 differs/);
+	await expect(publicUi('build', [...request, '--from', 'different'])).rejects.toThrow(/source/);
+	await expect(publicUi('build', [...request, '--item', 'other'])).rejects.toThrow(/Tracker item/);
+	writeFileSync(join(root, path), Buffer.concat([actual, Buffer.from(' ')]));
+	await expect(publicUi('build', request)).rejects.toThrow(/local plan/);
+	writeFileSync(join(root, path), actual);
+	expect(git(root, 'branch', '--list', 'build/*')).toBe('');
+	vi.stubGlobal('Bun', {
+		build: async ({ entrypoints }: { entrypoints: string[] }) => ({
+			success: true,
+			outputs: entrypoints.map((path) => ({
+				path: './' + path.split('/').pop(),
+				text: async () => readFileSync(path, 'utf8')
+			}))
+		})
+	});
+	const build = await publicUi('build', request);
+	const failure = build.steps.find((s: { status: string }) => s.status === 'failed');
+	expect(build.status, JSON.stringify(failure)).toBe('passed');
+	verifyBuild(root, commit, sha);
+	expect(readFileSync(join(root, 'tracker.log'), 'utf8')).toContain('testitem');
+}, 30000);
+
+test('live UI build refuses an unbound request before accessing the tracker or repository', async () => {
+	const root = repos.make('ui-unbound-');
+	uiProject(root);
+	process.chdir(root);
+	await expect(publicUi('build', [])).rejects.toThrow(/planPath/);
+	expect(git(root, 'branch', '--list', 'build/*')).toBe('');
+});

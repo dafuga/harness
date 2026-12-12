@@ -4,6 +4,10 @@ import { BuildCommand } from '../../../src/commands/development-tooling/BuildCom
 import { DesignCommand } from '../../../src/commands/planning-collaboration/DesignCommand';
 import { runFactory } from '../../../src/commands/development-tooling/factory-command/factoryRunRunner';
 
+// This dispatch test isolates the model choice. ui-plan-handoff covers the real Git binding.
+vi.mock('../../../src/commands/development-tooling/factory-command/uiPlanHandoff', () => ({
+	uiBuildHost: (_root: string, _out: string, inputs: Record<string, unknown>) => ({ inputs })
+}));
 vi.mock('../../../src/commands/development-tooling/factory-command/uiBuildReceipt', () => ({
 	recordBuild: () => ({ status: 'passed' })
 }));

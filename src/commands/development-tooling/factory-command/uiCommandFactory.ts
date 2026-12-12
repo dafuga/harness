@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { uiBuildHost } from './uiPlanHandoff';
 import { factoryCommandModel } from './registerFactoryRun';
 import { join, resolve } from 'node:path';
 import { builtinFactoryRoot } from './factoryRunLoad';
@@ -42,7 +43,7 @@ function modeInputs(
 	info: { name: string; kind: BuildKind; budget: number; item: unknown; mock: boolean },
 	supplied: Record<string, unknown>
 ) {
-	const { name, kind, budget, item, mock } = info;
+	const { name, budget, item, mock } = info;
 	if (options.design)
 		return {
 			'page-name': name,
@@ -59,17 +60,16 @@ function modeInputs(
 			...(options.manifest ? { manifestPath: options.manifest } : {}),
 			...(options.sharedOnly ? { '--shared-only': true } : {})
 		};
-	return buildInputs(options, supplied, name, kind);
+	return buildInputs(options, supplied, info);
 }
 function buildInputs(
 	options: BuildOptions,
 	supplied: Record<string, unknown>,
-	name: string,
-	kind: BuildKind
+	{ name, kind, mock }: { name: string; kind: BuildKind; mock: boolean }
 ) {
 	return {
 		from: supplied.from ?? 'HEAD',
-		parts: options.parts ?? supplied.parts ?? [name],
+		parts: options.parts ?? supplied.parts ?? (mock ? [name] : undefined),
 		mode: options.mode ?? supplied.mode ?? 'create',
 		target: options.target ?? supplied.target ?? kind,
 		concurrency: supplied.concurrency ?? 1
@@ -83,9 +83,11 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		throw new ExpectedCliError('Budget must be a positive finite number.');
 	const mode = uiMode(options);
 	const factory = factories[mode];
+	const model = factoryCommandModel(options);
 	const inputs = request(kind, name, options, { mock, budget: budgetUsd });
 	const flow = options.flow ?? selectFlow(options, mock);
 	const outDir = resolve(options.out ?? join('output', 'factory-runs', factory, randomUUID()));
+	const host = mock ? {} : liveHost(mode, outDir, inputs);
 	const receipt = await runFactory(factory, {
 		root,
 		outDir,
@@ -93,15 +95,20 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		inputs,
 		mock,
 		budgetUsd,
-		model: factoryCommandModel(options),
+		model,
 		maxModel: options.maxModel,
 		fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture'],
-		outsideAdapter: mock ? undefined : hostOutsideAdapter(process.cwd(), outDir)
+		...host
 	});
 	if (receipt.status === 'failed') process.exitCode = 1;
 	return mode === 'build'
 		? recordBuild(String(inputs.item ?? randomUUID()), mock, receipt)
 		: receipt;
+}
+
+function liveHost(mode: string, outDir: string, inputs: Record<string, unknown>) {
+	if (mode === 'build') return uiBuildHost(process.cwd(), outDir, inputs);
+	return { outsideAdapter: hostOutsideAdapter(process.cwd(), outDir) };
 }
 
 function selectFlow(options: BuildOptions, mock: boolean) {
