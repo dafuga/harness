@@ -3,3 +3,4 @@
 {"event":"step.completed","timestamp":"2026-12-12T06:05:39.188Z","loop":"d6wpkk","step":"coverage","evidence":"Remote resume simulates only a surviving client. Housekeeping omits pid 1 drainers and run.sh. Extend both fixtures and exercise a temporary queue."}
 {"event":"step.completed","timestamp":"2026-12-12T06:08:09.152Z","loop":"d6wpkk","step":"red","evidence":"016bc2dca34 Harness red. Exit 75, no watch, killed 30 and 42. Five failures."}
 {"event":"step.completed","timestamp":"2026-12-12T06:09:02.813Z","loop":"d6wpkk","step":"implement","evidence":"Exclude the drainer and keyed bash supervisor. On orphan exit 75, supervise one watch of the matching live UUID without queue insertion. Preserve cancel markers."}
+{"event":"step.completed","timestamp":"2026-12-12T06:11:47.209Z","loop":"d6wpkk","step":"green","evidence":"Fixed environment pair 016bc2dca34 to efc15e3a7b7. Same fake SSH, temporary SQLite queue and sweep tests pass 8/8."}

@@ -2,7 +2,7 @@
 	"name": "d6wpkk",
 	"goal": "Preserve supervised clients and drainers and reattach only the original exact request after caller loss",
 	"createdAt": "2026-12-12T06:04:43.830Z",
-	"updatedAt": "2026-12-12T06:09:02.813Z",
+	"updatedAt": "2026-12-12T06:11:47.209Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T06:11:47.209Z",
+			"evidence": "Fixed environment pair 016bc2dca34 to efc15e3a7b7. Same fake SSH, temporary SQLite queue and sweep tests pass 8/8."
 		},
 		{
 			"id": "siblings",
