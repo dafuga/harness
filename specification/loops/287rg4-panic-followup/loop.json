@@ -2,7 +2,7 @@
 	"name": "287rg4-panic-followup",
 	"goal": "Recover bounded Rust exit 101 evidence missed before a large trailer or in an alternate panic format, without storing raw output.",
 	"createdAt": "2026-12-12T02:43:47.684Z",
-	"updatedAt": "2026-12-12T02:43:50.435Z",
+	"updatedAt": "2026-12-12T02:45:00.087Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T02:45:00.087Z",
+			"evidence": "A fake CLI exits 101 with a valid header preceding a large trailer, but #1703 reports an inconclusive failure. Competing synthetic processes include an empty stderr control."
 		},
 		{
 			"id": "implement",
