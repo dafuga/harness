@@ -11,7 +11,7 @@ import { checkPlan, installCheckChromium, installCheckDependencies } from './che
 import type { CheckQueue } from './checkQueue';
 import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
-import { allowsE2e, checkNeedsHeavyLane } from './checkScheduling';
+import { allowsE2e, checkNeedsHeavyLane, candidateOutcome } from './checkScheduling';
 import { candidateTestFactoryChecks, isTestFactoryCheck } from './checkTestFactory';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import type {
@@ -140,24 +140,6 @@ async function runCandidateChecks(
 	}
 }
 
-function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, started: number) {
-	return (
-		status: CheckOutcome['status'],
-		checks: CheckObservation[],
-		detail = plan.reason
-	): CheckOutcome => ({
-		status,
-		mode: plan.mode,
-		base: candidate.base,
-		testedCommit: candidate.commit,
-		workerRssBytes: process.memoryUsage().rss,
-		tree: candidate.tree,
-		checks,
-		detail,
-		elapsedMs: Math.round(performance.now() - started)
-	});
-}
-
 async function runPlan(
 	{ plan, satisfied }: { plan: CheckPlan; satisfied: ReadonlyMap<string, CheckObservation> },
 	snapshot: CheckSnapshot,
@@ -208,4 +190,29 @@ async function runPlan(
 		)
 			cache.publishCandidateReceipt(plan.mode);
 	}
+}
+
+// Keep mixed evidence private until the dispatcher validates the final lease and base.
+export async function completeNucPlan(
+	input: Omit<CandidateRun, 'cache'>,
+	linux: CheckObservation[],
+	signal: AbortSignal
+) {
+	const { queue, candidate, plan } = input;
+	const cache = new SharedCheckCache(queue, candidate, '');
+	const known = new Map(linux.map((step) => [step.id, step]));
+	const { failed, observed } = await runCandidateChecks({ ...input, cache }, known, signal);
+	signal.throwIfAborted();
+	if (failed || observed.length !== plan.checks.length) return;
+	const byId = new Map(observed.map((step) => [step.id, step]));
+	for (const check of plan.checks) {
+		const step = byId.get(check.id);
+		if (
+			!step ||
+			step.source !== 'executed' ||
+			step.key !== (known.get(check.id)?.key ?? checkKey(check))
+		)
+			return;
+	}
+	return plan.checks.map((check) => byId.get(check.id)!);
 }

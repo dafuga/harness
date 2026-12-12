@@ -135,8 +135,11 @@ function readNucRefs(repo: string, refs: string[]) {
 	return refs.map((ref) => lines.find((line) => line.endsWith('\t' + ref))?.split('\t')[0]);
 }
 
-function validClaim(repo: string, ref: string, offer: string, claim: string) {
+function fetchRef(repo: string, ref: string) {
 	checkGit(repo, ['fetch', '--no-tags', '--no-auto-gc', '--no-write-fetch-head', 'origin', ref]);
+}
+function validClaim(repo: string, ref: string, offer: string, claim: string) {
+	fetchRef(repo, ref);
 	const { worker } = JSON.parse(checkGit(repo, ['show', '-s', '--format=%B', claim]));
 	return (
 		typeof worker === 'string' &&
@@ -149,30 +152,20 @@ function validClaim(repo: string, ref: string, offer: string, claim: string) {
 function revokeOffer(repo: string, refs: string[], offer: string) {
 	const current = readNucRefs(repo, refs);
 	const remove = refs.filter((ref, i) => current[i] && (ref !== offerRef || current[i] === offer));
-	if (remove.length)
-		checkGit(repo, [
-			'push',
-			'--quiet',
-			'--no-verify',
-			'--atomic',
-			...remove.map((ref) => '--force-with-lease=' + ref + ':' + current[refs.indexOf(ref)]),
-			'origin',
-			...remove.map((ref) => ':' + ref)
-		]);
+	if (remove.length) {
+		const leases = remove.map(
+			(ref) => '--force-with-lease=' + ref + ':' + current[refs.indexOf(ref)]
+		);
+		const deletes = remove.map((ref) => ':' + ref);
+		checkGit(repo, ['push', '--quiet', '--no-verify', '--atomic', ...leases, 'origin', ...deletes]);
+	}
 	return current;
 }
 
 function expiredOffer(repo: string) {
 	const [prior] = readNucRefs(repo, [offerRef]);
 	if (!prior) return;
-	checkGit(repo, [
-		'fetch',
-		'--no-tags',
-		'--no-auto-gc',
-		'--no-write-fetch-head',
-		'origin',
-		offerRef
-	]);
+	fetchRef(repo, offerRef);
 	const job = JSON.parse(checkGit(repo, ['show', '-s', '--format=%B', prior]));
 	const { base, commit, tree, nonce, signature, owner, expires } = job;
 	const canonical = message({ base, commit, tree, nonce, signature, owner, expires });

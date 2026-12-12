@@ -5,7 +5,8 @@ import { getPriority, homedir, hostname } from 'node:os';
 import { join, relative } from 'node:path';
 
 import { isHeavyTestCommand } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
-import type { CandidateTree, CheckPlan, SharedCheck } from './sharedCheck.types';
+import type { CheckOutcome } from './checkExecution.types';
+import type { CandidateTree, CheckPlan, SharedCheck, CheckObservation } from './sharedCheck.types';
 
 export function checkNeedsHeavyLane(plan: CheckPlan): boolean {
 	return (
@@ -129,12 +130,46 @@ export function nucKey(check: SharedCheck): string {
 	return digest(['1', 'linux', 'x64', check]);
 }
 
-// SSH authenticates the peer. Bind its success to a fresh challenge and every ordered input.
+// Both peers derive the same ordered projection. Never send a partial static command.
+export function nucSelection(plan: CheckPlan): CheckPlan | undefined {
+	if (allowsNuc(plan)) return plan;
+	if (
+		checkNeedsHeavyLane(plan) ||
+		!plan.checks.some((c) => c.id.startsWith('static:')) ||
+		new Set(plan.checks.map((c) => c.id)).size !== plan.checks.length
+	)
+		return;
+	const selected = { ...plan, checks: plan.checks.filter((c) => linuxTests.has(c.id)) };
+	return allowsNuc(selected) ? selected : undefined;
+}
+
+export function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, started: number) {
+	return (
+		status: CheckOutcome['status'],
+		checks: CheckObservation[],
+		detail = plan.reason
+	): CheckOutcome => ({
+		status,
+		mode: plan.mode,
+		base: candidate.base,
+		testedCommit: candidate.commit,
+		workerRssBytes: process.memoryUsage().rss,
+		tree: candidate.tree,
+		checks,
+		detail,
+		elapsedMs: Math.round(performance.now() - started)
+	});
+}
+
+// A Git writer can publish a result. Bind it to this offer, full plan and exact Linux selection.
 export function nucReceipt(
 	{ base, commit, tree }: CandidateTree,
 	plan: CheckPlan,
 	nonce: string
 ): string {
+	const selected = nucSelection(plan);
+	if (selected && selected !== plan)
+		return digest(['dcnuc3-split-v1', nonce, base, commit, tree, plan, selected]);
 	return digest(['dcnuc3-v1', nonce, base, commit, tree, plan]);
 }
 
