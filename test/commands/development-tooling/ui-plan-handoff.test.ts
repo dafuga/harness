@@ -1,3 +1,4 @@
+import { fakeBrowser, rendered, verifyBlank } from '../../support/factories/uiBuildEye';
 import { afterEach, expect, test, vi } from 'vitest';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
@@ -31,26 +32,6 @@ vi.mock('../../../src/services/planning-collaboration/design-canvas-service/load
 	loadChromium: async () => ({ launch: async () => fakeBrowser() })
 }));
 
-const rendered = vi.fn();
-function fakeBrowser() {
-	rendered();
-	let dimensions = { width: 0, height: 0 };
-	const page = {
-		on: vi.fn(),
-		goto: vi.fn(),
-		setViewportSize: (size: typeof dimensions) => {
-			dimensions = size;
-		},
-		locator: () => ({
-			evaluateAll: (_fn: unknown, part: string) => [
-				{ part, visible: true, meaningful: true, fits: true }
-			]
-		}),
-		screenshot: () => PNG.sync.write(new PNG({ ...dimensions, fill: true }))
-	};
-	const context = { newPage: async () => page, route: vi.fn(), close: vi.fn() };
-	return { newContext: async () => context, close: vi.fn() };
-}
 const repos = factoryRepos();
 const original = process.exitCode;
 const initialRoot = process.cwd();
@@ -199,6 +180,7 @@ test('public plan persists the build input in local Git before build', async () 
 	rendered.mockClear();
 	await verifyApiGuard(root, release);
 	expect(rendered).not.toHaveBeenCalled();
+	await verifyBlank(root, release);
 	const output = join(root, 'resumed');
 	const build = await publicUi('build', [...release.args, '--mode', 'resume', '--out', output]);
 	const failure = build.steps.find((s: { status: string }) => s.status === 'failed');
@@ -206,7 +188,7 @@ test('public plan persists the build input in local Git before build', async () 
 	verifyBuild(root, commit, sha);
 	verifyDesignFacts(root, release);
 	expect(readFileSync(join(root, 'tracker.log'), 'utf8')).toContain('testitem');
-}, 30000);
+}, 45000);
 
 test('live UI build refuses an unbound request before accessing the tracker or repository', async () => {
 	const root = repos.make('ui-unbound-');
