@@ -92,7 +92,10 @@ function savedDirectory(input: Record<string, unknown>) {
 		invalid();
 	if (
 		!Array.isArray(receipts) ||
-		receipts.findLast((s) => s.stepId === 'save-plan')?.status !== 'passed'
+		receipts
+			.slice()
+			.reverse()
+			.find((s) => s.stepId === 'save-plan')?.status !== 'passed'
 	)
 		invalid();
 	return dir;
@@ -102,7 +105,10 @@ function currentSheet({ input, deps: { tally } }: FactoryStepRun) {
 	const dir = savedDirectory(input);
 	const saved = sheets.get(tally);
 	if (!saved) invalid();
-	const last = tally.actions.findLast((a) => a.stepId === 'save-plan' && a.action === writer);
+	const last = tally.actions
+		.slice()
+		.reverse()
+		.find((a) => a.stepId === 'save-plan' && a.action === writer);
 	if (
 		!last ||
 		last.mock ||
