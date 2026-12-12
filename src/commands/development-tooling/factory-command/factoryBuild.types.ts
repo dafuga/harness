@@ -179,6 +179,7 @@ export interface FactoryBuildCliOptions {
 }
 
 export interface FactoryBuildReceipt {
+	factory: 'FactoryBuildFactory';
 	mode: 'MOCK' | 'LIVE';
 	name: string;
 	model: FactoryBuildModelId;

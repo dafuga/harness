@@ -1,0 +1,249 @@
+{
+	"schemaVersion": 1,
+	"name": "FactoryBuildFactory",
+	"summary": "Build a pinned factory plan in dependency waves and judge each part before opening a pull request.",
+	"context": {
+		"app": "Harness",
+		"environment": "live",
+		"actsFor": "factory builder",
+		"readableData": [
+			"plan",
+			"design",
+			"registry"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 5,
+		"reserveBeforeCallUsd": 0
+	},
+	"permissions": [
+		{
+			"action": "model-call:coder",
+			"scope": "Code and repair only the approved parts.",
+			"limits": {
+				"maxSpendUsd": 5
+			}
+		},
+		{
+			"action": "tracker:issue",
+			"scope": "Report a failed part to the tracker.",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "git:open-pr",
+			"scope": "Only generated steps and their judge rows on the factory branch.",
+			"limits": {
+				"maxPerRun": 1
+			}
+		}
+	],
+	"steps": [
+		{
+			"id": "check-approvals",
+			"summary": "Read the approved design and plan, rejecting stale pins.",
+			"kind": "code",
+			"inputs": [
+				"name",
+				"root"
+			],
+			"outputs": [
+				"plan",
+				"design"
+			],
+			"placement": "host:harness",
+			"mock": {
+				"mode": "fixture"
+			},
+			"receipt": {
+				"recordInputsHash": true
+			},
+			"failurePolicy": "stop"
+		},
+		{
+			"id": "prepare-waves",
+			"summary": "Check host adapters and order independent parts.",
+			"kind": "code",
+			"inputs": [
+				"design",
+				"plan"
+			],
+			"outputs": [
+				"waves"
+			],
+			"placement": "host:harness",
+			"mock": {
+				"mode": "fixture"
+			},
+			"receipt": {
+				"recordInputsHash": true
+			},
+			"failurePolicy": "stop"
+		},
+		{
+			"id": "build-and-judge",
+			"summary": "Generate or resume each part and check its rows before dependent parts.",
+			"kind": "code",
+			"inputs": [
+				"design",
+				"plan",
+				"waves"
+			],
+			"outputs": [
+				"built"
+			],
+			"placement": "host:harness",
+			"mock": {
+				"mode": "fixture"
+			},
+			"receipt": {
+				"recordInputsHash": true
+			},
+			"failurePolicy": "stop",
+			"outsideActions": [
+				"model-call:coder",
+				"tracker:issue"
+			]
+		},
+		{
+			"id": "record-and-review",
+			"summary": "Record results and review sheet, opening a pull request only for a complete build.",
+			"kind": "code",
+			"inputs": [
+				"design",
+				"plan",
+				"waves",
+				"built"
+			],
+			"outputs": [
+				"receipt"
+			],
+			"placement": "host:harness",
+			"mock": {
+				"mode": "fixture"
+			},
+			"receipt": {
+				"recordInputsHash": true
+			},
+			"failurePolicy": "stop",
+			"outsideActions": [
+				"git:open-pr"
+			]
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "name",
+				"type": "string",
+				"description": "Name of the approved factory."
+			},
+			{
+				"name": "root",
+				"type": "string",
+				"description": "Project directory."
+			}
+		],
+		"outputs": [
+			{
+				"name": "receipt",
+				"type": "object",
+				"description": "Build status, waves, steps, sheet and any pull request."
+			}
+		],
+		"errors": [
+			{
+				"code": "STALE_APPROVAL",
+				"when": "The approval hashes no longer match the approved design."
+			},
+			{
+				"code": "MISSING_ADAPTER",
+				"when": "A required outside adapter is missing."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"recorded",
+			"stopped"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Waiting for an approved factory.json."
+			},
+			{
+				"id": "building",
+				"description": "Running the four build stages in order."
+			},
+			{
+				"id": "recorded",
+				"description": "Build receipt saved."
+			},
+			{
+				"id": "stopped",
+				"description": "Stopped on stale approval, missing adapter or failed build."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "building",
+				"on": "approved design and approval hashes received"
+			},
+			{
+				"from": "building",
+				"to": "recorded",
+				"on": "receipt written"
+			},
+			{
+				"from": "building",
+				"to": "stopped",
+				"on": "stale approval, missing adapter or failed build"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "build-approved-factory",
+			"steps": [
+				"check-approvals",
+				"prepare-waves",
+				"build-and-judge",
+				"record-and-review"
+			],
+			"description": "Build a pinned factory plan in dependency waves and judge each part before opening a pull request."
+		}
+	],
+	"failures": [
+		{
+			"action": "model-call:coder",
+			"failure": "The host refused model-call:coder.",
+			"handling": "Report the failure and stop before marking the build complete."
+		},
+		{
+			"action": "tracker:issue",
+			"failure": "The host refused tracker:issue.",
+			"handling": "Report the failure and stop before marking the build complete."
+		},
+		{
+			"action": "git:open-pr",
+			"failure": "The host refused git:open-pr.",
+			"handling": "Report the failure and stop before marking the build complete."
+		}
+	],
+	"data": [
+		{
+			"name": "receipt.json",
+			"owner": "FactoryBuildFactory",
+			"fields": [
+				"steps",
+				"waves",
+				"status"
+			],
+			"persistence": "git"
+		}
+	]
+}

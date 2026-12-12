@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { mkdirSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import type { MuseMetaAdapter } from '../../../../packages/factory-runtime/src';
 import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { ExpectedCliError } from '../../../core/errors';
@@ -9,9 +9,7 @@ import type {
 	FactoryBuildModelCaller,
 	FactoryBuildOptions,
 	FactoryBuildReceipt,
-	FactoryBuiltStepResult,
-	FactoryWaveBase,
-	FactoryStepBuildOutcome
+	FactoryBuiltStepResult
 } from './factoryBuild.types';
 import { createMockBuildCaller } from './factoryBuildCode';
 import { createFakeIssueOpener, createTrackerIssueOpener } from './factoryBuildIssue';
@@ -22,16 +20,12 @@ import {
 	summarizeBuildRun,
 	writeBuildReceipt
 } from './factoryBuildStatus';
-import { buildSingleStep } from './factoryBuildStep';
-import type { FactoryPlanReceipt, FactoryPlannedPart } from './factoryPlan.types';
+import { limitWaves, runWaves, openBuildPr } from './factoryBuildWaves';
+import { runCommandLine } from './commandFactoryLine';
+import type { Design, FactoryPlanReceipt } from './factoryPlan.types';
 import { readApprovedFactoryDesign, readApprovedFactoryPlan } from './factoryPlanApproval';
 import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { renderFactoryBuildSheet } from './factoryBuildSheet';
-import {
-	createFakePrRunner,
-	createShellPrRunner,
-	openFactoryPr
-} from '../../../services/development-tooling/factory-pr-service/openFactoryPr';
 import { liveModelCaller } from './factoryRunModel';
 import { findMissingAdapters } from './factoryRunAdapterRegistry';
 import { recordFactoryRun } from './recordFactoryRun';
@@ -88,84 +82,6 @@ function parseBuildConfig(options: FactoryBuildOptions) {
 	return { root, mock, budgetUsd, parts, modelLadder };
 }
 
-/** Keep only the first `limit` parts in wave order, dropping waves left empty. */
-function limitWaves(waves: FactoryPlannedPart[][], limit?: number) {
-	if (limit === undefined) return waves;
-	let left = limit;
-	const kept = waves.map((wave) => {
-		const slice = wave.slice(0, Math.max(0, left));
-		left -= slice.length;
-		return slice;
-	});
-	return kept.filter((wave) => wave.length > 0);
-}
-
-/** Build wave by wave, chaining passing upstream outputs into downstream waves; a twice-failed part stops the build. */
-async function runWaves(
-	waves: FactoryPlannedPart[][],
-	base: FactoryWaveBase,
-	outsideByStep: Map<string, string[] | undefined>
-) {
-	const outcomes: FactoryStepBuildOutcome[] = [];
-	const upstreamOutputs: Record<string, unknown> = {};
-	for (let w = 0; w < waves.length; w += 1) {
-		const waveUpstream = { ...upstreamOutputs };
-		const wave = await Promise.all(
-			waves[w].map((part) =>
-				buildSingleStep({
-					...base,
-					part,
-					wave: w,
-					upstreamOutputs: waveUpstream,
-					outsideActions: outsideByStep.get(part.stepId)
-				})
-			)
-		);
-		outcomes.push(...wave);
-		if (wave.some((outcome) => outcome.step.status === 'failed')) break;
-		for (const outcome of wave) {
-			if (outcome.sampleOutputs) Object.assign(upstreamOutputs, outcome.sampleOutputs);
-		}
-	}
-	return {
-		steps: outcomes.map((outcome) => outcome.step),
-		modelCalls: outcomes.flatMap((outcome) => outcome.modelCalls)
-	};
-}
-
-/** Part 6: the factory's code and test rows only, on factory/<Name>. */
-function openBuildPr(
-	name: string,
-	root: string,
-	steps: FactoryBuiltStepResult[],
-	options: FactoryBuildOptions & { mock: boolean }
-) {
-	const files = steps
-		.flatMap((step) => [step.modulePath, step.judgeRowsPath, step.samplesPath])
-		.map((file) => relative(root, file));
-	if (files.some((file) => file.startsWith('..') || isAbsolute(file))) {
-		throw new ExpectedCliError(`out-outside-repo: --out must be inside ${root} to open the PR.`);
-	}
-	const body = [
-		`Factory ${name} built from its approved plan.`,
-		...steps.map(
-			(step) => `- ${step.stepId}: ${step.verdicts.length} rows passed, ${step.attempts} attempt(s)`
-		)
-	].join('\n');
-	const runner =
-		options.prRunner ?? (options.mock ? createFakePrRunner('') : createShellPrRunner());
-	const title = `feat: build factory ${name}`;
-	return openFactoryPr({
-		root,
-		files,
-		branch: `factory/${name}`,
-		title,
-		body,
-		runner,
-		mock: options.mock
-	});
-}
-
 function buildDeps(
 	plan: FactoryPlanReceipt,
 	config: { root: string; mock: boolean },
@@ -182,57 +98,105 @@ function buildDeps(
 			};
 }
 
-/** Run `harness build factory <Name>` from the approved plan, bottom-up in dependency waves. */
 export async function runFactoryBuild(
 	name: string,
 	options: FactoryBuildOptions = {}
 ): Promise<FactoryBuildReceipt> {
 	const { root, mock, budgetUsd, parts, modelLadder } = parseBuildConfig(options);
-	const plan = readApprovedFactoryPlan(name, root);
-	const { spec } = readApprovedFactoryDesign(root, name);
-	const waves = computeDependencyWaves(plan.parts);
+	const factory = 'FactoryBuildFactory';
 	const outDir = resolve(root, options.outDir ?? join('output', 'built-factories', name));
-	mkdirSync(outDir, { recursive: true });
-	const outsideByStep = new Map(spec.steps.map((s) => [s.id, s.outsideActions]));
-	const gap = findMissingAdapters(spec.context.app, outsideByStep);
-	if (gap)
-		throw new ExpectedCliError(`missing adapter ${gap.missing.join(', ')} on step "${gap.stepId}"`);
-	const base = {
-		root,
-		outDir,
-		factoryName: name,
-		budgetUsd,
-		paid: !mock,
-		resume: options.resume === true,
-		modelLadder,
-		...buildDeps(plan, { root, mock }, options)
-	};
-	const { steps, modelCalls } = await runWaves(limitWaves(waves, parts), base, outsideByStep);
-	const status = buildStatus(steps, plan.parts.length, parts);
-	const allPassed = status === 'complete';
-	const run = await recordFactoryRun({ root, spec, mode: mock ? 'mock' : 'live', steps });
-	const pr = allPassed ? await openBuildPr(name, root, steps, { ...options, mock }) : undefined;
-	const sheetRun = summarizeBuildRun(mock, status, steps, modelCalls);
-	const sheet = await renderFactoryBuildSheet({
-		root,
-		outDir,
-		factoryName: name,
-		parts: plan.parts,
-		run: sheetRun,
-		png: options.sheetPng === true
-	});
-	const factoriesBuilt = allPassed ? recordBuiltFactory(root, name) : readBuiltFactoriesCount(root);
-	return writeBuildReceipt(outDir, {
-		...sheetRun,
-		name,
-		model: modelLadder[0].model,
-		effort: modelLadder[0].effort,
-		modelCalls,
-		judgeHash: computeJudgeHash(plan.parts),
-		waves: waves.map((wave) => wave.map((part) => part.stepId)),
-		sheet,
-		factoriesBuilt,
-		run,
-		...(pr ? { pr } : {})
-	});
+	const state = await runCommandLine(
+		factory,
+		{ name, root },
+		{
+			'check-approvals': () => ({
+				output: {
+					plan: readApprovedFactoryPlan(name, root),
+					design: readApprovedFactoryDesign(root, name).spec
+				}
+			}),
+			'prepare-waves': ({ inputs }) => {
+				const plan = inputs.plan as FactoryPlanReceipt;
+				const design = inputs.design as Design;
+				const gap = findMissingAdapters(
+					design.context.app,
+					new Map(design.steps.map((s) => [s.id, s.outsideActions]))
+				);
+				if (gap)
+					throw new ExpectedCliError(
+						'missing adapter ' + gap.missing.join(', ') + ' on step "' + gap.stepId + '"'
+					);
+				return { output: { waves: computeDependencyWaves(plan.parts) } };
+			},
+			'build-and-judge': async ({ inputs }) => {
+				const plan = inputs.plan as FactoryPlanReceipt;
+				const design = inputs.design as Design;
+				const waves = inputs.waves as ReturnType<typeof computeDependencyWaves>;
+				mkdirSync(outDir, { recursive: true });
+				const base = {
+					root,
+					outDir,
+					factoryName: name,
+					budgetUsd,
+					paid: !mock,
+					resume: options.resume === true,
+					modelLadder,
+					...buildDeps(plan, { root, mock }, options)
+				};
+				const built = await runWaves(
+					limitWaves(waves, parts),
+					base,
+					new Map(design.steps.map((s) => [s.id, s.outsideActions]))
+				);
+				return {
+					output: { built },
+					costUsd: built.modelCalls.reduce((sum, c) => sum + c.costUsd, 0)
+				};
+			},
+			'record-and-review': async ({ inputs }) => {
+				const plan = inputs.plan as FactoryPlanReceipt;
+				const spec = inputs.design as Design;
+				const { steps, modelCalls } = inputs.built as Awaited<ReturnType<typeof runWaves>>;
+				const status = buildStatus(steps, plan.parts.length, parts);
+				const run = await recordFactoryRun({ root, spec, mode: mock ? 'mock' : 'live', steps });
+				const pr =
+					status === 'complete'
+						? await openBuildPr(name, root, steps, { ...options, mock })
+						: undefined;
+				const sheetRun = summarizeBuildRun(mock, status, steps, modelCalls);
+				const sheet = await renderFactoryBuildSheet({
+					root,
+					outDir,
+					factoryName: name,
+					parts: plan.parts,
+					run: sheetRun,
+					png: options.sheetPng === true
+				});
+				const factoriesBuilt =
+					status === 'complete' ? recordBuiltFactory(root, name) : readBuiltFactoriesCount(root);
+				const waves = inputs.waves as ReturnType<typeof computeDependencyWaves>;
+				const receipt = writeBuildReceipt(outDir, {
+					...sheetRun,
+					factory,
+					name,
+					model: modelLadder[0].model,
+					effort: modelLadder[0].effort,
+					modelCalls,
+					judgeHash: computeJudgeHash(plan.parts),
+					waves: waves.map((w) => w.map((p) => p.stepId)),
+					sheet,
+					factoriesBuilt,
+					run,
+					...(pr ? { pr } : {})
+				});
+				return { output: { receipt } };
+			}
+		},
+		{
+			'build-and-judge': ['model-call:coder', 'tracker:issue'],
+			'record-and-review': ['git:open-pr']
+		},
+		budgetUsd
+	);
+	return state.receipt as FactoryBuildReceipt;
 }

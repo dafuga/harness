@@ -1,0 +1,57 @@
+// @harness-uid u_kw7hf3onif
+import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import {
+	FactoryLineRunner,
+	validateFactorySpec,
+	type FactoryStepImplementation
+} from '../../../../packages/factory-runtime/src';
+import { ExpectedCliError } from '../../../core/errors';
+
+/** Host steps are bound here, never loaded from the project being built. */
+export async function runCommandLine(
+	name: 'FactoryPlanFactory' | 'FactoryBuildFactory',
+	inputs: Record<string, unknown>,
+	steps: Record<string, FactoryStepImplementation>,
+	grants: Record<string, string[]>,
+	budgetUsd: number
+) {
+	const file = new URL('../../../../designs/factories/' + name + '/factory.json', import.meta.url);
+	const checked = validateFactorySpec(JSON.parse(readFileSync(file, 'utf8')));
+	const spec = checked.spec;
+	if (!checked.valid || spec?.name !== name)
+		throw new ExpectedCliError(name + ' invalid: ' + checked.errors.join('; '));
+	if (spec.steps.map((s) => s.id).join() !== Object.keys(steps).join())
+		throw new ExpectedCliError(name + ' step mismatch');
+	for (const step of spec.steps) {
+		const declared = step.outsideActions ?? [];
+		if (
+			step.kind !== 'code' ||
+			declared.join() !== (grants[step.id] ?? []).join() ||
+			declared.some((action) => !spec.permissions.some((p) => p.action === action))
+		)
+			throw new ExpectedCliError('Undeclared command action for ' + step.id);
+	}
+	const runner = new FactoryLineRunner({
+		spec: { ...spec, budget: { ...spec.budget, maxRunUsd: budgetUsd, reserveBeforeCallUsd: 0 } },
+		steps,
+		guard: {
+			enter: ({ step }) =>
+				Object.hasOwn(steps, step.id)
+					? { allowed: true, actions: {} }
+					: { allowed: false, reason: 'Unknown host step' }
+		}
+	});
+	const result = await runner.start({ runId: randomUUID(), inputs }).result;
+	if (result.status !== 'passed') {
+		const failure = result.receipts.find((r) => r.result === 'failed');
+		throw new ExpectedCliError(
+			name +
+				' failed at ' +
+				failure?.stepId +
+				': ' +
+				(failure?.error ?? result.error ?? result.status)
+		);
+	}
+	return result.data;
+}
