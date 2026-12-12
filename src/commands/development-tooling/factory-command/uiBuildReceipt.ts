@@ -22,16 +22,21 @@ export function recordBuild(item: string, mock: boolean, receipt: FactoryRunRece
 export function readBuildAction(action: string, item: string, mock: boolean) {
 	const dir = store(item, mock);
 	const file = join(dir, 'receipt.json');
-	if (!existsSync(file)) return;
+	if (!existsSync(file)) throw new ExpectedCliError('Unknown factory build item.');
 	const receipt = JSON.parse(readFileSync(file, 'utf8')) as FactoryRunReceipt;
 	if (receipt.name !== 'UIBuildFactory' || receipt.mode !== (mock ? 'mock' : 'live'))
 		throw new ExpectedCliError('Wrong factory build receipt.');
 	const cancel = join(dir, 'cancelled');
-	if (action === 'cancel' && receipt.status === 'failed') writeFileSync(cancel, 'cancelled');
-	const status = existsSync(cancel) ? 'cancelled' : receipt.status;
+	if (action === 'cancel' && receipt.status === 'failed')
+		writeFileSync(cancel, receipt.receiptPath);
+	const status = cancelled(cancel, receipt.receiptPath) ? 'cancelled' : receipt.status;
 	if (action === 'continue' && status === 'failed')
 		throw new ExpectedCliError(
 			'Factory stopped at ' + receipt.stoppedAt + '. Correct its inputs and rerun the build.'
 		);
 	return { ...receipt, item, status };
+}
+
+function cancelled(cancel: string, path: string) {
+	return existsSync(cancel) && readFileSync(cancel, 'utf8') === path;
 }

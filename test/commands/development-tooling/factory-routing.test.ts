@@ -4,6 +4,9 @@ import { BuildCommand } from '../../../src/commands/development-tooling/BuildCom
 import { DesignCommand } from '../../../src/commands/planning-collaboration/DesignCommand';
 import { runFactory } from '../../../src/commands/development-tooling/factory-command/factoryRunRunner';
 
+vi.mock('../../../src/commands/development-tooling/factory-command/uiBuildReceipt', () => ({
+	recordBuild: () => ({ status: 'passed' })
+}));
 vi.mock('../../../src/commands/development-tooling/factory-command/factoryRunRunner', () => ({
 	runFactory: vi.fn(async () => ({ status: 'passed' }))
 }));
@@ -46,3 +49,15 @@ for (const [verb, factory] of Object.entries({
 		}
 	);
 }
+
+test.each([
+	['--design', 'UIDesignFactory'],
+	['--plan', 'UIPlanFactory']
+])('build component %s dispatches the requested line', async (flag, factory) => {
+	vi.spyOn(console, 'log').mockImplementation(() => {});
+	await cli().parseAsync(['build', 'component', 'Fixture', flag, '--mock'], { from: 'user' });
+	expect(runFactory).toHaveBeenCalledExactlyOnceWith(
+		factory,
+		expect.objectContaining({ mock: true })
+	);
+});

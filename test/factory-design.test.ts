@@ -144,8 +144,7 @@ it('draws with Sonnet 5.5 high; a valid draft needs no fix call and no final rea
 	]);
 	expect(calls[0].prompt).toContain(DOOR_LOCK_BRIEF);
 	expect(receipt.selfFixRounds).toBe(0);
-	const saved = receipt.spec;
-	expect(validateFactorySpec(saved).valid).toBe(true);
+	expect(validateFactorySpec(receipt.spec).valid).toBe(true);
 });
 
 it('sends an invalid draft to the fix loop with brief, draft and problems; fixed in round 1', async () => {

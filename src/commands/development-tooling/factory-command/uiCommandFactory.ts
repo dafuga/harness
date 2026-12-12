@@ -17,9 +17,9 @@ function request(
 	kind: BuildKind,
 	name: string,
 	options: BuildOptions,
-	mock: boolean,
-	budget: number
+	context: { mock: boolean; budget: number }
 ) {
+	const { mock, budget } = context;
 	const supplied = runInputs(options);
 	const item =
 		options.item ??
@@ -34,9 +34,16 @@ function request(
 		...(item ? { item, trackerItem: item } : {}),
 		budget
 	};
+	return { ...common, ...modeInputs(options, { name, kind, budget, item, mock }, supplied) };
+}
+function modeInputs(
+	options: BuildOptions,
+	info: { name: string; kind: BuildKind; budget: number; item: unknown; mock: boolean },
+	supplied: Record<string, unknown>
+) {
+	const { name, kind, budget, item, mock } = info;
 	if (options.design)
 		return {
-			...common,
 			'page-name': name,
 			'canvas-name': options.canvas ?? supplied['canvas-name'] ?? name,
 			'budget-usd': budget,
@@ -45,15 +52,21 @@ function request(
 		};
 	if (options.plan)
 		return {
-			...common,
 			'target name': name,
 			'budget USD': budget,
 			'--mock': mock,
 			...(options.manifest ? { manifestPath: options.manifest } : {}),
 			...(options.sharedOnly ? { '--shared-only': true } : {})
 		};
+	return buildInputs(options, supplied, name, kind);
+}
+function buildInputs(
+	options: BuildOptions,
+	supplied: Record<string, unknown>,
+	name: string,
+	kind: BuildKind
+) {
 	return {
-		...common,
 		from: supplied.from ?? 'HEAD',
 		parts: options.parts ?? supplied.parts ?? [name],
 		mode: options.mode ?? supplied.mode ?? 'create',
@@ -63,13 +76,13 @@ function request(
 }
 
 export async function runUiCommand(kind: BuildKind, name: string, options: BuildOptions) {
-	const mock = options.mock === true || process.env.HARNESS_BUILD_MOCK === '1';
+	const mock = offline(options);
 	const budgetUsd = Number(options.budgetUsd ?? 5);
 	if (!Number.isFinite(budgetUsd) || budgetUsd <= 0)
 		throw new ExpectedCliError('Budget must be a positive finite number.');
-	const mode = options.design ? 'design' : options.plan ? 'plan' : 'build';
+	const mode = uiMode(options);
 	const factory = factories[mode];
-	const inputs = request(kind, name, options, mock, budgetUsd);
+	const inputs = request(kind, name, options, { mock, budget: budgetUsd });
 	const flow = options.flow ?? selectFlow(options, mock);
 	const outDir = resolve(options.out ?? join('output', 'factory-runs', factory, randomUUID()));
 	const receipt = await runFactory(factory, {
@@ -95,4 +108,12 @@ function selectFlow(options: BuildOptions, mock: boolean) {
 	if (!options.plan) return 'build-approved-ui-page';
 	if (options.sharedOnly) return 'plan-ui-shared-only';
 	return mock ? 'plan-ui-mock' : 'plan-ui';
+}
+
+function offline(options: BuildOptions) {
+	return options.mock === true || process.env.HARNESS_BUILD_MOCK === '1';
+}
+function uiMode(options: BuildOptions) {
+	if (options.design) return 'design';
+	return options.plan ? 'plan' : 'build';
 }

@@ -2,7 +2,10 @@
 import { runCommandLine } from './commandFactoryLine';
 import { factoryPlanDir } from './factoryPlanApproval';
 import { join, resolve } from 'node:path';
-import type { MuseMetaAdapter } from '../../../../packages/factory-runtime/src';
+import type {
+	FactoryStepImplementation,
+	MuseMetaAdapter
+} from '../../../../packages/factory-runtime/src';
 import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { ExpectedCliError } from '../../../core/errors';
 import {
@@ -80,7 +83,7 @@ export async function runFactoryPlan(
 	const approvalHashes = 'designs/factories/' + name + '/approved.json';
 	const factory = 'FactoryPlanFactory';
 	const state = await runCommandLine(
-		factory,
+		{ name: factory, budgetUsd },
 		{ approvedDesign, approvalHashes, root, outDir, trackerItem: options.item ?? '' },
 		{
 			'read-approved-design': () => ({
@@ -104,61 +107,71 @@ export async function runFactoryPlan(
 					output: { contracts, judgeRows: contracts.parts.flatMap((part) => part.judgeRows) }
 				};
 			},
-			'reconcile-registry-check-coverage': ({ inputs }) => {
-				const { parts } = inputs.contracts as Written;
-				const reconciledRegistry = sortPartsForReview(
-					registerFactoryPartsInRegistry(join(root, 'harness.build.registry.json'), name, parts)
-				);
-				const coverage = checkPlanCoverage(inputs.checkedDesign as Design, reconciledRegistry);
-				if (!coverage.complete)
-					throw new ExpectedCliError(
-						'Factory plan refused: uncovered design rows: ' + coverage.uncoveredRows.join(', ')
-					);
-				return { output: { reconciledRegistry, coverage } };
-			},
-			'emit-plan-review-sheets': async ({ inputs }) => {
-				const { costUsd, modelCalls } = inputs.contracts as Written;
-				const planJson = await emitFactoryPlan(
-					{
-						name,
-						root,
-						mock,
-						designPath: approvedDesign,
-						modelLadder,
-						costUsd,
-						modelCalls,
-						sharedModules: planSharedModules(inputs.checkedDesign as Design)
-					},
-					inputs.reconciledRegistry as Written['parts'],
-					inputs.coverage as ReturnType<typeof checkPlanCoverage>,
-					options
-				);
-				return {
-					output: { planJson, reviewSheets: [planJson.tablePngPath, planJson.phonePngPath] }
-				};
-			},
-			'commit-request-approval': async ({ inputs }) => {
-				const current = readApprovedFactoryDesign(root, name);
-				if (JSON.stringify(current.spec) !== JSON.stringify(inputs.checkedDesign))
-					throw new ExpectedCliError('Design changed during planning');
-				const notifier =
-					options.notifier ?? (mock ? createFakeAskNotifier() : createTrackerAskNotifier());
-				const approvalRequest = await commitAndAskFactoryPlan(
-					inputs.planJson as FactoryPlanRunResult,
-					{ root, outDir: options.outDir, item: options.item, notifier }
-				);
-				return { output: { approvalRequest } };
-			}
+			...reviewSteps(name, options, { root, mock, modelLadder, budgetUsd })
 		},
 		{
 			'write-contracts-judge-rows': ['model-call:planner'],
 			'commit-request-approval': ['git:commit', 'tracker:request-approval']
-		},
-		budgetUsd
+		}
 	);
 	return {
 		...(state.planJson as FactoryPlanRunResult),
 		factory,
 		ask: state.approvalRequest as FactoryPlanRunResult['ask']
+	};
+}
+
+function reviewSteps(
+	name: string,
+	options: FactoryPlanOptions,
+	config: ReturnType<typeof parsePlanConfig>
+): Record<string, FactoryStepImplementation> {
+	const { root, mock, modelLadder } = config;
+	return {
+		'reconcile-registry-check-coverage': ({ inputs }) => {
+			const { parts } = inputs.contracts as Written;
+			const reconciledRegistry = sortPartsForReview(
+				registerFactoryPartsInRegistry(join(root, 'harness.build.registry.json'), name, parts)
+			);
+			const coverage = checkPlanCoverage(inputs.checkedDesign as Design, reconciledRegistry);
+			if (!coverage.complete)
+				throw new ExpectedCliError(
+					'Factory plan refused: uncovered design rows: ' + coverage.uncoveredRows.join(', ')
+				);
+			return { output: { reconciledRegistry, coverage } };
+		},
+		'emit-plan-review-sheets': async ({ inputs }) => {
+			const { costUsd, modelCalls } = inputs.contracts as Written;
+			const planJson = await emitFactoryPlan(
+				{
+					name,
+					root,
+					mock,
+					designPath: 'designs/factories/' + name + '/factory.json',
+					modelLadder,
+					costUsd,
+					modelCalls,
+					sharedModules: planSharedModules(inputs.checkedDesign as Design)
+				},
+				inputs.reconciledRegistry as Written['parts'],
+				inputs.coverage as ReturnType<typeof checkPlanCoverage>,
+				options
+			);
+			return {
+				output: { planJson, reviewSheets: [planJson.tablePngPath, planJson.phonePngPath] }
+			};
+		},
+		'commit-request-approval': async ({ inputs }) => {
+			const current = readApprovedFactoryDesign(root, name);
+			if (JSON.stringify(current.spec) !== JSON.stringify(inputs.checkedDesign))
+				throw new ExpectedCliError('Design changed during planning');
+			const notifier =
+				options.notifier ?? (mock ? createFakeAskNotifier() : createTrackerAskNotifier());
+			const approvalRequest = await commitAndAskFactoryPlan(
+				inputs.planJson as FactoryPlanRunResult,
+				{ root, outDir: options.outDir, item: options.item, notifier }
+			);
+			return { output: { approvalRequest } };
+		}
 	};
 }

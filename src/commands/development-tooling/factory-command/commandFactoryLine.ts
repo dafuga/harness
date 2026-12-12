@@ -4,36 +4,23 @@ import { readFileSync } from 'node:fs';
 import {
 	FactoryLineRunner,
 	validateFactorySpec,
+	type FactorySpec,
 	type FactoryStepImplementation
 } from '../../../../packages/factory-runtime/src';
 import { ExpectedCliError } from '../../../core/errors';
 
 /** Host steps are bound here, never loaded from the project being built. */
 export async function runCommandLine(
-	name: 'FactoryPlanFactory' | 'FactoryBuildFactory',
+	config: { name: 'FactoryPlanFactory' | 'FactoryBuildFactory'; budgetUsd: number },
 	inputs: Record<string, unknown>,
 	steps: Record<string, FactoryStepImplementation>,
-	grants: Record<string, string[]>,
-	budgetUsd: number
+	grants: Record<string, string[]>
 ) {
-	const file = new URL('../../../../designs/factories/' + name + '/factory.json', import.meta.url);
-	const checked = validateFactorySpec(JSON.parse(readFileSync(file, 'utf8')));
-	const spec = checked.spec;
-	if (!checked.valid || spec?.name !== name)
-		throw new ExpectedCliError(name + ' invalid: ' + checked.errors.join('; '));
+	const { name, budgetUsd } = config;
+	const spec = commandSpec(name);
 	if (spec.steps.map((s) => s.id).join() !== Object.keys(steps).join())
 		throw new ExpectedCliError(name + ' step mismatch');
-	for (const [index, step] of spec.steps.entries()) {
-		if (index && !step.after?.includes(spec.steps[index - 1].id))
-			throw new ExpectedCliError(name + ' missing dependency for ' + step.id);
-		const declared = step.outsideActions ?? [];
-		if (
-			step.kind !== 'code' ||
-			declared.join() !== (grants[step.id] ?? []).join() ||
-			declared.some((action) => !spec.permissions.some((p) => p.action === action))
-		)
-			throw new ExpectedCliError('Undeclared command action for ' + step.id);
-	}
+	validateSteps(spec, grants);
 	const runner = new FactoryLineRunner({
 		spec: { ...spec, budget: { ...spec.budget, maxRunUsd: budgetUsd, reserveBeforeCallUsd: 0 } },
 		steps,
@@ -56,4 +43,27 @@ export async function runCommandLine(
 		);
 	}
 	return result.data;
+}
+
+function commandSpec(name: string) {
+	const file = new URL('../../../../designs/factories/' + name + '/factory.json', import.meta.url);
+	const checked = validateFactorySpec(JSON.parse(readFileSync(file, 'utf8')));
+	const spec = checked.spec;
+	if (!checked.valid || spec?.name !== name)
+		throw new ExpectedCliError(name + ' invalid: ' + checked.errors.join('; '));
+	return spec;
+}
+function validateSteps(spec: FactorySpec, grants: Record<string, string[]>) {
+	const { name } = spec;
+	for (const [index, step] of spec.steps.entries()) {
+		if (index && !step.after?.includes(spec.steps[index - 1].id))
+			throw new ExpectedCliError(name + ' missing dependency for ' + step.id);
+		const declared = step.outsideActions ?? [];
+		if (
+			step.kind !== 'code' ||
+			declared.join() !== (grants[step.id] ?? []).join() ||
+			declared.some((action) => !spec.permissions.some((p) => p.action === action))
+		)
+			throw new ExpectedCliError('Undeclared command action for ' + step.id);
+	}
 }
