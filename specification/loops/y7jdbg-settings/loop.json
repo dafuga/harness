@@ -1,0 +1,49 @@
+{
+	"name": "y7jdbg-settings",
+	"goal": "Deliver Settings through public plan and build factories, preserve real theme and account behavior, verify interactions and all three approved viewports on harbor-mbp-2.",
+	"createdAt": "2026-12-12T00:42:18.738Z",
+	"updatedAt": "2026-12-12T00:43:42.649Z",
+	"template": "visual-change",
+	"templateLineage": [
+		"feature",
+		"visual-change"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:43:42.649Z",
+			"evidence": "Verified Settings manifest SHA256 7d1914a0956838b4f195ef67d7bdefbe410eea619aed6261097fb78a9cde05ec against bf5e1a762ac plus sheet ae4b7643, qyfwza design only. Use actual Theme, Devices, Projects, Download actions, responsive 4/2/2 columns at 1440/768/390, keyboard and persistent appearance, session-scoped counts, signed-out/loading/error states. Plan approval, factory implementation and MB2 proof pending."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "pending"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		},
+		{
+			"id": "browser-proof",
+			"title": "Exercise the affected UI path, require no unexpected browser errors, and capture fresh evidence with error diagnostics.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "browser-proof"
+		}
+	]
+}
