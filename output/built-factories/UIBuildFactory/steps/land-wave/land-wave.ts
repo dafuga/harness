@@ -1,17 +1,14 @@
-type Row = Record<string, unknown>;
-type Action = (action: string, request: Row) => Promise<Row>;
-
 function fail(message: string, code = 'BUILD_CANCELLED'): never {
 	throw Object.assign(new Error(message), { code });
 }
 
-function record(value: unknown): Row {
+function record(value: unknown): Record<string, unknown> {
 	if (!value || typeof value !== 'object' || Array.isArray(value))
 		fail('Expected a build result', 'INVALID_BUILD_REQUEST');
-	return value as Row;
+	return value as Record<string, unknown>;
 }
 
-function requirePass(result: Row, code: string) {
+function requirePass(result: Record<string, unknown>, code: string) {
 	if (
 		result.ok === false ||
 		result.passed === false ||
@@ -21,7 +18,7 @@ function requirePass(result: Row, code: string) {
 		fail('UI wave gate did not pass', code);
 }
 
-function requireRows(rows: Row[]) {
+function requireRows(rows: Record<string, unknown>[]) {
 	for (const row of rows) {
 		if (
 			row.testerPassed !== true ||
@@ -40,7 +37,7 @@ function requireRows(rows: Row[]) {
 	}
 }
 
-function reviewedParts(input: Row) {
+function reviewedParts(input: Record<string, unknown>) {
 	const code = input['ui-part-code'];
 	if (typeof code !== 'string' || !code.trim()) fail('Missing UI code', 'INVALID_BUILD_REQUEST');
 	const review = record(input['part-review-result']);
@@ -53,7 +50,11 @@ function reviewedParts(input: Row) {
 	return rows;
 }
 
-async function invoke(action: Action, name: string, request: Row): Promise<Row> {
+async function invoke(
+	action: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>,
+	name: string,
+	request: Record<string, unknown>
+): Promise<Record<string, unknown>> {
 	try {
 		const reply = await action(name, request);
 		if (reply?.ok !== true) fail('Wave action refused');
@@ -78,7 +79,11 @@ async function invoke(action: Action, name: string, request: Row): Promise<Row> 
 	}
 }
 
-function waveTargets(input: Row, rows: Row[], mock: boolean) {
+function waveTargets(
+	input: Record<string, unknown>,
+	rows: Record<string, unknown>[],
+	mock: boolean
+) {
 	const prepared = input['prepared-targets'];
 	const targets = !mock && Array.isArray(prepared) ? prepared.map(record) : rows;
 	const parts = targets.map((row) => row.part);
@@ -88,7 +93,12 @@ function waveTargets(input: Row, rows: Row[], mock: boolean) {
 	return { parts, paths };
 }
 
-function requireCandidate(candidate: Row, branch: string, count: number, paths: unknown[]) {
+function requireCandidate(
+	candidate: Record<string, unknown>,
+	branch: string,
+	count: number,
+	paths: unknown[]
+) {
 	const { commit } = candidate;
 	if (
 		typeof commit !== 'string' ||
@@ -102,16 +112,24 @@ function requireCandidate(candidate: Row, branch: string, count: number, paths: 
 		fail('Unverified registry update');
 }
 
-function requirePublication(pushed: Row, branch: string, commit: unknown, mock: boolean) {
+function requirePublication(
+	pushed: Record<string, unknown>,
+	branch: string,
+	commit: unknown,
+	mock: boolean
+) {
 	if ((!mock || pushed.branch !== undefined) && pushed.branch !== branch)
 		fail('Wrong build branch');
 	if (!mock && pushed.commit !== commit) fail('Wrong wave commit');
 }
 
 export async function executeLandWave(
-	input: Row,
-	deps: { git: Action; registry: Action }
-): Promise<Row> {
+	input: Record<string, unknown>,
+	deps: Record<
+		'git' | 'registry',
+		(action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>
+	>
+): Promise<Record<string, unknown>> {
 	const rows = reviewedParts(record(input));
 	if (!deps?.git || !deps.registry) fail('Missing wave actions', 'INVALID_BUILD_REQUEST');
 	const initial = record(input['initial-receipt']);

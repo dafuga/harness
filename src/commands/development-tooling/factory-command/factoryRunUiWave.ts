@@ -62,8 +62,7 @@ function verifyReceipt(git: ReturnType<typeof repository>, req: Row, base: strin
 	check(pushed === undefined || pushed === true);
 	check(equal(stored, receipt));
 	check(commit === base);
-	check(receipt.item === req.item && receipt.branch === req.branch);
-	check(receipt.mock === false);
+	check(receipt.item === req.item && receipt.branch === req.branch && receipt.mock === false);
 	check(receipt.file === 'build.json' && receipt.requestedBranch === req.branch && receipt.resumable !== false);
 	check(!receipt.cancelled && !receipt.budgetExceeded);
 	check(['initial', 'continue', 'in-progress', 'running'].includes(String(receipt.status)));

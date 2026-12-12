@@ -3,11 +3,11 @@ import { mkdirSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from 
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { executeLandWave } from '../output/built-factories/UIBuildFactory/steps/land-wave/land-wave';
+import type { FactoryJsonRecord as Row } from '../src/commands/development-tooling/factory-command/factoryBuild.types';
 import { EXTENDED_HANDLERS } from '../src/commands/development-tooling/factory-command/factoryRunAdapterRegistry';
 import { withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
 
-type Row = Record<string, unknown>;
 const item = 'UI-1042';
 const branch = 'build/' + item;
 const ref = 'refs/heads/' + branch;
