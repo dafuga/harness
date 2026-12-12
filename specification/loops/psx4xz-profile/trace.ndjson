@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-12T13:56:06.485Z","name":"psx4xz-profile","goal":"Only a fresh signed iPhone decision opens encrypted Chrome state. Refusal, replay and crashes leave it locked.","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-12T13:56:49.033Z","loop":"psx4xz-profile","step":"spec","evidence":"Issue #1880. Only an enrolled device can seal a profile key to each cold start. No legacy migration or live use. Offline refusal, replay, persistence and crash checks."}
