@@ -1,4 +1,8 @@
 // @harness-uid u_svh6imt5kc
+import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
+import type { AST } from 'svelte/compiler';
+import { z } from 'zod';
 import { loadStepExport } from './factoryBuildCode';
 import { scriptedFactoryDeps } from './factoryBuildDeps';
 import { unwiredOutsideActions } from './factoryRunAdapterRegistry';
@@ -86,6 +90,106 @@ async function runLoadedModuleChecks(inputs: Record<string, unknown>): Promise<s
 	return inputs.stepKind === 'ai' ? checkAiEdgeOutputs(loaded, sampleInput, outputs) : [];
 }
 
+const componentPath = z
+	.string()
+	.regex(/^(?:packages\/[\w-]+\/)?src\/(?:[\w+()[\]-]+\/)*[\w+.-]+\.svelte$/);
+const preparedRow = z.object({
+	part: z.string().min(1),
+	path: componentPath,
+	target: componentPath,
+	planSha256: z.string().regex(/^[a-f0-9]{64}$/),
+	componentName: z.string().min(1),
+	content: z.string(),
+	sharedDependencies: z.array(z.string())
+});
+const uiBundle = z
+	.object({
+		files: z.array(z.object({ path: componentPath, content: z.string().min(1) }).strict()).min(1)
+	})
+	.strict();
+
+function partPaths(inputs: Record<string, unknown>) {
+	const prepared = z.array(preparedRow).min(1).parse(inputs['prepared-targets']);
+	const judge = z
+		.array(preparedRow.extend({ status: z.literal('pending-review') }))
+		.parse(inputs['judge-rows']);
+	const planSha256 = prepared[0].planSha256;
+	if (inputs.planSha256 !== undefined && inputs.planSha256 !== planSha256)
+		throw Error('Plan mismatch');
+	const expected = prepared.map((row) => ({ ...row, status: 'pending-review' }));
+	if (!isDeepStrictEqual(judge, expected)) throw Error('Judge rows do not match prepared targets');
+	const paths = new Map<string, string>();
+	for (const row of prepared) {
+		if (
+			row.target !== row.path ||
+			row.planSha256 !== planSha256 ||
+			!row.part.trim() ||
+			paths.has(row.part)
+		)
+			throw Error('Invalid prepared part');
+		paths.set(row.part, row.path);
+	}
+	return { paths, planSha256 };
+}
+
+function checkMarkers(node: unknown, path: string, remaining: Map<string, string>) {
+	if (!node || typeof node !== 'object') return;
+	if (isRecord(node) && node.type === 'RegularElement')
+		checkAttributes(node.attributes as AST.RegularElement['attributes'], path, remaining);
+	for (const [key, child] of Object.entries(node)) {
+		if (!['parent', 'metadata', 'expression', 'attributes', 'loc'].includes(key))
+			checkMarkers(child, path, remaining);
+	}
+}
+
+function checkAttributes(
+	attributes: AST.RegularElement['attributes'],
+	path: string,
+	remaining: Map<string, string>
+) {
+	for (const attr of attributes) {
+		if (attr.type !== 'Attribute' || attr.name !== 'data-part') continue;
+		const value = attr.value;
+		const literal =
+			Array.isArray(value) && value.length === 1 && value[0].type === 'Text'
+				? value[0].data
+				: undefined;
+		if (!literal || remaining.get(literal) !== path) throw Error('Unexpected data-part');
+		remaining.delete(literal);
+	}
+}
+
+// Compile in memory. Never import the generated JavaScript or resolve its dependencies.
+async function checkUiModule(inputs: Record<string, unknown>) {
+	try {
+		const source = inputs['ui-part-code'];
+		if (typeof source !== 'string' || Buffer.byteLength(source) > 2 * 1024 * 1024)
+			throw Error('Invalid bundle');
+		const { paths, planSha256 } = partPaths(inputs);
+		const expected = new Set(paths.values());
+		const remaining = new Map(paths);
+		const { files } = uiBundle.parse(JSON.parse(source));
+		const { compile } = await import('svelte/compiler');
+		for (const { path, content } of files) {
+			if (!expected.delete(path)) throw Error('Unexpected file');
+			const result = compile(content, { filename: path, generate: 'client', modernAst: true });
+			checkMarkers(result.ast.fragment, path, remaining);
+		}
+		if (expected.size || remaining.size) throw Error('Missing UI parts');
+		return {
+			codeSha256: createHash('sha256').update(source).digest('hex'),
+			planSha256,
+			paths: [...new Set(paths.values())],
+			parts: [...paths.keys()]
+		};
+	} catch {
+		throw coded(
+			'MODULE_UNIT_TESTS_FAILED',
+			'Expected compilable Svelte with each prepared part exactly once in its assigned file'
+		);
+	}
+}
+
 /**
  * Executes ModuleUnitTestFactory mock unit tests for a built module:
  * (1) verifies declared outside actions go through registered fake adapters (no bypass/simulation);
@@ -98,13 +202,17 @@ export async function runModuleUnitTestFactory(
 	if (request.inputs.moduleTestFailed === true) {
 		throw coded('E_MODULE_TESTS_FAILED', `${request.factory} reported failing unit tests`);
 	}
-	const edgeCasesChecked = await runLoadedModuleChecks(request.inputs);
+	const ui = Object.hasOwn(request.inputs, 'ui-part-code')
+		? await checkUiModule(request.inputs)
+		: undefined;
+	const edgeCasesChecked = ui ? [] : await runLoadedModuleChecks(request.inputs);
 	return {
 		status: 'passed',
 		factory: request.factory,
 		passed: true,
 		modes,
 		edgeCasesChecked,
+		...ui,
 		costUsd: 0,
 		paidCalls: 0
 	};

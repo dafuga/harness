@@ -21,7 +21,7 @@ import type {
 	FactoryRunReceiptParts
 } from './factoryRunRunner.types';
 import { resolvePlanModelLadder } from './factoryPlanContracts';
-import { createSubFactoryCaller } from './factoryRunCallFactory';
+import { finishFactoryCalls, stepFactoryCalls } from './factoryRunCallFactory';
 import { runFactoryRunStep } from './factoryRunStep';
 import { prepareDesignStep } from '../build-command/designSelfCheckShell';
 import { factorySharedInputs } from './factorySharedInputs';
@@ -123,26 +123,6 @@ export function mergeStepOutputs(bag: FactoryJsonRecord, outputs: FactoryJsonRec
 	}
 }
 
-async function ensureDeclaredSubFactoryRan(
-	step: FactoryRunStepSpec,
-	stepInput: Record<string, unknown>,
-	result: { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> },
-	callFactory: NonNullable<FactoryRunOptions['callFactory']>
-): Promise<void> {
-	if (result.receipt.status !== 'passed' || step.kind !== 'call-factory' || !step.callFactory)
-		return;
-	try {
-		result.outputs.subFactoryResult = await callFactory({ ...step.callFactory, inputs: stepInput });
-	} catch (error) {
-		result.receipt = {
-			...result.receipt,
-			status: 'failed',
-			error: error instanceof Error ? error.message : String(error),
-			errorCode: (error as { code?: string } | null)?.code
-		};
-	}
-}
-
 function checkGateExit(
 	factory: string,
 	step: FactoryRunStepSpec,
@@ -167,12 +147,7 @@ async function runFlowStep(
 ) {
 	const loaded = await loadRunStep(cfg.stepsDir, step);
 	const sample = prepareDesignStep(cfg.spec.name, cfg.root, step.id, loaded);
-	const rawCaller = options.callFactory ?? createSubFactoryCaller(cfg, ctx, options, runFactory);
-	let subFactoryCalled = false;
-	const callFactory: typeof rawCaller = async (req) => {
-		subFactoryCalled = true;
-		return rawCaller(req);
-	};
+	const calls = stepFactoryCalls(cfg, ctx, options, runFactory);
 	const stepInput = factoryStepInput(ctx.bag, step, ctx.receipts);
 	const first = cfg.modelLadder?.[0];
 	const result = await runFactoryRunStep({
@@ -184,16 +159,16 @@ async function runFlowStep(
 			ladder: options.ladderFixture?.[step.id],
 			modelLadder: cfg.modelLadder,
 			pinnedModel: cfg.pinnedModel,
-			outsideAdapter: ctx.outsideAdapter,
+			outsideAdapter: calls.outsideAdapter,
 			testActions: options.testActions,
-			callFactory,
+			callFactory: calls.callFactory,
 			paidModel: paidStepModel(ctx.paid, step, first, sample),
 			paidModelForRung: (rung) => paidStepModel(ctx.paid, step, rung ?? first, sample)
 		},
 		input: stepInput,
 		sleep: ctx.sleep
 	});
-	if (!subFactoryCalled) await ensureDeclaredSubFactoryRan(step, stepInput, result, callFactory);
+	await finishFactoryCalls(calls, step, stepInput, result);
 	checkGateExit(cfg.spec.name, step, result);
 	ctx.receipts.push(result.receipt);
 	mergeStepOutputs(ctx.bag, result.outputs);
