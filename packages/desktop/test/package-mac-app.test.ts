@@ -59,9 +59,15 @@ function launch(name: string, args: string[]) {
 	const report = join(root, `${name}.json`);
 	const home = join(root, `${name}-home`);
 	mkdirSync(home);
+	const account =
+		process.env.USER ||
+		process.env.LOGNAME ||
+		execFileSync('/usr/bin/id', ['-un'], { encoding: 'utf8' }).trim();
 	execFileSync(join(app, 'Contents/MacOS', plistValue('CFBundleExecutable')), args, {
 		env: {
 			HOME: home,
+			USER: account,
+			LOGNAME: account,
 			PATH: process.env.PATH,
 			HARNESS_PROBE_PROFILE: join(root, `${name}-profile`),
 			HARNESS_PROBE_REPORT: report
