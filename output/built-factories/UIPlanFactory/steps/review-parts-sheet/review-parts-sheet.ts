@@ -155,7 +155,9 @@ export async function executeReviewPartsSheet(
 	}
 ): Promise<Record<string, unknown>> {
 	if (!record(input)) fail('INVALID_INPUT', 'input must be an object');
+	const rows = input['parts sheet rows'];
 	const facts = {
+		...(Array.isArray(rows) ? {'parts sheet rows':rows} : {}),
 		'plan.txt': input['plan.txt'],
 		'plan.md': input['plan.md'],
 		'generated parts sheet': reviewImage(input),
@@ -169,6 +171,9 @@ export async function executeReviewPartsSheet(
 	const ids = checkedIds(facts['vision-checked crops']);
 	const prompt = [
 		'Vision-review the generated parts sheet against plan.txt, plan.md and the vision-checked crops. Check every section and shared part for omissions, extras, labels and layout. Return parts sheet review verdict (PASS only if complete and accurate, otherwise FAIL) and completeness and accuracy feedback.',
+		'Use parts sheet rows to locate each numbered crop in the attached image, top to bottom. Match the printed uppercase label to the exact case-sensitive partId, not to the title, componentName or the order of vision-checked crops.',
+		'Inspect the pixels below each label. The label, metadata and previous crop verdict are not evidence of completeness. A section may contain a shared part that is also shown in its own row. Index and settlement entries are not extra visual rows.',
+		'Check every expected instance and control against the plan, including text and actions. Fail for a missing or clipped control even when its row label is present. Reject wrong, extra, unreadable or ambiguous content.',
 		'Keep both outputs as strings. For PASS, give a short confirmation. For FAIL, encode the feedback string as a JSON array of up to four distinct objects with only category and partId.',
 		'Choose category from ' +
 			categories.join(', ') +
