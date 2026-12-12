@@ -1,0 +1,25 @@
+{
+  "item": "354k7v",
+  "mock": false,
+  "branch": "build/354k7v",
+  "requestedBranch": "build/354k7v",
+  "file": "build.json",
+  "name": "Tasks",
+  "from": "2446d299ed2c16e7c58bbc7baa188aae1014eaf3",
+  "target": "page",
+  "parts": [
+    "tasks-heading-and-scope",
+    "task-cards",
+    "SectionHeading",
+    "CardFrame"
+  ],
+  "mode": "create",
+  "concurrency": 1,
+  "status": "initial",
+  "receiptStatus": "initial",
+  "resumable": true,
+  "trackerItem": "354k7v",
+  "planPath": ".cache/harness/tasks-45C115F5-AB34-4777-BDF9-D7AB764152DE/files/output/build-plans/Tasks/run-1/plan.json",
+  "planCommit": "2446d299ed2c16e7c58bbc7baa188aae1014eaf3",
+  "planSha256": "33e963686bbffc72f169cc976fb18ec2da862f89840757f7369729a347738012"
+}
