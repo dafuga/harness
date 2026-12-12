@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-12T06:10:38.994Z","name":"1811-expired-offer","goal":"Safely replace an expired Git offer after a stopped MB2 publisher without displacing a live offer.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-12T06:10:56.717Z","loop":"1811-expired-offer","step":"spec","evidence":"A stopped MB2 publisher leaves a fixed offer ref which prevents all later challenges."}
+{"event":"step.completed","timestamp":"2026-12-12T06:10:59.978Z","loop":"1811-expired-offer","step":"coverage","evidence":"The fake remote always started empty. Plant valid live and expired offers before starting the dispatcher."}

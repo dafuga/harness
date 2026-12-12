@@ -2,7 +2,7 @@
 	"name": "1811-dispatch",
 	"goal": "Keep MB2 authoritative when a competing exact worker is configured or appears during dispatch.",
 	"createdAt": "2026-12-12T06:04:37.110Z",
-	"updatedAt": "2026-12-12T06:08:31.896Z",
+	"updatedAt": "2026-12-12T06:12:00.592Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T06:09:51.616Z",
+			"evidence": "Publish canonical challenge under tree lease and verify CAS-bound claim, result, marker and final owner. Preserve unrelated replacements."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T06:12:00.592Z",
+			"evidence": "Identical file-only environment. Harness recorded 9c53ed33cd4 red and eddaa2b5707 green. Ten fake Git cases passed."
 		},
 		{
 			"id": "siblings",

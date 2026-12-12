@@ -133,9 +133,14 @@ const transportProof = String.raw`
 		git('update-ref',prefix+ref,oid,'0'.repeat(40));
 		return oid;
 	};
+	const previous = ['busy','expired'].includes(mode) && put('offer',{
+		base:git('rev-parse','main'),commit:first,tree:git('rev-parse',first+'^{tree}'),
+		nonce:crypto.randomUUID(),signature:'a'.repeat(64),owner:crypto.randomUUID(),
+		expires:Date.now()+(mode==='busy'?60000:-1000)
+	});
 	const fakeWorker = () => {
 		const offer = git('for-each-ref','--format=%(objectname)',prefix+'offer');
-		if (!offer || offered) return;
+		if (!offer || offer===previous || offered) return;
 		offered = true;
 		const job = JSON.parse(git('show','-s','--format=%B',offer));
 		const lease = 'refs/harness/check-inflight/v1/'+job.tree;
@@ -187,3 +192,18 @@ export function isolatedTransport(home: string, mode: string) {
 		rmSync(folder, { recursive: true, force: true });
 	}
 }
+
+export const transportModes = [
+	'valid',
+	'expired',
+	'busy',
+	'exact-worker',
+	'exact-pull',
+	'replay',
+	'foreign',
+	'mismatch',
+	'lost',
+	'replace',
+	'disable',
+	'cancel'
+];

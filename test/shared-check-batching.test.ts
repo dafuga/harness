@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
-import { isolatedTransport, readCheckResult } from './shared-check-result.fixture';
+import { transportModes, isolatedTransport, readCheckResult } from './shared-check-result.fixture';
 
 const cli = fileURLToPath(new URL('../scripts/shared-checks.ts', import.meta.url));
 const resources = resolve(
@@ -189,32 +189,26 @@ test('focused checks batch vitest and playwright files per workspace and bisect 
 	}
 }, 120_000);
 
-test.each([
-	'valid',
-	'exact-worker',
-	'exact-pull',
-	'replay',
-	'foreign',
-	'mismatch',
-	'lost',
-	'replace',
-	'disable',
-	'cancel'
-])(
+test.each(transportModes)(
 	'MOCK Git pull under the MB2 queue lease with %s',
 	(mode) => {
 		const home = mkdtempSync(join(tmpdir(), 'shared-check-transport-'));
 		try {
 			const proof = isolatedTransport(home, mode);
 			expect(proof.attempted, 'Git-only transport').toBe(false);
-			expect(proof.offered).toBe(!mode.startsWith('exact-'));
-			expect(proof.pending).toEqual(mode === 'valid' || mode === 'cancel' ? [] : ['peer']);
-			expect(proof.status).toBe(
-				mode === 'valid' ? 'passed' : mode === 'cancel' ? 'cancelled' : undefined
+			const success = mode === 'valid' || mode === 'expired';
+			const expected = success ? 'passed' : undefined;
+			expect(proof.offered, 'single active offer').toBe(
+				!mode.startsWith('exact-') && mode !== 'busy'
 			);
+			expect(proof.pending).toEqual(success || mode === 'cancel' ? [] : ['peer']);
+			expect(proof.status).toBe(mode === 'cancel' ? 'cancelled' : expected);
 			if (mode === 'lost')
 				expect(proof.refs).toMatch(/^refs\/harness\/check-inflight\/v1\/[a-f0-9]{40}$/);
-			else expect(proof.refs).toBe(mode === 'replace' ? 'refs/harness/nuc/v1/offer' : '');
+			else
+				expect(proof.refs).toBe(
+					mode === 'replace' || mode === 'busy' ? 'refs/harness/nuc/v1/offer' : ''
+				);
 		} finally {
 			rmSync(home, { recursive: true, force: true });
 		}
