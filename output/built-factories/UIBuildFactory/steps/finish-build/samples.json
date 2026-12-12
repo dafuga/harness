@@ -8,11 +8,7 @@
 			"branch": "production-web",
 			"remote": "origin",
 			"target": "production-web",
-			"parts": [
-				"shell",
-				"dashboard",
-				"settings"
-			],
+			"parts": ["shell", "dashboard", "settings"],
 			"updated": 3
 		},
 		"initial-receipt": {
@@ -24,11 +20,7 @@
 			"name": "ui-build-factory",
 			"from": "main",
 			"target": "production-web",
-			"parts": [
-				"shell",
-				"dashboard",
-				"settings"
-			],
+			"parts": ["shell", "dashboard", "settings"],
 			"mode": "resume",
 			"concurrency": 4,
 			"status": "initial",
@@ -54,11 +46,7 @@
 			"branch": "production-web",
 			"remote": "origin",
 			"target": "production-web",
-			"parts": [
-				"shell",
-				"dashboard",
-				"settings"
-			],
+			"parts": ["shell", "dashboard", "settings"],
 			"updated": 3
 		},
 		"initial-receipt": {
@@ -70,11 +58,7 @@
 			"name": "ui-build-factory",
 			"from": "main",
 			"target": "production-web",
-			"parts": [
-				"shell",
-				"dashboard",
-				"settings"
-			],
+			"parts": ["shell", "dashboard", "settings"],
 			"mode": "resume",
 			"concurrency": 4,
 			"status": "initial",
@@ -93,11 +77,7 @@
 			"branch": "production-web",
 			"remote": "origin",
 			"target": "production-web",
-			"parts": [
-				"shell",
-				"dashboard",
-				"settings"
-			],
+			"parts": ["shell", "dashboard", "settings"],
 			"updated": 3
 		},
 		"initial-receipt": {
@@ -109,11 +89,7 @@
 			"name": "ui-build-factory",
 			"from": "main",
 			"target": "production-web",
-			"parts": [
-				"shell",
-				"dashboard",
-				"settings"
-			],
+			"parts": ["shell", "dashboard", "settings"],
 			"mode": "resume",
 			"concurrency": 4,
 			"status": "initial",
@@ -139,11 +115,7 @@
 			"branch": "production-web",
 			"remote": "origin",
 			"target": "production-web",
-			"parts": [
-				"shell",
-				"dashboard",
-				"settings"
-			],
+			"parts": ["shell", "dashboard", "settings"],
 			"updated": 3
 		},
 		"initial-receipt": {
@@ -155,11 +127,7 @@
 			"name": "ui-build-factory",
 			"from": "main",
 			"target": "production-web",
-			"parts": [
-				"shell",
-				"dashboard",
-				"settings"
-			],
+			"parts": ["shell", "dashboard", "settings"],
 			"mode": "resume",
 			"concurrency": 4,
 			"status": "initial",

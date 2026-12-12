@@ -1,14 +1,9 @@
-export async function executeWriteInitialReceipt(
-	input: Record<string, unknown>,
-	deps: {
-		git: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>;
-	}
-): Promise<Record<string, unknown>> {
-	const fail = (code: string, message: string): Error => {
-		const error = new Error(message) as Error & { code: string };
-		error.code = code;
-		return error;
-	};
+const fail = (code: string, message: string): Error => {
+	const error = new Error(message) as Error & { code: string };
+	error.code = code;
+	return error;
+};
+function checkedRequest(input: Record<string, unknown>) {
 	if (!input || typeof input !== 'object') {
 		throw fail('INVALID_BUILD_REQUEST', 'validated-request is required');
 	}
@@ -54,6 +49,9 @@ export async function executeWriteInitialReceipt(
 	) {
 		throw fail('BUDGET_CAP_EXCEEDED', 'budget cap exceeded');
 	}
+	return { validated, trackerRaw, receiptStatus, receiptAction };
+}
+function checkedFields(validated: Record<string, unknown>, trackerRaw: unknown) {
 	const itemRaw = validated['item'];
 	if (typeof itemRaw !== 'string' || String(itemRaw).trim() === '') {
 		throw fail('INVALID_BUILD_REQUEST', 'validated-request item is required');
@@ -96,13 +94,30 @@ export async function executeWriteInitialReceipt(
 		?.trim()
 		.match(/^id: (\S+)$/)?.[1];
 	const shortId = trackerRaw.match(/^\[([^\]]+)\]/)?.[1] ?? trackerRaw.split(':', 1)[0].trim();
-	if (shortId !== item && fullId !== item)
+	if ((shortId !== item && fullId !== item) || (fullId && !fullId.startsWith(shortId)))
 		throw fail('TRACKER_ITEM_NOT_FOUND', 'Tracker item mismatch');
+	return { item, parts, trackerRaw, concurrencyRaw };
+}
+export async function executeWriteInitialReceipt(
+	input: Record<string, unknown>,
+	deps: {
+		git: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>;
+	}
+): Promise<Record<string, unknown>> {
+	const { validated, trackerRaw: raw, receiptStatus, receiptAction } = checkedRequest(input);
+	const { item, parts, trackerRaw, concurrencyRaw } = checkedFields(validated, raw);
 	const branch = 'build/' + item;
 	const mock = validated.mock === true;
 	if (!mock && receiptAction === 'continue') {
 		const prior = validated.priorReceipt as Record<string, unknown> | undefined;
-		if (!prior || prior.item !== item || prior.branch !== branch || prior.mock !== false)
+		if (
+			!prior ||
+			prior.item !== item ||
+			prior.branch !== branch ||
+			prior.mock !== false ||
+			typeof prior.commit !== 'string' ||
+			!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(prior.commit)
+		)
 			throw fail('RECEIPT_NOT_FOUND', 'Cannot continue without a matching build receipt');
 		return { 'initial-receipt': prior };
 	}
