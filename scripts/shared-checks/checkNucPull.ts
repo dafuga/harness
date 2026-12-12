@@ -1,4 +1,8 @@
 // @harness-uid u_sbz3zzk4fx
+import { runIsolated } from '../../src/utils/reports-media/run-isolated/runIsolated';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { setInterval, clearInterval } from 'node:timers';
 import { randomUUID } from 'node:crypto';
 import { checkGit, emptyCheckCommit } from './checkGit';
 import { validNucJob } from './checkScheduling';
@@ -43,7 +47,7 @@ function assignment(repo: string, offer: string) {
 		expires > Date.now() + 900000 ||
 		JSON.stringify({ base, commit, tree, nonce, signature, owner, expires }) !== text
 	)
-		return;
+		return undefined;
 	return {
 		repo,
 		offer,
@@ -104,9 +108,10 @@ export async function pullNuc(
 		const job = assignment(repo, offer);
 		if (!job || !current(job) || stop.aborted) return;
 		const claim = create(repo, job.claimRef, { offer, worker: randomUUID() });
-		if (!current(job, claim) || stop.aborted) return;
+		if (!current(job, claim)) return;
+		stop.throwIfAborted();
 		const receipt = await monitored(job, claim, stop, run);
-		if (receipt && /^[a-f0-9]{64}$/.test(receipt) && !stop.aborted && current(job, claim))
+		if (canPublish(job, claim, stop, receipt))
 			create(repo, job.resultRef, { offer, claim, receipt });
 	} catch {
 		if (!stop.aborted) console.warn('NUC offer unavailable or ownership lost.');
@@ -138,4 +143,31 @@ async function monitored(
 	} finally {
 		clearInterval(watch);
 	}
+}
+
+function canPublish(
+	job: NonNullable<ReturnType<typeof assignment>>,
+	claim: string,
+	stop: AbortSignal,
+	receipt: string | undefined
+) {
+	return receipt && /^[a-f0-9]{64}$/.test(receipt) && !stop.aborted && current(job, claim);
+}
+
+export async function runShard(
+	host: { state: string; repo: string },
+	args: string[],
+	signal: AbortSignal
+) {
+	const result = await runIsolated({
+		command: process.execPath,
+		args: ['scripts/shared-checks/checkPrimaryShard.ts', '--nuc', ...args],
+		cwd: host.repo,
+		env: process.env,
+		signal,
+		timeoutMs: 900000,
+		maxLogBytes: 4096,
+		log: join(host.state, 'logs', 'pull-' + randomUUID() + '.log')
+	});
+	return result.status === 'passed' ? readFileSync(result.log.path, 'utf8').trim() : undefined;
 }

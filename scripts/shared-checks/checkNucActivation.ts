@@ -1,8 +1,9 @@
 // @harness-uid u_sbz3zzk4fx
 import { spawnSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
 import {
 	closeSync,
+	unlinkSync,
+	writeFileSync,
 	constants,
 	fstatSync,
 	lstatSync,
@@ -13,11 +14,11 @@ import {
 import { homedir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { runIsolated } from '../../src/utils/reports-media/run-isolated/runIsolated';
 import { trustedCheckRemote } from './checkCache';
 import { checkGit } from './checkGit';
-import { pullNuc } from './checkNucPull';
+import { pullNuc, runShard } from './checkNucPull';
 
+const markerText = 'harbor-mbp-2\n';
 const shard = 'scripts/shared-checks/checkPrimaryShard.ts';
 
 function machine() {
@@ -52,9 +53,13 @@ function inspectLock(file: string) {
 	return !!info;
 }
 
-function acquire(file: string) {
+function acquire(file: string, create = true) {
 	inspectLock(file);
-	const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_CREAT, 0o600);
+	const fd = openSync(
+		file,
+		constants.O_RDONLY | constants.O_NOFOLLOW | (create ? constants.O_CREAT : 0),
+		0o600
+	);
 	try {
 		const info = fstatSync(fd);
 		if (
@@ -72,12 +77,15 @@ function acquire(file: string) {
 	}
 }
 
-export function preflight(host: ReturnType<typeof machine>) {
-	const { node, platform, arch, user, ci, state, repo, tool } = host;
+function identity({ node, platform, arch, user, ci, tool }: ReturnType<typeof machine>) {
 	if (node !== 'dcnuc3' || platform !== 'linux' || arch !== 'x64' || user !== 'harness' || ci)
 		throw new Error('Unexpected NUC identity');
 	if (!['bun', 'git', 'node', 'cargo', 'rustc', '/usr/bin/flock'].every(tool))
 		throw new Error('Missing NUC tools');
+}
+export function preflight(host: ReturnType<typeof machine>) {
+	identity(host);
+	const { state, repo } = host;
 	for (const name of ['exact-worker', 'exact-pull', 'queue.sqlite', 'worker.sqlite']) {
 		if (lstatSync(join(state, name), { throwIfNoEntry: false })) throw new Error('Competing queue');
 	}
@@ -92,6 +100,39 @@ export function preflight(host: ReturnType<typeof machine>) {
 	)
 		throw new Error('Untrusted runtime');
 	return repo;
+}
+
+// The foreground worker owns this queue signal only for the lifetime of its lock.
+export function workerMarker(state: string, unlock: () => void) {
+	const path = join(state, 'linux-worker');
+	const value = markerText;
+	let fd: number | undefined;
+	function release() {
+		try {
+			if (fd === undefined) return;
+			const original = fstatSync(fd);
+			const now = lstatSync(path, { throwIfNoEntry: false });
+			if (
+				now?.ino === original.ino &&
+				now.dev === original.dev &&
+				now.nlink === 1 &&
+				now.size === value.length &&
+				readFileSync(path, 'utf8') === value
+			)
+				unlinkSync(path);
+		} finally {
+			if (fd !== undefined) closeSync(fd);
+			unlock();
+		}
+	}
+	try {
+		fd = openSync(path, 'wx+', 0o600);
+		writeFileSync(fd, value);
+		return release;
+	} catch (error) {
+		release();
+		throw error;
+	}
 }
 
 export async function serve(stop: AbortSignal, lock: () => () => void, pull: () => Promise<void>) {
@@ -110,29 +151,27 @@ export async function serve(stop: AbortSignal, lock: () => () => void, pull: () 
 	}
 }
 
-async function runShard(host: ReturnType<typeof machine>, args: string[], signal: AbortSignal) {
-	const result = await runIsolated({
-		command: process.execPath,
-		args: [shard, '--nuc', ...args],
-		cwd: host.repo,
-		env: process.env,
-		signal,
-		timeoutMs: 900000,
-		maxLogBytes: 4096,
-		log: join(host.state, 'logs', 'pull-' + randomUUID() + '.log')
-	});
-	if (result.status === 'passed') return readFileSync(result.log.path, 'utf8').trim();
-}
-
-function ready() {
+function ready(active = false) {
 	const host = machine();
 	preflight(host);
 	const marker = join(host.state, 'linux-worker');
-	if (!lstatSync(marker).isFile() || readFileSync(marker, 'utf8').trim() !== 'harbor-mbp-2')
+	const entry = lstatSync(marker, { throwIfNoEntry: false });
+	if (
+		active
+			? !entry?.isFile() ||
+				entry.size !== markerText.length ||
+				readFileSync(marker, 'utf8') !== markerText
+			: !!entry
+	)
 		throw new Error('Worker not enabled');
 	if (
 		checkGit(host.repo, ['rev-parse', '--show-toplevel']) !== host.repo ||
-		checkGit(host.repo, ['status', '--porcelain', '--untracked-files=normal']).length
+		checkGit(host.repo, [
+			'--no-optional-locks',
+			'status',
+			'--porcelain',
+			'--untracked-files=normal'
+		]).length
 	)
 		throw new Error('Expected clean runtime checkout');
 	return host;
@@ -143,7 +182,7 @@ async function main(args: string[]) {
 	const host = ready();
 	const file = join(host.state, 'linux-worker.lock');
 	if (!args.length) {
-		if (inspectLock(file)) acquire(file)();
+		if (inspectLock(file)) acquire(file, false)();
 		console.log('NUC local preflight passed. No remote checks performed.');
 		return;
 	}
@@ -154,9 +193,9 @@ async function main(args: string[]) {
 	try {
 		await serve(
 			stop.signal,
-			() => acquire(file),
+			() => workerMarker(host.state, acquire(file)),
 			async () => {
-				const active = ready();
+				const active = ready(true);
 				await pullNuc(active.repo, stop.signal, (args, signal) => runShard(active, args, signal));
 			}
 		);
