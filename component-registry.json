@@ -1,0 +1,30 @@
+{
+  "components": {
+    "scheduled-overview": {
+      "part": "scheduled-overview",
+      "path": "packages/hub/src/built/pages/HubScheduledPage.svelte",
+      "planSha256": "bd867c73d275adcd0c30b61761242b910949176f93911769300d3825dc913e96",
+      "codeSha256": "ef8a8070f0d9a77ad1f96efcdbe38046410126c32580d8b39495e8bd050ee66f",
+      "item": "fgjjp9"
+    },
+    "scheduled-run-tiles": {
+      "part": "scheduled-run-tiles",
+      "path": "packages/hub/src/components/projects-sessions/ScheduledRunTile.svelte",
+      "planSha256": "bd867c73d275adcd0c30b61761242b910949176f93911769300d3825dc913e96",
+      "codeSha256": "ef8a8070f0d9a77ad1f96efcdbe38046410126c32580d8b39495e8bd050ee66f",
+      "item": "fgjjp9"
+    },
+    "CardFrame": {
+      "part": "CardFrame",
+      "path": "packages/hub/src/built/components/shared-primitives/CardFrame.svelte",
+      "planSha256": "bd867c73d275adcd0c30b61761242b910949176f93911769300d3825dc913e96",
+      "codeSha256": "ef8a8070f0d9a77ad1f96efcdbe38046410126c32580d8b39495e8bd050ee66f",
+      "item": "fgjjp9"
+    }
+  },
+  "landed-parts": [
+    "scheduled-overview",
+    "scheduled-run-tiles",
+    "CardFrame"
+  ]
+}
