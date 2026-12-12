@@ -30,6 +30,11 @@ function mountData(source: string, selected: unknown) {
 			snippets.push(name);
 		} else if (value && typeof value === 'object' && 'snippetText' in value) throw Error();
 	}
+	// Layout children are owned by the isolated tester, never read from JSON.
+	if (fields.some((f) => f.name === 'children' && f.type === 'Snippet' && !f.optional)) {
+		props.children = 'Child content';
+		snippets.push('children');
+	}
 	return { props, snippets };
 }
 
