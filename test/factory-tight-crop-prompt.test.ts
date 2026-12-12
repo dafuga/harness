@@ -5,6 +5,15 @@ import {
 	runLedger
 } from '../src/commands/development-tooling/factory-command/factoryRunModel';
 
+const compoundRules = [
+	'{"selector":"<one exact domBounds selector>","artboardId":"<capture id>"}',
+	'never multiple selectors',
+	'measured parent',
+	'same four edges',
+	'Only sections',
+	'Copy its x, y, width and height unchanged'
+];
+
 test('select-and-crop sees every measured board, tight section boundaries and one shared instance', async () => {
 	const spec = readRunSpec(process.cwd(), 'UIPlanFactory');
 	const step = spec.steps.find((s) => s.id === 'select-and-crop')!;
@@ -43,6 +52,7 @@ test('select-and-crop sees every measured board, tight section boundaries and on
 				for (const term of [
 					'tight',
 					'one representative',
+					...compoundRules,
 					'never the whole artboard',
 					'exclusions',
 					'domBounds'
