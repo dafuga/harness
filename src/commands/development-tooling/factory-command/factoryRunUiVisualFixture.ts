@@ -79,7 +79,13 @@ function validate(root: string, data: z.infer<typeof document>, approved: unknow
 		if (contract && !missing.delete(path)) invalid();
 		const fields = contract ?? expected.get(path);
 		if (!fields) invalid();
-		checkFixtureProps(props, fields);
+		// The mount owns the required layout child. JSON must omit it.
+		checkFixtureProps(
+			props,
+			fields.filter(
+				(field) => field.name !== 'children' || field.type !== 'Snippet' || field.optional
+			)
+		);
 		expected.delete(path);
 	}
 	if (expected.size) invalid();

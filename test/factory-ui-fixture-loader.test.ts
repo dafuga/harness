@@ -128,11 +128,31 @@ test('rejects unsafe and ill-typed values, unknown keys and malformed snippet re
 		expect(() => read({ entries: [] })).toThrow();
 		expect(() => read({ scope: 'idle', entries: [] })).not.toThrow();
 	}));
-test('required Snippet cannot be supplied by JSON', () =>
-	withTempRepo((repo) => {
+test('required Snippet cannot be supplied by JSON', async () => {
+	await withTempRepo((repo) => {
+		const { binding, pin, document } = setupFixture(repo, 'children:Snippet');
+		writeFileSync(
+			join(repo.root, path),
+			'<script lang="ts">let {scope,entries,children}:{scope:Scope;entries:Entry[];children:Snippet}=$props();</script>'
+		);
+		repo.git('add', path);
+		repo.git('commit', '-qm', 'layout child');
+		binding.planCommit = document.planCommit = repo.git('rev-parse', 'HEAD');
+		const { scope, entries } = props;
+		const read = (data: unknown) =>
+			readUiVisualFixture(
+				repo.root,
+				binding,
+				pin({ ...document, targets: [{ path, props: data }, frame] })
+			);
+		expect(() => read({ scope, entries, children: props.slot })).toThrow();
+		expect(() => read({ scope, entries })).not.toThrow();
+	});
+	return withTempRepo((repo) => {
 		const { binding, pin } = setupFixture(repo, 'slot:Snippet');
 		expect(() => readUiVisualFixture(repo.root, binding, pin())).toThrow();
-	}));
+	});
+});
 test('refuses missing, linked, aliased or substituted files and directories', () =>
 	withTempRepo((repo) => {
 		const { binding, pin, file, dir } = setupFixture(repo);
