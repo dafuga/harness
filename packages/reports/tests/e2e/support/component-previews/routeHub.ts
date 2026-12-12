@@ -15,7 +15,6 @@ export function hubRoute(
 		'hub.page.root': { route: '/', path: '/' },
 		'hub.page.projects': { route: '/projects', path: '/projects' },
 		'hub.page.settings': { route: '/settings', path: '/settings' },
-		'hub.page.x-feed': { route: '/x-feed', path: '/x-feed' },
 		'hub.page.tracker-overview': { route: '/tracker-overview', path: '/tracker-overview' },
 		'hub.page.projects-project-id-harness-path': {
 			route: '/projects/[projectId]/harness/[...path]',
