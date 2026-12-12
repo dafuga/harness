@@ -1,0 +1,23 @@
+{
+  "item": "xtzw4j",
+  "mock": false,
+  "branch": "build/xtzw4j",
+  "requestedBranch": "build/xtzw4j",
+  "file": "build.json",
+  "name": "Home",
+  "from": "bf8c4638ae901885e0c9502e6c4eca82bd3051f1",
+  "target": "page",
+  "parts": [
+    "home-dashboard",
+    "CardFrame"
+  ],
+  "mode": "create",
+  "concurrency": 1,
+  "status": "initial",
+  "receiptStatus": "initial",
+  "resumable": true,
+  "trackerItem": "xtzw4j",
+  "planPath": "output/factory-runs/xtzw4j/plan-8475494-terra/files/output/build-plans/Home/run-1/plan.json",
+  "planCommit": "bf8c4638ae901885e0c9502e6c4eca82bd3051f1",
+  "planSha256": "4446b69777b488f8cad98f0fe1c42e1dda1eb5dad3d625fa07536fc5b1766299"
+}
