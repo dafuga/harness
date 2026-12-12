@@ -73,6 +73,15 @@ async function refused(reply: unknown, detail: string) {
 }
 
 test('retains the requested row order on both step and rung, independent of result order', async () => {
+	const failed = { ...passing, passed: false, issues: [] };
+	await refused(
+		wrap({ ...failed, results: [{ ...results[1], eyeReviewPassed: false }, results[0]] }),
+		'review_failed, R2'
+	);
+	await refused(
+		wrap({ ...failed, visualFailures: [privateText, 'R2.structure', 'R1.layout', 'R3.color'] }),
+		'review_failed, R1.layout, R2.structure'
+	);
 	await refused(
 		wrap({
 			...passing,
@@ -127,7 +136,7 @@ test.each([
 ])('never promotes a nonpassing row %#', async (patch) => {
 	await refused(
 		wrap({ ...passing, results: [{ ...results[1], ...patch }, results[0]] }),
-		'row_failed'
+		'row_failed, R2'
 	);
 });
 

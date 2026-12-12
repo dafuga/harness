@@ -94,7 +94,27 @@ function reviewResults(value: unknown, issues: string[]) {
 	return results;
 }
 
+// Recover only verified identifiers when the reviewer omitted structured reasons.
+function failureIds(
+	rows: Record<string, unknown>[],
+	results: Record<string, unknown>[],
+	visual: unknown
+) {
+	const reported = new Set(Array.isArray(visual) ? visual.slice(0, 16) : []);
+	return rows
+		.flatMap(({ part, target }, index) => {
+			const id = 'R' + (index + 1);
+			const ids = checks.map((name) => id + '.' + name).filter((key) => reported.has(key));
+			const failed = results.some(
+				(row) => row.part === part && row.target === target && failedRow(row)
+			);
+			return failed && !ids.length ? [id] : ids;
+		})
+		.slice(0, 16);
+}
+
 function verifyVerdict(
+	rows: Record<string, unknown>[],
 	review: Record<string, unknown>,
 	results: Record<string, unknown>[],
 	issues: string[]
@@ -102,9 +122,10 @@ function verifyVerdict(
 	if (review.visualFailures !== undefined && !Array.isArray(review.visualFailures))
 		rejectReview('invalid_review', issues);
 	if (issues.length) rejectReview('', issues);
-	if (!passed(review)) rejectReview('review_failed');
-	if (review.visualFailures?.length) rejectReview('visual_failures');
-	if (results.some(failedRow)) rejectReview('row_failed');
+	const ids = failureIds(rows, results, review.visualFailures);
+	if (!passed(review)) rejectReview('review_failed', ids);
+	if (review.visualFailures?.length) rejectReview('visual_failures', ids);
+	if (results.some(failedRow)) rejectReview('row_failed', ids);
 }
 
 function checkResults(reply: unknown, rows: Record<string, unknown>[], mock: boolean) {
@@ -116,7 +137,7 @@ function checkResults(reply: unknown, rows: Record<string, unknown>[], mock: boo
 		template.part === '{{part}}' &&
 		template.target === '{{target}}';
 	if (!expand && !coversRows(rows, results)) rejectReview('invalid_coverage', issues);
-	verifyVerdict(review, results, issues);
+	verifyVerdict(rows, review, results, issues);
 	// Expand only the explicit mock template, after every tester and review gate passed.
 	if (expand) {
 		return {
