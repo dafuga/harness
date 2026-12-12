@@ -2,7 +2,6 @@ import { Command } from 'commander';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { vi } from 'vitest';
-import { BuildCommand } from '../../../src/commands/development-tooling/BuildCommand';
 import { git } from './factoryDesignRepo';
 
 const built = resolve('output/built-factories');
@@ -50,13 +49,12 @@ function fixtureReply(id: string, reply: Record<string, unknown>) {
 			}
 		];
 	cropReply(id, reply);
-	if (id === 'code-part')
-		reply['ui-part-code'] = JSON.stringify({
-			files: [
-				{ path, content: '<section data-part="cart-summary">Checkout navigation</section>' },
-				{ path: shared, content: '<button data-part="PayButton">Pay now</button>' }
-			]
-		});
+	if (id === 'code-part') {
+		const content =
+			'<section data-part="cart-summary">\n\tCheckout navigation · "Cart" C:\\checkout\\new\n</section>';
+		const button = { path: shared, content: '<button data-part="PayButton">Pay now</button>' };
+		return { files: [{ path, content }, button] };
+	}
 	if (id === 'test-part-and-eye-review') {
 		const verdict = { testerPassed: true, eyeReviewPassed: true, notes: 'Synthetic review' };
 		reply['part-review-result'] = {
@@ -164,6 +162,7 @@ esac
 }
 
 export async function publicUi(verb: 'plan' | 'build', extra: string[]) {
+	const { BuildCommand } = await import('../../../src/commands/development-tooling/BuildCommand');
 	const program = new Command().exitOverride();
 	const build = new BuildCommand();
 	build.registerPlan(program);
