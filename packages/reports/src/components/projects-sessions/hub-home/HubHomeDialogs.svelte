@@ -23,6 +23,7 @@
 		SendHomeChat
 	} from './hubHomeView.types';
 	import HubHomeAgents from './HubHomeAgents.svelte';
+	import HubHomeCosChat from './HubHomeCosChat.svelte';
 	import HubHomePlanDetail from './HubHomePlanDetail.svelte';
 	import HubHomePlans from './HubHomePlans.svelte';
 	import HubHomeSchedule from './HubHomeSchedule.svelte';
@@ -196,5 +197,12 @@
 	</Modal>
 	{#if selected === 'plans' && activePlan}
 		<HubHomePlanDetail plan={activePlan} close={closePlan} mac={Boolean(view.native)} />
+	{:else if selected === 'scheduled'}
+		<HubHomeCosChat
+			agent={view.agents?.find((agent) => agent.id === 'cos')}
+			now={new Date(view.now).toISOString()}
+			{send}
+			showCard={false}
+		/>
 	{/if}
 {/if}
