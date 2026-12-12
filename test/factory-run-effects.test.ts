@@ -80,6 +80,19 @@ test.each([
 	});
 });
 
+test.each([false, 'false', null])(
+	'refuses to resume an active receipt marked %j',
+	async (resumable) => {
+		await withTempRepo(async (repo) => {
+			repo.git('switch', '-qc', branch);
+			commitReceipt(repo, JSON.stringify({ ...receipt, status: 'continue', resumable }));
+			await expect(outside(repo.root)('receipt', 'read', { item })).rejects.toMatchObject({
+				code: 'INVALID_BUILD_REQUEST'
+			});
+		});
+	}
+);
+
 test('refuses a link even when its stored target text is a plausible receipt', async () => {
 	await withTempRepo(async (repo) => {
 		repo.git('switch', '-qc', branch);
