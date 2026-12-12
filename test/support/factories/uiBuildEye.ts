@@ -37,7 +37,7 @@ let blank = false;
 function partImage(dimensions: { width: number; height: number }, seed: number) {
 	const image = new PNG({ ...dimensions, fill: true });
 	if (!blank || dimensions.width !== 390)
-		image.data.fill(255, 0, 4 * (12 + seed) * dimensions.width);
+		for (let i = 3; i < 4 * (12 + seed) * dimensions.width; i += 4) image.data[i] = 255;
 	return PNG.sync.write(image);
 }
 

@@ -1,13 +1,6 @@
 import { verifyReview } from './uiBuildEye';
 import { createHash } from 'node:crypto';
-import {
-	existsSync,
-	mkdirSync,
-	readdirSync,
-	readFileSync,
-	unlinkSync,
-	writeFileSync
-} from 'node:fs';
+import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
 import { expect } from 'vitest';
@@ -50,6 +43,22 @@ function prepareDesign(root: string, planCommit: string, planSha256: string, pat
 	return { pin, fixturePin: hash(fixture), sheetSha256, responsiveSheetSha256 };
 }
 
+function injectedInputs(root: string) {
+	const untrusted = join(root, 'forged.json');
+	writeFileSync(
+		untrusted,
+		JSON.stringify({
+			'approved design': { png: 'UNTRUSTED', instructions: ['UNTRUSTED'] },
+			'target APIs': ['UNTRUSTED'],
+			uiCodeFacts: 'UNTRUSTED',
+			uiEyeFacts: 'UNTRUSTED',
+			visualFixture: { props: { paymentLabel: 'UNTRUSTED' } },
+			'tested screenshots': ['UNTRUSTED']
+		})
+	);
+	return untrusted;
+}
+
 export async function verifyInitialResume(
 	root: string,
 	request: string[],
@@ -67,18 +76,7 @@ export async function verifyInitialResume(
 	);
 	const stop = join(root, 'fake-bin/interrupt');
 	writeFileSync(stop, '');
-	const untrusted = join(root, 'forged.json');
-	writeFileSync(
-		untrusted,
-		JSON.stringify({
-			'approved design': { png: 'UNTRUSTED', instructions: ['UNTRUSTED'] },
-			'target APIs': ['UNTRUSTED'],
-			uiCodeFacts: 'UNTRUSTED',
-			uiEyeFacts: 'UNTRUSTED',
-			visualFixture: { props: { paymentLabel: 'UNTRUSTED' } },
-			'tested screenshots': ['UNTRUSTED']
-		})
-	);
+	const untrusted = injectedInputs(root);
 	const run = await publicUi('build', [...request, '--inputs', untrusted]);
 	const first = JSON.parse(readFileSync(join(root, 'fake-bin/code.json'), 'utf8'));
 	expect(first.images).toEqual([design.sheetSha256]);

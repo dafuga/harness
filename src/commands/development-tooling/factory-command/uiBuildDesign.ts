@@ -49,7 +49,7 @@ function fileInfo(path: string, limit: number) {
 }
 
 // Only fixed siblings in the item and plan-specific directory. Never follow a link or open a FIFO.
-function pinnedFile(dir: string, file: string, limit: number, expected: string) {
+export function pinnedFile(dir: string, file: string, limit: number, expected: string) {
 	const path = join(dir, file);
 	const info = fileInfo(path, limit);
 	const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);

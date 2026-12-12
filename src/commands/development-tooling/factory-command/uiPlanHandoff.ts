@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { buildEye, publicFields } from './uiBuildEye';
+import { readUiVisualFixture } from './factoryRunUiVisualFixture';
 import { buildDesign } from './uiBuildDesign';
 import { readUiTargetApis } from './factoryRunUiTargetApis';
 import { isDeepStrictEqual } from 'node:util';
@@ -139,16 +141,35 @@ function reference(root: string, binding: ReturnType<typeof bind>, pin: unknown)
 	}
 }
 
+function visualFixture(
+	root: string,
+	binding: ReturnType<typeof bind>,
+	request: Record<string, unknown>
+) {
+	const { visualFixtureSha256, designBindingSha256 } = request;
+	if (visualFixtureSha256 === undefined) return undefined;
+	if (typeof visualFixtureSha256 !== 'string' || typeof designBindingSha256 !== 'string')
+		reject('A visual fixture needs the approved design and fixture digests.');
+	return readUiVisualFixture(root, { ...binding, designBindingSha256 }, visualFixtureSha256);
+}
+
 /** Only completed steps can provide host evidence. Never take it from arbitrary CLI inputs. */
 export function uiBuildHost(root: string, outDir: string, request: Record<string, unknown>) {
 	const binding = bind(root, request);
 	const design = reference(root, binding, request.designBindingSha256);
 	const host = hostOutsideAdapter(root, outDir);
 	const evidence: Record<string, unknown> = {};
-	const outsideAdapter: FactoryOutsideAdapter = (family, action, req) =>
-		host(family, action, { ...req, ...binding, ...evidence });
+	const fixture = visualFixture(root, binding, request);
+	const eye = buildEye(outDir, design, fixture, evidence);
+	const outsideAdapter: FactoryOutsideAdapter = async (family, action, req) => {
+		const enriched = { ...publicFields(req), ...binding, ...evidence };
+		if (family !== 'part-tester' || action !== 'run') return host(family, action, enriched);
+		const reply = await host(family, action, { ...enriched, visualFixture: fixture });
+		eye.record(req, reply);
+		return reply;
+	};
 	const inputs = {
-		...request,
+		...publicFields(request),
 		...binding,
 		parts: binding.approvedPlan.parts,
 		from: binding.planCommit
@@ -156,6 +177,7 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 	return {
 		inputs,
 		outsideAdapter,
+		uiEyeFacts: eye.uiEyeFacts,
 		uiCodeFacts(facts: Record<string, unknown>) {
 			const trusted: Record<string, unknown> = {};
 			for (const key of ['wave-work', 'prepared-targets', 'judge-rows']) {
