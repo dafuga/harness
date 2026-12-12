@@ -169,27 +169,29 @@ test.each(['app', 'lib'] as const)(
 	}
 );
 
+test.each(['contracts map', 'contracts search', 'task review'])(
+	'guidance requires the installed executable for %s',
+	(command) => {
+		const scan = (contents: string) => assertHarnessCliGuidance([{ path: 'AGENTS.md', contents }]);
+		scan('`harness ' + command + '`');
+		expect(() => scan('`' + command + '`')).toThrow('generated/AGENTS.md:1: bare Harness command');
+	}
+);
+
 function expectRenameGuidance(files: ReturnType<typeof projectFiles>): void {
 	for (const path of ['AGENTS.md', '.codex/skills/harness/SKILL.md']) {
-		expect(fileContents(files, path)).toContain(
-			'Group related list, detail and history pages by feature'
-		);
-		expect(fileContents(files, path)).toContain(
-			'use route groups when public URLs must stay unchanged'
-		);
-		expect(fileContents(files, path)).toContain('Persisted data wrappers belong under Models');
-		expect(fileContents(files, path)).toContain('shared type modules belong under Types');
-		expect(fileContents(files, path)).toContain('Omit .types from displayed names');
-		expect(fileContents(files, path)).toContain('canonical and compatibility titles and links');
-		expect(fileContents(files, path)).toContain(
-			'affected downstream consumer tests alongside their typechecks'
-		);
-		expect(fileContents(files, path)).toContain('affected package lint and audit');
-		expect(fileContents(files, path)).toContain(
-			'important controls a user, operator or app developer'
-		);
-		expect(fileContents(files, path)).toContain('exact source, name, audience and purpose');
-		expect(fileContents(files, path)).toContain('design tokens belong in Styles');
+		const text = fileContents(files, path);
+		expect(text).toContain('Group related list, detail and history pages by feature');
+		expect(text).toContain('use route groups when public URLs must stay unchanged');
+		expect(text).toContain('Persisted data wrappers belong under Models');
+		expect(text).toContain('shared type modules belong under Types');
+		expect(text).toContain('Omit .types from displayed names');
+		expect(text).toContain('canonical and compatibility titles and links');
+		expect(text).toContain('affected downstream consumer tests alongside their typechecks');
+		expect(text).toContain('affected package lint and audit');
+		expect(text).toContain('important controls a user, operator or app developer');
+		expect(text).toContain('exact source, name, audience and purpose');
+		expect(text).toContain('design tokens belong in Styles');
 	}
 }
 
