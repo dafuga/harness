@@ -129,7 +129,7 @@ it('sends a closed files schema and serializes exact source once for the existin
 		expect(subscriptionData(req, JSON.stringify({ files }))).toEqual({ files });
 		expect(() => subscriptionData(req, JSON.stringify(legacy))).toThrow(/E_MODEL_OUTPUT/);
 		expect(result).toEqual(legacy);
-		expect(JSON.parse(result['ui-part-code']).files[0].content).toBe(source);
+		expect(JSON.parse((result as typeof legacy)['ui-part-code']).files[0].content).toBe(source);
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
@@ -176,5 +176,11 @@ it.each([
 it('does not allow a text-mode escape from the structured response', async () => {
 	const { run, caller } = setup({ files });
 	await expect(run(true)).rejects.toThrow();
+	expect(caller).not.toHaveBeenCalled();
+});
+
+it('refuses raw assignments without completed host evidence', async () => {
+	const { run, caller } = setup({ files }, {}, false);
+	await expect(run()).rejects.toMatchObject({ code: 'E_UI_CODE_FACTS' });
 	expect(caller).not.toHaveBeenCalled();
 });

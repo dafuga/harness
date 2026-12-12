@@ -1,7 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryJsonRecord as Facts, FactoryJsonValue } from './factoryBuild.types';
 import { z } from 'zod';
-import { codePartInput, codeFactText, designPrompt, propsPrompt } from './factoryRunCodeFacts';
+import { codeFileInput } from './factoryRunUiFiles';
+import { designPrompt, propsPrompt } from './factoryRunCodeFacts';
 import { stepFields as loadFields, modelShape, shapeHint } from './factoryRunLoad';
 import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
 import { FactorySpendLedger } from '../../../../packages/factory-runtime/src/workflows/factory-line/FactorySpendLedger';
@@ -98,8 +99,7 @@ function modelFacts(ctx: FactoryPaidModelContext, spec: Run.FactoryRunStepSpec, 
 	if (name === 'UIBuildFactory' && spec.id === 'test-part-and-eye-review')
 		return ctx.uiEyeFacts ? eyeInput(ctx.uiEyeFacts(facts)) : unboundEyeInput(facts);
 	if (name === 'UIBuildFactory' && spec.id === 'code-part') {
-		const code = codePartInput(facts, ctx.uiCodeFacts);
-		return { ...code, json: codeFactText(code.facts) };
+		return codeFileInput(facts, ctx.uiCodeFacts);
 	}
 	if (name !== 'UIPlanFactory') {
 		const diagnosis = name === 'TestFactory' && spec.id === 'diagnose-failures';
@@ -117,20 +117,9 @@ function modelFacts(ctx: FactoryPaidModelContext, spec: Run.FactoryRunStepSpec, 
 	return { facts, json, images: [...images.keys()] };
 }
 
-const codePartShape = {
-	'ui-part-code': JSON.stringify({
-		files: [
-			{
-				path: 'packages/reports/src/.../Target.svelte',
-				content: '<section data-part="Header">...</section>'
-			}
-		]
-	})
-};
-
 const codePartPrompt = [
 	'Implement every judge row in wave-work dependency order, including a single row. No markdown.',
-	'Return ui-part-code as one JSON string containing a files array with exactly one {path, content} entry per distinct prepared .svelte path and no extra files.',
+	'Return one JSON object with only a files array and exactly one {path, content} entry per distinct prepared .svelte path. Use the mandatory parts map as the exact file assignment. Write complete source in content. Do not encode the bundle as a string.',
 	'Use each row’s exact repo-relative target = path. Combine rows sharing a path in one complete, compilable Svelte component.',
 	'Mark each requested part exactly once in its file with data-part="<exact name>" using the exact part value.',
 	'Treat row content as a design instruction. Implement it with working, accessible UI and labels. Do not copy instructions literally.',
@@ -163,12 +152,16 @@ function stepPrompt(name: string, id: string, prompt: string, facts: Record<stri
 }
 
 function stepOutput(name: string, step: Run.FactoryRunStepSpec, sample?: FactoryJsonValue) {
-	const example =
-		name === 'UIBuildFactory' && step.id === 'code-part'
-			? codePartShape
-			: modelShape(name, step, sample);
+	if (name === 'UIBuildFactory' && step.id === 'code-part') return { example: undefined, hint: '' };
+	const example = modelShape(name, step, sample);
 	const hint = name === 'UIPlanFactory' && step.id === 'select-and-crop' ? '' : shapeHint(example);
 	return { example, hint };
+}
+
+function modelSelection(step: Run.FactoryRunStepSpec, rung?: FactoryAiLadderRung) {
+	const model = rung?.model ?? step.ai?.model ?? LUNA;
+	const effort = rung?.effort ?? step.ai?.effort ?? 'medium';
+	return { model, effort };
 }
 
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
@@ -179,8 +172,7 @@ export function paidStepModel(
 	shapeExample?: FactoryJsonValue
 ) {
 	const outputs = step.outputs ?? [];
-	const model = rung?.model ?? step.ai?.model ?? LUNA;
-	const effort = rung?.effort ?? step.ai?.effort ?? 'medium';
+	const { model, effort } = modelSelection(step, rung);
 	const { example, hint } = stepOutput(ctx.spec.name, step, shapeExample);
 	// Allow the previous three-argument loader while the facts-aware schema lands.
 	const stepFields: (
@@ -197,8 +189,10 @@ export function paidStepModel(
 	) => {
 		const input = modelFacts(ctx, step, request.facts);
 		const { facts, images, json } = input;
-		const fields = stepFields(outputs, model, example, facts);
+		const fields = 'fields' in input ? input.fields : stepFields(outputs, model, example, facts);
 		const text = request.outputMode === 'text';
+		if (text && 'fields' in input)
+			throw modelError('E_MODEL_OUTPUT', 'UI files require structured output.');
 		const schema = text ? z.string() : fields.schema;
 		const promptText =
 			'prompt' in input ? input.prompt : stepPrompt(ctx.spec.name, step.id, request.prompt, facts);
