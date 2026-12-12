@@ -102,6 +102,8 @@ CREATE TABLE IF NOT EXISTS ops(
 	hlc TEXT NOT NULL, node TEXT NOT NULL, received_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS ops_node ON ops(node, seq);
+-- Local appends read max(hlc) under the write lock, including clocks from other nodes.
+CREATE INDEX IF NOT EXISTS ops_hlc ON ops(hlc);
 CREATE INDEX IF NOT EXISTS ops_workstream_evidence ON ops(item_id, hlc)
 	WHERE json_type(fields, '$.status') IS NOT NULL OR json_type(fields, '$.workstream_evidence') IS NOT NULL;
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
