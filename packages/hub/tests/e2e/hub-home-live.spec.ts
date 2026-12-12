@@ -1,15 +1,13 @@
-import { expect, test } from '../../../../test/support/browserTest';
+import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { column, needCards, openAsk } from './hub-home-click-through';
 import { hubHomeFixture, needsYouHome, needsYouSizes } from './hub-home-fixture';
-import { homeClock, homeData, mockup } from './hub-home-fixture-data';
+import { homeClock, homeData } from './hub-home-fixture-data';
 import { liveWorkspaceFixture, openTasks } from './hub-workspace-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 
 test.setTimeout(90000);
 
-test('a signed-in account sees its linked Mac streaming sessions without connecting anything', async ({
-	page
-}) => {
+async function linkedMacs(page: Page) {
 	await page.setViewportSize(needsYouSizes.desktop);
 	await hubHomeFixture(page, 'default');
 	await liveWorkspaceFixture(page);
@@ -17,7 +15,7 @@ test('a signed-in account sees its linked Mac streaming sessions without connect
 	await page.route('**/api/hub-home', (route) =>
 		route.fulfill({ json: { granted: false, snapshot: null } })
 	);
-	const mac = homeData(mockup('default'));
+	const mac = await homeData('default');
 	if (mac.overview.status !== 'ready') throw new Error('Expected a ready Tracker fixture');
 	const first = await linkedComputersFixture(page, mac);
 	const second = await linkedComputersFixture(page, {
@@ -30,6 +28,13 @@ test('a signed-in account sees its linked Mac streaming sessions without connect
 	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
 		route.fulfill({ json: { computers: [first, { ...second, name: 'Second Mac' }] } })
 	);
+	return mac.overview;
+}
+
+test('a signed-in account sees its linked Mac streaming sessions without connecting anything', async ({
+	page
+}) => {
+	const overview = await linkedMacs(page);
 	await page.goto('/');
 	await expect(page.getByRole('region', { name: 'Computers' })).toContainText(
 		'2 linked computers shared across Work and Personal.',
@@ -57,10 +62,10 @@ test('a signed-in account sees its linked Mac streaming sessions without connect
 	await openTasks(page);
 	await expect(needCards(page)).toHaveCount(1);
 	await expect(page.getByRole('button', { name: /Sessions running/ })).toContainText(
-		String(mac.overview.liveSessions)
+		String(overview.liveSessions)
 	);
 	const computers = page.getByRole('list', { name: 'Computers' }).getByRole('listitem');
-	await expect(computers).toHaveCount(mac.overview.machines.length);
+	await expect(computers).toHaveCount(overview.machines.length);
 	await expect(page.getByText('Connect your Mac')).toHaveCount(0);
 	await page.getByRole('button', { name: /^Agents,/ }).click();
 	await expect(page.locator('dialog.hd-panel .hd-row').first()).toBeVisible();

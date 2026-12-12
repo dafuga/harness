@@ -1,5 +1,22 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { recordedTracker, type RecordedTracker } from '../support/recordedTracker';
+import {
+	recordedTracker,
+	recordedTrackerFetch,
+	seedHomeAsks,
+	type RecordedTracker
+} from '../support/recordedTracker';
+import { readTrackerSources } from '../../../reports/src/lib/projects-sessions/project-overview/projectOverviewTracker';
+import {
+	buildHomeSnapshot,
+	noProviders
+} from '../../../reports/src/lib/projects-sessions/hub-home/homeTrackerProjection';
+import { listedHomeSnapshot } from '../../../reports/src/lib/projects-sessions/hub-home/homeDirectAgents';
+import {
+	agentSessions,
+	isWorking
+} from '../../../reports/src/components/projects-sessions/hub-home/hubHomePresentation';
+import { hostedHomeData } from '../../tests/e2e/hub-home-fixture-data';
+import { parseHomePayload } from '../../src/routes/api/hub-home/homePayload';
 import { recordedMacAnswer } from '../support/recordedTrackerMac';
 
 let tracker: RecordedTracker;
@@ -34,6 +51,48 @@ function nonWorkItems() {
 		{ ...tracker.items[0], ...fields, id: 'boardlife1', owner: 'Daniel', kind: 'task' }
 	];
 }
+
+test.each([
+	['default', 1],
+	['busy', 2],
+	['loading', 1],
+	['unavailable', 1],
+	['empty', 0]
+] as const)(
+	'the %s Home fixture reports the recorded sessions and questions',
+	async (mode, asks) => {
+		const snapshot = parseHomePayload(await hostedHomeData(mode));
+		const listed = listedHomeSnapshot(snapshot);
+		const expected = mode === 'empty' ? 0 : liveRuns().length;
+		expect(snapshot.overview).toMatchObject({ liveSessions: expected });
+		expect(listed.agents.reduce((total, agent) => total + agentSessions(agent), 0)).toBe(expected);
+		expect(listed.openAsks).toHaveLength(asks);
+	}
+);
+
+test('working sessions match live Tracker runs even when a live project has an open ask', async () => {
+	seedHomeAsks(tracker, true);
+	const running = tracker.runs.filter((run) => run.state === 'running' && run.ended_at === null);
+	expect(running).toHaveLength(17);
+	const sources = await readTrackerSources(recordedTrackerFetch(tracker), true);
+	const home = buildHomeSnapshot(sources, noProviders, now());
+	const listed = listedHomeSnapshot(home);
+	const working = listed.agents
+		.filter(isWorking)
+		.reduce((sum, agent) => sum + agentSessions(agent), 0);
+	expect(working).toBe(running.length);
+	expect(listed.agents).toMatchObject([{ id: 'cos', state: 'needs-you', itemId: 'item-0' }]);
+	expect(listed.openAsks.map((ask) => ask.itemId)).toEqual(['item-0', 'item-harbor']);
+	expect(home.overview).toMatchObject({
+		liveSessions: running.length,
+		projects: expect.arrayContaining([
+			expect.objectContaining({ agent: 'cos', state: 'needs-you', liveSessions: 11 }),
+			expect.objectContaining({ agent: 'harbor', state: 'needs-you', liveSessions: 4 }),
+			expect.objectContaining({ agent: 'project-08', state: 'quiet', liveSessions: 0 }),
+			expect.objectContaining({ agent: 'project-17', state: 'done', liveSessions: 0 })
+		])
+	});
+});
 
 describe('what the linked Mac reports', () => {
 	test('every live run of every computer is one row with its recorded facts', async () => {
