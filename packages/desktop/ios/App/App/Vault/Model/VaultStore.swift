@@ -162,8 +162,14 @@ struct VaultStore: VaultStorage {
 @available(iOS 17.0, *)
 extension VaultStore {
     // Never accept a website or recipe supplied by the requesting agent as its own authorization.
-    // Live destinations require an independently reviewed adapter before they can be enabled.
-    func permitsCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) -> Bool { false }
+    func permitsCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) -> Bool {
+        #if HARNESS_PAYPAL_CARD_FILL
+        return connection.fixture == nil && connection.configuration.role == .approver
+            && offer.permitsPayPalCard(broker: connection.machine.origin, now: Int64(Date().timeIntervalSince1970 * 1_000))
+        #else
+        return false
+        #endif
+    }
 
     func sealCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection, context: LAContext) throws -> Data {
         guard permitsCard(offer, at: connection), let record = try keychain.read(cardAccount)

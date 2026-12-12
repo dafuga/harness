@@ -1,0 +1,4 @@
+{"event":"loop.created","timestamp":"2026-12-12T18:12:30.607Z","name":"mvxavc-paypal","goal":"Prove an offline PayPal add-card fill needs a fresh signed iPhone offer, fails closed on drift and disposes without submission."}
+{"event":"step.added","timestamp":"2026-12-12T18:13:36.235Z","loop":"mvxavc-paypal","step":"implementation","title":"Pin the PayPal form on phone and executor with both switches off"}
+{"event":"step.added","timestamp":"2026-12-12T18:13:38.421Z","loop":"mvxavc-paypal","step":"proof","title":"Fill offline once with signed synthetic values, refuse drift and dispose"}
+{"event":"step.completed","timestamp":"2026-12-12T18:17:07.966Z","loop":"mvxavc-paypal","step":"implementation","evidence":"Two independent default-off controls. Pinned Swift policy and a disposable offline Playwright context use the existing private phone listener."}

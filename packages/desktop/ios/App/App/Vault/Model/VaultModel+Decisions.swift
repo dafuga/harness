@@ -190,14 +190,16 @@ extension VaultModel {
 
     func approveCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) async -> Bool {
         await perform(at: connection) {
+            let binding = connection.configuration
             guard canFillCard(offer, at: connection) else { throw BrokerError.invalidRequest }
             let context = try await authenticate("Fill the saved card on \(offer.website)")
             defer { context.invalidate() }
             try Task.checkCancellation()
-            guard canFillCard(offer, at: connection) else { throw BrokerError.expired }
+            guard binding == connection.configuration, canFillCard(offer, at: connection) else { throw BrokerError.expired }
             let payload = try vault.sealCard(offer, at: connection, context: context)
             let api = try client(for: connection)
             try Task.checkCancellation()
+            guard binding == connection.configuration, connection.live(offer) else { throw BrokerError.expired }
             connection.removePrivateOffer()
             guard try await api.submitSealedFields(payload, sign: signer(for: connection))
             else { throw BrokerError.privateEntryUnavailable }
