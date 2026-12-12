@@ -11,7 +11,7 @@ import {
 } from '../src/adapters/execution-runtimes/bounded-command-adapter/commandFailure';
 import { liveModelCaller } from '../src/commands/development-tooling/factory-command/factoryRunSubscription';
 
-// Never enter the provider transport, even on a successful status.
+// No child process runs. Both the provider boundary and the adapter are stubs.
 const { boundary, stop } = vi.hoisted(() => ({
 	boundary: vi.fn(),
 	stop: new Error('Reached provider boundary')
@@ -135,7 +135,7 @@ function failure(message: string, code?: string) {
 	return new BoundedCommandFailure(message, Buffer.from(privateText), privateText, code);
 }
 test.each([
-	['timeout', failure(timeoutFailure('codex', 10000).message)],
+	['adapter_error', failure('timeout ' + privateText)],
 	['output_limit', failure('Command output limit exceeded.')],
 	['launch', failure(privateText, 'ENOENT')],
 	['resource_limit', failure(privateText, 'EMFILE')],
@@ -151,6 +151,53 @@ test.each([
 		if (rejection instanceof BoundedCommandFailure) {
 			expect(error.message).toContain('stdoutBytes=' + rejection.stdout.length + ' ');
 			expect(error.message).toContain('stderrBytes=' + Buffer.byteLength(rejection.stderr) + ' ');
+		}
+	}
+);
+
+test('login deadline is terminal even with a captured output prefix', async () => {
+	const error = await probe(failure(timeoutFailure('codex', 10000).message));
+	expect(boundary).not.toHaveBeenCalled();
+	expect(error).toMatchObject({ code: 'E_MODEL_LOGIN_TIMEOUT' });
+	expect(error.message).toContain('category=timeout deadlineMs=10000');
+	expect(error.message).not.toMatch(/PRIVATE|E_MODEL_AUTH/);
+});
+
+test.each(['success', 'late login', 'late eye', 'eye deadline'])(
+	'fresh budgets after slow simulated render: %s',
+	async (mode) => {
+		let now = 0;
+		vi.spyOn(performance, 'now').mockImplementation(() => now);
+		boundary.mockImplementation(async (_project, _options, invoke) => {
+			await invoke(vi.fn(), [], () => '');
+			throw stop;
+		});
+		const budgets: number[] = [];
+		const run = vi
+			.spyOn(BoundedCommandAdapter.prototype, 'run')
+			.mockImplementation(async (_cmd, args, options = {}) => {
+				budgets.push(options.timeoutMs!);
+				const login = args?.[0] === 'login';
+				const eye = budgets.length > 2;
+				if (eye && !login && mode === 'eye deadline')
+					throw failure(timeoutFailure('codex', 300000).message);
+				now += login ? 9999 : 299999;
+				if (eye && mode === (login ? 'late login' : 'late eye')) now += 2;
+				observed(options, 0, 'closed');
+				return login ? result(approved) : result();
+			});
+		await expect(call({ ...input, stepId: 'code-part' })).rejects.toBe(stop);
+		now += 360000; // Render and teardown belong to neither command.
+		const error = await call(input).catch((e) => e);
+		const login = mode === 'late login';
+		expect(budgets).toEqual(login ? [10000, 300000, 10000] : [10000, 300000, 10000, 300000]);
+		expect(run).toHaveBeenCalledTimes(budgets.length);
+		expect(boundary).toHaveBeenCalledTimes(login ? 1 : 2);
+		if (mode === 'success') expect(error).toBe(stop);
+		else {
+			expect(error.code).toBe(login ? 'E_MODEL_LOGIN_TIMEOUT' : 'E_MODEL_TIMEOUT');
+			expect(error.message).toContain('category=timeout deadlineMs=' + (login ? 10000 : 300000));
+			expect(error.message).not.toMatch(/PRIVATE|E_MODEL_AUTH/);
 		}
 	}
 );
