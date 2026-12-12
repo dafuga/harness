@@ -177,3 +177,46 @@ it.each([
 		expect.objectContaining({ code: 'E_UI_CODE_FACTS' })
 	);
 });
+
+it.each([
+	[
+		'33e963686bbffc72f169cc976fb18ec2da862f89840757f7369729a347738012',
+		'task',
+		'HubTasksPage',
+		'WorkTaskTile'
+	],
+	[
+		'fbacc5307f50a5cbb0179ba32330a07334f7b3d9fdd6c8fdd7d55a5ec2faca6e',
+		'project',
+		'HubProjectsPage',
+		'ProjectSummaryTile'
+	]
+])(
+	'describes only the pinned delegated selection control for %s',
+	(planSha256, item, page, tile) => {
+		const targets = [
+			{
+				path: 'packages/hub/src/built/pages/' + page + '.svelte',
+				componentName: page,
+				props: [field(item + 's', '{ id: string }[]')]
+			},
+			{
+				path: 'packages/hub/src/components/projects-sessions/' + tile + '.svelte',
+				componentName: tile,
+				props: [field('id', 'string')]
+			}
+		];
+		const prompt = (sha: string, rows = targets) =>
+			designPrompt({
+				'approved design': { planSha256: sha },
+				'new target contracts': rows
+			});
+		expect(prompt(planSha256)).toContain('Open ' + item);
+		expect(prompt(planSha256)).toContain('data-' + item + '-id');
+		expect(prompt(planSha256)).toContain(
+			'no imports, callbacks, actions, links, forms or submissions'
+		);
+		expect(prompt(plan)).not.toContain('data-' + item + '-id');
+		expect(prompt(planSha256, [notes])).not.toContain('data-' + item + '-id');
+	}
+);
