@@ -15,12 +15,7 @@ import type {
 	FactoryRunOptions,
 	FactoryRunReceipt
 } from '../src/commands/development-tooling/factory-command/factoryRun.types';
-
-function git(cwd: string, ...args: string[]): string {
-	const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
-	if (result.status !== 0) throw new Error(result.stderr || `git ${args.join(' ')} failed`);
-	return result.stdout.trim();
-}
+import { git } from './shared-checks.fixture';
 
 function writeFile(root: string, rel: string, content: string): void {
 	const target = join(root, rel);
@@ -59,16 +54,12 @@ function initFactoryFixtureRepo(): { repo: string; base: string } {
 	writeFile(repo, 'package.json', '{"name":"fixture","type":"module"}');
 	writeFile(repo, 'harness.units.json', units);
 	writeFile(repo, 'designs/factories/TestFactory/factory.json', '{"name":"TestFactory"}');
-	writeFile(
-		repo,
-		'output/built-factories/TestFactory/steps/gate-exit/gate-exit.ts',
-		'export const ok = 1;\n'
-	);
+	const step = 'output/built-factories/TestFactory/steps/gate-exit/gate-exit.ts';
+	writeFile(repo, step, 'export const ok = 1;\n');
 	writeFile(repo, 'designs/factories/DemoFactory/factory.json', '{"name":"DemoFactory","v":1}');
-	writeFile(repo, 'src/value.ts', 'export const value = 1;\n');
-	git(repo, 'add', '.');
-	git(repo, 'commit', '-qm', 'base');
-	return { repo, base: git(repo, 'rev-parse', 'HEAD') };
+	writeFile(repo, 'src/utils/value.ts', 'export const value = 1;\n');
+	writeFile(repo, 'test/value.test.ts', 'import "../src/utils/value";');
+	return { repo, base: commitFiles(repo, 'base') };
 }
 
 describe('changedFactories and testFactoryChecks', () => {
@@ -106,28 +97,44 @@ describe('changedFactories and testFactoryChecks', () => {
 	});
 });
 
-test('checkPlan adds TestFactory checks for factory commits and omits them for non-factory commits', async () => {
+function commitFiles(repo: string, message: string) {
+	git(repo, 'add', '.');
+	git(repo, 'commit', '-qm', message);
+	return git(repo, 'rev-parse', 'HEAD');
+}
+
+function candidate(repo: string, base: string, message: string) {
+	const commit = commitFiles(repo, message);
+	return { repo, base, commit, tree: git(repo, 'rev-parse', 'HEAD^{tree}') };
+}
+
+test('checkPlan keeps design sheets focused and checks code, unknown files and factories', async () => {
 	const { repo, base } = initFactoryFixtureRepo();
 	vi.stubEnv('GITHUB_ACTIONS', undefined);
 	vi.stubEnv('HARNESS_TEST_FACTORY_MODEL', 'claude-haiku-5-5:max');
 	try {
-		writeFile(repo, 'src/value.ts', 'export const value = 2;\n');
-		git(repo, 'add', '.');
-		git(repo, 'commit', '-qm', 'non-factory');
-		const c1 = git(repo, 'rev-parse', 'HEAD');
-		const p1 = await checkPlan(
-			{ repo, base, commit: c1, tree: git(repo, 'rev-parse', `${c1}^{tree}`) },
-			false
-		);
-		expect(p1.checks.some((c) => c.id.startsWith('test-factory:'))).toBe(false);
+		for (const file of ['Desktop.html', 'Phone.html', 'Tablet.html', 'canvas.json', 'sheet.png'])
+			writeFile(repo, 'designs/dialog/' + file, '{}');
+		const plan = await checkPlan(candidate(repo, base, 'design'), false);
+		expect(plan.mode, plan.reason).toBe('focused');
+		expect(plan.checks.map((c) => c.id)).toEqual(['smoke:git']);
+		expect(git(repo, 'diff', '--check', base, 'HEAD')).toBe('');
+
+		writeFile(repo, 'src/utils/value.ts', 'export const value = 2;\n');
+		const mixed = await checkPlan(candidate(repo, base, 'mixed'), false);
+		const checks = mixed.checks.map((c) => c.id);
+		expect(checks).toContain('test/value.test.ts');
+		expect(checks.some((id) => id.startsWith('test-factory:'))).toBe(false);
+
+		writeFile(repo, 'designs/dialog/other.json', '{}');
+		const unknown = candidate(repo, base, 'unknown');
+		const { reason } = await checkPlan(unknown, false);
+		expect(reason).toContain('unclassified-change: file:designs/dialog/other.json');
 
 		writeFile(repo, 'designs/factories/DemoFactory/factory.json', '{"name":"DemoFactory","v":2}');
-		git(repo, 'add', '.');
-		git(repo, 'commit', '-qm', 'factory-change');
-		const c2 = git(repo, 'rev-parse', 'HEAD');
-		const candidate = { repo, base: c1, commit: c2, tree: git(repo, 'rev-parse', `${c2}^{tree}`) };
+		const factory = candidate(repo, unknown.commit, 'factory-change');
 		for (const mode of ['focused', 'release']) {
-			const revision = mode === 'release' ? { ...candidate, base: c2 } : candidate;
+			const revision = mode === 'release' ? { ...factory, base: factory.commit } : factory;
 			const plan = await checkPlan(revision, mode === 'release');
 			expect(plan.mode).toBe(mode);
 			const ids = plan.checks.map((c) => c.id);
@@ -136,7 +143,7 @@ test('checkPlan adds TestFactory checks for factory commits and omits them for n
 			const live = plan.checks.find((check) => check.id.endsWith(':live'));
 			expect(live?.command).toContain('claude-haiku-5-5:max');
 		}
-		expect(factoriesFromGitDiff(repo, c1, c2)).toEqual(['DemoFactory']);
+		expect(factoriesFromGitDiff(repo, factory.base, factory.commit)).toEqual(['DemoFactory']);
 	} finally {
 		vi.unstubAllEnvs();
 		rmSync(repo, { recursive: true, force: true });
