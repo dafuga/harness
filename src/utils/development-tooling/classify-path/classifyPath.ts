@@ -30,7 +30,13 @@ export function classifyPath(path: string, config: UnitsConfig): PathClass {
 	if (/^src\/routes\/.+\.(?:[cm]?[jt]sx?|svelte)$/.test(relative)) {
 		return { ...base, classification: 'source' };
 	}
-	return { ...base, classification: 'other' };
+	return { ...base, classification: isDesignSheet(path) ? 'ignored' : 'other' };
+}
+
+function isDesignSheet(path: string): boolean {
+	// Factory inputs follow the project's factory checks, even when they look like artboards.
+	if (!path.startsWith('designs/') || path.startsWith('designs/factories/')) return false;
+	return path.endsWith('.html') || path.endsWith('/canvas.json') || path.endsWith('.png');
 }
 
 function owningWorkspace(path: string, config: UnitsConfig): UnitsConfig['workspaces'][number] {
