@@ -2,76 +2,105 @@
 import type { FactoryJsonValue } from './factoryBuild.types';
 import { z } from 'zod';
 import { stepFields, modelShape, shapeHint } from './factoryRunLoad';
-import {
-	DESIGN_STEP_MUSE_TEMPERATURE,
-	MuseMetaAdapter,
-	isMuseModel,
-	type FactoryAiLadderRung,
-	type MuseOutputMode
-} from '../../../../packages/factory-runtime/src';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
+import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import { FactorySpendLedger } from '../../../../packages/factory-runtime/src/workflows/factory-line/FactorySpendLedger';
-import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
-import { factoryAiModelConfig } from '../../../configs/agents-providers/factoryAiModelConfig';
-import type { FactoryRunModelCaller, FactoryRunSpec, FactoryRunStepSpec } from './factoryRun.types';
+import type * as Run from './factoryRun.types';
 import type { FactoryPaidModelContext } from './factoryRunModel.types';
 
 const DEFAULT_RESERVE_USD = 0.3;
-const DESIGN_STEP_ID_PATTERN = /(?:^|[-_])(design|draw|redraw|sheet)(?:[-_]|$)/i;
-
-function defaultMuseTemperature(stepId: string, temperature?: number): number | undefined {
-	if (temperature !== undefined) return temperature;
-	return DESIGN_STEP_ID_PATTERN.test(stepId) ? DESIGN_STEP_MUSE_TEMPERATURE : undefined;
-}
+const LUNA = 'gpt-6-luna';
+const TERRA = 'gpt-6.1-terra';
 
 function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
 }
 
-/** The live model path: routes `muse-*` to MuseMetaAdapter and `claude-*` to structuredDesignCall. */
-export function liveModelCaller(cwd: string, museAdapter?: MuseMetaAdapter): FactoryRunModelCaller {
-	let cachedMuse = museAdapter;
+function subscriptionInput(request: Run.FactoryRunModelRequest) {
+	const format =
+		request.outputMode === 'text'
+			? 'Return raw text only.'
+			: 'Return only JSON matching this schema: ' +
+				JSON.stringify(z.toJSONSchema(request.schema, { io: 'input', unrepresentable: 'any' }));
+	return [request.systemPrompt, request.prompt, format].filter(Boolean).join('\n\n');
+}
+
+function subscriptionData(request: Run.FactoryRunModelRequest, output: string) {
+	try {
+		if (!output.trim()) throw new Error();
+		return request.schema.parse(request.outputMode === 'text' ? output : JSON.parse(output));
+	} catch {
+		throw coded('E_MODEL_OUTPUT', 'Codex returned an invalid factory response.');
+	}
+}
+
+function subscriptionArgs(model: string) {
+	const flags = ['exec', '--ephemeral', '--ignore-user-config', '--ignore-rules'];
+	const sandbox = ['--skip-git-repo-check', '--sandbox', 'read-only'];
+	const config = [
+		'approval_policy="never"',
+		'features.shell_tool=false',
+		'model_provider="openai"',
+		'forced_login_method="chatgpt"',
+		`model_reasoning_effort="${model === TERRA ? 'low' : 'medium'}"`
+	];
+	const settings = config.flatMap((value) => ['-c', value]);
+	return [...flags, ...sandbox, '-m', model, ...settings, '-'];
+}
+
+const unavailable =
+	/model[^\n]{0,80}(?:unavailable|not (?:available|supported|found))|model_not_found/i;
+
+async function subscriptionCall(cwd: string, request: Run.FactoryRunModelRequest) {
+	const command = new BoundedCommandAdapter();
+	const env = { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined };
+	const input = subscriptionInput(request);
+	for (const model of request.model === TERRA ? [TERRA] : [LUNA, TERRA]) {
+		const login = await command
+			.run('codex', ['login', 'status'], { cwd, env, timeoutMs: 10000 })
+			.catch(() => undefined);
+		if (login?.code !== 0 || (login.stderr + login.stdout).trim() !== 'Logged in using ChatGPT')
+			throw coded('E_MODEL_AUTH', 'Factory calls require a ChatGPT login in Codex.');
+		const result = await command
+			.run('codex', subscriptionArgs(model), { cwd, env, input, timeoutMs: 300000 })
+			.catch(() => undefined);
+		if (result?.code === 0)
+			return { model, costUsd: 0, data: subscriptionData(request, result.stdout.toString('utf8')) };
+		if (!result || !unavailable.test(result.stderr)) break;
+	}
+	throw coded('E_MODEL_EXEC', 'Codex subscription request failed.');
+}
+
+/** Legacy provider hints cannot select a paid transport. Keep project config out of the CLI. */
+export function liveModelCaller(
+	_cwd: string,
+	_museAdapter?: Run.FactoryRunOptions['museAdapter']
+): Run.FactoryRunModelCaller {
 	return async (request) => {
-		if (isMuseModel(request.model)) {
-			cachedMuse ??= new MuseMetaAdapter();
-			const res = await cachedMuse.callStructured({
-				model: request.model,
-				prompt: request.prompt,
-				systemPrompt: request.systemPrompt,
-				schema: request.schema,
-				maxBudgetUsd: request.maxBudgetUsd,
-				maxTokens: request.maxTokens,
-				temperature: defaultMuseTemperature(request.stepId, request.temperature),
-				outputMode: request.outputMode,
-				signal: AbortSignal.timeout(300_000)
-			});
-			return { model: res.model, costUsd: res.costUsd, data: res.data };
+		const cwd = await mkdtemp(join(tmpdir(), 'factory-subscription-'));
+		try {
+			return await subscriptionCall(cwd, request);
+		} finally {
+			await rm(cwd, { recursive: true, force: true });
 		}
-		const res = await structuredDesignCall(cwd, {
-			model: request.model,
-			effort: request.effort,
-			prompt: request.prompt,
-			schema: request.schema,
-			budget: request.maxBudgetUsd,
-			signal: AbortSignal.timeout(300_000)
-		});
-		return { model: res.model, costUsd: res.costUsd, data: res.data };
 	};
 }
 
 /** A caller that refuses: the --mock run hands this to anything that would pay. */
-export const mockPaidCallGuard: FactoryRunModelCaller = async (
-	request: Parameters<FactoryRunModelCaller>[0]
-) => {
+export const mockPaidCallGuard: Run.FactoryRunModelCaller = async (request) => {
 	throw coded('E_PAID_CALL_IN_MOCK', `step ${request.stepId} tried a paid model call in MOCK`);
 };
 
 /** Run spend ledger: the CLI budget, else the plan's maxRunUsd. */
-export function runLedger(spec: FactoryRunSpec, budgetUsd?: number): FactorySpendLedger {
+export function runLedger(spec: Run.FactoryRunSpec, budgetUsd?: number): FactorySpendLedger {
 	const maxRunUsd = budgetUsd ?? spec.budget?.maxRunUsd ?? 5;
 	return new FactorySpendLedger({ maxRunUsd, reserveBeforeCallUsd: DEFAULT_RESERVE_USD });
 }
 
-function stepReserve(ctx: FactoryPaidModelContext, step: FactoryRunStepSpec) {
+function stepReserve(ctx: FactoryPaidModelContext, step: Run.FactoryRunStepSpec) {
 	return (
 		step.ai?.spendCap?.perRunUsd ?? ctx.spec.budget?.reserveBeforeCallUsd ?? DEFAULT_RESERVE_USD
 	);
@@ -79,7 +108,7 @@ function stepReserve(ctx: FactoryPaidModelContext, step: FactoryRunStepSpec) {
 
 function reserve(
 	ctx: FactoryPaidModelContext,
-	step: FactoryRunStepSpec,
+	step: Run.FactoryRunStepSpec,
 	rung?: FactoryAiLadderRung
 ): number {
 	const base = stepReserve(ctx, step);
@@ -96,50 +125,23 @@ function reserve(
 	}
 }
 
-const MAX_MUSE_RUN_RETRIES = 2;
-
-function isMuseBadOutput(error: unknown): boolean {
-	return (error as { code?: unknown } | null)?.code === 'E_MUSE_BAD_OUTPUT';
-}
-
-function retryHint(basePrompt: string, outputs: string[], error: unknown): string {
-	const detail = error instanceof Error ? error.message : String(error);
-	return `${basePrompt}\n\nPrevious JSON failed validation (${detail}). Return ONLY a valid JSON object containing these exact top-level keys: ${outputs.join(', ')}.`;
-}
-
 async function callModelOnce(
 	ctx: FactoryPaidModelContext,
-	step: FactoryRunStepSpec,
+	step: Run.FactoryRunStepSpec,
 	rung: FactoryAiLadderRung | undefined,
-	params: {
-		model: string;
-		effort: string;
-		prompt: string;
-		systemPrompt?: string;
-		schema: z.ZodType;
-		temperature?: number;
-		maxTokens?: number;
-		outputMode?: MuseOutputMode;
-	}
+	params: Omit<Run.FactoryRunModelRequest, 'stepId' | 'maxBudgetUsd'>
 ) {
 	const held = reserve(ctx, step, rung);
 	try {
-		const res = await ctx.caller({ stepId: step.id, ...params, maxBudgetUsd: held });
+		const res = await ctx.caller({ ...params, stepId: step.id, maxBudgetUsd: held });
 		ctx.ledger.settle(held, res.costUsd);
-		ctx.tally.paidCalls += 1;
+		if (res.costUsd > 0) ctx.tally.paidCalls += 1;
 		ctx.tally.costUsd += res.costUsd;
 		return res.data;
 	} catch (error) {
 		ctx.ledger.release(held);
 		throw error;
 	}
-}
-
-function stepModelTarget(step: FactoryRunStepSpec, rung?: FactoryAiLadderRung) {
-	const model = rung?.model ?? step.ai?.model ?? factoryAiModelConfig.model;
-	const effort = rung?.effort ?? step.ai?.effort ?? factoryAiModelConfig.effort;
-	const maxTries = isMuseModel(model) ? MAX_MUSE_RUN_RETRIES + 1 : 1;
-	return { model, effort, maxTries };
 }
 
 // Diagnosis is text-only. Preserve the actual PNG in step outputs and receipts.
@@ -149,7 +151,7 @@ function diagnosisFact(key: string, value: unknown) {
 		: value;
 }
 
-function modelFacts(name: string, spec: FactoryRunStepSpec, facts: Record<string, unknown>) {
+function modelFacts(name: string, spec: Run.FactoryRunStepSpec, facts: Record<string, unknown>) {
 	const step = spec.id;
 	// UIPlanFactory infer-data asks only for the DOM inventory. Later steps still need the captures.
 	if (name === 'UIPlanFactory' && step === 'infer-data') {
@@ -178,50 +180,37 @@ function stepPrompt(name: string, id: string, prompt: string, facts: Record<stri
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
 export function paidStepModel(
 	ctx: FactoryPaidModelContext,
-	step: FactoryRunStepSpec,
+	step: Run.FactoryRunStepSpec,
 	rung?: FactoryAiLadderRung,
 	shapeExample?: FactoryJsonValue
 ) {
 	const outputs = step.outputs ?? [];
-	const { model, effort, maxTries } = stepModelTarget(step, rung);
+	const model = rung?.model ?? step.ai?.model ?? LUNA;
+	const effort = rung?.effort ?? step.ai?.effort ?? 'medium';
 	const example = modelShape(ctx.spec.name, step, shapeExample);
 	const hint = shapeHint(example);
-	return async (request: {
-		prompt: string;
-		systemPrompt?: string;
-		facts: Record<string, unknown>;
-		temperature?: number;
-		maxTokens?: number;
-		outputMode?: MuseOutputMode;
-	}) => {
+	return async (
+		request: Pick<
+			Run.FactoryRunModelRequest,
+			'prompt' | 'systemPrompt' | 'temperature' | 'maxTokens' | 'outputMode'
+		> & { facts: Record<string, unknown> }
+	) => {
 		const fields = stepFields(outputs, model, example);
 		const text = request.outputMode === 'text';
 		const schema = text ? z.string() : fields.schema;
 		const facts = modelFacts(ctx.spec.name, step, request.facts);
 		const promptText = stepPrompt(ctx.spec.name, step.id, request.prompt, request.facts);
 		const basePrompt = `${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
-		let prompt = basePrompt;
-		for (let attempt = 1; attempt <= maxTries; attempt += 1) {
-			try {
-				const data = await callModelOnce(ctx, step, rung, {
-					model,
-					effort,
-					prompt,
-					systemPrompt: request.systemPrompt,
-					schema,
-					temperature: request.temperature,
-					maxTokens: request.maxTokens,
-					outputMode: request.outputMode
-				});
-				return text ? data : fields.restore(data);
-			} catch (error) {
-				if (attempt < maxTries && isMuseBadOutput(error)) {
-					prompt = retryHint(basePrompt, outputs, error);
-					continue;
-				}
-				throw error;
-			}
-		}
-		throw coded('E_MUSE_BAD_OUTPUT', `step ${step.id} exhausted Muse retries`);
+		const data = await callModelOnce(ctx, step, rung, {
+			systemPrompt: request.systemPrompt,
+			outputMode: request.outputMode,
+			maxTokens: request.maxTokens,
+			temperature: request.temperature,
+			model,
+			effort,
+			prompt: basePrompt,
+			schema
+		});
+		return text ? data : fields.restore(data);
 	};
 }
