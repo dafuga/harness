@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
@@ -7,6 +7,7 @@ import { runFactory } from '../src/commands/development-tooling/factory-command/
 import { runModuleUnitTestFactory } from '../src/commands/development-tooling/factory-command/moduleUnitTestFactory';
 import type * as UiAdapters from '../src/commands/development-tooling/factory-command/factoryRunUiModuleTests';
 import type { FactoryRunOptions } from '../src/commands/development-tooling/factory-command/factoryRun.types';
+import { createTempDirectory } from './support/temporary';
 
 const header = 'packages/reports/src/Panel.svelte';
 const footer = 'src/Footer.svelte';
@@ -45,9 +46,8 @@ const roots: string[] = [];
 afterEach(() => {
 	for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
-
-function workspace(child = true) {
-	const root = mkdtempSync(join(tmpdir(), 'ui-module-'));
+async function workspace(child = true) {
+	const root = await createTempDirectory('ui-module-');
 	roots.push(root);
 	for (const name of child ? ['UIBuildFactory', 'TestFactory'] : ['UIBuildFactory']) {
 		for (const layer of ['designs/factories', 'output/built-factories']) {
@@ -63,7 +63,7 @@ function workspace(child = true) {
 }
 
 test('the automatic TestFactory call cannot turn a missing design into a module pass', async () => {
-	const root = workspace(false);
+	const root = await workspace(false);
 	const options = { root, mock: true, env: {}, inputs, outDir: 'out' };
 	const receipt = await runFactory('UIBuildFactory', options);
 	expect(receipt.status, 'missing TestFactory design must stop the parent').toBe('failed');
@@ -106,7 +106,7 @@ async function adapters() {
 
 test('UI actions refuse commands, altered inputs, symlinks, and caller-supplied passes', async () => {
 	const { runUiModuleTests, runUiTestFactory } = await adapters();
-	const root = workspace();
+	const root = await workspace();
 	const outDir = join(root, 'out');
 	const moduleRequest = { ...inputs, part: code, planSha256 };
 	for (const extra of [
@@ -168,7 +168,7 @@ async function build(root: string, overrides: Partial<FactoryRunOptions> = {}) {
 }
 
 test('the generated steps consume both real child gates once and retain each receipt', async () => {
-	const root = workspace();
+	const root = await workspace();
 	const { receipt, outputs, trace } = await build(root);
 	expect(receipt.steps.filter((s) => s.status === 'failed')).toEqual([]);
 	expect(receipt.status).toBe('passed');
@@ -208,7 +208,7 @@ test('the generated steps consume both real child gates once and retain each rec
 
 test('a model reply or invented child summary cannot replace the current run', async () => {
 	const passed = { status: 'passed', paidCalls: 0, costUsd: 0 };
-	const run = await build(workspace(), {
+	const run = await build(await workspace(), {
 		callFactory: async (req) =>
 			req.factory === 'TestFactory'
 				? { ...passed, factory: 'TestFactory', receipts: { mock: passed, live: passed } }
