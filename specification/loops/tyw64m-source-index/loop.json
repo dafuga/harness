@@ -2,7 +2,7 @@
 	"name": "tyw64m-source-index",
 	"goal": "Prove one export analysis parse per TypeScript input through SourceIndexService while retaining symbol and file errors across revisions.",
 	"createdAt": "2026-12-12T05:45:13.341Z",
-	"updatedAt": "2026-12-12T05:48:16.867Z",
+	"updatedAt": "2026-12-12T05:51:39.998Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T05:51:39.998Z",
+			"evidence": "176e717ada red after type-only lint correction, b0a817b237 green. Same clean environment, same six examples. One parse per revision, both error scopes preserved."
 		},
 		{
 			"id": "siblings",
