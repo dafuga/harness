@@ -15,13 +15,21 @@ function variables(statement: ts.VariableStatement, file: ts.SourceFile) {
 		.join('\n');
 }
 
+function typesOnly(clause: ts.ImportClause | undefined) {
+	if (!clause || clause.name) return false;
+	const list = clause.namedBindings;
+	if (!list || !ts.isNamedImports(list)) return false;
+	return (
+		clause.isTypeOnly || (list.elements.length > 0 && list.elements.every((e) => e.isTypeOnly))
+	);
+}
 function script(text: string) {
 	const file = ts.createSourceFile('instance.ts', text, ts.ScriptTarget.Latest, true);
 	return file.statements
 		.map((s) => {
 			if (ts.isTypeAliasDeclaration(s) || ts.isInterfaceDeclaration(s) || ts.isEmptyStatement(s))
 				return '';
-			if (ts.isImportDeclaration(s) && s.importClause?.isTypeOnly) return '';
+			if (ts.isImportDeclaration(s) && typesOnly(s.importClause)) return '';
 			if (ts.isVariableStatement(s)) return variables(s, file);
 			throw Error();
 		})
@@ -46,15 +54,8 @@ class Scope {
 		if (!n.context) throw Error();
 		const binding = this.text(n.context) + (n.index ? ',' + n.index : '');
 		const key = n.key ? '(' + this.text(n.key) + ');' : '';
-		const loop =
-			'__each((' +
-			this.text(n.expression) +
-			'),(' +
-			binding +
-			')=>{' +
-			key +
-			this.fragment(n.body) +
-			'});';
+		const list = this.text(n.expression);
+		const loop = `__each((${list}),(${binding})=>{${key}${this.fragment(n.body)}});`;
 		return loop + (n.fallback ? this.fragment(n.fallback) : '');
 	}
 	private visit(n: AST.TemplateNode): string {
