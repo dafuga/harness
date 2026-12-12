@@ -61,6 +61,9 @@ export type {
 } from './workflows/factory-line/MuseMeta.types';
 export {
 	FactoryLineRunner,
+	clientPlacement,
+	serverPlacement,
+	hostPlacement,
 	openFactoryStepGuard
 } from './workflows/factory-line/FactoryLineRunner';
 export type {
@@ -121,6 +124,10 @@ export type {
 	FactoryGuardDecision,
 	FactoryGuardRequest,
 	FactoryLineRunnerOptions,
+	FactoryPlacementAdapter,
+	FactoryHostCall,
+	FactoryHostReceipt,
+	FactoryHostTransport,
 	FactoryReceiptResult,
 	FactoryReceiptStore,
 	FactoryRunHandle,
