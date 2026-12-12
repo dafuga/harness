@@ -69,6 +69,9 @@ private struct Command: Decodable {
 @main
 enum TestPhone {
     static func main() {
+        if CommandLine.arguments.dropFirst().first == "verify-profile" {
+            exit((try? verifyProfileUnlock()) == true ? 0 : 2)
+        }
         if CommandLine.arguments.dropFirst().first == "verify-card" {
             exit((try? verifyCard()) == true ? 0 : 2)
         }
@@ -122,4 +125,39 @@ private func verifyCard() throws -> Bool {
         && (try? invalid.seal(to: key.publicKey)) == nil
         && (try? JSONDecoder().decode(VaultContents.self, from: bytes)) == nil
         && (try? JSONDecoder().decode(VaultEntry.self, from: bytes)) == nil
+}
+
+private func verifyProfileUnlock() throws -> Bool {
+    let profile = "harness-browser-google-slack"
+    let runner = Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation
+    let key = try BrokerProtocol.random32Bytes()
+    var request: [String: Any] = [
+        "origin": "https://profile.harness.invalid", "executor": profile, "tabId": profile,
+        "field": "profile-key", "action": "unlock-profile", "requestId": UUID().uuidString.lowercased(),
+        "recipeDigest": BrokerProtocol.fingerprint(Data("unlock-profile/v1/\(profile)".utf8)),
+        "runnerPublicKey": BrokerProtocol.base64url(runner),
+        "runnerFingerprint": BrokerProtocol.fingerprint(runner), "expiresAt": 61_000
+    ]
+    var accesses = 0
+    func deliver() throws -> Data {
+        let offer = try JSONDecoder().decode(PrivateBrowserOffer.self, from: JSONSerialization.data(withJSONObject: request))
+        return try offer.sealProfile(now: 1_000) {
+            accesses += 1
+            return key
+        }
+    }
+    let payload = try deliver()
+    guard !payload.isEmpty, payload.range(of: Data(BrokerProtocol.base64url(key).utf8)) == nil else { return false }
+    let changes: [(String, Any)] = [
+        ("origin", "https://other.test"), ("field", "password"), ("action", "fill-card"),
+        ("fields", ["profile-key", "password"]), ("executor", "other"), ("tabId", "other"),
+        ("recipeDigest", String(repeating: "f", count: 64)), ("expiresAt", 1_000), ("expiresAt", 61_001),
+        ("runnerFingerprint", String(repeating: "a", count: 64))
+    ]
+    for (name, value) in changes {
+        let previous = request.updateValue(value, forKey: name)
+        guard (try? deliver()) == nil else { return false }
+        request[name] = previous
+    }
+    return accesses == 1
 }

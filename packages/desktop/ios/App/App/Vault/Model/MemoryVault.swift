@@ -22,6 +22,7 @@ final class MemoryVault: VaultStorage {
         }
     }
 
+    let profileKey = (try? BrokerProtocol.random32Bytes()) ?? Data()
     private var cardRecord: Data?
     func hasCard() throws -> Bool { cardRecord != nil }
     func saveCard(_ card: VaultCard) async throws {

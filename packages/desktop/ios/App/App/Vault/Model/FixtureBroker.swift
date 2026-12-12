@@ -50,7 +50,7 @@ final class FixtureBroker: DeviceBroker {
     }
 
     func submitSealedFields(_ payload: Data, sign: BrokerClient.Sign) async throws -> Bool {
-        guard let offer = privateOffer, offer.action == "fill-card", !payload.isEmpty else { return false }
+        guard let offer = privateOffer, (offer.action == "fill-card" || offer.profileRequest), !payload.isEmpty else { return false }
         _ = try sign(payload)
         privateOffer = nil
         return true
