@@ -1,3 +1,11 @@
+---
+status: planned
+shippedIn: null
+unitIds: []
+owner: null
+reviewedAt: null
+---
+
 # Hub browser viewer dialog
 
 Tracker item 885g9q (885g9qd895). Design only: no code changes in this item.
