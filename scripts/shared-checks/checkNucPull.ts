@@ -99,7 +99,8 @@ function create(repo: string, ref: string, value: object) {
 export async function pullNuc(
 	repo: string,
 	stop: AbortSignal,
-	run: (args: string[], signal: AbortSignal) => Promise<string | undefined>
+	run: (args: string[], signal: AbortSignal) => Promise<string | undefined>,
+	check = () => {}
 ) {
 	if (stop.aborted) return;
 	try {
@@ -107,12 +108,15 @@ export async function pullNuc(
 		if (!offer) return;
 		const job = assignment(repo, offer);
 		if (!job || !current(job) || stop.aborted) return;
+		check();
 		const claim = create(repo, job.claimRef, { offer, worker: randomUUID() });
 		if (!current(job, claim)) return;
 		stop.throwIfAborted();
-		const receipt = await monitored(job, claim, stop, run);
-		if (canPublish(job, claim, stop, receipt))
+		const receipt = await monitored(job, claim, stop, { run, check });
+		if (canPublish(job, claim, stop, receipt)) {
+			check();
 			create(repo, job.resultRef, { offer, claim, receipt });
+		}
 	} catch {
 		if (!stop.aborted) console.warn('NUC offer unavailable or ownership lost.');
 	}
@@ -122,7 +126,7 @@ async function monitored(
 	job: NonNullable<ReturnType<typeof assignment>>,
 	claim: string,
 	stop: AbortSignal,
-	run: (args: string[], signal: AbortSignal) => Promise<string | undefined>
+	{ run, check }: { run: Parameters<typeof pullNuc>[2]; check: () => void }
 ) {
 	const lost = new AbortController();
 	const signal = AbortSignal.any([
@@ -132,12 +136,14 @@ async function monitored(
 	]);
 	const watch = setInterval(() => {
 		try {
+			check();
 			if (!current(job, claim)) lost.abort();
 		} catch {
 			lost.abort();
 		}
 	}, 10000);
 	try {
+		check();
 		const receipt = await run(job.args, signal);
 		return signal.aborted ? undefined : receipt;
 	} finally {

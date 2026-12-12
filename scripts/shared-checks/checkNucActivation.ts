@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { trustedCheckRemote } from './checkCache';
 import { checkGit } from './checkGit';
+import * as policy from './checkScheduling';
 import { pullNuc, runShard } from './checkNucPull';
 
 const markerText = 'harbor-mbp-2\n';
@@ -86,7 +87,7 @@ function identity({ node, platform, arch, user, ci, tool }: ReturnType<typeof ma
 export function preflight(host: ReturnType<typeof machine>) {
 	identity(host);
 	const { state, repo } = host;
-	for (const name of ['exact-worker', 'exact-pull', 'queue.sqlite', 'worker.sqlite']) {
+	for (const name of ['exact-worker', 'exact-pull']) {
 		if (lstatSync(join(state, name), { throwIfNoEntry: false })) throw new Error('Competing queue');
 	}
 	inspectLock(join(state, 'linux-worker.lock'));
@@ -170,21 +171,15 @@ function ready(active = false) {
 		throw new Error('Worker not enabled');
 	if (
 		checkGit(host.repo, ['rev-parse', '--show-toplevel']) !== host.repo ||
-		checkGit(host.repo, [
-			'--no-optional-locks',
-			'status',
-			'--porcelain',
-			'--untracked-files=normal'
-		]).length
+		checkGit(host.repo, ['--no-optional-locks', 'status', '--porcelain']).length
 	)
 		throw new Error('Expected clean runtime checkout');
 	return host;
 }
 
-async function main(args: string[]) {
+async function start(args: string[], file: string, check: () => void) {
 	if (args.length && (args.length !== 1 || args[0] !== '--serve')) throw new Error('Invalid mode');
-	const host = ready();
-	const file = join(host.state, 'linux-worker.lock');
+
 	if (!args.length) {
 		if (inspectLock(file)) acquire(file, false)();
 		console.log('NUC local preflight passed. No remote checks performed.');
@@ -199,8 +194,10 @@ async function main(args: string[]) {
 			stop.signal,
 			() => workerMarker(host.state, acquire(file)),
 			async () => {
+				check();
 				const active = ready(true);
-				await pullNuc(active.repo, stop.signal, (args, signal) => runShard(active, args, signal));
+				const run = (args: string[], signal: AbortSignal) => runShard(active, args, signal);
+				await pullNuc(active.repo, stop.signal, run, check);
 			}
 		);
 	} finally {
@@ -210,7 +207,11 @@ async function main(args: string[]) {
 
 if (import.meta.main) {
 	try {
-		await main(process.argv.slice(2));
+		const host = ready();
+		const lock = join(host.state, 'linux-worker.lock');
+		if (!('nucSelection' in policy)) throw new Error('Missing integrated selector');
+		const { withIdleQueue } = await import('./checkNucQueue');
+		await withIdleQueue(host.state, (check) => start(process.argv.slice(2), lock, check));
 	} catch {
 		console.error(
 			'NUC preflight refused or worker stopped. Check local identity, runtime, tools, origin and lock.'
