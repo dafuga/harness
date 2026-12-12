@@ -2,7 +2,7 @@
 	"name": "287rg4-panic-followup",
 	"goal": "Recover bounded Rust exit 101 evidence missed before a large trailer or in an alternate panic format, without storing raw output.",
 	"createdAt": "2026-12-12T02:43:47.684Z",
-	"updatedAt": "2026-12-12T02:45:00.087Z",
+	"updatedAt": "2026-12-12T02:46:55.945Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T02:46:51.192Z",
+			"evidence": "Search bounded child stderr for anchored legacy, modern, inline and stack-overflow diagnostics. Suppress prompt echoes. Report only fixed labels, allowed coordinates and inconclusive stream counts."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T02:46:55.945Z",
+			"evidence": "b5225b66c79 passed 24 cases unchanged, 62 focused tests, scoped typecheck, lint and format. Three simultaneous Bun children retained evidence up to 7471156 bytes. 8 MiB + 1 rejected independently."
 		},
 		{
 			"id": "siblings",
