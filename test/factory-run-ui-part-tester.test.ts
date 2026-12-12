@@ -2,13 +2,13 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { pinUiPartTestRepo, configureTestProfile } from './support/uiPartTesterRepo';
 import { syntheticPng } from './support/syntheticPng';
 import { createTempDirectory } from './support/temporary';
 
 async function invoke(request: Record<string, unknown>) {
 	const sibling = '../src/commands/development-tooling/factory-command/factoryRunUiPartTester.ts';
-	const { runUiPartTester } = await import(sibling);
-	return runUiPartTester(root, request, out);
+	return (await import(sibling)).runUiPartTester(root, { planCommit, ...request }, out);
 }
 
 const { launch, host } = vi.hoisted(() => ({ launch: vi.fn(), host: vi.fn() }));
@@ -27,8 +27,11 @@ const section = { part: 'Header', componentName: 'Header', content: 'Show accoun
 const header = { ...section, target, path: target, sharedDependencies: [], planSha256 };
 const path = 'src/Footer.svelte';
 const footer = { ...header, part: 'Footer', componentName: 'Footer', target: path, path };
+const markup = '<footer data-part="Footer">Help</footer>';
+const footerMarkup =
+	`<script lang="ts">let {label='Help'}:{label:string}=$props();</script>` + markup;
 const files = [
-	{ path: footer.path, content: '<footer data-part="Footer">Help</footer>' },
+	{ path, content: footerMarkup },
 	{ path: target, content: '<header data-part="Header">My account</header>' }
 ];
 const digest = (text: string | Buffer) => createHash('sha256').update(text).digest('hex');
@@ -44,7 +47,7 @@ function request(code = JSON.stringify({ files }, null, 2), prepared = [header, 
 	};
 }
 
-let root: string, out: string;
+let root: string, out: string, planCommit: string;
 const seen = { part: 'Header', visible: true, meaningful: true, fits: true };
 const [close, inspect, screenshot, navigate] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
 const modules = new Map<string, string>();
@@ -58,6 +61,7 @@ const page = { on: vi.fn(), goto: navigate, locator, screenshot, setViewportSize
 beforeEach(async () => {
 	vi.clearAllMocks();
 	root = await createTempDirectory('factory-ui-part-');
+	planCommit = pinUiPartTestRepo(root);
 	out = join(root, 'run');
 	mkdirSync(out);
 	modules.clear();
@@ -100,9 +104,7 @@ test('refuses the old unconditional pass without generated code', async () => {
 
 test('binds fresh render proof to compiled target bytes and judge row', async () => {
 	host.mockReturnValue('Daniels-MacBook-Pro.local');
-	const profile = join(root, 'profile', '.config', 'harness');
-	mkdirSync(profile, { recursive: true });
-	writeFileSync(join(profile, 'tracker.json'), JSON.stringify({ node: 'harbor-mbp-2' }));
+	configureTestProfile(root);
 	const input = request();
 	const result = await invoke(input);
 	expect(result).toMatchObject({
@@ -145,6 +147,8 @@ const valid = request();
 const receipt = valid['module-test-result'];
 const candidate = (...entries: typeof files) => request(JSON.stringify({ files: entries }));
 test.each([
+	{ planCommit: undefined },
+	candidate({ path, content: markup }, files[1]),
 	{ target: footer.path },
 	{ planSha256: 'b'.repeat(64) },
 	{ 'judge-rows': [] },

@@ -124,13 +124,13 @@ function compatible(original: ReturnType<typeof uiProps>, candidate: ReturnType<
 /** Recompute the pinned declarations before rendering. Never trust model-supplied API claims. */
 export function assertUiTargetApis(
 	root: string,
-	planCommit: string,
+	planCommit: unknown,
 	prepared: unknown,
 	code: unknown
 ): void {
 	try {
 		const paths = targets(prepared);
-		if (typeof code !== 'string') invalid();
+		if (typeof planCommit !== 'string' || typeof code !== 'string') invalid();
 		const candidate = new Map<string, string>();
 		for (const file of files.parse(JSON.parse(code)).files) {
 			if (!paths.delete(file.path)) invalid();
@@ -139,7 +139,7 @@ export function assertUiTargetApis(
 		if (paths.size) invalid();
 		for (const target of readUiTargetApis(root, planCommit, prepared)) {
 			const source = candidate.get(target.path);
-			if (!source || !compatible(target.props, uiProps(source))) invalid();
+			if (!source || !compatible(target.props, uiProps(source, true))) invalid();
 		}
 	} catch {
 		throw Object.assign(new Error('Generated target does not preserve its pinned component API.'), {
