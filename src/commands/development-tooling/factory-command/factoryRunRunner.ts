@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { selectFactoryStep } from './factorySheetReview';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -207,11 +208,11 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	const flow = pickFlow(cfg.spec, options.flow);
 	const ctx = runContext(cfg, options);
 	let stoppedAt: string | undefined;
+	const select = selectFactoryStep(name, flow.name, cfg, options);
 	for (const id of flow.steps) {
-		const step = cfg.spec.steps.find((s) => s.id === id);
-		if (!step) throw new ExpectedCliError(`Flow ${flow.name} names unknown step ${id}.`);
+		const { step, config } = select(id);
 		if (stoppedAt) ctx.receipts.push(skipped(id, `not run: ${stoppedAt} stopped the run`));
-		else if (await runFlowStep(cfg, ctx, step, options)) stoppedAt = id;
+		else if (await runFlowStep(config, ctx, step, options)) stoppedAt = id;
 	}
 	for (const step of cfg.spec.steps.filter((s) => !flow.steps.includes(s.id))) {
 		ctx.receipts.push(skipped(step.id, `not in flow ${flow.name}`));
