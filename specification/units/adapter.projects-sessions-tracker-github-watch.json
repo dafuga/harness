@@ -38,7 +38,8 @@
 				"name": "TrackerGithubWatchAdapter.poll.parentSignal",
 				"type": "AbortSignal",
 				"required": false,
-				"description": "Optional cancellation signal combined with a twelve-second poll timeout."
+				"description": "Optional caller cancellation signal. When omitted, only the twelve-second poll timeout applies.",
+				"default": "undefined"
 			}
 		],
 		"outputs": [
@@ -70,7 +71,8 @@
 						"name": "TrackerGithubWatchAdapter.poll.parentSignal",
 						"type": "AbortSignal",
 						"required": false,
-						"description": "Optional cancellation signal combined with a twelve-second poll timeout."
+						"description": "Optional caller cancellation signal. When omitted, only the twelve-second poll timeout applies.",
+						"default": "undefined"
 					}
 				],
 				"outputs": [
