@@ -1,3 +1,11 @@
+---
+status: planned
+shippedIn: null
+unitIds: []
+owner: null
+reviewedAt: null
+---
+
 # Hub Work dialog: plan
 
 Tracker item: 1aft18 (HubWorkDialog: plan).
