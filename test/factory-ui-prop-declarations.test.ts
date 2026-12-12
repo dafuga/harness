@@ -176,3 +176,29 @@ it.each([
 		expect.objectContaining({ code: 'E_UI_CODE_FACTS' })
 	);
 });
+
+it('allows only the pinned reminder mouse and chip fields through code projection', () => {
+	const path = 'packages/hub/src/built/pages/HubRemindersPage.svelte';
+	const props = [field('onNewReminder', '(event: MouseEvent) => void', true)];
+	const chip = field('leading', "'monitor' | 'dot'");
+	const api = {
+		path,
+		componentName: 'HubRemindersPage',
+		blob: 'a207bb9c2863441dbcf0f7d7af84929faed0e49c',
+		props,
+		typeShapes: [{ name: 'HubRemindersChip', fields: [chip] }]
+	};
+	const bind = uiTestBinding([uiTestRow(path, 'agenda', plan)]);
+	const load = (patch: Record<string, unknown>) =>
+		codeFileInput({}, (raw) => ({ ...bind(raw), 'target APIs': [{ ...api, ...patch }] }));
+	expect(load({}).facts['target APIs']).toEqual([api]);
+	for (const patch of [
+		{ path: stock.path },
+		{ blob: stock.blob },
+		{ props: [{ ...props[0], name: 'run' }] },
+		{ props: [{ ...props[0], optional: false }] },
+		{ props: [{ ...props[0], type: '() => void' }] },
+		{ typeShapes: [{ name: 'Other', fields: [chip] }] }
+	])
+		expect(() => load(patch)).toThrow(expect.objectContaining({ code: 'E_UI_CODE_FACTS' }));
+});
