@@ -88,7 +88,7 @@ function planFacts(spec: Run.FactoryRunStepSpec, facts: Record<string, unknown>)
 	)
 		return facts;
 	const keys = new Set(spec.inputs);
-	if (spec.id === 'review-crops') keys.add('artboard captures');
+	if (['select-and-crop', 'review-crops'].includes(spec.id)) keys.add('artboard captures');
 	return Object.fromEntries(Object.entries(facts).filter(([key]) => keys.has(key)));
 }
 
@@ -109,6 +109,7 @@ function modelFacts(
 	}
 	const images = new Map<string, number>();
 	const json = JSON.stringify(planFacts(spec, facts), (key, value: unknown) => {
+		if (key === 'domBounds' && spec.id !== 'select-and-crop') return undefined;
 		if (typeof value !== 'string' || key !== 'png' || !value.startsWith('iVBORw0KGgo'))
 			return value;
 		const index = images.get(value) ?? images.size + 1;
@@ -142,9 +143,9 @@ const codePartPrompt = [
 const cropPrompt = [
 	'Return two flat maps with identical keys, one key for each exact section id from plan-sections output and each exact shared name from plan-shared output.',
 	'No nested shared components or extra keys. Use the actual capture artboardId for both values of each key.',
-	'For "selected DOM elements per main section and shared component" return {selector, artboardId} strings using an exact selector from the DOM element inventory.',
-	'For "union bounding box crops" return {artboardId, x, y, width, height} for the union of matching elements.',
-	'Use integer pixel bounds within the rendered artboard, nonnegative x and y, and positive width and height.'
+	'For "selected DOM elements per main section and shared component" return {selector, artboardId} from a single capture. Use exact measured domBounds selectors from that board. For a section use one tight region or join its exact selectors with comma and space. Respect exclusions and omit unrelated siblings, repeated lists and surrounding shell.',
+	'For "union bounding box crops" return {artboardId, x, y, width, height} as the tight union of only the selected rectangles. For each shared item choose one representative visible instance, never all repetitions, a navigation rail or its surrounding container.',
+	'Use integer pixel bounds within the rendered artboard, nonnegative x and y, and positive width and height. Select a strict subregion, never the whole artboard. Do not invent geometry.'
 ].join(' ');
 
 function codeInstructions(facts: Record<string, unknown>) {
