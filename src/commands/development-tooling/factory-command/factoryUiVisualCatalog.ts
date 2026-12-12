@@ -132,5 +132,48 @@ export const reviewedVisualCatalog: readonly ReviewedVisualEntry[] = [
 				]
 			}
 		]
+	},
+	{
+		item: '2ymwv1',
+		name: 'Plans',
+		planCommit: '09e43371296cef65b5348af3e374da7949e5bad0',
+		planSha256: '34bc2c7b3eda31f92a0ab378c99b715caa9bb3f192d59b232ce3aa3e11529a18',
+		sheetSha256: '770b1b9ecd0e48658a23d9e29a634e96f38fbbfe97ccb10d0038ce142af981ca',
+		responsiveSheetSha256: '5cbfdc3c703c02041422576b3b9dd3dc302e1edac754e8b17fd15a4c361b9755',
+		theme: 'light',
+		rows: [
+			{
+				part: 'plans-overview',
+				target: 'packages/hub/src/built/pages/HubPlansPage.svelte',
+				componentChecks: [
+					'Show Plans with the actual plan count including zero and the subtitle “Project plans, progress and next steps.” Keep supplied order in 4/2/2 columns at 1440×900, 768×1024 and 390×844. Highlight the first card in gold.',
+					'Preserve typed APIs and use PlanProgressTile for progress. Never hardcode sample projects, counts or states. Keep forms outside lists. Generate only prepared targets.'
+				],
+				appChecks: [
+					'Navigate through HubHome and mount the Plans override through HubPersonalWorkspace. Preserve HubHomeDialogs and HubHomePlans actions. Verify Work / Personal scope, live plans and counts. Capture the page in the existing Hub shell at all three sizes with the floating Chief of Staff control labeled Chief on phone.'
+				]
+			},
+			{
+				part: 'plan-progress-tiles',
+				target: 'packages/hub/src/components/projects-sessions/PlanProgressTile.svelte',
+				componentChecks: [
+					'Show the supplied project label, status, plan title and optional summary. Show completed and total steps as a fraction with a matching dark gold completed bar. Show zero accurately. Mark unknown progress unavailable without inventing steps or ratios.',
+					'Use only the existing Open steps handler for this plan. Keep unavailable actions unavailable. No editing, approvals, forms or invented routes.'
+				],
+				appChecks: [
+					'Compare fractions and bars with live step data, including zero and unknown progress. Verify Open steps opens the existing steps view for the selected plan only and stays unavailable without its handler.'
+				]
+			},
+			{
+				part: 'CardFrame',
+				target: 'packages/hub/src/built/components/shared-primitives/CardFrame.svelte',
+				componentChecks: [
+					'Reuse CardFrame unchanged. Preserve the supplied heading, count including zero and rows with title, dueLabel and sourceLabel. Keep plan-specific content in the caller.'
+				],
+				appChecks: [
+					'Verify PlanProgressTile owns plan progress and actions in the assembled grid. Confirm the shared frame and its existing callers remain unchanged.'
+				]
+			}
+		]
 	}
 ];
