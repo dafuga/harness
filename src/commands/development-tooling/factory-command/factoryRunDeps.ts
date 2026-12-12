@@ -54,7 +54,26 @@ function scriptedAction(
 	if (bad) throw coded('E_BAD_ACTION_REQUEST', `step ${ctx.step.id}: ${bad}`);
 	const reply = actionReplyReason(name, script);
 	if (reply) throw coded('E_BAD_ACTION_REPLY', `step ${ctx.step.id}: ${reply}`);
-	return scripted(script, name);
+	const selected =
+		name === 'playwright.launch:launch' ? captureReply(script, request.width) : script;
+	return scripted(selected, name);
+}
+
+/** Offline responsive fixtures bind a distinct PNG to each requested viewport. */
+function captureReply(script: FactoryModelScript, width: unknown) {
+	if (!('pngByWidth' in script) || script.error) return script;
+	const images = script.pngByWidth;
+	if (
+		!images ||
+		typeof images !== 'object' ||
+		typeof width !== 'number' ||
+		!Object.hasOwn(images, width)
+	)
+		throw coded('E_UNSCRIPTED_ACTION', 'No scripted PNG for this capture width');
+	const png = (images as Record<number, unknown>)[width];
+	if (typeof png !== 'string' || !png)
+		throw coded('E_BAD_ACTION_REPLY', 'Invalid scripted capture');
+	return { reply: { png, format: 'png' } };
 }
 
 function allowsModelCall(step: FactoryStepDepsContext['step']): boolean {

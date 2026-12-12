@@ -144,117 +144,28 @@
 			"reply": {
 				"selected DOM elements per main section and shared component": {
 					"header": {
-						"selector": "header.site-header",
-						"tag": "header",
-						"id": "site-header",
-						"sectionId": "header"
+						"selector": "header.topbar",
+						"artboardId": "hub-tablet"
 					},
-					"hero": {
-						"selector": "section.hero",
-						"tag": "section",
-						"id": "hero",
-						"sectionId": "hero"
-					},
-					"features": {
-						"selector": "section.features",
-						"tag": "section",
-						"id": "features",
-						"sectionId": "features"
-					},
-					"call-to-action": {
-						"selector": "section.call-to-action",
-						"tag": "section",
-						"id": "call-to-action",
-						"sectionId": "call-to-action"
-					},
-					"footer": {
-						"selector": "footer.site-footer",
-						"tag": "footer",
-						"id": "site-footer",
-						"sectionId": "footer"
-					},
-					"shared components": {
-						"SiteHeader": {
-							"selector": "header.site-header",
-							"tag": "header",
-							"id": "site-header"
-						},
-						"SiteFooter": {
-							"selector": "footer.site-footer",
-							"tag": "footer",
-							"id": "site-footer"
-						},
-						"PrimaryButton": {
-							"selector": "a.button-primary",
-							"tag": "a",
-							"id": "primary-button"
-						}
+					"Badge": {
+						"selector": ".badge",
+						"artboardId": "hub-phone"
 					}
 				},
 				"union bounding box crops": {
 					"header": {
-						"selector": "header.site-header",
+						"artboardId": "hub-tablet",
+						"x": 10,
+						"y": 15,
+						"width": 220,
+						"height": 30
+					},
+					"Badge": {
+						"artboardId": "hub-phone",
 						"x": 0,
 						"y": 0,
-						"width": 1200,
-						"height": 72
-					},
-					"hero": {
-						"selector": "section.hero",
-						"x": 0,
-						"y": 72,
-						"width": 1200,
-						"height": 360
-					},
-					"features": {
-						"selector": "section.features",
-						"x": 0,
-						"y": 432,
-						"width": 1200,
-						"height": 260
-					},
-					"call-to-action": {
-						"selector": "section.call-to-action",
-						"x": 0,
-						"y": 692,
-						"width": 1200,
-						"height": 96
-					},
-					"footer": {
-						"selector": "footer.site-footer",
-						"x": 0,
-						"y": 788,
-						"width": 1200,
-						"height": 96
-					},
-					"shared components": {
-						"SiteHeader": {
-							"selector": "header.site-header",
-							"x": 0,
-							"y": 0,
-							"width": 1200,
-							"height": 72
-						},
-						"SiteFooter": {
-							"selector": "footer.site-footer",
-							"x": 0,
-							"y": 788,
-							"width": 1200,
-							"height": 96
-						},
-						"PrimaryButton": {
-							"selector": "a.button-primary",
-							"x": 540,
-							"y": 718,
-							"width": 120,
-							"height": 44
-						}
-					},
-					"union": {
-						"x": 0,
-						"y": 0,
-						"width": 1200,
-						"height": 884
+						"width": 36,
+						"height": 36
 					}
 				}
 			}
