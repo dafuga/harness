@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-12T01:25:41.725Z","name":"0j2359-handoff","goal":"Bind public UI builds to the exact persisted UI plan and connect verified host actions, using an isolated Git remote and fake subscription and tracker.","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-12T01:25:46.500Z","loop":"0j2359-handoff","step":"spec","evidence":"Use the approved design fixture, exercise real local Git persistence and reject mismatched plan inputs. CoS review remains manual."}
