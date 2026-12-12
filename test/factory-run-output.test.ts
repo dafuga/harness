@@ -1,0 +1,151 @@
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { afterEach, expect, it, vi } from 'vitest';
+import { z } from 'zod';
+import { BoundedCommandAdapter } from '../src/adapters/execution-runtimes/BoundedCommandAdapter';
+import {
+	liveModelCaller,
+	paidStepModel,
+	runLedger
+} from '../src/commands/development-tooling/factory-command/factoryRunModel';
+import { readRunSpec } from '../src/commands/development-tooling/factory-command/factoryRunLoad';
+
+afterEach(() => {
+	vi.restoreAllMocks();
+});
+
+function fakeCodex(output: string) {
+	const calls: string[][] = [];
+	const schemas: unknown[] = [];
+	const paths: string[] = [];
+	vi.spyOn(BoundedCommandAdapter.prototype, 'run').mockImplementation(
+		async (command, args = []) => {
+			expect(command).toBe('codex');
+			const login = args.join(' ') === 'login status';
+			if (!login) calls.push(args);
+			const i = args.indexOf('--output-schema');
+			if (i >= 0) {
+				const path = args[i + 1];
+				paths.push(path);
+				expect(statSync(path).mode & 0o777).toBe(0o600);
+				schemas.push(JSON.parse(readFileSync(path, 'utf8')));
+			}
+			return {
+				code: 0,
+				stderr: '',
+				stdout: Buffer.from(login ? 'Logged in using ChatGPT' : output)
+			};
+		}
+	);
+	return { calls, schemas, paths, caller: liveModelCaller(process.cwd()) };
+}
+
+const label = 'plan-sections output: page main sections';
+function sections(output: string) {
+	const cli = fakeCodex(output);
+	const spec = readRunSpec(process.cwd(), 'UIPlanFactory');
+	const step = spec.steps.find((s) => s.id === 'plan-sections')!;
+	const tally = { paidCalls: 0, modelCalls: 0, costUsd: 0, actions: [] };
+	const call = paidStepModel(
+		{ spec, tally, ledger: runLedger(spec), caller: cli.caller },
+		step,
+		undefined,
+		{ [label]: 'stale' }
+	);
+	return { ...cli, run: () => call({ prompt: 'Plan sections', facts: {} }) };
+}
+
+it('constrains the real section response at the CLI and still validates it locally', async () => {
+	const data = { [label]: [{ id: 'inbox', title: 'Inbox', content: 'Open items' }] };
+	const { run, calls, schemas, paths } = sections(JSON.stringify(data));
+	await expect(run()).resolves.toEqual(data);
+	expect(calls[0]).toContain('--output-schema');
+	expect(schemas).toEqual([
+		expect.objectContaining({
+			type: 'object',
+			additionalProperties: false,
+			required: [label],
+			properties: {
+				[label]: expect.objectContaining({
+					type: 'array',
+					minItems: 1,
+					items: expect.objectContaining({
+						type: 'object',
+						additionalProperties: false,
+						required: ['id', 'title', 'content'],
+						properties: {
+							id: { type: 'string' },
+							title: { type: 'string' },
+							content: { type: 'string' }
+						}
+					})
+				})
+			}
+		})
+	]);
+	expect(existsSync(paths[0])).toBe(false);
+});
+
+it.each([
+	['  ', 'empty output'],
+	['private reply', 'invalid JSON'],
+	['```json\n{}\n```', 'invalid JSON'],
+	[JSON.stringify({ [label]: [] }), 'schema mismatch (1 issue'],
+	[
+		JSON.stringify({ [label]: [{ id: 'private', title: 'private', private: 'private' }] }),
+		'content'
+	]
+])('classifies invalid response %# without including model output', async (output, reason) => {
+	const { run, calls, paths } = sections(output);
+	const error = await run().catch((e: Error) => e);
+	expect(error).toMatchObject({ code: 'E_MODEL_OUTPUT', message: expect.stringContaining(reason) });
+	expect(String(error)).not.toContain('private');
+	expect(calls).toHaveLength(1);
+	expect(paths.some((path) => existsSync(path))).toBe(false);
+});
+
+it('never exposes dynamic keys or Zod messages and preserves text and open maps', async () => {
+	const { caller, calls } = fakeCodex('{"private-key":false}');
+	const request = {
+		stepId: 'check',
+		model: 'gpt-6-luna',
+		effort: 'medium',
+		maxBudgetUsd: 1,
+		prompt: 'Check'
+	};
+	const schema = z.record(z.string(), z.string({ error: 'private reason' }));
+	await expect(caller({ ...request, schema })).rejects.toMatchObject({
+		code: 'E_MODEL_OUTPUT',
+		message: expect.not.stringContaining('private')
+	});
+	await expect(
+		caller({ ...request, outputMode: 'text', schema: z.string() })
+	).resolves.toMatchObject({ data: '{"private-key":false}' });
+	for (const args of calls) expect(args).not.toContain('--output-schema');
+});
+
+it('retains the three actual responsive captures even with older review input declarations', async () => {
+	const spec = readRunSpec(process.cwd(), 'UIPlanFactory');
+	const step = spec.steps.find((s) => s.id === 'review-crops')!;
+	const boards = ['wide', 'medium', 'small'].map((id, i) => ({ id, png: 'iVBORw0KGgo' + i }));
+	const facts = {
+		'union bounding box crops': { inbox: { x: 1 } },
+		'artboard captures': boards,
+		'rendered artboard': boards[0],
+		'layout crops': [{ id: 'unused' }]
+	};
+	const tally = { paidCalls: 0, modelCalls: 0, costUsd: 0, actions: [] };
+	const caller = vi.fn(async () => ({ data: {}, model: 'gpt-6-luna', costUsd: 0 }));
+	await paidStepModel(
+		{ spec, tally, ledger: runLedger(spec), caller },
+		step
+	)({ prompt: 'Review', facts });
+	expect(caller).toHaveBeenCalledWith(
+		expect.objectContaining({
+			images: boards.map((b) => b.png),
+			prompt: expect.stringContaining('small')
+		})
+	);
+	expect(caller).not.toHaveBeenCalledWith(
+		expect.objectContaining({ prompt: expect.stringMatching(/iVBOR|unused/) })
+	);
+});
