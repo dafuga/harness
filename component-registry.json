@@ -1,0 +1,22 @@
+{
+  "components": {
+    "home-dashboard": {
+      "part": "home-dashboard",
+      "path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeDashboard.svelte",
+      "planSha256": "4446b69777b488f8cad98f0fe1c42e1dda1eb5dad3d625fa07536fc5b1766299",
+      "codeSha256": "132dd4139693ee0f0a4098928631edf9b0dc95c2281ad05cb86b53d64294045c",
+      "item": "xtzw4j"
+    },
+    "CardFrame": {
+      "part": "CardFrame",
+      "path": "packages/hub/src/built/components/shared-primitives/CardFrame.svelte",
+      "planSha256": "4446b69777b488f8cad98f0fe1c42e1dda1eb5dad3d625fa07536fc5b1766299",
+      "codeSha256": "132dd4139693ee0f0a4098928631edf9b0dc95c2281ad05cb86b53d64294045c",
+      "item": "xtzw4j"
+    }
+  },
+  "landed-parts": [
+    "home-dashboard",
+    "CardFrame"
+  ]
+}
