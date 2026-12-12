@@ -148,7 +148,12 @@ export async function runUiPartTester(
 		const selected = input.files.find((file) => file.path === input.proof.target);
 		requireProof(selected, 'Missing component');
 		const styles = hubStyles(root, request, input.proof);
-		const { entry, fixture } = await uiPartMount(request, input.proof.target, selected.content);
+		const { entry, fixture } = await uiPartMount(
+			request,
+			input.proof.target,
+			selected.content,
+			!!styles?.slot
+		);
 		const imports = await uiRuntime(outDir, modules);
 		modules.set('/', documentHtml(imports, styles));
 		modules.set('/mount.js', entry);
@@ -174,5 +179,5 @@ function documentHtml(imports: string, styles: ReturnType<typeof hubStyles>) {
 	if (!styles) return '<!doctype html>' + security + runtime + '<body>' + mount;
 	const scope = styles.shared ? ' class="home-scheme"' : '';
 	const page = styles.shared ? ' class="home-page hh-home"' : '';
-	return `<!doctype html><html lang="en" data-theme="${styles.theme}"${scope}><head><meta charset="utf-8">${security}<style data-hub-theme>${styles.css}</style>${runtime}</head><body${page}>${mount}</body></html>`;
+	return `<!doctype html><html lang="en" data-theme="${styles.theme}"${scope}><head><meta charset="utf-8">${security}<style data-hub-theme>${styles.css}</style>${runtime}</head><body${page}${styles.slot ? ' data-hub-page' : ''}>${styles.slot ?? ''}${mount}</body></html>`;
 }

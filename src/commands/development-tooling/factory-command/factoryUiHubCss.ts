@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import { pageRoot, pageSlot } from './factoryUiPageSlot';
 import { hubCascade, sharedHub, styleFiles } from './factoryUiStylesheet';
 
 const hub = 'packages/hub/src/';
@@ -15,6 +16,7 @@ const pins = z.object({
 });
 const plan = z.object({
 	schemaVersion: z.literal(1),
+	name: z.string().optional(),
 	sections: z.array(z.object({ id: z.string(), path: z.string() })).max(100),
 	shared: z.array(z.object({ name: z.string(), path: z.string() })).max(100)
 });
@@ -107,9 +109,12 @@ function hubScope(
 	];
 	const matches = rows.filter((r) => r.id === selected.part);
 	if (matches.length !== 1 || matches[0].path !== selected.target) refuse();
-	return rows.some((r) =>
+	const section = approved.sections.find((r) => r.id === selected.part);
+	const page = section && pageRoot(approved.name, section.path);
+	const hubTarget = rows.some((r) =>
 		/^packages\/hub\/src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/.test(r.path)
 	);
+	return { page, hubTarget };
 }
 
 /** The host strips caller theme overrides and supplies only a reviewed catalog choice. */
@@ -122,10 +127,13 @@ export function hubStyles(
 	if (!shared && !selected.target.startsWith(hub)) return undefined;
 	try {
 		const info = pins.parse(request);
-		if (!hubScope(root, info, selected)) return undefined;
-		const files = blobs(root, info.planCommit, styleFiles(shared));
-		const css = hubCascade(files, shared);
-		return { css, theme: info.uiTheme ?? 'dark', shared };
+		const { page, hubTarget } = hubScope(root, info, selected);
+		if (!hubTarget) return undefined;
+		const feature = shared || !!page;
+		const files = blobs(root, info.planCommit, styleFiles(feature, !!page));
+		const css = hubCascade(files, feature, !!page);
+		const slot = page ? pageSlot(files, page) : undefined;
+		return { css, theme: info.uiTheme ?? 'dark', shared: feature, slot };
 	} catch {
 		throw Object.assign(new Error('Cannot verify the pinned Hub styles or theme.'), {
 			code: 'PART_REVIEW_FAILED'

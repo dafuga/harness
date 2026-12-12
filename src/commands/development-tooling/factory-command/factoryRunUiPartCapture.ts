@@ -39,9 +39,13 @@ async function inspect(page: Page, part: string, fixture: boolean, width: number
 					);
 				};
 				return nodes.map((node) => {
-					if (node.getAttribute('data-part') === part)
-						node.scrollIntoView({ block: 'center', behavior: 'instant' });
 					const view = node.ownerDocument.defaultView!;
+					if (node.getAttribute('data-part') === part) {
+						// Centering tall pages would scroll the verified top inset out of the capture.
+						if (node.ownerDocument.body.hasAttribute('data-hub-page'))
+							view.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+						else node.scrollIntoView({ block: 'center', behavior: 'instant' });
+					}
 					const box = node.getBoundingClientRect();
 					const painted = node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
 					const inView = box.bottom > 0 && box.top < view.innerHeight;
