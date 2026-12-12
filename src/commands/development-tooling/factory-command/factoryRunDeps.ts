@@ -120,7 +120,7 @@ async function reviewRequest(
 	return {
 		prompt:
 			'Review the recorded TestFactory outcomes in childChecks for this build. Return test-factory-result with ok and passed booleans. Reject failures or inconsistent evidence. Do not execute tools.',
-		facts: { ...request.facts, childChecks }
+		facts: { 'landed-parts': request.facts['landed-parts'], childChecks }
 	};
 }
 
