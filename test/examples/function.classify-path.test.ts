@@ -21,6 +21,43 @@ function summarize(result: PathClass): PathClass {
 }
 
 test('Classifies paths by workspace and repository rules', () => {
+	const plans = [
+		'output/factory-runs/xtzw4j/plan-8475494-terra/files/output/build-plans/Home/run-1',
+		'.cache/harness/tasks-45C115F5/files/output/build-plans/Tasks/run-1',
+		'.cache/harness/5t46ch/terra-201477F5/files/output/build-plans/Projects/run-1'
+	];
+	const artifacts = [
+		'check.json',
+		'parts-sheet.png',
+		'plan.json',
+		'plan.md',
+		'plan.txt',
+		'run.json'
+	];
+	const records = [
+		'build.json',
+		'component-registry.json',
+		...plans.flatMap((dir) => artifacts.map((file) => dir + '/' + file))
+	];
+	for (const path of records) {
+		expect(classifyPath(path, config).classification, path).toBe('registry');
+	}
+	for (const path of [
+		'packages/web/src/built/pages/HubTasksPage.svelte',
+		'packages/web/src/built/components/shared-primitives/CardFrame.svelte'
+	]) {
+		expect(classifyPath(path, config).classification, path).toBe('source');
+	}
+	for (const path of [
+		'packages/web/build.json',
+		'other/component-registry.json',
+		'packages/web/src/built/pages/unknown.txt',
+		'output/factory-runs/unknown.json',
+		plans[0] + '/script.ts',
+		plans[1] + '/extra.json'
+	]) {
+		expect(classifyPath(path, config).classification, path).toBe('other');
+	}
 	const inputs = [
 		'src/utils/development-tooling/classify-path/classifyPath.ts',
 		'packages/web/src/lib/format.ts',
