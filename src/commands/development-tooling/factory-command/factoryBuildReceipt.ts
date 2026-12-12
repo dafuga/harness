@@ -54,6 +54,7 @@ function readFileAt(root: string, commit: string, path: string) {
 function pinnedPlan(root: string, request: Row, receipt: Row) {
 	const { planCommit, planPath, planSha256, approvedPlan, buildName } = request;
 	oid(planCommit);
+	requireMatch(receipt.from === planCommit);
 	object(approvedPlan);
 	requireMatch(typeof planPath === 'string' && !/[\\\0]/.test(planPath));
 	requireMatch(
@@ -78,6 +79,7 @@ function pinnedPlan(root: string, request: Row, receipt: Row) {
 			receipt.parts.every((p) => typeof p === 'string' && p.trim())
 	);
 	requireMatch(equal(approvedPlan.parts, receipt.parts));
+	requireMatch(new Set(receipt.parts).size === receipt.parts.length);
 	return { planPath, planCommit, planSha256 };
 }
 
@@ -124,12 +126,7 @@ function validateWrite(request: Row) {
 	requireMatch(request.remote === undefined || request.remote === 'origin');
 	object(receipt);
 	checkIdentity(receipt, item, branch);
-	requireMatch(
-		typeof receipt.from === 'string' &&
-			receipt.from.trim() &&
-			typeof receipt.target === 'string' &&
-			receipt.target.trim()
-	);
+	requireMatch(typeof receipt.target === 'string' && receipt.target.trim());
 	return { branch, receipt };
 }
 
@@ -149,6 +146,11 @@ function parentOf(root: string, request: Row, receipt: Row, planCommit: string) 
 	}
 	const parent = request.expectedCommit;
 	oid(parent);
+	requireMatch(receipt.waveCommit === parent);
+	const beforeWave = id(root, 'rev-parse', '--verify', parent + '^');
+	requireMatch(
+		readFileAt(root, beforeWave, 'build.json').equals(readFileAt(root, parent, 'build.json'))
+	);
 	requireMatch(
 		receipt.status === 'completed' &&
 			receipt.resumable === false &&

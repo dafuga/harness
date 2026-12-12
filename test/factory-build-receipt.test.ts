@@ -37,7 +37,6 @@ const receipt = {
 	file: 'build.json',
 	status: 'initial',
 	mock: false,
-
 	target: 'component',
 	mode: 'create',
 	parts,
@@ -54,54 +53,46 @@ function prepare({ root, git }: TemporaryRepo, symlink = false) {
 	const planCommit = git('rev-parse', 'HEAD');
 	writeFileSync(join(root, 'other'), 'staged');
 	git('add', 'other');
-	return {
-		item,
-		branch,
-		buildName: name,
-		approvedPlan,
-		planSha256,
-		planPath,
-		planCommit,
-		receipt: { ...receipt, from: planCommit }
+	const plan = { approvedPlan, planSha256, planPath, planCommit };
+	return { item, branch, buildName: name, ...plan, receipt: { ...receipt, from: planCommit } };
+}
+function origin({ root, git }: TemporaryRepo) {
+	const remote = join(root, 'origin.git');
+	git('init', '-q', '--bare', remote);
+	git('remote', 'add', 'origin', remote);
+	const publish = (commit: string) => {
+		const localOnly = ['-c', 'protocol.allow=never', '-c', 'protocol.file.allow=always'];
+		git(...localOnly, 'push', '-q', 'origin', commit + ':refs/heads/' + branch);
+		expect(git('--git-dir=' + remote, 'rev-parse', 'refs/heads/' + branch)).toBe(commit);
 	};
+	return { remote, publish };
+}
+async function bootstrap({ root, git }: TemporaryRepo, req: ReturnType<typeof prepare>) {
+	const result = await write(root, req);
+	expect(result).toMatchObject({
+		ok: true,
+		branch,
+		receipt: { ...req.receipt, planPath, planSha256, planCommit: req.planCommit }
+	});
+	expect(git('rev-parse', branch)).toBe(result.commit);
+	expect(git('rev-parse', branch + '^')).toBe(req.planCommit);
+	expect(git('diff', '--name-only', req.planCommit, branch)).toBe('build.json');
+	expect(readBuildReceipt(root, req).receipt).toEqual(result.receipt);
+	expect(read(root, { ...req, resume: true })).toMatchObject({
+		commit: result.commit,
+		receipt: { ...result.receipt, commit: result.commit }
+	});
+	expect(() => read(root, { ...req, planSha256: '0'.repeat(64) })).toThrow();
+	await expect(write(root, req)).rejects.toThrow();
+	return result;
 }
 test('writeBuildReceipt creates one isolated commit, reads it back and completes only above the exact wave', () =>
 	withTempRepo(async (repo) => {
 		const { root, git } = repo;
 		const req = prepare(repo);
 		expect(() => readBuildReceipt(root, req)).toThrow();
-		const result = await write(root, req);
-		expect(result).toMatchObject({
-			ok: true,
-			branch,
-			receipt: { ...req.receipt, planPath, planSha256, planCommit: req.planCommit }
-		});
-		expect(git('rev-parse', branch)).toBe(result.commit);
-		expect(git('rev-parse', branch + '^')).toBe(req.planCommit);
-		expect(git('diff', '--name-only', req.planCommit, branch)).toBe('build.json');
-		expect(readBuildReceipt(root, req).receipt).toEqual(result.receipt);
-		expect(read(root, { ...req, resume: true })).toMatchObject({
-			commit: result.commit,
-			receipt: { ...result.receipt, commit: result.commit }
-		});
-		expect(() => read(root, { ...req, planSha256: '0'.repeat(64) })).toThrow();
-		await expect(write(root, req)).rejects.toThrow();
-		const remote = join(root, 'origin.git');
-		git('init', '-q', '--bare', remote);
-		git('remote', 'add', 'origin', remote);
-		const publish = (commit: string) => {
-			git(
-				'-c',
-				'protocol.allow=never',
-				'-c',
-				'protocol.file.allow=always',
-				'push',
-				'-q',
-				'origin',
-				commit + ':refs/heads/' + branch
-			);
-			expect(git('--git-dir=' + remote, 'rev-parse', 'refs/heads/' + branch)).toBe(commit);
-		};
+		const result = await bootstrap(repo, req);
+		const { remote, publish } = origin(repo);
 		publish(result.commit);
 		const tree = git('rev-parse', branch + '^{tree}');
 		const wave = git('commit-tree', tree, '-p', result.commit, '-m', 'wave');
@@ -178,3 +169,44 @@ test('refuses symlink plan, occupied branch and absent resume receipt', async ()
 		expect(repo.git('rev-parse', branch)).toBe(req.planCommit);
 	});
 });
+
+test('refuses to finish while another checkout has the build branch or a newer tip wins', () =>
+	withTempRepo(async (repo) => {
+		const { root, git } = repo;
+		const req = prepare(repo);
+		const initial = await write(root, req);
+		const wave = git(
+			'commit-tree',
+			git('rev-parse', branch + '^{tree}'),
+			'-p',
+			initial.commit,
+			'-m',
+			'verified wave'
+		);
+		git('update-ref', 'refs/heads/' + branch, wave, initial.commit);
+		const finish = {
+			...req,
+			expectedCommit: wave,
+			receipt: {
+				...initial.receipt,
+				waveCommit: wave,
+				status: 'completed',
+				resumable: false,
+				testFactoryPassed: true
+			}
+		};
+		git('switch', '-q', branch);
+		await expect(write(root, finish)).rejects.toThrow();
+		git('switch', '-q', 'main');
+		const next = git(
+			'commit-tree',
+			git('rev-parse', branch + '^{tree}'),
+			'-p',
+			wave,
+			'-m',
+			'newer wave'
+		);
+		git('update-ref', 'refs/heads/' + branch, next, wave);
+		await expect(write(root, finish)).rejects.toThrow();
+		expect(git('rev-parse', branch)).toBe(next);
+	}));
