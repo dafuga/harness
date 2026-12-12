@@ -8,6 +8,14 @@ final class MemoryVault: VaultStorage {
     static let password = "synthetic-ui-fixture"
     private var journal = VaultContents()
     private let storageKey = P256.KeyAgreement.PrivateKey()
+    private var cardRecord: Data?
+    func hasCard() throws -> Bool { cardRecord != nil }
+    func saveCard(_ card: VaultCard) async throws {
+        guard cardRecord == nil else { throw DeviceVaultError.duplicateService }
+        cardRecord = try card.seal(to: storageKey.publicKey)
+    }
+    func deleteCard() async throws { cardRecord = nil }
+
     private var records: [VaultEntry]
 
     init(empty: Bool) {

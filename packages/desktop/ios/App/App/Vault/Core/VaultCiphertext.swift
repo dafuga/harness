@@ -92,6 +92,13 @@ struct VaultCard: Codable, Equatable, Sendable, CustomStringConvertible, CustomD
 
     private static let purpose = Data("harness.vault.device-card.v1".utf8)
 
+    var validForEntry: Bool {
+        guard (try? validate()) != nil else { return false }
+        let now = Calendar(identifier: .gregorian).dateComponents([.year, .month], from: Date())
+        guard let y = now.year, let m = now.month, let expiry = Int(year + month) else { return false }
+        return expiry >= y * 100 + m
+    }
+
     private func validate() throws {
         guard (12...19).contains(number.utf8.count), month.utf8.count == 2,
               ("01"..."12").contains(month), year.utf8.count == 4,
