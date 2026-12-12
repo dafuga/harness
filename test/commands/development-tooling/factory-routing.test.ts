@@ -70,12 +70,25 @@ test.each(['plan', 'design', 'build'])(
 		await cli().parseAsync([verb, 'ui', 'Fixture'], { from: 'user' });
 		expect(runFactory).toHaveBeenCalledExactlyOnceWith(
 			expect.any(String),
-			expect.objectContaining({ mock: false, model: 'gpt-6-luna:medium' })
+			expect.objectContaining({
+				mock: false,
+				model: 'gpt-6-luna:medium',
+				uiProjectRoot: process.cwd()
+			})
+		);
+		await cli().parseAsync([verb, 'ui', 'Fixture', '--model', 'claude-haiku-5-5'], {
+			from: 'user'
+		});
+		expect(runFactory).toHaveBeenLastCalledWith(
+			expect.any(String),
+			expect.objectContaining({ mock: false, model: 'claude-haiku-5-5:medium' })
 		);
 		await expect(
-			cli().parseAsync([verb, 'ui', 'Fixture', '--model', 'claude-haiku-5-5'], { from: 'user' })
-		).rejects.toThrow(/subscription/);
-		expect(runFactory).toHaveBeenCalledTimes(1);
+			cli().parseAsync([verb, 'ui', 'Fixture', '--model', 'anthropic:claude-haiku-5-5'], {
+				from: 'user'
+			})
+		).rejects.toThrow(/Claude Code/);
+		expect(runFactory).toHaveBeenCalledTimes(2);
 	}
 );
 
