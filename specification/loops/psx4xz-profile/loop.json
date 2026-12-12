@@ -1,0 +1,43 @@
+{
+	"name": "psx4xz-profile",
+	"goal": "Only a fresh signed iPhone decision opens encrypted Chrome state. Refusal, replay and crashes leave it locked.",
+	"createdAt": "2026-12-12T13:56:06.485Z",
+	"updatedAt": "2026-12-12T13:56:49.033Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T13:56:49.033Z",
+			"evidence": "Issue #1880. Only an enrolled device can seal a profile key to each cold start. No legacy migration or live use. Offline refusal, replay, persistence and crash checks."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "pending"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
