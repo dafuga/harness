@@ -20,14 +20,14 @@ const prepared = ['Header', 'Title', 'Footer'].map((part, i) => ({
 	content: 'Design instructions',
 	sharedDependencies: []
 }));
+const panel = '<section data-part="Header"><h2 data-part="Title">Welcome</h2></section>';
+const style = '<style>footer{font-family:"Segoe UI"}</style>';
 const files = [
-	{
-		path: header,
-		content: '<section data-part="Header"><h2 data-part="Title">Welcome</h2></section>'
-	},
-	{ path: footer, content: '<footer data-part="Footer">Copyright</footer>' }
+	{ path: header, content: panel },
+	{ path: footer, content: '<footer data-part="Footer">Copyright</footer>' + style }
 ];
-const code = ' ' + JSON.stringify({ files }) + '\n';
+const bundle = (rows: typeof files) => JSON.stringify({ files: rows });
+const code = ' ' + bundle(files) + '\n';
 const codeSha256 = createHash('sha256').update(code).digest('hex');
 const inputs = {
 	'ui-part-code': code,
@@ -73,29 +73,35 @@ test('the automatic TestFactory call cannot turn a missing design into a module 
 	);
 });
 
-test('ModuleUnitTestFactory compiles each prepared file and matches literal markers to rows', async () => {
-	const run = (source: string) =>
-		runModuleUnitTestFactory(
-			{ factory: 'ModuleUnitTestFactory', inputs: { ...inputs, 'ui-part-code': source } },
-			['mock']
-		);
-	const malformed = [
-		'not JSON',
-		JSON.stringify({ files: files.slice(1) }),
-		JSON.stringify({ files: [...files, files[0]] }),
-		JSON.stringify({ files: [...files, { path: 'src/Extra.svelte', content: '<div/>' }] }),
-		code.replace('Panel.svelte', '../Panel.svelte'),
-		code.replace('Header', 'Footer'),
-		code.replace('Title', 'Header'),
-		code.replace('</section>', ''),
-		...[
-			'<!-- <footer data-part="Footer"/> -->',
-			'<footer data-part={name}/>',
-			'<footer data-part="footer"/>'
-		].map((content) => JSON.stringify({ files: [files[0], { path: footer, content }] }))
-	];
-	for (const source of malformed)
-		await expect(run(source)).rejects.toMatchObject({ code: 'MODULE_UNIT_TESTS_FAILED' });
+const withFooter = (content: string) => bundle([files[0], { path: footer, content }]);
+function run(source: string) {
+	const request = {
+		factory: 'ModuleUnitTestFactory',
+		inputs: { ...inputs, 'ui-part-code': source }
+	};
+	return runModuleUnitTestFactory(request, ['mock']);
+}
+
+test.each([
+	['INVALID_JSON', 'not JSON'],
+	['INVALID_JSON', code.replaceAll('\\"Segoe UI\\"', '"Segoe UI"')],
+	['INVALID_SHAPE', '{"files":[{"path":"src/A.svelte","content":42}]}'],
+	['WRONG_PATH', bundle(files.slice(1))],
+	['WRONG_PATH', bundle([...files, files[0]])],
+	['WRONG_PATH', bundle([...files, { path: 'src/Extra.svelte', content: '<div/>' }])],
+	['WRONG_PATH', code.replace('Panel.svelte', '../Panel.svelte')],
+	['WRONG_PLACEMENT', code.replace('Header', 'Footer')],
+	['DUPLICATE_MARKER', code.replace('Title', 'Header')],
+	['COMPILE_FAILED', code.replace('</section>', '')],
+	['MISSING_MARKER', withFooter('<!-- <footer data-part="Footer"/> -->')],
+	['INVALID_MARKER', withFooter('<footer data-part={name}/>')],
+	['INVALID_MARKER', withFooter('<footer data-part="footer"/>')]
+])('ModuleUnitTestFactory refuses %s without source', async (reason, source) => {
+	const code = 'MODULE_UNIT_TESTS_FAILED';
+	await expect(run(source)).rejects.toMatchObject({ code, reason, message: code + ': ' + reason });
+});
+
+test('ModuleUnitTestFactory preserves the exact two-file bundle bytes', async () => {
 	await expect(run(code)).resolves.toMatchObject({ status: 'passed', passed: true, codeSha256 });
 });
 
@@ -123,14 +129,8 @@ test('UI actions refuse commands, altered inputs, symlinks, and caller-supplied 
 	await expect(runUiModuleTests(root, moduleRequest, outDir)).rejects.toThrow();
 	const passed = { status: 'passed', ok: true, passed: true };
 	const receipts = { mock: passed, live: passed };
-	const query = {
-		...inputs,
-		target: header,
-		modes: ['mock', 'live'],
-		budgetUsd: 0.5,
-		receipts,
-		...passed
-	};
+	const modes = ['mock', 'live'];
+	const query = { ...inputs, target: header, modes, budgetUsd: 0.5, receipts, ...passed };
 	await expect(runUiTestFactory(root, query, outDir)).rejects.toThrow();
 });
 
