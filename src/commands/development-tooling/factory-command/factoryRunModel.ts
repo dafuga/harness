@@ -152,10 +152,7 @@ function stepOutput(name: string, step: Run.FactoryRunStepSpec, sample?: Factory
 		name === 'UIBuildFactory' && step.id === 'code-part'
 			? codePartShape
 			: modelShape(name, step, sample);
-	const hint =
-		name === 'UIPlanFactory' && ['select-and-crop', 'review-crops'].includes(step.id)
-			? ''
-			: shapeHint(example);
+	const hint = name === 'UIPlanFactory' && step.id === 'select-and-crop' ? '' : shapeHint(example);
 	return { example, hint };
 }
 

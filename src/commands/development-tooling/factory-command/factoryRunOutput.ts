@@ -30,8 +30,10 @@ function closedSchema(node: unknown): boolean {
 	if (!object(node)) return false;
 	if (Array.isArray(node.anyOf)) return node.anyOf.every(closedSchema);
 	if (node.type === 'array') return closedSchema(node.items);
-	if (node.type !== 'object')
-		return ['string', 'boolean', 'number', 'integer', 'null'].includes(String(node.type));
+	if (node.type !== 'object') {
+		const types = Array.isArray(node.type) ? node.type : [node.type];
+		return types.every((type) => ['string', 'boolean', 'number', 'integer', 'null'].includes(type));
+	}
 	if (node.additionalProperties !== undefined && node.additionalProperties !== false) return false;
 	const { properties, required } = node;
 	if (!object(properties) || !Array.isArray(required)) return false;
@@ -51,12 +53,12 @@ function outputShape(request: FactoryRunModelRequest) {
 	const sections = request.stepId === 'plan-sections' && source.properties?.[sectionKey];
 	const schema = sections
 		? z.toJSONSchema(z.strictObject({ [sectionKey]: z.array(section).min(1) }), options)
-		: source;
+		: structuredClone(source);
 	const strict = schema.type === 'object' && closedSchema(schema);
 	const hint = sections
 		? ' Use null for test, rows or hash when absent. Never invent evidence.'
 		: '';
-	return { schema, strict, hint };
+	return { schema: strict ? schema : source, strict, hint };
 }
 
 export async function subscriptionInput(cwd: string, request: FactoryRunModelRequest) {
