@@ -1,0 +1,67 @@
+{
+	"name": "qv7d35-backfill",
+	"goal": "Bound root backfill by queue age and identify the blocker on wait and timeout",
+	"createdAt": "2026-12-12T06:00:13.311Z",
+	"updatedAt": "2026-12-12T06:04:29.165Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:00:57.621Z",
+			"evidence": "A large queued root stops all following work despite idle headroom. Allow fitting roots for five minutes and report blocker label, budget and age."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:00:58.449Z",
+			"evidence": "Priority example pins the idle gap. Extend it with age, limits and recovery. Wait examples omit competing jobs and elapsed deadlines. Exercise the monitor with isolated SQLite and synthetic time."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:02:13.206Z",
+			"evidence": "Harness recorded 8b6745835a: expected [] to deeply equal [ \"first\" ]; protected Heavy check missing from timeout."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:04:23.730Z",
+			"evidence": "05f4f304b2 skips unfitting roots for up to five minutes. Monitor reports queued head label, CPU, memory and elapsed seconds."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:04:29.165Z",
+			"evidence": "Harness green 05f4f304b2 on unchanged red tests from 8b6745835a. Six focused files passed 50/50 on Linux with isolated fixtures. Strict focused TypeScript, ESLint, Prettier and diff checks passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
