@@ -23,5 +23,5 @@ export const commandDeadlines = {
 	/** One fresh-process kernel sample, or one measured native run. */
 	kernelSampleMs: 60 * second,
 	/** After a command has exited, how long a helper it left behind may still hold its output pipes. */
-	orphanPipeMs: 2 * second
+	orphanPipeMs: 10 * second
 } as const;
