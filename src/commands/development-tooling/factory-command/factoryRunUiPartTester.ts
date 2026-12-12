@@ -7,6 +7,7 @@ import { compile } from 'svelte/compiler';
 import { z } from 'zod';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import { captureUiPart, saveUiPart } from './factoryRunUiPartCapture';
+import { hubStyles } from './factoryUiHubCss';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
@@ -146,12 +147,10 @@ export async function runUiPartTester(
 		requireProof(lstatSync(outDir).isDirectory(), 'Invalid run directory');
 		const selected = input.files.find((file) => file.path === input.proof.target);
 		requireProof(selected, 'Missing component');
+		const styles = hubStyles(root, request, input.proof);
 		const { entry, fixture } = await uiPartMount(request, input.proof.target, selected.content);
 		const imports = await uiRuntime(outDir, modules);
-		const csp =
-			"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
-		const html = `<!doctype html><meta http-equiv="Content-Security-Policy" content="${csp}"><link rel="icon" href="data:,"><script type="importmap">${imports}</script><body><script type="module" src="/mount.js"></script>`;
-		modules.set('/', html);
+		modules.set('/', documentHtml(imports, styles));
 		modules.set('/mount.js', entry);
 		const shots = await render(root, modules, input.proof.part, fixture);
 		const screenshots = saveUiPart(outDir, shots);
@@ -161,4 +160,19 @@ export async function runUiPartTester(
 		if ((error as Error & { code?: string })?.code === 'PART_REVIEW_FAILED') throw error;
 		throw Object.assign(new Error('UI part verification failed'), { code: 'PART_REVIEW_FAILED' });
 	}
+}
+
+function documentHtml(imports: string, styles: ReturnType<typeof hubStyles>) {
+	const csp =
+		"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
+	const security =
+		'<meta http-equiv="Content-Security-Policy" content="' +
+		csp +
+		'"><link rel="icon" href="data:,">';
+	const runtime = '<script type="importmap">' + imports + '</script>';
+	const mount = '<script type="module" src="/mount.js"></script>';
+	if (!styles) return '<!doctype html>' + security + runtime + '<body>' + mount;
+	const scope = styles.shared ? ' class="home-scheme"' : '';
+	const page = styles.shared ? ' class="home-page hh-home"' : '';
+	return `<!doctype html><html lang="en" data-theme="${styles.theme}"${scope}><head><meta charset="utf-8">${security}<style data-hub-theme>${styles.css}</style>${runtime}</head><body${page}>${mount}</body></html>`;
 }
