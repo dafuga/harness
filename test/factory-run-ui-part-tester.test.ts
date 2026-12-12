@@ -2,14 +2,13 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { pinUiPartTestRepo } from './support/uiPartTesterRepo';
+import { pinUiPartTestRepo, configureTestProfile } from './support/uiPartTesterRepo';
 import { syntheticPng } from './support/syntheticPng';
 import { createTempDirectory } from './support/temporary';
 
 async function invoke(request: Record<string, unknown>) {
 	const sibling = '../src/commands/development-tooling/factory-command/factoryRunUiPartTester.ts';
-	const { runUiPartTester } = await import(sibling);
-	return runUiPartTester(root, { planCommit, ...request }, out);
+	return (await import(sibling)).runUiPartTester(root, { planCommit, ...request }, out);
 }
 
 const { launch, host } = vi.hoisted(() => ({ launch: vi.fn(), host: vi.fn() }));
@@ -98,11 +97,14 @@ afterEach(() => {
 
 const failure = { code: 'PART_REVIEW_FAILED' };
 
+test('refuses the old unconditional pass without generated code', async () => {
+	await expect(invoke({ part: 'Header', target })).rejects.toMatchObject(failure);
+	expect(launch).not.toHaveBeenCalled();
+});
+
 test('binds fresh render proof to compiled target bytes and judge row', async () => {
 	host.mockReturnValue('Daniels-MacBook-Pro.local');
-	const profile = join(root, 'profile', '.config', 'harness');
-	mkdirSync(profile, { recursive: true });
-	writeFileSync(join(profile, 'tracker.json'), JSON.stringify({ node: 'harbor-mbp-2' }));
+	configureTestProfile(root);
 	const input = request();
 	const result = await invoke(input);
 	expect(result).toMatchObject({
@@ -145,7 +147,6 @@ const valid = request();
 const receipt = valid['module-test-result'];
 const candidate = (...entries: typeof files) => request(JSON.stringify({ files: entries }));
 test.each([
-	{ 'ui-part-code': undefined },
 	{ planCommit: undefined },
 	candidate({ path, content: markup }, files[1]),
 	{ target: footer.path },

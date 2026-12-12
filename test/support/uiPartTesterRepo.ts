@@ -25,3 +25,9 @@ export function pinUiPartTestRepo(root: string) {
 	git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'pin');
 	return git('rev-parse', 'HEAD');
 }
+
+export function configureTestProfile(root: string) {
+	const profile = join(root, 'profile', '.config', 'harness');
+	mkdirSync(profile, { recursive: true });
+	writeFileSync(join(profile, 'tracker.json'), JSON.stringify({ node: 'harbor-mbp-2' }));
+}
