@@ -44,7 +44,8 @@ test('closes both maps, requires every planned key and restricts both board IDs 
 			{ ...row, stale: row.ProjectBadge },
 			{ ...row, ProjectBadge: { ...row.ProjectBadge, artboardId: 'unseen' } },
 			{ ...row, ProjectBadge: { ...row.ProjectBadge, extra: true } }
-		]) expect(schema.safeParse({ ...valid, [name]: changed }).success).toBe(false);
+		])
+			expect(schema.safeParse({ ...valid, [name]: changed }).success).toBe(false);
 	}
 });
 
@@ -68,7 +69,8 @@ test('missing metadata does not invent a board, geometry or a closed empty map',
 	const changed = { ...valid, [selected]: { 'project-list': item, Other: badge } };
 	expect(fields.schema.safeParse(changed).success).toBe(false);
 	const unknown = stepFields([selected, crops], 'gpt-6-luna', undefined, {
-		...facts, 'artboard captures': []
+		...facts,
+		'artboard captures': []
 	});
 	expect(unknown.schema.parse(valid)).toEqual(valid);
 });

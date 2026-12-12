@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { sharedFields, sharedLabel } from './factoryRunSharedFields';
-import { cropReviewFields } from './factoryRunCropFields';
+import { cropFields, cropReviewFields, cropsKey, selectionKey } from './factoryRunCropFields';
 import { z } from 'zod';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -112,61 +112,6 @@ function outputSchema(sample: unknown, path: string, depth = 0): z.ZodType {
 	if (typeof sample === 'boolean') return z.boolean();
 	if (typeof sample === 'number') return z.number();
 	return z.unknown();
-}
-
-const selectionKey = 'selected DOM elements per main section and shared component';
-const cropsKey = 'union bounding box crops';
-const label = z.string().trim().min(1);
-const board = z.object({ id: label, width: z.number().optional(), height: z.number().optional() });
-const box = z.looseObject({
-	artboardId: label,
-	x: z.int().nonnegative(),
-	y: z.int().nonnegative(),
-	width: z.int().positive(),
-	height: z.int().positive()
-});
-
-function plannedKeys(facts: Record<string, unknown>) {
-	const sections = z.array(z.object({ id: label })).min(1);
-	const shared = z.array(z.object({ name: label })).parse(facts['plan-shared output']);
-	const keys = [
-		...sections.parse(facts['plan-sections output']).map((s) => s.id),
-		...shared.map((s) => s.name)
-	];
-	if (new Set(keys.map((k) => k.toLowerCase())).size !== keys.length || keys.includes('__proto__'))
-		throw new ExpectedCliError('Duplicate or invalid section ID or shared component name.');
-	return keys;
-}
-
-function fits(crop: z.infer<typeof box>, boards: z.infer<typeof board>[]) {
-	const match = boards.find((b) => b.id === crop.artboardId);
-	if (!match) return !boards.length;
-	const { width, height } = match;
-	if (width && crop.x + crop.width > width) return false;
-	if (height && crop.y + crop.height > height) return false;
-	return crop.width !== width || crop.height !== height;
-}
-
-function cropFields(facts?: Record<string, unknown>) {
-	const keys = facts ? plannedKeys(facts) : [];
-	const boards = z.array(board).parse(facts?.['artboard captures'] ?? []);
-	const key = keys.length ? z.enum(keys) : label;
-	const schema = z
-		.strictObject({
-			[selectionKey]: z.record(key, z.looseObject({ selector: label, artboardId: label })),
-			[cropsKey]: z.record(key, box)
-		})
-		.refine((row) => {
-			const { [selectionKey]: selected, [cropsKey]: crops } = row;
-			const names = Object.keys(crops);
-			if (!names.length || names.length !== Object.keys(selected).length) return false;
-			return names.every(
-				(k) => selected[k]?.artboardId === crops[k].artboardId && fits(crops[k], boards)
-			);
-		}, 'Selections and crops must match by part and artboard and fit inside the capture.');
-	const hint =
-		'\nUse two flat maps keyed by exact section ID and shared component name. For every part select a DOM selector and crop its bounding box on the same artboardId. Use integer pixel coordinates, never a full board.';
-	return { schema, hint, restore: (data: unknown) => data };
 }
 
 // Claude rejects descriptive property names. Alias the whole row so an existing field0 cannot collide.
