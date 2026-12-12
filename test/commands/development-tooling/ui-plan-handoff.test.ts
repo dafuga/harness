@@ -1,3 +1,4 @@
+import { inventory, verifyFieldGuard } from '../../support/factories/uiBuildFields';
 import { fakeBrowser, rendered, verifyBlank } from '../../support/factories/uiBuildEye';
 import { afterEach, expect, test, vi } from 'vitest';
 import { writeFileSync, readFileSync } from 'node:fs';
@@ -197,3 +198,14 @@ test('live UI build refuses an unbound request before accessing the tracker or r
 	await expect(publicUi('build', [])).rejects.toThrow(/planPath/);
 	expect(git(root, 'branch', '--list', 'build/*')).toBe('');
 });
+
+test('public resume rejects fields absent from pinned item types before browser or wave', async () => {
+	const root = repos.make('ui-field-public-');
+	uiProject(root);
+	process.chdir(root);
+	inventory(root);
+	const plan = await publishPlan(root);
+	rendered.mockClear();
+	await verifyFieldGuard(root, plan);
+	expect(rendered).not.toHaveBeenCalled();
+}, 30000);

@@ -2,6 +2,7 @@
 import { buildEye, publicFields } from './uiBuildEye';
 import { readUiVisualFixture } from './factoryRunUiVisualFixture';
 import { buildDesign } from './uiBuildDesign';
+import { assertUiTargetFields } from './factoryRunUiTargetFields';
 import { readUiTargetApis } from './factoryRunUiTargetApis';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
@@ -153,6 +154,22 @@ function visualFixture(
 	return readUiVisualFixture(root, { ...binding, designBindingSha256 }, visualFixtureSha256);
 }
 
+const evidenceKeys = [
+	'validated-request',
+	'tracker-item',
+	'initial-receipt',
+	'settled-plan',
+	'prepared-targets',
+	'judge-rows',
+	'dependency-waves',
+	'wave-work',
+	'ui-part-code',
+	'module-test-result',
+	'part-review-result',
+	'landed-parts',
+	'test-factory-result'
+];
+
 /** Only completed steps can provide host evidence. Never take it from arbitrary CLI inputs. */
 export function uiBuildHost(root: string, outDir: string, request: Record<string, unknown>) {
 	const binding = bind(root, request);
@@ -164,6 +181,9 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 	const outsideAdapter: FactoryOutsideAdapter = async (family, action, req) => {
 		const enriched = { ...publicFields(req), ...binding, ...evidence };
 		if (family !== 'part-tester' || action !== 'run') return host(family, action, enriched);
+		// Validate the full wave before even the first render, using only completed step outputs.
+		const apis = readUiTargetApis(root, binding.planCommit, evidence['prepared-targets']);
+		assertUiTargetFields(apis, evidence['ui-part-code']);
 		const reply = await host(family, action, { ...enriched, visualFixture: fixture });
 		eye.record(req, reply);
 		return reply;
@@ -189,22 +209,7 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 			return { ...trusted, 'approved design': design, 'target APIs': apis };
 		},
 		onStepOutput(_step: string, outputs: Record<string, unknown>) {
-			for (const key of [
-				'validated-request',
-				'tracker-item',
-				'initial-receipt',
-				'settled-plan',
-				'prepared-targets',
-				'judge-rows',
-				'dependency-waves',
-				'wave-work',
-				'ui-part-code',
-				'module-test-result',
-				'part-review-result',
-				'landed-parts',
-				'test-factory-result'
-			])
-				if (Object.hasOwn(outputs, key)) evidence[key] = outputs[key];
+			for (const key of evidenceKeys) if (Object.hasOwn(outputs, key)) evidence[key] = outputs[key];
 		}
 	};
 }
