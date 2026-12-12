@@ -55,7 +55,7 @@ function ink(sheet: PNG, x: number, y: number, color: number) {
 	}
 }
 
-function print(sheet: PNG, x: number, y: number, letters: string, color: number) {
+function print(sheet: PNG, [x, y]: [number, number], letters: string, color: number) {
 	for (const letter of letters.toUpperCase()) {
 		const bits = Buffer.from(sprites[letter], 'hex');
 		for (let line = 0; line < 7; line++) {
@@ -70,8 +70,8 @@ function print(sheet: PNG, x: number, y: number, letters: string, color: number)
 export function printSheetLabel(sheet: PNG, top: number, row: string, text: string) {
 	const start = (top + 24) * sheet.width * 4;
 	sheet.data.fill(Buffer.from('f0f4f8ff', 'hex'), start, start + sheet.width * 14 * 4);
-	print(sheet, 24, top + 24, row, 0x00746fff);
-	print(sheet, 78, top + 24, text, 0x122437ff);
+	print(sheet, [24, top + 24], row, 0x00746fff);
+	print(sheet, [78, top + 24], text, 0x122437ff);
 }
 
 export function visibleInk(board: PNG, top: number) {

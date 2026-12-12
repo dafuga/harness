@@ -60,7 +60,7 @@ test.each(['MENU_TITLE', 'MENU TITLE', 'MENU.TITLE', 'MENU-__TITLE'])(
 		expect(rows[0]).toMatchObject({ partId: parts[0], printedLabel: printed, labelVerified: true });
 	}
 );
-test.each([
+const faults: Array<[string, string[], string[]?]> = [
 	['wrong label', ['OTHER', ...labels.slice(1)]],
 	['swapped', [labels[1], labels[0], labels[2]]],
 	['lost boundary', ['MENUTITLE', ...labels.slice(1)]],
@@ -68,8 +68,9 @@ test.each([
 	['blank shared', [labels[0], labels[1], '']],
 	['component name', ['WIDGET0', ...labels.slice(1)]],
 	['wrong number', labels, ['01', '03', '02']]
-] as const)('rejects %s even with every crop byte intact', (_, printed, numbers) => {
-	expect(fixture(parts, [...printed], numbers && [...numbers]).read).toThrowError(
+];
+test.each(faults)('rejects %s even with every crop byte intact', (_, printed, numbers) => {
+	expect(fixture(parts, printed, numbers).read).toThrowError(
 		expect.objectContaining({ code: 'INVALID_INPUT' })
 	);
 });
