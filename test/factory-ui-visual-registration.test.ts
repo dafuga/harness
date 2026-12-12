@@ -12,6 +12,8 @@ import {
 // From the approved identities and committed plans, independently of the catalog.
 // Each hash covers the six values in pin order, then sorted [part, target] pairs.
 const approved = {
+	ProjectDetail: 'b80c0a5eb51b010a7a32e95277bf06eae3b50a7c7ffd2702f14e984703e28b42',
+	Reminders: 'ef892fc2a0c695f8d02c7376bf731f77143b0cff3f190a67e3bc70e56ebc0464',
 	Agents: 'd09f1a319d535b7e7b15c0df0729d0c939792894a00580649cef9b7b39178e82',
 	Home: 'b37ea76324796a43c88e90bc0e59018c635bd191d0f79a2071c8b50ae7bab3e1',
 	Vault: 'a1daf4f9d2241addc58556a9bef87b92398f3ed238e51fbc5a0bb8afe767d801',
@@ -38,9 +40,9 @@ function identity(entry: ReviewedVisualEntry) {
 	return digest([...pins.map((key) => entry[key]), pairs]);
 }
 
-it('registers exactly the nine approved designs and 30 part and target pairs', () => {
+it('registers exactly the eleven approved designs and 36 part and target pairs', () => {
 	expect(reviewedVisualCatalog.map((row) => row.name).sort()).toEqual(Object.keys(approved).sort());
-	expect(reviewedVisualCatalog.flatMap((row) => row.rows)).toHaveLength(30);
+	expect(reviewedVisualCatalog.flatMap((row) => row.rows)).toHaveLength(36);
 });
 
 it.each(Object.entries(approved))(
@@ -145,4 +147,54 @@ it('keeps Agents reference content separate from live scope and chat acceptance'
 	const action = tile.appChecks.join(' ');
 	for (const text of ['Open chat', 'selected agent', 'single chat overlay', 'no new composer'])
 		expect(action).toContain(text);
+});
+
+it('separates selected project data and navigation from app tiles and the shared frame', () => {
+	const entry = reviewedVisualCatalog.find(({ name }) => name === 'ProjectDetail');
+	expect(entry).toBeDefined();
+	const [page, tile, frame] = entry!.rows;
+	expect(() => visualChecklist(entry, [{ part: tile.part, target: page.target }])).toThrow(
+		/pinned checklist/
+	);
+	const layout = page.componentChecks.join(' ');
+	for (const text of [
+		'Back to Projects',
+		'Open project',
+		'Apps',
+		'Change history',
+		'3/3/2',
+		'zero'
+	])
+		expect(layout).toContain(text);
+	expect(tile.componentChecks.join(' ')).toMatch(/icon.*name.*platform.*Open/);
+	expect(tile.appChecks.join(' ')).toContain('destination');
+	expect(frame.componentChecks.join(' ')).toMatch(/section.*children/);
+	expect(page.appChecks.join(' ')).toMatch(/HubHomeDialogs.*HubHomeProjects/);
+	expect(frame.appChecks.join(' ')).toContain('Chief on phone');
+});
+
+it('keeps the single Reminders heading in app acceptance even with the tile part name', () => {
+	const entry = reviewedVisualCatalog.find(({ name }) => name === 'Reminders');
+	expect(entry).toBeDefined();
+	const [tile, page, button] = entry!.rows;
+	expect(() => visualChecklist(entry, [{ part: tile.part, target: page.target }])).toThrow(
+		/pinned checklist/
+	);
+	expect(tile.componentChecks.join(' ')).toMatch(/time.*project.*title.*Open/);
+	for (const row of entry!.rows)
+		expect(row.componentChecks.join(' ')).not.toMatch(/heading|Today/i);
+	expect(tile.appChecks.join(' ')).toMatch(/Done.*Snooze/);
+	expect(page.componentChecks.join(' ')).toContain('4/2/2');
+	const app = page.appChecks.join(' ');
+	for (const text of [
+		'single Reminders heading',
+		'Europe/Lisbon',
+		'Today',
+		'Work / Personal',
+		'HubBuiltReminders',
+		'Chief on phone'
+	])
+		expect(app).toContain(text);
+	expect(button.componentChecks.join(' ')).toMatch(/label.*onclick/);
+	expect(button.appChecks.join(' ')).toMatch(/New reminder.*full width.*creation/);
 });
