@@ -150,7 +150,7 @@ test('verified renderer commits six run files or refuses before a legacy writer 
 		const bag: Record<string, unknown> = {
 			...input,
 			'artboard captures': responsive,
-			'vision-checked crops': [{ id: 'header', status: 'pass' }],
+			'vision-checked crops': ['Badge','header'].map(id=>({id,artboardId:'desk',status:'pass',issues:[]})),
 			'step-receipts': receipts
 		};
 		async function execute(id: string, fn: FactoryStepFn) {

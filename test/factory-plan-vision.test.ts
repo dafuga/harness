@@ -21,13 +21,16 @@ function capture(width: number, height = 3) {
 	image.data.fill(width);
 	return { id: 'board-' + width, width, height, png: PNG.sync.write(image).toString('base64') };
 }
-const { png } = capture(10);
+const image = new PNG({ width: 408, height: 138, fill: true });
+for (const y of [116, 117]) image.data.fill(4, 4 * (408 * y + 24), 4 * (408 * y + 26));
+const png = PNG.sync.write(image).toString('base64');
 const boards = [capture(4), capture(5), capture(6)];
 const plan = {
 	[folder]: dir,
 	'plan.txt': 'Inbox',
 	'plan.md': '### 1. Inbox\n| Badge |',
-	'vision-checked crops': [{ id: 'Badge', status: 'pass' }],
+	'vision-checked crops': [{ id: 'Badge', status: 'pass', artboardId: 'board-4', issues: [] }],
+	'union bounding box crops': { Badge: { artboardId: 'board-4', x: 0, y: 0, width: 2, height: 2 } },
 	'change-plan': 'Adapt Badge',
 	'validated target name': 'Inbox',
 	'parts sheet review verdict': 'approved',
@@ -62,6 +65,12 @@ function fixture(root: string) {
 	const save = async (content = png, at = path) => {
 		const fn: FactoryStepFn = async (_, tools) => {
 			const write = (tools as Record<string, (a: string, r: unknown) => Promise<unknown>>)[writer];
+			const contentPlan = { dir, parts: ['Badge'], sections: [], shared: [{ name: 'Badge' }] };
+			await write('write-plan', {
+				path: dir + '/plan.json',
+				encoding: 'utf-8',
+				content: JSON.stringify(contentPlan)
+			});
 			await write('write-plan', { path: at, encoding: 'base64', content });
 			return { [folder]: dir };
 		};
