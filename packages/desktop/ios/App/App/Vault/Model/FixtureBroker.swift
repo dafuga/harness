@@ -49,6 +49,13 @@ final class FixtureBroker: DeviceBroker {
         code == "123456"
     }
 
+    func submitSealedFields(_ payload: Data, sign: BrokerClient.Sign) async throws -> Bool {
+        guard let offer = privateOffer, (offer.action == "fill-card" || offer.profileRequest), !payload.isEmpty else { return false }
+        _ = try sign(payload)
+        privateOffer = nil
+        return true
+    }
+
     func submitPrivateBrowserFields(
         _ values: [String], for offer: PrivateBrowserOffer, sign: BrokerClient.Sign
     ) async throws -> Bool {
@@ -60,8 +67,10 @@ final class FixtureBroker: DeviceBroker {
 
     private static func browserOffer(publicKey: Data, now: Int64, card: Bool) -> PrivateBrowserOffer {
         let field = card ? "payment-details" : "verification-code"
-        let fields = card ? #", "fields": ["card-number", "expiration-date", "security-code"]"# : ""
-        let action = card ? "submit-payment-details" : "verify-account"
+        let saved = card && ProcessInfo.processInfo.arguments.contains("--saved-card")
+        let fields = saved ? #", "fields": ["card-number", "expiry-month", "expiry-year", "security-code"]"#
+            : card ? #", "fields": ["card-number", "expiration-date", "security-code"]"# : ""
+        let action = saved ? "fill-card" : card ? "submit-payment-details" : "verify-account"
         let fixture = """
         {
             "requestId": "a52ed642-f0bf-4706-96f4-0ef87679ebdd",
