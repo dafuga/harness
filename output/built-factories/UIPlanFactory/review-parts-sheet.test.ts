@@ -10,6 +10,7 @@ import {
 } from '../../../src/commands/development-tooling/factory-command/factoryRunLoad';
 import { executeReviewPartsSheet } from './steps/review-parts-sheet/review-parts-sheet';
 import inputs from './plan-ui-mock.inputs.json';
+import cropSamples from './steps/review-crops/samples.json';
 
 const id = 'review-parts-sheet';
 const verdict = 'parts sheet review verdict';
@@ -77,11 +78,14 @@ test('the compiled reviewer requests categorized issues inside the existing stri
 test('the persisted failed receipt and rung retain only known issues and never publish', async () => {
 	const outDir = mkdtempSync(join(tmpdir(), 'sheet-reasons-'));
 	try {
-		const issue = { category: 'CLIPPED', partId: 'crop-hero' };
+		// The mock flow replays these checked crops, whose IDs differ across fixture revisions.
+		const [known] = cropSamples['review-crops:ai-success'].$model.reply[checked];
+		expect(known).toMatchObject({ status: 'pass', issues: [], id: expect.any(String) });
+		const issue = { category: 'CLIPPED', partId: known.id };
 		const reply = failure([
 			{ ...issue, note: 'private feedback' },
 			issue,
-			{ category: 'private category', partId: 'crop-nav' },
+			{ category: 'private category', partId: known.id },
 			{ category: 'OVERLAP', partId: 'private-id' }
 		]);
 		const receipt = await runFactory('UIPlanFactory', {
