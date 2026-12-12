@@ -46,5 +46,91 @@ export const reviewedVisualCatalog: readonly ReviewedVisualEntry[] = [
 	},
 	...listVisualEntries,
 	...detailVisualEntries,
-	...decisionVisualEntries
+	...decisionVisualEntries,
+	{
+		item: 'djpf3t',
+		name: 'ProjectDetail',
+		planCommit: 'a33f306f36eca34c7e886e41a29fd0cc149d3c39',
+		planSha256: '4d50838778b4c644ff0cba1f0f5d879ea3fa1f2b3e0b3bd9b608f543e91a272c',
+		sheetSha256: 'bae6f2e19f444e59751c1260367e16f083e698216644901eef1e3e5b93f434fb',
+		responsiveSheetSha256: '64d0bac080812848c5e856b035f81597a21007877a126407e2a5a06e31e09099',
+		theme: 'light',
+		rows: [
+			{
+				part: 'project-identity-actions',
+				target: 'packages/hub/src/built/pages/HubProjectDetailPage.svelte',
+				componentChecks: [
+					'Use the selected project mark or initial, name, actual app count including zero, and description. Place Back to Projects before the identity and Open project before the tabs. Preserve typed actions and leave unavailable actions unavailable.',
+					'Show Apps then Change history. Use only authorized app summaries and supplied history. Distinguish empty results from unavailable data. No sample values, inline forms, invented routes or new access.',
+					'Use the approved light layout with 3/3/2 app columns at 1440×900, 768×1024 and 390×844.'
+				],
+				appChecks: [
+					'Enter from Projects through HubHomeDialogs and HubHomeProjects. Verify the selected project, real count, both tabs, authorized history and missing data at all three sizes. Exercise Back to Projects and Open project through existing actions.'
+				]
+			},
+			{
+				part: 'project-apps-history',
+				target: 'packages/hub/src/components/projects-sessions/ProjectAppTile.svelte',
+				componentChecks: [
+					'Render one supplied app icon, name, platform and Open action per card. Preserve the typed caller contract. Keep Open unavailable without an authorized destination. Do not repeat tabs or history in a tile.'
+				],
+				appChecks: [
+					'Verify the Apps grid belongs to the selected project, Open uses each existing app destination and switching to Change history replaces the grid.'
+				]
+			},
+			{
+				part: 'HubFrame',
+				target: 'packages/hub/src/components/shared-primitives/HubFrame.svelte',
+				componentChecks: [
+					'Reuse HubFrame unchanged. Preserve section and children, existing branding and account controls. Keep project content in the caller.'
+				],
+				appChecks: [
+					'Verify the existing Hub shell, navigation and floating Chief of Staff control labeled Chief on phone across all three sizes.'
+				]
+			}
+		]
+	},
+	{
+		item: '4xvec2',
+		name: 'Reminders',
+		planCommit: 'beee60feae8208b949bf6a29d5b71633a271bad4',
+		planSha256: '7ec38c714e3c06815f5de0aed5bbc18367f15c1f3c45722c75483c91d2ea0cb2',
+		sheetSha256: 'e2243fbac20dfe4a543989af13a65bfcd556e76ff6969d8667590ac09635a85f',
+		responsiveSheetSha256: '689ced787be98723ba1a6d5a8f473d3ba6dbbd5acaf88d3a802bdbe012321866',
+		theme: 'light',
+		rows: [
+			{
+				part: 'reminders-heading',
+				target: 'packages/hub/src/components/projects-sessions/ReminderAgendaTile.svelte',
+				componentChecks: [
+					'Render one supplied due time, project, title and Open action per reminder tile. Preserve the typed tile API and unavailable actions. Do not repeat page titles, day summaries or controls inside tiles.'
+				],
+				appChecks: [
+					'Verify Open selects the correct scoped reminder and preserves Done and Snooze through reminder details.'
+				]
+			},
+			{
+				part: 'today-reminder-agenda',
+				target: 'packages/hub/src/built/pages/HubRemindersPage.svelte',
+				componentChecks: [
+					'Lay out the supplied agenda in due-time order with 4/2/2 columns at 1440×900, 768×1024 and 390×844. Highlight the first tile. Keep controls clear of the grid. Use declared app tokens and standard breakpoints.',
+					'Preserve typed callers. Distinguish an empty agenda from unavailable data. Never hardcode dates, reminders or counts. Keep forms outside lists and cards.'
+				],
+				appChecks: [
+					'Mount via the HubHome builtReminders override and HubBuiltReminders. Verify a single Reminders heading above the agenda, clear of controls and tiles, using the existing shared API. Show the real day, Lisbon and Today when applicable. Verify Europe/Lisbon dates and times.',
+					'Exercise the one Work / Personal switch, live scoped values, navigation and actions at all three sizes. Retain the Hub shell and floating Chief of Staff control labeled Chief on phone.'
+				]
+			},
+			{
+				part: 'NewReminderButton',
+				target: 'packages/hub/src/built/components/shared-primitives/NewReminderButton.svelte',
+				componentChecks: [
+					'Reuse the shared button unchanged with the supplied label and onclick contract. Do not add a form or invent an action.'
+				],
+				appChecks: [
+					'Verify one New reminder action outside the list, full width on phone. Open the existing creation flow separately and keep unavailable actions unavailable.'
+				]
+			}
+		]
+	}
 ];
