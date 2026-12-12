@@ -78,3 +78,34 @@ test.each(['plan', 'design', 'build'])(
 		expect(runFactory).toHaveBeenCalledTimes(1);
 	}
 );
+
+test('the installed CLI resolves bundled factory definitions and steps outside the caller project', async () => {
+	const { builtinFactoryRoot } =
+		await import('../../../src/commands/development-tooling/factory-command/factoryRunLoad');
+	const { readFileSync, existsSync } = await import('node:fs');
+	const { join } = await import('node:path');
+	const { pathToFileURL } = await import('node:url');
+	const root = process.cwd();
+	expect(builtinFactoryRoot(pathToFileURL(join(root, 'dist', 'index.js')).href)).toBe(root);
+	expect(builtinFactoryRoot()).toBe(root);
+	const files = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).files;
+	for (const factory of [
+		'DesignFactory',
+		'TestFactory',
+		'UIDesignFactory',
+		'UIPlanFactory',
+		'UIBuildFactory',
+		'FactoryPlanFactory',
+		'FactoryBuildFactory'
+	]) {
+		const spec = 'designs/factories/' + factory + '/factory.json';
+		expect(files).toContain(spec);
+		if (factory === 'FactoryPlanFactory' || factory === 'FactoryBuildFactory') continue;
+		const dir = 'output/built-factories/' + factory + '/steps';
+		expect(files).toContain(dir);
+		for (const step of JSON.parse(readFileSync(join(root, spec), 'utf8')).steps) {
+			for (const file of [step.id + '.ts', 'samples.json', 'judge-rows.json'])
+				expect(existsSync(join(root, dir, step.id, file))).toBe(true);
+		}
+	}
+});
