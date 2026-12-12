@@ -115,20 +115,24 @@ test('refuses invalid item references before looking up a branch', async () => {
 	});
 });
 
+const implemented: Record<string, string> = {
+	'receipt:write': 'INVALID_BUILD_REQUEST',
+	'registry:update': 'BUILD_CANCELLED',
+	'part-tester:run': 'PART_REVIEW_FAILED',
+	'target:prepare': 'INVALID_BUILD_REQUEST',
+	'module-tests:invoke': 'MODULE_UNIT_TESTS_FAILED',
+	'test-factory:invoke': 'TEST_FACTORY_FAILED'
+};
 test.each([
-	'receipt:write',
-	'registry:update',
+	...Object.keys(implemented),
 	'registry:settle-parts',
 	'registry:settle',
 	'test:run-part-tester',
-	'part-tester:run',
 	'judge:prepare',
-	'target:prepare',
-	'module-tests:invoke',
 	'factory:run-module-unit-tests',
-	'test-factory:invoke',
 	'factory:run-test-factory'
-])('%s cannot certify work without an implementation', async (key) => {
+])('%s cannot certify work without trusted build inputs', async (key) => {
+	const wired = Object.hasOwn(implemented, key);
 	await withTempRepo(async ({ root, git }) => {
 		const [family, action] = key.split(':');
 		const host = outside(root);
@@ -146,10 +150,10 @@ test.each([
 			}
 		]) {
 			await expect(host(family, action, request)).rejects.toMatchObject({
-				code: 'E_ACTION_NOT_WIRED'
+				code: wired ? implemented[key] : 'E_ACTION_NOT_WIRED'
 			});
 		}
-		expect(unwiredOutsideActions([key])).toEqual([key]);
+		expect(unwiredOutsideActions([key])).toEqual(wired ? [] : [key]);
 		expect(git('status', '--porcelain')).toBe('');
 	});
 });

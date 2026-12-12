@@ -2,7 +2,11 @@
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import type { FactoryJsonRecord } from './factoryBuild.types';
-import { readBuildReceipt } from './factoryRunEffects';
+import { runUiModuleTests, runUiTestFactory } from './factoryRunUiModuleTests';
+import { runUiPartTester } from './factoryRunUiPartTester';
+import { pushUiWaveAction, updateUiRegistryAction } from './factoryRunUiWave';
+import { prepareUiTargets } from './factoryRunUiTargets';
+import { readBuildReceiptAtTip, writeBuildReceipt } from './factoryBuildReceipt';
 import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './factoryRunHostTools';
 
 function coded(code: string, message: string): Error {
@@ -48,10 +52,16 @@ function checkRemote(root: string, remote: unknown): asserts remote is string {
 }
 
 export function gitPushAction(root: string, request: FactoryJsonRecord) {
+	return pushPinned(root, request);
+}
+
+function pushPinned(root: string, request: FactoryJsonRecord, expected?: string) {
 	const { ref = request.branch, remote = 'origin' } = request;
 	if (typeof ref !== 'string' || (request.branch !== undefined && request.branch !== ref))
 		throw coded('E_BAD_ACTION_REQUEST', 'Expected one ref');
 	const { dest, sha } = pushTarget(root, ref);
+	if (expected && sha !== expected)
+		throw coded('E_GIT_PUSH_FAILED', 'Build branch moved before publication');
 	checkRemote(root, remote);
 	const spec = sha + ':' + dest;
 	const flags = ['--porcelain', '--no-follow-tags', '--recurse-submodules=no'];
@@ -135,18 +145,28 @@ export const EXTENDED_HANDLERS: Record<
 	'ssh:dcnuc3': (root, req) => sshDcnuc3Action(root, req),
 	'budget:check': () => ({ ok: true, affordable: true }),
 	'tester:run': (root, req, outDir) => testerRunAction(root, outDir ?? root, req),
-	// Missing live effects stay unwired. The runner reports E_ACTION_NOT_WIRED
-	// and mock replay continues to use each step's scripted actions.
-	'receipt:read': readBuildReceipt,
+	'module-tests:invoke': (root, req, dir) => runUiModuleTests(root, req, resolve(root, dir ?? '.')),
+	'test-factory:invoke': (root, req, dir) => runUiTestFactory(root, req, resolve(root, dir ?? '.')),
+	'part-tester:run': (root, req, dir) => runUiPartTester(root, req, resolve(root, dir ?? '.')),
+	'registry:update': updateUiRegistryAction,
+	'target:prepare': prepareUiTargets,
+	'receipt:read': readBuildReceiptAtTip,
+	'receipt:write': writeBuildReceipt,
 	'git:create-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
 	'git:commit-wave-parts': (root) => ({
 		ok: true,
 		commit: run('git', ['rev-parse', 'HEAD'], root)
 	}),
 	'git:push-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
-	'git:push-branch': (root, req) => {
+	'git:push-branch': async (root, req) => {
 		if (typeof req.branch !== 'string' || req.branch.startsWith('refs/harness/'))
 			throw coded('E_BAD_ACTION_REQUEST', 'Expected a branch');
+		if (req.wave === true) return pushUiWaveAction(root, req);
+		if (Object.hasOwn(req, 'receipt')) {
+			const stored = await writeBuildReceipt(root, req);
+			pushPinned(root, req, stored.commit);
+			return stored;
+		}
 		return { ok: true, branch: gitPushAction(root, req).ref };
 	},
 	'queue:requeue-blamed-children': () => ({ ok: true, requeued: [] }),
