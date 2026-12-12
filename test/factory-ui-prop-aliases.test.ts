@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { withTempRepo } from './support/temporary';
-import { row, path, pin, commit } from './support/uiTypeFacts';
+import { row, path, pin, commit, write, tile } from './support/uiTypeFacts';
 import { code as newCode, project, props } from './support/uiNewTarget';
 import {
 	assertUiTargetApis,
@@ -167,4 +167,43 @@ test('applies exact local alias compatibility to signed new target fixtures with
 			content.replace('type Entry', 'import type {X} from "./secret";type Entry')
 		])
 			expect(() => verify(bad)).toThrow();
+	}));
+
+test('a later terminal failure outranks an earlier proven mismatch across the entire wave', () =>
+	withTempRepo((repo) => {
+		const second = path.replace('Panel.svelte', 'Other.svelte');
+		write(repo.root, second, script(inline));
+		const sha = pin(repo, script(inline));
+		const prepared = [
+			row,
+			{ ...row, componentName: 'Other', part: 'other', path: second, target: second }
+		];
+		const wave = (content: string) =>
+			JSON.stringify({
+				files: [
+					{ path, content: '<p>omitted</p>' },
+					{ path: second, content }
+				]
+			});
+		expect(() =>
+			checkUiTargetApis(repo.root, sha, prepared, wave(script(inline, '', 'rows=load()')))
+		).toThrow(terminal);
+		expect(checkUiTargetApis(repo.root, sha, prepared, wave(local(fields)))).toEqual({
+			...mismatch,
+			reason: 'missing prop'
+		});
+	}));
+
+test('malformed second rune and cycles inside an imported declaration stay terminal', () =>
+	withTempRepo((repo) => {
+		const sha = pin(repo, script(inline));
+		const two = script(inline).replace(
+			'</script>',
+			'let { other }: { other:string } = $props();</script>'
+		);
+		expect(() => checkUiTargetApis(repo.root, sha, [row], bundle(two))).toThrow(terminal);
+		const typed = script('Entry[]', 'import type {Entry} from "./entry.types";');
+		write(repo.root, tile, 'export interface Entry { loop?: Entry[] }');
+		const cyclic = commit(repo, typed);
+		expect(() => checkUiTargetApis(repo.root, cyclic, [row], bundle(typed))).toThrow(terminal);
 	}));
