@@ -125,9 +125,8 @@ function bind(root: string, inputs: Record<string, unknown>) {
 	const result = persisted.safeParse(readPlan(root, planPath, planCommit, planSha256));
 	if (!result.success || result.data.name !== name || result.data.item !== item)
 		reject('The target name, Tracker item or plan format does not match.');
-	const plan = result.data;
-	verifyParts(plan, inputs.parts);
-	return { approvedPlan: plan, planCommit, planPath, planSha256, item, buildName: name };
+	verifyParts(result.data, inputs.parts);
+	return { approvedPlan: result.data, planCommit, planPath, planSha256, item, buildName: name };
 }
 
 function reference(root: string, binding: ReturnType<typeof bind>, pin: unknown) {
