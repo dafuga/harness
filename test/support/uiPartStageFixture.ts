@@ -42,8 +42,7 @@ function requests(root: string) {
 	return { run, out };
 }
 
-type Clock = <T>(name: string, value: T) => Promise<T>;
-function fakeBrowser(step: Clock, mounts: string[]) {
+function fakeBrowser(step: <T>(name: string, value: T) => Promise<T>, mounts: string[]) {
 	let width = 0;
 	const contextClose = vi.fn(() => step('context-close', undefined));
 	const browserClose = vi.fn(() => step('browser-close', undefined));
