@@ -1,0 +1,25 @@
+{
+  "item": "wmx0dz",
+  "mock": false,
+  "branch": "build/wmx0dz",
+  "requestedBranch": "build/wmx0dz",
+  "file": "build.json",
+  "name": "NeedsYouAnswer",
+  "from": "3cdd471fe0c9677b36fbf063cd12e8bb81877baa",
+  "target": "page",
+  "parts": [
+    "answer-page",
+    "question-context",
+    "answer-choices",
+    "CardFrame"
+  ],
+  "mode": "create",
+  "concurrency": 1,
+  "status": "initial",
+  "receiptStatus": "initial",
+  "resumable": true,
+  "trackerItem": "wmx0dz",
+  "planPath": "output/factory-runs/wmx0dz/plan-6ab70896-a36c-41b3-b04a-d5521ac49f22/files/output/build-plans/NeedsYouAnswer/run-1/plan.json",
+  "planCommit": "3cdd471fe0c9677b36fbf063cd12e8bb81877baa",
+  "planSha256": "750ee6571e1538e2bcb6163b9fc566e21eae1ea9a2b055ad0ef0592d9b559bd8"
+}
