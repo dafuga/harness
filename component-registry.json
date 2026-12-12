@@ -1,0 +1,30 @@
+{
+  "components": {
+    "project-identity-actions": {
+      "part": "project-identity-actions",
+      "path": "packages/hub/src/built/pages/HubProjectDetailPage.svelte",
+      "planSha256": "4d50838778b4c644ff0cba1f0f5d879ea3fa1f2b3e0b3bd9b608f543e91a272c",
+      "codeSha256": "035c369e8ba432bc45b0d42d0bb8027ad19bff45d5b104a6349a7774f97f4c76",
+      "item": "djpf3t"
+    },
+    "project-apps-history": {
+      "part": "project-apps-history",
+      "path": "packages/hub/src/components/projects-sessions/ProjectAppTile.svelte",
+      "planSha256": "4d50838778b4c644ff0cba1f0f5d879ea3fa1f2b3e0b3bd9b608f543e91a272c",
+      "codeSha256": "035c369e8ba432bc45b0d42d0bb8027ad19bff45d5b104a6349a7774f97f4c76",
+      "item": "djpf3t"
+    },
+    "HubFrame": {
+      "part": "HubFrame",
+      "path": "packages/hub/src/components/shared-primitives/HubFrame.svelte",
+      "planSha256": "4d50838778b4c644ff0cba1f0f5d879ea3fa1f2b3e0b3bd9b608f543e91a272c",
+      "codeSha256": "035c369e8ba432bc45b0d42d0bb8027ad19bff45d5b104a6349a7774f97f4c76",
+      "item": "djpf3t"
+    }
+  },
+  "landed-parts": [
+    "project-identity-actions",
+    "project-apps-history",
+    "HubFrame"
+  ]
+}
