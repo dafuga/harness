@@ -5,6 +5,7 @@ import { join, relative } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
+import { reviewedVisualEntry } from './factoryRunUiChecklist';
 import { pinnedFile, type buildDesign } from './uiBuildDesign';
 import type { readUiVisualFixture } from './factoryRunUiVisualFixture';
 
@@ -78,6 +79,8 @@ function snapshots(
 export function publicFields(input: Record<string, unknown>) {
 	const clean = { ...input };
 	for (const key of [
+		'uiTheme',
+		'visual checklist',
 		'navigation',
 		'new target contracts',
 		'uiCodeFacts',
@@ -119,6 +122,9 @@ export function buildEye(
 	fixture: ReturnType<typeof readUiVisualFixture> | undefined,
 	evidence: Record<string, unknown>
 ) {
+	// Resolve against the verified sheets before any action, never against request fields.
+	const uiTheme = reviewedVisualEntry(design)?.theme;
+	const testerFields = { visualFixture: fixture, uiTheme };
 	const dirs = new Set<string>();
 	const shots: ReturnType<typeof snapshots> = [];
 	const results: Record<string, unknown>[] = [];
@@ -156,5 +162,5 @@ export function buildEye(
 		trusted['part-tester-results'] = results.splice(0);
 		return { ...trusted, 'approved design': design, 'tested screenshots': shots.splice(0) };
 	}
-	return { record, uiEyeFacts };
+	return { record, uiEyeFacts, testerFields };
 }
