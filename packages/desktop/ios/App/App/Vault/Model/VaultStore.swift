@@ -19,6 +19,9 @@ struct EntryLabel: Identifiable, Equatable {
 @available(iOS 17.0, *)
 @MainActor
 protocol VaultStorage {
+    func hasCard() throws -> Bool
+    func saveCard(_ card: VaultCard) async throws
+    func deleteCard() async throws
     func labels() throws -> [EntryLabel]
     func read(_ id: UUID, context: LAContext) throws -> VaultEntry
     func save(_ entry: VaultEntry, context: LAContext) throws
