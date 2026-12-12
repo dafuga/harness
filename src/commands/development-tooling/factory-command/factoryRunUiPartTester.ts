@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { hostname, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type { Page } from '@playwright/test';
@@ -10,6 +10,7 @@ import { compile } from 'svelte/compiler';
 import { z } from 'zod';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
+import { isUiPartTesterHost } from './factoryRunUiPartHost';
 
 const origin = 'https://candidate.invalid';
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -192,7 +193,7 @@ export async function runUiPartTester(
 		const input = candidate(request);
 		const modules = components(root, input);
 		const { proof } = input;
-		requireProof(/^harbor-mbp-2(?:\.|$)/i.test(hostname()), 'UI rendering requires harbor-mbp-2');
+		requireProof(isUiPartTesterHost(), 'UI rendering requires harbor-mbp-2');
 		requireProof(outDir, 'Missing run directory');
 		mkdirSync(outDir, { recursive: true });
 		requireProof(lstatSync(outDir).isDirectory(), 'Invalid run directory');
