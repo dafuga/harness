@@ -29,6 +29,42 @@ const cardFrame = {
 
 export const listVisualEntries: readonly ReviewedVisualEntry[] = [
 	{
+		item: 'dg19eh',
+		name: 'Agents',
+		planCommit: '58dd0beda2a8c635e7124a8d57d11b3c77e8bede',
+		planSha256: 'db71689a1abc983e53ae5f047a5d6b70830bec6923bb8eb03d85349ad4b34188',
+		sheetSha256: '75c745a121cd2031956bca0a42039c2e0dba3fc76699fe5fe4f2a01188b7b726',
+		responsiveSheetSha256: 'a234ed3a17f257e1ff3151fab64c128594949a5a3957e2f1b298d733316ca8bb',
+		theme: 'light',
+		rows: [
+			{
+				part: 'agents-heading-and-scope',
+				target: 'packages/hub/src/built/pages/HubAgentsPage.svelte',
+				componentChecks: [
+					'Show Agents once above “Your team, ready when you are.” on the warm light canvas in sans type. Leave space for the shell’s Work / Personal switch. No duplicate controls or inline forms.',
+					'Lay out the supplied cards in order in 4/2/2 columns at 1440/768/390. Keep the last row clear of the phone dock. Never pad the grid with sample agents.'
+				],
+				appChecks: [
+					shell,
+					'Navigate to the agents override and preserve HubPersonalAgentsView. Verify one working Work / Personal switch, full width on phone. Check that only real scoped agents appear with current status and task after switching scope.'
+				]
+			},
+			{
+				part: 'agent-status-tiles',
+				target: 'packages/hub/src/components/projects-sessions/AgentStatusTile.svelte',
+				componentChecks: [
+					'The reference shows Chief of Staff (Chief on phone), Astra, Ember, Terra. Use supplied summaries. Place the icon beside the name and availability state, with the bold task or role above Open chat and its arrow.',
+					'Highlight only the first card in gold. Keep the remaining actions outlined. No inline forms, identity lookup or hardcoded production rows.',
+					tile
+				],
+				appChecks: [
+					'Verify Open chat uses the existing action for the selected agent in the single chat overlay. Check each scope and confirm no new composer or API changes.'
+				]
+			},
+			sectionHeading
+		]
+	},
+	{
 		item: '354k7v',
 		name: 'Tasks',
 		planCommit: '2446d299ed2c16e7c58bbc7baa188aae1014eaf3',
