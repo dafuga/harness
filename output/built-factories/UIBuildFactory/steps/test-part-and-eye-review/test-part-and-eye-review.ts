@@ -3,8 +3,8 @@ function fail(message: string, code = 'PART_REVIEW_FAILED'): never {
 }
 
 function record(value: unknown) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) fail('Expected a review record');
-	return value as Record<string, unknown>;
+	if (!isRecord(value)) fail('Expected a review record');
+	return value;
 }
 
 function passed(result: Record<string, unknown>) {
@@ -16,50 +16,129 @@ function passed(result: Record<string, unknown>) {
 	);
 }
 
-function checkResults(
-	reply: Record<string, unknown>,
-	rows: Record<string, unknown>[],
-	mock: boolean
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+const checks = 'layout content typography color spacing visibility actions structure'.split(' ');
+const reasons = 'missing incorrect clipped overlap duplicate unexpected'.split(' ');
+
+function isIssue(value: unknown): value is Record<string, unknown> {
+	return (
+		isRecord(value) &&
+		Object.hasOwn(value, 'checkId') &&
+		Object.hasOwn(value, 'reason') &&
+		Object.keys(value).length === 2
+	);
+}
+
+// Only positions in the requested judge order and fixed enums can enter a receipt.
+function issueDetails(value: unknown, rows: Record<string, unknown>[]) {
+	if (value === undefined) return [];
+	if (!Array.isArray(value) || value.length > 16) return ['invalid_issues'];
+	const ids = rows.flatMap((_, i) => checks.map((name) => 'R' + (i + 1) + '.' + name));
+	const valid: { id: number; reason: number }[] = [];
+	let invalid = false;
+	for (const issue of value) {
+		if (!isIssue(issue)) {
+			invalid = true;
+			continue;
+		}
+		const id = ids.findIndex((key) => key === issue.checkId);
+		const reason = reasons.findIndex((code) => code === issue.reason);
+		if (id < 0 || reason < 0) invalid = true;
+		else valid.push({ id, reason });
+	}
+	const details = valid
+		.sort((a, b) => a.id - b.id || a.reason - b.reason)
+		.map(({ id, reason }) => ids[id] + '=' + reasons[reason]);
+	if (invalid) details.unshift('invalid_issues');
+	return [...new Set(details)];
+}
+
+function rejectReview(category: string, issues: string[] = []): never {
+	const details = [category, ...issues].filter(Boolean).join(', ');
+	fail('Eye review did not pass: ' + details);
+}
+
+function failedRow(row: Record<string, unknown>) {
+	return (
+		row.testerPassed !== true ||
+		row.eyeReviewPassed !== true ||
+		row.refused === true ||
+		(row.passed !== undefined && row.passed !== true) ||
+		(row.ok !== undefined && row.ok !== true)
+	);
+}
+
+function reviewEvidence(reply: unknown, rows: Record<string, unknown>[]) {
+	if (!isRecord(reply)) rejectReview('invalid_review');
+	const review = reply['part-review-result'];
+	const issues = isRecord(review) ? issueDetails(review.issues, rows) : [];
+	if (reply.refused === true || (isRecord(review) && review.refused === true))
+		rejectReview('refused', issues);
+	if (review === undefined) rejectReview('missing_review');
+	if (!isRecord(review)) rejectReview('invalid_review');
+	return { review, results: reviewResults(review.results, issues), issues };
+}
+
+function reviewResults(value: unknown, issues: string[]) {
+	if (value === undefined) rejectReview('missing_results', issues);
+	if (!Array.isArray(value)) rejectReview('invalid_results', issues);
+	if (!value.length) rejectReview('missing_results', issues);
+	const results: Record<string, unknown>[] = [];
+	for (const row of value) {
+		if (!isRecord(row)) rejectReview('invalid_results', issues);
+		results.push(row);
+	}
+	return results;
+}
+
+function verifyVerdict(
+	review: Record<string, unknown>,
+	results: Record<string, unknown>[],
+	issues: string[]
 ) {
-	if (reply.refused === true) fail('Eye review refused');
-	const review = record(reply['part-review-result']);
-	if (!passed(review) || !Array.isArray(review.results)) fail('Eye review did not pass');
-	if (Array.isArray(review.visualFailures) && review.visualFailures.length)
-		fail('Visual review failed');
-	const results = review.results.map(record);
-	if (
-		results.some(
-			(row) =>
-				row.testerPassed !== true ||
-				row.eyeReviewPassed !== true ||
-				row.passed === false ||
-				row.ok === false
-		)
-	)
-		fail('A part failed review');
-	// Expand only the explicit mock template, after every tester and review gate passed.
+	if (review.visualFailures !== undefined && !Array.isArray(review.visualFailures))
+		rejectReview('invalid_review', issues);
+	if (issues.length) rejectReview('', issues);
+	if (!passed(review)) rejectReview('review_failed');
+	if (review.visualFailures?.length) rejectReview('visual_failures');
+	if (results.some(failedRow)) rejectReview('row_failed');
+}
+
+function checkResults(reply: unknown, rows: Record<string, unknown>[], mock: boolean) {
+	const { review, results, issues } = reviewEvidence(reply, rows);
 	const template = results[0];
-	if (
+	const expand =
 		mock &&
 		results.length === 1 &&
 		template.part === '{{part}}' &&
-		template.target === '{{target}}'
-	) {
+		template.target === '{{target}}';
+	if (!expand && !coversRows(rows, results)) rejectReview('invalid_coverage', issues);
+	verifyVerdict(review, results, issues);
+	// Expand only the explicit mock template, after every tester and review gate passed.
+	if (expand) {
 		return {
 			...review,
 			results: rows.map(({ part, target }) => ({ ...template, part, target })),
 			eyeReview: { ...record(review.eyeReview), reviewedParts: rows.length }
 		};
 	}
-	if (
-		results.length !== rows.length ||
-		rows.some(
-			({ part, target }) => !results.some((row) => row.part === part && row.target === target)
-		)
-	) {
-		fail('Review does not cover the requested parts and target');
-	}
 	return review;
+}
+
+function coversRows(rows: Record<string, unknown>[], results: Record<string, unknown>[]) {
+	return (
+		results.length === rows.length &&
+		rows.every(({ part, target }) =>
+			results.some((row) => row.part === part && row.target === target)
+		)
+	);
+}
+
+function nonempty(value: unknown) {
+	return typeof value === 'string' && value.trim().length > 0;
 }
 
 export async function executeTestPartAndEyeReview(
@@ -79,12 +158,12 @@ export async function executeTestPartAndEyeReview(
 	if (!passed(tests)) fail('Module tests did not pass', 'MODULE_UNIT_TESTS_FAILED');
 	const code = input['ui-part-code'];
 	const judge = input['judge-rows'];
-	if (typeof code !== 'string' || !code.trim() || !Array.isArray(judge) || !judge.length)
+	if (!nonempty(code) || !Array.isArray(judge) || !judge.length)
 		fail('Missing code or judge rows', 'INVALID_BUILD_REQUEST');
 	const rows = judge.map(record);
 	const testerResults = [];
 	for (const { part, target } of rows) {
-		if (typeof part !== 'string' || !part.trim() || typeof target !== 'string' || !target.trim())
+		if (!nonempty(part) || !nonempty(target))
 			fail('Missing judge row part or target', 'INVALID_BUILD_REQUEST');
 		const result = await deps['part-tester']('run', { part, target });
 		if (!passed(record(result))) fail('Part tester did not pass');
@@ -101,5 +180,5 @@ export async function executeTestPartAndEyeReview(
 		}
 	});
 	const request = input['validated-request'] as Record<string, unknown> | undefined;
-	return { 'part-review-result': checkResults(record(reply), rows, request?.mock === true) };
+	return { 'part-review-result': checkResults(reply, rows, request?.mock === true) };
 }
