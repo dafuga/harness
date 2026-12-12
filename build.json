@@ -1,0 +1,24 @@
+{
+  "item": "dg19eh",
+  "mock": false,
+  "branch": "build/dg19eh",
+  "requestedBranch": "build/dg19eh",
+  "file": "build.json",
+  "name": "Agents",
+  "from": "58dd0beda2a8c635e7124a8d57d11b3c77e8bede",
+  "target": "page",
+  "parts": [
+    "agents-heading-and-scope",
+    "agent-status-tiles",
+    "SectionHeading"
+  ],
+  "mode": "create",
+  "concurrency": 1,
+  "status": "initial",
+  "receiptStatus": "initial",
+  "resumable": true,
+  "trackerItem": "dg19eh",
+  "planPath": "output/factory-runs/dg19eh-approved-39f0fb652a8e/186DF207-352E-42E6-B3E6-DFC7381C8963/files/output/build-plans/Agents/run-1/plan.json",
+  "planCommit": "58dd0beda2a8c635e7124a8d57d11b3c77e8bede",
+  "planSha256": "db71689a1abc983e53ae5f047a5d6b70830bec6923bb8eb03d85349ad4b34188"
+}
