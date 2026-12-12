@@ -155,13 +155,21 @@ test.each([
 	}
 );
 
-test('login deadline is terminal even with a captured output prefix', async () => {
-	const error = await probe(failure(timeoutFailure('codex', 10000).message));
-	expect(boundary).not.toHaveBeenCalled();
-	expect(error).toMatchObject({ code: 'E_MODEL_LOGIN_TIMEOUT' });
-	expect(error.message).toContain('category=timeout deadlineMs=10000');
-	expect(error.message).not.toMatch(/PRIVATE|E_MODEL_AUTH/);
-});
+test.each([timeoutFailure('codex', 10000), failure(timeoutFailure('codex', 10000).message)])(
+	'login deadline is terminal with or without a captured prefix %#',
+	async (deadline) => {
+		const error = await probe(deadline);
+		expect(boundary).not.toHaveBeenCalled();
+		expect(error).toMatchObject({ code: 'E_MODEL_LOGIN_TIMEOUT' });
+		expect(error.message).toContain('category=timeout deadlineMs=10000');
+		expect(error.message).not.toMatch(/PRIVATE|E_MODEL_AUTH/);
+	}
+);
+
+function duration(login: boolean, eye: boolean, mode: string) {
+	const late = eye && mode === (login ? 'late login' : 'late eye');
+	return (login ? 10000 : 300000) + (late ? 1 : -1);
+}
 
 test.each(['success', 'late login', 'late eye', 'eye deadline'])(
 	'fresh budgets after slow simulated render: %s',
@@ -181,8 +189,7 @@ test.each(['success', 'late login', 'late eye', 'eye deadline'])(
 				const eye = budgets.length > 2;
 				if (eye && !login && mode === 'eye deadline')
 					throw failure(timeoutFailure('codex', 300000).message);
-				now += login ? 9999 : 299999;
-				if (eye && mode === (login ? 'late login' : 'late eye')) now += 2;
+				now += duration(login, eye, mode);
 				observed(options, 0, 'closed');
 				return login ? result(approved) : result();
 			});
