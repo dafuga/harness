@@ -67,17 +67,8 @@ function landingGitRefs(git: (...args: string[]) => Promise<string>) {
 			return oid.parse(await git('rev-parse', sha + '^{tree}'));
 		},
 		async factoryChanges(base: string, head: string) {
-			return Boolean(
-				await git(
-					'diff',
-					'--name-only',
-					base,
-					head,
-					'--',
-					'designs/factories/',
-					'output/built-factories/'
-				)
-			);
+			const paths = ['designs/factories/', 'output/built-factories/'];
+			return Boolean(await git('diff', '--name-only', base, head, '--', ...paths));
 		},
 		async rebase(base: string, original: string, branch = 'main') {
 			await fetchOriginBranch(git, branch);

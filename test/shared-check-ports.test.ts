@@ -13,7 +13,7 @@ function runProbe(folder: string, browser: boolean, env: Record<string, string |
 		{
 			candidate: { repo: folder, base: 'a', commit: 'b', tree: 'c' },
 			directory: folder,
-			queue: { home: folder } as never,
+			queue: { home: folder },
 			signal: new AbortController().signal,
 			env: {},
 			resources: {} as never,

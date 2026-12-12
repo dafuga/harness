@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { Buffer } from 'node:buffer';
+import process from 'node:process';
 import { execFileSync, spawn } from 'node:child_process';
 import { readSync } from 'node:fs';
 
