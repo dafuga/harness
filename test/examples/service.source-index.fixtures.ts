@@ -1,3 +1,6 @@
+import { vi } from 'vitest';
+import { expect } from '../verificationExpect';
+import type { SourceIndexService } from '../../src/services/development-tooling/source-index-service/SourceIndexService';
 import type { ExecutionCase } from './service.source-index.test.types';
 import ts from 'typescript';
 import { ComponentPropsResolver } from '../../src/services/development-tooling/source-index-service/ComponentPropsResolver';
@@ -102,3 +105,24 @@ export const PROPS = [
 	{ name: 'rows', type: 'EvidenceRow[]', required: true },
 	{ name: 'density', type: "'comfortable' | 'compact'", required: false }
 ];
+
+/** Count only the export pass, distinct from path-sensitive execution analysis. */
+export async function assertExportParsing(service: SourceIndexService) {
+	const path = 'src/lib/check.ts';
+	const parser = vi.mocked(ts.createSourceFile);
+	const counts: number[] = [];
+	for (const from of ['errors', 'other']) {
+		const code = `import { fail as stop } from './${from}';\nexport function run() { stop(); }`;
+		const tree = fakeTree({ [path]: code }, from);
+		tree.list = async () => [{ path, hash: from }];
+		const start = parser.mock.calls.length;
+		const index = await service.index(tree, units);
+		const file = index.files.get(path);
+		const errors = from === 'errors' ? ['ExpectedCliError'] : [];
+		expect(file?.errors).toEqual(errors);
+		expect(file?.exports[0]).toMatchObject({ name: 'run', errors });
+		const calls = parser.mock.calls.slice(start);
+		counts.push(calls.filter(([name, text]) => name === 'exports.ts' && text === code).length);
+	}
+	expect(counts).toEqual([1, 1]);
+}
