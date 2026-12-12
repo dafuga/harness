@@ -51,7 +51,7 @@ function delayedReview(root: string, expire: string) {
 		options
 	) {
 		if (command !== 'codex') return run.call(this, command, args, options);
-		expect(process.env.PATH?.split(':')[0]).toBe(join(root, 'fake-bin'));
+		expect(process.env.PATH).toBe(join(root, 'fake-bin') + ':/usr/bin:/bin');
 		const phase = args?.[0] === 'login' ? 'login' : 'eye';
 		if (events.length < 2) return run.call(this, command, args, options);
 		if (events.length >= 4) {
