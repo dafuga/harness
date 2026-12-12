@@ -171,8 +171,10 @@ export async function executeReviewPartsSheet(
 	const ids = checkedIds(facts['vision-checked crops']);
 	const prompt = [
 		'Vision-review the generated parts sheet against plan.txt, plan.md and the vision-checked crops. Check every section and shared part for omissions, extras, labels and layout. Return parts sheet review verdict (PASS only if complete and accurate, otherwise FAIL) and completeness and accuracy feedback.',
-		'Use parts sheet rows to locate each numbered crop in the attached image, top to bottom. Match the printed uppercase label to the exact case-sensitive partId, not to the title, componentName or the order of vision-checked crops.',
-		'Inspect the pixels below each label. The label, metadata and previous crop verdict are not evidence of completeness. A section may contain a shared part that is also shown in its own row. Index and settlement entries are not extra visual rows.',
+		'Walk every numbered row in parts sheet rows from top to bottom. For each row, use printedLabel to locate the crop and partId as its exact plan identity. The number gives its position even when vision-checked crops are in another order.',
+		'For labelVerified rows the host checked the printed number and matched the bitmap label to one unique partId. Label comparison is case-insensitive. Runs of space, hyphen, underscore or dot are equivalent separators. Keep word boundaries and all digits. A title or componentName may differ from the printed ID.',
+		'Inspect the entire crop below each number, including the last row and short shared controls. A matching label identifies the row only. Independently judge its content and report any real label discrepancy, missing content, clipping or ambiguity.',
+		'Judge the visible pixels even after a previous crop pass. A section may contain a shared part that is also shown in its own row. Index and settlement entries are not extra visual rows.',
 		'Check every expected instance and control against the plan, including text and actions. Fail for a missing or clipped control even when its row label is present. Reject wrong, extra, unreadable or ambiguous content.',
 		'Keep both outputs as strings. For PASS, give a short confirmation. For FAIL, encode the feedback string as a JSON array of up to four distinct objects with only category and partId.',
 		'Choose category from ' +
