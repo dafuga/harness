@@ -103,8 +103,7 @@ function verifyBuild(root: string, commit: string, sha: string) {
 	const registry = JSON.parse(remote('show', tip + ':component-registry.json'));
 	expect(registry['landed-parts']).toEqual(parts);
 	const args = ['--git-dir=origin.git', 'cat-file', 'blob', tip + ':' + paths[0]];
-	const blob = execFileSync('git', args, { cwd: root });
-	expect(blob).toEqual(Buffer.from(checkout));
+	expect(execFileSync('git', args, { cwd: root })).toEqual(Buffer.from(checkout));
 	const files = paths.map((path, i) => {
 		const content = remote('show', tip + ':' + path);
 		expect(content).toContain('data-part="' + parts[i] + '"');
