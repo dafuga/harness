@@ -186,6 +186,9 @@ export function selectionGuidance(design: unknown, targets: PropTarget[]): strin
 		'Render the complete responsive card grid in the page and the same individual card in the tile.',
 		'The approved selection control is markup for parent event delegation. It must appear on every card in both targets.',
 		`Render <button type="button" ${key}={row.id}>Open ${pin.item} →</button> with the current row identifier. In the tile use ${key}={id}.`,
+		pin.item === 'task'
+			? 'Use iconKind (document, calendar, house, wheel) to draw the corresponding small line icon in inline SVG, with a generic fallback. Do not print the icon key or compare project names. Reserve about 116px desktop, 80px tablet, 64px phone between subtitle and cards for the switch and its margins.'
+			: 'Use the supplied mark or initial. Keep the count badge beside the heading and the subtitle just below it.',
 		'Constrain the standalone tile root with width: 100% and max-width: 320px so its identity, title and button fit together. Never constrain the entire page grid.',
 		'The host already supplies all outer insets. Use the full available width with zero outer padding. Reserve space for the switch only on Tasks. Keep cards square, page and tile titles compact enough to fit narrow cards, and use supplied icons without checking example names.',
 		'Match the gold lead button, outlined secondary buttons, distinct icons and sheet spacing. Never add event handlers or routing.'

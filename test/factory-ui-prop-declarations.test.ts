@@ -3,7 +3,6 @@ import { uiTestRow, uiTestBinding } from './support/factories/uiCodeReply';
 import { codeFileInput } from '../src/commands/development-tooling/factory-command/factoryRunUiFiles';
 import { designPrompt } from '../src/commands/development-tooling/factory-command/factoryRunCodeFacts';
 import { uiProps } from '../src/commands/development-tooling/factory-command/factoryUiProps';
-
 const path = 'src/Inventory.svelte';
 const second = 'src/Overview.svelte';
 const added = 'src/Notes.svelte';
@@ -212,6 +211,7 @@ it.each([
 			});
 		expect(prompt(planSha256)).toContain('max-width: 320px');
 		expect(prompt(planSha256)).toContain('Open ' + item);
+		expect(prompt(planSha256).includes('iconKind')).toBe(item === 'task');
 		expect(prompt(planSha256)).toContain('data-' + item + '-id');
 		expect(prompt(planSha256)).toContain('no imports, callbacks, actions, links');
 		expect(prompt(plan)).not.toContain('data-' + item + '-id');
