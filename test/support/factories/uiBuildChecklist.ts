@@ -26,7 +26,7 @@ function seed(root: string) {
 	git(root, 'commit', '-qm', 'chore: synthetic Hub target with application styles');
 }
 
-export async function checklistProject(root: string) {
+async function publishPlan(root: string) {
 	seed(root);
 	process.chdir(root);
 	const plan = await publicUi('plan', [
@@ -49,7 +49,13 @@ export async function checklistProject(root: string) {
 	const sha = createHash('sha256')
 		.update(readFileSync(join(root, path[0])))
 		.digest('hex');
-	const design = prepareDesign(root, { commit, path: path[0], sha });
+	return { commit, path: path[0], sha };
+}
+
+export async function checklistProject(root: string) {
+	const plan = await publishPlan(root);
+	const { commit, sha, path } = plan;
+	const design = prepareDesign(root, plan);
 	const identity = {
 		item: 'testitem',
 		name: 'synthetic',
@@ -80,7 +86,7 @@ export async function checklistProject(root: string) {
 		overrides,
 		...Object.entries({
 			planCommit: commit,
-			planPath: path[0],
+			planPath: path,
 			planSha256: sha,
 			designBindingSha256: design.pin,
 			visualFixtureSha256: design.fixturePin
