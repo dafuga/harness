@@ -1,7 +1,15 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { readUiStyleCatalog } from '../src/commands/development-tooling/factory-command/factoryUiStyleCatalog';
 
@@ -74,6 +82,23 @@ test('ignores later commits, replacements, dirty files and ambient repository ov
 	const foreign = repository('broken');
 	vi.stubEnv('GIT_DIR', join(foreign.root, '.git'));
 	vi.stubEnv('GIT_OBJECT_DIRECTORY', join(foreign.root, '.git/objects'));
+	const originalPath = process.env.PATH;
+	const old = join(root, 'old');
+	mkdirSync(old);
+	writeFileSync(
+		join(old, 'git'),
+		`#!/bin/sh
+case " $* " in
+	*" --no-lazy-fetch "*) exit 129 ;;
+	*) echo unsafe > unsafe-read; exit 1 ;;
+esac
+`,
+		{ mode: 0o755 }
+	);
+	vi.stubEnv('PATH', old);
+	expect(() => readUiStyleCatalog(root, oid)).toThrow();
+	expect(existsSync(join(root, 'unsafe-read'))).toBe(false);
+	vi.stubEnv('PATH', [old, originalPath].join(delimiter));
 	const first = readUiStyleCatalog(root, oid);
 	expect(first.tokens.sort()).toEqual([
 		'--hx-breakpoint-phone',
@@ -87,24 +112,28 @@ test('ignores later commits, replacements, dirty files and ambient repository ov
 test('requires a full local commit object even for names resolving to commits', () => {
 	const { root, oid, git } = repository();
 	const tree = git('rev-parse', 'HEAD^{tree}');
+	const blob = git('rev-parse', 'HEAD:' + stylesheet);
 	const otherWidth = 'a'.repeat(64);
 	git('branch', otherWidth);
 	for (const ref of ['HEAD', oid.slice(0, 12), oid + '^{}', otherWidth, tree, '0'.repeat(40)]) {
 		expect(() => readUiStyleCatalog(root, ref)).toThrow();
 	}
+	git('config', 'remote.origin.url', 'file://' + root);
+	git('config', 'remote.origin.promisor', 'true');
+	git('config', 'remote.origin.uploadpack', 'touch fetch-attempt && false');
+	rmSync(join(root, '.git/objects', blob.slice(0, 2), blob.slice(2)));
+	expect(() => readUiStyleCatalog(root, oid)).toThrow();
+	expect(existsSync(join(root, 'fetch-attempt'))).toBe(false);
 });
 
-test.each([stylesheet, config])(
-	'rejects missing and symlinked %s as catalog inputs',
-	(path) => {
-		const { root, commit } = repository();
-		rmSync(join(root, path));
-		const missing = commit();
-		symlinkSync(path === stylesheet ? css : 'real-config.ts', join(root, path));
-		const linked = commit();
-		for (const oid of [missing, linked]) expect(() => readUiStyleCatalog(root, oid)).toThrow();
-	}
-);
+test.each([stylesheet, config])('rejects missing and symlinked %s as catalog inputs', (path) => {
+	const { root, commit } = repository();
+	rmSync(join(root, path));
+	const missing = commit();
+	symlinkSync(path === stylesheet ? css : 'real-config.ts', join(root, path));
+	const linked = commit();
+	for (const oid of [missing, linked]) expect(() => readUiStyleCatalog(root, oid)).toThrow();
+});
 
 test.each([
 	'',
