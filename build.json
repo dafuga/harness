@@ -1,10 +1,10 @@
 {
   "item": "5t46ch",
-  "mock": false,
+  "trackerItem": "5t46ch",
   "branch": "build/5t46ch",
   "requestedBranch": "build/5t46ch",
-  "file": "build.json",
   "name": "Projects",
+  "file": "build.json",
   "from": "a79b5e86ebeffd8ab8df587fec037938212eb54a",
   "target": "page",
   "parts": [
@@ -14,11 +14,22 @@
     "SectionHeading"
   ],
   "mode": "create",
+  "mock": false,
+  "updated": 4,
   "concurrency": 1,
-  "status": "initial",
-  "receiptStatus": "initial",
-  "resumable": true,
-  "trackerItem": "5t46ch",
+  "status": "completed",
+  "state": "completed",
+  "outcome": "completed",
+  "testFactoryPassed": true,
+  "receiptStatus": "completed",
+  "resumable": false,
+  "waveCommit": "0af242e9820d51bc79c550d826bf03fa2769cb5f",
+  "paths": [
+    "packages/hub/src/built/pages/HubProjectsPage.svelte",
+    "packages/hub/src/components/projects-sessions/ProjectSummaryTile.svelte",
+    "packages/hub/src/built/components/shared-primitives/CardFrame.svelte",
+    "packages/hub/src/built/components/shared-primitives/SectionHeading.svelte"
+  ],
   "planPath": ".cache/harness/5t46ch/terra-201477F5-D382-4FC0-8353-261CF704C1C6/files/output/build-plans/Projects/run-1/plan.json",
   "planCommit": "a79b5e86ebeffd8ab8df587fec037938212eb54a",
   "planSha256": "fbacc5307f50a5cbb0179ba32330a07334f7b3d9fdd6c8fdd7d55a5ec2faca6e"
