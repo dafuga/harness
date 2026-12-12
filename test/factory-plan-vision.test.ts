@@ -105,6 +105,12 @@ test('the vision caller sees only the latest acknowledged sheet and all three ca
 	});
 });
 
+function sheetBytes(reason: string) {
+	if (reason === 'invalid bytes') return 'not a png';
+	if (reason === 'placeholder') return capture(1, 1).png;
+	return png;
+}
+
 test.each([
 	'absent',
 	'other run',
@@ -122,11 +128,7 @@ test.each([
 		if (reason === 'unacknowledged') app.deps.outsideAdapter = async () => ({ ok: false });
 		if (reason !== 'absent')
 			await app.save(
-				reason === 'invalid bytes'
-					? 'not a png'
-					: reason === 'placeholder'
-						? capture(1, 1).png
-						: png,
+				sheetBytes(reason),
 				reason === 'other run' ? path.replace('run-7', 'run-6') : path
 			);
 		if (reason === 'deleted') unlinkSync(app.file);
@@ -162,4 +164,21 @@ test.each([
 		expect((await app.run(true, patch)).receipt.status).toBe('failed');
 		expect(app.paidModel).not.toHaveBeenCalled();
 	});
+});
+
+test('normal steps never substitute Markdown or textual pictures when called directly', async () => {
+	const model = vi.fn(async () => response);
+	const unused = async () => {
+		throw new Error('unexpected tool');
+	};
+	const deps = { model, 'ai.call': unused, tools: {}, 'filesystem.write-plan': unused };
+	for (const image of [undefined, 'headings', { png: 'not an image' }]) {
+		await expect(review({ ...plan, [sheet]: image }, deps)).rejects.toMatchObject({
+			code: 'INVALID_INPUT'
+		});
+	}
+	await expect(check({ ...plan, [pictures]: ['a', 'b', 'c'] }, deps)).rejects.toMatchObject({
+		code: 'INVALID_INPUT'
+	});
+	expect(model).not.toHaveBeenCalled();
 });
