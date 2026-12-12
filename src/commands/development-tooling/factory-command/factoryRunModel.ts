@@ -203,7 +203,12 @@ export function paidStepModel(
 		const schema = text ? z.string() : fields.schema;
 		const facts = modelFacts(ctx.spec.name, step, request.facts);
 		const promptText = stepPrompt(ctx.spec.name, step.id, request.prompt, request.facts);
-		const basePrompt = `${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
+		const boundary =
+			ctx.spec.name === 'UIBuildFactory' &&
+			['code-part', 'test-part-and-eye-review'].includes(step.id)
+				? 'Hub page scope overrides conflicting plan rows, examples and sheet chrome. Generate and judge the content area only. Never add or require the sidebar, top bar, account menu, phone tabs, Chief of Staff button or dock, or Work/Personal switch. The assembled shell supplies them. Keep in-content headings, back links, local filters and required actions. Never duplicate a shared shell inside a page. Evaluate shell placement only at assembly. '
+				: '';
+		const basePrompt = `${boundary}${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
 		const data = await callModelOnce(ctx, step, rung, {
 			systemPrompt: request.systemPrompt,
 			outputMode: request.outputMode,
