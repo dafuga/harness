@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import type { Guidance } from './factoryRunNavigationExamples.types';
 import type { FactoryPaidModelContext } from './factoryRunModel.types';
 import { newTargetContract } from './factoryUiNewTarget';
 import { checklistKey, visualChecklist, checklistCodePrompt } from './factoryRunUiChecklist';
 import { candidateGuidance, feedbackKey, guidancePrompt } from './factoryRunNavigationExamples';
+import { normalizedType, propDeclarations } from './factoryRunPropDeclarations';
 import { contractsKey } from './factoryRunCodeText';
 export { codeFactText } from './factoryRunCodeText';
 import { modelError } from './factoryRunOutput';
@@ -28,7 +30,11 @@ const componentPath = z
 	.regex(/^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/);
 const field = z.strictObject({
 	name: identifier,
-	type: z.string().regex(/^(?:[A-Za-z_$][\w$]*|\{ [\w$[\]{}?;: ]+ \})(?:\[\])*$/),
+	type: z
+		.string()
+		.max(65536)
+		.regex(/^(?:[A-Za-z_$][\w$]*|\{ [\w$[\]{}?;: ]+ \})(?:\[\])*$/)
+		.refine(normalizedType),
 	optional: z.boolean()
 });
 const typeImport = z
@@ -67,7 +73,7 @@ const apis = z.array(
 			path: componentPath,
 			componentName: identifier,
 			blob: gitObject,
-			props: z.array(field),
+			props: z.array(field).max(64).refine(uniqueNames),
 			typeImports: z.array(typeImport).min(1).max(64).refine(uniqueNames).optional(),
 			typeShapes: z.array(typeShape).min(1).max(64).refine(uniqueNames).optional()
 		})
@@ -164,9 +170,16 @@ const designInstructions = [
 	'Match the exact approved labels, wording, counts and order. Do not invent features, controls, copy, data or alternative layouts.'
 ].join(' ');
 
-export function designPrompt(facts: Record<string, unknown>) {
+export function designPrompt(
+	facts: Record<string, unknown> &
+		Guidance & {
+			'target APIs'?: z.infer<typeof apis>;
+			[contractsKey]?: z.infer<typeof newRow>[];
+		}
+) {
 	const rules = designInstructions + (facts[checklistKey] ? ' ' + checklistCodePrompt : '');
-	const guidance = guidancePrompt(facts);
+	const props = propDeclarations([...(facts['target APIs'] ?? []), ...(facts[contractsKey] ?? [])]);
+	const guidance = (props ? '\n' + props : '') + guidancePrompt(facts);
 	if (!facts[contractsKey]) return rules + guidance;
 	return (
 		[
