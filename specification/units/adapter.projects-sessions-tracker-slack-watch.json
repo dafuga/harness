@@ -1,0 +1,224 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-slack-watch",
+	"uid": "u_rciiub5ibz",
+	"kind": "adapter",
+	"title": "TrackerSlackWatchAdapter",
+	"responsibility": "Merge allowed Slack thread replies from Socket Mode and reconnect history into redacted Tracker matches with per-watch timestamp cursors.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/projects-sessions/TrackerSlackWatchAdapter.ts",
+			"src/adapters/projects-sessions/TrackerSlackWatchAdapter.types.ts"
+		],
+		"symbols": [
+			"TrackerSlackWatchAdapter",
+			"TrackerSlackWatchAdapter.constructor",
+			"TrackerSlackWatchAdapter.subscribe",
+			"TrackerSlackWatchAdapter.poll",
+			"TrackerSlackWatchAdapterConfig"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "TrackerSlackWatchAdapter.constructor.config",
+				"type": "TrackerSlackWatchAdapterConfig",
+				"required": true,
+				"description": "Workspace, allowed channels, self identities, read-only transports and a callback requesting leased delivery."
+			},
+			{
+				"name": "TrackerSlackWatchAdapter.subscribe.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancels the subscription when its owner stops listening."
+			},
+			{
+				"name": "TrackerSlackWatchAdapter.poll.watches",
+				"type": "readonly TrackerWatch[]",
+				"required": true,
+				"description": "Tracker watches to filter by active state, workspace, channel, parent timestamp and optional sender."
+			},
+			{
+				"name": "TrackerSlackWatchAdapter.poll.signal",
+				"type": "AbortSignal",
+				"required": false,
+				"default": null,
+				"description": "Cancels collection before delivery, including after pending history reads finish."
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerSlackWatchAdapter.subscribe",
+				"type": "Promise<void>",
+				"description": "Resolves when the listener stops. Each connection requests a fresh history merge."
+			},
+			{
+				"name": "TrackerSlackWatchAdapter.poll",
+				"type": "Promise<InboundWatchPollResult>",
+				"description": "Redacted replies ordered per watch and the newest matching timestamps, or a retryable history failure without cursor advancement."
+			}
+		],
+		"errors": [
+			{
+				"name": "SlackRequestError",
+				"type": "thrown",
+				"description": "Reports a busy listener, mismatched identity or sanitized transport failure using Slack failure codes."
+			},
+			{
+				"name": "AbortSignal.reason",
+				"type": "thrown",
+				"description": "Cancellation reason when already aborted at entry or cancelled during a poll."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "TrackerSlackWatchAdapter.subscribe",
+				"inputs": [
+					{
+						"name": "TrackerSlackWatchAdapter.subscribe.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancels the subscription when its owner stops listening."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerSlackWatchAdapter.subscribe",
+						"type": "Promise<void>",
+						"description": "Resolves when the listener stops. Each connection requests a fresh history merge."
+					}
+				],
+				"errors": [
+					{
+						"name": "SlackRequestError",
+						"type": "thrown",
+						"description": "Reports a busy listener, mismatched identity or sanitized transport failure using Slack failure codes."
+					},
+					{
+						"name": "AbortSignal.reason",
+						"type": "thrown",
+						"description": "Cancellation reason when already aborted at entry or cancelled during a poll."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerSlackWatchAdapter.poll",
+				"inputs": [
+					{
+						"name": "TrackerSlackWatchAdapter.poll.watches",
+						"type": "readonly TrackerWatch[]",
+						"required": true,
+						"description": "Tracker watches to filter by active state, workspace, channel, parent timestamp and optional sender."
+					},
+					{
+						"name": "TrackerSlackWatchAdapter.poll.signal",
+						"type": "AbortSignal",
+						"required": false,
+						"default": null,
+						"description": "Cancels collection before delivery, including after pending history reads finish."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerSlackWatchAdapter.poll",
+						"type": "Promise<InboundWatchPollResult>",
+						"description": "Redacted replies ordered per watch and the newest matching timestamps, or a retryable history failure without cursor advancement."
+					}
+				],
+				"errors": [
+					{
+						"name": "AbortSignal.reason",
+						"type": "thrown",
+						"description": "Cancellation reason when already aborted at entry or cancelled during a poll."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerSlackWatchAdapter.constructor",
+				"inputs": [
+					{
+						"name": "TrackerSlackWatchAdapter.constructor.config",
+						"type": "TrackerSlackWatchAdapterConfig",
+						"required": true,
+						"description": "Workspace, allowed channels, self identities, read-only transports and a callback requesting leased delivery."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerSlackWatchAdapter.constructor",
+						"type": "unknown",
+						"description": "Creates a dormant adapter without opening a socket or reading history."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-slack-adapter-slack-request-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.agents-providers-slack-adapter-slack-wire",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.agents-providers-slack-history",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-mock-inbound-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-platform-adapter-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-qa-sync-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-redact-inbound-watch-summary",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-watch",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/TrackerSlackWatchAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/TrackerSlackWatchAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
