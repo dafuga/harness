@@ -168,8 +168,9 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 		// Validate the full wave before even the first render, using only completed step outputs.
 		const apis = readUiTargetApis(root, binding.planCommit, evidence['prepared-targets']);
 		const additions = uiNewTargetContracts(fixture, evidence['prepared-targets']);
-		assertUiTargetFields([...apis, ...additions], evidence['ui-part-code']);
 		const navigation = readUiNavigation(root, binding.planCommit, apis);
+		repair.checkApi(root, binding.planCommit, apis);
+		assertUiTargetFields([...apis, ...additions], evidence['ui-part-code']);
 		assertUiNavigation(navigation, evidence['ui-part-code']);
 		repair.beforeRender();
 		const reply = await host(family, action, { ...enriched, ...eye.testerFields });
