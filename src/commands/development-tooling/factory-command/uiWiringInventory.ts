@@ -33,15 +33,23 @@ function identify(row: z.infer<typeof record>, i: number) {
 		attrs['data-action']
 	].some(Boolean);
 	const field = first(row.field, row.dataField, attrs['data-field'], row.binding);
-	const items = [];
+	const component = first(row.component, attrs['data-component']);
+	const base = component ? { component } : {};
+	const items: Array<{
+		kind: 'action' | 'field';
+		selector: string;
+		label: string;
+		component?: string;
+	}> = [];
 	if (action)
 		items.push({
+			...base,
 			kind: 'action',
 			selector,
 			label: first(row.label, row.text, row.action, selector)
 		});
 	if (field || ['input', 'select', 'textarea', 'output'].includes(tag))
-		items.push({ kind: 'field', selector, label: first(field, row.name, selector) });
+		items.push({ ...base, kind: 'field', selector, label: first(field, row.name, selector) });
 	return items;
 }
 function rows(value: unknown): unknown[] {
