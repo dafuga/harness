@@ -3,7 +3,9 @@ import type { TrackerItemReadRepository } from '../../../repositories/projects-s
 import type { TrackerLocalApiOptions } from '../TrackerLocalApiService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 
+import type { TrackerChatDelivery } from './trackerChatDelivery';
 export interface MessageDependencies {
+	chats?: TrackerChatDelivery;
 	store: TrackerPersistenceService;
 	items: TrackerItemReadRepository;
 	options: TrackerLocalApiOptions;

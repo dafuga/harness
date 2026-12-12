@@ -6,6 +6,7 @@ import { readTrackerMachineEndpoint } from './tracker-local-api-service/readTrac
 import { readTrackerAttachmentEndpoint } from './tracker-local-api-service/readTrackerAttachmentEndpoint';
 import { trackerJobResponse } from './tracker-local-api-service/trackerLocalJobResponse';
 import { trackerWatchEndpoint } from './tracker-local-api-service/trackerWatchEndpoint';
+import { TrackerChatDelivery } from './tracker-local-api-service/trackerChatDelivery';
 import { trackerMessageEndpoint } from './tracker-local-api-service/trackerLocalMessages';
 import {
 	trackerFailureResponse,
@@ -34,11 +35,14 @@ import type { TrackerPersistenceService } from './TrackerPersistenceService';
 
 /** Handles core item requests for the loopback listener over its shared Tracker journal. */
 export class TrackerLocalApiService {
+	private readonly chats?: TrackerChatDelivery;
 	constructor(
 		private readonly store: TrackerPersistenceService,
 		private readonly items: TrackerItemReadRepository,
 		private readonly options: TrackerLocalApiOptions = {}
-	) {}
+	) {
+		if (options.chatAdapter) this.chats = new TrackerChatDelivery({ store, items, options });
+	}
 
 	async handle(request: Request): Promise<Response> {
 		try {
@@ -49,11 +53,8 @@ export class TrackerLocalApiService {
 				respond: trackerResponse
 			});
 			if (phone) return await phone;
-			const special = trackerSpecialResponse(request, parts, {
-				store: this.store,
-				items: this.items,
-				options: this.options
-			});
+			const deps = { store: this.store, items: this.items, options: this.options };
+			const special = trackerSpecialResponse(request, parts, deps, this.chats);
 			if (special) return await special;
 			if (request.method === 'GET') {
 				const read = this.read(parts, Object.fromEntries(url.searchParams));
@@ -136,7 +137,8 @@ function readDigestResponse(
 function trackerSpecialResponse(
 	request: Request,
 	parts: string[],
-	dependencies: TrackerLocalApiDependencies
+	dependencies: TrackerLocalApiDependencies,
+	chats?: TrackerChatDelivery
 ) {
 	if (parts.length === 1 && parts[0] === 'host-work' && dependencies.options.machines)
 		return trackerHostWorkEndpoint(request, dependencies.options.machines);
@@ -144,10 +146,11 @@ function trackerSpecialResponse(
 		return Promise.resolve(readChiefReviews(dependencies, parts[1], readActor(request.headers)));
 	if (parts[0] === 'jobs') return trackerJobResponse(request, parts, dependencies);
 	if (isTrackerAlert(request, parts)) return trackerAlertResponse(request, parts[1], dependencies);
-	if (parts[0] === 'messages')
+	if (['messages', 'chat-sessions'].includes(parts[0]))
 		return trackerMessageEndpoint(request, parts, {
 			...dependencies,
-			actor: readActor(request.headers)
+			actor: readActor(request.headers),
+			chats
 		}).then((result) =>
 			result
 				? trackerResponse(result.status, result.body)

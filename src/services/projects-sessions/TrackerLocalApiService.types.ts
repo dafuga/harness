@@ -1,4 +1,5 @@
 // @harness-uid u_g7kdpz7bel
+import type { ModelChatSessionAdapter } from '../../adapters/agents-providers/AgyChatSessionAdapter.types';
 import type { TrackerTaskTable } from '../../utils/agents-providers/parseTrackerModelStatus.types';
 import type {
 	TrackerDispatchResult,
@@ -21,6 +22,8 @@ import type {
 } from '../../utils/projects-sessions/planTrackerItemMutation.types';
 
 export interface TrackerLocalApiOptions {
+	/** Explicit local provider boundary. Never launch a model by default. */
+	chatAdapter?: (row: Readonly<TrackerChatSession>) => ModelChatSessionAdapter;
 	/** Record a rejected completion through the launcher that owns its run. */
 	reject?(itemId: string, reason: string): Promise<TrackerDispatchResult>;
 	now?: () => number;
@@ -60,4 +63,24 @@ export interface TrackerLocalApiDependencies {
 	store: TrackerPersistenceService;
 	items: TrackerItemReadRepository;
 	options: TrackerLocalApiOptions;
+}
+
+export interface TrackerChatSession {
+	id: string;
+	role: 'chat' | 'cos';
+	provider: 'agy' | 'claude' | 'codex';
+	model: string;
+	effort: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+	node: string;
+	project: string | null;
+	item_id: string;
+	conversation_id: string | null;
+	state: 'active' | 'stopped';
+	created_at: number;
+	updated_at: number;
+}
+export interface TrackerChatTurn {
+	id: string;
+	text: string;
+	phase: 'stored' | 'delivered';
 }

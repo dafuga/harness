@@ -4,7 +4,7 @@
 	"uid": "u_hsyfpu5tqc",
 	"kind": "function",
 	"title": "hubSessionMessages",
-	"responsibility": "Write and read the Tracker notes that carry a Hub message, its delivery receipt and the session's keyed reply, and fold them into one thread.",
+	"responsibility": "Format keyed Hub notes and fold them into threads for worker runs, local model chats and Chief of Staff.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -64,7 +64,7 @@
 				"name": "hubMessageTargetLabel.target",
 				"type": "HubMessageTarget",
 				"required": true,
-				"description": "Chief of Staff (through its Tracker channel) or one exact run (computer and run number)."
+				"description": "Chief of Staff, a local chat session UUID or an exact worker run on a named computer."
 			},
 			{
 				"name": "formatHubMessageNote.messageId",
@@ -94,13 +94,14 @@
 				"name": "formatHubDeliveredNote.session",
 				"type": "string",
 				"required": true,
-				"description": "The tmux session the message was typed into, or chief-of-staff-channel."
+				"description": "The chat session label, tmux pane session or Chief of Staff channel that accepted the message."
 			},
 			{
 				"name": "formatHubDeliveredNote.attempt",
 				"type": "string",
 				"required": false,
-				"description": "The notification delivery's idempotency id, when the message went through Chief of Staff's channel."
+				"description": "The notification delivery's idempotency id, when the message went through Chief of Staff's channel.",
+				"default": null
 			},
 			{
 				"name": "formatHubWaitingNote.messageId",
@@ -187,7 +188,7 @@
 			{
 				"name": "hubMessageTargetLabel",
 				"type": "string",
-				"description": "\"Chief of Staff\" or \"run <computer>#<run>\"."
+				"description": "The stored destination label for a chat UUID, Chief of Staff or a numbered run on a computer."
 			},
 			{
 				"name": "formatHubMessageNote",
@@ -222,11 +223,11 @@
 			{
 				"name": "hubSessionMessages",
 				"type": "HubThreadMessage[]",
-				"description": "Each message with its status (stored, delivered, acknowledged or refused), receipt details and replies."
+				"description": "Messages in thread order with keyed replies. A delivered chat can fail before its reply. A final reply acknowledges the turn."
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "hubMessageLine",
@@ -246,7 +247,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "hubMessageId",
@@ -272,7 +273,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "hubMessageItem",
@@ -292,7 +293,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "hubMessageTargetLabel",
@@ -301,18 +302,18 @@
 						"name": "hubMessageTargetLabel.target",
 						"type": "HubMessageTarget",
 						"required": true,
-						"description": "Chief of Staff's pane or one exact run (computer and run number)."
+						"description": "Chief of Staff, a local chat session UUID or an exact worker run on a named computer."
 					}
 				],
 				"outputs": [
 					{
 						"name": "hubMessageTargetLabel",
 						"type": "string",
-						"description": "\"Chief of Staff\" or \"run <computer>#<run>\"."
+						"description": "The stored destination label for a chat UUID, Chief of Staff or a numbered run on a computer."
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "formatHubMessageNote",
@@ -344,7 +345,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "formatHubDeliveredNote",
@@ -359,13 +360,14 @@
 						"name": "formatHubDeliveredNote.session",
 						"type": "string",
 						"required": true,
-						"description": "The tmux session the message was typed into."
+						"description": "The chat session label, tmux pane session or Chief of Staff channel that accepted the message."
 					},
 					{
 						"name": "formatHubDeliveredNote.attempt",
 						"type": "string",
 						"required": false,
-						"description": "The notification delivery's idempotency id, when the message went through Chief of Staff's channel."
+						"description": "The notification delivery's idempotency id, when the message went through Chief of Staff's channel.",
+						"default": null
 					}
 				],
 				"outputs": [
@@ -376,7 +378,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "formatHubWaitingNote",
@@ -401,7 +403,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "formatHubRefusedNote",
@@ -427,7 +429,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "formatHubReplyNote",
@@ -453,7 +455,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "hubPaneMessage",
@@ -479,7 +481,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "parseHubMessageNote",
@@ -499,7 +501,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "hubSessionMessages",
@@ -515,11 +517,11 @@
 					{
 						"name": "hubSessionMessages",
 						"type": "HubThreadMessage[]",
-						"description": "Each message with its status (stored, delivered, acknowledged or refused), receipt details and replies."
+						"description": "Messages in thread order with keyed replies. A delivered chat can fail before its reply. A final reply acknowledges the turn."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
