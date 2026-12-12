@@ -44,6 +44,11 @@ const response = {
 	'completeness and accuracy feedback': 'Complete.'
 };
 
+const planWrite = {
+	path: dir + '/plan.json',
+	encoding: 'utf-8',
+	content: JSON.stringify({ dir, parts: ['Badge'], sections: [], shared: [{ name: 'Badge' }] })
+};
 function fixture(root: string) {
 	const host = hostOutsideAdapter(root, join(root, 'out'));
 	const paidModel = vi.fn(async ({ facts }: { facts: Record<string, unknown> }) =>
@@ -65,12 +70,7 @@ function fixture(root: string) {
 	const save = async (content = png, at = path) => {
 		const fn: FactoryStepFn = async (_, tools) => {
 			const write = (tools as Record<string, (a: string, r: unknown) => Promise<unknown>>)[writer];
-			const contentPlan = { dir, parts: ['Badge'], sections: [], shared: [{ name: 'Badge' }] };
-			await write('write-plan', {
-				path: dir + '/plan.json',
-				encoding: 'utf-8',
-				content: JSON.stringify(contentPlan)
-			});
+			await write('write-plan', planWrite);
 			await write('write-plan', { path: at, encoding: 'base64', content });
 			return { [folder]: dir };
 		};

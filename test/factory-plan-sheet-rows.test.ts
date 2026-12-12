@@ -32,7 +32,11 @@ function pictures(fault: string) {
 	const board = new PNG({ width: 24, height: 16 });
 	board.data.fill(255);
 	// A dark 4x4 button. The negative fixtures remove or bisect it in the source itself.
-	const width = fault === 'missing' ? 0 : fault === 'clipped' ? 2 : 4;
+	const widths = new Map([
+		['missing', 0],
+		['clipped', 2]
+	]);
+	const width = widths.get(fault) ?? 4;
 	for (let y = 2; y < 6; y++) board.data.fill(0, (y * 24 + 12) * 4, (y * 24 + 12 + width) * 4);
 	board.data.fill(75, 24 * 8 * 4);
 	const image = new PNG({ width: 408, height: 224, fill: true });
@@ -47,7 +51,7 @@ function pictures(fault: string) {
 	};
 	return { png, capture };
 }
-function inspect({ facts, prompt }: { facts: Record<string, unknown>; prompt: string }) {
+function inspect({ facts }: { facts: Record<string, unknown>; prompt: string }) {
 	const { png } = facts[sheet] as { png: string };
 	const image = PNG.sync.read(Buffer.from(png, 'base64'));
 	const dark = (x: number) => image.data[4 * (image.width * 118 + 24 + x)] === 0;
@@ -60,6 +64,13 @@ function request(fault: string) {
 	if (fault === 'duplicate') return { ...plan, parts: [parts[0], parts[0]] };
 	return plan;
 }
+const step = {
+	id: 'review-parts-sheet',
+	kind: 'ai' as const,
+	ai: { model: 'synthetic' },
+	inputs: [sheet],
+	outsideActions: ['ai.call']
+};
 async function run(root: string, fault = '') {
 	const { png, capture } = pictures(fault);
 	const paidModel = vi.fn(async (req: Parameters<typeof inspect>[0]) => inspect(req));
@@ -100,13 +111,6 @@ async function run(root: string, fault = '') {
 		'artboard captures': [capture],
 		'union bounding box crops': crops,
 		[rows]: [{ partId: 'spoof' }]
-	};
-	const step = {
-		id: 'review-parts-sheet',
-		kind: 'ai' as const,
-		ai: { model: 'synthetic' },
-		inputs: [sheet],
-		outsideActions: ['ai.call']
 	};
 	const { receipt } = await execute({
 		input,
