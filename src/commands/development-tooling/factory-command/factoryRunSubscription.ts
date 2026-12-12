@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { stripVTControlCharacters } from 'node:util';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { diagnosticAnswer } from './factoryRunExit101Json';
 import { exit101Diagnostic } from './factoryRunExit101';
 import { panicReason } from './factoryRunPanic';
 import type { BoundedCommandResult } from '../../../adapters/execution-runtimes/BoundedCommandAdapter.types';
@@ -151,39 +152,45 @@ function failedAttempt(
 	return failureReason(stderr);
 }
 
-function execOptions(
-	env: Record<string, string | undefined>,
-	diagnostic: ReturnType<typeof exit101Diagnostic>
-) {
-	return {
-		env: diagnostic?.backtrace ? { ...env, RUST_BACKTRACE: '1' } : env,
-		onSpawn: diagnostic?.onSpawn
-	};
+const env = { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined };
+async function requireLogin(command: BoundedCommandAdapter, cwd: string) {
+	const login = await command
+		.run('codex', ['login', 'status'], { cwd, env, timeoutMs: 10000 })
+		.catch(() => undefined);
+	if (login?.code !== 0 || (login.stderr + login.stdout).trim() !== 'Logged in using ChatGPT')
+		throw modelError('E_MODEL_AUTH', 'Factory calls require a ChatGPT login in Codex.');
 }
 
 async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest, project: string) {
 	const command = new BoundedCommandAdapter();
-	const env = { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined };
 	const { input, args } = await subscriptionInput(cwd, request);
 	const images = request.images ?? [];
 	const attachments = [...args, ...(await imageArguments(cwd, images))];
 	for (const model of request.model === TERRA ? [TERRA] : [LUNA, TERRA]) {
-		const login = await command
-			.run('codex', ['login', 'status'], { cwd, env, timeoutMs: 10000 })
-			.catch(() => undefined);
-		if (login?.code !== 0 || (login.stderr + login.stdout).trim() !== 'Logged in using ChatGPT')
-			throw modelError('E_MODEL_AUTH', 'Factory calls require a ChatGPT login in Codex.');
+		await requireLogin(command, cwd);
 		const diagnostic = exit101Diagnostic(project);
-		const result = await command
-			.run('codex', subscriptionArgs(model, attachments), {
-				cwd,
-				...execOptions(env, diagnostic),
-				input,
-				timeoutMs: 300000
-			})
-			.catch((err: unknown) => {
-				throw executionError(childFailure(err), input, images.length);
+		const run = async (onSpawn = diagnostic?.onSpawn, extra: string[] = [], failure = () => '') => {
+			try {
+				return await command.run('codex', subscriptionArgs(model, [...attachments, ...extra]), {
+					cwd,
+					env: diagnostic?.backtrace ? { ...env, RUST_BACKTRACE: '1' } : env,
+					onSpawn,
+					input,
+					timeoutMs: 300000
+				});
+			} catch (err) {
+				throw executionError(childFailure(err) + failure(), input, images.length);
+			}
+		};
+		if (diagnostic?.json) {
+			const output = await diagnosticAnswer(project, run, (result, label, signalLabel) => {
+				const why = failedAttempt(model, result, input, undefined) ?? 'model unavailable';
+				const exit = { code: result.code, signalLabel };
+				return executionError(why + ' [' + label + ']', input, images.length, exit);
 			});
+			return { model, costUsd: 0, data: subscriptionData(request, output) };
+		}
+		const result = await run();
 		if (result.code === 0)
 			return { model, costUsd: 0, data: subscriptionData(request, result.stdout.toString('utf8')) };
 		const reason = failedAttempt(model, result, input, diagnostic);
