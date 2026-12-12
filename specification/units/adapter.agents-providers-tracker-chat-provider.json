@@ -49,7 +49,7 @@
 				"description": "Tracker rejects the model pin or effort."
 			},
 			{
-				"name": "Error",
+				"name": "TypeError",
 				"type": "thrown",
 				"description": "The session is inactive, mismatched, held or denied by the host."
 			},
@@ -85,7 +85,7 @@
 						"description": "Tracker rejects the model pin or effort."
 					},
 					{
-						"name": "Error",
+						"name": "TypeError",
 						"type": "thrown",
 						"description": "The session is inactive, mismatched, held or denied by the host."
 					},

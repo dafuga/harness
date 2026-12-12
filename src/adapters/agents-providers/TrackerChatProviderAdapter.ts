@@ -16,11 +16,11 @@ export class TrackerChatProviderAdapter {
 		const { provider, effort } = input;
 		const { cli, model } = parseTrackerModelSpec(input.model + ':' + effort, ladderFrom());
 		if (input.state !== 'active' || cli !== (provider === 'agy' ? 'gemini' : provider))
-			throw Error('Invalid chat provider');
+			throw new TypeError('Invalid chat provider');
 		const row = Object.freeze({ ...input, model });
 		const check = () => {
 			if (this.config.authorize(row) !== true || this.config.providerHold(cli, model) !== null)
-				throw Error('Chat unavailable');
+				throw new TypeError('Chat unavailable');
 		};
 		check();
 		const spawn = (command: string, args: string[], env: Record<string, string> = {}) => {
