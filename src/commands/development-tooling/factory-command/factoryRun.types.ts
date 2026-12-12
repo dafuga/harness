@@ -100,6 +100,8 @@ export interface FactoryRunOptions {
 	env?: Record<string, string | undefined>;
 	/** Live structured model call; default structuredDesignCall / MuseMetaAdapter. Never called in mock. */
 	modelCaller?: FactoryRunModelCaller;
+	/** Bound by the approved plan host, never by step input. */
+	uiBuildStyleSource?: () => { root: string; planCommit: string; paths: string[] };
 	/** Host-only replacement facts for a live UI code step, outside the input bag. */
 	uiCodeFacts?: (facts: Record<string, unknown>) => Record<string, unknown>;
 	/** Host-bound screenshots and reference images for visual review only. */

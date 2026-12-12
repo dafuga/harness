@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { buildStyleGate } from './factoryUiStyleHost';
 import { assertUiNavigation } from './uiBuildNavigation';
 import { readUiNavigation } from './factoryRunUiNavigation';
 import { buildEye, publicFields } from './uiBuildEye';
@@ -174,12 +175,12 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 	const design = reference(root, binding, request.designBindingSha256);
 	const host = hostOutsideAdapter(root, outDir);
 	const evidence: Record<string, unknown> = {};
+	const styles = buildStyleGate(root, binding.planCommit, evidence);
 	const fixture = visualFixture(root, binding, request);
 	const eye = buildEye(outDir, design, fixture, evidence);
 	const outsideAdapter: FactoryOutsideAdapter = async (family, action, req) => {
-		const enriched = { ...publicFields(req), ...binding, ...evidence };
+		const enriched = { ...styles.fields(publicFields(req)), ...binding, ...evidence };
 		if (family !== 'part-tester' || action !== 'run') return host(family, action, enriched);
-		// Validate the full wave before even the first render, using only completed step outputs.
 		const apis = readUiTargetApis(root, binding.planCommit, evidence['prepared-targets']);
 		const additions = uiNewTargetContracts(fixture, evidence['prepared-targets']);
 		assertUiTargetFields([...apis, ...additions], evidence['ui-part-code']);
@@ -189,16 +190,16 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 		eye.record(req, reply);
 		return reply;
 	};
-	const inputs = {
-		...publicFields(request),
-		...binding,
-		parts: binding.approvedPlan.parts,
-		from: binding.planCommit
-	};
 	return {
-		inputs,
+		inputs: {
+			...styles.fields(publicFields(request)),
+			...binding,
+			parts: binding.approvedPlan.parts,
+			from: binding.planCommit
+		},
 		outsideAdapter,
 		uiEyeFacts: eye.uiEyeFacts,
+		uiBuildStyleSource: styles.source,
 		uiCodeFacts(facts: Record<string, unknown>) {
 			const trusted: Record<string, unknown> = {};
 			for (const key of ['wave-work', 'prepared-targets', 'judge-rows']) {

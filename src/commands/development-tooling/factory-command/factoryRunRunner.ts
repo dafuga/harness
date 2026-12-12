@@ -24,6 +24,7 @@ import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { createSubFactoryCaller } from './factoryRunCallFactory';
 import { runFactoryRunStep } from './factoryRunStep';
 import { prepareDesignStep } from '../build-command/designSelfCheckShell';
+import * as Styles from './factoryUiStyleHost';
 import { factorySharedInputs } from './factorySharedInputs';
 
 /**
@@ -80,10 +81,7 @@ function skipped(stepId: string, error?: string): FactoryRunStepReceipt {
 	return { stepId, status: 'skipped', attempts: 0, costUsd: 0, outputs: [], error };
 }
 
-/**
- * Mock swaps every paid or host path for a guard that throws; live uses the given or default ones.
- * Steps always get `budget`: --budget-usd, else the factory's budget.maxRunUsd.
- */
+/** Mock guards host and paid calls. The explicit budget wins over the factory default. */
 function runContext(cfg: FactoryRunConfig, options: FactoryRunOptions): FactoryRunContext {
 	const tally: FactoryRunTally = { costUsd: 0, paidCalls: 0, modelCalls: 0, actions: [] };
 	const live = options.modelCaller ?? liveModelCaller(cfg.root, options.museAdapter);
@@ -169,6 +167,8 @@ async function runFlowStep(
 	options: FactoryRunOptions
 ) {
 	const loaded = await loadRunStep(cfg.stepsDir, step);
+	if (!cfg.mock && step.id === 'code-part')
+		loaded.fn = Styles.guardStyleStep(ctx, options.uiBuildStyleSource, loaded.fn);
 	const sample = prepareDesignStep(cfg.spec.name, cfg.root, step.id, loaded);
 	const rawCaller = options.callFactory ?? createSubFactoryCaller(cfg, ctx, options, runFactory);
 	let subFactoryCalled = false;
@@ -207,9 +207,11 @@ async function runFlowStep(
 /** Run one factory flow's built steps in order and write `<out>/run-receipt.json`. */
 export async function runFactory(name: string, options: FactoryRunOptions) {
 	const cfg = parseRunConfig(name, options);
+	const pin = Styles.planStylePin(cfg, options);
 	const flow = pickFlow(cfg.spec, options.flow);
 	const ctx = runContext(cfg, options);
 	let stoppedAt: string | undefined;
+	Styles.bindRunStyles(ctx, cfg, pin);
 	for (const id of flow.steps) {
 		const step = cfg.spec.steps.find((s) => s.id === id);
 		if (!step) throw new ExpectedCliError(`Flow ${flow.name} names unknown step ${id}.`);
@@ -234,10 +236,7 @@ function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptParts) {
 		status: failed ? 'failed' : 'passed',
 		stoppedAt: parts.stoppedAt,
 		steps: parts.receipts,
-		costUsd: parts.tally.costUsd,
-		paidCalls: parts.tally.paidCalls,
-		modelCalls: parts.tally.modelCalls,
-		actions: parts.tally.actions,
+		...parts.tally,
 		receiptPath
 	};
 	writeFileSync(receiptPath, `${JSON.stringify(receipt, null, '\t')}\n`);
