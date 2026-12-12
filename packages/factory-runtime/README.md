@@ -88,3 +88,18 @@ While iterating locally across Harness and Nudge, point to the local workspace d
 ```bash
 HARNESS_CLI_PATH=../../src/index.ts bun run --cwd packages/factory-runtime check
 ```
+
+### Placement contract (#1256)
+
+The existing `steps` and `callFactory` wiring serves server steps by default. An explicit
+`placements` list replaces that default. Every placement must match exactly before
+the runner can start, including hosts on branches that might reuse a receipt.
+Bind a client implementation with `clientPlacement(fn)` and a server implementation
+with `serverPlacement(runId => fn)`. Use the call ID as the run ID for keyed objects.
+Each factory run binds once per placement, sharing state across steps in that run.
+
+For `hostPlacement(name, transport)`, the application supplies a trusted lease wrapper
+and SSH transport. Hold the lease until SSH settles, propagate cancellation, and return
+a receipt matching the run, branch and attempt. The remote worker receives data only,
+never local action capabilities. It must enforce its own permission boundary. The runner
+retains admission, retries, accounting and durable branch receipts. No local fallback.
