@@ -1,0 +1,67 @@
+{
+	"name": "287rg4-code-part",
+	"goal": "Deliver canonical Svelte file bundles for every code-part request and precise crop maps grounded in the current plan.",
+	"createdAt": "2026-12-12T01:36:58.122Z",
+	"updatedAt": "2026-12-12T01:42:01.471Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:37:01.177Z",
+			"evidence": "Single-row requests still ask for a single part and replay JSX. Crop hints include sample section keys. Both conflict with the current live output contract."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:37:02.273Z",
+			"evidence": "Existing tests check multi-row wording only. Inject a caller on both row counts and verify crop map instructions, current facts and fixture suppression."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:39:22.209Z",
+			"evidence": "aaf17badc28 reproduced the stale-sample-hero hint and legacy code-part instructions."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:41:49.738Z",
+			"evidence": "Send the canonical serialized files example for every build row count, use flat crop maps, pass actual facts to stepFields, and suppress fixture keys."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:42:01.471Z",
+			"evidence": "f6d957b646f passed the same committed build and plan ladder tests. Combined synthetic public plan reported by 0j2359 with schema 72a7ac23383."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import { z } from 'zod';
@@ -41,6 +41,14 @@ function subscription() {
 [ -z "$OPENAI_API_KEY$CODEX_API_KEY$OPENAI_BASE_URL$CODEX_HOME" ] || exit 91
 if [ "$1 $2" = "login status" ]; then /bin/cat "$HOME/status" >&2; exit 0; fi
 echo "$@" >> "$HOME/calls"
+previous=""
+for arg in "$@"; do
+  if [ "$previous" = "-i" ]; then
+    /bin/cat "$arg" >> "$HOME/attached" || exit 92
+    echo "$arg" >> "$HOME/paths"
+  fi
+  previous="$arg"
+done
 /bin/cat > "$HOME/input"
 case "$*" in *gpt-6-luna*) if [ -f "$HOME/fail" ]; then /bin/cat "$HOME/fail" >&2; exit 1; fi;; esac
 if [ -f "$HOME/denied" ]; then echo "access denied" >&2; exit 1; fi
@@ -49,7 +57,7 @@ if [ -f "$HOME/denied" ]; then echo "access denied" >&2; exit 1; fi
 		{ mode: 0o700 }
 	);
 	const read = (name: string) => readFileSync(join(root, name), 'utf8');
-	return { caller: liveModelCaller(root, new MuseMetaAdapter()), read, set };
+	return { caller: liveModelCaller(root, new MuseMetaAdapter()), read, set, root };
 }
 
 it('uses only forced ChatGPT for Luna and legacy requests, with a single Terra low fallback', async () => {
@@ -135,4 +143,73 @@ it('fails closed on missing login, malformed output and exhausted subscription m
 	expect(read('calls').trim().split('\n')).toHaveLength(3);
 	vi.stubEnv('PATH', '/nonexistent');
 	await expect(caller(request)).rejects.toMatchObject({ code: 'E_MODEL_AUTH' });
+});
+
+it('sends each selected artboard once, keeps geometry and removes temporary images on failure', async () => {
+	const { caller, read, set, root } = subscription();
+	const spec = { name: 'UIPlanFactory', steps: [] };
+	const tally = { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] };
+	const ctx = { spec, ledger: runLedger(spec), caller, tally };
+	const png =
+		'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+	const board = { id: 'hero', width: 1440, png };
+	const facts = {
+		'DOM element inventory': [{ selector: '.title' }],
+		'rendered artboard': board,
+		'artboard context': [board, board],
+		'layout crops': Array(3000).fill(board),
+		'earlier approved board': board,
+		'union bounding box crops': [{ x: 7, width: 620 }],
+		'step-receipts': [{ secretMarker: 'omit-me' }]
+	};
+	const before = JSON.stringify(facts);
+	const steps = [
+		['plan-sections', 'artboard context'],
+		['select-and-crop', 'rendered artboard'],
+		['review-crops', 'rendered artboard'],
+		['plan-change-fit', 'earlier approved board']
+	];
+	for (const [id, key] of steps) {
+		const inputs = [key, 'DOM element inventory', 'union bounding box crops'];
+		const model = paidStepModel(ctx, { id, inputs, outputs: ['draft'] });
+		await model({ prompt: 'Check crops', facts });
+		const input = read('input');
+		expect(input.length).toBeLessThan(2000);
+		expect(input).not.toContain('iVBOR');
+		expect(input).not.toContain('omit-me');
+		for (const marker of ['.title', '1440', '620', 'image 1']) expect(input).toContain(marker);
+	}
+	const model = paidStepModel(ctx, { id: 'review-crops', inputs: ['rendered artboard'] });
+	set('fail', 'ERROR: context length exceeded private diagnostic');
+	await expect(model({ prompt: 'Check', facts })).rejects.toMatchObject({
+		code: 'E_MODEL_EXEC',
+		message: expect.stringMatching(/input limit.*bytes/)
+	});
+	const paths = read('paths').trim().split('\n');
+	expect(paths).toHaveLength(5);
+	expect(paths.some((path) => existsSync(path))).toBe(false);
+	expect(readFileSync(join(root, 'attached'))).toEqual(
+		Buffer.concat(paths.map(() => Buffer.from(png, 'base64')))
+	);
+	expect(JSON.stringify(facts) === before).toBe(true);
+});
+
+it('keeps the existing inline inventory once and reports bounded transport diagnostics', async () => {
+	const { caller, read, set } = subscription();
+	const spec = { name: 'UIPlanFactory', steps: [] };
+	const tally = { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] };
+	const ctx = { spec, ledger: runLedger(spec), caller, tally };
+	const model = paidStepModel(ctx, { id: 'infer-data', outputs: ['draft'] });
+	const dom = [{ selector: '.notice' }];
+	const prompt = 'Infer data\nDOM element inventory:\n' + JSON.stringify(dom);
+	const facts = { 'DOM element inventory': dom, 'artboard captures': ['omitted'] };
+	await model({ prompt, facts });
+	expect(read('input').split('.notice')).toHaveLength(2);
+	expect(read('input')).not.toContain('omitted');
+	set('fail', 'ERROR: stream disconnected private diagnostic');
+	await expect(model({ prompt, facts })).rejects.toMatchObject({
+		code: 'E_MODEL_EXEC',
+		message: expect.stringMatching(/connection.*bytes/)
+	});
+	expect(read('calls').trim().split('\n')).toHaveLength(2);
 });

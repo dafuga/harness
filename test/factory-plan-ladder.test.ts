@@ -1,3 +1,8 @@
+import {
+	paidStepModel,
+	runLedger
+} from '../src/commands/development-tooling/factory-command/factoryRunModel';
+import * as loader from '../src/commands/development-tooling/factory-command/factoryRunLoad';
 import { afterEach, expect, it, vi } from 'vitest';
 import {
 	partContractReply,
@@ -159,4 +164,52 @@ it('runs mock mode on Ember with zero paid calls and zero cost', async () => {
 	expect(receipt.modelCalls.every((call) => call.model === 'muse-ember-1.1' && !call.paid)).toBe(
 		true
 	);
+});
+
+it('passes current crop facts to the schema and omits stale sample keys', async () => {
+	const spec = loader.readRunSpec(process.cwd(), 'UIPlanFactory');
+	const step = spec.steps.find((s) => s.id === 'select-and-crop')!;
+	const facts = {
+		'plan-sections output': [{ id: 'upcoming' }],
+		'plan-shared output': [{ name: 'AccountBadge' }],
+		'DOM element inventory': [{ selector: '.upcoming' }],
+		'rendered artboard': { artboardId: 'account-wide', width: 960, height: 540 }
+	};
+	const fields = vi.spyOn(loader, 'stepFields');
+	try {
+		const tally = { paidCalls: 0, modelCalls: 0, costUsd: 0, actions: [] };
+		const example = { 'union bounding box crops': { 'stale-sample-hero': { x: 0 } } };
+		const call = paidStepModel(
+			{
+				spec,
+				tally,
+				ledger: runLedger(spec),
+				caller: async ({ prompt, model }) => {
+					expect(prompt).not.toContain('stale-sample-hero');
+					for (const term of [
+						'flat maps',
+						'section id',
+						'shared name',
+						'selector',
+						'artboardId',
+						'integer pixel',
+						'x, y, width, height',
+						'account-wide',
+						'upcoming',
+						'AccountBadge',
+						...step.outputs!
+					])
+						expect(prompt).toContain(term);
+					return { model, costUsd: 0, data: {} };
+				}
+			},
+			step,
+			undefined,
+			example
+		);
+		await call({ prompt: 'Select current parts', facts });
+		expect(fields).toHaveBeenCalledWith(step.outputs, expect.any(String), example, facts);
+	} finally {
+		fields.mockRestore();
+	}
 });
