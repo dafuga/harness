@@ -79,3 +79,46 @@ public struct VaultCiphertext: Codable, Equatable, Identifiable, Sendable {
         Data("credential-vault/entry/v1\n\(id.uuidString)\n\(service)".utf8)
     }
 }
+
+/// The card never becomes a login, backup entry or broker metadata.
+struct VaultCard: Codable, Equatable, Sendable, CustomStringConvertible, CustomDebugStringConvertible {
+    let number: String
+    let month: String
+    let year: String
+    let verificationCode: String
+
+    var description: String { "[private card]" }
+    var debugDescription: String { description }
+
+    private static let purpose = Data("harness.vault.device-card.v1".utf8)
+
+    private func validate() throws {
+        guard (12...19).contains(number.utf8.count), month.utf8.count == 2,
+              ("01"..."12").contains(month), year.utf8.count == 4,
+              (3...4).contains(verificationCode.utf8.count),
+              [number, month, year, verificationCode].allSatisfy({
+                  $0.utf8.allSatisfy { (48...57).contains($0) }
+              }) else { throw BrokerError.invalidCredential }
+    }
+
+    func seal(to recipient: P256.KeyAgreement.PublicKey) throws -> Data {
+        try validate()
+        var bytes = try JSONEncoder().encode(self)
+        defer { bytes.resetBytes(in: bytes.startIndex..<bytes.endIndex) }
+        let sealed = try DeviceBox.seal(bytes, to: recipient, aad: Self.purpose)
+        return sealed.sender + sealed.box
+    }
+
+    static func open(
+        _ data: Data, agreement: (P256.KeyAgreement.PublicKey) throws -> SharedSecret
+    ) throws -> Self {
+        // An uncompressed X9.63 P-256 public key occupies 65 bytes.
+        guard (94...1024).contains(data.count) else { throw BrokerError.invalidCredential }
+        let sealed = DeviceBox(sender: data.prefix(65), box: data.dropFirst(65))
+        var bytes = try sealed.open(aad: purpose, agreement: agreement)
+        defer { bytes.resetBytes(in: bytes.startIndex..<bytes.endIndex) }
+        let card = try JSONDecoder().decode(Self.self, from: bytes)
+        try card.validate()
+        return card
+    }
+}

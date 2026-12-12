@@ -8,6 +8,7 @@ import Security
 struct DeviceKeys {
     enum Agreement: String {
         case vault = "entry-agreement-key"
+        case card = "device-card-agreement-key"
         case backup = "backup-agreement-key"
         case passwordImport = "import-agreement-key"
     }
