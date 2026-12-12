@@ -17,6 +17,18 @@
 		{
 			"file": "EntriesTablet.html",
 			"title": "Vault entries: the list (iPad)"
+		},
+		{
+			"file": "CardPhone.html",
+			"title": "Payment card on iPhone"
+		},
+		{
+			"file": "ApproveCardPhone.html",
+			"title": "Approve one card fill"
+		},
+		{
+			"file": "UnlockProfilePhone.html",
+			"title": "Unlock a browser profile"
 		}
 	]
 }

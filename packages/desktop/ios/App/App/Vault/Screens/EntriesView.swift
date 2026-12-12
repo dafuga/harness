@@ -4,6 +4,7 @@ import SwiftUI
 struct EntriesView: View {
     let model: VaultModel
     @Environment(\.scenePhase) private var scenePhase
+    @State private var showCard = false
     @State private var editing: VaultEntry?
     @State private var deleting: EntryLabel?
     @State private var showRecoverySetup = false
@@ -63,6 +64,10 @@ struct EntriesView: View {
             }
             .navigationTitle("Vault")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Payment card", systemImage: "creditcard") { showCard = true }
+                        .accessibilityIdentifier("vault-card")
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button("Add entry", systemImage: "plus") {
                         editing = VaultEntry(service: "", username: "", password: "")
@@ -70,6 +75,7 @@ struct EntriesView: View {
                     .accessibilityIdentifier("add-entry")
                 }
             }
+            .sheet(isPresented: $showCard) { CardEditor(model: model) }
             .sheet(item: $editing) { entry in
                 EntryEditor(model: model, entry: entry)
             }
@@ -93,6 +99,7 @@ struct EntriesView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
+                showCard = false
                 editing = nil
                 deleting = nil
             }
@@ -152,5 +159,62 @@ struct EntryEditor: View {
             .interactiveDismissDisabled(model.workInProgress)
         }
         .onDisappear { entry = VaultEntry(service: "", username: "", password: "") }
+    }
+}
+
+@available(iOS 17.0, *)
+struct CardEditor: View {
+    let model: VaultModel
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var phase
+    @State private var number = ""
+    @State private var month = ""
+    @State private var year = ""
+    @State private var code = ""
+    @State private var saved: Bool?
+    @State private var pending: Task<Void, Never>?
+    private var card: VaultCard {
+        VaultCard(number: number, month: month, year: year, verificationCode: code)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if saved == true {
+                    Label("Card saved on this iPhone", systemImage: "creditcard")
+                    Button("Remove card", role: .destructive) { update(remove: true) }
+                } else if saved == false {
+                    Section {
+                        ProtectedField("Card number", text: $number, secure: true, keyboard: .numberPad)
+                        ProtectedField("Expiry month (MM)", text: $month, secure: true, keyboard: .numberPad)
+                        ProtectedField("Expiry year (YYYY)", text: $year, secure: true, keyboard: .numberPad)
+                        ProtectedField("Security code", text: $code, secure: true, keyboard: .numberPad)
+                    } footer: {
+                        Text("This card stays on this iPhone. It’s excluded from backups. Each use requires Face ID.")
+                    }
+                } else { Text("Card storage unavailable") }
+            }
+            .privacySensitive().opacity(phase == .active ? 1 : 0)
+            .disabled(model.workInProgress)
+            .navigationTitle("Payment card").navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                if saved == false {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Save") { update(remove: false) }.disabled(!card.validForEntry || model.workInProgress)
+                    }
+                }
+            }
+        }
+        .onAppear { saved = try? model.vault.hasCard() }
+        .onDisappear { pending?.cancel(); number = ""; month = ""; year = ""; code = "" }
+    }
+    private func update(remove: Bool) {
+        pending = Task {
+            if await model.perform(at: nil, {
+                if remove { try await model.vault.deleteCard() }
+                else { try await model.vault.saveCard(card) }
+            }) { dismiss() }
+        }
     }
 }

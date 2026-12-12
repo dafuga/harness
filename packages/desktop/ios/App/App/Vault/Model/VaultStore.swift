@@ -19,6 +19,11 @@ struct EntryLabel: Identifiable, Equatable {
 @available(iOS 17.0, *)
 @MainActor
 protocol VaultStorage {
+    func permitsCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) -> Bool
+    func sealCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection, context: LAContext) throws -> Data
+    func hasCard() throws -> Bool
+    func saveCard(_ card: VaultCard) async throws
+    func deleteCard() async throws
     func labels() throws -> [EntryLabel]
     func read(_ id: UUID, context: LAContext) throws -> VaultEntry
     func save(_ entry: VaultEntry, context: LAContext) throws
@@ -150,5 +155,44 @@ struct VaultStore: VaultStorage {
 
     private func store(_ vault: VaultContents) throws {
         try keychain.write(JSONEncoder().encode(vault), to: account)
+    }
+}
+
+/// Separate from VaultContents so login imports, sync and recovery cannot include the card.
+@available(iOS 17.0, *)
+extension VaultStore {
+    // Never accept a website or recipe supplied by the requesting agent as its own authorization.
+    // Live destinations require an independently reviewed adapter before they can be enabled.
+    func permitsCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) -> Bool { false }
+
+    func sealCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection, context: LAContext) throws -> Data {
+        guard permitsCard(offer, at: connection), let record = try keychain.read(cardAccount)
+        else { throw BrokerError.privateEntryUnavailable }
+        let key = try keys.agreement(.card, context: context)
+        return try offer.sealCard(record, now: Int64(Date().timeIntervalSince1970 * 1_000)) {
+            try key.sharedSecretFromKeyAgreement(with: $0)
+        }
+    }
+
+    private var cardAccount: String { "device-card-v1" }
+
+    func hasCard() throws -> Bool {
+        try keychain.read(cardAccount) != nil
+    }
+
+    func saveCard(_ card: VaultCard) async throws {
+        let context = try await keys.authenticate("Save a payment card on this iPhone")
+        defer { context.invalidate() }
+        try Task.checkCancellation()
+        guard try !hasCard() else { throw DeviceVaultError.duplicateService }
+        let recipient = try keys.agreementPublicKey(.card, context: context, create: true)
+        try keychain.write(card.seal(to: recipient), to: cardAccount)
+    }
+
+    func deleteCard() async throws {
+        let context = try await keys.authenticate("Remove the payment card from this iPhone")
+        defer { context.invalidate() }
+        try Task.checkCancellation()
+        try keychain.remove(cardAccount)
     }
 }

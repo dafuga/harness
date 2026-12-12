@@ -39,6 +39,26 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
     let runnerPublicKey: String
     let runnerFingerprint: String
 
+    var profileRequest: Bool { action == "unlock-profile" || field == "profile-key" }
+
+    func checkProfile(now: Int64) throws {
+        let profile = "harness-browser-google-slack"
+        let digest = BrokerProtocol.fingerprint(Data("unlock-profile/v1/\(profile)".utf8))
+        guard action == "unlock-profile", field == "profile-key", fields == nil,
+              origin == "https://profile.harness.invalid", tabId == profile, executor == profile,
+              recipeDigest == digest, expiresAt > now, expiresAt - now <= 60_000
+        else { throw BrokerError.invalidRequest }
+        _ = try recipient(now: now)
+    }
+
+    func sealProfile(now: Int64, key: () throws -> Data) throws -> Data {
+        try checkProfile(now: now)
+        var bytes = try key()
+        defer { bytes.resetBytes(in: bytes.startIndex..<bytes.endIndex) }
+        guard bytes.count == 32 else { throw BrokerError.invalidCredential }
+        return try seal(BrokerProtocol.base64url(bytes), now: now)
+    }
+
     var fieldNames: [String] { fields ?? [field] }
 
     var website: String {
@@ -59,6 +79,18 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
               }),
               BrokerProtocol.fingerprint(key) == runnerFingerprint else { throw BrokerError.invalidRequest }
         return try Curve25519.KeyAgreement.PublicKey(rawRepresentation: key)
+    }
+
+    /// The caller pins the reviewed destination and recipe before requesting biometric access.
+    func sealCard(
+        _ record: Data, now: Int64, agreement: (P256.KeyAgreement.PublicKey) throws -> SharedSecret
+    ) throws -> Data {
+        guard action == "fill-card", fields == ["card-number", "expiry-month", "expiry-year", "security-code"]
+        else { throw BrokerError.invalidRequest }
+        _ = try recipient(now: now)
+        let card = try VaultCard.open(record, agreement: agreement)
+        guard card.validForEntry else { throw BrokerError.invalidCredential }
+        return try seal([card.number, card.month, card.year, card.verificationCode], now: now)
     }
 
     func seal(_ value: String, now: Int64) throws -> Data {

@@ -170,3 +170,13 @@ async function verifyPrivateField(run: NativeVaultTestRun, signingKey: string, f
 		await executor.close();
 	}
 }
+
+test.skipIf(process.platform !== 'darwin')(
+	'phone-only cards reject tampering and unrelated keys and cannot decode as login exports',
+	() => void execFileSync(binary, ['verify-card'], { stdio: 'ignore' })
+);
+
+test.skipIf(process.platform !== 'darwin')(
+	'profile unlock checks scope, runner and expiration before accessing key material',
+	() => void execFileSync(binary, ['verify-profile'], { stdio: 'ignore' })
+);

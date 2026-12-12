@@ -21,6 +21,7 @@ test.skipIf(process.platform !== 'darwin')(
 		try {
 			const { signingKey } = await phone.read<{ signingKey: string }>();
 			await enterPrivately(fixture.state, phone, { id: deviceId, signingKey });
+			await enterPrivately(vaultBroker().state, phone, { id: deviceId, signingKey }, true);
 		} finally {
 			await phone.close();
 		}
@@ -31,9 +32,12 @@ test.skipIf(process.platform !== 'darwin')(
 async function enterPrivately(
 	state: string,
 	phone: ReturnType<typeof nativePhone>,
-	device: { id: string; signingKey: string }
+	device: { id: string; signingKey: string },
+	card = false
 ) {
-	const executor = await privateBrowserExecutorFixture(state, device, undefined, {
+	const fields = card ? ['card-number', 'expiry-month', 'expiry-year', 'security-code'] : undefined;
+	const executor = await privateBrowserExecutorFixture(state, device, fields, {
+		cardFixture: card ? fillSyntheticForm : undefined,
 		origin,
 		phonePort: 0
 	});
@@ -50,6 +54,22 @@ async function enterPrivately(
 		const offered = await call<{ offer: PrivateBrowserPhoneOffer }>(offer, polling);
 		expect(offered.status).toBe(200);
 		expect(await executor.agent('/read')).toEqual([409, { error: 'Read unavailable' }]);
+		if (card) {
+			for (const change of [
+				{ origin: 'https://other.test' },
+				{ fields: fields?.slice().reverse() },
+				{ recipeDigest: 'a'.repeat(64) },
+				{ expiresAt: 1 }
+			]) {
+				const result = await phone.write<{ error?: string }>({
+					origin,
+					deviceId,
+					...(await issue(submit)),
+					privateOffer: { ...offered.body.offer, ...change }
+				});
+				expect(Boolean(result.error)).toBe(true);
+			}
+		}
 		const sealed = await phone.write<VaultProof>({
 			origin,
 			deviceId,
@@ -57,6 +77,7 @@ async function enterPrivately(
 			privateOffer: offered.body.offer
 		});
 		expect((await call(submit, sealed)).body).toEqual({ status: 'completed' });
+		expect((await call<{ status: string }>(submit, sealed)).body.status).toBe('unavailable');
 		expect(await executor.agent('/read')).toEqual([200, { result: 'ordinary result' }]);
 	} finally {
 		await executor.close();
@@ -92,4 +113,31 @@ function post<T>(port: number, path: string, value: object): Promise<{ status: n
 		call.once('error', reject);
 		call.end(JSON.stringify(value));
 	});
+}
+
+/** No network, submit control, recording, real card or user browser. Only a boolean leaves the form. */
+async function fillSyntheticForm(payload: Buffer) {
+	const { chromium } = await import('playwright');
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage({ offline: true, serviceWorkers: 'block' });
+		await page.setContent(
+			'<form onsubmit="return false">' + '<input type="password">'.repeat(4) + '</form>'
+		);
+		return await page.locator('input').evaluateAll(
+			(fields: HTMLInputElement[], values: string[]) => {
+				fields.forEach((field, index) => {
+					field.value = values[index];
+				});
+				const expected = ['4'.repeat(16), '09', '2099', '123'];
+				return (
+					fields.length === expected.length &&
+					fields.every((field, index) => field.value === expected[index])
+				);
+			},
+			JSON.parse(payload.toString('utf8'))
+		);
+	} finally {
+		await browser.close();
+	}
 }
