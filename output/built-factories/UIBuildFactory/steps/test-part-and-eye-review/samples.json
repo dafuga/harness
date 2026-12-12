@@ -1,5 +1,8 @@
 {
 	"test-part-and-eye-review:ai-success": {
+		"validated-request": {
+			"mock": true
+		},
 		"module-test-result": {
 			"ok": true,
 			"passed": true
@@ -30,33 +33,19 @@
 				"part-review-result": {
 					"ok": true,
 					"passed": true,
-					"summary": "All three UI parts passed the part tester and AI eye review for production-web.",
+					"summary": "MOCK review of the requested parts",
 					"results": [
 						{
-							"part": "shell",
-							"target": "production-web",
+							"part": "{{part}}",
+							"target": "{{target}}",
 							"testerPassed": true,
 							"eyeReviewPassed": true,
-							"notes": "Shell header, app-root main landmark, and Primary navigation render in the correct structure with no visual defects."
-						},
-						{
-							"part": "dashboard",
-							"target": "production-web",
-							"testerPassed": true,
-							"eyeReviewPassed": true,
-							"notes": "Dashboard layout renders cleanly with aligned regions and no overlapping or clipped content."
-						},
-						{
-							"part": "settings",
-							"target": "production-web",
-							"testerPassed": true,
-							"eyeReviewPassed": true,
-							"notes": "Settings layout renders cleanly with readable labels and no visual defects."
+							"notes": "MOCK review"
 						}
 					],
 					"visualFailures": [],
 					"eyeReview": {
-						"reviewedParts": 3,
+						"reviewedParts": 1,
 						"visualFailures": 0,
 						"conclusion": "pass"
 					}

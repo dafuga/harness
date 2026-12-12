@@ -119,7 +119,7 @@ const modeValue = norm(modeCandidate);
 const allowedModes = new Set(['create','new','fresh','initial','resume','resumed','resumable','continue','continuation','retry','restart','rerun','re_run','rebuild','validate','validation','build','standard','normal','auto','automatic','manual','incremental','full','partial','quick','scheduled','ci','local','remote','mock','live','production','prod','dev','development','test','staging','preview','draft','pending','active','ready','run','dry_run','on_demand','ondemand','fresh_build','new_build','resume_build','continue_build','resumable_build']);
 if (!allowedModes.has(modeValue)) fail('INVALID_BUILD_REQUEST', 'Invalid build mode.');
 const item = text(input.item);
-if (!item || item.length > 256) fail('TRACKER_ITEM_NOT_FOUND', 'Tracker item not found.');
+if (!item || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(item)) fail('TRACKER_ITEM_NOT_FOUND', 'Tracker item not found.');
 if (typeof input.mock !== 'boolean') fail('INVALID_BUILD_REQUEST', 'Invalid mock flag.');
 const mockValue = input.mock;
 const inputCap = firstNum(input, ['budgetCap','budget_cap','budgetLimit','maxBudget','cap']);
@@ -201,10 +201,10 @@ if (result.ok === false) {
 if (topText && norm(topText).includes('tracker')) fail('TRACKER_ITEM_NOT_FOUND', 'Tracker item not found.');
 fail('RECEIPT_NOT_FOUND', 'Receipt not found.');
 }
-if (!receipt) fail('RECEIPT_NOT_FOUND', 'Receipt not found.');
+if (!receipt || (receipt.item !== undefined && receipt.item !== item)) fail('RECEIPT_NOT_FOUND', 'Matching receipt not found.');
 const negativeTokens = new Set(['failed','failure','error','errored','expired','invalid','blocked','stopped','rejected','denied','unavailable','completed','complete','done','finished','closed']);
 const isNegativeToken = (token: string): boolean => negativeTokens.has(token) || token.includes('fail') || token.includes('expir') || token.startsWith('invalid') || token.includes('blocked') || token.includes('reject') || token.includes('denied') || token.includes('unavailable') || (token.startsWith('complete') && token !== 'incomplete') || token === 'done' || token.includes('finished') || token.includes('stopped');
-if (hasToken(isNegativeToken)) fail('INVALID_BUILD_REQUEST', 'Receipt is not resumable.');
+if (receipt.resumable === false || hasToken(isNegativeToken)) fail('INVALID_BUILD_REQUEST', 'Receipt is not resumable.');
 const validatedRequest: Record<string, unknown> = {
 name: name,
 from: fromValue,

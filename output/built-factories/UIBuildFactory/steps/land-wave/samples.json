@@ -36,14 +36,12 @@
 		"$actions": {
 			"git:push-branch": {
 				"reply": {
-					"ok": true,
-					"branch": "production-web"
+					"ok": true
 				}
 			},
 			"registry:update": {
 				"reply": {
-					"ok": true,
-					"updated": 3
+					"ok": true
 				}
 			}
 		}
@@ -85,14 +83,12 @@
 		"$actions": {
 			"git:push-branch": {
 				"reply": {
-					"ok": true,
-					"branch": "production-web"
+					"ok": true
 				}
 			},
 			"registry:update": {
 				"reply": {
-					"ok": true,
-					"updated": 3
+					"ok": true
 				}
 			}
 		}
@@ -134,14 +130,12 @@
 		"$actions": {
 			"git:push-branch": {
 				"reply": {
-					"ok": true,
-					"branch": "production-web"
+					"ok": true
 				}
 			},
 			"registry:update": {
 				"reply": {
-					"ok": true,
-					"updated": 3
+					"ok": true
 				}
 			}
 		}

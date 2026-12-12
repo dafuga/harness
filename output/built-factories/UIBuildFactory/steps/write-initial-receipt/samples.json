@@ -21,8 +21,7 @@
 		"$actions": {
 			"git:push-branch": {
 				"reply": {
-					"ok": true,
-					"branch": "build/UI-1042"
+					"ok": true
 				}
 			}
 		}
@@ -49,8 +48,7 @@
 		"$actions": {
 			"git:push-branch": {
 				"reply": {
-					"ok": true,
-					"branch": "build/UI-1042"
+					"ok": true
 				}
 			}
 		}

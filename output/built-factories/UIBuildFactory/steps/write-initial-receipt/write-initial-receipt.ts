@@ -76,13 +76,13 @@ export async function executeWriteInitialReceipt(input: Record<string, unknown>,
   if (!pushResult || typeof pushResult !== 'object') {
     throw fail('BUILD_CANCELLED', 'git push-branch returned no result');
   }
-  if (pushResult['ok'] === false) {
+  if (pushResult['ok'] !== true || (pushResult.branch !== undefined && pushResult.branch !== branch)) {
     throw fail('BUILD_CANCELLED', 'git push-branch failed');
   }
-  const pushedBranch = typeof pushResult['branch'] === 'string' && String(pushResult['branch']).trim() ? String(pushResult['branch']) : branch;
   const initialReceipt = {
     item,
-    branch: pushedBranch,
+    mock: validated.mock === true,
+    branch,
     requestedBranch: branch,
     file: 'build.json',
     name: typeof validated['name'] === 'string' ? validated['name'] : 'ui-build-factory',

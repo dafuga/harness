@@ -103,7 +103,7 @@
 		],
 		"$model": {
 			"reply": {
-				"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }"
+				"ui-part-code": "export const mockBuild = true;"
 			}
 		}
 	},

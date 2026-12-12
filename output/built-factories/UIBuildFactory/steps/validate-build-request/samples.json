@@ -17,9 +17,6 @@
 				"reply": {
 					"ok": true,
 					"receipt": {
-						"id": "receipt-ui-1042-1",
-						"item": "UI-1042",
-						"branch": "main",
 						"status": "continue",
 						"action": "continue",
 						"resumable": true
@@ -46,9 +43,6 @@
 				"reply": {
 					"ok": true,
 					"receipt": {
-						"id": "receipt-ui-1042-1",
-						"item": "UI-1042",
-						"branch": "main",
 						"status": "continue",
 						"action": "continue",
 						"resumable": true
