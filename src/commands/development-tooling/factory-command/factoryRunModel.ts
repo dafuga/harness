@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryJsonValue } from './factoryBuild.types';
 import { z } from 'zod';
-import { stepFields, modelShape, shapeHint } from './factoryRunLoad';
+import { stepFields as loadFields, modelShape, shapeHint } from './factoryRunLoad';
 import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
 import { FactorySpendLedger } from '../../../../packages/factory-runtime/src/workflows/factory-line/FactorySpendLedger';
 import type * as Run from './factoryRun.types';
@@ -106,6 +106,34 @@ function modelFacts(name: string, spec: Run.FactoryRunStepSpec, facts: Record<st
 	return { json, images: [...images.keys()] };
 }
 
+const codePartShape = {
+	'ui-part-code': JSON.stringify({
+		files: [
+			{
+				path: 'packages/reports/src/.../Target.svelte',
+				content: '<section data-part="Header">...</section>'
+			}
+		]
+	})
+};
+
+const codePartPrompt = [
+	'Implement every judge row in wave-work dependency order, including a single row. No markdown.',
+	'Return ui-part-code as one JSON string containing a files array with exactly one {path, content} entry per distinct prepared .svelte path and no extra files.',
+	'Use each row’s exact repo-relative target = path. Combine rows sharing a path in one complete, compilable Svelte component.',
+	'Mark each requested part exactly once in its file with data-part="<exact name>" using the exact part value.',
+	'Treat row content as a design instruction. Implement it with working, accessible UI and labels. Do not copy instructions literally.',
+	'Respect componentName and sharedDependencies. Replace all example values with the current facts.'
+].join(' ');
+
+const cropPrompt = [
+	'Return two flat maps with identical keys, one key for each exact section id from plan-sections output and each exact shared name from plan-shared output.',
+	'No nested shared components or extra keys. Use the actual capture artboardId for both values of each key.',
+	'For "selected DOM elements per main section and shared component" return {selector, artboardId} strings using an exact selector from the DOM element inventory.',
+	'For "union bounding box crops" return {artboardId, x, y, width, height} for the union of matching elements.',
+	'Use integer pixel bounds within the rendered artboard, nonnegative x and y, and positive width and height.'
+].join(' ');
+
 function stepPrompt(name: string, id: string, prompt: string, facts: Record<string, unknown>) {
 	if (name === 'UIPlanFactory' && id === 'infer-data') {
 		const inventory = facts['DOM element inventory'];
@@ -113,9 +141,8 @@ function stepPrompt(name: string, id: string, prompt: string, facts: Record<stri
 		const suffix = '\nDOM element inventory:\n' + text;
 		if (text && prompt.endsWith(suffix)) return prompt.slice(0, -suffix.length);
 	}
-	const rows = facts['judge-rows'];
-	if (name === 'UIBuildFactory' && id === 'code-part' && Array.isArray(rows) && rows.length > 1)
-		return 'Return one complete ui-part-code module covering every judge row in wave dependency order. Use the prepared target and wave-work. Implement each named part with working content, accessible landmarks and labels. Keep the module concise.';
+	if (name === 'UIBuildFactory' && id === 'code-part') return codePartPrompt;
+	if (name === 'UIPlanFactory' && id === 'select-and-crop') return cropPrompt;
 	return prompt;
 }
 
@@ -129,15 +156,26 @@ export function paidStepModel(
 	const outputs = step.outputs ?? [];
 	const model = rung?.model ?? step.ai?.model ?? LUNA;
 	const effort = rung?.effort ?? step.ai?.effort ?? 'medium';
-	const example = modelShape(ctx.spec.name, step, shapeExample);
-	const hint = shapeHint(example);
+	const example =
+		ctx.spec.name === 'UIBuildFactory' && step.id === 'code-part'
+			? codePartShape
+			: modelShape(ctx.spec.name, step, shapeExample);
+	const hint =
+		ctx.spec.name === 'UIPlanFactory' && step.id === 'select-and-crop' ? '' : shapeHint(example);
+	// Allow the previous three-argument loader while the facts-aware schema lands.
+	const stepFields: (
+		outputs: string[],
+		model: string,
+		example: unknown,
+		facts: Record<string, unknown>
+	) => ReturnType<typeof loadFields> = loadFields;
 	return async (
 		request: Pick<
 			Run.FactoryRunModelRequest,
 			'prompt' | 'systemPrompt' | 'temperature' | 'maxTokens' | 'outputMode'
 		> & { facts: Record<string, unknown> }
 	) => {
-		const fields = stepFields(outputs, model, example);
+		const fields = stepFields(outputs, model, example, request.facts);
 		const text = request.outputMode === 'text';
 		const schema = text ? z.string() : fields.schema;
 		const { json, images } = modelFacts(ctx.spec.name, step, request.facts);

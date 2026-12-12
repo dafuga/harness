@@ -2,7 +2,7 @@
 	"name": "287rg4-code-part",
 	"goal": "Deliver canonical Svelte file bundles for every code-part request and precise crop maps grounded in the current plan.",
 	"createdAt": "2026-12-12T01:36:58.122Z",
-	"updatedAt": "2026-12-12T01:37:02.273Z",
+	"updatedAt": "2026-12-12T01:39:22.209Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T01:39:22.209Z",
+			"evidence": "aaf17badc28 reproduced the stale-sample-hero hint and legacy code-part instructions."
 		},
 		{
 			"id": "implement",
