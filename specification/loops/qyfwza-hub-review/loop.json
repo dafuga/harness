@@ -2,7 +2,7 @@
 	"name": "qyfwza-hub-review",
 	"goal": "Verify UIDesignFactory sheets for nine Hub destinations and three details, with labelled tablet navigation and no app build",
 	"createdAt": "2026-12-11T23:46:48.916Z",
-	"updatedAt": "2026-12-12T00:03:54.908Z",
+	"updatedAt": "2026-12-12T00:07:04.158Z",
 	"completion": {
 		"version": 1,
 		"kind": "planning",
@@ -19,7 +19,9 @@
 		{
 			"id": "review",
 			"title": "Inspect all three sizes, tablet navigation, chat clearance and overview and report paths",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T00:07:04.158Z",
+			"evidence": "36 CLI rendered light artboards byte-matched independent browser captures. Checked widths, labels, 44px page controls, chat clearance, cards, no inline forms and all sheets. Tracker qyfwza sent output/designs/hub-inbox-layout-review/Hub-review.zip to CoS by path for review only."
 		}
 	]
 }
