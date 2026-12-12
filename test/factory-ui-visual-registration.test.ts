@@ -12,6 +12,7 @@ import {
 // From the approved identities and committed plans, independently of the catalog.
 // Each hash covers the six values in pin order, then sorted [part, target] pairs.
 const approved = {
+	Agents: 'd09f1a319d535b7e7b15c0df0729d0c939792894a00580649cef9b7b39178e82',
 	Home: 'b37ea76324796a43c88e90bc0e59018c635bd191d0f79a2071c8b50ae7bab3e1',
 	Vault: 'a1daf4f9d2241addc58556a9bef87b92398f3ed238e51fbc5a0bb8afe767d801',
 	NeedsYouAnswer: '58762565c2fe823d9f56c076cec6757b998a5f4242174c34b002e1fa1610afba',
@@ -37,9 +38,9 @@ function identity(entry: ReviewedVisualEntry) {
 	return digest([...pins.map((key) => entry[key]), pairs]);
 }
 
-it('registers exactly the eight approved designs and 27 part and target pairs', () => {
+it('registers exactly the nine approved designs and 30 part and target pairs', () => {
 	expect(reviewedVisualCatalog.map((row) => row.name).sort()).toEqual(Object.keys(approved).sort());
-	expect(reviewedVisualCatalog.flatMap((row) => row.rows)).toHaveLength(27);
+	expect(reviewedVisualCatalog.flatMap((row) => row.rows)).toHaveLength(30);
 });
 
 it.each(Object.entries(approved))(
@@ -51,6 +52,8 @@ it.each(Object.entries(approved))(
 		const { rows, theme, ...design } = entry;
 		expect(theme).toBe('light');
 		expect(reviewedVisualEntry({ ...design, theme: 'dark', rows: [] })).toBe(entry);
+		for (const missing of [undefined, []])
+			expect(() => visualChecklist(design, missing)).toThrow(/pinned checklist/);
 		for (const row of rows) {
 			const judge = {
 				part: row.part,
@@ -100,4 +103,46 @@ it('preserves the original Home projection from #1739', () => {
 	expect(digest(projection['visual checklist'])).toBe(
 		'baa13659c3f36166af830009098f8cfe07771ae88ab47175791f30a5e5078cdf'
 	);
+});
+
+it('keeps Agents reference content separate from live scope and chat acceptance', () => {
+	const agents = reviewedVisualCatalog.find((entry) => entry.name === 'Agents');
+	expect(agents).toBeDefined();
+	const [page, tile, heading] = agents!.rows;
+	expect(() => visualChecklist(agents, [{ part: page.part, target: tile.target }])).toThrow(
+		/pinned checklist/
+	);
+	const layout = page.componentChecks.join(' ');
+	for (const text of ['Agents', 'Your team, ready when you are.', '4/2/2', '1440', '768', '390'])
+		expect(layout).toContain(text);
+	const card = tile.componentChecks.join(' ');
+	for (const text of [
+		'Chief of Staff',
+		'Chief on phone',
+		'Astra',
+		'Ember',
+		'Terra',
+		'gold',
+		'icon',
+		'state',
+		'task',
+		'Open chat',
+		'forms'
+	])
+		expect(card).toContain(text);
+	expect(heading.componentChecks.join(' ')).toMatch(/title.*groups/);
+	expect(heading.componentChecks.join(' ')).not.toMatch(/Open chat|Astra/);
+	const integration = page.appChecks.join(' ');
+	for (const text of [
+		'HubHome',
+		'HubPersonalWorkspace',
+		'HubPersonalAgentsView',
+		'Work / Personal',
+		'Chief on phone',
+		'scoped'
+	])
+		expect(integration).toContain(text);
+	const action = tile.appChecks.join(' ');
+	for (const text of ['Open chat', 'selected agent', 'single chat overlay', 'no new composer'])
+		expect(action).toContain(text);
 });
