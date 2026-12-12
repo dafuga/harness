@@ -1,3 +1,4 @@
+import type { PrivateBrowserExecutorOptions } from '../../../src/workflows/accounts-access/serveCredentialBroker.types';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { join } from 'node:path';
@@ -119,14 +120,14 @@ function fixtureExpected(fields?: string[]) {
 	return Buffer.from(values ? JSON.stringify(values) : '7');
 }
 
-function fixtureField(fields?: string[], card = false) {
+function fixtureField(fields?: string[]) {
 	return {
 		executor: 'mb2-fixture',
 		origin: 'https://private.fixture.test',
 		tabId: 'fixture-tab',
 		field: fields ? 'fixture-form' : 'fixture-code',
 		fields,
-		action: card ? 'fill-card' : 'submit-code',
+		action: 'submit-code',
 		recipeDigest: 'd'.repeat(64)
 	};
 }
@@ -138,7 +139,7 @@ export async function privateBrowserExecutorFixture(
 	ingress: {
 		origin: string;
 		phonePort?: number;
-		cardFixture?: (payload: Buffer) => Promise<boolean>;
+		cardDriver?: Pick<PrivateBrowserExecutorOptions, 'reviewedField' | 'submitField' | 'cleanup'>;
 	} = { origin }
 ) {
 	const socketPath = join(state, 'native', 'broker.sock');
@@ -170,12 +171,11 @@ export async function privateBrowserExecutorFixture(
 				deviceId: device.id,
 				reviewedRead: async () => 'ordinary result'
 			},
-			reviewedField: () => fixtureField(fields, Boolean(ingress.cardFixture)),
+			reviewedField: () => fixtureField(fields),
 			submitField: async (_scope, plaintext) => {
-				validField = ingress.cardFixture
-					? await ingress.cardFixture(plaintext)
-					: plaintext.equals(expected);
-			}
+				validField = plaintext.equals(expected);
+			},
+			...ingress.cardDriver
 		}
 	});
 	return {

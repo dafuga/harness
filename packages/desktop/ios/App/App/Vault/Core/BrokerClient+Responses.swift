@@ -41,6 +41,16 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
 
     var profileRequest: Bool { action == "unlock-profile" || field == "profile-key" }
 
+    func permitsPayPalCard(broker: String, now: Int64) -> Bool {
+        let recipe = "v1|paypal-card-mb2|https://www.paypal.com/myaccount/money/cards/new|fill-card|payment-details|cc-number,cc-exp,cc-csc|MM/YY|no-submit"
+        return broker == "https://pb-mb2.novaylo.com" && executor == "paypal-card-mb2"
+            && origin == "https://www.paypal.com" && field == "payment-details" && action == "fill-card"
+            && fields == ["card-number", "expiry-month", "expiry-year", "security-code"]
+            && UUID(uuidString: tabId)?.uuidString.lowercased() == tabId
+            && recipeDigest == BrokerProtocol.fingerprint(Data(recipe.utf8))
+            && (try? recipient(now: now)) != nil && expiresAt - now <= 60_000
+    }
+
     func checkProfile(now: Int64) throws {
         let profile = "harness-browser-google-slack"
         let digest = BrokerProtocol.fingerprint(Data("unlock-profile/v1/\(profile)".utf8))

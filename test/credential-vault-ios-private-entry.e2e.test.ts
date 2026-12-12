@@ -1,3 +1,4 @@
+import { offlinePayPal, checkCardGuards } from './support/credential-vault/paypalCard';
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
@@ -36,8 +37,9 @@ async function enterPrivately(
 	card = false
 ) {
 	const fields = card ? ['card-number', 'expiry-month', 'expiry-year', 'security-code'] : undefined;
+	const fixture = card ? await offlinePayPal() : undefined;
 	const executor = await privateBrowserExecutorFixture(state, device, fields, {
-		cardFixture: card ? fillSyntheticForm : undefined,
+		cardDriver: fixture?.driver,
 		origin,
 		phonePort: 0
 	});
@@ -48,28 +50,14 @@ async function enterPrivately(
 		return (await call<{ nonce: string; expiresAt: number }>(challenge, proof)).body;
 	};
 	try {
+		await fixture?.arm();
 		expect((await executor.agent('/private-entry'))[0]).toBe(202);
 		expect((await call('/v1/device/pair/submit', {})).status).toBe(404);
 		const polling = await sign(phone, offer, undefined, (await issue(offer)).nonce);
 		const offered = await call<{ offer: PrivateBrowserPhoneOffer }>(offer, polling);
 		expect(offered.status).toBe(200);
 		expect(await executor.agent('/read')).toEqual([409, { error: 'Read unavailable' }]);
-		if (card) {
-			for (const change of [
-				{ origin: 'https://other.test' },
-				{ fields: fields?.slice().reverse() },
-				{ recipeDigest: 'a'.repeat(64) },
-				{ expiresAt: 1 }
-			]) {
-				const result = await phone.write<{ error?: string }>({
-					origin,
-					deviceId,
-					...(await issue(submit)),
-					privateOffer: { ...offered.body.offer, ...change }
-				});
-				expect(Boolean(result.error)).toBe(true);
-			}
-		}
+		if (fixture) await rejectChangedOffers(phone, offered.body.offer, () => issue(submit));
 		const sealed = await phone.write<VaultProof>({
 			origin,
 			deviceId,
@@ -78,9 +66,21 @@ async function enterPrivately(
 		});
 		expect((await call(submit, sealed)).body).toEqual({ status: 'completed' });
 		expect((await call<{ status: string }>(submit, sealed)).body.status).toBe('unavailable');
+		if (fixture) {
+			expect(fixture.proved()).toBe(true);
+			expect(await executor.agent('/status', 'GET')).toEqual([
+				200,
+				{
+					phase: 'ready',
+					receipt: { requestId: offered.body.offer.requestId, outcome: 'completed' }
+				}
+			]);
+			expect((await executor.agent('/private-entry'))[0]).toBe(409);
+		}
 		expect(await executor.agent('/read')).toEqual([200, { result: 'ordinary result' }]);
 	} finally {
 		await executor.close();
+		await fixture?.close();
 	}
 }
 
@@ -115,29 +115,34 @@ function post<T>(port: number, path: string, value: object): Promise<{ status: n
 	});
 }
 
-/** No network, submit control, recording, real card or user browser. Only a boolean leaves the form. */
-async function fillSyntheticForm(payload: Buffer) {
-	const { chromium } = await import('playwright');
-	const browser = await chromium.launch();
-	try {
-		const page = await browser.newPage({ offline: true, serviceWorkers: 'block' });
-		await page.setContent(
-			'<form onsubmit="return false">' + '<input type="password">'.repeat(4) + '</form>'
-		);
-		return await page.locator('input').evaluateAll(
-			(fields: HTMLInputElement[], values: string[]) => {
-				fields.forEach((field, index) => {
-					field.value = values[index];
-				});
-				const expected = ['4'.repeat(16), '09', '2099', '123'];
-				return (
-					fields.length === expected.length &&
-					fields.every((field, index) => field.value === expected[index])
-				);
-			},
-			JSON.parse(payload.toString('utf8'))
-		);
-	} finally {
-		await browser.close();
+test(
+	'PayPal card entry defaults off and rejects form drift, cancellation and replay',
+	checkCardGuards,
+	60_000
+);
+
+async function rejectChangedOffers(
+	phone: ReturnType<typeof nativePhone>,
+	offered: PrivateBrowserPhoneOffer,
+	challenge: () => Promise<{ nonce: string; expiresAt: number }>
+) {
+	for (const change of [
+		{ origin: 'https://other.test' },
+		{ executor: 'other' },
+		{ field: 'other' },
+		{ tabId: 'other' },
+		{ action: 'purchase' },
+		{ runnerFingerprint: 'b'.repeat(64) },
+		{ fields: offered.fields?.slice().reverse() },
+		{ recipeDigest: 'a'.repeat(64) },
+		{ expiresAt: 1 }
+	]) {
+		const result = await phone.write<{ error?: string }>({
+			origin,
+			deviceId,
+			...(await challenge()),
+			privateOffer: { ...offered, ...change }
+		});
+		expect(Boolean(result.error)).toBe(true);
 	}
 }
