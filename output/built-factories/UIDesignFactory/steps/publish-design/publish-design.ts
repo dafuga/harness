@@ -1,1 +1,126 @@
-export async function executePublishDesign(input: Record<string, unknown>, deps: { git: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; tracker: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> { const makeError = (code: string, message: string) => { const e = new Error(message) as Error & { code: string }; e.code = code; return e; }; const isRecord = (v: unknown): boolean => !!v && typeof v === 'object' && !Array.isArray(v); const codeOf = (err: unknown): string => { if (err && typeof err === 'object') { const c = (err as { code?: unknown }).code; if (typeof c === 'string' && c.length > 0) return c; } return ''; }; const slugify = (value: string): string => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/-+/g, '-'); const cleanOk = (v: unknown): boolean => { if (typeof v !== 'string') return true; const low = v.trim().toLowerCase(); return low === 'clean' || low === 'passed' || low === 'pass' || low === 'ok' || low === 'success'; }; const passedOk = (v: unknown): boolean => { if (typeof v !== 'string') return true; const low = v.trim().toLowerCase(); return low === 'passed' || low === 'pass' || low === 'clean' || low === 'ok'; }; const scanBudget = (v: unknown, key: string): boolean => { const k = key.toLowerCase(); if (typeof v === 'boolean') return k.includes('budget') && v; if (typeof v === 'string') { const low = v.toLowerCase(); if (low === 'budget_cap_hit' || low === 'budget-cap-hit' || low.includes('budget-cap') || low.includes('budget_cap')) return true; if (k.includes('budget') && (low === 'hit' || low === 'exceeded' || low === 'cap-hit' || low === 'true')) return true; return false; } if (Array.isArray(v)) return v.some((x) => scanBudget(x, key)); if (v && typeof v === 'object') return Object.entries(v as Record<string, unknown>).some((entry) => scanBudget(entry[1], entry[0])); return false; }; const scanPublishFailed = (v: unknown): boolean => { if (typeof v === 'string') return v.toUpperCase() === 'PUBLISH_FAILED'; if (Array.isArray(v)) return v.some((x) => scanPublishFailed(x)); if (v && typeof v === 'object') return Object.values(v as Record<string, unknown>).some((x) => scanPublishFailed(x)); return false; }; if (!input || typeof input !== 'object' || Array.isArray(input)) throw makeError('INVALID_REQUEST', 'Missing inputs'); const runJsonRaw = input['run-json']; const revisedRaw = input['revised-artboards']; const htmlRaw = input['revised-html']; const fallbackArtboards = isRecord(runJsonRaw) ? ((runJsonRaw as Record<string, unknown>)['effective-artboards'] ?? (runJsonRaw as Record<string, unknown>)['rendered-artboards']) : undefined; const artboardsRaw = Array.isArray(revisedRaw) && revisedRaw.length > 0 ? revisedRaw : (Array.isArray(fallbackArtboards) ? fallbackArtboards : revisedRaw); if (!isRecord(runJsonRaw) || !Array.isArray(artboardsRaw) || artboardsRaw.length === 0 || typeof htmlRaw !== 'string' || htmlRaw.trim().length === 0) throw makeError('INVALID_REQUEST', 'Missing or invalid inputs'); const runJson = runJsonRaw as Record<string, unknown>; const artboards = artboardsRaw as unknown[]; const html = htmlRaw as string; const firstArtboard = isRecord(artboards[0]) ? (artboards[0] as Record<string, unknown>) : {}; const titlesRaw = runJson['titles']; const runTitles: string[] = Array.isArray(titlesRaw) ? titlesRaw.filter((t): t is string => typeof t === 'string' && t.length > 0) : []; const firstTitle = (typeof firstArtboard['title'] === 'string' && firstArtboard['title'] ? firstArtboard['title'] as string : (runTitles[0] || (typeof firstArtboard['device'] === 'string' ? firstArtboard['device'] as string : 'design'))); const canvas = slugify(firstTitle) || 'design'; const summary = typeof runJson['summary'] === 'string' ? runJson['summary'] as string : ''; const artboardDetails = artboards.map((a) => { if (!isRecord(a)) return canvas; const r = a as Record<string, unknown>; const t = typeof r['title'] === 'string' ? r['title'] as string : canvas; const w = typeof r['width'] === 'number' ? String(r['width']) : ''; const h = typeof r['height'] === 'number' ? String(r['height']) : ''; const c = typeof r['checksum'] === 'string' ? r['checksum'] as string : ''; const dim = w && h ? w + 'x' + h : ''; return [t, dim, c ? 'checksum ' + c : ''].filter(Boolean).join(' '); }).join('; '); const notify = async (item: string, body: string) => { try { await deps.tracker('write', { item, body }); } catch { } }; const budgetBody = 'Budget cap hit for publish ' + canvas + '. Title: ' + firstTitle + '. Summary: ' + summary + '. Error: BUDGET_CAP_HIT. Budget choices needed: choose whether to continue, reduce scope, or stop before publishing design ' + canvas + '. Flagged budget choices for review.'; const failureBodyFor = (code: string) => 'Publish failure for ' + canvas + '. Title: ' + firstTitle + '. Summary: ' + summary + '. Error: ' + code + '. Failure item opened for design ' + canvas + ': ' + firstTitle + '. Please investigate the publish failure.'; if (scanBudget(runJson, '') || artboards.some((a) => scanBudget(a, ''))) { await notify('publish-' + canvas + '-budget-cap', budgetBody); throw makeError('BUDGET_CAP_HIT', 'Budget cap hit'); } let selfBad = false; if ('self-check-status' in runJson && !cleanOk(runJson['self-check-status'])) selfBad = true; if ('selfCheckStatus' in runJson && !cleanOk(runJson['selfCheckStatus'])) selfBad = true; for (const a of artboards) { if (isRecord(a)) { const r = a as Record<string, unknown>; if ('self-check-status' in r && !cleanOk(r['self-check-status'])) selfBad = true; if ('selfCheckStatus' in r && !cleanOk(r['selfCheckStatus'])) selfBad = true; } } if (selfBad) { await notify('publish-' + canvas + '-failed', failureBodyFor('SELF_CHECK_NOT_CLEAN')); throw makeError('SELF_CHECK_NOT_CLEAN', 'Self check is not clean'); } let preBad = false; if (runJson['persisted-before-external-side-effects'] === false) preBad = true; for (const a of artboards) { if (isRecord(a)) { const r = a as Record<string, unknown>; if ('shell-pixel-check' in r && !passedOk(r['shell-pixel-check'])) preBad = true; if ('reference-check' in r && !passedOk(r['reference-check'])) preBad = true; } } if (!html.toLowerCase().includes('<html')) preBad = true; if (preBad) { await notify('publish-' + canvas + '-failed', failureBodyFor('PREFLIGHT_FAILED')); throw makeError('PREFLIGHT_FAILED', 'Preflight failed'); } let pubBad = false; const statusLow = typeof runJson['status'] === 'string' ? (runJson['status'] as string).toLowerCase() : ''; if (statusLow === 'failed' || statusLow === 'failure' || statusLow === 'error' || statusLow === 'publish-failed' || statusLow === 'publish_failed') pubBad = true; const pubStatus = runJson['publish-status']; if (typeof pubStatus === 'string' && pubStatus.toLowerCase() === 'failed') pubBad = true; if (scanPublishFailed(runJson) || artboards.some((a) => scanPublishFailed(a))) pubBad = true; for (const a of artboards) { if (isRecord(a)) { const s = (a as Record<string, unknown>)['status']; if (typeof s === 'string' && (s.toLowerCase() === 'failed' || s.toLowerCase() === 'failure')) pubBad = true; } } if (pubBad) { await notify('publish-' + canvas + '-failed', failureBodyFor('PUBLISH_FAILED')); throw makeError('PUBLISH_FAILED', 'Publish failed'); } const paths: string[] = []; const artifact = typeof runJson['artifact'] === 'string' && runJson['artifact'] ? runJson['artifact'] as string : 'run.json'; paths.push(artifact); for (const a of artboards) { if (isRecord(a)) { const r = a as Record<string, unknown>; const t = typeof r['title'] === 'string' ? r['title'] as string : (typeof r['device'] === 'string' ? r['device'] as string : canvas); const s = slugify(t) || canvas; const fmt = typeof r['format'] === 'string' && r['format'] ? r['format'] as string : 'png'; const w = typeof r['width'] === 'number' ? String(r['width']) : ''; const h = typeof r['height'] === 'number' ? String(r['height']) : ''; const dim = w && h ? '-' + w + 'x' + h : ''; const p = 'artboards/' + s + dim + '.' + fmt; if (!paths.includes(p)) paths.push(p); } } const htmlPath = 'design/' + canvas + '.html'; if (!paths.includes(htmlPath)) paths.push(htmlPath); const noPublish = input['no-publish'] === true || input['noPublish'] === true || (isRecord(input['validated-request']) && ((input['validated-request'] as Record<string, unknown>)['no-publish'] === true || (input['validated-request'] as Record<string, unknown>)['noPublish'] === true)); if (noPublish) { return { 'published-design': 'local:' + canvas, 'published-commit': 'no-publish' }; } const message = 'Publish design ' + canvas + ': ' + firstTitle; let commit = ''; try { const commitResult = await deps.git('commit', { paths, message }); commit = commitResult && typeof commitResult['commit'] === 'string' ? commitResult['commit'] as string : ''; if (!commit) throw makeError('PUBLISH_FAILED', 'Commit missing'); } catch (err) { const code = codeOf(err); if (code === 'PAID_CALL_REFUSED_IN_MOCK') throw err; if (code === 'BUDGET_CAP_HIT') { await notify('publish-' + canvas + '-budget-cap', budgetBody); throw makeError('BUDGET_CAP_HIT', 'Budget cap hit'); } await notify('publish-' + canvas + '-failed', failureBodyFor(code || 'PUBLISH_FAILED')); if (code === 'PREFLIGHT_FAILED' || code === 'SELF_CHECK_NOT_CLEAN' || code === 'PUBLISH_FAILED' || code === 'INVALID_REQUEST') throw makeError(code, 'Publish failed'); throw makeError('PUBLISH_FAILED', 'Publish failed'); } const ref = 'design/' + canvas + '-' + commit; try { const pushResult = await deps.git('push', { ref, remote: 'origin' }); if (pushResult && pushResult['ok'] === false) throw makeError('PUBLISH_FAILED', 'Push failed'); } catch (err) { const code = codeOf(err); if (code === 'PAID_CALL_REFUSED_IN_MOCK') throw err; if (code === 'BUDGET_CAP_HIT') { await notify('publish-' + canvas + '-budget-cap', budgetBody); throw makeError('BUDGET_CAP_HIT', 'Budget cap hit'); } await notify('publish-' + canvas + '-failed', failureBodyFor(code || 'PUBLISH_FAILED')); if (code === 'PREFLIGHT_FAILED' || code === 'SELF_CHECK_NOT_CLEAN' || code === 'PUBLISH_FAILED' || code === 'INVALID_REQUEST') throw makeError(code, 'Publish failed'); throw makeError('PUBLISH_FAILED', 'Publish failed'); } const realTrackerItem = typeof input['tracker-item'] === 'string' && input['tracker-item'].trim() ? input['tracker-item'].trim() : (isRecord(input['validated-request']) && typeof (input['validated-request'] as Record<string, unknown>)['tracker-item'] === 'string' ? String((input['validated-request'] as Record<string, unknown>)['tracker-item']).trim() : ''); const successItem = realTrackerItem || ('publish-' + canvas + '-' + commit); const successBody = 'Attached design: ' + ref + '. Published design ' + ref + ' at commit ' + commit + ' to origin. Canvas: ' + canvas + '. Title: ' + firstTitle + '. Summary: ' + summary + '. Artboards: ' + artboardDetails + '. Paths: ' + paths.join(', ') + '. Flagged for human review: please review the published design ' + ref + '. Human review requested.'; try { const trackerResult = await deps.tracker('write', { item: successItem, body: successBody }); if (trackerResult && trackerResult['ok'] === false) throw makeError('PUBLISH_FAILED', 'Tracker failed'); } catch (err) { const code = codeOf(err); if (code === 'PAID_CALL_REFUSED_IN_MOCK') throw err; if (code === 'BUDGET_CAP_HIT') throw makeError('BUDGET_CAP_HIT', 'Budget cap hit'); if (code === 'PREFLIGHT_FAILED' || code === 'SELF_CHECK_NOT_CLEAN' || code === 'PUBLISH_FAILED' || code === 'INVALID_REQUEST') throw makeError(code, 'Publish failed'); throw makeError('PUBLISH_FAILED', 'Publish failed'); } return { 'published-design': ref, 'published-commit': commit }; }
+function fail(code: string, message: string): never {
+  throw Object.assign(new Error(message), { code });
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function hasFailure(value: unknown, failure: string, key = ''): boolean {
+  if (Array.isArray(value)) return value.some(item => hasFailure(item, failure, key));
+  if (isRecord(value)) {
+    return Object.entries(value).some(([name, item]) => hasFailure(item, failure, name));
+  }
+  if (failure === 'PUBLISH_FAILED') return String(value).toUpperCase() === failure;
+  if (typeof value === 'string' && /budget[-_]cap/i.test(value)) return true;
+  return /budget/i.test(key) && /^(hit|exceeded|cap-hit|true)$/i.test(String(value));
+}
+
+function checkFailed(result: unknown): boolean {
+  return result === false || (typeof result === 'string' && !/^(clean|passed|pass|ok|success)$/i.test(result));
+}
+
+function validateRun(run: Record<string, unknown>, boards: Record<string, unknown>[], html: string) {
+  const records = [run, ...boards];
+  if (hasFailure(records, 'BUDGET_CAP_HIT')) fail('BUDGET_CAP_HIT', 'Budget cap hit');
+  if (records.some(row => checkFailed(row['self-check-status']) || checkFailed(row.selfCheckStatus))) {
+    fail('SELF_CHECK_NOT_CLEAN', 'Self check is not clean');
+  }
+  if (run['persisted-before-external-side-effects'] === false || !/<html\b/i.test(html) ||
+      boards.some(board => checkFailed(board['shell-pixel-check']) || checkFailed(board['reference-check']))) {
+    fail('PREFLIGHT_FAILED', 'Preflight failed');
+  }
+  if (records.some(row => /^(failed|failure|error|publish[-_]failed)$/i.test(String(row.status))) ||
+      String(run['publish-status']).toLowerCase() === 'failed' || hasFailure(records, 'PUBLISH_FAILED')) {
+    fail('PUBLISH_FAILED', 'Publish failed');
+  }
+}
+
+// Only run.json and HTML emitted by save-run-json belong to the commit. Older runs
+// have no file list, and their titles do not prove that a PNG was ever written.
+function savedPaths(run: Record<string, unknown>, canvas: string): string[] {
+  const base = 'design/' + canvas;
+  const required = ['run.json', base + '.html'];
+  const paths = run['artifact-paths'];
+  if (paths === undefined) return required;
+  const allowed = new Set([...required, ...['desktop', 'tablet', 'phone'].map(d => base + '-' + d + '.html')]);
+  if (!Array.isArray(paths) || !required.every(path => paths.includes(path)) ||
+      paths.some(path => !allowed.has(path)) || new Set(paths).size !== paths.length) {
+    fail('INVALID_REQUEST', 'Invalid saved canvas paths');
+  }
+  return paths;
+}
+
+function readDesign(input: Record<string, unknown>) {
+  if (!isRecord(input)) fail('INVALID_REQUEST', 'Missing inputs');
+  const run = input['run-json'];
+  const html = input['revised-html'];
+  const revised = input['revised-artboards'];
+  if (!isRecord(run) || typeof html !== 'string' || !html.trim()) fail('INVALID_REQUEST', 'Missing run or HTML');
+  const boards = Array.isArray(revised) && revised.length ? revised : run['effective-artboards'] ?? run['rendered-artboards'];
+  if (!Array.isArray(boards) || !boards.length || !boards.every(isRecord)) fail('INVALID_REQUEST', 'Missing artboards');
+  const titles = Array.isArray(run.titles) ? run.titles : [];
+  const title = String(boards[0].title || titles[0] || boards[0].device || 'design');
+  const name = String(run['canvas-name'] || title);
+  const canvas = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'design';
+  const summary = typeof run.summary === 'string' ? run.summary : '';
+  return { run, html, boards, title, canvas, summary };
+}
+
+function boardDetails(board: Record<string, unknown>) {
+  const size = board.width && board.height ? String(board.width) + 'x' + board.height : '';
+  const checksum = board.checksum ? 'checksum ' + board.checksum : '';
+  return [board.title || board.device, size, checksum].filter(Boolean).join(' ');
+}
+
+function failureCode(error: unknown): string {
+  const code = isRecord(error) ? error.code : undefined;
+  const known = ['PAID_CALL_REFUSED_IN_MOCK', 'BUDGET_CAP_HIT', 'PREFLIGHT_FAILED', 'SELF_CHECK_NOT_CLEAN', 'INVALID_REQUEST'];
+  return typeof code === 'string' && known.includes(code) ? code : 'PUBLISH_FAILED';
+}
+
+export async function executePublishDesign(
+  input: Record<string, unknown>,
+  deps: {
+    git: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>;
+    tracker: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  }
+): Promise<Record<string, unknown>> {
+  const { run, html, boards, title, canvas, summary } = readDesign(input);
+  const request = isRecord(input['validated-request']) ? input['validated-request'] : {};
+  const local = [input, request].some(row => row['no-publish'] === true || row.noPublish === true);
+  let attaching = false;
+  try {
+    validateRun(run, boards, html);
+    const paths = savedPaths(run, canvas);
+    if (local) return { 'published-design': 'local:' + canvas, 'published-commit': 'no-publish' };
+    const message = 'Publish design ' + canvas + ': ' + title;
+    const result = await deps.git('commit', { paths, message });
+    const commit = result.commit;
+    if (result.ok === false || typeof commit !== 'string' || !commit.trim()) fail('PUBLISH_FAILED', 'Commit missing');
+    const ref = 'design/' + canvas + '-' + commit;
+    const pushed = await deps.git('push', { ref, remote: 'origin' });
+    if (pushed?.ok !== true) fail('PUBLISH_FAILED', 'Push failed');
+    const target = input['tracker-item'] || request['tracker-item'];
+    const item = typeof target === 'string' && target.trim() ? target.trim() : 'publish-' + canvas + '-' + commit;
+    const body = 'Attached design: ' + ref + '. Published design ' + ref + ' at commit ' + commit +
+      ' to origin. Canvas: ' + canvas + '. Title: ' + title + '. Summary: ' + summary +
+      '. Artboards: ' + boards.map(boardDetails).join('; ') + '. Paths: ' + paths.join(', ') +
+      '. Flagged for human review: please review the published design ' + ref + '. Human review requested.';
+    attaching = true;
+    const attached = await deps.tracker('write', { item, body });
+    if (attached?.ok !== true) fail('PUBLISH_FAILED', 'Tracker failed');
+    return { 'published-design': ref, 'published-commit': commit };
+  } catch (error) {
+    const code = failureCode(error);
+    if (code === 'PAID_CALL_REFUSED_IN_MOCK') throw error;
+    if (!local && !attaching) {
+      const budget = code === 'BUDGET_CAP_HIT';
+      const item = 'publish-' + canvas + (budget ? '-budget-cap' : '-failed');
+      const body = (budget ? 'Budget cap hit. Choose whether to continue, reduce scope or stop.' : 'Publish failure.') +
+        ' Canvas: ' + canvas + '. Title: ' + title + '. Summary: ' + summary + '. Error: ' + code;
+      await deps.tracker('write', { item, body }).catch(() => undefined);
+    }
+    fail(code, error instanceof Error ? error.message : 'Publish failed');
+  }
+}

@@ -6,10 +6,7 @@ function failWith(code: string, message: string): never {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-export async function executeSaveRunJson(
-  input: Record<string, unknown>,
-  deps?: { fs?: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }
-): Promise<Record<string, unknown>> {
+function readRun(input: Record<string, unknown>) {
   if (!isRecord(input)) {
     failWith('INVALID_REQUEST', 'input must be an object');
   }
@@ -57,6 +54,11 @@ export async function executeSaveRunJson(
       failWith('INVALID_REQUEST', 'revised-artboards entries must be objects');
     }
   }
+  validateReport(selfCheckReport);
+  return { selfCheckReport, renderedArtboards, revisedArtboards, revisedHtml };
+}
+
+function validateReport(selfCheckReport: Record<string, unknown>) {
   const statusRaw = selfCheckReport['status'];
   const passedRaw = selfCheckReport['passed'];
   const cleanRaw = selfCheckReport['clean'];
@@ -97,6 +99,23 @@ export async function executeSaveRunJson(
       }
     }
   }
+}
+
+function canvasFiles(input: Record<string, unknown>, canvas: string, revisedHtml: string) {
+  const slug = canvas.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'design';
+  const base = 'design/' + slug;
+  const files = [{ path: base + '.html', content: revisedHtml }];
+  for (const device of ['desktop', 'tablet', 'phone']) {
+    const content = input[device + '-html'];
+    if (typeof content === 'string' && content.trim()) {
+      files.push({ path: base + '-' + device + '.html', content });
+    }
+  }
+  return files;
+}
+
+function runSummary(run: ReturnType<typeof readRun>) {
+  const { selfCheckReport, renderedArtboards, revisedArtboards, revisedHtml } = run;
   const titles: string[] = [];
   const checksums: string[] = [];
   for (const list of [renderedArtboards, revisedArtboards]) {
@@ -121,7 +140,7 @@ export async function executeSaveRunJson(
     reviewedCount = reviewedRaw;
   }
   const effectiveArtboards = revisedArtboards.length > 0 ? revisedArtboards : renderedArtboards;
-  const core: Record<string, unknown> = {
+  return {
     'artifact': 'run.json',
     'version': 1,
     'status': 'saved',
@@ -144,25 +163,31 @@ export async function executeSaveRunJson(
     'revised-html': revisedHtml,
     'revised-html-length': revisedHtml.length
   };
-  let serialized = '';
-  try {
-    serialized = JSON.stringify(core);
-  } catch {
-    serialized = '';
-  }
-  const runJson: Record<string, unknown> = { ...core, 'serialized': serialized };
-  const fsWriter = deps && typeof deps.fs === 'function' ? deps.fs : undefined;
-  if (fsWriter) {
-    const rawCanvas = typeof input['canvas-name'] === 'string' && input['canvas-name'].trim() ? input['canvas-name'].trim() : (titles[0] || 'design');
-    const canvasSlug = rawCanvas.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'design';
-    await fsWriter('write', { path: 'run.json', content: JSON.stringify(core, null, 2) });
-    await fsWriter('write', { path: 'design/' + canvasSlug + '.html', content: revisedHtml });
-    for (const [key, file] of [['desktop-html', 'desktop.html'], ['tablet-html', 'tablet.html'], ['phone-html', 'phone.html']] as const) {
-      const htmlVal = input[key];
-      if (typeof htmlVal === 'string' && htmlVal.trim().length > 0) {
-        await fsWriter('write', { path: 'design/' + canvasSlug + '-' + file, content: htmlVal });
-      }
+}
+
+export async function executeSaveRunJson(
+  input: Record<string, unknown>,
+  deps?: { fs?: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }
+): Promise<Record<string, unknown>> {
+  const run = readRun(input);
+  const summary = runSummary(run);
+  const request = isRecord(input['validated-request']) ? input['validated-request'] : input;
+  const name = request['canvas-name'];
+  const canvas = typeof name === 'string' && name.trim() ? name.trim() : summary.titles[0] || 'design';
+  const files = canvasFiles(input, canvas, run.revisedHtml);
+  const core = {
+    ...summary,
+    'page-name': request['page-name'],
+    'canvas-name': canvas,
+    mock: request.mock === true,
+    'artifact-paths': ['run.json', ...files.map(file => file.path)]
+  };
+  const serialized = JSON.stringify(core);
+  if (deps?.fs) {
+    for (const file of [{ path: 'run.json', content: JSON.stringify(core, null, 2) }, ...files]) {
+      const result = await deps.fs('write', file);
+      if (result?.ok !== true) failWith('PUBLISH_FAILED', 'Could not save ' + file.path);
     }
   }
-  return { 'run-json': runJson };
+  return { 'run-json': { ...core, serialized } };
 }
