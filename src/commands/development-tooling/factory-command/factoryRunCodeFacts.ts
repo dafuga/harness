@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { FactoryPaidModelContext } from './factoryRunModel.types';
 import { newTargetContract } from './factoryUiNewTarget';
 import { checklistKey, visualChecklist, checklistCodePrompt } from './factoryRunUiChecklist';
-import { uiNavigation } from './factoryRunUiNavigation';
+import { candidateGuidance, feedbackKey, guidancePrompt } from './factoryRunNavigationExamples';
 import { contractsKey } from './factoryRunCodeText';
 export { codeFactText } from './factoryRunCodeText';
 import { modelError } from './factoryRunOutput';
@@ -131,19 +131,15 @@ function approvedSheets(approved: z.infer<typeof design>, images: string[]) {
 		...(images.length === 2 ? { responsivePng: '[attached image 2]' } : {})
 	};
 }
-function targetNavigation(input: unknown, targets: z.infer<typeof apis>) {
-	const nav = uiNavigation.safeParse(input);
-	if (!nav.success || nav.data.length !== targets.length) invalid();
-	for (const [i, row] of nav.data.entries()) {
-		if (row.path !== targets[i].path) invalid();
-	}
-	return nav.data;
-}
 export function codePartInput(
 	raw: Record<string, unknown>,
 	bind: FactoryPaidModelContext['uiCodeFacts']
 ) {
-	const source = bind ? bind(raw) : raw;
+	// A binding that spreads its input must not promote caller feedback or links.
+	const input = { ...raw };
+	delete input[feedbackKey];
+	delete input.navigation;
+	const source = bind ? bind(input) : raw;
 	const facts: Record<string, unknown> = {};
 	for (const key of ['wave-work', 'prepared-targets', 'judge-rows']) facts[key] = source[key];
 	const images: string[] = [];
@@ -157,9 +153,7 @@ export function codePartInput(
 		facts['target APIs'] = targets.data;
 		if (source[contractsKey] !== undefined)
 			facts[contractsKey] = declarations(source, targets.data, metadata.planSha256);
-		if (source.navigation !== undefined) {
-			facts.navigation = targetNavigation(source.navigation, targets.data);
-		}
+		Object.assign(facts, candidateGuidance(source, targets.data));
 	}
 	return { facts, images };
 }
@@ -172,13 +166,16 @@ const designInstructions = [
 
 export function designPrompt(facts: Record<string, unknown>) {
 	const rules = designInstructions + (facts[checklistKey] ? ' ' + checklistCodePrompt : '');
-	if (!facts[contractsKey]) return rules;
-	return [
-		rules,
-		'For each path in new target contracts use exactly its declared props in order with inline typed $props() destructuring. All props are required. Preserve nested field names, types and order.',
-		"For these new targets use [] for arrays, '' for strings, 0 for numbers and false for booleans as the only defaults. Render the supplied data and an empty state without sample values or fallback data.",
-		'For these files use no imports, callbacks, actions, links, forms or submissions. Never use fixture files or reproduce their values.'
-	].join(' ');
+	const guidance = guidancePrompt(facts);
+	if (!facts[contractsKey]) return rules + guidance;
+	return (
+		[
+			rules,
+			'For each path in new target contracts use exactly its declared props in order with inline typed $props() destructuring. All props are required. Preserve nested field names, types and order.',
+			"For these new targets use [] for arrays, '' for strings, 0 for numbers and false for booleans as the only defaults. Render the supplied data and an empty state without sample values or fallback data.",
+			'For these files use no imports, callbacks, actions, links, forms or submissions. Never use fixture files or reproduce their values.'
+		].join(' ') + guidance
+	);
 }
 
 export const propsPrompt = [
