@@ -1,28 +1,33 @@
 // @harness-uid u_sbz3zzk4fx
 import { ExpectedCliError } from '../../src/core/errors';
 import { spawnSync } from 'node:child_process';
-import { realpathSync, mkdtempSync, rmdirSync } from 'node:fs';
+import * as fs from 'node:fs';
+import { hostname } from 'node:os';
 import { join } from 'node:path';
 import type { CandidateTree, CheckRequest } from './sharedCheck.types';
 
 export class CandidateConflict extends Error {}
 
 export function checkGit(repo: string, args: string[], input?: string): string {
-	const child = spawnSync(
-		process.platform === 'darwin' ? '/usr/bin/git' : 'git',
-		['-C', repo, ...args],
-		{
-			encoding: 'utf8',
-			input,
-			timeout: 30_000,
-			maxBuffer: 8 * 1024 * 1024,
-			env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_LFS_SKIP_SMUDGE: '1' }
-		}
-	);
-	if (child.error) throw child.error;
-	if (child.status !== 0)
-		throw new ExpectedCliError(`git ${args[0]} exited ${child.status ?? child.signal}`);
-	return child.stdout.trimEnd();
+	const checkout = args[0] === 'worktree' && args[1] === 'add';
+	const git = process.platform === 'darwin' ? '/usr/bin/git' : 'git';
+	const child = spawnSync(git, ['-C', repo, ...args], {
+		encoding: 'utf8',
+		input,
+		timeout: checkout ? 300_000 : 30_000,
+		maxBuffer: 8 * 1024 * 1024,
+		env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_LFS_SKIP_SMUDGE: '1' }
+	});
+	if (!child.error && child.status === 0) return child.stdout.trimEnd();
+	const status = `exited ${child.status ?? child.signal}`;
+	if (!checkout) throw child.error ?? new ExpectedCliError(`git ${args[0]} ${status}`);
+	const code = errorCode(child.error);
+	const detail = `git worktree add ${code ?? status}${checkoutDetail(child.stderr)}`;
+	throw Object.assign(new ExpectedCliError(detail), { code });
+}
+
+function errorCode(error: unknown) {
+	return (error as { code?: string } | undefined)?.code;
 }
 
 export function emptyCheckCommit(repo: string, message: string, write: boolean): string {
@@ -34,7 +39,8 @@ export function emptyCheckCommit(repo: string, message: string, write: boolean):
 }
 
 export function checkRepository(cwd: string): string {
-	return realpathSync(checkGit(cwd, ['rev-parse', '--path-format=absolute', '--git-common-dir']));
+	const args = ['rev-parse', '--path-format=absolute', '--git-common-dir'];
+	return fs.realpathSync(checkGit(cwd, args));
 }
 
 export function checkCommit(repo: string, ref: string): string {
@@ -117,27 +123,96 @@ function mergeCandidate(repo: string, head: string, tip: string): string {
 	]);
 }
 
+// Hooks can print credentials. Only quote known diagnoses from the end of stderr.
+function checkoutDetail(stderr: string | null): string {
+	const reasons =
+		/no space left on device|permission denied|disk quota exceeded|read-only file system|already registered|already exists|unable to create file|cannot lock ref|invalid reference|not a valid object name|input\/output error|file name too long|unable to checkout working tree/gi;
+	const diagnosis = stderr?.slice(-2048).match(reasons)?.at(-1);
+	return diagnosis ? `: ${diagnosis}` : '';
+}
+
+function ownership(repo: string, directory: string, pid: number, commit: string) {
+	const stat = fs.lstatSync(directory, { bigint: true });
+	if (!stat.isDirectory()) throw new ExpectedCliError('Invalid snapshot directory.');
+	const id = `${stat.dev}:${stat.ino}`;
+	return JSON.stringify({ pid, host: hostname(), repo, commit, directory, id });
+}
+
+function reclaim(repo: string, home: string) {
+	for (const entry of fs.readdirSync(home, { withFileTypes: true })) {
+		if (!entry.isDirectory() || !/^snapshot-[a-zA-Z0-9]{6}$/.test(entry.name)) continue;
+		const temporary = join(home, entry.name);
+		const directory = join(temporary, 'checkout');
+		try {
+			const marker = join(temporary, 'owner.json');
+			if (!fs.lstatSync(marker).isFile()) continue;
+			const record = fs.readFileSync(marker, 'utf8');
+			const { pid, commit } = JSON.parse(record);
+			if (typeof commit !== 'string') continue;
+			if (record !== ownership(repo, directory, pid, commit) || !workerGone(pid)) continue;
+			const list = checkGit(repo, ['worktree', 'list', '--porcelain', '-z']);
+			const expected = `worktree ${directory}\0HEAD ${commit}\0detached`;
+			if (list.split('\0\0').includes(expected)) removeSnapshot(repo, temporary, false);
+		} catch {
+			// Unknown ownership or unavailable Git: leave this snapshot alone.
+		}
+	}
+}
+
+function workerGone(pid: number) {
+	if (!Number.isSafeInteger(pid) || pid <= 0) return false;
+	try {
+		process.kill(pid, 0);
+		return false;
+	} catch (error) {
+		return errorCode(error) === 'ESRCH';
+	}
+}
+
+function removeSnapshot(repo: string, temporary: string, partial: boolean) {
+	const directory = join(temporary, 'checkout');
+	try {
+		checkGit(repo, ['worktree', 'remove', '--force', directory]);
+	} catch (error) {
+		// Never prune other registrations or recursively delete a stale checkout.
+		if (!partial) throw error;
+		const listed = checkGit(repo, ['worktree', 'list', '--porcelain', '-z']);
+		if (listed.split('\0').includes(`worktree ${directory}`)) throw error;
+		fs.rmSync(directory, { recursive: true, force: true });
+	}
+	fs.rmSync(join(temporary, 'owner.json'), { force: true });
+	fs.rmdirSync(temporary);
+}
+
 export async function inCheckWorktree<T>(
 	candidate: CandidateTree,
 	home: string,
 	run: (directory: string) => Promise<T>
 ): Promise<T> {
-	const temporary = mkdtempSync(join(home, 'snapshot-'));
-	const directory = join(temporary, 'checkout');
-	let added = false;
-	try {
-		checkGit(candidate.repo, [
-			'worktree',
-			'add',
-			'--detach',
-			'--quiet',
-			directory,
-			candidate.commit
-		]);
-		added = true;
-		return await run(directory);
-	} finally {
-		if (added) checkGit(candidate.repo, ['worktree', 'remove', '--force', directory]);
-		rmdirSync(temporary);
+	const { repo, commit } = candidate;
+	const root = fs.realpathSync(home);
+	reclaim(repo, root);
+	for (let attempt = 0; ; attempt++) {
+		const temporary = fs.mkdtempSync(join(root, 'snapshot-'));
+		const directory = join(temporary, 'checkout');
+		let added = false;
+		let result: T;
+		try {
+			checkGit(repo, ['worktree', 'add', '--detach', '--quiet', directory, commit]);
+			added = true;
+			const marker = ownership(repo, directory, process.pid, commit);
+			fs.writeFileSync(join(temporary, 'owner.json'), marker, { flag: 'wx' });
+			result = await run(directory);
+		} catch (error) {
+			try {
+				removeSnapshot(repo, temporary, !added);
+			} catch {
+				// Preserve the checkout or check error.
+			}
+			if (added || attempt || errorCode(error) !== 'ETIMEDOUT') throw error;
+			continue;
+		}
+		removeSnapshot(repo, temporary, false);
+		return result;
 	}
 }
