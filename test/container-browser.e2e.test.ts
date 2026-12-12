@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { expect, test } from 'vitest';
@@ -100,8 +101,9 @@ async function chromeSessionFixture(
 	phase: 'enroll' | 'restart'
 ): Promise<string> {
 	const fixture = resolve(import.meta.dirname, 'support/protectedChromeSession.py');
-	await docker(['cp', fixture, `${name}:/tmp/protectedChromeSession.py`]);
-	return docker(['exec', name, 'python3', '/tmp/protectedChromeSession.py', phase], 65_000);
+	// The image is read-only. Only the fixed synthetic test program goes in argv.
+	const script = await readFile(fixture, 'utf8');
+	return docker(['exec', name, 'python3', '-c', script, phase], 65_000);
 }
 
 async function waitForChrome(inside: (...command: string[]) => Promise<string>): Promise<string> {
