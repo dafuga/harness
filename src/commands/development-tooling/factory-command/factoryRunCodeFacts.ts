@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { FactoryPaidModelContext } from './factoryRunModel.types';
 import { newTargetContract } from './factoryUiNewTarget';
+import { checklistKey, visualChecklist, checklistCodePrompt } from './factoryRunUiChecklist';
 import { uiNavigation } from './factoryRunUiNavigation';
 import { modelError } from './factoryRunOutput';
 
@@ -116,16 +117,13 @@ function declarations(
 	return supplied.data;
 }
 
-const workKeys = ['wave-work', 'prepared-targets', 'judge-rows'];
-
 export function codePartInput(
 	raw: Record<string, unknown>,
 	bind: FactoryPaidModelContext['uiCodeFacts']
 ) {
 	const source = bind ? bind(raw) : raw;
-	const facts: Record<string, unknown> = Object.fromEntries(
-		workKeys.map((key) => [key, source[key]])
-	);
+	const facts: Record<string, unknown> = {};
+	for (const key of ['wave-work', 'prepared-targets', 'judge-rows']) facts[key] = source[key];
 	const images: string[] = [];
 	if (bind) {
 		const approved = design.safeParse(source['approved design']);
@@ -142,6 +140,7 @@ export function codePartInput(
 			png: '[attached image 1]',
 			...(images.length === 2 ? { responsivePng: '[attached image 2]' } : {})
 		};
+		Object.assign(facts, visualChecklist(metadata, source['judge-rows']));
 		facts['target APIs'] = targets.data;
 		if (source[contractsKey] !== undefined)
 			facts[contractsKey] = declarations(source, targets.data, metadata.planSha256);
@@ -157,7 +156,9 @@ export function codePartInput(
 	return { facts, images };
 }
 
+const reserved = new Set([checklistKey, 'navigation', contractsKey]);
 const privateFacts = new Set([
+	'uiTheme',
 	'source',
 	'sourceCode',
 	'visual fixture',
@@ -167,15 +168,12 @@ const privateFacts = new Set([
 ]);
 // Only validated existing APIs and new target declarations may carry prop declarations.
 export function codeFactText(facts: Record<string, unknown>) {
-	const validated = new Set<unknown>();
-	for (const rows of [facts['target APIs'], facts[contractsKey]]) {
-		if (!Array.isArray(rows)) continue;
-		for (const row of rows) validated.add(row);
-	}
+	const rows = [facts['target APIs'], facts[contractsKey]];
+	const validated = new Set<unknown>(rows.flatMap((row) => (Array.isArray(row) ? row : [])));
 	return JSON.stringify(
 		facts,
 		function (this: unknown, key: string, value: unknown) {
-			if ((key === 'navigation' || key === contractsKey) && this !== facts) return undefined;
+			if (this !== facts && reserved.has(key)) return undefined;
 			if (privateFacts.has(key) || (key === 'props' && !validated.has(this))) return undefined;
 			if (key === 'png' && value !== '[attached image 1]') return undefined;
 			if (key === 'responsivePng' && value !== '[attached image 2]') return undefined;
@@ -194,9 +192,11 @@ const designInstructions = [
 ].join(' ');
 
 export function designPrompt(facts: Record<string, unknown>) {
-	if (!facts[contractsKey]) return designInstructions;
+	const extra = facts[checklistKey] ? ' ' + checklistCodePrompt : '';
+	const rules = designInstructions + extra;
+	if (!facts[contractsKey]) return rules;
 	return [
-		designInstructions,
+		rules,
 		'For each path in new target contracts use exactly its declared props in order with inline typed $props() destructuring. All props are required. Preserve nested field names, types and order.',
 		"For these new targets use [] for arrays, '' for strings, 0 for numbers and false for booleans as the only defaults. Render the supplied data and an empty state without sample values or fallback data.",
 		'For these files use no imports, callbacks, actions, links, forms or submissions. Never use fixture files or reproduce their values.'

@@ -6,7 +6,7 @@ import { stepFields as loadFields, modelShape, shapeHint } from './factoryRunLoa
 import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
 import { FactorySpendLedger } from '../../../../packages/factory-runtime/src/workflows/factory-line/FactorySpendLedger';
 import type * as Run from './factoryRun.types';
-import { eyeInput } from './factoryRunUiEye';
+import { eyeInput, unboundEyeInput } from './factoryRunUiEye';
 import { LUNA, modelError } from './factoryRunSubscription';
 import type { FactoryPaidModelContext, FactorySubscriptionRequest } from './factoryRunModel.types';
 
@@ -95,8 +95,8 @@ function planFacts(spec: Run.FactoryRunStepSpec, facts: Record<string, unknown>)
 
 function modelFacts(ctx: FactoryPaidModelContext, spec: Run.FactoryRunStepSpec, facts: Facts) {
 	const { name } = ctx.spec;
-	if (name === 'UIBuildFactory' && spec.id === 'test-part-and-eye-review' && ctx.uiEyeFacts)
-		return eyeInput(ctx.uiEyeFacts(facts));
+	if (name === 'UIBuildFactory' && spec.id === 'test-part-and-eye-review')
+		return ctx.uiEyeFacts ? eyeInput(ctx.uiEyeFacts(facts)) : unboundEyeInput(facts);
 	if (name === 'UIBuildFactory' && spec.id === 'code-part') {
 		const code = codePartInput(facts, ctx.uiCodeFacts);
 		return { ...code, json: codeFactText(code.facts) };

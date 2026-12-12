@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { PNG } from 'pngjs';
 import { z } from 'zod';
+import { checklistEyePrompt, checklistKey, visualChecklist } from './factoryRunUiChecklist';
 import { modelError } from './factoryRunOutput';
 
 const label = z
@@ -133,8 +134,20 @@ export function eyeInput(bound: Record<string, unknown>) {
 		checkRender(shot);
 		return { ...shot, png: attach(shot.png) };
 	});
-	const facts = { ...input, 'approved design': approved, 'tested screenshots': shots };
-	return { facts, images, json: JSON.stringify(facts, null, 2), prompt: eyePrompt };
+	const reviewed = visualChecklist(metadata, input['judge-rows']);
+	const facts = { ...input, ...reviewed, 'approved design': approved, 'tested screenshots': shots };
+	const prompt = checklistKey in reviewed ? eyePrompt + ' ' + checklistEyePrompt : eyePrompt;
+	return { facts, images, json: JSON.stringify(facts, null, 2), prompt };
+}
+
+// Legacy runs have no verified design. Do not pass off arbitrary input as a reviewed checklist.
+export function unboundEyeInput(facts: Record<string, unknown>) {
+	const json = JSON.stringify(
+		facts,
+		(key, value) => (key === checklistKey || key === 'uiTheme' ? undefined : value),
+		2
+	);
+	return { facts: JSON.parse(json) as Record<string, unknown>, images: undefined, json };
 }
 
 const eyePrompt = [
