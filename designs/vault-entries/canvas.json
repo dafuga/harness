@@ -17,6 +17,10 @@
 		{
 			"file": "EntriesTablet.html",
 			"title": "Vault entries: the list (iPad)"
+		},
+		{
+			"file": "CardPhone.html",
+			"title": "Payment card on iPhone"
 		}
 	]
 }
