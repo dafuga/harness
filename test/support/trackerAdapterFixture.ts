@@ -158,7 +158,7 @@ export function adapterFollowUpFixture() {
 function seedFollowUpFeed(feed: TrackerAdapterFeed) {
 	const comment = {
 		id: 101,
-		body: 'Correction 01: retry still fails',
+		body: 'Thank you so much for the update. The retry still fails.',
 		issue_url: 'https://api.github.com/repos/example/widgets/issues/17',
 		created_at: new Date(5_000).toISOString(),
 		user: { type: 'User', login: 'Fixture-Tester' }
@@ -172,6 +172,7 @@ function seedFollowUpFeed(feed: TrackerAdapterFeed) {
 		comment,
 		comment,
 		{ ...comment, id: 102, body: 'Thanks, it works now! 👍' },
+		{ ...comment, id: 113, body: 'Thank you so much for the update.' },
 		{ ...comment, id: 103, user: { type: 'User', login: 'example' } },
 		{ ...comment, id: 104 },
 		{ ...comment, id: 105, issue_url: comment.issue_url.replace('/17', '/18') },

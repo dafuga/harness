@@ -88,7 +88,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerAdapterPollService.constructor.store",
@@ -507,7 +507,8 @@
 			},
 			{
 				"name": "hasFollowUpRequest",
-				"type": "boolean"
+				"type": "boolean",
+				"description": "A gratitude-only comment is an acknowledgement, including an intensifier followed by a reason. Other substantive sentences and attachments still qualify."
 			},
 			{
 				"name": "matchesGithubIssue",
@@ -1004,7 +1005,8 @@
 				"outputs": [
 					{
 						"name": "hasFollowUpRequest",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "A gratitude-only comment is an acknowledgement, including an intensifier followed by a reason. Other substantive sentences and attachments still qualify."
 					}
 				],
 				"errors": [],

@@ -69,6 +69,16 @@ async function proveWakeRecovery() {
 	});
 	expect(store.maxSeq()).toBe(highWater);
 	expect(() => repo.assertLegacyRollbackSafe()).not.toThrow();
+	const result = { occurrence: iso(now()), status: 'done', at: null, note: 'Imported', by: null };
+	store.appendLocal({ itemId: id, fields: { last_result: JSON.stringify(result) } });
+	await service.tick(signal);
+	expect(repo.history(id)[0]).toMatchObject({
+		occurrence: result.occurrence,
+		status: 'done',
+		result_at: null,
+		fired_at: iso(now()),
+		note: 'Imported'
+	});
 }
 
 test('adopts a job result after losing the reply and wakes the owner once', () =>
