@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { buildStyleGate } from './factoryUiStyleHost';
 import { assertUiNavigation } from './uiBuildNavigation';
 import { readUiNavigation } from './factoryRunUiNavigation';
 import { buildEye, publicFields } from './uiBuildEye';
@@ -124,9 +125,8 @@ function bind(root: string, inputs: Record<string, unknown>) {
 	const result = persisted.safeParse(readPlan(root, planPath, planCommit, planSha256));
 	if (!result.success || result.data.name !== name || result.data.item !== item)
 		reject('The target name, Tracker item or plan format does not match.');
-	const plan = result.data;
-	verifyParts(plan, inputs.parts);
-	return { approvedPlan: plan, planCommit, planPath, planSha256, item, buildName: name };
+	verifyParts(result.data, inputs.parts);
+	return { approvedPlan: result.data, planCommit, planPath, planSha256, item, buildName: name };
 }
 
 function reference(root: string, binding: ReturnType<typeof bind>, pin: unknown) {
@@ -174,12 +174,12 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 	const design = reference(root, binding, request.designBindingSha256);
 	const host = hostOutsideAdapter(root, outDir);
 	const evidence: Record<string, unknown> = {};
+	const styles = buildStyleGate(root, binding.planCommit, evidence);
 	const fixture = visualFixture(root, binding, request);
 	const eye = buildEye(outDir, design, fixture, evidence);
 	const outsideAdapter: FactoryOutsideAdapter = async (family, action, req) => {
-		const enriched = { ...publicFields(req), ...binding, ...evidence };
+		const enriched = { ...styles.fields(publicFields(req)), ...binding, ...evidence };
 		if (family !== 'part-tester' || action !== 'run') return host(family, action, enriched);
-		// Validate the full wave before even the first render, using only completed step outputs.
 		const apis = readUiTargetApis(root, binding.planCommit, evidence['prepared-targets']);
 		const additions = uiNewTargetContracts(fixture, evidence['prepared-targets']);
 		assertUiTargetFields([...apis, ...additions], evidence['ui-part-code']);
@@ -189,16 +189,16 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 		eye.record(req, reply);
 		return reply;
 	};
-	const inputs = {
-		...publicFields(request),
-		...binding,
-		parts: binding.approvedPlan.parts,
-		from: binding.planCommit
-	};
 	return {
-		inputs,
+		inputs: {
+			...styles.fields(publicFields(request)),
+			...binding,
+			parts: binding.approvedPlan.parts,
+			from: binding.planCommit
+		},
 		outsideAdapter,
 		uiEyeFacts: eye.uiEyeFacts,
+		uiBuildStyleSource: styles.source,
 		uiCodeFacts(facts: Record<string, unknown>) {
 			const trusted: Record<string, unknown> = {};
 			for (const key of ['wave-work', 'prepared-targets', 'judge-rows']) {
