@@ -94,10 +94,10 @@ it.each(Object.keys(approved))(
 	}
 );
 
-it('preserves the original Home projection from #1739', () => {
+it('pins the reviewed Home geometry and heading instructions for #1853', () => {
 	const home = reviewedVisualCatalog.find((entry) => entry.name === 'Home')!;
 	const projection = visualChecklist(home, home.rows);
 	expect(digest(projection['visual checklist'])).toBe(
-		'baa13659c3f36166af830009098f8cfe07771ae88ab47175791f30a5e5078cdf'
+		'9a64f5fae3a5d1302d318dd19b2bda8b934244a163f1dcaed437dcbb762378d6'
 	);
 });
