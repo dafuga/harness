@@ -14,7 +14,7 @@ afterEach(() => {
 	vi.resetAllMocks();
 });
 
-function element(tag: string, x: number, y: number, width: number, height: number, visible = true) {
+function element(tag: string, [x, y, width, height]: number[], visible = true) {
 	return {
 		localName: tag,
 		id: '',
@@ -25,26 +25,30 @@ function element(tag: string, x: number, y: number, width: number, height: numbe
 	};
 }
 
+function mockPage() {
+	const nodes = [
+		element('main', [0, 0, 320, 240]),
+		element('button', [1.2, 3.8, 20.5, 26.8]),
+		element('button', [58, 3, 20, 27]),
+		element('span', [0, 0, 50, 12], false),
+		element('aside', [-2, 0, 18, 40])
+	];
+	const body = { localName: 'body', children: nodes };
+	for (const node of nodes) Object.assign(node, { parentElement: body });
+	const querySelectorAll = (selector: string) => {
+		if (selector === 'body *') return nodes;
+		if (selector === 'button') return nodes.slice(1, 3);
+		const index = Number(/:nth-child\((\d+)\)/.exec(selector)?.[1]);
+		return index ? [nodes[index - 1]] : nodes.filter((n) => n.localName === selector);
+	};
+	vi.stubGlobal('document', { body, querySelectorAll });
+	vi.stubGlobal('innerWidth', 320);
+	vi.stubGlobal('innerHeight', 240);
+}
+
 test('capture retains per-board measured instances and skips hidden, full and clipped boxes', async () => {
 	await withTempDir('measured-', async (root) => {
-		const nodes = [
-			element('main', 0, 0, 320, 240),
-			element('button', 1.2, 3.8, 20.5, 26.8),
-			element('button', 58, 3, 20, 27),
-			element('span', 0, 0, 50, 12, false),
-			element('aside', -2, 0, 18, 40)
-		];
-		const body = { localName: 'body', children: nodes };
-		for (const node of nodes) Object.assign(node, { parentElement: body });
-		const querySelectorAll = (selector: string) => {
-			if (selector === 'body *') return nodes;
-			if (selector === 'button') return nodes.slice(1, 3);
-			const index = Number(/:nth-child\((\d+)\)/.exec(selector)?.[1]);
-			return index ? [nodes[index - 1]] : nodes.filter((n) => n.localName === selector);
-		};
-		vi.stubGlobal('document', { body, querySelectorAll });
-		vi.stubGlobal('innerWidth', 320);
-		vi.stubGlobal('innerHeight', 240);
+		mockPage();
 		const evaluate = vi.fn((callback: () => unknown) => callback());
 		const page = {
 			setContent: vi.fn(),
