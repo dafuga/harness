@@ -1,4 +1,6 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, type ExecFileSyncOptions } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { delimiter, isAbsolute, join } from 'node:path';
 import ts from 'typescript';
 
 const stylesheet = 'packages/reports/src/lib/styles/app-tokens.css';
@@ -8,25 +10,43 @@ function requireCatalog(condition: unknown): asserts condition {
 	if (!condition) throw new Error('Invalid factory UI style catalog');
 }
 
-function git(root: string, ...args: string[]) {
-	const bytes = execFileSync(
-		'git',
-		['--no-lazy-fetch', '--no-replace-objects', '--git-dir=.git', ...args],
-		{
-			cwd: root,
-			env: { PATH: process.env.PATH, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' },
-			stdio: ['ignore', 'pipe', 'ignore'],
-			maxBuffer: 256 * 1024
+function catalogGit(root: string) {
+	const flags = ['--no-lazy-fetch', '--no-replace-objects', '--git-dir=.git'];
+	const options = {
+		cwd: root,
+		env: {
+			PATH: process.env.PATH,
+			GIT_CONFIG_NOSYSTEM: '1',
+			GIT_CONFIG_GLOBAL: '/dev/null',
+			GIT_ALLOW_PROTOCOL: ''
+		},
+		stdio: ['ignore', 'pipe', 'ignore'],
+		maxBuffer: 256 * 1024
+	} satisfies ExecFileSyncOptions;
+	// Probe once per read. Never retry a repository error with another executable.
+	for (const directory of new Set(process.env.PATH?.split(delimiter))) {
+		if (!isAbsolute(directory)) continue;
+		const executable = join(directory, 'git');
+		if (!existsSync(executable)) continue;
+		try {
+			const version = execFileSync(executable, [...flags, '--version'], options);
+			if (!version.toString().startsWith('git version ')) continue;
+		} catch {
+			continue;
 		}
-	);
-	return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+		return (...args: string[]) => {
+			const bytes = execFileSync(executable, [...flags, ...args], options);
+			return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+		};
+	}
+	throw new Error('Factory UI style catalog requires Git with --no-lazy-fetch support');
 }
 
-function regularBlob(root: string, commit: string, path: string) {
-	const entry = git(root, 'ls-tree', '-z', commit, '--', path);
+function regularBlob(git: ReturnType<typeof catalogGit>, commit: string, path: string) {
+	const entry = git('ls-tree', '-z', commit, '--', path);
 	const match = /^100(?:644|755) blob ([a-f0-9]+)\t/.exec(entry);
 	requireCatalog(match && entry === match[0] + path + '\0');
-	const contents = git(root, 'cat-file', 'blob', match[1]);
+	const contents = git('cat-file', 'blob', match[1]);
 	requireCatalog(contents.trim() && !contents.includes('\0'));
 	return contents;
 }
@@ -159,10 +179,11 @@ function parseCatalog(css: string) {
 }
 
 export function readUiStyleCatalog(root: string, commit: string) {
-	const format = git(root, 'rev-parse', '--show-object-format').trim();
+	const git = catalogGit(root);
+	const format = git('rev-parse', '--show-object-format').trim();
 	requireCatalog(format === 'sha1' || format === 'sha256');
 	requireCatalog(commit.length === (format === 'sha1' ? 40 : 64) && /^[a-f0-9]+$/.test(commit));
-	requireCatalog(git(root, 'cat-file', '-t', commit).trim() === 'commit');
-	validateConfig(regularBlob(root, commit, config));
-	return parseCatalog(regularBlob(root, commit, stylesheet));
+	requireCatalog(git('cat-file', '-t', commit).trim() === 'commit');
+	validateConfig(regularBlob(git, commit, config));
+	return parseCatalog(regularBlob(git, commit, stylesheet));
 }
