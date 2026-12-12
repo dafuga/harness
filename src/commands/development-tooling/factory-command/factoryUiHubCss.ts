@@ -9,7 +9,7 @@ const pins = z.object({
 	planPath: z
 		.string()
 		.max(1024)
-		.regex(/^(?:[\w-][\w.-]*\/)+plan\.json$/),
+		.regex(/^(?:\.cache\/harness\/)?(?:[\w-][\w.-]*\/)+plan\.json$/),
 	planSha256: z.string().regex(/^[a-f0-9]{64}$/),
 	uiTheme: z.enum(['light', 'dark']).optional()
 });
