@@ -1,8 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rmSync } from 'node:fs';
 import { test, expect } from 'vitest';
+import { createTempDirectory } from './support/temporary';
 
 const proof = `
 import { Database } from 'bun:sqlite';
@@ -60,8 +59,8 @@ console.log(JSON.stringify({entered,blocked,refused,preserved,detected,sibling:r
 `;
 test.each(['idle', 'busy', 'queued', 'invalid', 'link', 'missing', 'arrival'])(
 	'MOCK dormant NUC queue %s',
-	(mode) => {
-		const home = mkdtempSync(join(tmpdir(), 'mock-queue-'));
+	async (mode) => {
+		const home = await createTempDirectory('mock-queue-');
 		try {
 			const output = execFileSync('bun', ['-e', proof, mode], {
 				env: {

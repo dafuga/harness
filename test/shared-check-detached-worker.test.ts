@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { delimiter, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from 'vitest';
 import type { Fixture } from './shared-checks.test.types';
 import { isolatedTransport } from './shared-check-result.fixture';
 import { fixture, git, holdCheckWorker, submit } from './shared-checks.fixture';
+import { createTempDirectory } from './support/temporary';
 
 test('stopping every waiting client mid-batch leaves the batch running to its results', async () => {
 	const inputs = fixture({ pauseCombined: true });
@@ -119,7 +119,7 @@ function toolProbe(home: string) {
 test.each(['home', 'custom', 'already-present', 'precedence', 'relative'])(
 	'detached checks find pinned rustup with %s Cargo lookup',
 	async (mode) => {
-		const home = mkdtempSync(join(tmpdir(), 'check cargo '));
+		const home = await createTempDirectory('check cargo ');
 		try {
 			const custom = mode === 'custom' || mode === 'precedence';
 			const cargo = join(home, custom ? 'cargo root' : '.cargo');
@@ -168,8 +168,8 @@ test.each(['home', 'custom', 'already-present', 'precedence', 'relative'])(
 
 test.each(['split', 'split-omit', 'split-fail'])(
 	'MOCK mixed exact plan %s',
-	(mode) => {
-		const home = mkdtempSync(join(tmpdir(), 'shared-check-split-'));
+	async (mode) => {
+		const home = await createTempDirectory('shared-check-split-');
 		try {
 			const proof = isolatedTransport(home, mode);
 			expect(proof.attempted).toBe(false);

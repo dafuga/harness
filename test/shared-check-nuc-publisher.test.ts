@@ -1,8 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rmSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { createTempDirectory } from './support/temporary';
 
 const proof = `
 import { Database } from 'bun:sqlite';
@@ -39,8 +38,8 @@ sibling:readFileSync(join(state,'sibling'),'utf8'),after:existsSync(marker)?read
 `;
 test.each(['dry', 'publish', 'busy', 'wrong', 'trust', 'conflict', 'existing'])(
 	'MOCK MB2 queue marker %s',
-	(mode) => {
-		const home = mkdtempSync(join(tmpdir(), 'mock-mb2-'));
+	async (mode) => {
+		const home = await createTempDirectory('mock-mb2-');
 		try {
 			const result = execFileSync('bun', ['-e', proof, mode], {
 				env: {
