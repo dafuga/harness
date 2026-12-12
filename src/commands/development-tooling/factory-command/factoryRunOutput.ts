@@ -108,16 +108,31 @@ const safeFields = new Set([
 	'ui-part-code'
 ]);
 
-function mismatch(error: unknown) {
+function cropCode(stepId: string, issue: z.core.$ZodIssue) {
+	if (stepId !== 'select-and-crop') return undefined;
+	const field = issue.path.at(-1);
+	if (issue.code === 'invalid_value' && field === 'artboardId') return 'E_CROP_BOARD_MISMATCH';
+	if (issue.code === 'too_small' && ['x', 'y', 'width', 'height'].some((key) => key === field))
+		return 'E_CROP_OUT_OF_BOUNDS';
+	if (issue.code !== 'custom') return undefined;
+	const allowed = ['E_CROP_BOARD_MISMATCH', 'E_CROP_OUT_OF_BOUNDS', 'E_CROP_FULL_BOARD'];
+	return allowed.find((code) => issue.params?.diagnostic === code);
+}
+
+function mismatch(error: unknown, stepId: string) {
 	if (!(error instanceof z.ZodError)) return 'schema mismatch';
 	const names = new Set<string>();
+	const codes = new Set<string>();
 	for (const issue of error.issues) {
+		const code = cropCode(stepId, issue);
+		if (code) codes.add(code);
 		for (const key of issue.path)
 			if (typeof key === 'string' && safeFields.has(key)) names.add(key);
 	}
 	const count = error.issues.length;
 	const fields = names.size ? ', fields ' + [...names].join(', ') : '';
-	return `schema mismatch (${count} issue${count === 1 ? '' : 's'}${fields})`;
+	const detail = codes.size ? ', ' + [...codes].join(', ') : '';
+	return `schema mismatch (${count} issue${count === 1 ? '' : 's'}${fields}${detail})`;
 }
 
 export function subscriptionData(request: FactoryRunModelRequest, output: string) {
@@ -133,6 +148,6 @@ export function subscriptionData(request: FactoryRunModelRequest, output: string
 	try {
 		return request.schema.parse(value);
 	} catch (error) {
-		throw modelError('E_MODEL_OUTPUT', 'Codex response ' + mismatch(error) + '.');
+		throw modelError('E_MODEL_OUTPUT', 'Codex response ' + mismatch(error, request.stepId) + '.');
 	}
 }

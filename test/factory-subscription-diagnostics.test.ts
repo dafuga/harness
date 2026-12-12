@@ -1,3 +1,4 @@
+import { subscriptionData } from '../src/commands/development-tooling/factory-command/factoryRunOutput';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -147,4 +148,56 @@ test('two simultaneous calls isolate their schema, images and cleanup during an 
 	expect(log.map((v) => v.id).sort()).toEqual(['interrupted', 'success']);
 	expect(new Set(log.map((v) => v.cwd)).size).toBe(2);
 	for (const entry of log) expect(existsSync(entry.cwd)).toBe(false);
+});
+
+test.each(['E_CROP_BOARD_MISMATCH', 'E_CROP_OUT_OF_BOUNDS', 'E_CROP_FULL_BOARD', privateText])(
+	'exposes only fixed crop diagnostics from a local refinement',
+	(diagnostic) => {
+		const schema = z.string().superRefine((_, ctx) => {
+			ctx.addIssue({
+				code: 'custom',
+				params: { diagnostic },
+				message: privateText,
+				path: [privateText]
+			});
+		});
+		const request = { ...makeRequest('select-and-crop'), schema };
+		const parse = (stepId: string) =>
+			subscriptionData({ ...request, stepId }, JSON.stringify(privateText));
+		const expected = diagnostic === privateText ? '' : ', ' + diagnostic;
+		expect(() => parse(request.stepId)).toThrow(
+			'E_MODEL_OUTPUT: Codex response schema mismatch (1 issue' + expected + ').'
+		);
+		expect(() => parse('other')).toThrow(
+			'E_MODEL_OUTPUT: Codex response schema mismatch (1 issue).'
+		);
+	}
+);
+
+test.each([
+	[{ artboardId: privateText, x: 0 }, 'artboardId', 'E_CROP_BOARD_MISMATCH'],
+	[{ artboardId: 'wide', x: -1 }, 'x', 'E_CROP_OUT_OF_BOUNDS']
+])('labels enum and numeric issues without disclosing map keys', (value, field, code) => {
+	const schema = z.strictObject({
+		[privateText]: z.strictObject({
+			artboardId: z.enum(['wide', 'phone']),
+			x: z.int().nonnegative()
+		})
+	});
+	const parse = () =>
+		subscriptionData(
+			{ ...makeRequest('select-and-crop'), schema },
+			JSON.stringify({ [privateText]: value })
+		);
+	expect(parse).toThrow(
+		expect.objectContaining({
+			code: 'E_MODEL_OUTPUT',
+			message:
+				'E_MODEL_OUTPUT: Codex response schema mismatch (1 issue, fields ' +
+				field +
+				', ' +
+				code +
+				').'
+		})
+	);
 });
