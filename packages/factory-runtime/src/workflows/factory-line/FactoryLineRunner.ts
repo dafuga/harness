@@ -30,7 +30,11 @@ export class FactoryLineRunner {
 	private readonly plan: FactoryLinePlan;
 
 	constructor(private readonly options: FactoryLineRunnerOptions) {
-		this.options = { ...options, spec: globalThis.structuredClone(options.spec) };
+		this.options = {
+			...options,
+			steps: { ...options.steps },
+			spec: globalThis.structuredClone(options.spec)
+		};
 		this.plan = planFactoryLine(this.options.spec);
 		for (const adapter of options.placements ?? []) {
 			if (this.adapters.has(adapter.placement))
@@ -39,14 +43,25 @@ export class FactoryLineRunner {
 		}
 		this.validatePlacements();
 	}
+
 	private validatePlacements(): void {
 		for (const step of this.options.spec.steps) {
-			if (this.options.placements === undefined && step.placement === 'server') continue;
+			if (this.options.placements === undefined && step.placement === 'server') {
+				if (this.hasServerHandler(step.id, step.kind)) continue;
+			}
 			if (!this.adapters.has(step.placement))
 				throw new FactoryLineError(`no adapter for "${step.placement}" at step "${step.id}"`);
 			if (step.placement.startsWith('host:') && step.placementDetails?.mode === 'durable-object')
 				throw new FactoryLineError('host placement requires native or docker mode');
 		}
+	}
+
+	private hasServerHandler(id: string, kind: string): boolean {
+		const { steps, callFactory } = this.options;
+		return (
+			(Object.hasOwn(steps, id) && typeof steps[id] === 'function') ||
+			(kind === 'call-factory' && typeof callFactory === 'function')
+		);
 	}
 
 	start(request: FactoryRunRequest): FactoryRunHandle {
@@ -124,34 +139,20 @@ async function runOnHost(
 	transport: FactoryHostTransport,
 	context: FactoryStepContext
 ) {
-	const {
-		signal,
-		runId,
-		step,
-		branchKey,
-		inputs,
-		item,
-		branchIndex,
-		branches,
-		attempt,
-		round,
-		rung,
-		rungIndex,
-		feedback
-	} = context;
+	const { signal } = context;
 	const call = {
-		runId,
-		step,
-		branchKey,
-		inputs,
-		item,
-		branchIndex,
-		branches,
-		attempt,
-		round,
-		rung,
-		rungIndex,
-		feedback
+		runId: context.runId,
+		step: context.step,
+		branchKey: context.branchKey,
+		inputs: context.inputs,
+		item: context.item,
+		branchIndex: context.branchIndex,
+		branches: context.branches,
+		attempt: context.attempt,
+		round: context.round,
+		rung: context.rung,
+		rungIndex: context.rungIndex,
+		feedback: context.feedback
 	};
 	const mode = call.step.placementDetails?.mode ?? 'native';
 	if (mode === 'durable-object') throw new FactoryLineError('unsupported host mode');
@@ -160,7 +161,9 @@ async function runOnHost(
 		return transport.ssh(host, globalThis.structuredClone({ ...call, mode }), signal);
 	});
 	validateHostReceipt(receipt, context);
-	if (receipt.result !== 'passed') throw new Error(receipt.error ?? 'host step failed');
+	if (receipt.result === 'failed')
+		return { failure: receipt.error ?? 'host step failed', costUsd: receipt.costUsd };
+	if (receipt.result !== 'passed') throw new FactoryLineError('invalid host receipt result');
 	return { output: receipt.output, costUsd: receipt.costUsd };
 }
 

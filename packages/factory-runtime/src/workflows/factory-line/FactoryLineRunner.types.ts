@@ -69,6 +69,8 @@ export interface FactoryStepContext {
 
 /** What a step implementation gives back: its declared outputs and what it spent. */
 export interface FactoryStepOutcome {
+	/** Charge reported spend before failing this invocation and discarding its output. */
+	failure?: string;
 	output?: FactoryDataBag;
 	costUsd?: number;
 }
@@ -178,7 +180,7 @@ export type FactoryHostCall = Omit<FactoryStepContext, 'actions' | 'signal' | 'w
 	mode: 'native' | 'docker';
 };
 
-export interface FactoryHostReceipt extends FactoryStepOutcome {
+export interface FactoryHostReceipt extends Pick<FactoryStepOutcome, 'output' | 'costUsd'> {
 	runId: string;
 	branchKey: string;
 	attempt: number;

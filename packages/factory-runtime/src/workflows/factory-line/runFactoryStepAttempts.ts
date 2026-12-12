@@ -81,7 +81,7 @@ async function enterGuard(
 	const { attempt, tally } = state;
 	const request = {
 		factory: run.spec.name,
-		step: structuredClone(step),
+		step: globalThis.structuredClone(step),
 		branchKey: branch.key,
 		attempt
 	};
@@ -97,6 +97,9 @@ function exitCheckFor(run: FactoryLineRun, step: FactoryStep): FactoryExitCheck 
 	return check;
 }
 
+function roundLimit(step: FactoryStep) {
+	return step.fixLoop?.maxRounds ?? 1;
+}
 async function runSingleRung(
 	run: FactoryLineRun,
 	step: FactoryStep,
@@ -104,14 +107,13 @@ async function runSingleRung(
 	state: FactoryRungRunState
 ): Promise<FactorySingleRungResult> {
 	const { rung, rungIndex } = state;
-	const rounds = step.fixLoop?.maxRounds ?? 1;
+	const rounds = roundLimit(step);
 	const base = { runId: run.runId, step, branchKey: branch.key, inputs: branch.inputs };
 	const fanOut = { item: branch.item, branchIndex: branch.index, branches: branch.branches };
 	let feedback = state.feedback;
 	let rungCostUsd = 0;
 	for (let round = 1; round <= rounds; round += 1) {
-		const attempt = state.attempt;
-		const call = { ...base, ...fanOut, attempt, round, rung, rungIndex, feedback };
+		const call = { ...base, ...fanOut, attempt: state.attempt, round, rung, rungIndex, feedback };
 		const before = state.tally.costUsd;
 		const outcome = await callFactoryStep(run, step, call, state.guard);
 		state.tally.costUsd += outcome.costUsd ?? 0;
@@ -123,6 +125,9 @@ async function runSingleRung(
 				rungCostUsd,
 				error: `rung "${rung.model}" exceeded per-rung budget`
 			};
+		}
+		if (outcome.failure !== undefined) {
+			return { passed: false, error: outcome.failure, feedback: outcome.failure, rungCostUsd };
 		}
 		const output = outcome.output ?? {};
 		const verdict = await state.check(output);
