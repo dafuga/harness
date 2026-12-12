@@ -43,7 +43,7 @@ export { buildFactoryTaskPrompt, judgeAiStepReplay } from './factoryBuildJudge';
 export { judgeFactoryStep } from './factoryBuildRows';
 export { readBuiltFactoriesCount } from './factoryBuildStatus';
 
-/** Live caller for build-factory AI calls: routes `muse-*` to MuseMetaAdapter and `claude-*` to structuredDesignCall. */
+/** Live caller for build-factory AI calls: use the shared factory model transport. */
 export function createBuildLiveCaller(
 	cwd: string,
 	museAdapter?: MuseMetaAdapter
@@ -160,7 +160,7 @@ function buildStep(
 			outDir,
 			factoryName: name,
 			budgetUsd,
-			paid: !mock,
+			paid: !mock && !modelLadder[0].model.startsWith('gpt-6'),
 			resume: options.resume === true,
 			modelLadder,
 			...buildDeps(plan, { root, mock }, options)

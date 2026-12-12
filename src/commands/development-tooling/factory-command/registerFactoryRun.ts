@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { ExpectedCliError } from '../../../core/errors';
 import { readFileSync } from 'node:fs';
 import type { Command } from 'commander';
 import type {
@@ -78,9 +79,9 @@ export function registerFactoryRun(build: Command): void {
 				stepsDir: options.steps,
 				flow: options.flow,
 				outDir: options.out,
-				mock: options.mock,
+				mock: options.mock === true || process.env.HARNESS_BUILD_MOCK === '1',
 				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
-				model: options.model,
+				model: factoryCommandModel(options),
 				maxModel: options.maxModel,
 				inputs: runInputs(options),
 				fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture']
@@ -88,4 +89,15 @@ export function registerFactoryRun(build: Command): void {
 			if (receipt.status === 'failed') process.exitCode = 1;
 			console.log(options.json ? JSON.stringify(receipt, null, 2) : summary(receipt));
 		});
+}
+
+/** A mock may exercise a historical fixture ladder. A live command can only select subscription models. */
+export function factoryCommandModel(options: { model?: string; mock?: boolean }) {
+	if (options.mock || process.env.HARNESS_BUILD_MOCK === '1') return options.model;
+	const model = options.model ?? 'gpt-6-luna';
+	if (model === 'gpt-6-luna' || model === 'gpt-6-luna:medium') return 'gpt-6-luna:medium';
+	if (model === 'gpt-6.1-terra' || model === 'gpt-6.1-terra:low') return 'gpt-6.1-terra:low';
+	throw new ExpectedCliError(
+		'Use gpt-6-luna or gpt-6.1-terra:low through the ChatGPT subscription.'
+	);
 }

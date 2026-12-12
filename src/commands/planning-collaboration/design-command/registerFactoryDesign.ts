@@ -1,4 +1,5 @@
 // @harness-uid u_mivrfzcqpq
+import { factoryCommandModel } from '../../development-tooling/factory-command/registerFactoryRun';
 import type { Command } from 'commander';
 import type { FactoryDesignCliOptions } from './factoryDesign.types';
 import { approveFactoryDesign } from './factoryDesignRunner';
@@ -22,7 +23,7 @@ async function runCli(name: string, root: string, options: FactoryDesignCliOptio
 		reviewUrl: options.reviewUrl,
 		mock: options.mock,
 		item: options.item,
-		model: options.model,
+		model: factoryCommandModel(options),
 		maxModel: options.maxModel
 	});
 	if (options.json) {
@@ -51,11 +52,8 @@ export function registerFactoryDesign(design: Command): void {
 		.option('--spec <path>', 'Brief file of 5-15 lines to draw from.')
 		.option('--item <id>', 'Tracker item that receives the review question.')
 		.option('--approve <commit>', 'Record approval of factory.json at <commit> in approved.json.')
-		.option('--model <model>', 'Use a single AI model (e.g. muse-ember-1.1) for drawing.')
-		.option(
-			'--max-model <model>',
-			'Cap the AI model ladder at <model> (e.g. muse-ember-1.1 to prohibit Claude).'
-		)
+		.option('--model <model>', 'Use gpt-6-luna or gpt-6.1-terra:low.')
+		.option('--max-model <model>', 'Cap the model ladder.')
 		.option('--budget-usd <amount>', 'Maximum spend in USD for drawing and fix rounds.')
 		.option('--out <dir>', 'Output folder for generated Mermaid diagrams and review sheet PNGs.')
 		.option(

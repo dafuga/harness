@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { factoryCommandModel } from './registerFactoryRun';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -92,7 +93,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		inputs,
 		mock,
 		budgetUsd,
-		model: options.model,
+		model: factoryCommandModel(options),
 		maxModel: options.maxModel,
 		fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture'],
 		outsideAdapter: mock ? undefined : hostOutsideAdapter(process.cwd(), outDir)

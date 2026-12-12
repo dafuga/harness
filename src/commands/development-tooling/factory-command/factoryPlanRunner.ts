@@ -46,7 +46,7 @@ export {
 	readApprovedFactoryPlan
 } from './factoryPlanApproval';
 
-/** Live caller for plan-factory AI calls: routes `muse-*` to MuseMetaAdapter and `claude-*` to structuredDesignCall. */
+/** Live caller for plan-factory AI calls: use the shared factory model transport. */
 export function createPlanLiveCaller(
 	cwd: string,
 	museAdapter?: MuseMetaAdapter
@@ -96,7 +96,7 @@ export async function runFactoryPlan(
 				const parts = inputs.parts as ReturnType<typeof synthesizeFactoryParts>;
 				const contracts = await writePartContracts(inputs.checkedDesign as Design, parts, {
 					budgetUsd,
-					paid: !mock,
+					paid: !mock && !modelLadder[0].model.startsWith('gpt-6'),
 					ladder: modelLadder,
 					caller: mock
 						? createMockPlanCaller(parts)
