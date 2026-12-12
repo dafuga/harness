@@ -3,10 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FactoryDesignModelRequest } from '../../../src/commands/planning-collaboration/design-command/factoryDesign.types';
-import {
-	createFakeAskNotifier,
-	runFactoryDesign
-} from '../../../src/commands/planning-collaboration/design-command/factoryDesignRunner';
+import { drawFactoryJson } from '../../../src/commands/planning-collaboration/design-command/factoryDesignDraw';
 import { loadDoorLockFixture } from './doorLockFixture';
 import type { Reply } from './factoryDesignRepo.types';
 
@@ -64,17 +61,15 @@ export function brokenDraft() {
 	return broken;
 }
 
-/** Run DoorLock in a repo with a scripted fake model and a fake tracker (no PNG render). */
-export function runScripted(root: string, replies: Reply[], budgetUsd = 1) {
+/* Exercise the draft validator and retries separately from the factory host. */
+export function runScripted(replies: Reply[], budgetUsd = 1) {
 	const scripted = scriptedCaller(replies);
-	const run = runFactoryDesign('DoorLock', {
-		root,
-		goal: DOOR_LOCK_BRIEF,
+	const run = drawFactoryJson({
+		name: 'DoorLock',
+		brief: DOOR_LOCK_BRIEF,
 		budgetUsd,
-		item: 'it-1',
-		notifier: createFakeAskNotifier(),
-		skipPngRender: true,
-		modelCaller: scripted.caller
+		caller: scripted.caller,
+		paid: false
 	});
-	return { run, root, calls: scripted.calls };
+	return { run, calls: scripted.calls };
 }

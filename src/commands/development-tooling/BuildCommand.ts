@@ -76,6 +76,7 @@ export class BuildCommand {
 				.option('--no-publish', 'Skip publishing the design.')
 				.option('--manifest <path>', 'Path to the approved design manifest.')
 				.option('--shared-only', 'Plan only shared parts.')
+				.option('--parts <part...>', 'Named parts to build.')
 				.option('--target <target>', 'Build target.')
 				.option('--mode <mode>', 'Build mode.');
 			if (mode === 'build')

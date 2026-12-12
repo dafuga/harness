@@ -19,8 +19,7 @@ test.each([
 				'Fixture',
 				'--mock',
 				'--json',
-				'--goal',
-				'Exercise command dispatch',
+				...(verb === 'plan' ? [] : ['--goal', 'Exercise command dispatch']),
 				'--item',
 				'testitem',
 				'--out',
@@ -29,7 +28,7 @@ test.each([
 			const result = await runHarness(args, root, false, env);
 			const receipt = JSON.parse(await readFile(join(root, 'result', 'run-receipt.json'), 'utf8'));
 			expect(receipt).toMatchObject({ name, mode: 'mock', paidCalls: 0, costUsd: 0 });
-			expect(receipt.steps[0].attempts).toBeGreaterThan(0);
+			expect(receipt.steps[0].status).toBe('passed');
 			expect(result.exitCode).toBe(receipt.status === 'passed' ? 0 : 1);
 			expect(JSON.parse(result.stdout)).toMatchObject(receipt);
 			if (verb === 'build') {

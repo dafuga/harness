@@ -17,7 +17,11 @@ export function readJsonFile(path?: string) {
 }
 
 /** Run inputs: --inputs file, then --input key=value pairs, then the brief flags. */
-export function runInputs(options: Partial<FactoryRunCliOptions>): Record<string, unknown> {
+export function runInputs(
+	options: Partial<
+		Pick<FactoryRunCliOptions, 'inputs' | 'input' | 'goal' | 'from' | 'spec' | 'trackerItem'>
+	>
+): Record<string, unknown> {
 	const pairs = (options.input ?? []).map((pair) => {
 		const at = pair.indexOf('=');
 		return at < 0 ? [pair, true] : [pair.slice(0, at), pair.slice(at + 1)];

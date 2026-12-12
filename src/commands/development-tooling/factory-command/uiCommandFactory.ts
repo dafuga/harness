@@ -21,8 +21,19 @@ function request(
 	budget: number
 ) {
 	const supplied = runInputs(options);
-	const item = options.item ?? options.from ?? supplied.item;
-	const common = { ...supplied, kind, name, ...(item ? { item, trackerItem: item } : {}), budget };
+	const item =
+		options.item ??
+		supplied.item ??
+		(options.from?.match(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/) ? options.from : undefined);
+	const common = {
+		...supplied,
+		kind,
+		name,
+		...(options.video ? { video: true } : {}),
+		...(options.designTier ? { designTier: options.designTier } : {}),
+		...(item ? { item, trackerItem: item } : {}),
+		budget
+	};
 	if (options.design)
 		return {
 			...common,
@@ -43,6 +54,8 @@ function request(
 		};
 	return {
 		...common,
+		from: supplied.from ?? 'HEAD',
+		parts: options.parts ?? supplied.parts ?? [name],
 		mode: options.mode ?? supplied.mode ?? 'create',
 		target: options.target ?? supplied.target ?? kind,
 		concurrency: supplied.concurrency ?? 1
@@ -57,17 +70,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 	const mode = options.design ? 'design' : options.plan ? 'plan' : 'build';
 	const factory = factories[mode];
 	const inputs = request(kind, name, options, mock, budgetUsd);
-	const flow =
-		options.flow ??
-		(options.design
-			? 'main-design-and-publish'
-			: options.plan
-				? options.sharedOnly
-					? 'plan-ui-shared-only'
-					: mock
-						? 'plan-ui-mock'
-						: 'plan-ui'
-				: 'build-approved-ui-page');
+	const flow = options.flow ?? selectFlow(options, mock);
 	const outDir = resolve(options.out ?? join('output', 'factory-runs', factory, randomUUID()));
 	const receipt = await runFactory(factory, {
 		root,
@@ -85,4 +88,11 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 	return mode === 'build'
 		? recordBuild(String(inputs.item ?? randomUUID()), mock, receipt)
 		: receipt;
+}
+
+function selectFlow(options: BuildOptions, mock: boolean) {
+	if (options.design) return 'main-design-and-publish';
+	if (!options.plan) return 'build-approved-ui-page';
+	if (options.sharedOnly) return 'plan-ui-shared-only';
+	return mock ? 'plan-ui-mock' : 'plan-ui';
 }

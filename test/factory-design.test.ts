@@ -32,7 +32,7 @@ afterEach(() => {
 	vi.mocked(structuredDesignCall).mockClear();
 });
 
-const runLive = (replies: Reply[], budgetUsd = 1) => runScripted(repos.make(), replies, budgetUsd);
+const runLive = (replies: Reply[], budgetUsd = 1) => runScripted(replies, budgetUsd);
 
 it('accepts the DoorLock fixture and covers every round 1 Q4 and round 2 v1 field', () => {
 	const spec = loadDoorLockFixture();
@@ -137,14 +137,14 @@ it('reads a 5-15 line brief and refuses short, long and unsafe-name input', asyn
 it('draws with Sonnet 5.5 high; a valid draft needs no fix call and no final reader', async () => {
 	expect(FACTORY_DESIGN_MODEL).toBe('claude-sonnet-5-5');
 	expect(FACTORY_DESIGN_EFFORT).toBe('high');
-	const { run, root, calls } = runLive([{ data: loadDoorLockFixture() }]);
+	const { run, calls } = runLive([{ data: loadDoorLockFixture() }]);
 	const receipt = await run;
 	expect(calls.map((c) => [c.role, c.model, c.effort])).toEqual([
 		['draw', 'claude-sonnet-5-5', 'high']
 	]);
 	expect(calls[0].prompt).toContain(DOOR_LOCK_BRIEF);
 	expect(receipt.selfFixRounds).toBe(0);
-	const saved = JSON.parse(readFileSync(join(root, receipt.factoryPath), 'utf8'));
+	const saved = receipt.spec;
 	expect(validateFactorySpec(saved).valid).toBe(true);
 });
 
@@ -171,16 +171,18 @@ it('reports model-failed and over-budget draws', async () => {
 });
 
 it('--mock answers the draw through a fake model on the same path: 0 paid calls', async () => {
+	const root = repos.make();
 	const receipt = await runFactoryDesign('DoorLock', {
-		root: repos.make(),
+		root,
 		goal: DOOR_LOCK_BRIEF,
 		item: 'it-1',
 		mock: true,
 		skipPngRender: true
 	});
-	expect(receipt.modelCalls).toEqual([
-		{ role: 'draw', model: 'claude-sonnet-5-5', effort: 'high', costUsd: 0, paid: false }
-	]);
+	expect(receipt.modelCalls[0]).toMatchObject({ role: 'draw', costUsd: 0, paid: false });
+	expect(
+		validateFactorySpec(JSON.parse(readFileSync(join(root, receipt.factoryPath), 'utf8'))).valid
+	).toBe(true);
 	expect(receipt.paidCalls).toBe(0);
 	expect(structuredDesignCall).not.toHaveBeenCalled();
 });

@@ -13,6 +13,7 @@ export type BuildStage =
 
 export interface BuildOptions {
 	input?: string[];
+	parts?: string[];
 	inputs?: string;
 	item?: string;
 	canvas?: string;

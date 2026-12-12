@@ -13,4 +13,14 @@ export {
 } from '../../../services/planning-collaboration/factory-review-service/commitAndAsk';
 export { approveFactoryDesign, checkFactoryDesignApproval } from './factoryDesignReview';
 
-export { runDesignViaFactory as runFactoryDesign } from './factoryDesignViaFactory';
+import { resolve } from 'node:path';
+import type { FactoryDesignOptions } from './factoryDesign.types';
+import { runDesignViaFactory } from './factoryDesignViaFactory';
+
+/** The programmatic entry has historically returned an absolute path for the local HTML sheet. */
+export async function runFactoryDesign(name: string, options: FactoryDesignOptions = {}) {
+	const receipt = await runDesignViaFactory(name, options);
+	if (receipt.sheetHtmlPath)
+		receipt.sheetHtmlPath = resolve(options.root ?? process.cwd(), receipt.sheetHtmlPath);
+	return receipt;
+}

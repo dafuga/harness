@@ -140,7 +140,18 @@ export async function runDesignViaFactory(
 	const tmpRunDir = mkdtempSync(join(tmpdir(), `harness-design-factory-${name}-`));
 	try {
 		const outputs: { spec?: FactorySpec; commit?: string } = {};
+		const caller = options.modelCaller;
 		const receipt = await runFactory('DesignFactory', {
+			modelCaller: caller
+				? async (request) => {
+						const response = await caller({
+							...request,
+							role: request.stepId === 'draw-factory' ? 'draw' : 'self-fix'
+						});
+						const key = request.model.startsWith('claude-') ? 'field0' : 'factory.json';
+						return { ...response, data: { [key]: response.data } };
+					}
+				: undefined,
 			root: HARNESS_ROOT,
 			outDir: tmpRunDir,
 			mock: ctx.mock,
