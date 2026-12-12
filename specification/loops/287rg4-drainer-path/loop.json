@@ -2,7 +2,7 @@
 	"name": "287rg4-drainer-path",
 	"goal": "Allow detached shared checks to find the pinned Rust toolchain from an otherwise minimal PATH.",
 	"createdAt": "2026-12-12T02:13:19.978Z",
-	"updatedAt": "2026-12-12T02:14:53.268Z",
+	"updatedAt": "2026-12-12T02:16:08.287Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T02:16:04.688Z",
+			"evidence": "Append the absolute configured Cargo bin or default user Cargo bin to a copy of the PATH only for detached queue processes. Keep precedence and existing child environment filtering."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T02:16:08.287Z",
+			"evidence": "05b8922bed1 passed the unchanged four-case fake-home drainer test in the same isolated environment. Scoped tsc and explicit project TypeScript ESLint rule checks passed."
 		},
 		{
 			"id": "siblings",
