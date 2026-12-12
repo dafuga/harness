@@ -49,7 +49,7 @@ function subscriptionArgs(model: string, attachments: string[]) {
 const unavailable =
 	/model[^\n]{0,80}(?:unavailable|not (?:available|supported|found))|model_not_found/i;
 
-async function imageArguments(cwd: string, images: readonly string[] = []) {
+async function imageArguments(cwd: string, images: readonly string[]) {
 	const args: string[] = [];
 	for (const [index, image] of images.entries()) {
 		const path = join(cwd, `image-${index + 1}.png`);
@@ -89,8 +89,8 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 	const command = new BoundedCommandAdapter();
 	const env = { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined };
 	const input = subscriptionInput(request);
-	const attachments = await imageArguments(cwd, request.images);
-	const imageCount = request.images?.length ?? 0;
+	const images = request.images ?? [];
+	const attachments = await imageArguments(cwd, images);
 	for (const model of request.model === TERRA ? [TERRA] : [LUNA, TERRA]) {
 		const login = await command
 			.run('codex', ['login', 'status'], { cwd, env, timeoutMs: 10000 })
@@ -100,13 +100,13 @@ async function subscriptionCall(cwd: string, request: FactorySubscriptionRequest
 		const result = await command
 			.run('codex', subscriptionArgs(model, attachments), { cwd, env, input, timeoutMs: 300000 })
 			.catch((err: unknown) => {
-				throw executionError(err instanceof Error ? err.message : '', input, imageCount);
+				throw executionError(err instanceof Error ? err.message : '', input, images.length);
 			});
 		if (result.code === 0)
 			return { model, costUsd: 0, data: subscriptionData(request, result.stdout.toString('utf8')) };
 		const detail = failureDetail(result.stderr);
 		if (model === TERRA || !unavailable.test(detail))
-			throw executionError(detail, input, imageCount);
+			throw executionError(detail, input, images.length);
 	}
 	throw modelError('E_MODEL_EXEC', 'Codex subscription request failed.');
 }

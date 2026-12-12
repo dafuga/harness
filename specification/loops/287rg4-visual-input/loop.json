@@ -2,7 +2,7 @@
 	"name": "287rg4-visual-input",
 	"goal": "Keep real artboard pixels available to Codex without serializing repeated PNG bodies or private stderr.",
 	"createdAt": "2026-12-12T01:24:49.010Z",
-	"updatedAt": "2026-12-12T01:24:52.865Z",
+	"updatedAt": "2026-12-12T01:30:26.707Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T01:27:07.428Z",
+			"evidence": "Fake Codex received the inline PNG and duplicate DOM inventory on the unchanged live transport."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T01:30:08.609Z",
+			"evidence": "Project plan inputs, deduplicate attached images and repeated inventory, and classify failures without child output."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T01:30:26.707Z",
+			"evidence": "8246343238b passed the exact five committed CLI transport tests. Synthetic Home upstream replies with genuine approved captures reduced the crop prompt from 1290508 bytes to 7327 plus one real CLI image."
 		},
 		{
 			"id": "siblings",
