@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
-import { transportModes, isolatedTransport, readCheckResult } from './shared-check-result.fixture';
+import { isolatedTransport, readCheckResult } from './shared-check-result.fixture';
 
 const cli = fileURLToPath(new URL('../scripts/shared-checks.ts', import.meta.url));
 const resources = resolve(
@@ -189,7 +189,9 @@ test('focused checks batch vitest and playwright files per workspace and bisect 
 	}
 }, 120_000);
 
-test.each(transportModes)(
+const conflicts = ['expired', 'busy', 'exact-worker', 'exact-pull'];
+const invalid = ['replay', 'foreign', 'mismatch', 'lost', 'replace', 'disable', 'cancel'];
+test.each(['valid', ...conflicts, ...invalid])(
 	'MOCK Git pull under the MB2 queue lease with %s',
 	(mode) => {
 		const home = mkdtempSync(join(tmpdir(), 'shared-check-transport-'));

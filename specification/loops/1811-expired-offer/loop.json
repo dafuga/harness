@@ -2,7 +2,7 @@
 	"name": "1811-expired-offer",
 	"goal": "Safely replace an expired Git offer after a stopped MB2 publisher without displacing a live offer.",
 	"createdAt": "2026-12-12T06:10:38.994Z",
-	"updatedAt": "2026-12-12T06:12:50.998Z",
+	"updatedAt": "2026-12-12T06:13:27.678Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T06:12:52.847Z",
+			"evidence": "Validate canonical offer, expiry and CAS predecessor before replacement."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T06:13:27.678Z",
+			"evidence": "15facd5c4c2 expired and busy offer controls passed against local bare origin."
 		},
 		{
 			"id": "siblings",

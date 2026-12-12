@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-12T06:13:28.712Z","name":"1811-split","goal":"Lend only reviewed tests from a larger focused request. Verify every remaining step on MB2 before passing.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-12T06:13:54.989Z","loop":"1811-split","step":"spec","evidence":"A normal larger exact focused plan contains smoke, unrelated tests and static work. Only reviewed steps may leave MB2."}
+{"event":"step.completed","timestamp":"2026-12-12T06:13:56.495Z","loop":"1811-split","step":"coverage","evidence":"Previously only entire plans were accepted. Test mixed success, omitted local step and failing MB2 remainder through temporary Git and SQLite."}

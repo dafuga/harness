@@ -5,6 +5,7 @@ import { delimiter, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from 'vitest';
 import type { Fixture } from './shared-checks.test.types';
+import { isolatedTransport } from './shared-check-result.fixture';
 import { fixture, git, holdCheckWorker, submit } from './shared-checks.fixture';
 
 test('stopping every waiting client mid-batch leaves the batch running to its results', async () => {
@@ -158,6 +159,41 @@ test.each(['home', 'custom', 'already-present', 'precedence', 'relative'])(
 			expect(proof.cargoHome).toBe(cargoHome);
 			expect(proof.path.split(delimiter)).toEqual([bin, first]);
 			expect(proof.leaked).toBe(false);
+		} finally {
+			rmSync(home, { recursive: true, force: true });
+		}
+	},
+	15000
+);
+
+test.each(['split', 'split-omit', 'split-fail'])(
+	'MOCK mixed exact plan %s',
+	(mode) => {
+		const home = mkdtempSync(join(tmpdir(), 'shared-check-split-'));
+		try {
+			const proof = isolatedTransport(home, mode);
+			expect(proof.attempted).toBe(false);
+			expect(proof.offered, 'reviewed subset offered').toBe(true);
+			expect(proof.refs).toBe('');
+			if (mode === 'split-omit') {
+				expect(proof.local).toEqual([]);
+				expect(proof.pending).toEqual(['peer']);
+				return;
+			}
+			if (mode === 'split-fail') {
+				expect(proof.local).toEqual(['static:types:.']);
+				expect(proof.status).not.toBe('passed');
+				return;
+			}
+			expect(proof.local).toEqual(['static:types:.', 'test/other.test.ts']);
+			expect(proof.status).toBe('passed');
+			expect(proof.result.checks).toEqual([
+				expect.objectContaining({ id: 'static:types:.', log: 'MOCK', key: expect.any(String) }),
+				expect.objectContaining({ id: 'test/resource-scripts.test.ts', key: expect.any(String) }),
+				expect.objectContaining({ id: 'test/other.test.ts', log: 'MOCK', key: expect.any(String) })
+			]);
+			expect(proof.result.detail).toContain('dcnuc3');
+			expect(proof.result.detail).toContain('test/resource-scripts.test.ts');
 		} finally {
 			rmSync(home, { recursive: true, force: true });
 		}

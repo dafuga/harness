@@ -120,10 +120,22 @@ const transportProof = String.raw`
 		{id,cwd:'.',timeoutMs:600000,command:['/bin/sh','-c','bun x vitest run '+id]}
 	]};
 	let attempted = false, offered = false;
+	const local = [];
+	if(mode.startsWith('split')) {
+		plan.checks.unshift({id:'static:types:.',cwd:'.',command:['tsc-files','src/other.ts']});
+		plan.checks.push({id:'test/other.test.ts',cwd:'.',timeoutMs:600000,command:['/bin/sh','-c','bun x vitest run test/other.test.ts']});
+	}
+	const cache = await import('./scripts/shared-checks/checkCache');
+	mock.module('./src/services/execution-runtimes/ResourceQueueService',()=>({ResourceQueueService:class {close(){}}}));
+	mock.module('./scripts/shared-checks/checkInvocation',()=>({runCheck:async(snapshot,step)=>{
+		if (!queue.result('primary') || queue.result('peer')) throw Error('competing MB2 work');
+		local.push(step.id);
+		return {status:mode==='split-fail'?'failed':'passed',durationMs:1,log:{path:'MOCK'}};
+	}}));
 	mock.module('./src/utils/reports-media/run-isolated/runIsolated',()=>({
 		runIsolated: async () => { attempted = true; throw Error('unexpected command'); }
 	}));
-	mock.module('./scripts/shared-checks/checkCache',()=>({ trustedCheckRemote: r => r === repo }));
+	mock.module('./scripts/shared-checks/checkCache',()=>({ ...cache, trustedCheckRemote: r => r === repo }));
 	mock.module('./scripts/shared-checks/checkPlanning',()=>({ checkPlan: async () => plan }));
 	const { workCheckQueue } = await import('./scripts/shared-checks/checkWorker');
 	const prefix = 'refs/harness/nuc/v1/';
@@ -148,7 +160,8 @@ const transportProof = String.raw`
 		if (!owner || job.owner !== owner || job.commit !== second || job.expires <= Date.now() ||
 			job.expires > Date.now()+900000 || job.signature !== nucReceipt(job,plan,'plan')) throw Error('invalid offer');
 		const claim = put('claims/'+job.nonce,{offer:mode==='foreign'?first:offer,worker:crypto.randomUUID()});
-		const receipt = nucReceipt(job,plan,mode==='replay'?'old':job.nonce);
+		const signed = mode==='split-omit'?{...plan,checks:plan.checks.slice(0,2)}:plan;
+		const receipt = nucReceipt(job,signed,mode==='replay'?'old':job.nonce);
 		if (mode==='lost') git('update-ref',lease,first);
 		if (mode==='replace') git('update-ref',prefix+'offer',first);
 		if (mode==='disable') writeFileSync(queue.home+'/linux-worker','off');
@@ -161,7 +174,7 @@ const transportProof = String.raw`
 	try {
 		await workCheckQueue(queue,{signal:AbortSignal.timeout(6000),note:async()=>{},
 			run:async()=>{await Bun.sleep(200);return {status:'passed',checks:[],elapsedMs:200}}});
-		console.log(JSON.stringify({attempted,offered,status:queue.result('peer')?.status,
+		console.log(JSON.stringify({attempted,offered,local,result:queue.result('peer'),status:queue.result('peer')?.status,
 			pending:queue.pending().map(r=>r.id),refs:git('for-each-ref','--format=%(refname)','refs/harness')}));
 	} finally { clearInterval(timer); queue.close(); }
 `;
@@ -192,18 +205,3 @@ export function isolatedTransport(home: string, mode: string) {
 		rmSync(folder, { recursive: true, force: true });
 	}
 }
-
-export const transportModes = [
-	'valid',
-	'expired',
-	'busy',
-	'exact-worker',
-	'exact-pull',
-	'replay',
-	'foreign',
-	'mismatch',
-	'lost',
-	'replace',
-	'disable',
-	'cancel'
-];
