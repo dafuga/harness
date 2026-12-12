@@ -6,6 +6,13 @@ import type {
 	CosLifecycle
 } from '../../../src/services/projects-sessions/TrackerCosSupervisorService.types';
 
+vi.mock(
+	'../../../src/services/projects-sessions/tracker-cos-supervisor/installCosLaunchAgent',
+	() => ({
+		installCosLaunchAgent: vi.fn()
+	})
+);
+
 const claude: CosConfig = {
 	provider: 'claude',
 	model: 'claude-opus-5-5',
@@ -24,12 +31,7 @@ const context = {
 beforeEach(() => {
 	vi.spyOn(console, 'log').mockImplementation(() => {});
 	vi.spyOn(console, 'error').mockImplementation(() => {});
-	vi.stubGlobal(
-		'fetch',
-		vi.fn(() => {
-			throw Error('unexpected network');
-		})
-	);
+	vi.stubGlobal('fetch', vi.fn());
 });
 afterEach(() => {
 	expect(fetch).not.toHaveBeenCalled();
@@ -53,7 +55,7 @@ function fixture() {
 				busy = false;
 			};
 		},
-		snapshot: () => structuredClone(state),
+		snapshot: () => globalThis.structuredClone(state),
 		context: () => ({ ...context }),
 		async stop(id) {
 			events.push('stop ' + id);
@@ -109,7 +111,9 @@ test.each(['reset', 'handoff'])(
 );
 
 test.each([
+	['--install'],
 	['set', '--provider', 'agy'],
+	['set', '--node', 'a', '--node', 'b'],
 	[...change, '--node', '../bad'],
 	['set', '--provider', 'codex', '--model', 'test', '--effort', 'high'],
 	['restart', '--model', 'test'],
@@ -163,4 +167,52 @@ test('MOCK failed persistence stops the replacement before rollback', async () =
 test('unbound CLI cannot activate a real provider', async () => {
 	expect(await new TrackerCosSupervisorCommand().run(change)).not.toBe(0);
 	expect(console.error).toHaveBeenCalledWith(expect.stringContaining('not connected'));
+});
+
+test('MOCK verifies the node before committing and rolls back a misdirected launch', async () => {
+	const { run, lifecycle, state, events } = fixture();
+	const start = lifecycle.start;
+	vi.spyOn(lifecycle, 'start').mockImplementationOnce(async (plan) => {
+		const id = await start(plan);
+		state.active[0].config = { ...plan.config, node: 'wrong-host' };
+		return id;
+	});
+	expect(await run(...change, '--node', 'host-two')).toBe(1);
+	expect(events).toEqual(['stop old', 'start agy-stream', 'stop session-1', 'start claude-tmux']);
+	expect(state.active).toEqual([{ id: 'old', config: claude }]);
+});
+
+test('MOCK does not start a second chief if an unknown session appears during startup', async () => {
+	const { run, lifecycle, state, events } = fixture();
+	lifecycle.start = async () => {
+		state.active.push({ id: 'unknown', config: neon });
+		throw Error('timeout');
+	};
+	expect(await run(...change)).toBe(1);
+	expect(events).toEqual(['stop old']);
+	expect(console.error).toHaveBeenCalledWith(expect.stringContaining('rollback failed'));
+	expect(state.active.map((session) => session.id)).toEqual(['unknown']);
+});
+
+test('MOCK a failed rollback stop cannot trigger a second start', async () => {
+	const { run, lifecycle, state, launches } = fixture();
+	lifecycle.commit = () => {
+		throw Error('write failed');
+	};
+	lifecycle.stop = async (id) => {
+		if (id === 'old') state.active = [];
+	};
+	expect(await run(...change)).toBe(1);
+	expect(console.error).toHaveBeenCalledWith(expect.stringContaining('rollback failed'));
+	expect(launches).toHaveLength(1);
+	expect(state.cos).toBeUndefined();
+});
+
+test('MOCK switching back to Claude never resumes a Neon conversation', async () => {
+	const { run, launches } = fixture();
+	expect(await run(...change)).toBe(0);
+	expect(
+		await run('set', '--provider', 'claude', '--model', claude.model, '--effort', 'high')
+	).toBe(0);
+	expect(launches[1]).toMatchObject({ strategy: 'claude-tmux', resume: undefined });
 });
