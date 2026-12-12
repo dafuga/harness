@@ -56,3 +56,31 @@ test('a worker with no running step for the stall limit releases the queue with 
 		expect(result.relatched).toBe(true);
 	});
 });
+
+test('MOCK rejects a peer result when its lease changes before the first renewal', async () => {
+	await withTempDir('shared-check-owner-', (repo) => {
+		const remote = join(repo, 'remote.git');
+		execFileSync('git', ['init', '-q', repo]);
+		execFileSync('git', ['init', '--bare', '-q', remote]);
+		const proof = `
+			import { withSharedCheckLease } from ${module('checkLease')};
+			import { checkGit, emptyCheckCommit } from ${module('checkGit')};
+			const [repo, remote] = process.argv.slice(1);
+			const tree = 'a'.repeat(40);
+			const ref = 'refs/harness/check-inflight/v1/' + tree;
+			const other = emptyCheckCommit(repo, 'other owner', true);
+			const run = (fn) => withSharedCheckLease({ repo, tree }, remote, new AbortController().signal, fn, true);
+			const initial = await run(async () => 'accepted');
+			const replaced = await run(async () => {
+				checkGit(repo, ['push', '--force', remote, other + ':' + ref]);
+				return 'accepted';
+			}).catch(() => 'lost');
+			console.log(JSON.stringify({ initial, replaced, retained: checkGit(remote, ['rev-parse', ref]) === other }));
+		`;
+		const result = execFileSync('bun', ['-e', proof, repo, remote], {
+			encoding: 'utf8',
+			timeout: 15_000
+		});
+		expect(JSON.parse(result)).toEqual({ initial: 'accepted', replaced: 'lost', retained: true });
+	});
+});

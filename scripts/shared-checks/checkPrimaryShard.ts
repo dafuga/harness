@@ -1,12 +1,17 @@
 // @harness-uid u_sbz3zzk4fx
-import { getPriority, setPriority } from 'node:os';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { trustedCheckRemote } from './checkCache';
+import { allowsNuc, nucReceipt, validNucJob } from './checkScheduling';
+import { homedir, getPriority, setPriority } from 'node:os';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
-import { checkCommit, checkGit, checkRepository } from './checkGit';
+import { checkCommit, checkGit, checkRepository, inCheckWorktree } from './checkGit';
 import { runCheck } from './checkInvocation';
-import { installCheckDependencies } from './checkPlanning';
+import { checkPlan, installCheckDependencies } from './checkPlanning';
 import { CheckQueue, sharedCheckHome } from './checkQueue';
 import { unitShard, unitTestCommand } from './checkUnitWorkers';
+import type { CandidateTree, CheckPlan } from './sharedCheck.types';
 import type { CheckSnapshot } from './checkExecution.types';
 
 async function primaryShard(signal: AbortSignal): Promise<number> {
@@ -73,13 +78,79 @@ async function runPrimaryChecks(snapshot: CheckSnapshot): Promise<number> {
 	return result.status === 'passed' ? 0 : result.status === 'timeout' ? 124 : 66;
 }
 
+function acceptsNucWork() {
+	if (
+		process.platform !== 'linux' ||
+		process.arch !== 'x64' ||
+		process.env.GITHUB_ACTIONS === 'true'
+	)
+		return false;
+	const node = JSON.parse(
+		readFileSync(join(homedir(), '.config/harness/tracker.json'), 'utf8')
+	).node;
+	return (
+		node === 'dcnuc3' &&
+		readFileSync(join(sharedCheckHome, 'linux-worker'), 'utf8').trim() === 'harbor-mbp-2'
+	);
+}
+
+export async function nucWorker(
+	signal: AbortSignal,
+	args = process.argv.slice(3)
+): Promise<number> {
+	if (!acceptsNucWork() || !validNucJob(args)) return 75;
+	const [base, commit, tree, nonce, signature] = args;
+	const repo = checkRepository(process.cwd());
+	if (!trustedCheckRemote(repo)) return 75;
+	checkGit(repo, ['fetch', '--no-auto-gc', '--no-tags', '--no-write-fetch-head', 'origin', commit]);
+	if (
+		checkGit(repo, ['merge-base', base, commit]) !== base ||
+		checkGit(repo, ['rev-parse', commit + '^{tree}']) !== tree
+	)
+		return 75;
+	const candidate = { repo, base, commit, tree };
+	const plan = await checkPlan(candidate, false);
+	if (!allowsNuc(plan) || nucReceipt(candidate, plan, 'plan') !== signature) return 75;
+	if (!(await executeNuc(candidate, plan, signal))) return 75;
+	signal.throwIfAborted();
+	console.log(nucReceipt(candidate, plan, nonce));
+	return 0;
+}
+
+async function executeNuc(candidate: CandidateTree, plan: CheckPlan, signal: AbortSignal) {
+	const { commit } = candidate;
+	const resources = new ResourceQueueService();
+	try {
+		return await inCheckWorktree(candidate, sharedCheckHome, async (directory) => {
+			const snapshot = {
+				candidate,
+				directory,
+				signal,
+				resources,
+				queue: { home: sharedCheckHome },
+				env: process.env,
+				beforeStart: async () => signal.throwIfAborted(),
+				waitTimeoutMs: 5000
+			};
+			for (const step of [installCheckDependencies, ...(plan.setup ?? []), ...plan.checks]) {
+				const result = await runCheck(snapshot, step);
+				if (result.status !== 'passed' || checkCommit(directory, 'HEAD') !== commit) return false;
+				checkGit(directory, ['diff', '--quiet', commit, '--']);
+			}
+			return true;
+		});
+	} finally {
+		resources.close();
+	}
+}
+
 if (import.meta.main) {
 	const abort = new AbortController();
 	const stop = () => abort.abort();
 	for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, stop);
 	try {
 		if (getPriority() < 10) setPriority(10);
-		process.exitCode = await primaryShard(abort.signal);
+		process.exitCode = await (process.argv[2] === '--nuc' ? nucWorker : primaryShard)(abort.signal);
 	} finally {
 		for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.off(signal, stop);
 	}

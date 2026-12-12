@@ -1,0 +1,67 @@
+{
+	"name": "nuc-lease-proof",
+	"goal": "Reject a peer receipt after the Git lease is superseded",
+	"createdAt": "2026-12-12T05:10:32.562Z",
+	"updatedAt": "2026-12-12T05:15:49.303Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T05:10:33.517Z",
+			"evidence": "Replace a local bare Git lease during execution, before renewal."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T05:10:34.550Z",
+			"evidence": "The stall fixture tests aborts but never changes the remote lease before completion."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T05:11:27.395Z",
+			"evidence": "Bare remote replacement still returned accepted at c2cfcadd3f."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T05:15:45.054Z",
+			"evidence": "Require current ownership on peer results while keeping ordinary queue lease handling."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T05:15:49.303Z",
+			"evidence": "Same command passed at 11fa408778, accepted control and rejected replaced owner."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

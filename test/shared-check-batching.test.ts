@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
-import { readCheckResult } from './shared-check-result.fixture';
+import { isolatedTransport, readCheckResult } from './shared-check-result.fixture';
 
 const cli = fileURLToPath(new URL('../scripts/shared-checks.ts', import.meta.url));
 const resources = resolve(
@@ -188,3 +188,31 @@ test('focused checks batch vitest and playwright files per workspace and bisect 
 		rmSync(fx.folder, { recursive: true, force: true });
 	}
 }, 120_000);
+
+test.skipIf(process.platform !== 'linux')(
+	'MOCK sends one immutable job through pinned SSH with the queue host lease',
+	() => {
+		const home = mkdtempSync(join(tmpdir(), 'shared-check-transport-'));
+		try {
+			const { result, args, job, sibling } = isolatedTransport(home);
+			expect(result).toEqual({ valid: 'MOCK' });
+			expect(sibling).toEqual(['untouched']);
+			expect(args.slice(0, 5)).toEqual(['host-work', 'ssh', 'dcnuc3', '--', '/usr/bin/ssh']);
+			expect(args.filter((arg) => arg === 'host-work')).toHaveLength(1);
+			expect(args).toContain('StrictHostKeyChecking=yes');
+			expect(args).toContain('ForwardAgent=no');
+			expect(args[args.lastIndexOf('--') + 1]).toBe('dcnuc3');
+			expect(job).toEqual([
+				'scripts/shared-checks/checkPrimaryShard.ts',
+				'--nuc',
+				'a'.repeat(40),
+				'b'.repeat(40),
+				'c'.repeat(40),
+				'e'.repeat(36),
+				'd'.repeat(64)
+			]);
+		} finally {
+			rmSync(home, { recursive: true, force: true });
+		}
+	}
+);

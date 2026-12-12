@@ -8,7 +8,7 @@ export type CheckOutcome = Omit<CheckResult, 'batch'>;
 export interface CheckSnapshot {
 	candidate: CandidateTree;
 	directory: string;
-	queue: CheckQueue;
+	queue: Pick<CheckQueue, 'home'>;
 	signal: AbortSignal;
 	env: Record<string, string | undefined>;
 	resources: ResourceQueueService;
