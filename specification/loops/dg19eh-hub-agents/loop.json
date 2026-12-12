@@ -1,0 +1,49 @@
+{
+	"name": "dg19eh-hub-agents",
+	"goal": "Deliver the approved responsive Agents page via plan ui then build ui, retain real scopes, permissions and one chat overlay, prove interactions and three viewports against qyfwza.",
+	"createdAt": "2026-12-12T00:41:06.777Z",
+	"updatedAt": "2026-12-12T00:41:58.709Z",
+	"template": "visual-change",
+	"templateLineage": [
+		"feature",
+		"visual-change"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:41:58.709Z",
+			"evidence": "Verified approved sheet a234ed3a17f257e1ff3151fab64c128594949a5a3957e2f1b298d733316ca8bb, bf5e1a762acddfdc9d3002e5c715307229f07637 HTML and six proof-v1 captures. Agents only. Work/Personal, live roles and states, four desktop columns and two at tablet/phone, one overlay with visible Open chat actions, no composer. Preserve permissions, details, keyboard and focus. Require factory plan, code, tests and queued actual UI proof."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "pending"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		},
+		{
+			"id": "browser-proof",
+			"title": "Exercise the affected UI path, require no unexpected browser errors, and capture fresh evidence with error diagnostics.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "browser-proof"
+		}
+	]
+}
