@@ -88,6 +88,14 @@ it('records the model and cost from the injected build caller', async () => {
 	expect(res.costUsd).toBe(0.005);
 });
 
+const landed = { target: 'fixture', parts: ['shell'] };
+const input = {
+	'landed-parts': landed,
+	'tracker-item': 'Earlier run failed. This is unrelated history.',
+	'ui-part-code': 'private candidate text',
+	childChecks: { live: 'failed' }
+};
+
 it('checks declared child receipts before reviewing a built UI module', async () => {
 	const step = readRunSpec(process.cwd(), 'UIBuildFactory').steps.find(
 		(s) => s.id === 'run-test-factory'
@@ -95,13 +103,6 @@ it('checks declared child receipts before reviewing a built UI module', async ()
 	if (!step) throw new Error('Missing TestFactory call');
 	const { fn, actions } = await loadRunStep('output/built-factories/UIBuildFactory/steps', step);
 	const trace: string[] = [];
-	const landed = { target: 'fixture', parts: ['shell'] };
-	const input = {
-		'landed-parts': landed,
-		'tracker-item': 'Earlier run failed. This is unrelated history.',
-		'ui-part-code': 'private candidate text',
-		childChecks: { live: 'failed' }
-	};
 	const invoke = (status: string, review = true, missing = false) =>
 		fn(
 			input,
