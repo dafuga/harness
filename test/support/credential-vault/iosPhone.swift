@@ -67,6 +67,9 @@ private struct Command: Decodable {
 @main
 enum TestPhone {
     static func main() {
+        if CommandLine.arguments.dropFirst().first == "verify-card" {
+            exit((try? verifyCard()) == true ? 0 : 2)
+        }
         if CommandLine.arguments.count == 2 {
             exit((try? verifyLegacyAdd(CommandLine.arguments[1])) == true ? 0 : 2)
         }
@@ -88,4 +91,22 @@ enum TestPhone {
         print(String(decoding: bytes, as: UTF8.self))
         fflush(stdout)
     }
+}
+
+private func verifyCard() throws -> Bool {
+    let key = P256.KeyAgreement.PrivateKey()
+    let other = P256.KeyAgreement.PrivateKey()
+    let digits = String(repeating: "4", count: 16)
+    let card = VaultCard(number: digits, month: "09", year: "2099", verificationCode: "123")
+    let bytes = try card.seal(to: key.publicKey)
+    let opened = try VaultCard.open(bytes) { try key.sharedSecretFromKeyAgreement(with: $0) }
+    var corrupt = bytes
+    corrupt[corrupt.count - 1] ^= 1
+    let invalid = VaultCard(number: digits, month: "13", year: "2099", verificationCode: "xxx")
+    return opened == card && bytes.range(of: Data(digits.utf8)) == nil
+        && (try? VaultCard.open(bytes) { try other.sharedSecretFromKeyAgreement(with: $0) }) == nil
+        && (try? VaultCard.open(corrupt) { try key.sharedSecretFromKeyAgreement(with: $0) }) == nil
+        && (try? invalid.seal(to: key.publicKey)) == nil
+        && (try? JSONDecoder().decode(VaultContents.self, from: bytes)) == nil
+        && (try? JSONDecoder().decode(VaultEntry.self, from: bytes)) == nil
 }

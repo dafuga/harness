@@ -152,3 +152,29 @@ struct VaultStore: VaultStorage {
         try keychain.write(JSONEncoder().encode(vault), to: account)
     }
 }
+
+/// Separate from VaultContents so login imports, sync and recovery cannot include the card.
+@available(iOS 17.0, *)
+extension VaultStore {
+    private var cardAccount: String { "device-card-v1" }
+
+    func hasCard() throws -> Bool {
+        try keychain.read(cardAccount) != nil
+    }
+
+    func saveCard(_ card: VaultCard) async throws {
+        let context = try await keys.authenticate("Save a payment card on this iPhone")
+        defer { context.invalidate() }
+        try Task.checkCancellation()
+        guard try !hasCard() else { throw DeviceVaultError.duplicateService }
+        let recipient = try keys.agreementPublicKey(.card, context: context, create: true)
+        try keychain.write(card.seal(to: recipient), to: cardAccount)
+    }
+
+    func deleteCard() async throws {
+        let context = try await keys.authenticate("Remove the payment card from this iPhone")
+        defer { context.invalidate() }
+        try Task.checkCancellation()
+        try keychain.remove(cardAccount)
+    }
+}
