@@ -1,0 +1,38 @@
+{
+  "components": {
+    "tasks-heading-and-scope": {
+      "part": "tasks-heading-and-scope",
+      "path": "packages/hub/src/built/pages/HubTasksPage.svelte",
+      "planSha256": "33e963686bbffc72f169cc976fb18ec2da862f89840757f7369729a347738012",
+      "codeSha256": "b20865c86fdb5698d0e9c2a66f486327d0c3761ca0adc0288e038f1bde57a694",
+      "item": "354k7v"
+    },
+    "task-cards": {
+      "part": "task-cards",
+      "path": "packages/hub/src/components/projects-sessions/WorkTaskTile.svelte",
+      "planSha256": "33e963686bbffc72f169cc976fb18ec2da862f89840757f7369729a347738012",
+      "codeSha256": "b20865c86fdb5698d0e9c2a66f486327d0c3761ca0adc0288e038f1bde57a694",
+      "item": "354k7v"
+    },
+    "SectionHeading": {
+      "part": "SectionHeading",
+      "path": "packages/hub/src/built/components/shared-primitives/SectionHeading.svelte",
+      "planSha256": "33e963686bbffc72f169cc976fb18ec2da862f89840757f7369729a347738012",
+      "codeSha256": "b20865c86fdb5698d0e9c2a66f486327d0c3761ca0adc0288e038f1bde57a694",
+      "item": "354k7v"
+    },
+    "CardFrame": {
+      "part": "CardFrame",
+      "path": "packages/hub/src/built/components/shared-primitives/CardFrame.svelte",
+      "planSha256": "33e963686bbffc72f169cc976fb18ec2da862f89840757f7369729a347738012",
+      "codeSha256": "b20865c86fdb5698d0e9c2a66f486327d0c3761ca0adc0288e038f1bde57a694",
+      "item": "354k7v"
+    }
+  },
+  "landed-parts": [
+    "tasks-heading-and-scope",
+    "task-cards",
+    "SectionHeading",
+    "CardFrame"
+  ]
+}
