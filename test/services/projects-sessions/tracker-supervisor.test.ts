@@ -6,6 +6,7 @@ import { measureWorkload } from '../../support/measureWorkload';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { TrackerSupervisorService } from '../../../src/services/projects-sessions/TrackerSupervisorService';
 import { fixturePolicy, primary, secondary } from '../../support/trackerDispatcherFixture';
+import { proveCompletedDependencies } from '../../support/trackerDependencyFixture';
 import { ignoringNode, allIgnored } from '../../support/trackerIgnoreFixture';
 
 const now = () => 1780000000000;
@@ -65,6 +66,13 @@ async function proveWorkerLifecycle() {
 	}
 	expect(adapter).toHaveBeenCalledTimes(1);
 }
+
+test('the hub releases completed dependencies and launches eligible work once', () =>
+	measureWorkload(
+		'service.projects-sessions-tracker-supervisor',
+		'dependency-release',
+		proveCompletedDependencies
+	));
 
 test('the hub restores ignored items once their ignore expires, and a spoke leaves them', () =>
 	measureWorkload(

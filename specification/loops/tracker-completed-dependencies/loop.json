@@ -1,0 +1,69 @@
+{
+	"name": "tracker-completed-dependencies",
+	"goal": "Release and relaunch tracker items when their named dependency is done",
+	"createdAt": "2026-12-03T22:05:47.627Z",
+	"updatedAt": "2026-12-03T22:17:41.337Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:07:09.236Z",
+			"evidence": "Blocked reason names one Tracker item; its completion should release the dependent and queue an eligible launch."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:07:10.187Z",
+			"evidence": "The standard supervisor suite exercises worker cancellation and ignore expiry, without a dependency completing while it polls. Add a hub lifecycle case using the real item API and an injected runner."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:11:52.231Z",
+			"evidence": "Supervisor polling left the item blocked after dependency completion."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:11:53.991Z",
+			"evidence": "Journal the hub-only unblock and launch request in one transaction."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:15:59.057Z",
+			"evidence": "The unchanged supervisor regression passed after the hub released the completed dependency and the scheduler started exactly one run."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:17:41.337Z",
+			"evidence": "siblings-f9a0b7e2-3198-43d6-9bf4-4b368c7dbc79.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
