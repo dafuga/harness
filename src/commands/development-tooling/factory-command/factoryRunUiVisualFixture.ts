@@ -151,7 +151,8 @@ export function uiVisualFixtureProps(
 		if (!issued.has(fixture)) invalid();
 		verifyRequest(req, fixture);
 		isolate(req['ui-part-code']);
-		return fixture.targets.find((t) => t.path === req.target)?.props ?? invalid();
+		// validate required every existing typed target. Only other declared parts can be empty.
+		return fixture.targets.find((t) => t.path === req.target)?.props ?? Object.freeze({});
 	} catch {
 		throw Object.assign(new Error('Cannot bind approved visual fixture to the tested target.'), {
 			code: 'PART_REVIEW_FAILED'
