@@ -87,7 +87,7 @@ it.each([true, false])(
 	}
 );
 
-it.each([
+it.each<[string, unknown]>([
 	['missing target', [row]],
 	['duplicate target', [row, row]],
 	['wrong target', [{ ...row, path: 'src/Other.svelte' }, empty]],
@@ -106,7 +106,7 @@ it.each([
 		'/#',
 		'/a?token=abcd&x=',
 		'/bad\\path'
-	].map((href) => [href, [{ ...row, links: [{ ...link, href }] }, empty]])
+	].map((href): [string, unknown] => [href, [{ ...row, links: [{ ...link, href }] }, empty]])
 ])('refuses %s before invoking the caller', async (_, navigation) => {
 	const { run, caller } = capture(navigation);
 	await expect(run()).rejects.toMatchObject({ code: 'E_UI_CODE_FACTS' });
