@@ -1,0 +1,15 @@
+{
+	"name": "mrxjqe-chat-adapters",
+	"goal": "Prove structured per-turn streaming, scoped admission, resume and durable replies through mocked Tracker routes",
+	"createdAt": "2026-12-12T04:47:16.328Z",
+	"updatedAt": "2026-12-12T04:55:36.521Z",
+	"steps": [
+		{
+			"id": "fixtures",
+			"title": "Exercise both providers with fake streams and temporary SQLite",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:55:36.521Z",
+			"evidence": "Harness red 2e730deb30 and green 102e1c3613. Expanded mock suites 47/47 including POST /messages on in-memory SQLite."
+		}
+	]
+}

@@ -1,0 +1,93 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.agents-providers-codex-chat-session",
+	"uid": "u_cgcdu7guov",
+	"kind": "adapter",
+	"title": "CodexChatSessionAdapter",
+	"responsibility": "Translate Codex JSONL items into chat updates and return the final assistant message from the selected thread.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/agents-providers/CodexChatSessionAdapter.ts",
+			"src/adapters/agents-providers/CodexChatSessionAdapter.types.ts"
+		],
+		"symbols": [
+			"CodexChatSessionAdapter",
+			"CodexChatSessionAdapter.constructor",
+			"CodexChatSessionAdapterConfig"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "CodexChatSessionAdapter.constructor.config",
+				"type": "CodexChatSessionAdapterConfig",
+				"required": true,
+				"description": "Model, effort, turn deadline, scoped process launcher and optional thread UUID for resume."
+			}
+		],
+		"outputs": [],
+		"errors": [
+			{
+				"name": "ZodError",
+				"type": "thrown",
+				"description": "Invalid model, effort, conversation ID or timer range prevents construction."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": [
+			{
+				"name": "CodexChatSessionAdapter.constructor",
+				"inputs": [
+					{
+						"name": "CodexChatSessionAdapter.constructor.config",
+						"type": "CodexChatSessionAdapterConfig",
+						"required": true,
+						"description": "Model, effort, turn deadline, scoped process launcher and optional thread UUID for resume."
+					}
+				],
+				"outputs": [
+					{
+						"name": "CodexChatSessionAdapter.constructor",
+						"type": "CodexChatSessionAdapter",
+						"description": "Creates an idle session that waits for a message before starting a process."
+					}
+				],
+				"errors": [
+					{
+						"name": "ZodError",
+						"type": "thrown",
+						"description": "Invalid model, effort, conversation ID or timer range prevents construction."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-structured-chat-session",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/agents-providers/CodexChatSessionAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/agents-providers/CodexChatSessionAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
