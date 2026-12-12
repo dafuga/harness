@@ -132,11 +132,14 @@ test('#1578: UIPlanFactory find-rework allows --mock: false without throwing DIS
 	expect(res).toHaveProperty('latest plan review item');
 });
 
-// Checked-in legacy replay ("plan-sections:ai-success" in plan-sections/samples.json):
+// Legacy replay at 1a87106aaf ("plan-sections:ai-success" in plan-sections/samples.json):
 // the original live receipt recorded output keys and the save-plan rejection but never stored values.
 // The fresh fixture is the exact pre-fix live Ember reply, saved unchanged.
 const replayScenario = planSectionsSamples['plan-sections:ai-success'];
-const replayReply = replayScenario.$model.reply;
+const replayReply = {
+	'plan-sections output: page main sections':
+		'1. Header / global navigation - Aurora Bikes logo, primary links (Bikes, Accessories, Support), and a test-ride call to action.\n2. Hero - Trail X1 headline, price-from line, hero product imagery, and primary test-ride booking button.\n3. Key benefits strip - battery range, motor power, and weight highlights in three columns.\n4. Product story sections - alternating image-and-text blocks for motor, battery, and trail handling.\n5. Specifications summary - concise spec table with a link to full details.\n6. Rider testimonials - three short quotes with rider names and locations.\n7. Test-ride booking - booking form with location and date fields and reassurance copy.\n8. Footer - support links, company links, newsletter signup, and legal line.'
+};
 const replayProducerInput = {
 	'infer-data output': replayScenario['infer-data output'],
 	'artboard context': replayScenario['artboard context'],

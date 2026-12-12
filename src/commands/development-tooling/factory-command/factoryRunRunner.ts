@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { wireStep } from './uiWiringRun';
 import { tokenReport } from './factoryRunUsage';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -146,7 +147,7 @@ async function runFlowStep(
 	step: FactoryRunStepSpec,
 	options: FactoryRunOptions
 ) {
-	const loaded = await loadRunStep(cfg.stepsDir, step);
+	const loaded = await loadRunStep(cfg.stepsDir, step).then(wireStep(cfg, ctx, options, step.id));
 	const sample = prepareDesignStep(cfg.spec.name, cfg.root, step.id, loaded);
 	const calls = stepFactoryCalls(cfg, ctx, options, runFactory);
 	const stepInput = factoryStepInput(ctx.bag, step, ctx.receipts);
@@ -211,6 +212,7 @@ function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptParts) {
 		paidCalls: parts.tally.paidCalls,
 		modelCalls: parts.tally.modelCalls,
 		tokenUsage: tokenReport(parts.tally.tokenCalls),
+		...(parts.tally.uiWiring ? { uiWiring: parts.tally.uiWiring } : {}),
 		actions: parts.tally.actions,
 		receiptPath
 	};

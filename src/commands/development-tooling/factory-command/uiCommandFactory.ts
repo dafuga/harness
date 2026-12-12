@@ -87,6 +87,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 	const flow = options.flow ?? selectFlow(options, mock);
 	const outDir = resolve(options.out ?? join('output', 'factory-runs', factory, randomUUID()));
 	const receipt = await runFactory(factory, {
+		uiProjectRoot: process.cwd(),
 		root,
 		outDir,
 		flow,

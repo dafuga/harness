@@ -84,6 +84,7 @@ export type FactoryOutsideAdapter = (
 ) => Promise<Record<string, unknown>>;
 
 export interface FactoryRunOptions {
+	uiProjectRoot?: string;
 	root?: string;
 	/** factory.json path; default designs/factories/<Name>/factory.json. */
 	planPath?: string;
@@ -160,6 +161,7 @@ export interface FactoryRunReceipt {
 	paidCalls: number;
 	modelCalls: number;
 	tokenUsage?: FactoryTokenReport;
+	uiWiring?: { path: string; sheet: string; sha256: string; issues: string[]; adapter?: string };
 	actions: FactoryRecordedAction[];
 	receiptPath: string;
 }
@@ -167,6 +169,7 @@ export interface FactoryRunReceipt {
 /** Per-run counters the deps write to. */
 export interface FactoryRunTally {
 	tokenCalls?: FactoryTokenCall[];
+	uiWiring?: FactoryRunReceipt['uiWiring'];
 	costUsd: number;
 	paidCalls: number;
 	modelCalls: number;
