@@ -211,6 +211,8 @@ it.each([
 			});
 		expect(prompt(planSha256)).toContain('max-width: 320px');
 		expect(prompt(planSha256)).toContain('Open ' + item);
+		expect(prompt(planSha256)).toContain('inline SVG arrow');
+		expect(prompt(planSha256).includes('checkerboard')).toBe(item === 'project');
 		expect(prompt(planSha256).includes('iconKind')).toBe(item === 'task');
 		expect(prompt(planSha256)).toContain('data-' + item + '-id');
 		expect(prompt(planSha256)).toContain('no imports, callbacks, actions, links');
