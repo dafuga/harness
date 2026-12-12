@@ -2,7 +2,7 @@
 	"name": "yvwd8q-x-feed",
 	"goal": "Prove one private refresh per cooldown and no retries on X safety stops using fake providers.",
 	"createdAt": "2026-12-12T04:27:09.019Z",
-	"updatedAt": "2026-12-12T04:28:36.213Z",
+	"updatedAt": "2026-12-12T04:35:10.193Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T04:29:13.166Z",
+			"evidence": "3517ecfedf recorded red. Two provider calls and three unsafe messages."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T04:35:10.193Z",
+			"evidence": "Serialize private reads, reserve before provider access, sanitize stops and cap each feed. Shared CLI and broker requests honor cooldown."
 		},
 		{
 			"id": "green",

@@ -5,6 +5,7 @@ export interface RunXFeedOptions {
 	source: XFeedSource;
 	since?: string;
 	limit?: number;
+	fresh?: boolean;
 	json?: boolean;
 	env?: Readonly<Record<string, string | undefined>>;
 	now?: () => Date;

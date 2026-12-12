@@ -4,7 +4,7 @@
 	"uid": "u_75sc74vto3",
 	"kind": "command",
 	"title": "XCommand",
-	"responsibility": "Registers the read-only `harness x feed` CLI subcommand and option parsers.",
+	"responsibility": "Register read-only X feed options including cooldown-limited refresh requests.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -28,7 +28,7 @@
 			{
 				"name": "XCommand.register",
 				"type": "void",
-				"description": "Registers `x feed` on the supplied Commander program."
+				"description": "Registers x feed with source, freshness, window, limit and JSON options."
 			}
 		],
 		"errors": [
@@ -54,7 +54,7 @@
 					{
 						"name": "XCommand.register",
 						"type": "void",
-						"description": "Registers `x feed` on the supplied Commander program."
+						"description": "Registers x feed with source, freshness, window, limit and JSON options."
 					}
 				],
 				"errors": [],
