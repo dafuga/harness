@@ -7,6 +7,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import signal
 from socketserver import UnixStreamServer
 import sys
@@ -133,9 +134,22 @@ def restore(archive, home, key, aad):
     data = archive.read_bytes()
     plain = AESGCM(key).decrypt(data[:12], data[12:], aad)
     with tarfile.open(fileobj=io.BytesIO(plain), mode='r:') as tar:
+        remaining = LIMIT
         for member in tar:
-            require(member.isdir() or member.isfile())
-            tar.extract(member, home, filter='data')
+            # Fresh private tmpfs. Never create links, devices or archive-supplied permissions.
+            relative = Path(member.name)
+            require(relative.parts and not relative.is_absolute() and '..' not in relative.parts)
+            target = home / relative
+            if member.isdir():
+                target.mkdir(mode=0o700, parents=True, exist_ok=True)
+                continue
+            require(member.type in (tarfile.REGTYPE, tarfile.AREGTYPE) and not member.sparse)
+            require(0 <= member.size <= remaining)
+            remaining -= member.size
+            target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            with tar.extractfile(member) as source, target.open('xb') as output:
+                shutil.copyfileobj(source, output)
+                require(output.tell() == member.size)
 
 
 def save(archive, home, key, aad):
