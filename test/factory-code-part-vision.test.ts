@@ -190,7 +190,14 @@ it('requires unchanged typed props and safe static defaults for standalone rende
 	expect(prompt).toContain('typed $props()');
 	expect(prompt).toContain('named types');
 	expect(prompt).toMatch(/required props.*standalone/i);
-	expect(prompt).toContain('static literals, arrays, objects or null');
+	expect(prompt).toContain('nested property order');
+	expect(prompt).toContain('non-null static literals');
+	expect(prompt).toContain('array literals for arrays');
+	expect(prompt).toContain('plain object literals');
+	expect(prompt).toContain('matching string, number or boolean literals');
+	expect(prompt).toContain('Never use null or undefined');
+	expect(prompt).toContain('Omit defaults for optional Snippet props');
+	expect(prompt).not.toContain('objects or null');
 	expect(prompt).toContain('No calls, imported runtime values or expressions in defaults');
 });
 
