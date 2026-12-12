@@ -103,16 +103,16 @@ fs.writeFileSync(process.argv[out+1],JSON.stringify(JSON.parse(fs.readFileSync(_
 console.log(JSON.stringify({type:'turn.completed'}));
 `
 	);
-	for (const [width, height] of Object.values(sizes))
-		write(join(root, width + '.png'), PNG.sync.write(new PNG({ width, height, fill: true })));
-	write(
-		join(root, 'node_modules/playwright/index.js'),
-		`exports.chromium={launch:async()=>({
- close:async()=>{},newContext:async({viewport})=>({route:async()=>{},close:async()=>{},newPage:async()=>({
- setContent:async()=>{},evaluate:async()=>${JSON.stringify(bounds)},
+	for (const [width, height] of Object.values(sizes)) {
+		const image = new PNG({ width, height });
+		image.data.fill(Buffer.from('f6f7f8ff'.repeat(12) + '134f73ff'.repeat(4), 'hex'));
+		write(join(root, width + '.png'), PNG.sync.write(image));
+	}
+	const browser = `exports.chromium={launch:async()=>({close:async()=>{},newContext:async({viewport})=>({
+ route:async()=>{},close:async()=>{},newPage:async()=>({setContent:async()=>{},evaluate:async()=>${JSON.stringify(bounds)},
  screenshot:async({path})=>require('node:fs').copyFileSync(__dirname+'/../../'+viewport.width+'.png',path)
- })})})};`
-	);
+ })})})};`;
+	write(join(root, 'node_modules/playwright/index.js'), browser);
 }
 afterEach(() => {
 	vi.unstubAllEnvs();
