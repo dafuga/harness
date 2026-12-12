@@ -1,3 +1,4 @@
+import { slotFiles, slotSheets } from './factoryUiPageSlot';
 import { parse } from 'svelte/compiler';
 
 const desktop = 'packages/desktop/src/lib/styles/';
@@ -65,7 +66,7 @@ function resolve(spec: string) {
 }
 
 // All Git paths originate here. Neither a request nor a CSS import can add a path.
-export function styleFiles(shared: boolean) {
+export function styleFiles(shared: boolean, slot = false) {
 	const base = [
 		layout,
 		...entries.map(resolve),
@@ -73,6 +74,7 @@ export function styleFiles(shared: boolean) {
 		light,
 		...[...workspace, ...design].map((s) => desktop + s + '.css')
 	];
+	if (slot) base.push(...slotFiles);
 	if (!shared) return base;
 	return [
 		...base,
@@ -151,12 +153,13 @@ function flatten(css: string, load: (spec: string) => string) {
 	return chunks.join('') + css.slice(offset);
 }
 
-export function hubCascade(files: Map<string, string>, shared: boolean) {
+export function hubCascade(files: Map<string, string>, shared: boolean, slot = false) {
 	const roots = imports(required(files, layout), entries);
 	if (shared) {
 		roots.push(...imports(required(files, owner), feature));
 		roots.push(...imports(required(files, shell), personal));
 	}
+	if (slot) roots.push(...slotSheets(files));
 	const used = new Set<string>();
 	function expand(path: string): string {
 		if (used.has(path)) refuse();

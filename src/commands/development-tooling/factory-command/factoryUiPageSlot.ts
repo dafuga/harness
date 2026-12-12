@@ -1,0 +1,111 @@
+import { parse } from 'svelte/compiler';
+
+const reports = 'packages/reports/src/';
+const shared = reports + 'components/projects-sessions/hub-home/';
+const hub = 'packages/hub/src/';
+const overview = reports + 'components/projects-sessions/project-overview/ProjectOverview.svelte';
+const board = shared + 'HubPersonalBoardView.svelte';
+const workspace = reports + 'lib/styles/hub-home/personal-workspace.css';
+const outer = ['', '-cards', '-controls', '-responsive'].map(
+	(s) => reports + 'lib/styles/project-overview' + s + '.css'
+);
+export const slotFiles = [board, overview, workspace, ...outer];
+
+function requireSlot(valid: unknown): asserts valid {
+	if (!valid) throw Error('Unverified Hub page slot');
+}
+
+// The plan may list a tile first. Only the exact committed page entry can opt in.
+export function pageRoot(name: string | undefined, path: string) {
+	const built = /^packages\/hub\/src\/built\/pages\/Hub([A-Z]\w*)Page\.svelte$/.exec(path);
+	if (
+		!built &&
+		path !== shared + 'HubHomeDashboard.svelte' &&
+		path !== hub + 'components/projects-sessions/VaultView.svelte'
+	)
+		return undefined;
+	const expected = built?.[1] ?? (path.startsWith(shared) ? 'Home' : 'Vault');
+	requireSlot(name === expected);
+	return expected;
+}
+
+function source(files: Map<string, string>, path: string) {
+	const text = files.get(path);
+	requireSlot(text);
+	return text;
+}
+
+function requireImports(files: Map<string, string>, path: string, specs: string[]) {
+	const script = parse(source(files, path), { modern: true }).instance;
+	const imports = script?.content.body.flatMap((node) =>
+		node.type === 'ImportDeclaration' &&
+		!node.specifiers.length &&
+		String(node.source.value).endsWith('.css')
+			? [node.source.value]
+			: []
+	);
+	requireSlot(JSON.stringify(imports) === JSON.stringify(specs));
+}
+
+export function slotSheets(files: Map<string, string>) {
+	requireImports(
+		files,
+		overview,
+		outer.map((path) => '../../../' + path.slice(reports.length))
+	);
+	requireImports(files, board, ['$reports/lib/styles/hub-home/personal-workspace.css']);
+	requireSlot(source(files, workspace).includes('.hs-shell .hs-content'));
+	requireSlot(source(files, outer[0]).includes('.po-page'));
+	requireSlot(source(files, outer[3]).includes('.po-page'));
+	return [...outer, workspace];
+}
+
+function scopeFor(shell: string, name: string) {
+	const script = parse(shell, { modern: true }).instance;
+	const declarations = script?.content.body.flatMap((node) =>
+		node.type === 'VariableDeclaration' ? node.declarations : []
+	);
+	const pages = declarations?.find(
+		(d) => d.id.type === 'Identifier' && d.id.name === 'SCOPED_PAGES'
+	)?.init;
+	requireSlot(pages?.type === 'ArrayExpression');
+	return pages.elements
+		.map((value) => {
+			requireSlot(value?.type === 'Literal' && typeof value.value === 'string');
+			return value.value;
+		})
+		.includes(name.toLowerCase());
+}
+
+// Reuse the pinned rules for a busy shell with one line of alerts. No product text,
+// controls or painted chrome. Only the component inside hs-content is visible.
+export function pageSlot(files: Map<string, string>, name: string) {
+	const shell = source(files, shared + 'HubPagesShell.svelte');
+	for (const role of [
+		'shell',
+		'sidebar',
+		'main',
+		'topbar',
+		'alerts',
+		'page-head',
+		'page-title',
+		'content'
+	])
+		requireSlot(shell.includes('class="hs-' + role + '"'));
+	requireSlot(
+		shell.includes("from './HubHomeDashboard.svelte'") && shell.includes('<HubHomeDashboard')
+	);
+	const scope = scopeFor(shell, name)
+		? '<div class="hs-scope"><div class="hs-scope-segment"></div></div>'
+		: '';
+	return (
+		'<div class="hh-topbar" style="visibility:hidden"></div>' +
+		'<main class="po-page hh-page" style="visibility:hidden"><div class="hs-shell">' +
+		'<div class="hs-sidebar"></div><div class="hs-main">' +
+		'<div class="hs-topbar"><div class="hs-alerts">&nbsp;</div></div>' +
+		'<div class="hs-page-head"><div class="hs-page-title">&nbsp;</div>' +
+		scope +
+		'</div>' +
+		'<div class="hs-content" data-page-slot style="visibility:visible"></div></div></div></main>'
+	);
+}

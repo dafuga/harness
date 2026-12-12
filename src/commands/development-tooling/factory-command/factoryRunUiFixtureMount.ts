@@ -37,13 +37,16 @@ function mountData(source: string, selected: unknown) {
 export async function uiPartMount(
 	request: Record<string, unknown>,
 	target: string,
-	source: string
+	source: string,
+	pageSlot = false
 ) {
+	const mountTarget = pageSlot ? 'document.querySelector("[data-page-slot]")' : 'document.body';
 	const component = 'import App from "/' + target + '";';
 	if (request.visualFixture === undefined) {
 		return {
 			fixture: false,
-			entry: 'import {mount} from "svelte"; ' + component + ' mount(App,{target:document.body});'
+			entry:
+				'import {mount} from "svelte"; ' + component + ' mount(App,{target:' + mountTarget + '});'
 		};
 	}
 	const verifier = './factoryRunUiVisualFixture';
@@ -56,6 +59,6 @@ export async function uiPartMount(
  const text=props[name];
  props[name]=createRawSnippet(()=>({render:()=>"<span>"+text+"</span>"}));
  }
- mount(App,{target:document.body,props});`;
+ mount(App,{target:${mountTarget},props});`;
 	return { fixture: true, entry };
 }
