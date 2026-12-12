@@ -8,6 +8,7 @@ import Security
 struct DeviceKeys {
     enum Agreement: String {
         case vault = "entry-agreement-key"
+        case profile = "protected-profile-key"
         case card = "device-card-agreement-key"
         case backup = "backup-agreement-key"
         case passwordImport = "import-agreement-key"
@@ -53,6 +54,26 @@ struct DeviceKeys {
         )
         try keychain.write(key.dataRepresentation, to: account)
         return key.publicKey
+    }
+
+    /// Wrap the profile key independently for each paired broker, device and container.
+    func profileKey(_ offer: PrivateBrowserOffer, at connection: BrokerConnection, context: LAContext) throws -> Data {
+        let namespace = connection.keyAccount("profile-v1-\(connection.configuration.deviceID)-\(offer.executor)")
+        let aad = Data(namespace.utf8)
+        let record = try keychain.read(namespace)
+        if let record {
+            let box = try JSONDecoder().decode(DeviceBox.self, from: record)
+            let key = try agreement(.profile, context: context, at: connection)
+            return try box.open(aad: aad) { try key.sharedSecretFromKeyAgreement(with: $0) }
+        }
+        let recipient = try agreementPublicKey(.profile, context: context, create: true, at: connection)
+        var bytes = try BrokerProtocol.random32Bytes()
+        defer { bytes.resetBytes(in: bytes.startIndex..<bytes.endIndex) }
+        let box = try DeviceBox.seal(bytes, to: recipient, aad: aad)
+        let key = try agreement(.profile, context: context, at: connection)
+        let unlocked = try box.open(aad: aad) { try key.sharedSecretFromKeyAgreement(with: $0) }
+        try keychain.write(JSONEncoder().encode(box), to: namespace)
+        return unlocked
     }
 
     func signingKey(for connection: BrokerConnection, create: Bool = false) throws

@@ -25,6 +25,10 @@
 		{
 			"file": "ApproveCardPhone.html",
 			"title": "Approve one card fill"
+		},
+		{
+			"file": "UnlockProfilePhone.html",
+			"title": "Unlock a browser profile"
 		}
 	]
 }
