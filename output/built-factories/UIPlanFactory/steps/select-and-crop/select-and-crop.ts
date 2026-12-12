@@ -19,7 +19,13 @@ if (record['designApproved'] === false) fail('DESIGN_NOT_APPROVED', 'design is n
 const checkApproval = (v: unknown): void => { if (v && typeof v === 'object' && !Array.isArray(v)) { const o = v as Record<string, unknown>; if (o['designApproved'] === false || o['approved'] === false) fail('DESIGN_NOT_APPROVED', 'design is not approved'); } };
 checkApproval(planSections); checkApproval(planShared); checkApproval(artboard);
 if (artboard && typeof artboard === 'object' && !Array.isArray(artboard)) { const a = artboard as Record<string, unknown>; if (a['captureStatus'] === 'failed' || a['status'] === 'failed' || a['captured'] === false) fail('CAPTURE_FAILED', 'rendered artboard capture failed'); if (typeof a['width'] === 'number' && a['width'] <= 0) fail('CAPTURE_FAILED', 'rendered artboard width is invalid'); if (typeof a['height'] === 'number' && a['height'] <= 0) fail('CAPTURE_FAILED', 'rendered artboard height is invalid'); }
-const prompt = 'Select exact DOM elements for every main section and shared component and crop their union bounding boxes from the rendered artboard. Use plan-sections output, plan-shared output, DOM element inventory, and rendered artboard as facts. Return selected DOM elements per main section and shared component and union bounding box crops. Key crops by exact section id. Under a nested shared components object use each exact shared component name. Every crop needs artboardId matching a capture id and integer pixel x, y, width and height in that artboard. Include all planned parts, never substitute a whole artboard.';
+const prompt = [
+	'Return two flat maps with identical keys for the main sections and shared components.',
+	'Use each exact section id and shared component name as its own top-level key in both maps.',
+	'For selected DOM elements per main section and shared component, supply selector and artboardId from the DOM element inventory and captures.',
+	'For union bounding box crops, supply the same artboardId and integer pixel x, y, width and height for the union of the selected elements.',
+	'Keep each crop inside the capture and smaller than the whole artboard.'
+].join(' ');
 const reply = await deps.model({ prompt: prompt, facts: { ...record, 'rendered artboard': artboard } });
 if (!reply || typeof reply !== 'object' || Array.isArray(reply)) fail('AI_VALIDATION_FAILED', 'model reply must be an object');
 const r = reply as Record<string, unknown>;
