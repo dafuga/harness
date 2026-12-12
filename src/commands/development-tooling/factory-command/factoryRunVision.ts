@@ -3,6 +3,7 @@ import { isAbsolute, normalize, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { PNG } from 'pngjs';
 import { z } from 'zod';
+import { assertSheetImages } from './factoryRunSheetEvidence';
 import { verifiedSheetRows } from './factoryRunSheetRows';
 import type { FactoryRunTally } from './factoryRun.types';
 import type { FactoryStepRun } from './factoryRunStep.types';
@@ -142,6 +143,7 @@ function currentSheet({ input, deps: { tally } }: FactoryStepRun) {
 		decoded.pixels,
 		(value) => image(value).pixels
 	);
+	assertSheetImages(decoded.pixels, rows, input['union bounding box crops']);
 	return { [sheet]: result, 'parts sheet rows': rows };
 }
 
