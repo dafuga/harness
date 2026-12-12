@@ -1,65 +1,5 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
-import { afterEach, expect, test, vi } from 'vitest';
-import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
-import { TrackerLocalApiService } from '../../../src/services/projects-sessions/TrackerLocalApiService';
-import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
-import { hubSessionMessages } from '../../../src/utils/projects-sessions/hubSessionMessages';
-
-const config = {
-	role: 'chat',
-	provider: 'agy',
-	model: 'fixture',
-	effort: 'medium',
-	project: 'sample'
-};
-const id = 'ab123456-0000-4000-8000-000000000001';
-const files: string[] = [];
-const databases: DatabaseSync[] = [];
-afterEach(() => {
-	for (const db of databases.splice(0)) if (db.isOpen) db.close();
-	for (const dir of files.splice(0)) rmSync(dir, { recursive: true, force: true });
-});
-function temporary() {
-	const dir = mkdtempSync(join(tmpdir(), 'mock-chat-'));
-	files.push(dir);
-	return join(dir, 'fixture.sqlite');
-}
-function fixture(path = temporary(), node = 'mock', chatNodes?: () => typeof fleet) {
-	const db = new DatabaseSync(path);
-	databases.push(db);
-	let time = 1700000000000;
-	const store = new TrackerPersistenceService(db, node, { now: () => time++ });
-	const items = new TrackerItemReadRepository(db);
-	const sendTurn = vi.fn(async (text: string) => 'final ' + text);
-	const stop = vi.fn();
-	const chatAdapter = vi.fn(() => ({
-		status: 'idle' as const,
-		conversationId: 'fixture-id',
-		sendTurn,
-		stop,
-		onDelta: () => () => {}
-	}));
-	const open = () => new TrackerLocalApiService(store, items, { chatAdapter, chatNodes });
-	let api: TrackerLocalApiService;
-	async function call(route: string, body?: object) {
-		api ??= open();
-		const response = await api.handle(
-			new Request(
-				'http://localhost/' + route,
-				body ? { method: 'POST', body: JSON.stringify(body) } : {}
-			)
-		);
-		return { status: response.status, body: await response.json() };
-	}
-	const create = async () => (await call('chat-sessions', config)).body;
-	const send = (sessionId: string, key = id) =>
-		call('messages', { id: key, target: { kind: 'chat', sessionId }, text: 'hello' });
-	const thread = (item: string) => hubSessionMessages(items.getStored(item).notes_log);
-	return { db, store, items, open, call, create, send, thread, stop, sendTurn, chatAdapter, path };
-}
+import { expect, test } from 'vitest';
+import { config, fixture, id, fleet, replicate, chatLink, onlineFleet } from './trackerChatFixture';
 
 test('MOCK fresh and upgrade migration preserves caller transaction, journal index and version', async () => {
 	const f = fixture();
@@ -169,7 +109,7 @@ test('MOCK restart refuses ambiguous in-flight turn and drains only unsent work'
 
 test('MOCK disabled and failed providers cannot create orphan items or expose errors', async () => {
 	const f = fixture();
-	const api = new TrackerLocalApiService(f.store, f.items);
+	const api = f.disabled();
 	const response = await api.handle(
 		new Request('http://localhost/chat-sessions', { method: 'POST', body: JSON.stringify(config) })
 	);
@@ -192,7 +132,7 @@ test('MOCK disabled and failed providers cannot create orphan items or expose er
 
 test('MOCK upgrading an existing journal preserves data and rolls back an incomplete migration', async () => {
 	const f = fixture();
-	const api = new TrackerLocalApiService(f.store, f.items);
+	const api = f.disabled();
 	await api.handle(
 		new Request('http://localhost/items', {
 			method: 'POST',
@@ -214,25 +154,8 @@ test('MOCK upgrading an existing journal preserves data and rolls back an incomp
 	expect(f.db.prepare('SELECT title FROM items').get()).toMatchObject({ title: 'Before chat' });
 });
 
-const fleet: {
-	node: string;
-	online: boolean;
-	providers: Partial<Record<'agy' | 'codex' | 'claude', string[]>>;
-}[] = [
-	{ node: 'primary', online: true, providers: { claude: ['other'] } },
-	{ node: 'mb2', online: false, providers: { codex: ['other'] } },
-	{ node: 'nuc', online: true, providers: { agy: ['fixture'] } }
-];
-function replicate(from: ReturnType<typeof fixture>, to: ReturnType<typeof fixture>) {
-	to.store.applyOps(from.store.opsSince(0, 100));
-}
 test('MOCK journal routes a remote chat once through three nodes and returns its reply', async () => {
-	const nodes = () => fleet.map((entry) => ({ ...entry, online: true }));
-	const hub = fixture(undefined, 'primary', nodes);
-	const relay = fixture(undefined, 'mb2', nodes);
-	const host = fixture(undefined, 'nuc', nodes);
-	host.open();
-	relay.open();
+	const { hub, relay, host } = onlineFleet();
 	const created = await hub.call('chat-sessions', { ...config, node: 'nuc' });
 	expect(created.status).toBe(201);
 	const row = created.body;
@@ -254,11 +177,8 @@ test('MOCK journal routes a remote chat once through three nodes and returns its
 test('MOCK advertises targets and refuses offline, missing binary and unknown model', async () => {
 	const hub = fixture(undefined, 'primary', () => fleet);
 	expect((await hub.call('chat-sessions/capabilities')).body).toEqual(fleet);
-	for (const [node, error] of [
-		['mb2', 'offline'],
-		['primary', 'agy'],
-		['nuc', 'model']
-	]) {
+	const refusals = { mb2: 'offline', primary: 'agy', nuc: 'model' };
+	for (const [node, error] of Object.entries(refusals)) {
 		const result = await hub.call('chat-sessions', { ...config, node, model: 'missing' });
 		expect(result.status).toBe(503);
 		expect(result.body.error).toContain(error);
@@ -277,4 +197,23 @@ test('MOCK owner rechecks provider after sync and refuses once despite replay', 
 	replicate(host, hub);
 	expect(hub.thread(row.item_id)).toMatchObject([{ status: 'refused' }]);
 	expect(host.chatAdapter).not.toHaveBeenCalled();
+});
+
+test('MOCK sync transports host lifecycle and deduplicates concurrent senders', async () => {
+	const { hub, host, link } = chatLink();
+	const row = await host.create();
+	await link.push();
+	expect((await hub.call('chat-sessions')).body).toEqual([row]);
+	await hub.send(row.id);
+	await host.send(row.id);
+	await link.pull();
+	await link.push();
+	expect(host.sendTurn).toHaveBeenCalledTimes(1);
+	expect(hub.thread(row.item_id)).toMatchObject([{ status: 'acknowledged' }]);
+	await host.call('chat-sessions/' + row.id + '/stop', {});
+	await link.push();
+	expect((await hub.send(row.id, 'd' + id.slice(1))).status).toBe(409);
+	await host.call('chat-sessions', { sessionId: row.id });
+	await link.push();
+	expect((await hub.call('chat-sessions')).body[0].state).toBe('active');
 });

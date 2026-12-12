@@ -2,7 +2,7 @@
 	"name": "chat-routing-36gt6n",
 	"goal": "Only the capable designated node executes a synchronized chat once",
 	"createdAt": "2026-12-12T05:03:11.088Z",
-	"updatedAt": "2026-12-12T05:09:03.627Z",
+	"updatedAt": "2026-12-12T05:11:53.652Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T05:11:20.826Z",
+			"evidence": "13424c9d94 projects standalone sessions and turns through the journal. Only the selected host claims each turn and rechecks its capabilities."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T05:11:53.652Z",
+			"evidence": "Minimal environment replay, red 5d1fe48508 and green 13424c9d94. Identical 10 tests passed on repair."
 		},
 		{
 			"id": "siblings",

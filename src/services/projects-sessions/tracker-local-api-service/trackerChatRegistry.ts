@@ -122,14 +122,12 @@ export class TrackerChatRegistry {
 
 	project(nodes: readonly string[]): TrackerChatSession[] {
 		const { database: db, node } = this.store;
-		const cursor = db.prepare('SELECT seq FROM chat_checkpoint WHERE node=?').get(node) as
-			| { seq: number }
-			| undefined;
+		const checkpoint = db.prepare('SELECT seq FROM chat_checkpoint WHERE node=?');
+		let seq = (checkpoint.get(node) as { seq: number } | undefined)?.seq ?? 0;
 		const end = this.store.maxSeq();
-		if (end === (cursor?.seq ?? 0)) return [];
+		if (end === seq) return [];
 		db.exec('SAVEPOINT chat_sync');
 		try {
-			let seq = cursor?.seq ?? 0;
 			while (seq < end) {
 				const page = this.store.opsSince(seq, 256);
 				if (!page.length) break;
@@ -192,17 +190,14 @@ function readSession(item: string, value?: Record<string, unknown>) {
 	}
 }
 function storeTurn(store: TrackerPersistenceService, item: string, note: string) {
-	const db = store.database;
 	const event = parseHubMessageNote(note);
 	if (event?.type !== 'message' || event.target.kind !== 'chat' || !event.id.startsWith(item + '-'))
 		return;
 	if (!event.text || event.text.length > 2000 || event.text !== hubMessageLine(event.text)) return;
-	db.prepare('INSERT OR IGNORE INTO chat_inbox(id,session,item,text) VALUES (?,?,?,?)').run(
-		event.id,
-		event.target.sessionId,
-		item,
-		event.text
+	const insert = store.database.prepare(
+		'INSERT OR IGNORE INTO chat_inbox(id,session,item,text) VALUES (?,?,?,?)'
 	);
+	insert.run(event.id, event.target.sessionId, item, event.text);
 }
 function claim(store: TrackerPersistenceService, registry: TrackerChatRegistry) {
 	const db = store.database;
