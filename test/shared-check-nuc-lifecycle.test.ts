@@ -1,23 +1,15 @@
 import { spawnSync } from 'node:child_process';
-import {
-	existsSync,
-	mkdtempSync,
-	readFileSync,
-	renameSync,
-	rmSync,
-	symlinkSync,
-	writeFileSync
-} from 'node:fs';
+import { existsSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { serve, workerMarker } from '../scripts/shared-checks/checkNucActivation';
+import { createTempDirectory } from './support/temporary';
 
 let state: string;
 let marker: string;
 
-beforeEach(() => {
-	state = mkdtempSync(join(tmpdir(), 'mock-queue-'));
+beforeEach(async () => {
+	state = await createTempDirectory('mock-queue-');
 	marker = join(state, 'linux-worker');
 	writeFileSync(join(state, 'sibling'), 'untouched');
 });

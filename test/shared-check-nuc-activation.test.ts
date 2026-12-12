@@ -1,26 +1,18 @@
 import { randomUUID } from 'node:crypto';
-import {
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	readdirSync,
-	rmSync,
-	symlinkSync,
-	writeFileSync
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { checkGit, emptyCheckCommit } from '../scripts/shared-checks/checkGit';
 import { spawnSync } from 'node:child_process';
+import { createTempDirectory } from './support/temporary';
 
 const prefix = 'refs/harness/nuc/v1/';
 const receipt = 'f'.repeat(64);
 const origin = 'https://github.com/dafuga/harness.git';
 let home: string;
 
-beforeEach(() => {
-	home = mkdtempSync(join(tmpdir(), 'mock-nuc-'));
+beforeEach(async () => {
+	home = await createTempDirectory('mock-nuc-');
 	vi.stubEnv('HOME', home);
 	vi.stubEnv('GIT_ALLOW_PROTOCOL', 'file');
 	vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
