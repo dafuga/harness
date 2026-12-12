@@ -87,12 +87,29 @@ test('initialize restores the previous schema if operation replay fails', () => 
 test.each(['a new store', 'an older store'])(
 	'reading claimed areas in %s never scans the whole journal for each claim',
 	(store) => {
-		if (store === 'an older store') seedOlderStore();
+		if (store === 'an older store') {
+			seedOlderStore();
+			database.exec(`CREATE VIEW tracker_item_areas AS
+				SELECT g.item_id AS area_item_id, json_extract(g.fields,'$.area_claim.label') AS area_claim
+				FROM ops g WHERE json_type(g.fields,'$.area_claim')='object' AND NOT EXISTS (
+					SELECT 1 FROM ops e WHERE e.item_id = g.item_id AND e.hlc > g.hlc
+					AND json_type(e.fields,'$.area_claim') IS NOT NULL
+				)`);
+		}
 		schema.initialize();
 		const steps = database
-			.prepare('EXPLAIN QUERY PLAN SELECT * FROM tracker_item_areas')
+			.prepare(
+				`EXPLAIN QUERY PLAN SELECT i.id, area_claim FROM items i
+				LEFT JOIN tracker_item_areas ON area_item_id = i.id
+				WHERE deleted = 0 AND title IS NOT NULL AND i.status NOT IN ('done', 'ignored')
+				ORDER BY (due IS NULL), due, created_at LIMIT 500`
+			)
 			.all()
 			.map(({ detail }) => String(detail));
+		// Looking up a grant should skip the much larger set of unrelated operations.
+		expect(steps.filter((step) => /^(SCAN|SEARCH) g\b/u.test(step))).toEqual([
+			expect.stringContaining('USING INDEX ops_tracker_grants')
+		]);
 		// Alias e is the lookup, run once per claim, for the event that ended it.
 		expect(steps.filter((step) => /^(SCAN|SEARCH) e\b/u.test(step))).toEqual([
 			expect.stringMatching(/^SEARCH e USING .*\(item_id=\? AND hlc>\?\)$/u)
