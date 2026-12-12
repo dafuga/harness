@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { pinUiPartTestRepo, configureTestProfile } from './support/uiPartTesterRepo';
 import { syntheticPng } from './support/syntheticPng';
@@ -128,7 +128,15 @@ test('binds fresh render proof to compiled target bytes and judge row', async ()
 	expect(abort).toHaveBeenCalledOnce();
 	expect(result.screenshots.map((shot: { width: number }) => shot.width)).toEqual([1440, 390]);
 	for (const shot of result.screenshots) {
-		expect(shot.path).toContain("/part-Header-");
+		const folder = basename(dirname(shot.path));
+		expect(folder).toMatch(/^part-[a-zA-Z0-9]{6}$/);
+		const index = JSON.parse(readFileSync(join(out, folder, 'Header.json'), 'utf8'));
+		expect(index).toMatchObject({
+			target,
+			part: 'Header',
+			codeSha256: result.codeSha256,
+			screenshots: result.screenshots
+		});
 		const png = syntheticPng(shot.width, 844);
 		expect(shot.sha256).toBe(digest(png));
 		expect(readFileSync(shot.path)).toEqual(png);
