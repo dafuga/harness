@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { delimiter, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from 'vitest';
 import type { Fixture } from './shared-checks.test.types';
@@ -82,3 +83,68 @@ function isRunning(pid: number): boolean {
 		return false;
 	}
 }
+
+function toolProbe(home: string) {
+	const file = join(home, 'worker.ts');
+	const drainer = resolve('scripts/shared-checks/checkDrainer.ts');
+	const scheduling = resolve('scripts/shared-checks/checkScheduling.ts');
+	const kernel = resolve('scripts/build-kernel/pinnedToolchain.ts');
+	writeFileSync(
+		file,
+		`
+  import {startCheckDrainer} from ${JSON.stringify(drainer)};
+  import {checkEnvironment} from ${JSON.stringify(scheduling)};
+  import {pinnedToolchain} from ${JSON.stringify(kernel)};
+  const home=process.env.HOME;
+  if(process.argv[2]!=='--drain'){
+   if(!startCheckDrainer({home,pending:()=>[{}]},process.argv[1]))throw Error('Missing drainer');
+  }else{
+   const env=checkEnvironment(process.env);
+   let tool='rustup unavailable';
+   try{tool=pinnedToolchain('cargo',{cwd:home,env}).command;}catch{}
+   await Bun.write(home+'/result',JSON.stringify({tool,path:env.PATH,leaked:!!env.SYNTHETIC_SECRET}));
+  }
+ `
+	);
+	writeFileSync(join(home, 'rust-toolchain.toml'), '[toolchain]\nchannel="1.99.0"\n');
+	return file;
+}
+
+test.each(['home', 'custom', 'already-present', 'precedence'])(
+	'detached checks find pinned rustup with %s Cargo lookup',
+	async (mode) => {
+		const home = mkdtempSync(join(tmpdir(), 'check cargo '));
+		try {
+			const cargo = join(home, mode === 'custom' ? 'cargo root' : '.cargo');
+			const bin = join(cargo, 'bin'),
+				first = join(home, 'first');
+			const initial = mode === 'already-present' ? [first, bin] : [first];
+			const script =
+				'#!/bin/sh\n[ "$*" = "which --toolchain 1.99.0 cargo" ] || exit 1\necho "${0%/*}/cargo"\n';
+			for (const path of [bin, first]) {
+				mkdirSync(path, { recursive: true });
+				if (path === bin || mode === 'precedence')
+					writeFileSync(join(path, 'rustup'), script, { mode: 0o700 });
+			}
+			const bun = execFileSync('which', ['bun'], { encoding: 'utf8' }).trim();
+			execFileSync(bun, [toolProbe(home)], {
+				cwd: home,
+				env: {
+					HOME: home,
+					PATH: initial.join(delimiter),
+					CARGO_HOME: mode === 'custom' ? cargo : undefined,
+					SYNTHETIC_SECRET: 'unrelated'
+				}
+			});
+			const result = join(home, 'result');
+			await expect.poll(() => existsSync(result), { timeout: 10000 }).toBe(true);
+			const proof = JSON.parse(readFileSync(result, 'utf8'));
+			expect(proof.tool).toBe(join(mode === 'precedence' ? first : bin, 'cargo'));
+			expect(proof.path.split(delimiter)).toEqual([first, bin]);
+			expect(proof.leaked).toBe(false);
+		} finally {
+			rmSync(home, { recursive: true, force: true });
+		}
+	},
+	15000
+);
