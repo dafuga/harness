@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { measureDomBounds } from './factoryRunDomBounds';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
@@ -63,7 +64,7 @@ export async function shootSheetPng(
 	html: string,
 	size: number | ArtboardSize,
 	path: string
-): Promise<void> {
+) {
 	const browser = await (await loadChromium(root)).launch();
 	try {
 		const context = await browser.newContext({
@@ -76,6 +77,7 @@ export async function shootSheetPng(
 			const page = await context.newPage();
 			await page.setContent(html, { waitUntil: 'load' });
 			await page.screenshot({ path, fullPage: typeof size === 'number' });
+			return typeof size === 'number' ? undefined : await page.evaluate(measureDomBounds);
 		} finally {
 			await context.close();
 		}

@@ -257,7 +257,7 @@ export async function executeLoadAndCapture(input: Record<string, unknown>, deps
   if (!isRecord(input)) {
     fail('INVALID_INPUT', 'input is missing');
   }
-  async function captureHtml(html: string, width: number | undefined, height?: number): Promise<{ png: string; format: string }> {
+  async function captureHtml(html: string, width: number | undefined, height?: number): Promise<{ png: string; format: string; domBounds?: unknown[] }> {
     let lastMessage = 'capture failed';
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -280,7 +280,7 @@ export async function executeLoadAndCapture(input: Record<string, unknown>, deps
           continue;
         }
         const formatValue = typeof reply.format === 'string' && reply.format.length > 0 ? reply.format : 'png';
-        return { png: pngValue, format: formatValue };
+        return { png: pngValue, format: formatValue, ...(Array.isArray(reply.domBounds) ? { domBounds: reply.domBounds } : {}) };
       } catch (caught) {
         lastMessage = caught instanceof Error ? caught.message : 'capture failed';
       }
@@ -479,6 +479,7 @@ export async function executeLoadAndCapture(input: Record<string, unknown>, deps
     const artboard = artboards[i];
     const shot = await captureHtml(artboard.html, artboard.width, artboard.height);
     const entry: AnyRecord = { id: artboard.id, name: artboard.name, format: shot.format, png: shot.png };
+    if (shot.domBounds) entry.domBounds = shot.domBounds;
     if (typeof artboard.width === 'number') {
       entry.width = artboard.width;
     }
