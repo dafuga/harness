@@ -1,0 +1,30 @@
+{
+  "components": {
+    "settings-overview": {
+      "part": "settings-overview",
+      "path": "packages/hub/src/built/pages/HubSettingsPage.svelte",
+      "planSha256": "22a598de72a44fe52fd074bb1eeb5791d79b003f1469e38981bb902a6add95a5",
+      "codeSha256": "1ed10e2f768e31809e1b2b2615c3c1972bcf2b03f2fb8c0f64740d0a8a766993",
+      "item": "y7jdbg"
+    },
+    "settings-access-cards": {
+      "part": "settings-access-cards",
+      "path": "packages/hub/src/components/projects-sessions/SettingsAccessTile.svelte",
+      "planSha256": "22a598de72a44fe52fd074bb1eeb5791d79b003f1469e38981bb902a6add95a5",
+      "codeSha256": "1ed10e2f768e31809e1b2b2615c3c1972bcf2b03f2fb8c0f64740d0a8a766993",
+      "item": "y7jdbg"
+    },
+    "CardFrame": {
+      "part": "CardFrame",
+      "path": "packages/hub/src/built/components/shared-primitives/CardFrame.svelte",
+      "planSha256": "22a598de72a44fe52fd074bb1eeb5791d79b003f1469e38981bb902a6add95a5",
+      "codeSha256": "1ed10e2f768e31809e1b2b2615c3c1972bcf2b03f2fb8c0f64740d0a8a766993",
+      "item": "y7jdbg"
+    }
+  },
+  "landed-parts": [
+    "settings-overview",
+    "settings-access-cards",
+    "CardFrame"
+  ]
+}
