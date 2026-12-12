@@ -147,7 +147,7 @@ const cropPrompt = [
 ].join(' ');
 
 function codeInstructions(facts: Record<string, unknown>) {
-	return facts['approved design'] ? codePartPrompt + ' ' + designPrompt : codePartPrompt;
+	return facts['approved design'] ? codePartPrompt + ' ' + designPrompt(facts) : codePartPrompt;
 }
 
 function stepPrompt(name: string, id: string, prompt: string, facts: Record<string, unknown>) {

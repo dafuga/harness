@@ -1,3 +1,4 @@
+import { compile } from 'svelte/compiler';
 import { createHash } from 'node:crypto';
 import { expect, it, vi } from 'vitest';
 import { withTempRepo } from './support/temporary';
@@ -122,6 +123,10 @@ it('projects identical declarations from signed populated and empty samples with
 			prompts.push(prompt);
 		}
 		expect(prompts[1]).toBe(prompts[0]);
+		const compiled = compile(production, { generate: 'client' }).js.code;
+		expect(compiled).not.toMatch(
+			/PRIVATE_AGENT|SECRET_TASK|INTERNAL_STATUS|visual-fixture|build-approvals/
+		);
 	}));
 
 it('retains the declared order and normalized primitive and array types', async () => {
@@ -137,7 +142,7 @@ it('leaves existing prompts alone when no new contracts are bound', async () => 
 	expect(prompt).not.toMatch(/FORGED|SAMPLE|new target contracts/);
 });
 
-it.each([
+it.each<[string, unknown]>([
 	['wrong API', [{ ...contract, componentName: 'Elsewhere' }]],
 	['duplicate', [contract, contract]],
 	['unknown path', [{ ...contract, path: 'src/Other.svelte', componentName: 'Other' }]],
@@ -152,7 +157,10 @@ it.each([
 		{ type: '{ agent:string }[]' },
 		{ type: 'string | number' },
 		{ value: 'sample' }
-	].map((p) => [JSON.stringify(p), [{ ...contract, props: [{ ...field, ...p }] }]])
+	].map((p): [string, unknown] => [
+		JSON.stringify(p),
+		[{ ...contract, props: [{ ...field, ...p }] }]
+	])
 ])('refuses invalid %s before the caller', async (_, rows) => {
 	const { run, caller } = setup(rows);
 	await expect(run()).rejects.toMatchObject({ code: 'E_UI_CODE_FACTS' });
@@ -168,4 +176,38 @@ it.each([
 	const { run, caller } = setup([contract], patch);
 	await expect(run()).rejects.toMatchObject({ code: 'E_UI_CODE_FACTS' });
 	expect(caller).not.toHaveBeenCalled();
+});
+
+it('keeps new declarations apart from existing targets and their navigation', async () => {
+	const existing = {
+		path: 'src/Original.svelte',
+		componentName: 'Original',
+		blob: 'b'.repeat(40),
+		props: [{ name: 'count', type: 'number', optional: false }]
+	};
+	const navigation = [
+		{
+			path: existing.path,
+			links: [{ label: 'Details', href: '/?page=details' }],
+			callbacks: [],
+			shellControls: []
+		}
+	];
+	const { facts } = await setup([contract], {
+		'target APIs': [existing],
+		navigation,
+		'prepared-targets': [
+			row,
+			{
+				...row,
+				part: 'other',
+				path: existing.path,
+				target: existing.path,
+				componentName: existing.componentName
+			}
+		]
+	}).run();
+	expect(facts[key]).toEqual([contract]);
+	expect(facts['target APIs']).toEqual([existing]);
+	expect(facts.navigation).toEqual(navigation);
 });
