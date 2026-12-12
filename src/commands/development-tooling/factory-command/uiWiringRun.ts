@@ -93,6 +93,9 @@ function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) {
 			'Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button, link or interactive element using the matching action prop below. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
 			'Each file is standalone. Never import another component, even a sibling status card or tile. Repeat its markup inside the page. Only import type is allowed. Use exactly the pinned prop names, including defaults. Use data-action for delegation without inventing new handlers. Example for an onBack declaration: <button type="button" data-back data-action="onBack">Back</button>. For declared field title: <h1 data-field="title">{title}</h1>. Substitute this page’s exact keys. Keep existing handlers such as onclick={row.onOpen} with data-action="onOpen".',
 			'On HubProjectDetailPage and HubTaskDetailPage render the project mark as <span data-project-mark aria-hidden="true">{mark}</span>. The factory resolves that slot to the Projects icon. Do not derive or print icon names elsewhere.',
+			plan.target === 'Reminders'
+				? 'Every reminder article must always render the visible Open button even when row.onOpen is absent. Use <button type="button" data-action="onOpen" onclick={row.onOpen} disabled={!row.onOpen}>Open</button>. Keep New reminder visible too. Callbacks are optional and absent from visual fixtures. Never gate these controls on callback presence.'
+				: '',
 			JSON.stringify(plan.bindings.map(({ kind, label, prop }) => ({ kind, label, prop })))
 		].join('\n');
 
