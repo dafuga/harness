@@ -82,6 +82,10 @@ extension BrokerClient {
         _ values: [String], for offer: PrivateBrowserOffer, sign: Sign
     ) async throws -> Bool {
         let payload = try offer.seal(values, now: Int64(Date().timeIntervalSince1970 * 1_000))
+        return try await submitSealedFields(payload, sign: sign)
+    }
+
+    func submitSealedFields(_ payload: Data, sign: Sign) async throws -> Bool {
         let reply: PrivateSubmitReply = try await authenticated(.privateBrowserSubmit, payload: payload, sign: sign)
         return reply.status == .completed
     }

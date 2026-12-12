@@ -63,7 +63,7 @@ extension VaultModel {
         _ values: [String], for offer: PrivateBrowserOffer, at connection: BrokerConnection
     ) async -> Bool {
         await perform(at: connection) {
-            guard isCurrent(connection), connection.live(offer) else { throw BrokerError.expired }
+            guard offer.action != "fill-card", isCurrent(connection), connection.live(offer) else { throw BrokerError.expired }
             let context = try await authenticate("Approve this private browser entry")
             defer { context.invalidate() }
             guard !Task.isCancelled else { throw LAError(.appCancel) }
@@ -139,5 +139,29 @@ extension BrokerConnection {
 
     func live(_ offer: PrivateBrowserOffer) -> Bool {
         privateOffer == offer && remaining(offer) > 0
+    }
+}
+
+@available(iOS 17.0, *)
+extension VaultModel {
+    func canFillCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) -> Bool {
+        isCurrent(connection) && connection.configuration.role == .approver && connection.live(offer)
+            && vault.permitsCard(offer, at: connection) && (try? vault.hasCard()) == true
+    }
+
+    func approveCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) async -> Bool {
+        await perform(at: connection) {
+            guard canFillCard(offer, at: connection) else { throw BrokerError.invalidRequest }
+            let context = try await authenticate("Fill the saved card on \(offer.website)")
+            defer { context.invalidate() }
+            try Task.checkCancellation()
+            guard canFillCard(offer, at: connection) else { throw BrokerError.expired }
+            let payload = try vault.sealCard(offer, at: connection, context: context)
+            let api = try client(for: connection)
+            try Task.checkCancellation()
+            connection.removePrivateOffer()
+            guard try await api.submitSealedFields(payload, sign: signer(for: connection))
+            else { throw BrokerError.privateEntryUnavailable }
+        }
     }
 }
