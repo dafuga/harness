@@ -33,6 +33,7 @@ test('initialize creates compatible tables and keeps the database identity on re
 		'sqlite_sequence'
 	]);
 	expect(schema.initialize()).toEqual({ createdAt: 2600, dbId: 'fixture-db-id' });
+	expectIndexedClockFloor();
 });
 
 test('initialize upgrades an older store and replays only newly supported item fields', () => {
@@ -62,6 +63,7 @@ test('initialize upgrades an older store and replays only newly supported item f
 		{ op_id: 'b', actor: null }
 	]);
 	expect(database.prepare("SELECT v FROM meta WHERE k='pushed_seq'").get()).toEqual({ v: '1' });
+	expectIndexedClockFloor();
 });
 
 test('initialize restores the previous schema if operation replay fails', () => {
@@ -108,6 +110,12 @@ test('sync metadata preserves independent cursors across initialization', () => 
 	expect(schema.getMeta('pushed_seq')).toBe('17');
 	expect(schema.getMeta('peer_pushed_seq')).toBe('7');
 });
+
+function expectIndexedClockFloor(): void {
+	const program = database.prepare('EXPLAIN SELECT max(hlc) AS hlc FROM ops').all();
+	// An ordered lookup starts at the last entry. The old item-first index starts a scan with Rewind.
+	expect(program.map(({ opcode }) => opcode)).toContain('Last');
+}
 
 function seedOlderStore(): void {
 	database.exec(`
