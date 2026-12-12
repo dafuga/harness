@@ -14,7 +14,7 @@ export function registerFactoryBuild(build: Command): void {
 		.option('--budget-usd <amount>', 'Maximum spend in USD for the coding calls.')
 		.option('--out <dir>', 'Output folder for built steps, judge rows and receipt.')
 		.option('--parts <n>', 'Build only the first n parts in wave order; opens no PR.')
-		.option('--model <model>', 'Use gpt-6-luna or gpt-6.1-terra:low.')
+		.option('--model <model>', 'Use gpt-6-luna, gpt-6.1-terra:low or claude-haiku-5-5.')
 		.option(
 			'--max-model <model>',
 			'Cap the AI model ladder at this model (or set HARNESS_FACTORY_MAX_MODEL).'

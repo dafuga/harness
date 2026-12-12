@@ -1,3 +1,4 @@
+import { factoryCommandModel } from '../src/commands/development-tooling/factory-command/registerFactoryRun';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -49,7 +50,7 @@ if [ -f "$HOME/denied" ]; then echo "access denied" >&2; exit 1; fi
 		{ mode: 0o700 }
 	);
 	const read = (name: string) => readFileSync(join(root, name), 'utf8');
-	return { caller: liveModelCaller(root, new MuseMetaAdapter()), read, set };
+	return { root, caller: liveModelCaller(root, new MuseMetaAdapter()), read, set };
 }
 
 it('uses only forced ChatGPT for Luna and legacy requests, with a single Terra low fallback', async () => {
@@ -64,7 +65,7 @@ it('uses only forced ChatGPT for Luna and legacy requests, with a single Terra l
 	};
 	const result = { model: req.model, data: { draft: 'ready' }, costUsd: 0 };
 	await expect(caller(req)).resolves.toEqual(result);
-	await expect(caller({ ...req, model: 'claude-haiku-5-5' })).resolves.toEqual(result);
+	await expect(caller({ ...req, model: 'claude-legacy' })).resolves.toEqual(result);
 	await expect(caller({ ...req, model: 'muse-ember-1.1' })).resolves.toEqual(result);
 	set('fail', 'model is unavailable');
 	await expect(caller(req)).resolves.toEqual({ ...result, model: 'gpt-6.1-terra' });
@@ -135,4 +136,89 @@ it('fails closed on missing login, malformed output and exhausted subscription m
 	expect(read('calls').trim().split('\n')).toHaveLength(3);
 	vi.stubEnv('PATH', '/nonexistent');
 	await expect(caller(request)).rejects.toMatchObject({ code: 'E_MODEL_AUTH' });
+});
+
+const haiku = 'claude-haiku-5-5';
+function claudeSubscription() {
+	const mock = subscription();
+	const keys =
+		'ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CODE_USE_BEDROCK';
+	for (const key of keys.split(' ')) vi.stubEnv(key, 'synthetic');
+	writeFileSync(
+		join(mock.root, 'claude'),
+		`#!/bin/sh
+[ -z "$ANTHROPIC_API_KEY$ANTHROPIC_AUTH_TOKEN$ANTHROPIC_BASE_URL$CLAUDE_CODE_OAUTH_TOKEN$CLAUDE_CODE_USE_BEDROCK" ] || exit 92
+if [ "$*" = "auth status --json" ]; then /bin/cat "$HOME/status"; exit 0; fi
+echo "$@" >> "$HOME/calls"
+/bin/cat > "$HOME/input"
+/bin/cat "$HOME/reply"
+`,
+		{ mode: 0o700 }
+	);
+	const status = {
+		loggedIn: true,
+		authMethod: 'claude.ai',
+		apiProvider: 'firstParty',
+		subscriptionType: 'max'
+	};
+	mock.set('status', JSON.stringify(status));
+	const result = '{"draft":"ready"}';
+	mock.set(
+		'reply',
+		JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result })
+	);
+	const request = {
+		stepId: 'draft',
+		model: haiku,
+		effort: 'medium',
+		maxBudgetUsd: 1,
+		prompt: 'Review this',
+		schema: z.object({ draft: z.string() }),
+		images: ['aW1hZ2U=']
+	};
+	return { ...mock, status, request };
+}
+
+it('pins Claude Code Haiku and delivers the prompt and eye images with no paid environment', async () => {
+	const { request, caller, read, set } = claudeSubscription();
+	expect(factoryCommandModel({ model: haiku })).toBe(haiku + ':medium');
+	await expect(caller(request)).resolves.toEqual({
+		model: haiku,
+		costUsd: 0,
+		data: { draft: 'ready' }
+	});
+	expect(read('calls').trim().split('\n')).toHaveLength(1);
+	expect(read('calls')).toContain('-p --model ' + haiku);
+	expect(read('calls')).toContain('--strict-mcp-config');
+	set('reply', '{}');
+	await expect(caller(request)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
+	expect(JSON.parse(read('input')).message.content).toEqual([
+		{ type: 'text', text: expect.stringContaining('Review this') },
+		{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'aW1hZ2U=' } }
+	]);
+});
+it('refuses invalid Claude logins before inference and never falls through to Codex', async () => {
+	const { request, status, caller, read, set } = claudeSubscription();
+	for (const login of [
+		{ loggedIn: false },
+		{ authMethod: 'api_key' },
+		{ subscriptionType: null },
+		{ apiProvider: 'bedrock' },
+		{ apiKeySource: 'ANTHROPIC_API_KEY' }
+	]) {
+		set('status', JSON.stringify({ ...status, ...login }));
+		await expect(caller(request)).rejects.toMatchObject({ code: 'E_MODEL_AUTH' });
+	}
+	set('status', 'not JSON');
+	await expect(caller(request)).rejects.toMatchObject({ code: 'E_MODEL_AUTH' });
+	expect(read('calls')).toBe('');
+});
+it('stops on Claude usage limits without retry or private output', async () => {
+	const { request, caller, read, set } = claudeSubscription();
+	set('reply', JSON.stringify({ is_error: true, result: 'Weekly usage limit reached private' }));
+	await expect(caller(request)).rejects.toMatchObject({
+		code: 'E_MODEL_LIMIT',
+		message: expect.not.stringContaining('private')
+	});
+	expect(read('calls').trim().split('\n')).toHaveLength(1);
 });

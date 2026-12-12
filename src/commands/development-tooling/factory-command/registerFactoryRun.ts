@@ -95,9 +95,11 @@ export function registerFactoryRun(build: Command): void {
 export function factoryCommandModel(options: { model?: string; mock?: boolean }) {
 	if (options.mock || process.env.HARNESS_BUILD_MOCK === '1') return options.model;
 	const model = options.model ?? 'gpt-6-luna';
+	if (model === 'claude-haiku-5-5' || model === 'claude-haiku-5-5:medium')
+		return 'claude-haiku-5-5:medium';
 	if (model === 'gpt-6-luna' || model === 'gpt-6-luna:medium') return 'gpt-6-luna:medium';
 	if (model === 'gpt-6.1-terra' || model === 'gpt-6.1-terra:low') return 'gpt-6.1-terra:low';
 	throw new ExpectedCliError(
-		'Use gpt-6-luna or gpt-6.1-terra:low through the ChatGPT subscription.'
+		'Use gpt-6-luna or gpt-6.1-terra:low through ChatGPT, or claude-haiku-5-5 through Claude Code.'
 	);
 }
