@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { FactoryPaidModelContext } from './factoryRunModel.types';
+import { uiNavigation } from './factoryRunUiNavigation';
 import { modelError } from './factoryRunOutput';
 
 const label = z.string().regex(/\S/);
@@ -114,6 +115,14 @@ export function codePartInput(
 			...(images.length === 2 ? { responsivePng: '[attached image 2]' } : {})
 		};
 		facts['target APIs'] = targets.data;
+		if (source.navigation !== undefined) {
+			const nav = uiNavigation.safeParse(source.navigation);
+			if (!nav.success || nav.data.length !== targets.data.length) invalid();
+			for (const [i, row] of nav.data.entries()) {
+				if (row.path !== targets.data[i].path) invalid();
+			}
+			facts.navigation = nav.data;
+		}
 	}
 	return { facts, images };
 }
@@ -133,6 +142,7 @@ export function codeFactText(facts: Record<string, unknown>) {
 	return JSON.stringify(
 		facts,
 		function (this: unknown, key: string, value: unknown) {
+			if (key === 'navigation' && this !== facts) return undefined;
 			if (privateFacts.has(key) || (key === 'props' && !validated.has(this))) return undefined;
 			if (key === 'png' && value !== '[attached image 1]') return undefined;
 			if (key === 'responsivePng' && value !== '[attached image 2]') return undefined;
@@ -159,5 +169,7 @@ export const propsPrompt = [
 	'Use target APIs as the authority for each component. For every named prop or array element use only declared fields in its typeShapes entry, preserving order, spelling, types and optionality. For a union use only its listed values.',
 	'Apply the same contract to Svelte each blocks and their keys, destructuring, nested reads, labels, links and counts. Use a declared stable identifier for each key or leave the list unkeyed. Never infer fields from screenshot text. Compute scoped counts from supplied fields, including the combined scope when declared.',
 	'Retain each typeImports entry as an import type declaration with the exact from specifier. Use name as the local type. For an alias use import type { Original as Local } with Original from imported and Local from name. Keep external type imports even without a shape. When no import is provided for a local shape, declare its type locally from the pinned contract.',
+	'For each target use only its own navigation row. Missing or empty links means no links, including for new files. Render each listed action as a separate <a> with a direct literal href and its exact visible plain-text label. For query page destinations add data-sveltekit-reload to reset mounted page state.',
+	'No programmatic navigation, dynamic href, onclick routing, placeholders, inert links or guessed paths. Never invent callbacks, buttons, forms or submissions. Empty callbacks means no action handlers. Do not copy shellControls into the component. Leave the existing page title, scope switch, navigation and chat dock to their owner when listed.',
 	'No runtime imports. Never import runtime source or read files. Preserve live prop values and existing destinations. Never copy fixture props, fixture files or screenshot sample values into code or defaults.'
 ].join(' ');
