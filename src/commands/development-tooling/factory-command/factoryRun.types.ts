@@ -102,6 +102,8 @@ export interface FactoryRunOptions {
 	modelCaller?: FactoryRunModelCaller;
 	/** Host-only replacement facts for a live UI code step, outside the input bag. */
 	uiCodeFacts?: (facts: Record<string, unknown>) => Record<string, unknown>;
+	/** Host-bound screenshots and reference images for visual review only. */
+	uiEyeFacts?: (facts: Record<string, unknown>) => Record<string, unknown>;
 	/** Optional Muse/Meta adapter for muse-* models in live mode. */
 	museAdapter?: MuseMetaAdapter;
 	/** Pin a single AI model rung (`model` or `model:effort`). */

@@ -92,6 +92,7 @@ function runContext(cfg: FactoryRunConfig, options: FactoryRunOptions): FactoryR
 		ledger: runLedger(cfg.spec, options.budgetUsd),
 		caller: cfg.mock ? mockPaidCallGuard : live,
 		uiCodeFacts: cfg.mock || cfg.spec.name !== 'UIBuildFactory' ? undefined : options.uiCodeFacts,
+		uiEyeFacts: cfg.mock || cfg.spec.name !== 'UIBuildFactory' ? undefined : options.uiEyeFacts,
 		tally,
 		testBudgetUsd: options.testActions ? options.budgetUsd : undefined
 	};
