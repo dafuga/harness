@@ -2,7 +2,7 @@
 	"name": "a1jtqn-reports-startup",
 	"goal": "Identify the last Reports startup stage and elapsed times when nested readiness fails",
 	"createdAt": "2026-12-12T05:15:58.047Z",
-	"updatedAt": "2026-12-12T05:16:13.290Z",
+	"updatedAt": "2026-12-12T05:19:53.727Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T05:19:17.354Z",
+			"evidence": "73d2253d18a missing first-startup.log after dc9287b0056 missing stage summary. Both failures recorded."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T05:19:53.727Z",
+			"evidence": "Nested verification writes stage offsets beside each runner report. Read the bounded summary on timeout without relying on Playwright output."
 		},
 		{
 			"id": "green",

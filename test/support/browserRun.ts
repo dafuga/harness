@@ -41,13 +41,8 @@ function reported(file: string): Pick<BrowserRun, 'results' | 'failures'> {
 	};
 }
 
-/**
- * Starts the reports browser suite on a few specs as an independent run: its own free ports, the
- * compiled server a verification uses, and its results kept apart. Where the run keeps its
- * fixtures is not said to it: it only has `scratch` as the temporary directory of its processes.
- * With `repeat` every test runs that many times, which keeps the run and its servers going. With
- * `gate` its teardown keeps its fixtures until the observer holding that gate lets them go.
- */
+/** Independent compiled run with private ports and results. Only TMPDIR hints where fixtures
+ * belong. Repeats extend the run and an optional teardown gate holds its fixtures for inspection. */
 export async function browserRun(
 	name: string,
 	scratch: string,
@@ -59,10 +54,12 @@ export async function browserRun(
 	const assigned: Record<string, string> = {};
 	for (const port of ports) assigned[port] = String(await freePort());
 	const results = join(scratch, `${name}-results.json`);
+	const trace = join(scratch, `${name}-startup.log`);
 	const env = {
 		...ownEnvironment(),
 		...assigned,
 		TMPDIR: scratch,
+		HARNESS_REPORTS_STARTUP_TRACE: trace,
 		// An independent run: it is given no directory, whatever the caller of this test has.
 		HARNESS_E2E_ROOT: undefined,
 		HARNESS_E2E_OWNER: undefined,
@@ -86,7 +83,7 @@ export async function browserRun(
 	return {
 		url: `http://127.0.0.1:${assigned.PROJECT_REPORTS_E2E_PORT}`,
 		finished,
-		output: () => Buffer.concat(chunks).toString('utf8'),
+		output: () => Buffer.concat(chunks).toString('utf8') + startupStages(trace),
 		async stop() {
 			if (child.exitCode !== null || !child.pid) return;
 			// An interrupt lets the runner end its own servers and remove its fixtures, as it does
@@ -103,10 +100,7 @@ export async function browserRun(
 	};
 }
 
-/**
- * Waits for a run to end. One that failed says which of its tests failed and what each raised
- * first, before the end of its output: the output of such a run leaves the errors out.
- */
+/** Include the first errors from the report because the runner output omits them. */
 export async function runPassed(run: Ended, name: string): Promise<void> {
 	const code = await run.finished;
 	if (code === 0) return;
@@ -116,7 +110,7 @@ export async function runPassed(run: Ended, name: string): Promise<void> {
 	throw new Error(`The ${name} run exited ${code}.\n${told}\n\n${ending}`);
 }
 
-/** Wait for the app without polling for five minutes after its browser runner has exited. */
+/** Stop waiting for health as soon as the runner exits. */
 export async function serving(
 	run: BrowserRun,
 	seconds = reportsBrowserStartupSeconds
@@ -136,8 +130,21 @@ export async function serving(
 	throw startupError(run, `Nothing answered at ${run.url} within ${seconds} s.`);
 }
 
+function startupStages(file: string): string {
+	try {
+		const stages = readFileSync(file, 'utf8').match(
+			/^(?:sites|reports|console|freeze|health) \+\d{1,6}s$/gm
+		);
+		return stages ? '\nReports startup: ' + stages.slice(-5).join(' → ') : '';
+	} catch {
+		return '';
+	}
+}
+
 function startupError(run: BrowserRun, message: string): Error {
 	const output = run.output().trim().slice(-2_000);
+	const stages = output.split('\n').at(-1);
+	if (stages?.startsWith('Reports startup: ')) return new Error(message + '\n' + stages);
 	return new Error(output ? `${message}\n\nBrowser runner output:\n${output}` : message);
 }
 
