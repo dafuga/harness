@@ -173,7 +173,12 @@ export function paidStepModel(
 ) {
 	const outputs = step.outputs ?? [];
 	const { model, effort } = modelSelection(step, rung);
-	const { example, hint } = stepOutput(ctx.spec.name, step, shapeExample);
+	const output = stepOutput(ctx.spec.name, step, shapeExample);
+	const { example } = output;
+	// Keep the schema, but never prime a bound reviewer with a successful mock verdict.
+	const boundEye =
+		ctx.spec.name === 'UIBuildFactory' && step.id === 'test-part-and-eye-review' && ctx.uiEyeFacts;
+	const hint = boundEye ? '' : output.hint;
 	// Allow the previous three-argument loader while the facts-aware schema lands.
 	const stepFields: (
 		outputs: string[],
