@@ -41,7 +41,8 @@ export class TrackerLocalApiService {
 		private readonly items: TrackerItemReadRepository,
 		private readonly options: TrackerLocalApiOptions = {}
 	) {
-		if (options.chatAdapter) this.chats = new TrackerChatDelivery({ store, items, options });
+		if (options.chatAdapter || options.chatNodes)
+			this.chats = new TrackerChatDelivery({ store, items, options });
 	}
 
 	async handle(request: Request): Promise<Response> {

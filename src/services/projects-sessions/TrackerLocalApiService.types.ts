@@ -22,6 +22,12 @@ import type {
 } from '../../utils/projects-sessions/planTrackerItemMutation.types';
 
 export interface TrackerLocalApiOptions {
+	/** Opt in with a trusted fleet snapshot. Omit missing binaries and unavailable models. */
+	chatNodes?: () => readonly {
+		node: string;
+		online: boolean;
+		providers: Partial<Record<TrackerChatSession['provider'], readonly string[]>>;
+	}[];
 	/** Explicit local provider boundary. Never launch a model by default. */
 	chatAdapter?: (row: Readonly<TrackerChatSession>) => ModelChatSessionAdapter;
 	/** Record a rejected completion through the launcher that owns its run. */
