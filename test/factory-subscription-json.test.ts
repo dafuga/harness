@@ -82,8 +82,14 @@ function seen() {
 		.split('\n')
 		.map((line) => JSON.parse(line));
 }
-function verifyStreams() {
-	const dirs = made.filter((path) => fs.existsSync(path));
+function verifyStreams(expected = answer) {
+	const file = seen()[1].file;
+	expect(fs.existsSync(file), 'retained nonempty last message').toBe(true);
+	expect(fs.readFileSync(file, 'utf8') === expected).toBe(true);
+	expect(fs.lstatSync(file).mode & 0o7777).toBe(0o600);
+	expect(fs.lstatSync(join(file, '..')).mode & 0o7777).toBe(0o700);
+	expect(made.includes(join(file, '..'))).toBe(true);
+	const dirs = made.filter((path) => path.includes('harness-factory-exit101-'));
 	expect(dirs.length).toBe(1);
 	const dir = dirs[0];
 	expect(dir.startsWith(fs.realpathSync(home))).toBe(false);
@@ -122,7 +128,7 @@ it('uses only the private final answer and retains exact streams even on success
 	expect(calls[0]).toMatchObject({ login: true, structured: false, file: null });
 	expect(calls[0].trace).toBeUndefined();
 	expect(calls[1]).toMatchObject({ structured: true, trace: '1', model: request.model });
-	expect(fs.existsSync(calls[1].file)).toBe(false);
+
 	verifyStreams();
 });
 it('keeps delayed error JSONL and raw stderr with exit and frame, ignoring a valid answer', async () => {
@@ -150,7 +156,7 @@ it('preserves the selected Terra model', async () => {
 });
 it('does not reinterpret malformed final content as JSONL', async () => {
 	expect(await errorFor('invalid')).toMatchObject({ code: 'E_MODEL_OUTPUT' });
-	verifyStreams();
+	verifyStreams('PRIVATE_INVALID');
 });
 it.each([
 	[enabled, 'true'],

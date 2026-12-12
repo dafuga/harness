@@ -96,9 +96,11 @@ it.each([
 it('keeps the combined adapter bound', async () => {
 	fake('combined');
 	expect((await failure()).message).toContain('output limit');
-	const files = made.flatMap((dir) =>
-		fs.existsSync(dir) ? fs.readdirSync(dir).map((name) => join(dir, name)) : []
-	);
+	const files = made
+		.filter((dir) => dir.includes('harness-factory-exit101-'))
+		.flatMap((dir) =>
+			fs.existsSync(dir) ? fs.readdirSync(dir).map((name) => join(dir, name)) : []
+		);
 	expect(files.length).toBe(2);
 	expect(files.reduce((n, f) => n + fs.statSync(f).size, 0)).toBeLessThanOrEqual(max);
 });
@@ -146,3 +148,15 @@ it.each(['stdout', 'stderr', 'mismatch'])(
 		expect(run).toHaveBeenCalledTimes(2);
 	}
 );
+
+it('refuses a successful exit if raw evidence fails private readback', async () => {
+	fake('success');
+	const sync = fs.fsyncSync;
+	vi.spyOn(fs, 'fsyncSync').mockImplementation((fd) => {
+		sync(fd);
+		if (fs.fstatSync(fd).size) fs.writeSync(fd, Buffer.from('X'), 0, 1, 0);
+	});
+	const error = await failure();
+	expect(error.message).toContain('capture=unavailable');
+	expect(error.message).not.toContain('capture=exact');
+});
