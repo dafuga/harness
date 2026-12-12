@@ -115,6 +115,8 @@ function cropCode(stepId: string, issue: z.core.$ZodIssue) {
 	if (issue.code === 'too_small' && ['x', 'y', 'width', 'height'].some((key) => key === field))
 		return 'E_CROP_OUT_OF_BOUNDS';
 	if (issue.code !== 'custom') return undefined;
+	if (field === 'selector' && issue.params?.diagnostic === 'E_CROP_SHARED_SELECTOR_COUNT')
+		return 'E_CROP_SHARED_SELECTOR_COUNT';
 	const allowed = ['E_CROP_BOARD_MISMATCH', 'E_CROP_OUT_OF_BOUNDS', 'E_CROP_FULL_BOARD'];
 	return allowed.find((code) => issue.params?.diagnostic === code);
 }
