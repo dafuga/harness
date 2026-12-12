@@ -100,9 +100,9 @@ test.each(['chat', 'cos'])(
 			(await snapshot()).agents.find((entry) => entry.id === agent!.id)!.messages;
 		expect(await thread()).toMatchObject([{ messageId: id, status: 'stored' }]);
 		item.notes_log.push({ at, text: formatHubDeliveredNote(id, 'model') });
-		expect(await thread()).toMatchObject([{ status: 'delivered' }]);
+		expect(await thread()).toMatchObject([{ status: 'working' }]);
 		item.notes_log.push({ at, text: formatHubReplyNote(id, 'Hi') });
-		expect(await thread()).toMatchObject([{ status: 'acknowledged' }, { replyTo: id, text: 'Hi' }]);
+		expect(await thread()).toMatchObject([{ status: 'replied' }, { replyTo: id, text: 'Hi' }]);
 	}
 );
 
