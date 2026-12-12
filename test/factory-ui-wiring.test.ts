@@ -191,3 +191,16 @@ test('a declared missing factory permits a pinned page draft but never an assemb
 			readWiring(repo.root, { ...request, wiringCommit: repo.git('rev-parse', 'HEAD') })
 		).toThrow();
 	}));
+
+test('allows inline type specifiers but reports a runtime component import in a draft', () =>
+	withTempRepo((repo) => {
+		const plan = planUi(repo.root, 'Cart', inventory, { bindings, states });
+		const withImport = (prefix: string) =>
+			source.replace('let {openCart', prefix + '; let {openCart');
+		expect(
+			verifyUi(plan, wave(withImport('import { type Row } from "./row.types"')), { shared: [] })
+		).toEqual([]);
+		expect(
+			verifyUi(plan, wave(withImport('import Tile from "./Tile.svelte"')), { shared: [] }).join()
+		).toMatch(/runtime import/i);
+	}));

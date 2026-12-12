@@ -70,7 +70,7 @@ function reference(attr: AST.Attribute) {
 		return '';
 	return val.expression.name;
 }
-function walk(value: unknown, visit: (node: Record<string, unknown>) => void) {
+export function walk(value: unknown, visit: (node: Record<string, unknown>) => void) {
 	if (!value || typeof value !== 'object') return;
 	if (Array.isArray(value)) {
 		for (const item of value) walk(item, visit);
@@ -203,7 +203,12 @@ export function verifyUi(plan: z.infer<typeof wiring>, code: unknown, approved?:
 				: sourceBindings(content, expected);
 			for (const issue of findings) issues.push(path + ' — ' + issue);
 		} catch {
-			issues.push(path + ' — hand-written glue or unsupported component source');
+			issues.push(
+				path +
+					(approved
+						? ' — Invalid Svelte syntax or unsupported $props pattern. Use typed object destructuring.'
+						: ' — hand-written glue or unsupported component source')
+			);
 		}
 	}
 	for (const path of paths) issues.push('Missing component ' + path);

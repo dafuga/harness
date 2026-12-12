@@ -183,3 +183,27 @@ test('the review sheet exposes states, port and module on desktop and phone', as
 			await browser.close();
 		}
 	}));
+
+test('detail mark slots resolve the approved icons before review without touching other files', async () => {
+	const { resolveProjectMarks } =
+		await import('../src/commands/development-tooling/factory-command/uiProjectMark');
+	const { compile } = await import('svelte/compiler');
+	const files = ['HubProjectDetailPage', 'HubTaskDetailPage', 'Other'].map((name, i) => ({
+		path: 'packages/hub/src/built/pages/' + name + '.svelte',
+		content:
+			'<script>let {mark,name,project}=$props();const displayInitial=$derived(mark)</script>' +
+			(i
+				? '<span data-project-mark>{mark}</span>'
+				: '<div class="project-mark">{displayInitial}</div>')
+	}));
+	const resolved = resolveProjectMarks(JSON.stringify({ files })) as string;
+	const output = JSON.parse(resolved).files;
+	for (const file of output.slice(0, 2)) {
+		expect(file.content).toContain("mark === 'checkerboard'");
+		expect(file.content).toContain('M3 3h6v6H3z');
+		expect(file.content).not.toMatch(/>\{(displayInitial|mark)\}</);
+		expect(() => compile(file.content, {})).not.toThrow();
+	}
+	expect(output[2]).toEqual(files[2]);
+	expect(resolveProjectMarks(resolved)).toBe(resolved);
+});
