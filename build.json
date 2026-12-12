@@ -1,0 +1,25 @@
+{
+  "item": "5t46ch",
+  "mock": false,
+  "branch": "build/5t46ch",
+  "requestedBranch": "build/5t46ch",
+  "file": "build.json",
+  "name": "Projects",
+  "from": "a79b5e86ebeffd8ab8df587fec037938212eb54a",
+  "target": "page",
+  "parts": [
+    "projects-overview",
+    "project-summaries",
+    "CardFrame",
+    "SectionHeading"
+  ],
+  "mode": "create",
+  "concurrency": 1,
+  "status": "initial",
+  "receiptStatus": "initial",
+  "resumable": true,
+  "trackerItem": "5t46ch",
+  "planPath": ".cache/harness/5t46ch/terra-201477F5-D382-4FC0-8353-261CF704C1C6/files/output/build-plans/Projects/run-1/plan.json",
+  "planCommit": "a79b5e86ebeffd8ab8df587fec037938212eb54a",
+  "planSha256": "fbacc5307f50a5cbb0179ba32330a07334f7b3d9fdd6c8fdd7d55a5ec2faca6e"
+}
