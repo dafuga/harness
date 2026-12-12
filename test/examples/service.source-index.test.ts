@@ -1,4 +1,5 @@
-import { test } from 'vitest';
+import type tsModule from 'typescript';
+import { test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { ComponentPropsResolver } from '../../src/services/development-tooling/source-index-service/ComponentPropsResolver';
@@ -11,6 +12,7 @@ import { scanStorage } from '../../src/services/development-tooling/source-index
 import { sourceExecution } from '../../src/services/development-tooling/source-index-service/sourceExecution';
 import type { SourceFile, SourceTree } from '../../src/core/development-tooling/sourceTypes';
 import {
+	assertExportParsing,
 	propsOf,
 	GRID_PATH,
 	meta,
@@ -23,6 +25,11 @@ import {
 	EXECUTION_CASES,
 	errorName
 } from './service.source-index.fixtures';
+
+vi.mock('typescript', async (load) => {
+	const { default: ts } = await load<{ default: typeof tsModule }>();
+	return { default: { ...ts, createSourceFile: vi.fn(ts.createSourceFile) } };
+});
 
 const GRID = `<script lang="ts">
 	let { rows, density = 'compact', onSelect }: { rows: EvidenceRow[]; density?: 'comfortable' | 'compact'; onSelect?: (row: EvidenceRow) => void } = $props();
@@ -75,6 +82,7 @@ test('Indexes readable files and omits ignored ones', async () => {
 	expect(index.revision).toBe('rev-7');
 	expect(paths).toEqual([GRID_PATH, 'src/lib/reports/evidence.ts']);
 	expect(index.files.has('docs/readme.md')).toBe(false);
+	await assertExportParsing(new SourceIndexService());
 	const broken: SourceTree = {
 		revision: 'rev-bad',
 		list: async () => [{ path: 'src/lib/broken.ts', hash: 'h' }],
