@@ -45,13 +45,16 @@ function verify(fd: number, path: string, owner: fs.Stats) {
 }
 
 function store(path: string, owner: fs.Stats, bytes: Buffer) {
-	const { O_CREAT, O_EXCL, O_NOFOLLOW, O_WRONLY } = fs.constants;
+	const { O_CREAT, O_EXCL, O_NOFOLLOW, O_RDWR } = fs.constants;
 	if (!O_NOFOLLOW) throw Error();
-	const fd = fs.openSync(path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600);
+	const fd = fs.openSync(path, O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600);
 	try {
 		if (verify(fd, path, owner) !== 0) throw Error();
 		fs.writeFileSync(fd, bytes);
 		fs.fsyncSync(fd);
+		const copy = Buffer.alloc(bytes.length);
+		if (fs.readSync(fd, copy, 0, copy.length, 0) !== bytes.length || !copy.equals(bytes))
+			throw Error();
 		if (verify(fd, path, owner) !== bytes.length) throw Error();
 	} catch {
 		// Only unlink our own inode in the unchanged private directory.
@@ -76,29 +79,66 @@ function persist(project: string, bytes: Buffer) {
 	}
 }
 
-// The adapter exposes decoded text. Observe the same pipe synchronously, before the child can
-// deliver its first chunk, so invalid UTF-8 is preserved too. Never retain stdout, stdin or args.
+// The label describes this direct spawn only. Never copy spawnfile, argv or environment text.
+function execIdentity(backtrace: boolean) {
+	let pid: number | undefined;
+	let code: number | null | undefined;
+	let signal: ChildProcess['signalCode'] | undefined;
+	function observe(child: ChildProcess) {
+		pid = child.pid;
+		child.once('exit', (status, cause) => {
+			code = status;
+			signal = cause;
+		});
+	}
+	function label() {
+		const exit = code === null ? 'none' : (code ?? 'unknown');
+		const cause = signal ?? (typeof code === 'number' ? 'none' : 'unknown');
+		return `child=codex-exec pid=${pid ?? 'unknown'} exit=${exit} signal=${cause} backtrace=${backtrace ? 'enabled' : 'disabled'}`;
+	}
+	return { observe, label, signalLabel: () => (signal ? label() : undefined) };
+}
+
+// A text-only result cannot establish byte equality with a pipe we did not observe.
+function textFallback(stderr: string, observed: number) {
+	if (observed || stderr.includes('\ufffd') || Buffer.byteLength(stderr) > limit) throw Error();
+	return Buffer.from(stderr);
+}
+
+// Observe the adapter's pipe before its first chunk. Only EOF plus a verified file proves
+// completeness. The adapter may drop a pipe still held open after the direct child exits.
 export function exit101Diagnostic(project: string) {
 	if (process.env.HARNESS_FACTORY_EXIT101_DIAGNOSTIC !== '1') return undefined;
+	const backtrace = process.env.RUST_BACKTRACE === '1';
+	const identity = execIdentity(backtrace);
 	const chunks: Buffer[] = [];
 	let length = 0;
+	let ended = false;
 	function onSpawn(child: ChildProcess) {
+		identity.observe(child);
+		child.stderr?.once('end', () => {
+			ended = true;
+		});
 		child.stderr?.on('data', (chunk: Buffer) => {
 			length += chunk.length;
 			if (length <= limit) chunks.push(Buffer.from(chunk));
 		});
 	}
 	function save(stderr: string) {
+		const proof = identity.label() + ' pipeBytes=' + length;
 		try {
 			if (length > limit) throw Error();
 			const bytes = Buffer.concat(chunks);
-			if (bytes.toString('utf8') === stderr) return persist(project, bytes);
-			// Only a lossless string can stand in for missing pipe chunks.
-			if (stderr.includes('\ufffd') || Buffer.byteLength(stderr) > limit) throw Error();
-			return persist(project, Buffer.from(stderr));
+			const matches = bytes.toString('utf8') === stderr;
+			const saved = persist(project, matches ? bytes : textFallback(stderr, length));
+			const state = ended && matches ? 'exact' : 'possibly-truncated';
+			return { length: saved.length, label: proof + ' capture=' + state + ' ' + saved.label };
 		} catch {
-			return { length: Buffer.byteLength(stderr), label: 'private diagnostic unavailable' };
+			return {
+				length: length || Buffer.byteLength(stderr),
+				label: proof + ' capture=unavailable private diagnostic unavailable'
+			};
 		}
 	}
-	return { onSpawn, save };
+	return { onSpawn, save, backtrace, signalLabel: identity.signalLabel };
 }
