@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { measuredCrops } from './factoryRunCropGeometry';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 
@@ -60,7 +61,7 @@ function plannedKeys(facts: Record<string, unknown>) {
 	];
 	if (new Set(keys.map((k) => k.toLowerCase())).size !== keys.length || keys.includes('__proto__'))
 		throw new ExpectedCliError('Duplicate or invalid section ID or shared component name.');
-	return keys;
+	return { keys, shared: new Set(shared.map((s) => s.name)) };
 }
 
 function partMap<T extends z.ZodType>(keys: string[], value: T) {
@@ -84,10 +85,14 @@ function cropDiagnostic(
 }
 
 export function cropFields(facts?: Record<string, unknown>) {
-	const keys = facts ? plannedKeys(facts) : [];
+	const { keys, shared } = facts ? plannedKeys(facts) : { keys: [], shared: new Set<string>() };
+	const measured = measuredCrops(facts?.['artboard captures']);
 	const boards = z.array(board).parse(facts?.['artboard captures'] ?? []);
 	const artboardId = boards.length ? z.enum(boards.map((b) => b.id)) : label;
-	const selection = { selector: label, artboardId };
+	const selector = label.describe(
+		'Exact domBounds selector on the selected board. Use one measured instance for each shared item. For a section join only its selected selectors with comma and space.'
+	);
+	const selection = { selector, artboardId };
 	const box = { artboardId, ...coordinates };
 	const schema = z
 		.strictObject({
@@ -95,7 +100,16 @@ export function cropFields(facts?: Record<string, unknown>) {
 				keys,
 				keys.length ? z.strictObject(selection) : z.looseObject(selection)
 			),
-			[cropsKey]: partMap(keys, keys.length ? z.strictObject(box) : z.looseObject(box))
+			[cropsKey]: partMap(
+				keys,
+				keys.length
+					? z
+							.strictObject(box)
+							.describe(
+								'Exact tight union of the selected measured rectangles. Never the entire viewport.'
+							)
+					: z.looseObject(box)
+			)
 		})
 		.superRefine((row, ctx) => {
 			const { [selectionKey]: selected, [cropsKey]: crops } = row;
@@ -111,6 +125,12 @@ export function cropFields(facts?: Record<string, unknown>) {
 				const diagnostic = cropDiagnostic(crops[name], selected[name]?.artboardId, boards);
 				if (diagnostic)
 					ctx.addIssue({ code: 'custom', params: { diagnostic }, message: diagnostic });
+				else if (measured && !measured(selected[name].selector, shared.has(name), crops[name]))
+					ctx.addIssue({
+						code: 'custom',
+						path: [selectionKey, name, 'selector'],
+						message: 'Expected the tight measured crop on the selected board.'
+					});
 			}
 		});
 	const hint =
