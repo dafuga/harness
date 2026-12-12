@@ -1,0 +1,134 @@
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { z } from 'zod';
+import { hubCascade, sharedHub, styleFiles } from './factoryUiStylesheet';
+
+const hub = 'packages/hub/src/';
+const pins = z.object({
+	planCommit: z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/),
+	planPath: z
+		.string()
+		.max(1024)
+		.regex(/^(?:[\w-][\w.-]*\/)+plan\.json$/),
+	planSha256: z.string().regex(/^[a-f0-9]{64}$/),
+	uiTheme: z.enum(['light', 'dark']).optional()
+});
+const plan = z.object({
+	schemaVersion: z.literal(1),
+	sections: z.array(z.object({ id: z.string(), path: z.string() })).max(100),
+	shared: z.array(z.object({ name: z.string(), path: z.string() })).max(100)
+});
+function refuse(): never {
+	throw Error('Invalid pinned Hub theme');
+}
+function git(root: string, args: string[], input?: string) {
+	return execFileSync(
+		'git',
+		['--git-dir=.git', '--no-replace-objects', '--literal-pathspecs', ...args],
+		{
+			cwd: root,
+			input,
+			stdio: ['pipe', 'pipe', 'pipe'],
+			timeout: 5000,
+			maxBuffer: 2 * 1024 * 1024,
+			env: {
+				PATH: process.env.PATH,
+				GIT_NO_LAZY_FETCH: '1',
+				GIT_ALLOW_PROTOCOL: '',
+				GIT_CONFIG_NOSYSTEM: '1',
+				GIT_CONFIG_GLOBAL: '/dev/null'
+			}
+		}
+	);
+}
+
+function entries(root: string, commit: string, paths: string[]) {
+	const tree = git(root, ['ls-tree', '-z', commit, '--', ...paths]).toString();
+	return tree
+		.split('\0')
+		.filter(Boolean)
+		.map((line) => {
+			const entry = /^100(?:644|755) blob ([a-f0-9]+)\t(.+)$/.exec(line);
+			if (!entry || !paths.includes(entry[2])) refuse();
+			return { path: entry[2], id: entry[1] };
+		});
+}
+
+function blobSize(line: string, id: string) {
+	const header = line.split(' ');
+	const size = Number(header[2]);
+	if (header[0] !== id || header[1] !== 'blob' || !Number.isSafeInteger(size) || size <= 0)
+		refuse();
+	return size;
+}
+
+// Read immutable local blobs in one bounded batch. No checkout, filters or application code.
+function blobs(root: string, commit: string, paths: string[]) {
+	const rows = entries(root, commit, paths);
+	if (!rows.length) refuse();
+	const batch = git(root, ['cat-file', '--batch'], rows.map((r) => r.id + '\n').join(''));
+	let offset = 0;
+	const files = new Map<string, string>();
+	for (const { path, id } of rows) {
+		const end = batch.indexOf(10, offset);
+		if (end < offset) refuse();
+		const size = blobSize(batch.toString('ascii', offset, end), id);
+		const bytes = batch.subarray(end + 1, end + 1 + size);
+		const hash = createHash(id.length === 64 ? 'sha256' : 'sha1')
+			.update('blob ' + size + '\0')
+			.update(bytes)
+			.digest('hex');
+		if (hash !== id || bytes.length !== size || batch[end + 1 + size] !== 10) refuse();
+		files.set(path, new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+		offset = end + size + 2;
+	}
+	if (offset !== batch.length) refuse();
+	return files;
+}
+
+function hubScope(
+	root: string,
+	info: z.infer<typeof pins>,
+	selected: { part: string; target: string }
+) {
+	const { planCommit, planPath, planSha256 } = info;
+	if (
+		git(root, ['rev-parse', '--verify', planCommit + '^{commit}'])
+			.toString()
+			.trim() !== planCommit
+	)
+		refuse();
+	const bytes = blobs(root, planCommit, [planPath]).get(planPath);
+	if (!bytes || createHash('sha256').update(bytes).digest('hex') !== planSha256) refuse();
+	const approved = plan.parse(JSON.parse(bytes));
+	const rows = [
+		...approved.sections,
+		...approved.shared.map((r) => ({ id: r.name, path: r.path }))
+	];
+	const matches = rows.filter((r) => r.id === selected.part);
+	if (matches.length !== 1 || matches[0].path !== selected.target) refuse();
+	return rows.some((r) =>
+		/^packages\/hub\/src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/.test(r.path)
+	);
+}
+
+/** The host strips caller theme overrides and supplies only a reviewed catalog choice. */
+export function hubStyles(
+	root: string,
+	request: Record<string, unknown>,
+	selected: { part: string; target: string }
+) {
+	const shared = selected.target.startsWith(sharedHub);
+	if (!shared && !selected.target.startsWith(hub)) return undefined;
+	try {
+		const info = pins.parse(request);
+		if (!hubScope(root, info, selected)) return undefined;
+		const files = blobs(root, info.planCommit, styleFiles(shared));
+		const css = hubCascade(files, shared);
+		return { css, theme: info.uiTheme ?? 'dark', shared };
+	} catch {
+		throw Object.assign(new Error('Cannot verify the pinned Hub styles or theme.'), {
+			code: 'PART_REVIEW_FAILED'
+		});
+	}
+}
