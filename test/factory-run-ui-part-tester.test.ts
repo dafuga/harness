@@ -1,25 +1,20 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { syntheticPng } from './support/syntheticPng';
 import { createTempDirectory } from './support/temporary';
 
-// On the red revision exercise the registered host. The private replacement ships before registry wiring.
 async function invoke(request: Record<string, unknown>) {
 	const sibling = '../src/commands/development-tooling/factory-command/factoryRunUiPartTester.ts';
-	if (existsSync(join(import.meta.dirname, sibling))) {
-		const { runUiPartTester } = await import(sibling);
-		return runUiPartTester(root, request, out);
-	}
-	const { hostOutsideAdapter } =
-		await import('../src/commands/development-tooling/factory-command/factoryRunAdapters');
-	return hostOutsideAdapter(root, out)('part-tester', 'run', request);
+	const { runUiPartTester } = await import(sibling);
+	return runUiPartTester(root, request, out);
 }
 
 const { launch, host } = vi.hoisted(() => ({ launch: vi.fn(), host: vi.fn() }));
 vi.mock('node:os', async (original) => ({
 	...(await original<object>()),
+	homedir: () => join(root, 'profile'),
 	hostname: host
 }));
 vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromium', () => ({
@@ -104,6 +99,10 @@ test('refuses the old unconditional pass without generated code', async () => {
 });
 
 test('binds fresh render proof to compiled target bytes and judge row', async () => {
+	host.mockReturnValue('Daniels-MacBook-Pro.local');
+	const profile = join(root, 'profile', '.config', 'harness');
+	mkdirSync(profile, { recursive: true });
+	writeFileSync(join(profile, 'tracker.json'), JSON.stringify({ node: 'harbor-mbp-2' }));
 	const input = request();
 	const result = await invoke(input);
 	expect(result).toMatchObject({
