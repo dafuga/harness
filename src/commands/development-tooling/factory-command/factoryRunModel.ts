@@ -141,9 +141,9 @@ const codePartPrompt = [
 ].join(' ');
 
 const cropPrompt = [
-	'Return two flat maps with identical keys, one key for each exact section id from plan-sections output and each exact shared name from plan-shared output.',
-	'No nested shared components or extra keys. Use the actual capture artboardId for both values of each key.',
-	'For "selected DOM elements per main section and shared component" copy exact domBounds selectors from one capture. Respect exclusions and omit unrelated siblings and surrounding shell.',
+	'Return two flat maps with identical keys, one key for each exact section id from plan-sections output and each exact shared name from plan-shared output. No nested shared components or extra keys. Use the actual capture artboardId for both values of each key.',
+	'For "selected DOM elements per main section and shared component" copy exact domBounds selectors from one capture per part. Respect exclusions and omit unrelated siblings and surrounding shell.',
+	'Main section rectangles on the same board must be disjoint. Check the entire tight rectangle, including space between selected elements. Exclude every neighbouring heading and its summary. If controls beside a heading plus content below would capture that heading, choose another measured capture where they stack. Always keep every required control and item together on that capture, never trim the crop or drop content to fit. Shared examples may appear inside sections.',
 	'For a compound part prefer a single measured parent when it contains exactly the intended content and has the same four edges as the tight union of its children. Equal dimensions alone do not establish ancestry.',
 	'Only sections may join multiple exact selectors with comma and space in one selector string. For "union bounding box crops" return {artboardId, x, y, width, height} for the tight union of the selected rectangles.',
 	'For each plan-shared name choose one representative visible instance. Return {"selector":"<one exact domBounds selector>","artboardId":"<capture id>"}, never multiple selectors, commas, arrays or a section list. Copy its x, y, width and height unchanged into the matching crop. Never include repeated instances, a navigation rail or a larger wrapper.',

@@ -5,13 +5,19 @@ import {
 	runLedger
 } from '../src/commands/development-tooling/factory-command/factoryRunModel';
 
-const compoundRules = [
+const selectionRules = [
 	'{"selector":"<one exact domBounds selector>","artboardId":"<capture id>"}',
 	'never multiple selectors',
 	'measured parent',
 	'same four edges',
 	'Only sections',
-	'Copy its x, y, width and height unchanged'
+	'Copy its x, y, width and height unchanged',
+	'disjoint',
+	'neighbouring heading',
+	'between selected elements',
+	'another measured capture',
+	'keep every required control and item',
+	'never trim'
 ];
 
 test('select-and-crop sees every measured board, tight section boundaries and one shared instance', async () => {
@@ -52,7 +58,7 @@ test('select-and-crop sees every measured board, tight section boundaries and on
 				for (const term of [
 					'tight',
 					'one representative',
-					...compoundRules,
+					...selectionRules,
 					'never the whole artboard',
 					'exclusions',
 					'domBounds'
