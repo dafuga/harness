@@ -5,7 +5,8 @@
 	"updatedAt": "2026-12-12T00:03:54.908Z",
 	"completion": {
 		"version": 1,
-		"kind": "planning"
+		"kind": "planning",
+		"plan": "specification/loops/qyfwza-hub-review/design.md"
 	},
 	"steps": [
 		{
