@@ -1,3 +1,4 @@
+import { checkFieldHelpers } from './factoryUiFieldHelpers';
 import ts from 'typescript';
 
 const unsupported = new Set([
@@ -13,8 +14,8 @@ const unsupported = new Set([
 ]);
 function guardSyntax(node: ts.Node) {
 	if (unsupported.has(node.kind)) throw Error();
-	if (ts.isFunctionDeclaration(node) && node.body) throw Error();
-	if (ts.isArrowFunction(node) && node.parameters.some((p) => p.type)) throw Error();
+	if (ts.isFunctionDeclaration(node) && !ts.isSourceFile(node.parent)) throw Error();
+
 	if (
 		ts.isPropertyAccessExpression(node) &&
 		['constructor', 'prototype', '__proto__'].includes(node.name.text)
@@ -81,7 +82,10 @@ export function invalidFields(text: string) {
 	const program = ts.createProgram([name], options, host);
 	if (program.getSyntacticDiagnostics(file).length) throw Error();
 	const diagnostics = program.getSemanticDiagnostics(file);
-	if (!diagnostics.length) return [];
+	if (!diagnostics.length) {
+		checkFieldHelpers(file, program.getTypeChecker());
+		return [];
+	}
 	const names = new Set<string>();
 	for (const d of diagnostics) {
 		const field = safeField(file, d, program.getTypeChecker());

@@ -31,6 +31,7 @@ function script(text: string) {
 				return '';
 			if (ts.isImportDeclaration(s) && typesOnly(s.importClause)) return '';
 			if (ts.isVariableStatement(s)) return variables(s, file);
+			if (ts.isFunctionDeclaration(s) && s.name && s.body) return s.getText(file);
 			throw Error();
 		})
 		.join('\n');
