@@ -1,3 +1,4 @@
+import type tsModule from 'typescript';
 import { test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
@@ -26,7 +27,7 @@ import {
 } from './service.source-index.fixtures';
 
 vi.mock('typescript', async (load) => {
-	const { default: ts } = await load<typeof import('typescript')>();
+	const { default: ts } = await load<{ default: typeof tsModule }>();
 	return { default: { ...ts, createSourceFile: vi.fn(ts.createSourceFile) } };
 });
 
