@@ -155,6 +155,16 @@ test('Uses the OpenAI source and its tier rules for gpt models', () => {
 	expect(outputs[0].minimumUsd).toBeCloseTo(0.51, 9);
 	expect(outputs[0].maximumUsd).toBeCloseTo(0.97, 9);
 	expect(outputs[1].usd).toBeCloseTo(0.048, 9);
+	const astra = 'gpt-6.3-astra';
+	for (const [counts, price] of [
+		[tokens(1000, 0, 0), 0.008],
+		[tokens(1000, 0, 1000), 0.0004],
+		[{ ...tokens(1000, 0, 0, 1000), cacheWriteLongTokens: 0 }, 0.01],
+		[{ ...tokens(1000, 0, 0, 1000), cacheWriteLongTokens: 1000 }, 0.02],
+		[tokens(0, 1000, 0), 0.04]
+	] as const) {
+		expect(estimateApiCost(astra, counts)).toMatchObject({ source: sourceOpenAI, usd: price });
+	}
 	record('prices-openai-models-with-the-openai-source', inputs, outputs);
 });
 test('Returns unavailable with a reason when no price or no token totals exist', () => {

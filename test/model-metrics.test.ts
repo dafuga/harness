@@ -1,3 +1,8 @@
+import {
+	ladderFrom,
+	parseTrackerModelSpec
+} from '../src/utils/agents-providers/parseTrackerModelSpec';
+import { escalationRungs } from '../src/utils/agents-providers/trackerEscalation';
 import { execFileSync } from 'node:child_process';
 import { accessSync, constants } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -52,4 +57,19 @@ test('model metrics prices match the repo rate card for every model it also pric
 		expect(cost(0, million), `${model} output`).toBeCloseTo(output, 9);
 	}
 	expect(compared).toEqual(expect.arrayContaining(['claude-opus-5-5', 'claude-sonnet-5-5']));
+});
+
+test('Tracker launch ladder, escalations and observed Codex pins have standard token prices', () => {
+	const ladder = ladderFrom();
+	const pins = ['luna', 'gpt-6.3-astra'].map((spec) => parseTrackerModelSpec(spec, ladder));
+	for (const { model } of [...ladder, ...escalationRungs(ladder), ...pins]) {
+		const quote = estimateApiCost(model, {
+			inputTokens: 100,
+			outputTokens: 1,
+			cacheReadTokens: 0,
+			cacheWriteTokens: 0,
+			reportedCostUsd: null
+		});
+		expect(quote.usd, model).toBeGreaterThan(0);
+	}
 });

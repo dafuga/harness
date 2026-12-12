@@ -27,7 +27,8 @@ const rates = new Map<string, StandardRates>(
 		'gpt-6.1-sol': standard([2, 0.1, 2.5, 5, 10]),
 		'gpt-6.2-sol': standard([2, 0.1, 2.5, 5, 10]),
 		'gpt-6-astra': standard([10, 1, 12.5, 25, 50]),
-		'gpt-6.2-astra': standard([8, 0.4, 10, 20, 40])
+		'gpt-6.2-astra': standard([8, 0.4, 10, 20, 40]),
+		'gpt-6.3-astra': standard([8, 0.4, 10, 20, 40])
 	})
 );
 
