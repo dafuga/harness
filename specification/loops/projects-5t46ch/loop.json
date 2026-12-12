@@ -1,0 +1,43 @@
+{
+	"name": "projects-5t46ch",
+	"goal": "Deliver approved Projects via UIPlanFactory and UIBuildFactory with live permissions, actions, regression proof and desktop tablet phone comparisons.",
+	"createdAt": "2026-12-12T00:40:22.409Z",
+	"updatedAt": "2026-12-12T00:41:37.135Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:41:37.135Z",
+			"evidence": "Verified approved sheet 498945d0b37ef11a68bc3256cfe3b050cb968077d1f0884fabf53886c57ec3ce and all three reviewed HTML hashes plus six captures against qyfwza proof-v1. Scope /projects + ProjectList, preserve role gates, owner ordering, auth, sync, new project, setup/read/empty states, arbitrary identities. Require live factory plan and build, tests and MB2 screenshots. Approval import pending."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "pending"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
