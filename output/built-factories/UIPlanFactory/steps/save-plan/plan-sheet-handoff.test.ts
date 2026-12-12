@@ -4,6 +4,11 @@ import { expect, test, vi } from 'vitest';
 import { withTempRepo } from '../../../../../test/support/temporary';
 import { hostOutsideAdapter } from '../../../../../src/commands/development-tooling/factory-command/factoryRunAdapters';
 import { factoryRunDeps } from '../../../../../src/commands/development-tooling/factory-command/factoryRunDeps';
+import { readRunSpec } from '../../../../../src/commands/development-tooling/factory-command/factoryRunLoad';
+import { runFactoryRunStep } from '../../../../../src/commands/development-tooling/factory-command/factoryRunStep';
+import type { FactoryStepFn } from '../../../../../src/commands/development-tooling/factory-command/factoryBuild.types';
+import type { FactoryRunTally } from '../../../../../src/commands/development-tooling/factory-command/factoryRun.types';
+import { executeReviewPartsSheet as review } from '../review-parts-sheet/review-parts-sheet';
 import { executeSavePlan as save } from './save-plan';
 import { executeCheckTablesAndPictures as check } from '../check-tables-and-pictures/check-tables-and-pictures';
 import { executePublishAndPostReview as publish } from '../publish-and-post-review/publish-and-post-review';
@@ -36,14 +41,31 @@ const badge = {
 const captures = [
 	{
 		id: 'desk',
+		width: 4,
+		height: 3,
 		format: 'png',
 		png: 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAYAAAC09K7GAAAAJElEQVR4AQ3BsQ0AIBAAoSOxsrZ2/y31wT73IYTWCCG0RgihD0AnAXgSXrb1AAAAAElFTkSuQmCC'
 	}
 ];
 const crops = {
-	header: { x: 0, y: 0, width: 2, height: 1 },
-	'shared components': { Badge: { x: 2, y: 1, width: 1, height: 1 } }
+	header: { artboardId: 'desk', x: 0, y: 0, width: 2, height: 1 },
+	'shared components': { Badge: { artboardId: 'desk', x: 2, y: 1, width: 1, height: 1 } }
 };
+const responsive = [
+	...captures,
+	{
+		id: 'tablet',
+		width: 5,
+		height: 3,
+		png: 'iVBORw0KGgoAAAANSUhEUgAAAAUAAAADCAYAAABbNsX4AAAAFUlEQVR4AWNkBQIGNMDEgAUwMWABAAW2ABppKEhQAAAAAElFTkSuQmCC'
+	},
+	{
+		id: 'phone',
+		width: 6,
+		height: 3,
+		png: 'iVBORw0KGgoAAAANSUhEUgAAAAYAAAADCAYAAACwAX77AAAAFUlEQVR4AWNkAwIGLICJAQdgYsABAAf4AB4DHAqwAAAAAElFTkSuQmCC'
+	}
+];
 const input = {
 	'validated target name': 'Inbox',
 	item: 'UI-1042',
@@ -58,7 +80,7 @@ const input = {
 	'artboard captures': captures,
 	'union bounding box crops': crops,
 	'parts sheet review verdict': 'approved',
-	'final pictures': [{ id: 'header' }]
+	'multi-size responsive pictures': responsive
 };
 
 test('a normal plan requires the declared sheet capability before writing any file', async () => {
@@ -110,60 +132,66 @@ test('verified renderer commits six run files or refuses before a legacy writer 
 		git('add', 'seed');
 		git('commit', '-qm', 'seed');
 		const host = hostOutsideAdapter(root, join(root, 'out'));
-		const actions: {
-			stepId: string;
-			action: string;
-			request: Record<string, unknown>;
-			mock: boolean;
-		}[] = [];
-		const deps = factoryRunDeps({
-			step: { id: 'save-plan', outsideActions: [writer] },
-			mock: true,
-			testActions: new Set([writer + ':write-plan']),
-			tally: { paidCalls: 0, modelCalls: 0, costUsd: 0, actions },
-			actions: {},
-			outsideAdapter: host,
-			paidModel: async () => {
-				throw Error('unexpected model');
-			}
-		});
-		const write = deps[writer] as Parameters<typeof save>[1][typeof writer] & {
+		const tally: FactoryRunTally = { paidCalls: 0, modelCalls: 0, costUsd: 0, actions: [] };
+		const paidModel = vi.fn(async ({ facts }: { facts: Record<string, unknown> }) =>
+			'generated parts sheet' in facts
+				? {
+						'parts sheet review verdict': 'approved',
+						'completeness and accuracy feedback': 'Matches.'
+					}
+				: {
+						'check.json': { status: 'passed' },
+						'run.json': { status: 'completed', check: 'passed' }
+					}
+		);
+		const deps = { mock: false, tally, outsideAdapter: host, paidModel };
+		const spec = readRunSpec(process.cwd(), 'UIPlanFactory');
+		const receipts: unknown[] = [];
+		const bag: Record<string, unknown> = {
+			...input,
+			'artboard captures': responsive,
+			'vision-checked crops': [{ id: 'header', status: 'pass' }],
+			'step-receipts': receipts
+		};
+		async function execute(id: string, fn: FactoryStepFn) {
+			const step = spec.steps.find((s) => s.id === id)!;
+			const result = await runFactoryRunStep({
+				input: bag,
+				loaded: { fn, actions: {} },
+				deps: { ...deps, step },
+				sleep: async () => {}
+			});
+			receipts.push(result.receipt);
+			Object.assign(bag, result.outputs);
+			return result.receipt;
+		}
+		const step = spec.steps.find((s) => s.id === 'save-plan')!;
+		const write = factoryRunDeps({ ...deps, step, actions: {} })[writer] as {
 			supportsPartsSheet?: boolean;
 		};
+		const saved = await execute('save-plan', save as FactoryStepFn);
 		if (!write.supportsPartsSheet) {
-			await expect(save(input, { [writer]: write })).rejects.toMatchObject({ code: 'SAVE_FAILED' });
-			expect(actions).toEqual([]);
+			expect(saved).toMatchObject({ status: 'failed', errorCode: 'SAVE_FAILED' });
+			expect(tally.actions).toEqual([]);
 			return;
 		}
-		const saved = await save(input, { [writer]: write });
-		const checked = await check(
-			{ ...input, ...saved },
-			{
-				[writer]: write,
-				tools: {},
-				'ai.call': async () => {
-					throw Error('unexpected model');
-				},
-				model: async () => ({
-					'check.json': { status: 'passed' },
-					'run.json': { status: 'completed', check: 'passed' }
-				})
-			}
+		expect(saved.status).toBe('passed');
+		expect((await execute('review-parts-sheet', review as FactoryStepFn)).status).toBe('passed');
+		expect((await execute('check-tables-and-pictures', check as FactoryStepFn)).status).toBe(
+			'passed'
 		);
-		expect(JSON.parse(String(checked['run.json'])).outputs).toEqual(files);
+		expect(paidModel.mock.calls[1][0].facts['final pictures']).toEqual(responsive);
+		expect(JSON.parse(String(bag['run.json'])).outputs).toEqual(files);
 		const calls: unknown[] = [];
-		await publish(
-			{ ...input, ...saved, ...checked },
-			{
-				'git.commit': (action, req) => {
-					calls.push(req.paths);
-					return host('git.commit', action, req);
-				},
-				'git.push-registry': async (_, req) => ({ ok: true, ref: req.ref }),
-				'git.push-build-plans': async (_, req) => ({ ok: true, ref: req.ref }),
-				'tracker.flag-review': async () => ({ ok: true, item: input.item })
-			}
-		);
+		await publish(bag, {
+			'git.commit': (action, req) => {
+				calls.push(req.paths);
+				return host('git.commit', action, req);
+			},
+			'git.push-registry': async (_, req) => ({ ok: true, ref: req.ref }),
+			'git.push-build-plans': async (_, req) => ({ ok: true, ref: req.ref }),
+			'tracker.flag-review': async () => ({ ok: true, item: input.item })
+		});
 		expect(calls).toEqual([files.map((f) => dir + '/' + f)]);
 		const prefix = 'out/files/' + dir + '/';
 		expect(git('diff', '--name-only', 'HEAD^', 'HEAD').split('\n')).toEqual(
@@ -171,6 +199,9 @@ test('verified renderer commits six run files or refuses before a legacy writer 
 		);
 		const path = prefix + 'parts-sheet.png';
 		expect(readFileSync(join(root, path)).subarray(1, 4).toString()).toBe('PNG');
+		expect(paidModel.mock.calls[0][0].facts['generated parts sheet']).toEqual({
+			png: readFileSync(join(root, path)).toString('base64')
+		});
 		expect(git('rev-parse', 'HEAD:' + path)).toBe(git('hash-object', path));
 		expect(JSON.parse(git('show', 'HEAD:' + prefix + 'plan.json'))).toMatchObject({
 			sections: [section],
