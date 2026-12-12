@@ -1,0 +1,67 @@
+{
+	"name": "g55jb9-reap-agy",
+	"goal": "Reap owned Gemini descendants that survive tmux closure after a managed Tracker run finishes, while preserving unrelated and attached sessions.",
+	"createdAt": "2026-12-12T01:49:21.185Z",
+	"updatedAt": "2026-12-12T01:53:05.328Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:50:44.742Z",
+			"evidence": "Synthetic managed Gemini pane ends on hangup after its finished run is force-closed. Its separate-session child keeps running after the close receipt, matching the class of orphan process observed by Chief of Staff."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:50:45.859Z",
+			"evidence": "The existing force-close grace test mocked the tmux closer and asserted only invocation. Exercise the real adapter with a fake tmux server and a bounded detached OS process, and assert that both the pane and process exit before returning."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:52:25.146Z",
+			"evidence": "Test-only 97435d4c017: the real closer wrote a close receipt and the synthetic pane exited, but the detached process was live after the one-second polling window."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:52:27.278Z",
+			"evidence": "Snapshot descendants established by parent before guarded close. After the confirmed close, send TERM and then KILL to survivors whose PID and start time still match."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:53:05.328Z",
+			"evidence": "Unchanged committed regression passes at ea168005dac. The owned detached OS process exits after the fake tmux server confirms the close. All 15 focused lifecycle, tmux, managed launcher and process identity tests passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
