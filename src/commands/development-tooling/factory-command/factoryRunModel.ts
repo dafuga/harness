@@ -99,7 +99,7 @@ function modelFacts(ctx: FactoryPaidModelContext, spec: Run.FactoryRunStepSpec, 
 		return eyeInput(ctx.uiEyeFacts(facts));
 	if (name === 'UIBuildFactory' && spec.id === 'code-part') {
 		const code = codePartInput(facts, ctx.uiCodeFacts);
-		return { ...code, json: JSON.stringify(code.facts, codeFactText, 2) };
+		return { ...code, json: codeFactText(code.facts) };
 	}
 	if (name !== 'UIPlanFactory') {
 		const diagnosis = name === 'TestFactory' && spec.id === 'diagnose-failures';
@@ -134,7 +134,7 @@ const codePartPrompt = [
 	'Use each row’s exact repo-relative target = path. Combine rows sharing a path in one complete, compilable Svelte component.',
 	'Mark each requested part exactly once in its file with data-part="<exact name>" using the exact part value.',
 	'Treat row content as a design instruction. Implement it with working, accessible UI and labels. Do not copy instructions literally.',
-	'Respect componentName and sharedDependencies. Replace all example values with the current facts.',
+	'Respect componentName and sharedDependencies. Use the existing application shell and its scope control. Do not duplicate the scope switch or navigation. Read the supplied scope and avoid inert controls.',
 	propsPrompt
 ].join(' ');
 
