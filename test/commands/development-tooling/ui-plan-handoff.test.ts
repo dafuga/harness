@@ -3,6 +3,7 @@ import { inventory, verifyFieldGuard } from '../../support/factories/uiBuildFiel
 import { fakeBrowser, rendered, verifyBlank } from '../../support/factories/uiBuildEye';
 import { afterEach, expect, test, vi } from 'vitest';
 import { writeFileSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { PNG } from 'pngjs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
@@ -73,6 +74,11 @@ function verifyBuild(root: string, commit: string, sha: string) {
 	);
 	const registry = JSON.parse(remote('show', tip + ':component-registry.json'));
 	expect(registry['landed-parts']).toEqual(parts);
+	const checkout = String.raw`<section data-part="cart-summary">
+	Cart · "Café" C:\checkout\new
+</section>`;
+	const args = ['--git-dir=origin.git', 'cat-file', 'blob', tip + ':' + paths[0]];
+	expect(execFileSync('git', args, { cwd: root })).toEqual(Buffer.from(checkout));
 	const files = paths.map((path, i) => {
 		const content = remote('show', tip + ':' + path);
 		expect(content).toContain('data-part="' + parts[i] + '"');
@@ -149,14 +155,8 @@ test('public plan persists the build input in local Git before build', async () 
 	uiProject(root);
 	process.chdir(root);
 	const { commit, sha, path, actual } = await publishPlan(root);
-	const request = [
-		'--input',
-		'planPath=' + path,
-		'--input',
-		'planCommit=' + commit,
-		'--input',
-		'planSha256=' + sha
-	];
+	const inputs = ['planPath=' + path, 'planCommit=' + commit, 'planSha256=' + sha];
+	const request = inputs.flatMap((value) => ['--input', value]);
 	await expect(publicUi('build', [...request, '--parts', 'not-in-plan'])).rejects.toThrow(
 		/parts differ/
 	);

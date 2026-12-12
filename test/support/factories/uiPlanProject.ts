@@ -53,8 +53,10 @@ function fixtureReply(id: string, reply: Record<string, unknown>) {
 	if (id === 'code-part') {
 		const content =
 			'<script lang="ts">let { paymentLabel = "Pay now" }: { paymentLabel: string } = $props();</script><button data-part="PayButton">{paymentLabel}</button>';
-		const cart = { path, content: '<section data-part="cart-summary">Cart</section>' };
-		reply['ui-part-code'] = JSON.stringify({ files: [cart, { path: shared, content }] });
+		const checkout =
+			'<section data-part="cart-summary">\n\tCart · "Café" C:\\checkout\\new\n</section>';
+		const cart = { path, content: checkout };
+		return { files: [cart, { path: shared, content }] };
 	}
 	if (id === 'test-part-and-eye-review') {
 		const verdict = { testerPassed: true, eyeReviewPassed: true, notes: 'Synthetic review' };
