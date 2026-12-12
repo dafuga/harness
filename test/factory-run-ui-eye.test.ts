@@ -1,3 +1,4 @@
+import { uiTestBinding, uiTestFiles, uiTestRow } from './support/factories/uiCodeReply';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
@@ -76,11 +77,16 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
+const bind = uiTestBinding([uiTestRow(rows[0].target, rows[0].part, design.planSha256)]);
+const files = uiTestFiles(rows[0].target, rows[0].part);
 function setup(
 	uiEyeFacts?: (facts: Record<string, unknown>) => Record<string, unknown>,
 	id = 'test-part-and-eye-review',
 	name = 'UIBuildFactory'
 ) {
+	const code = id === 'code-part';
+	const uiCodeFacts = code ? bind : undefined;
+	const answer = JSON.stringify(code ? files : reply);
 	const spec = { ...readRunSpec(process.cwd(), 'UIBuildFactory'), name };
 	const seen: { input: string; paths: string[]; images: string[] }[] = [];
 	const command = vi
@@ -98,17 +104,15 @@ function setup(
 			return {
 				code: 0,
 				stderr: '',
-				stdout: Buffer.from(login ? 'Logged in using ChatGPT' : JSON.stringify(reply))
+				stdout: Buffer.from(login ? 'Logged in using ChatGPT' : answer)
 			};
 		});
-	const ctx = {
-		spec,
-		uiEyeFacts,
-		ledger: runLedger(spec),
-		caller: liveModelCaller(process.cwd()),
-		tally: { modelCalls: 0, paidCalls: 0, costUsd: 0, actions: [] }
-	};
-	const call = paidStepModel(ctx, { id, outputs: ['part-review-result'] }, undefined, reply);
+	const ledger = runLedger(spec);
+	const caller = liveModelCaller(process.cwd());
+	const tally = { modelCalls: 0, paidCalls: 0, costUsd: 0, actions: [] };
+	const ctx = { spec, uiEyeFacts, uiCodeFacts, ledger, caller, tally };
+	const outputs = [code ? 'ui-part-code' : 'part-review-result'];
+	const call = paidStepModel(ctx, { id, outputs }, undefined, code ? undefined : reply);
 	const run = (facts: Record<string, unknown> = raw) =>
 		call({ prompt: 'Review every judge row.', facts });
 	return { run, seen, command };
@@ -207,7 +211,8 @@ it.each([
 	const supplied = { ...trusted, 'visual fixture': { ...fixture, props } };
 	await run(id === 'code-part' ? supplied : base);
 	expect(hook).not.toHaveBeenCalled();
-	expect(seen[0].images).toEqual([]);
+	const expected = id === 'code-part' ? [bind({})['approved design'].png] : [];
+	expect(seen[0].images).toEqual(expected);
 	if (id === 'code-part')
 		expect(seen[0].input).not.toMatch(/private fixture|visualFixtureSha256|iVBOR/);
 });
