@@ -36,6 +36,25 @@ function canClimbOn(error: unknown): boolean {
 	return !code || CLIMBABLE_CODES.has(code);
 }
 
+// The generated UI loader treats an alias containing “approved” as approval evidence.
+// Preserve its first-present selection, then send only the neutral name for that value.
+function stepArguments({ input, deps: { step } }: FactoryStepRun) {
+	const primary = 'approved page or module design manifest';
+	if (step.id !== 'load-and-capture' || !step.inputs?.includes(primary)) return input;
+	const aliases = [
+		primary,
+		'approvedPageOrModuleDesignManifest',
+		...'designManifest manifestPath designManifestPath manifest pageOrModuleManifest approvedManifest path'.split(
+			' '
+		)
+	];
+	const key = aliases.find((name) => Object.hasOwn(input, name));
+	if (!key?.startsWith('approved')) return input;
+	const normalized: Record<string, unknown> = { ...input, designManifest: input[key] };
+	for (const alias of aliases) if (alias.startsWith('approved')) delete normalized[alias];
+	return normalized;
+}
+
 /** One call of the step's `execute<Name>` with fresh deps; a non-object result is refused. */
 async function attemptStep(
 	run: FactoryStepRun,
@@ -52,7 +71,7 @@ async function attemptStep(
 		model: run.loaded.model,
 		actions: run.loaded.actions
 	});
-	const result = await run.loaded.fn(run.input, deps);
+	const result = await run.loaded.fn(stepArguments(run), deps);
 	if (!isRecord(result)) {
 		throw Object.assign(new Error('E_BAD_OUTPUT: step returned no outputs object'), {
 			code: 'E_BAD_OUTPUT'

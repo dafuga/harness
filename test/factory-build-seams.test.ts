@@ -209,14 +209,11 @@ it.each([
 			if (f === 'filesystem.read-design-manifest') return { content: '{}' };
 			throw Error('unexpected capture');
 		},
-		modelCaller: async () => {
-			throw Error('unexpected model call');
-		}
+		modelCaller: vi.fn().mockRejectedValue(Error('unexpected model call'))
 	});
 	expect(result.stoppedAt).toBe('load-and-capture');
-	expect(result.steps.find((step) => step.status === 'failed')?.errorCode).toBe(
-		'DESIGN_NOT_APPROVED'
-	);
+	const failed = result.steps.find((step) => step.status === 'failed');
+	expect(failed?.errorCode).toBe('DESIGN_NOT_APPROVED');
 	expect(calls).toContain('filesystem.read-design-manifest');
 	expect(calls).not.toContain('playwright.launch');
 	expect(result.paidCalls).toBe(0);
