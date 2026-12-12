@@ -6,6 +6,11 @@ const part = root + 'components/projects-sessions/';
 const page = root + 'built/pages/';
 const details = [
 	{
+		sha: '4236cdbc7f1327aee91a57f163f9a90fba5f5c74f0ec8c0ae02850b503f5bd97',
+		paths: [part + 'VaultView.svelte', part + 'VaultRequests.svelte', part + 'VaultChief.svelte'],
+		text: 'In VaultView and VaultRequests use a native <button type="button" disabled> for each request. Use reviewLabel in VaultView and Review in VaultRequests followed by a right-arrow SVG. Never use a span as the control. Keep it disabled because native handoff is absent. No approval, callbacks, forms or routes. Keep the full grid below the controls in VaultView.'
+	},
+	{
 		sha: '750ee6571e1538e2bcb6163b9fc566e21eae1ea9a2b055ad0ef0592d9b559bd8',
 		paths: [
 			page + 'HubNeedsYouAnswerPage.svelte',
@@ -29,6 +34,7 @@ export function detailGuidance(design: unknown, targets: PropTarget[]) {
 		!spec.paths.every((path) => targets.some((t) => t.path === path))
 	)
 		return '';
+	if (spec.paths.includes(part + 'VaultRequests.svelte')) return spec.text;
 	return (
 		spec.text +
 		' These buttons are markup for parent delegation. No handlers, forms or routes. For the checkerboard mark draw five inline SVG squares. Never print icon keys. No outer padding, the host supplies it.'

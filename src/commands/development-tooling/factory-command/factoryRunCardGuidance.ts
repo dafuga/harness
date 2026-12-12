@@ -7,7 +7,7 @@ const selections = [
 		page: 'HubPlansPage',
 		tile: 'PlanProgressTile',
 		advice:
-			'Use openStepsLabel for the Open steps button text and disabled={!row.canOpen} in the grid, disabled={!canOpen} in the single tile. Keep the button visible below the title in both. Draw iconKind chart, list, check and palette as inline SVG. Show completedSteps/totalSteps steps and a proportional progress bar, including zero. Use dark gold for a complete bar. Guard the ratio with a conditional for totalSteps > 0 and use plain arithmetic without Math or other globals. Draw the bar with a width percentage.'
+			'Keep the PlanProgressTile structure identical in the isolated page loop and standalone tile. Use one progress bar per card directly under its visible fraction. Stack project and status beside the icon, then progress, flexible space, bold title and bottom-left action. Keep all four cards in one 4/2/2 grid. Use openStepsLabel for the Open steps button text and disabled={!row.canOpen} in the grid, disabled={!canOpen} in the single tile. Keep the button visible below the title in both. Draw iconKind chart, list, check and palette as inline SVG. Show completedSteps/totalSteps steps and a proportional progress bar, including zero. Use dark gold for a complete bar. Guard the ratio with a conditional for totalSteps > 0 and use plain arithmetic without Math or other globals. Draw the bar with a width percentage.'
 	},
 	{
 		plan: '22a598de72a44fe52fd074bb1eeb5791d79b003f1469e38981bb902a6add95a5',
