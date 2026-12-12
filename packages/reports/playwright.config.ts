@@ -42,9 +42,21 @@ const reports = [
 	`HARNESS_SITE_ROOT=${fixtures.site('alpha-project')}`
 ].join(' ');
 const owner = 'HARNESS_OWNER_MODE=loopback HARNESS_BIND=127.0.0.1';
+// The nested runner may time out before Playwright flushes reporter output.
+// Record only stage names and offsets in its private scratch directory.
+const trace = process.env.HARNESS_VERIFY && process.env.HARNESS_REPORTS_STARTUP_TRACE;
+function stage(name: string, command: string) {
+	if (!trace) return command;
+	const mark = `echo "${name} +$(( $(date +%s) - started ))s" >> "$HARNESS_REPORTS_STARTUP_TRACE"`;
+	return `{ ${mark} || true; } && ${command}`;
+}
 const seed = overviewOnly
 	? 'true'
-	: 'bun scripts/seed-sites.ts && PROJECT_REPORTS_ASSET_STORAGE=local bun scripts/seed-e2e.ts && bun scripts/seed-harness-console.ts';
+	: [
+			stage('sites', 'bun scripts/seed-sites.ts'),
+			stage('reports', 'PROJECT_REPORTS_ASSET_STORAGE=local bun scripts/seed-e2e.ts'),
+			stage('console', 'bun scripts/seed-harness-console.ts')
+		].join(' && ');
 // A built server is started as `harness report` starts it: told where the command line is.
 const cli = `HARNESS_CLI_PATH=${resolve('../../src/index.ts')}`;
 // Every server of a run is started from the run's own copy of the finished build: a built
@@ -86,7 +98,13 @@ export default defineConfig({
 		{
 			// Seeding and, outside a verification, building both come before the first server
 			// now, so this entry has the time the two had between them and the next has little.
-			command: `${seed} && ${compile} && ${freeze} && ${built(application, '127.0.0.1', port)}`,
+			command: [
+				...(trace ? ['started=$(date +%s)'] : []),
+				seed,
+				compile,
+				stage('freeze', freeze),
+				stage('health', built(application, '127.0.0.1', port))
+			].join(' && '),
 			url: `http://127.0.0.1:${port}/api/health`,
 			// Evidence runs rebuild the complete Git fixture before their first capture.
 			timeout: process.env.HARNESS_EVIDENCE_DIR ? 900_000 : 420_000,
