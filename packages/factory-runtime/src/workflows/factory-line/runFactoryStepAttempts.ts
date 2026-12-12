@@ -116,8 +116,8 @@ async function runSingleRung(
 		const call = { ...base, ...fanOut, attempt: state.attempt, round, rung, rungIndex, feedback };
 		const before = state.tally.costUsd;
 		const outcome = await callFactoryStep(run, step, call, state.guard);
+		rungCostUsd += state.tally.costUsd - before + (outcome.costUsd ?? 0);
 		state.tally.costUsd += outcome.costUsd ?? 0;
-		rungCostUsd += state.tally.costUsd - before;
 		if (rung?.maxBudgetUsd !== undefined && rungCostUsd > rung.maxBudgetUsd) {
 			return {
 				passed: false,

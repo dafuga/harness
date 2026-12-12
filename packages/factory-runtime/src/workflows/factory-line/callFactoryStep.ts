@@ -38,6 +38,19 @@ function mapSubFactoryInputs(
 	return mapped;
 }
 
+function prepareCall(run: FactoryLineRun, step: FactoryStep, context: FactoryCallContext) {
+	const replay = run.scriptedAi?.prepare(step, context);
+	const implementation = replay?.implementation ?? run.steps[step.id];
+	const subCaller = step.kind === 'call-factory' ? run.callFactory : undefined;
+	if (!implementation && !subCaller) {
+		throw new FactoryLineError(`no implementation for step "${step.id}"`);
+	}
+	const reservation = run.ledger.reserve(
+		Math.max(replay?.costUsd ?? 0, reserveForStep(run, step, context))
+	);
+	return { implementation, subCaller, reservation, remaining: replay?.timeoutMs };
+}
+
 /** One call of a step implementation: reserve spend, run under its timeout and the run's stop signal, settle. */
 export async function callFactoryStep(
 	run: FactoryLineRun,
@@ -45,19 +58,14 @@ export async function callFactoryStep(
 	context: FactoryCallContext,
 	guard: FactoryPermissionGuard
 ): Promise<FactoryStepOutcome> {
-	const implementation = run.steps[step.id];
-	const subCaller = step.kind === 'call-factory' ? run.callFactory : undefined;
-	if (!implementation && !subCaller) {
-		throw new FactoryLineError(`no implementation for step "${step.id}"`);
-	}
-	const reservation = run.ledger.reserve(reserveForStep(run, step, context));
+	const { implementation, subCaller, reservation, remaining } = prepareCall(run, step, context);
 	const { controller, unlink } = linkedController(run.controller.signal);
 	try {
 		const work = Promise.resolve().then(() =>
 			implementation
 				? implementation({
 						...context,
-						step: structuredClone(step),
+						step: globalThis.structuredClone(step),
 						actions: guard.enter(controller.signal),
 						signal: controller.signal,
 						waitForEvent: (name) => run.events.wait(name, controller.signal)
@@ -75,7 +83,7 @@ export async function callFactoryStep(
 						signal: controller.signal
 					})
 		);
-		const outcome = (await raceStep(run, step, work, controller)) ?? {};
+		const outcome = (await raceStep(run, step, work, { controller, remaining })) ?? {};
 		run.ledger.settle(reservation, outcome.costUsd ?? 0);
 		return outcome;
 	} catch (error) {
@@ -98,7 +106,7 @@ async function raceStep<T>(
 	run: FactoryLineRun,
 	step: FactoryStep,
 	work: Promise<T>,
-	controller: AbortController
+	{ controller, remaining }: { controller: AbortController; remaining?: number }
 ): Promise<T> {
 	const stopped = new Promise<never>((_, reject) => {
 		controller.signal.addEventListener('abort', () => reject(controller.signal.reason), {
@@ -106,13 +114,13 @@ async function raceStep<T>(
 		});
 	});
 	const timer = new AbortController();
-	const timeoutMs = timeoutFor(run, step);
+	const timeoutMs = remaining ?? timeoutFor(run, step);
 	if (timeoutMs !== undefined) {
 		run.clock.sleep(timeoutMs, timer.signal).then(
 			() =>
 				controller.abort(
 					new FactoryLineError(`step "${step.id}" timed out after ${timeoutMs} ms`, {
-						retryable: true
+						retryable: remaining === undefined
 					})
 				),
 			() => undefined

@@ -192,3 +192,6 @@ export type {
 	FactoryValidationMode,
 	FactoryValidationResult
 } from './validators/factory-spec/FactorySpec.types';
+export { scriptedModel } from './workflows/factory-line/ScriptedFactoryAi';
+export { judgeFactoryAi } from './workflows/factory-line/judgeFactoryAi';
+export type * from './workflows/factory-line/ScriptedFactoryAi.types';

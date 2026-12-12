@@ -1,0 +1,33 @@
+{
+	"success": [
+		{
+			"model": "grok-voice-realtime",
+			"costUsd": 0.05,
+			"tools": [
+				{
+					"tool": "sendGuardianSms",
+					"action": "twilio:sms",
+					"target": "guardian",
+					"input": { "urgent": false }
+				}
+			],
+			"output": { "transcriptSummary": "All is well.", "toolEvents": ["sms"] }
+		}
+	],
+	"refusedAction": [
+		{
+			"model": "grok-voice-realtime",
+			"costUsd": 0,
+			"tools": [{ "tool": "dial", "action": "twilio:dial", "target": "other", "input": {} }],
+			"output": {}
+		}
+	],
+	"modelFailure": [
+		{ "model": "grok-voice-realtime", "costUsd": 0.04, "error": "model unavailable" },
+		{
+			"model": "gpt-realtime-mini",
+			"costUsd": 0.05,
+			"output": { "transcriptSummary": "Everything is fine.", "toolEvents": [] }
+		}
+	]
+}
