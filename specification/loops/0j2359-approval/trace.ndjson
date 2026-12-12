@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-12T00:02:31.141Z","name":"0j2359-approval","goal":"Reject missing approval before UI planning even when the manifest field name contains approved.","template":"bug-fix","templateLineage":["bug-fix"]}

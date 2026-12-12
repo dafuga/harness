@@ -184,3 +184,40 @@ it('aliases colon-annotated output keys (<name>: <desc> -> <name>) when merging 
 	});
 	expect(bag['plain-key']).toBe('ok');
 });
+
+it.each([
+	'designManifest',
+	'approved page or module design manifest',
+	'approvedPageOrModuleDesignManifest',
+	'approvedManifest'
+])('refuses unsigned UI designs passed through %s before capture', async (key) => {
+	const calls: string[] = [];
+	const result = await runFactory('UIPlanFactory', {
+		root: process.cwd(),
+		outDir: repos.make('approval-'),
+		flow: 'plan-ui',
+		budgetUsd: 0.25,
+		inputs: { 'target name': 'NeedsYou', 'budget USD': 0.25, [key]: 'manifest.json' },
+		testActions: new Set([
+			'tracker.read-review:read-review',
+			'filesystem.read-design-manifest:read-design-manifest',
+			'playwright.launch:launch'
+		]),
+		outsideAdapter: async (f) => {
+			calls.push(f);
+			if (f === 'tracker.read-review') return { content: 'Latest plan review item: none' };
+			if (f === 'filesystem.read-design-manifest') return { content: '{}' };
+			throw Error('unexpected capture');
+		},
+		modelCaller: async () => {
+			throw Error('unexpected model call');
+		}
+	});
+	expect(result.stoppedAt).toBe('load-and-capture');
+	expect(result.steps.find((step) => step.status === 'failed')?.errorCode).toBe(
+		'DESIGN_NOT_APPROVED'
+	);
+	expect(calls).toContain('filesystem.read-design-manifest');
+	expect(calls).not.toContain('playwright.launch');
+	expect(result.paidCalls).toBe(0);
+});
