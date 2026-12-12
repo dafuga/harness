@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import type {
@@ -56,17 +57,17 @@ export function formatPlanReviewTable(parts: FactoryPlannedPart[]): string {
 	return [header, sep, ...rows.map((row) => `| ${row} |`)].join('\n');
 }
 
-/** Render sheet HTML offline (no network, no JS) to a full-page PNG at the given width. */
+/** Render offline at 1x. Only fixed artboards supply a height. Sheets include all overflow. */
 export async function shootSheetPng(
 	root: string,
 	html: string,
-	width: number,
+	size: number | ArtboardSize,
 	path: string
 ): Promise<void> {
 	const browser = await (await loadChromium(root)).launch();
 	try {
 		const context = await browser.newContext({
-			viewport: { width, height: 844 },
+			viewport: typeof size === 'number' ? { width: size, height: 844 } : size,
 			deviceScaleFactor: 1,
 			javaScriptEnabled: false
 		});
@@ -74,7 +75,7 @@ export async function shootSheetPng(
 			await context.route('**/*', (route) => route.abort());
 			const page = await context.newPage();
 			await page.setContent(html, { waitUntil: 'load' });
-			await page.screenshot({ path, fullPage: true });
+			await page.screenshot({ path, fullPage: typeof size === 'number' });
 		} finally {
 			await context.close();
 		}

@@ -4,6 +4,7 @@ import { lstatSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { FactoryOutsideAdapter } from './factoryRun.types';
+import { parseArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/artboardSize';
 import {
 	DESIGN_ACTIONS,
 	EXTENDED_HANDLERS,
@@ -85,12 +86,33 @@ function trackerAction(root: string, action: string, request: Record<string, unk
 	return { ok: true, item };
 }
 
+function boardViewport(request: Record<string, unknown>) {
+	if (request.artboard !== true) return undefined;
+	const { width, height } = request;
+	const size =
+		typeof width === 'number' &&
+		typeof height === 'number' &&
+		parseArtboardSize(width + 'x' + height);
+	if (!size) throw coded('E_BAD_ACTION_REQUEST', 'Expected a supported artboard width and height');
+	return size;
+}
+
 async function renderAction(root: string, request: Record<string, unknown>) {
+	const board = boardViewport(request);
 	const dir = mkdtempSync(join(tmpdir(), 'factory-run-render-'));
 	try {
 		const file = join(dir, 'render.png');
-		await shootSheetPng(root, String(request.html ?? ''), Number(request.width ?? 390), file);
-		return { png: readFileSync(file).toString('base64'), format: 'png' };
+		const size = board ?? Number(request.width ?? 390);
+		await shootSheetPng(root, String(request.html ?? ''), size, file);
+		const png = readFileSync(file);
+		if (
+			board &&
+			(png.length < 24 ||
+				png.readUInt32BE(16) !== board.width ||
+				png.readUInt32BE(20) !== board.height)
+		)
+			throw coded('E_BAD_ACTION_RESULT', 'Captured PNG differs from the declared artboard size');
+		return { png: png.toString('base64'), format: 'png' };
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}

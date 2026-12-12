@@ -1,0 +1,116 @@
+import { PNG } from 'pngjs';
+import { expect, test, vi } from 'vitest';
+import { executeLoadAndCapture } from '../output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture';
+import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
+import { withTempDir } from './support/temporary';
+
+type Row = Record<string, unknown>;
+
+// The last row is a viewport-fixed marker. Rescaling a full-page screenshot
+// or cropping an 844px viewport cannot put it at the right coordinates.
+const html = `<!doctype html><style>
+body { margin: 0; height: 1183px; background: #e00 }
+@media (width: 320px) and (height: 240px) { body { background: #00c } }
+footer { position:fixed; right:0; bottom:0; width:1px; height:1px; background:#0f0 }
+</style><footer></footer>`;
+
+function capture(manifest: Row, launch: (action: string, request: Row) => Promise<Row>) {
+	return executeLoadAndCapture(
+		{ manifestPath: 'offline.json' },
+		{
+			'filesystem.read-design-manifest': async () => ({
+				content: { decision: 'approved', ...manifest }
+			}),
+			'playwright.launch': launch
+		}
+	);
+}
+function decode(reply: Row) {
+	return PNG.sync.read(Buffer.from(String(reply.png), 'base64'));
+}
+
+test('UIPlan renders the approved viewport at device scale one, even with vertical overflow', async () => {
+	await withTempDir('plan-artboard-', async (root) => {
+		const host = hostOutsideAdapter(root, root);
+		const result = await capture(
+			{ artboards: [{ id: 'a', width: 320, height: 240, html }] },
+			(action, req) => host('playwright.launch', action, req)
+		);
+		const [board] = result['artboard captures'] as Row[];
+		const image = decode(board);
+		expect([image.width, image.height], 'expected exact declared artboard dimensions').toEqual([
+			320, 240
+		]);
+		expect([...image.data.subarray(0, 4)]).toEqual([0, 0, 204, 255]);
+		expect([...image.data.subarray(-8)]).toEqual([0, 0, 204, 255, 0, 255, 0, 255]);
+	});
+}, 15000);
+
+test('width-only legacy sheets still include the full document', async () => {
+	await withTempDir('plan-full-', async (root) => {
+		const host = hostOutsideAdapter(root, root);
+		const image = decode(await host('render', 'capture', { html, width: 320, height: 240 }));
+		expect([image.width, image.height]).toEqual([320, 1183]);
+		expect([...image.data.subarray(0, 4)]).toEqual([238, 0, 0, 255]);
+	});
+}, 15000);
+
+test('only artboard captures opt in, including aliases and single-board manifests', async () => {
+	const launch = vi.fn(async (_action: string, _request: Row) => ({
+		format: 'png',
+		png: 'fixture'
+	}));
+	await capture(
+		{
+			artboards: [{ html, viewportWidth: 768, viewportHeight: 1024 }],
+			libraryPictures: [{ html, width: 270, height: 340 }]
+		},
+		launch
+	);
+	await capture({ html, width: 1440, height: 900 }, launch);
+	expect(launch.mock.calls.map(([, req]) => req)).toEqual([
+		{ html, width: 768, height: 1024, artboard: true },
+		{ html, width: 270 },
+		{ html, width: 1440, height: 900, artboard: true }
+	]);
+});
+test.each([
+	{ width: 320 },
+	{ height: 240 },
+	{ width: 0, height: 240 },
+	{ width: 320, height: -2 },
+	{ width: 1.5, height: 240 },
+	{ width: 320, height: Infinity },
+	{ width: 'broken', height: 'bad' }
+])('refuses invalid declared dimensions %o before rendering', async (size) => {
+	const launch = vi.fn(async () => ({ png: 'fixture' }));
+	await expect(capture({ artboards: [{ html, ...size }] }, launch)).rejects.toMatchObject({
+		code: 'INVALID_INPUT'
+	});
+	expect(launch).not.toHaveBeenCalled();
+});
+test('never starts capture for an unapproved design', async () => {
+	const launch = vi.fn(async () => ({ png: 'fixture' }));
+	await expect(
+		capture({ decision: 'rejected', artboards: [{ html, width: 320, height: 240 }] }, launch)
+	).rejects.toMatchObject({ code: 'DESIGN_NOT_APPROVED' });
+	expect(launch).not.toHaveBeenCalled();
+});
+
+test.each([
+	{ width: 1440 },
+	{ width: '1440', height: 900 },
+	{ width: 320, height: 100.5 },
+	{ width: 4097, height: 900 },
+	{ width: 320, height: 8193 }
+])(
+	'render adapter rejects an unsupported artboard %o instead of silently taking a sheet',
+	async (size) => {
+		await withTempDir('plan-bad-size-', async (root) => {
+			const host = hostOutsideAdapter(root, root);
+			await expect(
+				host('playwright.launch', 'launch', { html, artboard: true, ...size })
+			).rejects.toMatchObject({ code: 'E_BAD_ACTION_REQUEST' });
+		});
+	}
+);
