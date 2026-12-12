@@ -6,10 +6,12 @@ export interface HomeChatInput {
 	id: string;
 	agentId: string;
 	itemId: string;
-	/** `message` is typed into Chief of Staff's or one live run's prompt; a note is only stored. */
+	/** A message goes to a model chat, Chief of Staff or an exact run. A note is only stored. */
 	kind: 'note' | 'answer' | 'message' | 'reminder-done' | 'reminder-snooze';
 	question: string | null;
 	text: string;
+	/** Local model session paired with this Tracker item over the linked connection. */
+	chatSessionId?: string;
 	/** The exact live run a session message is for; Chief of Staff's need none. */
 	runId?: string;
 	/** A tapped option's 1-based number. The text then carries that option's label. */
@@ -42,7 +44,7 @@ export interface HomeMessage {
 	/** A Hub message's Tracker id; its receipt and replies are keyed to it. */
 	messageId?: string;
 	/** Where a Hub message got to: stored, typed into the session, answered, or refused. */
-	status?: HubMessageStatus;
+	status?: HubMessageStatus | 'working' | 'replied';
 	/** Why a refused message was not delivered. */
 	reason?: string;
 	/** The Hub message a session's reply answers. */

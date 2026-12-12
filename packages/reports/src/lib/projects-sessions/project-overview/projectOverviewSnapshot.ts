@@ -1,4 +1,5 @@
 // @harness-uid u_she4zhubqu
+import { parseHubMessageNote } from '../../../../../../src/utils/projects-sessions/hubSessionMessages';
 import type {
 	OverviewCallout,
 	OverviewCard,
@@ -170,6 +171,8 @@ function latestMilestone(rows: IncludedTrackerItem[]): { text: string; at: strin
 	let best: { text: string; at: string; time: number } | null = null;
 	for (const row of rows) {
 		for (const note of row.notes_log ?? []) {
+			// A synced reply may arrive before its prompt. Neither is a public milestone.
+			if (parseHubMessageNote(note.text)) continue;
 			const time = Date.parse(note.at);
 			if (best === null || time > best.time)
 				best = { text: sanitizeText(note.text), at: isoTime(note.at), time };

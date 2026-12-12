@@ -45,6 +45,8 @@ export interface HomeAgent {
 	/** Live sessions and tasks of the sub-agents working under this agent, never listed as agents themselves. */
 	subAgents: { sessions: number; tasks: HomeAgentTask[] };
 	itemId: string | null;
+	/** Local model session paired with this Tracker item over the linked connection. */
+	chatSessionId?: string;
 	/** The live run Hub messages go to, as `<computer>#<run>`; none without a live session. */
 	runId?: string | null;
 	task: string;

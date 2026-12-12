@@ -179,6 +179,7 @@ async function postChat(request: Request, deps: HomeDeps, actor: string) {
 }
 
 function matchesHome(message: HomeChatInput, snapshot: OwnerHomeSnapshot) {
+	if (message.chatSessionId) return false;
 	if (message.armed) return matchesListedReminder(message, snapshot.reminders);
 	return matchesCurrentItem(message, snapshot);
 }

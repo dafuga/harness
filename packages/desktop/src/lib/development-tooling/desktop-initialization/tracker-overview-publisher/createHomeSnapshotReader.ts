@@ -18,7 +18,7 @@ export function createHomeSnapshotReader(providerFile?: string, sources?: QuotaS
 		const now = Date.now();
 		const [readings, sources, quotaUsage] = await Promise.all([
 			providers(now),
-			readTrackerSources(fetch, true).catch(() => null),
+			readTrackerSources(fetch, 'linked').catch(() => null),
 			readTrackerQuotaUsage(fetch)
 		]);
 		const snapshot = buildHomeSnapshot(sources, readings, now);

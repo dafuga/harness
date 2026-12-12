@@ -111,13 +111,48 @@ function liveTasks(card: OverviewCard, sources: TrackerSources): HomeAgentTask[]
 		});
 }
 
+function chatAgents(sources: TrackerSources): HomeAgent[] {
+	const items = new Map(sources.items.map((item) => [item.id, item]));
+	const agents: HomeAgent[] = [];
+	const active = (sources.chatSessions ?? []).filter((chat) => chat.state === 'active');
+	for (const chat of active) {
+		const item = items.get(chat.item_id);
+		if (item?.kind !== 'plan' || item.agent !== chat.role) continue;
+		const model = homeText(chat.model, 128);
+		if (!model) continue;
+		const chief = chat.role === 'cos';
+		const thread = homeThreadMessages(item.notes_log, chat.id);
+		agents.push({
+			id: chief ? 'cos' : 'chat-' + chat.id,
+			name: chief ? 'Chief of Staff' : model,
+			chatSessionId: chat.id,
+			itemId: item.id,
+			task: model,
+			machine: homeText(chat.node, 200),
+			state: thread.some((entry) => entry.status === 'working') ? 'working' : 'idle',
+			model,
+			sessions: 1,
+			tasks: [],
+			subAgents: noSubAgents(),
+			question: null,
+			since: new Date(item.updated_at).toISOString(),
+			messages: thread
+		});
+	}
+	return agents;
+}
+
 export function buildHomeAgents(overview: OverviewSnapshot, sources: TrackerSources): HomeAgent[] {
 	if (overview.status !== 'ready') return [];
-	return overview.projects
+	const chats = chatAgents(sources);
+	const sessions = new Set(chats.map((agent) => agent.id));
+	const projects = overview.projects
+		.filter((card) => !sessions.has(card.agent))
 		.map((card) => homeAgent(card, sources))
 		.sort(
 			(left, right) =>
 				precedence[left.state] - precedence[right.state] || left.name.localeCompare(right.name)
 		)
 		.slice(0, 50);
+	return [...chats.slice(0, 50), ...projects];
 }

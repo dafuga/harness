@@ -45,6 +45,11 @@ function legacyMessages(notes: readonly TrackerNote[]) {
 	});
 }
 
+function chatStatus(status: HomeMessage['status']) {
+	if (status === 'delivered') return 'working';
+	return status === 'acknowledged' ? 'replied' : status;
+}
+
 /** One Hub message with its receipt, then the replies that name it. */
 function sentMessage(message: ReturnType<typeof hubSessionMessages>[number]): HomeMessage[] {
 	return [
@@ -54,7 +59,7 @@ function sentMessage(message: ReturnType<typeof hubSessionMessages>[number]): Ho
 			text: homeText(message.text, 900) ?? '',
 			at: new Date(message.at).toISOString(),
 			from: 'you',
-			status: message.status,
+			status: message.target.kind === 'chat' ? chatStatus(message.status) : message.status,
 			...(message.reason && { reason: homeText(message.reason, 300) ?? '' })
 		},
 		...message.replies.map(
@@ -73,8 +78,14 @@ function sentMessage(message: ReturnType<typeof hubSessionMessages>[number]): Ho
  * Daniel's Hub messages with their receipts, and each session reply under the message it names.
  * Other notes are progress, not conversation, and are left out.
  */
-export function homeThreadMessages(notes: readonly TrackerNote[] | undefined): HomeMessage[] {
+export function homeThreadMessages(
+	notes: readonly TrackerNote[] | undefined,
+	sessionId?: string
+): HomeMessage[] {
 	const all = notes ?? [];
-	const entries = [...legacyMessages(all), ...hubSessionMessages(all).flatMap(sentMessage)];
+	const thread = hubSessionMessages(all).filter(({ target }) =>
+		target.kind === 'chat' ? target.sessionId === sessionId : !sessionId
+	);
+	const entries = [...(sessionId ? [] : legacyMessages(all)), ...thread.flatMap(sentMessage)];
 	return entries.sort((left, right) => left.at.localeCompare(right.at)).slice(-homeThreadLimit);
 }

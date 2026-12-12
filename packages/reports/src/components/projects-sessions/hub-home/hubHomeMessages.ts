@@ -8,11 +8,20 @@ import type {
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 
 /**
- * Chief of Staff and a session with a live run get a message typed into their prompt; anything
- * else can only take a Tracker note on its current item.
+ * Pin linked model chats to their session before considering the legacy Chief or run channel.
  */
 export function composedMessage(agent: HomeAgent, text: string): HomeChatInput | null {
 	const id = crypto.randomUUID();
+	if (agent.chatSessionId && agent.itemId)
+		return {
+			id,
+			agentId: agent.id,
+			itemId: agent.itemId,
+			chatSessionId: agent.chatSessionId,
+			kind: 'message',
+			question: null,
+			text
+		};
 	if (agent.id === 'cos')
 		return { id, agentId: 'cos', itemId: 'cos', kind: 'message', question: null, text };
 	if (!agent.itemId) return null;
@@ -28,6 +37,7 @@ export function composerFeedback(
 	if (receipt.status === 'queued') return 'Queued for Tracker';
 	if (receipt.status !== 'sent') return 'Tracker did not accept the message.';
 	if (message.kind !== 'message') return 'Sent to Tracker';
+	if (message.chatSessionId) return 'Stored in Tracker';
 	return message.agentId === 'cos'
 		? `Stored in Tracker; it goes to ${name} through its Tracker channel.`
 		: `Stored in Tracker; it goes to ${name} at its next empty prompt.`;
@@ -39,7 +49,7 @@ export function isPending(
 	agent: HomeAgent
 ): boolean {
 	const { message, receipt } = entry;
-	if (message.agentId !== agent.id) return false;
+	if (message.chatSessionId !== agent.chatSessionId || message.agentId !== agent.id) return false;
 	if (message.kind !== 'message' && message.itemId !== agent.itemId) return false;
 	return !agent.messages.some((known) =>
 		receipt.messageId

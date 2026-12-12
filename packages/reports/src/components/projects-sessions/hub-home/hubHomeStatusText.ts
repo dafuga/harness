@@ -44,8 +44,9 @@ export function messageStatusText(
 ): string | null {
 	if (message.status === 'stored')
 		return message.reason ? `Not delivered yet: ${message.reason}` : 'Stored in Tracker';
+	if (message.status === 'working') return 'Working';
 	if (message.status === 'delivered') return `Delivered to ${name}`;
-	if (message.status === 'acknowledged') return 'Replied';
+	if (message.status === 'acknowledged' || message.status === 'replied') return 'Replied';
 	if (message.status === 'refused')
 		return message.reason ? `Not delivered: ${message.reason}` : 'Not delivered';
 	return null;

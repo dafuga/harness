@@ -39,7 +39,9 @@ const message = z.object({
 	from: z.enum(['agent', 'you']),
 	// Hub messages and replies; older Macs send plain notes without them.
 	messageId: id.optional(),
-	status: z.enum(['stored', 'delivered', 'acknowledged', 'refused']).optional(),
+	status: z
+		.enum(['stored', 'working', 'replied', 'delivered', 'acknowledged', 'refused'])
+		.optional(),
 	reason: text(300).optional(),
 	replyTo: id.optional()
 });
@@ -67,6 +69,7 @@ const agent = z.object({
 		.object({ sessions: unsigned.default(0), tasks: z.array(task).max(5).default([]) })
 		.default({ sessions: 0, tasks: [] }),
 	itemId: id.nullable(),
+	chatSessionId: chatId.optional(),
 	runId: homeRunId.nullable().optional(),
 	task: title,
 	machine: short.nullable(),

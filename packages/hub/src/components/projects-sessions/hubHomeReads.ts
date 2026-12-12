@@ -66,7 +66,7 @@ function homeSender(
 		const sent = linked?.actor === reader ? await linked.service.chat(message) : null;
 		const receipt =
 			sent ??
-			(reader !== current()
+			(message.chatSessionId || reader !== current()
 				? refused
 				: await api.send<HomeChatReceipt>('POST', '/api/hub-home/chat', message));
 		if (message.kind !== 'note' && ['sent', 'queued'].includes(receipt.status)) follower.start();
