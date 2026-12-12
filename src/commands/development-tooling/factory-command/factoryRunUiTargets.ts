@@ -5,24 +5,8 @@ import { lstatSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
+import { component, uiPlan, dependencyGuard, text, names } from './factoryUiDependencies';
 
-const text = z.string().refine((value) => value.trim().length > 0);
-const names = z.array(text).refine((values) => new Set(values).size === values.length);
-const component = z.object({
-	path: text.optional(),
-	componentName: text.optional(),
-	content: text.optional(),
-	description: z.string().optional(),
-	sharedDependencies: names.optional()
-});
-const uiPlan = z.object({
-	schemaVersion: z.literal(1),
-	item: text.optional(),
-	name: text,
-	parts: names,
-	sections: z.array(component.extend({ id: text })),
-	shared: z.array(component.extend({ name: text }))
-});
 const part = z.union([
 	text,
 	component.extend({ name: text, id: text, part: text, title: text }).partial()
@@ -84,7 +68,14 @@ function snapshot(root: string, request: z.infer<typeof binding>) {
 	const bytes = git(root, 'cat-file', 'blob', blob);
 	if (createHash('sha256').update(bytes).digest('hex') !== planSha256)
 		invalid('Plan digest mismatch');
-	return { files, bytes };
+	function read(file: string) {
+		const id = /^100(?:644|755) blob ([a-f0-9]{40}|[a-f0-9]{64})$/.exec(files.get(file) ?? '')?.[1];
+		if (!id) invalid('Missing committed dependency');
+		const source = git(root, 'cat-file', 'blob', id);
+		if (!source.length || source.length > 1024 * 1024) invalid('Invalid committed dependency size');
+		return new TextDecoder('utf-8', { fatal: true }).decode(source);
+	}
+	return { files, bytes, read };
 }
 
 function readPlan(bytes: Buffer, supplied: unknown) {
@@ -129,13 +120,12 @@ function resolveFile(root: string, files: Map<string, string>, name: string, dec
 
 function catalog(plan: z.infer<typeof uiPlan>) {
 	const entries = new Map<string, z.infer<typeof component>>();
-	const shared = new Set(plan.shared.map((entry) => entry.name));
 	for (const entry of plan.sections) entries.set(entry.id, entry);
 	for (const entry of plan.shared) entries.set(entry.name, entry);
 	if (entries.size !== plan.sections.length + plan.shared.length) invalid('Ambiguous plan part');
 	if (entries.size !== plan.parts.length || plan.parts.some((id) => !entries.has(id)))
 		invalid('Incomplete UI plan');
-	return { shared, entries };
+	return entries;
 }
 
 function partName(value: z.infer<typeof part>) {
@@ -187,27 +177,28 @@ export function prepareUiTargets(root: string, req: Record<string, unknown>) {
 	const parsed = binding.safeParse(req);
 	if (!parsed.success) invalid('Missing UI target or plan binding');
 	const request = parsed.data;
-	const { files, bytes } = snapshot(root, request);
+	const { files, bytes, read } = snapshot(root, request);
 	const approved = readPlan(bytes, req.approvedPlan);
 	checkIdentity(request, approved);
-	const { shared, entries } = catalog(approved);
+	const entries = catalog(approved);
+	const resolve = (name: string, declared?: string) => resolveFile(root, files, name, declared);
+	const check = dependencyGuard(approved, resolve, read);
 	const prepared = settled(request.plan, approved.parts).map((value) => {
 		const part = partName(value);
 		const entry = entries.get(part);
 		if (!entry) invalid('Missing component definition');
 		const componentName =
 			entry.componentName ?? (entry.path ? basename(entry.path, '.svelte') : part);
-		const path = resolveFile(root, files, componentName, entry.path);
+		const path = resolve(componentName, entry.path);
 		const content = entry.content ?? entry.description;
 		if (!content?.trim()) invalid('Missing component content');
 		const sharedDependencies = entry.sharedDependencies ?? [];
-		if (sharedDependencies.some((name) => name === part || !shared.has(name)))
-			invalid('Unknown shared dependency');
+		check(part, path, sharedDependencies);
 		const row = { part, target: path, path, componentName, content, sharedDependencies };
 		checkBinding(value, row);
 		return { ...row, planSha256: request.planSha256 };
 	});
-	const target = request.targets[0];
+	const [target] = request.targets;
 	if (
 		!['page', 'component', 'feature'].includes(target) &&
 		prepared.some((row) => row.path !== target)
