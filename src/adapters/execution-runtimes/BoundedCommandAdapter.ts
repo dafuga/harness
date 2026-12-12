@@ -16,6 +16,7 @@ import {
 	timeoutFailure
 } from './bounded-command-adapter/commandFailure';
 import { commandEnvironment } from './bounded-command-adapter/commandEnvironment';
+import { commandDrain } from './bounded-command-adapter/commandDrain';
 import { commandOutput } from './bounded-command-adapter/commandOutput';
 
 const owned = new Set<ChildProcessWithoutNullStreams>();
@@ -54,21 +55,6 @@ function killGroup(child: ChildProcessWithoutNullStreams): void {
 		/* The owned process may already have exited. */
 	}
 }
-/**
- * The command has exited. A helper it started in a session of its own is outside its process
- * group and can hold the output pipes long after, and `close` would wait for it: after a short
- * grace the pipes are dropped and the call settles with what the command itself wrote.
- */
-function leave(child: ChildProcessWithoutNullStreams, code: number | null): void {
-	killGroup(child);
-	const drop = () => {
-		child.stdout.destroy();
-		child.stderr.destroy();
-		child.emit('close', code, null);
-	};
-	const timer = setTimeout(drop, commandDeadlines.orphanPipeMs);
-	child.once('close', () => clearTimeout(timer));
-}
 function limits(options: BoundedCommandOptions) {
 	const timeout = options.timeoutMs ?? commandDeadlines.backstopMs;
 	const maxBuffer = options.maxBuffer ?? 8 * 1024 * 1024;
@@ -90,7 +76,7 @@ function collect(
 		let failure: unknown;
 		const stop = (reason: unknown) => {
 			failure ??= reason;
-			killGroup(child);
+			stopDrain();
 		};
 		const timer = setTimeout(
 			() => stop(timeoutFailure(commandLabel(child.spawnfile), timeout)),
@@ -110,8 +96,7 @@ function collect(
 			errno = typeof error.code === 'string' ? error.code : undefined;
 			stop(error);
 		});
-		child.once('exit', (code) => leave(child, code));
-		child.once('close', (code) => {
+		const stopDrain = commandDrain(child, killGroup, (code) => {
 			clearTimeout(timer);
 			unregister();
 			options.signal?.removeEventListener('abort', abort);
