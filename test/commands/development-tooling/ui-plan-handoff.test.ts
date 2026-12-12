@@ -7,11 +7,15 @@ import { factoryRepos, git } from '../../support/factories/factoryDesignRepo';
 import { uiProject, publicUi } from '../../support/factories/uiPlanProject';
 
 vi.mock('../../../src/commands/development-tooling/factory-command/factoryPlanTable', () => ({
-	shootSheetPng: async (_root: string, _html: string, width: number, file: string) =>
-		writeFileSync(
-			file,
-			PNG.sync.write(new PNG({ width, height: width === 390 ? 844 : 900, fill: true }))
-		)
+	shootSheetPng: async (
+		_root: string,
+		_html: string,
+		size: number | { width: number; height: number },
+		file: string
+	) => {
+		const viewport = typeof size === 'number' ? { width: size, height: 844 } : size;
+		writeFileSync(file, PNG.sync.write(new PNG({ ...viewport, fill: true })));
+	}
 }));
 // Only replace external browser observations and the Bun runtime bundler under Node.
 vi.mock('node:os', async (original) => ({

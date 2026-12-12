@@ -1,11 +1,12 @@
 // @harness-uid u_kw7hf3onif
+import { parseArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/artboardSize';
 import type { FactoryModelScript } from './factoryBuild.types';
 import type { FactoryActionCall, FactoryActionShape } from './factoryActionShapes.types';
 
 const shape = (takes: string[], returns: string[]): FactoryActionShape => ({ takes, returns });
 const FS_READ = shape(['path'], ['content']);
 const FS_WRITE = shape(['path', 'content', 'encoding?'], ['ok', 'path']);
-const RENDER = shape(['html', 'width?'], ['png', 'format']);
+const RENDER = shape(['html', 'width?', 'height?', 'artboard?'], ['png', 'format']);
 const GIT_COMMIT = shape(['paths', 'message?'], ['commit']);
 const GIT_PUSH = shape(['ref', 'remote?'], ['ok', 'ref']);
 const TRACKER_READ = shape(['item'], ['content']);
@@ -146,6 +147,15 @@ export function actionRequestReason(call: FactoryActionCall): string | undefined
 	const live = liveActionShape(call.action);
 	if (!live) return `Called ${call.action}, which has no live adapter; use a wired action.`;
 	const missing = live.takes.find((f) => !f.endsWith('?') && call.request[f] === undefined);
+	if (!missing && live === RENDER && call.request.artboard === true) {
+		const { width, height } = call.request;
+		if (
+			typeof width !== 'number' ||
+			typeof height !== 'number' ||
+			!parseArtboardSize(width + 'x' + height)
+		)
+			return 'An artboard capture requires a supported numeric width and height.';
+	}
 	if (!missing) return undefined;
 	return `Called ${call.action} without ${missing}; the live adapter takes ${braces(live.takes)}.`;
 }
