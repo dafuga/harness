@@ -8,6 +8,7 @@ import type {
 	FactoryAiEffort,
 	FactoryAiLadderRung,
 	FactoryCallFactoryMode,
+	FactoryPlacement,
 	FactorySpec,
 	FactoryStep
 } from '../../validators/factory-spec/FactorySpec.types';
@@ -68,6 +69,8 @@ export interface FactoryStepContext {
 
 /** What a step implementation gives back: its declared outputs and what it spent. */
 export interface FactoryStepOutcome {
+	/** Charge reported spend before failing this invocation and discarding its output. */
+	failure?: string;
 	output?: FactoryDataBag;
 	costUsd?: number;
 }
@@ -133,6 +136,7 @@ export type FactorySubFactoryCaller = (
 
 export interface FactoryLineRunnerOptions {
 	spec: FactorySpec;
+	placements?: readonly FactoryPlacementAdapter[];
 	steps: Record<string, FactoryStepImplementation>;
 	callFactory?: FactorySubFactoryCaller;
 	receipts?: FactoryReceiptStore;
@@ -165,4 +169,30 @@ export interface FactoryRunHandle {
 	readonly actionAudit: readonly FactoryActionAudit[];
 	deliver(event: string, payload?: unknown): void;
 	cancel(reason?: string): void;
+}
+
+export interface FactoryPlacementAdapter {
+	readonly placement: FactoryPlacement;
+	bind(runId: string): FactoryStepImplementation;
+}
+
+export type FactoryHostCall = Omit<FactoryStepContext, 'actions' | 'signal' | 'waitForEvent'> & {
+	mode: 'native' | 'docker';
+};
+
+export interface FactoryHostReceipt extends Pick<FactoryStepOutcome, 'output' | 'costUsd'> {
+	runId: string;
+	branchKey: string;
+	attempt: number;
+	result: 'passed' | 'failed';
+	error?: string;
+}
+
+export interface FactoryHostTransport {
+	withLease(
+		host: string,
+		signal: AbortSignal,
+		work: () => Promise<FactoryHostReceipt>
+	): Promise<FactoryHostReceipt>;
+	ssh(host: string, call: FactoryHostCall, signal: AbortSignal): Promise<FactoryHostReceipt>;
 }

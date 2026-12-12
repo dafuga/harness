@@ -1,3 +1,4 @@
+import { serverPlacement } from '../src/index';
 import { expect, it } from 'vitest';
 import { FactoryLineRunner } from '../src/workflows/factory-line/FactoryLineRunner';
 import type { FactoryBranchView } from '../src/workflows/factory-line/FactoryLineRunner.types';
@@ -145,4 +146,30 @@ it('continue hands the join a branch marked failed and the line goes on', async 
 	const bad = joined.find((b) => b.stepId === 'bad');
 	expect(bad).toMatchObject({ status: 'failed', error: 'bad branch' });
 	expect(joined.find((b) => b.stepId === 'good')?.status).toBe('passed');
+});
+
+it.each(['client', 'server', 'host:other'] as const)(
+	'rejects unwired %s before starting',
+	(placement) => {
+		const spec = lineSpec([{ id: 'a', placement }]);
+		expect(() => new FactoryLineRunner({ spec, steps: { a: () => {} }, placements: [] })).toThrow(
+			`no adapter for "${placement}"`
+		);
+	}
+);
+
+it('binds one server object per call across steps and concurrent runs', async () => {
+	const spec = lineSpec([{ id: 'a' }, { id: 'b', after: ['a'], outputs: ['value'] }]);
+	const server = serverPlacement((key) => {
+		let count = 0;
+		return () => ({ output: { value: key + ++count } });
+	});
+	const runner = new FactoryLineRunner({ spec, steps: {}, placements: [server] });
+	const results = await Promise.all(['x', 'y'].map((runId) => runner.start({ runId }).result));
+	expect(results.map((result) => result.data.value)).toEqual(['x2', 'y2']);
+});
+
+it('requires actual server wiring for the implicit server placement', () => {
+	const spec = lineSpec([{ id: 'a' }]);
+	expect(() => new FactoryLineRunner({ spec, steps: {} })).toThrow('no adapter for "server"');
 });

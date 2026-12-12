@@ -5,6 +5,11 @@ import type { FactoryLinePlan, FactoryLineRun } from './factoryLineRun.types';
 import { planFactoryLine } from './factoryLinePlan';
 import type {
 	FactoryLineRunnerOptions,
+	FactoryHostReceipt,
+	FactoryHostTransport,
+	FactoryPlacementAdapter,
+	FactoryStepImplementation,
+	FactoryStepContext,
 	FactoryRunHandle,
 	FactoryRunRequest,
 	FactoryStepGuard
@@ -21,11 +26,42 @@ export const openFactoryStepGuard: FactoryStepGuard = {
 
 /** Runs a validated factory's line in-process: an app or the Harness CLI imports it; there is no service. */
 export class FactoryLineRunner {
+	private readonly adapters = new Map<string, FactoryPlacementAdapter>();
 	private readonly plan: FactoryLinePlan;
 
 	constructor(private readonly options: FactoryLineRunnerOptions) {
-		this.options = { ...options, spec: structuredClone(options.spec) };
+		this.options = {
+			...options,
+			steps: { ...options.steps },
+			spec: globalThis.structuredClone(options.spec)
+		};
 		this.plan = planFactoryLine(this.options.spec);
+		for (const adapter of options.placements ?? []) {
+			if (this.adapters.has(adapter.placement))
+				throw new FactoryLineError('duplicate adapter for "' + adapter.placement + '"');
+			this.adapters.set(adapter.placement, adapter);
+		}
+		this.validatePlacements();
+	}
+
+	private validatePlacements(): void {
+		for (const step of this.options.spec.steps) {
+			if (this.options.placements === undefined && step.placement === 'server') {
+				if (this.hasServerHandler(step.id, step.kind)) continue;
+			}
+			if (!this.adapters.has(step.placement))
+				throw new FactoryLineError(`no adapter for "${step.placement}" at step "${step.id}"`);
+			if (step.placement.startsWith('host:') && step.placementDetails?.mode === 'durable-object')
+				throw new FactoryLineError('host placement requires native or docker mode');
+		}
+	}
+
+	private hasServerHandler(id: string, kind: string): boolean {
+		const { steps, callFactory } = this.options;
+		return (
+			(Object.hasOwn(steps, id) && typeof steps[id] === 'function') ||
+			(kind === 'call-factory' && typeof callFactory === 'function')
+		);
 	}
 
 	start(request: FactoryRunRequest): FactoryRunHandle {
@@ -43,12 +79,26 @@ export class FactoryLineRunner {
 		};
 	}
 
+	private bindSteps(runId: string): FactoryLineRunnerOptions['steps'] {
+		if (this.options.placements === undefined) return this.options.steps;
+		const bound = new Map<string, FactoryStepImplementation>();
+		const steps: FactoryLineRunnerOptions['steps'] = Object.create(null);
+		for (const { id, placement } of this.plan.steps.values()) {
+			const implementation = bound.get(placement) ?? this.adapters.get(placement)!.bind(runId);
+			if (typeof implementation !== 'function')
+				throw new FactoryLineError(`invalid adapter for "${placement}"`);
+			bound.set(placement, implementation);
+			steps[id] = implementation;
+		}
+		return steps;
+	}
+
 	private createRun(runId: string): FactoryLineRun {
 		const { options } = this;
 		return {
 			runId,
 			spec: options.spec,
-			steps: options.steps,
+			steps: this.bindSteps(runId),
 			callFactory: options.callFactory,
 			guard: options.guard ?? openFactoryStepGuard,
 			permissions: options.permissions,
@@ -61,5 +111,70 @@ export class FactoryLineRunner {
 			events: new FactoryEventBus(),
 			controller: new AbortController()
 		};
+	}
+}
+
+export function clientPlacement(
+	implementation: FactoryStepImplementation
+): FactoryPlacementAdapter {
+	return { placement: 'client', bind: () => implementation };
+}
+
+export function serverPlacement(bind: FactoryPlacementAdapter['bind']): FactoryPlacementAdapter {
+	return { placement: 'server', bind };
+}
+
+export function hostPlacement(
+	host: string,
+	transport: FactoryHostTransport
+): FactoryPlacementAdapter {
+	return {
+		placement: `host:${host}`,
+		bind: () => (context) => runOnHost(host, transport, context)
+	};
+}
+
+async function runOnHost(
+	host: string,
+	transport: FactoryHostTransport,
+	context: FactoryStepContext
+) {
+	const { signal } = context;
+	const call = {
+		runId: context.runId,
+		step: context.step,
+		branchKey: context.branchKey,
+		inputs: context.inputs,
+		item: context.item,
+		branchIndex: context.branchIndex,
+		branches: context.branches,
+		attempt: context.attempt,
+		round: context.round,
+		rung: context.rung,
+		rungIndex: context.rungIndex,
+		feedback: context.feedback
+	};
+	const mode = call.step.placementDetails?.mode ?? 'native';
+	if (mode === 'durable-object') throw new FactoryLineError('unsupported host mode');
+	const receipt = await transport.withLease(host, signal, () => {
+		signal.throwIfAborted();
+		return transport.ssh(host, globalThis.structuredClone({ ...call, mode }), signal);
+	});
+	validateHostReceipt(receipt, context);
+	if (receipt.result === 'failed')
+		return { failure: receipt.error ?? 'host step failed', costUsd: receipt.costUsd };
+	if (receipt.result !== 'passed') throw new FactoryLineError('invalid host receipt result');
+	return { output: receipt.output, costUsd: receipt.costUsd };
+}
+
+function validateHostReceipt(receipt: FactoryHostReceipt, call: FactoryStepContext): void {
+	if (
+		receipt.runId !== call.runId ||
+		receipt.branchKey !== call.branchKey ||
+		receipt.attempt !== call.attempt ||
+		!Number.isFinite(receipt.costUsd ?? 0) ||
+		(receipt.costUsd ?? 0) < 0
+	) {
+		throw new FactoryLineError('invalid host receipt');
 	}
 }
