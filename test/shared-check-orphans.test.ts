@@ -1,4 +1,18 @@
-import { describe, expect, test } from 'vitest';
+import type * as ChildProcess from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { describe, expect, test, vi } from 'vitest';
+import { checkGit, inCheckWorktree } from '../scripts/shared-checks/checkGit';
 import { orphanedCheckClients, parseCheckProcesses } from '../scripts/shared-checks/checkOrphans';
 
 const me = 501;
@@ -48,4 +62,150 @@ describe('orphaned shared check clients', () => {
 		);
 		expect(orphanedCheckClients(partial, me)).toEqual([]);
 	});
+});
+
+const faults = vi.hoisted(() => ({
+	add: [] as string[],
+	remove: false,
+	paths: [] as string[],
+	budgets: [] as number[]
+}));
+
+// MOCK failures around real Git operations in a private repository.
+vi.mock('node:child_process', async (load) => {
+	const child = await load<typeof ChildProcess>();
+	return {
+		...child,
+		spawnSync(file: string, args: string[], options: { timeout: number }) {
+			if (args[2] === 'rev-parse') faults.budgets.push(options.timeout);
+			if (args[2] !== 'worktree') return child.spawnSync(file, args, options);
+			if (args[3] === 'remove' && faults.remove) return { status: 1, stderr: 'cleanup failed' };
+			if (args[3] !== 'add') return child.spawnSync(file, args, options);
+			const directory = args.at(-2)!;
+			faults.paths.push(directory);
+			faults.budgets.push(options.timeout);
+			const fault = faults.add.shift();
+			if (fault === 'partial') {
+				mkdirSync(directory);
+				writeFileSync(join(directory, 'partial'), 'data');
+			} else {
+				const result = child.spawnSync(file, args, options);
+				if (!fault || result.status !== 0) return result;
+			}
+			return {
+				status: 255,
+				error:
+					fault === 'timeout'
+						? Object.assign(new Error('timeout'), { code: 'ETIMEDOUT' })
+						: undefined,
+				stderr:
+					'https://user:private@example.invalid\nAuthorization: Bearer private\n' +
+					'x'.repeat(1000) +
+					' https://user:private@example.invalid\nAuthorization: Bearer private' +
+					'\nfatal: No space left on device'
+			};
+		}
+	};
+});
+
+function snapshotFixture() {
+	const home = mkdtempSync(join(tmpdir(), 'check-orphans-'));
+	const repo = join(home, 'repo');
+	const git = (...args: string[]) =>
+		execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
+	mkdirSync(repo);
+	git('init', '-q');
+	git(
+		'-c',
+		'user.name=Fixture',
+		'-c',
+		'user.email=fixture@localhost',
+		'commit',
+		'-qm',
+		'base',
+		'--allow-empty'
+	);
+	const commit = checkGit(repo, ['rev-parse', 'HEAD']);
+	const candidate = { repo, commit, base: commit, tree: git('rev-parse', 'HEAD^{tree}') };
+	return { home, candidate, git };
+}
+
+test.each(['recover', 'timeout', 'exit', 'partial'])(
+	'snapshot checkout cleans up after %s',
+	async (mode) => {
+		const { home, candidate, git } = snapshotFixture();
+		try {
+			const initial = git('worktree', 'list', '--porcelain');
+			const run = vi.fn(async () => 'checked');
+			faults.add = mode === 'recover' ? ['timeout'] : [mode];
+			if (mode === 'timeout') faults.add.push('timeout');
+			const outcome = inCheckWorktree(candidate, home, run);
+			if (mode === 'recover') await expect(outcome).resolves.toBe('checked');
+			else {
+				const detail = await outcome.catch((error: Error) => error.message);
+				expect(detail).toContain('git worktree add');
+				expect(detail).toContain(mode === 'timeout' ? 'ETIMEDOUT' : '255');
+				expect(detail).toContain('No space left on device');
+				expect(detail).not.toMatch(/private|Authorization|x{500}/);
+			}
+			expect(run).toHaveBeenCalledTimes(mode === 'recover' ? 1 : 0);
+			const attempts = ['recover', 'timeout'].includes(mode) ? 2 : 1;
+			expect(faults.paths).toHaveLength(attempts);
+			expect(new Set(faults.paths).size).toBe(attempts);
+			expect(faults.budgets.shift()).toBe(30_000);
+			expect(Math.min(...faults.budgets)).toBeGreaterThan(30_000);
+			expect(git('worktree', 'list', '--porcelain')).toBe(initial);
+			expect(readdirSync(home)).toEqual(['repo']);
+		} finally {
+			faults.paths = [];
+			faults.budgets = [];
+			faults.add = [];
+			rmSync(home, { recursive: true, force: true });
+		}
+	}
+);
+
+test('preserves the primary error even when removal fails', async () => {
+	const { home, candidate } = snapshotFixture();
+	try {
+		faults.remove = true;
+		const error = new Error('check interrupted');
+		await expect(
+			inCheckWorktree(candidate, home, async () => {
+				throw error;
+			})
+		).rejects.toBe(error);
+	} finally {
+		faults.remove = false;
+		rmSync(home, { recursive: true, force: true });
+	}
+});
+
+test('reclaims a departed worker checkout while preserving active and unowned siblings', async () => {
+	const { home, candidate, git } = snapshotFixture();
+	try {
+		const script = `import { inCheckWorktree } from ${JSON.stringify(resolve('scripts/shared-checks/checkGit.ts'))};
+				await inCheckWorktree(${JSON.stringify(candidate)}, ${JSON.stringify(home)}, async dir => {
+					console.log(dir);
+					process.exit(0);
+				});`;
+		const stale = execFileSync('bun', ['-e', script], { encoding: 'utf8' }).trim();
+		expect(existsSync(join(stale, '.git'))).toBe(true);
+		const sibling = mkdtempSync(join(home, 'snapshot-'));
+		const other = join(sibling, 'checkout');
+		git('worktree', 'add', '--quiet', '--detach', other, 'HEAD');
+		writeFileSync(join(other, 'keep'), 'keep');
+		symlinkSync(sibling, join(home, 'snapshot-ABC123'));
+		await inCheckWorktree(candidate, home, async (live) => {
+			await inCheckWorktree(candidate, home, async () => {
+				expect(existsSync(join(live, '.git'))).toBe(true);
+				expect(existsSync(join(other, 'keep'))).toBe(true);
+				expect(existsSync(join(home, 'snapshot-ABC123'))).toBe(true);
+				expect(existsSync(stale)).toBe(false);
+				expect(git('worktree', 'list', '--porcelain')).not.toContain(stale);
+			});
+		});
+	} finally {
+		rmSync(home, { recursive: true, force: true });
+	}
 });
