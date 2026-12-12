@@ -31,7 +31,7 @@ export async function executePlanShared(input: Record<string, unknown>, deps: { 
   facts[inferKey] = inferData;
   facts[planKey] = planSections;
   facts[libraryKey] = sharedLibrary;
-  const prompt = 'Identify shared components compared with the shared library using infer-data output and plan-sections output. Find candidate components used across sections, compare each candidate with the shared library index, and keep only components that already exist in the shared library. Return exactly one key named plan-shared output: shared components whose value is a non-empty array of objects naming each shared component, its shared library entry, and the sections that use it.';
+  const prompt = 'Identify shared components compared with the shared library using infer-data output and plan-sections output. Find candidate components used across sections, compare each candidate with the shared library index, and keep only components that already exist in the shared library. Return exactly one key named plan-shared output: shared components whose value is a non-empty array of objects naming each shared component, its shared library entry, and the sections that use it. Include name, componentName, content describing the component and sharedDependencies (an array of exact shared names). Use the repository-relative .svelte path only when known from the index. Preserve supplied test, rows and hash.';
   const reply = await deps.model({ prompt, facts });
   if (!reply || typeof reply !== 'object' || Array.isArray(reply)) {
     throw makeError('AI_VALIDATION_FAILED', 'Model reply must be an object containing plan-shared output: shared components.');

@@ -72,6 +72,7 @@ export async function executePlanSections(input: Record<string, unknown>, deps: 
     "Use the DOM element inventory to ground the section order in elements present on the page.",
     "Use rework feedback, when provided, to revise a previously refused or weak section plan instead of repeating it.",
     "Return valid JSON only (no prose) with one field named \"plan-sections output: page main sections\" containing a non-empty array of structured section objects: [{\"id\": string, \"title\": string, \"content\": string}].",
+    "Include componentName and sharedDependencies (an array of exact shared names) with each section. Provide a repository-relative .svelte path for new components. Use only a verified existing path for reuse. Preserve supplied test, rows and hash.",
     "Keep the plan to main sections only, in reading order, aligned to the approved artboard.",
     "AI ladder starting on muse-ember-1.1."
   ].join("\n");

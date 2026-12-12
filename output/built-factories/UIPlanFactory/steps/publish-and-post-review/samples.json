@@ -14,7 +14,16 @@
 			"trackerItem": "TRACKER-42",
 			"status": "approved",
 			"approved": true,
-			"designApproved": true
+			"designApproved": true,
+			"dir": "output/build-plans/Checkout-Redesign/run-1",
+			"outputs": [
+				"plan.txt",
+				"plan.md",
+				"plan.json",
+				"parts-sheet.png",
+				"check.json",
+				"run.json"
+			]
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -45,7 +54,8 @@
 					"item": "TRACKER-42"
 				}
 			}
-		}
+		},
+		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1"
 	},
 	"publish-and-post-review:cli": {
 		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
@@ -62,7 +72,16 @@
 			"trackerItem": "TRACKER-42",
 			"status": "approved",
 			"approved": true,
-			"designApproved": true
+			"designApproved": true,
+			"dir": "output/build-plans/Checkout-Redesign/run-1",
+			"outputs": [
+				"plan.txt",
+				"plan.md",
+				"plan.json",
+				"parts-sheet.png",
+				"check.json",
+				"run.json"
+			]
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -94,7 +113,8 @@
 					"item": "TRACKER-42"
 				}
 			}
-		}
+		},
+		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1"
 	},
 	"publish-and-post-review:call-tools-inputs-shape": {
 		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
@@ -111,7 +131,16 @@
 			"trackerItem": "TRACKER-42",
 			"status": "approved",
 			"approved": true,
-			"designApproved": true
+			"designApproved": true,
+			"dir": "output/build-plans/Checkout-Redesign/run-1",
+			"outputs": [
+				"plan.txt",
+				"plan.md",
+				"plan.json",
+				"parts-sheet.png",
+				"check.json",
+				"run.json"
+			]
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -142,7 +171,8 @@
 					"item": "TRACKER-42"
 				}
 			}
-		}
+		},
+		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1"
 	},
 	"publish-and-post-review:failure": {
 		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
@@ -159,7 +189,16 @@
 			"trackerItem": "TRACKER-42",
 			"status": "approved",
 			"approved": true,
-			"designApproved": true
+			"designApproved": true,
+			"dir": "output/build-plans/Checkout-Redesign/run-1",
+			"outputs": [
+				"plan.txt",
+				"plan.md",
+				"plan.json",
+				"parts-sheet.png",
+				"check.json",
+				"run.json"
+			]
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -184,7 +223,8 @@
 					"item": "TRACKER-42"
 				}
 			}
-		}
+		},
+		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1"
 	},
 	"publish-and-post-review:call-refused-action": {
 		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
@@ -227,7 +267,16 @@
 			"trackerItem": "TRACKER-42",
 			"status": "approved",
 			"approved": true,
-			"designApproved": true
+			"designApproved": true,
+			"dir": "output/build-plans/Checkout-Redesign/run-1",
+			"outputs": [
+				"plan.txt",
+				"plan.md",
+				"plan.json",
+				"parts-sheet.png",
+				"check.json",
+				"run.json"
+			]
 		},
 		"shared component marks": [
 			"components/Button.mark",
@@ -258,6 +307,7 @@
 					"item": "TRACKER-42"
 				}
 			}
-		}
+		},
+		"output/build-plans/<name>/run-*": "output/build-plans/Checkout-Redesign/run-1"
 	}
 }

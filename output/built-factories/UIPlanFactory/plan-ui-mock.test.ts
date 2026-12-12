@@ -35,15 +35,24 @@ async function replay(overrides: Partial<FactoryRunOptions> = {}) {
 	}
 }
 
-test('plan-ui-mock carries actual capture and plan outputs into all four recorded files', async () => {
+test('plan-ui-mock carries actual capture and plan outputs into all five recorded files', async () => {
 	const { receipt, values, writes } = await replay();
 	expect(receipt.status, 'mock plan must finish').toBe('passed');
 	expect(receipt.steps.filter((s) => s.status === 'passed')).toHaveLength(12);
-	const files = ['plan.txt', 'plan.md', 'check.json', 'run.json'];
+	const files = ['plan.txt', 'plan.md', 'plan.json', 'check.json', 'run.json'];
 	expect(writes.map((r) => r.path)).toEqual(
 		files.map((f) => 'output/build-plans/synthetic/run-1/' + f)
 	);
-	expect(writes.map((r) => r.content)).toEqual(files.map((f) => values[f]));
+	const plan = JSON.parse(String(writes[2].content));
+	expect(plan.name).toBe('synthetic');
+	expect(plan).not.toHaveProperty('item');
+	const sections = values['plan-sections output: page main sections'] as { id: string }[];
+	expect(plan.sections).toEqual(
+		sections.map((section) => ({ ...section, name: section.id, sharedDependencies: [] }))
+	);
+	expect(writes.map((r) => r.content)).toEqual(
+		files.map((f) => (f === 'plan.json' ? JSON.stringify(plan) : values[f]))
+	);
 	expect(values['plan.md']).toContain('Build Plan: synthetic');
 	expect(JSON.parse(String(values['check.json']))).toMatchObject({ status: 'passed' });
 	expect(JSON.parse(String(values['run.json']))).toMatchObject({
@@ -93,7 +102,7 @@ test.each(['FAIL - parts missing', 'inconclusive', 'not approved'])(
 		const { receipt, writes } = await replay({ fixture: { 'review-parts-sheet': { reply } } });
 		expect(receipt).toMatchObject({ status: 'failed', stoppedAt: 'review-parts-sheet' });
 		expect(receipt.steps.find((s) => s.stepId === checkStep)?.status).toBe('skipped');
-		expect(writes).toHaveLength(2);
+		expect(writes).toHaveLength(3);
 	}
 );
 
@@ -110,7 +119,7 @@ test.each([
 	const reply = { 'check.json': check, 'run.json': run };
 	const { receipt, writes } = await replay({ fixture: { [checkStep]: { reply } } });
 	expect(receipt).toMatchObject({ status: 'failed', stoppedAt: checkStep });
-	expect(writes).toHaveLength(2);
+	expect(writes).toHaveLength(3);
 });
 
 test('a refused record write fails the run and stops subsequent writes', async () => {
@@ -123,6 +132,8 @@ test('a refused record write fails the run and stops subsequent writes', async (
 	expect(receipt).toMatchObject({ status: 'failed', stoppedAt: checkStep });
 	expect(receipt.steps.find((s) => s.stepId === checkStep)?.errorCode).toBe('SAVE_FAILED');
 	expect(writes.map((r) => r.path)).toEqual(
-		['plan.txt', 'plan.md', 'check.json'].map((f) => 'output/build-plans/synthetic/run-1/' + f)
+		['plan.txt', 'plan.md', 'plan.json', 'check.json'].map(
+			(f) => 'output/build-plans/synthetic/run-1/' + f
+		)
 	);
 });
