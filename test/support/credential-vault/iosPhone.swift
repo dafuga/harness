@@ -30,7 +30,9 @@ private struct Command: Decodable {
         }
         if let privateOffer {
             let now = Int64(Date().timeIntervalSince1970 * 1_000)
-            let payload = if privateOffer.fields == nil {
+            let payload = if privateOffer.action == "fill-card" {
+                try syntheticCardPayload(privateOffer, now: now)
+            } else if privateOffer.fields == nil {
                 try privateOffer.seal("7", now: now)
             } else {
                 try privateOffer.seal(privateOffer.fieldNames.indices.map { String($0 + 7) }, now: now)
@@ -91,6 +93,17 @@ enum TestPhone {
         print(String(decoding: bytes, as: UTF8.self))
         fflush(stdout)
     }
+}
+
+private func syntheticCardPayload(_ offer: PrivateBrowserOffer, now: Int64) throws -> Data {
+    guard offer.origin == "https://private.fixture.test", offer.executor == "mb2-fixture",
+          offer.field == "fixture-form", offer.recipeDigest == String(repeating: "d", count: 64)
+    else { throw BrokerError.invalidRequest }
+    let key = P256.KeyAgreement.PrivateKey()
+    let card = VaultCard(number: String(repeating: "4", count: 16), month: "09",
+                         year: "2099", verificationCode: "123")
+    let stored = try card.seal(to: key.publicKey)
+    return try offer.sealCard(stored, now: now) { try key.sharedSecretFromKeyAgreement(with: $0) }
 }
 
 private func verifyCard() throws -> Bool {

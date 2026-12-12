@@ -114,14 +114,19 @@ export function sign(
 	return fixture.phone.decide(origin, nonce, decision as VaultApproval, binding);
 }
 
-function fixtureField(fields?: string[]) {
+function fixtureExpected(fields?: string[]) {
+	const values = fields?.map((_field, index) => String(index + 7));
+	return Buffer.from(values ? JSON.stringify(values) : '7');
+}
+
+function fixtureField(fields?: string[], card = false) {
 	return {
 		executor: 'mb2-fixture',
 		origin: 'https://private.fixture.test',
 		tabId: 'fixture-tab',
 		field: fields ? 'fixture-form' : 'fixture-code',
 		fields,
-		action: 'submit-code' as const,
+		action: card ? 'fill-card' : 'submit-code',
 		recipeDigest: 'd'.repeat(64)
 	};
 }
@@ -130,15 +135,18 @@ export async function privateBrowserExecutorFixture(
 	state: string,
 	device: { id: string; signingKey: string },
 	fields?: string[],
-	ingress: { origin: string; phonePort?: number } = { origin }
+	ingress: {
+		origin: string;
+		phonePort?: number;
+		cardFixture?: (payload: Buffer) => Promise<boolean>;
+	} = { origin }
 ) {
 	const socketPath = join(state, 'native', 'broker.sock');
 	const agentSocket = join(state, 'native-agent.sock');
 	const trust = join(state, 'native-trust.json');
 	writeFileSync(trust, JSON.stringify({ devices: [{ ...device, role: 'approver' }] }));
 	const agentUid = process.getuid?.() === 65534 ? 65533 : 65534;
-	const values = fields?.map((_field, index) => String(index + 7));
-	const expected = Buffer.from(values ? JSON.stringify(values) : '7');
+	const expected = fixtureExpected(fields);
 	let validField = false;
 	let disposed = 0;
 	const broker = await serveCredentialBroker({
@@ -162,9 +170,11 @@ export async function privateBrowserExecutorFixture(
 				deviceId: device.id,
 				reviewedRead: async () => 'ordinary result'
 			},
-			reviewedField: () => fixtureField(fields),
+			reviewedField: () => fixtureField(fields, Boolean(ingress.cardFixture)),
 			submitField: async (_scope, plaintext) => {
-				validField = plaintext.equals(expected);
+				validField = ingress.cardFixture
+					? await ingress.cardFixture(plaintext)
+					: plaintext.equals(expected);
 			}
 		}
 	});
