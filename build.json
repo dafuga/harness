@@ -1,0 +1,24 @@
+{
+  "item": "4xvec2",
+  "mock": false,
+  "branch": "build/4xvec2",
+  "requestedBranch": "build/4xvec2",
+  "file": "build.json",
+  "name": "Reminders",
+  "from": "beee60feae8208b949bf6a29d5b71633a271bad4",
+  "target": "page",
+  "parts": [
+    "reminders-heading",
+    "today-reminder-agenda",
+    "NewReminderButton"
+  ],
+  "mode": "create",
+  "concurrency": 1,
+  "status": "initial",
+  "receiptStatus": "initial",
+  "resumable": true,
+  "trackerItem": "4xvec2",
+  "planPath": "output/factory-runs/4xvec2-approved-7481546738ed/01A4E9C4-12C9-4EFD-B127-17281B5A1469/files/output/build-plans/Reminders/run-1/plan.json",
+  "planCommit": "beee60feae8208b949bf6a29d5b71633a271bad4",
+  "planSha256": "7ec38c714e3c06815f5de0aed5bbc18367f15c1f3c45722c75483c91d2ea0cb2"
+}
