@@ -89,8 +89,13 @@ const plans = [
 	}
 ];
 
-it('registers only the three approved list pages', () => {
-	expect(listVisualEntries.map((entry) => entry.name)).toEqual(['Tasks', 'Projects', 'Scheduled']);
+it('registers only the four approved list pages', () => {
+	expect(listVisualEntries.map((entry) => entry.name)).toEqual([
+		'Agents',
+		'Tasks',
+		'Projects',
+		'Scheduled'
+	]);
 });
 
 it.each(plans)(
