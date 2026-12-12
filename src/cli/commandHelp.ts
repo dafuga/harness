@@ -28,13 +28,7 @@ export const commandHelp = [
 		term: 'report [args...]',
 		aliases: []
 	},
-	{
-		name: 'new',
-		signature: 'new',
-		description: 'Create a new Harness project.',
-		term: 'new',
-		aliases: []
-	},
+	plainHelp('new', 'Create a new Harness project.'),
 	{
 		name: 'generate',
 		signature: 'generate',
@@ -49,13 +43,7 @@ export const commandHelp = [
 		term: 'info [options] <topic>',
 		aliases: []
 	},
-	{
-		name: 'loop',
-		signature: 'loop',
-		description: 'Define and trace verifiable agent work loops.',
-		term: 'loop',
-		aliases: []
-	},
+	plainHelp('loop', 'Define and trace verifiable agent work loops.'),
 	{
 		name: 'units',
 		signature: 'units',
@@ -201,14 +189,22 @@ export const commandHelp = [
 		'design [options]'
 	),
 	plainHelp('qa-sync', 'Sync Slack QA threads to issues.', 'qa-sync [options]'),
-	plainHelp('vault', 'Manage Vault login requests and devices.', 'vault [options]'),
 	plainHelp('credential', 'Manage Credential Vault requests.', 'credential [options]'),
+	plainHelp(
+		'vault',
+		'Manage Vault login requests and devices. Approval happens on the iPhone with Face ID.',
+		'vault [options]'
+	),
 	plainHelp(
 		'container-browser',
 		'Run a private browser in a local container.',
 		'container-browser [options] <action> [value]'
 	),
-	plainHelp('mythos', 'Run Claude Code Mythos inside an isolated Canada VPN container.'),
+	plainHelp(
+		'mythos',
+		'Run Claude Code Mythos inside an isolated Canada VPN container.',
+		'mythos [options]'
+	),
 	plainHelp('x-digest', 'Send a read-only X digest.', 'x-digest [options] [action]'),
 	plainHelp(
 		'response-check',
