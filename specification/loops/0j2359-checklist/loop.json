@@ -1,0 +1,49 @@
+{
+	"name": "0j2359-checklist",
+	"goal": "Prove the public UI build carries trusted review criteria and pinned CSS through the isolated tester without granting app acceptance.",
+	"createdAt": "2026-12-12T04:06:36.336Z",
+	"updatedAt": "2026-12-12T04:14:42.145Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:06:37.306Z",
+			"evidence": "Run the public CLI with a synthetic Git plan, a test-only catalog, intercepted offline CSS, mock Chromium and fake subscription. Recheck pinned Home against both real readers without model calls."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:12:59.894Z",
+			"evidence": "Use the catalog lookup on the verified six-field design before any host action. Only part-tester receives the approved theme. Strip caller-supplied uiTheme and visual checklist."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:13:01.727Z",
+			"evidence": "Regression 33af843bfae: 7 failures including missing theme in both public actions. Same tests passed after binding, including six-pin match, unrelated plan, duplicate and mismatch, pinned CSS, eight attachments, and failed review stopping before wave."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:14:42.145Z",
+			"evidence": "482 focused tests passed on preliminary 1a566fd01b07, with scoped types, lint and format clean. Offline saved Home replay matched eight hashes, light CSS for both paths and app acceptance unobserved. Full queue and browser held."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
