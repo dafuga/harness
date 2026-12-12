@@ -1,3 +1,4 @@
+import { stubBundle, verifyNewTarget } from '../../support/factories/uiBuildNewTarget';
 import { inventory, verifyFieldGuard } from '../../support/factories/uiBuildFields';
 import { fakeBrowser, rendered, verifyBlank } from '../../support/factories/uiBuildEye';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -168,15 +169,7 @@ test('public plan persists the build input in local Git before build', async () 
 	await expect(publicUi('build', request)).rejects.toThrow(/local plan/);
 	writeFileSync(join(root, path), actual);
 	expect(git(root, 'branch', '--list', 'build/*')).toBe('');
-	vi.stubGlobal('Bun', {
-		build: async ({ entrypoints }: { entrypoints: string[] }) => ({
-			success: true,
-			outputs: entrypoints.map((path) => ({
-				path: './' + path.split('/').pop(),
-				text: async () => readFileSync(path, 'utf8')
-			}))
-		})
-	});
+	stubBundle();
 	const release = await verifyInitialResume(root, request, { commit, sha, path });
 	rendered.mockClear();
 	await verifyApiGuard(root, release);
@@ -209,3 +202,19 @@ test('public resume rejects fields absent from pinned item types before browser 
 	await verifyFieldGuard(root, plan);
 	expect(rendered).not.toHaveBeenCalled();
 }, 30000);
+
+test.each([true, false])(
+	'public new target has only trusted contract metadata (populated=%s)',
+	async (populated) => {
+		const root = repos.make('ui-new-public-');
+		uiProject(root);
+		process.chdir(root);
+		git(root, 'rm', '-q', 'src/Checkout.svelte');
+		git(root, 'commit', '-qm', 'chore: synthetic new target');
+		const plan = await publishPlan(root);
+		stubBundle();
+		await verifyNewTarget(root, plan, populated);
+		verifyBuild(root, plan.commit, plan.sha);
+	},
+	30000
+);

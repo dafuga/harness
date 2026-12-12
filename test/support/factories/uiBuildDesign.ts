@@ -12,7 +12,11 @@ const instructions = ['Show payment status only. Keep the existing button API.']
 const marker = 'FIXTURE_ONLY_SENTINEL';
 const ref = 'refs/heads/build/testitem';
 
-function prepareDesign(root: string, planCommit: string, planSha256: string, path: string) {
+export function prepareDesign(
+	root: string,
+	{ commit: planCommit, sha: planSha256, path }: { commit: string; sha: string; path: string },
+	extra: unknown[] = []
+) {
 	const dir = join(root, 'output/build-approvals/testitem', planSha256);
 	mkdirSync(dir, { recursive: true });
 	const png = PNG.sync.write(new PNG({ width: 650, height: 320, fill: true }));
@@ -37,7 +41,7 @@ function prepareDesign(root: string, planCommit: string, planSha256: string, pat
 		planCommit,
 		planSha256,
 		designBindingSha256: pin,
-		targets: [{ path: 'src/PayButton.svelte', props: { paymentLabel: marker } }]
+		targets: [{ path: 'src/PayButton.svelte', props: { paymentLabel: marker } }, ...extra]
 	});
 	writeFileSync(join(dir, 'visual-fixture.json'), fixture);
 	return { pin, fixturePin: hash(fixture), sheetSha256, responsiveSheetSha256 };
@@ -64,7 +68,7 @@ export async function verifyInitialResume(
 	request: string[],
 	{ commit, sha, path }: { commit: string; sha: string; path: string }
 ) {
-	const design = prepareDesign(root, commit, sha, path);
+	const design = prepareDesign(root, { commit, sha, path });
 	await expect(
 		publicUi('build', [...request, '--input', 'designBindingSha256=' + '0'.repeat(64)])
 	).rejects.toThrow(/design binding/);
