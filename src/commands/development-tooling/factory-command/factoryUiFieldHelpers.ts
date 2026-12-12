@@ -1,3 +1,4 @@
+import { UnsupportedFieldUsage } from './uiFieldRefusal';
 import ts from 'typescript';
 
 const scalar = new Set([
@@ -27,13 +28,14 @@ function pinnedAlias(name: ts.Identifier, checker: ts.TypeChecker) {
 }
 
 function signature(fn: ts.FunctionDeclaration | ts.ArrowFunction, checker: ts.TypeChecker) {
-	if (fn.modifiers?.length || fn.typeParameters || fn.asteriskToken) throw Error();
-	if (fn.type && !verifiedType(fn.type, checker)) throw Error();
+	if (fn.modifiers?.length || fn.typeParameters || fn.asteriskToken)
+		throw new UnsupportedFieldUsage();
+	if (fn.type && !verifiedType(fn.type, checker)) throw new UnsupportedFieldUsage();
 	for (const p of fn.parameters) checkParameter(p, checker);
 }
 function checkParameter(p: ts.ParameterDeclaration, checker: ts.TypeChecker) {
-	if (p.dotDotDotToken || p.initializer || p.modifiers) throw Error();
-	if (p.type && !verifiedType(p.type, checker)) throw Error();
+	if (p.dotDotDotToken || p.initializer || p.modifiers) throw new UnsupportedFieldUsage();
+	if (p.type && !verifiedType(p.type, checker)) throw new UnsupportedFieldUsage();
 }
 
 const mutations = new Set([
@@ -53,17 +55,19 @@ const mutations = new Set([
 function checkStatement(node: ts.Statement) {
 	if (ts.isBlock(node) || ts.isReturnStatement(node) || ts.isIfStatement(node)) return;
 	if (ts.isVariableStatement(node) && node.declarationList.flags & ts.NodeFlags.Const) return;
-	throw Error();
+	throw new UnsupportedFieldUsage();
 }
 
 function checkOperation(node: ts.Node) {
-	if (mutations.has(node.kind)) throw Error();
+	if (mutations.has(node.kind)) throw new UnsupportedFieldUsage();
 	if (ts.isBinaryExpression(node)) {
 		const op = node.operatorToken.kind;
-		if (op >= ts.SyntaxKind.FirstAssignment && op <= ts.SyntaxKind.LastAssignment) throw Error();
+		if (op >= ts.SyntaxKind.FirstAssignment && op <= ts.SyntaxKind.LastAssignment)
+			throw new UnsupportedFieldUsage();
 	}
-	if (ts.isPrefixUnaryExpression(node) && mutations.has(node.operator)) throw Error();
-	if (ts.isPostfixUnaryExpression(node)) throw Error();
+	if (ts.isPrefixUnaryExpression(node) && mutations.has(node.operator))
+		throw new UnsupportedFieldUsage();
+	if (ts.isPostfixUnaryExpression(node)) throw new UnsupportedFieldUsage();
 	if (ts.isStatement(node)) checkStatement(node);
 }
 
@@ -75,7 +79,7 @@ class PureHelpers {
 	constructor(private readonly checker: ts.TypeChecker) {}
 	verify(fn: ts.FunctionDeclaration | ts.ArrowFunction) {
 		if (this.checked.has(fn)) return;
-		if (!fn.body || this.active.has(fn)) throw Error();
+		if (!fn.body || this.active.has(fn)) throw new UnsupportedFieldUsage();
 		signature(fn, this.checker);
 		this.active.add(fn);
 		for (const parameter of fn.parameters) this.walk(parameter.name);
@@ -86,7 +90,7 @@ class PureHelpers {
 	private walk(node: ts.Node) {
 		checkOperation(node);
 		if (ts.isVariableDeclaration(node) && node.type && !verifiedType(node.type, this.checker))
-			throw Error();
+			throw new UnsupportedFieldUsage();
 		if (ts.isCallExpression(node)) this.call(node);
 		if (ts.isArrowFunction(node)) {
 			this.verify(node);
@@ -96,18 +100,18 @@ class PureHelpers {
 	}
 	private call(call: ts.CallExpression) {
 		const declaration = this.checker.getResolvedSignature(call)?.declaration;
-		if (!declaration || call.typeArguments) throw Error();
+		if (!declaration || call.typeArguments) throw new UnsupportedFieldUsage();
 		if (ts.isFunctionDeclaration(declaration) || ts.isArrowFunction(declaration)) {
 			this.verify(declaration);
 			return;
 		}
 		if (!ts.isMethodSignature(declaration) || !ts.isInterfaceDeclaration(declaration.parent))
-			throw Error();
+			throw new UnsupportedFieldUsage();
 		if (
 			['find', 'map', 'filter'].includes(declaration.name.getText()) &&
 			!ts.isArrowFunction(call.arguments[0])
 		)
-			throw Error();
+			throw new UnsupportedFieldUsage();
 	}
 }
 

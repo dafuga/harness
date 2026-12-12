@@ -1,3 +1,4 @@
+import { UnsupportedFieldUsage } from './uiFieldRefusal';
 import { checkFieldHelpers } from './factoryUiFieldHelpers';
 import ts from 'typescript';
 
@@ -13,14 +14,15 @@ const unsupported = new Set([
 	ts.SyntaxKind.InKeyword
 ]);
 function guardSyntax(node: ts.Node) {
-	if (unsupported.has(node.kind)) throw Error();
-	if (ts.isFunctionDeclaration(node) && !ts.isSourceFile(node.parent)) throw Error();
+	if (unsupported.has(node.kind)) throw new UnsupportedFieldUsage();
+	if (ts.isFunctionDeclaration(node) && !ts.isSourceFile(node.parent))
+		throw new UnsupportedFieldUsage();
 
 	if (
 		ts.isPropertyAccessExpression(node) &&
 		['constructor', 'prototype', '__proto__'].includes(node.name.text)
 	)
-		throw Error();
+		throw new UnsupportedFieldUsage();
 	ts.forEachChild(node, guardSyntax);
 }
 
@@ -91,6 +93,6 @@ export function invalidFields(text: string) {
 		const field = safeField(file, d, program.getTypeChecker());
 		if (field) names.add(field);
 	}
-	if (!names.size) throw Error();
+	if (!names.size) throw new UnsupportedFieldUsage();
 	return [...names].slice(0, 12);
 }
