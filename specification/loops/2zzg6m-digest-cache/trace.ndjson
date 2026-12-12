@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-12T05:06:34.025Z","name":"2zzg6m-digest-cache","goal":"Prove digest and on-demand reads share throttle, stop state and source groups with offline transports","template":"bug-fix","templateLineage":["bug-fix"]}

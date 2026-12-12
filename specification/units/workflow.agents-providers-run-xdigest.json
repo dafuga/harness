@@ -4,7 +4,7 @@
 	"uid": "u_cjwknh5i63",
 	"kind": "workflow",
 	"title": "runXDigest",
-	"responsibility": "Wire the container browser to one collection run.",
+	"responsibility": "Collect daily digests from the shared X feed cache after checking viewer and queue state.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -12,25 +12,41 @@
 			"src/workflows/agents-providers/runXDigest.ts",
 			"src/workflows/agents-providers/runXDigest.types.ts"
 		],
-		"symbols": ["runXDigest", "XDigestRunInput"]
+		"symbols": [
+			"runXDigest",
+			"XDigestRunInput"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "runXDigest.input",
 				"type": "XDigestRunInput",
-				"required": true
+				"required": true,
+				"description": "Collector config path, optional state path, dry-run and force flags, and viewer wait in minutes."
 			}
 		],
 		"outputs": [
 			{
 				"name": "runXDigest",
-				"type": "Promise<number>"
+				"type": "Promise<number>",
+				"description": "Exit code zero for queued, already queued or dry-run results, one for attendance or sign-in blocks."
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "XFeedError",
+				"type": "thrown",
+				"description": "Feed unavailable, unsafe mock publication, unreadable home feed, cooldown or rate limit."
+			},
+			{
+				"name": "Error",
+				"type": "thrown",
+				"description": "Configuration, state, outbox or owner notification failed."
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "runXDigest",
@@ -38,34 +54,37 @@
 					{
 						"name": "runXDigest.input",
 						"type": "XDigestRunInput",
-						"required": true
+						"required": true,
+						"description": "Collector config path, optional state path, dry-run and force flags, and viewer wait in minutes."
 					}
 				],
 				"outputs": [
 					{
 						"name": "runXDigest",
-						"type": "Promise<number>"
+						"type": "Promise<number>",
+						"description": "Exit code zero for queued, already queued or dry-run results, one for attendance or sign-in blocks."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "XFeedError",
+						"type": "thrown",
+						"description": "Feed unavailable, unsafe mock publication, unreadable home feed, cooldown or rate limit."
+					},
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "Configuration, state, outbox or owner notification failed."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
 	},
 	"dependencies": [
 		{
-			"unit": "adapter.execution-runtimes-container-browser",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "adapter.execution-runtimes-container-browser-adapter-colima-runtime",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "adapter.execution-runtimes-container-cdp",
+			"unit": "adapter.agents-providers-x-feed-adapter-create-xfeed-provider",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -90,12 +109,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.agents-providers-x-feed-service-xfeed-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.agents-providers-xdigest",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "service.agents-providers-xfeed-reader",
+			"unit": "service.agents-providers-xfeed",
 			"via": "import",
 			"origin": "derived"
 		},
