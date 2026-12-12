@@ -71,10 +71,14 @@ function completedBuild(initial: Record<string, unknown>, landed: Record<string,
 		text(initial.item ?? initial.trackerItemId ?? initial.id) ?? trackerItem?.split(':')[0].trim();
 	if (!item) fail('TRACKER_ITEM_NOT_FOUND', 'Missing tracker item');
 	const parts = landed.parts;
-	const target = text(landed.target) ?? text(initial.target);
+	const target = text(initial.target) ?? text(landed.target);
 	if (!Array.isArray(parts) || !parts.length || parts.some((part) => !text(part)) || !target)
 		fail('INVALID_BUILD_REQUEST', 'Missing landed parts or target');
-	if (initial.target && target !== initial.target)
+	if (
+		landed.target &&
+		landed.target !== target &&
+		(!Array.isArray(landed.paths) || landed.paths[0] !== landed.target)
+	)
 		fail('INVALID_BUILD_REQUEST', 'Landed target differs from the requested target');
 	if (
 		Array.isArray(initial.parts) &&
@@ -122,11 +126,45 @@ export async function executeFinishBuild(
 	const build = completedBuild(initial, landed);
 	const remote = text(landed.remote) ?? text(initial.remote) ?? 'origin';
 	if (!deps?.git) fail('INVALID_BUILD_REQUEST', 'Missing git adapter');
-	const result = await deps.git('push-branch', { branch: build.branch, remote });
-	if (result?.ok !== true || (result.branch !== undefined && result.branch !== build.branch))
+	const receipt: Record<string, unknown> = {
+		...build,
+		receiptStatus: 'completed',
+		resumable: false
+	};
+	const branch = build.branch;
+	if (!build.mock) {
+		if (
+			initial.mock !== false ||
+			landed.branch !== branch ||
+			remote !== 'origin' ||
+			typeof landed.commit !== 'string' ||
+			!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(landed.commit)
+		)
+			fail('INVALID_BUILD_REQUEST', 'Missing verified build wave');
+		receipt.waveCommit = landed.commit;
+		if (landed.paths) receipt.paths = landed.paths;
+	}
+	const request = build.mock
+		? { branch, remote }
+		: { branch, remote, receipt, expectedCommit: landed.commit };
+	const result = await deps.git('push-branch', request);
+	if (result?.ok !== true || (result.branch !== undefined && result.branch !== branch))
 		fail('BUILD_CANCELLED', 'Build branch push refused');
+	const stored = record(result.receipt);
+	if (
+		!build.mock &&
+		(result.branch !== branch ||
+			typeof result.commit !== 'string' ||
+			!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(result.commit) ||
+			result.commit === landed.commit ||
+			!stored ||
+			Object.entries(receipt).some(([k, v]) => JSON.stringify(stored[k]) !== JSON.stringify(v)))
+	)
+		fail('BUILD_CANCELLED', 'Missing verified final receipt');
 	return {
-		receipt: { ...initial, ...build, pushed: true, receiptStatus: 'completed', resumable: false },
+		receipt: build.mock
+			? { ...initial, ...receipt, pushed: true }
+			: { ...stored, commit: result.commit, pushed: true },
 		'build-sheet': {
 			...build,
 			remote,

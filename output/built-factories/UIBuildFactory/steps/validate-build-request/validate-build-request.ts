@@ -43,24 +43,12 @@ export async function executeValidateBuildRequest(input: Record<string, unknown>
 if (!isRecord(input)) fail('INVALID_BUILD_REQUEST', 'Build request input is required.');
 const name = text(input.name);
 if (!name || name.length > 120 || !/^[A-Za-z0-9][A-Za-z0-9 ._-]*$/.test(name)) fail('INVALID_BUILD_REQUEST', 'Invalid build name.');
-let fromValue: unknown = input.from;
-let branchValue: string | null = null;
-const fromText = text(input.from);
-const fromRaw: unknown = input.from;
-if (fromText) {
-if (fromText.length > 500) fail('INVALID_BUILD_REQUEST', 'Invalid build source.');
-fromValue = fromText;
-if (!fromText.includes(' ')) branchValue = fromText;
-} else if (isRecord(fromRaw)) {
-const cand = firstText(fromRaw, ['branch','ref','reference','commit','source','name','from','target']);
-if (!cand) fail('INVALID_BUILD_REQUEST', 'Invalid build source.');
-branchValue = cand;
-fromValue = fromRaw;
-} else {
+const fromValue = text(input.from) ?? input.from;
+if (typeof fromValue === 'string') {
+if (!fromValue.trim() || fromValue.length > 500) fail('INVALID_BUILD_REQUEST', 'Invalid build source.');
+} else if (!isRecord(fromValue) || !firstText(fromValue, ['branch','ref','reference','commit','source','name','from','target'])) {
 fail('INVALID_BUILD_REQUEST', 'Invalid build source.');
 }
-const branchText = text(input.branch);
-if (branchText) branchValue = branchText;
 let partsValue: unknown = null;
 const partsRaw = input.parts;
 if (Array.isArray(partsRaw)) {
@@ -125,9 +113,15 @@ const mockValue = input.mock;
 const inputCap = firstNum(input, ['budgetCap','budget_cap','budgetLimit','maxBudget','cap']);
 const inputCost = firstNum(input, ['cost','spent','estimatedCost','totalCost','spend']);
 if (input.budgetExceeded === true || input.budgetCapExceeded === true || (inputCap !== null && inputCost !== null && inputCost > inputCap)) fail('BUDGET_CAP_EXCEEDED', 'Budget cap exceeded.');
+const request = { name, from: fromValue, parts: partsValue, target: targetValue, concurrency: concurrencyValue, mode: modeValue, item, mock: mockValue };
+const branch = 'build/' + item;
+if (!mockValue && input.branch !== undefined && input.branch !== branch) fail('INVALID_BUILD_REQUEST', 'Wrong build branch.');
+const fresh = ['create','new','fresh','initial','build','fresh_build','new_build'].includes(modeValue);
+// Mock fixtures explicitly script reads. Only live creation skips the read and requires a create-only write.
+if (!mockValue && fresh) return { 'validated-request': { ...request, receiptAction: 'create', resumable: true } };
+if (!mockValue && !['resume','resumed','resumable','continue','continuation','retry','resume_build','continue_build','resumable_build'].includes(modeValue)) fail('INVALID_BUILD_REQUEST', 'Expected create or resume.');
 if (!deps || typeof deps.receipt !== 'function') fail('RECEIPT_NOT_FOUND', 'Receipt not found.');
-const receiptRequest: Record<string, unknown> = { item: item };
-if (branchValue) receiptRequest.branch = branchValue;
+const receiptRequest = mockValue ? {item,branch: input.branch ?? fromValue} : {item,branch,resume:true};
 let result: Record<string, unknown>;
 try {
 result = await deps.receipt('read', receiptRequest);
@@ -205,18 +199,10 @@ if (!receipt || (receipt.item !== undefined && receipt.item !== item)) fail('REC
 const negativeTokens = new Set(['failed','failure','error','errored','expired','invalid','blocked','stopped','rejected','denied','unavailable','completed','complete','done','finished','closed']);
 const isNegativeToken = (token: string): boolean => negativeTokens.has(token) || token.includes('fail') || token.includes('expir') || token.startsWith('invalid') || token.includes('blocked') || token.includes('reject') || token.includes('denied') || token.includes('unavailable') || (token.startsWith('complete') && token !== 'incomplete') || token === 'done' || token.includes('finished') || token.includes('stopped');
 if (receipt.resumable === false || hasToken(isNegativeToken)) fail('INVALID_BUILD_REQUEST', 'Receipt is not resumable.');
-const validatedRequest: Record<string, unknown> = {
-name: name,
-from: fromValue,
-parts: partsValue,
-target: targetValue,
-concurrency: concurrencyValue,
-mode: modeValue,
-item: item,
-mock: mockValue,
-resumable: true,
-receiptStatus: receiptStatus ?? 'continue',
-receiptAction: 'continue'
-};
-return { 'validated-request': validatedRequest };
+if (!mockValue) {
+if (result.ok !== true || receipt.item !== item || receipt.branch !== branch || receipt.mock !== false || receipt.file !== 'build.json') fail('RECEIPT_NOT_FOUND', 'Expected a matching live build receipt.');
+if (receipt.name !== name || receipt.from !== fromValue || receipt.target !== targetValue || JSON.stringify(receipt.parts) !== JSON.stringify(partsValue)) fail('INVALID_BUILD_REQUEST','Receipt does not match the requested plan.');
+if (!['initial','running','continue','in-progress'].includes(String(receipt.status))) fail('INVALID_BUILD_REQUEST','Not an active receipt.');
+}
+return { 'validated-request': { ...request, resumable: true, receiptStatus: receiptStatus ?? 'continue', receiptAction: 'continue', ...(!mockValue ? { priorReceipt: receipt } : {}) } };
 }
