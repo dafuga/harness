@@ -28,15 +28,8 @@ vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromi
 
 const target = 'packages/reports/src/Header.svelte';
 const planSha256 = 'a'.repeat(64);
-const header = {
-	part: 'Header',
-	target,
-	path: target,
-	componentName: 'Header',
-	content: 'Show account actions',
-	sharedDependencies: [],
-	planSha256
-};
+const section = { part: 'Header', componentName: 'Header', content: 'Show account actions' };
+const header = { ...section, target, path: target, sharedDependencies: [], planSha256 };
 const path = 'src/Footer.svelte';
 const footer = { ...header, part: 'Footer', componentName: 'Footer', target: path, path };
 const files = [
@@ -56,8 +49,7 @@ function request(code = JSON.stringify({ files }, null, 2), prepared = [header, 
 	};
 }
 
-let root: string;
-let out: string;
+let root: string, out: string;
 const seen = { part: 'Header', visible: true, meaningful: true, fits: true };
 const [close, inspect, screenshot, navigate] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
 const modules = new Map<string, string>();
@@ -151,6 +143,7 @@ test('allows several planned parts in a single prepared file', async () => {
 });
 
 const valid = request();
+const receipt = valid['module-test-result'];
 const candidate = (...entries: typeof files) => request(JSON.stringify({ files: entries }));
 test.each([
 	{ target: footer.path },
@@ -161,8 +154,10 @@ test.each([
 	{ 'judge-rows': valid['judge-rows'].map((r) => ({ ...r, status: 'passed' })) },
 	{ 'prepared-targets': [header, header] },
 	{ 'prepared-targets': [] },
-	{ 'module-test-result': { ...valid['module-test-result'], passed: false } },
-	{ 'module-test-result': { ...valid['module-test-result'], codeSha256: 'b'.repeat(64) } },
+	{ 'module-test-result': { ...receipt, passed: false } },
+	{ 'module-test-result': { ...receipt, status: 'failed' } },
+	{ 'module-test-result': { ...receipt, refused: true } },
+	{ 'module-test-result': { ...receipt, codeSha256: 'b'.repeat(64) } },
 	{ 'ui-part-code': JSON.stringify({ files }) },
 	request('not JSON'),
 	candidate(files[0]),
