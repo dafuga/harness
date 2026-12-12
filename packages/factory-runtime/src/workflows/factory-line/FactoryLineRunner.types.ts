@@ -1,4 +1,5 @@
 // @harness-uid u_rqeozlznyx
+import type { FactoryAiReplay } from './ScriptedFactoryAi.types';
 import type {
 	FactoryActionAudit,
 	FactoryActions,
@@ -135,6 +136,7 @@ export type FactorySubFactoryCaller = (
 ) => Promise<FactoryStepOutcome>;
 
 export interface FactoryLineRunnerOptions {
+	scriptedAi?: FactoryAiReplay;
 	spec: FactorySpec;
 	placements?: readonly FactoryPlacementAdapter[];
 	steps: Record<string, FactoryStepImplementation>;

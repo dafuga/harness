@@ -1,4 +1,5 @@
 // @harness-uid u_5b5ebs2fng
+import type { ScriptedFactoryAi } from './ScriptedFactoryAi';
 import type {
 	FactoryAiLadderRung,
 	FactoryParallelGroup,
@@ -24,6 +25,7 @@ import type { FactorySpendLedger } from './FactorySpendLedger';
 
 /** Everything one run shares across its steps. */
 export interface FactoryLineRun {
+	scriptedAi?: ScriptedFactoryAi;
 	runId: string;
 	spec: FactorySpec;
 	steps: Record<string, FactoryStepImplementation>;

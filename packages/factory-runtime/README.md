@@ -103,3 +103,23 @@ and SSH transport. Hold the lease until SSH settles, propagate cancellation, and
 a receipt matching the run, branch and attempt. The remote worker receives data only,
 never local action capabilities. It must enforce its own permission boundary. The runner
 retains admission, retries, accounting and durable branch receipts. No local fallback.
+
+### Scripted AI replay (#1255)
+
+For local server steps, set the factory context to `mock`, use
+`mock.mode = "scripted-replay"` and name a `mock.fixture` on each AI step.
+Pass `scriptedAi` to `FactoryLineRunner` with the selected `scenario`, a
+`fixtures` map of parsed JSON, approved `prompts` keyed by prompt file and a
+`log` sink. Register each validation function by name in `checks`. Keep code
+handlers local and inert. Replay rejects explicit placements and live contexts.
+
+Follow [the conversation fixture](fixtures/sample-mom-conversation.json) and
+[runner examples](test/factory-ai.test.ts). Each case has one turn per attempted
+model in ladder order. Supply its model, simulated USD cost, optional delay and
+ordered tool requests, then an output object or an error. Use a fresh run ID for
+each case to avoid resuming a previous receipt. Model failures use the next rung.
+A refused tool stops replay. MOCK log events carry accepted calls for
+`judgeFactoryAi`. The guard records refusals in the run's action audit.
+
+The fixture owner should refresh the three synthetic cases whenever prompts,
+tools or reply shapes change. Replay never loads a provider or reads credentials.

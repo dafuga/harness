@@ -1,4 +1,5 @@
 // @harness-uid u_rqeozlznyx
+import { ScriptedFactoryAi } from './ScriptedFactoryAi';
 import { FactoryEventBus } from './FactoryEventBus';
 import { FactoryLineError } from './FactoryLineError';
 import type { FactoryLinePlan, FactoryLineRun } from './factoryLineRun.types';
@@ -41,6 +42,8 @@ export class FactoryLineRunner {
 				throw new FactoryLineError('duplicate adapter for "' + adapter.placement + '"');
 			this.adapters.set(adapter.placement, adapter);
 		}
+		if (options.scriptedAi && options.placements)
+			throw new FactoryLineError('scripted AI requires local mock execution');
 		this.validatePlacements();
 	}
 
@@ -57,6 +60,7 @@ export class FactoryLineRunner {
 	}
 
 	private hasServerHandler(id: string, kind: string): boolean {
+		if (kind === 'ai' && this.options.scriptedAi) return true;
 		const { steps, callFactory } = this.options;
 		return (
 			(Object.hasOwn(steps, id) && typeof steps[id] === 'function') ||
@@ -95,6 +99,7 @@ export class FactoryLineRunner {
 
 	private createRun(runId: string): FactoryLineRun {
 		const { options } = this;
+		const clock = options.clock ?? systemFactoryClock;
 		return {
 			runId,
 			spec: options.spec,
@@ -103,7 +108,8 @@ export class FactoryLineRunner {
 			guard: options.guard ?? openFactoryStepGuard,
 			permissions: options.permissions,
 			actionAudit: [],
-			clock: options.clock ?? systemFactoryClock,
+			clock,
+			scriptedAi: options.scriptedAi ? new ScriptedFactoryAi(options, clock) : undefined,
 			checks: options.checks ?? {},
 			stepTimeoutMs: options.stepTimeoutMs ?? {},
 			receipts: options.receipts ?? new MemoryFactoryReceiptStore(),
