@@ -15,11 +15,8 @@ const origin = 'https://candidate.invalid';
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 const text = z.string().regex(/\S/);
 const identity = { part: text, target: text, path: text, componentName: text, content: text };
-const row = z.strictObject({
-	...identity,
-	sharedDependencies: z.array(text),
-	planSha256: z.string().regex(/^[a-f0-9]{64}$/)
-});
+const digest = z.string().regex(/^[a-f0-9]{64}$/);
+const row = z.strictObject({ ...identity, sharedDependencies: z.array(text), planSha256: digest });
 const file = z.strictObject({ path: text, content: text });
 
 function requireProof(condition: unknown, reason: string): asserts condition {
@@ -44,7 +41,11 @@ function candidate(req: Record<string, unknown>) {
 	const status = z.literal('passed').optional(),
 		refused = z.literal(false).optional();
 	const fields = { ok: pass, passed: pass, codeSha256: z.literal(codeSha256), refused, status };
-	z.object(fields).parse(req['module-test-result']);
+	const tests = z.looseObject(fields).parse(req['module-test-result']);
+	const paths = [...new Set(prepared.map((r) => r.path))];
+	const scope = { paths, parts: [...parts], planSha256: selected.planSha256 };
+	for (const [key, value] of Object.entries(scope))
+		requireProof(!(key in tests) || isDeepStrictEqual(tests[key], value), 'Wrong module ' + key);
 	const { files } = z.strictObject({ files: z.array(file) }).parse(JSON.parse(code));
 	const { part, target, planSha256 } = selected;
 	const rowSha256 = hash(JSON.stringify(rows[prepared.indexOf(selected)]));
