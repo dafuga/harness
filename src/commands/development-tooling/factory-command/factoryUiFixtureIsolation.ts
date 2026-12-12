@@ -41,8 +41,11 @@ function noImports(node: unknown): void {
 	for (const child of Object.values(value)) noImports(child);
 }
 
-type Target = { path: string; contract?: z.infer<typeof newTargetContract> };
-export function checkFixtureWave(code: unknown, paths: Set<string>, targets: Target[]) {
+export function checkFixtureWave(
+	code: unknown,
+	paths: Set<string>,
+	targets: { path: string; contract?: z.infer<typeof newTargetContract> }[]
+) {
 	const contracts = new Map(
 		targets.filter((t) => t.contract && paths.has(t.path)).map((t) => [t.path, t.contract])
 	);
