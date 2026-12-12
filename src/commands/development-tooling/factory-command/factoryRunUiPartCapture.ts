@@ -111,12 +111,17 @@ export function saveUiPart(
 	shots: Awaited<ReturnType<typeof captureUiPart>>,
 	proof: { target: string; part: string }
 ) {
-	const dir = mkdtempSync(join(outDir, 'part-' + basename(proof.target, '.svelte') + '-'));
-	writeFileSync(join(dir, 'target.json'), JSON.stringify(proof), { flag: 'wx' });
-	return shots.map(({ bytes, ...shot }) => {
+	// The eye adapter requires exactly part-XXXXXX. Label each verified set inside its folder.
+	const dir = mkdtempSync(join(outDir, 'part-'));
+	const screenshots = shots.map(({ bytes, ...shot }) => {
 		const path = join(dir, shot.width + '.png');
 		writeFileSync(path, bytes, { flag: 'wx' });
 		requireProof(hash(readFileSync(path)) === shot.sha256, 'Capture digest mismatch');
 		return { ...shot, path };
 	});
+	const label = basename(proof.target, '.svelte') + '.json';
+	writeFileSync(join(dir, label), JSON.stringify({ ...proof, screenshots }, null, 2), {
+		flag: 'wx'
+	});
+	return screenshots;
 }
