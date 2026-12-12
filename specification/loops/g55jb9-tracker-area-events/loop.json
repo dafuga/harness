@@ -1,0 +1,67 @@
+{
+	"name": "g55jb9-tracker-area-events",
+	"goal": "Avoid rescanning unrelated later operations for every old Tracker area grant while preserving the claim and release rules.",
+	"createdAt": "2026-12-12T01:56:59.872Z",
+	"updatedAt": "2026-12-12T01:58:47.919Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:57:13.984Z",
+			"evidence": "With 4,151 grants in the 113,731-operation fixture, the remaining dominant area query searches all subsequent operations for each grant. The 50-client run took 25.6 seconds despite indexed grant discovery."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:57:15.463Z",
+			"evidence": "The existing query-plan cases require a per-item range but allow the all-operation index. Require the established partial area event index for the later-event range in both new and older stores."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:57:59.503Z",
+			"evidence": "Test-only 9543ef8252f fails for both new and older stores because SQLite chooses ops_tracker_item_clock for the later-event range."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:58:01.476Z",
+			"evidence": "Apply the existing partial area-event predicate explicitly in the subquery and selection range. Keep the claim closure expression and use the same predicate for the index and query."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T01:58:47.919Z",
+			"evidence": "Unchanged committed assertions passed at af76b512045 and all 40 focused tests passed. With 113,731 prior ops, 4,151 grants and 284 alerts, 50 clients completed 1,925 requests in 4.2 and 4.8 seconds, versus 34.6 seconds with the journal-clock index alone. Health p95 dropped from 2.00s to 0.22–0.29s. Each run committed 175 client writes."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
