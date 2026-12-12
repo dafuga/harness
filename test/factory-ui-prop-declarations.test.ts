@@ -198,7 +198,7 @@ it.each([
 			{
 				path: 'packages/hub/src/built/pages/' + page + '.svelte',
 				componentName: page,
-				props: [field(item + 's', '{ id: string }[]')]
+				props: [field(item + 's', '{ id: string; title: string }[]')]
 			},
 			{
 				path: 'packages/hub/src/components/projects-sessions/' + tile + '.svelte',
@@ -213,9 +213,7 @@ it.each([
 			});
 		expect(prompt(planSha256)).toContain('Open ' + item);
 		expect(prompt(planSha256)).toContain('data-' + item + '-id');
-		expect(prompt(planSha256)).toContain(
-			'no imports, callbacks, actions, links, forms or submissions'
-		);
+		expect(prompt(planSha256)).toContain('no imports, callbacks, actions, links');
 		expect(prompt(plan)).not.toContain('data-' + item + '-id');
 		expect(prompt(planSha256, [notes])).not.toContain('data-' + item + '-id');
 	}

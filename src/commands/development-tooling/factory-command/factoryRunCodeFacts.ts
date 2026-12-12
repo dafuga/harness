@@ -4,7 +4,12 @@ import type { Guidance } from './factoryRunNavigationExamples.types';
 import type { FactoryPaidModelContext } from './factoryRunModel.types';
 import { newTargetContract } from './factoryUiNewTarget';
 import { checklistKey, visualChecklist, checklistCodePrompt } from './factoryRunUiChecklist';
-import { candidateGuidance, feedbackKey, guidancePrompt } from './factoryRunNavigationExamples';
+import {
+	candidateGuidance,
+	feedbackKey,
+	guidancePrompt,
+	selectionGuidance
+} from './factoryRunNavigationExamples';
 import { normalizedType, propDeclarations } from './factoryRunPropDeclarations';
 import { contractsKey } from './factoryRunCodeText';
 export { codeFactText } from './factoryRunCodeText';
@@ -186,7 +191,8 @@ export function designPrompt(
 			rules,
 			'For each path in new target contracts use exactly its declared props in order with inline typed $props() destructuring. All props are required. Preserve nested field names, types and order.',
 			"For these new targets use [] for arrays, '' for strings, 0 for numbers and false for booleans as the only defaults. Render the supplied data and an empty state without sample values or fallback data.",
-			'For these files use no imports, callbacks, actions, links, forms or submissions. Never use fixture files or reproduce their values.'
+			'For these files use no imports, callbacks, actions, links, forms or submissions. Never use fixture files or reproduce their values.',
+			selectionGuidance(facts['approved design'], facts[contractsKey])
 		].join(' ') + guidance
 	);
 }

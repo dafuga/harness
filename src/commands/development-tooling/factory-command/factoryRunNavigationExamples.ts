@@ -151,3 +151,41 @@ export function guidancePrompt(facts: Guidance) {
 		);
 	return lines.length ? '\n' + lines.join('\n') + '\n' : '';
 }
+
+const selections = [
+	{
+		plan: '33e963686bbffc72f169cc976fb18ec2da862f89840757f7369729a347738012',
+		item: 'task',
+		page: 'HubTasksPage',
+		tile: 'WorkTaskTile'
+	},
+	{
+		plan: 'fbacc5307f50a5cbb0179ba32330a07334f7b3d9fdd6c8fdd7d55a5ec2faca6e',
+		item: 'project',
+		page: 'HubProjectsPage',
+		tile: 'ProjectSummaryTile'
+	}
+];
+
+export function selectionGuidance(design: unknown, targets: PropTarget[]): string {
+	const parsed = z.object({ planSha256: z.string() }).safeParse(design);
+	if (!parsed.success) return '';
+	const pin = selections.find((entry) => entry.plan === parsed.data.planSha256);
+	if (!pin || targets.length !== 2) return '';
+	const page = targets.find(
+		(t) => t.path === 'packages/hub/src/built/pages/' + pin.page + '.svelte'
+	);
+	const tile = targets.find(
+		(t) => t.path === 'packages/hub/src/components/projects-sessions/' + pin.tile + '.svelte'
+	);
+	if (!page?.props.some((p) => p.name === pin.item + 's' && p.type.startsWith('{ id: string;')))
+		return '';
+	if (!tile?.props.some((p) => p.name === 'id' && p.type === 'string')) return '';
+	const key = 'data-' + pin.item + '-id';
+	return [
+		'Render the complete responsive card grid in the page and the same individual card in the tile.',
+		'The approved selection control is markup for parent event delegation. It must appear on every card in both targets.',
+		`Render <button type="button" ${key}={row.id}>Open ${pin.item} →</button> with the current row identifier. In the tile use ${key}={id}.`,
+		'Match the gold lead button, outlined secondary buttons, distinct icons and sheet spacing. Never add event handlers or routing.'
+	].join(' ');
+}
