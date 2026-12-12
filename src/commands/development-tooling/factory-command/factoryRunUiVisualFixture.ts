@@ -1,4 +1,7 @@
+import { basename } from 'node:path';
 import { z } from 'zod';
+import { newTargetContract } from './factoryUiNewTarget';
+import { checkFixtureWave } from './factoryUiFixtureIsolation';
 import { ExpectedCliError } from '../../../core/errors';
 import { readUiTargetApis } from './factoryRunUiTargetApis';
 import { fixtureBytes } from './factoryUiFixtureFile';
@@ -15,7 +18,11 @@ const identity = z.object({
 const object = z.custom<Record<string, unknown>>(
 	(v) => !!v && typeof v === 'object' && !Array.isArray(v)
 );
-const target = z.strictObject({ path: z.string().min(1).max(512), props: object });
+const target = z.strictObject({
+	path: z.string().min(1).max(512),
+	props: object,
+	contract: newTargetContract.optional()
+});
 const document = z.strictObject({ ...identity.shape, targets: z.array(target).min(1).max(100) });
 const component = { path: z.string(), componentName: z.string() };
 const plan = z.object({
@@ -66,8 +73,11 @@ function validate(root: string, data: z.infer<typeof document>, approved: unknow
 	const expected = new Map(
 		apis.filter((api) => api.props.length).map((api) => [api.path, api.props])
 	);
-	for (const { path, props } of data.targets) {
-		const fields = expected.get(path);
+	const missing = new Set(rows.map((r) => r.path));
+	for (const api of apis) missing.delete(api.path);
+	for (const { path, props, contract } of data.targets) {
+		if (contract && !missing.delete(path)) invalid();
+		const fields = contract ?? expected.get(path);
 		if (!fields) invalid();
 		checkFixtureProps(props, fields);
 		expected.delete(path);
@@ -111,11 +121,11 @@ function verifyRequest(
 	for (const key of ['item', 'planCommit', 'planSha256'] as const)
 		if (req[key] !== fixture[key]) invalid();
 	if (req.buildName !== undefined && req.buildName !== fixture.name) invalid();
-	verifyRows(req, fixture);
+	return verifyRows(req['prepared-targets'], fixture);
 }
 
-function verifyRows(req: Record<string, unknown>, fixture: ReturnType<typeof readUiVisualFixture>) {
-	const rows = z.array(selected).min(1).max(100).parse(req['prepared-targets']);
+function verifyRows(prepared: unknown, fixture: ReturnType<typeof readUiVisualFixture>) {
+	const rows = z.array(selected).min(1).max(100).parse(prepared);
 	const parts = issued.get(fixture);
 	const seen = new Set<string>();
 	for (const row of rows) {
@@ -128,17 +138,25 @@ function verifyRows(req: Record<string, unknown>, fixture: ReturnType<typeof rea
 			invalid();
 		seen.add(row.part);
 	}
-	if (!rows.some((r) => r.part === req.part && r.path === req.target)) invalid();
+	return rows;
 }
 
-function isolate(code: unknown) {
-	if (code === undefined) return;
-	const files = z
-		.object({ files: z.array(z.object({ content: z.string() })) })
-		.parse(JSON.parse(z.string().parse(code)));
-	for (const { content } of files.files) {
-		if (/visual-fixture\.json|build-approvals|factoryRunUiVisualFixture/i.test(content)) invalid();
-	}
+/** Only trusted shape metadata crosses the code-part boundary. Never return sample values. */
+export function uiNewTargetContracts(fixture: unknown, prepared: unknown) {
+	if (fixture === undefined) return [];
+	const trusted = fixture as ReturnType<typeof readUiVisualFixture>;
+	if (!issued.has(trusted)) invalid();
+	const rows = verifyRows(prepared, trusted);
+	const names = z.array(z.object(component)).parse(prepared);
+	for (const row of names) if (row.componentName !== basename(row.path, '.svelte')) invalid();
+	const paths = new Set(rows.map((r) => r.path));
+	return freeze(
+		trusted.targets.flatMap(({ path, contract }) =>
+			contract && paths.has(path)
+				? [{ path, componentName: basename(path, '.svelte'), props: contract }]
+				: []
+		)
+	);
 }
 
 /** Preserve object identity across the trusted host boundary. Serialized lookalikes cannot opt in. */
@@ -149,9 +167,10 @@ export function uiVisualFixtureProps(
 	try {
 		const fixture = req.visualFixture as ReturnType<typeof readUiVisualFixture>;
 		if (!issued.has(fixture)) invalid();
-		verifyRequest(req, fixture);
-		isolate(req['ui-part-code']);
-		// validate required every existing typed target. Only other declared parts can be empty.
+		const rows = verifyRequest(req, fixture);
+		if (!rows.some((r) => r.part === req.part && r.path === req.target)) invalid();
+		checkFixtureWave(req['ui-part-code'], new Set(rows.map((row) => row.path)), fixture.targets);
+		// Every existing typed target and every new contracted target was checked above.
 		return fixture.targets.find((t) => t.path === req.target)?.props ?? Object.freeze({});
 	} catch {
 		throw Object.assign(new Error('Cannot bind approved visual fixture to the tested target.'), {
