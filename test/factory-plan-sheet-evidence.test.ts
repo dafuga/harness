@@ -26,26 +26,30 @@ const plan = {
 const box = (i: number) => ({ x: 1, y: 1 + i * 6, width: 8, height: 4, artboardId: 'wide' });
 const encode = (image: PNG) => PNG.sync.write(image).toString('base64');
 
+function paintCrop(source: PNG, i: number, fault: string) {
+	const { x, y, width, height } = box(i);
+	const marker = ((y + height - 1) * source.width + x + width - 1) * 4;
+	source.data.set([12, 32 + i, 60, 255], marker);
+	if (fault === 'flat ' + i) source.data.fill(255, marker, marker + 4);
+	if (fault === 'dark' && i === 2)
+		source.data.fill(
+			Buffer.from('123456ff', 'hex'),
+			y * source.width * 4,
+			(y + height) * source.width * 4
+		);
+	if (fault === 'transparent' && i === 1) {
+		for (let j = 0; j < height * source.width; j++) source.data[4 * (y * source.width + j) + 3] = 0;
+	}
+	return { x, y, width, height };
+}
+
 function pictures(fault: string) {
 	const source = new PNG({ width: 10, height: 18 });
 	source.data.fill(255);
 	const image = new PNG({ width: 408, height: 292 });
 	image.data.fill(Buffer.from('f0f4f8ff', 'hex'));
 	for (const i of [0, 1, 2]) {
-		const { x, y, width, height } = box(i);
-		const marker = ((y + height - 1) * source.width + x + width - 1) * 4;
-		source.data.set([12, 32 + i, 60, 255], marker);
-		if (fault === 'flat ' + i) source.data.fill(255, marker, marker + 4);
-		if (fault === 'dark' && i === 2)
-			source.data.fill(
-				Buffer.from('123456ff', 'hex'),
-				y * source.width * 4,
-				(y + height) * source.width * 4
-			);
-		if (fault === 'transparent' && i === 1) {
-			for (let j = 0; j < height * source.width; j++)
-				source.data[4 * (y * source.width + j) + 3] = 0;
-		}
+		const { x, y, width, height } = paintCrop(source, i, fault);
 		printSheetLabel(image, 64 + i * 76, '0' + (i + 1), parts[i]);
 		PNG.bitblt(source, image, x, y, width, height, 24, 116 + i * 76);
 	}
