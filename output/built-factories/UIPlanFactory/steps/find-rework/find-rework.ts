@@ -1,5 +1,5 @@
 type ReadReviewFn = (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>;
-type Parsed = { latest?: unknown; feedback?: unknown };
+type Parsed = { latest?: unknown; feedback?: unknown; tracker?: true };
 function makeError(code: string, message: string): Error {
 const err = new Error(message) as Error & { code: string };
 err.code = code;
@@ -79,6 +79,30 @@ return undefined;
 }
 return undefined;
 }
+// tracker show renders chronological notes followed by optional scheduling and run details.
+function trackerNotes(text: string): string[] {
+	const notes: string[][] = [];
+	const footer = /^  (?:callback:|recurring:|last (?:occurrence|result|missed):|auto-launch:|due scheduler:|launch on |run #|created )/;
+	for (const line of text.split(/\r?\n/)) {
+		const note = /^  note \S+ \[.*?\]:[ \t]*(.*)$/.exec(line);
+		if (note) notes.push([note[1]]);
+		else if (footer.test(line)) break;
+		else notes.at(-1)?.push(line);
+	}
+	return notes.map(lines => lines.join('\n'));
+}
+
+function latestCorrection(notes: string[]): string | undefined {
+	for (let index = notes.length - 1; index >= 0; index--) {
+		const match = /^\s*rework feedback\s*:\s*([\s\S]*)$/i.exec(notes[index]);
+		if (!match) continue;
+		const text = match[1].trim();
+		// A blank or clipped correction supersedes older instructions too.
+		return text.endsWith('… [cut]') ? '' : text;
+	}
+	return undefined;
+}
+
 function parseUnknownContent(content: unknown): Parsed {
 if (typeof content === 'string') {
 return parseTextContent(content);
@@ -89,6 +113,7 @@ return {};
 }
 const last = content[content.length - 1];
 const parsedLast = parseUnknownContent(last);
+if (parsedLast.tracker) return parsedLast;
 const result: Parsed = {};
 if (parsedLast.latest !== undefined) {
 result.latest = parsedLast.latest;
@@ -110,7 +135,9 @@ return result;
 if (isRecord(content)) {
 const result: Parsed = {};
 const latestKeys = ['latest plan review item', 'latestPlanReviewItem', 'latestReviewItem', 'latest plan reviewItem', 'planReviewItem', 'reviewItem', 'latest'];
-const feedbackKeys = ['rework feedback', 'reworkFeedback', 'feedback', 'rework', 'comments', 'comment'];
+const feedbackKeys = ['rework feedback', 'reworkFeedback', 'feedback', 'rework'];
+const trackerItem = 'notes_log' in content || ('id' in content && 'status' in content && 'notes' in content);
+if (!trackerItem) feedbackKeys.push('comments', 'comment');
 for (const key of latestKeys) {
 if (Object.prototype.hasOwnProperty.call(content, key) && content[key] !== undefined && content[key] !== null && content[key] !== '') {
 result.latest = content[key];
@@ -122,6 +149,14 @@ if (Object.prototype.hasOwnProperty.call(content, key) && content[key] !== undef
 result.feedback = content[key];
 break;
 }
+}
+if (trackerItem) {
+	const log = Array.isArray(content.notes_log) ? content.notes_log : [];
+	const notes = log.flatMap(note => isRecord(note) && typeof note.text === 'string' ? [note.text] : []);
+	const correction = latestCorrection(notes);
+	if (correction !== undefined || result.feedback === undefined) {
+		return { tracker: true, feedback: correction ?? '' };
+	}
 }
 if (result.latest === undefined && result.feedback === undefined) {
 const nested = content['content'];
@@ -138,6 +173,7 @@ for (const key of bodyKeys) {
 const field = content[key];
 if (typeof field === 'string' && field.trim().length > 0) {
 const parsedBody = parseTextContent(field);
+if (parsedBody.tracker) return parsedBody;
 if (parsedBody.feedback !== undefined) {
 result.feedback = parsedBody.feedback;
 } else {
@@ -169,6 +205,9 @@ function parseTextContent(raw: string): Parsed {
 const text = raw.trim();
 if (text.length === 0) {
 return {};
+}
+if (/^\[[\w-]+\] /.test(text) && /^  (?:id:|note )/m.test(text)) {
+	return { tracker: true, feedback: latestCorrection(trackerNotes(text)) ?? '' };
 }
 if (text.startsWith('{') || text.startsWith('[')) {
 try {
@@ -439,6 +478,10 @@ if (content === undefined || content === null || content === '' || (Array.isArra
 throw makeError('CAPTURE_FAILED', 'tracker content is empty');
 }
 const parsed = parseUnknownContent(content);
+// Keep the item reference separate from prose that could be mistaken for an approval.
+if (parsed.tracker) {
+	return { 'latest plan review item': selectedItem, 'rework feedback': parsed.feedback };
+}
 let latestOut: unknown = parsed.latest;
 let feedbackOut: unknown = parsed.feedback;
 if (feedbackOut === undefined) {
