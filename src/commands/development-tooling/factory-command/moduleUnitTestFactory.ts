@@ -8,6 +8,9 @@ import { scriptedFactoryDeps } from './factoryBuildDeps';
 import { unwiredOutsideActions } from './factoryRunAdapterRegistry';
 import type { FactoryCallFactoryRequest } from './factoryRun.types';
 
+import { refuse, validate } from './uiModuleRefusal';
+export { moduleCandidateReason } from './uiModuleRefusal';
+
 function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
 }
@@ -121,18 +124,6 @@ function partPaths(inputs: Record<string, unknown>) {
 		paths.set(part, path);
 	}
 	return { paths, planSha256 };
-}
-
-function refuse(reason: string): never {
-	throw Object.assign(coded('MODULE_UNIT_TESTS_FAILED', reason), { reason });
-}
-
-function validate<T>(reason: string, read: () => T): T {
-	try {
-		return read();
-	} catch {
-		return refuse(reason);
-	}
 }
 
 function checkMarkers(node: unknown, path: string, remaining: Map<string, string | null>) {
