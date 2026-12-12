@@ -27,7 +27,7 @@ function temporary() {
 	files.push(dir);
 	return join(dir, 'fixture.sqlite');
 }
-function fixture(path = temporary(), node = 'mock') {
+function fixture(path = temporary(), node = 'mock', chatNodes?: () => typeof fleet) {
 	const db = new DatabaseSync(path);
 	databases.push(db);
 	let time = 1700000000000;
@@ -42,7 +42,7 @@ function fixture(path = temporary(), node = 'mock') {
 		stop,
 		onDelta: () => () => {}
 	}));
-	const open = () => new TrackerLocalApiService(store, items, { chatAdapter });
+	const open = () => new TrackerLocalApiService(store, items, { chatAdapter, chatNodes });
 	let api: TrackerLocalApiService;
 	async function call(route: string, body?: object) {
 		api ??= open();
@@ -212,4 +212,69 @@ test('MOCK upgrading an existing journal preserves data and rolls back an incomp
 	f.open();
 	expect(f.db.prepare('SELECT * FROM ops').all()).toEqual(ops);
 	expect(f.db.prepare('SELECT title FROM items').get()).toMatchObject({ title: 'Before chat' });
+});
+
+const fleet: {
+	node: string;
+	online: boolean;
+	providers: Partial<Record<'agy' | 'codex' | 'claude', string[]>>;
+}[] = [
+	{ node: 'primary', online: true, providers: { claude: ['other'] } },
+	{ node: 'mb2', online: false, providers: { codex: ['other'] } },
+	{ node: 'nuc', online: true, providers: { agy: ['fixture'] } }
+];
+function replicate(from: ReturnType<typeof fixture>, to: ReturnType<typeof fixture>) {
+	to.store.applyOps(from.store.opsSince(0, 100));
+}
+test('MOCK journal routes a remote chat once through three nodes and returns its reply', async () => {
+	const nodes = () => fleet.map((entry) => ({ ...entry, online: true }));
+	const hub = fixture(undefined, 'primary', nodes);
+	const relay = fixture(undefined, 'mb2', nodes);
+	const host = fixture(undefined, 'nuc', nodes);
+	host.open();
+	relay.open();
+	const created = await hub.call('chat-sessions', { ...config, node: 'nuc' });
+	expect(created.status).toBe(201);
+	const row = created.body;
+	await hub.send(row.id);
+	replicate(hub, relay);
+	expect((await relay.call('chat-sessions')).body).toEqual([row]);
+	replicate(relay, host);
+	replicate(hub, host);
+	await Promise.resolve();
+	replicate(host, hub);
+	expect(hub.thread(row.item_id)).toMatchObject([
+		{ status: 'acknowledged', replies: [{ text: 'final hello' }] }
+	]);
+	host.open();
+	expect(host.sendTurn).toHaveBeenCalledExactlyOnceWith('hello');
+	expect(hub.chatAdapter).not.toHaveBeenCalled();
+	expect(relay.chatAdapter).not.toHaveBeenCalled();
+});
+test('MOCK advertises targets and refuses offline, missing binary and unknown model', async () => {
+	const hub = fixture(undefined, 'primary', () => fleet);
+	expect((await hub.call('chat-sessions/capabilities')).body).toEqual(fleet);
+	for (const [node, error] of [
+		['mb2', 'offline'],
+		['primary', 'agy'],
+		['nuc', 'model']
+	]) {
+		const result = await hub.call('chat-sessions', { ...config, node, model: 'missing' });
+		expect(result.status).toBe(503);
+		expect(result.body.error).toContain(error);
+	}
+	expect(hub.chatAdapter).not.toHaveBeenCalled();
+});
+test('MOCK owner rechecks provider after sync and refuses once despite replay', async () => {
+	const hub = fixture(undefined, 'primary', () => fleet);
+	const host = fixture(undefined, 'nuc', () => fleet.map((entry) => ({ ...entry, providers: {} })));
+	host.open();
+	const row = (await hub.call('chat-sessions', { ...config, node: 'nuc' })).body;
+	expect(row.id).toBeDefined();
+	await hub.send(row.id);
+	replicate(hub, host);
+	replicate(hub, host);
+	replicate(host, hub);
+	expect(hub.thread(row.item_id)).toMatchObject([{ status: 'refused' }]);
+	expect(host.chatAdapter).not.toHaveBeenCalled();
 });
