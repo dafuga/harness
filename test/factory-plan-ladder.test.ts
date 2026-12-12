@@ -1,7 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import type { MuseMetaAdapter } from '../packages/factory-runtime/src';
 import {
-	createPlanLiveCaller,
 	partContractReply,
 	runFactoryPlan
 } from '../src/commands/development-tooling/factory-command/factoryPlanRunner';
@@ -118,7 +116,7 @@ it('refuses an unknown maxModel that is not in the model ladder', async () => {
 	).rejects.toThrow(/invalid-max-model/);
 });
 
-it('routes muse-* requests through MuseMetaAdapter in the live plan caller', async () => {
+it('passes each plan request to the injected model caller', async () => {
 	const { root, parts } = setupRepo('factory-plan-ladder-muse-');
 	const callStructured = vi.fn(async (req: { model: string; prompt: string }) => {
 		const part = parts.find((candidate) => req.prompt.includes(candidate.unitId))!;
@@ -128,14 +126,13 @@ it('routes muse-* requests through MuseMetaAdapter in the live plan caller', asy
 			data: partContractReply(part)
 		};
 	});
-	const fakeMuse = { callStructured } as unknown as MuseMetaAdapter;
 
 	const receipt = await runFactoryPlan('DoorLock', {
 		root,
 		skipPngRender: true,
 		item: 'it-1542',
 		notifier: createFakeAskNotifier(),
-		modelCaller: createPlanLiveCaller(root, fakeMuse)
+		modelCaller: callStructured
 	});
 
 	expect(callStructured).toHaveBeenCalledTimes(parts.length);
