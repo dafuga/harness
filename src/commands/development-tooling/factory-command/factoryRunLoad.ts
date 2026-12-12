@@ -1,7 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
 import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { basename, dirname, join, resolve } from 'node:path';
 import { toPascalCase } from '../../../core/case';
 import { ExpectedCliError } from '../../../core/errors';
 import type { FactoryJsonValue, FactoryModelScript } from './factoryBuild.types';
@@ -9,6 +10,12 @@ import type { FactoryLoadedStep } from './factoryRunLoad.types';
 import { directProviderCall, hostAccess } from './factoryBuildCode';
 import { loadStepExport } from './factoryBuildCode';
 import type { FactoryRunFlow, FactoryRunSpec, FactoryRunStepSpec } from './factoryRun.types';
+
+/** Built-ins belong to the CLI installation. Never resolve them against the caller's project. */
+export function builtinFactoryRoot(moduleUrl = import.meta.url): string {
+	const dir = dirname(fileURLToPath(moduleUrl));
+	return basename(dir) === 'dist' ? dirname(dir) : resolve(dir, '../../../..');
+}
 
 /** Read the factory plan: `--plan` or designs/factories/<Name>/factory.json. */
 export function readRunSpec(root: string, name: string, planPath?: string): FactoryRunSpec {

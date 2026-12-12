@@ -362,6 +362,7 @@
 			"hostOutsideAdapter",
 			"FACTORY_OUTSIDE_FAMILIES",
 			"factoryRunDeps",
+			"builtinFactoryRoot",
 			"readRunSpec",
 			"pickFlow",
 			"loadRunStep",
@@ -1896,6 +1897,12 @@
 				"name": "factoryRunDeps.ctx",
 				"type": "FactoryStepDepsContext",
 				"required": true
+			},
+			{
+				"name": "builtinFactoryRoot.moduleUrl",
+				"type": "string",
+				"required": false,
+				"description": "Module URL of the source loader or the installed dist entry. Defaults to the running loader."
 			},
 			{
 				"name": "readRunSpec.root",
@@ -5811,6 +5818,26 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "builtinFactoryRoot",
+				"inputs": [
+					{
+						"name": "builtinFactoryRoot.moduleUrl",
+						"type": "string",
+						"required": false,
+						"description": "Module URL of the source loader or the installed dist entry. Defaults to the running loader."
+					}
+				],
+				"outputs": [
+					{
+						"name": "builtinFactoryRoot",
+						"type": "string",
+						"description": "Absolute directory containing the CLI-owned factory definitions and compiled step sources."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "readRunSpec",
