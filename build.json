@@ -1,0 +1,24 @@
+{
+  "item": "djpf3t",
+  "mock": false,
+  "branch": "build/djpf3t",
+  "requestedBranch": "build/djpf3t",
+  "file": "build.json",
+  "name": "ProjectDetail",
+  "from": "a33f306f36eca34c7e886e41a29fd0cc149d3c39",
+  "target": "page",
+  "parts": [
+    "project-identity-actions",
+    "project-apps-history",
+    "HubFrame"
+  ],
+  "mode": "create",
+  "concurrency": 1,
+  "status": "initial",
+  "receiptStatus": "initial",
+  "resumable": true,
+  "trackerItem": "djpf3t",
+  "planPath": "output/factory-runs/djpf3t-approved-7481546738ed/591FED23-0E63-4911-AC3B-A78DA0CA2167/files/output/build-plans/ProjectDetail/run-1/plan.json",
+  "planCommit": "a33f306f36eca34c7e886e41a29fd0cc149d3c39",
+  "planSha256": "4d50838778b4c644ff0cba1f0f5d879ea3fa1f2b3e0b3bd9b608f543e91a272c"
+}
