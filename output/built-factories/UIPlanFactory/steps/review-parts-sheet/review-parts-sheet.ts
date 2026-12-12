@@ -1,1 +1,92 @@
-export async function executeReviewPartsSheet(input: Record<string, unknown>, deps: { 'ai.call': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> { const makeError = (code: string, message: string): Error & { code: string } => { const err = new Error(message) as Error & { code: string }; err.code = code; return err; }; if (!input || typeof input !== 'object' || Array.isArray(input)) { throw makeError('INVALID_INPUT', 'input must be an object'); } const neededKeys = ['plan.txt', 'plan.md', 'generated parts sheet', 'vision-checked crops']; for (const key of neededKeys) { const value = input[key]; if (typeof value === 'string') { if (value.trim() === '') { throw makeError('INVALID_INPUT', 'missing or empty input: ' + key); } } else if (Array.isArray(value)) { if (value.length === 0) { throw makeError('INVALID_INPUT', 'missing or empty input: ' + key); } } else if (value !== null && typeof value === 'object') { if (Object.keys(value as Record<string, unknown>).length === 0) { throw makeError('INVALID_INPUT', 'missing or empty input: ' + key); } } else { throw makeError('INVALID_INPUT', 'missing or empty input: ' + key); } } if (!deps || typeof deps.model !== 'function') { throw makeError('AI_VALIDATION_FAILED', 'model dependency is unavailable'); } const facts: Record<string, unknown> = { 'plan.txt': input['plan.txt'], 'plan.md': input['plan.md'], 'generated parts sheet': input['generated parts sheet'], 'vision-checked crops': input['vision-checked crops'] }; const prompt = 'Vision-review the generated parts sheet for completeness and accuracy. Compare the generated parts sheet against plan.txt and plan.md and use the vision-checked crops as visual evidence for each region. Check that every planned part is present, no extra or inaccurate parts appear, and labels and layout match the plan. Return parts sheet review verdict and completeness and accuracy feedback.'; const reply: unknown = await deps.model({ prompt, facts }); if (!reply || typeof reply !== 'object' || Array.isArray(reply)) { throw makeError('AI_VALIDATION_FAILED', 'model reply must be an object'); } let candidate = reply as Record<string, unknown>; if (candidate['ok'] === false) { throw makeError('AI_VALIDATION_FAILED', 'model reply indicates refusal'); } for (let step = 0; step < 3; step += 1) { if ('parts sheet review verdict' in candidate || 'completeness and accuracy feedback' in candidate) { break; } let next: Record<string, unknown> | null = null; const nestedKeys = ['output', 'result', 'data']; for (const nestedKey of nestedKeys) { const nested = candidate[nestedKey]; if (nested !== null && typeof nested === 'object' && !Array.isArray(nested)) { next = nested as Record<string, unknown>; break; } if (typeof nested === 'string' && nested.trim() !== '') { try { const parsed: unknown = JSON.parse(nested); if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) { next = parsed as Record<string, unknown>; break; } throw makeError('AI_VALIDATION_FAILED', 'model reply output must be an object'); } catch (caught) { if (caught instanceof Error && (caught as Error & { code?: string }).code === 'AI_VALIDATION_FAILED') { throw caught; } throw makeError('AI_VALIDATION_FAILED', 'model reply output must be a valid object'); } } } if (!next) { break; } candidate = next; if (candidate['ok'] === false) { throw makeError('AI_VALIDATION_FAILED', 'model reply indicates refusal'); } } const verdict = candidate['parts sheet review verdict']; const feedback = candidate['completeness and accuracy feedback']; if (typeof verdict !== 'string' || verdict.trim() === '') { throw makeError('AI_VALIDATION_FAILED', 'model reply missing parts sheet review verdict'); } if (typeof feedback !== 'string' || feedback.trim() === '') { throw makeError('AI_VALIDATION_FAILED', 'model reply missing completeness and accuracy feedback'); } return { 'parts sheet review verdict': verdict, 'completeness and accuracy feedback': feedback }; }
+function fail(code: string, message: string): never {
+	throw Object.assign(new Error(message), { code });
+}
+
+function record(value: unknown): value is Record<string, unknown> {
+	return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function present(value: unknown) {
+	if (typeof value === 'string') return !!value.trim();
+	if (Array.isArray(value)) return value.length > 0;
+	return record(value) && Object.keys(value).length > 0;
+}
+
+// Compare the saved section headings and settlement rows with the reviewed crops.
+function partsSheet(markdown: unknown) {
+	if (typeof markdown !== 'string') return;
+	const rows = markdown.split('\n').filter((line) => /^### \d+\. |^\| /.test(line));
+	if (!rows.some((line) => line.startsWith('### '))) return;
+	return rows.join('\n');
+}
+
+function review(reply: unknown) {
+	let value = reply;
+	for (let depth = 0; depth <= 3 && record(value); depth++) {
+		if (
+			value.ok === false ||
+			value.refused === true ||
+			value.error ||
+			(typeof value.status === 'string' &&
+				/^(failed|refused|denied|rejected|inconclusive)$/i.test(value.status.trim()))
+		)
+			fail('AI_VALIDATION_FAILED', 'model reply indicates refusal');
+		const verdict = value['parts sheet review verdict'];
+		const feedback = value['completeness and accuracy feedback'];
+		if (verdict !== undefined || feedback !== undefined) {
+			if (
+				typeof verdict !== 'string' ||
+				!verdict.trim() ||
+				typeof feedback !== 'string' ||
+				!feedback.trim()
+			)
+				fail('AI_VALIDATION_FAILED', 'missing parts sheet verdict or feedback');
+			if (!/^(pass|passed|approved)(?:\s*[-:]\s*complete and accurate)?$/i.test(verdict.trim()))
+				fail('E_CHECK_FAILED', 'Parts sheet did not pass review');
+			return {
+				'parts sheet review verdict': verdict,
+				'completeness and accuracy feedback': feedback
+			};
+		}
+		value = value.output ?? value.result ?? value.data;
+		if (typeof value === 'string') {
+			try {
+				value = JSON.parse(value);
+			} catch {
+				fail('AI_VALIDATION_FAILED', 'invalid review reply');
+			}
+		}
+	}
+	return fail('AI_VALIDATION_FAILED', 'missing parts sheet review');
+}
+
+export async function executeReviewPartsSheet(
+	input: Record<string, unknown>,
+	deps: {
+		'ai.call': (
+			action: string,
+			request: Record<string, unknown>
+		) => Promise<Record<string, unknown>>;
+		tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>;
+		model: (request: {
+			prompt: string;
+			facts: Record<string, unknown>;
+		}) => Promise<Record<string, unknown>>;
+	}
+): Promise<Record<string, unknown>> {
+	if (!record(input)) fail('INVALID_INPUT', 'input must be an object');
+	const facts = {
+		'plan.txt': input['plan.txt'],
+		'plan.md': input['plan.md'],
+		'generated parts sheet': input['generated parts sheet'] ?? partsSheet(input['plan.md']),
+		'vision-checked crops': input['vision-checked crops']
+	};
+	for (const [key, value] of Object.entries(facts)) {
+		if (!present(value)) fail('INVALID_INPUT', 'missing or empty input: ' + key);
+	}
+	if (typeof deps?.model !== 'function')
+		fail('AI_VALIDATION_FAILED', 'model dependency is unavailable');
+	const prompt =
+		'Vision-review the generated parts sheet against plan.txt, plan.md and the vision-checked crops. Check every section and shared part for omissions, extras, labels and layout. Return parts sheet review verdict (PASS only if complete and accurate, otherwise FAIL) and completeness and accuracy feedback.';
+	return review(await deps.model({ prompt, facts }));
+}

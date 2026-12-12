@@ -8,7 +8,8 @@ for (const flag of disallowedFlags) { if (record[flag] === true) fail('DISALLOWE
 const planSections = record['plan-sections output'];
 const planShared = record['plan-shared output'];
 const domInventory = record['DOM element inventory'];
-const artboard = record['rendered artboard'];
+const captures = record['artboard captures'];
+const artboard = record['rendered artboard'] ?? (Array.isArray(captures) ? captures[0] : undefined);
 const isPresent = (v: unknown): boolean => { if (v === undefined || v === null) return false; if (typeof v === 'string') return v.length > 0; if (Array.isArray(v)) return v.length > 0; if (typeof v === 'object') return Object.keys(v as Record<string, unknown>).length > 0; return true; };
 if (!isPresent(planSections)) fail('INVALID_INPUT', 'plan-sections output is required');
 if (!isPresent(planShared)) fail('INVALID_INPUT', 'plan-shared output is required');
@@ -16,10 +17,10 @@ if (!isPresent(domInventory)) fail('INVALID_INPUT', 'DOM element inventory is re
 if (!isPresent(artboard)) fail('INVALID_INPUT', 'rendered artboard is required');
 if (record['designApproved'] === false) fail('DESIGN_NOT_APPROVED', 'design is not approved');
 const checkApproval = (v: unknown): void => { if (v && typeof v === 'object' && !Array.isArray(v)) { const o = v as Record<string, unknown>; if (o['designApproved'] === false || o['approved'] === false) fail('DESIGN_NOT_APPROVED', 'design is not approved'); } };
-checkApproval(planSections); checkApproval(planShared);
+checkApproval(planSections); checkApproval(planShared); checkApproval(artboard);
 if (artboard && typeof artboard === 'object' && !Array.isArray(artboard)) { const a = artboard as Record<string, unknown>; if (a['captureStatus'] === 'failed' || a['status'] === 'failed' || a['captured'] === false) fail('CAPTURE_FAILED', 'rendered artboard capture failed'); if (typeof a['width'] === 'number' && a['width'] <= 0) fail('CAPTURE_FAILED', 'rendered artboard width is invalid'); if (typeof a['height'] === 'number' && a['height'] <= 0) fail('CAPTURE_FAILED', 'rendered artboard height is invalid'); }
 const prompt = 'Select exact DOM elements for every main section and shared component and crop their union bounding boxes from the rendered artboard. Use plan-sections output, plan-shared output, DOM element inventory, and rendered artboard as facts. Return selected DOM elements per main section and shared component and union bounding box crops.';
-const reply = await deps.model({ prompt: prompt, facts: input });
+const reply = await deps.model({ prompt: prompt, facts: { ...record, 'rendered artboard': artboard } });
 if (!reply || typeof reply !== 'object' || Array.isArray(reply)) fail('AI_VALIDATION_FAILED', 'model reply must be an object');
 const r = reply as Record<string, unknown>;
 const allowedCodes = ['INVALID_INPUT', 'DISALLOWED_FLAG', 'DESIGN_NOT_APPROVED', 'CAPTURE_FAILED', 'AI_VALIDATION_FAILED', 'BUDGET_EXCEEDED', 'SAVE_FAILED', 'CHECK_FAILED', 'PUBLISH_WARNING_NONFATAL'];

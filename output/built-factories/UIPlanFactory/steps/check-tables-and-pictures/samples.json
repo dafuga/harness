@@ -35,16 +35,36 @@
 		],
 		"final pictures": [
 			{
-				"id": "p1",
-				"caption": "Hero dashboard image",
-				"src": "assets/hero.png",
-				"alt": "Dashboard hero image"
+				"width": 320,
+				"height": 200,
+				"format": "png",
+				"src": "responsive/crop-320.png"
+			},
+			{
+				"width": 768,
+				"height": 480,
+				"format": "png",
+				"src": "responsive/crop-768.png"
+			},
+			{
+				"width": 1280,
+				"height": 800,
+				"format": "png",
+				"src": "responsive/crop-1280.png"
 			}
 		],
 		"$model": {
 			"reply": {
-				"check.json": "{\"status\":\"passed\",\"tablesChecked\":1,\"picturesChecked\":1,\"checksPassed\":4}",
+				"check.json": "{\"status\":\"passed\",\"tablesChecked\":1,\"picturesChecked\":3,\"checksPassed\":4}",
 				"run.json": "{\"status\":\"completed\",\"step\":\"check-tables-and-pictures\",\"check\":\"passed\"}"
+			}
+		},
+		"output/build-plans/<name>/run-*": "output/build-plans/summary/run-1",
+		"$actions": {
+			"filesystem.write-plan:write-plan": {
+				"reply": {
+					"ok": true
+				}
 			}
 		}
 	},
@@ -95,7 +115,8 @@
 				"check.json": "{\"status\":\"refused\",\"reason\":\"parts sheet review verdict not approved\",\"tablesChecked\":1,\"picturesChecked\":1}",
 				"run.json": "{\"status\":\"refused\",\"step\":\"check-tables-and-pictures\",\"reason\":\"not approved\"}"
 			}
-		}
+		},
+		"output/build-plans/<name>/run-*": "output/build-plans/summary/run-1"
 	},
 	"check-tables-and-pictures:ai-failure": {
 		"plan.txt": "Plan text: build the summary dashboard. Verify every final table against the plan and every picture caption against the picture list in plan.md. The change plan updates table t1 headers and picture p1 caption.",
@@ -141,6 +162,7 @@
 		],
 		"$model": {
 			"error": "AI_VALIDATION_FAILED"
-		}
+		},
+		"output/build-plans/<name>/run-*": "output/build-plans/summary/run-1"
 	}
 }

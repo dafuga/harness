@@ -7,9 +7,9 @@ export async function executeReviewCrops(input: Record<string, unknown>, deps: {
   const isEmptyValue = (value: unknown): boolean => { if (typeof value === 'string') { return value.trim().length === 0; } if (Array.isArray(value)) { return value.length === 0; } if (value !== null && typeof value === 'object') { return Object.keys(value as Record<string, unknown>).length === 0; } return false; };
   const isInputObject = input !== null && typeof input === 'object' && !Array.isArray(input);
   const cropsValue = isInputObject ? input['union bounding box crops'] : undefined;
-  const artboardValue = isInputObject ? input['rendered artboard'] : undefined;
+  const captures = input?.['artboard captures'];
+  const artboardValue = input?.['rendered artboard'] ?? (Array.isArray(captures) ? captures[0] : undefined);
   const prompt = 'Vision-check crop batches (2 to 5 crops each, up to 4 concurrent calls) and capture multi-size responsive pictures for the rendered artboard. Check every union bounding box crop for visibility, clipping, overlap and legibility, give a verdict per batch, and capture responsive pictures at multiple widths. Return vision-checked crops, crop batch verdicts, and multi-size responsive pictures.';
-  const reply = await deps.model({ prompt: prompt, facts: { 'union bounding box crops': cropsValue, 'rendered artboard': artboardValue } });
   if (!isInputObject) { fail('INVALID_INPUT', 'input must be an object'); }
   checkDisallowed(input);
   const actionValue = input.action;
@@ -18,6 +18,7 @@ export async function executeReviewCrops(input: Record<string, unknown>, deps: {
   if (artboardValue === undefined || artboardValue === null) { fail('INVALID_INPUT', 'missing rendered artboard'); }
   if (Array.isArray(cropsValue)) { if (cropsValue.length === 0) { fail('INVALID_INPUT', 'union bounding box crops must not be empty'); } checkBatchSizes(cropsValue); } else if (typeof cropsValue === 'object') { const holder = cropsValue as Record<string, unknown>; if (Object.keys(holder).length === 0) { fail('INVALID_INPUT', 'union bounding box crops must not be empty'); } const innerList = holder.crops !== undefined ? holder.crops : holder.batches !== undefined ? holder.batches : holder.items; if (Array.isArray(innerList)) { if (innerList.length === 0) { fail('INVALID_INPUT', 'union bounding box crops must not be empty'); } checkBatchSizes(innerList); } else { checkCrop(holder); } } else { fail('INVALID_INPUT', 'union bounding box crops must be an array or an object'); }
   if (typeof artboardValue === 'string') { if (artboardValue.trim().length === 0) { fail('INVALID_INPUT', 'rendered artboard must not be empty'); } } else if (artboardValue !== null && typeof artboardValue === 'object' && !Array.isArray(artboardValue)) { const artboard = artboardValue as Record<string, unknown>; if (Object.keys(artboard).length === 0) { fail('INVALID_INPUT', 'rendered artboard must not be empty'); } checkDisallowed(artboard); if (artboard.approved === false || artboard.designApproved === false) { fail('DESIGN_NOT_APPROVED', 'design must be approved before crops are reviewed'); } const approvalStatus = artboard.approvalStatus; if (typeof approvalStatus === 'string') { const normalized = approvalStatus.toLowerCase(); if (normalized === 'rejected' || normalized === 'not-approved' || normalized === 'not_approved' || normalized === 'denied') { fail('DESIGN_NOT_APPROVED', 'design must be approved before crops are reviewed'); } } } else { fail('INVALID_INPUT', 'rendered artboard must be a string or an object'); }
+  const reply = await deps.model({ prompt, facts: { 'union bounding box crops': cropsValue, 'rendered artboard': artboardValue } });
   if (reply === null || typeof reply !== 'object' || Array.isArray(reply)) { fail('AI_VALIDATION_FAILED', 'model reply must be an object'); }
   const modelReply = reply as Record<string, unknown>;
   if (modelReply.refused === true) { fail('DISALLOWED_FLAG', 'model refused the requested action'); }
@@ -31,5 +32,13 @@ export async function executeReviewCrops(input: Record<string, unknown>, deps: {
   if (checkedCrops === undefined || checkedCrops === null || isEmptyValue(checkedCrops)) { fail('AI_VALIDATION_FAILED', 'model reply is missing vision-checked crops'); }
   if (verdicts === undefined || verdicts === null || isEmptyValue(verdicts)) { fail('AI_VALIDATION_FAILED', 'model reply is missing crop batch verdicts'); }
   if (pictures === undefined || pictures === null || isEmptyValue(pictures)) { fail('AI_VALIDATION_FAILED', 'model reply is missing multi-size responsive pictures'); }
+  const passed = (entry: unknown): boolean => {
+    const row = entry as Record<string, unknown> | null;
+    const label = typeof entry === 'string' ? entry : row?.verdict ?? row?.status;
+    return typeof label === 'string' && /^(pass|passed|approved)$/i.test(label.trim());
+  };
+  if (!Array.isArray(verdicts) || !verdicts.every(passed) || !Array.isArray(checkedCrops) || !checkedCrops.every(passed)) {
+    fail('E_CHECK_FAILED', 'Every crop and batch must pass vision review');
+  }
   return { 'vision-checked crops': checkedCrops, 'crop batch verdicts': verdicts, 'multi-size responsive pictures': pictures };
 }

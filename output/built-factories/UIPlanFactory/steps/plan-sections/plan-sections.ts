@@ -47,7 +47,7 @@ export async function executePlanSections(input: Record<string, unknown>, deps: 
     throw makeError("INVALID_INPUT", "input must be an object containing infer-data output, artboard context, DOM element inventory, and rework feedback");
   }
   const inferData = input["infer-data output"];
-  const artboard = input["artboard context"];
+  const artboard = input["artboard context"] ?? input["artboard captures"];
   const domInventory = input["DOM element inventory"];
   const reworkFeedback = input["rework feedback"];
   if (!isSubstantive(inferData) || !isSubstantive(artboard) || !isSubstantive(domInventory)) {
@@ -75,7 +75,7 @@ export async function executePlanSections(input: Record<string, unknown>, deps: 
     "Keep the plan to main sections only, in reading order, aligned to the approved artboard.",
     "AI ladder starting on muse-ember-1.1."
   ].join("\n");
-  const reply = await deps.model({ prompt: prompt, facts: input });
+  const reply = await deps.model({ prompt: prompt, facts: { ...input, "artboard context": artboard } });
   if (reply === null || typeof reply !== "object" || Array.isArray(reply)) {
     throw makeError("E_CHECK_FAILED", "model reply must be a structured JSON object containing the page main sections");
   }
