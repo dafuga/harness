@@ -135,3 +135,37 @@ test('rejects ambiguous bindings and missing shapes without following imports', 
 	])
 		refusal(() => guard([api], input));
 });
+
+test('supports inline type imports and field aliases after union narrowing', () => {
+	const head = script.replace('import type {Tile as Entry}', 'import {type Tile as Entry}');
+	const body =
+		'{#each tiles as tile (tile.id)}{#if scope !== "both"}{@const amount=tile[scope]}{amount.toFixed(2)}{/if}{/each}';
+	expect(() => check(body, head)).not.toThrow();
+});
+test('rejects attempts to introduce an undeclared field with an in check', () => {
+	refusal(() => check('{#each tiles as tile}{#if "title" in tile}{tile.title}{/if}{/each}'));
+});
+test('resolves a literal computed diagnostic without inventing a field named key', () => {
+	const head = script.replace('</script>', "const key='title';</script>");
+	expect(refusal(() => check(each('tile[key]'), head))).toContain('tile.title');
+});
+test('script errors do not hide template field failures or expose source', () => {
+	const head = script.replace(
+		'</script>',
+		'const first=tiles[0]; const bad=first.missing;</script>'
+	);
+	const message = refusal(() => check(each('tile.title'), head));
+	expect(message).toContain('first.missing');
+	expect(message).toContain('tile.title');
+	expect(message).not.toContain('const first');
+});
+test('rejects untyped escape hatches and unsupported template scopes', () => {
+	for (const expression of [
+		'tile["constructor"]',
+		'tile[scope as keyof Entry]',
+		'tile[(()=>"title")()]'
+	]) {
+		refusal(() => check(each(expression)));
+	}
+	refusal(() => check('{#snippet renderTile(tile)}{tile.title}{/snippet}'));
+});
