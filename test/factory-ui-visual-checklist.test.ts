@@ -1,3 +1,7 @@
+import {
+	reviewedVisualEntry,
+	visualChecklist
+} from '../src/commands/development-tooling/factory-command/factoryRunUiChecklist';
 import { createHash } from 'node:crypto';
 import { PNG } from 'pngjs';
 import { expect, it, vi } from 'vitest';
@@ -33,12 +37,7 @@ const identity = {
 	sheetSha256: digest(png),
 	responsiveSheetSha256: digest(responsivePng)
 };
-const design = {
-	...identity,
-	png,
-	responsivePng,
-	instructions: ['Retain the surrounding application.']
-};
+const design = { ...identity, png, responsivePng, instructions: ['Retain shell.'] };
 const rows = ['stock', 'returns'].map((part) => ({
 	part,
 	target: 'src/Inventory.svelte',
@@ -50,7 +49,7 @@ const checks = rows.map(({ part, target }) => ({
 	componentChecks: ['Preserve ' + part + ' identity icon, label and inline count including zero.'],
 	appChecks: ['Verify a single working workspace picker.']
 }));
-catalog.push({ ...identity, rows: checks });
+catalog.push({ ...identity, theme: 'light', rows: checks });
 const screenshots = rows.flatMap((row, i) =>
 	[
 		[1440, 900],
@@ -74,7 +73,7 @@ const base = {
 	'judge-rows': rows,
 	'prepared-targets': rows.map((r) => ({ ...r, path: r.target, componentName: 'Inventory' })),
 	'target APIs': [],
-	'wave-work': { [key]: 'FORGED' },
+	'wave-work': { [key]: 'FORGED', uiTheme: 'FORGED' },
 	'ui-part-code': 'generated component',
 	'module-test-result': { passed: true, ok: true },
 	'part-tester-results': rows.map((r) => ({ ...r, ok: true, passed: true })),
@@ -122,7 +121,7 @@ it.each([code, eye])(
 			appAcceptance: 'unobserved',
 			rows: [...checks].reverse()
 		});
-		expect(prompt).not.toMatch(/FORGED|iVBOR|appAcceptance": "passed/);
+		expect(prompt).not.toMatch(/FORGED|iVBOR|"theme"|uiTheme|appAcceptance": "passed/);
 		expect(instructions).toContain('componentChecks');
 		expect(instructions).toContain('appChecks');
 		expect(instructions).not.toMatch(/Home|Inbox|Chief|CardFrame/);
@@ -182,4 +181,36 @@ it.each([
 		await expect(run()).rejects.toThrow();
 		expect(caller).not.toHaveBeenCalled();
 	}
+});
+
+it('resolves tester theme exclusively from the six pins and never projects it', () => {
+	expect(reviewedVisualEntry({ ...design, theme: 'dark', uiTheme: 'dark' })?.theme).toBe('light');
+	expect(reviewedVisualEntry({ ...design, planSha256: '8'.repeat(64) })).toBeUndefined();
+	expect(() => reviewedVisualEntry({ ...design, responsiveSheetSha256: undefined })).toThrow();
+	expect(JSON.stringify(visualChecklist(design, rows))).not.toContain('light');
+	catalog.push(catalog[0]);
+	try {
+		expect(() => reviewedVisualEntry(design)).toThrow();
+	} finally {
+		catalog.pop();
+	}
+});
+
+it('keeps the approved light dashboard distinct from the standalone fallback', async () => {
+	const actual = await vi.importActual<
+		typeof import('../src/commands/development-tooling/factory-command/factoryUiVisualCatalog')
+	>('../src/commands/development-tooling/factory-command/factoryUiVisualCatalog');
+	const home = actual.reviewedVisualCatalog.find(
+		(entry) =>
+			entry.planSha256 === '4446b69777b488f8cad98f0fe1c42e1dda1eb5dad3d625fa07536fc5b1766299'
+	)!;
+	expect(home.theme).toBe('light');
+	const [dashboard, frame] = home.rows;
+	expect(dashboard.part).toBe('home-dashboard');
+	expect(dashboard.componentChecks.join(' ')).toMatch(
+		/Document.*Circled plus.*Clock.*People.*Show 0/
+	);
+	expect(dashboard.appChecks.join(' ')).toMatch(/switch.*Chief.*replies/);
+	expect(frame.part).toBe('CardFrame');
+	expect(frame.appChecks.join(' ')).toContain('not mounted');
 });
