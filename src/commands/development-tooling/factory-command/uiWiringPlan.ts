@@ -39,9 +39,16 @@ export const proposal = z.object({
 	states: z.array(state).max(80)
 });
 const sha = z.string().regex(/^[a-f0-9]{64}$/);
+const componentSummary = z.strictObject({
+	component,
+	actions: z.array(z.string()).max(250),
+	fields: z.array(z.string()).max(250),
+	missingFactories: z.array(label).max(100)
+});
 export const wiring = z.strictObject({
 	version: z.literal(1),
 	target: label,
+	kind: z.enum(['page', 'component']).optional(),
 	inventory: z
 		.array(z.object({ kind: z.enum(['action', 'field']), selector: label, label }))
 		.max(1000),
@@ -54,6 +61,7 @@ export const wiring = z.strictObject({
 			})
 		)
 		.max(500),
+	components: z.array(componentSummary).max(200).optional(),
 	states: z.array(state).max(80),
 	issues: z.array(z.string()).max(2000)
 });
@@ -122,9 +130,36 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		target,
 		inventory: items,
 		bindings,
+		components: componentMappings({ bindings }),
 		states: data.states,
 		issues
 	});
+}
+
+export function componentMappings(plan: Pick<z.infer<typeof wiring>, 'bindings'>) {
+	const map = new Map<
+		string,
+		{ component: string; actions: string[]; fields: string[]; missingFactories: Set<string> }
+	>();
+	for (const b of plan.bindings) {
+		const row = map.get(b.component) ?? {
+			component: b.component,
+			actions: [],
+			fields: [],
+			missingFactories: new Set<string>()
+		};
+		const entry = `${b.prop} -> ${b.factory}.${b.step}`;
+		if (b.kind === 'action') row.actions.push(entry);
+		else row.fields.push(entry);
+		if (!b.moduleSha256 || !b.definitionSha256) row.missingFactories.add(b.factory);
+		map.set(b.component, row);
+	}
+	return [...map.values()].map((r) => ({
+		component: r.component,
+		actions: r.actions,
+		fields: r.fields,
+		missingFactories: [...r.missingFactories]
+	}));
 }
 
 export function missingFactories(plan: z.infer<typeof wiring>) {
