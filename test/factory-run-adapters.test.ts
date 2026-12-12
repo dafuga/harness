@@ -45,8 +45,9 @@ it('wires colon-less factory permission families to their live host adapters', a
 	expect(wrote).toEqual({ ok: true, path: join(out, 'files', 'plan.txt') });
 	const read = await outside('read-design', 'read', { path: 'files/plan.txt' });
 	expect(read).toEqual({ content: 'ok' });
-	const pushed = await outside('review-ref-push', 'push', { ref: 'refs/harness/build-plans/abc' });
-	expect(pushed).toEqual({ ok: true, ref: 'refs/harness/build-plans/abc' });
+	await expect(
+		outside('review-ref-push', 'push', { ref: 'refs/harness/build-plans/abc' })
+	).rejects.toMatchObject({ code: 'E_BAD_ACTION_REQUEST' });
 	const wroteTest = await outside('write-test-artifacts', 'write', {
 		path: 'result.json',
 		content: '{"ok":true}'
