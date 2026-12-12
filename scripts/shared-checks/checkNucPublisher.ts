@@ -49,7 +49,7 @@ function reserve(state: string, enable: boolean) {
 	const stat = lstatSync(file);
 	if (!stat.isFile() || stat.nlink !== 1 || stat.uid !== process.getuid?.())
 		throw new Error('Invalid worker latch');
-	const db = new Database(file, enable ? {readwrite:true,create:false}:{readonly:true});
+	const db = new Database(file, enable ? { readwrite: true, create: false } : { readonly: true });
 	try {
 		db.exec('PRAGMA busy_timeout=0; BEGIN IMMEDIATE');
 		if (enable) return workerMarker(state, () => {}, 'dcnuc3');
