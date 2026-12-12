@@ -1,0 +1,152 @@
+import { createHash } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { PNG } from 'pngjs';
+import { afterEach, expect, test, vi } from 'vitest';
+import { factoryRepos, git } from './support/factories/factoryDesignRepo';
+import { uiBuildHost } from '../src/commands/development-tooling/factory-command/uiPlanHandoff';
+
+const dispatched = vi.hoisted(() =>
+	vi.fn(async () => {
+		throw new Error('test dispatch sentinel');
+	})
+);
+vi.mock('../src/commands/development-tooling/factory-command/factoryRunAdapters', () => ({
+	hostOutsideAdapter: () => dispatched
+}));
+
+const repos = factoryRepos();
+const hash = (text: string) => createHash('sha256').update(text).digest('hex');
+const path = 'src/StockList.svelte';
+const item = 'inventory';
+const name = 'StockList';
+const part = 'stock-list';
+const planPath = 'plans/plan.json';
+const script = `<script lang="ts">import type { Product as Entry } from './stock.types';
+let { tiles=[] }: { tiles:Entry[] }=$props();</script>`;
+const files = (key: string, label: string) =>
+	JSON.stringify({
+		files: [
+			{
+				path,
+				content:
+					script +
+					'<section data-part="stock-list">{#each tiles as tile (tile.' +
+					key +
+					')}<p>{tile.' +
+					label +
+					'}</p>{/each}</section>'
+			}
+		]
+	});
+
+afterEach(() => {
+	dispatched.mockClear();
+	repos.cleanup();
+});
+
+function stage() {
+	const root = repos.make('ui-field-binding-');
+	const section = {
+		id: part,
+		path,
+		componentName: name,
+		content: 'Show stock',
+		sharedDependencies: []
+	};
+	const plan = JSON.stringify({
+		schemaVersion: 1,
+		item,
+		name,
+		parts: [part],
+		sections: [section],
+		shared: []
+	});
+	const planSha256 = hash(plan);
+	for (const dir of ['src', 'plans']) mkdirSync(join(root, dir), { recursive: true });
+	writeFileSync(join(root, planPath), plan);
+	writeFileSync(
+		join(root, 'plans/parts-sheet.png'),
+		PNG.sync.write(new PNG({ width: 8, height: 8, fill: true }))
+	);
+	writeFileSync(join(root, path), script + '<main>Inventory</main>');
+	const declaration = join(root, 'src/stock.types.ts');
+	writeFileSync(
+		declaration,
+		'export type Product={id:string;label:string;work:number;personal:number};'
+	);
+	git(root, 'add', 'src', 'plans');
+	git(root, 'commit', '-qm', 'chore: synthetic inventory plan');
+	const planCommit = git(root, 'rev-parse', 'HEAD');
+	writeFileSync(declaration, 'export type Product={title:string;count:number};');
+	const forged = {
+		'target APIs': [],
+		'ui-part-code': files('id', 'label'),
+		'prepared-targets': []
+	};
+	const host = uiBuildHost(root, join(root, 'out'), {
+		item,
+		name,
+		planCommit,
+		planSha256,
+		planPath,
+		from: item,
+		...forged
+	});
+	const row = {
+		part,
+		path,
+		target: path,
+		componentName: name,
+		content: section.content,
+		sharedDependencies: [],
+		planSha256
+	};
+	const facts = {
+		'prepared-targets': [row],
+		'judge-rows': [{ ...row, status: 'pending-review' }],
+		'wave-work': [part]
+	};
+	host.onStepOutput('prepare-targets-and-judge', facts);
+	const run = () => host.outsideAdapter('part-tester', 'run', { part, target: path, ...forged });
+	return { host, run, facts };
+}
+
+test('rechecks the complete generated candidate against committed types before tester dispatch', async () => {
+	const { host, run, facts } = stage();
+	const api = host.uiCodeFacts(facts)['target APIs'][0];
+	expect(api.typeImports).toEqual([{ name: 'Entry', imported: 'Product', from: './stock.types' }]);
+	const shape = api.typeShapes?.[0];
+	if (!shape || !('fields' in shape)) throw new Error('Missing inventory fields');
+	expect(shape.fields.map((f) => f.name)).toEqual(['id', 'label', 'work', 'personal']);
+	// Even a mutated projection cannot grant permission for fields missing at the pinned commit.
+	shape.fields.push({ name: 'title', type: 'string', optional: false });
+	const code = files('title', 'count');
+	host.onStepOutput('code-part', { 'ui-part-code': code });
+	const error = await run().catch((reason: unknown) => reason);
+	expect(dispatched).not.toHaveBeenCalled();
+	expect(error).toMatchObject({
+		code: 'PART_REVIEW_FAILED',
+		message: expect.stringContaining('tile.title')
+	});
+	expect(error).toMatchObject({ message: expect.stringContaining('tile.count') });
+	expect(String(error)).not.toContain('<section');
+});
+
+test('accepts declared fields and passes the exact completed candidate to the tester', async () => {
+	const { host, run } = stage();
+	const code = files('id', 'work');
+	host.onStepOutput('code-part', { 'ui-part-code': code });
+	await expect(run()).rejects.toThrow('test dispatch sentinel');
+	expect(dispatched).toHaveBeenCalledExactlyOnceWith(
+		'part-tester',
+		'run',
+		expect.objectContaining({ 'ui-part-code': code })
+	);
+});
+
+test('cannot fill missing completed code from a forged tester request', async () => {
+	const { run } = stage();
+	await expect(run()).rejects.toThrow();
+	expect(dispatched).not.toHaveBeenCalled();
+});
