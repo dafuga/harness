@@ -145,43 +145,10 @@
 			"reply": {
 				"plan-shared output: shared components": [
 					{
-						"name": "Button",
-						"sharedLibraryPath": "shared/components/Button.tsx",
-						"usedInSections": [
-							"header",
-							"project-list",
-							"settings-modal"
-						]
-					},
-					{
-						"name": "Card",
-						"sharedLibraryPath": "shared/components/Card.tsx",
-						"usedInSections": [
-							"project-list",
-							"profile-panel"
-						]
-					},
-					{
-						"name": "Avatar",
-						"sharedLibraryPath": "shared/components/Avatar.tsx",
-						"usedInSections": [
-							"header",
-							"profile-panel"
-						]
-					},
-					{
 						"name": "Badge",
-						"sharedLibraryPath": "shared/components/Badge.tsx",
+						"sharedLibraryPath": "shared/components/Badge.svelte",
 						"usedInSections": [
-							"header",
-							"project-list"
-						]
-					},
-					{
-						"name": "Modal",
-						"sharedLibraryPath": "shared/components/Modal.tsx",
-						"usedInSections": [
-							"settings-modal"
+							"header"
 						]
 					}
 				]

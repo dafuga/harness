@@ -63,7 +63,13 @@
 		"rework feedback": "No rework feedback provided for this first attempt.",
 		"$model": {
 			"reply": {
-				"plan-sections output: page main sections": "1. Header / global navigation - Aurora Bikes logo, primary links (Bikes, Accessories, Support), and a test-ride call to action.\n2. Hero - Trail X1 headline, price-from line, hero product imagery, and primary test-ride booking button.\n3. Key benefits strip - battery range, motor power, and weight highlights in three columns.\n4. Product story sections - alternating image-and-text blocks for motor, battery, and trail handling.\n5. Specifications summary - concise spec table with a link to full details.\n6. Rider testimonials - three short quotes with rider names and locations.\n7. Test-ride booking - booking form with location and date fields and reassurance copy.\n8. Footer - support links, company links, newsletter signup, and legal line."
+				"plan-sections output: page main sections": [
+					{
+						"id": "header",
+						"title": "Checkout",
+						"content": "Checkout heading and item count."
+					}
+				]
 			}
 		}
 	},
