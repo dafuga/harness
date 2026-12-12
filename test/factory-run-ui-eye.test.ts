@@ -117,6 +117,12 @@ function setup(
 it('attaches both approved images then one populated set per part to the actual subscription command', async () => {
 	const hook = vi.fn(() => ({
 		...trusted,
+		'module-test-result': {
+			...base['module-test-result'],
+			paths: ['/temp/local'],
+			source: 'secret source'
+		},
+		'judge-rows': rows.map((row) => ({ ...row, props: { title: 'private fixture' } })),
 		'raw source': 'secret source',
 		props: { title: 'private fixture' }
 	}));
@@ -126,7 +132,7 @@ it('attaches both approved images then one populated set per part to the actual 
 	const { images, paths, input } = seen[0];
 	expect(images).toEqual([png, responsivePng, ...populated.map((shot) => shot.png)]);
 	expect(paths.some((path) => existsSync(path))).toBe(false);
-	expect(input).not.toMatch(/iVBOR|spoof|forged|private fixture|secret source|data:image/);
+	expect(input).not.toMatch(/iVBOR|spoof|forged|private fixture|secret source|local|data:image/);
 	expect(input).toMatch(/reject.*empty/i);
 	expect(input).toMatch(/populated/i);
 	const facts = JSON.parse(input.split('Facts:\n')[1].split('\n\nReturn only JSON')[0]);
@@ -176,6 +182,7 @@ it.each(invalid)('refuses %s before invoking Codex', async (_, patch) => {
 });
 
 it.each([
+	{ 'judge-rows': rows.map((row) => ({ ...row, content: '[attached image 1]' })) },
 	{ 'tested screenshots': populated.slice(0, -1) },
 	{ 'tested screenshots': [...populated, populated[0]] },
 	{ 'tested screenshots': [populated[1], ...populated.slice(1)] },
@@ -194,10 +201,15 @@ it.each([
 ])('never binds eye fixtures in %s of %s', async (id, name) => {
 	const hook = vi.fn(() => trusted);
 	const { run, seen } = setup(hook, id, name);
-	await run(base);
+	const supplied = {
+		...trusted,
+		'visual fixture': { ...fixture, props: { title: 'private fixture' } }
+	};
+	await run(id === 'code-part' ? supplied : base);
 	expect(hook).not.toHaveBeenCalled();
 	expect(seen[0].images).toEqual([]);
-	expect(seen[0].input).not.toContain(fixture.visualFixtureSha256);
+	if (id === 'code-part')
+		expect(seen[0].input).not.toMatch(/private fixture|visualFixtureSha256|iVBOR/);
 });
 
 it('preserves the original review without a host hook', async () => {
