@@ -45,6 +45,38 @@ function tight(entries: ReturnType<typeof index>, selectors: string[], crop: z.i
 	);
 }
 
+function intersects(a: z.infer<typeof box>, b: z.infer<typeof box>) {
+	return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+// Shared examples may be part of a section. Only compare peer sections in one coordinate space.
+export function overlappingSections(
+	crops: Record<string, z.infer<typeof box> & { artboardId: string }>,
+	shared: ReadonlySet<string>
+) {
+	const sections = Object.keys(crops)
+		.filter((key) => !shared.has(key))
+		.map((key) => crops[key]);
+	return sections.some((a, i) =>
+		sections.some((b, j) => j < i && a.artboardId === b.artboardId && intersects(a, b))
+	);
+}
+
+// A title may itself be sampled on a different board. Check only this capture's measured tags.
+function cutsHeading(entries: ReturnType<typeof index>, crop: z.infer<typeof box>) {
+	for (const [selector, rect] of entries) {
+		if (!/(?:^| > )h[1-6](?=[.#:]|$)[^ >]*$/.test(selector) || !intersects(rect, crop)) continue;
+		if (
+			rect.x < crop.x ||
+			rect.y < crop.y ||
+			rect.x + rect.width > crop.x + crop.width ||
+			rect.y + rect.height > crop.y + crop.height
+		)
+			return true;
+	}
+	return false;
+}
+
 export function measuredCrops(raw: unknown) {
 	if (!Array.isArray(raw) || !raw.some((b) => b && Object.hasOwn(b, 'domBounds'))) return undefined;
 	const boards = z.array(viewport).safeParse(raw);
@@ -60,6 +92,6 @@ export function measuredCrops(raw: unknown) {
 		const selected = selector.split(',').map((s) => s.trim());
 		if (!entries || new Set(selected).size !== selected.length) return false;
 		if (shared && selected.length !== 1) return false;
-		return tight(entries, selected, crop);
+		return tight(entries, selected, crop) && (shared || !cutsHeading(entries, crop));
 	};
 }

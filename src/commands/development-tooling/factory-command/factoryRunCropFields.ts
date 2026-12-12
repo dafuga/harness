@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import { measuredCrops } from './factoryRunCropGeometry';
+import { measuredCrops, overlappingSections } from './factoryRunCropGeometry';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 
@@ -72,7 +72,7 @@ function partMap<T extends z.ZodType>(keys: string[], value: T) {
 function selectionMap(keys: string[], shared: Set<string>, artboardId: z.ZodType<string>) {
 	if (!keys.length) return z.record(label, z.looseObject({ selector: label, artboardId }));
 	const section = label.describe(
-		'Use one exact domBounds selector or join section selectors with comma and space.'
+		'Use one exact domBounds selector or join section selectors with comma and space. Keep the entire tight rectangle disjoint from other sections on this board. Never cut through a heading.'
 	);
 	const instance = label.describe(
 		'For one measured instance copy exactly one domBounds selector. No commas or lists. For a compound use its tight measured parent when the four edges match.'
@@ -129,6 +129,13 @@ export function cropFields(facts?: Record<string, unknown>) {
 				});
 				return;
 			}
+			if (measured && overlappingSections(crops, shared))
+				ctx.addIssue({
+					code: 'custom',
+					path: [cropsKey],
+					params: { diagnostic: 'E_CROP_SECTION_OVERLAP' },
+					message: 'Main sections on one capture must have disjoint measured bounds.'
+				});
 			for (const name of names) {
 				const diagnostic = cropDiagnostic(crops[name], selected[name]?.artboardId, boards);
 				if (diagnostic)
