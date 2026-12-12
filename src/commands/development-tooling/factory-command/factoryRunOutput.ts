@@ -114,7 +114,11 @@ function cropCode(stepId: string, issue: z.core.$ZodIssue) {
 	if (issue.code === 'invalid_value' && field === 'artboardId') return 'E_CROP_BOARD_MISMATCH';
 	if (issue.code === 'too_small' && ['x', 'y', 'width', 'height'].some((key) => key === field))
 		return 'E_CROP_OUT_OF_BOUNDS';
-	if (issue.code !== 'custom') return undefined;
+	return issue.code === 'custom' ? customCropCode(issue) : undefined;
+}
+
+function customCropCode(issue: z.core.$ZodIssueCustom) {
+	const field = issue.path.at(-1);
 	if (
 		issue.path.length === 1 &&
 		field === 'union bounding box crops' &&
