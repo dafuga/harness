@@ -4,7 +4,7 @@
 	"uid": "u_kw7hf3onif",
 	"kind": "command",
 	"title": "BuildCommand",
-	"responsibility": "Save approved designs by target name, generate measured plans from pictures, and dispatch tracked builds.",
+	"responsibility": "Dispatch design, plan and build targets through their factories and report approval evidence, part verdicts and saved run status.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -13,7 +13,6 @@
 			"src/commands/development-tooling/build-command/approvedBuildDesign.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.types.ts",
-			"src/commands/development-tooling/build-command/buildDesignRoute.ts",
 			"src/commands/development-tooling/build-command/buildInventory.ts",
 			"src/commands/development-tooling/build-command/buildOutput.ts",
 			"src/commands/development-tooling/build-command/buildOutput.types.ts",
@@ -24,21 +23,17 @@
 			"src/commands/development-tooling/build-command/buildTracker.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
-			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
 			"src/commands/development-tooling/build-command/designPlanArtboard.ts",
-			"src/commands/development-tooling/build-command/designPlanModes.ts",
 			"src/commands/development-tooling/build-command/designPlanPictures.ts",
 			"src/commands/development-tooling/build-command/designPlanPictures.types.ts",
 			"src/commands/development-tooling/build-command/designPlanProposal.ts",
 			"src/commands/development-tooling/build-command/designPlanProposal.types.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.types.ts",
-			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
-			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
-			"src/commands/development-tooling/build-command/liveBuild.ts",
+			"src/commands/development-tooling/build-command/designSelfCheckShell.ts",
+			"src/commands/development-tooling/build-command/designSharedShell.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.types.ts",
-			"src/commands/development-tooling/build-command/mockBuild.ts",
 			"src/commands/development-tooling/build-command/mockReceipts.ts",
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
@@ -49,6 +44,7 @@
 			"src/commands/development-tooling/build-command/planBuild.types.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts",
+			"src/commands/development-tooling/factory-command/commandFactoryLine.ts",
 			"src/commands/development-tooling/factory-command/factoryActionShapes.ts",
 			"src/commands/development-tooling/factory-command/factoryActionShapes.types.ts",
 			"src/commands/development-tooling/factory-command/factoryBuild.types.ts",
@@ -66,6 +62,7 @@
 			"src/commands/development-tooling/factory-command/factoryBuildSheet.types.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildStatus.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildStep.ts",
+			"src/commands/development-tooling/factory-command/factoryBuildWaves.ts",
 			"src/commands/development-tooling/factory-command/factoryPlan.types.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanApproval.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanContracts.ts",
@@ -93,7 +90,9 @@
 			"src/commands/development-tooling/factory-command/recordFactoryRun.ts",
 			"src/commands/development-tooling/factory-command/registerFactoryBuild.ts",
 			"src/commands/development-tooling/factory-command/registerFactoryPlan.ts",
-			"src/commands/development-tooling/factory-command/registerFactoryRun.ts"
+			"src/commands/development-tooling/factory-command/registerFactoryRun.ts",
+			"src/commands/development-tooling/factory-command/uiBuildReceipt.ts",
+			"src/commands/development-tooling/factory-command/uiCommandFactory.ts"
 		],
 		"symbols": [
 			"BuildCommand",
@@ -103,7 +102,6 @@
 			"approvedBuildDesign",
 			"buildDataModules",
 			"DataBinding",
-			"routeBuildDesign",
 			"buildInventory",
 			"table",
 			"formatBuildPlan",
@@ -128,10 +126,7 @@
 			"resolveBuildItem",
 			"checkDesignPlan",
 			"CheckInput",
-			"formatDesignOnlyPlan",
 			"inspectPlanBoard",
-			"planTarget",
-			"designTarget",
 			"fullBox",
 			"assertBox",
 			"savePicture",
@@ -156,18 +151,15 @@
 			"Main",
 			"Data",
 			"Inputs",
-			"generateDesignPlan",
-			"designResult",
-			"Design",
-			"startLiveBuild",
-			"manageLiveBuild",
+			"prepareDesignStep",
+			"loadSharedShell",
+			"designInstructions",
+			"frameDesign",
 			"buildBranch",
 			"readLiveReceipt",
 			"writeLiveReceipt",
 			"BuildInventory",
 			"LiveReceipt",
-			"startBuild",
-			"manageBuild",
 			"saveReceipt",
 			"currentReceipt",
 			"mockStageAdapter",
@@ -182,6 +174,7 @@
 			"PlanScope",
 			"previewBuild",
 			"visibleBuildPictures",
+			"runCommandLine",
 			"liveActionShape",
 			"actionRequestReason",
 			"actionReplyReason",
@@ -280,6 +273,9 @@
 			"writeStepFiles",
 			"tryReusePassedStep",
 			"buildSingleStep",
+			"limitWaves",
+			"runWaves",
+			"openBuildPr",
 			"FactoryPlanModelId",
 			"FactoryPlanEffortLevel",
 			"FactoryUnitKind",
@@ -303,6 +299,8 @@
 			"FactoryPlanCliOptions",
 			"FactoryPlanEmitContext",
 			"FactoryPlanReceipt",
+			"Design",
+			"Written",
 			"FactoryPlanRunResult",
 			"factoryPlanDir",
 			"readApprovedFactoryDesign",
@@ -367,6 +365,9 @@
 			"readRunSpec",
 			"pickFlow",
 			"loadRunStep",
+			"stepFields",
+			"modelShape",
+			"shapeHint",
 			"FactoryLoadedStep",
 			"liveModelCaller",
 			"mockPaidCallGuard",
@@ -388,7 +389,14 @@
 			"recordFactoryRun",
 			"registerFactoryBuild",
 			"registerFactoryPlan",
-			"registerFactoryRun"
+			"collect",
+			"readJsonFile",
+			"runInputs",
+			"registerFactoryRun",
+			"factoryCommandModel",
+			"recordBuild",
+			"readBuildAction",
+			"runUiCommand"
 		]
 	},
 	"contract": {
@@ -414,9 +422,9 @@
 			},
 			{
 				"name": "BuildCommand.registerMode.mode",
-				"type": "'design' | 'plan'",
+				"type": "'design' | 'plan' | 'build'",
 				"required": true,
-				"description": "Design or plan command family."
+				"description": "Design, plan or build command family."
 			},
 			{
 				"name": "approvedBuildDesign.kind",
@@ -460,18 +468,6 @@
 				"type": "string[]",
 				"required": true,
 				"description": "Units explicitly proposed for implementation or adaptation in this request."
-			},
-			{
-				"name": "routeBuildDesign.receipt",
-				"type": "LiveReceipt",
-				"required": true,
-				"description": "Current Git-backed build inventory awaiting its design routing decision."
-			},
-			{
-				"name": "routeBuildDesign.commit",
-				"type": "string",
-				"required": true,
-				"description": "Expected current receipt commit for the compare-and-swap transition."
 			},
 			{
 				"name": "buildInventory.kind",
@@ -676,12 +672,6 @@
 				"required": true
 			},
 			{
-				"name": "formatDesignOnlyPlan.plan",
-				"type": "ReturnType<typeof designResult>",
-				"required": true,
-				"description": "Plan generated from approved visual artifacts."
-			},
-			{
 				"name": "inspectPlanBoard.root",
 				"type": "string",
 				"required": true,
@@ -698,42 +688,6 @@
 				"type": "(page: Page) => Promise<T>",
 				"required": true,
 				"description": "Callback receiving the isolated browser page."
-			},
-			{
-				"name": "planTarget.kind",
-				"type": "BuildKind",
-				"required": true,
-				"description": "Named target type."
-			},
-			{
-				"name": "planTarget.name",
-				"type": "string",
-				"required": true,
-				"description": "Target name or descriptive picture label."
-			},
-			{
-				"name": "planTarget.options",
-				"type": "BuildOptions",
-				"required": true,
-				"description": "Requested command options and spending limit."
-			},
-			{
-				"name": "designTarget.kind",
-				"type": "BuildKind",
-				"required": true,
-				"description": "Named target type."
-			},
-			{
-				"name": "designTarget.name",
-				"type": "string",
-				"required": true,
-				"description": "Target name or descriptive picture label."
-			},
-			{
-				"name": "designTarget.options",
-				"type": "BuildOptions",
-				"required": true,
-				"description": "Requested command options and spending limit."
 			},
 			{
 				"name": "assertBox.box",
@@ -868,79 +822,49 @@
 				"description": "Rendered page artboards and design-library pictures."
 			},
 			{
-				"name": "generateDesignPlan.name",
-				"type": "string",
-				"required": true,
-				"description": "Target name or descriptive picture label."
-			},
-			{
-				"name": "generateDesignPlan.root",
-				"type": "string",
-				"required": true,
-				"description": "Project checkout containing the saved designs."
-			},
-			{
-				"name": "generateDesignPlan.budget",
-				"type": "number",
-				"required": true,
-				"description": "Maximum model spend in US dollars."
-			},
-			{
-				"name": "generateDesignPlan.kind",
-				"type": "BuildKind",
-				"required": false,
-				"default": "page",
-				"description": "Named target type."
-			},
-			{
-				"name": "designResult.name",
+				"name": "prepareDesignStep.name",
 				"type": "string",
 				"required": true
 			},
 			{
-				"name": "designResult.design",
-				"type": "Design",
-				"required": true
-			},
-			{
-				"name": "designResult.stages",
-				"type": "Awaited<ReturnType<typeof runDesignStages>>",
-				"required": true
-			},
-			{
-				"name": "designResult.imageFolder",
+				"name": "prepareDesignStep.root",
 				"type": "string",
 				"required": true
 			},
 			{
-				"name": "startLiveBuild.kind",
-				"type": "BuildKind",
-				"required": true,
-				"description": "Whether the request concerns a page, component or feature."
-			},
-			{
-				"name": "startLiveBuild.name",
+				"name": "prepareDesignStep.id",
 				"type": "string",
-				"required": true,
-				"description": "Requested registered ID, component symbol, feature filename or display title."
+				"required": true
 			},
 			{
-				"name": "startLiveBuild.options",
-				"type": "BuildOptions",
-				"required": true,
-				"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
+				"name": "prepareDesignStep.loaded",
+				"type": "FactoryLoadedStep",
+				"required": true
 			},
 			{
-				"name": "manageLiveBuild.action",
+				"name": "loadSharedShell.root",
 				"type": "string",
-				"required": true,
-				"description": "Read status, resume an interrupted inventory or cancel the build."
+				"required": true
 			},
 			{
-				"name": "manageLiveBuild.item",
+				"name": "loadSharedShell.input",
+				"type": "Record<string, unknown>",
+				"required": true
+			},
+			{
+				"name": "designInstructions.shell",
+				"type": "NonNullable<ReturnType<typeof loadSharedShell>>",
+				"required": true
+			},
+			{
+				"name": "frameDesign.shell",
+				"type": "NonNullable<ReturnType<typeof loadSharedShell>>",
+				"required": true
+			},
+			{
+				"name": "frameDesign.html",
 				"type": "string",
-				"required": true,
-				"description": "Full tracker item ID used to identify the portable build branch."
+				"required": true
 			},
 			{
 				"name": "buildBranch.item",
@@ -966,50 +890,6 @@
 				"required": false,
 				"default": null,
 				"description": "Last read receipt commit for the compare-and-swap, omitted for the first receipt."
-			},
-			{
-				"name": "startBuild.kind",
-				"type": "BuildKind",
-				"required": true,
-				"description": "Component, page or feature requested by the caller."
-			},
-			{
-				"name": "startBuild.name",
-				"type": "string",
-				"required": true,
-				"description": "Display name of the unit or feature being built."
-			},
-			{
-				"name": "startBuild.options",
-				"type": "BuildOptions",
-				"required": true,
-				"description": "Goal or fixture tracker item, budget, design tier, video and execution mode."
-			},
-			{
-				"name": "manageBuild.action",
-				"type": "string",
-				"required": true,
-				"description": "Read status, advance eligible stages or cancel the local build."
-			},
-			{
-				"name": "manageBuild.item",
-				"type": "string",
-				"required": true,
-				"description": "Workspace-local mock tracker identifier used to find its receipt."
-			},
-			{
-				"name": "manageBuild.mock",
-				"type": "boolean",
-				"required": false,
-				"default": null,
-				"description": "Select the offline fixture adapters for this invocation."
-			},
-			{
-				"name": "manageBuild.approval",
-				"type": "string",
-				"required": false,
-				"default": null,
-				"description": "Fixture item identifier whose pending mock review is being accepted."
 			},
 			{
 				"name": "saveReceipt.receipt",
@@ -1175,6 +1055,30 @@
 				"type": "string",
 				"required": true,
 				"description": "Git checkout containing the review revision and target design."
+			},
+			{
+				"name": "runCommandLine.config",
+				"type": "{ name: 'FactoryPlanFactory' | 'FactoryBuildFactory'; budgetUsd: number }",
+				"required": true,
+				"description": "Command factory name and positive run budget in USD."
+			},
+			{
+				"name": "runCommandLine.inputs",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"description": "Named initial values for the command factory."
+			},
+			{
+				"name": "runCommandLine.steps",
+				"type": "Record<string, FactoryStepImplementation>",
+				"required": true,
+				"description": "Host implementations keyed by the exact stage identifiers in the factory specification."
+			},
+			{
+				"name": "runCommandLine.grants",
+				"type": "Record<string, string[]>",
+				"required": true,
+				"description": "Allowed outside actions for each stage."
 			},
 			{
 				"name": "liveActionShape.name",
@@ -1440,13 +1344,15 @@
 			{
 				"name": "runFactoryBuild.name",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Name of the requested target."
 			},
 			{
 				"name": "runFactoryBuild.options",
 				"type": "FactoryBuildOptions",
 				"required": false,
-				"default": {}
+				"default": {},
+				"description": "Parsed command options, including mock mode and model selection."
 			},
 			{
 				"name": "upstreamOutputLines.inputs",
@@ -1597,6 +1503,60 @@
 				"name": "buildSingleStep.ctx",
 				"type": "FactoryStepBuildContext",
 				"required": true
+			},
+			{
+				"name": "limitWaves.waves",
+				"type": "FactoryPlannedPart[][]",
+				"required": true,
+				"description": "Planned parts in dependency order."
+			},
+			{
+				"name": "limitWaves.limit",
+				"type": "number",
+				"required": false,
+				"description": "Maximum number of parts to build in wave order."
+			},
+			{
+				"name": "runWaves.waves",
+				"type": "FactoryPlannedPart[][]",
+				"required": true,
+				"description": "Planned parts in dependency order."
+			},
+			{
+				"name": "runWaves.base",
+				"type": "FactoryWaveBase",
+				"required": true,
+				"description": "Shared host dependencies and build settings for each part."
+			},
+			{
+				"name": "runWaves.outsideByStep",
+				"type": "Map<string, string[] | undefined>",
+				"required": true,
+				"description": "Declared outside actions keyed by factory step."
+			},
+			{
+				"name": "openBuildPr.name",
+				"type": "string",
+				"required": true,
+				"description": "Name of the requested target."
+			},
+			{
+				"name": "openBuildPr.root",
+				"type": "string",
+				"required": true,
+				"description": "Absolute path of the project checkout."
+			},
+			{
+				"name": "openBuildPr.steps",
+				"type": "FactoryBuiltStepResult[]",
+				"required": true,
+				"description": "Host implementations keyed by the exact stage identifiers in the factory specification."
+			},
+			{
+				"name": "openBuildPr.options",
+				"type": "FactoryBuildOptions & { mock: boolean }",
+				"required": true,
+				"description": "Parsed command options, including mock mode and model selection."
 			},
 			{
 				"name": "factoryPlanDir.name",
@@ -1801,13 +1761,15 @@
 			{
 				"name": "runFactoryPlan.name",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Name of the requested target."
 			},
 			{
 				"name": "runFactoryPlan.options",
 				"type": "FactoryPlanOptions",
 				"required": false,
-				"default": {}
+				"default": {},
+				"description": "Parsed command options, including mock mode and model selection."
 			},
 			{
 				"name": "planSharedModules.spec",
@@ -1971,6 +1933,41 @@
 				"required": true
 			},
 			{
+				"name": "stepFields.outputs",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "stepFields.model",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "stepFields.sample",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "modelShape.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "modelShape.step",
+				"type": "FactoryRunStepSpec",
+				"required": true
+			},
+			{
+				"name": "modelShape.sample",
+				"type": "FactoryJsonValue",
+				"required": false
+			},
+			{
+				"name": "shapeHint.shapeExample",
+				"type": "unknown",
+				"required": true
+			},
+			{
 				"name": "liveModelCaller.cwd",
 				"type": "string",
 				"required": true
@@ -2087,9 +2084,94 @@
 				"required": true
 			},
 			{
+				"name": "collect.value",
+				"type": "string",
+				"required": true,
+				"description": "Next input assignment from the command line."
+			},
+			{
+				"name": "collect.previous",
+				"type": "string[]",
+				"required": false,
+				"default": [],
+				"description": "Assignments collected from preceding input options."
+			},
+			{
+				"name": "readJsonFile.path",
+				"type": "string",
+				"required": false,
+				"description": "Path of the JSON file containing factory inputs or scripted replies."
+			},
+			{
+				"name": "runInputs.options",
+				"type": "Partial< Pick<FactoryRunCliOptions, 'inputs' | 'input' | 'goal' | 'from' | 'spec' | 'trackerItem'> >",
+				"required": true,
+				"description": "Parsed command options, including mock mode and model selection."
+			},
+			{
 				"name": "registerFactoryRun.build",
 				"type": "Command",
 				"required": true
+			},
+			{
+				"name": "factoryCommandModel.options",
+				"type": "{ model?: string; mock?: boolean }",
+				"required": true,
+				"description": "Parsed command options, including mock mode and model selection."
+			},
+			{
+				"name": "recordBuild.item",
+				"type": "string",
+				"required": true,
+				"description": "Tracker item identifying the build."
+			},
+			{
+				"name": "recordBuild.mock",
+				"type": "boolean",
+				"required": true,
+				"description": "Use the isolated offline receipt store and reject live destinations."
+			},
+			{
+				"name": "recordBuild.receipt",
+				"type": "FactoryRunReceipt",
+				"required": true,
+				"description": "Finished UI build receipt recorded by the factory runtime."
+			},
+			{
+				"name": "readBuildAction.action",
+				"type": "string",
+				"required": true,
+				"description": "Status, cancel or continue request for the factory receipt."
+			},
+			{
+				"name": "readBuildAction.item",
+				"type": "string",
+				"required": true,
+				"description": "Tracker item identifying the build."
+			},
+			{
+				"name": "readBuildAction.mock",
+				"type": "boolean",
+				"required": true,
+				"description": "Use the isolated offline receipt store and reject live destinations."
+			},
+			{
+				"name": "runUiCommand.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Page, component or feature requested through the CLI."
+			},
+			{
+				"name": "runUiCommand.name",
+				"type": "string",
+				"required": true,
+				"description": "Name of the requested target."
+			},
+			{
+				"name": "runUiCommand.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Parsed command options, including mock mode and model selection."
 			}
 		],
 		"outputs": [
@@ -2249,9 +2331,9 @@
 					},
 					{
 						"name": "BuildCommand.registerMode.mode",
-						"type": "'design' | 'plan'",
+						"type": "'design' | 'plan' | 'build'",
 						"required": true,
-						"description": "Design or plan command family."
+						"description": "Design, plan or build command family."
 					}
 				],
 				"outputs": [
@@ -2343,38 +2425,6 @@
 						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "A reviewed data binding has an unknown module, a visual unit kind, or no known page consumer."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "routeBuildDesign",
-				"inputs": [
-					{
-						"name": "routeBuildDesign.receipt",
-						"type": "LiveReceipt",
-						"required": true,
-						"description": "Current Git-backed build inventory awaiting its design routing decision."
-					},
-					{
-						"name": "routeBuildDesign.commit",
-						"type": "string",
-						"required": true,
-						"description": "Expected current receipt commit for the compare-and-swap transition."
-					}
-				],
-				"outputs": [
-					{
-						"name": "routeBuildDesign",
-						"type": "unknown",
-						"description": "Persisted design child identity, launcher-selected CLI, model and effort."
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown",
-						"description": "Unresolved, ambiguous or mismatched tracker child, invalid launcher response, or conflicting receipt revision."
 					}
 				],
 				"errorStatus": "declared"
@@ -2818,26 +2868,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "formatDesignOnlyPlan",
-				"inputs": [
-					{
-						"name": "formatDesignOnlyPlan.plan",
-						"type": "ReturnType<typeof designResult>",
-						"required": true,
-						"description": "Plan generated from approved visual artifacts."
-					}
-				],
-				"outputs": [
-					{
-						"name": "formatDesignOnlyPlan",
-						"type": "unknown",
-						"description": "Render picture links, model charges, visual design reuse and inferred behavior."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
 				"name": "inspectPlanBoard",
 				"inputs": [
 					{
@@ -2871,87 +2901,6 @@
 						"name": "Browser inspection failed",
 						"type": "thrown",
 						"description": "Inspect a design in an isolated browser and close it on completion."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "planTarget",
-				"inputs": [
-					{
-						"name": "planTarget.kind",
-						"type": "BuildKind",
-						"required": true,
-						"description": "Named target type."
-					},
-					{
-						"name": "planTarget.name",
-						"type": "string",
-						"required": true,
-						"description": "Target name or descriptive picture label."
-					},
-					{
-						"name": "planTarget.options",
-						"type": "BuildOptions",
-						"required": true,
-						"description": "Requested command options and spending limit."
-					}
-				],
-				"outputs": [
-					{
-						"name": "planTarget",
-						"type": "unknown",
-						"description": "Validate command options and return the design-only plan or its formatted tables."
-					}
-				],
-				"errors": [
-					{
-						"name": "Plan options or generation failed",
-						"type": "thrown",
-						"description": "Validate command options and return the design-only plan or its formatted tables."
-					},
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown",
-						"description": "Invalid design input or unavailable verified output."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "designTarget",
-				"inputs": [
-					{
-						"name": "designTarget.kind",
-						"type": "BuildKind",
-						"required": true,
-						"description": "Named target type."
-					},
-					{
-						"name": "designTarget.name",
-						"type": "string",
-						"required": true,
-						"description": "Target name or descriptive picture label."
-					},
-					{
-						"name": "designTarget.options",
-						"type": "BuildOptions",
-						"required": true,
-						"description": "Requested command options and spending limit."
-					}
-				],
-				"outputs": [
-					{
-						"name": "designTarget",
-						"type": "unknown",
-						"description": "Return an approved design and its saved manifest when available."
-					}
-				],
-				"errors": [
-					{
-						"name": "Design approval could not be verified",
-						"type": "thrown",
-						"description": "Return an approved design and its saved manifest when available."
 					}
 				],
 				"errorStatus": "declared"
@@ -3233,153 +3182,106 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "generateDesignPlan",
+				"name": "prepareDesignStep",
 				"inputs": [
 					{
-						"name": "generateDesignPlan.name",
-						"type": "string",
-						"required": true,
-						"description": "Target name or descriptive picture label."
-					},
-					{
-						"name": "generateDesignPlan.root",
-						"type": "string",
-						"required": true,
-						"description": "Project checkout containing the saved designs."
-					},
-					{
-						"name": "generateDesignPlan.budget",
-						"type": "number",
-						"required": true,
-						"description": "Maximum model spend in US dollars."
-					},
-					{
-						"name": "generateDesignPlan.kind",
-						"type": "BuildKind",
-						"required": false,
-						"default": "page",
-						"description": "Named target type."
-					}
-				],
-				"outputs": [
-					{
-						"name": "generateDesignPlan",
-						"type": "unknown",
-						"description": "Resolve an approved design by name and persist pictures, step receipts and plan."
-					}
-				],
-				"errors": [
-					{
-						"name": "Design plan could not be generated",
-						"type": "thrown",
-						"description": "Resolve an approved design by name and persist pictures, step receipts and plan."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "designResult",
-				"inputs": [
-					{
-						"name": "designResult.name",
+						"name": "prepareDesignStep.name",
 						"type": "string",
 						"required": true
 					},
 					{
-						"name": "designResult.design",
-						"type": "Design",
-						"required": true
-					},
-					{
-						"name": "designResult.stages",
-						"type": "Awaited<ReturnType<typeof runDesignStages>>",
-						"required": true
-					},
-					{
-						"name": "designResult.imageFolder",
+						"name": "prepareDesignStep.root",
 						"type": "string",
+						"required": true
+					},
+					{
+						"name": "prepareDesignStep.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "prepareDesignStep.loaded",
+						"type": "FactoryLoadedStep",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "designResult",
-						"type": "unknown",
-						"description": "Design plan with step measurements and crop references."
+						"name": "prepareDesignStep",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
-				"errorStatus": "declared"
+				"errorStatus": "unknown"
 			},
 			{
-				"name": "startLiveBuild",
+				"name": "loadSharedShell",
 				"inputs": [
 					{
-						"name": "startLiveBuild.kind",
-						"type": "BuildKind",
-						"required": true,
-						"description": "Whether the request concerns a page, component or feature."
-					},
-					{
-						"name": "startLiveBuild.name",
+						"name": "loadSharedShell.root",
 						"type": "string",
-						"required": true,
-						"description": "Requested registered ID, component symbol, feature filename or display title."
+						"required": true
 					},
 					{
-						"name": "startLiveBuild.options",
-						"type": "BuildOptions",
-						"required": true,
-						"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
+						"name": "loadSharedShell.input",
+						"type": "Record<string, unknown>",
+						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "startLiveBuild",
-						"type": "Promise<LiveReceipt>",
-						"description": "Creates a Git receipt, claims the existing unit paths and records inventory on the item."
+						"name": "loadSharedShell",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "designInstructions",
+				"inputs": [
+					{
+						"name": "designInstructions.shell",
+						"type": "NonNullable<ReturnType<typeof loadSharedShell>>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "designInstructions",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "frameDesign",
+				"inputs": [
+					{
+						"name": "frameDesign.shell",
+						"type": "NonNullable<ReturnType<typeof loadSharedShell>>",
+						"required": true
+					},
+					{
+						"name": "frameDesign.html",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "frameDesign",
+						"type": "unknown"
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
-						"type": "thrown",
-						"description": "A conflicting receipt, invalid request, registry or tracker failure prevents further work."
+						"type": "thrown"
 					}
 				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "manageLiveBuild",
-				"inputs": [
-					{
-						"name": "manageLiveBuild.action",
-						"type": "string",
-						"required": true,
-						"description": "Read status, resume an interrupted inventory or cancel the build."
-					},
-					{
-						"name": "manageLiveBuild.item",
-						"type": "string",
-						"required": true,
-						"description": "Full tracker item ID used to identify the portable build branch."
-					}
-				],
-				"outputs": [
-					{
-						"name": "manageLiveBuild",
-						"type": "Promise<LiveReceipt>",
-						"description": "Reads, cancels or resumes the build from its item branch."
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown",
-						"description": "Missing receipts, concurrent changes or an unavailable design runner are reported."
-					}
-				],
-				"errorStatus": "declared"
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "buildBranch",
@@ -3462,90 +3364,6 @@
 						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "Refuses occupied build.json files, concurrent branch updates and checked-out receipt branches."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "startBuild",
-				"inputs": [
-					{
-						"name": "startBuild.kind",
-						"type": "BuildKind",
-						"required": true,
-						"description": "Component, page or feature requested by the caller."
-					},
-					{
-						"name": "startBuild.name",
-						"type": "string",
-						"required": true,
-						"description": "Display name of the unit or feature being built."
-					},
-					{
-						"name": "startBuild.options",
-						"type": "BuildOptions",
-						"required": true,
-						"description": "Goal or fixture tracker item, budget, design tier, video and execution mode."
-					}
-				],
-				"outputs": [
-					{
-						"name": "startBuild",
-						"type": "MockReceipt | object",
-						"description": "Returns a write-free stage estimate for dry runs or the first durable offline receipt after inventory and design."
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown",
-						"description": "Rejects unavailable live adapters, invalid requests, receipt collisions and storage failures."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "manageBuild",
-				"inputs": [
-					{
-						"name": "manageBuild.action",
-						"type": "string",
-						"required": true,
-						"description": "Read status, advance eligible stages or cancel the local build."
-					},
-					{
-						"name": "manageBuild.item",
-						"type": "string",
-						"required": true,
-						"description": "Workspace-local mock tracker identifier used to find its receipt."
-					},
-					{
-						"name": "manageBuild.mock",
-						"type": "boolean",
-						"required": false,
-						"default": null,
-						"description": "Select the offline fixture adapters for this invocation."
-					},
-					{
-						"name": "manageBuild.approval",
-						"type": "string",
-						"required": false,
-						"default": null,
-						"description": "Fixture item identifier whose pending mock review is being accepted."
-					}
-				],
-				"outputs": [
-					{
-						"name": "manageBuild",
-						"type": "MockReceipt",
-						"description": "Reads the latest receipt or advances its snapshots through cancellation, fixture review or the remaining stages."
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown",
-						"description": "Refuses unknown items, invalid mock environments and concurrent publication conflicts."
 					}
 				],
 				"errorStatus": "declared"
@@ -3934,6 +3752,50 @@
 						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "Rejects a mismatched artboard, design revision, image hash or evidence filename."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runCommandLine",
+				"inputs": [
+					{
+						"name": "runCommandLine.config",
+						"type": "{ name: 'FactoryPlanFactory' | 'FactoryBuildFactory'; budgetUsd: number }",
+						"required": true,
+						"description": "Command factory name and positive run budget in USD."
+					},
+					{
+						"name": "runCommandLine.inputs",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"description": "Named initial values for the command factory."
+					},
+					{
+						"name": "runCommandLine.steps",
+						"type": "Record<string, FactoryStepImplementation>",
+						"required": true,
+						"description": "Host implementations keyed by the exact stage identifiers in the factory specification."
+					},
+					{
+						"name": "runCommandLine.grants",
+						"type": "Record<string, string[]>",
+						"required": true,
+						"description": "Allowed outside actions for each stage."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runCommandLine",
+						"type": "unknown",
+						"description": "Named outputs from a successful guarded command factory run."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
 					}
 				],
 				"errorStatus": "declared"
@@ -4646,28 +4508,32 @@
 					{
 						"name": "runFactoryBuild.name",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Name of the requested target."
 					},
 					{
 						"name": "runFactoryBuild.options",
 						"type": "FactoryBuildOptions",
 						"required": false,
-						"default": {}
+						"default": {},
+						"description": "Parsed command options, including mock mode and model selection."
 					}
 				],
 				"outputs": [
 					{
 						"name": "runFactoryBuild",
-						"type": "Promise<FactoryBuildReceipt>"
+						"type": "Promise<FactoryBuildReceipt>",
+						"description": "FactoryBuildFactory receipt with the part verdicts, dependency waves and any pull request."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "upstreamOutputLines",
@@ -4987,6 +4853,108 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "limitWaves",
+				"inputs": [
+					{
+						"name": "limitWaves.waves",
+						"type": "FactoryPlannedPart[][]",
+						"required": true,
+						"description": "Planned parts in dependency order."
+					},
+					{
+						"name": "limitWaves.limit",
+						"type": "number",
+						"required": false,
+						"description": "Maximum number of parts to build in wave order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "limitWaves",
+						"type": "unknown",
+						"description": "Ordered waves containing at most the requested number of parts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runWaves",
+				"inputs": [
+					{
+						"name": "runWaves.waves",
+						"type": "FactoryPlannedPart[][]",
+						"required": true,
+						"description": "Planned parts in dependency order."
+					},
+					{
+						"name": "runWaves.base",
+						"type": "FactoryWaveBase",
+						"required": true,
+						"description": "Shared host dependencies and build settings for each part."
+					},
+					{
+						"name": "runWaves.outsideByStep",
+						"type": "Map<string, string[] | undefined>",
+						"required": true,
+						"description": "Declared outside actions keyed by factory step."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runWaves",
+						"type": "unknown",
+						"description": "Per-part verdicts and model calls through the first failing wave."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "openBuildPr",
+				"inputs": [
+					{
+						"name": "openBuildPr.name",
+						"type": "string",
+						"required": true,
+						"description": "Name of the requested target."
+					},
+					{
+						"name": "openBuildPr.root",
+						"type": "string",
+						"required": true,
+						"description": "Absolute path of the project checkout."
+					},
+					{
+						"name": "openBuildPr.steps",
+						"type": "FactoryBuiltStepResult[]",
+						"required": true,
+						"description": "Host implementations keyed by the exact stage identifiers in the factory specification."
+					},
+					{
+						"name": "openBuildPr.options",
+						"type": "FactoryBuildOptions & { mock: boolean }",
+						"required": true,
+						"description": "Parsed command options, including mock mode and model selection."
+					}
+				],
+				"outputs": [
+					{
+						"name": "openBuildPr",
+						"type": "unknown",
+						"description": "Review branch and pull request result for completed steps only."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "factoryPlanDir",
@@ -5509,28 +5477,32 @@
 					{
 						"name": "runFactoryPlan.name",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Name of the requested target."
 					},
 					{
 						"name": "runFactoryPlan.options",
 						"type": "FactoryPlanOptions",
 						"required": false,
-						"default": {}
+						"default": {},
+						"description": "Parsed command options, including mock mode and model selection."
 					}
 				],
 				"outputs": [
 					{
 						"name": "runFactoryPlan",
-						"type": "Promise<FactoryPlanRunResult>"
+						"type": "Promise<FactoryPlanRunResult>",
+						"description": "Plan, coverage checks, review files and approval request produced by FactoryPlanFactory."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "planSharedModules",
@@ -5930,6 +5902,80 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "stepFields",
+				"inputs": [
+					{
+						"name": "stepFields.outputs",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "stepFields.model",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "stepFields.sample",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "stepFields",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "modelShape",
+				"inputs": [
+					{
+						"name": "modelShape.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "modelShape.step",
+						"type": "FactoryRunStepSpec",
+						"required": true
+					},
+					{
+						"name": "modelShape.sample",
+						"type": "FactoryJsonValue",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "modelShape",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "shapeHint",
+				"inputs": [
+					{
+						"name": "shapeHint.shapeExample",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shapeHint",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "liveModelCaller",
 				"inputs": [
 					{
@@ -6237,6 +6283,73 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "collect",
+				"inputs": [
+					{
+						"name": "collect.value",
+						"type": "string",
+						"required": true,
+						"description": "Next input assignment from the command line."
+					},
+					{
+						"name": "collect.previous",
+						"type": "string[]",
+						"required": false,
+						"default": [],
+						"description": "Assignments collected from preceding input options."
+					}
+				],
+				"outputs": [
+					{
+						"name": "collect",
+						"type": "unknown",
+						"description": "Input assignments in command line order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readJsonFile",
+				"inputs": [
+					{
+						"name": "readJsonFile.path",
+						"type": "string",
+						"required": false,
+						"description": "Path of the JSON file containing factory inputs or scripted replies."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readJsonFile",
+						"type": "unknown",
+						"description": "Parsed JSON inputs or an empty object when no file is supplied."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runInputs",
+				"inputs": [
+					{
+						"name": "runInputs.options",
+						"type": "Partial< Pick<FactoryRunCliOptions, 'inputs' | 'input' | 'goal' | 'from' | 'spec' | 'trackerItem'> >",
+						"required": true,
+						"description": "Parsed command options, including mock mode and model selection."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runInputs",
+						"type": "Record<string, unknown>",
+						"description": "Factory input values with explicit flags taking precedence over the JSON file."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "registerFactoryRun",
 				"inputs": [
 					{
@@ -6253,6 +6366,140 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "factoryCommandModel",
+				"inputs": [
+					{
+						"name": "factoryCommandModel.options",
+						"type": "{ model?: string; mock?: boolean }",
+						"required": true,
+						"description": "Parsed command options, including mock mode and model selection."
+					}
+				],
+				"outputs": [
+					{
+						"name": "factoryCommandModel",
+						"type": "unknown",
+						"description": "Pinned subscription model and effort, or the requested mock fixture model."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "recordBuild",
+				"inputs": [
+					{
+						"name": "recordBuild.item",
+						"type": "string",
+						"required": true,
+						"description": "Tracker item identifying the build."
+					},
+					{
+						"name": "recordBuild.mock",
+						"type": "boolean",
+						"required": true,
+						"description": "Use the isolated offline receipt store and reject live destinations."
+					},
+					{
+						"name": "recordBuild.receipt",
+						"type": "FactoryRunReceipt",
+						"required": true,
+						"description": "Finished UI build receipt recorded by the factory runtime."
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordBuild",
+						"type": "unknown",
+						"description": "Factory receipt associated with the validated build item."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readBuildAction",
+				"inputs": [
+					{
+						"name": "readBuildAction.action",
+						"type": "string",
+						"required": true,
+						"description": "Status, cancel or continue request for the factory receipt."
+					},
+					{
+						"name": "readBuildAction.item",
+						"type": "string",
+						"required": true,
+						"description": "Tracker item identifying the build."
+					},
+					{
+						"name": "readBuildAction.mock",
+						"type": "boolean",
+						"required": true,
+						"description": "Use the isolated offline receipt store and reject live destinations."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readBuildAction",
+						"type": "unknown",
+						"description": "Saved status for the requested item including cancellation of a failed run."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runUiCommand",
+				"inputs": [
+					{
+						"name": "runUiCommand.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Page, component or feature requested through the CLI."
+					},
+					{
+						"name": "runUiCommand.name",
+						"type": "string",
+						"required": true,
+						"description": "Name of the requested target."
+					},
+					{
+						"name": "runUiCommand.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Parsed command options, including mock mode and model selection."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runUiCommand",
+						"type": "unknown",
+						"description": "Receipt for the requested built UI factory and its selected flow."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
@@ -6355,6 +6602,11 @@
 		},
 		{
 			"unit": "function.units-config",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.brand-mark",
 			"via": "import",
 			"origin": "derived"
 		},

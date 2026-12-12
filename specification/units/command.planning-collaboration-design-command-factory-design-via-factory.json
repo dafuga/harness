@@ -4,46 +4,39 @@
 	"uid": "u_o7oheif734",
 	"kind": "command",
 	"title": "factoryDesignViaFactory",
-	"responsibility": "Owns the factoryDesignViaFactory command registration.",
+	"responsibility": "Run DesignFactory with project-scoped file, Git and review adapters and return the validated design receipt.",
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": ["src/commands/planning-collaboration/design-command/factoryDesignViaFactory.ts"],
-		"symbols": ["isLegacyDesignFactory", "runDesignViaFactory"]
+		"source": [
+			"src/commands/planning-collaboration/design-command/factoryDesignViaFactory.ts"
+		],
+		"symbols": [
+			"runDesignViaFactory"
+		]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "isLegacyDesignFactory.legacyFlag",
-				"type": "boolean",
-				"required": false
-			},
-			{
-				"name": "isLegacyDesignFactory.env",
-				"type": "Record<string, string | undefined>",
-				"required": false
-			},
-			{
 				"name": "runDesignViaFactory.name",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Name of the requested target."
 			},
 			{
 				"name": "runDesignViaFactory.options",
 				"type": "FactoryDesignOptions",
 				"required": false,
-				"default": {}
+				"default": {},
+				"description": "Parsed command options, including mock mode and model selection."
 			}
 		],
 		"outputs": [
 			{
-				"name": "isLegacyDesignFactory",
-				"type": "boolean"
-			},
-			{
 				"name": "runDesignViaFactory",
-				"type": "Promise<FactoryDesignReceipt>"
+				"type": "Promise<FactoryDesignReceipt>",
+				"description": "Validated DesignFactory receipt with the requested design and review files."
 			}
 		],
 		"errors": [
@@ -55,56 +48,37 @@
 		"errorStatus": "unknown",
 		"operations": [
 			{
-				"name": "isLegacyDesignFactory",
-				"inputs": [
-					{
-						"name": "isLegacyDesignFactory.legacyFlag",
-						"type": "boolean",
-						"required": false
-					},
-					{
-						"name": "isLegacyDesignFactory.env",
-						"type": "Record<string, string | undefined>",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "isLegacyDesignFactory",
-						"type": "boolean"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
 				"name": "runDesignViaFactory",
 				"inputs": [
 					{
 						"name": "runDesignViaFactory.name",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Name of the requested target."
 					},
 					{
 						"name": "runDesignViaFactory.options",
 						"type": "FactoryDesignOptions",
 						"required": false,
-						"default": {}
+						"default": {},
+						"description": "Parsed command options, including mock mode and model selection."
 					}
 				],
 				"outputs": [
 					{
 						"name": "runDesignViaFactory",
-						"type": "Promise<FactoryDesignReceipt>"
+						"type": "Promise<FactoryDesignReceipt>",
+						"description": "Validated DesignFactory receipt with the requested design and review files."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

@@ -55,6 +55,7 @@
 			"emitAndAskFactoryDesign",
 			"approveFactoryDesign",
 			"checkFactoryDesignApproval",
+			"buildDesignReceipt",
 			"FACTORY_DESIGN_MODEL",
 			"FACTORY_DESIGN_EFFORT",
 			"FACTORY_DESIGN_MAX_FIX_ROUNDS",
@@ -192,15 +193,41 @@
 				"required": true
 			},
 			{
+				"name": "buildDesignReceipt.name",
+				"type": "string",
+				"required": true,
+				"description": "Name of the requested target."
+			},
+			{
+				"name": "buildDesignReceipt.ctx",
+				"type": "{ mock: boolean; targetRoot: string; designDir: string; item: string; env: Record<string, string | undefined>; }",
+				"required": true,
+				"description": "Validated project and design paths, mode, environment and review item."
+			},
+			{
+				"name": "buildDesignReceipt.options",
+				"type": "FactoryDesignOptions",
+				"required": true,
+				"description": "Parsed command options, including mock mode and model selection."
+			},
+			{
+				"name": "buildDesignReceipt.result",
+				"type": "{ receipt: FactoryRunReceipt; spec?: FactorySpec; commit?: string }",
+				"required": true,
+				"description": "Completed factory run with its emitted specification and commit."
+			},
+			{
 				"name": "runFactoryDesign.name",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Name of the requested target."
 			},
 			{
 				"name": "runFactoryDesign.options",
 				"type": "FactoryDesignOptions",
 				"required": false,
-				"default": {}
+				"default": {},
+				"description": "Parsed command options, including mock mode and model selection."
 			},
 			{
 				"name": "buildFactoryReviewSheetHtml.spec",
@@ -523,28 +550,81 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "buildDesignReceipt",
+				"inputs": [
+					{
+						"name": "buildDesignReceipt.name",
+						"type": "string",
+						"required": true,
+						"description": "Name of the requested target."
+					},
+					{
+						"name": "buildDesignReceipt.ctx",
+						"type": "{ mock: boolean; targetRoot: string; designDir: string; item: string; env: Record<string, string | undefined>; }",
+						"required": true,
+						"description": "Validated project and design paths, mode, environment and review item."
+					},
+					{
+						"name": "buildDesignReceipt.options",
+						"type": "FactoryDesignOptions",
+						"required": true,
+						"description": "Parsed command options, including mock mode and model selection."
+					},
+					{
+						"name": "buildDesignReceipt.result",
+						"type": "{ receipt: FactoryRunReceipt; spec?: FactorySpec; commit?: string }",
+						"required": true,
+						"description": "Completed factory run with its emitted specification and commit."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildDesignReceipt",
+						"type": "Promise<FactoryDesignReceipt>",
+						"description": "Review evidence after checking the factory name, design contract and saved files."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "runFactoryDesign",
 				"inputs": [
 					{
 						"name": "runFactoryDesign.name",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Name of the requested target."
 					},
 					{
 						"name": "runFactoryDesign.options",
 						"type": "FactoryDesignOptions",
 						"required": false,
-						"default": {}
+						"default": {},
+						"description": "Parsed command options, including mock mode and model selection."
 					}
 				],
 				"outputs": [
 					{
 						"name": "runFactoryDesign",
-						"type": "Promise<FactoryDesignReceipt>"
+						"type": "Promise<FactoryDesignReceipt>",
+						"description": "DesignFactory review receipt with a resolved local HTML sheet path when available."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "buildFactoryReviewSheetHtml",
@@ -605,12 +685,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "adapter.agents-providers-module-task-runner",
+			"unit": "command.development-tooling-build",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "command.development-tooling-build",
+			"unit": "command.development-tooling-factory-command-factory-run-types",
 			"via": "import",
 			"origin": "derived"
 		},
