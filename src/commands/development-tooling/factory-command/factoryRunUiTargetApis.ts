@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { basename, dirname } from 'node:path';
 import { z } from 'zod';
-import { uiProps, uiInstance, instanceProps } from './factoryUiProps';
+import { apiCompatibility } from './factoryUiApiCompatibility';
+import { uiInstance, instanceProps } from './factoryUiProps';
 import { uiDeclaration, uiTypeFacts } from './factoryUiTypeFacts';
 
 const target = z.object({
@@ -109,7 +110,7 @@ function declarations(root: string, commit: string) {
 }
 
 /** prepared must be the verified target:prepare output, never command or model input. */
-export function readUiTargetApis(root: string, planCommit: string, prepared: unknown) {
+function pinnedTargets(root: string, planCommit: string, prepared: unknown) {
 	try {
 		const paths = targets(prepared);
 		if (typeof planCommit !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(planCommit))
@@ -121,29 +122,54 @@ export function readUiTargetApis(root: string, planCommit: string, prepared: unk
 		)
 			invalid();
 		const facts = [];
+		const sources = new Map<string, ReturnType<typeof uiInstance>>();
 		const load = declarations(root, planCommit);
 		for (const [path, componentName] of paths) {
 			const blob = blobAt(root, planCommit, path);
 			if (!blob) continue;
 			const file = uiInstance(pinnedSource(root, blob));
+			sources.set(path, file);
 			const props = instanceProps(file);
 			facts.push({ path, componentName, blob, props, ...uiTypeFacts(path, file, props, load) });
 		}
 		if (JSON.stringify(facts).length > 65536) invalid();
-		return facts;
+		return { facts, sources, load };
 	} catch {
 		return invalid();
 	}
 }
 
-function compatible(original: ReturnType<typeof uiProps>, candidate: ReturnType<typeof uiProps>) {
-	const next = new Map(candidate.map((prop) => [prop.name, prop]));
-	for (const prior of original) {
-		const found = next.get(prior.name);
-		if (found?.type !== prior.type || found.optional !== prior.optional) return false;
-		next.delete(prior.name);
+export function readUiTargetApis(root: string, planCommit: string, prepared: unknown) {
+	return pinnedTargets(root, planCommit, prepared).facts;
+}
+
+/** Return only trusted pinned API differences. Any malformed input or unverifiable
+ * declaration anywhere in the wave terminates the check without repair feedback. */
+export function checkUiTargetApis(
+	root: string,
+	planCommit: unknown,
+	prepared: unknown,
+	code: unknown
+) {
+	try {
+		const paths = targets(prepared);
+		if (typeof planCommit !== 'string' || typeof code !== 'string') invalid();
+		const candidate = new Map<string, string>();
+		for (const file of files.parse(JSON.parse(code)).files) {
+			if (!paths.delete(file.path) || !file.content.trim()) invalid();
+			candidate.set(file.path, file.content);
+		}
+		if (paths.size) invalid();
+		const { sources, load } = pinnedTargets(root, planCommit, prepared);
+		let reason: ReturnType<typeof apiCompatibility>;
+		for (const [path, file] of sources) {
+			const issue = apiCompatibility(path, file, candidate.get(path) ?? invalid(), load);
+			reason ??= issue;
+		}
+		return reason;
+	} catch {
+		return invalid();
 	}
-	return [...next.values()].every((prop) => prop.optional);
 }
 
 /** Recompute the pinned declarations before rendering. Never trust model-supplied API claims. */
@@ -154,18 +180,7 @@ export function assertUiTargetApis(
 	code: unknown
 ): void {
 	try {
-		const paths = targets(prepared);
-		if (typeof planCommit !== 'string' || typeof code !== 'string') invalid();
-		const candidate = new Map<string, string>();
-		for (const file of files.parse(JSON.parse(code)).files) {
-			if (!paths.delete(file.path)) invalid();
-			candidate.set(file.path, file.content);
-		}
-		if (paths.size) invalid();
-		for (const target of readUiTargetApis(root, planCommit, prepared)) {
-			const source = candidate.get(target.path);
-			if (!source || !compatible(target.props, uiProps(source, true))) invalid();
-		}
+		if (checkUiTargetApis(root, planCommit, prepared, code)) invalid();
 	} catch {
 		throw Object.assign(new Error('Generated target does not preserve its pinned component API.'), {
 			code: 'PART_REVIEW_FAILED'
