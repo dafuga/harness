@@ -102,37 +102,40 @@ const preparedRow = z.object({
 	content: z.string(),
 	sharedDependencies: z.array(z.string())
 });
-const uiBundle = z
-	.object({
-		files: z.array(z.object({ path: componentPath, content: z.string().min(1) }).strict()).min(1)
-	})
-	.strict();
+const uiFile = z.object({ path: z.string(), content: z.string().min(1) }).strict();
+const uiBundle = z.object({ files: z.array(uiFile).min(1) }).strict();
 
 function partPaths(inputs: Record<string, unknown>) {
 	const prepared = z.array(preparedRow).min(1).parse(inputs['prepared-targets']);
-	const judge = z
-		.array(preparedRow.extend({ status: z.literal('pending-review') }))
-		.parse(inputs['judge-rows']);
+	const judgeRow = preparedRow.extend({ status: z.literal('pending-review') });
+	const judge = z.array(judgeRow).parse(inputs['judge-rows']);
 	const planSha256 = prepared[0].planSha256;
 	if (inputs.planSha256 !== undefined && inputs.planSha256 !== planSha256)
 		throw Error('Plan mismatch');
 	const expected = prepared.map((row) => ({ ...row, status: 'pending-review' }));
 	if (!isDeepStrictEqual(judge, expected)) throw Error('Judge rows do not match prepared targets');
 	const paths = new Map<string, string>();
-	for (const row of prepared) {
-		if (
-			row.target !== row.path ||
-			row.planSha256 !== planSha256 ||
-			!row.part.trim() ||
-			paths.has(row.part)
-		)
+	for (const { part, path, target, planSha256: hash } of prepared) {
+		if (target !== path || hash !== planSha256 || !part.trim() || paths.has(part))
 			throw Error('Invalid prepared part');
-		paths.set(row.part, row.path);
+		paths.set(part, path);
 	}
 	return { paths, planSha256 };
 }
 
-function checkMarkers(node: unknown, path: string, remaining: Map<string, string>) {
+function refuse(reason: string): never {
+	throw Object.assign(coded('MODULE_UNIT_TESTS_FAILED', reason), { reason });
+}
+
+function validate<T>(reason: string, read: () => T): T {
+	try {
+		return read();
+	} catch {
+		return refuse(reason);
+	}
+}
+
+function checkMarkers(node: unknown, path: string, remaining: Map<string, string | null>) {
 	if (!node || typeof node !== 'object') return;
 	if (isRecord(node) && node.type === 'RegularElement')
 		checkAttributes(node.attributes as AST.RegularElement['attributes'], path, remaining);
@@ -145,56 +148,51 @@ function checkMarkers(node: unknown, path: string, remaining: Map<string, string
 function checkAttributes(
 	attributes: AST.RegularElement['attributes'],
 	path: string,
-	remaining: Map<string, string>
+	remaining: Map<string, string | null>
 ) {
 	for (const attr of attributes) {
 		if (attr.type !== 'Attribute' || attr.name !== 'data-part') continue;
 		const value = attr.value;
-		const literal =
-			Array.isArray(value) && value.length === 1 && value[0].type === 'Text'
-				? value[0].data
-				: undefined;
-		if (!literal || remaining.get(literal) !== path) throw Error('Unexpected data-part');
-		remaining.delete(literal);
+		if (!Array.isArray(value) || value.length !== 1 || value[0].type !== 'Text')
+			refuse('INVALID_MARKER');
+		const literal = value[0].data;
+		if (!remaining.has(literal)) refuse('INVALID_MARKER');
+		const assigned = remaining.get(literal);
+		if (assigned === null) refuse('DUPLICATE_MARKER');
+		if (assigned !== path) refuse('WRONG_PLACEMENT');
+		remaining.set(literal, null);
 	}
 }
 
 // Compile in memory. Never import the generated JavaScript or resolve its dependencies.
 async function checkUiModule(inputs: Record<string, unknown>) {
-	try {
-		const source = inputs['ui-part-code'];
-		if (typeof source !== 'string' || Buffer.byteLength(source) > 2 * 1024 * 1024)
-			throw Error('Invalid bundle');
-		const { paths, planSha256 } = partPaths(inputs);
-		const expected = new Set(paths.values());
-		const remaining = new Map(paths);
-		const { files } = uiBundle.parse(JSON.parse(source));
-		const { compile } = await import('svelte/compiler');
-		for (const { path, content } of files) {
-			if (!expected.delete(path)) throw Error('Unexpected file');
-			const result = compile(content, { filename: path, generate: 'client', modernAst: true });
-			checkMarkers(result.ast.fragment, path, remaining);
-		}
-		if (expected.size || remaining.size) throw Error('Missing UI parts');
-		return {
-			codeSha256: createHash('sha256').update(source).digest('hex'),
-			planSha256,
-			paths: [...new Set(paths.values())],
-			parts: [...paths.keys()]
-		};
-	} catch {
-		throw coded(
-			'MODULE_UNIT_TESTS_FAILED',
-			'Expected compilable Svelte with each prepared part exactly once in its assigned file'
+	const source = inputs['ui-part-code'];
+	if (typeof source !== 'string' || Buffer.byteLength(source) > 2 * 1024 * 1024)
+		refuse('INVALID_SHAPE');
+	const { paths, planSha256 } = validate('INVALID_TARGETS', () => partPaths(inputs));
+	const expected = new Set(paths.values());
+	const remaining = new Map<string, string | null>(paths);
+	const parsed: unknown = validate('INVALID_JSON', () => JSON.parse(source));
+	const { files } = validate('INVALID_SHAPE', () => uiBundle.parse(parsed));
+	for (const { path } of files) if (!expected.delete(path)) refuse('WRONG_PATH');
+	if (expected.size) refuse('WRONG_PATH');
+	const { compile } = await import('svelte/compiler');
+	for (const { path, content } of files) {
+		const result = validate('COMPILE_FAILED', () =>
+			compile(content, { filename: path, generate: 'client', modernAst: true })
 		);
+		checkMarkers(result.ast.fragment, path, remaining);
 	}
+	if ([...remaining.values()].some(Boolean)) refuse('MISSING_MARKER');
+	return {
+		codeSha256: createHash('sha256').update(source).digest('hex'),
+		planSha256,
+		paths: [...new Set(paths.values())],
+		parts: [...paths.keys()]
+	};
 }
 
-/**
- * Executes ModuleUnitTestFactory mock unit tests for a built module:
- * (1) verifies declared outside actions go through registered fake adapters (no bypass/simulation);
- * (2) for AI steps, exercises edge outputs (empty, wrong-shape, prose instead of JSON).
- */
+/** Validate UI bundles in memory or exercise scripted adapters and AI edge replies. */
 export async function runModuleUnitTestFactory(
 	request: FactoryCallFactoryRequest,
 	modes: Array<'mock' | 'live'>
