@@ -128,6 +128,7 @@ test('binds fresh render proof to compiled target bytes and judge row', async ()
 	expect(abort).toHaveBeenCalledOnce();
 	expect(result.screenshots.map((shot: { width: number }) => shot.width)).toEqual([1440, 390]);
 	for (const shot of result.screenshots) {
+		expect(shot.path).toContain("/part-Header-");
 		const png = syntheticPng(shot.width, 844);
 		expect(shot.sha256).toBe(digest(png));
 		expect(readFileSync(shot.path)).toEqual(png);
