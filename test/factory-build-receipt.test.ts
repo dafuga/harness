@@ -5,7 +5,10 @@ import { expect, test } from 'vitest';
 import { withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
 import { readBuildReceipt } from '../src/commands/development-tooling/factory-command/factoryRunEffects';
-import { writeBuildReceipt as write } from '../src/commands/development-tooling/factory-command/factoryBuildReceipt';
+import {
+	readBuildReceiptAtTip as read,
+	writeBuildReceipt as write
+} from '../src/commands/development-tooling/factory-command/factoryBuildReceipt';
 
 const item = 'r202';
 const branch = 'build/' + item;
@@ -34,7 +37,7 @@ const receipt = {
 	file: 'build.json',
 	status: 'initial',
 	mock: false,
-	from: 'main',
+
 	target: 'component',
 	mode: 'create',
 	parts,
@@ -51,7 +54,16 @@ function prepare({ root, git }: TemporaryRepo, symlink = false) {
 	const planCommit = git('rev-parse', 'HEAD');
 	writeFileSync(join(root, 'other'), 'staged');
 	git('add', 'other');
-	return { item, branch, buildName: name, approvedPlan, planSha256, planPath, planCommit, receipt };
+	return {
+		item,
+		branch,
+		buildName: name,
+		approvedPlan,
+		planSha256,
+		planPath,
+		planCommit,
+		receipt: { ...receipt, from: planCommit }
+	};
 }
 test('writeBuildReceipt creates one isolated commit, reads it back and completes only above the exact wave', () =>
 	withTempRepo(async (repo) => {
@@ -62,20 +74,50 @@ test('writeBuildReceipt creates one isolated commit, reads it back and completes
 		expect(result).toMatchObject({
 			ok: true,
 			branch,
-			receipt: { ...receipt, planPath, planSha256, planCommit: req.planCommit }
+			receipt: { ...req.receipt, planPath, planSha256, planCommit: req.planCommit }
 		});
 		expect(git('rev-parse', branch)).toBe(result.commit);
 		expect(git('rev-parse', branch + '^')).toBe(req.planCommit);
 		expect(git('diff', '--name-only', req.planCommit, branch)).toBe('build.json');
 		expect(readBuildReceipt(root, req).receipt).toEqual(result.receipt);
+		expect(read(root, { ...req, resume: true })).toMatchObject({
+			commit: result.commit,
+			receipt: { ...result.receipt, commit: result.commit }
+		});
+		expect(() => read(root, { ...req, planSha256: '0'.repeat(64) })).toThrow();
 		await expect(write(root, req)).rejects.toThrow();
+		const remote = join(root, 'origin.git');
+		git('init', '-q', '--bare', remote);
+		git('remote', 'add', 'origin', remote);
+		const publish = (commit: string) => {
+			git(
+				'-c',
+				'protocol.allow=never',
+				'-c',
+				'protocol.file.allow=always',
+				'push',
+				'-q',
+				'origin',
+				commit + ':refs/heads/' + branch
+			);
+			expect(git('--git-dir=' + remote, 'rev-parse', 'refs/heads/' + branch)).toBe(commit);
+		};
+		publish(result.commit);
 		const tree = git('rev-parse', branch + '^{tree}');
 		const wave = git('commit-tree', tree, '-p', result.commit, '-m', 'wave');
 		git('update-ref', 'refs/heads/' + branch, wave, result.commit);
+		publish(wave);
+		expect(read(root, req)).toMatchObject({ receipt: { commit: wave } });
 		const finish = {
 			...req,
 			expectedCommit: wave,
-			receipt: { ...result.receipt, status: 'completed', resumable: false, testFactoryPassed: true }
+			receipt: {
+				...result.receipt,
+				waveCommit: wave,
+				status: 'completed',
+				resumable: false,
+				testFactoryPassed: true
+			}
 		};
 		await expect(write(root, { ...finish, expectedCommit: result.commit })).rejects.toThrow();
 		await expect(
@@ -83,6 +125,10 @@ test('writeBuildReceipt creates one isolated commit, reads it back and completes
 		).rejects.toThrow();
 		expect(git('rev-parse', branch)).toBe(wave);
 		const done = await write(root, finish);
+		publish(done.commit);
+		expect(JSON.parse(git('--git-dir=' + remote, 'show', branch + ':build.json'))).toEqual(
+			done.receipt
+		);
 		expect(git('rev-parse', branch + '^')).toBe(wave);
 		expect(readBuildReceipt(root, req).receipt).toEqual(done.receipt);
 		expect(done.receipt).toMatchObject({ status: 'completed', resumable: false });
@@ -109,12 +155,13 @@ test('rejects missing or inconsistent command evidence, branch injection and fab
 				{ item: 'foreign' },
 				{ branch: 'build/other' },
 				{ file: 'other' },
+				{ from: 'main' },
 				{ mock: true },
 				{ status: 'running' },
 				{ name: 'Other' },
 				{ parts: ['footer'] },
 				{ pushed: true }
-			].map((fields) => ({ receipt: { ...receipt, ...fields } }))
+			].map((fields) => ({ receipt: { ...req.receipt, ...fields } }))
 		])
 			await expect(write(repo.root, { ...req, ...patch })).rejects.toThrow();
 		expect(repo.git('branch', '--list', branch)).toBe('');
