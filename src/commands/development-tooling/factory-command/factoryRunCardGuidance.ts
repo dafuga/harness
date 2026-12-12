@@ -5,7 +5,7 @@ const selections = [
 		plan: '22a598de72a44fe52fd074bb1eeb5791d79b003f1469e38981bb902a6add95a5',
 		item: 'setting',
 		advice:
-			'Use iconKind to draw small inline SVG icons for gear, devices, building, monitor. Never print keys. Render title, subtitle, value and the supplied actionLabel at all widths. Never invent a URL.',
+			'Use iconKind to draw small inline SVG icons for gear, devices, building, monitor. Never print keys. Render title, subtitle, value and the supplied actionLabel at all widths. Never invent a URL. The highlighted standalone tile and page lead must have the same visible gold top border and gold-to-white background gradient. Apply secondary fills only to non-highlighted tiles. Do not use :has() or position selectors that override the highlighted gradient.',
 		page: 'HubSettingsPage',
 		tile: 'SettingsAccessTile'
 	},

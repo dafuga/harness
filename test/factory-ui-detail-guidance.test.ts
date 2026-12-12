@@ -86,6 +86,8 @@ it.each([
 			});
 		expect(prompt(planSha256)).toContain('max-width: 320px');
 		if (item === 'run') expect(prompt(planSha256)).toContain('aria-pressed');
+		if (item === 'setting')
+			expect(prompt(planSha256)).toContain('gold-to-white background gradient');
 		if (item === 'setting') expect(prompt(planSha256)).toContain('actionLabel');
 		else
 			expect(prompt(planSha256)).toContain(
