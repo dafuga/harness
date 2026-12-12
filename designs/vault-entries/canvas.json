@@ -21,6 +21,10 @@
 		{
 			"file": "CardPhone.html",
 			"title": "Payment card on iPhone"
+		},
+		{
+			"file": "ApproveCardPhone.html",
+			"title": "Approve one card fill"
 		}
 	]
 }

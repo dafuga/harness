@@ -19,6 +19,8 @@ struct EntryLabel: Identifiable, Equatable {
 @available(iOS 17.0, *)
 @MainActor
 protocol VaultStorage {
+    func permitsCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) -> Bool
+    func sealCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection, context: LAContext) throws -> Data
     func hasCard() throws -> Bool
     func saveCard(_ card: VaultCard) async throws
     func deleteCard() async throws
@@ -159,6 +161,19 @@ struct VaultStore: VaultStorage {
 /// Separate from VaultContents so login imports, sync and recovery cannot include the card.
 @available(iOS 17.0, *)
 extension VaultStore {
+    // Never accept a website or recipe supplied by the requesting agent as its own authorization.
+    // Live destinations require an independently reviewed adapter before they can be enabled.
+    func permitsCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) -> Bool { false }
+
+    func sealCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection, context: LAContext) throws -> Data {
+        guard permitsCard(offer, at: connection), let record = try keychain.read(cardAccount)
+        else { throw BrokerError.privateEntryUnavailable }
+        let key = try keys.agreement(.card, context: context)
+        return try offer.sealCard(record, now: Int64(Date().timeIntervalSince1970 * 1_000)) {
+            try key.sharedSecretFromKeyAgreement(with: $0)
+        }
+    }
+
     private var cardAccount: String { "device-card-v1" }
 
     func hasCard() throws -> Bool {

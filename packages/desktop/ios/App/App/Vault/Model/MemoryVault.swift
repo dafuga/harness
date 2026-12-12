@@ -8,6 +8,20 @@ final class MemoryVault: VaultStorage {
     static let password = "synthetic-ui-fixture"
     private var journal = VaultContents()
     private let storageKey = P256.KeyAgreement.PrivateKey()
+    func permitsCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) -> Bool {
+        connection.fixture is FixtureBroker && offer.executor == "fixture-executor"
+            && offer.origin == "https://accounts.example.test" && offer.field == "payment-details"
+            && offer.recipeDigest == String(repeating: "a", count: 64) && offer.action == "fill-card"
+            && offer.fields == ["card-number", "expiry-month", "expiry-year", "security-code"]
+    }
+
+    func sealCard(_ offer: PrivateBrowserOffer, at connection: BrokerConnection, context: LAContext) throws -> Data {
+        guard permitsCard(offer, at: connection), let cardRecord else { throw BrokerError.invalidRequest }
+        return try offer.sealCard(cardRecord, now: Int64(Date().timeIntervalSince1970 * 1_000)) {
+            try storageKey.sharedSecretFromKeyAgreement(with: $0)
+        }
+    }
+
     private var cardRecord: Data?
     func hasCard() throws -> Bool { cardRecord != nil }
     func saveCard(_ card: VaultCard) async throws {
