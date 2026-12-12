@@ -1,4 +1,4 @@
-import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { expect, test } from 'vitest';
 import { withTempRepo } from './support/temporary';
@@ -156,3 +156,55 @@ test('new files add no API facts and imported type names never trigger reads', (
 		]);
 		expect(JSON.stringify(result)).not.toContain('DO_NOT_READ');
 	}));
+
+const built = 'packages/hub/src/built/';
+const reminderPage = built + 'pages/HubRemindersPage.svelte';
+const reminderTypes = built + 'pages/HubRemindersPage.types.ts';
+const reminderButton = built + 'components/shared-primitives/NewReminderButton.svelte';
+const reminderRows = [reminderPage, reminderButton].map((path) => ({
+	...row,
+	part: path,
+	path,
+	target: path,
+	componentName: path.split('/').at(-1)!.split('.')[0]
+}));
+test.each(['valid', 'missing', 'changed', 'shadow'])('pinned reminder API %s', async (variant) => {
+	await withTempRepo((repo) => {
+		const files = [reminderPage, reminderButton].map((path) => ({
+			path,
+			content: readFileSync(path, 'utf8')
+		}));
+		for (const path of [reminderPage, reminderButton, reminderTypes]) {
+			if (variant === 'missing' && path === reminderTypes) continue;
+			mkdirSync(dirname(join(repo.root, path)), { recursive: true });
+			const original = readFileSync(path, 'utf8');
+			let content = original;
+			if (variant === 'changed') content = original.replace('onDone?:', 'onDone:');
+			if (variant === 'shadow')
+				content = original.replace('./HubRemindersPage.types', './Other.types');
+			writeFileSync(join(repo.root, path), content);
+		}
+		repo.git('add', 'packages');
+		repo.git('commit', '-qm', 'pin');
+		const rev = repo.git('rev-parse', 'HEAD');
+		const facts = () => read(repo.root, rev, reminderRows);
+		if (variant !== 'valid') {
+			expect(facts).toThrow();
+			return;
+		}
+		const [page, button] = facts();
+		expect(page.props).toContainEqual({ name: 'work', type: 'HubRemindersGroup', optional: false });
+		expect(button.props).toContainEqual({
+			name: 'onclick',
+			type: '(event: MouseEvent) => void',
+			optional: true
+		});
+		const verify = () => check(repo.root, rev, reminderRows, JSON.stringify({ files }));
+		expect(verify).not.toThrow();
+		files[1].content = files[1].content.replace('MouseEvent', 'Event');
+		expect(verify).toThrow();
+		files[1].content = readFileSync(reminderButton, 'utf8');
+		files[0].content = files[0].content.replace('./HubRemindersPage.types', './Other.types');
+		expect(verify).toThrow();
+	});
+});
