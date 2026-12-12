@@ -25,9 +25,10 @@ import { TrackerItemReadError } from './TrackerItemReadError';
 export function serializeTrackerItem(
 	row: TrackerItemRow,
 	notes: SqliteStatement,
-	now: number
+	now: number,
+	includeNotes?: (row: TrackerItemRow) => boolean
 ): TrackerItem {
-	const log = notesLog(row, notes);
+	const log = includeNotes?.(row) === false ? [] : notesLog(row, notes);
 	const workstream = readTrackerWorkstream(row.workstream);
 	return {
 		id: row.id,

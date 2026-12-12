@@ -19,7 +19,6 @@ import type {
 	TrackerItemListFilters,
 	TrackerItemRow
 } from './TrackerItemReadRepository.types';
-
 import { isTrackerTaskType } from '../../utils/agents-providers/trackerTaskType';
 import {
 	trackerPlanningStageSql,
@@ -45,7 +44,6 @@ const filterColumns = ['kind', 'owner', 'agent', 'parent'] as const;
 const itemStatuses = new Set(['open', 'in_progress', 'blocked', 'done', 'ignored']);
 const defaultTimeZone = 'Europe/Lisbon';
 const activeItems = `${visibleItems} AND ${activeStatus}`;
-
 /** Read public Tracker items and digests from an initialized SQLite store. */
 export class TrackerItemReadRepository {
 	constructor(
@@ -75,9 +73,12 @@ export class TrackerItemReadRepository {
 			)
 			.all(new Date(now - trackerRecentCompletionMs).toISOString()) as TrackerItemRow[];
 	}
-
 	/** Return the item array used by the Tracker loopback list endpoint. */
-	list(filters: TrackerItemListFilters = {}, nowMs: number = this.now()): TrackerItem[] {
+	list(
+		filters: TrackerItemListFilters = {},
+		nowMs: number = this.now(),
+		includeNotes?: (row: TrackerItemRow) => boolean
+	): TrackerItem[] {
 		const where = [visibleItems];
 		const values: string[] = [];
 		addStatusFilter(filters, where, values);
@@ -101,7 +102,7 @@ export class TrackerItemReadRepository {
 			)
 			.all(...values, taskType ? -1 : limit) as TrackerItemRow[];
 		const notes = this.noteQuery();
-		const items = rows.map((row) => serializeTrackerItem(row, notes, nowMs));
+		const items = rows.map((row) => serializeTrackerItem(row, notes, nowMs, includeNotes));
 		// An inferred task type exists only after reading, so that filter and its limit apply here.
 		return taskType ? items.filter((item) => item.task_type === taskType).slice(0, limit) : items;
 	}
