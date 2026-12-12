@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { builtinFactoryRoot } from './factoryRunLoad';
+import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import {
@@ -52,7 +54,7 @@ export async function runCommandLine(
 }
 
 function commandSpec(name: string) {
-	const file = new URL('../../../../designs/factories/' + name + '/factory.json', import.meta.url);
+	const file = join(builtinFactoryRoot(), 'designs', 'factories', name, 'factory.json');
 	const checked = validateFactorySpec(JSON.parse(readFileSync(file, 'utf8')));
 	const spec = checked.spec;
 	if (!checked.valid || spec?.name !== name)

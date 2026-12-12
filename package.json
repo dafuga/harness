@@ -66,6 +66,18 @@
 	},
 	"files": [
 		"dist",
+		"designs/factories/DesignFactory/factory.json",
+		"designs/factories/TestFactory/factory.json",
+		"designs/factories/UIDesignFactory/factory.json",
+		"designs/factories/UIPlanFactory/factory.json",
+		"designs/factories/UIBuildFactory/factory.json",
+		"designs/factories/FactoryPlanFactory/factory.json",
+		"designs/factories/FactoryBuildFactory/factory.json",
+		"output/built-factories/DesignFactory/steps",
+		"output/built-factories/TestFactory/steps",
+		"output/built-factories/UIDesignFactory/steps",
+		"output/built-factories/UIPlanFactory/steps",
+		"output/built-factories/UIBuildFactory/steps",
 		"README.md",
 		"scripts/tracker-shim.sh"
 	],

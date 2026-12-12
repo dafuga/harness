@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { factoryCommandModel } from './registerFactoryRun';
-import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, resolve } from 'node:path';
+import { builtinFactoryRoot } from './factoryRunLoad';
 import { randomUUID } from 'node:crypto';
 import { ExpectedCliError } from '../../../core/errors';
 import type { BuildKind, BuildOptions } from '../build-command/buildStages.types';
@@ -12,7 +12,7 @@ import type { FactoryRunOptions } from './factoryRun.types';
 import { hostOutsideAdapter } from './factoryRunAdapters';
 
 const factories = { design: 'UIDesignFactory', plan: 'UIPlanFactory', build: 'UIBuildFactory' };
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
+const root = builtinFactoryRoot();
 
 function request(
 	kind: BuildKind,

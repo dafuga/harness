@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, normalize, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { builtinFactoryRoot } from '../../development-tooling/factory-command/factoryRunLoad';
 import type { FactorySpec } from '../../../../packages/factory-runtime/src';
 import { ExpectedCliError } from '../../../core/errors';
 import { hostOutsideAdapter } from '../../development-tooling/factory-command/factoryRunAdapters';
@@ -15,7 +15,7 @@ import { readFactoryBrief, validateFactoryName } from './factoryDesignBrief';
 import { buildDesignReceipt } from './factoryDesignReview';
 import { buildMockFactorySpec, assertMockFactoryDesignSafe } from './factoryDesignMock';
 
-const HARNESS_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
+const HARNESS_ROOT = builtinFactoryRoot();
 
 function insideDir(baseDir: string, rawPath: unknown): string {
 	const rel = normalize(String(rawPath ?? ''));
