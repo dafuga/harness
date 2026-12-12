@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type { Page } from '@playwright/test';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
+import { verifyPageContent } from './factoryRunUiPageProof';
 import { uiStage } from './factoryRunUiStage';
 
 const origin = 'https://candidate.invalid';
@@ -62,7 +63,12 @@ async function inspect(page: Page, part: string, fixture: boolean, width: number
 	return results.filter((result) => result.part === part);
 }
 
-async function observe(page: Page, part: string, [width, height]: number[], fixture: boolean) {
+async function observe(
+	page: Page,
+	part: string,
+	[width, height]: number[],
+	{ fixture, mount }: { fixture: boolean; mount?: Parameters<typeof verifyPageContent>[3] }
+) {
 	await uiStage('viewport-' + width, () => page.setViewportSize({ width, height }));
 	await uiStage('navigate-' + width, () =>
 		page.goto(origin + '/', { waitUntil: 'load', timeout: 15000 })
@@ -70,6 +76,7 @@ async function observe(page: Page, part: string, [width, height]: number[], fixt
 	const matches = await inspect(page, part, fixture, width);
 	const expected = { part, visible: true, meaningful: true, fits: true };
 	requireProof(isDeepStrictEqual(matches, [expected]), 'Invalid rendered part');
+	if (mount) await verifyPageContent(page, part, width, mount);
 	const bytes = await uiStage('screenshot-' + width, () =>
 		page.screenshot({ type: 'png', timeout: 10000 })
 	);
@@ -78,7 +85,12 @@ async function observe(page: Page, part: string, [width, height]: number[], fixt
 	return { width, height, bytes, sha256: hash(bytes) };
 }
 
-export async function captureUiPart(page: Page, part: string, fixture: boolean) {
+export async function captureUiPart(
+	page: Page,
+	part: string,
+	fixture: boolean,
+	mount?: Parameters<typeof verifyPageContent>[3]
+) {
 	const sizes = fixture
 		? [
 				[1440, 900],
@@ -90,12 +102,17 @@ export async function captureUiPart(page: Page, part: string, fixture: boolean) 
 				[390, 844]
 			];
 	const shots = [];
-	for (const size of sizes) shots.push(await observe(page, part, size, fixture));
+	for (const size of sizes) shots.push(await observe(page, part, size, { fixture, mount }));
 	return shots;
 }
 
-export function saveUiPart(outDir: string, shots: Awaited<ReturnType<typeof captureUiPart>>) {
-	const dir = mkdtempSync(join(outDir, 'part-'));
+export function saveUiPart(
+	outDir: string,
+	shots: Awaited<ReturnType<typeof captureUiPart>>,
+	proof: { target: string; part: string }
+) {
+	const dir = mkdtempSync(join(outDir, 'part-' + basename(proof.target, '.svelte') + '-'));
+	writeFileSync(join(dir, 'target.json'), JSON.stringify(proof), { flag: 'wx' });
 	return shots.map(({ bytes, ...shot }) => {
 		const path = join(dir, shot.width + '.png');
 		writeFileSync(path, bytes, { flag: 'wx' });
