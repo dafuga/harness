@@ -55,7 +55,18 @@ function sections(output: string) {
 }
 
 it('constrains the real section response at the CLI and still validates it locally', async () => {
-	const data = { [label]: [{ id: 'inbox', title: 'Inbox', content: 'Open items' }] };
+	const part = {
+		id: 'inbox',
+		title: 'Inbox',
+		content: 'Open items',
+		componentName: 'Inbox',
+		sharedDependencies: ['Badge'],
+		path: 'src/Inbox.svelte',
+		test: 'shows count',
+		rows: ['1', { text: 'Inbox' }],
+		hash: 'a'.repeat(64)
+	};
+	const data = { [label]: [part] };
 	const { run, calls, schemas, paths } = sections(JSON.stringify(data));
 	await expect(run()).resolves.toEqual(data);
 	expect(calls[0]).toContain('--output-schema');
@@ -71,11 +82,17 @@ it('constrains the real section response at the CLI and still validates it local
 					items: expect.objectContaining({
 						type: 'object',
 						additionalProperties: false,
-						required: ['id', 'title', 'content'],
+						required: Object.keys(part),
 						properties: {
 							id: { type: 'string' },
 							title: { type: 'string' },
-							content: { type: 'string' }
+							content: { type: 'string' },
+							componentName: expect.objectContaining({ type: 'string' }),
+							sharedDependencies: { type: 'array', items: { type: 'string' } },
+							path: expect.objectContaining({ type: 'string' }),
+							test: expect.any(Object),
+							rows: expect.any(Object),
+							hash: expect.any(Object)
 						}
 					})
 				})
@@ -126,7 +143,12 @@ it('never exposes dynamic keys or Zod messages and preserves text and open maps'
 it('retains the three actual responsive captures even with older review input declarations', async () => {
 	const spec = readRunSpec(process.cwd(), 'UIPlanFactory');
 	const step = spec.steps.find((s) => s.id === 'review-crops')!;
-	const boards = ['wide', 'medium', 'small'].map((id, i) => ({ id, png: 'iVBORw0KGgo' + i }));
+	const boards = ['wide', 'medium', 'small'].map((id, i) => ({
+		id,
+		width: 1280 - i * 320,
+		height: 900,
+		png: 'iVBORw0KGgo' + i
+	}));
 	const facts = {
 		'union bounding box crops': { inbox: { x: 1 } },
 		'artboard captures': boards,
