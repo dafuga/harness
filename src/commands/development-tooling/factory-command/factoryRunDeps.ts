@@ -29,7 +29,7 @@ function planWrite(step: string, request: Record<string, unknown>) {
 
 function outsideCall(ctx: FactoryStepDepsContext, family: string) {
 	const declared = new Set(ctx.step.outsideActions ?? []);
-	return async (action: string, request: Record<string, unknown> = {}) => {
+	const call = async (action: string, request: Record<string, unknown> = {}) => {
 		const name = `${family}:${action}`;
 		if (!declared.has(name) && !declared.has(family)) {
 			throw coded(
@@ -43,6 +43,15 @@ function outsideCall(ctx: FactoryStepDepsContext, family: string) {
 			return ctx.outsideAdapter(family, action, request);
 		return scriptedAction(ctx, name, request);
 	};
+	// A legacy writer would silently serialize the crop request as JSON under a PNG name.
+	if (
+		ctx.step.id === 'save-plan' &&
+		family === 'filesystem.write-plan' &&
+		(declared.has(family) || declared.has(family + ':write-plan'))
+	) {
+		return Object.assign(call, { supportsPartsSheet: true });
+	}
+	return call;
 }
 
 function scriptedAction(
