@@ -87,6 +87,7 @@ function planFacts(spec: Run.FactoryRunStepSpec, facts: Record<string, unknown>)
 	)
 		return facts;
 	const keys = new Set(spec.inputs);
+	if (spec.id === 'review-crops') keys.add('artboard captures');
 	return Object.fromEntries(Object.entries(facts).filter(([key]) => keys.has(key)));
 }
 
@@ -151,7 +152,10 @@ function stepOutput(name: string, step: Run.FactoryRunStepSpec, sample?: Factory
 		name === 'UIBuildFactory' && step.id === 'code-part'
 			? codePartShape
 			: modelShape(name, step, sample);
-	const hint = name === 'UIPlanFactory' && step.id === 'select-and-crop' ? '' : shapeHint(example);
+	const hint =
+		name === 'UIPlanFactory' && ['select-and-crop', 'review-crops'].includes(step.id)
+			? ''
+			: shapeHint(example);
 	return { example, hint };
 }
 

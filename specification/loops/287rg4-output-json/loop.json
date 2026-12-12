@@ -2,7 +2,7 @@
 	"name": "287rg4-output-json",
 	"goal": "Constrain subscription JSON when supported and distinguish empty, malformed and schema-invalid replies without exposing values.",
 	"createdAt": "2026-12-12T01:45:27.386Z",
-	"updatedAt": "2026-12-12T01:45:30.141Z",
+	"updatedAt": "2026-12-12T01:47:59.980Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T01:47:59.980Z",
+			"evidence": "Fake Codex has no schema file, collapses all failure types and loses review captures on the frozen transport."
 		},
 		{
 			"id": "implement",
