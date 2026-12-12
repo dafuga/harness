@@ -53,14 +53,14 @@ export class TrackerItemReadRepository {
 
 	/** Prefer an exact live ID, then resolve an unambiguous prefix. */
 	get(idOrPrefix: string): TrackerItem {
-		return serializeTrackerItem(this.resolve(idOrPrefix), this.noteQuery(), this.now());
+		return serializeTrackerItem(this.resolve(idOrPrefix), noteQuery(this.database), this.now());
 	}
 
 	/** Read a committed item, including a tombstone, without prefix matching. */
 	getStored(id: string): TrackerItem {
 		const row = this.raw(id);
 		if (!row) throw new TrackerItemReadError(`no item "${id}"`, 404);
-		return serializeTrackerItem(row, this.noteQuery(), this.now());
+		return serializeTrackerItem(row, noteQuery(this.database), this.now());
 	}
 
 	/** Read rows needed by duplicate probing and mutation planning. */
@@ -101,7 +101,7 @@ export class TrackerItemReadRepository {
 				 ORDER BY (due IS NULL), due, created_at LIMIT ?`
 			)
 			.all(...values, taskType ? -1 : limit) as TrackerItemRow[];
-		const notes = this.noteQuery();
+		const notes = noteQuery(this.database);
 		const items = rows.map((row) => serializeTrackerItem(row, notes, nowMs, includeNotes));
 		// An inferred task type exists only after reading, so that filter and its limit apply here.
 		return taskType ? items.filter((item) => item.task_type === taskType).slice(0, limit) : items;
@@ -161,12 +161,10 @@ export class TrackerItemReadRepository {
 			.prepare(`SELECT ${titledItemProjection} FROM ${itemChases} WHERE id = ?`)
 			.get(id) as TrackerItemRow | undefined;
 	}
+}
 
-	private noteQuery(): SqliteStatement {
-		return this.database.prepare(
-			'SELECT hlc, node, text FROM item_notes WHERE item_id = ? ORDER BY hlc'
-		);
-	}
+function noteQuery(database: SqliteDatabase): SqliteStatement {
+	return database.prepare('SELECT hlc, node, text FROM item_notes WHERE item_id = ? ORDER BY hlc');
 }
 
 function readDoneItemIds(database: SqliteDatabase): string[] {

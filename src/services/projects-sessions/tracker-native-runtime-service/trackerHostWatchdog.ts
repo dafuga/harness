@@ -35,6 +35,8 @@ import type { HostWatchdogOptions } from './trackerWatchHostSessions.types';
 const slotAlerts = new Set(['orphan', 'finished', ...slotAlertKinds]);
 const recoveryFailures = new Set(['recovery-failed', 'handoff-failed']);
 const sessionAlerts = new Set(['idle', 'context', 'overdue', 'startup']);
+const needsNoteHistory = ({ status }: Pick<TrackerItem, 'status'>) =>
+	status === 'open' || status === 'in_progress';
 export function trackerHostWatchdog(
 	store: TrackerPersistenceService,
 	config: NonNullable<TrackerHostEffects['watchdog']>,
@@ -46,12 +48,7 @@ export function trackerHostWatchdog(
 	const scanTranscripts = trackerTranscriptScan(store, config.transcriptRoots ?? [], now);
 	const items = new TrackerItemReadRepository(store.database, now);
 	const chiefOfStaff = config.chiefOfStaff === true && store.node === 'daniel-primary-mbp';
-	const readItems = () =>
-		items.list(
-			{ status: 'all', limit: -1 },
-			now(),
-			({ status }) => status === 'open' || status === 'in_progress'
-		);
+	const readItems = () => items.list({ status: 'all', limit: -1 }, now(), needsNoteHistory);
 	let liveSessions = new Set<string>();
 	const relayHealth = chiefOfStaff ? trackerRelayHealthFor(config.relays, now) : undefined;
 	const cos = trackerCosRound(store, driver, {
