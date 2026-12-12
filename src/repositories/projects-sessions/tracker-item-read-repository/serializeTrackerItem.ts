@@ -24,11 +24,10 @@ import { TrackerItemReadError } from './TrackerItemReadError';
 /** Shape an item for public reads. SQLite-only fields and callback targets stay private. */
 export function serializeTrackerItem(
 	row: TrackerItemRow,
-	notes: SqliteStatement,
-	now: number,
-	includeNotes?: (row: TrackerItemRow) => boolean
+	notes: SqliteStatement | undefined,
+	now: number
 ): TrackerItem {
-	const log = includeNotes?.(row) === false ? [] : notesLog(row, notes);
+	const log = notes ? notesLog(row, notes) : [];
 	const workstream = readTrackerWorkstream(row.workstream);
 	return {
 		id: row.id,

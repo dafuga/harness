@@ -102,7 +102,8 @@ export class TrackerItemReadRepository {
 			)
 			.all(...values, taskType ? -1 : limit) as TrackerItemRow[];
 		const notes = noteQuery(this.database);
-		const items = rows.map((row) => serializeTrackerItem(row, notes, nowMs, includeNotes));
+		const notesFor = (row: TrackerItemRow) => (includeNotes?.(row) === false ? undefined : notes);
+		const items = rows.map((row) => serializeTrackerItem(row, notesFor(row), nowMs));
 		// An inferred task type exists only after reading, so that filter and its limit apply here.
 		return taskType ? items.filter((item) => item.task_type === taskType).slice(0, limit) : items;
 	}
