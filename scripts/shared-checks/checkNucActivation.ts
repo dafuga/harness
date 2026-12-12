@@ -103,9 +103,13 @@ export function preflight(host: ReturnType<typeof machine>) {
 }
 
 // The foreground worker owns this queue signal only for the lifetime of its lock.
-export function workerMarker(state: string, unlock: () => void) {
+export function workerMarker(
+	state: string,
+	unlock: () => void,
+	peer: 'dcnuc3' | 'harbor-mbp-2' = 'harbor-mbp-2'
+) {
 	const path = join(state, 'linux-worker');
-	const value = markerText;
+	const value = peer + '\n';
 	let fd: number | undefined;
 	function release() {
 		try {

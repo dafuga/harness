@@ -32,8 +32,9 @@ try{
  stop.abort();
  await work;
 }catch{refused=true;}
+const same=JSON.stringify(before)===JSON.stringify(readdirSync(state));
 db.close();
-console.log(JSON.stringify({active,refused,same:JSON.stringify(before)===JSON.stringify(readdirSync(state)),
+console.log(JSON.stringify({active,refused,same,
 sibling:readFileSync(join(state,'sibling'),'utf8'),after:existsSync(marker)?readFileSync(marker,'utf8'):null}));
 `;
 test.each(['dry', 'publish', 'busy', 'wrong', 'trust', 'conflict', 'existing'])(
@@ -53,8 +54,8 @@ test.each(['dry', 'publish', 'busy', 'wrong', 'trust', 'conflict', 'existing'])(
 			});
 			const expected = mode === 'publish' ? 'dcnuc3\n' : undefined;
 			const kept = mode === 'existing' ? 'other' : null;
-			expect(JSON.parse(result)).toEqual({
-				active: expected,
+			expect(JSON.parse(result.trim().split('\n').at(-1)!)).toEqual({
+				active: kept ?? expected,
 				refused: !['dry', 'publish'].includes(mode),
 				same: true,
 				sibling: 'untouched',
