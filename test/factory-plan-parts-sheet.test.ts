@@ -23,9 +23,9 @@ const captures = [board('phone', 203), board('desktop', 207)];
 const crops = { hero, 'shared components': { Icon: icon } };
 const sheet = { parts: ['hero', 'Icon'], captures, crops };
 
-function writer(root: string) {
-	const deps = factoryRunDeps({
-		step: { id: 'save-plan', outsideActions: [family] },
+function depsFor(root: string, step = 'save-plan') {
+	return factoryRunDeps({
+		step: { id: step, outsideActions: [family] },
 		mock: true,
 		testActions: new Set([family + ':write-plan']),
 		tally: { paidCalls: 0, modelCalls: 0, costUsd: 0, actions: [] },
@@ -35,7 +35,10 @@ function writer(root: string) {
 			throw Error('unexpected model call');
 		}
 	});
-	const write = deps[family] as (
+}
+
+function writer(root: string) {
+	const write = depsFor(root)[family] as (
 		action: string,
 		request: Record<string, unknown>
 	) => Promise<unknown>;
@@ -114,3 +117,25 @@ test.each([
 		expect(existsSync(join(root, 'files', path))).toBe(false);
 	})
 );
+
+test('only the declared save-plan writer advertises parts sheet support', () =>
+	withTempDir('plan-sheet-', (root) => {
+		expect(depsFor(root)[family], 'save-plan needs a capable writer').toHaveProperty(
+			'supportsPartsSheet',
+			true
+		);
+		expect(depsFor(root, 'other')[family]).not.toHaveProperty('supportsPartsSheet');
+		expect(depsFor(root).fs).not.toHaveProperty('supportsPartsSheet');
+	}));
+
+test('a one-pixel mock capture can never stand in for production crops', () =>
+	withTempDir('plan-sheet-', async (root) => {
+		const png = PNG.sync.write(new PNG({ width: 1, height: 1 })).toString('base64');
+		const content = {
+			parts: ['logo'],
+			captures: [{ id: 'placeholder', png }],
+			crops: { logo: { x: 0, y: 0, width: 1, height: 1 } }
+		};
+		await expect(writer(root)(content)).rejects.toThrow('whole artboard');
+		expect(existsSync(join(root, 'files', path))).toBe(false);
+	}));
