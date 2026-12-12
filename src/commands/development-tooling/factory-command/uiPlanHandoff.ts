@@ -205,8 +205,6 @@ export function uiBuildHost(root: string, outDir: string, request: Record<string
 				navigation
 			};
 		},
-		onStepOutput(_step: string, outputs: Record<string, unknown>) {
-			repair.retain(outputs);
-		}
+		onStepOutput: (_step: string, outputs: Record<string, unknown>) => repair.retain(outputs)
 	};
 }

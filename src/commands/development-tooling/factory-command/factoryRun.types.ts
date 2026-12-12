@@ -129,7 +129,6 @@ export interface FactoryRecordedAction {
 }
 
 export type FactoryRunStepStatus = 'passed' | 'failed' | 'skipped';
-
 export interface FactoryRunRungRecord {
 	rungIndex: number;
 	model: string;

@@ -74,6 +74,26 @@ function markRecovered(first?: FactoryRunStepReceipt) {
 	recovered.add(first);
 }
 
+// Count only dispatched model requests, after validation and reservation on the original ledger.
+async function executeCandidate(ctx: FactoryRunContext, execute: () => Promise<boolean>) {
+	const caller = ctx.paid.caller;
+	let dispatched = false;
+	ctx.paid.caller = async (request) => {
+		if (dispatched)
+			throw Object.assign(Error('Candidate step already called its model.'), {
+				code: 'E_CANDIDATE_CALL_LIMIT'
+			});
+		dispatched = true;
+		ctx.tally.modelCalls += 1;
+		return caller(request);
+	};
+	try {
+		await execute();
+	} finally {
+		ctx.paid.caller = caller;
+	}
+}
+
 /** One bounded rewind in this flow. Receipts, action history and the run ledger remain cumulative. */
 function candidateRun(cfg: FactoryRunConfig, ctx: FactoryRunContext, flow: FactoryRunFlow) {
 	const control = host(cfg, ctx, flow);
@@ -82,7 +102,7 @@ function candidateRun(cfg: FactoryRunConfig, ctx: FactoryRunContext, flow: Facto
 		if (!control || !sequence.includes(step.id)) return regularStep(execute);
 		single.add(step);
 		const before = ctx.tally.modelCalls;
-		await execute();
+		await executeCandidate(ctx, execute);
 		const receipt = ctx.receipts.at(-1);
 		if (receipt?.stepId !== step.id) throw Error('Missing candidate step receipt.');
 		receipt.candidateAttempt = firstFailure ? 2 : 1;

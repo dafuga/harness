@@ -2,6 +2,7 @@
 import { createMockLadderCaller } from '../../../../packages/factory-runtime/src';
 import { actionReplyReason, actionRequestReason } from './factoryActionShapes';
 import type { FactoryModelScript } from './factoryBuild.types';
+import { singleCandidateStep } from './uiCandidateRun';
 import type { FactoryStepDepsContext } from './factoryRun.types';
 
 /** Every outside-action family a built step may name; only the step's declared `family:action` pairs answer. */
@@ -107,7 +108,7 @@ function modelCall(ctx: FactoryStepDepsContext) {
 			throw coded('E_UNDECLARED_ACTION', `step ${ctx.step.id} did not declare a model call`);
 		}
 		const review = ctx.mock ? request : await reviewRequest(ctx, request);
-		ctx.tally.modelCalls += 1;
+		if (!singleCandidateStep(ctx.step)) ctx.tally.modelCalls += 1;
 		if (!ctx.mock) return ctx.paidModel(review);
 		if (ctx.ladder && ctx.rung) {
 			const mockRes = await createMockLadderCaller(ctx.ladder).call({
