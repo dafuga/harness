@@ -1,0 +1,67 @@
+{
+	"name": "g55jb9-watchdog-archived-notes",
+	"goal": "Avoid materializing archived note history during watchdog scans while preserving finished pane detection and active notes.",
+	"createdAt": "2026-12-12T04:51:39.412Z",
+	"updatedAt": "2026-12-12T04:58:25.939Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:53:09.817Z",
+			"evidence": "Live PID 66176 sample showed SQLite reads and allocator activity. SQLite read-only totals show 40.9 MB of note text overall and only 1.0 MB on open and in-progress items. The watchdog reloads every item and its complete notes once per scan."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:53:11.289Z",
+			"evidence": "Strengthen the existing finished-pane case to check that the real watchdog dry run loads notes for the running item but skips the finished item, whose notes must still be visible on its ordinary item API."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:54:26.954Z",
+			"evidence": "At d90e5bf1d35 the real watchdog dry run queried full histories for both first00001 (done) and second0001 (running), failing the done item assertion."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:54:28.997Z",
+			"evidence": "Watchdog scans keep all visible item metadata for pane ownership and scope note reads to open and in-progress rows. The normal list and detail paths preserve full note history."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:58:25.939Z",
+			"evidence": "Unchanged dry-run regression passed at cb5afbf5492; active note reads and public finished-item notes remain available, and watchdog no longer reads finished note history."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
