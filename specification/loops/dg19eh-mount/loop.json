@@ -2,7 +2,7 @@
 	"name": "dg19eh-mount",
 	"goal": "Reject partial page mounts and identify each captured target before eye review",
 	"createdAt": "2026-12-12T13:44:57.222Z",
-	"updatedAt": "2026-12-12T13:49:38.027Z",
+	"updatedAt": "2026-12-12T14:14:40.984Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T14:14:38.257Z",
+			"evidence": "801f10ee1c labels each directory by component and records the plan row, target and code digest. It validates live content before capture."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-12T14:14:40.984Z",
+			"evidence": "Unchanged tests at 72b8e79232 red, 801f10ee1c green. Six focused suites including Chromium passed."
 		},
 		{
 			"id": "siblings",
