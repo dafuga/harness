@@ -1,5 +1,8 @@
+import { ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { Readable } from 'node:stream';
+import { finished } from 'node:stream/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { BoundedCommandAdapter } from '../src/adapters/execution-runtimes/BoundedCommandAdapter';
 import {
@@ -26,17 +29,11 @@ const design = {
 };
 const responsive = { ...design, responsivePng, responsiveSheetSha256: digest(responsivePng) };
 const path = 'src/ReportCard.svelte';
-const apis = [
-	{
-		path,
-		componentName: 'ReportCard',
-		blob: 'b'.repeat(40),
-		props: [
-			{ name: 'items', type: '{ label: string; due: string }[]', optional: false },
-			{ name: 'count', type: 'string', optional: true }
-		]
-	}
+const props = [
+	{ name: 'items', type: '{ label: string; due: string }[]', optional: false },
+	{ name: 'count', type: 'string', optional: true }
 ];
+const apis = [{ path, componentName: 'ReportCard', blob: 'b'.repeat(40), props }];
 const rows = {
 	'wave-work': { order: ['Summary'] },
 	'prepared-targets': [{ path }],
@@ -55,9 +52,7 @@ const raw = {
 };
 const reply = { 'ui-part-code': JSON.stringify({ files: [{ path, content: '<section />' }] }) };
 
-afterEach(() => {
-	vi.restoreAllMocks();
-});
+afterEach(() => void vi.restoreAllMocks());
 
 function setup(
 	uiCodeFacts?: (facts: Record<string, unknown>) => Record<string, unknown>,
@@ -68,31 +63,34 @@ function setup(
 	const tally = { modelCalls: 0, paidCalls: 0, costUsd: 0, actions: [] };
 	const seen: { input: string; images: string[]; paths: string[] }[] = [];
 	const transport = { missing: false };
-	const command = vi
-		.spyOn(BoundedCommandAdapter.prototype, 'run')
-		.mockImplementation(async (_, args = [], opts = {}) => {
-			const login = args.join(' ') === 'login status';
-			if (!login) {
-				const paths = args.flatMap((arg, i) => (arg === '-i' ? [args[i + 1]] : []));
-				seen.push({
-					input: String(opts.input),
-					paths,
-					images: paths.map((file) => readFileSync(file, 'base64'))
-				});
-			}
-			return {
-				code: 0,
-				stderr: '',
-				stdout: Buffer.from(login ? 'Logged in using ChatGPT' : JSON.stringify(reply))
-			};
+	const command = vi.spyOn(BoundedCommandAdapter.prototype, 'run');
+	command.mockImplementation(async (_, args = [], opts = {}) => {
+		if (args.join(' ') === 'login status')
+			return { code: 0, stderr: 'Logged in using ChatGPT', stdout: Buffer.alloc(0) };
+		expect(args).toContain('--json');
+		expect(args).toContain('--output-last-message');
+		const file = args[args.indexOf('--output-last-message') + 1];
+		const paths = args.flatMap((arg, i) => (arg === '-i' ? [args[i + 1]] : []));
+		const images = paths.map((path) => readFileSync(path, 'base64'));
+		seen.push({ input: String(opts.input), paths, images });
+		const text = JSON.stringify(reply);
+		if (transport.missing) unlinkSync(file);
+		else writeFileSync(file, text);
+		const item = { type: 'agent_message', text: transport.missing ? text : 'ignored' };
+		const event = JSON.stringify({ type: 'item.completed', item });
+		const stdout = Buffer.from(event + '\n{"type":"turn.completed"}\n');
+		const child = Object.assign(new ChildProcess(), {
+			stdout: Readable.from([stdout]),
+			stderr: Readable.from([])
 		});
-	const ctx = {
-		spec,
-		tally,
-		ledger: runLedger(spec),
-		caller: liveModelCaller(process.cwd()),
-		uiCodeFacts
-	};
+		if (!opts.onSpawn) throw new Error('Expected command observer');
+		opts.onSpawn(child);
+		child.emit('exit', 0, null);
+		await Promise.all([finished(child.stdout), finished(child.stderr)]);
+		return { code: 0, stderr: '', stdout };
+	});
+	const caller = liveModelCaller(process.cwd());
+	const ctx = { spec, tally, caller, ledger: runLedger(spec), uiCodeFacts };
 	const call = paidStepModel(ctx, { id, outputs: ['ui-part-code'] }, undefined, reply);
 	const run = (facts: Record<string, unknown> = raw) => call({ prompt: 'Implement parts', facts });
 	return { run, seen, transport, command, tally };

@@ -1,5 +1,8 @@
+import { ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { Readable } from 'node:stream';
+import { finished } from 'node:stream/promises';
 import { PNG } from 'pngjs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { BoundedCommandAdapter } from '../src/adapters/execution-runtimes/BoundedCommandAdapter';
@@ -38,16 +41,9 @@ const base = {
 	'part-tester-results': rows.map((row) => ({ ...row, ok: true, passed: true }))
 };
 function shots(populated: boolean) {
-	const sizes = populated
-		? [
-				[1440, 900],
-				[768, 1024],
-				[390, 844]
-			]
-		: [
-				[1440, 844],
-				[390, 844]
-			];
+	const desktop = populated ? [1440, 900] : [1440, 844];
+	const phone = [390, 844];
+	const sizes = populated ? [desktop, [768, 1024], phone] : [desktop, phone];
 	return rows.flatMap((row, i) =>
 		sizes.map(([width, height], j) => {
 			const png = render(width, height, i * 10 + j);
@@ -72,9 +68,7 @@ const trusted = {
 };
 const raw = { ...base, 'ui-part-code': 'spoof', 'tested screenshots': [{ png: 'forged' }] };
 const reply = { 'part-review-result': { passed: false } };
-afterEach(() => {
-	vi.restoreAllMocks();
-});
+afterEach(() => void vi.restoreAllMocks());
 
 function setup(
 	uiEyeFacts?: (facts: Record<string, unknown>) => Record<string, unknown>,
@@ -84,31 +78,35 @@ function setup(
 	const spec = { ...readRunSpec(process.cwd(), 'UIBuildFactory'), name };
 	const seen: { input: string; paths: string[]; images: string[] }[] = [];
 	const transport = { missing: false };
-	const command = vi
-		.spyOn(BoundedCommandAdapter.prototype, 'run')
-		.mockImplementation(async (_, args = [], opts = {}) => {
-			const login = args.join(' ') === 'login status';
-			if (!login) {
-				const paths = args.flatMap((arg, i) => (arg === '-i' ? [args[i + 1]] : []));
-				seen.push({
-					input: String(opts.input),
-					paths,
-					images: paths.map((file) => readFileSync(file, 'base64'))
-				});
-			}
-			return {
-				code: 0,
-				stderr: '',
-				stdout: Buffer.from(login ? 'Logged in using ChatGPT' : JSON.stringify(reply))
-			};
+	const command = vi.spyOn(BoundedCommandAdapter.prototype, 'run');
+	command.mockImplementation(async (_, args = [], opts = {}) => {
+		if (args.join(' ') === 'login status')
+			return { code: 0, stderr: 'Logged in using ChatGPT', stdout: Buffer.alloc(0) };
+		expect(args).toContain('--json');
+		expect(args).toContain('--output-last-message');
+		const file = args[args.indexOf('--output-last-message') + 1];
+		const paths = args.flatMap((arg, i) => (arg === '-i' ? [args[i + 1]] : []));
+		const images = paths.map((path) => readFileSync(path, 'base64'));
+		seen.push({ input: String(opts.input), paths, images });
+		const text = JSON.stringify(reply);
+		if (transport.missing) unlinkSync(file);
+		else writeFileSync(file, text);
+		const item = { type: 'agent_message', text: transport.missing ? text : 'ignored' };
+		const event = JSON.stringify({ type: 'item.completed', item });
+		const stdout = Buffer.from(event + '\n{"type":"turn.completed"}\n');
+		const child = Object.assign(new ChildProcess(), {
+			stdout: Readable.from([stdout]),
+			stderr: Readable.from([])
 		});
-	const ctx = {
-		spec,
-		uiEyeFacts,
-		ledger: runLedger(spec),
-		caller: liveModelCaller(process.cwd()),
-		tally: { modelCalls: 0, paidCalls: 0, costUsd: 0, actions: [] }
-	};
+		if (!opts.onSpawn) throw new Error('Expected command observer');
+		opts.onSpawn(child);
+		child.emit('exit', 0, null);
+		await Promise.all([finished(child.stdout), finished(child.stderr)]);
+		return { code: 0, stderr: '', stdout };
+	});
+	const tally = { modelCalls: 0, paidCalls: 0, costUsd: 0, actions: [] };
+	const caller = liveModelCaller(process.cwd());
+	const ctx = { spec, tally, caller, ledger: runLedger(spec), uiEyeFacts };
 	const call = paidStepModel(ctx, { id, outputs: ['part-review-result'] }, undefined, reply);
 	const run = (facts: Record<string, unknown> = raw) =>
 		call({ prompt: 'Review every judge row.', facts });
