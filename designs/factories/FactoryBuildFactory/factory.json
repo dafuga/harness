@@ -79,7 +79,10 @@
 			"receipt": {
 				"recordInputsHash": true
 			},
-			"failurePolicy": "stop"
+			"failurePolicy": "stop",
+			"after": [
+				"check-approvals"
+			]
 		},
 		{
 			"id": "build-and-judge",
@@ -104,6 +107,9 @@
 			"outsideActions": [
 				"model-call:coder",
 				"tracker:issue"
+			],
+			"after": [
+				"prepare-waves"
 			]
 		},
 		{
@@ -129,6 +135,9 @@
 			"failurePolicy": "stop",
 			"outsideActions": [
 				"git:open-pr"
+			],
+			"after": [
+				"build-and-judge"
 			]
 		}
 	],

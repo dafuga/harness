@@ -1,8 +1,8 @@
 // @harness-uid u_mivrfzcqpq
 import type { Command } from 'commander';
 import type { FactoryDesignCliOptions } from './factoryDesign.types';
-import { approveFactoryDesign, runFactoryDesign } from './factoryDesignRunner';
-import { isLegacyDesignFactory, runDesignViaFactory } from './factoryDesignViaFactory';
+import { approveFactoryDesign } from './factoryDesignRunner';
+import { runDesignViaFactory } from './factoryDesignViaFactory';
 
 async function runCli(name: string, root: string, options: FactoryDesignCliOptions) {
 	if (options.approve) {
@@ -12,8 +12,7 @@ async function runCli(name: string, root: string, options: FactoryDesignCliOptio
 		);
 		return;
 	}
-	const runner = isLegacyDesignFactory(options.legacy) ? runFactoryDesign : runDesignViaFactory;
-	const receipt = await runner(name, {
+	const receipt = await runDesignViaFactory(name, {
 		root,
 		goal: options.goal,
 		from: options.from,
@@ -64,10 +63,6 @@ export function registerFactoryDesign(design: Command): void {
 			'Optional review destination (refused if production in mock mode).'
 		)
 		.option('--mock', 'Run offline: a fake model and a fake tracker, zero paid calls.')
-		.option(
-			'--legacy',
-			'Fall back to the legacy design factory implementation instead of DesignFactory.'
-		)
 		.option('--json', 'Print the full receipt as JSON.')
 		.action(async (name: string, options: FactoryDesignCliOptions) => {
 			const root = (design.opts().root as string | undefined) ?? process.cwd();

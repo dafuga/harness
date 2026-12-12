@@ -108,18 +108,6 @@ function validateDesignInputs(name: string, options: FactoryDesignOptions) {
 	return { budgetUsd, env, mock, item, targetRoot, designDir };
 }
 
-/** Check whether legacy `design factory` fallback is requested via CLI flag or env var. */
-export function isLegacyDesignFactory(
-	legacyFlag?: boolean,
-	env: Record<string, string | undefined> = process.env
-): boolean {
-	return (
-		legacyFlag === true ||
-		env.HARNESS_LEGACY_COMMANDS === '1' ||
-		env.HARNESS_LEGACY_DESIGN_FACTORY === '1'
-	);
-}
-
 function buildRunInputs(
 	name: string,
 	ctx: ReturnType<typeof validateDesignInputs>,

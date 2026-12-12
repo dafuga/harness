@@ -23,7 +23,9 @@ export async function runCommandLine(
 		throw new ExpectedCliError(name + ' invalid: ' + checked.errors.join('; '));
 	if (spec.steps.map((s) => s.id).join() !== Object.keys(steps).join())
 		throw new ExpectedCliError(name + ' step mismatch');
-	for (const step of spec.steps) {
+	for (const [index, step] of spec.steps.entries()) {
+		if (index && !step.after?.includes(spec.steps[index - 1].id))
+			throw new ExpectedCliError(name + ' missing dependency for ' + step.id);
 		const declared = step.outsideActions ?? [];
 		if (
 			step.kind !== 'code' ||

@@ -1,12 +1,13 @@
 // @harness-uid u_kw7hf3onif
-import { planTarget, designTarget } from './build-command/designPlanModes';
+import { runUiCommand } from './factory-command/uiCommandFactory';
+import { collect } from './factory-command/registerFactoryRun';
 import { Option, type Command } from 'commander';
 import { ExpectedCliError } from '../../core/errors';
-import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
+import { readBuildAction } from './factory-command/uiBuildReceipt';
 
 import { previewBuild } from './build-command/previewBuild';
-import { manageBuild, startBuild } from './build-command/mockBuild';
-import type { BuildKind, BuildOptions } from './build-command/buildStages.types';
+
+import type { BuildOptions } from './build-command/buildStages.types';
 import { readBuiltFactoriesCount } from './factory-command/factoryBuildStatus';
 import { registerFactoryBuild } from './factory-command/registerFactoryBuild';
 import { registerFactoryRun } from './factory-command/registerFactoryRun';
@@ -17,34 +18,7 @@ export class BuildCommand {
 		const build = program
 			.command('build')
 			.description('Design, review and build a page, component or feature.');
-		for (const kind of ['component', 'page', 'feature'] as const) {
-			build
-				.command(kind + ' <name>')
-				.option('--verbose', 'Include contract paths, module IDs and source revisions.')
-				.option('--json', 'Print the full machine-readable result.')
-				.option('--goal <text>', 'What to create or change.')
-				.option('--from <item>', 'Use an existing tracker request.')
-				.option('--budget-usd <amount>', 'Maximum total model spend.')
-				.addOption(new Option('--design-tier <tier>').choices(['variant', 'page', 'core']))
-				.option('--video', 'Include a walkthrough.')
-				.addOption(
-					new Option('--plan', 'Map the modules and stop before writing.').conflicts([
-						'design',
-						'dryRun'
-					])
-				)
-				.addOption(
-					new Option('--design', 'Produce or reuse the design and stop for review.').conflicts([
-						'plan',
-						'dryRun'
-					])
-				)
-				.option('--dry-run', 'Show the stages and estimate.')
-				.option('--mock', 'Use the offline fixture adapters.')
-				.action(async (name: string, options: BuildOptions) =>
-					this.print(await this.start(kind, name, options))
-				);
-		}
+		this.registerMode(build, 'build');
 		registerFactoryBuild(build);
 		this.registerActions(build);
 	}
@@ -54,16 +28,9 @@ export class BuildCommand {
 		for (const action of ['status', 'continue', 'cancel']) {
 			const step = build.command(action + ' <item>').option('--mock', 'Use the offline tracker.');
 			if (action === 'status') step.option('--json', 'Print the build receipt as JSON.');
-			if (action === 'continue')
-				step.option('--mock-review <item>', 'Simulate approval for this offline item.');
-			step.action(async (item: string, options: { mock?: boolean; mockReview?: string }) => {
-				let result;
-				if (this.offline(options)) {
-					result = manageBuild(action, item, true, options.mockReview);
-				} else {
-					if (options.mockReview) throw new ExpectedCliError('--mock-review requires mock mode.');
-					result = await manageLiveBuild(action, item);
-				}
+			step.action(async (item: string, options: { mock?: boolean }) => {
+				const result = readBuildAction(action, item, this.offline(options));
+				if (!result) throw new ExpectedCliError('Unknown factory build item.');
 				if (action === 'status' && typeof result === 'object' && result !== null) {
 					return this.print({
 						...result,
@@ -87,38 +54,51 @@ export class BuildCommand {
 		registerFactoryPlan(plan);
 	}
 
-	registerMode(command: Command, mode: 'design' | 'plan') {
-		for (const kind of ['page', 'component', 'feature'] as const) {
+	registerMode(command: Command, mode: 'design' | 'plan' | 'build') {
+		for (const kind of ['ui', 'component', 'page', 'feature'] as const) {
 			const target = command
 				.command(kind + ' <name>')
-				.option('--json', 'Print the complete receipt.')
-				.option('--budget-usd <amount>', 'Maximum model spend.');
-			if (mode === 'design')
+				.description('Run the UI ' + mode + ' factory.')
+				.option('--json', 'Print the full receipt.')
+				.option('--mock', 'Use offline factory adapters.')
+				.option('--out <dir>', 'Folder for factory receipts and outputs.')
+				.option('--input <key=value>', 'Extra factory input (repeatable).', collect)
+				.option('--inputs <file>', 'JSON factory inputs.')
+				.option('--fixture <file>', 'Offline step replies.')
+				.option('--flow <name>', 'Named factory flow.')
+				.option('--item <id>', 'Tracker item.')
+				.option('--budget-usd <amount>', 'Maximum model spend.')
+				.option('--model <model>', 'Pin the model.')
+				.option('--max-model <model>', 'Cap the model ladder.')
+				.option('--goal <text>', 'Brief.')
+				.option('--from <item>', 'Use an existing request.')
+				.option('--canvas <name>', 'Design canvas.')
+				.option('--no-publish', 'Skip publishing the design.')
+				.option('--manifest <path>', 'Path to the approved design manifest.')
+				.option('--shared-only', 'Plan only shared parts.')
+				.option('--target <target>', 'Build target.')
+				.option('--mode <mode>', 'Build mode.');
+			if (mode === 'build')
 				target
-					.option('--goal <text>', 'Design request.')
-					.option('--from <item>', 'Use an existing design request.');
-			target.action(async (name: string, options: BuildOptions) =>
-				this.print(await this.start(kind, name, { ...options, [mode]: true }))
-			);
+					.option('--verbose')
+					.option('--video')
+					.addOption(new Option('--design-tier <tier>').choices(['variant', 'page', 'core']))
+					.addOption(new Option('--plan').conflicts(['design', 'dryRun']))
+					.addOption(new Option('--design').conflicts(['plan', 'dryRun']))
+					.option('--dry-run', 'Preview the inventory without starting a factory.');
+			target.action(async (name: string, options: BuildOptions) => {
+				const targetKind = kind === 'ui' ? 'page' : kind;
+				const flags = mode === 'build' ? options : { ...options, [mode]: true };
+				this.print(
+					flags.dryRun
+						? await previewBuild(targetKind, name, flags)
+						: await runUiCommand(targetKind, name, flags)
+				);
+			});
 		}
 	}
 
-	private async start(kind: BuildKind, name: string, options: BuildOptions) {
-		if (options.plan) return planTarget(kind, name, options);
-		if (this.offline(options)) return startBuild(kind, name, options);
-		if (options.design) {
-			const result = await designTarget(kind, name, options);
-			if (result) return result;
-		}
-		if (options.dryRun) return previewBuild(kind, name, options);
-		return startLiveBuild(kind, name, options);
-	}
-
-	private print(
-		result:
-			| Awaited<ReturnType<BuildCommand['start']>>
-			| { status?: string; factoriesBuilt?: number }
-	) {
+	private print(result: object | string) {
 		if (typeof result === 'string') console.log(result);
 		else {
 			console.log(JSON.stringify(result, null, 2));

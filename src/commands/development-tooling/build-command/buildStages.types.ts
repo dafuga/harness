@@ -12,6 +12,20 @@ export type BuildStage =
 	| 'video';
 
 export interface BuildOptions {
+	input?: string[];
+	inputs?: string;
+	item?: string;
+	canvas?: string;
+	publish?: boolean;
+	out?: string;
+	fixture?: string;
+	flow?: string;
+	manifest?: string;
+	sharedOnly?: boolean;
+	model?: string;
+	maxModel?: string;
+	target?: string;
+	mode?: string;
 	goal?: string;
 	from?: string;
 	designTier?: 'variant' | 'page' | 'core';

@@ -8,16 +8,16 @@ import type {
 } from './factoryRun.types';
 import { runFactory } from './factoryRunRunner';
 
-function collect(value: string, previous: string[] = []) {
+export function collect(value: string, previous: string[] = []) {
 	return [...previous, value];
 }
 
-function readJsonFile(path?: string) {
+export function readJsonFile(path?: string) {
 	return path ? (JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>) : {};
 }
 
 /** Run inputs: --inputs file, then --input key=value pairs, then the brief flags. */
-function runInputs(options: FactoryRunCliOptions): Record<string, unknown> {
+export function runInputs(options: Partial<FactoryRunCliOptions>): Record<string, unknown> {
 	const pairs = (options.input ?? []).map((pair) => {
 		const at = pair.indexOf('=');
 		return at < 0 ? [pair, true] : [pair.slice(0, at), pair.slice(at + 1)];
