@@ -1,6 +1,11 @@
-import { spawnSync } from 'node:child_process';
+import type * as ChildProcess from 'node:child_process';
+import { EventEmitter } from 'node:events';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
 import { expect, test, vi } from 'vitest';
-import { runPassed, serving } from './support/browserRun';
+import { browserRun, runPassed, serving } from './support/browserRun';
 import { runFailures, type RunReport } from './support/runFailures';
 
 const red = String.fromCharCode(27) + '[31m';
@@ -64,6 +69,17 @@ test('a failed run names each failed test with the first error it raised, withou
 	expect(rest).toEqual([]);
 });
 
+vi.mock('./support/workers', () => ({ freePort: async () => 1234 }));
+vi.mock('node:child_process', async (original) => ({
+	...(await original<typeof ChildProcess>()),
+	spawn: vi.fn(() =>
+		Object.assign(new EventEmitter(), {
+			stdout: new EventEmitter(),
+			stderr: new EventEmitter()
+		})
+	)
+}));
+
 // Exercise the real webServer command with shell stand-ins. No ports, builds or servers.
 async function startupCommand() {
 	vi.doMock('../packages/reports/src/utils/e2e-fixtures/e2eFixtures', () => ({
@@ -98,14 +114,20 @@ async function startupCommand() {
 	}
 }
 
-function startupTrace(command: string, stop: string) {
+async function startupTrace(command: string, scratch: string, name: string, stop: string) {
+	const run = await browserRun(name, scratch, []);
+	const child = vi.mocked(spawn).mock.results.at(-1)?.value;
+	child.stderr.emit('data', Buffer.from('x'.repeat(2100) + 'private fixture text'));
+	const options = vi.mocked(spawn).mock.calls.at(-1)?.[2];
+	const trace = options?.env?.HARNESS_REPORTS_STARTUP_TRACE;
+	expect(trace).toBe(join(scratch, name + '-startup.log'));
 	const script = 'bun() { echo "$1"; test "$1" != "$stop"; }\n' + command;
 	const result = spawnSync('/bin/sh', ['-c', script], {
-		env: { PATH: '/usr/bin:/bin', stop },
+		env: { PATH: '/usr/bin:/bin', stop, HARNESS_REPORTS_STARTUP_TRACE: trace },
 		encoding: 'utf8'
 	});
 	expect(result.status).toBe(stop ? 1 : 0);
-	return result;
+	return { run, stdout: result.stdout };
 }
 
 test('a run that failed outside any test says what stopped it, and a clean report says nothing', async () => {
@@ -115,29 +137,26 @@ test('a run that failed outside any test says what stopped it, and a clean repor
 	expect(runFailures({})).toEqual([]);
 
 	const command = await startupCommand();
-	const freeze = startupTrace(command, 'scripts/freeze-build.ts');
-	expect(freeze.stdout.trim().split('\n')).toEqual([
-		'scripts/seed-sites.ts',
-		'scripts/seed-e2e.ts',
-		'scripts/seed-harness-console.ts',
-		'scripts/freeze-build.ts'
-	]);
-	const run = {
-		url: 'http://127.0.0.1:1234',
-		finished: Promise.resolve(1),
-		results: () => ({ expected: 0, unexpected: 0, files: [] }),
-		failures: () => [],
-		stop: async () => {},
-		output: () => freeze.stderr + 'x'.repeat(2100) + 'private fixture text'
-	};
-	const error = await serving(run, 0).catch((reason: Error) => reason.message);
-	expect(error).toContain('Reports startup: sites +');
-	expect(error).toMatch(/sites \+\d+s → reports \+\d+s → console \+\d+s → freeze \+\d+s/);
-	expect(error).not.toContain('private fixture text');
-	expect(error).not.toContain('health');
-	const ready = startupTrace(command, '');
-	expect(ready.stderr).toMatch(/health \+\d+s/);
-	expect(ready.stdout.trim().endsWith('/mock/index.js')).toBe(true);
+	const scratch = mkdtempSync(join(tmpdir(), 'reports startup '));
+	try {
+		const freeze = await startupTrace(command, scratch, 'first', 'scripts/freeze-build.ts');
+		const ready = await startupTrace(command, scratch, 'second', '');
+		expect(freeze.stdout.trim().split('\n')).toEqual([
+			'scripts/seed-sites.ts',
+			'scripts/seed-e2e.ts',
+			'scripts/seed-harness-console.ts',
+			'scripts/freeze-build.ts'
+		]);
+		const error = await serving(freeze.run, 0).catch((reason: Error) => reason.message);
+		expect(error).toContain('Reports startup: sites +');
+		expect(error).toMatch(/sites \+\d+s → reports \+\d+s → console \+\d+s → freeze \+\d+s/);
+		expect(error).not.toContain('private fixture text');
+		expect(error).not.toContain('health');
+		expect(ready.run.output()).toMatch(/health \+\d+s/);
+		expect(ready.stdout.trim().endsWith('/mock/index.js')).toBe(true);
+	} finally {
+		rmSync(scratch, { recursive: true, force: true });
+	}
 });
 
 test('the error of a failed run carries its first failing assertion, which its output leaves out', async () => {
