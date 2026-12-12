@@ -98,6 +98,9 @@ export async function verifyInitialResume(
 		planSha256: sha,
 		planCommit: commit
 	});
+	await expect(
+		publicUi('build', [...request, '--input', 'visualFixtureSha256=' + design.fixturePin])
+	).rejects.toThrow(/visual fixture/);
 	const bound = [...request, '--input', 'designBindingSha256=' + design.pin];
 	await expect(
 		publicUi('build', [...bound, '--input', 'visualFixtureSha256=' + '0'.repeat(64)])
