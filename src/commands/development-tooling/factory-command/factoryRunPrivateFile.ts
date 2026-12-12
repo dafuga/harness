@@ -100,6 +100,20 @@ function readAnswer(fd: number, path: string, owner: fs.Stats) {
 	return value;
 }
 
+// A failed child may leave a partial answer. Only remove our own directory entry,
+// including when the child already unlinked it. Never follow or remove a replacement.
+function releaseAnswer(fd: number, path: string, owner: fs.Stats, retain: boolean) {
+	const dir = dirname(path);
+	if (!sameNode(owner, privateDir(dir))) throw Error();
+	const entry = fs.lstatSync(path, { throwIfNoEntry: false });
+	if (entry) {
+		if (!sameNode(entry, fs.fstatSync(fd))) throw Error();
+		if (retain && verify(fd, path, owner) !== 0) return;
+		fs.unlinkSync(path);
+	}
+	if (sameNode(owner, privateDir(dir))) fs.rmdirSync(dir);
+}
+
 // Never reopen a child-selected path, even after a successful exit.
 export function privateAnswer(project: string) {
 	const dir = fs.mkdtempSync(join(parent(project), 'harness-factory-answer-'));
@@ -108,23 +122,23 @@ export function privateAnswer(project: string) {
 	const { O_RDWR, O_NOFOLLOW, O_CREAT, O_EXCL } = fs.constants;
 	if (!O_NOFOLLOW) throw Error();
 	const fd = fs.openSync(path, O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600);
-	function close() {
+	function close(retain: boolean) {
 		try {
-			// Keep nonempty evidence even on failure. Only remove an unused placeholder.
-			if (verify(fd, path, owner) !== 0) return;
-			fs.unlinkSync(path);
-			if (sameNode(owner, privateDir(dir))) fs.rmdirSync(dir);
+			try {
+				releaseAnswer(fd, path, owner, retain);
+			} finally {
+				fs.closeSync(fd);
+			}
+			return true;
 		} catch {
-			// Never unlink a replacement or follow a changed directory during cleanup.
-		} finally {
-			fs.closeSync(fd);
+			return false;
 		}
 	}
 	try {
 		if (verify(fd, path, owner) !== 0) throw Error();
 		return { path, read: () => readAnswer(fd, path, owner), close };
 	} catch {
-		close();
+		close(false);
 		throw Error();
 	}
 }

@@ -4,8 +4,8 @@ import { execIdentity } from './factoryRunExit101';
 import { modelError } from './factoryRunOutput';
 import { limit, privateAnswer, storeStreams } from './factoryRunPrivateFile';
 
-function pipeObserver() {
-	const identity = execIdentity(true);
+function pipeObserver(backtrace: boolean) {
+	const identity = execIdentity(backtrace);
 	const chunks = { stdout: [] as Buffer[], stderr: [] as Buffer[] };
 	const ended = { stdout: false, stderr: false };
 	let size = 0;
@@ -38,16 +38,18 @@ function pipeObserver() {
 	return { identity, onSpawn, capture };
 }
 
-function retain(
+function captureProof(
 	project: string,
+	retain: boolean,
 	observer: ReturnType<typeof pipeObserver>,
 	result?: BoundedCommandResult
 ) {
 	const { stdout, stderr, eof } = observer.capture();
-	const proof =
-		observer.identity.label() + ' pipeBytes=' + stderr.length + ' stdoutBytes=' + stdout.length;
 	const exact =
 		eof && !!result && stdout.equals(result.stdout) && stderr.toString('utf8') === result.stderr;
+	if (!retain) return { exact, label: '' };
+	const proof =
+		observer.identity.label() + ' pipeBytes=' + stderr.length + ' stdoutBytes=' + stdout.length;
 	try {
 		const hashes = storeStreams(project, stdout, stderr);
 		const state = exact ? 'exact' : 'possibly-truncated';
@@ -61,7 +63,7 @@ function createAnswer(project: string) {
 	try {
 		return privateAnswer(project);
 	} catch {
-		throw modelError('E_MODEL_EXEC', 'Private diagnostic setup unavailable.');
+		throw modelError('E_MODEL_EXEC', 'Private final message setup unavailable.');
 	}
 }
 
@@ -73,9 +75,10 @@ function finalMessage(answer: ReturnType<typeof privateAnswer>) {
 	}
 }
 
-/** JSONL is diagnostic evidence only. A successful direct exit and both pipe EOFs are required. */
-export async function diagnosticAnswer(
+/** Only a verified final message can be an answer. JSONL stays on the diagnostic side. */
+export async function subscriptionAnswer(
 	project: string,
+	options: { retain: boolean; backtrace: boolean },
 	run: (
 		observe: (child: ChildProcess) => void,
 		extra: string[],
@@ -84,19 +87,23 @@ export async function diagnosticAnswer(
 	failed: (result: BoundedCommandResult, label: string, signalLabel?: string) => Error
 ) {
 	const answer = createAnswer(project);
-	const observer = pipeObserver();
+	const observer = pipeObserver(options.backtrace);
+	const proof = (result?: BoundedCommandResult) =>
+		captureProof(project, options.retain, observer, result);
+	let output: string;
+	let cleaned: boolean;
 	try {
 		const args = ['--json', '--output-last-message', answer.path];
-		const result = await run(
-			observer.onSpawn,
-			args,
-			() => ' [' + retain(project, observer).label + ']'
+		const result = await run(observer.onSpawn, args, () =>
+			options.retain ? ' [' + proof().label + ']' : ''
 		);
-		const proof = retain(project, observer, result);
-		if (result.code !== 0 || !observer.identity.exited(0) || !proof.exact)
-			throw failed(result, proof.label, observer.identity.signalLabel());
-		return finalMessage(answer);
+		const { exact, label } = proof(result);
+		if (result.code !== 0 || !observer.identity.exited(0) || !exact)
+			throw failed(result, label, observer.identity.signalLabel(false));
+		output = finalMessage(answer);
 	} finally {
-		answer.close();
+		cleaned = answer.close(options.retain);
 	}
+	if (!cleaned) throw modelError('E_MODEL_EXEC', 'Private final message cleanup failed.');
+	return output;
 }
