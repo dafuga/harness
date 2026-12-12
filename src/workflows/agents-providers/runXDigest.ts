@@ -47,7 +47,7 @@ function createService(config: XDigestConfig, input: XDigestRunInput): XDigestSe
 	const viewers = new ViewerDeviceRepository(containerBrowserState(config.profile));
 	const state = resolve(input.state ?? join(xDigestHome(), 'state.json'));
 	return new XDigestService(config, {
-		reader: { read: (scan) => readDigest(scan, input.dryRun) },
+		reader: { read: (scan) => readDigest(scan, input.dryRun === true) },
 		state: new XDigestStateRepository(state),
 		outbox: new XDigestOutboxRepository(outboxPath(config.outbox)),
 		ask: xDigestAsk(config.tracker),
@@ -55,7 +55,7 @@ function createService(config: XDigestConfig, input: XDigestRunInput): XDigestSe
 	});
 }
 
-async function readDigest(scan: number, dryRun = false): Promise<XReadResult> {
+async function readDigest(scan: number, dryRun: boolean): Promise<XReadResult> {
 	const provider = createXFeedProvider(process.env);
 	if (provider.mock && !dryRun) {
 		throw new XFeedError('mock-forbidden', 'MOCK digest collection requires --dry-run.');
