@@ -6,6 +6,7 @@ import { BuildCommand } from '../../../src/commands/development-tooling/BuildCom
 import { git } from './factoryDesignRepo';
 
 const built = resolve('output/built-factories');
+const absentEvidence = { test: null, rows: null, hash: null };
 const section = 'plan-sections output: page main sections';
 
 function sample(factory: string, id: string) {
@@ -43,17 +44,18 @@ function fixtureReply(id: string, reply: Record<string, unknown>) {
 				path: shared,
 				sharedLibraryPath: shared,
 				usedInSections: ['cart-summary'],
-				content: 'Pay now'
+				content: 'Pay now',
+				sharedDependencies: [],
+				...absentEvidence
 			}
 		];
 	cropReply(id, reply);
-	if (id === 'code-part')
-		reply['ui-part-code'] = JSON.stringify({
-			files: [
-				{ path, content: '<section data-part="cart-summary">Checkout navigation</section>' },
-				{ path: shared, content: '<button data-part="PayButton">Pay now</button>' }
-			]
-		});
+	if (id === 'code-part') {
+		const content =
+			'<script lang="ts">let { paymentLabel = "Pay now" }: { paymentLabel: string } = $props();</script><button data-part="PayButton">{paymentLabel}</button>';
+		const cart = { path, content: '<section data-part="cart-summary">Cart</section>' };
+		reply['ui-part-code'] = JSON.stringify({ files: [cart, { path: shared, content }] });
+	}
 	if (id === 'test-part-and-eye-review') {
 		const verdict = { testerPassed: true, eyeReviewPassed: true, notes: 'Synthetic review' };
 		reply['part-review-result'] = {
@@ -93,7 +95,14 @@ const schema = JSON.parse(index < 0 ? prompt.split('Return only JSON matching th
 const rows = JSON.parse(fs.readFileSync(__dirname+'/replies.json','utf8'));
 const row = rows.find(r=>schema.required?.every(k=>Object.hasOwn(r.reply,k)));
 if(!row) process.exit(82);
+if(row.id === 'plan-shared' && (index < 0 || schema.properties['plan-shared output: shared components'].minItems !== 1)) process.exit(86);
+if (row.id === 'plan-change-fit') {
+ const facts = JSON.parse(prompt.split('\\n\\nFacts:\\n').at(-1).split('\\n\\nReturn only JSON')[0]);
+ fs.writeFileSync(__dirname+'/compared.json',JSON.stringify(facts['earlier approved board']));
+}
 const images = process.argv.flatMap((arg,i) => arg === '-i' ? [fs.readFileSync(process.argv[i+1])] : []);
+if(row.id === 'code-part') fs.writeFileSync(__dirname+'/code.json',JSON.stringify({prompt,images:images.map(b=>require('node:crypto').createHash('sha256').update(b).digest('hex'))}));
+if(row.id === 'code-part' && fs.existsSync(__dirname+'/interrupt')) process.exit(79);
 if(row.id === 'review-crops' && (images.length !== 3 || index < 0 || schema.required.length !== 2)) process.exit(83);
 if(row.id === 'review-parts-sheet' && images.length < 1) process.exit(84);
 if(row.id === 'check-tables-and-pictures' && images.length < 3) process.exit(85);
@@ -130,22 +139,24 @@ esac
 		'filesystem.read-design-manifest:read-design-manifest'
 	];
 	const manifest = JSON.parse(read.reply.content);
-	manifest.artboards.push({
-		...manifest.artboards[0],
-		id: 'tablet',
-		name: 'Tablet Checkout',
-		width: 900
-	});
+	manifest.sharedLibrary = [{ name: 'PayButton', path: 'src/PayButton.svelte', kind: 'component' }];
+	// Keep these board IDs and selectors paired with the fake subscription replies.
+	const html =
+		'<main><section class="cart-summary">Cart</section><button id="pay-now">Pay now</button></main>';
+	manifest.artboards = [
+		{ id: 'desktop', name: 'Desktop Checkout', width: 1440, height: 900, html },
+		{ id: 'tablet', name: 'Tablet Checkout', width: 834, height: 1194, html },
+		{ id: 'phone', name: 'Phone Checkout', width: 390, height: 844, html }
+	];
 	writeFileSync(join(root, 'manifest.json'), JSON.stringify(manifest));
-	writeFileSync(
-		join(root, 'inputs.json'),
-		JSON.stringify({
-			'earlier approved board': { approved: true, id: 'prior', sections: ['header'] }
-		})
-	);
+	const inputs = { pageExists: true, 'earlier approved board': earlierBoard() };
+	writeFileSync(join(root, 'inputs.json'), JSON.stringify(inputs));
 	mkdirSync(join(root, 'src'));
 	writeFileSync(join(root, 'src/Checkout.svelte'), '<main>Cart</main>');
-	writeFileSync(join(root, 'src/PayButton.svelte'), '<button>Pay</button>');
+	writeFileSync(
+		join(root, 'src/PayButton.svelte'),
+		'<script lang="ts">type Props = {paymentLabel: string}; let {paymentLabel}: Props = $props();</script><button>{paymentLabel}</button><!--PRIVATE_SOURCE-->'
+	);
 	git(root, 'add', 'src', 'manifest.json', 'inputs.json');
 	git(root, 'commit', '-q', '-m', 'chore: synthetic design inputs');
 }
@@ -192,4 +203,15 @@ function cropReply(id: string, reply: Record<string, unknown>) {
 			{ batchId, verdict: 'pass', notes: 'Synthetic bounds are within the board.' }
 		];
 	}
+}
+
+function earlierBoard() {
+	const manifestPath = 'designs/pages/HubHomePage.json';
+	const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+	const artboards = manifest.artboards.map((board: { path: string }) => ({
+		...board,
+		id: board.path.split('/').pop()?.replace('.html', ''),
+		html: readFileSync(board.path, 'utf8')
+	}));
+	return { ...manifest, manifestPath, artboards };
 }

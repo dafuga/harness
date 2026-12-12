@@ -4,6 +4,11 @@ import { PNG } from 'pngjs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { factoryRepos, git } from '../../support/factories/factoryDesignRepo';
+import {
+	verifyInitialResume,
+	verifyDesignFacts,
+	verifyApiGuard
+} from '../../support/factories/uiBuildDesign';
 import { uiProject, publicUi } from '../../support/factories/uiPlanProject';
 
 vi.mock('../../../src/commands/development-tooling/factory-command/factoryPlanTable', () => ({
@@ -26,7 +31,9 @@ vi.mock('../../../src/services/planning-collaboration/design-canvas-service/load
 	loadChromium: async () => ({ launch: async () => fakeBrowser() })
 }));
 
+const rendered = vi.fn();
 function fakeBrowser() {
+	rendered();
 	let dimensions = { width: 0, height: 0 };
 	const page = {
 		on: vi.fn(),
@@ -111,6 +118,11 @@ async function publishPlan(root: string) {
 	]);
 	const fail = plan.steps.find((s: { status: string }) => s.status === 'failed');
 	expect(plan.status, JSON.stringify(fail)).toBe('passed');
+	const source = JSON.parse(readFileSync(join(root, 'inputs.json'), 'utf8'));
+	const observed = JSON.parse(readFileSync(join(root, 'fake-bin/compared.json'), 'utf8'));
+	expect(observed).toEqual(source['earlier approved board']);
+	expect(observed).toMatchObject({ decision: 'approved', approvalItem: expect.any(String) });
+	expect(observed.artboards).toHaveLength(2);
 	const commit = git(root, 'rev-parse', 'HEAD');
 	const published = git(
 		root,
@@ -128,6 +140,15 @@ async function publishPlan(root: string) {
 	expect(JSON.parse(actual.toString())).toMatchObject({
 		name: 'synthetic',
 		item: 'testitem',
+		shared: [
+			{
+				name: 'PayButton',
+				path: 'src/PayButton.svelte',
+				componentName: 'PayButton',
+				content: 'Pay now',
+				sharedDependencies: []
+			}
+		],
 		parts: ['cart-summary', 'PayButton']
 	});
 	const sheetPath = path.replace(/plan.json$/, 'parts-sheet.png');
@@ -174,10 +195,16 @@ test('public plan persists the build input in local Git before build', async () 
 			}))
 		})
 	});
-	const build = await publicUi('build', request);
+	const release = await verifyInitialResume(root, request, { commit, sha, path });
+	rendered.mockClear();
+	await verifyApiGuard(root, release);
+	expect(rendered).not.toHaveBeenCalled();
+	const output = join(root, 'resumed');
+	const build = await publicUi('build', [...release.args, '--mode', 'resume', '--out', output]);
 	const failure = build.steps.find((s: { status: string }) => s.status === 'failed');
 	expect(build.status, JSON.stringify(failure)).toBe('passed');
 	verifyBuild(root, commit, sha);
+	verifyDesignFacts(root, release);
 	expect(readFileSync(join(root, 'tracker.log'), 'utf8')).toContain('testitem');
 }, 30000);
 
