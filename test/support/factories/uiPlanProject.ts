@@ -2,7 +2,6 @@ import { Command } from 'commander';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { vi } from 'vitest';
-import { BuildCommand } from '../../../src/commands/development-tooling/BuildCommand';
 import { git } from './factoryDesignRepo';
 
 const built = resolve('output/built-factories');
@@ -164,6 +163,7 @@ esac
 }
 
 export async function publicUi(verb: 'plan' | 'build', extra: string[]) {
+	const { BuildCommand } = await import('../../../src/commands/development-tooling/BuildCommand');
 	const program = new Command().exitOverride();
 	const build = new BuildCommand();
 	build.registerPlan(program);

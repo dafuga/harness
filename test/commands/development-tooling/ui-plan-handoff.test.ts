@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { writeFileSync, readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { PNG } from 'pngjs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
@@ -56,6 +57,24 @@ afterEach(() => {
 	repos.cleanup();
 });
 
+const checkout = String.raw`<section data-part="cart-summary">
+	Checkout navigation · "Cart" C:\checkout\new
+</section>`;
+test('code-part returns only structured files from the fake subscription', () => {
+	const root = repos.make('ui-code-');
+	uiProject(root);
+	const out = join(root, 'reply.json');
+	const args = ['exec', '--json', 'forced_login_method="chatgpt"', '--output-last-message', out];
+	const input = 'Return only JSON matching this schema: {"required":["files"]}';
+	expect(spawnSync(join(root, 'fake-bin/codex'), args, { input }).status).toBe(0);
+	expect(JSON.parse(readFileSync(out, 'utf8'))).toStrictEqual({
+		files: [
+			{ path: 'src/Checkout.svelte', content: checkout },
+			{ path: 'src/PayButton.svelte', content: '<button data-part="PayButton">Pay now</button>' }
+		]
+	});
+});
+
 function verifyBuild(root: string, commit: string, sha: string) {
 	const remote = (...args: string[]) => git(root, '--git-dir=origin.git', ...args);
 	const branch = 'refs/heads/build/testitem';
@@ -83,6 +102,9 @@ function verifyBuild(root: string, commit: string, sha: string) {
 	);
 	const registry = JSON.parse(remote('show', tip + ':component-registry.json'));
 	expect(registry['landed-parts']).toEqual(parts);
+	const args = ['--git-dir=origin.git', 'cat-file', 'blob', tip + ':' + paths[0]];
+	const blob = execFileSync('git', args, { cwd: root });
+	expect(blob).toEqual(Buffer.from(checkout));
 	const files = paths.map((path, i) => {
 		const content = remote('show', tip + ':' + path);
 		expect(content).toContain('data-part="' + parts[i] + '"');
@@ -159,14 +181,8 @@ test('public plan persists the build input in local Git before build', async () 
 	uiProject(root);
 	process.chdir(root);
 	const { commit, sha, path, actual } = await publishPlan(root);
-	const request = [
-		'--input',
-		'planPath=' + path,
-		'--input',
-		'planCommit=' + commit,
-		'--input',
-		'planSha256=' + sha
-	];
+	const inputs = ['planPath=' + path, 'planCommit=' + commit, 'planSha256=' + sha];
+	const request = inputs.flatMap((value) => ['--input', value]);
 	await expect(publicUi('build', [...request, '--parts', 'not-in-plan'])).rejects.toThrow(
 		/parts differ/
 	);
