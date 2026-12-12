@@ -1,0 +1,13 @@
+{
+	"name": "mrxjqe-chat-adapters",
+	"goal": "Prove structured per-turn streaming, scoped admission, resume and durable replies through mocked Tracker routes",
+	"createdAt": "2026-12-12T04:47:16.328Z",
+	"updatedAt": "2026-12-12T04:47:52.227Z",
+	"steps": [
+		{
+			"id": "fixtures",
+			"title": "Exercise both providers with fake streams and temporary SQLite",
+			"status": "pending"
+		}
+	]
+}

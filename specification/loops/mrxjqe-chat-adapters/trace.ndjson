@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-12T04:47:16.328Z","name":"mrxjqe-chat-adapters","goal":"Prove structured per-turn streaming, scoped admission, resume and durable replies through mocked Tracker routes"}
+{"event":"step.added","timestamp":"2026-12-12T04:47:52.227Z","loop":"mrxjqe-chat-adapters","step":"fixtures","title":"Exercise both providers with fake streams and temporary SQLite"}
