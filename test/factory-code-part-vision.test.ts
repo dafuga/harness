@@ -9,7 +9,6 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunModel';
 import { readRunSpec } from '../src/commands/development-tooling/factory-command/factoryRunLoad';
 
-type Facts = Record<string, unknown>;
 const png =
 	'iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAYAAAC09K7GAAAAJElEQVR4AQ3BsQ0AIBAAoSOxsrZ2/y31wT73IYTWCCG0RgihD0AnAXgSXrb1AAAAAElFTkSuQmCC';
 const responsivePng =
@@ -43,7 +42,7 @@ const rows = {
 	'prepared-targets': [{ path }],
 	'judge-rows': [{ part: 'Summary', path }]
 };
-const bound = (reference: Facts) => ({
+const bound = (reference: Record<string, unknown>) => ({
 	...rows,
 	'approved design': reference,
 	'target APIs': apis
@@ -60,7 +59,11 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-function setup(uiCodeFacts?: (facts: Facts) => Facts, name = 'UIBuildFactory', id = 'code-part') {
+function setup(
+	uiCodeFacts?: (facts: Record<string, unknown>) => Record<string, unknown>,
+	name = 'UIBuildFactory',
+	id = 'code-part'
+) {
 	const spec = readRunSpec(process.cwd(), name);
 	const tally = { modelCalls: 0, paidCalls: 0, costUsd: 0, actions: [] };
 	const seen: { input: string; images: string[]; paths: string[] }[] = [];
@@ -90,7 +93,7 @@ function setup(uiCodeFacts?: (facts: Facts) => Facts, name = 'UIBuildFactory', i
 		uiCodeFacts
 	};
 	const call = paidStepModel(ctx, { id, outputs: ['ui-part-code'] }, undefined, reply);
-	const run = (facts: Facts = raw) => call({ prompt: 'Implement parts', facts });
+	const run = (facts: Record<string, unknown> = raw) => call({ prompt: 'Implement parts', facts });
 	return { run, seen, command, tally };
 }
 
@@ -178,4 +181,30 @@ it.each([
 	await run({ value: 'unrelated' });
 	expect(hook).not.toHaveBeenCalled();
 	expect(seen[0].images).toEqual([]);
+});
+
+it('requires unchanged typed props and safe static defaults for standalone rendering', async () => {
+	const { run, seen } = setup(() => bound(design));
+	await run();
+	const prompt = seen[0].input.split('Facts:\n')[0];
+	expect(prompt).toContain('typed $props()');
+	expect(prompt).toContain('named types');
+	expect(prompt).toMatch(/required props.*standalone/i);
+	expect(prompt).toContain('static literals, arrays, objects or null');
+	expect(prompt).toContain('No calls, imported runtime values or expressions in defaults');
+});
+
+it('preserves the API reader’s SHA-256 Git object ids and named prop types', async () => {
+	const target = {
+		...apis[0],
+		blob: 'd'.repeat(64),
+		props: [{ name: 'report', type: 'Report', optional: false }]
+	};
+	const { run, seen } = setup(() => ({
+		...bound({ ...design, planCommit: 'c'.repeat(64) }),
+		'target APIs': [target]
+	}));
+	await run();
+	const parsed = JSON.parse(seen[0].input.split('Facts:\n')[1].split('\n\nReturn only JSON')[0]);
+	expect(parsed['target APIs']).toEqual([target]);
 });
