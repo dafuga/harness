@@ -12,7 +12,7 @@ import {
 	realpathSync
 } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { trustedCheckRemote } from './checkCache';
 import { checkGit } from './checkGit';
@@ -179,7 +179,6 @@ function ready(active = false) {
 
 async function start(args: string[], file: string, check: () => void) {
 	if (args.length && (args.length !== 1 || args[0] !== '--serve')) throw new Error('Invalid mode');
-
 	if (!args.length) {
 		if (inspectLock(file)) acquire(file, false)();
 		console.log('NUC local preflight passed. No remote checks performed.');
@@ -192,7 +191,7 @@ async function start(args: string[], file: string, check: () => void) {
 	try {
 		await serve(
 			stop.signal,
-			() => workerMarker(host.state, acquire(file)),
+			() => workerMarker(dirname(file), acquire(file)),
 			async () => {
 				check();
 				const active = ready(true);

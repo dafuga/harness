@@ -107,7 +107,8 @@ export async function pullNuc(
 		const offer = refs(repo, [offerRef]).get(offerRef);
 		if (!offer) return;
 		const job = assignment(repo, offer);
-		if (!job || !current(job) || stop.aborted) return;
+		if (!job || !current(job)) return;
+		stop.throwIfAborted();
 		check();
 		const claim = create(repo, job.claimRef, { offer, worker: randomUUID() });
 		if (!current(job, claim)) return;
