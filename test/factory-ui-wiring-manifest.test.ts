@@ -934,4 +934,11 @@ test('PageHeading standalone component binds all fields as ui-local without Page
 	expect(inferred.bindings.map((b) => b.prop).sort()).toEqual(['countLabel', 'subtitle', 'title']);
 	expect(inferred.bindings.every((b) => b.factory === 'ui-local' && b.apiRequest === 'local only')).toBe(true);
 	expect(inferred.bindings.every((b) => b.component === 'packages/reports/src/built/components/PageHeading.svelte')).toBe(true);
+	// Even when h1#ny-title is omitted from model output, correctHubComponentBindings keeps title mapped
+	const partial = mergeInferredProposal(
+		process.cwd(),
+		{ kind: 'component', 'target name': 'PageHeading', domElements: [{ tag: 'h1', selector: 'h1#ny-title', field: 'title', label: 'Page title' }] },
+		{ bindings: [{ kind: 'field', selector: 'p.ny-summary', label: 'subtitle', component: 'packages/reports/src/built/components/PageHeading.svelte', prop: 'subtitle', factory: 'ui-local', step: 'subtitle', port: 'subtitle', apiRequest: 'local only' }], states: [] }
+	);
+	expect(partial.bindings.some((b) => b.selector === 'h1#ny-title' && b.prop === 'title')).toBe(true);
 });

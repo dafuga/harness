@@ -60,8 +60,12 @@ export function hubComponentPath(root: string, target: string): string | undefin
 	return found?.startsWith('packages/reports/src/built/components/') ? found : spec.component;
 }
 export function correctHubComponentBindings<T extends PlanRow>(root: string, target: string, rows: readonly T[]): T[] {
-	if (isPageHeadingTarget(target))
-		return rows.map((row) => ({ ...row, component: PAGE_HEADING_BUILT, factory: 'ui-local', step: row.prop, port: row.prop, apiRequest: 'local only' }));
+	if (isPageHeadingTarget(target)) {
+		const mapped = rows.map((row) => ({ ...row, component: PAGE_HEADING_BUILT, factory: 'ui-local', step: row.prop, port: row.prop, apiRequest: 'local only' }));
+		if (!mapped.some((r) => r.selector === 'h1#ny-title' || r.prop === 'title'))
+			mapped.unshift({ kind: 'field', selector: 'h1#ny-title', label: 'title', component: PAGE_HEADING_BUILT, prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' } as T);
+		return mapped;
+	}
 	const spec = hubSpecFor(target);
 	if(target==='HubPagesShell')return rows.map(row=>{
  if(row.kind==='route')return row;

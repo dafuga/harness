@@ -53,6 +53,7 @@ function verifiedResponseOutputs(ep: HubEndpointProjection): string[] {
 	const { kind, name, variants } = ep.response;
 	if (ep.path === '/api/projects' && kind === 'array' && name === 'ProjectSummary[]' && variants?.[0]?.name === 'ProjectSummary') return ['projects'];
 	if (ep.path === '/api/projects/:projectId' && kind === 'interface' && name === 'ProjectSummary') return ['project'];
+	if (/^\/api\/projects\/:projectId\/parts\/(?:pages|components|factories)\/:partId$/.test(ep.path) && kind === 'interface') return ['part'];
 	return [];
 }
 function matchesEndpointSide(ep: HubEndpointProjection, kind: 'action' | 'field', names: string[], type: HubTypeProjection | null): boolean {

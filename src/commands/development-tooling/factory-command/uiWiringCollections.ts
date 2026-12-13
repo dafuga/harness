@@ -183,6 +183,7 @@ export function correctCollectionInventory(
 	const listBound = corrected.some(row => row.prop === spec.prop && row.factory === spec.factory && row.step === spec.step);
 	const kept = items.filter(
 		(item) =>
+			!(spec.name === 'HubProjectDetailPage' && /^button#pg-(?:open-project|apps-\d+|open(?:-\d+)?)$/i.test(item.selector)) &&
 			!(listBound && item.kind === 'field' && (
 				item.selector === 'main .ny-grid > li' ||
 				(item.selector === 'main .ny-head .hx-pill' && /^Count\s+\d+(?:\s+\w+)?$/i.test(item.label))

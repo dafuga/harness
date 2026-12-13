@@ -279,7 +279,13 @@ test('Vault filter and review actions match artboard #pg- selectors and ProjectD
 	expect(detailRows.some((r) => r.prop === 'apps')).toBe(false);
 	expect(detailRows.find((r) => r.prop === 'changeHistory')?.selector).toBe('button#pg-change-history');
 	const detailInv = correctCollectionInventory('HubProjectDetailPage', detailRows, [
-		{ kind: 'field', selector: 'main .ny-head .hx-pill', label: 'Count 3 apps' }
+		{ kind: 'field', selector: 'main .ny-head .hx-pill', label: 'Count 3 apps' },
+		{ kind: 'route', selector: 'button#pg-open-project', label: 'Open project' },
+		{ kind: 'action', selector: 'button#pg-apps-3', label: 'Apps 3' },
+		{ kind: 'action', selector: 'button#pg-open', label: 'Open' }
 	]);
 	expect(detailInv.some((i) => i.selector === 'main .ny-head .hx-pill')).toBe(false);
+	expect(detailInv.some((i) => i.selector === 'button#pg-open-project')).toBe(false);
+	expect(detailInv.some((i) => i.selector === 'button#pg-apps-3')).toBe(false);
+	expect(detailInv.some((i) => i.selector === 'button#pg-open')).toBe(false);
 });
