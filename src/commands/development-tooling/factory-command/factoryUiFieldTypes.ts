@@ -72,6 +72,7 @@ interface MouseEvent {}
 declare function Boolean<T>(value:T):boolean;
 declare function $state<T>(value:T):T;
 type Snippet=()=>void;
+declare function __snippet<T>(body:T):T;
 declare function __each<T>(a:T[],fn:(item:T,index:number)=>void):void;
 declare function $derived<T>(value:T):T;
 `;

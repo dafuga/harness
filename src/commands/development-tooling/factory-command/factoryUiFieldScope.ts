@@ -2,6 +2,15 @@ import { UnsupportedFieldUsage } from './uiFieldRefusal';
 import { parse, type AST } from 'svelte/compiler';
 import ts from 'typescript';
 
+function stateValue(rhs: string, type: ts.TypeNode | undefined, file: ts.SourceFile) {
+	if (
+		!type ||
+		!ts.isUnionTypeNode(type) ||
+		!type.types.every((t) => ts.isLiteralTypeNode(t) && ts.isStringLiteral(t.literal))
+	)
+		return rhs;
+	return rhs.replace(/^\$state\s*\(/, () => '$state<' + type.getText(file) + '>(');
+}
 function variables(statement: ts.VariableStatement, file: ts.SourceFile) {
 	const legacy = statement.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
 	return statement.declarationList.declarations
@@ -10,11 +19,12 @@ function variables(statement: ts.VariableStatement, file: ts.SourceFile) {
 			const value = d.initializer?.getText(file);
 			if (legacy && ts.isIdentifier(d.name)) return 'const ' + name + '=__props.' + name + ';';
 			if (!value) throw new UnsupportedFieldUsage();
-			const rhs = /^\$props\s*\(\s*\)$/.test(value) ? '__props' : value;
+			let rhs = /^\$props\s*\(\s*\)$/.test(value) ? '__props' : value;
 			const state =
 				d.initializer &&
 				ts.isCallExpression(d.initializer) &&
 				d.initializer.expression.getText(file) === '$state';
+			if (state) rhs = stateValue(rhs, d.type, file);
 			return (state ? 'let ' : 'const ') + name + '=(' + rhs + ');';
 		})
 		.join('\n');
@@ -54,7 +64,11 @@ class Scope {
 		return '{\n' + this.nodes(f.nodes) + '\n}';
 	}
 	private nodes(nodes: AST.TemplateNode[]): string {
-		return nodes.map((n) => this.visit(n)).join('\n');
+		const ordered = [
+			...nodes.filter((n) => n.type === 'SnippetBlock'),
+			...nodes.filter((n) => n.type !== 'SnippetBlock')
+		];
+		return ordered.map((n) => this.visit(n)).join('\n');
 	}
 	private each(n: AST.EachBlock) {
 		if (!n.context) throw new UnsupportedFieldUsage();
@@ -77,6 +91,18 @@ class Scope {
 					this.fragment(n.consequent) +
 					(n.alternate ? 'else ' + this.fragment(n.alternate) : '')
 				);
+			case 'SnippetBlock': {
+				const args = n.parameters.map((p) => this.text(p)).join(',');
+				return (
+					'const ' +
+					this.text(n.expression) +
+					'=__snippet((' +
+					args +
+					')=>' +
+					this.fragment(n.body) +
+					');'
+				);
+			}
 			case 'EachBlock':
 				return this.each(n);
 			case 'ConstTag':
@@ -116,7 +142,8 @@ const expressions = new Set([
 ]);
 export function fieldProgram(source: string) {
 	const root = parse(source, { modern: true });
-	if (root.module || /@ts-|\b__(?:props|each)\b/.test(source)) throw new UnsupportedFieldUsage();
+	if (root.module || /@ts-|\b__(?:props|each|snippet)\b/.test(source))
+		throw new UnsupportedFieldUsage();
 	const scope = new Scope(source);
 	const declarations = root.instance ? script(scope.text(root.instance.content)) : '';
 	return declarations + '\n' + scope.fragment(root.fragment);

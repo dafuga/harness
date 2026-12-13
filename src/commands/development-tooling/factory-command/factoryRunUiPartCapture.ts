@@ -1,3 +1,4 @@
+import { isVaultClearance } from './factoryUiClearance';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -100,11 +101,7 @@ async function observe(
 	);
 	const matches = await inspect(page, part, fixture, width);
 	const expected = { part, visible: true, meaningful: true, fits: true };
-	if (
-		fixture &&
-		part === 'vault-chief' &&
-		mount?.target === 'packages/hub/src/components/projects-sessions/VaultChief.svelte'
-	) {
+	if (fixture && mount && isVaultClearance(part, mount.target)) {
 		await verifyClearance(page, mount.props);
 		expected.meaningful = false;
 	}
