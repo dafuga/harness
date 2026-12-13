@@ -12,7 +12,6 @@ import {
 } from '../src/commands/development-tooling/factory-command/domainRegistry';
 import type { DomainBindingRow } from '../src/commands/development-tooling/factory-command/domainRegistry.types';
 import { domainFactoryInputs } from '../src/commands/development-tooling/factory-command/domainFactoryInputs';
-import { resolveRouteDestination } from '../src/commands/development-tooling/factory-command/uiWiringApi';
 import { correctCollectionBindings } from '../src/commands/development-tooling/factory-command/uiWiringCollections';
 import { planUi, uiStates } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 import { withTempRepo } from './support/temporary';
@@ -160,18 +159,6 @@ it('blocks every real legacy factory today and deletes nothing in dry run', () =
 	const plan = planFactoryRetirement({ legacyFactories: legacyFactories(), canonicalReady: ready, consumers });
 	for (const entry of plan) expect(entry.action, entry.factory).toBe('keep');
 	expect(readdirSync(designs).sort().join(',')).toBe(before);
-});
-
-it('resolves Hub routes to canonical domain steps with existing API paths', () => {
-	const empty = { factories: [], endpoints: [] };
-	expect(resolveRouteDestination('/tasks', empty)).toMatchObject({ factory: 'TasksFactory', step: 'read-tasks', apiRequest: 'GET /api/hub-home' });
-	expect(resolveRouteDestination('/agents', empty)).toMatchObject({ factory: 'AgentsFactory', step: 'read-agents', apiRequest: 'GET /api/hub-home' });
-	expect(resolveRouteDestination('/scheduled', empty)).toMatchObject({ factory: 'ScheduledFactory', step: 'read-scheduled', apiRequest: 'GET /api/hub-home' });
-	expect(resolveRouteDestination('/plans', empty)).toMatchObject({ factory: 'PlansFactory', step: 'read-plans', apiRequest: 'GET /api/hub-home' });
-	expect(resolveRouteDestination('/vault', empty)).toMatchObject({ factory: 'VaultFactory', step: 'read-requests', apiRequest: 'GET /api/tracker-overview' });
-	expect(resolveRouteDestination('/needs-you', empty)).toMatchObject({ factory: 'NeedsYouFactory', step: 'read-open-asks', apiRequest: 'GET /api/hub-home' });
-	expect(resolveRouteDestination('/projects', empty)).toMatchObject({ factory: 'ProjectsFactory', step: 'list-projects', apiRequest: 'GET /api/projects' });
-	expect(resolveRouteDestination('/settings', empty)).toMatchObject({ factory: 'SettingsFactory', step: 'read-session', apiRequest: 'GET /api/auth/status' });
 });
 
 const allStates = uiStates.map((name) => ({ name, when: `when ${name}`, shows: `shows ${name}` }));

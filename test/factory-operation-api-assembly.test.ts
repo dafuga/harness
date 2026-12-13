@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { Command } from 'commander';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
+import { resolveRouteDestination, resolveStepApiRequest } from '../src/commands/development-tooling/factory-command/uiWiringApi';
 import {
 	assembleOperationApi,
 	isOperationApiFactory
@@ -164,4 +165,25 @@ test('refuses to replace ungenerated Operation API routes, data modules, or migr
 		);
 		expect(readFileSync(migration, 'utf8')).toContain('custom_ops');
 	});
+});
+
+test.each([
+	['/home', 'ReadOverviewStatus', 'read-overview-status', '/api/status/overview'],
+	['/tasks', 'ReadTasks', 'read-tasks', '/api/tasks'],
+	['/tasks/:id', 'ReadTaskDetail', 'read-task-detail', '/api/tasks/:id'],
+	['/reminders', 'ReadReminders', 'read-reminders', '/api/reminders'],
+	['/agents', 'ReadAgents', 'read-agents', '/api/agents'],
+	['/projects', 'ListProjects', 'list-projects', '/api/projects'],
+	['/projects/:id', 'ReadProject', 'read-project', '/api/projects/:projectId'],
+	['/scheduled', 'ReadScheduled', 'read-scheduled', '/api/scheduled'],
+	['/plans', 'ReadPlans', 'read-plans', '/api/plans'],
+	['/plans/:id', 'ReadPlans', 'read-plans', '/api/plans'],
+	['/settings', 'ReadSession', 'read-session', '/api/auth/status'],
+	['/vault', 'ReadRequests', 'read-requests', '/api/vault/requests'],
+	['/needs-you', 'ReadOpenAsks', 'read-open-asks', '/api/needs-you']
+])('resolves %s to its read operation even before discovery', (route, factory, step, apiPath) => {
+	const empty = { factories: [], endpoints: [] };
+	expect(resolveRouteDestination(route, empty)).toMatchObject({ factory, step, apiRequest: 'GET ' + apiPath });
+	const field = { kind: 'field' as const, factory, step, label: 'Home' };
+	expect(resolveStepApiRequest(field, empty)).toBe('GET ' + apiPath);
 });
