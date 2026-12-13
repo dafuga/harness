@@ -93,7 +93,8 @@ function wiringPanelHtml(plan: z.infer<typeof wiring>) {
 						return `<li><strong>route</strong> ${e(b.label)} (<code>${e(b.prop)}</code>) → <code>route ${e(b.step)}</code></li>`;
 					const missing = !b.moduleSha256 || !b.definitionSha256;
 					const badge = missing ? ' <mark>Missing factory</mark>' : '';
-					return `<li><strong>${e(b.kind)}</strong> ${e(b.label)} (<code>${e(b.prop)}</code>) → <code>${e(b.factory)}.${e(b.step)}</code> <span>(${e(b.port)})</span>${badge}</li>`;
+					const kindLabel = b.kind === 'field' ? 'data' : b.kind;
+					return `<li><strong>${e(kindLabel)}</strong> ${e(b.label)} (<code>${e(b.prop)}</code>) → <code>${e(b.factory)}.${e(b.step)}</code> <span>(${e(b.port)})</span>${badge}</li>`;
 				})
 				.join('');
 			return `<div class="wiring-group"><h3>${e(comp)}</h3><ul>${items}</ul></div>`;
@@ -108,7 +109,7 @@ export function wiringSheet(plan: z.infer<typeof wiring>) {
 	const cards = plan.bindings.map((b) =>
 		b.kind === 'route'
 			? `<article><small>route</small><h3>${e(b.label)}</h3><code>${e(b.component)} · ${e(b.prop)} · ${e(b.selector)}</code><p>route ${e(b.step)}</p></article>`
-			: `<article><small>${e(b.kind)}</small><h3>${e(b.label)}</h3><code>${e(b.component)} · ${e(b.prop)} · ${e(b.selector)}</code>
+			: `<article><small>${e(b.kind === 'field' ? 'data' : b.kind)}</small><h3>${e(b.label)}</h3><code>${e(b.component)} · ${e(b.prop)} · ${e(b.selector)}</code>
  <p>${e(b.factory)} → ${e(b.step)} → ${e(b.port)}</p><code>${e(b.module)}</code></article>`
 	);
 	const statesHtml = statesSectionHtml(plan.states, plan.stateThumbnails);

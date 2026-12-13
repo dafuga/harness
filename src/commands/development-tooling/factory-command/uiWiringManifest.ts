@@ -145,17 +145,23 @@ function normalizeState(
 	return notApplicable ? { name, notApplicable } : undefined;
 }
 
+function stateKey(name: string): string {
+	return name.toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
 function mergeStates(raw: unknown, fallback: ReturnType<typeof proposeUiWiring>['states']) {
 	const rawStates = Array.isArray(raw) ? raw.map(normalizeState).filter((s) => s !== undefined) : [];
 	const seen = new Set<string>();
 	const states = [];
 	for (const s of [...rawStates, ...fallback]) {
-		if (seen.has(s.name)) continue;
-		seen.add(s.name);
-		states.push(s);
+		const key = stateKey(s.name);
+		if (seen.has(key)) continue;
+		seen.add(key);
+		const canon = uiStates.find((u) => stateKey(u) === key);
+		states.push(canon ? { ...s, name: canon } : s);
 	}
 	for (const name of uiStates) {
-		const fb = !seen.has(name) ? fallback.find((s) => s.name === name) : undefined;
+		const fb = !seen.has(stateKey(name)) ? fallback.find((s) => s.name === name) : undefined;
 		if (fb) states.push(fb);
 	}
 	return states;

@@ -57,7 +57,8 @@ export const annotatedViewSchema = z.strictObject({
 	height: z.number().int().positive(),
 	imageDataUri: z.string().startsWith('data:image/png;base64,'),
 	callouts: z.array(annotatedCalloutSchema).max(500),
-	unmatched: z.array(unmatchedCalloutSchema).max(500).optional()
+	unmatched: z.array(unmatchedCalloutSchema).max(500).optional(),
+	obstacles: z.array(calloutBoxSchema).max(4000).optional()
 });
 
 export const stateThumbnailSchema = z.strictObject({

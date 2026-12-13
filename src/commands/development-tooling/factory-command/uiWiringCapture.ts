@@ -9,6 +9,7 @@ import {
 	measureBindings,
 	openArtboard
 } from './uiWiringMeasure';
+import { cropObstacles, measureTextObstacles } from './uiWiringPlacement';
 import { componentMappings, type wiring } from './uiWiringPlan';
 import {
 	pngDimensions,
@@ -69,6 +70,7 @@ async function appendCroppedComponents(
 			y: clip.y
 		});
 		const title = componentTitle(comp);
+		const obstacles = cropObstacles(ctx.obstacles, clip);
 		views.push({
 			id: `component-${title.toLowerCase()}-${ctx.viewport}`,
 			scope: 'component',
@@ -79,7 +81,8 @@ async function appendCroppedComponents(
 			height: cropDims.height,
 			imageDataUri: toDataUri(buf),
 			callouts,
-			...(unmatched.length ? { unmatched } : {})
+			...(unmatched.length ? { unmatched } : {}),
+			...(obstacles.length ? { obstacles } : {})
 		});
 	}
 }
@@ -105,6 +108,7 @@ async function appendDedicatedComponents(
 			);
 			try {
 				const measured = await measureBindings(page, compBindings);
+				const obstacles = await measureTextObstacles(page);
 				const buf = await page.screenshot({ type: 'png', fullPage: true });
 				const dims = pngDimensions(buf);
 				const { callouts, unmatched } = buildCalloutLists(compBindings, measured);
@@ -119,13 +123,31 @@ async function appendDedicatedComponents(
 					height: dims.height,
 					imageDataUri: toDataUri(buf),
 					callouts,
-					...(unmatched.length ? { unmatched } : {})
+					...(unmatched.length ? { unmatched } : {}),
+					...(obstacles.length ? { obstacles } : {})
 				});
 			} finally {
 				await close();
 			}
 		}
 	}
+}
+
+function buildViewEntry(
+	meta: { id: string; scope: 'page' | 'component'; title: string; component?: string; viewport: ViewViewport },
+	dims: { width: number; height: number },
+	imageDataUri: string,
+	extras: Pick<AnnotatedView, 'callouts' | 'unmatched' | 'obstacles'>
+): AnnotatedView {
+	return {
+		...meta,
+		width: dims.width,
+		height: dims.height,
+		imageDataUri,
+		callouts: extras.callouts,
+		...(extras.unmatched?.length ? { unmatched: extras.unmatched } : {}),
+		...(extras.obstacles?.length ? { obstacles: extras.obstacles } : {})
+	};
 }
 
 async function capturePageAndComponents(
@@ -147,24 +169,27 @@ async function capturePageAndComponents(
 		);
 		try {
 			const measured = await measureBindings(page, plan.bindings);
+			const obstacles = await measureTextObstacles(page);
 			const fullBuf = await page.screenshot({ type: 'png', fullPage: true });
 			const dims = pngDimensions(fullBuf);
-			const { callouts, unmatched } = buildCalloutLists(plan.bindings, measured);
-			views.push({
+			const lists = buildCalloutLists(plan.bindings, measured);
+			const meta: {
+				id: string;
+				scope: 'page' | 'component';
+				title: string;
+				component?: string;
+				viewport: ViewViewport;
+			} = {
 				id: `${isComp ? 'component' : 'page'}-${viewport}`,
 				scope: isComp ? 'component' : 'page',
 				title: plan.target,
 				...(isComp && comps[0] ? { component: comps[0] } : {}),
-				viewport,
-				width: dims.width,
-				height: dims.height,
-				imageDataUri: toDataUri(fullBuf),
-				callouts,
-				...(unmatched.length ? { unmatched } : {})
-			});
+				viewport
+			};
+			views.push(buildViewEntry(meta, dims, toDataUri(fullBuf), { ...lists, obstacles }));
 			if (!isComp) {
 				await appendCroppedComponents(
-					{ page, bindings: plan.bindings, measured, dims, viewport, compBoards },
+					{ page, bindings: plan.bindings, measured, dims, viewport, compBoards, obstacles },
 					comps,
 					views
 				);

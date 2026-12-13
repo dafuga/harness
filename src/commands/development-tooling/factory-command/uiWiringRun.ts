@@ -5,6 +5,7 @@ import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.typ
 import type { FactoryRunOptions } from './factoryRun.types';
 import type { FactoryStepFn } from './factoryBuild.types';
 import { captureAnnotatedViews } from './uiWiringCapture';
+import { withArtboardData } from './uiWiringDataFields';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { discoverCatalog } from './uiWiringDiscovery';
 import { hydrateManifestObject, mergeInferredProposal, wrapManifestDeps } from './uiWiringManifest';
@@ -36,7 +37,8 @@ function promptModel(deps: unknown, extra: string) {
 			})
 	};
 }
-function instruction(root: string, input: Record<string, unknown>) {
+function instruction(root: string, rawInput: Record<string, unknown>) {
+	const input = withArtboardData(root, rawInput);
 	const kind = input.kind === 'component' ? 'component' : 'page';
 	const discovered = discoverCatalog(root, input);
 	return [
@@ -81,23 +83,16 @@ function inferredWiring(value: unknown) {
 }
 async function resolvePlan(
 	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },
-	input: Record<string, unknown>
+	rawInput: Record<string, unknown>
 ) {
+	const input = withArtboardData(ctx.root, rawInput);
 	const target = String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
 	const proposal =
 		input.uiWiring ?? mergeInferredProposal(ctx.root, input, inferredWiring(input[infer]));
-	const base = wiring.parse({
-		...planUi(ctx.root, target, planningInventory(input), proposal),
-		kind,
-		model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model)
-	});
+	const base = wiring.parse({ ...planUi(ctx.root, target, planningInventory(input), proposal), kind, model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model) });
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
-	return wiring.parse({
-		...base,
-		...(captured.views.length ? { views: captured.views } : {}),
-		...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {})
-	});
+	return wiring.parse({ ...base, ...(captured.views.length ? { views: captured.views } : {}), ...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {}) });
 }
 async function save(
 	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },
