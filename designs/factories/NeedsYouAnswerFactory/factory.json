@@ -1,14 +1,13 @@
 {
   "schemaVersion": 1,
   "name": "NeedsYouAnswerFactory",
-  "summary": "Nonvisual runtime for the signed-in Harness Hub that produces typed GET /api/tracker-overview requests for approve, revise, and other needs-you answers from supplied authorized response data.",
+  "summary": "Validates caller-supplied released ask data and returns typed request descriptors for answering a signed-in Harness Hub ask.",
   "context": {
     "app": "harness-hub",
     "environment": "live",
     "actsFor": "signed-in-user",
     "readableData": [
-      "tracker-overview",
-      "authorized-response-data"
+      "ask"
     ]
   },
   "budget": {
@@ -18,190 +17,244 @@
   "permissions": [],
   "steps": [
     {
-      "id": "handle-approve-recommended-use-this-layout-on-remaining-pages",
-      "summary": "Port approveRecommendedUseThisLayoutOnRemainingPages: produce a typed GET /api/tracker-overview request for Approve Recommended Use this layout on remaining pages from caller-supplied authorized response data.",
+      "id": "collect-released-options",
+      "summary": "Validate a released ask and return its options verbatim with numbering, recommendation and confirm fields.",
       "kind": "code",
       "inputs": [
-        "authorizedResponseData"
+        "ask"
       ],
       "outputs": [
-        "approveRecommendedRequest"
+        "releasedAsk"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
+        "mode": "noop"
       }
     },
     {
-      "id": "handle-revise-request-changes-before-we-continue",
-      "summary": "Port reviseRequestChangesBeforeWeContinue: produce a typed GET /api/tracker-overview request for Revise Request changes before we continue from caller-supplied authorized response data.",
+      "id": "submit-option-answer",
+      "summary": "Re-validate the ask and return a POST answer request descriptor for the chosen option.",
       "kind": "code",
       "inputs": [
-        "authorizedResponseData"
+        "ask",
+        "option",
+        "confirmed",
+        "answerId"
       ],
       "outputs": [
-        "reviseRequestChangesRequest"
+        "answerRequest"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
-      }
+        "mode": "noop"
+      },
+      "after": [
+        "collect-released-options"
+      ]
     },
     {
-      "id": "handle-other-give-adifferent-answer",
-      "summary": "Port otherGiveADifferentAnswer: produce a typed GET /api/tracker-overview request for Other Give a different answer from caller-supplied authorized response data.",
+      "id": "submit-other-answer",
+      "summary": "Re-validate the ask and return a POST answer request descriptor for trimmed free text.",
       "kind": "code",
       "inputs": [
-        "authorizedResponseData",
-        "differentAnswer"
+        "ask",
+        "text",
+        "answerId"
       ],
       "outputs": [
-        "otherDifferentAnswerRequest"
+        "answerRequest"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
-      }
+        "mode": "noop"
+      },
+      "after": [
+        "collect-released-options"
+      ]
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "authorizedResponseData",
+        "name": "ask",
         "type": "object",
-        "description": "Supplied authorized response data for the tracker overview and needs-you answer, used to derive typed request fields locally."
+        "description": "Released ask from the hub-home snapshot openAsks with itemId, agentId, question, options and optional confirm."
       },
       {
-        "name": "differentAnswer",
+        "name": "option",
+        "type": "integer",
+        "description": "One-based option number for submit-option-answer."
+      },
+      {
+        "name": "confirmed",
+        "type": "boolean",
+        "description": "Confirmation flag required when the ask has a confirm value."
+      },
+      {
+        "name": "answerId",
         "type": "string",
-        "description": "Caller-supplied different answer for the Other option; required only for otherGiveADifferentAnswer."
+        "description": "Non-empty identifier for the answer request."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "description": "Free-text answer for submit-other-answer, trimmed and at most 2000 characters."
       }
     ],
     "outputs": [
       {
-        "name": "approveRecommendedRequest",
+        "name": "releasedAsk",
         "type": "object",
-        "description": "Typed GET /api/tracker-overview request for Approve Recommended Use this layout on remaining pages."
+        "description": "Validated ask with numbered options, recommended boolean per option, recommendedOption or null, and confirm or null."
       },
       {
-        "name": "reviseRequestChangesRequest",
+        "name": "answerRequest",
         "type": "object",
-        "description": "Typed GET /api/tracker-overview request for Revise Request changes before we continue."
-      },
-      {
-        "name": "otherDifferentAnswerRequest",
-        "type": "object",
-        "description": "Typed GET /api/tracker-overview request for Other Give a different answer."
+        "description": "Typed POST descriptor for /api/hub-home/chat; never a simulated success."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "The supplied request or authorized response data is malformed; reject without side effects."
+        "when": "ask, itemId, agentId, question or answerId is malformed."
       },
       {
-        "code": "MISSING_AUTHORIZED_DATA",
-        "when": "Supplied authorized response data is absent, so no typed request can be derived."
+        "code": "INVALID_OPTIONS",
+        "when": "Options are not 2 to 4 valid options or more than one is recommended."
       },
       {
-        "code": "MISSING_DIFFERENT_ANSWER",
-        "when": "The Other option is selected without a caller-supplied different answer."
+        "code": "INVALID_OPTION",
+        "when": "Option is not an integer in range for the ask options."
+      },
+      {
+        "code": "CONFIRM_REQUIRED",
+        "when": "Ask has a confirm value and confirmed is not true."
+      },
+      {
+        "code": "MISSING_ANSWER",
+        "when": "Trimmed free text is empty."
+      },
+      {
+        "code": "ANSWER_TOO_LONG",
+        "when": "Free text exceeds 2000 characters."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "handled",
+      "answered",
       "rejected"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for supplied authorized response data and a needs-you answer selection."
+        "description": "Waiting for caller-supplied released ask data."
       },
       {
-        "id": "handled",
-        "description": "A typed request for the selected answer has been produced for the existing API."
+        "id": "validated",
+        "description": "Released ask validated and options collected verbatim."
+      },
+      {
+        "id": "answered",
+        "description": "A typed answer request descriptor was returned."
       },
       {
         "id": "rejected",
-        "description": "Malformed or incomplete input rejected without side effects."
+        "description": "Request rejected without side effects."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "handled",
-        "on": "handle-approve-recommended-use-this-layout-on-remaining-pages"
+        "to": "validated",
+        "on": "collect-released-options"
       },
       {
-        "from": "waiting",
-        "to": "handled",
-        "on": "handle-revise-request-changes-before-we-continue"
-      },
-      {
-        "from": "waiting",
-        "to": "handled",
-        "on": "handle-other-give-adifferent-answer"
+        "from": "validated",
+        "to": "answered",
+        "on": "submit-option-answer or submit-other-answer"
       },
       {
         "from": "waiting",
         "to": "rejected",
-        "on": "MALFORMED_REQUEST"
+        "on": "validation failure"
+      },
+      {
+        "from": "validated",
+        "to": "rejected",
+        "on": "validation failure"
       }
     ]
   },
   "flows": [
     {
-      "name": "approve-recommended",
+      "name": "option-answer",
       "steps": [
-        "handle-approve-recommended-use-this-layout-on-remaining-pages"
+        "collect-released-options",
+        "submit-option-answer"
       ],
-      "description": "Derive the typed approveRecommendedUseThisLayoutOnRemainingPages GET /api/tracker-overview request locally from caller data."
+      "description": "Collect released options then return an answer request for the chosen option label."
     },
     {
-      "name": "revise-request-changes",
+      "name": "other-answer",
       "steps": [
-        "handle-revise-request-changes-before-we-continue"
+        "collect-released-options",
+        "submit-other-answer"
       ],
-      "description": "Derive the typed reviseRequestChangesBeforeWeContinue GET /api/tracker-overview request locally from caller data."
-    },
-    {
-      "name": "other-different-answer",
-      "steps": [
-        "handle-other-give-adifferent-answer"
-      ],
-      "description": "Derive the typed otherGiveADifferentAnswer GET /api/tracker-overview request locally from caller data and the supplied different answer."
+      "description": "Collect released options then return an answer request for trimmed free text with no option or confirmed fields."
     }
   ],
   "failures": [
     {
-      "action": "handle-approve-recommended-use-this-layout-on-remaining-pages",
-      "failure": "Malformed or missing authorized response data.",
-      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+      "action": "collect-released-options",
+      "failure": "MALFORMED_REQUEST or INVALID_OPTIONS",
+      "handling": "Reject without side effects; never invent options, labels or effects."
     },
     {
-      "action": "handle-revise-request-changes-before-we-continue",
-      "failure": "Malformed or missing authorized response data.",
-      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+      "action": "submit-option-answer",
+      "failure": "INVALID_OPTION, CONFIRM_REQUIRED or MALFORMED_REQUEST",
+      "handling": "Reject without side effects and return no simulated success."
     },
     {
-      "action": "handle-other-give-adifferent-answer",
-      "failure": "Malformed input or missing caller-supplied different answer.",
-      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+      "action": "submit-other-answer",
+      "failure": "MISSING_ANSWER, ANSWER_TOO_LONG or MALFORMED_REQUEST",
+      "handling": "Reject without side effects and return no simulated success."
     }
   ],
   "data": [
     {
-      "name": "tracker-overview-response",
-      "owner": "signed-in-user",
+      "name": "ask",
+      "owner": "NeedsYouAnswerFactory",
       "fields": [
-        "endpoint",
-        "port",
-        "answer",
-        "authorizedResponseData",
-        "typedRequest"
+        "itemId",
+        "agentId",
+        "question",
+        "options",
+        "confirm"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "releasedAsk",
+      "owner": "NeedsYouAnswerFactory",
+      "fields": [
+        "itemId",
+        "agentId",
+        "question",
+        "options",
+        "recommendedOption",
+        "confirm"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "answerRequest",
+      "owner": "NeedsYouAnswerFactory",
+      "fields": [
+        "method",
+        "path",
+        "body"
       ],
       "persistence": "memory"
     }
