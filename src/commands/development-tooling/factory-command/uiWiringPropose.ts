@@ -85,13 +85,18 @@ function assignComponent(
 
 const overlap = (list: string[], set: Set<string>) => list.filter((t) => set.has(t)).length;
 
+function portTokensOf(port: string): string[] {
+	const list = tokens(port);
+	return list.length > 1 && list[0] === 'on' ? list.slice(1) : list;
+}
+
 function scoreCandidate(
 	ownTokens: Set<string>,
 	contextTokens: Set<string>,
 	fac: DiscoveredFactory,
 	step: { id: string; port: string; built?: boolean }
 ): number {
-	const portNorm = tokens(step.port);
+	const portNorm = portTokensOf(step.port);
 	const portHits = overlap(portNorm, ownTokens);
 	const stepHits = overlap(tokens(step.id), ownTokens);
 	if (!portHits && !stepHits) return 0;
@@ -115,7 +120,7 @@ function bestStepMatch(
 			const blocked =
 				meta.kind === 'action' &&
 				isDestructiveStepMatch(meta.elementText, `${step.id} ${portName}`);
-			if (!isEligibleFactoryPort(tokens(portName), own, meta.domainHits, blocked)) continue;
+			if (!isEligibleFactoryPort(portTokensOf(portName), own, meta.domainHits, blocked)) continue;
 			const score = scoreCandidate(own, ctx, fac, {
 				id: step.id,
 				port: portName,
@@ -211,7 +216,7 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 			return { ...item, component, prop, factory: 'route', step: route, port: 'navigate', apiRequest: 'local only' };
 		}
 		const elementText = `${item.label} ${item.selector} ${prop}`;
-		const own = new Set(tokens(elementText));
+		const own = new Set(tokens(`${item.label} ${item.selector}`));
 		const ctx = new Set([...own, ...tokens(`${compName} ${target}`)]);
 		const owner =
 			matchFactory(discovered.factories, own, ctx, { kind: item.kind, elementText, target }) ??

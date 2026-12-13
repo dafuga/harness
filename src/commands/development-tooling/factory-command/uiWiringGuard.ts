@@ -152,11 +152,9 @@ export function isEligibleFactoryPort(
 	domainHits: number,
 	blocked: boolean
 ): boolean {
-	if (blocked) return false;
-	if (domainHits > 0) return true;
-	return (
-		portTokens.length >= 2 && portTokens.filter((t) => own.has(t)).length === portTokens.length
-	);
+	if (blocked || !portTokens.length || domainHits === 0) return false;
+	const hits = portTokens.filter((t) => own.has(t)).length;
+	return hits === portTokens.length || hits >= 2;
 }
 
 export function toSveltePath(name: string, kind: 'page' | 'component'): string {
