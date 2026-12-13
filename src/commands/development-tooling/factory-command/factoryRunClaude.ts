@@ -159,20 +159,27 @@ export async function hydrogenSubscription(
 	return { model: request.model, costUsd: 0, data: hydrogenResponse(request, output) };
 }
 
+function hydrogenResult(output: string) {
+	const rows = output
+		.trim()
+		.split('\n')
+		.map((line) => JSON.parse(line));
+	const inits = rows.filter((row) => row.event === 'init');
+	const results = rows.filter((row) => row.event === 'result');
+	if (
+		inits.length !== 1 ||
+		inits[0].init?.model !== hydrogen ||
+		results.length !== 1 ||
+		rows.some((row) => row.step_update?.step_type === 'tool')
+	)
+		return undefined;
+	return results[0].result;
+}
+
 function hydrogenResponse(request: FactoryRunModelRequest, output: string) {
 	try {
-		const rows = output
-			.trim()
-			.split('\n')
-			.map((line) => JSON.parse(line));
-		const inits = rows.filter((row) => row.event === 'init');
-		const results = rows.filter((row) => row.event === 'result');
-		const result = results[0]?.result;
+		const result = hydrogenResult(output);
 		if (
-			inits.length === 1 &&
-			inits[0].init?.model === hydrogen &&
-			!rows.some((row) => row.step_update?.step_type === 'tool') &&
-			results.length === 1 &&
 			result?.status === 'SUCCESS' &&
 			typeof result.response === 'string' &&
 			result.response.trim()
