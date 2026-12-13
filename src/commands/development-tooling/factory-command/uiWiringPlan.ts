@@ -2,8 +2,14 @@
 import { z } from 'zod';
 import { isDestructiveStepMatch } from './uiWiringGuard';
 import { inventoryItems } from './uiWiringInventory';
-import { needsInventory } from './uiWiringNeedsCommand';
+import {
+	collectionsCommandIssues,
+	correctCollectionBindings,
+	correctCollectionInventory,
+	isCollectionProp
+} from './uiWiringCollections';
 import { compositionIssues } from './uiWiringComposition';
+import { needsInventory } from './uiWiringNeedsCommand';
 import { needsPlanAdjustment, wiringTypedIssue } from './uiWiringNeedsTyped';
 import { resolveOwner } from './uiWiringRegistry';
 import { typedCatalogue } from './uiWiringTypedBind';
@@ -117,11 +123,13 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		: ['Missing or malformed ownership and state declarations'];
 	const data = parsed.data ?? { bindings: [], states: [] };
 	const adjustment = needsPlanAdjustment(target, data.bindings);
-	const effective = adjustment?.rows ?? data.bindings;
+	const needsRows = adjustment?.rows ?? data.bindings;
+	const effective = correctCollectionBindings(target, needsRows);
 	if (adjustment) issues.push(...adjustment.issues);
+	issues.push(...collectionsCommandIssues(target, needsRows));
 	issues.push(...compositionIssues(target, effective));
 	coverage(
-		adjustment ? needsInventory(effective) : items,
+		adjustment ? needsInventory(effective) : correctCollectionInventory(target, needsRows, items),
 		{ ...data, bindings: effective },
 		issues
 	);
@@ -147,7 +155,12 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		try {
 			const resolved = [{ ...row, ...resolveOwner(root, row) }];
 			if (!typed || 'error' in typed) return resolved;
-			const issue = wiringTypedIssue(root, typed.catalogue, row, adjustment !== null);
+			const issue = wiringTypedIssue(
+				root,
+				typed.catalogue,
+				row,
+				adjustment !== null || isCollectionProp(target, row.prop)
+			);
 			if (issue) {
 				issues.push(issue);
 				return [];

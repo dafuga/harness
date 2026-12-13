@@ -1,0 +1,31 @@
+// @harness-uid u_kw7hf3onif
+import { collectionSpecFor } from './uiWiringCollectionSpecs';
+
+/** Build prompt hook for list targets (empty for passthrough/needs targets). */
+export function collectionsPromptText(target: string): string {
+	const spec = collectionSpecFor(target);
+	if (!spec) return '';
+	const lines = [
+		`List collection for ${spec.name} (one typed collection, never per-sample props):`,
+		`- Bind the list to the ${spec.prop} collection from ${spec.factory}.${spec.step} (${spec.apiRequest}, port ${spec.port}). Render {#each ${spec.prop} as row (row.${spec.key})} and render EVERY row: never slice, cap or pad to the artboard sample count. 0 rows shows the empty-state line, 1 row shows one card with no placeholder siblings, and 9+ rows scroll inside the list container (overflow-y: auto with a max-height) instead of growing the page.`,
+		spec.count
+			? `- Show the heading count from the bound ${spec.count.prop} field (from ${spec.count.factory}.${spec.count.step}).`
+			: `- Show the count as {${spec.prop}.length} beside the heading or the filter chips.`
+	];
+	if (spec.filters?.length)
+		lines.push(
+			`- Filters sit ABOVE the list, never inside a card: ${spec.filters.map((f) => f.label).join(', ')} chips or buttons narrow the collection, with counts beside them.`
+		);
+	lines.push(
+		'- Search, when the design shows one, is a field inside a role="search" landmark above the list and only narrows the collection.',
+		'- Cards contain heading, quiet metadata and the planned row link or action only: no form, input, select or textarea inside a card. Put explanations, text fields, selectors and confirmation steps in the item detail panel, sheet or dialog.'
+	);
+	if (spec.rowAction)
+		lines.push(
+			`- Stamp the single ${spec.rowAction.prop} action once inside the {#each} block (data-action="${spec.rowAction.prop}" onclick={${spec.rowAction.prop}}); the runtime supplies the current row. Never add numbered per-row handlers such as ${spec.rowAction.prop}2.`
+		);
+	lines.push(
+		'- Same markup for every state: loading shows quiet placeholder rows, empty shows the empty-state line, error and offline show a message with retry, disabled and pending approval quiet the row action.'
+	);
+	return lines.join('\n');
+}
