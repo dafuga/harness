@@ -16,6 +16,7 @@ export function collectionsPromptText(target: string): string {
 		lines.push(
 			'Bind apps from project.apps. Use only the latest TestFactory Home capture for each platform and build. Show Web, Mac and iPhone names, one status line and a working internal link. Missing captures show a designed No screenshot yet state. Never use a mock thumbnail or broken image.'
 		);
+	operationInstructions(spec, lines);
 	if (spec.filters?.length)
 		lines.push(
 			`- Filters sit ABOVE the list, never inside a card: ${spec.filters.map((f) => f.label).join(', ')} chips or buttons narrow the collection, with counts beside them.`
@@ -32,4 +33,13 @@ export function collectionsPromptText(target: string): string {
 		'- Same markup for every state: loading shows quiet placeholder rows, empty shows the empty-state line, error and offline show a message with retry, disabled and pending approval quiet the row action.'
 	);
 	return lines.join('\n');
+}
+
+function operationInstructions(spec: NonNullable<ReturnType<typeof collectionSpecFor>>, lines: string[]) {
+	if (spec.factory === 'ReadTasks')
+		lines.push('Only HubTasksPage.svelte owns the Open task link. Never place it inside HubHomeBoardCards. Open task is the plain internal route /tasks/:id from the current row.id. Use href={"/tasks/" + encodeURIComponent(row.id)}. Do not create an openTask callback.');
+	if (spec.factory === 'ReadScheduled')
+		lines.push('All, Tracker and Claude each re-run ReadScheduled with source all, tracker or claude respectively. Reset the cursor on change. Derive count from scheduled.length, never a sample count field.');
+	if (spec.rowAction?.factory === 'OpenAgentChat')
+		lines.push('Open chat opens a composer for the selected agent. Invoke OpenAgentChat only on Send with explicit text and the selected live run. Never post on open.');
 }

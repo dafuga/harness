@@ -1,4 +1,8 @@
 // @harness-uid u_kw7hf3onif
+import {existsSync} from 'node:fs';
+import {join} from 'node:path';
+import { compositionSpecFor } from './uiWiringComposition';
+import { correctCollectionBindings } from './uiWiringCollections';
 import { correctNeedsBindings } from './uiWiringNeedsCommand';
 import { z } from 'zod';
 import { canonicalSelectorId, isDestructiveStepMatch, isMetaFactory } from './uiWiringGuard';
@@ -188,6 +192,27 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 		bindings.push(b);
 	}
 	const corrected = correctHubComponentBindings(root, target, correctNeedsBindings(target, bindings));
-	const candidate = { bindings: corrected, states: mergeStates(root, target, rec.states, fallback.states) };
+	const states = mergeStates(root, target, rec.states, fallback.states);
+	const normalized = pinCatalog(root,target,corrected,{states,emptyProposal:Array.isArray(rec.bindings) && !rec.bindings.length});
+	const candidate = { bindings: normalized, states };
 	return proposal.safeParse(candidate).success ? candidate : { ...fallback, bindings: fallbackBindings };
+}
+
+function pinCatalog(root:string,target:string,corrected: ReturnType<typeof correctNeedsBindings>, {states,emptyProposal}:{states:ReturnType<typeof mergeStates>;emptyProposal:boolean}){
+	const catalogSpec = compositionSpecFor(target);
+	const spec = catalogSpec?.required.every(p => existsSync(join(root,p.component))) ? catalogSpec : undefined;
+	const list = spec && ['HubAgentsPage','HubTasksPage','HubScheduledPage'].includes(spec.page);
+	const normalized = list ? correctCollectionBindings(target,corrected) : corrected;
+
+	if (spec && list) {
+		for (const part of spec.required) {
+			if (normalized.some(row => row.component === part.component)) continue;
+			const fixture = states.some(state => 'fixtureProps' in state && state.fixtureProps?.[part.component]);
+			if (emptyProposal && !fixture) continue;
+			const prop = part.name === 'SectionHeading' ? 'title' : ({HubAgentCard:'agent',HubHomeBoardCards:'cards'} as Record<string,string>)[part.name] ?? 'title';
+			normalized.push({kind:'field',component:part.component,prop,selector:prop === 'title' && part.name === 'SectionHeading' ? 'h2.section-heading__title' : 'main .ny-grid', label:part.name,
+				factory:'ui-local',port:prop,step:prop,apiRequest:'local only'});
+		}
+	}
+	return normalized;
 }

@@ -214,3 +214,40 @@ test('Hub collections use dedicated reads and local UI controls without sample f
 		);
 	}
 });
+
+test('Agents opens agent chat and Scheduled filters are inputs to its own read', () => {
+	const agents = correctCollectionBindings('HubAgentsPage', []);
+	expect(agents.find(r=>r.prop==='openChat')).toMatchObject({factory:'OpenAgentChat',step:'open-agent-chat',apiRequest:'POST /api/hub-home/chat',port:'agentId'});
+	const rows = correctCollectionBindings('HubScheduledPage', []);
+	for (const prop of ['all','tracker','claude']) {
+		expect(rows.find(r=>r.prop===prop)).toMatchObject({kind:'action',factory:'ReadScheduled',step:'read-scheduled',port:'source',apiRequest:'GET /api/scheduled'});
+	}
+});
+
+test('Tasks pins the catalog heading referenced by state fixtures when a sample count is discarded', () => {
+	const tasks = correctCollectionBindings('HubTasksPage', []);
+	const states = collectionsStates().map(state=>({...state,fixtureProps:{[headingComponent]:{title:'Tasks',groups:[]}}}));
+	const plan = planUi(repoRoot,'HubTasksPage',domInventory(tasks),{bindings:tasks,states});
+	expect(plan.bindings).toContainEqual(expect.objectContaining({component:headingComponent,prop:'title',factory:'ui-local'}));
+});
+
+test('Tasks row navigation uses the collection id instead of a missing openTask callback', () => {
+	const route = {kind:'route' as const,prop:'openTask',component:'packages/reports/src/built/pages/HubTasksPage.svelte',
+		selector:'button#pg-open-task',label:'Open task',factory:'route',step:'/tasks/:id',route:'/tasks/:id',port:'navigate',apiRequest:'local only'};
+	const rows = [...correctCollectionBindings('HubTasksPage',[]),route];
+	const plan = planUi(repoRoot,'HubTasksPage',domInventory(rows),{bindings:rows,states:collectionsStates()});
+	expect(plan.bindings).toContainEqual(expect.objectContaining({prop:'openTask',route:'/tasks/:id'}));
+});
+
+test('only an encoded task id inside the keyed tasks loop implements the task detail route',async()=>{
+	await withTempRepo(repo=>{
+		const page='packages/reports/src/built/pages/HubTasksPage.svelte';
+		const route={kind:'route' as const,label:'Open task',component:page,selector:'#pg-open-task',prop:'openTask',port:'navigate',factory:'route',step:'/tasks/:id',route:'/tasks/:id',apiRequest:'local only'};
+		const bindings=[...correctCollectionBindings('HubTasksPage',[]),route,headingRow(),catalogRow(tasksCatalogComponent,'view')];
+		const plan=planUi(repo.root,'HubTasksPage',domInventory(bindings),{bindings,states:collectionsStates()});
+		const code=projectsSource.replaceAll('Projects','Tasks').replaceAll('projects','tasks').replace('project (project.name)','row (row.id)').replace(/<article>.*<\/article>/,'<a href={"/tasks/" + encodeURIComponent(row.id)}>Open task</a>');
+		const check=(content:string)=>verifyUi(plan,waveFiles([{path:page,content},{path:headingComponent,content:headingSource},{path:tasksCatalogComponent,content:catalogSource.replaceAll('HubHomeProjectCard','HubHomeBoardCards')}]));
+		expect(check(code)).toEqual([]);
+		for(const bad of ['row.url','row.id','encodeURIComponent(row.url)','other(row.id)']) expect(check(code.replace('encodeURIComponent(row.id)',bad)).length).toBeGreaterThan(0);
+	});
+});

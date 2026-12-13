@@ -7,7 +7,7 @@ import { inventoryItems, rebindComponentPath } from './uiWiringInventory';
 import { collectionsCommandIssues, correctCollectionBindings, correctCollectionInventory } from './uiWiringCollections';
 import { collectDomainIssues } from './domainRegistryPlan';
 import { projectHubRealTypes } from './factoryHubRealTypes';
-import { compositionIssues } from './uiWiringComposition';
+import { compositionIssues, compositionSpecFor } from './uiWiringComposition';
 import {homeBindings,homeInventory} from './uiHomeOperationBindings';
 import { needsInventory } from './uiWiringNeedsCommand';
 import { needsPlanAdjustment } from './uiWiringNeedsTyped';
@@ -177,6 +177,12 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	const adjustment = needsPlanAdjustment(target, data.bindings);
 	const needsRows = adjustment?.rows ?? data.bindings;
 	const effective = correctHubComponentBindings(root, target, homeBindings(target,correctCollectionBindings(target, needsRows)));
+	const heading = compositionSpecFor(target)?.required.find(r => r.name === 'SectionHeading')?.component;
+	if (heading && data.states.some(s => 'fixtureProps' in s && s.fixtureProps?.[heading]?.title !== undefined)
+		&& !effective.some(row => row.component === heading && row.prop === 'title')) {
+		effective.push({ kind: 'field', component: heading, selector: 'h2.section-heading__title', label: 'Title',
+			prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' });
+	}
 	if (adjustment) issues.push(...adjustment.issues);
 	issues.push(...collectionsCommandIssues(target, needsRows), ...compositionIssues(target, effective));
 	const inv = adjustment ? needsInventory(effective) : homeInventory(target,correctCollectionInventory(target, needsRows, items),needsRows);

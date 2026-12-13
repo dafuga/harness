@@ -78,12 +78,16 @@ function reminderExamples(plan: z.infer<typeof wiring>) {
 	].join('\n');
 }
 
+function taskLink(b: {route?: string; step:string; component:string}) {
+	return (b.route ?? b.step) === '/tasks/:id' && b.component.endsWith('/HubTasksPage.svelte')
+		? '<ul data-field="tasks">{#each tasks as row (row.id)}<li><a href={"/tasks/" + encodeURIComponent(row.id)}>Open task</a></li>{/each}</ul>' : '';
+}
 function plainRouteInstruction(plan: z.infer<typeof wiring>) {
 	const routes = plan.bindings.filter((b) => b.kind === 'route');
 	if (!routes.length) return '';
 	return (
 		'Planned routes are plain anchors only, with no callbacks, no data-action and no onclick. Use exactly these hrefs and no other href; unplanned, dynamic, script (for example javascript:) and external hrefs are rejected: ' +
-		routes.map((b) => `<a href="${b.route ?? b.step}">${b.label}</a>`).join(' ')
+		routes.map((b) => taskLink(b) || `<a href="${b.route ?? b.step}">${b.label}</a>`).join(' ')
 	);
 }
 
@@ -95,7 +99,7 @@ const isShellComponent = (path: string) => componentBase(path).endsWith('Shell')
 
 function shellRouteAnchor(binding: PinnedBinding) {
 	const href = binding.route ?? binding.step;
-	const current = href === '/home' ? 'pathname === "/home" || pathname === "/" || pathname === "/needs-you"' : `pathname === ${JSON.stringify(href)}`;
+	const current = href === '/home' ? 'pathname === "/home" || pathname === "/"' : `pathname === ${JSON.stringify(href)}`;
 	return `<a href="${escapeAttribute(href)}" aria-current={${current} ? 'page' : undefined}>${escapeText(binding.label)}</a>`;
 }
 
@@ -107,9 +111,9 @@ function sourceExample(plan: z.infer<typeof wiring>) {
 			const rows = plan.bindings.filter((b) => b.component === path);
 			const names = [...new Set(rows.filter((b) => b.kind !== 'route').map((b) => b.prop))];
 			if (shell) for (const name of ['children', 'pathname']) if (!names.includes(name)) names.push(name);
-			const elements = rows.map((b) =>
+			const elements = rows.filter(b => !(b.prop === 'tasks' && rows.some(r => taskLink(r)))).map((b) =>
 				b.kind === 'route'
-					? shell ? shellRouteAnchor(b) : `<a href="${escapeAttribute(b.route ?? b.step)}">${escapeText(b.label)}</a>`
+					? shell ? shellRouteAnchor(b) : taskLink(b) || `<a href="${escapeAttribute(b.route ?? b.step)}">${escapeText(b.label)}</a>`
 					: b.kind === 'action'
 						? `<button type="button" data-action="${escapeAttribute(b.prop)}" onclick={${b.prop}}>${escapeText(b.label)}</button>`
 						: `<span data-field="${escapeAttribute(b.prop)}">{${b.prop}}</span>`
@@ -155,7 +159,7 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 		? `Return ui-part-code as JSON text {files:[{path,content}]}. Each file has one $props() statement in this exact form with all of that file’s nonroute prop names (plus any planned props forwarded to composed catalog components) and nothing else: let { ... }: <ComponentName>Props = $props();, preceded by its sibling type-only import: import type { <ComponentName>Props } from './<ComponentName>.types';. No defaults, no alias (name: other), no rest (...rest), no second $props() call and no props object. Compose only the exact approved catalog components for this target using matching default imports and render each imported component in the template: ${catalogList}. All other runtime imports and all other runtime logic are prohibited: no other imports, functions, $state, $derived, $effect or module script.`
 		: "Return ui-part-code as JSON text {files:[{path,content}]}. Each file has exactly one runtime statement, in this exact form with all of that file’s nonroute prop names and nothing else: let { ... }: <ComponentName>Props = $props();, preceded by exactly one sibling type-only import: import type { <ComponentName>Props } from './<ComponentName>.types';. No defaults, no alias (name: other), no rest (...rest), no second $props() call and no props object. No runtime imports and no other runtime logic: no other statements, functions, $state, $derived, $effect or module script.";
 	return [
-		`${runtimeRule} Route props are not listed in the destructuring. Wire each action with a literal data-action="propName" and exactly one direct event such as onclick={propName}; no inline callbacks, arrows, calls or hand-written handlers, and no other control without a planned binding. Display each field directly as {propName} on an element with a literal data-field="propName". Shell components also destructure children and pathname, render the nested content exactly once as {@render children?.()} inside <main class="content">, and set aria-current on each planned route anchor from pathname, with the /home anchor also current for / and /needs-you. No other render, snippet or callback is allowed. No spreads, bind:, use:, {@html}, {#snippet}, {#const} or svelte: elements, windows or components. Keep the planned element, selector and label text; the example shows only the wiring shape. Style shell navigation route anchors with text-decoration:none, including :visited and :hover states, and keep a visible :focus-visible outline; shell navigation labels are never underlined.`,
+		`${runtimeRule} Route props are not listed in the destructuring. Wire each action with a literal data-action="propName" and exactly one direct event such as onclick={propName}; no inline callbacks, arrows, calls or hand-written handlers, and no other control without a planned binding. Display each field directly as {propName} on an element with a literal data-field="propName". Shell components also destructure children and pathname, render the nested content exactly once as {@render children?.()} inside <main class="content">, and set aria-current on each planned route anchor from pathname, with the /home anchor also current for / only. Leave every sidebar link inactive on /needs-you. No other render, snippet or callback is allowed. No spreads, bind:, use:, {@html}, {#snippet}, {#const} or svelte: elements, windows or components. Keep the planned element, selector and label text; the example shows only the wiring shape. Style shell navigation route anchors with text-decoration:none, including :visited and :hover states, and keep a visible :focus-visible outline; shell navigation labels are never underlined.`,
 		plainRouteInstruction(plan),
 		sourceExample(plan),
 		JSON.stringify(plan.bindings),

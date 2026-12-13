@@ -377,7 +377,7 @@ test('shell prompt and strict validator keep the nested slot, exact routes and a
 		expect(plan.issues).toEqual([]);
 		const waveShell = (content: string) =>
 			JSON.stringify({ files: [{ path: shellPath, content }] });
-		const homeActive = `pathname === "/home" || pathname === "/" || pathname === "/needs-you"`;
+		const homeActive = `pathname === "/home" || pathname === "/"`;
 		const shellExample = [
 			'<script lang="ts">import type { HubPagesShellProps } from \'./HubPagesShell.types\';let {workScope,personalScope,account,chiefOfStaff,morePhone,accountIdentityNameAvatar,activeScopeWorkPersonal,children,pathname}: HubPagesShellProps = $props();</script>',
 			`<a href="/home" aria-current={${homeActive} ? 'page' : undefined}>Harness</a>`,
@@ -455,3 +455,18 @@ test('the published plan includes the exact source paths and parts needed by the
 		});
 		expect(pinned.sections[0].content).toContain('openCart');
 	}));
+
+test('Scheduled dispatches fresh source input from each filter in both binding adapters', () => {
+	const filters = ['all','tracker','claude'];
+	const bindings = filters.map(prop=>({prop,kind:'action',factory:'ReadScheduled',step:'read-scheduled',port:'source',component:'Scheduled',moduleSha256:'a'.repeat(64),definitionSha256:'b'.repeat(64)}));
+	const plan = {bindings,issues:[]} as unknown as Parameters<typeof bindUi>[0];
+	const generated = new Function(bindingModule(plan).replace('export function bind','function bind')+';return bind;')();
+	for (const bind of [bindUi.bind(null,plan),generated]) {
+		const dispatch = vi.fn();
+		const props = bind('Scheduled',{read:vi.fn(),dispatch});
+		for(const source of filters) {
+			props[source]({cursor:'previous',target:'button'});
+			expect(dispatch).toHaveBeenLastCalledWith(expect.objectContaining({prop:source}),{source});
+		}
+	}
+});

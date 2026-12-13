@@ -77,7 +77,7 @@ function taskDetailFieldRow<T extends DomainBindingRow>(row: T): T {
 		step: 'read-task-detail',
 		port,
 		prop:
-			row.selector.includes('.ny-') || row.selector.startsWith('#')
+			port === 'latestNote' || row.selector.includes('.ny-') || row.selector.startsWith('#')
 				? taskFieldProp(row.selector, port)
 				: row.prop,
 		apiRequest: 'GET /api/tasks/:id'

@@ -63,9 +63,9 @@ export const collectionSpecs: CollectionSpec[] = [
 		rowAction: {
 			prop: 'openChat',
 			port: 'agentId',
-			factory: 'ui-local',
-			step: 'show-chat',
-			apiRequest: local
+			factory: 'OpenAgentChat',
+			step: 'open-agent-chat',
+			apiRequest: 'POST /api/hub-home/chat'
 		}
 	},
 	{
@@ -84,31 +84,31 @@ export const collectionSpecs: CollectionSpec[] = [
 			{
 				prop: 'all',
 				label: 'All',
-				port: 'allRequest',
-				factory: 'ui-local',
-				step: 'filter-all'
+				port: 'source',
+				factory: 'ReadScheduled',
+				step: 'read-scheduled'
 			},
 			{
 				prop: 'tracker',
 				label: 'Tracker',
-				port: 'trackerRequest',
-				factory: 'ui-local',
-				step: 'filter-tracker'
+				port: 'source',
+				factory: 'ReadScheduled',
+				step: 'read-scheduled'
 			},
 			{
 				prop: 'claude',
 				label: 'Claude',
-				port: 'claudeRequest',
-				factory: 'ui-local',
-				step: 'filter-claude'
+				port: 'source',
+				factory: 'ReadScheduled',
+				step: 'read-scheduled'
 			}
 		],
 		rowAction: {
 			prop: 'openChat',
 			port: 'agentId',
-			factory: 'ui-local',
-			step: 'show-chat',
-			apiRequest: local
+			factory: 'OpenAgentChat',
+			step: 'open-agent-chat',
+			apiRequest: 'POST /api/hub-home/chat'
 		}
 	},
 	{

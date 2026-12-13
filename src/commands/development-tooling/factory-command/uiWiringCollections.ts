@@ -82,20 +82,20 @@ function specRows(spec: CollectionSpec, component: string): CollectionBindingRow
 	for (const filter of spec.filters ?? [])
 		rows.push({
 			kind: 'action',
-			selector: `button[data-filter="${filter.prop}"]`,
+			selector: spec.factory === 'ReadScheduled' ? `button#pg-${filter.prop}` : `button[data-filter="${filter.prop}"]`,
 			label: filter.label,
 			component,
 			prop: filter.prop,
 			factory: filter.factory,
 			step: filter.step,
 			port: filter.port,
-			apiRequest: local
+			apiRequest: filter.factory === spec.factory ? spec.apiRequest : local
 		});
 	if (spec.rowAction)
 		rows.push({
 			kind: 'action',
-			selector: `button[data-action="${spec.rowAction.prop}"]`,
-			label: spec.rowAction.prop,
+			selector: spec.rowAction.prop === 'openChat' ? 'button#pg-open-chat' : `button[data-action="${spec.rowAction.prop}"]`,
+			label: spec.rowAction.prop === 'openChat' ? 'Open chat' : spec.rowAction.prop,
 			component,
 			prop: spec.rowAction.prop,
 			factory: spec.rowAction.factory,
@@ -157,8 +157,13 @@ export function correctCollectionInventory(
 	if (!spec) return [...items];
 	const corrected = correctCollectionBindings(target, rows);
 	const correctedKeys = new Set(corrected.map((r) => `${r.kind} ${r.selector}`));
+	const listBound = corrected.some(row => row.prop === spec.prop && row.factory === spec.factory && row.step === spec.step);
 	const kept = items.filter(
 		(item) =>
+			!(listBound && item.kind === 'field' && (
+				item.selector === 'main .ny-grid > li' ||
+				(item.selector === 'main .ny-head .hx-pill' && /^Count\s+\d+$/i.test(item.label))
+			)) &&
 			!rows.some(
 				(r) =>
 					r.kind === item.kind &&

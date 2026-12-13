@@ -3,7 +3,7 @@ import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { isDestructiveStepMatch } from './uiWiringGuard';
-import { isCollectionProp } from './uiWiringCollections';
+import { collectionSpecFor, isCollectionProp } from './uiWiringCollections';
 import { isDomainProp } from './domainRegistry';
 import { resolveDomainBinding } from './domainRegistryPlan';
 import {
@@ -170,7 +170,10 @@ function resolveBindingEntry(ctx: PlanRowContext, row: PlanRow) {
 		const resolved = [{ ...chosen, ...owner }];
 		if (!ctx.catalogue) return resolved;
 		const isUiLocal = chosen.factory === 'ui-local' && chosen.apiRequest === 'local only';
-		const isOwned =
+		const list = collectionSpecFor(ctx.target);
+		const rowRoute = list?.factory === 'ReadTasks' && list.key === 'id' && chosen.component === list.component &&
+			chosen.kind === 'route' && chosen.factory === 'route' && chosen.route === '/tasks/:id' && chosen.prop === 'openTask';
+		const isOwned = rowRoute ||
 			ctx.hasAdjustment ||
 			isUiLocal ||
 			isCollectionProp(ctx.target, chosen.prop) ||

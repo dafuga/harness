@@ -829,3 +829,10 @@ test('TaskDetail brings real approved catalog paths into the shared planning ste
 		)
 	});
 });
+
+test('Agents inference pins both catalog components before fixture planning', () => {
+	const inferred = mergeInferredProposal(process.cwd(), {kind:'page','target name':'HubAgentsPage',domElements:[]},{});
+	const paths = inferred.bindings.map(b=>b.component);
+	expect(paths.some(p=>p.endsWith('/HubAgentCard.svelte'))).toBe(true);
+	expect(paths.some(p=>p.endsWith('/SectionHeading.svelte'))).toBe(true);
+});

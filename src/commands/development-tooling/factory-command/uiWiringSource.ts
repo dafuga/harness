@@ -157,11 +157,36 @@ function mark(seen: Set<string>, key: string, issues: string[]) {
 	if (seen.has(key)) issues.push('Duplicate binding ' + key);
 	seen.add(key);
 }
+const named = (name:string) => z.object({type:z.literal('Identifier'),name:z.literal(name)});
+const rowId = z.object({type:z.literal('MemberExpression'),computed:z.literal(false),object:named('row'),property:named('id')});
+const taskLoop = z.object({expression:named('tasks'),context:named('row'),key:rowId});
+const taskHref = z.object({
+	type:z.literal('BinaryExpression'), operator:z.literal('+'),
+	left:z.object({type:z.literal('Literal'),value:z.literal('/tasks/')}),
+	right:z.object({type:z.literal('CallExpression'),callee:named('encodeURIComponent'),arguments:z.tuple([rowId])})
+});
+function plannedTaskLinks(fragment: AST.Fragment, safeCalls: Set<object>) {
+	const links = new Set<object>();
+	walk(fragment, node => {
+		if (node.type !== 'EachBlock' || !taskLoop.safeParse(node).success) return;
+		walk(node.body, child => {
+			if (child.type !== 'RegularElement' || child.name !== 'a') return;
+			const anchor = child as unknown as AST.RegularElement;
+			const href = anchor.attributes.find((attr): attr is AST.Attribute => attr.type === 'Attribute' && attr.name === 'href');
+			if (!href || Array.isArray(href.value) || href.value === true) return;
+			const expr = href.value.expression;
+			if (expr.type !== 'BinaryExpression' || !taskHref.safeParse(expr).success) return;
+			safeCalls.add(expr.right);
+			links.add(anchor);
+		});
+	});
+	return links;
+}
 function controls(
 	node: AST.RegularElement,
 	seen: Set<string>,
 	issues: string[],
-	routes: Map<string, string[]>
+	{ routes, taskLink }: {routes: Map<string, string[]>; taskLink: boolean}
 ) {
 	const attrs = node.attributes.filter((a) => a.type === 'Attribute');
 	const attr = (key: string) => attrs.find((a) => a.name === key);
@@ -169,7 +194,8 @@ function controls(
 	const action = literal(attr('data-action'));
 	const hrefAttr = attr('href');
 	if (node.name === 'a' && hrefAttr && !action && events.length === 0) {
-		const href = literal(hrefAttr);
+		const href = taskLink ? '/tasks/:id' : literal(hrefAttr);
+		if (!taskLink && href === '/tasks/:id') issues.push('Task link requires the current row id');
 		if (!isSafePlainRoute(href)) issues.push('Unsafe plain route on a: ' + (href || '(dynamic)'));
 		else if (routes.get(href)?.length) mark(seen, routes.get(href)!.shift()!, issues);
 		else issues.push('Unplanned plain route on a: ' + href);
@@ -232,6 +258,8 @@ function sourceBindings(
 	const seen = new Set<string>();
 	const issues: string[] = [];
 	const safeCalls = new Set<object>();
+	const taskLinks = routes.has('/tasks/:id') && context.path.endsWith('/HubTasksPage.svelte') && expected.has('field tasks')
+		? plannedTaskLinks(doc.fragment,safeCalls) : new Set<object>();
 	const forwarded = new Set<string>();
 	let slotRenders = 0;
 	let pathnameUsed = false;
@@ -250,7 +278,7 @@ function sourceBindings(
 		}
 		if (n.type === 'Identifier' && n.name === 'pathname') pathnameUsed = true;
 		if (n.type === 'RegularElement')
-			controls(n as unknown as AST.RegularElement, seen, issues, routes);
+			controls(n as unknown as AST.RegularElement, seen, issues, { routes, taskLink: taskLinks.has(n) });
 		if (
 			!(n.type === 'CallExpression' && safeCalls.has(n)) &&
 			[
