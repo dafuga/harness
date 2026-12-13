@@ -19,70 +19,54 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Read the already-loaded local project collection for the active scope and return its length as integer count4.",
+				"responsibility": "Count the supplied authorized projects locally, deriving the count from caller data only.",
 				"inputs": [
 					"projects"
 				],
 				"outputs": [
-					"count4"
+					"count"
 				],
 				"errors": [
-					"LOAD_ERROR"
+					"MALFORMED_REQUEST",
+					"UNEXPECTED_COUNT"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-count4",
-				"flow:load-count4",
-				"transition:waiting->loaded",
-				"transition:waiting->failed",
+				"flow:load-count",
+				"transition:waiting->counted",
+				"transition:waiting->rejected",
 				"failure:load-count4"
 			],
 			"judgeRows": [
 				{
-					"id": "load-count4:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-count4; verifies tools, inputs, and output shape.",
+					"id": "load-count4:call",
+					"lane": "call",
+					"description": "Verify load-count4 returns declared outputs [count] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
 						"projects"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"count4"
+						"count"
 					]
 				},
 				{
-					"id": "load-count4:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-count4; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-count4:failure",
+					"lane": "failure",
+					"description": "Verify load-count4 honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
 						"projects"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"count4"
 					]
-				},
-				{
-					"id": "load-count4:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-count4; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"projects"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				},
 				{
 					"id": "load-count4:transition",
 					"lane": "transition",
-					"description": "Verify state machine transitions reach terminal states [loaded, failed].",
+					"description": "Verify state machine transitions reach terminal states [counted].",
 					"scenario": "transition",
 					"checkMode": "contract",
 					"inputs": [
@@ -97,10 +81,13 @@
 					"checkMode": "contract",
 					"inputs": [
 						"projects"
+					],
+					"expectedOutputFields": [
+						"count"
 					]
 				}
 			],
-			"proof": "ai-replay, transition, flow-replay"
+			"proof": "call, failure, transition, flow-replay"
 		}
 	],
 	"sharedModules": [
@@ -112,28 +99,6 @@
 			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
 			"covers": [],
 			"usedBy": []
-		},
-		{
-			"id": "model-call",
-			"name": "structuredDesignCall",
-			"does": "One structured model call with a budget cap and timeout",
-			"status": "exists",
-			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
-			"covers": [],
-			"usedBy": [
-				"load-count4"
-			]
-		},
-		{
-			"id": "mock-model",
-			"name": "Mock model",
-			"does": "Scripted fake model so --mock runs make 0 paid calls",
-			"status": "move",
-			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
-			"covers": [],
-			"usedBy": [
-				"load-count4"
-			]
 		},
 		{
 			"id": "run-log",
@@ -149,31 +114,31 @@
 		"complete": true,
 		"requiredRows": [
 			"step:load-count4",
-			"transition:waiting->loaded",
-			"transition:waiting->failed",
-			"flow:load-count4",
+			"transition:waiting->counted",
+			"transition:waiting->rejected",
+			"flow:load-count",
 			"failure:load-count4"
 		],
 		"coveredRows": [
 			"step:load-count4",
-			"transition:waiting->loaded",
-			"transition:waiting->failed",
-			"flow:load-count4",
+			"transition:waiting->counted",
+			"transition:waiting->rejected",
+			"flow:load-count",
 			"failure:load-count4"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "225f9d3a718c44311a8fb1135785d65818596aeea87c5fb9a69dbf70c1486560",
-	"judgeContentHash": "65fd91555d36e4cef0e5dfb8924e73c052d0eec585108229f575ef7acedcddd4",
+	"approvalHash": "f2df6d94d0d214bdb713e92dbee9a37fdd762c23adb744cfb3686df81e0d473b",
+	"judgeContentHash": "2088d993990d008722a31a9346c000e33e5219d8eab845eeaab6c247552ef83e",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| LoadCount4 | service | factory-specific | Read the already-loaded local project collection for the active scope and return its length as integer count4. | — | step:load-count4, flow:load-count4, transition:waiting->loaded, transition:waiting->failed, failure:load-count4 | ai-replay, transition, flow-replay |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| LoadCount4 | service | factory-specific | Count the supplied authorized projects locally, deriving the count from caller data only. | — | step:load-count4, flow:load-count, transition:waiting->counted, transition:waiting->rejected, failure:load-count4 | call, failure, transition, flow-replay |",
 	"planPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubProjectsPageFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubProjectsPageFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubProjectsPageFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubProjectsPageFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (225f9d3a718c)?",
-		"approvalHash": "225f9d3a718c44311a8fb1135785d65818596aeea87c5fb9a69dbf70c1486560",
+		"question": "Review the plan (f2df6d94d0d2)?",
+		"approvalHash": "f2df6d94d0d214bdb713e92dbee9a37fdd762c23adb744cfb3686df81e0d473b",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
