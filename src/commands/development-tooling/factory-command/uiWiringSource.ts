@@ -2,6 +2,7 @@
 import { parse, type AST } from 'svelte/compiler';
 import ts from 'typescript';
 import { z } from 'zod';
+import { compositionSourceIssues } from './uiWiringComposition';
 import { draftBindings, isSafePlainRoute } from './uiWiringDraft';
 import { uiInstance } from './factoryUiProps';
 import type { wiring } from './uiWiringPlan';
@@ -255,6 +256,7 @@ export function verifyUi(plan: z.infer<typeof wiring>, code: unknown, approved?:
 	} catch {
 		return [...issues, 'Invalid UI file bundle. Expected JSON with Svelte files.'];
 	}
+	issues.push(...compositionSourceIssues(plan.target, files.map((f) => f.path)));
 	for (const { path, content } of files) {
 		if (seen.has(path)) issues.push('Duplicate component ' + path);
 		seen.add(path);
