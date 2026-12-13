@@ -4,17 +4,16 @@ import type { FactoryLoadedStep } from './factoryRunLoad.types';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import type { FactoryRunOptions } from './factoryRun.types';
 import type { FactoryStepFn } from './factoryBuild.types';
+import { captureAnnotatedViews } from './uiWiringCapture';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { discoverCatalog } from './uiWiringDiscovery';
 import { proposeUiWiring } from './uiWiringPropose';
-import { digest } from './uiWiringRegistry';
-import { missingFactories, planUi, uiStates, wiring } from './uiWiringPlan';
-import { wiringSheet, wiringText } from './uiWiringSheet';
+import { planUi, uiStates, wiring } from './uiWiringPlan';
+import { publishWiringArtifacts, wiringText } from './uiWiringSheet';
 import { resolveProjectMarks } from './uiProjectMark';
 import { verifyUi } from './uiWiringSource';
 import { readWiring } from './uiWiringProof';
-import { bindingModule } from './uiWiringBinding';
-import { runArtifacts } from './factoryRunCommit';
+import { resolvePlanModel } from './uiWiringViews';
 
 const infer = 'infer-data output: non-visual data and behaviour needs';
 const write = 'filesystem.write-plan';
@@ -73,26 +72,41 @@ function planWriter(deps: unknown, plan: z.infer<typeof wiring>) {
 		writer(action, { ...req, content: decorate(plan, req.path, req.content) });
 	return { ...host, [write]: Object.assign(wrapped, writer) };
 }
-function resolvePlan(root: string, input: Record<string, unknown>) {
+async function resolvePlan(
+	root: string,
+	cfg: FactoryRunConfig,
+	ctx: FactoryRunContext,
+	input: Record<string, unknown>
+) {
 	const target = String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
 	const proposal =
 		input.uiWiring ?? inferred(input[infer])?.uiWiring ?? proposeUiWiring(root, input);
-	return wiring.parse({ ...planUi(root, target, planningInventory(input), proposal), kind });
+	const base = wiring.parse({
+		...planUi(root, target, planningInventory(input), proposal),
+		kind,
+		model: resolvePlanModel(cfg, ctx, input)
+	});
+	const captured = await captureAnnotatedViews(root, input, base);
+	return wiring.parse({
+		...base,
+		...(captured.views.length ? { views: captured.views } : {}),
+		...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {})
+	});
 }
 async function save(
-	root: string,
+	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext },
 	fn: FactoryStepFn,
 	input: Record<string, unknown>,
 	deps: unknown
 ) {
-	const plan = resolvePlan(root, input);
+	const plan = await resolvePlan(ctx.root, ctx.cfg, ctx.run, input);
 	const result = record.parse(await fn(input, planWriter(deps, plan)));
 	for (const key of ['plan.md', 'plan.txt', 'plan.json'])
 		if (key in result) result[key] = decorate(plan, key, result[key]);
 	if (!('plan.json' in result))
 		result['plan.json'] = JSON.stringify(
-			{ name: plan.target, kind: plan.kind ?? 'page', uiWiring: plan },
+			{ name: plan.target, kind: plan.kind ?? 'page', model: plan.model, uiWiring: plan },
 			null,
 			2
 		);
@@ -130,37 +144,6 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 		JSON.stringify(plan.states)
 	].join('\n');
 }
-function publish(
-	cfg: FactoryRunConfig,
-	ctx: FactoryRunContext,
-	plan: z.infer<typeof wiring>,
-	build = false
-) {
-	const files = runArtifacts(cfg.root, cfg.outDir);
-	const json = JSON.stringify(plan, null, 2) + '\n';
-	const { path } = files.write('ui-wiring.json', json);
-	const sheet = files.write('ui-wiring.html', wiringSheet(plan)).path;
-	if (!build) {
-		const planJson =
-			JSON.stringify({ name: plan.target, kind: plan.kind ?? 'page', uiWiring: plan }, null, 2) +
-			'\n';
-		files.write('plan.json', planJson);
-	}
-	const gaps = missingFactories(plan);
-	const adapter =
-		build && !plan.issues.length && !gaps.length
-			? files.write('ui-bindings.mjs', bindingModule(plan)).path
-			: undefined;
-	ctx.tally.uiWiring = {
-		path,
-		sheet,
-		sha256: digest(json),
-		issues: plan.issues,
-		...(gaps.length ? { missingFactories: gaps } : {}),
-		...(adapter ? { adapter } : {})
-	};
-}
-
 function buildStep(
 	root: string,
 	cfg: FactoryRunConfig,
@@ -178,7 +161,7 @@ function buildStep(
 		const output = record.parse(await fn(input, promptModel(deps, buildInstructions(plan, draft))));
 		if (draft) output['ui-part-code'] = resolveProjectMarks(output['ui-part-code']);
 		const issues = verifyUi(plan, output['ui-part-code'], draft ? input.approvedPlan : undefined);
-		publish(cfg, ctx, { ...plan, issues }, true);
+		await publishWiringArtifacts(cfg, ctx, { ...plan, issues }, true);
 		if (issues.length)
 			throw Object.assign(Error('UI wiring failed: ' + issues.slice(0, 4).join(' / ')), {
 				code: 'INVALID_BUILD_REQUEST'
@@ -202,8 +185,8 @@ export function wireStep(
 		}
 		if (operation === 'UIPlanFactory/save-plan') {
 			loaded.fn = async (input, deps) => {
-				const { plan, result } = await save(root, fn, input, deps);
-				publish(cfg, ctx, plan);
+				const { plan, result } = await save({ root, cfg, run: ctx }, fn, input, deps);
+				await publishWiringArtifacts(cfg, ctx, plan);
 				return result;
 			};
 		}

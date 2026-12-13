@@ -164,6 +164,8 @@ export interface FactoryRunReceipt {
 	uiWiring?: {
 		path: string;
 		sheet: string;
+		sheetPng?: string;
+		model?: string;
 		sha256: string;
 		issues: string[];
 		missingFactories?: string[];
