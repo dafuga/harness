@@ -1,0 +1,42 @@
+[
+	{
+		"id": "handle-tracker:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for handle-tracker; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"tracker"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"tracker"
+		]
+	},
+	{
+		"id": "handle-tracker:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for handle-tracker; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"tracker"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"tracker"
+		]
+	},
+	{
+		"id": "handle-tracker:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for handle-tracker; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"tracker"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	}
+]

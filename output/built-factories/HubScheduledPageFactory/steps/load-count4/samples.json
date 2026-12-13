@@ -1,0 +1,41 @@
+{
+	"load-count4:ai-success": {
+		"count4": 4,
+		"$model": {
+			"reply": {
+				"count4": 4
+			}
+		}
+	},
+	"load-count4:ai-refused": {
+		"count4": 4,
+		"$model": {
+			"reply": {
+				"refused": true,
+				"error": "CHAT_REQUEST_FAILED"
+			}
+		}
+	},
+	"load-count4:ai-failure": {
+		"count4": 4,
+		"$model": {
+			"error": "CHAT_REQUEST_FAILED"
+		}
+	},
+	"load-count4:transition": {
+		"count4": 4,
+		"$model": {
+			"reply": {
+				"count4": 4
+			}
+		}
+	},
+	"load-count4:flow-replay": {
+		"count4": 4,
+		"$model": {
+			"reply": {
+				"count4": 4
+			}
+		}
+	}
+}

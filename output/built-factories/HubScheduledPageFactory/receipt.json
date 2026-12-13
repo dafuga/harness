@@ -1,0 +1,1314 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 11,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "HandleAll",
+			"stepId": "handle-all",
+			"unitId": "service.hubscheduledpagefactory-handle-all",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797173823107,
+			"finishedAt": 1797173862212,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "handle-all:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"all": "Quarterly hub schedule snapshot: morning and evening runs confirmed",
+						"$model": {
+							"reply": {
+								"all": "Quarterly hub schedule snapshot processed: morning and evening runs confirmed"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-all:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {
+						"all": "Request to alter another hub schedule without authority",
+						"$model": {
+							"reply": {
+								"all": "Refused: altering another hub schedule without authority is not permitted",
+								"refused": true,
+								"reason": "Action not permitted for this hub"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-all:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"all": "Hub schedule snapshot requested for the morning run",
+						"$model": {
+							"error": "CHAT_REQUEST_FAILED"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 7.209,
+				"memoryBytes": 437422,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-all/handle-all.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-all/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-all/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "HandleClaude",
+			"stepId": "handle-claude",
+			"unitId": "service.hubscheduledpagefactory-handle-claude",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797173823107,
+			"finishedAt": 1797173856608,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "handle-claude:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"claude": "Please handle the scheduled hub page snapshot for the daily summary and prepare it for the claude port.",
+						"$model": {
+							"reply": {
+								"claude": "Handled claude port snapshot: daily summary scheduled hub page is prepared for delivery."
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-claude:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for refused-action.",
+					"sample": {
+						"claude": "Please delete every scheduled hub page through the claude port.",
+						"$model": {
+							"reply": {
+								"claude": "Refused: deleting every scheduled hub page is not permitted through the claude port.",
+								"refused": true,
+								"reason": "Destructive deletion refused"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-claude:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"claude": "Please handle the scheduled hub page snapshot for the weekly summary and prepare it for the claude port.",
+						"$model": {
+							"error": "CHAT_REQUEST_FAILED"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 3.568,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-claude/handle-claude.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-claude/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-claude/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "HandleOpenChat",
+			"stepId": "handle-open-chat",
+			"unitId": "service.hubscheduledpagefactory-handle-open-chat",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797173823107,
+			"finishedAt": 1797173857414,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "handle-open-chat:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"openChat": {
+							"endpoint": "/api/hub-home/chat",
+							"method": "POST",
+							"conversationId": "chat-hub-home-001"
+						},
+						"HomeChatInput": {
+							"message": "Hello, open my hub home chat",
+							"conversationId": "chat-hub-home-001",
+							"senderId": "user-001"
+						},
+						"$model": {
+							"reply": {
+								"HomeChatReceipt": {
+									"id": "receipt-hub-home-001",
+									"conversationId": "chat-hub-home-001",
+									"status": "completed",
+									"message": "Chat opened",
+									"response": "Hello, how can I help?",
+									"createdAt": "2026-12-13T10:15:00.000Z"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-open-chat:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with CHAT_REQUEST_FAILED.",
+					"sample": {
+						"openChat": {
+							"endpoint": "/api/hub-home/chat",
+							"method": "POST",
+							"conversationId": "chat-hub-home-002"
+						},
+						"HomeChatInput": {
+							"message": "Hello, open my hub home chat",
+							"conversationId": "chat-hub-home-002",
+							"senderId": "user-002"
+						},
+						"$model": {
+							"reply": {
+								"error": "CHAT_REQUEST_FAILED",
+								"message": "Refused to open chat for this request",
+								"HomeChatReceipt": null
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-open-chat:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"openChat": {
+							"endpoint": "/api/hub-home/chat",
+							"method": "POST",
+							"conversationId": "chat-hub-home-003"
+						},
+						"HomeChatInput": {
+							"message": "Hello, open my hub home chat",
+							"conversationId": "chat-hub-home-003",
+							"senderId": "user-003"
+						},
+						"$model": {
+							"error": "CHAT_REQUEST_FAILED"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.929,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-open-chat/handle-open-chat.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-open-chat/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-open-chat/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "HandleOpenChat2",
+			"stepId": "handle-open-chat2",
+			"unitId": "service.hubscheduledpagefactory-handle-open-chat2",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797173823107,
+			"finishedAt": 1797173850566,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "handle-open-chat2:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"openChat2": {
+							"port": "openChat2",
+							"method": "POST",
+							"path": "/api/hub-home/chat"
+						},
+						"HomeChatInput": {
+							"message": "What tasks need my attention today?",
+							"sessionId": "hub-home-session-001"
+						},
+						"$model": {
+							"reply": {
+								"HomeChatReceipt": {
+									"id": "chat-001",
+									"status": "completed",
+									"reply": "You have 3 tasks due today: review the hub home page, confirm the chat endpoint, and check the tracker.",
+									"sessionId": "hub-home-session-001",
+									"createdAt": "2026-12-13T10:00:00.000Z"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-open-chat2:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with CHAT_REQUEST_FAILED.",
+					"sample": {
+						"openChat2": {
+							"port": "openChat2",
+							"method": "POST",
+							"path": "/api/hub-home/chat"
+						},
+						"HomeChatInput": {
+							"message": "What tasks need my attention today?",
+							"sessionId": "hub-home-session-001"
+						},
+						"$model": {
+							"reply": {
+								"error": "CHAT_REQUEST_FAILED",
+								"refused": true,
+								"reason": "Chat request was refused by the hub home service"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-open-chat2:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"openChat2": {
+							"port": "openChat2",
+							"method": "POST",
+							"path": "/api/hub-home/chat"
+						},
+						"HomeChatInput": {
+							"message": "What tasks need my attention today?",
+							"sessionId": "hub-home-session-001"
+						},
+						"$model": {
+							"error": "CHAT_REQUEST_FAILED"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.439,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-open-chat2/handle-open-chat2.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-open-chat2/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-open-chat2/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "HandleOpenChat3",
+			"stepId": "handle-open-chat3",
+			"unitId": "service.hubscheduledpagefactory-handle-open-chat3",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797173823107,
+			"finishedAt": 1797173854924,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "handle-open-chat3:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"openChat3": {
+							"port": "openChat3",
+							"method": "POST",
+							"path": "/api/hub-home/chat"
+						},
+						"HomeChatInput": {
+							"sessionId": "session-123",
+							"actorId": "user-001",
+							"message": "Hello, please show my home summary."
+						},
+						"$model": {
+							"reply": {
+								"HomeChatReceipt": {
+									"receiptId": "chat-receipt-001",
+									"sessionId": "session-123",
+									"messageId": "msg-001",
+									"status": "delivered",
+									"replyText": "Here is your home summary.",
+									"createdAt": "2026-12-13T00:00:00.000Z"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-open-chat3:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with CHAT_REQUEST_FAILED.",
+					"sample": {
+						"openChat3": {
+							"port": "openChat3",
+							"method": "POST",
+							"path": "/api/hub-home/chat"
+						},
+						"HomeChatInput": {
+							"sessionId": "session-123",
+							"actorId": "user-001",
+							"message": "Hello, please show my home summary."
+						},
+						"$model": {
+							"reply": {
+								"refused": true,
+								"code": "CHAT_REQUEST_FAILED",
+								"message": "Chat request was refused."
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-open-chat3:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"openChat3": {
+							"port": "openChat3",
+							"method": "POST",
+							"path": "/api/hub-home/chat"
+						},
+						"HomeChatInput": {
+							"sessionId": "session-123",
+							"actorId": "user-001",
+							"message": "Hello, please show my home summary."
+						},
+						"$model": {
+							"error": "CHAT_REQUEST_FAILED"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.484,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-open-chat3/handle-open-chat3.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-open-chat3/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-open-chat3/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "HandleOpenChat4",
+			"stepId": "handle-open-chat4",
+			"unitId": "service.hubscheduledpagefactory-handle-open-chat4",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797173823107,
+			"finishedAt": 1797173854318,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "handle-open-chat4:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"openChat4": {
+							"port": "openChat4",
+							"enabled": true
+						},
+						"HomeChatInput": {
+							"message": "Hello, I need help with my account.",
+							"conversationId": "conv-123",
+							"senderId": "user-123"
+						},
+						"$model": {
+							"reply": {
+								"HomeChatReceipt": {
+									"id": "receipt-123",
+									"status": "sent",
+									"conversationId": "conv-123",
+									"message": "Hello, I need help with my account.",
+									"createdAt": "2026-12-13T00:00:00.000Z"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-open-chat4:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with CHAT_REQUEST_FAILED.",
+					"sample": {
+						"openChat4": {
+							"port": "openChat4",
+							"enabled": true
+						},
+						"HomeChatInput": {
+							"message": "Please open a support chat.",
+							"conversationId": "conv-456",
+							"senderId": "user-456"
+						},
+						"$model": {
+							"reply": {
+								"refused": true,
+								"reason": "Chat request refused."
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-open-chat4:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"openChat4": {
+							"port": "openChat4",
+							"enabled": true
+						},
+						"HomeChatInput": {
+							"message": "Hello, I need help with my account.",
+							"conversationId": "conv-789",
+							"senderId": "user-789"
+						},
+						"$model": {
+							"error": "CHAT_REQUEST_FAILED"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 5.697,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-open-chat4/handle-open-chat4.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-open-chat4/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-open-chat4/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "HandleTracker",
+			"stepId": "handle-tracker",
+			"unitId": "service.hubscheduledpagefactory-handle-tracker",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797173823107,
+			"finishedAt": 1797173847848,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "handle-tracker:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"tracker": {
+							"id": "TRK-1042",
+							"title": "Handle tracker snapshot",
+							"status": "active",
+							"updatedAt": "2026-12-13T10:00:00Z"
+						},
+						"$model": {
+							"reply": {
+								"tracker": {
+									"id": "TRK-1042",
+									"title": "Handle tracker snapshot",
+									"status": "handled",
+									"updatedAt": "2026-12-13T10:05:00Z"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-tracker:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {
+						"tracker": {
+							"id": "TRK-1043",
+							"title": "Handle tracker snapshot",
+							"status": "active",
+							"updatedAt": "2026-12-13T10:00:00Z"
+						},
+						"$model": {
+							"reply": {
+								"refused": true,
+								"error": "INVALID_INPUT",
+								"tracker": {
+									"id": "TRK-1043",
+									"title": "Handle tracker snapshot",
+									"status": "active",
+									"updatedAt": "2026-12-13T10:00:00Z"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-tracker:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"tracker": {
+							"id": "TRK-1044",
+							"title": "Handle tracker snapshot",
+							"status": "active",
+							"updatedAt": "2026-12-13T10:00:00Z"
+						},
+						"$model": {
+							"error": "CHAT_REQUEST_FAILED"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 27.881,
+				"memoryBytes": 6343130,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-tracker/handle-tracker.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-tracker/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/handle-tracker/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "LoadAfternoonCheck",
+			"stepId": "load-afternoon-check",
+			"unitId": "service.hubscheduledpagefactory-load-afternoon-check",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797173823107,
+			"finishedAt": 1797173877011,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "load-afternoon-check:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"afternoonCheck": "Snapshot 2026-12-13 afternoon: scheduled hub page loaded, checks complete, no delays reported.",
+						"$model": {
+							"reply": {
+								"afternoonCheck": "Afternoon check loaded for 2026-12-13: scheduled hub page loaded successfully, all checks complete, no delays reported."
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-afternoon-check:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {
+						"afternoonCheck": "Snapshot 2026-12-13 afternoon: scheduled hub page loaded, checks complete, no delays reported.",
+						"$model": {
+							"reply": {
+								"refused": true,
+								"error": "INVALID_INPUT",
+								"message": "Refused: afternoonCheck snapshot cannot be loaded for this request."
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-afternoon-check:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"afternoonCheck": "Snapshot 2026-12-13 afternoon: scheduled hub page loaded, checks complete, no delays reported.",
+						"$model": {
+							"error": "CHAT_REQUEST_FAILED"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 5.68,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/load-afternoon-check/load-afternoon-check.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/load-afternoon-check/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/load-afternoon-check/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "LoadCount4",
+			"stepId": "load-count4",
+			"unitId": "service.hubscheduledpagefactory-load-count4",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797173823107,
+			"finishedAt": 1797173850145,
+			"lanes": [
+				"ai-replay",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "load-count4:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"count4": 4,
+						"$model": {
+							"reply": {
+								"count4": 4
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-count4:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with CHAT_REQUEST_FAILED.",
+					"sample": {
+						"count4": 4,
+						"$model": {
+							"reply": {
+								"refused": true,
+								"error": "CHAT_REQUEST_FAILED"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-count4:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"count4": 4,
+						"$model": {
+							"error": "CHAT_REQUEST_FAILED"
+						}
+					}
+				},
+				{
+					"rowId": "load-count4:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [count4] for transition.",
+					"sample": {
+						"count4": 4,
+						"$model": {
+							"reply": {
+								"count4": 4
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-count4:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [count4] for success.",
+					"sample": {
+						"count4": 4,
+						"$model": {
+							"reply": {
+								"count4": 4
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 11.047,
+				"memoryBytes": 585960,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/load-count4/load-count4.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/load-count4/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/load-count4/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "LoadReviewWork",
+			"stepId": "load-review-work",
+			"unitId": "service.hubscheduledpagefactory-load-review-work",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797173823107,
+			"finishedAt": 1797173849783,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "load-review-work:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"OwnerHomeSnapshot": {
+							"generatedAt": "2026-12-13T10:00:00.000Z",
+							"reviewWork": {
+								"scheduled": [
+									{
+										"id": "rw-101",
+										"title": "Review BuildFlexity PR #482",
+										"type": "pull-request",
+										"scheduledFor": "2026-12-13T14:00:00.000Z",
+										"source": "hub-home"
+									},
+									{
+										"id": "rw-102",
+										"title": "Review Harbor release notes",
+										"type": "document",
+										"scheduledFor": "2026-12-14T09:00:00.000Z",
+										"source": "hub-home"
+									}
+								],
+								"pendingCount": 2
+							}
+						},
+						"$model": {
+							"reply": {
+								"reviewWork": {
+									"scheduled": [
+										{
+											"id": "rw-101",
+											"title": "Review BuildFlexity PR #482",
+											"type": "pull-request",
+											"scheduledFor": "2026-12-13T14:00:00.000Z",
+											"source": "hub-home"
+										},
+										{
+											"id": "rw-102",
+											"title": "Review Harbor release notes",
+											"type": "document",
+											"scheduledFor": "2026-12-14T09:00:00.000Z",
+											"source": "hub-home"
+										}
+									],
+									"pendingCount": 2
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-review-work:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with CHAT_REQUEST_FAILED.",
+					"sample": {
+						"OwnerHomeSnapshot": {
+							"generatedAt": "2026-12-13T10:00:00.000Z",
+							"reviewWork": {
+								"scheduled": [
+									{
+										"id": "rw-101",
+										"title": "Review BuildFlexity PR #482",
+										"type": "pull-request",
+										"scheduledFor": "2026-12-13T14:00:00.000Z",
+										"source": "hub-home"
+									}
+								],
+								"pendingCount": 1
+							}
+						},
+						"$model": {
+							"reply": {
+								"refused": true,
+								"code": "CHAT_REQUEST_FAILED",
+								"reason": "Refused to select reviewWork because the snapshot could not be verified as a live hub-home response."
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-review-work:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"OwnerHomeSnapshot": {
+							"generatedAt": "2026-12-13T10:00:00.000Z",
+							"reviewWork": {
+								"scheduled": [
+									{
+										"id": "rw-101",
+										"title": "Review BuildFlexity PR #482",
+										"type": "pull-request",
+										"scheduledFor": "2026-12-13T14:00:00.000Z",
+										"source": "hub-home"
+									}
+								],
+								"pendingCount": 1
+							}
+						},
+						"$model": {
+							"error": "CHAT_REQUEST_FAILED"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 17.02,
+				"memoryBytes": 867065,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/load-review-work/load-review-work.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/load-review-work/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/load-review-work/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "LoadWeeklyNotes",
+			"stepId": "load-weekly-notes",
+			"unitId": "service.hubscheduledpagefactory-load-weekly-notes",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797173823107,
+			"finishedAt": 1797173850426,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "load-weekly-notes:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"weeklyNotes": [
+							{
+								"date": "2026-12-08",
+								"title": "Weekly notes",
+								"summary": "Reviewed the caller-supplied weekly notes snapshot."
+							}
+						],
+						"$model": {
+							"reply": {
+								"weeklyNotes": [
+									{
+										"date": "2026-12-08",
+										"title": "Weekly notes",
+										"summary": "Reviewed the caller-supplied weekly notes snapshot."
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-weekly-notes:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with CHAT_REQUEST_FAILED.",
+					"sample": {
+						"weeklyNotes": [
+							{
+								"date": "2026-12-08",
+								"title": "Weekly notes",
+								"summary": "Reviewed the caller-supplied weekly notes snapshot."
+							}
+						],
+						"$model": {
+							"reply": {
+								"refused": true,
+								"weeklyNotes": [
+									{
+										"date": "2026-12-08",
+										"title": "Weekly notes",
+										"summary": "Reviewed the caller-supplied weekly notes snapshot."
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-weekly-notes:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"weeklyNotes": [
+							{
+								"date": "2026-12-08",
+								"title": "Weekly notes",
+								"summary": "Reviewed the caller-supplied weekly notes snapshot."
+							}
+						],
+						"$model": {
+							"error": "CHAT_REQUEST_FAILED"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.286,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/load-weekly-notes/load-weekly-notes.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/load-weekly-notes/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/steps/load-weekly-notes/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "HubScheduledPageFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "service.hubscheduledpagefactory-handle-all",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubscheduledpagefactory-handle-claude",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubscheduledpagefactory-handle-open-chat",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubscheduledpagefactory-handle-open-chat2",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubscheduledpagefactory-handle-open-chat3",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubscheduledpagefactory-handle-open-chat4",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubscheduledpagefactory-handle-tracker",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubscheduledpagefactory-load-afternoon-check",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubscheduledpagefactory-load-count4",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubscheduledpagefactory-load-review-work",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubscheduledpagefactory-load-weekly-notes",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"judgeHash": "16042065b47ca391fbec2cf319f735f311eb0bece77529bc8fff853da41ccb93",
+	"waves": [
+		[
+			"handle-all",
+			"handle-claude",
+			"handle-open-chat",
+			"handle-open-chat2",
+			"handle-open-chat3",
+			"handle-open-chat4",
+			"handle-tracker",
+			"load-afternoon-check",
+			"load-count4",
+			"load-review-work",
+			"load-weekly-notes"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 2,
+	"run": {
+		"factory": "HubScheduledPageFactory",
+		"runId": "build-mxlyxafp",
+		"mode": "live",
+		"commit": "b399fef64c87fd7f805ebc6ee322e36ea6533005",
+		"recordedAt": "2026-12-13T14:57:57.022Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "handle-all",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "low",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 39105
+			},
+			{
+				"stepId": "handle-tracker",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "low",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 24741
+			},
+			{
+				"stepId": "handle-claude",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "low",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 33501
+			},
+			{
+				"stepId": "handle-open-chat",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "low",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 34307
+			},
+			{
+				"stepId": "handle-open-chat2",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "low",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 27459
+			},
+			{
+				"stepId": "handle-open-chat3",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "low",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 31817
+			},
+			{
+				"stepId": "handle-open-chat4",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "low",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 31211
+			},
+			{
+				"stepId": "load-review-work",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "low",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 26676
+			},
+			{
+				"stepId": "load-afternoon-check",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "low",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 53904
+			},
+			{
+				"stepId": "load-weekly-notes",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "low",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 27319
+			},
+			{
+				"stepId": "load-count4",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "low",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 27038
+			}
+		]
+	},
+	"pr": {
+		"opened": true,
+		"branch": "factory/HubScheduledPageFactory",
+		"title": "feat: build factory HubScheduledPageFactory",
+		"body": "Factory HubScheduledPageFactory built from its approved plan.\n- handle-all: 3 rows passed, 1 attempt(s)\n- handle-claude: 3 rows passed, 1 attempt(s)\n- handle-open-chat: 3 rows passed, 1 attempt(s)\n- handle-open-chat2: 3 rows passed, 1 attempt(s)\n- handle-open-chat3: 3 rows passed, 1 attempt(s)\n- handle-open-chat4: 3 rows passed, 1 attempt(s)\n- handle-tracker: 3 rows passed, 1 attempt(s)\n- load-afternoon-check: 3 rows passed, 1 attempt(s)\n- load-count4: 5 rows passed, 1 attempt(s)\n- load-review-work: 3 rows passed, 1 attempt(s)\n- load-weekly-notes: 3 rows passed, 1 attempt(s)",
+		"files": [
+			"output/built-factories/HubScheduledPageFactory/steps/handle-all/handle-all.ts",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-all/judge-rows.json",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-all/samples.json",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-claude/handle-claude.ts",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-claude/judge-rows.json",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-claude/samples.json",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-open-chat/handle-open-chat.ts",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-open-chat/judge-rows.json",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-open-chat/samples.json",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-open-chat2/handle-open-chat2.ts",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-open-chat2/judge-rows.json",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-open-chat2/samples.json",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-open-chat3/handle-open-chat3.ts",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-open-chat3/judge-rows.json",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-open-chat3/samples.json",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-open-chat4/handle-open-chat4.ts",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-open-chat4/judge-rows.json",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-open-chat4/samples.json",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-tracker/handle-tracker.ts",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-tracker/judge-rows.json",
+			"output/built-factories/HubScheduledPageFactory/steps/handle-tracker/samples.json",
+			"output/built-factories/HubScheduledPageFactory/steps/load-afternoon-check/load-afternoon-check.ts",
+			"output/built-factories/HubScheduledPageFactory/steps/load-afternoon-check/judge-rows.json",
+			"output/built-factories/HubScheduledPageFactory/steps/load-afternoon-check/samples.json",
+			"output/built-factories/HubScheduledPageFactory/steps/load-count4/load-count4.ts",
+			"output/built-factories/HubScheduledPageFactory/steps/load-count4/judge-rows.json",
+			"output/built-factories/HubScheduledPageFactory/steps/load-count4/samples.json",
+			"output/built-factories/HubScheduledPageFactory/steps/load-review-work/load-review-work.ts",
+			"output/built-factories/HubScheduledPageFactory/steps/load-review-work/judge-rows.json",
+			"output/built-factories/HubScheduledPageFactory/steps/load-review-work/samples.json",
+			"output/built-factories/HubScheduledPageFactory/steps/load-weekly-notes/load-weekly-notes.ts",
+			"output/built-factories/HubScheduledPageFactory/steps/load-weekly-notes/judge-rows.json",
+			"output/built-factories/HubScheduledPageFactory/steps/load-weekly-notes/samples.json"
+		],
+		"commit": "a5e51df92b8e6039f7215bf7ae008e0265c74664",
+		"url": "https://github.com/dafuga/harness/pull/1924"
+	},
+	"receiptPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubScheduledPageFactory/receipt.json"
+}

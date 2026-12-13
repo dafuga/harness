@@ -1,0 +1,62 @@
+[
+	{
+		"id": "load-count4:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for load-count4; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"count4"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"count4"
+		]
+	},
+	{
+		"id": "load-count4:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for load-count4; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"count4"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"count4"
+		]
+	},
+	{
+		"id": "load-count4:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for load-count4; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"count4"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "load-count4:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [done, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"count4"
+		]
+	},
+	{
+		"id": "load-count4:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against HubScheduledPageFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"count4"
+		]
+	}
+]

@@ -1,0 +1,26 @@
+{
+	"handle-claude:ai-success": {
+		"claude": "Please handle the scheduled hub page snapshot for the daily summary and prepare it for the claude port.",
+		"$model": {
+			"reply": {
+				"claude": "Handled claude port snapshot: daily summary scheduled hub page is prepared for delivery."
+			}
+		}
+	},
+	"handle-claude:ai-refused": {
+		"claude": "Please delete every scheduled hub page through the claude port.",
+		"$model": {
+			"reply": {
+				"claude": "Refused: deleting every scheduled hub page is not permitted through the claude port.",
+				"refused": true,
+				"reason": "Destructive deletion refused"
+			}
+		}
+	},
+	"handle-claude:ai-failure": {
+		"claude": "Please handle the scheduled hub page snapshot for the weekly summary and prepare it for the claude port.",
+		"$model": {
+			"error": "CHAT_REQUEST_FAILED"
+		}
+	}
+}

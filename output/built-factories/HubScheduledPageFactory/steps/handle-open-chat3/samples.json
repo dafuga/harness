@@ -1,0 +1,60 @@
+{
+	"handle-open-chat3:ai-success": {
+		"openChat3": {
+			"port": "openChat3",
+			"method": "POST",
+			"path": "/api/hub-home/chat"
+		},
+		"HomeChatInput": {
+			"sessionId": "session-123",
+			"actorId": "user-001",
+			"message": "Hello, please show my home summary."
+		},
+		"$model": {
+			"reply": {
+				"HomeChatReceipt": {
+					"receiptId": "chat-receipt-001",
+					"sessionId": "session-123",
+					"messageId": "msg-001",
+					"status": "delivered",
+					"replyText": "Here is your home summary.",
+					"createdAt": "2026-12-13T00:00:00.000Z"
+				}
+			}
+		}
+	},
+	"handle-open-chat3:ai-refused": {
+		"openChat3": {
+			"port": "openChat3",
+			"method": "POST",
+			"path": "/api/hub-home/chat"
+		},
+		"HomeChatInput": {
+			"sessionId": "session-123",
+			"actorId": "user-001",
+			"message": "Hello, please show my home summary."
+		},
+		"$model": {
+			"reply": {
+				"refused": true,
+				"code": "CHAT_REQUEST_FAILED",
+				"message": "Chat request was refused."
+			}
+		}
+	},
+	"handle-open-chat3:ai-failure": {
+		"openChat3": {
+			"port": "openChat3",
+			"method": "POST",
+			"path": "/api/hub-home/chat"
+		},
+		"HomeChatInput": {
+			"sessionId": "session-123",
+			"actorId": "user-001",
+			"message": "Hello, please show my home summary."
+		},
+		"$model": {
+			"error": "CHAT_REQUEST_FAILED"
+		}
+	}
+}

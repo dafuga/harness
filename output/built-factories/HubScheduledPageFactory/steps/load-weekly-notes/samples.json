@@ -1,0 +1,55 @@
+{
+	"load-weekly-notes:ai-success": {
+		"weeklyNotes": [
+			{
+				"date": "2026-12-08",
+				"title": "Weekly notes",
+				"summary": "Reviewed the caller-supplied weekly notes snapshot."
+			}
+		],
+		"$model": {
+			"reply": {
+				"weeklyNotes": [
+					{
+						"date": "2026-12-08",
+						"title": "Weekly notes",
+						"summary": "Reviewed the caller-supplied weekly notes snapshot."
+					}
+				]
+			}
+		}
+	},
+	"load-weekly-notes:ai-refused": {
+		"weeklyNotes": [
+			{
+				"date": "2026-12-08",
+				"title": "Weekly notes",
+				"summary": "Reviewed the caller-supplied weekly notes snapshot."
+			}
+		],
+		"$model": {
+			"reply": {
+				"refused": true,
+				"weeklyNotes": [
+					{
+						"date": "2026-12-08",
+						"title": "Weekly notes",
+						"summary": "Reviewed the caller-supplied weekly notes snapshot."
+					}
+				]
+			}
+		}
+	},
+	"load-weekly-notes:ai-failure": {
+		"weeklyNotes": [
+			{
+				"date": "2026-12-08",
+				"title": "Weekly notes",
+				"summary": "Reviewed the caller-supplied weekly notes snapshot."
+			}
+		],
+		"$model": {
+			"error": "CHAT_REQUEST_FAILED"
+		}
+	}
+}

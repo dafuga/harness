@@ -1,0 +1,51 @@
+{
+	"handle-tracker:ai-success": {
+		"tracker": {
+			"id": "TRK-1042",
+			"title": "Handle tracker snapshot",
+			"status": "active",
+			"updatedAt": "2026-12-13T10:00:00Z"
+		},
+		"$model": {
+			"reply": {
+				"tracker": {
+					"id": "TRK-1042",
+					"title": "Handle tracker snapshot",
+					"status": "handled",
+					"updatedAt": "2026-12-13T10:05:00Z"
+				}
+			}
+		}
+	},
+	"handle-tracker:ai-refused": {
+		"tracker": {
+			"id": "TRK-1043",
+			"title": "Handle tracker snapshot",
+			"status": "active",
+			"updatedAt": "2026-12-13T10:00:00Z"
+		},
+		"$model": {
+			"reply": {
+				"refused": true,
+				"error": "INVALID_INPUT",
+				"tracker": {
+					"id": "TRK-1043",
+					"title": "Handle tracker snapshot",
+					"status": "active",
+					"updatedAt": "2026-12-13T10:00:00Z"
+				}
+			}
+		}
+	},
+	"handle-tracker:ai-failure": {
+		"tracker": {
+			"id": "TRK-1044",
+			"title": "Handle tracker snapshot",
+			"status": "active",
+			"updatedAt": "2026-12-13T10:00:00Z"
+		},
+		"$model": {
+			"error": "CHAT_REQUEST_FAILED"
+		}
+	}
+}
