@@ -18,7 +18,7 @@ const builtCss = [
 const artboards = ['desktop', 'tablet', 'phone']
 	.map((name) => read(`designs/hub-pages-shell/HubPagesShell-${name}.html`))
 	.join('\n');
-const wiringRun = read('src/commands/development-tooling/factory-command/uiWiringRun.ts');
+const wiringPrompts = read('src/commands/development-tooling/factory-command/uiWiringRunPrompts.ts');
 
 describe('hub shell navigation label styling', () => {
 	test('built shell CSS removes underlines from nav items in every state', () => {
@@ -36,8 +36,8 @@ describe('hub shell navigation label styling', () => {
 		expect(artboards).not.toMatch(/text-decoration\s*:\s*underline/i);
 		expect(artboards).toMatch(/\.nav-item\s*\{[^}]*text-decoration\s*:\s*none/);
 		expect(artboards).toMatch(/\.nav-item:focus-visible\s*\{[^}]*outline\s*:/);
-		expect(wiringRun).toContain('text-decoration:none');
-		expect(wiringRun).toContain(':visited');
-		expect(wiringRun).toContain(':focus-visible');
+		expect(wiringPrompts).toContain('text-decoration:none');
+		expect(wiringPrompts).toContain(':visited');
+		expect(wiringPrompts).toContain(':focus-visible');
 	});
 });

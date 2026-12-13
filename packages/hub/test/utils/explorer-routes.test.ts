@@ -142,7 +142,7 @@ describe('plain href builders', () => {
 	});
 });
 
-function sourceReturning(bag: Readonly<Record<string, unknown>> | null): {
+function sourceReturning(bag: Readonly<Record<string, unknown>> | null | undefined): {
 	source: ExplorerPartsSource;
 	requests: ExplorerLoadRequest[];
 } {
@@ -172,6 +172,7 @@ describe('resolveExplorerMount mounts only genuine API bags', () => {
 			failure: null
 		});
 		expect(requests).toEqual([{ page: 'projectParts', projectId: 'harness', partId: null }]);
+		expect(result.bag).toBe(bag);
 		expect(explorerMountAllowed(true, result)).toBe(true);
 		expect(explorerMountAllowed(false, result)).toBe(false);
 	});
@@ -195,7 +196,7 @@ describe('resolveExplorerMount mounts only genuine API bags', () => {
 			bag: null,
 			failure: 'no-source'
 		});
-		for (const bag of [null, {}] as const) {
+		for (const bag of [undefined, null, {}] as const) {
 			const empty = await resolveExplorerMount({ pathname, source: sourceReturning(bag).source });
 			expect(empty).toMatchObject({ mount: false, bag: null, failure: 'empty-bag' });
 		}

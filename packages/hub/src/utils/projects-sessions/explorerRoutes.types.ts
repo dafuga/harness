@@ -190,6 +190,6 @@ export type ExplorerMountFailure = 'no-route' | 'no-source' | 'empty-bag' | 'sou
 export interface ExplorerMountResult {
 	match: ExplorerMatch | null;
 	mount: boolean;
-	bag: Readonly<Record<string, unknown>> | null;
+	bag: Readonly<NonNullable<ExplorerViews[ExplorerPageId]>> | null;
 	failure: ExplorerMountFailure;
 }

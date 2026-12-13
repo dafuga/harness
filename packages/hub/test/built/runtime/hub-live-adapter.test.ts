@@ -10,8 +10,8 @@ import {
 	createHubLiveStrictRuntime,
 	declaredHubRequests,
 	HubLiveAdapterError
-} from '$reports/built/runtime/hubLiveAdapter';
-import type { HubLiveState } from '$reports/built/runtime/hubLiveAdapter.types';
+} from '../../../src/built/runtime/hubLiveAdapter';
+import type { HubLiveState } from '../../../src/built/runtime/hubLiveAdapter.types';
 import { loadHubStepRegistry } from '$reports/built/runtime/hubStepRegistry';
 import type { BrowserApi } from '../../../src/utils/browserApi';
 

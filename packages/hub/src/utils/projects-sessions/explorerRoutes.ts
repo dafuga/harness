@@ -171,7 +171,7 @@ export async function resolveExplorerMount(input: {
 	const match = explorerPageForPath(input.pathname);
 	if (!match) return { match: null, mount: false, bag: null, failure: 'no-route' };
 	if (!input.source) return { match, mount: false, bag: null, failure: 'no-source' };
-	let bag: Readonly<Record<string, unknown>> | null;
+	let bag: Awaited<ReturnType<ExplorerPartsSource['load']>>;
 	try {
 		bag = await input.source.load({
 			page: match.page,
