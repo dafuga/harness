@@ -68,13 +68,21 @@ function classifyTransportError(error: unknown): UiPartFailureStage {
 	if (!(error instanceof Error) || (error as { code?: string }).code !== 'UI_PART_TRANSPORT_FAILED') return 'host';
 	return TRANSPORT_STAGE_RULES.find(([pattern]) => pattern.test(error.message))?.[1] ?? 'host';
 }
-function normalizeDirectError(error: unknown, fallback: UiPartFailureStage): Error {
+function normalizeDirectError(error: unknown, fallback: UiPartFailureStage, state?: string): Error {
 	if (error instanceof Error && (error as { code?: string }).code === 'PART_REVIEW_FAILED') {
 		if (!('stage' in error)) Object.assign(error, { stage: fallback });
+		if (fallback === 'render' && state && !error.message.includes('state=')) {
+			error.message = `${error.message} (state="${state}")`;
+		}
 		return error;
 	}
 	if (error instanceof z.ZodError) return stageError('schema');
 	if (error instanceof SyntaxError) return stageError('bundle');
+	if (fallback === 'render') {
+		const reason = error instanceof Error ? redactUiPartTransportText(error.message) : '';
+		const detail = [state ? `state="${state}"` : '', reason].filter(Boolean).join(', ');
+		return stageError(fallback, false, detail ? { text: detail } : undefined);
+	}
 	return stageError(fallback);
 }
 function requireProof(condition: unknown, stage: UiPartFailureStage): asserts condition {
@@ -202,14 +210,14 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 		const selected = input.files.find((f) => f.path === input.proof.target);
 		requireProof(selected, 'bundle');
 		stage = 'render';
+		const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default';
 		const styles = hubStyles(root, request, input.proof);
 		const mounted = await uiPartMount(request, input.proof.target, selected.content, !!styles?.slot);
 		const imports = await uiRuntime(outDir, modules);
 		modules.set('/', documentHtml(imports, styles));
 		modules.set('/mount.js', mounted.entry);
-		const shots = await render(root, modules, input.proof.part, mounted);
+		const shots = await render(root, modules, input.proof.part, mounted, state);
 		const buildId = uiScreenshotBuildId({ planCommit: request.planCommit, ...input.proof });
-		const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default';
 		stage = 'proof';
 		const screenshots = saveUiPart(outDir, shots, {
 			...input.proof, state, buildId, projectId: uiScreenshotProjectId(root, request.projectId),
@@ -218,7 +226,8 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 		return { ok: true, passed: true, ...input.proof, screenshots };
 	} catch (error) {
 		forgetUiRuntime(outDir);
-		throw normalizeDirectError(error, stage);
+		const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : undefined;
+		throw normalizeDirectError(error, stage, state);
 	}
 }
 

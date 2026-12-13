@@ -16,7 +16,7 @@ const shot = z.strictObject({
 });
 const response = z.union([
 	z.strictObject({ shots: z.array(shot) }),
-	z.strictObject({ error: z.string().max(256), stage: z.string().optional() })
+	z.strictObject({ error: z.string().max(512), stage: z.string().optional() })
 ]);
 
 function checked(shots: z.infer<typeof shot>[]) {
@@ -54,13 +54,14 @@ async function attempt(input: string) {
 
 // Only a page-open timeout may retry, with the exact same bytes and a fresh browser.
 export async function renderWorker(
-	...[root, modules, part, mounted]: Parameters<typeof renderPart>
+	...[root, modules, part, mounted, state]: Parameters<typeof renderPart>
 ) {
 	const input = JSON.stringify({
 		root,
 		modules: [...modules],
 		part,
-		mounted: { fixture: mounted.fixture, mount: mounted.mount }
+		mounted: { fixture: mounted.fixture, mount: mounted.mount },
+		state
 	});
 	let result = await attempt(input);
 	if (

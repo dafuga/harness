@@ -540,3 +540,27 @@ test('compiles reused catalog components imported by a generated page from planC
 	expect(res).toMatchObject({ ok: true, passed: true, part: 'DemoPage' });
 	expect(modules.get(origin + '/' + reusedPath)).toContain('Tasks');
 });
+
+test('render failures name the state, viewport, and redacted browser error', async () => {
+	const handlers: Record<string, ((arg: unknown) => void)[]> = {};
+	page.on.mockImplementation((event: string, fn: (arg: unknown) => void) => {
+		(handlers[event] ??= []).push(fn);
+	});
+	navigate.mockImplementationOnce(async (url: string) => {
+		const handle = route.mock.calls[0][1];
+		for (const resource of [url, origin + '/' + target, origin + '/mount.js']) {
+			await handle({
+				request: () => ({ url: () => resource }),
+				fulfill: ({ body }: { body: string }) => modules.set(resource, body)
+			});
+		}
+		for (const fn of handlers['pageerror'] ?? [])
+			fn(new Error('TypeError: Cannot read properties of undefined (Bearer secret-token-999999)'));
+	});
+	const err = await invoke({ ...valid, state: 'empty' }).catch((e: Error) => e);
+	expect(err).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'render' });
+	expect((err as Error).message).toContain('state="empty"');
+	expect((err as Error).message).toContain('1440x900');
+	expect((err as Error).message).toContain('TypeError: Cannot read properties of undefined');
+	expect((err as Error).message).not.toContain('secret-token-999999');
+});

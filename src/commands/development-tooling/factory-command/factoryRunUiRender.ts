@@ -5,12 +5,15 @@ import type { uiPartMount } from './factoryRunUiFixtureMount';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
 import { uiStage, withUiResource } from './factoryRunUiStage';
 
+import { redactUiPartTransportText } from './factoryRunUiPartTransportExecute';
+
 const origin = 'https://candidate.invalid';
 export async function renderPart(
 	root: string,
 	modules: Map<string, string>,
 	part: string,
-	{ fixture, mount }: Awaited<ReturnType<typeof uiPartMount>>
+	{ fixture, mount }: Awaited<ReturnType<typeof uiPartMount>>,
+	state = 'default'
 ) {
 	const chromium = await uiStage('browser-load', () => loadChromium(root));
 	return withUiResource(
@@ -22,12 +25,21 @@ export async function renderPart(
 				() => browser.newContext({ offline: true, serviceWorkers: 'block' }),
 				async (context) => {
 					const errors = new Set<string>();
+					const details: string[] = [];
+					let currentViewport = 'init';
+					const record = (kind: string, detail: string) => {
+						errors.add(kind);
+						if (details.length < 3) {
+							const clean = redactUiPartTransportText(detail).slice(0, 120);
+							details.push(`${kind}@${currentViewport}: ${clean}`);
+						}
+					};
 					await uiStage('route-install', () =>
 						context.route('**/*', (route) => {
 							const url = new URL(route.request().url());
 							const body = modules.get(url.pathname);
 							if (url.origin !== origin || !body) {
-								errors.add('request');
+								record('request', url.origin === origin ? url.pathname : 'external');
 								return route.abort();
 							}
 							const contentType =
@@ -41,14 +53,38 @@ export async function renderPart(
 						20000,
 						(late) => late.close()
 					);
-					page.on('pageerror', () => errors.add('render'));
+					page.on('pageerror', (err) => record('pageerror', err?.message || String(err)));
 					page.on('console', (message) => {
-						if (message.type() === 'error') errors.add('console');
+						if (message.type() === 'error') record('console', message.text());
 					});
-					const shots = await captureUiPart(page, part, fixture, mount);
-					if (errors.size)
-						throw Object.assign(Error('Render or resource error'), { code: 'PART_REVIEW_FAILED' });
-					return shots;
+					try {
+						const shots = await captureUiPart(page, part, fixture, mount, state, (vp) => {
+							currentViewport = vp;
+						});
+						if (errors.size) {
+							const summary = details.join('; ');
+							throw Object.assign(
+								Error(`Render or resource error (state="${state}", viewport=${currentViewport}): ${summary}`),
+								{ code: 'PART_REVIEW_FAILED', stage: 'render' }
+							);
+						}
+						return shots;
+					} catch (error) {
+						if (
+							error instanceof Error &&
+							(error as { code?: string }).code === 'PART_REVIEW_FAILED' &&
+							details.length &&
+							!error.message.includes('pageerror@') &&
+							!error.message.includes('console@') &&
+							!error.message.includes('request@')
+						) {
+							throw Object.assign(
+								Error(`${error.message} [${details.join('; ')}]`),
+								{ code: 'PART_REVIEW_FAILED', stage: (error as { stage?: string }).stage ?? 'render' }
+							);
+						}
+						throw error;
+					}
 				}
 			)
 	);
@@ -59,13 +95,13 @@ export async function renderPart(
 async function main() {
 	try {
 		if (!isUiPartTesterHost()) throw Error();
-		const { root, modules, part, mounted } = await Bun.stdin.json();
-		const shots = await renderPart(root, new Map(modules), part, mounted);
+		const { root, modules, part, mounted, state } = await Bun.stdin.json();
+		const shots = await renderPart(root, new Map(modules), part, mounted, state);
 		return { shots: shots.map((s) => ({ ...s, bytes: s.bytes.toString('base64') })) };
 	} catch (error) {
 		const failure = error as Error & { code?: string; stage?: string };
 		if (failure.code === 'PART_REVIEW_FAILED')
-			return { error: failure.message, stage: failure.stage };
+			return { error: failure.message.slice(0, 500), stage: failure.stage };
 		return { error: 'UI part verification failed' };
 	}
 }

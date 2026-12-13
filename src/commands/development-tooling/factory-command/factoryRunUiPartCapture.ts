@@ -81,12 +81,13 @@ async function inspect(page: Page, part: string, fixture: boolean, width: number
 
 function formatRenderFailure(
 	part: string,
+	state: string,
 	width: number,
 	height: number,
 	matches: Awaited<ReturnType<typeof inspect>>,
 	expected: { visible: boolean; meaningful: boolean; fits: boolean }
 ): string {
-	const prefix = `Invalid rendered part (part="${part}", viewport=${width}x${height}`;
+	const prefix = `Invalid rendered part (state="${state}", part="${part}", viewport=${width}x${height}`;
 	if (matches.length === 0) return `${prefix}, check=missing-element): found 0 elements`;
 	if (matches.length > 1) return `${prefix}, check=duplicate-element): matches=${matches.length}`;
 	const m = matches[0];
@@ -123,8 +124,19 @@ async function observe(
 	page: Page,
 	part: string,
 	[width, height]: number[],
-	{ fixture, mount }: { fixture: boolean; mount?: Parameters<typeof verifyPageContent>[3] }
+	{
+		fixture,
+		mount,
+		state,
+		onViewport
+	}: {
+		fixture: boolean;
+		mount?: Parameters<typeof verifyPageContent>[3];
+		state: string;
+		onViewport?: (vp: string) => void;
+	}
 ) {
+	onViewport?.(`${width}x${height}`);
 	await uiStage('viewport-' + width, () => page.setViewportSize({ width, height }));
 	await uiStage('navigate-' + width, () =>
 		page.goto(origin + '/', { waitUntil: 'load', timeout: 15000 })
@@ -143,7 +155,7 @@ async function observe(
 	}));
 	requireProof(
 		isDeepStrictEqual(core, [expected]),
-		formatRenderFailure(part, width, height, matches, expected)
+		formatRenderFailure(part, state, width, height, matches, expected)
 	);
 	if (mount) await verifyPageContent(page, part, width, mount);
 	const bytes = await uiStage('screenshot-' + width, () =>
@@ -158,11 +170,14 @@ export async function captureUiPart(
 	page: Page,
 	part: string,
 	fixture: boolean,
-	mount?: Parameters<typeof verifyPageContent>[3]
+	mount?: Parameters<typeof verifyPageContent>[3],
+	state = 'default',
+	onViewport?: (vp: string) => void
 ) {
 	const sizes = UI_SCREENSHOT_VIEWPORTS.map(({ width, height }) => [width, height]);
 	const shots = [];
-	for (const size of sizes) shots.push(await observe(page, part, size, { fixture, mount }));
+	for (const size of sizes)
+		shots.push(await observe(page, part, size, { fixture, mount, state, onViewport }));
 	return shots;
 }
 
