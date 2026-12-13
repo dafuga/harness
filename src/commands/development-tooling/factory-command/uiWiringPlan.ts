@@ -1,9 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
-import { isDestructiveStepMatch } from './uiWiringGuard';
 import { inventoryItems } from './uiWiringInventory';
-import { resolveOwner } from './uiWiringRegistry';
-import { typedBindingIssue, typedCatalogue, typedPropIssue } from './uiWiringTypedBind';
+import { planBindingRow } from './uiWiringPlanBinding';
+import { typedCatalogue } from './uiWiringTypedBind';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
 
 export const uiStates = [
@@ -116,49 +115,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	coverage(items, data, issues);
 	const typed = typedCatalogue(root);
 	if (typed && 'error' in typed) issues.push('Typed Hub API catalogue unresolved: ' + typed.error);
-	const bindings = data.bindings.flatMap((row) => {
-		if (
-			row.kind !== 'field' &&
-			row.factory !== 'route' &&
-			isDestructiveStepMatch(`${row.label} ${row.selector} ${row.prop}`, `${row.step} ${row.port}`)
-		) {
-			issues.push(
-				`Destructive step ${row.factory}.${row.step} cannot bind to non-destructive element ${row.label}`
-			);
-			return [];
-		}
-		if (
-			typed &&
-			'error' in typed &&
-			(row.kind !== 'route' || (row.apiRequest && row.apiRequest !== 'local only'))
-		)
-			return [];
-		try {
-			const resolved = [{ ...row, ...resolveOwner(root, row) }];
-			if (!typed || 'error' in typed) return resolved;
-			const issue =
-				typedBindingIssue(typed.catalogue, row) ?? typedPropIssue(root, typed.catalogue, row);
-			if (issue) {
-				issues.push(issue);
-				return [];
-			}
-			return resolved;
-		} catch {
-			issues.push(
-				'Unverified ' +
-					row.kind +
-					' ' +
-					row.label +
-					' → ' +
-					row.factory +
-					' / ' +
-					row.step +
-					' / ' +
-					row.port
-			);
-			return [];
-		}
-	});
+	const bindings = data.bindings.flatMap((row) => planBindingRow(root, typed, row, issues));
 	return wiring.parse({
 		version: 1,
 		target,

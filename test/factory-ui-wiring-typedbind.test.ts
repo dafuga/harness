@@ -36,21 +36,31 @@ function planWith(rows: Array<Record<string, unknown>>) {
 	);
 }
 
-test('typed catalogue is the real Hub projection, not hand-mapped endpoints', () => {
+function requireCatalogue() {
 	const typed = typedCatalogue(root);
 	expect(typed && 'catalogue' in typed).toBe(true);
-	if (!typed || !('catalogue' in typed)) return;
-	const home = typed.catalogue.endpoints.find(
-		(e) => e.method === 'GET' && e.path === '/api/hub-home'
-	);
-	expect(home?.response.name).toBe('ReadHomeResult');
-	expect(home?.response.fields.map((f) => f.name)).toContain('snapshot');
-	const chat = typed.catalogue.endpoints.find(
-		(e) => e.method === 'POST' && e.path === '/api/hub-home/chat'
-	);
-	expect(chat?.request?.name).toBe('HomeChatInput');
-	expect(chat?.request?.fields.map((f) => f.name)).toContain('text');
-	expect(chat?.response.name).toBe('HomeChatReceipt');
+	if (!typed || !('catalogue' in typed)) throw new Error('catalogue unavailable');
+	return typed.catalogue;
+}
+function expectEndpoint(
+	catalogue: ReturnType<typeof requireCatalogue>,
+	method: string,
+	path: string
+) {
+	const endpoint = catalogue.endpoints.find((e) => e.method === method && e.path === path);
+	expect(endpoint).toBeDefined();
+	if (!endpoint) throw new Error(`endpoint unavailable: ${method} ${path}`);
+	return endpoint;
+}
+test('typed catalogue is the real Hub projection, not hand-mapped endpoints', () => {
+	const catalogue = requireCatalogue();
+	const home = expectEndpoint(catalogue, 'GET', '/api/hub-home');
+	expect(home.response.name).toBe('ReadHomeResult');
+	expect(home.response.fields.map((f) => f.name)).toContain('snapshot');
+	const chat = expectEndpoint(catalogue, 'POST', '/api/hub-home/chat');
+	expect(chat.request?.name).toBe('HomeChatInput');
+	expect(chat.request?.fields.map((f) => f.name)).toContain('text');
+	expect(chat.response.name).toBe('HomeChatReceipt');
 	const prompt = typedApiPromptText(root);
 	expect(prompt).toContain('/api/hub-home/chat');
 	expect(prompt).toContain('HomeChatInput');
@@ -71,7 +81,7 @@ test('plan keeps only fields/actions bound to real compatible endpoint types', (
 	expect(unknown.bindings).toEqual([]);
 	expect(unknown.issues.join(' ')).toMatch(/not in the Hub API catalogue/);
 
-	const missing = binding({});
+	const missing: Record<string, unknown> = binding({});
 	delete missing.apiRequest;
 	const noApi = planWith([missing]);
 	expect(noApi.bindings).toEqual([]);
