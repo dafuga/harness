@@ -1,0 +1,410 @@
+/* HubTaskDetailPage: extracted from the component style block. Every selector is
+   prefixed with .hub-task-detail-page (the class on the page root) so rules cannot leak
+   into the other pages, which reuse the same class names. Declaration
+   bodies and rule order are unchanged from the original. */
+.hub-task-detail-page.ny,
+.hub-task-detail-page.ny *,
+.hub-task-detail-page.ny *::before,
+.hub-task-detail-page.ny *::after {
+	box-sizing: border-box;
+}
+
+.hub-task-detail-page.ny {
+	--ny-bg: var(--hx-color-background, #f2efe3);
+	--ny-surface: var(--hx-color-surface, #f2f5fa);
+	--ny-surface-raised: var(--hx-color-surface-raised, #eceef2);
+	--ny-card: var(--hx-color-surface-card, #fafcfe);
+	--ny-card-line: var(--hx-color-surface-card-line, #cfd6e0);
+	--ny-chip: var(--hx-color-chip-grey, #e3e6eb);
+	--ny-selected: var(--hx-color-selected, #e0e6ef);
+	--ny-text: var(--hx-color-text, #0d1a26);
+	--ny-text-supporting: var(--hx-color-text-supporting, #33414f);
+	--ny-text-muted: var(--hx-color-text-muted, #5a6674);
+	--ny-border: var(--hx-color-border, #d5d9de);
+	--ny-border-strong: var(--hx-color-border-strong, #a9b1bb);
+	--ny-gold: #f3c33b;
+	--ny-gold-soft: var(--hx-color-primary-soft, #f6e7b4);
+	--ny-gold-line: var(--hx-color-primary-line, #e2c262);
+	--ny-gold-ink: var(--hx-color-primary-ink, #6b4a00);
+	--ny-info: var(--hx-color-info, #1b5a99);
+	color-scheme: light;
+	position: relative;
+	display: block;
+	width: 100%;
+	min-height: 100%;
+	margin: 0;
+	padding: 88px 0 136px;
+	background: var(--ny-bg);
+	color: var(--ny-text);
+	font-family:
+		-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	font-size: 16px;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+
+.hub-task-detail-page.ny :focus-visible {
+	outline: 2px solid var(--ny-info);
+	outline-offset: 2px;
+}
+
+.hub-task-detail-page.ny .ny-wrap {
+	width: 100%;
+	max-width: 1208px;
+	margin: 0 auto;
+}
+
+.hub-task-detail-page.ny .hx-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	min-width: 0;
+	aspect-ratio: 1 / 1;
+	padding: 24px;
+	border: 1px solid var(--ny-card-line);
+	border-radius: 20px;
+	background: var(--ny-card);
+	box-shadow: 0 1px 2px rgba(13, 26, 38, 0.05);
+}
+
+.hub-task-detail-page.ny .ny-glyph {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border: 1px solid var(--ny-card-line);
+	border-radius: 12px;
+	background: var(--ny-chip);
+	color: var(--ny-text-supporting);
+}
+
+.hub-task-detail-page.ny .ny-glyph--mark {
+	border-color: var(--ny-gold-line);
+	background: var(--ny-card);
+	color: var(--ny-text);
+}
+
+.hub-task-detail-page.ny .ny-ico {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.hub-task-detail-page.ny .ny-back {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 16px;
+	color: var(--ny-text-muted);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.hub-task-detail-page.ny .ny-back .ny-ico {
+	width: 16px;
+	height: 16px;
+}
+
+.hub-task-detail-page.ny .ny-task-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.hub-task-detail-page.ny .ny-project-identity {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	min-width: 0;
+}
+
+.hub-task-detail-page.ny .ny-project-identity > .ny-glyph {
+	width: 42px;
+	height: 42px;
+	border-radius: 13px;
+}
+
+.hub-task-detail-page.ny .ny-eyebrow {
+	display: block;
+	margin-bottom: 3px;
+	color: var(--ny-text-muted);
+	font-size: 11px;
+	font-weight: 650;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.hub-task-detail-page.ny .ny-project-identity h1 {
+	margin: 0;
+	font-size: 32px;
+	line-height: 1.12;
+}
+
+.hub-task-detail-page.ny .ny-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 6px 11px;
+	border: 1px solid var(--hx-color-success, #178a50);
+	border-radius: 999px;
+	background: var(--ny-surface);
+	color: var(--hx-color-success, #178a50);
+	font-size: 12px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.hub-task-detail-page.ny .ny-status i {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.hub-task-detail-page.ny .ny-task-card {
+	max-width: 760px;
+	aspect-ratio: auto;
+	margin-top: 20px;
+	padding: 0 22px 20px;
+}
+
+.hub-task-detail-page.ny .ny-task-facts {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	padding: 16px 0;
+	border-bottom: 1px solid var(--ny-border);
+}
+
+.hub-task-detail-page.ny .ny-avatar {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: var(--ny-selected);
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.hub-task-detail-page.ny .ny-task-facts strong {
+	display: block;
+	color: var(--ny-text);
+	font-size: 14px;
+}
+
+.hub-task-detail-page.ny .ny-label {
+	display: block;
+	color: var(--ny-text-muted);
+	font-size: 10px;
+	font-weight: 650;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.hub-task-detail-page.ny .ny-task-start {
+	margin-left: auto;
+	text-align: right;
+}
+
+.hub-task-detail-page.ny .ny-current-work {
+	padding: 17px 0 15px;
+	border-bottom: 1px solid var(--ny-border);
+}
+
+.hub-task-detail-page.ny .ny-current-work h2 {
+	margin: 5px 0 0;
+	font-size: 20px;
+	line-height: 1.25;
+}
+
+.hub-task-detail-page.ny .ny-latest-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 14px 0;
+}
+
+.hub-task-detail-page.ny .ny-note-mark {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 30px;
+	height: 30px;
+	border-radius: 9px;
+	background: var(--ny-selected);
+	color: var(--ny-info);
+}
+
+.hub-task-detail-page.ny .ny-note-mark .ny-ico {
+	width: 16px;
+	height: 16px;
+}
+
+.hub-task-detail-page.ny .ny-latest-note > p {
+	margin: 2px 0 0;
+	color: var(--ny-text-supporting);
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.hub-task-detail-page.ny .ny-open-chat {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 0 15px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--hx-color-primary, #f3c33b);
+	color: var(--hx-color-personal-accent-text, #14120e);
+	font: 650 14px inherit;
+	cursor: pointer;
+}
+
+.hub-task-detail-page.ny .ny-open-chat .ny-ico {
+	width: 16px;
+	height: 16px;
+}
+
+.hub-task-detail-page.ny .ny-wrap .ny-back,
+.hub-task-detail-page.ny .ny-wrap .ny-open-chat {
+	min-width: 44px;
+	min-height: 44px;
+	font-family: inherit;
+}
+
+.hub-task-detail-page.ny .ny-wrap .ny-open-chat {
+	font-size: 14px;
+	font-weight: 600;
+	padding-inline: 14px;
+	background: #f3c33b;
+	color: #0d1a26;
+}
+
+.hub-task-detail-page.ny .ny-wrap .ny-back,
+.hub-task-detail-page.ny .ny-wrap .ny-open-chat {
+	transition:
+		filter 0.15s ease,
+		transform 0.15s ease;
+}
+
+.hub-task-detail-page.ny .ny-wrap .ny-back:active,
+.hub-task-detail-page.ny .ny-wrap .ny-open-chat:active {
+	filter: brightness(0.94);
+	transform: translateY(1px);
+}
+
+@media (max-width: 700px) {
+	.hub-task-detail-page.ny .ny-back {
+		margin-bottom: 10px;
+	}
+
+	.hub-task-detail-page.ny .ny-task-heading {
+		align-items: flex-start;
+	}
+
+	.hub-task-detail-page.ny .ny-project-identity {
+		gap: 8px;
+	}
+
+	.hub-task-detail-page.ny .ny-project-identity > .ny-glyph {
+		width: 34px;
+		height: 34px;
+	}
+
+	.hub-task-detail-page.ny .ny-project-identity h1 {
+		font-size: 25px;
+	}
+
+	.hub-task-detail-page.ny .ny-eyebrow {
+		font-size: 9px;
+	}
+
+	.hub-task-detail-page.ny .ny-status {
+		padding: 5px 8px;
+		font-size: 11px;
+	}
+
+	.hub-task-detail-page.ny .ny-task-card {
+		margin-top: 14px;
+		padding: 0 15px 15px;
+	}
+
+	.hub-task-detail-page.ny .ny-task-facts {
+		padding: 12px 0;
+	}
+
+	.hub-task-detail-page.ny .ny-current-work {
+		padding: 13px 0;
+	}
+
+	.hub-task-detail-page.ny .ny-current-work h2 {
+		font-size: 18px;
+	}
+
+	.hub-task-detail-page.ny .ny-latest-note {
+		margin: 11px 0;
+	}
+
+	.hub-task-detail-page.ny .ny-latest-note > p {
+		font-size: 12px;
+	}
+
+	.hub-task-detail-page.ny .ny-open-chat {
+		min-height: 40px;
+	}
+}
+
+@media (min-width: 720px) and (max-width: 1099px) {
+	.hub-task-detail-page.ny {
+		padding-top: 24px;
+	}
+}
+
+@media (max-width: 719px) {
+	.hub-task-detail-page.ny {
+		padding-top: 24px;
+	}
+
+	.hub-task-detail-page.ny .ny-wrap .ny-back {
+		margin-bottom: 14px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hub-task-detail-page.ny *,
+	.hub-task-detail-page.ny *::before,
+	.hub-task-detail-page.ny *::after {
+		scroll-behavior: auto !important;
+		transition: none !important;
+	}
+
+	.hub-task-detail-page.ny .ny-wrap .ny-back,
+	.hub-task-detail-page.ny .ny-wrap .ny-open-chat {
+		transition: none;
+	}
+
+	.hub-task-detail-page.ny .ny-wrap .ny-back:active,
+	.hub-task-detail-page.ny .ny-wrap .ny-open-chat:active {
+		transform: none;
+	}
+}
+
+@media (prefers-color-scheme: dark) {
+	.hub-task-detail-page.ny .ny-open-chat {
+		background: #f3c33b;
+		border-color: #f3c33b;
+		color: #0d1a26;
+	}
+}

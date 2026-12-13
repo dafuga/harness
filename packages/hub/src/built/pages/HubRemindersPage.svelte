@@ -1,143 +1,85 @@
-<!-- @harness-uid u_pyohjmlof2 -->
 <script lang="ts">
-	import HubRemindersPageTitle from '../components/planning-collaboration/HubRemindersPageTitle.svelte';
-	import HubRemindersAttentionChips from '../components/planning-collaboration/HubRemindersAttentionChips.svelte';
-	import HubRemindersSummaryAndNewReminderAction from '../components/planning-collaboration/HubRemindersSummaryAndNewReminderAction.svelte';
-	import HubRemindersWorkReminders from '../components/planning-collaboration/HubRemindersWorkReminders.svelte';
-	import HubRemindersPersonalReminders from '../components/planning-collaboration/HubRemindersPersonalReminders.svelte';
-	import HubRemindersHelperText from '../components/planning-collaboration/HubRemindersHelperText.svelte';
+	import './HubRemindersPage.css';
 
-	import type { HubRemindersPageProps } from './HubRemindersPage.types';
+	interface Props {
+		newReminder?: () => void;
+		open?: () => void;
+		open2?: () => void;
+		open3?: () => void;
+		open4?: () => void;
+		reviewReleaseNotes?: string;
+		setFocusBlock?: string;
+		checkSyncStatus?: string;
+		sharePaletteDraft?: string;
+	}
 
-	// Hand edit: the design's sample constants became props, filled by the Hub adapter.
 	let {
-		pageTitle = 'Reminders',
-		desktopChips,
-		phoneChips,
-		summary,
-		newReminderLabel = 'New reminder',
-		doneLabel = 'Done',
-		snoozeLabel = 'Snooze',
-		work,
-		personal,
-		helperText,
-		onNewReminder
-	}: HubRemindersPageProps = $props();
+		newReminder,
+		open,
+		open2,
+		open3,
+		open4,
+		reviewReleaseNotes = 'Review release notes',
+		setFocusBlock = 'Set focus block',
+		checkSyncStatus = 'Check sync status',
+		sharePaletteDraft = 'Share palette draft'
+	}: Props = $props();
 </script>
 
-<div class="reminders-page">
-	<div class="page-header">
-		<div class="title-slot">
-			<HubRemindersPageTitle title={pageTitle} />
+<main class="ny hub-reminders-page" aria-labelledby="ny-title">
+	<div class="ny-wrap">
+		<div class="ny-head">
+			<div class="ny-heading">
+				<h1 class="ny-title" id="ny-title">Reminders</h1>
+				<p class="ny-summary">Fri 11 Dec · Lisbon · Today</p>
+			</div>
+			<div class="ny-head-actions">
+				<button id="pg-new-reminder" data-action="newReminder" aria-label="New reminder" class="ny-review ny-new" type="button" onclick={newReminder}>
+					New reminder <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+				</button>
+			</div>
 		</div>
-		<div class="desktop-only">
-			<HubRemindersAttentionChips chips={desktopChips} />
-		</div>
-		<div class="phone-only phone-chips">
-			<HubRemindersAttentionChips chips={phoneChips} />
-		</div>
+		<ul class="ny-grid" role="list">
+			<li>
+				<article class="hx-card ny-tile ny-tile--first">
+					<div class="ny-tile-head">
+						<span class="ny-glyph ny-glyph--mark"><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v3M18 4v3M4 9h16M5 6h14v14H5z" /><path d="M8 13h3M8 16h6" /></svg></span>
+						<div class="ny-meta"><p class="ny-project">09:00</p><p class="ny-kind">Harness</p></div>
+					</div>
+					<h2 class="ny-q" data-field="reviewReleaseNotes">{reviewReleaseNotes}</h2>
+					<button id="pg-open" data-action="open" aria-label="Open" class="ny-review" type="button" onclick={open}>Open <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+				</article>
+			</li>
+			<li>
+				<article class="hx-card ny-tile ny-tile--calm">
+					<div class="ny-tile-head">
+						<span class="ny-glyph ny-glyph--calm"><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 7v5l3 2" /></svg></span>
+						<div class="ny-meta"><p class="ny-project">11:30</p><p class="ny-kind">Nudge</p></div>
+					</div>
+					<h2 class="ny-q" data-field="setFocusBlock">{setFocusBlock}</h2>
+					<button id="pg-open-2" data-action="open2" aria-label="Open" class="ny-review" type="button" onclick={open2}>Open <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+				</article>
+			</li>
+			<li>
+				<article class="hx-card ny-tile">
+					<div class="ny-tile-head">
+						<span class="ny-glyph"><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9l8-5 8 5v10zM4 9h16M9 19v-6h6v6" /></svg></span>
+						<div class="ny-meta"><p class="ny-project">14:00</p><p class="ny-kind">Harbor</p></div>
+					</div>
+					<h2 class="ny-q" data-field="checkSyncStatus">{checkSyncStatus}</h2>
+					<button id="pg-open-3" data-action="open3" aria-label="Open" class="ny-review" type="button" onclick={open3}>Open <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+				</article>
+			</li>
+			<li>
+				<article class="hx-card ny-tile ny-tile--quiet">
+					<div class="ny-tile-head">
+						<span class="ny-glyph ny-glyph--quiet"><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v3M18 4v3M4 9h16M5 6h14v14H5z" /><path d="m9 14 2 2 4-4" /></svg></span>
+						<div class="ny-meta"><p class="ny-project">16:30</p><p class="ny-kind">Fluora</p></div>
+					</div>
+					<h2 class="ny-q" data-field="sharePaletteDraft">{sharePaletteDraft}</h2>
+					<button id="pg-open-4" data-action="open4" aria-label="Open" class="ny-review" type="button" onclick={open4}>Open <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+				</article>
+			</li>
+		</ul>
 	</div>
-
-	<div class="summary-row">
-		<HubRemindersSummaryAndNewReminderAction {summary} {newReminderLabel} {onNewReminder} />
-	</div>
-
-	<div class="groups">
-		<HubRemindersWorkReminders
-			heading={work.heading}
-			count={work.count}
-			{doneLabel}
-			{snoozeLabel}
-			rows={work.rows}
-			emptyText={work.emptyText}
-		/>
-		<HubRemindersPersonalReminders
-			groupLabel={personal.heading}
-			count={personal.count}
-			{doneLabel}
-			{snoozeLabel}
-			rows={personal.rows}
-			emptyText={personal.emptyText}
-		/>
-	</div>
-
-	<div class="desktop-only">
-		<HubRemindersHelperText text={helperText} />
-	</div>
-</div>
-
-<style>
-	.reminders-page {
-		display: flex;
-		flex-direction: column;
-		gap: var(--hx-space-16);
-		box-sizing: border-box;
-		width: 100%;
-		min-width: 0;
-		max-width: 100%;
-		padding: var(--hx-space-24);
-		overflow-x: hidden;
-		color: var(--hx-color-text);
-	}
-
-	.page-header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--hx-space-12);
-		min-width: 0;
-	}
-
-	.summary-row {
-		min-width: 0;
-	}
-
-	.groups {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--hx-space-24);
-		min-width: 0;
-	}
-
-	.groups > :global(*),
-	.page-header > div {
-		min-width: 0;
-		max-width: 100%;
-	}
-
-	.phone-only {
-		display: none;
-	}
-
-	@media (max-width: 600px) {
-		.reminders-page {
-			padding: var(--hx-space-16);
-		}
-
-		.desktop-only {
-			display: none;
-		}
-
-		.phone-only {
-			display: block;
-		}
-
-		.page-header {
-			flex-wrap: nowrap;
-		}
-
-		.title-slot {
-			flex: 0 1 auto;
-		}
-
-		.phone-only.phone-chips {
-			flex: 0 0 auto;
-			margin-left: auto;
-		}
-
-		.groups {
-			grid-template-columns: minmax(0, 1fr);
-		}
-	}
-</style>
+</main>

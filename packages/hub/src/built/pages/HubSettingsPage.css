@@ -1,0 +1,438 @@
+/* HubSettingsPage: extracted from the component style block. Every selector is
+   prefixed with .hub-settings-page (the class on the page root) so rules cannot leak
+   into the other pages, which reuse the same class names. Declaration
+   bodies and rule order are unchanged from the original. */
+.hub-settings-page.ny,
+.hub-settings-page.ny * {
+	box-sizing: border-box;
+}
+
+.hub-settings-page.ny {
+	--ny-bg: var(--hx-color-background, #f2efe3);
+	--ny-surface: var(--hx-color-surface, #f2f5fa);
+	--ny-surface-raised: var(--hx-color-surface-raised, #eceef2);
+	--ny-card: var(--hx-color-surface-card, #fafcfe);
+	--ny-card-line: var(--hx-color-surface-card-line, #cfd6e0);
+	--ny-chip: var(--hx-color-chip-grey, #e3e6eb);
+	--ny-selected: var(--hx-color-selected, #e0e6ef);
+	--ny-text: var(--hx-color-text, #0d1a26);
+	--ny-text-supporting: var(--hx-color-text-supporting, #33414f);
+	--ny-text-muted: var(--hx-color-text-muted, #5a6674);
+	--ny-border: var(--hx-color-border, #d5d9de);
+	--ny-border-strong: var(--hx-color-border-strong, #a9b1bb);
+	--ny-gold: #f3c33b;
+	--ny-gold-soft: var(--hx-color-primary-soft, #f6e7b4);
+	--ny-gold-line: var(--hx-color-primary-line, #e2c262);
+	--ny-gold-ink: var(--hx-color-primary-ink, #6b4a00);
+	--ny-info: var(--hx-color-info, #1b5a99);
+	color-scheme: light;
+	position: relative;
+	display: block;
+	width: 100%;
+	min-height: 100%;
+	margin: 0;
+	padding: 88px 0 136px;
+	background: var(--ny-bg);
+	color: var(--ny-text);
+	font-family:
+		-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	font-size: 16px;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+
+.hub-settings-page.ny :focus-visible {
+	outline: 2px solid var(--ny-info);
+	outline-offset: 2px;
+}
+
+.hub-settings-page .ny-wrap {
+	width: 100%;
+	max-width: 1208px;
+	margin: 0 auto;
+}
+
+.hub-settings-page .ny-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 24px 32px;
+}
+
+.hub-settings-page .ny-heading {
+	width: 100%;
+}
+
+.hub-settings-page .ny-title {
+	margin: 0;
+	font-size: 48px;
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+	color: var(--ny-text);
+}
+
+.hub-settings-page .ny-summary {
+	margin: 12px 0 0;
+	margin-top: 8px;
+	max-width: 560px;
+	font-size: 18px;
+	line-height: 1.5;
+	color: var(--ny-text-supporting);
+}
+
+.hub-settings-page .ny-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 20px;
+	margin: 48px 0 0;
+	margin-top: 36px;
+	padding: 0;
+	list-style: none;
+}
+
+.hub-settings-page .ny-grid > li {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.hub-settings-page .hx-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	min-width: 0;
+	aspect-ratio: 1 / 1;
+	padding: 24px;
+	border: 1px solid var(--ny-card-line);
+	border-radius: 20px;
+	background: var(--ny-card);
+	box-shadow: 0 1px 2px rgba(13, 26, 38, 0.05);
+}
+
+.hub-settings-page .hx-card.ny-tile--first {
+	border-color: var(--ny-gold-line);
+	background: linear-gradient(180deg, rgba(246, 231, 180, 0.75) 0%, var(--ny-card) 48%);
+	box-shadow:
+		inset 0 4px 0 var(--ny-gold),
+		0 1px 2px rgba(13, 26, 38, 0.05);
+}
+
+.hub-settings-page .hx-card.ny-tile--calm {
+	background: var(--ny-surface);
+}
+
+.hub-settings-page .hx-card.ny-tile--quiet {
+	background: var(--ny-surface-raised);
+}
+
+.hub-settings-page .ny-tile-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.hub-settings-page .ny-glyph {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border: 1px solid var(--ny-card-line);
+	border-radius: 12px;
+	background: var(--ny-chip);
+	color: var(--ny-text-supporting);
+}
+
+.hub-settings-page .ny-glyph--mark {
+	border-color: var(--ny-gold-line);
+	background: var(--ny-card);
+	color: var(--ny-text);
+}
+
+.hub-settings-page .ny-glyph--calm {
+	background: var(--ny-selected);
+}
+
+.hub-settings-page .ny-glyph--quiet {
+	background: var(--ny-card);
+}
+
+.hub-settings-page .ny-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.hub-settings-page .ny-project {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.25;
+	color: var(--ny-text);
+}
+
+.hub-settings-page .ny-kind {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.3;
+	color: var(--ny-text-muted);
+	white-space: nowrap;
+}
+
+.hub-settings-page .ny-tile--first .ny-kind {
+	color: var(--ny-gold-ink);
+}
+
+.hub-settings-page .ny-ico {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.hub-settings-page .ny-glyph .ny-glyph-ico {
+	width: 22px;
+	height: 22px;
+}
+
+.hub-settings-page .ny-q {
+	margin: auto 0 18px;
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.25;
+	letter-spacing: -0.015em;
+	color: var(--ny-text);
+	text-wrap: balance;
+}
+
+.hub-settings-page .ny-wrap .ny-review {
+	min-width: 44px;
+	min-height: 44px;
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	align-self: flex-start;
+	height: 44px;
+	margin: 0;
+	padding: 0 14px 0 16px;
+	border: 1px solid var(--ny-border-strong);
+	border-radius: 999px;
+	background: var(--ny-card);
+	color: var(--ny-text);
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+	cursor: pointer;
+	transition:
+		filter 0.15s ease,
+		transform 0.15s ease;
+}
+
+.hub-settings-page .ny-wrap .ny-review:active {
+	filter: brightness(0.94);
+	transform: translateY(1px);
+}
+
+.hub-settings-page .ny-tile--first .ny-review {
+	border-color: var(--ny-gold);
+	background: var(--ny-gold);
+}
+
+.hub-settings-page .ny-wrap .ny-grid .hx-card.ny-tile--first .ny-review {
+	background: #f3c33b !important;
+	border-color: #f3c33b !important;
+	color: #0d1a26 !important;
+}
+
+@media (max-width: 1000px) {
+	.hub-settings-page.ny {
+		padding-top: 32px;
+	}
+
+	.hub-settings-page .ny-wrap {
+		max-width: 648px;
+		padding: 0 36px;
+	}
+
+	.hub-settings-page .ny-head {
+		gap: 14px;
+	}
+
+	.hub-settings-page .ny-title {
+		font-size: 38px;
+	}
+
+	.hub-settings-page .ny-summary {
+		font-size: 16px;
+	}
+
+	.hub-settings-page .ny-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+		margin-top: 24px;
+	}
+
+	.hub-settings-page .hx-card {
+		aspect-ratio: 1 / 1;
+		padding: 18px;
+	}
+
+	.hub-settings-page .ny-q {
+		font-size: 20px;
+	}
+}
+
+@media (max-width: 560px) {
+	.hub-settings-page.ny {
+		padding: 24px 0 112px;
+	}
+
+	.hub-settings-page .ny-wrap {
+		max-width: 390px;
+		padding: 0 16px;
+	}
+
+	.hub-settings-page .ny-head {
+		align-items: flex-start;
+		gap: 8px;
+	}
+
+	.hub-settings-page .ny-heading {
+		width: 100%;
+	}
+
+	.hub-settings-page .ny-title {
+		font-size: 32px;
+	}
+
+	.hub-settings-page .ny-summary {
+		margin-top: 6px;
+		font-size: 14px;
+	}
+
+	.hub-settings-page .ny-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
+		margin-top: 18px;
+	}
+
+	.hub-settings-page .ny-grid > li,
+	.hub-settings-page .hx-card {
+		min-width: 0;
+	}
+
+	.hub-settings-page .hx-card {
+		aspect-ratio: 1 / 1;
+		padding: 12px;
+		border-radius: 14px;
+	}
+
+	.hub-settings-page .ny-tile-head {
+		gap: 7px;
+	}
+
+	.hub-settings-page .ny-glyph {
+		width: 28px;
+		height: 28px;
+	}
+
+	.hub-settings-page .ny-glyph .ny-glyph-ico {
+		width: 16px;
+		height: 16px;
+	}
+
+	.hub-settings-page .ny-project {
+		font-size: 13px;
+	}
+
+	.hub-settings-page .ny-kind {
+		font-size: 10px;
+	}
+
+	.hub-settings-page .ny-q {
+		margin-bottom: 8px;
+		font-size: 15px;
+	}
+
+	.hub-settings-page .ny-review {
+		height: 44px;
+		min-height: 44px;
+		gap: 4px;
+		padding: 0 7px;
+		font-size: 11px;
+	}
+
+	.hub-settings-page .ny-review .ny-ico {
+		width: 12px;
+		height: 12px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hub-settings-page.ny *,
+	.hub-settings-page.ny *::before,
+	.hub-settings-page.ny *::after {
+		scroll-behavior: auto !important;
+		transition: none !important;
+	}
+
+	.hub-settings-page .ny-wrap .ny-review {
+		transition: none;
+	}
+
+	.hub-settings-page .ny-wrap .ny-review:active {
+		transform: none;
+	}
+}
+
+@media (prefers-color-scheme: dark) {
+	.hub-settings-page.ny {
+		--hx-color-background: inherit;
+		--hx-color-surface: inherit;
+		--hx-color-surface-raised: inherit;
+		--hx-color-surface-card: inherit;
+		--hx-color-surface-card-line: inherit;
+		--hx-color-chip-grey: inherit;
+		--hx-color-selected: inherit;
+		--hx-color-text: inherit;
+		--hx-color-text-supporting: inherit;
+		--hx-color-text-muted: inherit;
+		--hx-color-border: inherit;
+		--hx-color-border-strong: inherit;
+		--hx-color-primary-soft: inherit;
+		--hx-color-primary-line: inherit;
+		--hx-color-primary-ink: inherit;
+		--hx-color-info: inherit;
+		color-scheme: dark;
+	}
+
+	.hub-settings-page.ny .hx-card.ny-tile--first {
+		background: linear-gradient(180deg, rgba(243, 195, 59, 0.12) 0%, var(--ny-card) 58%) !important;
+	}
+
+	.hub-settings-page.ny .ny-tile--first .ny-kind {
+		color: var(--ny-text-supporting);
+	}
+
+	.hub-settings-page.ny .ny-tile--first .ny-review {
+		background: #f3c33b;
+		border-color: #f3c33b;
+		color: #0d1a26;
+	}
+}
