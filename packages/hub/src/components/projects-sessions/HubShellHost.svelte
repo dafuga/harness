@@ -7,7 +7,7 @@
 	const framed = $derived(shell !== undefined && hubNavForPathname(pathname) !== null);
 </script>
 
-{#if framed}
+{#if framed && shell}
 	{@render shell()}
 {:else}
 	{@render children()}

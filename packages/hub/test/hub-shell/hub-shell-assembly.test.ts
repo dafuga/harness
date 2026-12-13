@@ -9,6 +9,7 @@ import { resolveHubAssembly } from '../../src/built/runtime/hubAssemblyRuntime';
 import type {
 	HubAdapter,
 	HubAssemblyManifest,
+	HubPagesProps,
 	HubStepRegistry
 } from '../../src/built/runtime/hubAssemblyRuntime.types';
 import HubShellHost from '../../src/components/projects-sessions/HubShellHost.svelte';
@@ -60,7 +61,7 @@ function failingAdapter(): HubAdapter {
 	};
 }
 
-function framedBody(props: Parameters<typeof render<typeof HubPages>>[1]['props']): string {
+function framedBody(props: HubPagesProps): string {
 	const shell = createRawSnippet(() => ({
 		render: () => render(HubPages, { props }).body
 	}));
