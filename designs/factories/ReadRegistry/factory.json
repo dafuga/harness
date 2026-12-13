@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadRegistry",
+  "summary": "Reads the unit registry projection at the pinned commit for a project in the signed-in Harness Hub.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "signed-in Harness Hub user",
+    "readableData": [
+      "registry"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "read-registry",
+      "summary": "Read the unit registry projection at the pinned commit via GET /api/projects/:projectId/registry, returning the typed request descriptor {method, path, body} for the Hub adapter to execute later.",
+      "kind": "code",
+      "inputs": [
+        "projectId",
+        "commit"
+      ],
+      "outputs": [
+        "registry"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "projectId",
+        "type": "string",
+        "description": "The project identifier for the registry read."
+      },
+      {
+        "name": "commit",
+        "type": "string",
+        "description": "The pinned commit at which to read the unit registry projection."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "registry",
+        "type": "object",
+        "description": "The typed request descriptor {method, path, body} for GET /api/projects/:projectId/registry to read the unit registry projection at the pinned commit."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_REQUEST",
+        "when": "The request is malformed, including a missing or empty projectId or commit."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for projectId and commit."
+      },
+      {
+        "id": "completed",
+        "description": "The registry request descriptor has been returned."
+      },
+      {
+        "id": "failed",
+        "description": "The request was rejected as malformed without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "completed",
+        "on": "read-registry"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "invalid-request"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-registry",
+      "steps": [
+        "read-registry"
+      ],
+      "description": "Read the unit registry projection at the pinned commit for the given project."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-registry",
+      "failure": "Malformed request with missing or empty projectId or commit.",
+      "handling": "Reject the request without side effects, never fabricate a response, and never expose secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "registry",
+      "owner": "ExplorerData",
+      "fields": [
+        "projectId",
+        "commit",
+        "method",
+        "path",
+        "body"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

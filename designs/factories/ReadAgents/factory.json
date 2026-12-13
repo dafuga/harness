@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadAgents",
+  "summary": "Reads agent rows with state, sessions, tasks and messages for the signed-in Harness Hub via GET /api/hub-home.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "signed-in-user",
+    "readableData": [
+      "agents",
+      "snapshot"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "read-agents",
+      "summary": "Read agent rows with state, sessions, tasks and messages.",
+      "kind": "code",
+      "inputs": [
+        "snapshot"
+      ],
+      "outputs": [
+        "agents"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "snapshot",
+        "type": "object",
+        "description": "Caller snapshot for the hub home request."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "agents",
+        "type": "object",
+        "description": "Typed request descriptor {method, path, body} for GET /api/hub-home and the agent rows with state, sessions, tasks and messages."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The request is malformed."
+      },
+      {
+        "code": "READ_FAILED",
+        "when": "Agent rows cannot be read from the existing service or D1."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a valid snapshot to read agents."
+      },
+      {
+        "id": "ready",
+        "description": "Agent rows with state, sessions, tasks and messages are available."
+      },
+      {
+        "id": "failed",
+        "description": "The read failed or the request was malformed."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "ready",
+        "on": "read-agents succeeds"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "malformed request rejected"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "read-agents fails"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-agents",
+      "steps": [
+        "read-agents"
+      ],
+      "description": "Read agent rows with state, sessions, tasks and messages for HubAgentsPage via the typed GET /api/hub-home descriptor."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-agents",
+      "failure": "Malformed request.",
+      "handling": "Reject without side effects and never fabricate a response."
+    },
+    {
+      "action": "read-agents",
+      "failure": "Read from the existing service or D1 fails or would expose secrets.",
+      "handling": "Fail without side effects, expose no secrets, and reuse AgentsData typed access with no duplicated SQL."
+    }
+  ],
+  "data": [
+    {
+      "name": "snapshot",
+      "owner": "hubHomeClient",
+      "fields": [
+        "snapshot"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "agents",
+      "owner": "AgentsData",
+      "fields": [
+        "state",
+        "sessions",
+        "tasks",
+        "messages"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

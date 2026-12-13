@@ -1,0 +1,48 @@
+[
+	{
+		"id": "read-scheduled:call",
+		"lane": "call",
+		"description": "Verify read-scheduled returns declared outputs [runs] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		],
+		"expectedOutputFields": [
+			"runs"
+		]
+	},
+	{
+		"id": "read-scheduled:failure",
+		"lane": "failure",
+		"description": "Verify read-scheduled honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		]
+	},
+	{
+		"id": "read-scheduled:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		]
+	},
+	{
+		"id": "read-scheduled:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadScheduled.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		],
+		"expectedOutputFields": [
+			"runs"
+		]
+	}
+]

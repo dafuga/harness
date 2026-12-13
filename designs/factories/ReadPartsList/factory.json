@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadPartsList",
+  "summary": "Lists pages, components or factories at the pinned commit for the signed-in Harness Hub.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "signed-in user",
+    "readableData": [
+      "parts"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "read-parts-list",
+      "summary": "List pages, components or factories at the pinned commit.",
+      "kind": "code",
+      "inputs": [
+        "projectId",
+        "kind",
+        "commit"
+      ],
+      "outputs": [
+        "parts"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "outsideActions": []
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "projectId",
+        "type": "string",
+        "description": "The project identifier."
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "description": "The kind of parts to list: pages, components or factories."
+      },
+      {
+        "name": "commit",
+        "type": "string",
+        "description": "The pinned commit."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "parts",
+        "type": "object",
+        "description": "The request descriptor {method, path, body} for GET /api/projects/:projectId/parts/:kind, for the Hub adapter to execute later."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The request is malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for projectId, kind and commit."
+      },
+      {
+        "id": "listing",
+        "description": "Deriving the parts request descriptor."
+      },
+      {
+        "id": "ready",
+        "description": "Parts request descriptor ready for the Hub adapter."
+      },
+      {
+        "id": "failed",
+        "description": "Request rejected as malformed without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "listing",
+        "on": "inputs received"
+      },
+      {
+        "from": "listing",
+        "to": "ready",
+        "on": "descriptor derived"
+      },
+      {
+        "from": "listing",
+        "to": "failed",
+        "on": "malformed request"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-parts-list",
+      "steps": [
+        "read-parts-list"
+      ],
+      "description": "List pages, components or factories at the pinned commit via GET /api/projects/:projectId/parts/:kind."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-parts-list",
+      "failure": "Malformed request.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "parts",
+      "owner": "signed-in user",
+      "fields": [
+        "projectId",
+        "kind",
+        "commit",
+        "parts"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

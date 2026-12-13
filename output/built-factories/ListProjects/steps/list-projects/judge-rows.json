@@ -1,0 +1,45 @@
+[
+	{
+		"id": "list-projects:call",
+		"lane": "call",
+		"description": "Verify list-projects returns declared outputs [projects] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor"
+		],
+		"expectedOutputFields": [
+			"projects"
+		]
+	},
+	{
+		"id": "list-projects:failure",
+		"lane": "failure",
+		"description": "Verify list-projects honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor"
+		]
+	},
+	{
+		"id": "list-projects:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"actor"
+		]
+	},
+	{
+		"id": "list-projects:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ListProjects.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor"
+		]
+	}
+]

@@ -1,0 +1,45 @@
+[
+	{
+		"id": "read-computers:call",
+		"lane": "call",
+		"description": "Verify read-computers returns declared outputs [computers] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"owner"
+		],
+		"expectedOutputFields": [
+			"computers"
+		]
+	},
+	{
+		"id": "read-computers:failure",
+		"lane": "failure",
+		"description": "Verify read-computers honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"owner"
+		]
+	},
+	{
+		"id": "read-computers:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"owner"
+		]
+	},
+	{
+		"id": "read-computers:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadComputers.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"owner"
+		]
+	}
+]

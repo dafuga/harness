@@ -1,0 +1,14 @@
+{
+	"read-project:call": {
+		"projectId": "550e8400-e29b-41d4-a716-446655445566"
+	},
+	"read-project:failure": {
+		"projectId": ""
+	},
+	"read-project:transition": {
+		"projectId": "550e8400-e29b-41d4-a716-446655445566"
+	},
+	"read-project:flow-replay": {
+		"projectId": "550e8400-e29b-41d4-a716-446655445566"
+	}
+}

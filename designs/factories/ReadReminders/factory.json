@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadReminders",
+  "summary": "Reads live snapshot reminders with armed times and receipt state for the signed-in Harness Hub.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "signed-in-user",
+    "readableData": [
+      "snapshot",
+      "liveReminders"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "read-reminders",
+      "summary": "Read live snapshot reminders with armed times and receipt state via GET /api/hub-home.",
+      "kind": "code",
+      "inputs": [
+        "snapshot"
+      ],
+      "outputs": [
+        "liveReminders"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "snapshot",
+        "type": "object",
+        "description": "Live snapshot provided by the caller to read reminders from."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "liveReminders",
+        "type": "object",
+        "description": "Live snapshot reminders with armed times and receipt state, returned as the typed GET /api/hub-home request descriptor for the Hub adapter."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The request is malformed; reject it without side effects."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "done"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for the snapshot request."
+      },
+      {
+        "id": "reading",
+        "description": "Reading live snapshot reminders."
+      },
+      {
+        "id": "done",
+        "description": "Live reminders have been returned."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "read-reminders"
+      },
+      {
+        "from": "reading",
+        "to": "done",
+        "on": "complete"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-reminders",
+      "steps": [
+        "read-reminders"
+      ],
+      "description": "Read live snapshot reminders with armed times and receipt state."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-reminders",
+      "failure": "Malformed request",
+      "handling": "Reject the request without side effects and do not fabricate a response."
+    }
+  ],
+  "data": [
+    {
+      "name": "liveReminders",
+      "owner": "RemindersData",
+      "fields": [
+        "armedTimes",
+        "receiptState"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

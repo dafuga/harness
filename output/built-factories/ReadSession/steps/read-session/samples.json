@@ -1,0 +1,12 @@
+{
+	"read-session:call": {},
+	"read-session:failure": {
+		"mock": "malformed"
+	},
+	"read-session:transition": {
+		"mock": true
+	},
+	"read-session:flow-replay": {
+		"mock": true
+	}
+}

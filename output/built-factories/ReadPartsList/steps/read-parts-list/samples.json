@@ -1,0 +1,18 @@
+{
+	"read-parts-list:call": {
+		"projectId": "harness-demo",
+		"kind": "pages",
+		"commit": "0123456789abcdef0123456789abcdef01234567"
+	},
+	"read-parts-list:failure": {},
+	"read-parts-list:transition": {
+		"projectId": "harness-demo",
+		"kind": "components",
+		"commit": "0123456789abcdef0123456789abcdef01234567"
+	},
+	"read-parts-list:flow-replay": {
+		"projectId": "harness-demo",
+		"kind": "factories",
+		"commit": "0123456789abcdef0123456789abcdef01234567"
+	}
+}

@@ -1,0 +1,41 @@
+[
+	{
+		"id": "read-parts-list:call",
+		"lane": "call",
+		"description": "Verify read-parts-list returns declared outputs [parts] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"projectId",
+			"kind",
+			"commit"
+		],
+		"expectedOutputFields": [
+			"parts"
+		]
+	},
+	{
+		"id": "read-parts-list:failure",
+		"lane": "failure",
+		"description": "Verify read-parts-list honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "read-parts-list:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "read-parts-list:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadPartsList.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

@@ -1,0 +1,46 @@
+[
+	{
+		"id": "read-quota:call",
+		"lane": "call",
+		"description": "Verify read-quota returns declared outputs [quota, quotaUsage] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		],
+		"expectedOutputFields": [
+			"quota",
+			"quotaUsage"
+		]
+	},
+	{
+		"id": "read-quota:failure",
+		"lane": "failure",
+		"description": "Verify read-quota honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		]
+	},
+	{
+		"id": "read-quota:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [read, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		]
+	},
+	{
+		"id": "read-quota:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadQuota.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		]
+	}
+]

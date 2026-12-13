@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadSession",
+  "summary": "Reads the signed-in auth status for the account header via GET /api/auth/status and returns the typed request descriptor for the Hub adapter.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "signed-in user",
+    "readableData": [
+      "session"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "read-session",
+      "summary": "Read the signed-in auth status for the account header.",
+      "kind": "code",
+      "inputs": [],
+      "outputs": [
+        "session"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "session",
+        "type": "object",
+        "description": "Typed request descriptor {method, path, body} for GET /api/auth/status, to be executed later by the Hub adapter."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The request is malformed; reject it without side effects, fabricate no response, and expose no secrets."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "returned"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting to read the signed-in auth status."
+      },
+      {
+        "id": "returned",
+        "description": "The typed session request descriptor has been returned."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "returned",
+        "on": "read-session"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-session",
+      "steps": [
+        "read-session"
+      ],
+      "description": "Read the signed-in auth status for the account header."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-session",
+      "failure": "Malformed request.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "session",
+      "owner": "ReadSession",
+      "fields": [
+        "method",
+        "path",
+        "body"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

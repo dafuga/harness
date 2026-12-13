@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadProject",
+  "summary": "Reads one project summary by validated id via GET /api/projects/:projectId, returning the typed request descriptor for the Hub adapter to execute.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "signed-in user",
+    "readableData": [
+      "project"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "read-project",
+      "summary": "Read one project summary by validated id via GET /api/projects/:projectId.",
+      "kind": "code",
+      "inputs": [
+        "projectId"
+      ],
+      "outputs": [
+        "project"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "projectId",
+        "type": "string",
+        "description": "Validated identifier of the project to read."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "project",
+        "type": "object",
+        "description": "Typed request descriptor {method, path, body} for GET /api/projects/:projectId, or the project summary returned by the Hub adapter."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_PROJECT_ID",
+        "when": "The projectId is missing or malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a validated projectId."
+      },
+      {
+        "id": "completed",
+        "description": "The read-project request descriptor has been produced."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "completed",
+        "on": "read-project"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-project",
+      "steps": [
+        "read-project"
+      ],
+      "description": "Validate projectId and produce the GET /api/projects/:projectId request descriptor with no outside actions."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-project",
+      "failure": "The projectId is missing or malformed.",
+      "handling": "Reject the malformed request without side effects, without fabricating a response and without exposing secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "project",
+      "owner": "Hub",
+      "fields": [
+        "projectId",
+        "project"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

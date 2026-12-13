@@ -1,0 +1,81 @@
+{
+	"read-quota:call": {
+		"snapshot": {
+			"subscription": {
+				"plan": "pro",
+				"limits": {
+					"seats": 5,
+					"apiCallsPerMonth": 10000
+				},
+				"credits": {
+					"balance": 42.5,
+					"currency": "USD"
+				}
+			},
+			"history": [
+				{
+					"id": "evt-1",
+					"type": "credit_grant",
+					"amount": 50
+				}
+			],
+			"fleetQuotas": [
+				{
+					"account": "acct-a",
+					"used": 120,
+					"limit": 1000
+				},
+				{
+					"account": "acct-b",
+					"used": 30,
+					"limit": 500
+				}
+			]
+		}
+	},
+	"read-quota:failure": {},
+	"read-quota:transition": {
+		"snapshot": {
+			"subscription": {
+				"plan": "team",
+				"limits": {
+					"seats": 10,
+					"apiCallsPerMonth": 50000
+				},
+				"credits": {
+					"balance": 100,
+					"currency": "USD"
+				}
+			},
+			"fleetQuotas": [
+				{
+					"account": "acct-a",
+					"used": 10,
+					"limit": 1000
+				}
+			]
+		}
+	},
+	"read-quota:flow-replay": {
+		"snapshot": {
+			"hubHome": {
+				"quota": {
+					"plan": "pro",
+					"limits": {
+						"seats": 5
+					}
+				},
+				"quotaUsage": {
+					"creditsUsed": 7.5,
+					"fleet": [
+						{
+							"account": "acct-a",
+							"used": 120,
+							"limit": 1000
+						}
+					]
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,49 @@
+[
+	{
+		"id": "read-registry:call",
+		"lane": "call",
+		"description": "Verify read-registry returns declared outputs [registry] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"projectId",
+			"commit"
+		],
+		"expectedOutputFields": [
+			"registry"
+		]
+	},
+	{
+		"id": "read-registry:failure",
+		"lane": "failure",
+		"description": "Verify read-registry honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"projectId",
+			"commit"
+		]
+	},
+	{
+		"id": "read-registry:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"projectId",
+			"commit"
+		]
+	},
+	{
+		"id": "read-registry:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadRegistry.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"projectId",
+			"commit"
+		]
+	}
+]

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadPartsOverview",
+  "summary": "Reads the parts overview counts at the pinned commit via a typed GET request descriptor for the Hub adapter to execute later.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "signed-in Harness Hub user",
+    "readableData": [
+      "overview"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "read-parts-overview",
+      "summary": "Read the parts overview counts at the pinned commit.",
+      "kind": "code",
+      "inputs": [
+        "projectId",
+        "commit"
+      ],
+      "outputs": [
+        "overview"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "projectId",
+        "type": "string",
+        "description": "The project identifier for the parts overview."
+      },
+      {
+        "name": "commit",
+        "type": "string",
+        "description": "The pinned commit at which to read the parts overview counts."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "overview",
+        "type": "object",
+        "description": "The parts overview request as a typed descriptor {method, path, body} for GET /api/projects/:projectId/parts/overview, for the Hub adapter to execute later."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The projectId or commit is missing or malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for projectId and commit."
+      },
+      {
+        "id": "completed",
+        "description": "The parts overview request descriptor has been produced."
+      },
+      {
+        "id": "failed",
+        "description": "The request was malformed and was rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "completed",
+        "on": "read-parts-overview"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "malformed-request"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-parts-overview",
+      "steps": [
+        "read-parts-overview"
+      ],
+      "description": "Produce the typed GET parts overview descriptor for the pinned commit."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-parts-overview",
+      "failure": "The projectId or commit is missing or malformed.",
+      "handling": "Reject the malformed request without side effects, never fabricate a response, and never expose secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "overview",
+      "owner": "HubApiController",
+      "fields": [
+        "method",
+        "path",
+        "body"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

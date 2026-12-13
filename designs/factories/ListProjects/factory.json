@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "name": "ListProjects",
+  "summary": "List projects visible to the signed-in actor.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "signed-in actor",
+    "readableData": [
+      "projects"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "list-projects",
+      "summary": "List projects visible to the signed-in actor.",
+      "kind": "code",
+      "inputs": [
+        "actor"
+      ],
+      "outputs": [
+        "projects"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "actor",
+        "type": "string",
+        "description": "The signed-in actor."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "projects",
+        "type": "object",
+        "description": "Typed request descriptor {method, path, body} for GET /api/projects listing projects visible to the signed-in actor."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_REQUEST",
+        "when": "The request is malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for the signed-in actor."
+      },
+      {
+        "id": "completed",
+        "description": "Projects listed."
+      },
+      {
+        "id": "failed",
+        "description": "Listing failed."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "completed",
+        "on": "list-projects"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "malformed-request"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "list-projects",
+      "steps": [
+        "list-projects"
+      ],
+      "description": "List projects visible to the signed-in actor."
+    }
+  ],
+  "failures": [
+    {
+      "action": "list-projects",
+      "failure": "Malformed request.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "projects",
+      "owner": "ProjectsData",
+      "fields": [
+        "method",
+        "path",
+        "body"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

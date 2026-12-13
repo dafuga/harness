@@ -1,0 +1,45 @@
+[
+	{
+		"id": "read-agents:call",
+		"lane": "call",
+		"description": "Verify read-agents returns declared outputs [agents] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		],
+		"expectedOutputFields": [
+			"agents"
+		]
+	},
+	{
+		"id": "read-agents:failure",
+		"lane": "failure",
+		"description": "Verify read-agents honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		]
+	},
+	{
+		"id": "read-agents:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		]
+	},
+	{
+		"id": "read-agents:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadAgents.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		]
+	}
+]

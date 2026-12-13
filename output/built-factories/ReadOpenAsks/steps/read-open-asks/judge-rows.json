@@ -1,0 +1,48 @@
+[
+	{
+		"id": "read-open-asks:call",
+		"lane": "call",
+		"description": "Verify read-open-asks returns declared outputs [asks] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		],
+		"expectedOutputFields": [
+			"asks"
+		]
+	},
+	{
+		"id": "read-open-asks:failure",
+		"lane": "failure",
+		"description": "Verify read-open-asks honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		]
+	},
+	{
+		"id": "read-open-asks:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [done, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		]
+	},
+	{
+		"id": "read-open-asks:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadOpenAsks.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		],
+		"expectedOutputFields": [
+			"asks"
+		]
+	}
+]

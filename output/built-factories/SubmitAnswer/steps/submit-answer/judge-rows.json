@@ -1,0 +1,104 @@
+[
+	{
+		"id": "submit-answer:call",
+		"lane": "call",
+		"description": "Verify submit-answer returns declared outputs [answerRequest] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"ask",
+			"choice",
+			"answerId"
+		],
+		"expectedOutputFields": [
+			"answerRequest"
+		]
+	},
+	{
+		"id": "submit-answer:failure-stale-question",
+		"lane": "failure",
+		"description": "Verify submit-answer fails with STALE_QUESTION when ask or answerId no longer matches the current question.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"ask",
+			"choice",
+			"answerId"
+		]
+	},
+	{
+		"id": "submit-answer:failure-out-of-range-choice",
+		"lane": "failure",
+		"description": "Verify submit-answer fails with OUT_OF_RANGE_CHOICE when choice is not a valid 1-based choice for ask.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"ask",
+			"choice",
+			"answerId"
+		]
+	},
+	{
+		"id": "submit-answer:failure-confirmation-required",
+		"lane": "failure",
+		"description": "Verify submit-answer fails with CONFIRMATION_REQUIRED when confirmation is required before the answer is submitted.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"ask",
+			"choice",
+			"answerId"
+		]
+	},
+	{
+		"id": "submit-answer:failure-invalid-other-answer",
+		"lane": "failure",
+		"description": "Verify submit-answer fails with INVALID_OTHER_ANSWER when Other is chosen without a valid other-answer value.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"ask",
+			"choice",
+			"answerId"
+		]
+	},
+	{
+		"id": "submit-answer:failure-malformed-request",
+		"lane": "failure",
+		"description": "Verify submit-answer fails with MALFORMED_REQUEST when ask, choice, or answerId cannot form a valid request descriptor.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"ask",
+			"choice",
+			"answerId"
+		]
+	},
+	{
+		"id": "submit-answer:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [submitted, failed] for submit-answer.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"ask",
+			"choice",
+			"answerId"
+		]
+	},
+	{
+		"id": "submit-answer:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SubmitAnswer and verify answerRequest is produced.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"ask",
+			"choice",
+			"answerId"
+		],
+		"expectedOutputFields": [
+			"answerRequest"
+		]
+	}
+]

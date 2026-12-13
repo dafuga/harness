@@ -1,0 +1,93 @@
+{
+	"read-plans:call": {
+		"snapshot": {
+			"plans": [
+				{
+					"id": "plan-1",
+					"state": "running",
+					"stage": "build",
+					"totals": {
+						"steps": 3,
+						"done": 1,
+						"failed": 0
+					},
+					"steps": [
+						{
+							"id": "step-1",
+							"state": "done"
+						},
+						{
+							"id": "step-2",
+							"state": "running"
+						},
+						{
+							"id": "step-3",
+							"state": "pending"
+						}
+					]
+				}
+			]
+		}
+	},
+	"read-plans:failure": {},
+	"read-plans:transition": {
+		"snapshot": {
+			"plans": [
+				{
+					"id": "plan-1",
+					"state": "running",
+					"stage": "build",
+					"totals": {
+						"steps": 3,
+						"done": 1,
+						"failed": 0
+					},
+					"steps": [
+						{
+							"id": "step-1",
+							"state": "done"
+						},
+						{
+							"id": "step-2",
+							"state": "running"
+						},
+						{
+							"id": "step-3",
+							"state": "pending"
+						}
+					]
+				}
+			]
+		}
+	},
+	"read-plans:flow-replay": {
+		"snapshot": {
+			"plans": [
+				{
+					"id": "plan-1",
+					"state": "running",
+					"stage": "build",
+					"totals": {
+						"steps": 3,
+						"done": 1,
+						"failed": 0
+					},
+					"steps": [
+						{
+							"id": "step-1",
+							"state": "done"
+						},
+						{
+							"id": "step-2",
+							"state": "running"
+						},
+						{
+							"id": "step-3",
+							"state": "pending"
+						}
+					]
+				}
+			]
+		}
+	}
+}

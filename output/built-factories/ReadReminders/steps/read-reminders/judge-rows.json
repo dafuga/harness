@@ -1,0 +1,45 @@
+[
+	{
+		"id": "read-reminders:call",
+		"lane": "call",
+		"description": "Verify read-reminders returns declared outputs [liveReminders] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		],
+		"expectedOutputFields": [
+			"liveReminders"
+		]
+	},
+	{
+		"id": "read-reminders:failure",
+		"lane": "failure",
+		"description": "Verify read-reminders honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		]
+	},
+	{
+		"id": "read-reminders:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [done].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		]
+	},
+	{
+		"id": "read-reminders:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadReminders.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot"
+		]
+	}
+]

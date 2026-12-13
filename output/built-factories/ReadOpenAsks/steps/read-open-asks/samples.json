@@ -1,0 +1,53 @@
+{
+	"read-open-asks:call": {
+		"snapshot": {
+			"openAsks": [
+				{
+					"id": "ask-2",
+					"title": "Review deployment plan",
+					"status": "open",
+					"createdAt": "2026-12-02T09:00:00.000Z"
+				},
+				{
+					"id": "ask-1",
+					"title": "Confirm budget approval",
+					"status": "open",
+					"createdAt": "2026-12-01T09:00:00.000Z"
+				}
+			]
+		}
+	},
+	"read-open-asks:failure": {
+		"snapshot": {}
+	},
+	"read-open-asks:transition": {
+		"snapshot": {
+			"openAsks": [
+				{
+					"id": "ask-1",
+					"title": "Confirm budget approval",
+					"status": "open",
+					"createdAt": "2026-12-01T09:00:00.000Z"
+				}
+			]
+		}
+	},
+	"read-open-asks:flow-replay": {
+		"snapshot": {
+			"openAsks": [
+				{
+					"id": "ask-2",
+					"title": "Review deployment plan",
+					"status": "open",
+					"createdAt": "2026-12-02T09:00:00.000Z"
+				},
+				{
+					"id": "ask-1",
+					"title": "Confirm budget approval",
+					"status": "open",
+					"createdAt": "2026-12-01T09:00:00.000Z"
+				}
+			]
+		}
+	}
+}

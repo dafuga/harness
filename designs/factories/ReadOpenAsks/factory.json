@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadOpenAsks",
+  "summary": "List open asks from snapshot.openAsks, oldest first, for the signed-in Harness Hub.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "signed-in-user",
+    "readableData": [
+      "snapshot.openAsks"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "read-open-asks",
+      "summary": "List open asks from snapshot.openAsks, oldest first, as port asks GET /api/hub-home.",
+      "kind": "code",
+      "inputs": [
+        "snapshot"
+      ],
+      "outputs": [
+        "asks"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "snapshot",
+        "type": "object",
+        "description": "Caller snapshot containing openAsks."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "asks",
+        "type": "array",
+        "description": "Open asks from snapshot.openAsks, oldest first, returned as the typed request descriptor for GET /api/hub-home."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The snapshot input is malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "done",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for the snapshot input."
+      },
+      {
+        "id": "done",
+        "description": "Open asks listed oldest first."
+      },
+      {
+        "id": "failed",
+        "description": "Malformed snapshot rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "done",
+        "on": "read-open-asks"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "malformed-snapshot"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-open-asks",
+      "steps": [
+        "read-open-asks"
+      ],
+      "description": "List open asks from snapshot.openAsks, oldest first, via the GET /api/hub-home port."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-open-asks",
+      "failure": "Malformed snapshot input.",
+      "handling": "Reject the request without side effects, fabricate no response, and expose no secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "snapshot",
+      "owner": "client",
+      "fields": [
+        "openAsks"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "asks",
+      "owner": "client",
+      "fields": [
+        "openAsks"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

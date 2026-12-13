@@ -1,0 +1,169 @@
+{
+	"submit-answer:call": {
+		"ask": {
+			"itemId": "item-42",
+			"agentId": "agent-hub",
+			"question": "Which option should we ship?",
+			"options": [
+				{
+					"label": "  Ship Monday  ",
+					"effect": "ships on Monday",
+					"recommended": false
+				},
+				{
+					"label": "Ship Friday",
+					"effect": "ships on Friday",
+					"recommended": true
+				}
+			]
+		},
+		"choice": {
+			"option": 2
+		},
+		"answerId": "answer-1"
+	},
+	"submit-answer:failure-stale-question": {
+		"ask": {
+			"itemId": "item-42",
+			"agentId": "agent-hub",
+			"question": "Which option should we ship?",
+			"options": [
+				{
+					"label": "Ship Monday",
+					"effect": "ships on Monday",
+					"recommended": true
+				}
+			],
+			"stale": true
+		},
+		"choice": {
+			"option": 1
+		},
+		"answerId": "answer-stale"
+	},
+	"submit-answer:failure-out-of-range-choice": {
+		"ask": {
+			"itemId": "item-42",
+			"agentId": "agent-hub",
+			"question": "Which option should we ship?",
+			"options": [
+				{
+					"label": "Ship Monday",
+					"effect": "ships on Monday",
+					"recommended": true
+				},
+				{
+					"label": "Ship Friday",
+					"effect": "ships on Friday",
+					"recommended": false
+				}
+			]
+		},
+		"choice": {
+			"option": 3
+		},
+		"answerId": "answer-range"
+	},
+	"submit-answer:failure-confirmation-required": {
+		"ask": {
+			"itemId": "item-42",
+			"agentId": "agent-hub",
+			"question": "Approve the deploy?",
+			"options": [
+				{
+					"label": "Deploy now",
+					"effect": "deploys immediately",
+					"recommended": true
+				}
+			],
+			"confirm": "deploy"
+		},
+		"choice": {
+			"option": 1
+		},
+		"answerId": "answer-confirm"
+	},
+	"submit-answer:failure-invalid-other-answer": {
+		"ask": {
+			"itemId": "item-42",
+			"agentId": "agent-hub",
+			"question": "Which option should we ship?",
+			"options": [
+				{
+					"label": "Ship Monday",
+					"effect": "ships on Monday",
+					"recommended": true
+				}
+			]
+		},
+		"choice": {
+			"text": "   "
+		},
+		"answerId": "answer-other"
+	},
+	"submit-answer:failure-malformed-request": {
+		"ask": {
+			"itemId": "item-42",
+			"agentId": "agent-hub",
+			"question": "Which option should we ship?",
+			"options": [
+				{
+					"label": "Ship Monday",
+					"effect": "ships on Monday",
+					"recommended": true
+				}
+			]
+		},
+		"choice": {
+			"option": 1
+		}
+	},
+	"submit-answer:transition": {
+		"ask": {
+			"itemId": "item-43",
+			"agentId": "agent-hub",
+			"question": "Which option should we ship?",
+			"options": [
+				{
+					"label": "Ship Monday",
+					"effect": "ships on Monday",
+					"recommended": true
+				},
+				{
+					"label": "Ship Friday",
+					"effect": "ships on Friday",
+					"recommended": false
+				}
+			]
+		},
+		"choice": {
+			"text": "  Ship on Wednesday instead  "
+		},
+		"answerId": "answer-transition"
+	},
+	"submit-answer:flow-replay": {
+		"ask": {
+			"itemId": "item-44",
+			"agentId": "agent-hub",
+			"question": "Approve the payment?",
+			"options": [
+				{
+					"label": "Pay now",
+					"effect": "pays immediately",
+					"recommended": true
+				},
+				{
+					"label": "Pay later",
+					"effect": "defers payment",
+					"recommended": false
+				}
+			],
+			"confirm": "money"
+		},
+		"choice": {
+			"option": 1,
+			"confirmed": true
+		},
+		"answerId": "answer-flow"
+	}
+}

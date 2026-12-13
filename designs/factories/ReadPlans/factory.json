@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadPlans",
+  "summary": "Reads plan rows with state, stage, totals and steps for the signed-in Harness Hub.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "signed-in-user",
+    "readableData": [
+      "snapshot"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "read-plans",
+      "summary": "Read plan rows with state, stage, totals and steps via GET /api/hub-home, returning the typed request descriptor {method, path, body} for the Hub adapter to execute later.",
+      "kind": "code",
+      "inputs": [
+        "snapshot"
+      ],
+      "outputs": [
+        "plans"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "snapshot",
+        "type": "object",
+        "description": "Caller snapshot used to derive the typed request descriptor for GET /api/hub-home."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "plans",
+        "type": "object",
+        "description": "Typed request descriptor {method, path, body} for GET /api/hub-home; its execution returns plan rows with state, stage, totals and steps."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_REQUEST",
+        "when": "The request is malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "done",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a snapshot to derive the request descriptor."
+      },
+      {
+        "id": "done",
+        "description": "The typed request descriptor for GET /api/hub-home has been returned as plans."
+      },
+      {
+        "id": "failed",
+        "description": "The request was malformed and was rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "done",
+        "on": "read-plans"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "INVALID_REQUEST"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-plans",
+      "steps": [
+        "read-plans"
+      ],
+      "description": "Derive the GET /api/hub-home request descriptor from the snapshot and return it as plans for the Hub adapter to execute later."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-plans",
+      "failure": "Malformed request.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "plans",
+      "owner": "hub-server",
+      "fields": [
+        "state",
+        "stage",
+        "totals",
+        "steps"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "snapshot",
+      "owner": "caller",
+      "fields": [
+        "snapshot"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

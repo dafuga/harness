@@ -1,0 +1,45 @@
+[
+	{
+		"id": "read-project:call",
+		"lane": "call",
+		"description": "Verify read-project returns declared outputs [project] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"projectId"
+		],
+		"expectedOutputFields": [
+			"project"
+		]
+	},
+	{
+		"id": "read-project:failure",
+		"lane": "failure",
+		"description": "Verify read-project honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"projectId"
+		]
+	},
+	{
+		"id": "read-project:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"projectId"
+		]
+	},
+	{
+		"id": "read-project:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadProject.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"projectId"
+		]
+	}
+]

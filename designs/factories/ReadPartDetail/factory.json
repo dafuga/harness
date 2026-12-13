@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadPartDetail",
+  "summary": "Read one part detail matched against the derived index for the signed-in Harness Hub.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "signed-in user",
+    "readableData": [
+      "part"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "read-part-detail",
+      "summary": "Read one part detail matched against the derived index via GET /api/projects/:projectId/parts/:kind/:partId and return the typed request descriptor for the Hub adapter.",
+      "kind": "code",
+      "inputs": [
+        "projectId",
+        "kind",
+        "partId",
+        "commit"
+      ],
+      "outputs": [
+        "part"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "projectId",
+        "type": "string",
+        "description": "Project identifier for the requested part."
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "description": "Part kind for the requested part."
+      },
+      {
+        "name": "partId",
+        "type": "string",
+        "description": "Part identifier for the requested part."
+      },
+      {
+        "name": "commit",
+        "type": "string",
+        "description": "Commit for the requested part."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "part",
+        "type": "object",
+        "description": "The part detail matched against the derived index, returned as the typed request descriptor {method, path, body} for the Hub adapter to execute."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The request is malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a part detail request."
+      },
+      {
+        "id": "completed",
+        "description": "Part detail request descriptor returned."
+      },
+      {
+        "id": "failed",
+        "description": "Malformed request rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "completed",
+        "on": "read-part-detail"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "malformed-request"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-part-detail",
+      "steps": [
+        "read-part-detail"
+      ],
+      "description": "Read one part detail matched against the derived index."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-part-detail",
+      "failure": "Malformed request.",
+      "handling": "Reject the request without side effects and never fabricate a response."
+    }
+  ],
+  "data": [
+    {
+      "name": "part",
+      "owner": "harness-hub",
+      "fields": [
+        "projectId",
+        "kind",
+        "partId",
+        "commit"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

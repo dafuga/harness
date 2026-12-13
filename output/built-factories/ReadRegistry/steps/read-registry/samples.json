@@ -1,0 +1,17 @@
+{
+	"read-registry:call": {
+		"projectId": "project_42",
+		"commit": "9fceb02d0ae598e95dc970bcfb8b37656f"
+	},
+	"read-registry:failure": {
+		"projectId": "project_42"
+	},
+	"read-registry:transition": {
+		"projectId": "project_42",
+		"commit": "9fceb02d0ae598e95dc970bcfb8b37656f"
+	},
+	"read-registry:flow-replay": {
+		"projectId": "project_42",
+		"commit": "9fceb02d0ae598e95dc970bcfb8b37656f"
+	}
+}

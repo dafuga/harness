@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadComputers",
+  "summary": "List computers registered for the signed-in owner.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "computers"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "read-computers",
+      "summary": "List computers registered for the signed-in owner.",
+      "kind": "code",
+      "inputs": [
+        "owner"
+      ],
+      "outputs": [
+        "computers"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "owner",
+        "type": "string",
+        "description": "The signed-in owner."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "computers",
+        "type": "object",
+        "description": "Typed request descriptor {method, path, body} for GET /api/remote/hosts listing computers registered for the signed-in owner."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The request is malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a request for the signed-in owner."
+      },
+      {
+        "id": "reading",
+        "description": "Building the typed request descriptor to list computers."
+      },
+      {
+        "id": "completed",
+        "description": "Computers request descriptor returned."
+      },
+      {
+        "id": "failed",
+        "description": "Malformed request rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "request-received"
+      },
+      {
+        "from": "reading",
+        "to": "completed",
+        "on": "computers-listed"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "malformed-request"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "malformed-request"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-computers",
+      "steps": [
+        "read-computers"
+      ],
+      "description": "List computers registered for the signed-in owner."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-computers",
+      "failure": "Malformed request.",
+      "handling": "Reject without side effects, never fabricate a response or expose secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "computers",
+      "owner": "owner",
+      "fields": [
+        "method",
+        "path",
+        "body"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "name": "SubmitAnswer",
+  "summary": "Nonvisual runtime for the signed-in Harness Hub that builds a typed POST answer request for a current question, either a 1-based choice or Other text.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "ask"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "submit-answer",
+      "summary": "Build the POST /api/hub-home/chat request descriptor with kind=answer for a 1-based choice or Other, following needsAnswerClient.ts.",
+      "kind": "code",
+      "inputs": [
+        "ask",
+        "choice",
+        "answerId"
+      ],
+      "outputs": [
+        "answerRequest"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "receipt": {
+        "recordInputsHash": true,
+        "resumable": false
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "ask",
+        "type": "object",
+        "description": "The current question with agentId, itemId, question and its current 2 to 4 choices or Other."
+      },
+      {
+        "name": "choice",
+        "type": "string",
+        "description": "A 1-based option from the current 2 to 4 choices, or Other text of 1 to 2000 trimmed characters."
+      },
+      {
+        "name": "answerId",
+        "type": "string",
+        "description": "The id to send as id in the answer request."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "answerRequest",
+        "type": "object",
+        "description": "Typed request descriptor {method, path, body} for POST /api/hub-home/chat with kind=answer, id=answerId, agentId, itemId and question, for the Hub adapter to execute later."
+      }
+    ],
+    "errors": [
+      {
+        "code": "STALE_QUESTION",
+        "when": "The ask is not the current question."
+      },
+      {
+        "code": "OUT_OF_RANGE_CHOICE",
+        "when": "The choice is not a 1-based option from the current 2 to 4 choices and is not Other text."
+      },
+      {
+        "code": "CONFIRMATION_REQUIRED",
+        "when": "The ask has deploy, money or secret confirmation and confirmed is not true for a choice."
+      },
+      {
+        "code": "INVALID_OTHER_ANSWER",
+        "when": "Other text is empty after trimming or longer than 2000 trimmed characters, or includes option or confirmed."
+      },
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The request is malformed and is rejected without side effects."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "submitted",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for ask, choice and answerId."
+      },
+      {
+        "id": "submitted",
+        "description": "The answerRequest descriptor has been built."
+      },
+      {
+        "id": "failed",
+        "description": "The request was rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "submitted",
+        "on": "submit-answer"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "submit-answer-rejected"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "submit-answer",
+      "steps": [
+        "submit-answer"
+      ],
+      "description": "Submit any 1-based option from the current 2 to 4 choices, or Other, as a POST kind=answer request descriptor."
+    }
+  ],
+  "failures": [
+    {
+      "action": "submit-answer",
+      "failure": "Stale question or out-of-range choice",
+      "handling": "Reject the malformed request without side effects and never select by recommendation."
+    },
+    {
+      "action": "submit-answer",
+      "failure": "Missing confirmed=true when the ask has deploy, money or secret confirmation",
+      "handling": "Reject the request without side effects."
+    },
+    {
+      "action": "submit-answer",
+      "failure": "Invalid Other text",
+      "handling": "Reject Other text that is not 1 to 2000 trimmed characters without option or confirmed, without side effects."
+    }
+  ],
+  "data": [
+    {
+      "name": "answerRequest",
+      "owner": "hub",
+      "fields": [
+        "method",
+        "path",
+        "body"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

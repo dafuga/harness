@@ -1,0 +1,58 @@
+{
+	"read-scheduled:call": {
+		"snapshot": {
+			"generatedAt": "2026-12-13T12:00:00.000Z",
+			"runs": [
+				{
+					"id": "run-1",
+					"title": "Nightly report",
+					"status": "scheduled",
+					"scheduledAt": "2026-12-13T13:00:00.000Z"
+				},
+				{
+					"id": "run-2",
+					"title": "Weekly digest",
+					"status": "overdue",
+					"scheduledAt": "2026-12-13T11:00:00.000Z"
+				}
+			]
+		}
+	},
+	"read-scheduled:failure": {},
+	"read-scheduled:transition": {
+		"snapshot": {
+			"generatedAt": "2026-12-13T12:00:00.000Z",
+			"scheduledRuns": [
+				{
+					"id": "run-10",
+					"name": "Morning sync",
+					"scheduledAt": "2026-12-13T09:00:00.000Z"
+				},
+				{
+					"id": "run-11",
+					"name": "Backup",
+					"scheduledAt": "2026-12-13T18:00:00.000Z"
+				}
+			]
+		}
+	},
+	"read-scheduled:flow-replay": {
+		"snapshot": {
+			"now": "2026-12-13T12:00:00.000Z",
+			"runs": [
+				{
+					"id": "run-20",
+					"title": "Invoice export",
+					"dueAt": "2026-12-13T15:00:00.000Z"
+				}
+			],
+			"overdueRuns": [
+				{
+					"id": "run-21",
+					"title": "Late reminder",
+					"dueAt": "2026-12-13T08:00:00.000Z"
+				}
+			]
+		}
+	}
+}

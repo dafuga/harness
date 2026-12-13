@@ -1,0 +1,12 @@
+{
+	"read-computers:call": {
+		"owner": "owner-123"
+	},
+	"read-computers:failure": {},
+	"read-computers:transition": {
+		"owner": "owner-123"
+	},
+	"read-computers:flow-replay": {
+		"owner": "owner-123"
+	}
+}

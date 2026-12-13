@@ -1,0 +1,26 @@
+{
+	"read-part-detail:call": {
+		"projectId": "project-123",
+		"kind": "assemblies",
+		"partId": "part-456",
+		"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678"
+	},
+	"read-part-detail:failure": {
+		"projectId": "project-123",
+		"kind": "assemblies",
+		"partId": "",
+		"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678"
+	},
+	"read-part-detail:transition": {
+		"projectId": "project-123",
+		"kind": "assemblies",
+		"partId": "part-456",
+		"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678"
+	},
+	"read-part-detail:flow-replay": {
+		"projectId": "project-123",
+		"kind": "assemblies",
+		"partId": "part-456",
+		"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678"
+	}
+}

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadRequests",
+  "summary": "Reads redacted request summaries for the signed-in Harness Hub via a GET /api/tracker-overview request descriptor.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "signed-in user",
+    "readableData": [
+      "overview"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "read-requests",
+      "summary": "Return a GET /api/tracker-overview request descriptor to read redacted request summaries: agent, task label, status, time, safe outcome.",
+      "kind": "code",
+      "inputs": [
+        "overview"
+      ],
+      "outputs": [
+        "requests"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "overview",
+        "type": "object",
+        "description": "Caller overview data for the tracker-overview request."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "requests",
+        "type": "object",
+        "description": "Typed request descriptor {method, path, body} for GET /api/tracker-overview, for the Hub adapter to execute later, yielding redacted request summaries."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The overview input is malformed; reject without side effects."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "done",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for overview input."
+      },
+      {
+        "id": "done",
+        "description": "Request descriptor returned."
+      },
+      {
+        "id": "failed",
+        "description": "Malformed request rejected."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "done",
+        "on": "descriptor-returned"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "malformed-input"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-requests",
+      "steps": [
+        "read-requests"
+      ],
+      "description": "Derive the GET /api/tracker-overview request descriptor from caller overview data with no I/O."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-requests",
+      "failure": "Malformed overview input.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "requests",
+      "owner": "hub",
+      "fields": [
+        "agent",
+        "taskLabel",
+        "status",
+        "time",
+        "safeOutcome"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

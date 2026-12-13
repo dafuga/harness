@@ -1,0 +1,42 @@
+{
+	"read-requests:call": {
+		"overview": {
+			"view": "requests",
+			"redacted": true,
+			"include": [
+				"agent",
+				"taskLabel",
+				"status",
+				"time",
+				"safeOutcome"
+			]
+		}
+	},
+	"read-requests:failure": {},
+	"read-requests:transition": {
+		"overview": {
+			"view": "requests",
+			"redacted": true,
+			"include": [
+				"agent",
+				"taskLabel",
+				"status",
+				"time",
+				"safeOutcome"
+			]
+		}
+	},
+	"read-requests:flow-replay": {
+		"overview": {
+			"view": "requests",
+			"redacted": true,
+			"include": [
+				"agent",
+				"taskLabel",
+				"status",
+				"time",
+				"safeOutcome"
+			]
+		}
+	}
+}

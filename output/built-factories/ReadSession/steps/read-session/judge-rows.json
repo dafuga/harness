@@ -1,0 +1,37 @@
+[
+	{
+		"id": "read-session:call",
+		"lane": "call",
+		"description": "Verify read-session returns declared outputs [session] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [],
+		"expectedOutputFields": [
+			"session"
+		]
+	},
+	{
+		"id": "read-session:failure",
+		"lane": "failure",
+		"description": "Verify read-session honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "read-session:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [returned].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "read-session:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadSession.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]
