@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { DomainFactoryInput } from './domainFactoryInputs.types';
 
-export const needsyouDomainFactoryInput: DomainFactoryInput = {
+export const needsYouDomainFactoryInput: DomainFactoryInput = {
 	domain: 'NeedsYou',
 	factory: 'NeedsYouFactory',
 	summary:
