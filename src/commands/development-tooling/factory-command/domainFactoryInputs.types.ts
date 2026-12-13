@@ -5,6 +5,8 @@ export interface DomainFactoryStepInput {
 	port: string;
 	/** `local only`, or `METHOD /api/...` exactly as the assembly runtime parses it. */
 	apiRequest: string;
+	/** New API proposals are not deployed route evidence. */
+	proposal?: { storage: string; prerequisite: string };
 	/** Runtime mock behaviour; http steps record fakes, never simulated success. */
 	mock: 'fixture' | 'local-fake' | 'noop';
 	label: string;

@@ -45,6 +45,12 @@ it('grounds every step in a real server handler and client file, with a mock mod
 		for (const consumer of input.consumers)
 			expect(existsSync(join(root, consumer)), consumer).toBe(true);
 		for (const step of input.steps) {
+			if (step.proposal) {
+				expect(step.server).toMatch(/^Proposed /);
+				expect(step.client).toMatch(/^Proposed /);
+				expect(step.mock).toBe('fixture');
+				continue;
+			}
 			expect(existsSync(join(root, citedFile(step.client))), step.client).toBe(true);
 			if (!step.server.startsWith('client ')) {
 				const [file, symbol] = step.server.split(':');
@@ -83,7 +89,7 @@ it('uses only declared API paths that a real handler or client names', () => {
 	]);
 	for (const input of domainFactoryInputs)
 		for (const step of input.steps) {
-			if (step.apiRequest === 'local only') continue;
+			if (step.apiRequest === 'local only' || step.proposal) continue;
 			if (step.apiRequest.includes('/api/projects')) continue;
 			expect(expected.has(step.apiRequest), step.apiRequest).toBe(true);
 		}
@@ -94,7 +100,7 @@ it('builds the exact-step design goal and the pinned Ember stage sequence', () =
 	const goal = domainFactoryGoal(tasks);
 	for (const step of tasks.steps)
 		expect(goal).toContain(`${step.id} port ${step.port} ${step.apiRequest}`);
-	expect(goal).toContain('Declare no outside actions');
+	expect(goal).toContain('Plan client and server together');
 	const stages = domainFactoryStages(tasks, { designCommit: 'abc123', planCommit: 'def456' });
 	expect(stages.map((s) => s.stage)).toEqual([
 		'design',
@@ -170,6 +176,24 @@ it('shows the proposed shared data module, HTTP path and bindings on operation s
 			contract: { responsibility: 'Read' }
 		} as never
 	]);
-	for (const label of ['TasksData', 'GET /api/hub-home', 'snapshot', 'HubTasksPage.svelte'])
+	for (const label of ['TasksData', 'GET /api/tasks', 'hub_tasks', 'HubTasksPage.svelte'])
 		expect(html).toContain(label);
+});
+
+it('proposes owner-scoped TasksData endpoints without fetching home', async () => {
+	const { operationPlans } =
+		await import('../src/commands/development-tooling/factory-command/domainFactoryInputs');
+	const tasks = operationPlans('Tasks');
+	expect(tasks.map((op) => op.steps[0].apiRequest).sort()).toEqual([
+		'GET /api/tasks',
+		'GET /api/tasks/:id',
+		'POST /api/tasks/:id/chat',
+		'POST /api/tasks/:id/control'
+	]);
+	for (const op of tasks) {
+		const goal = domainFactoryGoal(op);
+		expect(goal).not.toMatch(/hub-home|snapshot|readHome/i);
+		for (const term of ['TasksData', 'hub_tasks', 'owner', 'proposed'])
+			expect(goal).toContain(term);
+	}
 });

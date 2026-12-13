@@ -125,7 +125,13 @@ function operationCard(name: string, parts: FactoryPlannedPart[]) {
 	if (!input) return '';
 	const step = input.steps[0];
 	const rows = [
-		['API request', step.apiRequest],
+		[step.proposal ? 'Proposed API request' : 'API request', step.apiRequest],
+		...(step.proposal
+			? [
+					['Storage', step.proposal.storage],
+					['Before launch', step.proposal.prerequisite]
+				]
+			: []),
 		['Proposed shared module', input.domain + 'Data'],
 		['Inputs', step.inputs.join(', ')],
 		['Outputs', step.outputs.join(', ')],

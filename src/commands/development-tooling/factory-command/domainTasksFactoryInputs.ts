@@ -4,8 +4,7 @@ import type { DomainFactoryInput } from './domainFactoryInputs.types';
 export const tasksDomainFactoryInput: DomainFactoryInput = {
 	domain: 'Tasks',
 	factory: 'TasksFactory',
-	summary:
-		'Lists tracker tasks and one task detail from the owner home snapshot, opens chat and control.',
+	summary: 'Task operations use dedicated endpoints and TasksData directly.',
 	consumers: [
 		'packages/reports/src/built/pages/HubTasksPage.svelte',
 		'packages/reports/src/built/pages/HubTaskDetailPage.svelte'
@@ -13,71 +12,68 @@ export const tasksDomainFactoryInput: DomainFactoryInput = {
 	supersedes: ['HubTasksPageFactory', 'TaskDetailFactory'],
 	notes: ['DOM-label steps such as checkTabletLayout are retired, not carried over.'],
 	steps: [
-		{
-			id: 'read-tasks',
-			port: 'tasks',
-			apiRequest: 'GET /api/hub-home',
-			mock: 'fixture',
-			label: 'List tracker tasks from the owner home snapshot; validate itemId and title.',
-			server: 'packages/hub/src/routes/api/hub-home/homePolicy.ts:serveHubHome',
-			client: 'packages/hub/src/components/projects-sessions/hubHomeClient.ts:readHome',
-			inputs: ['snapshot'],
-			outputs: ['tasks']
-		},
-		{
-			id: 'present-task',
-			port: 'task',
-			apiRequest: 'local only',
-			mock: 'local-fake',
-			label: 'Format one task title, project, status and machine label for its tile.',
-			server: 'client derivation (no server call)',
-			client: 'packages/reports/src/built/pages/HubTasksPage.svelte',
-			inputs: ['task'],
-			outputs: ['tile']
-		},
-		{
-			id: 'open-task',
-			port: 'navigate',
-			apiRequest: 'local only',
-			mock: 'local-fake',
-			label: 'Navigate only to the task validated /tasks/:id route.',
-			server: 'client route /tasks/:id',
-			client: 'packages/reports/src/built/pages/HubTasksPage.svelte',
-			inputs: ['taskId'],
-			outputs: ['route']
-		},
-		{
-			id: 'read-task-detail',
-			port: 'taskDetail',
-			apiRequest: 'local only',
-			mock: 'fixture',
-			label: 'Read current work and latest note from the snapshot agent row for the task.',
-			server: 'packages/hub/src/routes/api/hub-home/homePolicy.ts:serveHubHome',
-			client: 'packages/hub/src/components/projects-sessions/hubHomeClient.ts:readHome',
-			inputs: ['snapshot', 'taskId'],
-			outputs: ['currentWork', 'latestNote']
-		},
-		{
-			id: 'open-task-chat',
-			port: 'chat',
-			apiRequest: 'POST /api/hub-home/chat',
-			mock: 'fixture',
-			label: 'Open task chat with a typed HomeChatInput message request.',
-			server: 'packages/hub/src/routes/api/hub-home/homePolicy.ts:browserChat',
-			client: 'packages/hub/src/components/projects-sessions/hubHomeReads.ts:hubHomeReads.chat',
-			inputs: ['message'],
-			outputs: ['receipt']
-		},
-		{
-			id: 'control-task',
-			port: 'controlled',
-			apiRequest: 'POST /api/hub-home/agents',
-			mock: 'fixture',
-			label: 'Request the agent control change for the task agent id.',
-			server: 'packages/hub/src/routes/api/hub-home/homePolicy.ts:browserAgents',
-			client: 'packages/hub/src/components/projects-sessions/HubHome.svelte',
-			inputs: ['agentId'],
-			outputs: ['controlled']
-		}
+		taskOperation(
+			'read-tasks',
+			'tasks',
+			'GET /api/tasks',
+			'List a page of task summaries for the signed-in owner, ordered by update time and id.',
+			['cursor?', 'limit?', 'status?'],
+			['tasks', 'nextCursor']
+		),
+		taskOperation(
+			'read-task-detail',
+			'taskDetail',
+			'GET /api/tasks/:id',
+			'Read one task and its latest note. Return 404 for missing or inaccessible tasks.',
+			['taskId'],
+			['task', 'latestNote']
+		),
+		taskOperation(
+			'control-task',
+			'controlled',
+			'POST /api/tasks/:id/control',
+			'Validate current task assignment and request an idempotent agent control change. Return a queued receipt, never claim application.',
+			['taskId', 'action', 'requestId'],
+			['receipt']
+		),
+		taskOperation(
+			'open-task-chat',
+			'chat',
+			'POST /api/tasks/:id/chat',
+			'Verify current task assignment and queue a message for the assigned agent with an idempotency key.',
+			['taskId', 'message', 'requestId'],
+			['receipt']
+		)
 	]
 };
+function taskOperation(
+	id: string,
+	port: string,
+	apiRequest: string,
+	label: string,
+	inputs: string[],
+	outputs: string[]
+): DomainFactoryInput['steps'][number] {
+	const queue =
+		id === 'control-task'
+			? ' + proposed hub_task_control outbox'
+			: id === 'open-task-chat'
+				? ' + existing hub_home_chat'
+				: '';
+	return {
+		id,
+		port,
+		apiRequest,
+		label,
+		inputs,
+		outputs,
+		mock: 'fixture',
+		server: 'Proposed TasksData.' + port,
+		client: 'Proposed task client.' + port,
+		proposal: {
+			storage: 'D1 hub_tasks (proposed)' + queue,
+			prerequisite:
+				'Migration and owner-scoped sync of allowed fields from Tracker items and latest item_notes. Require fresh assignment for writes.'
+		}
+	};
+}

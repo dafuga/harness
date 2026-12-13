@@ -46,7 +46,9 @@ export function domainFactoryGoal(input: DomainFactoryInput): string {
 		'One code step per ID. Use existing contracts and declared tools only, with no UI generation.',
 		...lines,
 		'Use typed inputs and outputs. Local only means derive the value from caller data, no I/O.',
-		'HTTP and navigate steps return the typed request descriptor {method, path, body} as output data for the Hub adapter to execute later. Declare no outside actions and no permissions for HTTP or navigate steps; they are data ports, never factory deps.',
+		input.steps.some((step) => step.proposal)
+			? 'Plan client and server together. Client calls the proposed route and the server invokes the shared typed data module. Plan the actual result contract, not a request descriptor. No direct network or database calls during planning.'
+			: 'HTTP and navigate steps return the typed request descriptor {method, path, body} as output data for the Hub adapter to execute later. Declare no outside actions and no permissions for HTTP or navigate steps; they are data ports, never factory deps.',
 		'Reject malformed requests without side effects. Never fabricate a response or expose secrets.',
 		'Use the exact step IDs above unchanged, and no other steps.'
 	].join('\n');
@@ -60,7 +62,7 @@ export function operationPlans(name: string): DomainFactoryInput[] {
 		.filter(
 			(step) =>
 				step.port !== 'navigate' &&
-				(step.id === 'read-task-detail' || step.apiRequest !== 'local only') &&
+				step.apiRequest !== 'local only' &&
 				!/^(present-|select-|filter-|group-|summarize|count-|open-(task|plan|detail|create)$|authorize-row$)/.test(
 					step.id
 				)
@@ -71,10 +73,7 @@ export function operationPlans(name: string): DomainFactoryInput[] {
 				.split('-')
 				.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
 				.join('');
-			const operation =
-				step.id === 'read-task-detail'
-					? { ...step, apiRequest: 'GET /api/hub-home', outputs: ['task', 'latestNote'] }
-					: step;
+			const operation = step;
 			const module = domain.domain + 'Data';
 			return {
 				...domain,
@@ -82,6 +81,13 @@ export function operationPlans(name: string): DomainFactoryInput[] {
 				steps: [operation],
 				summary: [
 					'One operation only. ' + operation.label,
+					operation.proposal
+						? 'New proposed endpoint. TasksData directly queries ' +
+							operation.proposal.storage +
+							' with bound parameters. Derive owner from authenticated session only. ' +
+							operation.proposal.prerequisite +
+							' No unrelated reads. Validate CSRF on writes. Mock with typed fixtures.'
+						: '',
 					'Reuse the shared ' +
 						module +
 						' data module for typed access to the existing service or D1 directly.',
