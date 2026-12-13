@@ -77,6 +77,17 @@ function stepPorts(kind: string, found: { inputs: string[]; outputs: string[] })
 	return found.outputs;
 }
 
+function projectReadPort(root: string, factory: string, step: string, portName: string) {
+	const client = local(
+		root,
+		'packages/hub/src/components/projects-sessions/projectOperationsClient.ts'
+	);
+	if (factory === 'ReadProject' && step === 'read-project' && portName === 'project')
+		return client.includes('return browserProjects(api).get(validatedId);');
+	if (factory === 'ListProjects' && step === 'list-projects' && portName === 'projects')
+		return client.includes('return browserProjects(api).list();');
+	return false;
+}
 export function resolveOwner(
 	root: string,
 	row: { factory: string; step: string; port: string; kind: string }
@@ -89,15 +100,28 @@ export function resolveOwner(
 	segment.parse(factory);
 	segment.parse(step);
 	port.parse(row.port);
-	if ([factory, step, row.port].some((s) => /^(unresolved|unknown|missing|none|tbd|todo|n\/a)$/i.test(s)))
+	if (
+		[factory, step, row.port].some((s) =>
+			/^(unresolved|unknown|missing|none|tbd|todo|n\/a)$/i.test(s)
+		)
+	)
 		throw Error();
 	const module = 'output/built-factories/' + factory + '/steps/' + step + '/' + step + '.ts';
-	if (!lstatSync(join(root, 'designs/factories', factory, 'factory.json'), { throwIfNoEntry: false }))
+	if (
+		!lstatSync(join(root, 'designs/factories', factory, 'factory.json'), { throwIfNoEntry: false })
+	)
 		return { module, moduleSha256: null, definitionSha256: null };
 	const { data, hash } = definition(root, factory);
 	const found = data.steps.find((s) => s.id === step);
 	if (!found) return { module, moduleSha256: null, definitionSha256: hash };
-	if (!stepPorts(kind, found).includes(row.port)) throw Error();
+	if (!stepPorts(kind, found).includes(row.port)) {
+		if (
+			kind !== 'field' ||
+			!found.outputs.includes('request') ||
+			!projectReadPort(root, factory, step, row.port)
+		)
+			throw Error();
+	}
 	const bytes = local(root, module);
 	if (!hasEntry(bytes, step)) throw Error();
 	return { module, definitionSha256: hash, moduleSha256: digest(bytes) };

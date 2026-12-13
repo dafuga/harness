@@ -2,7 +2,9 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
-import { planUi, uiStates } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
+import { mergeInferredProposal } from '../src/commands/development-tooling/factory-command/uiWiringManifest';
+import { coverage, planUi, uiStates } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
+import { correctDeclaredStepPort } from '../src/commands/development-tooling/factory-command/uiWiringPlanPorts';
 import {
 	buildInstructions,
 	wireStep
@@ -10,10 +12,20 @@ import {
 import {
 	NEEDS_ANSWER_COMPONENT,
 	NEEDS_LIST_COMPONENT,
+	NEEDS_OPTION_CHOICE_COMPONENT,
+	NEEDS_READ_FACTORY,
+	NEEDS_READ_PORT,
+	NEEDS_READ_STEP,
+	NEEDS_SUBMIT_FACTORY,
+	NEEDS_SUBMIT_PORT,
+	NEEDS_SUBMIT_STEP,
 	needsAnswerBindings,
 	needsAnswerStates,
 	needsInventory,
+	needsListBindings,
 	needsListStates,
+	needsOptionChoiceBindings,
+	needsOptionChoiceStates,
 	needsPromptForTarget,
 	type NeedsBindingRow
 } from '../src/commands/development-tooling/factory-command/uiWiringNeedsCommand';
@@ -61,7 +73,7 @@ const listWrongRows: NeedsBindingRow[] = [
 		factory: 'NeedsYouAnswerFactory',
 		step: 'load-open-asks',
 		port: 'openAsks',
-		apiRequest: 'GET /api/hub-home'
+		apiRequest: 'GET /api/needs-you'
 	}
 ];
 type StepFn = (
@@ -74,21 +86,24 @@ function write(root: string, file: string, text: string) {
 	mkdirSync(dirname(dest), { recursive: true });
 	writeFileSync(dest, text);
 }
-// Seed a temp repo with the REAL committed factory design plus built-step
-// entries, so resolveOwner retention is proved against the adopted design.
+// Seed a temp repo with the REAL committed ReadOpenAsks and SubmitAnswer designs
+// plus built-step entries, so resolveOwner retention is proved against them.
 function seedFactory(root: string) {
-	const design = join(repoRoot, 'designs/factories/NeedsYouAnswerFactory/factory.json');
-	write(root, 'designs/factories/NeedsYouAnswerFactory/factory.json', readFileSync(design, 'utf8'));
-	for (const id of ['load-open-ask', 'load-open-asks', 'submit-answer', 'submit-other-answer']) {
+	for (const [factory, stepId] of [
+		[NEEDS_READ_FACTORY, NEEDS_READ_STEP],
+		[NEEDS_SUBMIT_FACTORY, NEEDS_SUBMIT_STEP]
+	] as const) {
+		const design = join(repoRoot, `designs/factories/${factory}/factory.json`);
+		write(root, `designs/factories/${factory}/factory.json`, readFileSync(design, 'utf8'));
 		const fn =
 			'execute' +
-			id
+			stepId
 				.split('-')
 				.map((p) => p[0].toUpperCase() + p.slice(1))
 				.join('');
 		write(
 			root,
-			`output/built-factories/NeedsYouAnswerFactory/steps/${id}/${id}.ts`,
+			`output/built-factories/${factory}/steps/${stepId}/${stepId}.ts`,
 			`export async function ${fn}() { return {}; }\n`
 		);
 	}
@@ -128,7 +143,7 @@ async function inferPrompt(target: string): Promise<string> {
 	return captured;
 }
 
-test('planUi corrects per-sample actions to the adopted factory steps (seeded real design)', async () => {
+test('planUi corrects per-sample actions to verified ReadOpenAsks and SubmitAnswer steps', async () => {
 	await withTempRepo(async (repo) => {
 		seedFactory(repo.root);
 		const plan = answerPlanAt(repo.root);
@@ -136,9 +151,9 @@ test('planUi corrects per-sample actions to the adopted factory steps (seeded re
 		expect(actions).toHaveLength(1);
 		expect(actions[0]).toMatchObject({
 			prop: 'submitAnswer',
-			factory: 'NeedsYouAnswerFactory',
-			step: 'submit-answer',
-			port: 'option',
+			factory: NEEDS_SUBMIT_FACTORY,
+			step: NEEDS_SUBMIT_STEP,
+			port: NEEDS_SUBMIT_PORT,
 			apiRequest: 'POST /api/hub-home/chat'
 		});
 		expect(actions[0].moduleSha256).toMatch(/^[a-f0-9]{64}$/);
@@ -146,28 +161,135 @@ test('planUi corrects per-sample actions to the adopted factory steps (seeded re
 		expect(fields.map((b) => b.prop).sort()).toEqual(['confirm', 'options', 'question', 'title']);
 		for (const field of fields) {
 			expect(field).toMatchObject({
-				factory: 'NeedsYouAnswerFactory',
-				step: 'load-open-ask',
-				apiRequest: 'GET /api/hub-home'
+				factory: NEEDS_READ_FACTORY,
+				step: NEEDS_READ_STEP,
+				port: NEEDS_READ_PORT,
+				apiRequest: 'GET /api/needs-you'
 			});
-			expect(field.port).toBe(field.prop);
+			expect(field.moduleSha256).toMatch(/^[a-f0-9]{64}$/);
 		}
 		expect(plan.issues.join('\n')).toMatch(/exactly one submit action[\s\S]*per-sample/);
 		expect(plan.issues.some((i) => i.includes('Unmapped'))).toBe(false);
 		expect(plan.issues.some((i) => i.includes('Unverified'))).toBe(false);
+		expect(JSON.stringify(plan.bindings)).not.toContain('NeedsYouAnswerFactory');
 		expect(JSON.stringify(plan.bindings)).not.toContain('tracker-overview');
 		expect(JSON.stringify(plan.bindings)).not.toContain('approveRecommended');
 	});
 });
 
-test('planUi on the real root records fail-closed issues with no stale-pin or catalogue noise', () => {
-	// Built load/submit steps land with the needsfactory build; until then
-	// resolveOwner may mark rows unverified. The issue side must hold now.
-	const plan = answerPlanAt(repoRoot);
-	expect(plan.issues.join('\n')).toMatch(/exactly one submit action[\s\S]*per-sample/);
-	expect(plan.issues.some((i) => i.includes('not declared'))).toBe(false);
-	expect(plan.issues.some((i) => i.includes('Typed binding'))).toBe(false);
-	expect(plan.issues.some((i) => i.includes('Unmapped'))).toBe(false);
+test('planUi on the real root verifies ReadOpenAsks and SubmitAnswer for NeedsYouAnswer, List and OptionChoice', () => {
+	const answer = needsAnswerBindings();
+	const cleanAnswer = planUi(repoRoot, 'HubNeedsYouAnswerPage', needsInventory(answer), {
+		bindings: answer,
+		states: needsAnswerStates()
+	});
+	expect(cleanAnswer.issues).toEqual([]);
+	for (const comp of cleanAnswer.components ?? []) expect(comp.missingFactories).toEqual([]);
+	for (const row of cleanAnswer.bindings.filter((b) => b.kind !== 'route')) {
+		expect(row.moduleSha256).toMatch(/^[a-f0-9]{64}$/);
+		expect(row.definitionSha256).toMatch(/^[a-f0-9]{64}$/);
+	}
+
+	const list = needsListBindings();
+	const cleanList = planUi(repoRoot, 'HubNeedsYouListPage', needsInventory(list), {
+		bindings: list,
+		states: needsListStates()
+	});
+	expect(cleanList.issues).toEqual([]);
+	expect(cleanList.bindings[1]).toMatchObject({
+		factory: NEEDS_READ_FACTORY,
+		step: NEEDS_READ_STEP,
+		port: NEEDS_READ_PORT,
+		apiRequest: 'GET /api/needs-you'
+	});
+	expect(cleanList.bindings[1].moduleSha256).toMatch(/^[a-f0-9]{64}$/);
+
+	const option = needsOptionChoiceBindings();
+	const cleanOption = planUi(repoRoot, 'OptionChoice', needsInventory(option), {
+		bindings: option,
+		states: needsOptionChoiceStates()
+	});
+	expect(cleanOption.issues).toEqual([]);
+	expect(cleanOption.components).toEqual([
+		{
+			component: NEEDS_OPTION_CHOICE_COMPONENT,
+			actions: ['submitAnswer -> SubmitAnswer.submit-answer'],
+			fields: ['confirm -> ReadOpenAsks.read-open-asks', 'options -> ReadOpenAsks.read-open-asks'],
+			missingFactories: []
+		}
+	]);
+	for (const row of cleanOption.bindings) {
+		expect(row.moduleSha256).toMatch(/^[a-f0-9]{64}$/);
+		expect(row.definitionSha256).toMatch(/^[a-f0-9]{64}$/);
+	}
+
+	const wrongPlan = answerPlanAt(repoRoot);
+	expect(wrongPlan.issues.join('\n')).toMatch(/exactly one submit action[\s\S]*per-sample/);
+	expect(wrongPlan.issues.some((i) => i.includes('not declared'))).toBe(false);
+	expect(wrongPlan.issues.some((i) => i.includes('Typed binding'))).toBe(false);
+	expect(wrongPlan.issues.some((i) => i.includes('Unmapped'))).toBe(false);
+	expect(wrongPlan.issues.some((i) => i.includes('Unverified'))).toBe(false);
+});
+
+test('mergeInferredProposal and planUi collapse OptionChoice fixture props through command', () => {
+	const domElements = [
+		{ tag: 'input', selector: 'input#oc-choice-deploy', label: 'input#oc-choice-deploy' },
+		{ tag: 'input', selector: 'input#oc-choice-staging', label: 'input#oc-choice-staging' },
+		{ tag: 'input', selector: 'input#oc-choice-hold', label: 'input#oc-choice-hold' },
+		{ tag: 'input', selector: 'input#oc-choice-other', label: 'input#oc-choice-other' },
+		{
+			tag: 'input',
+			selector: 'input#oc-other-text.oc-other-input',
+			label: 'input#oc-other-text.oc-other-input'
+		},
+		{ tag: 'button', selector: 'button.oc-primary', label: 'button.oc-primary' },
+		{ tag: 'button', selector: 'button.oc-secondary', label: 'button.oc-secondary' }
+	];
+	const merged = mergeInferredProposal(
+		repoRoot,
+		{ kind: 'component', 'target name': 'OptionChoice', domElements },
+		{}
+	);
+	const plan = planUi(repoRoot, 'OptionChoice', domElements, merged);
+ const committedIssues:string[]=[];
+ coverage(plan.inventory,plan,committedIssues);
+ expect(committedIssues).toEqual([]);
+	expect(plan.issues).toEqual([]);
+	expect(plan.bindings.map((b) => `${b.kind}:${b.prop}:${b.factory}.${b.step}.${b.port}`)).toEqual([
+		'field:confirm:ReadOpenAsks.read-open-asks.asks',
+		'field:options:ReadOpenAsks.read-open-asks.asks',
+		'action:submitAnswer:SubmitAnswer.submit-answer.choice'
+	]);
+	expect(JSON.stringify(plan.bindings)).not.toContain('OptionChoiceFactory');
+	expect(JSON.stringify(plan.bindings)).not.toContain('inputOcChoice');
+	expect(JSON.stringify(plan.bindings)).not.toContain('buttonOcPrimary');
+});
+
+test('correctDeclaredStepPort canonicalizes ReadOpenAsks and SubmitAnswer port aliases', () => {
+	expect(
+		correctDeclaredStepPort(repoRoot, {
+			kind: 'field',
+			factory: NEEDS_READ_FACTORY,
+			step: NEEDS_READ_STEP,
+			port: 'openAsks'
+		}).port
+	).toBe(NEEDS_READ_PORT);
+	expect(
+		correctDeclaredStepPort(repoRoot, {
+			kind: 'action',
+			factory: NEEDS_SUBMIT_FACTORY,
+			step: NEEDS_SUBMIT_STEP,
+			port: 'option'
+		}).port
+	).toBe(NEEDS_SUBMIT_PORT);
+	expect(
+		correctDeclaredStepPort(repoRoot, {
+			kind: 'action',
+			factory: NEEDS_SUBMIT_FACTORY,
+			step: NEEDS_SUBMIT_STEP,
+			port: 'text'
+		}).port
+	).toBe(NEEDS_SUBMIT_PORT);
 });
 
 test('planUi corrects the list plan: asks field only, pick action removed with an issue', async () => {
@@ -183,24 +305,24 @@ test('planUi corrects the list plan: asks field only, pick action removed with a
 		expect(plan.bindings[1]).toMatchObject({
 			kind: 'field',
 			prop: 'asks',
-			step: 'load-open-asks',
-			port: 'openAsks',
-			apiRequest: 'GET /api/hub-home'
+			factory: NEEDS_READ_FACTORY,
+			step: NEEDS_READ_STEP,
+			port: NEEDS_READ_PORT,
+			apiRequest: 'GET /api/needs-you'
 		});
 		expect(plan.bindings[1].moduleSha256).toMatch(/^[a-f0-9]{64}$/);
 		expect(plan.issues.join('\n')).toMatch(/list tiles[\s\S]*must not bind actions/);
 	});
 });
 
-test('buildInstructions append the Needs-you prompt for Needs targets only', async () => {
+test('buildInstructions append the Needs-you prompt for Needs and OptionChoice targets only', async () => {
 	await withTempRepo(async (repo) => {
 		seedFactory(repo.root);
 		for (const draft of [false, true]) {
 			const text = buildInstructions(answerPlanAt(repo.root), draft);
-			expect(text, `draft=${draft}`).toContain('Needs-you generation');
-			expect(text).toContain('load-open-ask');
-			expect(text).toContain('submit-answer');
-			expect(text).toContain('submit-other-answer');
+			expect(text, `draft=${draft}`).toContain('Needs-you and OptionChoice generation');
+			expect(text).toContain('ReadOpenAsks.read-open-asks');
+			expect(text).toContain('SubmitAnswer.submit-answer');
 			expect(text).toContain('POST /api/hub-home/chat');
 			expect(text).toContain('{#each options');
 			expect(text).toContain('Recommended');
@@ -219,18 +341,24 @@ test('buildInstructions append the Needs-you prompt for Needs targets only', asy
 			bindings: [cartRow],
 			states: uiStates.map((name) => ({ name, when: 'Cart is ' + name, shows: 'Show cart' }))
 		});
-		expect(buildInstructions(cart, false)).not.toContain('Needs-you generation');
-		expect(buildInstructions(cart, true)).not.toContain('Needs-you generation');
+		expect(buildInstructions(cart, false)).not.toContain('Needs-you and OptionChoice generation');
+		expect(buildInstructions(cart, true)).not.toContain('Needs-you and OptionChoice generation');
 	});
 });
 
-test('wireStep infer-data CLI path injects the Needs-you prompt by target name', async () => {
-	for (const target of ['HubNeedsYouAnswerPage', 'HubNeedsYouListPage', 'NeedsYouAnswer']) {
+test('wireStep infer-data CLI path injects the Needs-you prompt for Needs and OptionChoice targets', async () => {
+	for (const target of [
+		'HubNeedsYouAnswerPage',
+		'HubNeedsYouListPage',
+		'NeedsYouAnswer',
+		'OptionChoice'
+	]) {
 		const prompt = await inferPrompt(target);
-		expect(prompt, target).toContain('Needs-you generation');
-		expect(prompt).toContain('submit-other-answer');
+		expect(prompt, target).toContain('Needs-you and OptionChoice generation');
+		expect(prompt).toContain('ReadOpenAsks.read-open-asks');
+		expect(prompt).toContain('SubmitAnswer.submit-answer');
 	}
 	const cart = await inferPrompt('Cart');
-	expect(cart).not.toContain('Needs-you generation');
+	expect(cart).not.toContain('Needs-you and OptionChoice generation');
 	expect(needsPromptForTarget('Cart')).toBe('');
 });

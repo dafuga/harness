@@ -153,7 +153,7 @@ test('projects plan passes the strict source validator with keyed each and count
 				.filter((b) => b.component === pageComponent)
 				.map((b) => b.prop)
 				.sort()
-		).toEqual(['count', 'projects']);
+		).toEqual(['projects']);
 		expect(
 			verifyUi(
 				plan,
@@ -170,7 +170,7 @@ test('projects plan passes the strict source validator with keyed each and count
 test('prompt pins keyed each of all rows, scroll, counts, filters and no forms in cards', () => {
 	const text = collectionsPromptText('HubTasksPage');
 	for (const needle of [
-		'{#each tasks as row (row.itemId)}',
+		'{#each tasks as row (row.id)}',
 		'overflow',
 		'role="search"',
 		'no form',
@@ -195,4 +195,22 @@ test('passthrough targets pass through sorted and unchanged', () => {
 	expect([...corrected.map((b) => b.prop)].sort()).toEqual(rows.map((b) => b.prop).sort());
 	expect(corrected[0].kind).toBe('route');
 	expect(collectionsCommandIssues('HubHomePage', rows)).toEqual([]);
+});
+test('Hub collections use dedicated reads and local UI controls without sample factories', () => {
+	for (const [target, factory, endpoint] of [
+		['Projects', 'ListProjects', 'projects'],
+		['Plans', 'ReadPlans', 'plans'],
+		['Scheduled', 'ReadScheduled', 'scheduled'],
+		['Agents', 'ReadAgents', 'agents'],
+		['Vault', 'ReadRequests', 'vault/requests'],
+		['ProjectDetail', 'ReadProject', 'projects/:projectId']
+	]) {
+		const rows = correctCollectionBindings('Hub' + target + 'Page', []);
+		expect(rows.filter((r) => r.kind === 'field')).toMatchObject([
+			{ factory, apiRequest: 'GET /api/' + endpoint }
+		]);
+		expect(rows.some((r) => r.factory.endsWith('Factory') || r.step.includes('count4'))).toBe(
+			false
+		);
+	}
 });

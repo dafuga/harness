@@ -8,6 +8,7 @@ import {
 	unwiredOutsideActions
 } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
 import { prepareUiTargets } from '../src/commands/development-tooling/factory-command/factoryRunUiTargets';
+import { hasLocalBuildBranch } from '../src/commands/development-tooling/factory-command/factoryRunEffects';
 import { withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
 
@@ -278,5 +279,16 @@ test('target:prepare is wired to the real adapter and rejects malformed requests
 		expect(handler(repo.root, request)).toEqual(direct);
 		await expect(host('target', 'prepare', request)).resolves.toEqual(direct);
 		expect(repo.git('status', '--porcelain')).toBe('');
+	});
+});
+
+test('hasLocalBuildBranch checks only local refs/heads/build/<item> without invalid refs', async () => {
+	await withTempRepo(async (repo) => {
+		expect(hasLocalBuildBranch(repo.root, item)).toBe(false);
+		expect(hasLocalBuildBranch(repo.root, '../main')).toBe(false);
+		commitReceipt(repo, '{}');
+		repo.git('branch', branch);
+		expect(hasLocalBuildBranch(repo.root, item)).toBe(true);
+		expect(hasLocalBuildBranch(repo.root, 'other')).toBe(false);
 	});
 });

@@ -47,7 +47,21 @@ test('projects actual Hub home and chat signed-in types', () => {
 	const projection = hub();
 	expect(projection.version).toBe(1);
 	expect(projection.unresolved).toEqual([]);
-	expect(projection.endpoints.map((e) => `${e.method} ${e.path}`)).toEqual([
+	const coreEntries = new Set([
+		'packages/hub/src/components/projects-sessions/hubHomeClient.ts',
+		'packages/hub/src/components/projects-sessions/hubHomeReads.ts',
+		'packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts',
+		'packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts',
+		'packages/hub/src/components/projects-sessions/hubProjectPartsClient.ts',
+		'packages/hub/src/routes/browserProjects.ts',
+		'packages/hub/src/routes/tracker-overview/overviewClient.ts'
+	]);
+	const coreEndpoints = projection.endpoints.filter((e) =>
+		e.sourceFiles.some((f) => coreEntries.has(f))
+	);
+	expect(coreEndpoints.map((e) => `${e.method} ${e.path}`)).toEqual([
+		'GET /api/github/repositories',
+		'GET /api/github/status',
 		'GET /api/hub-home',
 		'GET /api/hub-home/chat',
 		'POST /api/hub-home/chat',
@@ -57,6 +71,12 @@ test('projects actual Hub home and chat signed-in types', () => {
 		'POST /api/hub-personal',
 		'GET /api/outgoing-drafts',
 		'POST /api/outgoing-drafts',
+		'GET /api/projects',
+		'POST /api/projects',
+		'GET /api/projects/:projectId',
+		'POST /api/projects/:projectId/invitations',
+		'POST /api/projects/:projectId/invitations/:invitationId/accept',
+		'GET /api/projects/:projectId/members',
 		'GET /api/projects/:projectId/parts/components',
 		'GET /api/projects/:projectId/parts/components/:partId',
 		'GET /api/projects/:projectId/parts/factories',
@@ -213,4 +233,70 @@ test('projects task endpoint paths and data types from typed client calls', () =
 		kind: 'array',
 		variants: [expect.objectContaining({ name: 'Task' })]
 	});
+});
+
+test('projects actual browserProjects ListProjects and ReadProject types', () => {
+	const list = endpointAt('GET', '/api/projects');
+	expect(list.sourceFiles).toContain('packages/hub/src/routes/browserProjects.ts');
+	expect(list.response.kind).toBe('array');
+	expect(list.response.name).toBe('ProjectSummary[]');
+	const summaryItem = variantOf(list.response, 'ProjectSummary');
+	expect(field(summaryItem.fields, 'id').typeText).toBe('string');
+	expect(field(summaryItem.fields, 'name').typeText).toBe('string');
+	expect(field(summaryItem.fields, 'role').typeText).toBe('Role');
+
+	const detail = endpointAt('GET', '/api/projects/:projectId');
+	expect(detail.sourceFiles).toContain('packages/hub/src/routes/browserProjects.ts');
+	expect(detail.response.kind).toBe('interface');
+	expect(detail.response.name).toBe('ProjectSummary');
+	expect(field(detail.response.fields, 'id').typeText).toBe('string');
+	expect(field(detail.response.fields, 'name').typeText).toBe('string');
+	expect(field(detail.response.fields, 'role').typeText).toBe('Role');
+}, 120_000);
+
+test('resolves const arrow path helper base(projectId) safely and fails closed on unsafe helpers', () => {
+	const ok = tempClient(
+		api +
+			'interface ProjectSummary { id: string; name: string } interface Member { actorId: string }\n' +
+			'const base = (projectId: string) => `/api/projects/${encodeURIComponent(projectId)}`;\n' +
+			'export function client(api: BrowserApi) {\n' +
+			'  return {\n' +
+			'    get: (projectId: string) => api.get<ProjectSummary>(base(projectId)),\n' +
+			'    members: (projectId: string) => api.get<Member[]>(`${base(projectId)}/members`)\n' +
+			'  };\n' +
+			'}\n'
+	);
+	expect(ok.endpoints.map((e) => `${e.method} ${e.path}`)).toEqual([
+		'GET /api/projects/:projectId',
+		'GET /api/projects/:projectId/members'
+	]);
+	expect(ok.endpoints[0]?.response.name).toBe('ProjectSummary');
+
+	expect(() =>
+		tempClient(
+			api +
+				'interface ProjectSummary { id: string }\n' +
+				'let base = (projectId: string) => `/api/projects/${encodeURIComponent(projectId)}`;\n' +
+				'export const get = (api: BrowserApi, projectId: string) => api.get<ProjectSummary>(base(projectId));\n'
+		)
+	).toThrowError(CODE);
+
+	expect(() =>
+		tempClient(
+			api +
+				'interface ProjectSummary { id: string }\n' +
+				'declare function dyn(): string;\n' +
+				'const base = (projectId: string) => `/api/projects/${encodeURIComponent(projectId)}`;\n' +
+				'export const get = (api: BrowserApi) => api.get<ProjectSummary>(base(dyn()));\n'
+		)
+	).toThrowError(CODE);
+
+	expect(() =>
+		tempClient(
+			api +
+				'interface ProjectSummary { id: string }\n' +
+				'const base = (projectId: string) => { const p = projectId; return `/api/projects/${encodeURIComponent(p)}`; };\n' +
+				'export const get = (api: BrowserApi, projectId: string) => api.get<ProjectSummary>(base(projectId));\n'
+		)
+	).toThrowError(CODE);
 });

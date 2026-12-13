@@ -3,11 +3,7 @@ import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { projectHubRealTypes } from './factoryHubRealTypes';
-import type {
-	HubEndpointProjection,
-	HubRealTypesProjection,
-	HubTypeProjection
-} from './factoryHubRealTypes.types';
+import type { HubEndpointProjection, HubRealTypesProjection, HubTypeProjection } from './factoryHubRealTypes.types';
 
 export type { HubEndpointProjection, HubRealTypesProjection, HubTypeProjection };
 export interface TypedBindingLike {
@@ -16,16 +12,15 @@ export interface TypedBindingLike {
 	port: string;
 	component: string;
 	apiRequest?: string;
+	factory?: string;
+	step?: string;
+	route?: string;
 }
 const catalogueCache = new Map<string, HubRealTypesProjection | string>();
 export function hubCataloguePresent(root: string): boolean {
-	return !!lstatSync(join(root, 'packages/hub/src/routes/api'), {
-		throwIfNoEntry: false
-	})?.isDirectory();
+	return !!lstatSync(join(root, 'packages/hub/src/routes/api'), { throwIfNoEntry: false })?.isDirectory();
 }
-export function typedCatalogue(
-	root: string
-): { catalogue: HubRealTypesProjection } | { error: string } | null {
+export function typedCatalogue(root: string): { catalogue: HubRealTypesProjection } | { error: string } | null {
 	if (!hubCataloguePresent(root)) return null;
 	const cached = catalogueCache.get(root);
 	if (cached) return typeof cached === 'string' ? { error: cached } : { catalogue: cached };
@@ -53,16 +48,27 @@ function typeNames(type: HubTypeProjection | null): string[] {
 function matchesName(candidates: string[], wanted: string[]): boolean {
 	return wanted.some((w) => norm(w) && candidates.some((c) => norm(c) === norm(w)));
 }
-export function matchTypedEndpoint(
-	catalogue: HubRealTypesProjection,
-	kind: 'action' | 'field',
-	names: string[]
-): HubEndpointProjection | 'ambiguous' | null {
-	const hits = catalogue.endpoints.filter((ep) => {
-		const side = kind === 'field' ? ep.response : ep.request;
-		return !!side && (matchesName(names, fieldNames(side)) || matchesName(names, typeNames(side)));
+function verifiedResponseOutputs(ep: HubEndpointProjection): string[] {
+	if (ep.method !== 'GET') return [];
+	const { kind, name, variants } = ep.response;
+	if (ep.path === '/api/projects' && kind === 'array' && name === 'ProjectSummary[]' && variants?.[0]?.name === 'ProjectSummary') return ['projects'];
+	if (ep.path === '/api/projects/:projectId' && kind === 'interface' && name === 'ProjectSummary') return ['project'];
+	return [];
+}
+function matchesEndpointSide(ep: HubEndpointProjection, kind: 'action' | 'field', names: string[], type: HubTypeProjection | null): boolean {
+	if (!type) return false;
+	if (matchesName(names, fieldNames(type)) || matchesName(names, typeNames(type))) return true;
+	return kind === 'field' && verifiedResponseOutputs(ep).includes(names[0] ?? '');
+}
+export function matchTypedEndpoint(catalogue: HubRealTypesProjection, kind: 'action' | 'field', names: string[]): HubEndpointProjection | 'ambiguous' | null {
+	const sideOf = (ep: HubEndpointProjection) => (kind === 'field' ? ep.response : ep.request);
+	const hits = catalogue.endpoints.filter((ep) => (kind === 'field' ? ep.method === 'GET' : ep.method !== 'GET') && matchesEndpointSide(ep, kind, names, sideOf(ep)));
+	if (hits.length <= 1) return hits[0] ?? null;
+	const direct = hits.filter((ep) => {
+		const side = sideOf(ep);
+		return !!side && (matchesName(names, side.fields.map((f) => f.name)) || matchesName(names, [side.name]));
 	});
-	return hits.length > 1 ? 'ambiguous' : (hits[0] ?? null);
+	return direct.length === 1 ? direct[0] : 'ambiguous';
 }
 export function parseApiRequest(text: string): { method: string; path: string } | 'local' | null {
 	if (text.trim() === 'local only') return 'local';
@@ -72,32 +78,27 @@ export function parseApiRequest(text: string): { method: string; path: string } 
 function findEndpoint(catalogue: HubRealTypesProjection, method: string, path: string) {
 	return catalogue.endpoints.find((e) => e.method === method && e.path === path);
 }
-export function typedBindingIssue(
-	catalogue: HubRealTypesProjection,
-	binding: TypedBindingLike
-): string | null {
+function endpointSideIssue(ep: HubEndpointProjection, binding: TypedBindingLike, tag: string): string | null {
+	const kind = binding.kind === 'field' ? 'field' : 'action';
+	const side = kind === 'field' ? ep.response : ep.request;
+	if (!side) return `Endpoint ${ep.method} ${ep.path} has no proved request type for action ${tag}`;
+	if (matchesEndpointSide(ep, kind, [binding.port, binding.prop], side)) return null;
+	const label = kind === 'field' ? 'response' : 'request';
+	return `Endpoint ${ep.method} ${ep.path} ${label} ${side.name} has no field compatible with ${tag} port "${binding.port}"`;
+}
+export function typedBindingIssue(catalogue: HubRealTypesProjection, binding: TypedBindingLike): string | null {
 	const tag = `${binding.kind} ${binding.prop} (${binding.component})`;
-	if (!binding.apiRequest?.trim()) {
-		if (binding.kind === 'route') return null;
-		return `Typed binding missing apiRequest for ${tag}; use a proved endpoint or "local only"`;
-	}
+	if (!binding.apiRequest?.trim())
+		return binding.kind === 'route'
+			? null
+			: `Typed binding missing apiRequest for ${tag}; use a proved endpoint or "local only"`;
 	const parsed = parseApiRequest(binding.apiRequest);
 	if (parsed === 'local') return null;
 	if (!parsed) return `Typed binding has unproved apiRequest "${binding.apiRequest}" for ${tag}`;
 	const ep = findEndpoint(catalogue, parsed.method, parsed.path);
 	if (!ep)
 		return `Typed binding endpoint ${parsed.method} ${parsed.path} is not in the Hub API catalogue for ${tag}`;
-	if (binding.kind === 'route') return null;
-	const names = [binding.port, binding.prop];
-	if (binding.kind === 'field')
-		return matchesName(names, fieldNames(ep.response)) || matchesName(names, typeNames(ep.response))
-			? null
-			: `Endpoint ${parsed.method} ${parsed.path} response ${ep.response.name} has no field compatible with ${tag} port "${binding.port}"`;
-	if (!ep.request)
-		return `Endpoint ${parsed.method} ${parsed.path} has no proved request type for action ${tag}`;
-	return matchesName(names, fieldNames(ep.request)) || matchesName(names, typeNames(ep.request))
-		? null
-		: `Endpoint ${parsed.method} ${parsed.path} request ${ep.request.name} has no field compatible with ${tag} port "${binding.port}"`;
+	return binding.kind === 'route' ? null : endpointSideIssue(ep, binding, tag);
 }
 function readLocal(root: string, rel: string): string | undefined {
 	try {
@@ -144,11 +145,35 @@ export function componentPropTypes(root: string, component: string): Map<string,
 	propCache.set(key, result);
 	return result;
 }
-export function typedPropIssue(
-	root: string,
-	catalogue: HubRealTypesProjection,
-	binding: TypedBindingLike
-): string | null {
+function isStaticRoute(binding: TypedBindingLike): boolean {
+	if (binding.kind !== 'route') return false;
+	const href = binding.route ?? binding.step ?? '';
+	return (!binding.factory || binding.factory === 'route') && !/:|\{/.test(href);
+}
+function isStringLiteralUnion(type: HubTypeProjection | undefined): boolean {
+	return Boolean(
+		type?.kind === 'union' &&
+			type.variants?.length &&
+			type.variants.every((v) => v.kind === 'literal' && /^["'].*["']$/.test(v.text))
+	);
+}
+function responseFieldType(ep: HubEndpointProjection, wanted: string[]) {
+	const field = ep.response.fields.find((f) => wanted.some((w) => norm(w) === norm(f.name)));
+	const matched = matchesName(wanted, typeNames(ep.response)) || verifiedResponseOutputs(ep).includes(wanted[0] ?? '');
+	return { typeName: field?.typeName ?? (matched ? ep.response.name : undefined), type: field?.type };
+}
+function fieldPropIssue(catalogue: HubRealTypesProjection, binding: TypedBindingLike, propType: string): string | null {
+	const parsed = binding.apiRequest ? parseApiRequest(binding.apiRequest) : null;
+	const ep = parsed && parsed !== 'local' ? findEndpoint(catalogue, parsed.method, parsed.path) : undefined;
+	if (!ep) return null;
+	const { typeName, type } = responseFieldType(ep, [binding.port, binding.prop]);
+	if (!typeName || (norm(propType) === 'string' && isStringLiteralUnion(type))) return null;
+	return norm(propType).includes(norm(typeName))
+		? null
+		: `Field prop "${binding.prop}" type "${propType}" on ${binding.component} is incompatible with endpoint response field "${typeName}"`;
+}
+export function typedPropIssue(root: string, catalogue: HubRealTypesProjection, binding: TypedBindingLike): string | null {
+	if (isStaticRoute(binding)) return null;
 	const props = componentPropTypes(root, binding.component);
 	if (!props) return null;
 	const propType = props.get(binding.prop);
@@ -158,19 +183,7 @@ export function typedPropIssue(
 		return propType.includes('=>')
 			? null
 			: `Action prop "${binding.prop}" on ${binding.component} is not a function type: ${propType}`;
-	if (binding.kind !== 'field' || !binding.apiRequest) return null;
-	const parsed = parseApiRequest(binding.apiRequest);
-	const ep =
-		parsed && parsed !== 'local' ? findEndpoint(catalogue, parsed.method, parsed.path) : undefined;
-	if (!ep) return null;
-	const wanted = [binding.port, binding.prop];
-	const field = ep.response.fields.find((f) => wanted.some((w) => norm(w) === norm(f.name)));
-	const fieldType =
-		field?.typeName ?? (matchesName(wanted, typeNames(ep.response)) ? ep.response.name : undefined);
-	if (!fieldType) return null;
-	return norm(propType).includes(norm(fieldType))
-		? null
-		: `Field prop "${binding.prop}" type "${propType}" on ${binding.component} is incompatible with endpoint response field "${fieldType}"`;
+	return binding.kind === 'field' ? fieldPropIssue(catalogue, binding, propType) : null;
 }
 export function typedApiPromptText(root: string, cap = 12000): string {
 	const typed = typedCatalogue(root);
@@ -189,7 +202,7 @@ export function typedApiPromptText(root: string, cap = 12000): string {
 			request: ep.request?.name ?? null,
 			requestFields: fieldNames(ep.request),
 			response: ep.response.name,
-			responseFields: fieldNames(ep.response)
+			responseFields: [...new Set([...verifiedResponseOutputs(ep), ...fieldNames(ep.response)])]
 		};
 		if (size + JSON.stringify(row).length > cap) break;
 		size += JSON.stringify(row).length;

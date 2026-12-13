@@ -7,7 +7,8 @@ import { proposeUiWiring } from '../src/commands/development-tooling/factory-com
 import {
 	typedApiPromptText,
 	typedCatalogue,
-	typedBindingIssue
+	typedBindingIssue,
+	typedPropIssue
 } from '../src/commands/development-tooling/factory-command/uiWiringTypedBind';
 
 const root = process.cwd();
@@ -161,3 +162,261 @@ test('without a Hub catalogue the existing factory flow is unchanged', () =>
 		expect(plan.issues).toEqual([]);
 		expect(plan.bindings).toHaveLength(1);
 	}));
+
+test('static routes need no declared prop while dynamic routes and undeclared actions still fail', () => {
+	const typed = typedCatalogue(root);
+	if (!typed || !('catalogue' in typed)) throw new Error('catalogue unavailable');
+	const shell = 'packages/reports/src/built/components/HubPagesShell.svelte';
+	expect(
+		typedPropIssue(root, typed.catalogue, {
+			kind: 'route',
+			component: shell,
+			prop: 'tasks',
+			port: 'navigate',
+			factory: 'route',
+			step: '/tasks',
+			route: '/tasks',
+			apiRequest: 'local only'
+		})
+	).toBeNull();
+	expect(
+		typedPropIssue(root, typed.catalogue, {
+			kind: 'route',
+			component: shell,
+			prop: 'missingTaskId',
+			port: 'navigate',
+			factory: 'route',
+			step: '/tasks/:id',
+			route: '/tasks/:id',
+			apiRequest: 'local only'
+		})
+	).toMatch(/not declared by existing component/);
+	expect(
+		typedPropIssue(root, typed.catalogue, {
+			kind: 'action',
+			component: shell,
+			prop: 'morePhoneRequest',
+			port: 'morePhoneRequest',
+			apiRequest: 'local only'
+		})
+	).toMatch(/not declared by existing component/);
+	expect(
+		typedPropIssue(root, typed.catalogue, {
+			kind: 'field',
+			component: shell,
+			prop: 'activeScopeWorkPersonal',
+			port: 'agents',
+			apiRequest: 'GET /api/hub-personal'
+		})
+	).toMatch(/incompatible with endpoint response field/);
+}, 180000);
+
+test('HubPagesShell proposal and plan bind existing props, typed fields, scope and local handlers with zero issues', () => {
+	const shellDom = [
+		{ tag: 'a', selector: 'a#brand-logo.brand', label: 'Harness logo (Home)', href: '/home' },
+		{ tag: 'button', selector: 'button#scope-work.scope-btn', label: 'Work scope' },
+		{ tag: 'button', selector: 'button#scope-personal.scope-btn', label: 'Personal scope' },
+		{ tag: 'button', selector: 'button#account-btn.acct-btn', label: 'Account' },
+		{ tag: 'button', selector: 'button#nav-home.nav-item.is-active', label: 'Home', href: '/home' },
+		{ tag: 'button', selector: 'button#nav-tasks.nav-item', label: 'Tasks', href: '/tasks' },
+		{ tag: 'button', selector: 'button#nav-reminders.nav-item', label: 'Reminders', href: '/reminders' },
+		{ tag: 'button', selector: 'button#nav-agents.nav-item', label: 'Agents', href: '/agents' },
+		{ tag: 'button', selector: 'button#nav-projects.nav-item', label: 'Projects', href: '/projects' },
+		{ tag: 'button', selector: 'button#nav-scheduled.nav-item', label: 'Scheduled', href: '/scheduled' },
+		{ tag: 'button', selector: 'button#nav-plans.nav-item', label: 'Plans', href: '/plans' },
+		{ tag: 'button', selector: 'button#nav-settings.nav-item', label: 'Settings', href: '/settings' },
+		{ tag: 'button', selector: 'button#nav-vault.nav-item', label: 'Vault', href: '/vault' },
+		{ tag: 'button', selector: 'button#chief-btn.chief-btn', label: 'Chief of Staff' },
+		{ tag: 'button', selector: 'button#nav-more.nav-item', label: 'More (phone)' },
+		{ tag: 'span', selector: '#account-btn .avatar', field: 'Account identity (name & avatar)' },
+		{ tag: 'div', selector: 'div.scope', field: 'Active scope (Work / Personal)' }
+	];
+	const proposed = proposeUiWiring(root, {
+		kind: 'component',
+		'target name': 'HubPagesShell',
+		domElements: shellDom
+	});
+	const plan = planUi(root, 'HubPagesShell', shellDom, proposed);
+	expect(plan.issues).toEqual([]);
+	expect(plan.bindings).toHaveLength(17);
+	const bySelector = Object.fromEntries(plan.bindings.map((b) => [b.selector, b]));
+	const shell = 'packages/reports/src/built/components/HubPagesShell.svelte';
+	expect(bySelector['#account-btn .avatar']).toMatchObject({
+		component: shell,
+		prop: 'accountIdentityNameAvatar',
+		factory:'ReadSession',port:'request',apiRequest:'GET /api/auth/status'
+	});
+	expect(bySelector['div.scope']).toMatchObject({
+		component: shell,
+		prop: 'activeScopeWorkPersonal',
+		factory:'ui-local',apiRequest:'local only'
+	});
+	expect(bySelector['button#scope-work.scope-btn']).toMatchObject({
+		component: shell,
+		prop: 'workScope',
+		port: 'scope',
+		apiRequest: 'POST /api/hub-personal'
+	});
+	expect(bySelector['button#scope-personal.scope-btn']).toMatchObject({
+		component: shell,
+		prop: 'personalScope',
+		port: 'scope',
+		apiRequest: 'POST /api/hub-personal'
+	});
+	expect(bySelector['button#account-btn.acct-btn']).toMatchObject({
+		component: shell,
+		prop: 'account',
+		apiRequest: 'local only'
+	});
+	expect(bySelector['button#chief-btn.chief-btn']).toMatchObject({
+		component: shell,
+		prop: 'chiefOfStaff',
+		apiRequest: 'local only'
+	});
+	expect(bySelector['button#nav-more.nav-item']).toMatchObject({
+		component: shell,
+		prop: 'morePhone',
+		apiRequest: 'local only'
+	});
+}, 180000);
+
+test('proves ListProjects and ReadProject bindings with exact verified outputs and fails closed', () => {
+	const typed = typedCatalogue(root);
+	if (!typed || !('catalogue' in typed)) throw new Error('catalogue unavailable');
+	const listEp = typed.catalogue.endpoints.find(
+		(e) => e.method === 'GET' && e.path === '/api/projects'
+	);
+	const detailEp = typed.catalogue.endpoints.find(
+		(e) => e.method === 'GET' && e.path === '/api/projects/:projectId'
+	);
+	expect(listEp?.response.name).toBe('ProjectSummary[]');
+	expect(listEp?.response.kind).toBe('array');
+	expect(detailEp?.response.name).toBe('ProjectSummary');
+	expect(detailEp?.response.kind).toBe('interface');
+
+	expect(
+		typedBindingIssue(typed.catalogue, {
+			kind: 'field',
+			component: page,
+			prop: 'projects',
+			port: 'projects',
+			apiRequest: 'GET /api/projects'
+		})
+	).toBeNull();
+	expect(
+		typedBindingIssue(typed.catalogue, {
+			kind: 'field',
+			component: page,
+			prop: 'apps',
+			port: 'project',
+			apiRequest: 'GET /api/projects/:projectId'
+		})
+	).toBeNull();
+
+	expect(
+		typedBindingIssue(typed.catalogue, {
+			kind: 'field',
+			component: page,
+			prop: 'projects',
+			port: 'project',
+			apiRequest: 'GET /api/projects'
+		})
+	).toMatch(/no field compatible/);
+	expect(
+		typedBindingIssue(typed.catalogue, {
+			kind: 'field',
+			component: page,
+			prop: 'project',
+			port: 'projects',
+			apiRequest: 'GET /api/projects/:projectId'
+		})
+	).toMatch(/no field compatible/);
+	expect(
+		typedBindingIssue(typed.catalogue, {
+			kind: 'field',
+			component: page,
+			prop: 'projects',
+			port: 'bogus',
+			apiRequest: 'GET /api/projects'
+		})
+	).toMatch(/no field compatible/);
+	expect(
+		typedBindingIssue(typed.catalogue, {
+			kind: 'field',
+			component: page,
+			prop: 'apps',
+			port: 'bogus',
+			apiRequest: 'GET /api/projects/:projectId'
+		})
+	).toMatch(/no field compatible/);
+	expect(
+		typedBindingIssue(typed.catalogue, {
+			kind: 'field',
+			component: page,
+			prop: 'apps',
+			port: 'project',
+			apiRequest: 'GET /api/projects/:projectId/fake'
+		})
+	).toMatch(/not in the Hub API catalogue/);
+
+	const wrongShapeCatalogue = {
+		version: 1 as const,
+		root,
+		unresolved: [] as [],
+		endpoints: [
+			{
+				path: '/api/projects',
+				method: 'GET' as const,
+				sourceFiles: ['fake.ts'],
+				request: null,
+				query: null,
+				response: {
+					name: 'OtherResponse',
+					qualifiedName: 'OtherResponse',
+					declarationFile: 'fake.ts',
+					kind: 'interface' as const,
+					text: 'OtherResponse',
+					fields: [{ name: 'ok', optional: false, typeText: 'boolean' }]
+				}
+			},
+			{
+				path: '/api/projects/:projectId',
+				method: 'GET' as const,
+				sourceFiles: ['fake.ts'],
+				request: null,
+				query: null,
+				response: {
+					name: 'ProjectSummary[]',
+					qualifiedName: 'ProjectSummary[]',
+					declarationFile: 'fake.ts',
+					kind: 'array' as const,
+					text: 'ProjectSummary[]',
+					fields: []
+				}
+			}
+		]
+	};
+	expect(
+		typedBindingIssue(wrongShapeCatalogue, {
+			kind: 'field',
+			component: page,
+			prop: 'projects',
+			port: 'projects',
+			apiRequest: 'GET /api/projects'
+		})
+	).toMatch(/no field compatible/);
+	expect(
+		typedBindingIssue(wrongShapeCatalogue, {
+			kind: 'field',
+			component: page,
+			prop: 'apps',
+			port: 'project',
+			apiRequest: 'GET /api/projects/:projectId'
+		})
+	).toMatch(/no field compatible/);
+
+	const prompt = typedApiPromptText(root);
+	expect(prompt).toContain('/api/projects');
+	expect(prompt).toContain('/api/projects/:projectId');
+	expect(prompt).toContain('ProjectSummary[]');
+}, 180000);

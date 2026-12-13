@@ -4,7 +4,8 @@ import { basename, dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
 	bindUiPartTester,
-	runBoundUiPartTester
+	runBoundUiPartTester,
+	runBoundUiPartTesterWithDeps
 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTester';
 import { stepFactoryCalls } from '../src/commands/development-tooling/factory-command/factoryRunCallFactory';
 import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
@@ -365,4 +366,103 @@ test('rejects absent PNGs, failed browser tests and compile errors despite prior
 	build.mockResolvedValueOnce({ success: false, outputs: [] });
 	await expect(invoke(valid)).rejects.toMatchObject(failure);
 	expect(browser.close).toHaveBeenCalledTimes(3);
+});
+
+test('classifies direct tester failures into finite secret-safe stages with remediation', async () => {
+	const secret = 'sk-secret-direct-1234567890abcdef';
+	const expectStage = async (req: Record<string, unknown>, stage: string, customOut?: string) => {
+		const sibling = '../src/commands/development-tooling/factory-command/factoryRunUiPartTester.ts';
+		const run = (await import(sibling)).runUiPartTester;
+		const error = await run(root, { planCommit, ...req }, customOut).catch((e: Error) => e);
+		expect(error).toMatchObject({ code: 'PART_REVIEW_FAILED', stage });
+		expect((error as Error).message).toContain(`[stage=${stage}]`);
+		expect((error as Error).message).not.toContain(secret);
+	};
+	await expectStage({ ...valid, 'prepared-targets': [] }, 'schema', out);
+	await expectStage({ ...valid, ...request('not JSON ' + secret) }, 'bundle', out);
+	await expectStage(
+		{ ...valid, ...candidate(files[0], { path: target, content: `<section>${secret}` }) },
+		'compile',
+		out
+	);
+	await expectStage(
+		{ ...valid, ...candidate(files[0], { path: target, content: '<p>no marker</p>' }) },
+		'bundle',
+		out
+	);
+	await expectStage({ ...valid, 'judge-rows': [] }, 'proof', out);
+	await expectStage({ ...valid, target: footer.path }, 'input', out);
+	await expectStage(valid, 'input', undefined);
+	host.mockReturnValue('daniel-primary-mbp');
+	await expectStage(valid, 'host', out);
+});
+
+test('classifies transport failures into finite secret-safe stages without leaking raw errors', async () => {
+	host.mockReturnValue('daniel-primary-mbp');
+	const secret = 'Bearer secret-transport-token-1234567890';
+	const bag = boundBag();
+	const runTransport = async (
+		inputs: Record<string, unknown>,
+		deps: Parameters<typeof runBoundUiPartTesterWithDeps>[3],
+		req: Record<string, unknown> = { part: header.part, target }
+	) =>
+		runBoundUiPartTesterWithDeps(root, bindUiPartTester(req, inputs), out, deps).catch(
+			(e: Error) => e
+		);
+	const stepRunner = (failOnStep: number) => {
+		let count = 0;
+		return vi.fn(async () => ({
+			exitCode: ++count === failOnStep ? 1 : 0,
+			stdout: '',
+			stderr: secret
+		}));
+	};
+
+	const hostEnv = await runTransport(bag, { runner: stepRunner(99), env: { META_API_KEY: secret } });
+	expect(hostEnv).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'host' });
+	expect((hostEnv as Error).message).toContain('[stage=host]');
+	expect((hostEnv as Error).message).not.toContain(secret);
+
+	const mkdirErr = await runTransport(bag, { runner: stepRunner(1), env: {} });
+	expect(mkdirErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'host' });
+
+	const pushErr = await runTransport(bag, { runner: stepRunner(2), env: {} });
+	expect(pushErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'bundle' });
+	expect((pushErr as Error).message).toContain('[stage=bundle]');
+
+	const remoteErr = await runTransport(bag, { runner: stepRunner(3), env: {} });
+	expect(remoteErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'remote-runner' });
+	expect((remoteErr as Error).message).toContain('[stage=remote-runner]');
+	expect((remoteErr as Error).message).not.toContain(secret);
+
+	const returnedErr = await runTransport(bag, { runner: stepRunner(99), env: {} });
+	expect(returnedErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'proof' });
+	expect((returnedErr as Error).message).toContain('[stage=proof]');
+
+	const rawThrow = await runTransport(bag, {
+		runner: vi.fn(async () => {
+			throw new Error(secret);
+		}),
+		env: {}
+	});
+	expect(rawThrow).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'host' });
+	expect((rawThrow as Error).message).not.toContain(secret);
+
+	const badSchema = await runTransport(
+		{ ...bag, 'prepared-targets': ['not-an-object'] },
+		{ runner: stepRunner(99), env: {} }
+	);
+	expect(badSchema).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'schema' });
+
+	const badInput = await runTransport(
+		{ ...bag, planCommit: 'not-a-sha' },
+		{ runner: stepRunner(99), env: {} }
+	);
+	expect(badInput).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'input' });
+
+	const badProof = await runTransport(
+		{ ...bag, 'module-test-result': { ...bag['module-test-result'], codeSha256: 'b'.repeat(64) } },
+		{ runner: stepRunner(99), env: {} }
+	);
+	expect(badProof).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'proof' });
 });

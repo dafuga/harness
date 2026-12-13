@@ -13,8 +13,7 @@ import { uiPartMount } from './factoryRunUiFixtureMount';
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
 import { uiRuntime, forgetUiRuntime } from './factoryRunUiRuntime';
-import { runUiPartOverTransport, uiPartTransportInputFromBag } from './factoryRunUiPartLocalRunner';
-import type { BoundUiPartTesterDeps } from './factoryRunUiPartLocalRunner';
+import { runUiPartOverTransport, uiPartTransportInputFromBag, type BoundUiPartTesterDeps } from './factoryRunUiPartLocalRunner';
 import { UI_SCREENSHOT_HOST, uiScreenshotBuildId, uiScreenshotProjectId } from './factoryRunUiScreenshotProof';
 
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -24,33 +23,70 @@ const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const row = z.strictObject({ ...identity, sharedDependencies: z.array(text), planSha256: digest });
 const file = z.strictObject({ path: text, content: text });
 
-function requireProof(condition: unknown, reason: string): asserts condition {
-	if (!condition) throw Object.assign(new Error(reason), { code: 'PART_REVIEW_FAILED' });
+const STAGE_REMEDIATION = {
+	input: 'invalid tester input or run directory; verify part, target, planCommit, and outDir',
+	schema: 'input or bundle schema mismatch; verify prepared-targets, ui-part-code, and module-test-result',
+	proof: 'proof or digest mismatch; re-run module tests and verify plan, code, row, and screenshot digests',
+	bundle: 'generated Svelte bundle invalid or transfer failed; check files JSON, src paths, and data-part markers',
+	compile: 'Svelte compilation failed; fix syntax or TypeScript errors in generated component code',
+	host: 'host or transport gate failed; run on harbor-mbp-2 or check tracker ssh, HARNESS_UI_TEST_REPO, and unset META_API_KEY',
+	'remote-runner': 'remote runner on harbor-mbp-2 failed; check remote repo checkout, pinned planCommit, and MB2 tester setup',
+	render: 'browser render or capture failed; check Chromium availability, component mount, and viewport capture'
+} as const;
+export type UiPartFailureStage = keyof typeof STAGE_REMEDIATION;
+
+const TRANSPORT_STAGE_RULES: readonly [RegExp, UiPartFailureStage][] = [
+	[/^Transport step failed: run-remote$/, 'remote-runner'],
+	[/^Transport step failed: push-bundle$/, 'bundle'],
+	[/^(?:Returned |Missing returned |Copied screenshot |Wrong (?:judge rows|code digest|plan digest|module )|Missing module test result|Module tests did not pass)/, 'proof'],
+	[/^(?:Prepared row |Transport input is not an object|UI part code lacks files)/, 'schema'],
+	[/^(?:UI part code |Missing UI part code|Credential-shaped code|Bundle file |Invalid Svelte path|(?:Duplicate|Unexpected|Missing) bundle file|Stage dir|Staged digest|Plan manifest drift)/, 'bundle'],
+	[/^(?:Invalid |Credential-shaped |No prepared targets|Missing or ambiguous part|Wrong (?:prepared path|component)|Run directory is unsafe)/, 'input'],
+	[/^(?:Transport |Host bypass|Delete flag|Live runner|META_API_KEY|Remote repo dir)/, 'host']
+];
+
+function stageError(stage: UiPartFailureStage, prefixed = false): Error {
+	const msg = `UI part verification failed [stage=${stage}]: ${STAGE_REMEDIATION[stage]}`;
+	return Object.assign(new Error(prefixed ? `PART_REVIEW_FAILED: ${msg}` : msg), { code: 'PART_REVIEW_FAILED', stage });
+}
+function classifyTransportError(error: unknown): UiPartFailureStage {
+	if (!(error instanceof Error) || (error as { code?: string }).code !== 'UI_PART_TRANSPORT_FAILED') return 'host';
+	return TRANSPORT_STAGE_RULES.find(([pattern]) => pattern.test(error.message))?.[1] ?? 'host';
+}
+function normalizeDirectError(error: unknown, fallback: UiPartFailureStage): Error {
+	if (error instanceof Error && (error as { code?: string }).code === 'PART_REVIEW_FAILED') {
+		if (!('stage' in error)) Object.assign(error, { stage: fallback });
+		return error;
+	}
+	if (error instanceof z.ZodError) return stageError('schema');
+	if (error instanceof SyntaxError) return stageError('bundle');
+	return stageError(fallback);
+}
+function requireProof(condition: unknown, stage: UiPartFailureStage): asserts condition {
+	if (!condition) throw stageError(stage);
 }
 
 function candidate(req: Record<string, unknown>) {
 	const prepared = z.array(row).nonempty().parse(req['prepared-targets']);
 	const expected = prepared.map((r) => ({ ...r, status: 'pending-review' }));
 	const rows = req['judge-rows'];
-	requireProof(Array.isArray(rows) && isDeepStrictEqual(rows, expected), 'Wrong judge rows');
+	requireProof(Array.isArray(rows) && isDeepStrictEqual(rows, expected), 'proof');
 	const parts = new Set(prepared.map((r) => r.part));
 	const selected = prepared.find((r) => r.part === req.part && r.target === req.target);
-	requireProof(selected && parts.size === prepared.length, 'Missing or ambiguous part');
+	requireProof(selected && parts.size === prepared.length, 'input');
 	for (const r of prepared) {
-		requireProof(r.target === r.path && r.planSha256 === req.planSha256, 'Wrong plan or path');
-		requireProof(basename(r.path, '.svelte') === r.componentName, 'Wrong component');
+		requireProof(r.target === r.path && r.planSha256 === req.planSha256, 'proof');
+		requireProof(basename(r.path, '.svelte') === r.componentName, 'input');
 	}
 	const code = text.parse(req['ui-part-code']);
 	const codeSha256 = hash(code);
 	const pass = z.literal(true);
-	const status = z.literal('passed').optional(),
-		refused = z.literal(false).optional();
-	const fields = { ok: pass, passed: pass, codeSha256: z.literal(codeSha256), refused, status };
+	const fields = { ok: pass, passed: pass, codeSha256: z.literal(codeSha256), refused: z.literal(false).optional(), status: z.literal('passed').optional() };
 	const tests = z.looseObject(fields).parse(req['module-test-result']);
 	const paths = [...new Set(prepared.map((r) => r.path))];
 	const scope = { paths, parts: [...parts], planSha256: selected.planSha256 };
 	for (const [key, value] of Object.entries(scope))
-		requireProof(!(key in tests) || isDeepStrictEqual(tests[key], value), 'Wrong module ' + key);
+		requireProof(!(key in tests) || isDeepStrictEqual(tests[key], value), 'proof');
 	const { files } = z.strictObject({ files: z.array(file) }).parse(JSON.parse(code));
 	const { part, target, planSha256 } = selected;
 	const rowSha256 = hash(JSON.stringify(rows[prepared.indexOf(selected)]));
@@ -59,14 +95,13 @@ function candidate(req: Record<string, unknown>) {
 
 function checkPath(root: string, path: string) {
 	const source = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/;
-	requireProof(source.test(path), 'Invalid Svelte path');
+	requireProof(source.test(path), 'bundle');
 	let current = root;
 	for (const segment of path.split('/')) {
 		current = join(current, segment);
 		const stats = lstatSync(current, { throwIfNoEntry: false });
 		if (!stats) continue;
-		const valid = current === join(root, path) ? stats.isFile() : stats.isDirectory();
-		requireProof(valid, 'Unsafe target');
+		requireProof(current === join(root, path) ? stats.isFile() : stats.isDirectory(), 'bundle');
 	}
 }
 
@@ -74,59 +109,48 @@ function markers(node: unknown): string[] {
 	if (!node || typeof node !== 'object') return [];
 	if ('type' in node && node.type === 'Attribute' && 'name' in node && node.name === 'data-part') {
 		const literal = z.object({ type: z.literal('Text'), data: text });
-		const attr = z.object({ value: z.tuple([literal]) }).parse(node);
-		return [attr.value[0].data];
+		return [z.object({ value: z.tuple([literal]) }).parse(node).value[0].data];
 	}
 	return Object.values(node).flatMap(markers);
+}
+
+function compilePart(path: string, content: string) {
+	try {
+		return compile(content, { filename: path, modernAst: true, css: 'injected' });
+	} catch {
+		throw stageError('compile');
+	}
 }
 
 function components(root: string, input: ReturnType<typeof candidate>) {
 	const paths = new Set(input.prepared.map((r) => r.path));
 	const modules = new Map<string, string>();
 	for (const { path, content } of input.files) {
-		requireProof(paths.delete(path), 'Unexpected or duplicate Svelte file');
+		requireProof(paths.delete(path), 'bundle');
 		checkPath(root, path);
-		const result = compile(content, { filename: path, modernAst: true, css: 'injected' });
+		const result = compilePart(path, content);
 		const found = markers(result.ast.fragment);
 		const wanted = input.prepared.filter((r) => r.path === path).map((r) => r.part);
-		requireProof(isDeepStrictEqual(found.sort(), wanted.sort()), 'Wrong part markers');
+		requireProof(isDeepStrictEqual(found.sort(), wanted.sort()), 'bundle');
 		modules.set('/' + path, result.js.code);
 	}
-	requireProof(!paths.size, 'Missing generated file');
+	requireProof(!paths.size, 'bundle');
 	return modules;
 }
 
 const partTesterProof = Symbol('UI part tester invocation');
-
-/** The symbol travels through trusted adapter spreads but cannot come from JSON or a previous run. */
-export function bindUiPartTester(
-	request: Record<string, unknown>,
-	inputs: Record<string, unknown>
-) {
-	return { ...request, [partTesterProof]: { inputs } };
+export function bindUiPartTester(req: Record<string, unknown>, inputs: Record<string, unknown>) {
+	return { ...req, [partTesterProof]: { inputs } };
 }
 
-/**
- * Consume this run's bag-bound tester inputs once per part. Never run the tester from
- * caller-supplied JSON. On harbor-mbp-2 render direct; elsewhere ship the verified
- * bundle to harbor-mbp-2 over the fixed transport and copy the proof back.
- */
+/** Consume bag-bound tester inputs once per part; render direct on MB2 or ship via transport. */
 export async function runBoundUiPartTesterWithDeps(
-	root: string,
-	request: Record<string, unknown>,
-	outDir: string | undefined,
-	deps: BoundUiPartTesterDeps
+	root: string, request: Record<string, unknown>, outDir: string | undefined, deps: BoundUiPartTesterDeps
 ): Promise<Record<string, unknown>> {
-	const proof = (request as Record<symbol, unknown>)[partTesterProof] as
-		| { inputs: Record<string, unknown> }
-		| undefined;
-	if (!proof) throw coded('E_ACTION_NOT_WIRED', 'part-tester:run has no live adapter');
+	const proof = (request as Record<symbol, unknown>)[partTesterProof] as { inputs: Record<string, unknown> } | undefined;
+	if (!proof) throw Object.assign(new Error('E_ACTION_NOT_WIRED: part-tester:run has no live adapter'), { code: 'E_ACTION_NOT_WIRED' });
 	if ((deps.isTesterHost ?? isUiPartTesterHost)())
-		return (deps.direct ?? runUiPartTester)(
-			root,
-			{ ...proof.inputs, part: request.part, target: request.target },
-			outDir
-		);
+		return (deps.direct ?? runUiPartTester)(root, { ...proof.inputs, part: request.part, target: request.target }, outDir);
 	try {
 		return await runUiPartOverTransport(uiPartTransportInputFromBag(proof.inputs, request), {
 			outDir: outDir ?? root,
@@ -134,81 +158,56 @@ export async function runBoundUiPartTesterWithDeps(
 			remoteRepoDir: deps.remoteRepoDir ?? process.env.HARNESS_UI_TEST_REPO,
 			env: deps.env
 		});
-	} catch {
-		throw coded('PART_REVIEW_FAILED', 'UI part verification failed');
+	} catch (error) {
+		throw stageError(classifyTransportError(error), true);
 	}
 }
 
-export async function runBoundUiPartTester(
-	root: string,
-	request: Record<string, unknown>,
-	outDir?: string
-): Promise<Record<string, unknown>> {
-	return runBoundUiPartTesterWithDeps(root, request, outDir, {});
-}
-
-function coded(code: string, message: string): Error {
-	return Object.assign(new Error(`${code}: ${message}`), { code });
-}
+export const runBoundUiPartTester = (root: string, request: Record<string, unknown>, outDir?: string) =>
+	runBoundUiPartTesterWithDeps(root, request, outDir, {});
 
 /** Render the exact generated target in an isolated browser before eye review. */
-export async function runUiPartTester(
-	root: string,
-	request: Record<string, unknown>,
-	outDir?: string
-): Promise<Record<string, unknown>> {
+export async function runUiPartTester(root: string, request: Record<string, unknown>, outDir?: string): Promise<Record<string, unknown>> {
+	let stage: UiPartFailureStage = 'input';
 	try {
 		const input = candidate(request);
-		const facts = assertUiTargetApis(
-			root,
-			request.planCommit,
-			input.prepared,
-			request['ui-part-code']
-		);
+		stage = 'proof';
+		const facts = assertUiTargetApis(root, request.planCommit, input.prepared, request['ui-part-code']);
 		if (request.visualFixture !== undefined) assertUiTargetFields(facts, request['ui-part-code']);
+		stage = 'bundle';
 		const modules = components(root, input);
-		requireProof(isUiPartTesterHost(), 'UI rendering requires harbor-mbp-2');
-		requireProof(outDir, 'Missing run directory');
+		stage = 'host';
+		requireProof(isUiPartTesterHost(), 'host');
+		stage = 'input';
+		requireProof(outDir, 'input');
 		mkdirSync(outDir, { recursive: true });
-		requireProof(lstatSync(outDir).isDirectory(), 'Invalid run directory');
-		const selected = input.files.find((file) => file.path === input.proof.target);
-		requireProof(selected, 'Missing component');
+		requireProof(lstatSync(outDir).isDirectory(), 'input');
+		const selected = input.files.find((f) => f.path === input.proof.target);
+		requireProof(selected, 'bundle');
+		stage = 'render';
 		const styles = hubStyles(root, request, input.proof);
-		const mounted = await uiPartMount(
-			request,
-			input.proof.target,
-			selected.content,
-			!!styles?.slot
-		);
+		const mounted = await uiPartMount(request, input.proof.target, selected.content, !!styles?.slot);
 		const imports = await uiRuntime(outDir, modules);
 		modules.set('/', documentHtml(imports, styles));
 		modules.set('/mount.js', mounted.entry);
 		const shots = await render(root, modules, input.proof.part, mounted);
 		const buildId = uiScreenshotBuildId({ planCommit: request.planCommit, ...input.proof });
 		const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default';
+		stage = 'proof';
 		const screenshots = saveUiPart(outDir, shots, {
-			...input.proof,
-			state,
-			buildId,
-			projectId: uiScreenshotProjectId(root, request.projectId),
-			capturedAt: new Date().toISOString(),
-			capturedHost: UI_SCREENSHOT_HOST
+			...input.proof, state, buildId, projectId: uiScreenshotProjectId(root, request.projectId),
+			capturedAt: new Date().toISOString(), capturedHost: UI_SCREENSHOT_HOST
 		});
 		return { ok: true, passed: true, ...input.proof, screenshots };
 	} catch (error) {
 		forgetUiRuntime(outDir);
-		if ((error as Error & { code?: string })?.code === 'PART_REVIEW_FAILED') throw error;
-		throw Object.assign(new Error('UI part verification failed'), { code: 'PART_REVIEW_FAILED' });
+		throw normalizeDirectError(error, stage);
 	}
 }
 
 function documentHtml(imports: string, styles: ReturnType<typeof hubStyles>) {
-	const csp =
-		"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
-	const security =
-		'<meta http-equiv="Content-Security-Policy" content="' +
-		csp +
-		'"><link rel="icon" href="data:,">';
+	const csp = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
+	const security = '<meta http-equiv="Content-Security-Policy" content="' + csp + '"><link rel="icon" href="data:,">';
 	const runtime = '<script type="importmap">' + imports + '</script>';
 	const mount = '<script type="module" src="/mount.js"></script>';
 	if (!styles) return '<!doctype html>' + security + runtime + '<body>' + mount;

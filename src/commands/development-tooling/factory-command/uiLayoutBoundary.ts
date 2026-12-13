@@ -1,0 +1,50 @@
+import { parse } from 'svelte/compiler';
+
+type Visit = (value: unknown, visit: (node: Record<string, unknown>) => void) => void;
+const chrome =
+	/(?:^|[\s_-])(?:sidebar|top-?bar|chief-btn|chief-widget|nav-item|nav-more|nav-home|account-btn)(?:$|[\s_-])/i;
+
+function shellElement(node: Record<string, unknown>, source: string) {
+	if (node.type === 'Component')
+		return /(?:PagesShell|Sidebar|TopBar|ChiefOfStaff|ChiefWidget)$/.test(String(node.name));
+	if (node.type !== 'RegularElement') return false;
+	if (node.name === 'nav') return true;
+	const attributes = node.attributes as Array<{ name: string; start: number; end: number }>;
+	return attributes.some((a) => {
+		if (!['class', 'role', 'id', 'data-testid'].includes(a.name)) return false;
+		const value = source
+			.slice(a.start, a.end)
+			.replace(/^[^=]*=/, '')
+			.replace(/['"{}:]/g, ' ');
+		return a.name === 'role' ? /\b(?:navigation|banner)\b/.test(value) : chrome.test(value);
+	});
+}
+export function checkPageBoundary(source: string, walk: Visit) {
+	const issues: string[] = [];
+	walk(parse(source, { modern: true }).fragment, (node) => {
+		if (shellElement(node, source))
+			issues.push(String(node.name) + ' belongs to HubPagesShell. Render only page content.');
+	});
+	return issues;
+}
+
+/** Applied only to planning artboards; never add overlays to TestFactory evidence. */
+export function layoutSheetHtml(html: string, target: string, kind?: string) {
+	if (target === 'HubPagesShell')
+		return (
+			html +
+			`<style>
+ main.content{visibility:hidden!important;position:relative;min-height:50vh}
+ main.content::before{content:"Page content";visibility:visible;position:absolute;inset:20px;display:grid;place-items:center;border:1px dashed #a6abb2;border-radius:12px;background:#f6f6f4;color:#565d65;font:500 16px system-ui}
+ main.content>*{display:none!important}
+ </style>`
+		);
+	if (kind !== 'page' || !html.includes('data-page-content')) return html;
+	return (
+		html +
+		`<style>
+ [data-page-content]{outline:2px dashed #76614b;outline-offset:-2px;position:relative}
+ [data-page-content]::before{content:"Page component";position:absolute;top:2px;right:4px;font:600 11px/16px system-ui;color:#614829;background:#fff6e3;padding:1px 6px;border-radius:4px;z-index:1}
+ </style>`
+	);
+}

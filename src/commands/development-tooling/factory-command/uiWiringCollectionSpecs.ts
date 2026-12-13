@@ -5,8 +5,6 @@
 // missing-step path until designfix/driverfix land them.
 import type { CollectionSpec } from './uiWiringCollections.types';
 
-const homeGet = 'GET /api/hub-home';
-const chatPost = 'POST /api/hub-home/chat';
 const local = 'local only';
 const page = (name: string) => `packages/reports/src/built/pages/${name}.svelte`;
 
@@ -22,7 +20,7 @@ export const collectionSpecs: CollectionSpec[] = [
 		factory: 'ReadTasks',
 		step: 'read-tasks',
 		apiRequest: 'GET /api/tasks',
-		key: 'itemId'
+		key: 'id'
 	},
 	{
 		name: 'HubProjectsPage',
@@ -31,12 +29,11 @@ export const collectionSpecs: CollectionSpec[] = [
 		prop: 'projects',
 		label: 'Projects',
 		selector: 'ul.ny-grid',
-		port: 'projectDirectory',
-		factory: 'HubProjectsPageFactory',
-		step: 'load-projects',
-		apiRequest: homeGet,
-		key: 'name',
-		count: { prop: 'count', port: 'count', factory: 'HubProjectsPageFactory', step: 'load-count4' }
+		port: 'projects',
+		factory: 'ListProjects',
+		step: 'list-projects',
+		apiRequest: 'GET /api/projects',
+		key: 'name'
 	},
 	{
 		name: 'HubPlansPage',
@@ -46,11 +43,10 @@ export const collectionSpecs: CollectionSpec[] = [
 		label: 'Plans',
 		selector: 'ul.ny-grid',
 		port: 'plans',
-		factory: 'PlansFactory',
-		step: 'load-plans',
-		apiRequest: homeGet,
-		key: 'id',
-		count: { prop: 'count', port: 'count4', factory: 'PlansFactory', step: 'load-count4' }
+		factory: 'ReadPlans',
+		step: 'read-plans',
+		apiRequest: 'GET /api/plans',
+		key: 'id'
 	},
 	{
 		name: 'HubAgentsPage',
@@ -60,16 +56,16 @@ export const collectionSpecs: CollectionSpec[] = [
 		label: 'Agents',
 		selector: 'ul.ny-grid',
 		port: 'agents',
-		factory: 'AgentsFactory',
-		step: 'load-agents',
-		apiRequest: homeGet,
+		factory: 'ReadAgents',
+		step: 'read-agents',
+		apiRequest: 'GET /api/agents',
 		key: 'id',
 		rowAction: {
 			prop: 'openChat',
 			port: 'agentId',
-			factory: 'AgentsFactory',
-			step: 'open-chat',
-			apiRequest: chatPost
+			factory: 'ui-local',
+			step: 'show-chat',
+			apiRequest: local
 		}
 	},
 	{
@@ -79,46 +75,40 @@ export const collectionSpecs: CollectionSpec[] = [
 		prop: 'scheduled',
 		label: 'Scheduled',
 		selector: 'ul.ny-grid',
-		port: 'scheduled',
-		factory: 'HubScheduledPageFactory',
-		step: 'load-scheduled',
-		apiRequest: homeGet,
+		port: 'runs',
+		factory: 'ReadScheduled',
+		step: 'read-scheduled',
+		apiRequest: 'GET /api/scheduled',
 		key: 'id',
-		count: {
-			prop: 'count',
-			port: 'count4',
-			factory: 'HubScheduledPageFactory',
-			step: 'load-count4'
-		},
 		filters: [
 			{
 				prop: 'all',
 				label: 'All',
 				port: 'allRequest',
-				factory: 'HubScheduledPageFactory',
-				step: 'handle-all'
+				factory: 'ui-local',
+				step: 'filter-all'
 			},
 			{
 				prop: 'tracker',
 				label: 'Tracker',
 				port: 'trackerRequest',
-				factory: 'HubScheduledPageFactory',
-				step: 'handle-tracker'
+				factory: 'ui-local',
+				step: 'filter-tracker'
 			},
 			{
 				prop: 'claude',
 				label: 'Claude',
 				port: 'claudeRequest',
-				factory: 'HubScheduledPageFactory',
-				step: 'handle-claude'
+				factory: 'ui-local',
+				step: 'filter-claude'
 			}
 		],
 		rowAction: {
 			prop: 'openChat',
 			port: 'agentId',
-			factory: 'HubScheduledPageFactory',
-			step: 'open-chat',
-			apiRequest: chatPost
+			factory: 'ui-local',
+			step: 'show-chat',
+			apiRequest: local
 		}
 	},
 	{
@@ -129,30 +119,30 @@ export const collectionSpecs: CollectionSpec[] = [
 		label: 'Requests',
 		selector: 'ul.ny-grid',
 		port: 'requests',
-		factory: 'VaultRequestsFactory',
-		step: 'read-summaries',
-		apiRequest: local,
+		factory: 'ReadRequests',
+		step: 'read-requests',
+		apiRequest: 'GET /api/vault/requests',
 		key: 'task',
 		filters: [
 			{
 				prop: 'pending',
 				label: 'Pending',
 				port: 'onPending',
-				factory: 'VaultRequestsFactory',
+				factory: 'ui-local',
 				step: 'filter-requests'
 			},
 			{
 				prop: 'history',
 				label: 'History',
 				port: 'onHistory',
-				factory: 'VaultRequestsFactory',
+				factory: 'ui-local',
 				step: 'filter-requests'
 			}
 		],
 		rowAction: {
 			prop: 'review',
 			port: 'onReview',
-			factory: 'VaultRequestsFactory',
+			factory: 'ui-local',
 			step: 'open-native',
 			apiRequest: local
 		}
@@ -164,15 +154,15 @@ export const collectionSpecs: CollectionSpec[] = [
 		prop: 'apps',
 		label: 'Apps',
 		selector: 'ul.ny-app-grid',
-		port: 'apps',
-		factory: 'ProjectDetailFactory',
-		step: 'read-apps',
-		apiRequest: local,
+		port: 'project',
+		factory: 'ReadProject',
+		step: 'read-project',
+		apiRequest: 'GET /api/projects/:projectId',
 		key: 'id',
 		rowAction: {
 			prop: 'openApp',
 			port: 'onOpenApp',
-			factory: 'ProjectDetailFactory',
+			factory: 'ui-local',
 			step: 'open-app',
 			apiRequest: local
 		},

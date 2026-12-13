@@ -6,7 +6,23 @@ import {
 	hydrateManifestObject,
 	mergeInferredProposal
 } from '../src/commands/development-tooling/factory-command/uiWiringManifest';
-import { planUi, uiStates } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
+import {
+	HUB_FEEDBACK_DEFAULT_NOTE,
+	feedbackNoteOrDefault,
+	missingFactories,
+	planUi,
+	uiStates
+} from '../src/commands/development-tooling/factory-command/uiWiringPlan';
+import {
+	digest,
+	resolveOwner
+} from '../src/commands/development-tooling/factory-command/uiWiringRegistry';
+import { executeSubmitFeedback } from '../output/built-factories/SubmitFeedback/steps/submit-feedback/submit-feedback';
+import { stateFixtureIssues } from '../src/commands/development-tooling/factory-command/uiWiringStateFixtures';
+import {
+	assertUiTargetApis,
+	readUiTargetApis
+} from '../src/commands/development-tooling/factory-command/factoryRunUiTargetApis';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import inputs from '../output/built-factories/UIPlanFactory/plan-ui-mock.inputs.json';
 
@@ -202,7 +218,11 @@ test('mergeInferredProposal strips extra state keys so strictObject never wipes 
 test('mergeInferredProposal rebinds old built paths to installed reports tree and rejects hallucinated paths', () =>
 	withTempRepo(({ root }) => {
 		write(root, 'packages/reports/src/built/pages/HubTasksPage.svelte', '<main></main>');
-		write(root, 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte', '<h1></h1>');
+		write(
+			root,
+			'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte',
+			'<h1></h1>'
+		);
 		const domElements = [
 			{ tag: 'h1', selector: '#ny-title', field: 'title' },
 			{ tag: 'button', selector: '#pg-filter', label: 'Filter tasks' },
@@ -251,8 +271,12 @@ test('mergeInferredProposal rebinds old built paths to installed reports tree an
 		expect(bySel['#ny-title'].component).toBe(
 			'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte'
 		);
-		expect(bySel['#pg-filter'].component).toBe('packages/reports/src/built/pages/HubTasksPage.svelte');
-		expect(bySel['#pg-ghost'].component).toBe('packages/reports/src/built/pages/HubTasksPage.svelte');
+		expect(bySel['#pg-filter'].component).toBe(
+			'packages/reports/src/built/pages/HubTasksPage.svelte'
+		);
+		expect(bySel['#pg-ghost'].component).toBe(
+			'packages/reports/src/built/pages/HubTasksPage.svelte'
+		);
 		expect(merged.bindings.some((b) => b.component.includes('GhostWidget'))).toBe(false);
 	}));
 
@@ -271,11 +295,26 @@ test('mergeInferredProposal binds repeated items once and keeps plain preview mo
 				{ tag: 'button', selector: 'button#pg-open-task', label: 'Open task' },
 				{ tag: 'button', selector: 'button#pg-open-task-2', label: 'Open task' },
 				{ tag: 'a', selector: 'a#pg-open-steps', label: 'Open steps' },
-				{ tag: 'a', selector: 'a#pg-mounted-tasks', href: '/harness/tasks?tab=open', label: 'All tasks' }
+				{
+					tag: 'a',
+					selector: 'a#pg-mounted-tasks',
+					href: '/harness/tasks?tab=open',
+					label: 'All tasks'
+				}
 			],
 			artboardDataFields: [
-				{ tag: 'h2', selector: 'main .ny-grid > li:nth-of-type(1) .ny-q', field: 'First', label: 'First' },
-				{ tag: 'h2', selector: 'main .ny-grid > li:nth-of-type(2) .ny-q', field: 'Second', label: 'Second' }
+				{
+					tag: 'h2',
+					selector: 'main .ny-grid > li:nth-of-type(1) .ny-q',
+					field: 'First',
+					label: 'First'
+				},
+				{
+					tag: 'h2',
+					selector: 'main .ny-grid > li:nth-of-type(2) .ny-q',
+					field: 'Second',
+					label: 'Second'
+				}
 			]
 		};
 		const merged = mergeInferredProposal(root, input, {
@@ -329,3 +368,464 @@ test('mergeInferredProposal binds repeated items once and keeps plain preview mo
 			route: '/tasks'
 		});
 	}));
+
+const realBrowserAuthFiles = [
+	'packages/hub/src/utils/accounts-access/browserAuth.ts',
+	'packages/hub/src/utils/accounts-access/browserAuth.types.ts',
+	'packages/hub/src/utils/browserApi.ts',
+	'packages/desktop/src/models/development-tooling/BrowserApi.types.ts',
+	'packages/hub/src/models/accounts-access/HubAuth.types.ts',
+	'packages/hub/src/models/accounts-access/HubAuthStore.types.ts',
+	'packages/hub/src/models/accounts-access/HubAuthValues.ts',
+	'packages/collaboration/src/models/planning-collaboration/Collaboration.types.ts'
+];
+
+function seedRealBrowserAuth(root: string) {
+	for (const rel of realBrowserAuthFiles) {
+		write(root, rel, readFileSync(rel, 'utf8'));
+	}
+	write(
+		root,
+		'node_modules/collaboration/index.d.ts',
+		"export type { Actor, RepositoryIdentity } from '../../packages/collaboration/src/models/planning-collaboration/Collaboration.types';\n"
+	);
+}
+
+function hubSignInStates(compPath: string) {
+	return uiStates.map((name, i) => ({
+		name,
+		when: `HubSignIn ${name} state`,
+		shows: `Visible ${name} view`,
+		fixtureProps: {
+			[compPath]: {
+				heading: `Sign in (${name})`,
+				line: `Continue with Google #${i}`,
+				buttonLabel: 'Continue with Google',
+				note: 'You will return to Harness.',
+				pendingMessage: name === 'pending approval' ? 'Waiting for approval...' : null,
+				errorMessage: name === 'error' ? 'Sign-in failed.' : null,
+				loading: name === 'loading',
+				disabled: name === 'disabled' || name === 'offline' || name === 'pending approval',
+				offline: name === 'offline',
+				pendingApproval: name === 'pending approval'
+			}
+		}
+	}));
+}
+
+test('HubSignIn plan synthesis replaces HubSignInFactory with verified SignInGoogle.sign-in-google and rebinds component and fixtures', () =>
+	withTempRepo(({ root, git }) => {
+		seedRealBrowserAuth(root);
+		write(
+			root,
+			'designs/factories/SignInGoogle/factory.json',
+			JSON.stringify({
+				name: 'SignInGoogle',
+				steps: [{ id: 'sign-in-google', inputs: ['credential', 'csrf'], outputs: ['session'] }]
+			})
+		);
+		write(
+			root,
+			'output/built-factories/SignInGoogle/steps/sign-in-google/sign-in-google.ts',
+			'export async function executeSignInGoogle(input: { credential: string; csrf: string }) { return { session: { method: "POST", path: "/api/auth/google", body: input } }; }'
+		);
+		const compPath = 'packages/reports/src/built/components/HubSignIn.svelte';
+		const signInSource =
+			'<script lang="ts">let { heading = "", signInGoogle }: { heading?: string; signInGoogle?: (credential: string, csrf: string) => void } = $props();</script><button class="hub-signin-google">{heading}</button>';
+		write(root, compPath, signInSource);
+		git('add', '--', compPath);
+		git('commit', '-qm', 'pin HubSignIn');
+		const commit = git('rev-parse', 'HEAD');
+
+		const domElements = [
+			{ tag: 'button', selector: 'button.hub-signin-google', label: 'button.hub-signin-google' }
+		];
+		const staleShowProposal = {
+			bindings: [
+				{
+					kind: 'action',
+					selector: 'button.hub-signin-google',
+					label: 'button.hub-signin-google',
+					component: 'src/components/HubSignIn.svelte',
+					prop: 'buttonHubSigninGoogle',
+					factory: 'HubSignInFactory',
+					step: 'handle-button-hub-signin-google',
+					port: 'buttonHubSigninGoogle',
+					apiRequest: 'local only'
+				}
+			],
+			states: hubSignInStates('src/components/HubSignIn.svelte')
+		};
+		const merged = mergeInferredProposal(
+			root,
+			{ kind: 'component', 'target name': 'HubSignIn', domElements },
+			staleShowProposal
+		);
+		const plan = planUi(root, 'HubSignIn', domElements, merged);
+		expect(plan.issues).toEqual([]);
+		expect(plan.bindings).toHaveLength(1);
+		expect(plan.bindings[0]).toMatchObject({
+			kind: 'action',
+			selector: 'button.hub-signin-google',
+			component: compPath,
+			prop: 'signInGoogle',
+			factory: 'SignInGoogle',
+			step: 'sign-in-google',
+			port: 'credential',
+			apiRequest: 'POST /api/auth/google',
+			module: 'output/built-factories/SignInGoogle/steps/sign-in-google/sign-in-google.ts'
+		});
+		expect(plan.bindings[0].moduleSha256).toMatch(/^[a-f0-9]{64}$/);
+		expect(plan.bindings[0].definitionSha256).toMatch(/^[a-f0-9]{64}$/);
+		expect(plan.components).toEqual([
+			{
+				component: compPath,
+				actions: ['signInGoogle -> SignInGoogle.sign-in-google'],
+				fields: [],
+				missingFactories: []
+			}
+		]);
+		for (const s of plan.states) {
+			if ('fixtureProps' in s && s.fixtureProps) {
+				expect(Object.keys(s.fixtureProps)).toEqual([compPath]);
+			}
+		}
+		expect(stateFixtureIssues(plan)).toEqual([]);
+
+		const prepared = [
+			{
+				part: 'signin',
+				path: compPath,
+				target: compPath,
+				componentName: 'HubSignIn',
+				content: 'design',
+				sharedDependencies: [],
+				planSha256: 'a'.repeat(64)
+			}
+		];
+		const facts = readUiTargetApis(root, commit, prepared);
+		expect(facts[0]?.props).toContainEqual({
+			name: 'signInGoogle',
+			type: '(string, string) => void',
+			optional: true
+		});
+		expect(() =>
+			assertUiTargetApis(
+				root,
+				commit,
+				prepared,
+				JSON.stringify({ files: [{ path: compPath, content: signInSource }] })
+			)
+		).not.toThrow();
+		expect(() =>
+			assertUiTargetApis(
+				root,
+				commit,
+				prepared,
+				JSON.stringify({
+					files: [
+						{
+							path: compPath,
+							content: signInSource.replace(
+								'(credential: string, csrf: string)',
+								'(credential: string)'
+							)
+						}
+					]
+				})
+			)
+		).toThrow();
+	}));
+
+test('HubSignIn plan fails closed when BrowserAuth POST /api/auth/google or SignInGoogle omits csrf', () =>
+	withTempRepo(({ root }) => {
+		seedRealBrowserAuth(root);
+		const brokenAuth = readFileSync(
+			'packages/hub/src/utils/accounts-access/browserAuth.ts',
+			'utf8'
+		).replace('{ credential, csrf }', '{ credential }');
+		write(root, 'packages/hub/src/utils/accounts-access/browserAuth.ts', brokenAuth);
+		write(
+			root,
+			'designs/factories/SignInGoogle/factory.json',
+			JSON.stringify({
+				name: 'SignInGoogle',
+				steps: [{ id: 'sign-in-google', inputs: ['credential'], outputs: ['session'] }]
+			})
+		);
+		write(
+			root,
+			'output/built-factories/SignInGoogle/steps/sign-in-google/sign-in-google.ts',
+			'export async function executeSignInGoogle() { return {}; }'
+		);
+		const domElements = [
+			{ tag: 'button', selector: 'button.hub-signin-google', label: 'Continue with Google' }
+		];
+		const merged = mergeInferredProposal(
+			root,
+			{ kind: 'component', 'target name': 'HubSignIn', domElements },
+			{ bindings: [], states: hubSignInStates('src/components/HubSignIn.svelte') }
+		);
+		const plan = planUi(root, 'HubSignIn', domElements, merged);
+		expect(plan.issues).toContain(
+			'SignInGoogle.sign-in-google must declare both credential and csrf inputs'
+		);
+		expect(plan.issues).toContain(
+			'HubSignIn BrowserAuth POST /api/auth/google must type required credential and csrf strings'
+		);
+	}));
+
+function inventoryToDomElements(
+	inventory: Array<{ kind: string; selector: string; label: string }>
+) {
+	return inventory.map((item) => ({
+		tag: item.selector.split(/[.#]/)[0],
+		selector: item.selector,
+		label: item.label,
+		...(item.kind === 'field' ? { field: item.label } : {})
+	}));
+}
+
+function legacyComponentPlan(name: string, selectors: string[]) {
+	const component = 'src/components/' + name + '.svelte';
+	const bindings = selectors.map((selector, i) => ({
+		kind: name === 'HubFeedback' && i < 2 ? 'field' : 'action',
+		selector,
+		label: selector,
+		prop: 'control' + i,
+		component,
+		factory: name + 'Factory',
+		step: 'placeholder',
+		port: 'control' + i,
+		apiRequest: 'local only'
+	}));
+	const states = uiStates.map((state) => ({
+		name: state,
+		when: state,
+		shows: state,
+		fixtureProps: {
+			[component]:
+				name === 'HubFeedback' ? { control0: 'Chief', control1: state } : { panelState: state }
+		}
+	}));
+	return { inventory: bindings, bindings, states };
+}
+test('HubChiefOfStaff plan binds only button.send to verified SendChiefMessage and keeps other interactions UI-local', () => {
+	const root = process.cwd();
+	const stale = legacyComponentPlan('HubChiefOfStaff', [
+		'button.btn',
+		'button.btn.secondary',
+		'button.fab',
+		'button.icon-btn',
+		'button.send',
+		'button.unread-row'
+	]);
+	const domElements = inventoryToDomElements(stale.inventory);
+	const merged = mergeInferredProposal(
+		root,
+		{ kind: 'component', 'target name': 'HubChiefOfStaff', domElements },
+		stale
+	);
+	const plan = planUi(root, 'HubChiefOfStaff', domElements, merged);
+	const compPath = 'packages/reports/src/built/components/HubChiefOfStaff.svelte';
+	const modPath =
+		'output/built-factories/SendChiefMessage/steps/send-chief-message/send-chief-message.ts';
+	const defPath = 'designs/factories/SendChiefMessage/factory.json';
+
+	expect(plan.issues).toEqual([]);
+	expect(missingFactories(plan)).toEqual([]);
+	expect(stateFixtureIssues(plan)).toEqual([]);
+	expect(plan.bindings).toHaveLength(6);
+	expect(plan.bindings.some((b) => b.factory === 'HubChiefOfStaffFactory')).toBe(false);
+
+	const send = plan.bindings.find((b) => b.selector === 'button.send');
+	expect(send).toMatchObject({
+		kind: 'action',
+		selector: 'button.send',
+		component: compPath,
+		prop: 'sendChiefMessage',
+		factory: 'SendChiefMessage',
+		step: 'send-chief-message',
+		port: 'text',
+		apiRequest: 'POST /api/hub-home/chat',
+		module: modPath,
+		moduleSha256: digest(readFileSync(modPath, 'utf8')),
+		definitionSha256: digest(readFileSync(defPath, 'utf8'))
+	});
+
+	const local = plan.bindings.filter((b) => b.selector !== 'button.send');
+	expect(local.map((b) => b.selector).sort()).toEqual([
+		'button.btn',
+		'button.btn.secondary',
+		'button.fab',
+		'button.icon-btn',
+		'button.unread-row'
+	]);
+	for (const row of local) {
+		expect(row).toMatchObject({
+			component: compPath,
+			factory: 'ui-local',
+			apiRequest: 'local only',
+			moduleSha256: null,
+			definitionSha256: null
+		});
+	}
+	for (const row of plan.bindings) {
+		expect(resolveOwner(root, row)).toEqual({
+			module: row.module,
+			moduleSha256: row.moduleSha256,
+			definitionSha256: row.definitionSha256
+		});
+	}
+	expect(plan.components?.[0]?.missingFactories).toEqual([]);
+});
+
+test('HubFeedback plan binds only button.primary to verified SubmitFeedback, defaults empty note, and keeps other interactions UI-local', async () => {
+	const root = process.cwd();
+	const stale = legacyComponentPlan('HubFeedback', [
+		'select#dest',
+		'textarea#note',
+		'button',
+		'button.ghost-amber',
+		'button.primary',
+		'select#dest',
+		'textarea#note'
+	]);
+	const domElements = inventoryToDomElements(stale.inventory);
+	const merged = mergeInferredProposal(
+		root,
+		{ kind: 'component', 'target name': 'HubFeedback', domElements },
+		stale
+	);
+	const plan = planUi(root, 'HubFeedback', domElements, merged);
+	const compPath = 'packages/reports/src/built/components/HubFeedback.svelte';
+	const modPath = 'output/built-factories/SubmitFeedback/steps/submit-feedback/submit-feedback.ts';
+	const defPath = 'designs/factories/SubmitFeedback/factory.json';
+
+	expect(plan.issues).toEqual([]);
+	expect(missingFactories(plan)).toEqual([]);
+	expect(stateFixtureIssues(plan)).toEqual([]);
+	expect(plan.bindings).toHaveLength(7);
+	expect(plan.bindings.some((b) => b.factory === 'HubFeedbackFactory')).toBe(false);
+
+	const submit = plan.bindings.find((b) => b.selector === 'button.primary');
+	expect(submit).toMatchObject({
+		kind: 'action',
+		selector: 'button.primary',
+		component: compPath,
+		prop: 'submitFeedback',
+		factory: 'SubmitFeedback',
+		step: 'submit-feedback',
+		port: 'screenshot',
+		apiRequest: 'POST /api/feedback',
+		module: modPath,
+		moduleSha256: digest(readFileSync(modPath, 'utf8')),
+		definitionSha256: digest(readFileSync(defPath, 'utf8'))
+	});
+
+	const local = plan.bindings.filter((b) => b.selector !== 'button.primary');
+	expect(local).toHaveLength(6);
+	for (const row of local) {
+		expect(row).toMatchObject({
+			component: compPath,
+			factory: 'ui-local',
+			apiRequest: 'local only',
+			moduleSha256: null,
+			definitionSha256: null
+		});
+	}
+	for (const row of plan.bindings) {
+		expect(resolveOwner(root, row)).toEqual({
+			module: row.module,
+			moduleSha256: row.moduleSha256,
+			definitionSha256: row.definitionSha256
+		});
+	}
+	expect(plan.components?.[0]?.missingFactories).toEqual([]);
+
+	expect(HUB_FEEDBACK_DEFAULT_NOTE).toBe('Screenshot feedback');
+	expect(feedbackNoteOrDefault('')).toBe('Screenshot feedback');
+	expect(feedbackNoteOrDefault('   ')).toBe('Screenshot feedback');
+	expect(feedbackNoteOrDefault(undefined)).toBe('Screenshot feedback');
+	expect(feedbackNoteOrDefault('  Button moved  ')).toBe('Button moved');
+
+	const screenshot =
+		'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+	const result = await executeSubmitFeedback({
+		screenshot,
+		path: '/tasks',
+		note: feedbackNoteOrDefault('   ')
+	});
+	expect(result).toEqual({
+		request: {
+			method: 'POST',
+			path: '/api/feedback',
+			body: { screenshot, note: 'Screenshot feedback', path: '/tasks' }
+		}
+	});
+});
+
+test('HubChiefOfStaff and HubFeedback plans fail closed when promoted step inputs are incomplete', () =>
+	withTempRepo(({ root }) => {
+		write(
+			root,
+			'designs/factories/SendChiefMessage/factory.json',
+			JSON.stringify({
+				name: 'SendChiefMessage',
+				steps: [{ id: 'send-chief-message', inputs: ['text'], outputs: ['request'] }]
+			})
+		);
+		write(
+			root,
+			'output/built-factories/SendChiefMessage/steps/send-chief-message/send-chief-message.ts',
+			'export async function executeSendChiefMessage() { return {}; }'
+		);
+		const chiefDom = [{ tag: 'button', selector: 'button.send', label: 'button.send' }];
+		const chiefMerged = mergeInferredProposal(
+			root,
+			{ kind: 'component', 'target name': 'HubChiefOfStaff', domElements: chiefDom },
+			{ bindings: [], states: [] }
+		);
+		const chiefPlan = planUi(root, 'HubChiefOfStaff', chiefDom, chiefMerged);
+		expect(chiefPlan.issues).toContain(
+			'SendChiefMessage.send-chief-message must declare both id and text inputs'
+		);
+
+		write(
+			root,
+			'designs/factories/SubmitFeedback/factory.json',
+			JSON.stringify({
+				name: 'SubmitFeedback',
+				steps: [{ id: 'submit-feedback', inputs: ['screenshot', 'note'], outputs: ['request'] }]
+			})
+		);
+		write(
+			root,
+			'output/built-factories/SubmitFeedback/steps/submit-feedback/submit-feedback.ts',
+			'export async function executeSubmitFeedback() { return {}; }'
+		);
+		const fbDom = [{ tag: 'button', selector: 'button.primary', label: 'button.primary' }];
+		const fbMerged = mergeInferredProposal(
+			root,
+			{ kind: 'component', 'target name': 'HubFeedback', domElements: fbDom },
+			{ bindings: [], states: [] }
+		);
+		const fbPlan = planUi(root, 'HubFeedback', fbDom, fbMerged);
+		expect(fbPlan.issues).toContain(
+			'SubmitFeedback.submit-feedback must declare screenshot, note and path inputs'
+		);
+	}));
+test('TaskDetail brings real approved catalog paths into the shared planning step', () => {
+	const manifest = hydrateManifestObject(process.cwd(), {
+		page: 'HubTaskDetailPage',
+		artboards: [],
+		sharedLibrary: [{ name: 'Card', path: 'src/Card.svelte' }]
+	});
+	expect(manifest).toMatchObject({
+		sharedLibrary: expect.arrayContaining(
+			['SectionHeading', 'CardFrame'].map((name) =>
+				expect.objectContaining({ name, path: expect.stringContaining(name + '.svelte') })
+			)
+		)
+	});
+});

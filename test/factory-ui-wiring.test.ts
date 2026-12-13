@@ -8,7 +8,8 @@ import { verifyUi } from '../src/commands/development-tooling/factory-command/ui
 import { wiringSheet } from '../src/commands/development-tooling/factory-command/uiWiringSheet';
 import {
 	bindUi,
-	bindingModule
+	bindingModule,
+	buildableUiPlan
 } from '../src/commands/development-tooling/factory-command/uiWiringBinding';
 import { readWiring } from '../src/commands/development-tooling/factory-command/uiWiringProof';
 import { buildInstructions } from '../src/commands/development-tooling/factory-command/uiWiringRun';
@@ -439,4 +440,18 @@ test('shell prompt and strict validator keep the nested slot, exact routes and a
 			.replace('let {openCart,total}', 'let {openCart,total,children}')
 			.replace('</script>', '</script>{@render children?.()}');
 		expect(verifyUi(cart, wave(cartSlot))).not.toEqual([]);
+	}));
+test('the published plan includes the exact source paths and parts needed by the build command', () =>
+	withTempRepo((repo) => {
+		const plan = ready(repo.root);
+		const pinned = buildableUiPlan(plan);
+		expect(pinned).toMatchObject({
+			schemaVersion: 1,
+			name: 'Cart',
+			parts: ['Cart'],
+			sections: [{ id: 'Cart', path, componentName: 'Cart' }],
+			shared: [],
+			uiWiring: plan
+		});
+		expect(pinned.sections[0].content).toContain('openCart');
 	}));

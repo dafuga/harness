@@ -15,9 +15,14 @@ const ENTRY_FILES = [
 	'packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts',
 	'packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts',
 	'packages/hub/src/components/projects-sessions/hubProjectPartsClient.ts',
+	'packages/hub/src/routes/browserProjects.ts',
 	'packages/hub/src/routes/tracker-overview/overviewClient.ts'
 ];
-const OPTIONAL_ENTRY_FILES = ['packages/hub/src/components/projects-sessions/tasksClient.ts'];
+const OPTIONAL_ENTRY_FILES = [
+ ...['needsYou','plans','agents','reminders','vaultRequests','scheduled','feedback'].map(name=>'packages/hub/src/components/projects-sessions/'+name+'Client.ts'),
+	'packages/hub/src/components/projects-sessions/tasksClient.ts',
+	'packages/hub/src/components/projects-sessions/operationClient.ts'
+];
 
 function fail(reason: string): never {
 	return hubRealTypesFail(reason);

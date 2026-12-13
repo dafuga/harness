@@ -47,11 +47,15 @@ export async function renderPlannedState(req: UiStateRenderRequest) {
 }
 
 /** Resolve the exact target's props from this named plan state before browser work. */
-export function plannedStateProps(req: UiStateRenderRequest): Record<string, unknown> {
+export function plannedStateProps(
+	req: Pick<UiStateRenderRequest, 'target' | 'state' | 'visualFixture'>
+): Record<string, unknown> {
 	return resolvePlannedState(req).props;
 }
 
-function resolvePlannedState(req: UiStateRenderRequest) {
+function resolvePlannedState(
+	req: Pick<UiStateRenderRequest, 'target' | 'state' | 'visualFixture'>
+) {
 	const { part, path: target } = req.target;
 	const { state, visualFixture } = req;
 	const entry = z

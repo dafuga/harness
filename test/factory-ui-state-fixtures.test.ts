@@ -3,6 +3,14 @@ import {
 	stateFixtureIssues,
 	stateFixturePrompt
 } from '../src/commands/development-tooling/factory-command/uiWiringStateFixtures';
+import {
+	rawFixtureDiagnostics,
+	withStaticRouteFixtures
+} from '../src/commands/development-tooling/factory-command/uiWiringStateFixturesValue';
+import {
+	inferWithFixtures,
+	instruction
+} from '../src/commands/development-tooling/factory-command/uiWiringRunPrompts';
 
 const PAGE_COMP = 'packages/hub/src/built/pages/HubTasksPage.svelte';
 const CARD_COMP =
@@ -218,7 +226,6 @@ test('fixture props use field names, never the display text for a factory bindin
 	).toContain('handler');
 });
 
-import { withStaticRouteFixtures } from '../src/commands/development-tooling/factory-command/uiWiringStateFixturesValue';
 test('route-only links use an empty prop bag without inventing state for data components', () => {
 	const state = { name: 'loaded', fixtureProps: { [PAGE_COMP]: { title: 'Detail' } } };
 	const routes = [{ kind: 'route', component: CARD_COMP }];
@@ -229,4 +236,364 @@ test('route-only links use an empty prop bag without inventing state for data co
 	expect(
 		withStaticRouteFixtures([state], [...routes, { kind: 'field', component: CARD_COMP }])
 	).toEqual([state]);
+});
+
+describe('planned component enforcement and exact provider errors', () => {
+	test('rejects invented components even when no components are registered and rejects empty states', () => {
+		expect(stateFixtureIssues({ components: [], bindings: [], states: [] })).toEqual([
+			'Plan must define at least one state in plan.states'
+		]);
+		const issues = stateFixtureIssues({
+			components: [],
+			bindings: [],
+			states: [
+				{
+					name: 'populated',
+					when: 'Loaded',
+					shows: 'Content',
+					fixtureProps: { 'src/components/Invented.svelte': { title: 'Nope' } }
+				}
+			]
+		});
+		expect(issues).toHaveLength(1);
+		expect(issues[0]).toContain('unregistered component "src/components/Invented.svelte"');
+		expect(issues[0]).toContain('no planned components registered');
+	});
+
+	test('includes exact planned component paths and required fields in fixture errors', () => {
+		const plan = validPlan();
+		delete (plan.states[1] as Record<string, unknown>).fixtureProps;
+		(plan.states[0].fixtureProps as Record<string, unknown>)['src/components/Invented.svelte'] = {
+			x: 1
+		};
+		delete (plan.states[2].fixtureProps as Record<string, unknown>)[CARD_COMP];
+		const issues = stateFixtureIssues(plan);
+		expect(
+			issues.some(
+				(i) => i.includes('loading') && i.includes(PAGE_COMP) && i.includes(CARD_COMP)
+			)
+		).toBe(true);
+		expect(
+			issues.some(
+				(i) =>
+					i.includes('Invented.svelte') && i.includes('planned components:') && i.includes(PAGE_COMP)
+			)
+		).toBe(true);
+		expect(
+			issues.some(
+				(i) => i.includes('empty') && i.includes(CARD_COMP) && i.includes('required fields:')
+			)
+		).toBe(true);
+	});
+
+	test('stateFixturePrompt enforces actual planned components from bindings for every applicable state', () => {
+		const prompt = stateFixturePrompt();
+		expect(prompt).toContain('uiWiring.bindings');
+		expect(prompt).toContain('every actual planned component path');
+		expect(prompt).toContain('never invent or include unregistered component paths');
+	});
+
+	test('rawFixtureDiagnostics surfaces exact schema/parse errors hidden by fallback states', () => {
+		const inferKey = 'infer-data output: non-visual data and behaviour needs';
+		expect(rawFixtureDiagnostics({ [inferKey]: '{bad json' })[0]).toContain('not valid JSON');
+		expect(rawFixtureDiagnostics({ [inferKey]: JSON.stringify({ needs: 'x' }) })[0]).toContain(
+			'missing uiWiring'
+		);
+		const badPropsIssues = rawFixtureDiagnostics({
+			[inferKey]: JSON.stringify({
+				needs: 'home',
+				uiWiring: {
+					bindings: [],
+					states: [
+						{
+							name: 'loading',
+							when: 'Loading',
+							shows: 'Skeleton',
+							fixtureProps: {
+								HubHomePage: { 'needsYou -> HomeFactory.load': 4 }
+							}
+						}
+					]
+				}
+			})
+		});
+		expect(badPropsIssues.some((i) => i.includes('HubHomePage') && i.includes('full Svelte'))).toBe(
+			true
+		);
+		expect(
+			badPropsIssues.some(
+				(i) => i.includes('needsYou -> HomeFactory.load') && i.includes('invalid Svelte prop name')
+			)
+		).toBe(true);
+	});
+
+	test('inferWithFixtures passes exact raw + plan errors and planned components on retry (Home/Reminders/Tasks)', async () => {
+		const inferKey = 'infer-data output: non-visual data and behaviour needs';
+		const prompts: string[] = [];
+		const responses = [
+			{
+				[inferKey]: JSON.stringify({
+					needs: 'Home',
+					uiWiring: {
+						bindings: [],
+						states: [
+							{
+								name: 'loading',
+								when: 'Loading',
+								shows: 'Skeleton',
+								fixtureProps: { HubHomePage: { 'count -> HomeFactory.load': 1 } }
+							}
+						]
+					}
+				})
+			},
+			{
+				[inferKey]: JSON.stringify({ needs: 'Home fixed', uiWiring: { bindings: [], states: [] } })
+			}
+		];
+		let call = 0;
+		await inferWithFixtures(
+			'BASE',
+			async (prompt) => {
+				prompts.push(prompt);
+				return responses[call++] ?? responses[1];
+			},
+			(res) => {
+				if (res === responses[0]) {
+					return {
+						components: [
+							{
+								component: CARD_COMP,
+								fields: ['tasks -> HubTasksPageFactory.load-tasks'],
+								actions: ['openTask -> route /tasks/:id'],
+								missingFactories: []
+							}
+						],
+						bindings: [],
+						states: [
+							{
+								name: 'loading',
+								when: 'Loading',
+								shows: 'Skeleton',
+								fixtureProps: {
+									[PAGE_COMP]: { heading: 'Tasks' }
+								}
+							}
+						]
+					};
+				}
+				return {
+					components: [
+						{
+							component: CARD_COMP,
+							fields: ['tasks -> HubTasksPageFactory.load-tasks'],
+							actions: ['openTask -> route /tasks/:id'],
+							missingFactories: []
+						}
+					],
+					bindings: [],
+					states: [
+						{
+							name: 'loading',
+							when: 'Loading',
+							shows: 'Skeleton',
+							fixtureProps: { [CARD_COMP]: { tasks: [] } }
+						}
+					]
+				};
+			},
+			2
+		);
+		expect(prompts).toHaveLength(2);
+		const payload = JSON.parse(prompts[1].split('\n').at(-1) ?? '{}') as {
+			paths: { path: string; fields: string[]; actions: string[] }[];
+			states: string[];
+			issues: string[];
+		};
+		expect(payload.paths).toEqual([
+			{ path: CARD_COMP, fields: ['tasks'], actions: ['openTask'] }
+		]);
+		expect(payload.states).toEqual(['loading']);
+		expect(payload.issues.some((i) => i.includes('HubHomePage'))).toBe(true);
+		expect(payload.issues.some((i) => i.includes('count -> HomeFactory.load'))).toBe(true);
+		expect(payload.issues.some((i) => i.includes(`unregistered component "${PAGE_COMP}"`))).toBe(
+			true
+		);
+		expect(payload.issues.some((i) => i.includes(`registered component "${CARD_COMP}"`))).toBe(
+			true
+		);
+	});
+
+	test('inferWithFixtures retries and relays exact composition and binding plan issues even when fixtureProps is valid', async () => {
+		const inferKey = 'infer-data output: non-visual data and behaviour needs';
+		const compIssue =
+			'Hub page HubAgentsPage must compose catalog component SectionHeading (packages/reports/src/built/components/shared-primitives/SectionHeading.svelte); monolith page bindings are rejected';
+		const bindIssue =
+			'List page HubAgentsPage is missing the agents collection field from AgentsFactory.load-agents';
+		const prompts: string[] = [];
+		const responses = [
+			{
+				[inferKey]: JSON.stringify({
+					needs: 'Agents',
+					uiWiring: { bindings: [], states: [] }
+				})
+			},
+			{
+				[inferKey]: JSON.stringify({
+					needs: 'Agents fixed',
+					uiWiring: { bindings: [], states: [] }
+				})
+			}
+		];
+		let call = 0;
+		await inferWithFixtures(
+			'BASE',
+			async (prompt) => {
+				prompts.push(prompt);
+				return responses[call++] ?? responses[1];
+			},
+			(res) => ({
+				target: 'HubAgentsPage',
+				components: [
+					{
+						component: CARD_COMP,
+						fields: ['agents -> AgentsFactory.load-agents'],
+						actions: [],
+						missingFactories: []
+					}
+				],
+				bindings: [
+					{
+						kind: 'field',
+						selector: 'ul.ny-grid',
+						label: 'Agents',
+						component: CARD_COMP,
+						prop: 'agents',
+						factory: 'AgentsFactory',
+						step: 'load-agents',
+						port: 'agents',
+						module: 'output/built-factories/AgentsFactory/steps/load-agents/load-agents.ts',
+						moduleSha256: null,
+						definitionSha256: null
+					}
+				],
+				states: [
+					{
+						name: 'populated',
+						when: 'Loaded',
+						shows: 'Agent cards',
+						fixtureProps: { [CARD_COMP]: { agents: [] } }
+					}
+				],
+				issues: res === responses[0] ? [compIssue, bindIssue] : []
+			}),
+			2
+		);
+		expect(prompts).toHaveLength(2);
+		const payload = JSON.parse(prompts[1].split('\n').at(-1) ?? '{}') as {
+			issues: string[];
+			bindings?: { component: string; prop: string }[];
+		};
+		expect(payload.issues).toContain(compIssue);
+		expect(payload.issues).toContain(bindIssue);
+		expect(payload.bindings).toEqual(
+			expect.arrayContaining([expect.objectContaining({ component: CARD_COMP, prop: 'agents' })])
+		);
+	});
+
+	test('inferWithFixtures resolves real final component paths and pinned bindings when dropped bindings leave components empty', async () => {
+		const inferKey = 'infer-data output: non-visual data and behaviour needs';
+		const sectionHeading =
+			'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
+		const agentCard = 'packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte';
+		const prompts: string[] = [];
+		let call = 0;
+		await inferWithFixtures(
+			'BASE',
+			async (prompt) => {
+				prompts.push(prompt);
+				call += 1;
+				return { [inferKey]: JSON.stringify({ needs: 'Agents', uiWiring: { bindings: [], states: [] } }) };
+			},
+			() => {
+				if (call === 1) {
+					return {
+						target: 'HubAgentsPage',
+						components: [],
+						bindings: [],
+						states: [
+							{
+								name: 'populated',
+								when: 'Loaded',
+								shows: 'Cards',
+								fixtureProps: { [sectionHeading]: { title: 'Agents' } }
+							}
+						],
+						issues: ['Unverified field Agents → AgentsFactory / load-agents / agents'],
+						allowedPaths: [sectionHeading, agentCard],
+						pinnedTargets: [{ path: agentCard, fields: ['agents'], actions: ['openChat'] }],
+						pinnedBindings: [
+							{
+								kind: 'field',
+								selector: 'ul.ny-grid',
+								label: 'Agents',
+								component: agentCard,
+								prop: 'agents',
+								factory: 'AgentsFactory',
+								step: 'load-agents',
+								port: 'agents',
+								module: 'output/built-factories/AgentsFactory/steps/load-agents/load-agents.ts',
+								moduleSha256: null,
+								definitionSha256: null
+							}
+						]
+					} as never;
+				}
+				return {
+					target: 'HubAgentsPage',
+					components: [{ component: agentCard, fields: ['agents'], actions: [], missingFactories: [] }],
+					bindings: [],
+					states: [
+						{
+							name: 'populated',
+							when: 'Loaded',
+							shows: 'Cards',
+							fixtureProps: { [agentCard]: { agents: [] } }
+						}
+					],
+					issues: []
+				} as never;
+			},
+			2
+		);
+		expect(prompts).toHaveLength(2);
+		const payload = JSON.parse(prompts[1].split('\n').at(-1) ?? '{}') as {
+			paths: { path: string; fields: string[]; actions: string[] }[];
+			allowedPaths?: string[];
+			bindings?: { component: string; prop: string }[];
+			issues: string[];
+		};
+		expect(payload.paths).toEqual([{ path: agentCard, fields: ['agents'], actions: ['openChat'] }]);
+		expect(payload.allowedPaths).toEqual([sectionHeading, agentCard]);
+		expect(payload.bindings).toEqual(
+			expect.arrayContaining([expect.objectContaining({ component: agentCard, prop: 'agents' })])
+		);
+		expect(payload.issues.some((i) => i.includes('Unverified field Agents'))).toBe(true);
+	});
+
+	test('instruction includes pinned binding table and resolved real final component paths for Hub pages', () => {
+		const prompt = instruction(process.cwd(), {
+			'validated target name': 'HubTasksPage',
+			kind: 'page',
+			domElements: [{ tag: 'button', selector: '#pg-open-task', label: 'Open task' }]
+		});
+		expect(prompt).toContain('Pinned binding table');
+		expect(prompt).toContain('packages/reports/src/built/pages/HubTasksPage.svelte');
+		expect(prompt).toContain(
+			'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte'
+		);
+		expect(prompt).toContain(
+			'packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte'
+		);
+	});
 });

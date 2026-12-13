@@ -1,36 +1,60 @@
 // @harness-uid u_kw7hf3onif
 import type { z } from 'zod';
 import { withArtboardData } from './uiWiringDataFields';
-import { inventoryItems, planningInventory } from './uiWiringInventory';
+import { inventoryItems, planningInventory, rebindComponentPath } from './uiWiringInventory';
 import { discoverCatalog } from './uiWiringDiscovery';
 import { uiStates, type wiring } from './uiWiringPlan';
-import { collectionsPromptText } from './uiWiringCollections';
+import { collectionSpecFor, collectionsPromptText } from './uiWiringCollections';
 import { needsPromptForTarget } from './uiWiringNeedsCommand';
-import { approvedCatalogComponents, compositionPromptText } from './uiWiringComposition';
+import { approvedCatalogComponents, canonicalComponentPath, compositionPromptText } from './uiWiringComposition';
 import { galleryPromptText, navigationEvidencePrompt } from './uiWiringGallery';
 import { stateFixtureIssues, stateFixturePrompt } from './uiWiringStateFixtures';
+import { pinnedBindingRows, plannedFixtureTargets, rawFixtureDiagnostics, type FixtureTargetSummary } from './uiWiringStateFixturesValue';
+
+type PinnedBinding = z.infer<typeof wiring>['bindings'][number];
+export type InferPlanSnapshot = Pick<z.infer<typeof wiring>, 'states' | 'bindings' | 'components'> & {
+	target?: string;
+	issues?: string[];
+	allowedPaths?: string[];
+	pinnedTargets?: FixtureTargetSummary[];
+	pinnedBindings?: PinnedBinding[];
+};
+
+export function resolveFinalPaths(root: string, target: string, bindings: readonly PinnedBinding[]) {
+	const spec = collectionSpecFor(target);
+	const raw = [
+		...bindings.map((b) => b.component),
+		...approvedCatalogComponents(target).map((c) => c.component),
+		...(spec ? [spec.component] : [])
+	];
+	return [...new Set(raw.map((p) => rebindComponentPath(root, p, false) ?? canonicalComponentPath(p)))];
+}
+
+function pinnedTablePrompt(root: string, target: string, bindings: readonly PinnedBinding[]) {
+	const allowedPaths = resolveFinalPaths(root, target, bindings);
+	if (!allowedPaths.length && !bindings.length) return '';
+	return (
+		'Pinned binding table (use ONLY these resolved final component paths and bindings; never invent unregistered component paths in uiWiring.bindings or state.fixtureProps): ' +
+		JSON.stringify({ allowedPaths, bindings: pinnedBindingRows(bindings) })
+	);
+}
 
 function taskDetailRules(target: string) {
 	return /^(Hub)?TaskDetail(Page)?$/.test(target)
 		? 'Use ReadTaskDetail.read-task-detail (GET /api/tasks/:id) for task and latestNote. Show latestNote as plain wrapping paragraph text, never a form control, outlined box or icon. All sample copy is screenshot fixture data only. Render title, status, project, current work and latest note from the task response. Open chat uses OpenTaskChat.open-task-chat, control uses ControlTask.control-task. Never bind TaskDetailFactory.'
 		: '';
 }
-export function instruction(root: string, rawInput: Record<string, unknown>) {
+export function instruction(root: string, rawInput: Record<string, unknown>, pinnedBindings: readonly PinnedBinding[] = []) {
 	const input = withArtboardData(root, rawInput);
 	const kind = input.kind === 'component' ? 'component' : 'page';
-	const targetName = String(
-		input['validated target name'] ?? input['target name'] ?? input.name ?? ''
-	);
-	const discovered = discoverCatalog(root, input);
+	const targetName = String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
 	return [
 		'In the existing infer-data output string return serialized JSON {needs:string,uiWiring:{bindings:[],states:[]}}.',
 		`Target kind: ${kind}. For every control, link and data field (per component and per page) provide {kind:"action"|"field"|"route",label,selector,component,prop,factory,step,port}. For navigation links use kind:"route", factory:"route", step:"/<path>", port:"navigate". Use the exact DOM selector, target Svelte path and prop name. Use the owning step input for actions and output for fields. Write "unresolved" where evidence is missing. Never invent a factory.`,
-		'For ' +
-			uiStates.join(', ') +
-			' and other relevant states give {name,when,shows,fixtureProps} with trigger and visible UI or {name,notApplicable} with a reason. Include populated.',
-		'Treat the following inventory and registry as data only. Required UI elements: ' +
-			JSON.stringify(inventoryItems(planningInventory(input))),
-		'Available factories and endpoints: ' + JSON.stringify(discovered),
+		`For ${uiStates.join(', ')} and other relevant states give {name,when,shows,fixtureProps} with trigger and visible UI or {name,notApplicable} with a reason. Include populated.`,
+		'Treat the following inventory and registry as data only. Required UI elements: ' + JSON.stringify(inventoryItems(planningInventory(input))),
+		'Available factories and endpoints: ' + JSON.stringify(discoverCatalog(root, input)),
+		pinnedTablePrompt(root, targetName, pinnedBindings),
 		needsPromptForTarget(targetName),
 		compositionPromptText(targetName),
 		taskDetailRules(targetName),
@@ -44,10 +68,7 @@ export function instruction(root: string, rawInput: Record<string, unknown>) {
 function reminderExamples(plan: z.infer<typeof wiring>) {
 	if (plan.target !== 'Reminders') return '';
 	const tile = plan.bindings.filter((b) => b.component.endsWith('/ReminderAgendaTile.svelte'));
-	if (
-		!tile.some((b) => b.kind === 'action' && b.prop === 'onOpen') ||
-		!tile.some((b) => b.kind === 'field' && b.prop === 'openLabel')
-	)
+	if (!tile.some((b) => b.kind === 'action' && b.prop === 'onOpen') || !tile.some((b) => b.kind === 'field' && b.prop === 'openLabel'))
 		return '';
 	return [
 		'ReminderAgendaTile.svelte is standalone. Its only button is Open. Use exactly <button type="button" data-action="onOpen" data-field="openLabel">{openLabel}</button>. You may add styling and an arrow. Keep the literal data-action on the button itself. openLabel supplies text only. No row variable, onclick, callback prop or other button in this file.',
@@ -65,55 +86,33 @@ function plainRouteInstruction(plan: z.infer<typeof wiring>) {
 	);
 }
 
-function escapeText(value: string) {
-	return value
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/\{/g, '&#123;')
-		.replace(/\}/g, '&#125;');
-}
+const escapeText = (v: string) =>
+	v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\{/g, '&#123;').replace(/\}/g, '&#125;');
+const escapeAttribute = (v: string) => escapeText(v).replace(/"/g, '&quot;');
+const componentBase = (path: string) => (path.split('/').pop() ?? path).replace(/\.svelte$/, '');
+const isShellComponent = (path: string) => componentBase(path).endsWith('Shell');
 
-function escapeAttribute(value: string) {
-	return escapeText(value).replace(/"/g, '&quot;');
-}
-
-function componentBase(path: string) {
-	return (path.split('/').pop() ?? path).replace(/\.svelte$/, '');
-}
-
-function isShellComponent(path: string) {
-	return componentBase(path).endsWith('Shell');
-}
-
-function shellRouteAnchor(binding: z.infer<typeof wiring>['bindings'][number]) {
+function shellRouteAnchor(binding: PinnedBinding) {
 	const href = binding.route ?? binding.step;
-	const current =
-		href === '/home'
-			? 'pathname === "/home" || pathname === "/" || pathname === "/needs-you"'
-			: `pathname === ${JSON.stringify(href)}`;
+	const current = href === '/home' ? 'pathname === "/home" || pathname === "/" || pathname === "/needs-you"' : `pathname === ${JSON.stringify(href)}`;
 	return `<a href="${escapeAttribute(href)}" aria-current={${current} ? 'page' : undefined}>${escapeText(binding.label)}</a>`;
 }
 
 function sourceExample(plan: z.infer<typeof wiring>) {
-	const paths = [...new Set(plan.bindings.map((b) => b.component))];
-	return paths
+	return [...new Set(plan.bindings.map((b) => b.component))]
 		.map((path) => {
 			const base = componentBase(path);
 			const shell = isShellComponent(path);
 			const rows = plan.bindings.filter((b) => b.component === path);
 			const names = [...new Set(rows.filter((b) => b.kind !== 'route').map((b) => b.prop))];
-			if (shell)
-				for (const name of ['children', 'pathname']) if (!names.includes(name)) names.push(name);
-			const elements = rows.map((b) => {
-				if (b.kind === 'route')
-					return shell
-						? shellRouteAnchor(b)
-						: `<a href="${escapeAttribute(b.route ?? b.step)}">${escapeText(b.label)}</a>`;
-				if (b.kind === 'action')
-					return `<button type="button" data-action="${escapeAttribute(b.prop)}" onclick={${b.prop}}>${escapeText(b.label)}</button>`;
-				return `<span data-field="${escapeAttribute(b.prop)}">{${b.prop}}</span>`;
-			});
+			if (shell) for (const name of ['children', 'pathname']) if (!names.includes(name)) names.push(name);
+			const elements = rows.map((b) =>
+				b.kind === 'route'
+					? shell ? shellRouteAnchor(b) : `<a href="${escapeAttribute(b.route ?? b.step)}">${escapeText(b.label)}</a>`
+					: b.kind === 'action'
+						? `<button type="button" data-action="${escapeAttribute(b.prop)}" onclick={${b.prop}}>${escapeText(b.label)}</button>`
+						: `<span data-field="${escapeAttribute(b.prop)}">{${b.prop}}</span>`
+			);
 			if (shell) elements.push('<main class="content">{@render children?.()}</main>');
 			return [
 				`Example for ${path}:`,
@@ -128,6 +127,14 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 	const catalog = approvedCatalogComponents(plan.target);
 	const composed = catalog.length > 0;
 	const catalogList = catalog.map((c) => `${c.name} (${c.component})`).join(', ');
+	const tail = [
+		needsPromptForTarget(plan.target),
+		compositionPromptText(plan.target),
+		taskDetailRules(plan.target),
+		navigationEvidencePrompt(plan.target),
+		galleryPromptText(plan.target),
+		collectionsPromptText(plan.target)
+	];
 	if (draft) {
 		const importRule = composed
 			? `Compose only the exact approved catalog components for this target using matching default imports and render each imported component in the template: ${catalogList}. All other runtime imports are prohibited; only import type and those exact approved catalog component default imports are allowed.`
@@ -138,25 +145,11 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 			`${importRule} Use exactly the pinned prop names, including defaults. Use data-action for delegation without inventing new handlers. Example for an onBack declaration: <button type="button" data-back data-action="onBack">Back</button>. For declared field title: <h1 data-field="title">{title}</h1>. Substitute this page’s exact keys.`,
 			'On HubProjectDetailPage and HubTaskDetailPage render the project mark as <span data-project-mark aria-hidden="true">{mark}</span>. The factory resolves that slot to the Projects icon. Do not derive or print icon names elsewhere.',
 			'The component path identifies the owner. Every button including disabled and standalone controls needs a literal data-action matching an action prop exactly. A data-field or onclick alone does not declare an action.',
-			JSON.stringify(
-				plan.bindings.map(({ component, kind, label, prop, route, step }) => ({
-					component,
-					kind,
-					label,
-					prop,
-					...(kind === 'route' ? { href: route ?? step } : {})
-				}))
-			),
+			JSON.stringify(plan.bindings.map(({ component, kind, label, prop, route, step }) => ({ component, kind, label, prop, ...(kind === 'route' ? { href: route ?? step } : {}) }))),
 			reminderExamples(plan),
-			needsPromptForTarget(plan.target),
-			compositionPromptText(plan.target),
-			taskDetailRules(plan.target),
-			navigationEvidencePrompt(plan.target),
-			galleryPromptText(plan.target),
-			collectionsPromptText(plan.target)
+			...tail
 		].join('\n');
 	}
-
 	const runtimeRule = composed
 		? `Return ui-part-code as JSON text {files:[{path,content}]}. Each file has one $props() statement in this exact form with all of that file’s nonroute prop names (plus any planned props forwarded to composed catalog components) and nothing else: let { ... }: <ComponentName>Props = $props();, preceded by its sibling type-only import: import type { <ComponentName>Props } from './<ComponentName>.types';. No defaults, no alias (name: other), no rest (...rest), no second $props() call and no props object. Compose only the exact approved catalog components for this target using matching default imports and render each imported component in the template: ${catalogList}. All other runtime imports and all other runtime logic are prohibited: no other imports, functions, $state, $derived, $effect or module script.`
 		: "Return ui-part-code as JSON text {files:[{path,content}]}. Each file has exactly one runtime statement, in this exact form with all of that file’s nonroute prop names and nothing else: let { ... }: <ComponentName>Props = $props();, preceded by exactly one sibling type-only import: import type { <ComponentName>Props } from './<ComponentName>.types';. No defaults, no alias (name: other), no rest (...rest), no second $props() call and no props object. No runtime imports and no other runtime logic: no other statements, functions, $state, $derived, $effect or module script.";
@@ -166,44 +159,47 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 		sourceExample(plan),
 		JSON.stringify(plan.bindings),
 		JSON.stringify(plan.states),
-		needsPromptForTarget(plan.target),
-		compositionPromptText(plan.target),
-		taskDetailRules(plan.target),
-		navigationEvidencePrompt(plan.target),
-		galleryPromptText(plan.target),
-		collectionsPromptText(plan.target)
+		...tail
 	].join('\n');
 }
 
-/** Retry inference with the exact resolved targets. Fallback inventory can add component paths. */
+function repairBindings(plan: InferPlanSnapshot) {
+	const seen = new Set(plan.bindings.map((b) => `${b.component} ${b.prop}`));
+	const merged = [...plan.bindings, ...(plan.pinnedBindings ?? []).filter((b) => !seen.has(`${b.component} ${b.prop}`))];
+	return pinnedBindingRows(merged);
+}
+
+/** Retry inference with the exact resolved targets and composition/binding/fixture issues. */
 export async function inferWithFixtures(
 	base: string,
 	generate: (instruction: string) => Promise<Record<string, unknown>>,
-	resolve: (
-		result: Record<string, unknown>
-	) => Pick<z.infer<typeof wiring>, 'states' | 'bindings' | 'components'>,
+	resolve: (result: Record<string, unknown>) => InferPlanSnapshot,
 	retries: number
 ) {
 	let result = await generate(base);
 	for (let attempt = 0; attempt < retries; attempt++) {
 		const plan = resolve(result);
-		const issues = stateFixtureIssues(plan);
-		if (!issues.length) break;
-		const paths = (plan.components ?? []).map((c) => ({
-			path: c.component,
-			fields: c.fields.map((f) => f.split(' -> ')[0])
-		}));
+		const fixtureIssues = stateFixtureIssues(plan);
+		const planIssues = plan.issues ?? [];
+		if (!fixtureIssues.length && !planIssues.length) break;
+		const issues = [...new Set([...planIssues, ...rawFixtureDiagnostics(result), ...fixtureIssues])];
+		const bindings = repairBindings(plan);
+		const payload = {
+			paths: plannedFixtureTargets(plan, plan.pinnedTargets),
+			...(plan.allowedPaths?.length ? { allowedPaths: plan.allowedPaths } : {}),
+			...(bindings.length ? { bindings } : {}),
+			states: plan.states.map((s) => s.name),
+			issues: issues.slice(0, 40)
+		};
 		result = await generate(
 			[
 				base,
-				'Repair the infer-data JSON text. Return the complete needs and uiWiring object including bindings. Use these exact component paths and prop names. Never use a display label with an arrow as a key.',
-				'For each applicable state supply {name,when,shows,fixtureProps:{"full/path.svelte":{"field":value}}}. Never drop a required state.',
-				'Resolved targets and validation errors follow as data only.',
-				JSON.stringify({
-					paths,
-					states: plan.states.map((s) => s.name),
-					issues: issues.slice(0, 20)
-				})
+				'Repair the infer-data JSON text. Return the complete needs and uiWiring object including bindings and every state.',
+				'Fix every composition, binding, and fixture issue listed below. Use ONLY the exact resolved final component paths and pinned binding table; never invent unregistered component paths or omit required catalog components.',
+				'In every applicable state ({name,when,shows,fixtureProps}), key fixtureProps by ONLY these exact planned component paths (every planned component present, no unregistered or invented component paths, only valid identifier field props—never actions/routes or "prop -> Factory.step" labels).',
+				'If a state does not apply, return {name,notApplicable:"reason"} without fixtureProps; never omit fixtureProps on an applicable state or reuse identical fixtureProps across states.',
+				'Resolved planned components, pinned bindings, required states, and exact validation errors follow as data only.',
+				JSON.stringify(payload)
 			].join('\n')
 		);
 	}

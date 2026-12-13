@@ -6,6 +6,14 @@ import { isDestructiveStepMatch } from './uiWiringGuard';
 import { isCollectionProp } from './uiWiringCollections';
 import { isDomainProp } from './domainRegistry';
 import { resolveDomainBinding } from './domainRegistryPlan';
+import {
+	NEEDS_READ_FACTORY,
+	NEEDS_READ_PORT,
+	NEEDS_READ_STEP,
+	NEEDS_SUBMIT_FACTORY,
+	NEEDS_SUBMIT_PORT,
+	NEEDS_SUBMIT_STEP
+} from './uiWiringNeedsCommand';
 import { wiringTypedIssue } from './uiWiringNeedsTyped';
 import type { typedCatalogue } from './uiWiringTypedBind';
 
@@ -70,15 +78,44 @@ function pickCanonicalPort(
 	return canon.length === 1 ? canon[0] : port;
 }
 
+const readAskAliases = new Set(['openAsks', 'title', 'question', 'options', 'confirm', 'ask']);
+const submitChoiceAliases = new Set(['option', 'text', 'answer', 'submitAnswer']);
+const sendChiefAliases = new Set(['message', 'sendChiefMessage', 'draft', 'buttonSend']);
+const submitFeedbackAliases = new Set(['feedback', 'submitFeedback', 'buttonPrimary']);
+
+function canonicalDeclaredPort(
+	row: { kind: 'action' | 'field'; factory: string; step: string; port: string },
+	declared: string[]
+): string | null {
+	if (
+		row.kind === 'field' &&
+		row.factory === NEEDS_READ_FACTORY &&
+		row.step === NEEDS_READ_STEP &&
+		declared.includes(NEEDS_READ_PORT) &&
+		readAskAliases.has(row.port)
+	)
+		return NEEDS_READ_PORT;
+	if (row.kind !== 'action') return null;
+	if (row.factory === NEEDS_SUBMIT_FACTORY && row.step === NEEDS_SUBMIT_STEP && declared.includes(NEEDS_SUBMIT_PORT) && submitChoiceAliases.has(row.port))
+		return NEEDS_SUBMIT_PORT;
+	if (row.factory === 'SendChiefMessage' && row.step === 'send-chief-message' && declared.includes('text') && sendChiefAliases.has(row.port))
+		return 'text';
+	if (row.factory === 'SubmitFeedback' && row.step === 'submit-feedback' && declared.includes('screenshot') && submitFeedbackAliases.has(row.port))
+		return 'screenshot';
+	return null;
+}
+
 export function correctDeclaredStepPort<
 	T extends { kind: 'action' | 'field' | 'route'; factory: string; step: string; port: string }
 >(root: string, row: T): T {
-	if (row.kind === 'route' || row.factory === 'route' || placeholderPort.test(row.port)) return row;
+	if (row.kind === 'route' || row.factory === 'route' || row.factory === 'ui-local' || placeholderPort.test(row.port))
+		return row;
 	const ports = readStepPorts(root, row.factory, row.step);
 	if (!ports) return row;
 	const declared = row.kind === 'action' ? ports.inputs : ports.outputs;
 	const opposite = row.kind === 'action' ? ports.outputs : ports.inputs;
-	const nextPort = pickCanonicalPort(row.port, row.kind, declared, opposite);
+	const nextPort =
+		canonicalDeclaredPort({ ...row, kind: row.kind }, declared) ?? pickCanonicalPort(row.port, row.kind, declared, opposite);
 	return nextPort === row.port ? row : { ...row, port: nextPort };
 }
 
@@ -132,8 +169,10 @@ function resolveBindingEntry(ctx: PlanRowContext, row: PlanRow) {
 		if (fallbackPreserved) ctx.fallbackKeys.add(`${chosen.factory}/${chosen.step}`);
 		const resolved = [{ ...chosen, ...owner }];
 		if (!ctx.catalogue) return resolved;
+		const isUiLocal = chosen.factory === 'ui-local' && chosen.apiRequest === 'local only';
 		const isOwned =
 			ctx.hasAdjustment ||
+			isUiLocal ||
 			isCollectionProp(ctx.target, chosen.prop) ||
 			isDomainProp(ctx.target, chosen.prop);
 		const issue = wiringTypedIssue(ctx.root, ctx.catalogue, chosen, isOwned);

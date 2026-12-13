@@ -116,10 +116,10 @@ export const waveFiles = (files: Array<{ path: string; content: string }>) =>
 export const projectsSource = [
 	'<script lang="ts">',
 	"import type { HubProjectsPageProps } from './HubProjectsPage.types';",
-	'let {projects,count}: HubProjectsPageProps = $props();',
+	'let {projects}: HubProjectsPageProps = $props();',
 	'</script>',
 	'<main>',
-	'<h1 data-field="count">{count}</h1>',
+	'<h1>{projects.length}</h1>',
 	'<ul data-field="projects">{#each projects as project (project.name)}<li><article><h2>{project.name}</h2><p>{project.state}</p></article></li>{/each}</ul>',
 	'</main>'
 ].join('\n');

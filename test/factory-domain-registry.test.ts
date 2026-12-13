@@ -227,8 +227,8 @@ it('planUi preserves proved live endpoints when canonical API is absent and flag
 			expect.stringContaining('must compose catalog component HubHomeProjectCard')
 		]);
 	expect(livePlan.bindings.find((b) => b.prop === 'projects')).toMatchObject({
-		factory: 'HubProjectsPageFactory',
-		apiRequest: 'GET /api/hub-home'
+		factory: 'ListProjects',
+		apiRequest: 'GET /api/projects'
 	});
 
 	await withTempRepo((repo) => {

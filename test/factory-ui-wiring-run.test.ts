@@ -242,3 +242,242 @@ test('repair stops after two corrections and propagates provider errors immediat
 	).rejects.toThrow('429');
 	expect(attempts).toBe(1);
 });
+
+test('Hub save-plan ignores invented plan-sections/plan-shared targets while keeping fixture checks strict', async () =>
+	withTempRepo(async ({ root }) => {
+		const { wireStep } =
+			await import('../src/commands/development-tooling/factory-command/uiWiringRun');
+		const pagePath = 'packages/reports/src/built/pages/HubHomePage.svelte';
+		write(root, pagePath, '<script lang="ts">let { quietLine } = $props();</script>');
+		write(
+			root,
+			'designs/factories/HomeFactory/factory.json',
+			JSON.stringify({
+				name: 'HomeFactory',
+				steps: [{ id: 'load-quiet-line', inputs: [], outputs: ['quietLine'] }]
+			})
+		);
+		write(
+			root,
+			'output/built-factories/HomeFactory/steps/load-quiet-line/load-quiet-line.ts',
+			'export async function executeLoadQuietLine(){return {quietLine:"3 linked computers"}}'
+		);
+		const cfg = {
+			root,
+			outDir: join(root, 'artifacts'),
+			mock: false,
+			spec: { name: 'UIPlanFactory', steps: [] },
+			modelLadder: [{ model: 'muse-ember-1.1', effort: 'medium' }]
+		} as never;
+		const ctx = { bag: {}, tally: { tokenCalls: [] }, receipts: [] } as never;
+		const saveLoaded = wireStep(cfg, ctx, { uiProjectRoot: root } as never, 'save-plan')({
+			fn: async () => ({ 'plan.txt': 'plan', 'plan.md': '# plan' })
+		} as never);
+		const inferKey = 'infer-data output: non-visual data and behaviour needs';
+		const baseInput = {
+			'validated target name': 'HubHomePage',
+			kind: 'page',
+			domElements: [
+				{ tag: 'p', selector: 'main p.ny-quiet-line', field: 'quietLine', label: 'Quiet status line' }
+			],
+			'plan-sections output': [{ id: 'quiet-status-line', title: 'QuietStatusLine' }],
+			'plan-shared output': [{ name: 'QuietStatusLine', kind: 'component' }],
+			[inferKey]: JSON.stringify({
+				needs: 'Home summary',
+				uiWiring: {
+					bindings: [],
+					states: [
+						{
+							name: 'populated',
+							when: 'Home loaded',
+							shows: 'Quiet status line',
+							fixtureProps: { [pagePath]: { needsYouCount:4,blockedCount:1,inProgressCount:2,agentsCount:4,overviewStatus:'Online',quota:72,computers:3,quietLine:'3 linked computers · 72% quota remaining' } }
+						},
+						{ name: 'loading', notApplicable: 'Shell skeleton' },
+						{ name: 'empty', notApplicable: 'Always shows summary' },
+						{ name: 'error', notApplicable: 'Shell error banner' },
+						{ name: 'disabled', notApplicable: 'Read-only summary' },
+						{ name: 'offline', notApplicable: 'Shell offline banner' },
+						{ name: 'pending approval', notApplicable: 'No approval actions' }
+					]
+				}
+			})
+		};
+		const saved = (await saveLoaded.fn(baseInput, {
+			'filesystem.write-plan': async () => ({})
+		})) as { uiWiring: { components?: { component: string }[] } };
+		expect(saved.uiWiring.components?.map((c) => c.component)).toEqual([pagePath]);
+
+		const badInput = {
+			...baseInput,
+			[inferKey]: JSON.stringify({
+				needs: 'Home summary',
+				uiWiring: {
+					bindings: [],
+					states: [
+						{
+							name: 'populated',
+							when: 'Home loaded',
+							shows: 'Quiet status line',
+							fixtureProps: { 'src/components/QuietStatusLine.svelte': { value: 'invented' } }
+						}
+					]
+				}
+			})
+		};
+		await expect(
+			saveLoaded.fn(badInput, { 'filesystem.write-plan': async () => ({}) })
+		).rejects.toThrow(/unregistered component "src\/components\/QuietStatusLine\.svelte"/);
+	}));
+
+test('Hub infer-data pins real final component paths and repairs composition and binding plan issues', async () =>
+	withTempRepo(async ({ root }) => {
+		const { wireStep } =
+			await import('../src/commands/development-tooling/factory-command/uiWiringRun');
+		const pagePath = 'packages/reports/src/built/pages/HubAgentsPage.svelte';
+		const headingPath =
+			'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
+		const cardPath = 'packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte';
+		write(root, pagePath, '<script lang="ts">let { agents } = $props();</script>');
+		write(root, headingPath, '<script lang="ts">let { title } = $props();</script>');
+		write(root, cardPath, '<script lang="ts">let { openChat } = $props();</script>');
+		write(
+			root,
+			'designs/factories/AgentsFactory/factory.json',
+			JSON.stringify({
+				name: 'AgentsFactory',
+				steps: [
+					{ id: 'load-agents', inputs: [], outputs: ['agents'] },
+					{ id: 'open-chat', inputs: ['agentId'], outputs: [] }
+				]
+			})
+		);
+		write(
+			root,
+			'output/built-factories/AgentsFactory/steps/load-agents/load-agents.ts',
+			'export async function executeLoadAgents(){return {agents:[]}}'
+		);
+		write(
+			root,
+			'output/built-factories/AgentsFactory/steps/open-chat/open-chat.ts',
+			'export async function executeOpenChat(){return {}}'
+		);
+		const cfg = {
+			root,
+			outDir: join(root, 'artifacts'),
+			mock: false,
+			spec: { name: 'UIPlanFactory', steps: [] },
+			modelLadder: [{ model: 'muse-ember-1.1', effort: 'medium' }]
+		} as never;
+		const ctx = { bag: {}, tally: { tokenCalls: [] }, receipts: [] } as never;
+		const prompts: string[] = [];
+		const inferKey = 'infer-data output: non-visual data and behaviour needs';
+		const inferLoaded = wireStep(cfg, ctx, { uiProjectRoot: root } as never, 'infer-data')({
+			fn: async (_input: Record<string, unknown>, deps: Record<string, unknown>) => {
+				const model = deps.model as (req: Record<string, unknown>) => Promise<Record<string, unknown>>;
+				return model({ systemPrompt: 'BASE' });
+			}
+		} as never);
+		await inferLoaded.fn(
+			{
+				'validated target name': 'HubAgentsPage',
+				kind: 'page',
+				domElements: [{ tag: 'button', selector: '#pg-open-chat', label: 'Open chat' }]
+			},
+			{
+				model: async (req: Record<string, unknown>) => {
+					prompts.push(String(req.systemPrompt ?? ''));
+					if (prompts.length === 1) {
+						return {
+							[inferKey]: JSON.stringify({
+								needs: 'Agents',
+								uiWiring: {
+									bindings: [],
+									states: [
+										{
+											name: 'populated',
+											when: 'Loaded',
+											shows: 'Agent cards',
+											fixtureProps: { [pagePath]: { agents: [] } }
+										},
+										{ name: 'loading', notApplicable: 'Skeleton' },
+										{ name: 'empty', notApplicable: 'Empty' },
+										{ name: 'error', notApplicable: 'Error' },
+										{ name: 'disabled', notApplicable: 'Disabled' },
+										{ name: 'offline', notApplicable: 'Offline' },
+										{ name: 'pending approval', notApplicable: 'No approvals' }
+									]
+								}
+							})
+						};
+					}
+					return {
+						[inferKey]: JSON.stringify({
+							needs: 'Agents repaired',
+							uiWiring: {
+								bindings: [
+									{
+										kind: 'field',
+										selector: 'h1#ny-title',
+										label: 'Agents',
+										component: headingPath,
+										prop: 'title',
+										factory: 'AgentsFactory',
+										step: 'load-agents',
+										port: 'agents'
+									},
+									{
+										kind: 'action',
+										selector: '#pg-open-chat',
+										label: 'Open chat',
+										component: cardPath,
+										prop: 'openChat',
+										factory: 'AgentsFactory',
+										step: 'open-chat',
+										port: 'agentId'
+									}
+								],
+								states: [
+									{
+										name: 'populated',
+										when: 'Loaded',
+										shows: 'Agent cards',
+										fixtureProps: {
+											[pagePath]: { agents: [] },
+											[headingPath]: { title: 'Agents' },
+											[cardPath]: {}
+										}
+									},
+									{ name: 'loading', notApplicable: 'Skeleton' },
+									{ name: 'empty', notApplicable: 'Empty' },
+									{ name: 'error', notApplicable: 'Error' },
+									{ name: 'disabled', notApplicable: 'Disabled' },
+									{ name: 'offline', notApplicable: 'Offline' },
+									{ name: 'pending approval', notApplicable: 'No approvals' }
+								]
+							}
+						})
+					};
+				}
+			}
+		);
+		expect(prompts.length).toBeGreaterThanOrEqual(2);
+		expect(prompts[0]).toContain('Pinned binding table');
+		expect(prompts[0]).toContain(headingPath);
+		expect(prompts[0]).toContain(cardPath);
+		const repairPayload = JSON.parse(prompts[1].split('\n').at(-1) ?? '{}') as {
+			allowedPaths?: string[];
+			bindings?: { component: string; prop: string }[];
+			issues: string[];
+		};
+		expect(repairPayload.allowedPaths).toEqual(expect.arrayContaining([pagePath, headingPath, cardPath]));
+		expect(repairPayload.bindings).toEqual(
+			expect.arrayContaining([expect.objectContaining({ component: pagePath, prop: 'agents' })])
+		);
+		expect(repairPayload.issues.some((i) => i.includes('must compose catalog component SectionHeading'))).toBe(
+			true
+		);
+		expect(repairPayload.issues.some((i) => i.includes('must compose catalog component HubAgentCard'))).toBe(
+			true
+		);
+	}));

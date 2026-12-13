@@ -3,18 +3,24 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { planUi } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
-import {
-	typedBindingIssue,
-	typedCatalogue
-} from '../src/commands/development-tooling/factory-command/uiWiringTypedBind';
+import { typedCatalogue } from '../src/commands/development-tooling/factory-command/uiWiringTypedBind';
+import { wiringTypedIssue } from '../src/commands/development-tooling/factory-command/uiWiringNeedsTyped';
 import {
 	NEEDS_ANSWER_COMPONENT,
 	NEEDS_ANSWER_PATH,
 	NEEDS_HOME_PATH,
 	NEEDS_LIST_COMPONENT,
+	NEEDS_OPTION_CHOICE_COMPONENT,
+	NEEDS_READ_FACTORY,
+	NEEDS_READ_PORT,
+	NEEDS_READ_STEP,
+	NEEDS_SUBMIT_FACTORY,
+	NEEDS_SUBMIT_PORT,
+	NEEDS_SUBMIT_STEP,
 	correctNeedsBindings,
 	isNeedsAnswerTarget,
 	isNeedsListTarget,
+	isOptionChoiceTarget,
 	needsAnswerBindings,
 	needsAnswerStates,
 	needsCommandIssues,
@@ -22,6 +28,8 @@ import {
 	needsInventory,
 	needsListBindings,
 	needsListStates,
+	needsOptionChoiceBindings,
+	needsOptionChoiceStates,
 	type NeedsBindingRow
 } from '../src/commands/development-tooling/factory-command/uiWiringNeedsCommand';
 import { withTempRepo } from './support/temporary';
@@ -129,15 +137,25 @@ const listSource = [
 	'<main class="ny"><p>Open asks</p></main>'
 ].join('\n');
 
-test('correction collapses per-sample actions into the options collection and one submit', () => {
+test('correction collapses per-sample actions into ReadOpenAsks fields and one SubmitAnswer action', () => {
 	const corrected = correctNeedsBindings('HubNeedsYouAnswerPage', wrongAnswerRows);
 	const actions = corrected.filter((b) => b.kind === 'action');
 	const fields = corrected.filter((b) => b.kind === 'field');
 	expect(actions.map((b) => b.prop)).toEqual(['submitAnswer']);
-	expect(actions[0].apiRequest).toBe('POST ' + NEEDS_ANSWER_PATH);
-	expect(actions[0].factory).toBe('NeedsYouAnswerFactory');
+	expect(actions[0]).toMatchObject({
+		factory: NEEDS_SUBMIT_FACTORY,
+		step: NEEDS_SUBMIT_STEP,
+		port: NEEDS_SUBMIT_PORT,
+		apiRequest: 'POST ' + NEEDS_ANSWER_PATH
+	});
 	expect(fields.map((b) => b.prop).sort()).toEqual(['confirm', 'options', 'question', 'title']);
-	for (const field of fields) expect(field.apiRequest).toBe('GET ' + NEEDS_HOME_PATH);
+	for (const field of fields)
+		expect(field).toMatchObject({
+			factory: NEEDS_READ_FACTORY,
+			step: NEEDS_READ_STEP,
+			port: NEEDS_READ_PORT,
+			apiRequest: 'GET ' + NEEDS_HOME_PATH
+		});
 	expect(corrected.some((b) => b.kind === 'route' && b.route === '/needs-you')).toBe(true);
 	expect(needsCommandIssues('HubNeedsYouAnswerPage', corrected)).toEqual([]);
 	// Deterministic: shuffled input and repeated calls give identical output.
@@ -148,11 +166,81 @@ test('correction collapses per-sample actions into the options collection and on
 	expect(correctNeedsBindings('HubNeedsYouAnswerPage', needsAnswerBindings())).toEqual(corrected);
 });
 
-test('fail-closed issues name per-sample handlers, wrong endpoints and list picks', () => {
+test('OptionChoice component collapses fixture-specific props into ReadOpenAsks and SubmitAnswer', () => {
+	const wrongOptionChoiceRows: NeedsBindingRow[] = [
+		{
+			kind: 'action',
+			selector: 'input#oc-choice-deploy',
+			label: 'input#oc-choice-deploy',
+			component: NEEDS_OPTION_CHOICE_COMPONENT,
+			prop: 'inputOcChoiceDeploy',
+			factory: 'OptionChoiceFactory',
+			step: 'handle-input-oc-choice-deploy',
+			port: 'inputOcChoiceDeploy',
+			apiRequest: 'local only'
+		},
+		{
+			kind: 'field',
+			selector: 'input#oc-choice-deploy',
+			label: 'input#oc-choice-deploy',
+			component: NEEDS_OPTION_CHOICE_COMPONENT,
+			prop: 'inputOcChoiceDeploy2',
+			factory: 'OptionChoiceFactory',
+			step: 'load-input-oc-choice-deploy2',
+			port: 'inputOcChoiceDeploy2',
+			apiRequest: 'local only'
+		},
+		{
+			kind: 'action',
+			selector: 'button.oc-primary',
+			label: 'button.oc-primary',
+			component: NEEDS_OPTION_CHOICE_COMPONENT,
+			prop: 'buttonOcPrimary',
+			factory: 'OptionChoiceFactory',
+			step: 'handle-button-oc-primary',
+			port: 'buttonOcPrimary',
+			apiRequest: 'local only'
+		}
+	];
+	const corrected = correctNeedsBindings('OptionChoice', wrongOptionChoiceRows);
+	expect(corrected.filter((b) => b.kind === 'route')).toEqual([]);
+	expect(corrected.filter((b) => b.kind === 'field').map((b) => b.prop).sort()).toEqual([
+		'confirm',
+		'options'
+	]);
+	expect(corrected.filter((b) => b.kind === 'action')).toEqual([
+		expect.objectContaining({
+			component: NEEDS_OPTION_CHOICE_COMPONENT,
+			prop: 'submitAnswer',
+			factory: NEEDS_SUBMIT_FACTORY,
+			step: NEEDS_SUBMIT_STEP,
+			port: NEEDS_SUBMIT_PORT,
+			apiRequest: 'POST ' + NEEDS_ANSWER_PATH
+		})
+	]);
+	expect(needsCommandIssues('OptionChoice', corrected)).toEqual([]);
+	const issues = needsCommandIssues('OptionChoice', wrongOptionChoiceRows).join('\n');
+	expect(issues).toMatch(/exactly one submit action/);
+	expect(issues).toMatch(/per-sample/);
+	expect(issues).toMatch(/fixture-specific field/);
+	expect(issues).toMatch(/SubmitAnswer\.submit-answer port choice/);
+});
+
+test('fail-closed issues reject legacy NeedsYouAnswerFactory, per-sample handlers, wrong endpoints and list picks', () => {
 	const issues = needsCommandIssues('HubNeedsYouAnswerPage', wrongAnswerRows).join('\n');
 	expect(issues).toMatch(/exactly one submit action/);
 	expect(issues).toMatch(/per-sample/);
 	expect(issues).toMatch(/POST \/api\/hub-home\/chat/);
+	const legacyFactoryRows = needsAnswerBindings().map((b) =>
+		b.kind === 'route'
+			? b
+			: b.kind === 'action'
+				? { ...b, factory: 'NeedsYouAnswerFactory', port: 'option' }
+				: { ...b, factory: 'NeedsYouAnswerFactory', step: 'load-open-ask', port: b.prop }
+	);
+	const legacyIssues = needsCommandIssues('HubNeedsYouAnswerPage', legacyFactoryRows).join('\n');
+	expect(legacyIssues).toMatch(/SubmitAnswer\.submit-answer port choice/);
+	expect(legacyIssues).toMatch(/ReadOpenAsks\.read-open-asks port asks/);
 	const wrongApi = needsAnswerBindings().map((b) =>
 		b.kind === 'action' ? { ...b, apiRequest: 'GET /api/tracker-overview' } : b
 	);
@@ -167,9 +255,9 @@ test('fail-closed issues name per-sample handlers, wrong endpoints and list pick
 			label: 'Pick recommended',
 			component: NEEDS_LIST_COMPONENT,
 			prop: 'submitAnswer',
-			factory: 'NeedsYouAnswerFactory',
-			step: 'submit-answer',
-			port: 'option',
+			factory: NEEDS_SUBMIT_FACTORY,
+			step: NEEDS_SUBMIT_STEP,
+			port: NEEDS_SUBMIT_PORT,
 			apiRequest: 'POST ' + NEEDS_ANSWER_PATH
 		}
 	];
@@ -179,7 +267,7 @@ test('fail-closed issues name per-sample handlers, wrong endpoints and list pick
 	expect(needsCommandIssues('HubNeedsYouListPage', needsListBindings())).toEqual([]);
 });
 
-test('corrected answer and list plans pass planUi and the strict source validator', () => {
+test('corrected answer, list and OptionChoice plans pass planUi and the strict source validator', () => {
 	withTempRepo((repo) => {
 		const answer = needsAnswerBindings();
 		const answerPlan = planUi(repo.root, 'HubNeedsYouAnswerPage', needsInventory(answer), {
@@ -215,6 +303,15 @@ test('corrected answer and list plans pass planUi and the strict source validato
 				])
 			)
 		).toEqual([]);
+		const optionChoice = needsOptionChoiceBindings();
+		const optionPlan = planUi(repo.root, 'OptionChoice', needsInventory(optionChoice), {
+			bindings: optionChoice,
+			states: needsOptionChoiceStates()
+		});
+		expect(optionPlan.issues).toEqual([]);
+		expect(
+			verifyUi(optionPlan, wave([{ path: NEEDS_OPTION_CHOICE_COMPONENT, content: choicesSource }]))
+		).toEqual([]);
 	});
 });
 
@@ -222,22 +319,32 @@ test('every corrected row is proved by the real Hub typed catalogue', () => {
 	const typed = typedCatalogue(repoRoot);
 	expect(typed).not.toBeNull();
 	if (!typed || 'error' in typed) throw new Error('typed catalogue unresolved');
-	for (const row of [...needsAnswerBindings(), ...needsListBindings()]) {
+	for (const row of [
+		...needsAnswerBindings(),
+		...needsListBindings(),
+		...needsOptionChoiceBindings()
+	]) {
 		if (row.kind === 'route') continue;
-		expect(typedBindingIssue(typed.catalogue, row), row.prop).toBeNull();
+		expect(wiringTypedIssue(repoRoot, typed.catalogue, row, true), row.prop).toBeNull();
 	}
 });
 
-test('prompt hook pins collection rendering, confirm warning and list tile rule', () => {
+test('prompt hook pins ReadOpenAsks, SubmitAnswer, confirm warning and OptionChoice rule', () => {
 	const text = needsCommandPromptText();
 	for (const needle of [
+		NEEDS_READ_FACTORY,
+		NEEDS_SUBMIT_FACTORY,
 		NEEDS_ANSWER_PATH,
+		'needsAnswerClient.ts',
+		'answerId',
+		'{option, confirmed?}',
+		'{text}',
 		'Recommended',
 		'deploy',
 		'money',
 		'secret',
 		'{#each options',
-		'Other',
+		'OptionChoice',
 		'list tiles'
 	])
 		expect(text).toContain(needle);
@@ -245,4 +352,6 @@ test('prompt hook pins collection rendering, confirm warning and list tile rule'
 	expect(isNeedsAnswerTarget('HubNeedsYouAnswerPage')).toBe(true);
 	expect(isNeedsListTarget('HubNeedsYouListPage')).toBe(true);
 	expect(isNeedsListTarget('HubNeedsYouAnswerPage')).toBe(false);
+	expect(isOptionChoiceTarget('OptionChoice')).toBe(true);
+	expect(isOptionChoiceTarget('HubNeedsYouAnswerPage')).toBe(false);
 });

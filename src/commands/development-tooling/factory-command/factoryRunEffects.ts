@@ -78,3 +78,14 @@ export function readBuildReceipt(root: string, request: Record<string, unknown>)
 	validateReceiptState(receipt);
 	return { ok: true, receipt };
 }
+
+/** True when the local build branch for this item already exists (never fetches). */
+export function hasLocalBuildBranch(root: string, item: string): boolean {
+	if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(item)) return false;
+	try {
+		localGit(root, 'show-ref', '--verify', '--quiet', 'refs/heads/build/' + item);
+		return true;
+	} catch {
+		return false;
+	}
+}

@@ -12,6 +12,10 @@ export function collectionsPromptText(target: string): string {
 			? `- Show the heading count from the bound ${spec.count.prop} field (from ${spec.count.factory}.${spec.count.step}).`
 			: `- Show the count as {${spec.prop}.length} beside the heading or the filter chips.`
 	];
+	if (spec.factory === 'ReadProject')
+		lines.push(
+			'Bind apps from project.apps. Use only the latest TestFactory Home capture for each platform and build. Show Web, Mac and iPhone names, one status line and a working internal link. Missing captures show a designed No screenshot yet state. Never use a mock thumbnail or broken image.'
+		);
 	if (spec.filters?.length)
 		lines.push(
 			`- Filters sit ABOVE the list, never inside a card: ${spec.filters.map((f) => f.label).join(', ')} chips or buttons narrow the collection, with counts beside them.`

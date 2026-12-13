@@ -29,31 +29,31 @@ test('planUi corrects unambiguous wrong port to canonical declared port for same
 	withTempRepo(({ root }) => {
 		writeFactory(
 			root,
-			'HubPagesShellFactory',
+			'AccountMenuFactory',
 			{ id: 'handle-account', inputs: ['accountRequest'], outputs: ['accountResponse'] },
 			'executeHandleAccount'
 		);
 		const dom = [{ tag: 'button', selector: 'button#account-btn.acct-btn', label: 'Account' }];
-		const input = { kind: 'component', 'target name': 'HubPagesShell', domElements: dom };
-		const fromProposal = planUi(root, 'HubPagesShell', dom, proposeUiWiring(root, input));
+		const input = { kind: 'component', 'target name': 'AccountMenu', domElements: dom };
+		const fromProposal = planUi(root, 'AccountMenu', dom, proposeUiWiring(root, input));
 		expect(fromProposal.issues).toEqual([]);
 		expect(fromProposal.bindings[0]).toMatchObject({
-			factory: 'HubPagesShellFactory',
+			factory: 'AccountMenuFactory',
 			step: 'handle-account',
 			port: 'accountRequest',
 			prop: 'account'
 		});
 
 		const states = uiStates.map((name) => ({ name, when: `when ${name}`, shows: `show ${name}` }));
-		const direct = planUi(root, 'HubPagesShell', dom, {
+		const direct = planUi(root, 'AccountMenu', dom, {
 			bindings: [
 				{
 					kind: 'action',
 					selector: 'button#account-btn.acct-btn',
 					label: 'Account',
-					component: 'src/components/HubPagesShell.svelte',
+					component: 'src/components/AccountMenu.svelte',
 					prop: 'account',
-					factory: 'HubPagesShellFactory',
+					factory: 'AccountMenuFactory',
 					step: 'handle-account',
 					port: 'account'
 				}
@@ -62,7 +62,7 @@ test('planUi corrects unambiguous wrong port to canonical declared port for same
 		});
 		expect(direct.issues).toEqual([]);
 		expect(direct.bindings[0]).toMatchObject({
-			factory: 'HubPagesShellFactory',
+			factory: 'AccountMenuFactory',
 			step: 'handle-account',
 			port: 'accountRequest',
 			prop: 'account'
@@ -79,9 +79,9 @@ test('planUi refuses to guess unrelated, ambiguous, or destructive port correcti
 					kind: 'action',
 					selector: 'button#account-btn.acct-btn',
 					label: 'Account',
-					component: 'src/components/HubPagesShell.svelte',
+					component: 'src/components/AccountMenu.svelte',
 					prop: 'account',
-					factory: 'HubPagesShellFactory',
+					factory: 'AccountMenuFactory',
 					step: 'handle-account',
 					port
 				}
@@ -91,7 +91,7 @@ test('planUi refuses to guess unrelated, ambiguous, or destructive port correcti
 
 		writeFactory(
 			root,
-			'HubPagesShellFactory',
+			'AccountMenuFactory',
 			{
 				id: 'handle-account',
 				inputs: ['accountRequest', 'accountInput'],
@@ -99,27 +99,27 @@ test('planUi refuses to guess unrelated, ambiguous, or destructive port correcti
 			},
 			'executeHandleAccount'
 		);
-		const ambiguous = planUi(root, 'HubPagesShell', dom, makeInput('account'));
+		const ambiguous = planUi(root, 'AccountMenu', dom, makeInput('account'));
 		expect(ambiguous.bindings).toHaveLength(0);
 		expect(ambiguous.issues.join(' ')).toContain(
-			'Unverified action Account → HubPagesShellFactory / handle-account / account'
+			'Unverified action Account → AccountMenuFactory / handle-account / account'
 		);
 
-		const unrelated = planUi(root, 'HubPagesShell', dom, makeInput('otherPort'));
+		const unrelated = planUi(root, 'AccountMenu', dom, makeInput('otherPort'));
 		expect(unrelated.bindings).toHaveLength(0);
 		expect(unrelated.issues.join(' ')).toContain(
-			'Unverified action Account → HubPagesShellFactory / handle-account / otherPort'
+			'Unverified action Account → AccountMenuFactory / handle-account / otherPort'
 		);
 
 		writeFactory(
 			root,
-			'HubPagesShellFactory',
+			'AccountMenuFactory',
 			{ id: 'handle-account', inputs: ['deleteAccountRequest'], outputs: ['accountResponse'] },
 			'executeHandleAccount'
 		);
-		const destructive = planUi(root, 'HubPagesShell', dom, makeInput('deleteAccount'));
+		const destructive = planUi(root, 'AccountMenu', dom, makeInput('deleteAccount'));
 		expect(destructive.bindings).toHaveLength(0);
 		expect(destructive.issues.join(' ')).toContain(
-			'Destructive step HubPagesShellFactory.handle-account'
+			'Destructive step AccountMenuFactory.handle-account'
 		);
 	}));

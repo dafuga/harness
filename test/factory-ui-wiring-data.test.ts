@@ -42,8 +42,8 @@ test('maps page-content navigation buttons to destination factory + API and extr
 		expect(byLabel['View task']).toMatchObject({ kind: 'route', factory: 'route', step: '/tasks/:id' });
 		expect(byLabel['View tasks']).toMatchObject({ kind: 'route', factory: 'route', step: '/tasks' });
 		expect(byLabel['View agents']).toMatchObject({ kind: 'route', factory: 'route', step: '/agents' });
-		expect(byLabel['Needs you 4']).toMatchObject({ kind: 'field', factory: 'HomeFactory', apiRequest: 'GET /api/tracker-overview' });
-		expect(byLabel['3 linked computers · 72% quota remaining']).toMatchObject({ kind: 'field', apiRequest: 'GET /api/hub-home' });
+		expect(byLabel['Needs you']).toMatchObject({ kind: 'field', factory: 'ReadOpenAsks', apiRequest: 'GET /api/needs-you' });
+		expect(plan.bindings.find(b=>b.prop==='quota')).toMatchObject({ kind: 'field', apiRequest: 'GET /api/status/quota' });
 		const sheet = wiringSheet(plan);
 		expect(sheet).toContain('<small>data</small>');
 		expect(sheet).toContain('API requests by factory');

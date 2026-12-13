@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { z } from 'zod';
-import { missingFactories, type wiring } from './uiWiringPlan';
+import { componentMappings, missingFactories, type wiring } from './uiWiringPlan';
 
 // The factory host supplies the dispatch and read operations. Components only receive props.
 export function bindUi(
@@ -41,4 +41,40 @@ export function bindingModule(plan: z.infer<typeof wiring>) {
 		'}',
 		''
 	].join('\n');
+}
+
+/** Emit the same pinned component inventory that prepareUiTargets consumes. */
+export function buildableUiPlan(plan: z.infer<typeof wiring>) {
+	const entries = (plan.components ?? componentMappings(plan)).map(
+		({ component: path, actions, fields }) => {
+			const componentName = path
+				.split('/')
+				.at(-1)!
+				.replace(/\.svelte$/, '');
+			const content = [
+				componentName,
+				...fields,
+				...actions,
+				'States: ' + plan.states.map((s) => s.name).join(', ')
+			].join('\n');
+			return { path, componentName, content };
+		}
+	);
+	const primary = entries.find((row) => row.componentName === plan.target) ?? entries[0];
+	const shared = entries
+		.filter((row) => row !== primary)
+		.map((row) => ({ ...row, name: row.componentName }));
+	const sections = primary
+		? [{ ...primary, id: primary.componentName, sharedDependencies: shared.map((row) => row.name) }]
+		: [];
+	return {
+		schemaVersion: 1,
+		name: plan.target,
+		kind: plan.kind ?? 'page',
+		model: plan.model,
+		parts: entries.map((row) => row.componentName),
+		sections,
+		shared,
+		uiWiring: plan
+	};
 }

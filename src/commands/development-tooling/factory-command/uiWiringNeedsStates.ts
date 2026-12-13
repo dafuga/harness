@@ -77,3 +77,27 @@ export function needsListStates(): (
 		}
 	];
 }
+
+export function needsOptionChoiceStates(): { name: string; when: string; shows: string }[] {
+	return needsAnswerStates().map((state) =>
+		state.name === 'empty'
+			? {
+					name: 'empty',
+					when: 'Loaded with no answer options',
+					shows: 'Empty message with no option tiles'
+				}
+			: state
+	);
+}
+
+/** Build prompt hook for the shellcommand Run owner (append in buildInstructions). */
+export function needsCommandPromptText(): string {
+	return [
+		'Needs-you and OptionChoice generation (released Tracker flag data is the only source of choices; never hard-code option labels, sample questions or fixture-specific action props):',
+		'- Fields load through verified ReadOpenAsks.read-open-asks (no debug or annotation outlines on the rendered cards, port asks, GET /api/needs-you, asks): title, question, options (2-4 entries of {label, effect, recommended?}) and confirm (deploy, money or secret when present).',
+		'- Answer page and OptionChoice component: render {#each options as option} tiles in a compact grid (equal columns on desktop and tablet, one per row on phone). Show option.label and option.effect on each tile and a small Recommended badge when option.recommended is true. Stamp the single submitAnswer action once inside the each block (data-action="submitAnswer" onclick={submitAnswer}); never add fixture-specific or per-option action props.',
+		'- When confirm is present show its warning before submitting ({#if confirm} with the confirm value shown); send confirmed: true only after Daniel confirms a deploy, money or secret decision.',
+		'- Submit through verified SubmitAnswer.submit-answer (port choice, inputs ask, choice, answerId) to POST /api/hub-home/chat following needsAnswerClient.ts (HomeChatInput kind "answer", id=answerId): choice is {option, confirmed?} for a 1-based option (text from trimmed option label, confirmed: true required when ask.confirm is set) or {text} (1-2000 trimmed chars for Other, no option or confirmed). Never bind legacy NeedsYouAnswerFactory, OptionChoiceFactory, GET /api/tracker-overview or per-sample steps.',
+		'- List tiles (HubNeedsYouListPage) are compact summaries only: ask title and question plus the recommended option label and effect. No buttons, picks, inputs or forms inside list tiles; answering happens in the detail view.'
+	].join('\n');
+}

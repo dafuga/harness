@@ -42,9 +42,9 @@ test('weak work label overlap cannot steal the shell Work scope binding', () =>
 		const unpinned = planUi(root, 'HubPagesShell', dom, proposeUiWiring(root, input));
 		const bySelector = Object.fromEntries(unpinned.bindings.map((b) => [b.selector, b]));
 		expect(bySelector['#scope-work']).toMatchObject({
-			factory: 'HubPagesShellFactory',
-			step: 'handle-work-scope',
-			port: 'workScope',
+			factory: 'SetScope',
+			step: 'set-scope',
+			port: 'scope',
 			moduleSha256: null
 		});
 		expect(bySelector['#nav-tasks']).toMatchObject({
@@ -54,17 +54,17 @@ test('weak work label overlap cannot steal the shell Work scope binding', () =>
 		});
 		writeFactory(
 			root,
-			'HubPagesShellFactory',
-			{ id: 'handle-work-scope', inputs: ['workScopeRequest'], outputs: ['workScopeResponse'] },
-			'executeHandleWorkScope'
+			'SetScope',
+			{ id: 'set-scope', inputs: ['scope'], outputs: ['workScopeResponse'] },
+			'executeSetScope'
 		);
 		const pinned = planUi(root, 'HubPagesShell', dom, proposeUiWiring(root, input));
 		expect(
 			Object.fromEntries(pinned.bindings.map((b) => [b.selector, b]))['#scope-work']
 		).toMatchObject({
-			factory: 'HubPagesShellFactory',
-			step: 'handle-work-scope',
-			port: 'workScopeRequest'
+			factory: 'SetScope',
+			step: 'set-scope',
+			port: 'scope'
 		});
 	}));
 

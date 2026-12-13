@@ -16,9 +16,9 @@ import {
 	SVELTE_PATH_RE,
 	toSveltePath
 } from './uiWiringGuard';
-import { inventoryItems, planningInventory } from './uiWiringInventory';
+import { inventoryItems, planningInventory, rebindComponentPath } from './uiWiringInventory';
 import { uiStates } from './uiWiringPlan';
-import { matchTypedEndpoint, typedCatalogue } from './uiWiringTypedBind';
+import { componentPropTypes, matchTypedEndpoint, typedCatalogue } from './uiWiringTypedBind';
 
 const forbiddenProps = new Set(['constructor', 'prototype', '__proto__']);
 const maxPropLength = 72;
@@ -186,6 +186,60 @@ function fallbackOwner(target: string, kind: 'action' | 'field', prop: string) {
 	};
 }
 
+const SHELL_TYPED_OWNERS: Record<string, { factory: string; step: string; port: string }> = {
+	'field accountIdentityNameAvatar': {
+		factory: 'HubPagesShellFactory',
+		step: 'read-account-identity',
+		port: 'actorId'
+	},
+	'field activeScopeWorkPersonal': {
+		factory: 'HubPagesShellFactory',
+		step: 'read-active-scope',
+		port: 'scope'
+	},
+	'action workScope': {
+		factory: 'HubPagesShellFactory',
+		step: 'set-work-scope',
+		port: 'scope'
+	},
+	'action personalScope': {
+		factory: 'HubPagesShellFactory',
+		step: 'set-personal-scope',
+		port: 'scope'
+	}
+};
+
+function matchDeclaredProp(
+	declared: Map<string, string> | null,
+	used: Set<string>,
+	component: string,
+	raw: string,
+	kind: 'action' | 'field'
+): string | undefined {
+	if (!declared) return undefined;
+	const ok = (name: string, type: string) =>
+		name !== 'children' &&
+		name !== 'pathname' &&
+		!used.has(component + ' ' + name) &&
+		(kind === 'action' ? type.includes('=>') : !type.includes('=>'));
+	const cleaned = toCamelCase(raw.replace(/[^A-Za-z0-9]+/g, ' ').trim());
+	const direct = declared.get(cleaned);
+	if (direct && ok(cleaned, direct)) return cleaned;
+	const rawTokens = new Set(tokens(raw));
+	let best: { name: string; score: number } | undefined;
+	let tied = false;
+	for (const [name, type] of declared) {
+		if (!ok(name, type)) continue;
+		const score = overlap(tokens(name), rawTokens);
+		if (!score) continue;
+		if (!best || score > best.score) {
+			best = { name, score };
+			tied = false;
+		} else if (score === best.score) tied = true;
+	}
+	return best && !tied ? best.name : undefined;
+}
+
 function proposeStates(target: string, kind: 'page' | 'component') {
 	const subject = `${target || 'UI'} ${kind}`;
 	return uiStates.map((name) => {
@@ -206,8 +260,16 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 	const typed = typedCatalogue(root);
 	const usedProps = new Set<string>();
 	const bindings = inventoryItems(planningInventory(input)).map((item) => {
-		const component = assignComponent(item, defaultComp, candidates, kind);
-		const prop = uniqueProp(usedProps, component, item.label || item.selector, item.kind);
+		const rawComponent = assignComponent(item, defaultComp, candidates, kind);
+		const component = rebindComponentPath(root, rawComponent, true) ?? rawComponent;
+		const declared = item.kind === 'route' ? null : componentPropTypes(root, component);
+		const matchedProp =
+			item.kind === 'route'
+				? undefined
+				: matchDeclaredProp(declared, usedProps, component, item.label || item.selector, item.kind);
+		const prop = matchedProp
+			? (usedProps.add(component + ' ' + matchedProp), matchedProp)
+			: uniqueProp(usedProps, component, item.label || item.selector, item.kind);
 		const compName =
 			component
 				.split('/')
@@ -228,11 +290,17 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 		const elementText = `${item.label} ${item.selector} ${prop}`;
 		const own = new Set(tokens(`${item.label} ${item.selector}`));
 		const ctx = new Set([...own, ...tokens(`${compName} ${target}`)]);
-		const factoryOwner = matchFactory(discovered.factories, own, ctx, {
-			kind: item.kind,
-			elementText,
-			target
-		});
+		const shellTyped =
+			typed && !('error' in typed) && compName === 'HubPagesShell'
+				? SHELL_TYPED_OWNERS[`${item.kind} ${prop}`]
+				: undefined;
+		const factoryOwner =
+			shellTyped ??
+			matchFactory(discovered.factories, own, ctx, {
+				kind: item.kind,
+				elementText,
+				target
+			});
 		let owner =
 			factoryOwner ??
 			(typed

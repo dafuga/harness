@@ -6,7 +6,14 @@ import { resolveStepApiRequest } from './uiWiringApi';
 import { discoverCatalog } from './uiWiringDiscovery';
 import { normalizePlainRoute, previewRoutes, rebindComponentPath } from './uiWiringInventory';
 import { proposeUiWiring } from './uiWiringPropose';
-import { proposal, uiStates } from './uiWiringPlan';
+import {
+	correctHubComponentBindings,
+	hubComponentPath,
+	isHubComponentTarget,
+	proposal,
+	rebindHubComponentStates,
+	uiStates
+} from './uiWiringPlan';
 import { normalizeRepeatedSelector } from './uiWiringRepeated';
 export { hydrateManifestObject, wrapManifestDeps } from './uiWiringManifestHydrate';
 
@@ -14,36 +21,20 @@ const record = z.record(z.string(), z.unknown());
 const svelteRe = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-]+\/)*[A-Za-z]\w*\.svelte$/;
 const identRe = /^[A-Za-z_$][\w$]{0,79}$/;
 const forbidden = new Set(['constructor', 'prototype', '__proto__']);
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+const clip = (v: unknown, max = 240) => str(v).slice(0, max).trim();
+const isAllowedKind = (kind: unknown): kind is 'action' | 'field' | 'route' =>
+	kind === 'action' || kind === 'field' || kind === 'route';
 
-function str(v: unknown): string {
-	return typeof v === 'string' ? v.trim() : '';
-}
-
-function clip(v: unknown, max = 240): string {
-	return str(v).slice(0, max).trim();
-}
-function isAllowedKind(kind: unknown): kind is 'action' | 'field' | 'route' {
-	return kind === 'action' || kind === 'field' || kind === 'route';
-}
 function isSafeBindingTarget(
 	kind: 'action' | 'field' | 'route',
-	parts: {
-		selector: string;
-		label: string;
-		prop: string;
-		factory: string;
-		step: string;
-		port: string;
-	},
+	parts: { selector: string; label: string; prop: string; factory: string; step: string; port: string },
 	target: string
 ): boolean {
 	if (kind !== 'route' && isMetaFactory(parts.factory, target)) return false;
 	return !(
 		kind === 'action' &&
-		isDestructiveStepMatch(
-			`${parts.label} ${parts.selector} ${parts.prop}`,
-			`${parts.step} ${parts.port}`
-		)
+		isDestructiveStepMatch(`${parts.label} ${parts.selector} ${parts.prop}`, `${parts.step} ${parts.port}`)
 	);
 }
 function optionalMeta(b: Record<string, unknown>) {
@@ -51,17 +42,19 @@ function optionalMeta(b: Record<string, unknown>) {
 		apiRequest = clip(b.apiRequest);
 	return { ...(route ? { route } : {}), ...(apiRequest ? { apiRequest } : {}) };
 }
-
 function extractBindingParts(b: Record<string, unknown>) {
 	const vals = ['selector', 'label', 'factory', 'step', 'port'].map((k) => clip(b[k]));
 	if (vals.some((v) => !v || v.toLowerCase() === 'unresolved')) return undefined;
-	const rawComponent = str(b.component);
-	const prop = str(b.prop);
+	const rawComponent = str(b.component),
+		prop = str(b.prop);
 	if (!svelteRe.test(rawComponent) || !identRe.test(prop) || forbidden.has(prop)) return undefined;
 	const [selector, label, factory, step, port] = vals;
 	return { selector, label, factory, step, port, rawComponent, prop };
 }
-
+function rebindTargetComponent(root: string, target: string, rawComponent: string, allowUninstalled: boolean) {
+	if (isHubComponentTarget(target) && isHubComponentTarget(rawComponent)) return hubComponentPath(root, target);
+	return rebindComponentPath(root, rawComponent, allowUninstalled);
+}
 function normalizeRouteBinding(
 	b: Record<string, unknown>,
 	base: { selector: string; label: string; component: string; prop: string; step: string },
@@ -83,37 +76,18 @@ function normalizeRouteBinding(
 		...(apiRequest ? { apiRequest } : {})
 	};
 }
-
-function normalizeBinding(
-	raw: unknown,
-	target: string,
-	root: string,
-	mounted: Set<string> | undefined
-) {
+function normalizeBinding(raw: unknown, target: string, root: string, mounted: Set<string> | undefined) {
 	const b = record.safeParse(raw).data;
 	if (!b || !isAllowedKind(b.kind)) return undefined;
 	const parts = extractBindingParts(b);
 	if (!parts) return undefined;
-	const component = rebindComponentPath(root, parts.rawComponent, false);
+	const component = rebindTargetComponent(root, target, parts.rawComponent, false);
 	if (!component || !isSafeBindingTarget(b.kind, parts, target)) return undefined;
 	const { selector, label, prop, factory, step, port } = parts;
-	if (b.kind === 'route') {
-		return normalizeRouteBinding(b, { selector, label, component, prop, step }, mounted);
-	}
-	return {
-		kind: b.kind,
-		selector,
-		label,
-		component,
-		prop,
-		factory,
-		step,
-		port,
-		...optionalMeta(b)
-	};
+	if (b.kind === 'route') return normalizeRouteBinding(b, { selector, label, component, prop, step }, mounted);
+	return { kind: b.kind, selector, label, component, prop, factory, step, port, ...optionalMeta(b) };
 }
-
-function normalizeState(raw: unknown, root: string) {
+function normalizeState(raw: unknown, root: string, target: string) {
 	const s = record.safeParse(raw).data;
 	const name = s ? clip(s.name) : '';
 	if (!s || !name) return undefined;
@@ -124,7 +98,7 @@ function normalizeState(raw: unknown, root: string) {
 		if (!props) return { name, when, shows };
 		const fixtureProps = Object.fromEntries(
 			Object.entries(props).map(([key, value]) => [
-				svelteRe.test(key) ? (rebindComponentPath(root, key, false) ?? key) : key,
+				svelteRe.test(key) ? (rebindTargetComponent(root, target, key, false) ?? key) : key,
 				value
 			])
 		);
@@ -133,17 +107,11 @@ function normalizeState(raw: unknown, root: string) {
 	const notApplicable = clip(s.notApplicable);
 	return notApplicable ? { name, notApplicable } : undefined;
 }
-function stateKey(name: string): string {
-	return name.toLowerCase().replace(/[^a-z0-9]+/g, '');
-}
+const stateKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
-function mergeStates(
-	root: string,
-	raw: unknown,
-	fallback: ReturnType<typeof proposeUiWiring>['states']
-) {
+function mergeStates(root: string, target: string, raw: unknown, fallback: ReturnType<typeof proposeUiWiring>['states']) {
 	const rawStates = Array.isArray(raw)
-		? raw.map((item) => normalizeState(item, root)).filter((s) => s !== undefined)
+		? raw.map((item) => normalizeState(item, root, target)).filter((s) => s !== undefined)
 		: [];
 	const seen = new Set<string>();
 	const states = [];
@@ -158,20 +126,20 @@ function mergeStates(
 		const fb = !seen.has(stateKey(name)) ? fallback.find((s) => s.name === name) : undefined;
 		if (fb) states.push(fb);
 	}
-	return states;
+	return rebindHubComponentStates(root, target, states);
 }
-
 function elementKey(b: { kind: string; selector: string }): string {
 	const normalized = normalizeRepeatedSelector(b.selector);
 	const id = canonicalSelectorId(normalized);
 	const group = b.kind === 'field' ? 'field' : 'interactive';
 	return id ? `${group} ${id}` : `${b.kind} ${normalized}`;
 }
-
-function rebindFallback<
-	T extends { kind: string; component: string; step: string; route?: string }
->(root: string, b: T): T | undefined {
-	const component = rebindComponentPath(root, b.component, true);
+function rebindFallback<T extends { kind: string; component: string; step: string; route?: string }>(
+	root: string,
+	target: string,
+	b: T
+): T | undefined {
+	const component = rebindTargetComponent(root, target, b.component, true);
 	if (!component) return undefined;
 	if (b.kind !== 'route') return { ...b, component };
 	const route = normalizePlainRoute(b.route ?? b.step) ?? b.step;
@@ -179,13 +147,14 @@ function rebindFallback<
 }
 
 export function mergeInferredProposal(root: string, input: Record<string, unknown>, raw: unknown) {
+	const target = str(input['validated target name']) || str(input['target name']) || str(input.name);
 	const fallback = proposeUiWiring(root, input);
-	const fallbackBindings = fallback.bindings
-		.map((b) => rebindFallback(root, b))
-		.filter((b) => b !== undefined);
+	const fallbackBindings = correctHubComponentBindings(
+		root,
+		target,
+		fallback.bindings.map((b) => rebindFallback(root, target, b)).filter((b) => b !== undefined)
+	);
 	const rec = record.safeParse(raw).data ?? {};
-	const target =
-		str(input['validated target name']) || str(input['target name']) || str(input.name);
 	const fallbackRoutes = fallbackBindings.filter((b) => b.kind === 'route');
 	const fallbackOther = fallbackBindings.filter((b) => b.kind !== 'route');
 	const containers = fallbackOther
@@ -218,9 +187,7 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 		usedProps.add(propKey);
 		bindings.push(b);
 	}
-	const corrected = correctNeedsBindings(target, bindings);
-	const candidate = { bindings: corrected, states: mergeStates(root, rec.states, fallback.states) };
-	return proposal.safeParse(candidate).success
-		? candidate
-		: { ...fallback, bindings: fallbackBindings };
+	const corrected = correctHubComponentBindings(root, target, correctNeedsBindings(target, bindings));
+	const candidate = { bindings: corrected, states: mergeStates(root, target, rec.states, fallback.states) };
+	return proposal.safeParse(candidate).success ? candidate : { ...fallback, bindings: fallbackBindings };
 }

@@ -67,6 +67,56 @@ function taskFieldProp(selector: string, port: string) {
 	if (selector.includes('ny-current-work')) return 'currentWork';
 	return port;
 }
+function taskDetailFieldRow<T extends DomainBindingRow>(row: T): T {
+	const port = /latestNote|latest[-_ ]note/i.test([row.port, row.prop, row.selector].join(' '))
+		? 'latestNote'
+		: 'task';
+	return {
+		...row,
+		factory: 'ReadTaskDetail',
+		step: 'read-task-detail',
+		port,
+		prop:
+			row.selector.includes('.ny-') || row.selector.startsWith('#')
+				? taskFieldProp(row.selector, port)
+				: row.prop,
+		apiRequest: 'GET /api/tasks/:id'
+	};
+}
+
+function taskDetailRow<T extends DomainBindingRow>(row: T): T | undefined {
+	if (row.kind === 'action' && row.step === 'close-detail')
+		return {
+			...row,
+			kind: 'route',
+			factory: 'route',
+			step: '/tasks',
+			route: '/tasks',
+			apiRequest: 'local only'
+		};
+	if (row.kind === 'field') return taskDetailFieldRow(row);
+	const action = [row.selector, row.step, row.prop, row.label].join(' ');
+	if (/chat/i.test(action))
+		return {
+			...row,
+			factory: 'OpenTaskChat',
+			step: 'open-task-chat',
+			port: 'message',
+			prop: 'openChat',
+			apiRequest: 'POST /api/tasks/:id/chat'
+		};
+	if (/control/i.test(action))
+		return {
+			...row,
+			factory: 'ControlTask',
+			step: 'control-task',
+			port: 'action',
+			prop: 'controlTask',
+			apiRequest: 'POST /api/tasks/:id/control'
+		};
+	return undefined;
+}
+
 function taskOperationRow<T extends DomainBindingRow>(target: string, row: T): T | undefined {
 	if (row.kind === 'route') return undefined;
 	const list = /^(Hub)?Tasks(Page)?$/.test(target);
@@ -80,53 +130,7 @@ function taskOperationRow<T extends DomainBindingRow>(target: string, row: T): T
 			port: 'tasks',
 			apiRequest: 'GET /api/tasks'
 		};
-	if (!detail) return undefined;
-	if (row.kind === 'action' && row.step === 'close-detail')
-		return {
-			...row,
-			kind: 'route',
-			factory: 'route',
-			step: '/tasks',
-			route: '/tasks',
-			apiRequest: 'local only'
-		};
-	const base = '/api/tasks/:id';
-	if (row.kind === 'field') {
-		const port = /latestNote|latest[-_ ]note/i.test([row.port, row.prop, row.selector].join(' '))
-			? 'latestNote'
-			: 'task';
-		return {
-			...row,
-			factory: 'ReadTaskDetail',
-			step: 'read-task-detail',
-			port,
-			prop:
-				row.selector.includes('.ny-') || row.selector.startsWith('#')
-					? taskFieldProp(row.selector, port)
-					: row.prop,
-			apiRequest: 'GET ' + base
-		};
-	}
-	const action = [row.selector, row.step, row.prop, row.label].join(' ');
-	if (/chat/i.test(action))
-		return {
-			...row,
-			factory: 'OpenTaskChat',
-			step: 'open-task-chat',
-			port: 'message',
-			prop: 'openChat',
-			apiRequest: 'POST ' + base + '/chat'
-		};
-	if (/control/i.test(action))
-		return {
-			...row,
-			factory: 'ControlTask',
-			step: 'control-task',
-			port: 'action',
-			prop: 'controlTask',
-			apiRequest: 'POST ' + base + '/control'
-		};
-	return undefined;
+	return detail ? taskDetailRow(row) : undefined;
 }
 
 function specOwnedKeys(target: string): Set<string> {

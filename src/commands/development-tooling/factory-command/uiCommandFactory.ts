@@ -11,9 +11,21 @@ import { runInputs, readJsonFile } from './registerFactoryRun';
 import type { FactoryRunOptions } from './factoryRun.types';
 import { hostOutsideAdapter } from './factoryRunAdapters';
 import { designInputs } from './uiDesignRun';
+import { writeBuildReceipt } from './factoryBuildReceipt';
+import { hasLocalBuildBranch } from './factoryRunEffects';
+import { prepareUiTargets } from './factoryRunUiTargets';
 
 const factories = { design: 'UIDesignFactory', plan: 'UIPlanFactory', build: 'UIBuildFactory' };
 const root = builtinFactoryRoot();
+const initialBuildModes = new Set([
+	'create',
+	'fresh',
+	'build',
+	'new',
+	'initial',
+	'fresh_build',
+	'new_build'
+]);
 
 function request(
 	kind: BuildKind,
@@ -56,6 +68,15 @@ function modeInputs(
 		};
 	return buildInputs(options, supplied, name, kind);
 }
+function planParts(supplied: Record<string, unknown>) {
+	const plan = supplied.approvedPlan;
+	if (!plan || typeof plan !== 'object' || Array.isArray(plan)) return undefined;
+	const parts = (plan as Record<string, unknown>).parts;
+	return Array.isArray(parts) ? parts : undefined;
+}
+function firstDefined(...values: unknown[]) {
+	return values.find((value) => value != null);
+}
 function buildInputs(
 	options: BuildOptions,
 	supplied: Record<string, unknown>,
@@ -63,24 +84,99 @@ function buildInputs(
 	kind: BuildKind
 ) {
 	return {
-		from: supplied.from ?? 'HEAD',
-		parts: options.parts ?? supplied.parts ?? [name],
-		mode: options.mode ?? supplied.mode ?? 'create',
-		target: options.target ?? supplied.target ?? kind,
+		from: firstDefined(supplied.from, supplied.planCommit, 'HEAD'),
+		parts: firstDefined(options.parts, supplied.parts, planParts(supplied), [name]),
+		mode: firstDefined(options.mode, supplied.mode, 'create'),
+		target: firstDefined(options.target, supplied.target, kind),
 		concurrency: supplied.concurrency ?? 1
 	};
 }
 
+function normalizeBuildMode(value: unknown) {
+	return typeof value === 'string'
+		? value
+				.toLowerCase()
+				.trim()
+				.replace(/[\s-]+/g, '_')
+		: '';
+}
+
+function hasPlanPin(inputs: Record<string, unknown>) {
+	return (
+		inputs.planCommit !== undefined ||
+		inputs.planPath !== undefined ||
+		inputs.planSha256 !== undefined ||
+		inputs.approvedPlan !== undefined
+	);
+}
+
+function parseBuildConcurrency(value: unknown) {
+	const concurrency = Number(value ?? 1);
+	if (Number.isInteger(concurrency) && concurrency >= 1 && concurrency <= 128) return concurrency;
+	throw Object.assign(new Error('Invalid build concurrency.'), { code: 'INVALID_BUILD_REQUEST' });
+}
+
+function parseBudgetUsd(value: unknown) {
+	const budgetUsd = Number(value ?? 5);
+	if (Number.isFinite(budgetUsd) && budgetUsd > 0) return budgetUsd;
+	throw new ExpectedCliError('Budget must be a positive finite number.');
+}
+
+async function ensureInitialLiveBuildReceipt(
+	projectRoot: string,
+	buildName: string,
+	inputs: Record<string, unknown>
+) {
+	if (!hasPlanPin(inputs)) return;
+	const buildMode = normalizeBuildMode(inputs.mode);
+	if (!initialBuildModes.has(buildMode)) return;
+	const item = typeof inputs.item === 'string' ? inputs.item : '';
+	if (item && hasLocalBuildBranch(projectRoot, item)) return;
+	const branch = 'build/' + item;
+	const target = typeof inputs.target === 'string' ? inputs.target : '';
+	const concurrency = parseBuildConcurrency(inputs.concurrency);
+	const pin = {
+		item,
+		buildName,
+		planPath: inputs.planPath,
+		planSha256: inputs.planSha256,
+		planCommit: inputs.planCommit,
+		approvedPlan: inputs.approvedPlan
+	};
+	prepareUiTargets(projectRoot, {
+		...pin,
+		targets: [target],
+		plan: { item, name: buildName, branch, from: inputs.from, target, parts: inputs.parts }
+	});
+	const receipt = {
+		item,
+		branch,
+		requestedBranch: branch,
+		name: buildName,
+		file: 'build.json',
+		status: 'initial',
+		mock: false,
+		from: inputs.from,
+		target,
+		mode: buildMode,
+		parts: inputs.parts,
+		concurrency,
+		resumable: true
+	};
+	await writeBuildReceipt(projectRoot, { ...pin, branch, receipt });
+}
+
 export async function runUiCommand(kind: BuildKind, name: string, options: BuildOptions) {
 	const mock = offline(options);
-	const budgetUsd = Number(options.budgetUsd ?? 5);
-	if (!Number.isFinite(budgetUsd) || budgetUsd <= 0)
-		throw new ExpectedCliError('Budget must be a positive finite number.');
+	const budgetUsd = parseBudgetUsd(options.budgetUsd);
 	const mode = uiMode(options);
 	const factory = factories[mode];
 	const inputs = request(kind, name, options, { mock, budget: budgetUsd });
 	const flow = options.flow ?? selectFlow(options, mock);
 	const outDir = resolve(options.out ?? join('output', 'factory-runs', factory, randomUUID()));
+	const model = factoryCommandModel(options);
+	const fixture = readJsonFile(options.fixture) as FactoryRunOptions['fixture'];
+	if (mode === 'build' && !mock) await ensureInitialLiveBuildReceipt(process.cwd(), name, inputs);
 	const receipt = await runFactory(factory, {
 		uiProjectRoot: process.cwd(),
 		root,
@@ -89,9 +185,9 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		inputs,
 		mock,
 		budgetUsd,
-		model: factoryCommandModel(options),
+		model,
 		maxModel: options.maxModel,
-		fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture'],
+		fixture,
 		outsideAdapter: mock ? undefined : hostOutsideAdapter(process.cwd(), outDir)
 	});
 	if (receipt.status === 'failed') process.exitCode = 1;

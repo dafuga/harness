@@ -4,6 +4,7 @@ import { dirname, isAbsolute, resolve } from 'node:path';
 import { z } from 'zod';
 import { VIEWPORT_SIZES } from './uiWiringViews';
 
+import { approvedCatalogComponents, canonicalComponentPath } from './uiWiringComposition';
 const record = z.record(z.string(), z.unknown());
 
 function str(v: unknown): string {
@@ -56,7 +57,23 @@ function hydrateArtboard(root: string, baseDir: string, raw: unknown): unknown {
 export function hydrateManifestObject(root: string, manifest: unknown, baseDir = root): unknown {
 	const rec = record.safeParse(manifest).data;
 	if (!rec || !Array.isArray(rec.artboards)) return manifest;
-	return { ...rec, artboards: rec.artboards.map((a) => hydrateArtboard(root, baseDir, a)) };
+	const catalog = approvedCatalogComponents(str(rec.page))
+		.map(({ name, component }) => ({ name, path: canonicalComponentPath(component) }))
+		.filter((row) => existsSync(resolve(root, row.path)));
+	const existing = Array.isArray(rec.sharedLibrary) ? rec.sharedLibrary : [];
+	const library = catalog.length
+		? {
+				sharedLibrary: [
+					...existing.filter((r) => !catalog.some((c) => c.name === r?.name)),
+					...catalog
+				]
+			}
+		: {};
+	return {
+		...rec,
+		...library,
+		artboards: rec.artboards.map((a) => hydrateArtboard(root, baseDir, a))
+	};
 }
 
 export function wrapManifestDeps(root: string, deps: unknown): unknown {

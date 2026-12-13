@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { layoutSheetHtml } from './uiLayoutBoundary';
 import type { Browser } from '@playwright/test';
 import type { z } from 'zod';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
@@ -134,7 +135,13 @@ async function appendDedicatedComponents(
 }
 
 function buildViewEntry(
-	meta: { id: string; scope: 'page' | 'component'; title: string; component?: string; viewport: ViewViewport },
+	meta: {
+		id: string;
+		scope: 'page' | 'component';
+		title: string;
+		component?: string;
+		viewport: ViewViewport;
+	},
 	dims: { width: number; height: number },
 	imageDataUri: string,
 	extras: Pick<AnnotatedView, 'callouts' | 'unmatched' | 'obstacles'>
@@ -164,7 +171,7 @@ async function capturePageAndComponents(
 		if (!board) continue;
 		const { page, close } = await openArtboard(
 			browser,
-			board.html,
+			layoutSheetHtml(board.html, plan.target, plan.kind),
 			viewportForBoard(board, viewport)
 		);
 		try {

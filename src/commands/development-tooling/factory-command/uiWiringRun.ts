@@ -16,14 +16,19 @@ import { readWiring } from './uiWiringProof';
 import { resolvePlanModel } from './uiWiringViews';
 import { repairUiCode } from './factoryRunUiPrompt';
 import { stateFixtureIssues } from './uiWiringStateFixtures';
+import { plannedFixtureTargets } from './uiWiringStateFixturesValue';
 import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
 import { wireDesignStep } from './uiDesignRun';
-import { buildInstructions, instruction, inferWithFixtures } from './uiWiringRunPrompts';
+import { buildInstructions, instruction, inferWithFixtures, resolveFinalPaths } from './uiWiringRunPrompts';
 export { buildInstructions } from './uiWiringRunPrompts';
 
 const infer = 'infer-data output: non-visual data and behaviour needs';
 const write = 'filesystem.write-plan';
 const record = z.record(z.string(), z.unknown());
+const isStrictHub = (target: string) => /^(Hub|Project)/.test(target);
+const targetName = (input: Record<string, unknown>) =>
+	String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
+
 function promptModel(deps: unknown, extra: string) {
 	const host = record.parse(deps);
 	const model = host.model as FactoryStepFn;
@@ -32,11 +37,7 @@ function promptModel(deps: unknown, extra: string) {
 		model: (req: Record<string, unknown>) =>
 			model({
 				...req,
-				systemPrompt: [
-					req.systemPrompt,
-					'Apply this UI ownership contract even when examples differ.',
-					extra
-				]
+				systemPrompt: [req.systemPrompt, 'Apply this UI ownership contract even when examples differ.', extra]
 					.filter(Boolean)
 					.join('\n')
 			})
@@ -68,16 +69,28 @@ function planWriter(deps: unknown, plan: z.infer<typeof wiring>) {
 function inferredWiring(value: unknown) {
 	const rec = inferred(value);
 	if (!rec) return undefined;
-	if (rec.uiWiring) return rec.uiWiring;
-	const dn = record.safeParse(rec.dataNeeds).data;
-	return dn?.uiWiring;
+	return rec.uiWiring ?? record.safeParse(rec.dataNeeds).data?.uiWiring;
 }
-function targetName(input: Record<string, unknown>): string {
-	return String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
+function wiringProposalInput(input: Record<string, unknown>, target: string) {
+	if (!isStrictHub(target)) return input;
+	const { 'plan-sections output': _sections, 'plan-shared output': _shared, ...rest } = input;
+	return rest;
 }
-
+function resolveWiring(root: string, rawInput: Record<string, unknown>, inferredOverride?: unknown) {
+	const input = withArtboardData(root, rawInput);
+	const target = targetName(input);
+	const proposal =
+		inferredOverride === undefined && input.uiWiring
+			? input.uiWiring
+			: mergeInferredProposal(
+					root,
+					wiringProposalInput(input, target),
+					inferredOverride === undefined ? inferredWiring(input[infer]) : inferredOverride
+				);
+	return { input, target, plan: planUi(root, target, planningInventory(input), proposal) };
+}
 function assertStateFixtures(cfg: FactoryRunConfig, target: string, base: z.infer<typeof wiring>) {
-	if (cfg.mock || !/^(Hub|Project)/.test(target)) return;
+	if (cfg.mock || !isStrictHub(target)) return;
 	const errors = stateFixtureIssues(base);
 	if (errors.length)
 		throw Object.assign(new Error(errors.slice(0, 8).join(' / ')), { code: 'E_CHECK_FAILED' });
@@ -87,16 +100,9 @@ async function resolvePlan(
 	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },
 	rawInput: Record<string, unknown>
 ) {
-	const input = withArtboardData(ctx.root, rawInput);
-	const target = targetName(input);
+	const { input, target, plan } = resolveWiring(ctx.root, rawInput);
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
-	const proposal =
-		input.uiWiring ?? mergeInferredProposal(ctx.root, input, inferredWiring(input[infer]));
-	const base = wiring.parse({
-		...planUi(ctx.root, target, planningInventory(input), proposal),
-		kind,
-		model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model)
-	});
+	const base = wiring.parse({ ...plan, kind, model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model) });
 	assertStateFixtures(ctx.cfg, target, base);
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
 	return wiring.parse({
@@ -116,35 +122,18 @@ async function save(
 	for (const key of ['plan.md', 'plan.txt', 'plan.json'])
 		if (key in result) result[key] = decorate(plan, key, result[key]);
 	if (!('plan.json' in result))
-		result['plan.json'] = JSON.stringify(
-			{ name: plan.target, kind: plan.kind ?? 'page', model: plan.model, uiWiring: plan },
-			null,
-			2
-		);
+		result['plan.json'] = JSON.stringify({ name: plan.target, kind: plan.kind ?? 'page', model: plan.model, uiWiring: plan }, null, 2);
 	return { plan, result: { ...result, uiWiring: plan } };
 }
 function isDraftPlan(input: Record<string, unknown>, plan: z.infer<typeof wiring>): boolean {
-	return Boolean(
-		input.planPath &&
-		input.approvedPlan &&
-		plan.bindings.length &&
-		plan.bindings.every((b) => b.moduleSha256 === null)
-	);
+	return Boolean(input.planPath && input.approvedPlan && plan.bindings.length && plan.bindings.every((b) => b.moduleSha256 === null));
 }
-
 function repairBudget(cfg: FactoryRunConfig): number {
-	const subscription = cfg.modelLadder?.every((r) =>
-		['muse-ember-1.1', 'gemini-4-hydrogen'].includes(r.model)
-	);
+	const subscription = cfg.modelLadder?.every((r) => ['muse-ember-1.1', 'gemini-4-hydrogen'].includes(r.model));
 	return !cfg.mock && subscription && cfg.modelLadder?.length ? 2 : 0;
 }
 
-function buildStep(
-	root: string,
-	cfg: FactoryRunConfig,
-	ctx: FactoryRunContext,
-	fn: FactoryStepFn
-): FactoryStepFn {
+function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, fn: FactoryStepFn): FactoryStepFn {
 	return async (input, deps) => {
 		const plan = readWiring(root, input);
 		const draft = isDraftPlan(input, plan);
@@ -153,11 +142,7 @@ function buildStep(
 			async (prompt) => {
 				const output = record.parse(await fn(input, promptModel(deps, prompt)));
 				if (draft) output['ui-part-code'] = resolveProjectMarks(output['ui-part-code']);
-				const issues = verifyUi(
-					plan,
-					output['ui-part-code'],
-					draft ? input.approvedPlan : undefined
-				);
+				const issues = verifyUi(plan, output['ui-part-code'], draft ? input.approvedPlan : undefined);
 				return { output, issues };
 			},
 			repairBudget(cfg)
@@ -171,56 +156,46 @@ function buildStep(
 	};
 }
 
-export function wireStep(
-	cfg: FactoryRunConfig,
-	ctx: FactoryRunContext,
-	options: FactoryRunOptions,
-	step: string
-) {
+function inferStep(root: string, cfg: FactoryRunConfig, fn: FactoryStepFn): FactoryStepFn {
+	return (input, deps) => {
+		const baseline = resolveWiring(root, input, {});
+		const allowedPaths = resolveFinalPaths(root, baseline.target, baseline.plan.bindings);
+		const pinnedTargets = plannedFixtureTargets(baseline.plan);
+		return inferWithFixtures(
+			instruction(root, input, baseline.plan.bindings),
+			async (text) => record.parse(await fn(input, promptModel(deps, text))),
+			(result) => ({
+				...resolveWiring(root, input, inferredWiring(result[infer])).plan,
+				allowedPaths,
+				pinnedTargets,
+				pinnedBindings: baseline.plan.bindings
+			}),
+			isStrictHub(baseline.target) ? repairBudget(cfg) : 0
+		);
+	};
+}
+
+export function wireStep(cfg: FactoryRunConfig, ctx: FactoryRunContext, options: FactoryRunOptions, step: string) {
 	return (loaded: FactoryLoadedStep) => {
 		const { fn } = loaded;
 		const root = options.uiProjectRoot ?? cfg.root;
 		const operation = cfg.spec.name + '/' + step;
 		if (operation === 'UIPlanFactory/load-and-capture') {
-			loaded.fn = (input, deps) => {
-				const hydrated = {
-					...input,
-					...(input.manifest ? { manifest: hydrateManifestObject(root, input.manifest) } : {})
-				};
-				return fn(hydrated, wrapManifestDeps(root, deps));
-			};
-		}
-		if (operation === 'UIPlanFactory/infer-data') {
 			loaded.fn = (input, deps) =>
-				inferWithFixtures(
-					instruction(root, input),
-					async (text) => record.parse(await fn(input, promptModel(deps, text))),
-					(result) =>
-						planUi(
-							root,
-							targetName(input),
-							planningInventory(withArtboardData(root, input)),
-							mergeInferredProposal(root, input, inferredWiring(result[infer]))
-						),
-					/^(Hub|Project)/.test(targetName(input)) ? repairBudget(cfg) : 0
+				fn(
+					{ ...input, ...(input.manifest ? { manifest: hydrateManifestObject(root, input.manifest) } : {}) },
+					wrapManifestDeps(root, deps)
 				);
 		}
+		if (operation === 'UIPlanFactory/infer-data') loaded.fn = inferStep(root, cfg, fn);
 		if (operation === 'UIPlanFactory/save-plan') {
 			loaded.fn = async (input, deps) => {
-				const { plan, result } = await save(
-					{ root, cfg, run: ctx, model: options.model },
-					fn,
-					input,
-					deps
-				);
+				const { plan, result } = await save({ root, cfg, run: ctx, model: options.model }, fn, input, deps);
 				await publishWiringArtifacts(cfg, ctx, plan);
 				return result;
 			};
 		}
-		if (
-			operation === 'UIBuildFactory/code-part' &&
-			(!cfg.mock || ctx.bag.wiringPath || ctx.bag.planCommit)
-		)
+		if (operation === 'UIBuildFactory/code-part' && (!cfg.mock || ctx.bag.wiringPath || ctx.bag.planCommit))
 			loaded.fn = buildStep(root, cfg, ctx, fn);
 		wireDesignStep(cfg, ctx, options, step)(loaded);
 		return loaded;

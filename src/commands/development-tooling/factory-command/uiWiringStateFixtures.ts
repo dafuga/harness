@@ -94,6 +94,12 @@ function validateComponentProps(
 	}
 }
 
+function plannedList(registry: ComponentRegistry): string {
+	return registry.registeredPaths.size
+		? `planned components: ${[...registry.registeredPaths].sort().join(', ')}`
+		: 'no planned components registered';
+}
+
 function validateComponentFixtures(
 	target: { stateName: string; compPath: string; compProps: unknown },
 	registry: ComponentRegistry,
@@ -105,9 +111,9 @@ function validateComponentFixtures(
 			`State "${stateName}" fixtureProps key "${compPath}" must be a full Svelte target path (e.g. src/Component.svelte)`
 		);
 	}
-	if (registry.registeredPaths.size > 0 && !registry.registeredPaths.has(compPath)) {
+	if (!registry.registeredPaths.has(compPath)) {
 		issues.push(
-			`State "${stateName}" fixtureProps references unregistered component "${compPath}"`
+			`State "${stateName}" fixtureProps references unregistered component "${compPath}" (${plannedList(registry)})`
 		);
 	}
 	if (!isPlainObject(compProps)) {
@@ -128,8 +134,10 @@ function validateStateFixtureProps(
 	const { stateName, fixtureProps } = target;
 	for (const compPath of registry.registeredPaths) {
 		if (!(compPath in fixtureProps)) {
+			const fields = [...(registry.fieldsByComponent.get(compPath) ?? [])].sort();
+			const hint = fields.length ? ` (required fields: ${fields.join(', ')})` : '';
 			issues.push(
-				`State "${stateName}" is missing fixtureProps for registered component "${compPath}"`
+				`State "${stateName}" is missing fixtureProps for registered component "${compPath}"${hint}`
 			);
 		}
 	}
@@ -168,8 +176,9 @@ function validateStateEntry(
 	}
 	if (typeof state.notApplicable === 'string' && state.notApplicable.trim()) return;
 	if (!isPlainObject(state.fixtureProps)) {
+		const expected = registry.registeredPaths.size ? ` (${plannedList(registry)})` : '';
 		issues.push(
-			`State "${stateName}" must define fixtureProps as an object keyed by full Svelte target path`
+			`State "${stateName}" must define fixtureProps as an object keyed by full Svelte target path${expected}`
 		);
 		return;
 	}
@@ -184,9 +193,10 @@ function validateStateEntry(
 /** Build the UIPlanFactory prompt instructing the model to emit typed state.fixtureProps. */
 export function stateFixturePrompt(): string {
 	return [
-		'For every applicable state ({name,when,shows}, not notApplicable), return state.fixtureProps keyed first by full Svelte target path (e.g. src/Component.svelte or packages/<pkg>/src/.../Component.svelte), then by exact Svelte prop name.',
+		'For every applicable state ({name,when,shows}, not notApplicable), return state.fixtureProps keyed first by the exact planned full Svelte target path from uiWiring.bindings (e.g. src/Component.svelte or packages/<pkg>/src/.../Component.svelte), then by exact Svelte prop name (valid identifier only, never a display label with ->).',
+		'Include every actual planned component path from uiWiring.bindings in every applicable state (use {} if a planned component has no field props); never omit fixtureProps on an applicable state and never invent or include unregistered component paths (including a page file that has no bindings).',
 		'Provide valid JSON fixture values typed for Svelte (strings, finite numbers, booleans, arrays, plain objects, or null) matching each field prop type.',
-		'Never include functions, callback expressions, action/route handlers, secrets, API keys, tokens, or synthetic screenshot data URIs in fixtureProps or state objects.',
+		'Never include functions, callback expressions, action/route handlers, secrets, API keys, tokens, or synthetic screenshot data URIs in fixtureProps or state objects, and never add extra fields to state objects.',
 		'Give every applicable state and registered component path its own distinct fixtureProps; never reuse identical fixtureProps across states.'
 	].join('\n');
 }
@@ -195,6 +205,9 @@ export function stateFixturePrompt(): string {
 export function stateFixtureIssues(plan: unknown): string[] {
 	if (!isPlainObject(plan) || !Array.isArray(plan.states)) {
 		return ['Plan must be an object with a states array'];
+	}
+	if (!plan.states.length) {
+		return ['Plan must define at least one state in plan.states'];
 	}
 	const issues: string[] = [];
 	const registry = collectComponentRegistry(plan, issues);

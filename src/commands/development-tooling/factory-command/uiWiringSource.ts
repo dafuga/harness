@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { checkPageBoundary } from './uiLayoutBoundary';
 import { parse, type AST } from 'svelte/compiler';
 import ts from 'typescript';
 import { z } from 'zod';
@@ -308,8 +309,18 @@ export function verifyUi(plan: z.infer<typeof wiring>, code: unknown, approved?:
 	} catch {
 		return [...issues, 'Invalid UI file bundle. Expected JSON with Svelte files.'];
 	}
-	issues.push(...compositionSourceIssues(plan.target, files.map((f) => f.path)));
-	issues.push(...gallerySourceIssues(plan.target, files.map((f) => f.path)));
+	issues.push(
+		...compositionSourceIssues(
+			plan.target,
+			files.map((f) => f.path)
+		)
+	);
+	issues.push(
+		...gallerySourceIssues(
+			plan.target,
+			files.map((f) => f.path)
+		)
+	);
 	for (const { path, content } of files) {
 		if (seen.has(path)) issues.push('Duplicate component ' + path);
 		seen.add(path);
@@ -323,6 +334,8 @@ export function verifyUi(plan: z.infer<typeof wiring>, code: unknown, approved?:
 			routes.set(href, [...(routes.get(href) ?? []), 'route ' + b.prop]);
 		}
 		try {
+			if (plan.kind === 'page' || /Page$/.test(plan.target))
+				issues.push(...checkPageBoundary(content, walk));
 			const findings = approved
 				? draftBindings(content, path, plan, { approved, walk, literal })
 				: sourceBindings(content, expected, routes, { path, plan });
