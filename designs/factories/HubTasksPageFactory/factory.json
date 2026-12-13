@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 1,
+  "name": "HubTasksPageFactory",
+  "summary": "Nonvisual runtime for the signed-in Harness Hub handling layout, reminder time, workspace restoration, and palette testing.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "signed-in-user",
+    "readableData": [
+      "caller-data",
+      "hub-personal"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "http:get",
+      "scope": "/api/hub-personal",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "load-check-tablet-layout",
+      "summary": "Check tablet layout from caller data with no I/O.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-check-tablet-layout.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 10000,
+        "validationCheck": {
+          "name": "tablet-layout-valid",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "callerData"
+      ],
+      "outputs": [
+        "tabletLayout"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "load-set-reminder-time",
+      "summary": "Set reminder time via GET /api/hub-personal.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-set-reminder-time.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 10000,
+        "validationCheck": {
+          "name": "reminder-result-valid",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "callerData",
+        "reminderTime"
+      ],
+      "outputs": [
+        "reminderResult"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "http:get"
+      ]
+    },
+    {
+      "id": "load-restore-workspace",
+      "summary": "Restore workspace from caller data with no I/O.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-restore-workspace.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 10000,
+        "validationCheck": {
+          "name": "workspace-state-valid",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "callerData"
+      ],
+      "outputs": [
+        "workspaceState"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "load-test-new-palette",
+      "summary": "Test new palette from caller data with no I/O.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-test-new-palette.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 10000,
+        "validationCheck": {
+          "name": "palette-config-valid",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "callerData"
+      ],
+      "outputs": [
+        "paletteConfig"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "callerData",
+        "type": "object",
+        "description": "Typed caller-supplied context for local derivations."
+      },
+      {
+        "name": "reminderTime",
+        "type": "string",
+        "description": "Requested reminder time parameter."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "tabletLayout",
+        "type": "object",
+        "description": "Derived tablet layout state."
+      },
+      {
+        "name": "reminderResult",
+        "type": "object",
+        "description": "Reminder time response from /api/hub-personal."
+      },
+      {
+        "name": "workspaceState",
+        "type": "object",
+        "description": "Derived restored workspace state."
+      },
+      {
+        "name": "paletteConfig",
+        "type": "object",
+        "description": "Derived new palette test configuration."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "Caller data or input parameters fail typed validation."
+      },
+      {
+        "code": "HUB_PERSONAL_FETCH_FAILED",
+        "when": "GET /api/hub-personal fails or returns an invalid response."
+      }
+    ]
+  },
+  "states": {
+    "initial": "idle",
+    "terminal": [
+      "completed",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "idle",
+        "description": "Awaiting a typed runtime request."
+      },
+      {
+        "id": "running",
+        "description": "Executing the four HubTasksPageFactory steps."
+      },
+      {
+        "id": "completed",
+        "description": "All steps completed with typed outputs."
+      },
+      {
+        "id": "rejected",
+        "description": "Request rejected without side effects or secret exposure."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "idle",
+        "to": "running",
+        "on": "valid-request"
+      },
+      {
+        "from": "idle",
+        "to": "rejected",
+        "on": "malformed-request"
+      },
+      {
+        "from": "running",
+        "to": "completed",
+        "on": "all-steps-succeeded"
+      },
+      {
+        "from": "running",
+        "to": "rejected",
+        "on": "step-failed"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "hub-tasks-runtime",
+      "steps": [
+        "load-check-tablet-layout",
+        "load-set-reminder-time",
+        "load-restore-workspace",
+        "load-test-new-palette"
+      ],
+      "description": "Execute the four HubTasksPageFactory steps for the signed-in Harness Hub."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate-request",
+      "failure": "malformed-request",
+      "handling": "Reject without side effects or exposing secrets."
+    },
+    {
+      "action": "http:get",
+      "failure": "upstream-error",
+      "handling": "Fail cleanly without fabricating a response."
+    }
+  ],
+  "data": [
+    {
+      "name": "caller-data",
+      "owner": "signed-in-user",
+      "fields": [
+        "tabletLayout",
+        "workspaceState",
+        "paletteConfig"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "hub-personal",
+      "owner": "harness-hub",
+      "fields": [
+        "reminderTime"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
