@@ -1586,8 +1586,8 @@
     "states": [
       {
         "name": "loading",
-        "when": "ReadAgents GET /api/agents is pending and no agents have loaded",
-        "shows": "Page heading and quiet placeholder rows in the agents grid with open-chat actions inert",
+        "when": "ReadAgents request is pending on initial load",
+        "shows": "Heading plus quiet placeholder rows in the agents list, Open chat actions not yet actionable",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubAgentsPage.svelte": {
             "agents": [
@@ -1595,14 +1595,14 @@
                 "id": "loading-1",
                 "name": "Loading agent",
                 "state": "loading",
-                "machine": "",
-                "model": "",
-                "currentTask": null,
+                "machine": "pending",
+                "model": "pending",
+                "currentTask": "Loading",
                 "sessionCount": 0,
                 "taskCount": 0,
-                "latestMessage": null,
-                "updatedAt": "",
-                "syncedAt": ""
+                "latestMessage": "",
+                "updatedAt": "2026-12-13T00:00:00.000Z",
+                "syncedAt": "2026-12-13T00:00:00.000Z"
               }
             ]
           },
@@ -1615,7 +1615,7 @@
       {
         "name": "empty",
         "when": "ReadAgents returns zero agents",
-        "shows": "Page heading and the empty-state line in place of cards, with no placeholder siblings",
+        "shows": "Heading plus empty-state line in the list, no cards and no placeholder siblings",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubAgentsPage.svelte": {
             "agents": []
@@ -1628,14 +1628,28 @@
       },
       {
         "name": "error",
-        "when": "ReadAgents request fails with a server error",
-        "shows": "Page heading, an error message with retry, and no cards",
+        "when": "ReadAgents request fails",
+        "shows": "Heading plus error message with retry in the list area, no fabricated agents",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubAgentsPage.svelte": {
-            "agents": []
+            "agents": [
+              {
+                "id": "error-stale-1",
+                "name": "Unavailable agent",
+                "state": "error",
+                "machine": "unknown",
+                "model": "unknown",
+                "currentTask": "Request failed",
+                "sessionCount": 0,
+                "taskCount": 0,
+                "latestMessage": "Could not load agents",
+                "updatedAt": "2026-12-13T00:01:00.000Z",
+                "syncedAt": "2026-12-13T00:01:00.000Z"
+              }
+            ]
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Agents unavailable"
+            "title": "Agents"
           },
           "packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte": {}
         }
@@ -1643,20 +1657,20 @@
       {
         "name": "populated",
         "when": "ReadAgents returns one or more agents",
-        "shows": "Page heading and one HubAgentCard per agent in source order, each with its open-chat action; extra rows scroll inside the list container",
+        "shows": "Heading plus one HubAgentCard per agent row in full, each with heading quiet metadata and single Open chat action",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubAgentsPage.svelte": {
             "agents": [
               {
                 "id": "agent-1",
                 "name": "Chief of Staff",
-                "state": "live",
+                "state": "active",
                 "machine": "primary-mac",
                 "model": "muse-ember-1.1",
-                "currentTask": "Reviewing hub agents",
-                "sessionCount": 2,
+                "currentTask": "Coordinating tracked work",
+                "sessionCount": 3,
                 "taskCount": 5,
-                "latestMessage": "Agents list is ready",
+                "latestMessage": "Review ready",
                 "updatedAt": "2026-12-13T10:00:00.000Z",
                 "syncedAt": "2026-12-13T10:00:00.000Z"
               },
@@ -1666,12 +1680,12 @@
                 "state": "idle",
                 "machine": "mb2",
                 "model": "muse-ember-1.1",
-                "currentTask": null,
+                "currentTask": "Awaiting assignment",
                 "sessionCount": 1,
-                "taskCount": 3,
-                "latestMessage": "Waiting for work",
-                "updatedAt": "2026-12-13T09:30:00.000Z",
-                "syncedAt": "2026-12-13T09:30:00.000Z"
+                "taskCount": 2,
+                "latestMessage": "Standing by",
+                "updatedAt": "2026-12-13T09:00:00.000Z",
+                "syncedAt": "2026-12-13T09:00:00.000Z"
               }
             ]
           },
@@ -1683,21 +1697,21 @@
       },
       {
         "name": "disabled",
-        "when": "The selected agent row is not live or chat is unavailable for that row",
-        "shows": "Agent cards with quieted open-chat actions disabled for unavailable rows",
+        "when": "Selected agent has no live run or chat send is pending validation",
+        "shows": "Heading and cards remain, Open chat action is quiet and disabled and Send does not post",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubAgentsPage.svelte": {
             "agents": [
               {
-                "id": "agent-offline",
-                "name": "Offline agent",
-                "state": "offline",
+                "id": "agent-disabled-1",
+                "name": "Paused agent",
+                "state": "disabled",
                 "machine": "nuc",
                 "model": "muse-ember-1.1",
-                "currentTask": null,
+                "currentTask": "Paused",
                 "sessionCount": 0,
                 "taskCount": 1,
-                "latestMessage": null,
+                "latestMessage": "Chat unavailable",
                 "updatedAt": "2026-12-13T08:00:00.000Z",
                 "syncedAt": "2026-12-13T08:00:00.000Z"
               }
@@ -1711,35 +1725,35 @@
       },
       {
         "name": "offline",
-        "when": "The browser is offline or the ReadAgents request fails because the network is unreachable",
-        "shows": "Page heading, an offline message with retry, and no cards",
+        "when": "Network is unavailable and ReadAgents or chat send cannot complete",
+        "shows": "Heading plus offline message with retry, cards quieted and chat send blocked until reconnect",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubAgentsPage.svelte": {
             "agents": [
               {
-                "id": "agent-stale",
-                "name": "Cached agent",
-                "state": "unknown",
-                "machine": "primary-mac",
+                "id": "agent-offline-1",
+                "name": "Offline agent",
+                "state": "offline",
+                "machine": "offline",
                 "model": "muse-ember-1.1",
-                "currentTask": "Stale snapshot",
-                "sessionCount": 1,
-                "taskCount": 2,
-                "latestMessage": "Last synced before going offline",
+                "currentTask": "Connection lost",
+                "sessionCount": 2,
+                "taskCount": 4,
+                "latestMessage": "Offline",
                 "updatedAt": "2026-12-13T07:00:00.000Z",
                 "syncedAt": "2026-12-13T07:00:00.000Z"
               }
             ]
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Agents offline"
+            "title": "Agents"
           },
           "packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte": {}
         }
       },
       {
         "name": "pending approval",
-        "notApplicable": "No approval gate exists for listing agents or opening chat in this design; sending still requires explicit user text but not approval"
+        "notApplicable": "No approval workflow, gate or pending-approval element appears in the inventory or pinned bindings for this agents page; Open chat requires validation and Send with text, not approval."
       }
     ],
     "issues": []
