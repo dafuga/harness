@@ -71,6 +71,7 @@ function catalogueFieldShape(
 ): { kind: FieldKind; typeName?: string; fields: Array<{ name: string; type?: string }> } | undefined {
 	if (!root) return undefined;
 	if (binding.port === 'task' && binding.prop !== 'task') return undefined;
+	if (binding.port === 'asks' && binding.prop !== 'asks' && binding.prop !== 'options') return undefined;
 	const parsed = binding.apiRequest ? parseApiRequest(binding.apiRequest) : null;
 	const fallbackPath = explorerPathForFactory(binding.factory, targetName ?? binding.component);
 	const method = parsed && parsed !== 'local' ? parsed.method : fallbackPath ? 'GET' : undefined;

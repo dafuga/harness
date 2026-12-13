@@ -137,6 +137,7 @@ function sampleCount(row: CollectionBindingRow) {
 }
 function dropped(spec: CollectionSpec, row: CollectionBindingRow): boolean {
 	if (sampleCount(row)) return true;
+	if (spec.name === 'HubProjectDetailPage' && row.selector === 'main .ny-head .hx-pill') return true;
 	if (collectionStem(row.component) !== collectionStem(spec.name)) return false;
 	if (spec.mode === 'replace') return row.kind !== 'route';
 	return (spec.drop ?? []).some((re) => re.test(row.prop));

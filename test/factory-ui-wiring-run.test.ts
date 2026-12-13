@@ -799,6 +799,16 @@ test('fixtureRowShapeIssues rejects unknown row fields against typed operation r
 		apiRequest: 'GET /api/tasks/:id'
 	};
 	expect(fieldPropShape({ ...goodPlan, bindings: [taskDetailProp] }, taskDetailProp, process.cwd()).kind).toBe('scalar');
+	const askTitleProp = {
+		...agentsBinding,
+		component: 'packages/reports/src/built/components/PageHeading.svelte',
+		prop: 'title',
+		factory: 'ReadOpenAsks',
+		step: 'read-open-asks',
+		port: 'asks',
+		apiRequest: 'GET /api/needs-you'
+	};
+	expect(fieldPropShape({ ...goodPlan, bindings: [askTitleProp] }, askTitleProp, process.cwd()).kind).toBe('scalar');
 });
 
 test('row-parameterized routes are rejected on filter/tab controls and allowed on row tiles', async () => {

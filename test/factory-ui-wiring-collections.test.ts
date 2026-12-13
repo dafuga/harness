@@ -265,16 +265,16 @@ test('Vault filter and review actions match artboard #pg- selectors and ProjectD
 		{
 			kind: 'field',
 			selector: 'main .ny-head .hx-pill',
-			label: 'Apps 3',
+			label: 'Count 3 apps',
 			component: 'packages/reports/src/built/pages/HubProjectDetailPage.svelte',
-			prop: 'apps3',
-			factory: 'ReadProject',
-			step: 'read-project',
-			port: 'project',
-			apiRequest: 'GET /api/projects/:projectId'
+			prop: 'pillCount',
+			factory: 'ReadProjectApps',
+			step: 'read-project-apps',
+			port: 'apps',
+			apiRequest: 'local only'
 		}
 	]);
-	expect(detailRows.some((r) => r.prop === 'apps3')).toBe(false);
+	expect(detailRows.some((r) => r.prop === 'pillCount')).toBe(false);
 	expect(detailRows.some((r) => r.prop === 'project')).toBe(true);
 	expect(detailRows.some((r) => r.prop === 'apps')).toBe(false);
 	expect(detailRows.find((r) => r.prop === 'changeHistory')?.selector).toBe('button#pg-change-history');
