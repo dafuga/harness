@@ -206,3 +206,40 @@ test.each([false, true])('pins Hydrogen for UI planning (shared only %s)', async
 	).rejects.toThrow();
 	expect(runFactory).toHaveBeenCalledTimes(1);
 });
+
+test('passes current crop identities and only declared inputs through the live model boundary', async () => {
+	const { paidStepModel, runLedger } =
+		await import('../../../src/commands/development-tooling/factory-command/factoryRunModel');
+	const { readRunSpec } =
+		await import('../../../src/commands/development-tooling/factory-command/factoryRunLoad');
+	const spec = readRunSpec(process.cwd(), 'UIPlanFactory');
+	const step = spec.steps.find((s) => s.id === 'select-and-crop')!;
+	const tally = { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] };
+	const call = paidStepModel(
+		{
+			spec,
+			ledger: runLedger(spec),
+			tally,
+			caller: async ({ model, prompt, schema }) => {
+				expect.soft(prompt).not.toContain('unrelated-index');
+				expect.soft(prompt).toContain('board-pixels');
+				expect.soft(prompt).toContain('profile-button');
+				expect
+					.soft(
+						schema.safeParse({ [selected]: { old: chosen }, [crops]: { old: rectangle } }).success
+					)
+					.toBe(false);
+				return { model, costUsd: 0, data: schema.parse(response) };
+			}
+		},
+		step,
+		{ model: 'gemini-4-hydrogen', effort: 'medium' }
+	);
+	const facts = {
+		...cropFacts,
+		'rendered artboard': { ...cropFacts['artboard captures'][0], png: 'board-pixels' },
+		'DOM element inventory': ['profile-button'],
+		repoModules: ['unrelated-index']
+	};
+	await expect(call({ prompt: 'Select parts', facts })).resolves.toEqual(response);
+});
