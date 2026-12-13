@@ -157,7 +157,10 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 	const fallbackBindings = correctHubComponentBindings(
 		root,
 		target,
-		fallback.bindings.map((b) => rebindFallback(root, target, b)).filter((b) => b !== undefined)
+		fallback.bindings
+			.filter((b) => b.factory !== 'unresolved')
+			.map((b) => rebindFallback(root, target, b))
+			.filter((b) => b !== undefined)
 	);
 	const rec = record.safeParse(raw).data ?? {};
 	const fallbackRoutes = fallbackBindings.filter((b) => b.kind === 'route');

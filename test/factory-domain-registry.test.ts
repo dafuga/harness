@@ -229,3 +229,22 @@ it('planUi preserves proved live endpoints when canonical API is absent and flag
 		expect(badPlan.issues.some((i) => i.includes('HubSettingsPageFactory.load-value2'))).toBe(true);
 	});
 });
+
+it('rejects page-shaped Hub/Explorer factories and umbrella RemindersFactory fail-closed', () => {
+	const cases: Array<[string, string, string]> = [
+		['HubProjectDetailPage', 'HubProjectDetailPageFactory', 'load-count3-apps'],
+		['ProjectParts', 'ProjectPartsFactory', 'load-parts'],
+		['ProjectPages', 'ProjectPagesFactory', 'load-pages'],
+		['ProjectPageDetail', 'ProjectPageDetailFactory', 'load-detail'],
+		['ProjectComponents', 'ProjectComponentsFactory', 'load-components'],
+		['ProjectComponentDetail', 'ProjectComponentDetailFactory', 'load-detail'],
+		['ProjectFactories', 'ProjectFactoriesFactory', 'load-factories'],
+		['ProjectFactoryDetail', 'ProjectFactoryDetailFactory', 'load-detail'],
+		['HubRemindersPage', 'RemindersFactory', 'read-reminders'],
+		['HubRemindersPage', 'HubRemindersPageFactory', 'handle-new-reminder']
+	];
+	for (const [target, factory, step] of cases) {
+		const issues = domainCommandIssues(target, [row({ factory, step })]);
+		expect(issues.length, `${target} ${factory}.${step}`).toBeGreaterThan(0);
+	}
+});

@@ -312,9 +312,11 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 						elementText,
 						target
 					})) ??
-			fallbackOwner(target, item.kind, prop);
+			(typed && /^(?:Hub|Project)/.test(target)
+				? { factory: 'unresolved', step: 'unresolved', port: 'unresolved' }
+				: fallbackOwner(target, item.kind, prop));
 		let apiRequest: string;
-		if (typed && 'error' in typed) {
+		if ((typed && 'error' in typed) || owner.factory === 'unresolved') {
 			owner = { factory: 'unresolved', step: 'unresolved', port: 'unresolved' };
 			apiRequest = 'unresolved';
 		} else if (typed) {

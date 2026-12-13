@@ -240,3 +240,27 @@ test('assignComponent never assigns page links or tabs to a Shell component', ()
 			expect(b.component).not.toContain('HubPagesShell');
 		}
 	}));
+
+test('proposeUiWiring never invents page-shaped factories for Hub or Explorer targets', () => {
+	for (const target of [
+		'HubProjectDetailPage',
+		'HubRemindersPage',
+		'HubSettingsPage',
+		'ProjectParts',
+		'ProjectPages',
+		'ProjectPageDetail',
+		'ProjectComponents',
+		'ProjectComponentDetail',
+		'ProjectFactories',
+		'ProjectFactoryDetail'
+	]) {
+		const proposed = proposeUiWiring(process.cwd(), {
+			kind: 'page',
+			'validated target name': target,
+			domElements: [{ tag: 'button', selector: '#pg-custom-unmatched', label: 'Unmatched action' }]
+		});
+		for (const b of proposed.bindings) {
+			expect(b.factory, `${target} invented ${b.factory}`).not.toMatch(/Factory$/);
+		}
+	}
+});

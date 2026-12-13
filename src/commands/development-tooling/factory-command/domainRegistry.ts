@@ -17,6 +17,13 @@ import type {
 export type { CanonicalStepRef, DomainBindingRow, LegacyFactoryPlan, RetirementInput };
 
 const canonicalFactories = new Set(domainFactoryInputs.map((d) => d.factory));
+const PAGE_SHAPED_FACTORY_RE =
+	/^(?:Hub.*Page|Project(?:Parts|Pages|PageDetail|Components|ComponentDetail|Factories|FactoryDetail|Detail)|TaskDetail)Factory$/;
+
+/** True for page-shaped Hub or Explorer factories forbidden by one-factory = one-operation. */
+export function isPageShapedFactory(factory: string): boolean {
+	return PAGE_SHAPED_FACTORY_RE.test(factory);
+}
 
 /** Domains a legacy factory was superseded by, sorted; splits list every domain. */
 export function legacyFactoryDomains(factory: string): string[] {
@@ -158,13 +165,21 @@ export function domainCommandIssues(target: string, rows: DomainBindingRow[]): s
 	for (const row of rows) {
 		if (row.kind === 'route' || row.factory === 'NeedsYouAnswerFactory') continue;
 		const domains = legacyFactoryDomains(row.factory);
+		if (row.factory === 'RemindersFactory') {
+			issues.push(`Umbrella factory RemindersFactory.${row.step} is rejected; bind ReadReminders.read-reminders or ui-local state instead`);
+			continue;
+		}
 		if (canonicalFactories.has(row.factory)) {
 			const canonical = domainFactoryInput(row.factory.replace(/Factory$/, ''));
 			if (!canonical.steps.some((s) => s.id === row.step))
 				issues.push(`${row.factory}.${row.step} is not a canonical ${canonical.domain} step; reuse its canonical steps`);
 			continue;
 		}
-		if (domains.length === 0) continue;
+		if (domains.length === 0) {
+			if (isPageShapedFactory(row.factory))
+				issues.push(`Page-shaped factory ${row.factory}.${row.step} is rejected; bind a single-operation factory, route, or ui-local state instead`);
+			continue;
+		}
 		const canonical = domains.map((d) => `${d}Factory`).join(' or ');
 		if (isSampleLabelStep(row.factory, row.step))
 			issues.push(`Sample-label step ${row.factory}.${row.step} is retired; bind the canonical ${canonical} step instead`);
