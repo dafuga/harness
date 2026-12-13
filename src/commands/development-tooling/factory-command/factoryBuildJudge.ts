@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { answerLines, readLines } from './domainFactoryInputs';
 import { createHash } from 'node:crypto';
 import type {
 	FactoryAiReplayTranscript,
@@ -43,7 +44,7 @@ export function computeDependencyWaves(parts: FactoryPlannedPart[]): FactoryPlan
 	return waves;
 }
 
-/** The function a part's module must export: `execute<Name>`. */
+/** The function a part's module must export: execute<Name>. */
 export function factoryStepExportName(part: FactoryPlannedPart): string {
 	return `execute${part.name}`;
 }
@@ -77,6 +78,8 @@ export function outsideActionFamilies(
 
 function outsideLines(part: FactoryPlannedPart, declaredOutsideActions?: string[]): string[] {
 	const families = outsideActionFamilies(part, declaredOutsideActions);
+	const read = readLines(part);
+	if (read) return read;
 	if (families.length === 0) return [];
 	const actions =
 		declaredOutsideActions !== undefined
@@ -176,11 +179,7 @@ export function buildFactoryTaskPrompt(
 				]
 			: []),
 		`Errors: ${part.contract.errors.join(', ') || 'none'}`,
-		...(part.name === 'SubmitAnswer' && part.stepId === 'submit-answer'
-			? [
-					'Exact tracker answer contract. Inputs {ask:{itemId,agentId,question,options:[{label,effect,recommended}],confirm?},choice:{option:number,confirmed?:true}|{text:string},answerId:string}. Return ONLY {answerRequest:{method:"POST",path:"/api/hub-home/chat",body:{kind:"answer",id:answerId,itemId:ask.itemId,agentId:ask.agentId,question:ask.question,text,...optionalFields}}}. No headers or url. For any 1-based choice.option in range use text=ask.options[option-1].label.trim() and include option. For ask.confirm deploy/money/secret require choice.confirmed true on options and include confirmed:true. Other: trim choice.text (1-2000 chars), omit option and confirmed. Reject stale ask.stale===true. Use these exact success sample shapes.'
-				]
-			: []),
+		...answerLines(part),
 		...signatureLines(part, options?.outsideActions),
 		`Test rows it must pass:\n${JSON.stringify(part.judgeRows)}`,
 		'Also write samples: for each test row id, the input object that row runs with. Every row with lane "failure" MUST throw one of the declared Errors (so give it inputs or a fatal $actions error that causes the code to throw a declared error code); all other rows get realistic valid values.',

@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { domainReadNames } from './domainFactoryInputs';
 import { z } from 'zod';
 import type { FactoryModelScript } from './factoryBuild.types';
 import type { FactoryActionCall, FactoryActionShape } from './factoryActionShapes.types';
@@ -14,7 +15,23 @@ const TRACKER_COMMENT = shape(['item', 'body'], ['ok', 'item']);
 const FIXED: Record<string, FactoryActionShape> = {
 	'd1:read': shape(
 		['operation', 'taskId?', 'cursor?', 'limit?', 'status?'],
-		['tasks', 'nextCursor', 'task', 'latestNote']
+		[
+			'tasks',
+			'nextCursor',
+			'task',
+			'latestNote',
+			'agents',
+			'asks',
+			'plans',
+			'runs',
+			'liveReminders',
+			'storedReminders',
+			'quota',
+			'quotaUsage',
+			'requests',
+			'providerPreference',
+			'status'
+		]
 	),
 	'd1:write': shape(['operation', 'taskId', 'requestId', 'action?', 'message?'], ['receipt']),
 	'repo:read-design-inputs': FS_READ,
@@ -167,7 +184,19 @@ export const taskCalls = {
 			limit: z.number().int().min(1).max(100).optional(),
 			status: token.optional()
 		}),
-		z.strictObject({ operation: z.literal('ReadTaskDetail'), ...taskKey })
+		z.strictObject({ operation: z.literal('ReadTaskDetail'), ...taskKey }),
+		z.strictObject({
+			operation: z.enum(
+				domainReadNames.filter(
+					(n) => !['ReadQuota', 'ReadProviderPreference', 'ReadOverviewStatus'].includes(n)
+				)
+			),
+			cursor: token.optional(),
+			limit: z.number().int().min(1).max(100).optional()
+		}),
+		z.strictObject({
+			operation: z.enum(['ReadQuota', 'ReadProviderPreference', 'ReadOverviewStatus'])
+		})
 	]),
 	write: z.discriminatedUnion('operation', [
 		z.strictObject({ operation: z.literal('ControlTask'), ...writeKey, action: token }),

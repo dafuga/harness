@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryModelScript, FactoryScriptedDeps } from './factoryBuild.types';
 import type { FactoryReplayInput, FactoryScriptedDepsOptions } from './factoryBuildDeps.types';
+import { domainReadNames } from './domainFactoryInputs';
 import { isDeepStrictEqual } from 'node:util';
 import type { FactoryActionCall } from './factoryActionShapes.types';
 import { actionShapeReason, taskCalls } from './factoryActionShapes';
@@ -103,7 +104,11 @@ export function replayDeps(
 	return { scenario, ...scripted };
 }
 
-const taskSteps = new Map([
+const taskSteps = new Map<string, string>([
+	...domainReadNames.map((name): [string, string] => [
+		name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase(),
+		name
+	]),
 	['read-tasks', 'ReadTasks'],
 	['read-task-detail', 'ReadTaskDetail'],
 	['control-task', 'ControlTask'],
@@ -122,13 +127,17 @@ export function taskCallReason(row: {
 	const action = 'd1:' + mode;
 	const call = row.calls[0];
 	if (row.calls.length !== 1 || call.action !== action)
-		return 'Call ' + action + ' exactly once via TasksData and script its reply in $actions.';
+		return (
+			'Call ' +
+			action +
+			' exactly once via the shared data module and script its reply in $actions.'
+		);
 	const expected = taskCalls[mode].safeParse({ ...row.inputs, operation });
 	if (!expected.success || !isDeepStrictEqual(call.request, expected.data))
 		return 'Use a valid ' + operation + ' request matching the row inputs exactly.';
 	const script = row.scripts?.[action];
 	if (!matchesReply(script, row.value))
-		return 'Return the exact TasksData result, never construct a local receipt.';
+		return 'Return the exact data module result, never construct a local receipt.';
 	return undefined;
 }
 

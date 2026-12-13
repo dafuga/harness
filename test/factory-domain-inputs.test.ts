@@ -203,18 +203,28 @@ it('proposes one answer operation for all choices and Other, matching the tracke
 	const answers = operationPlans('NeedsYou').filter((p) => p.steps[0].id.startsWith('submit-'));
 	expect(answers.map((p) => p.factory)).toEqual(['SubmitAnswer']);
 	const goal = domainFactoryGoal(answers[0]);
-	for (const term of [
-		'POST /api/hub-home/chat',
-		'kind=answer',
-		'1-based',
-		'Other',
-		'confirmed',
-		'deploy',
-		'money',
-		'secret',
-		'answerRequest',
-		'2 to 4'
-	])
+	for (const term of 'POST /api/hub-home/chat|kind=answer|1-based|Other|confirmed|deploy|money|secret|answerRequest|2 to 4'.split(
+		'|'
+	))
 		expect(goal).toContain(term);
 	expect(goal).not.toContain('Submit the recommended');
+});
+
+it('replaces broad owner snapshot reads with dedicated owner-bound operation proposals', () => {
+	const reads = domains
+		.flatMap(operationPlans)
+		.filter((p) => p.steps[0].apiRequest.startsWith('GET '));
+	for (const p of reads) {
+		const step = p.steps[0];
+		expect(step.apiRequest).not.toMatch(/^GET \/api\/(hub-home|tracker-overview|hub-personal)$/);
+		expect(step.inputs).not.toContain('snapshot');
+		if (step.proposal) expect(domainFactoryGoal(p)).toContain(p.domain + 'Data directly queries');
+	}
+	for (const name of 'ReadOpenAsks ReadReminders ReadPlans ReadQuota ReadAgents ReadRequests ReadScheduled'.split(
+		' '
+	)) {
+		const p = reads.find((r) => r.factory === name)!;
+		expect(p.steps[0].proposal?.storage).toMatch(/D1 hub_/);
+		expect(domainFactoryGoal(p)).toContain('d1:read');
+	}
 });

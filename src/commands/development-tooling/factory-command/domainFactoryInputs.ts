@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { DomainFactoryInput } from './domainFactoryInputs.types';
+import type { DomainFactoryInput, DomainFactoryStepInput } from './domainFactoryInputs.types';
 import { agentsDomainFactoryInput } from './domainAgentsFactoryInputs';
 import { explorerDomainFactoryInput } from './domainExplorerFactoryInputs';
 import { needsYouDomainFactoryInput } from './domainNeedsYouFactoryInputs';
@@ -54,6 +54,56 @@ export function domainFactoryGoal(input: DomainFactoryInput): string {
 	].join('\n');
 }
 
+const readPaths: Record<string, string> = {
+	ReadOpenAsks: 'needs-you',
+	ReadReminders: 'reminders',
+	ReadStoredReminders: 'reminders/stored',
+	ReadPlans: 'plans',
+	ReadAgents: 'agents',
+	ReadScheduled: 'scheduled',
+	ReadProviderPreference: 'settings/provider',
+	ReadQuota: 'status/quota',
+	ReadOverviewStatus: 'status/overview',
+	ReadRequests: 'vault/requests'
+};
+export const domainReadNames = Object.keys(readPaths);
+function dedicatedRead(
+	step: DomainFactoryStepInput,
+	name: string,
+	module: string
+): DomainFactoryStepInput {
+	const path = readPaths[name];
+	if (!path) return step;
+	const single = ['ReadQuota', 'ReadProviderPreference', 'ReadOverviewStatus'].includes(name);
+	const inputs = single ? [] : ['cursor?', 'limit?'];
+	const outputs = single ? step.outputs : [...step.outputs, 'nextCursor'];
+	const table = 'hub_' + path.replace(/[-/]/g, '_');
+	const label = step.label
+		.replace(
+			'snapshot.openAsks',
+			'the owner queue with every choice, effect, recommendation and confirmation kind'
+		)
+		.replace('live snapshot', 'live')
+		.replace('from the personal snapshot', 'in the permitted scope')
+		.replace(' carried by the home snapshot', '');
+	return {
+		...step,
+		label,
+		apiRequest: 'GET /api/' + path,
+		inputs,
+		outputs,
+		server: 'Proposed ' + module + '.' + name,
+		client: 'Proposed signed-in ' + name + ' client',
+		proposal: {
+			storage: 'D1 ' + table + ' (proposed)',
+			prerequisite:
+				'Owner-scoped migration and sync of only allowed fields. Never accept caller identity or SQL. Use d1:read once with operation ' +
+				name +
+				' and only the listed inputs. Return the exact typed result. Only expose redacted summaries for Vault.'
+		}
+	};
+}
+
 /** A domain is an inventory. Only one backend operation belongs in an executable factory. */
 export function operationPlans(name: string): DomainFactoryInput[] {
 	const domain = domainFactoryInputs.find((d) => d.domain === name || d.factory === name);
@@ -61,6 +111,7 @@ export function operationPlans(name: string): DomainFactoryInput[] {
 	return domain.steps
 		.filter(
 			(step) =>
+				step.id !== 'read-overview-asks' &&
 				step.port !== 'navigate' &&
 				step.apiRequest !== 'local only' &&
 				!/^(present-|select-|filter-|group-|summarize|count-|open-(task|plan|detail|create)$|authorize-row$)/.test(
@@ -73,8 +124,8 @@ export function operationPlans(name: string): DomainFactoryInput[] {
 				.split('-')
 				.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
 				.join('');
-			const operation = step;
 			const module = domain.domain + 'Data';
+			const operation = dedicatedRead(step, factory, module);
 			return {
 				...domain,
 				factory,
@@ -82,7 +133,9 @@ export function operationPlans(name: string): DomainFactoryInput[] {
 				summary: [
 					'One operation only. ' + operation.label,
 					operation.proposal
-						? 'New proposed endpoint. TasksData directly queries ' +
+						? 'New proposed endpoint. ' +
+							module +
+							' directly queries ' +
 							operation.proposal.storage +
 							' with bound parameters. Derive owner from authenticated session only. ' +
 							operation.proposal.prerequisite +
@@ -102,4 +155,20 @@ export function operationPlans(name: string): DomainFactoryInput[] {
 				].join(' ')
 			};
 		});
+}
+
+export function answerLines(part: { name: string; stepId: string }) {
+	return part.name === 'SubmitAnswer' && part.stepId === 'submit-answer'
+		? [
+				'Exact tracker answer contract. Inputs {ask:{itemId,agentId,question,options:[{label,effect,recommended}],confirm?},choice:{option:number,confirmed?:true}|{text:string},answerId:string}. Return ONLY {answerRequest:{method:"POST",path:"/api/hub-home/chat",body:{kind:"answer",id:answerId,itemId:ask.itemId,agentId:ask.agentId,question:ask.question,text,...optionalFields}}}. No headers or url. For any 1-based choice.option in range use text=ask.options[option-1].label.trim() and include option. For ask.confirm deploy/money/secret require choice.confirmed true on options and include confirmed:true. Other: trim choice.text (1-2000 chars), omit option and confirmed. Reject stale ask.stale===true. Use these exact success sample shapes.'
+			]
+		: [];
+}
+
+export function readLines(part: { name: string; contract: { outputs: string[] } }) {
+	if (domainReadNames.includes(part.name))
+		return [
+			`Call deps.d1("read",{operation:"${part.name}",...validatedInputs}) exactly once. No SQL, identity, request descriptor or HTTP calls. Return exactly its reply with ${part.contract.outputs.join(', ')}. Omit absent optional keys. Valid cursor is a nonempty string, NEVER null, including samples. Limit must be an integer 1 to 100. Use {cursor:"page-two",limit:20} for list success inputs. Script $actions: {"d1:read":{reply:{...}}} for successful samples.`
+		];
+	return null;
 }

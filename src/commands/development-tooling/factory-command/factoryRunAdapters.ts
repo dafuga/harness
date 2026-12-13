@@ -166,7 +166,7 @@ export const mockHostGuard: FactoryOutsideAdapter = async (family: string, actio
 };
 
 type TasksDataPort = (
-	operation: 'ReadTasks' | 'ReadTaskDetail' | 'ControlTask' | 'OpenTaskChat',
+	operation: typeof taskCalls.read._output.operation | typeof taskCalls.write._output.operation,
 	args: Record<string, unknown>
 ) => Promise<Record<string, unknown>>;
 
@@ -174,9 +174,9 @@ type TasksDataPort = (
 function callTaskData(action: string, request: unknown, port?: TasksDataPort) {
 	if (action !== 'read' && action !== 'write')
 		throw coded('E_ACTION_NOT_WIRED', 'Unknown data action');
-	if (!port) throw coded('E_ACTION_NOT_WIRED', 'Authenticated TasksData binding required');
+	if (!port) throw coded('E_ACTION_NOT_WIRED', 'Authenticated owner-bound data module required');
 	const result = taskCalls[action].safeParse(request);
-	if (!result.success) throw coded('E_BAD_ACTION_REQUEST', 'Invalid TasksData request');
+	if (!result.success) throw coded('E_BAD_ACTION_REQUEST', 'Invalid data module request');
 	const { operation, ...args } = result.data;
 	return port(operation, args);
 }
