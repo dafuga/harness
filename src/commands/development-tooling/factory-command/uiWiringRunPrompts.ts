@@ -8,6 +8,7 @@ import { collectionSpecFor, collectionsPromptText } from './uiWiringCollections'
 import { needsPromptForTarget } from './uiWiringNeedsCommand';
 import { approvedCatalogComponents, canonicalComponentPath, compositionPromptText } from './uiWiringComposition';
 import { galleryPromptText, navigationEvidencePrompt } from './uiWiringGallery';
+import {layoutInstructions} from './uiLayoutBoundary';
 import { stateFixtureIssues, stateFixturePrompt } from './uiWiringStateFixtures';
 import { pinnedBindingRows, plannedFixtureTargets, rawFixtureDiagnostics, type FixtureTargetSummary } from './uiWiringStateFixturesValue';
 
@@ -57,7 +58,7 @@ export function instruction(root: string, rawInput: Record<string, unknown>, pin
 		pinnedTablePrompt(root, targetName, pinnedBindings),
 		needsPromptForTarget(targetName),
 		compositionPromptText(targetName),
-		taskDetailRules(targetName),
+		layoutInstructions(targetName),taskDetailRules(targetName),
 		navigationEvidencePrompt(targetName),
 		stateFixturePrompt(),
 		galleryPromptText(targetName),
@@ -130,7 +131,7 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 	const tail = [
 		needsPromptForTarget(plan.target),
 		compositionPromptText(plan.target),
-		taskDetailRules(plan.target),
+		layoutInstructions(plan.target),taskDetailRules(plan.target),
 		navigationEvidencePrompt(plan.target),
 		galleryPromptText(plan.target),
 		collectionsPromptText(plan.target)

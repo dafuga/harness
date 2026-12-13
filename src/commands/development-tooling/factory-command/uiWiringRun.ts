@@ -5,6 +5,7 @@ import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.typ
 import type { FactoryRunOptions } from './factoryRun.types';
 import type { FactoryStepFn } from './factoryBuild.types';
 import { captureAnnotatedViews } from './uiWiringCapture';
+import {widgetStateIssues} from './uiLayoutBoundary';
 import { withArtboardData } from './uiWiringDataFields';
 import { planningInventory } from './uiWiringInventory';
 import { hydrateManifestObject, mergeInferredProposal, wrapManifestDeps } from './uiWiringManifest';
@@ -87,11 +88,13 @@ function resolveWiring(root: string, rawInput: Record<string, unknown>, inferred
 					wiringProposalInput(input, target),
 					inferredOverride === undefined ? inferredWiring(input[infer]) : inferredOverride
 				);
-	return { input, target, plan: planUi(root, target, planningInventory(input), proposal) };
+	const plan=planUi(root,target,planningInventory(input),proposal);
+ plan.issues.push(...widgetStateIssues(target,plan.states));
+ return {input,target,plan};
 }
 function assertStateFixtures(cfg: FactoryRunConfig, target: string, base: z.infer<typeof wiring>) {
 	if (cfg.mock || !isStrictHub(target)) return;
-	const errors = stateFixtureIssues(base);
+	const errors = [...widgetStateIssues(target,base.states), ...stateFixtureIssues(base)];
 	if (errors.length)
 		throw Object.assign(new Error(errors.slice(0, 8).join(' / ')), { code: 'E_CHECK_FAILED' });
 }

@@ -30,3 +30,31 @@ test('ordinary page headings and content asides are allowed', () => {
 		'belongs to HubPagesShell'
 	);
 });
+
+import { widgetStateIssues } from '../src/commands/development-tooling/factory-command/uiLayoutBoundary';
+test('Chief widget requires the full panel, phone, unread and streaming state set', () => {
+	const fixture = (name: string) => ({
+		name,
+		fixtureProps: { 'src/HubChiefOfStaff.svelte': { state: name } }
+	});
+	const complete = [
+		'closed',
+		'open',
+		'typing',
+		'sending',
+		'reply streaming',
+		'error',
+		'offline',
+		'unread badge',
+		'phone Chief'
+	].map(fixture);
+	expect(widgetStateIssues('HubChiefOfStaff', complete)).toEqual([]);
+	expect(widgetStateIssues('HubChiefOfStaff', complete.slice(2)).join(' ')).toContain('closed');
+	expect(
+		widgetStateIssues('HubChiefOfStaff', [
+			...complete.slice(0, -1),
+			{ name: 'phone Chief', notApplicable: 'desktop' }
+		]).join(' ')
+	).toContain('phone Chief');
+	expect(widgetStateIssues('Other', [])).toEqual([]);
+});

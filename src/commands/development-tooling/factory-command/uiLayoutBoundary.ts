@@ -48,3 +48,38 @@ export function layoutSheetHtml(html: string, target: string, kind?: string) {
  </style>`
 	);
 }
+
+const widgetStates = [
+	'closed',
+	'open',
+	'typing',
+	'sending',
+	'reply streaming',
+	'error',
+	'offline',
+	'unread badge',
+	'phone Chief'
+];
+export function widgetStateIssues(
+	target: string,
+	states: readonly { name: string; fixtureProps?: unknown; notApplicable?: string }[]
+) {
+	if (target !== 'HubChiefOfStaff') return [];
+	const applied = new Set(
+		states.filter((s) => s.fixtureProps && !s.notApplicable).map((s) => s.name)
+	);
+	return widgetStates
+		.filter((name) => !applied.has(name))
+		.map((name) => 'Chief widget requires a distinct rendered state with fixtureProps: ' + name);
+}
+export function layoutInstructions(target: string) {
+	if (target === 'HubChiefOfStaff')
+		return (
+			'In addition to standard states include each of these exact state names once with distinct typed fixtureProps: ' +
+			widgetStates.join(', ') +
+			'. Open the panel for typing, sending, streaming and error. Use SendChiefMessage only on send and keep badge and toggle local.'
+		);
+	if (target === 'HubPagesShell')
+		return 'Only the layout owns the sidebar, top bar and Chief widget. Render the Chief widget as a child. Slot content renders exactly once. The plan placeholder is never live markup.';
+	return 'Never emit shell chrome in a page. No nav, sidebar, top bar or Chief widget. Only render page content. Do not render plan annotations, outlines or labels.';
+}
