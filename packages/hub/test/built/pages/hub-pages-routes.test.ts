@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
@@ -7,40 +7,86 @@ import {
 	hubPageForRoute,
 	hubPageRoutes
 } from '../../../src/built/hubPagesRoutes';
-import type { HubWiringPlan } from '../../../src/built/hubPagesRoutes.types';
+import type {
+	HubCommandBindingsManifest,
+	HubWiringPlan
+} from '../../../src/built/hubPagesRoutes.types';
 
-// Command plans the route table is derived from (see hubPagesRoutes.ts).
-// Main set: output/ember/<name>/ui-wiring.json with Vault-2 for Vault.
-// Fixed set: the sibling plans checkout named in the assembly brief.
-const root = fileURLToPath(new URL('../../../../../', import.meta.url));
-const mainPlans = [
-	'Agents',
-	'Home',
-	'Plans',
-	'ProjectDetail',
+// The route table is derived from the durable binding manifest exported
+// from the live command plans. This test reads only that manifest and the
+// tracked built-factory steps, so it runs standalone on a clean clone.
+const manifestPath = fileURLToPath(
+	new URL('../../../specification/hub-pages-command-bindings.json', import.meta.url)
+);
+const repoRoot = fileURLToPath(new URL('../../../../../', import.meta.url));
+const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as HubCommandBindingsManifest;
+
+const localPlans = [
+	'HubPagesShell-2',
+	'Vault-2',
 	'Projects',
-	'Reminders',
+	'ProjectDetail',
 	'Scheduled',
 	'Settings',
-	'TaskDetail',
+	'Reminders',
 	'Tasks',
-	'Vault-2',
-	'HubPagesShell-2'
+	'Plans'
 ];
-const siblingPlans = ['Agents', 'Home', 'TaskDetail', 'NeedsYouAnswer'];
+const siblingPlans = ['Agents', 'Home', 'NeedsYouAnswer', 'TaskDetail'];
 
-function readPlan(path: string): HubWiringPlan {
-	return JSON.parse(readFileSync(path, 'utf8')) as HubWiringPlan;
+function plansOf(names: readonly string[]): HubWiringPlan[] {
+	return manifest.plans
+		.filter((plan) => names.includes(plan.plan))
+		.map((plan) => ({ target: plan.target, bindings: plan.bindings }));
 }
 
-const main = mainPlans.map((name) => readPlan(join(root, 'output/ember', name, 'ui-wiring.json')));
-const sibling = siblingPlans.map((name) =>
-	readPlan(join(root, '..', 'harness-hub-ember-plans/output/ember', name, 'ui-wiring.json'))
-);
+const allPlans = plansOf([...localPlans, ...siblingPlans]);
 
-describe('hub page routes are derived from the command plans', () => {
-	test('every shipped page route is a route binding in the main plans', () => {
-		const derived = new Set(deriveHubRoutePatterns(main));
+describe('hub command binding manifest', () => {
+	test('exports the 13 source plans in order with provenance hashes', () => {
+		expect(manifest.plans.map((plan) => plan.plan)).toEqual([...localPlans, ...siblingPlans]);
+		for (const plan of manifest.plans) {
+			expect(plan.sha256, plan.plan).toMatch(/^[0-9a-f]{64}$/);
+			expect(plan.sourcePath.endsWith('/ui-wiring.json'), plan.plan).toBe(true);
+			expect(plan.target, plan.plan).toBeTruthy();
+		}
+	});
+
+	test('binding count matches the exported rows and the single exclusion', () => {
+		const exported = manifest.plans.reduce((sum, plan) => sum + plan.bindings.length, 0);
+		expect(manifest.bindingCount).toBe(exported);
+		expect(manifest.bindingCount).toBe(108);
+		expect(manifest.excluded).toHaveLength(1);
+		expect(manifest.excluded[0]?.plan).toBe('Plans');
+		expect(manifest.excluded[0]?.binding.prop).toBe('count4');
+		expect(manifest.excluded[0]?.reason).toContain('HubPlansPageFactory');
+	});
+
+	test('every nonroute design step exists in its built factory', () => {
+		const missing: string[] = [];
+		for (const plan of manifest.plans) {
+			for (const binding of plan.bindings) {
+				if (binding.kind === 'route') continue;
+				const stepFile = join(
+					repoRoot,
+					'output/built-factories',
+					binding.factory ?? '',
+					'steps',
+					binding.step ?? '',
+					`${binding.step ?? ''}.ts`
+				);
+				if (!binding.factory || !binding.step || !existsSync(stepFile)) {
+					missing.push(`${plan.plan}:${binding.prop} -> ${binding.factory}/${binding.step}`);
+				}
+			}
+		}
+		expect(missing).toEqual([]);
+	});
+});
+
+describe('hub page routes are derived from the command bindings', () => {
+	test('every shipped page route is a route binding in the manifest', () => {
+		const derived = new Set(deriveHubRoutePatterns(allPlans));
 		for (const entry of hubPageRoutes) {
 			expect(derived.has(entry.route), entry.route).toBe(true);
 		}
@@ -67,7 +113,7 @@ describe('hub page routes are derived from the command plans', () => {
 	});
 
 	test('the shell plan binds the nine primary nav routes', () => {
-		const shell = main.find((plan) => plan.target === 'HubPagesShell');
+		const shell = plansOf(['HubPagesShell-2'])[0];
 		expect(shell).toBeDefined();
 		expect(deriveHubRoutePatterns([shell as HubWiringPlan])).toEqual(
 			[
@@ -85,7 +131,7 @@ describe('hub page routes are derived from the command plans', () => {
 	});
 
 	test('the sibling fixed plans bind only their four route patterns', () => {
-		expect(deriveHubRoutePatterns(sibling)).toEqual([
+		expect(deriveHubRoutePatterns(plansOf(siblingPlans))).toEqual([
 			'/agents',
 			'/needs-you',
 			'/tasks',

@@ -1,11 +1,10 @@
 import type { HubPageId, HubPageRoute, HubWiringPlan } from './hubPagesRoutes.types';
 
 /**
- * Page routes derived from the command plans in `output/ember/<name>/ui-wiring.json`
- * (Vault-2 and HubPagesShell-2 included) and
- * `../harness-hub-ember-plans/output/ember/{Agents,Home,TaskDetail,NeedsYouAnswer}`.
- * Every pattern below is a `route` binding step in one of those plans; the
- * routes test re-derives the set from the plan files and fails on drift.
+ * Page routes derived from the command bindings exported in the durable
+ * manifest at `packages/hub/specification/hub-pages-command-bindings.json`.
+ * Every pattern below is a `route` binding in that manifest; the routes
+ * test re-derives the set from the manifest and fails on drift.
  * Detail pages keep their parent section active in the shell nav.
  */
 export const hubPageRoutes: readonly HubPageRoute[] = [
