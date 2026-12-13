@@ -816,7 +816,7 @@
 			"plan": "Settings",
 			"target": "HubSettingsPage",
 			"sourcePath": "output/ember/finalpins/Settings/ui-wiring.json",
-			"sha256": "02192aae5259e426019e0e791ac4a0cc7001b6c525cac7c68cd23991c8bb8eec",
+			"sha256": "a2269d732579eca8b138e3ecc21d3cb05b4383ec5a1ca24e7a8f8d45ece06a1d",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -845,7 +845,7 @@
 					"port": "manage",
 					"apiRequest": "GET /api/hub-home",
 					"module": "output/built-factories/HubSettingsPageFactory/steps/handle-manage/handle-manage.ts",
-					"moduleSha256": "e6ee1c6079d5d627b8cb77000204e73745ae4c48a14f1f72f820dd287454b4df",
+					"moduleSha256": "95621e17f3fa1ed4cc256834d10ac07881f361341fe045fb83ad70b135a4e7d1",
 					"definitionSha256": "9819e0bc933a36c4041a0ebccc81a4ad23205ed25af792390373b0799d672dcf"
 				},
 				{
@@ -1200,7 +1200,7 @@
 			"plan": "Plans",
 			"target": "HubPlansPage",
 			"sourcePath": "output/ember/finalpins/Plans/ui-wiring.json",
-			"sha256": "8754aeb8b9c71f105a08bb2e86bb3a1154b6b296ada66a13b0b7359e454fe5b7",
+			"sha256": "294277a062ffa5ea24624b208febbe10a91ff194a215e276e888162a99c87518",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -1275,7 +1275,7 @@
 					"port": "count4",
 					"apiRequest": "local only",
 					"module": "output/built-factories/PlansFactory/steps/load-count4/load-count4.ts",
-					"moduleSha256": "261f1eef8b0af675cf3f3b4fa2cde640177c1ee45d167bef1a35d3aa07dccc35",
+					"moduleSha256": "c78d54c1391df59f88bbb01281536661cff67cc5b49bf11b2251e4d7b6f4bbd3",
 					"definitionSha256": "8bb1ee8709226bef888dd8cb8aff71a706b9bd0d2c277c13a15ba73d60c73958"
 				}
 			]
