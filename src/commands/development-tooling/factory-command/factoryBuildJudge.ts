@@ -158,6 +158,7 @@ export function buildFactoryTaskPrompt(
 ): string {
 	return [
 		`Implement ${part.unitKind} unit "${part.unitId}" (${part.name}) as one TypeScript module.`,
+		'Use strict TypeScript. Narrow unknown fields before use. For throwing guards use function fail(code: string, message: string): never, or throw directly. Initialize every output on all paths.',
 		`Goal: ${part.contract.responsibility}`,
 		`Inputs: ${part.contract.inputs.join(', ') || 'none'}`,
 		...upstreamOutputLines(part.contract.inputs, options?.upstreamOutputs),

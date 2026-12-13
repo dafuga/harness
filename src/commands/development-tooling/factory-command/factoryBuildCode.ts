@@ -11,19 +11,37 @@ import type { FactoryPlannedPart } from './factoryPlan.types';
 const AI_DEPS =
 	'deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }';
 
-/** Compile check: TypeScript syntax errors refuse the code; otherwise returns the module as JavaScript. */
+const stepOptions: ts.CompilerOptions = {
+	module: ts.ModuleKind.ESNext,
+	target: ts.ScriptTarget.ES2022,
+	strict: true,
+	skipLibCheck: true,
+	types: [],
+	lib: ['lib.es2022.d.ts', 'lib.dom.d.ts'],
+	noResolve: true
+};
+
+// Reuse standard libraries across judge rows. A new source file is supplied for each candidate.
+let previousProgram: ts.Program | undefined;
+
 export function compileStepCode(
 	code: string
 ): { ok: true; js: string } | { ok: false; error: string } {
-	const out = ts.transpileModule(code, {
-		compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-		reportDiagnostics: true
-	});
-	const first = out.diagnostics?.[0];
+	const name = 'factory-step.ts';
+	const source = ts.createSourceFile(name, code, ts.ScriptTarget.ES2022, true);
+	const host = ts.createCompilerHost(stepOptions);
+	const load = host.getSourceFile;
+	host.getSourceFile = (file, ...args) => (file === name ? source : load(file, ...args));
+	const program = ts.createProgram([name], stepOptions, host, previousProgram);
+	previousProgram = program;
+	const first =
+		program.getSyntacticDiagnostics(source)[0] ?? program.getSemanticDiagnostics(source)[0];
 	if (first) {
-		return { ok: false, error: ts.flattenDiagnosticMessageText(first.messageText, '\n') };
+		const line = source.getLineAndCharacterOfPosition(first.start ?? 0).line + 1;
+		const message = ts.flattenDiagnosticMessageText(first.messageText, '\n');
+		return { ok: false, error: `Line ${line} TS${first.code}: ${message}` };
 	}
-	return { ok: true, js: out.outputText };
+	return { ok: true, js: ts.transpileModule(code, { compilerOptions: stepOptions }).outputText };
 }
 
 const PROVIDER_PATTERNS = [
