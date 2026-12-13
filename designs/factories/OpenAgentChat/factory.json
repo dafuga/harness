@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "name": "OpenAgentChat",
+  "summary": "Messages the live agent run with a typed HomeChatInput request via POST /api/hub-home/chat.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "signed-in-user",
+    "readableData": [
+      "agentId",
+      "itemId",
+      "runId",
+      "id",
+      "text"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "open-agent-chat",
+      "summary": "Message the live agent run with a typed HomeChatInput request.",
+      "kind": "code",
+      "inputs": [
+        "agentId",
+        "itemId",
+        "runId",
+        "id",
+        "text"
+      ],
+      "outputs": [
+        "request"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "agentId",
+        "type": "string",
+        "description": "The agent identifier for the live run."
+      },
+      {
+        "name": "itemId",
+        "type": "string",
+        "description": "The item identifier for the live run."
+      },
+      {
+        "name": "runId",
+        "type": "string",
+        "description": "The live agent run identifier."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "description": "The message identifier."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "description": "The chat message text."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "request",
+        "type": "object",
+        "description": "Request descriptor with method POST, path /api/hub-home/chat, and body kind message, question null, agentId, itemId, runId, id and text."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MISSING_OR_BLANK_FIELD",
+        "when": "agentId, itemId, runId, id or text is missing or blank."
+      },
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The HomeChatInput request is malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "requested",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an explicit Send after the composer opens."
+      },
+      {
+        "id": "requested",
+        "description": "A typed POST /api/hub-home/chat request descriptor has been returned."
+      },
+      {
+        "id": "rejected",
+        "description": "A malformed request was rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "requested",
+        "on": "explicit Send with all fields present and non-blank"
+      },
+      {
+        "from": "waiting",
+        "to": "rejected",
+        "on": "missing or blank field or malformed request"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "open-agent-chat",
+      "steps": [
+        "open-agent-chat"
+      ],
+      "description": "On explicit Send, return the typed POST /api/hub-home/chat request descriptor for the Hub adapter to execute later."
+    }
+  ],
+  "failures": [
+    {
+      "action": "open-agent-chat",
+      "failure": "Missing or blank agentId, itemId, runId, id or text, or a malformed HomeChatInput request.",
+      "handling": "Reject without side effects, fabricate no chat message or response, and expose no secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "request",
+      "owner": "OpenAgentChat",
+      "fields": [
+        "method",
+        "path",
+        "body.kind",
+        "body.question",
+        "body.agentId",
+        "body.itemId",
+        "body.runId",
+        "body.id",
+        "body.text"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
