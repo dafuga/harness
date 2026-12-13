@@ -1,58 +1,31 @@
 {
   "schemaVersion": 1,
   "name": "HubTasksPageFactory",
-  "summary": "Nonvisual runtime for the signed-in Harness Hub handling layout, reminder time, workspace restoration, and palette testing.",
+  "summary": "Nonvisual runtime HubTasksPageFactory for the signed-in Harness Hub that checks tablet layout, produces a typed reminder-time request, restores workspace, and tests a new palette.",
   "context": {
     "app": "harness-hub",
     "environment": "live",
     "actsFor": "signed-in-user",
     "readableData": [
       "caller-data",
-      "hub-personal"
+      "workspace-state"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0.1
+    "reserveBeforeCallUsd": 0
   },
-  "permissions": [
-    {
-      "action": "http:get",
-      "scope": "/api/hub-personal",
-      "limits": {
-        "maxPerRun": 1,
-        "readOnly": true
-      }
-    }
-  ],
+  "permissions": [],
   "steps": [
     {
       "id": "load-check-tablet-layout",
-      "summary": "Check tablet layout from caller data with no I/O.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "low",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-check-tablet-layout.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 10000,
-        "validationCheck": {
-          "name": "tablet-layout-valid",
-          "mode": "shape"
-        }
-      },
+      "summary": "Check tablet layout derived locally from caller data.",
+      "kind": "code",
       "inputs": [
-        "callerData"
+        "tablet-layout-request"
       ],
       "outputs": [
-        "tabletLayout"
+        "tablet-layout-result"
       ],
       "placement": "client",
       "mock": {
@@ -61,68 +34,28 @@
     },
     {
       "id": "load-set-reminder-time",
-      "summary": "Set reminder time via GET /api/hub-personal.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "low",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-set-reminder-time.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 10000,
-        "validationCheck": {
-          "name": "reminder-result-valid",
-          "mode": "shape"
-        }
-      },
+      "summary": "Set reminder time by producing a typed request for GET /api/hub-personal, never simulated success.",
+      "kind": "code",
       "inputs": [
-        "callerData",
-        "reminderTime"
+        "reminder-time-request"
       ],
       "outputs": [
-        "reminderResult"
+        "reminder-time-api-request"
       ],
-      "placement": "server",
+      "placement": "client",
       "mock": {
-        "mode": "fixture"
-      },
-      "outsideActions": [
-        "http:get"
-      ]
+        "mode": "noop"
+      }
     },
     {
       "id": "load-restore-workspace",
-      "summary": "Restore workspace from caller data with no I/O.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "low",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-restore-workspace.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 10000,
-        "validationCheck": {
-          "name": "workspace-state-valid",
-          "mode": "shape"
-        }
-      },
+      "summary": "Restore workspace derived locally from caller data.",
+      "kind": "code",
       "inputs": [
-        "callerData"
+        "workspace-state"
       ],
       "outputs": [
-        "workspaceState"
+        "restored-workspace"
       ],
       "placement": "client",
       "mock": {
@@ -131,31 +64,13 @@
     },
     {
       "id": "load-test-new-palette",
-      "summary": "Test new palette from caller data with no I/O.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "low",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-test-new-palette.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 10000,
-        "validationCheck": {
-          "name": "palette-config-valid",
-          "mode": "shape"
-        }
-      },
+      "summary": "Test new palette derived locally from caller data.",
+      "kind": "code",
       "inputs": [
-        "callerData"
+        "palette-request"
       ],
       "outputs": [
-        "paletteConfig"
+        "palette-test-result"
       ],
       "placement": "client",
       "mock": {
@@ -166,138 +81,164 @@
   "interface": {
     "inputs": [
       {
-        "name": "callerData",
+        "name": "tablet-layout-request",
         "type": "object",
-        "description": "Typed caller-supplied context for local derivations."
+        "description": "Caller data for checkTabletLayout."
       },
       {
-        "name": "reminderTime",
-        "type": "string",
-        "description": "Requested reminder time parameter."
+        "name": "reminder-time-request",
+        "type": "object",
+        "description": "Caller data for setReminderTime to produce a GET /api/hub-personal request."
+      },
+      {
+        "name": "workspace-state",
+        "type": "object",
+        "description": "Caller workspace state for restoreWorkspace."
+      },
+      {
+        "name": "palette-request",
+        "type": "object",
+        "description": "Caller data for testNewPalette."
       }
     ],
     "outputs": [
       {
-        "name": "tabletLayout",
+        "name": "tablet-layout-result",
         "type": "object",
-        "description": "Derived tablet layout state."
+        "description": "Result of checkTabletLayout derived from caller data."
       },
       {
-        "name": "reminderResult",
+        "name": "reminder-time-api-request",
         "type": "object",
-        "description": "Reminder time response from /api/hub-personal."
+        "description": "Typed request for GET /api/hub-personal produced by setReminderTime."
       },
       {
-        "name": "workspaceState",
+        "name": "restored-workspace",
         "type": "object",
-        "description": "Derived restored workspace state."
+        "description": "Workspace restored by restoreWorkspace from caller data."
       },
       {
-        "name": "paletteConfig",
+        "name": "palette-test-result",
         "type": "object",
-        "description": "Derived new palette test configuration."
+        "description": "Result of testNewPalette derived from caller data."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "Caller data or input parameters fail typed validation."
-      },
-      {
-        "code": "HUB_PERSONAL_FETCH_FAILED",
-        "when": "GET /api/hub-personal fails or returns an invalid response."
+        "when": "A request is malformed; it is rejected without side effects and no response is fabricated."
       }
     ]
   },
   "states": {
-    "initial": "idle",
+    "initial": "waiting",
     "terminal": [
       "completed",
       "rejected"
     ],
     "nodes": [
       {
-        "id": "idle",
-        "description": "Awaiting a typed runtime request."
+        "id": "waiting",
+        "description": "Waiting for a valid caller request."
       },
       {
-        "id": "running",
-        "description": "Executing the four HubTasksPageFactory steps."
+        "id": "processing",
+        "description": "Processing a valid request deterministically and locally, or producing a typed API request."
       },
       {
         "id": "completed",
-        "description": "All steps completed with typed outputs."
+        "description": "Request handled with a typed result or typed API request."
       },
       {
         "id": "rejected",
-        "description": "Request rejected without side effects or secret exposure."
+        "description": "Malformed request rejected without side effects."
       }
     ],
     "transitions": [
       {
-        "from": "idle",
-        "to": "running",
-        "on": "valid-request"
+        "from": "waiting",
+        "to": "processing",
+        "on": "valid-request-received"
       },
       {
-        "from": "idle",
+        "from": "processing",
+        "to": "completed",
+        "on": "request-handled"
+      },
+      {
+        "from": "waiting",
         "to": "rejected",
         "on": "malformed-request"
-      },
-      {
-        "from": "running",
-        "to": "completed",
-        "on": "all-steps-succeeded"
-      },
-      {
-        "from": "running",
-        "to": "rejected",
-        "on": "step-failed"
       }
     ]
   },
   "flows": [
     {
-      "name": "hub-tasks-runtime",
+      "name": "check-tablet-layout",
       "steps": [
-        "load-check-tablet-layout",
-        "load-set-reminder-time",
-        "load-restore-workspace",
+        "load-check-tablet-layout"
+      ],
+      "description": "Check tablet layout locally."
+    },
+    {
+      "name": "set-reminder-time",
+      "steps": [
+        "load-set-reminder-time"
+      ],
+      "description": "Produce a typed GET /api/hub-personal reminder-time request."
+    },
+    {
+      "name": "restore-workspace",
+      "steps": [
+        "load-restore-workspace"
+      ],
+      "description": "Restore workspace locally."
+    },
+    {
+      "name": "test-new-palette",
+      "steps": [
         "load-test-new-palette"
       ],
-      "description": "Execute the four HubTasksPageFactory steps for the signed-in Harness Hub."
+      "description": "Test new palette locally."
     }
   ],
   "failures": [
     {
-      "action": "validate-request",
-      "failure": "malformed-request",
-      "handling": "Reject without side effects or exposing secrets."
+      "action": "load-check-tablet-layout",
+      "failure": "Malformed tablet-layout request.",
+      "handling": "Reject without side effects and fabricate no response."
     },
     {
-      "action": "http:get",
-      "failure": "upstream-error",
-      "handling": "Fail cleanly without fabricating a response."
+      "action": "load-set-reminder-time",
+      "failure": "Malformed reminder-time request.",
+      "handling": "Reject without side effects, produce no API request, and fabricate no simulated success."
+    },
+    {
+      "action": "load-restore-workspace",
+      "failure": "Malformed workspace-state request.",
+      "handling": "Reject without side effects and fabricate no response."
+    },
+    {
+      "action": "load-test-new-palette",
+      "failure": "Malformed palette request.",
+      "handling": "Reject without side effects and fabricate no response."
     }
   ],
   "data": [
     {
-      "name": "caller-data",
-      "owner": "signed-in-user",
+      "name": "hub-tasks-request",
+      "owner": "caller",
       "fields": [
-        "tabletLayout",
-        "workspaceState",
-        "paletteConfig"
+        "tablet-layout-request",
+        "reminder-time-request",
+        "workspace-state",
+        "palette-request",
+        "tablet-layout-result",
+        "reminder-time-api-request",
+        "restored-workspace",
+        "palette-test-result"
       ],
       "persistence": "memory"
-    },
-    {
-      "name": "hub-personal",
-      "owner": "harness-hub",
-      "fields": [
-        "reminderTime"
-      ],
-      "persistence": "external"
     }
   ]
 }
