@@ -124,7 +124,6 @@ test.each([
 	'registry:settle-parts',
 	'registry:settle',
 	'test:run-part-tester',
-	'part-tester:run',
 	'judge:prepare',
 	'factory:run-module-unit-tests',
 	'test-factory:invoke',
@@ -164,6 +163,26 @@ test('module-tests:invoke is wired but refuses direct calls without runner proof
 			});
 		}
 		expect(unwiredOutsideActions(['module-tests:invoke'])).toEqual([]);
+		expect(git('status', '--porcelain')).toBe('');
+	});
+});
+
+test('part-tester:run is wired but refuses direct calls without runner proof', async () => {
+	await withTempRepo(async ({ root, git }) => {
+		const host = outside(root);
+		for (const request of [
+			{},
+			{ part: 'card', target: 'src/Card.svelte' },
+			{ item, part: 'card', target: 'src/Card.svelte' }
+		]) {
+			await expect(host('part-tester', 'run', request)).rejects.toMatchObject({
+				code: 'E_ACTION_NOT_WIRED'
+			});
+		}
+		expect(unwiredOutsideActions(['part-tester:run'])).toEqual([]);
+		expect(EXTENDED_HANDLERS['part-tester:run'], 'part-tester:run must be registered').toBeTypeOf(
+			'function'
+		);
 		expect(git('status', '--porcelain')).toBe('');
 	});
 });

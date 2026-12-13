@@ -2,6 +2,13 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import {
+	bindUiPartTester,
+	runBoundUiPartTester
+} from '../src/commands/development-tooling/factory-command/factoryRunUiPartTester';
+import { stepFactoryCalls } from '../src/commands/development-tooling/factory-command/factoryRunCallFactory';
+import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
+import { executeTestPartAndEyeReview } from '../output/built-factories/UIBuildFactory/steps/test-part-and-eye-review/test-part-and-eye-review';
 import { pinUiPartTestRepo, configureTestProfile } from './support/uiPartTesterRepo';
 import { syntheticPng } from './support/syntheticPng';
 import { createTempDirectory } from './support/temporary';
@@ -214,6 +221,134 @@ test.each([
 	await expect(invoke(valid)).rejects.toMatchObject(failure);
 	expect(close).toHaveBeenCalledOnce();
 	expect(browser.close).toHaveBeenCalledOnce();
+});
+
+const fullModuleResult = (code: string) => ({
+	factory: 'ModuleUnitTestFactory',
+	status: 'passed',
+	passed: true,
+	ok: true,
+	costUsd: 0,
+	paidCalls: 0,
+	modes: ['mock'],
+	codeSha256: digest(code),
+	planSha256,
+	paths: [target, path],
+	parts: ['Header', 'Footer']
+});
+function boundBag() {
+	const input = request();
+	return { ...input, planCommit, 'module-test-result': fullModuleResult(input['ui-part-code']) };
+}
+
+test('bound part tester runs only with verified runner proof', async () => {
+	host.mockReturnValue('Daniels-MacBook-Pro.local');
+	configureTestProfile(root);
+	const bag = boundBag();
+	const bound = bindUiPartTester({ part: header.part, target }, bag);
+	await expect(runBoundUiPartTester(root, bound, out)).resolves.toMatchObject({
+		ok: true,
+		passed: true,
+		part: 'Header',
+		target,
+		codeSha256: digest(bag['ui-part-code'])
+	});
+	expect(launch).toHaveBeenCalled();
+});
+
+test('bound part tester refuses direct calls without runner proof', async () => {
+	const bag = boundBag();
+	await expect(
+		runBoundUiPartTester(root, { ...bag, part: header.part, target }, out)
+	).rejects.toMatchObject({ code: 'E_ACTION_NOT_WIRED' });
+	expect(launch).not.toHaveBeenCalled();
+});
+
+test('bound part tester refuses tampered module proof before launch', async () => {
+	host.mockReturnValue('Daniels-MacBook-Pro.local');
+	configureTestProfile(root);
+	const bag = boundBag();
+	const tampered = {
+		...bag,
+		'module-test-result': { ...bag['module-test-result'], codeSha256: 'b'.repeat(64) }
+	};
+	await expect(
+		runBoundUiPartTester(root, bindUiPartTester({ part: header.part, target }, tampered), out)
+	).rejects.toMatchObject(failure);
+	expect(launch).not.toHaveBeenCalled();
+});
+
+test('runner binding refuses caller overrides and completes the eye review receipt', async () => {
+	host.mockReturnValue('Daniels-MacBook-Pro.local');
+	configureTestProfile(root);
+	inspect.mockResolvedValue([seen, { ...seen, part: 'Footer' }]);
+	const bag = boundBag();
+	const cfg = {
+		root,
+		outDir: out,
+		mock: false,
+		spec: {
+			name: 'UIBuildFactory',
+			steps: [
+				{
+					id: 'run-module-unit-tests',
+					callFactory: { factory: 'ModuleUnitTestFactory', modes: ['mock'], budgetUsd: 0 }
+				}
+			]
+		}
+	};
+	const ctx = { bag, outsideAdapter: hostOutsideAdapter(root, out) };
+	const calls = stepFactoryCalls(
+		cfg as never,
+		ctx as never,
+		{} as never,
+		(async () => {
+			throw Error('unexpected child');
+		}) as never
+	);
+	for (const extra of [
+		{ 'ui-part-code': 'tampered' },
+		{ 'prepared-targets': [] },
+		{ planCommit: 'tampered' },
+		{ 'module-test-result': { passed: true } }
+	]) {
+		await expect(
+			calls.outsideAdapter('part-tester', 'run', { part: header.part, target, ...extra })
+		).rejects.toMatchObject(failure);
+	}
+	expect(launch).not.toHaveBeenCalled();
+	const result = await executeTestPartAndEyeReview(
+		{
+			'module-test-result': bag['module-test-result'],
+			'ui-part-code': bag['ui-part-code'],
+			'judge-rows': bag['judge-rows'],
+			'validated-request': { mock: false }
+		},
+		{
+			'part-tester': (action, req) => calls.outsideAdapter('part-tester', action, req),
+			model: async () => ({
+				'part-review-result': {
+					ok: true,
+					passed: true,
+					results: (bag['judge-rows'] as { part: string; target: string }[]).map((row) => ({
+						part: row.part,
+						target: row.target,
+						testerPassed: true,
+						eyeReviewPassed: true
+					})),
+					eyeReview: { reviewedParts: 2 }
+				}
+			})
+		}
+	);
+	expect(result['part-review-result']).toMatchObject({
+		passed: true,
+		results: [
+			{ part: 'Header', target, testerPassed: true, eyeReviewPassed: true },
+			{ part: 'Footer', target: path, testerPassed: true, eyeReviewPassed: true }
+		]
+	});
+	expect(launch).toHaveBeenCalled();
 });
 
 test('rejects absent PNGs, failed browser tests and compile errors despite prior success', async () => {

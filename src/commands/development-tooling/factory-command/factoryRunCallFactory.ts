@@ -226,9 +226,51 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 			throw coded('TEST_FACTORY_FAILED', 'ModuleUnitTestFactory returned no pass result');
 		return moduleVerified;
 	};
+	const runPartTester: FactoryOutsideAdapter = async (_family, _action, request) => {
+		for (const key of 'ui-part-code prepared-targets judge-rows module-test-result planCommit planSha256'.split(
+			' '
+		)) {
+			if (Object.hasOwn(request, key))
+				throw coded(
+					'PART_REVIEW_FAILED',
+					'UI part tester does not accept caller-supplied runner inputs'
+				);
+		}
+		const declared = cfg.spec.steps.find(
+			(step) => step.id === 'run-module-unit-tests'
+		)?.callFactory;
+		const modes =
+			declared?.factory === 'ModuleUnitTestFactory' && declared.modes?.length
+				? declared.modes
+				: (['mock'] as Array<'mock' | 'live'>);
+		const inputs = {
+			planCommit: ctx.bag.planCommit,
+			planSha256: ctx.bag.planSha256,
+			'prepared-targets': ctx.bag['prepared-targets'],
+			'judge-rows': ctx.bag['judge-rows'],
+			'ui-part-code': ctx.bag['ui-part-code'],
+			'module-test-result': ctx.bag['module-test-result']
+		};
+		checkedUiModuleResult(
+			inputs['module-test-result'] as Record<string, unknown>,
+			inputs,
+			cfg.mock ? ['mock'] : modes
+		);
+		const { bindUiPartTester } = await import('./factoryRunUiPartTester');
+		const result = await ctx.outsideAdapter(
+			'part-tester',
+			'run',
+			bindUiPartTester(request, inputs)
+		);
+		if (result.ok !== true || result.passed !== true)
+			throw coded('PART_REVIEW_FAILED', 'UI part tester returned no pass result');
+		return result;
+	};
 	const outsideAdapter: FactoryOutsideAdapter = async (family, action, request) => {
 		if (ui && family + ':' + action === 'module-tests:invoke')
 			return runModuleTests(family, action, request);
+		if (ui && family + ':' + action === 'part-tester:run')
+			return runPartTester(family, action, request);
 		if (ui && family + ':' + action === 'target:prepare')
 			return ctx.outsideAdapter(family, action, {
 				item: ctx.bag.item,
