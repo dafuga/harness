@@ -6,17 +6,17 @@
   "parts": [
     "HubNeedsYouAnswerPage",
     "HubHomeChoices",
-    "SectionHeading"
+    "PageHeading"
   ],
   "sections": [
     {
       "path": "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte",
       "componentName": "HubNeedsYouAnswerPage",
-      "content": "HubNeedsYouAnswerPage\nquestion -> ReadOpenAsks.read-open-asks\nneedsYou -> route /needs-you\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "HubNeedsYouAnswerPage\nquestion -> ReadOpenAsks.read-open-asks\nneedsYou -> route /needs-you\nStates: populated, loading, empty, error, disabled, offline, pending approval",
       "id": "HubNeedsYouAnswerPage",
       "sharedDependencies": [
         "HubHomeChoices",
-        "SectionHeading"
+        "PageHeading"
       ]
     }
   ],
@@ -24,14 +24,14 @@
     {
       "path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte",
       "componentName": "HubHomeChoices",
-      "content": "HubHomeChoices\nconfirm -> ReadOpenAsks.read-open-asks\noptions -> ReadOpenAsks.read-open-asks\nsubmitAnswer -> SubmitAnswer.submit-answer\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "HubHomeChoices\nconfirm -> ReadOpenAsks.read-open-asks\noptions -> ReadOpenAsks.read-open-asks\nsubmitAnswer -> SubmitAnswer.submit-answer\nStates: populated, loading, empty, error, disabled, offline, pending approval",
       "name": "HubHomeChoices"
     },
     {
-      "path": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
-      "componentName": "SectionHeading",
-      "content": "SectionHeading\ntitle -> ReadOpenAsks.read-open-asks\nStates: loading, empty, error, populated, disabled, offline, pending approval",
-      "name": "SectionHeading"
+      "path": "packages/reports/src/built/components/PageHeading.svelte",
+      "componentName": "PageHeading",
+      "content": "PageHeading\ntitle -> ReadOpenAsks.read-open-asks\nStates: populated, loading, empty, error, disabled, offline, pending approval",
+      "name": "PageHeading"
     }
   ],
   "uiWiring": {
@@ -133,7 +133,7 @@
         "kind": "field",
         "selector": "h1#ny-title",
         "label": "Question title",
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "prop": "title",
         "factory": "ReadOpenAsks",
         "step": "read-open-asks",
@@ -181,7 +181,7 @@
         "missingFactories": []
       },
       {
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "actions": [],
         "fields": [
           "title -> ReadOpenAsks.read-open-asks"
@@ -281,7 +281,7 @@
             "kind": "field",
             "label": "Question title",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ReadOpenAsks",
             "step": "read-open-asks",
@@ -695,10 +695,10 @@
         ]
       },
       {
-        "id": "component-sectionheading-desktop",
+        "id": "component-pageheading-desktop",
         "scope": "component",
-        "title": "SectionHeading",
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "title": "PageHeading",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "viewport": "desktop",
         "width": 1184,
         "height": 88,
@@ -709,7 +709,7 @@
             "kind": "field",
             "label": "Question title",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ReadOpenAsks",
             "step": "read-open-asks",
@@ -836,7 +836,7 @@
             "kind": "field",
             "label": "Question title",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ReadOpenAsks",
             "step": "read-open-asks",
@@ -1310,10 +1310,10 @@
         ]
       },
       {
-        "id": "component-sectionheading-tablet",
+        "id": "component-pageheading-tablet",
         "scope": "component",
-        "title": "SectionHeading",
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "title": "PageHeading",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "viewport": "tablet",
         "width": 510,
         "height": 88,
@@ -1324,7 +1324,7 @@
             "kind": "field",
             "label": "Question title",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ReadOpenAsks",
             "step": "read-open-asks",
@@ -1451,7 +1451,7 @@
             "kind": "field",
             "label": "Question title",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ReadOpenAsks",
             "step": "read-open-asks",
@@ -1877,10 +1877,10 @@
         ]
       },
       {
-        "id": "component-sectionheading-phone",
+        "id": "component-pageheading-phone",
         "scope": "component",
-        "title": "SectionHeading",
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "title": "PageHeading",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "viewport": "phone",
         "width": 374,
         "height": 112,
@@ -1891,7 +1891,7 @@
             "kind": "field",
             "label": "Question title",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ReadOpenAsks",
             "step": "read-open-asks",
@@ -1953,69 +1953,181 @@
     ],
     "states": [
       {
-        "name": "loading",
-        "when": "ReadOpenAsks.read-open-asks request is pending",
-        "shows": "Loading indication with the page heading area and no answer choices enabled",
+        "name": "populated",
+        "when": "ReadOpenAsks returns at least one open ask",
+        "shows": "Title, question, confirm warning only if present, and 2-4 option tiles with label, effect and Recommended badge when recommended",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
             "question": [
               {
-                "id": "ask-loading",
-                "itemId": "item-loading",
-                "agentId": "agent-loading",
-                "title": "Loading",
-                "question": "Loading your question",
-                "options": [],
+                "id": "ask-1",
+                "itemId": "item-1",
+                "agentId": "agent-sam",
+                "title": "Approve layout reuse",
+                "question": "Use this layout on remaining pages?",
+                "options": [
+                  {
+                    "label": "Approve Recommended",
+                    "effect": "Use this layout on remaining pages.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Revise",
+                    "effect": "Request changes before we continue."
+                  },
+                  {
+                    "label": "Other",
+                    "effect": "Give a different answer."
+                  }
+                ],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:00:00.000Z",
-                "updatedAt": "2026-12-13T10:00:00.000Z",
-                "syncedAt": "2026-12-13T10:00:00.000Z"
+                "createdAt": "Today 09:00",
+                "updatedAt": "Today 09:05",
+                "syncedAt": "Today 09:06"
               }
             ]
           },
           "packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte": {
             "confirm": [
               {
-                "id": "ask-loading",
-                "itemId": "item-loading",
-                "agentId": "agent-loading",
-                "title": "Loading",
-                "question": "Loading your question",
-                "options": [],
+                "id": "ask-1",
+                "itemId": "item-1",
+                "agentId": "agent-sam",
+                "title": "Approve layout reuse",
+                "question": "Use this layout on remaining pages?",
+                "options": [
+                  {
+                    "label": "Approve Recommended",
+                    "effect": "Use this layout on remaining pages.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Revise",
+                    "effect": "Request changes before we continue."
+                  },
+                  {
+                    "label": "Other",
+                    "effect": "Give a different answer."
+                  }
+                ],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:00:00.000Z",
-                "updatedAt": "2026-12-13T10:00:00.000Z",
-                "syncedAt": "2026-12-13T10:00:00.000Z"
+                "createdAt": "Today 09:00",
+                "updatedAt": "Today 09:05",
+                "syncedAt": "Today 09:06"
               }
             ],
             "options": [
               {
-                "id": "ask-loading",
-                "itemId": "item-loading",
-                "agentId": "agent-loading",
-                "title": "Loading",
-                "question": "Loading your question",
-                "options": [],
+                "id": "ask-1",
+                "itemId": "item-1",
+                "agentId": "agent-sam",
+                "title": "Approve layout reuse",
+                "question": "Use this layout on remaining pages?",
+                "options": [
+                  {
+                    "label": "Approve Recommended",
+                    "effect": "Use this layout on remaining pages.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Revise",
+                    "effect": "Request changes before we continue."
+                  },
+                  {
+                    "label": "Other",
+                    "effect": "Give a different answer."
+                  }
+                ],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:00:00.000Z",
-                "updatedAt": "2026-12-13T10:00:00.000Z",
-                "syncedAt": "2026-12-13T10:00:00.000Z"
+                "createdAt": "Today 09:00",
+                "updatedAt": "Today 09:05",
+                "syncedAt": "Today 09:06"
               }
             ]
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
+          "packages/reports/src/built/components/PageHeading.svelte": {
             "title": [
               {
-                "id": "ask-loading",
-                "itemId": "item-loading",
-                "agentId": "agent-loading",
-                "title": "Loading",
-                "question": "Loading your question",
+                "id": "ask-1",
+                "itemId": "item-1",
+                "agentId": "agent-sam",
+                "title": "Approve layout reuse",
+                "question": "Use this layout on remaining pages?",
+                "options": [
+                  {
+                    "label": "Approve Recommended",
+                    "effect": "Use this layout on remaining pages.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Revise",
+                    "effect": "Request changes before we continue."
+                  },
+                  {
+                    "label": "Other",
+                    "effect": "Give a different answer."
+                  }
+                ],
+                "confirm": null,
+                "createdAt": "Today 09:00",
+                "updatedAt": "Today 09:05",
+                "syncedAt": "Today 09:06"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "loading",
+        "when": "ReadOpenAsks request is in flight",
+        "shows": "Loading announcement, back link, heading skeleton text Loading question, no enabled submit tiles",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "question": [
+              {
+                "id": "ask-loading-1",
+                "itemId": "item-loading-1",
+                "agentId": "agent-s",
+                "title": "Loading question",
+                "question": "Loading question…",
                 "options": [],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:00:00.000Z",
-                "updatedAt": "2026-12-13T10:00:00.000Z",
-                "syncedAt": "2026-12-13T10:00:00.000Z"
+                "createdAt": "Today 08:00",
+                "updatedAt": "Today 08:00",
+                "syncedAt": "Today 08:00"
+              }
+            ]
+          },
+          "packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte": {
+            "confirm": [],
+            "options": [
+              {
+                "id": "ask-loading-1",
+                "itemId": "item-loading-1",
+                "agentId": "agent-s",
+                "title": "Loading question",
+                "question": "Loading question…",
+                "options": [],
+                "confirm": null,
+                "createdAt": "Today 08:00",
+                "updatedAt": "Today 08:00",
+                "syncedAt": "Today 08:00"
+              }
+            ]
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": [
+              {
+                "id": "ask-loading-1",
+                "itemId": "item-loading-1",
+                "agentId": "agent-s",
+                "title": "Loading question",
+                "question": "Loading question…",
+                "options": [],
+                "confirm": null,
+                "createdAt": "Today 08:00",
+                "updatedAt": "Today 08:00",
+                "syncedAt": "Today 08:00"
               }
             ]
           }
@@ -2023,8 +2135,8 @@
       },
       {
         "name": "empty",
-        "when": "GET /api/needs-you returns no open asks",
-        "shows": "Empty message that there is no question needing an answer and the Needs you route link",
+        "when": "ReadOpenAsks returns no open asks",
+        "shows": "No open questions message, back link to Needs you list, no option tiles",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
             "question": []
@@ -2033,200 +2145,62 @@
             "confirm": [],
             "options": []
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
+          "packages/reports/src/built/components/PageHeading.svelte": {
             "title": []
           }
         }
       },
       {
         "name": "error",
-        "when": "GET /api/needs-you fails",
-        "shows": "Error summary that the question could not be loaded, with focus moved to the summary and retry available",
+        "when": "ReadOpenAsks or SubmitAnswer fails",
+        "shows": "Error summary linked to controls, question retained when available, retry affordance, focus moved to summary",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
             "question": [
               {
-                "id": "ask-error",
-                "itemId": "item-error",
-                "agentId": "agent-error",
-                "title": "Question unavailable",
-                "question": "Your question could not be loaded. Try again.",
+                "id": "ask-error-1",
+                "itemId": "item-error-1",
+                "agentId": "agent-s",
+                "title": "Could not load question",
+                "question": "The question could not be loaded. Try again.",
                 "options": [],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:01:00.000Z",
-                "updatedAt": "2026-12-13T10:01:00.000Z",
-                "syncedAt": "2026-12-13T10:01:00.000Z"
+                "createdAt": "Today 08:10",
+                "updatedAt": "Today 08:11",
+                "syncedAt": "Today 08:11"
               }
             ]
           },
           "packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte": {
             "confirm": [
               {
-                "id": "ask-error",
-                "itemId": "item-error",
-                "agentId": "agent-error",
-                "title": "Question unavailable",
-                "question": "Your question could not be loaded. Try again.",
+                "id": "ask-error-1",
+                "itemId": "item-error-1",
+                "agentId": "agent-s",
+                "title": "Could not load question",
+                "question": "The question could not be loaded. Try again.",
                 "options": [],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:01:00.000Z",
-                "updatedAt": "2026-12-13T10:01:00.000Z",
-                "syncedAt": "2026-12-13T10:01:00.000Z"
+                "createdAt": "Today 08:10",
+                "updatedAt": "Today 08:11",
+                "syncedAt": "Today 08:11"
               }
             ],
-            "options": [
-              {
-                "id": "ask-error",
-                "itemId": "item-error",
-                "agentId": "agent-error",
-                "title": "Question unavailable",
-                "question": "Your question could not be loaded. Try again.",
-                "options": [],
-                "confirm": null,
-                "createdAt": "2026-12-13T10:01:00.000Z",
-                "updatedAt": "2026-12-13T10:01:00.000Z",
-                "syncedAt": "2026-12-13T10:01:00.000Z"
-              }
-            ]
+            "options": []
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
+          "packages/reports/src/built/components/PageHeading.svelte": {
             "title": [
               {
-                "id": "ask-error",
-                "itemId": "item-error",
-                "agentId": "agent-error",
-                "title": "Question unavailable",
-                "question": "Your question could not be loaded. Try again.",
+                "id": "ask-error-1",
+                "itemId": "item-error-1",
+                "agentId": "agent-s",
+                "title": "Could not load question",
+                "question": "The question could not be loaded. Try again.",
                 "options": [],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:01:00.000Z",
-                "updatedAt": "2026-12-13T10:01:00.000Z",
-                "syncedAt": "2026-12-13T10:01:00.000Z"
-              }
-            ]
-          }
-        }
-      },
-      {
-        "name": "populated",
-        "when": "GET /api/needs-you returns an open ask with options",
-        "shows": "Question title, question summary and one choice tile per option, with a Recommended badge on the recommended option",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
-            "question": [
-              {
-                "id": "ask-populated",
-                "itemId": "item-populated",
-                "agentId": "agent-populated",
-                "title": "Confirm layout",
-                "question": "Use this layout on remaining pages?",
-                "options": [
-                  {
-                    "label": "Approve",
-                    "effect": "Use this layout on remaining pages.",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Revise",
-                    "effect": "Request changes before we continue."
-                  },
-                  {
-                    "label": "Other",
-                    "effect": "Give a different answer."
-                  }
-                ],
-                "confirm": null,
-                "createdAt": "2026-12-13T10:02:00.000Z",
-                "updatedAt": "2026-12-13T10:02:00.000Z",
-                "syncedAt": "2026-12-13T10:02:00.000Z"
-              }
-            ]
-          },
-          "packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte": {
-            "confirm": [
-              {
-                "id": "ask-populated",
-                "itemId": "item-populated",
-                "agentId": "agent-populated",
-                "title": "Confirm layout",
-                "question": "Use this layout on remaining pages?",
-                "options": [
-                  {
-                    "label": "Approve",
-                    "effect": "Use this layout on remaining pages.",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Revise",
-                    "effect": "Request changes before we continue."
-                  },
-                  {
-                    "label": "Other",
-                    "effect": "Give a different answer."
-                  }
-                ],
-                "confirm": null,
-                "createdAt": "2026-12-13T10:02:00.000Z",
-                "updatedAt": "2026-12-13T10:02:00.000Z",
-                "syncedAt": "2026-12-13T10:02:00.000Z"
-              }
-            ],
-            "options": [
-              {
-                "id": "ask-populated",
-                "itemId": "item-populated",
-                "agentId": "agent-populated",
-                "title": "Confirm layout",
-                "question": "Use this layout on remaining pages?",
-                "options": [
-                  {
-                    "label": "Approve",
-                    "effect": "Use this layout on remaining pages.",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Revise",
-                    "effect": "Request changes before we continue."
-                  },
-                  {
-                    "label": "Other",
-                    "effect": "Give a different answer."
-                  }
-                ],
-                "confirm": null,
-                "createdAt": "2026-12-13T10:02:00.000Z",
-                "updatedAt": "2026-12-13T10:02:00.000Z",
-                "syncedAt": "2026-12-13T10:02:00.000Z"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": [
-              {
-                "id": "ask-populated",
-                "itemId": "item-populated",
-                "agentId": "agent-populated",
-                "title": "Confirm layout",
-                "question": "Use this layout on remaining pages?",
-                "options": [
-                  {
-                    "label": "Approve",
-                    "effect": "Use this layout on remaining pages.",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Revise",
-                    "effect": "Request changes before we continue."
-                  },
-                  {
-                    "label": "Other",
-                    "effect": "Give a different answer."
-                  }
-                ],
-                "confirm": null,
-                "createdAt": "2026-12-13T10:02:00.000Z",
-                "updatedAt": "2026-12-13T10:02:00.000Z",
-                "syncedAt": "2026-12-13T10:02:00.000Z"
+                "createdAt": "Today 08:10",
+                "updatedAt": "Today 08:11",
+                "syncedAt": "Today 08:11"
               }
             ]
           }
@@ -2234,20 +2208,20 @@
       },
       {
         "name": "disabled",
-        "when": "A submit-answer request is pending or submission is not yet allowed",
-        "shows": "Question and options visible with choice buttons disabled and progress announced",
+        "when": "Answer submission is pending",
+        "shows": "Option tiles disabled, progress announced, back link remains, no double submit",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
             "question": [
               {
-                "id": "ask-disabled",
-                "itemId": "item-disabled",
-                "agentId": "agent-disabled",
-                "title": "Confirm layout",
+                "id": "ask-disabled-1",
+                "itemId": "item-2",
+                "agentId": "agent-sam",
+                "title": "Approve layout reuse",
                 "question": "Use this layout on remaining pages?",
                 "options": [
                   {
-                    "label": "Approve",
+                    "label": "Approve Recommended",
                     "effect": "Use this layout on remaining pages.",
                     "recommended": true
                   },
@@ -2257,23 +2231,23 @@
                   }
                 ],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:03:00.000Z",
-                "updatedAt": "2026-12-13T10:03:30.000Z",
-                "syncedAt": "2026-12-13T10:03:30.000Z"
+                "createdAt": "Today 09:10",
+                "updatedAt": "Today 09:15",
+                "syncedAt": "Today 09:16"
               }
             ]
           },
           "packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte": {
             "confirm": [
               {
-                "id": "ask-disabled",
-                "itemId": "item-disabled",
-                "agentId": "agent-disabled",
-                "title": "Confirm layout",
+                "id": "ask-disabled-1",
+                "itemId": "item-2",
+                "agentId": "agent-sam",
+                "title": "Approve layout reuse",
                 "question": "Use this layout on remaining pages?",
                 "options": [
                   {
-                    "label": "Approve",
+                    "label": "Approve Recommended",
                     "effect": "Use this layout on remaining pages.",
                     "recommended": true
                   },
@@ -2283,21 +2257,21 @@
                   }
                 ],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:03:00.000Z",
-                "updatedAt": "2026-12-13T10:03:30.000Z",
-                "syncedAt": "2026-12-13T10:03:30.000Z"
+                "createdAt": "Today 09:10",
+                "updatedAt": "Today 09:15",
+                "syncedAt": "Today 09:16"
               }
             ],
             "options": [
               {
-                "id": "ask-disabled",
-                "itemId": "item-disabled",
-                "agentId": "agent-disabled",
-                "title": "Confirm layout",
+                "id": "ask-disabled-1",
+                "itemId": "item-2",
+                "agentId": "agent-sam",
+                "title": "Approve layout reuse",
                 "question": "Use this layout on remaining pages?",
                 "options": [
                   {
-                    "label": "Approve",
+                    "label": "Approve Recommended",
                     "effect": "Use this layout on remaining pages.",
                     "recommended": true
                   },
@@ -2307,23 +2281,23 @@
                   }
                 ],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:03:00.000Z",
-                "updatedAt": "2026-12-13T10:03:30.000Z",
-                "syncedAt": "2026-12-13T10:03:30.000Z"
+                "createdAt": "Today 09:10",
+                "updatedAt": "Today 09:15",
+                "syncedAt": "Today 09:16"
               }
             ]
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
+          "packages/reports/src/built/components/PageHeading.svelte": {
             "title": [
               {
-                "id": "ask-disabled",
-                "itemId": "item-disabled",
-                "agentId": "agent-disabled",
-                "title": "Confirm layout",
+                "id": "ask-disabled-1",
+                "itemId": "item-2",
+                "agentId": "agent-sam",
+                "title": "Approve layout reuse",
                 "question": "Use this layout on remaining pages?",
                 "options": [
                   {
-                    "label": "Approve",
+                    "label": "Approve Recommended",
                     "effect": "Use this layout on remaining pages.",
                     "recommended": true
                   },
@@ -2333,9 +2307,9 @@
                   }
                 ],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:03:00.000Z",
-                "updatedAt": "2026-12-13T10:03:30.000Z",
-                "syncedAt": "2026-12-13T10:03:30.000Z"
+                "createdAt": "Today 09:10",
+                "updatedAt": "Today 09:15",
+                "syncedAt": "Today 09:16"
               }
             ]
           }
@@ -2343,20 +2317,20 @@
       },
       {
         "name": "offline",
-        "when": "The client is offline when loading or submitting",
-        "shows": "Offline error message while retaining the loaded question and choices for retry",
+        "when": "Network unavailable while loading or submitting",
+        "shows": "Offline message, retained question when loaded, retry affordance, submit blocked until reconnected",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
             "question": [
               {
-                "id": "ask-offline",
-                "itemId": "item-offline",
-                "agentId": "agent-offline",
-                "title": "Confirm layout",
+                "id": "ask-offline-1",
+                "itemId": "item-3",
+                "agentId": "agent-s",
+                "title": "Approve layout reuse offline",
                 "question": "Use this layout on remaining pages?",
                 "options": [
                   {
-                    "label": "Approve",
+                    "label": "Approve Recommended",
                     "effect": "Use this layout on remaining pages.",
                     "recommended": true
                   },
@@ -2366,47 +2340,24 @@
                   }
                 ],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:04:00.000Z",
-                "updatedAt": "2026-12-13T10:04:00.000Z",
-                "syncedAt": "2026-12-13T10:04:00.000Z"
+                "createdAt": "Today 09:20",
+                "updatedAt": "Today 09:21",
+                "syncedAt": "Today 09:22"
               }
             ]
           },
           "packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte": {
-            "confirm": [
-              {
-                "id": "ask-offline",
-                "itemId": "item-offline",
-                "agentId": "agent-offline",
-                "title": "Confirm layout",
-                "question": "Use this layout on remaining pages?",
-                "options": [
-                  {
-                    "label": "Approve",
-                    "effect": "Use this layout on remaining pages.",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Other",
-                    "effect": "Give a different answer."
-                  }
-                ],
-                "confirm": null,
-                "createdAt": "2026-12-13T10:04:00.000Z",
-                "updatedAt": "2026-12-13T10:04:00.000Z",
-                "syncedAt": "2026-12-13T10:04:00.000Z"
-              }
-            ],
+            "confirm": [],
             "options": [
               {
-                "id": "ask-offline",
-                "itemId": "item-offline",
-                "agentId": "agent-offline",
-                "title": "Confirm layout",
+                "id": "ask-offline-1",
+                "itemId": "item-3",
+                "agentId": "agent-s",
+                "title": "Approve layout reuse offline",
                 "question": "Use this layout on remaining pages?",
                 "options": [
                   {
-                    "label": "Approve",
+                    "label": "Approve Recommended",
                     "effect": "Use this layout on remaining pages.",
                     "recommended": true
                   },
@@ -2416,23 +2367,23 @@
                   }
                 ],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:04:00.000Z",
-                "updatedAt": "2026-12-13T10:04:00.000Z",
-                "syncedAt": "2026-12-13T10:04:00.000Z"
+                "createdAt": "Today 09:20",
+                "updatedAt": "Today 09:21",
+                "syncedAt": "Today 09:22"
               }
             ]
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
+          "packages/reports/src/built/components/PageHeading.svelte": {
             "title": [
               {
-                "id": "ask-offline",
-                "itemId": "item-offline",
-                "agentId": "agent-offline",
-                "title": "Confirm layout",
+                "id": "ask-offline-1",
+                "itemId": "item-3",
+                "agentId": "agent-s",
+                "title": "Approve layout reuse offline",
                 "question": "Use this layout on remaining pages?",
                 "options": [
                   {
-                    "label": "Approve",
+                    "label": "Approve Recommended",
                     "effect": "Use this layout on remaining pages.",
                     "recommended": true
                   },
@@ -2442,9 +2393,9 @@
                   }
                 ],
                 "confirm": null,
-                "createdAt": "2026-12-13T10:04:00.000Z",
-                "updatedAt": "2026-12-13T10:04:00.000Z",
-                "syncedAt": "2026-12-13T10:04:00.000Z"
+                "createdAt": "Today 09:20",
+                "updatedAt": "Today 09:21",
+                "syncedAt": "Today 09:22"
               }
             ]
           }
@@ -2452,21 +2403,21 @@
       },
       {
         "name": "pending approval",
-        "when": "The ask has a confirm value for deploy, money or secret",
-        "shows": "Confirm warning before submitting and the answer choices, requiring confirmation before sending confirmed true",
+        "when": "Ask confirm is deploy, money or secret and has not yet been confirmed",
+        "shows": "Confirm warning before submitting, options visible, submit sends confirmed true only after confirmation",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
             "question": [
               {
-                "id": "ask-confirm",
-                "itemId": "item-confirm",
-                "agentId": "agent-confirm",
-                "title": "Confirm before continuing",
-                "question": "Approve this plan?",
+                "id": "ask-confirm-1",
+                "itemId": "item-4",
+                "agentId": "agent-sam",
+                "title": "Confirm spending",
+                "question": "Approve the payment by Sam Example?",
                 "options": [
                   {
-                    "label": "Approve",
-                    "effect": "Approve the plan.",
+                    "label": "Approve payment",
+                    "effect": "Spend the budget now.",
                     "recommended": true
                   },
                   {
@@ -2475,24 +2426,24 @@
                   }
                 ],
                 "confirm": "money",
-                "createdAt": "2026-12-13T10:05:00.000Z",
-                "updatedAt": "2026-12-13T10:05:00.000Z",
-                "syncedAt": "2026-12-13T10:05:00.000Z"
+                "createdAt": "Today 09:30",
+                "updatedAt": "Today 09:35",
+                "syncedAt": "Today 09:36"
               }
             ]
           },
           "packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte": {
             "confirm": [
               {
-                "id": "ask-confirm",
-                "itemId": "item-confirm",
-                "agentId": "agent-confirm",
-                "title": "Confirm before continuing",
-                "question": "Approve this plan?",
+                "id": "ask-confirm-1",
+                "itemId": "item-4",
+                "agentId": "agent-sam",
+                "title": "Confirm spending",
+                "question": "Approve the payment by Sam Example?",
                 "options": [
                   {
-                    "label": "Approve",
-                    "effect": "Approve the plan.",
+                    "label": "Approve payment",
+                    "effect": "Spend the budget now.",
                     "recommended": true
                   },
                   {
@@ -2501,22 +2452,22 @@
                   }
                 ],
                 "confirm": "money",
-                "createdAt": "2026-12-13T10:05:00.000Z",
-                "updatedAt": "2026-12-13T10:05:00.000Z",
-                "syncedAt": "2026-12-13T10:05:00.000Z"
+                "createdAt": "Today 09:30",
+                "updatedAt": "Today 09:35",
+                "syncedAt": "Today 09:36"
               }
             ],
             "options": [
               {
-                "id": "ask-confirm",
-                "itemId": "item-confirm",
-                "agentId": "agent-confirm",
-                "title": "Confirm before continuing",
-                "question": "Approve this plan?",
+                "id": "ask-confirm-1",
+                "itemId": "item-4",
+                "agentId": "agent-sam",
+                "title": "Confirm spending",
+                "question": "Approve the payment by Sam Example?",
                 "options": [
                   {
-                    "label": "Approve",
-                    "effect": "Approve the plan.",
+                    "label": "Approve payment",
+                    "effect": "Spend the budget now.",
                     "recommended": true
                   },
                   {
@@ -2525,24 +2476,24 @@
                   }
                 ],
                 "confirm": "money",
-                "createdAt": "2026-12-13T10:05:00.000Z",
-                "updatedAt": "2026-12-13T10:05:00.000Z",
-                "syncedAt": "2026-12-13T10:05:00.000Z"
+                "createdAt": "Today 09:30",
+                "updatedAt": "Today 09:35",
+                "syncedAt": "Today 09:36"
               }
             ]
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
+          "packages/reports/src/built/components/PageHeading.svelte": {
             "title": [
               {
-                "id": "ask-confirm",
-                "itemId": "item-confirm",
-                "agentId": "agent-confirm",
-                "title": "Confirm before continuing",
-                "question": "Approve this plan?",
+                "id": "ask-confirm-1",
+                "itemId": "item-4",
+                "agentId": "agent-sam",
+                "title": "Confirm spending",
+                "question": "Approve the payment by Sam Example?",
                 "options": [
                   {
-                    "label": "Approve",
-                    "effect": "Approve the plan.",
+                    "label": "Approve payment",
+                    "effect": "Spend the budget now.",
                     "recommended": true
                   },
                   {
@@ -2551,9 +2502,9 @@
                   }
                 ],
                 "confirm": "money",
-                "createdAt": "2026-12-13T10:05:00.000Z",
-                "updatedAt": "2026-12-13T10:05:00.000Z",
-                "syncedAt": "2026-12-13T10:05:00.000Z"
+                "createdAt": "Today 09:30",
+                "updatedAt": "Today 09:35",
+                "syncedAt": "Today 09:36"
               }
             ]
           }
