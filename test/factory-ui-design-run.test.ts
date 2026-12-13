@@ -190,3 +190,21 @@ test('signed-out sign-in and shell controls never get authenticated navigation i
 	}
 	expect(loadSharedShell(process.cwd(), { 'page-name': 'HubTasksPage' })?.layout).toBeDefined();
 });
+
+import { mergeInferredProposal } from '../src/commands/development-tooling/factory-command/uiWiringManifest';
+test('canonicalizes discovered sample actions before validating an inferred Needs-you proposal', () => {
+	const target = 'HubNeedsYouAnswerPage';
+	const proposal = mergeInferredProposal(
+		process.cwd(),
+		{
+			'validated target name': target,
+			domElements: [{ tag: 'button', selector: 'button#approve', label: 'Approve sample' }]
+		},
+		{ bindings: [] }
+	);
+	const actions = proposal.bindings.filter((b) => b.kind === 'action');
+	expect(actions.map((b) => b.prop)).toEqual(['submitAnswer']);
+	expect(actions[0].apiRequest).toBe('POST /api/hub-home/chat');
+	expect(proposal.bindings.filter((b) => b.prop === 'options')).toHaveLength(1);
+	expect(proposal.bindings.filter((b) => b.prop === 'confirm')).toHaveLength(1);
+});

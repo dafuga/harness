@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { correctNeedsBindings } from './uiWiringNeedsCommand';
 import { z } from 'zod';
 import { canonicalSelectorId, isDestructiveStepMatch, isMetaFactory } from './uiWiringGuard';
 import { resolveStepApiRequest } from './uiWiringApi';
@@ -182,8 +183,7 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 	const fallbackBindings = fallback.bindings
 		.map((b) => rebindFallback(root, b))
 		.filter((b) => b !== undefined);
-	const rec = record.safeParse(raw).data;
-	if (!rec) return { ...fallback, bindings: fallbackBindings };
+	const rec = record.safeParse(raw).data ?? {};
 	const target =
 		str(input['validated target name']) || str(input['target name']) || str(input.name);
 	const fallbackRoutes = fallbackBindings.filter((b) => b.kind === 'route');
@@ -218,7 +218,8 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 		usedProps.add(propKey);
 		bindings.push(b);
 	}
-	const candidate = { bindings, states: mergeStates(root, rec.states, fallback.states) };
+	const corrected = correctNeedsBindings(target, bindings);
+	const candidate = { bindings: corrected, states: mergeStates(root, rec.states, fallback.states) };
 	return proposal.safeParse(candidate).success
 		? candidate
 		: { ...fallback, bindings: fallbackBindings };
