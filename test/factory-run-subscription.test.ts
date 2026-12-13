@@ -1,5 +1,7 @@
+import { existsSync } from 'node:fs';
 import {
 	repos,
+	hydrogenFixture,
 	haiku,
 	subscription,
 	claudeSubscription
@@ -162,4 +164,58 @@ it('stops on Claude usage limits without retry or private output', async () => {
 		message: expect.not.stringContaining('private')
 	});
 	expect(read('calls').trim().split('\n')).toHaveLength(1);
+});
+
+it('pins Hydrogen medium with credits disabled and refuses substitution or fallback', async () => {
+	const { caller, read, set, request, model, tool, init, result, multi, png } = hydrogenFixture();
+	set('reply', init + '\n' + result);
+	await expect(caller(request)).resolves.toMatchObject({
+		model,
+		costUsd: 0,
+		data: { draft: 'ready' }
+	});
+	expect(read('agy-calls')).toContain('--model gemini-4-hydrogen-medium');
+	expect(read('agy-calls')).toContain('"useG1Credits":false');
+	expect(read('agy-calls')).not.toContain(request.prompt);
+	expect(read('input')).toContain(request.prompt);
+	expect(request.onUsage).toHaveBeenCalledWith(model, expect.any(Object));
+	const spec = { name: 'UIPlanFactory', steps: [] };
+	const tally = { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] };
+	const step = { id: 'review-crops', outputs: ['draft'] };
+	const review = paidStepModel(
+		{ spec, caller, tally, ledger: runLedger(spec) },
+		step,
+		{ model, effort: 'medium' },
+		{ draft: 'ok' }
+	);
+	const input = { prompt: 'Review', facts: { 'rendered artboard': { png } } };
+	await expect(review(input)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
+	set('reply', [init, tool('other.png'), result].join('\n'));
+	await expect(review(input)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
+	set('reply', [init, tool('artboard.png'), result].join('\n'));
+	await expect(review(input)).resolves.toEqual({ draft: 'ready' });
+	expect(read('pixels')).toBe(png);
+	expect(read('input')).not.toContain(png);
+	expect(existsSync(read('image-path').trim())).toBe(false);
+	await expect(review(multi)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
+	const reads = [init, tool('artboard.png'), tool('artboard-2.png')];
+	set('reply', [...reads, tool('artboard-2.png'), result].join('\n'));
+	await expect(review(multi)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
+	set('reply', [...reads, tool('artboard-3.png'), result].join('\n'));
+	await expect(review(multi)).resolves.toEqual({ draft: 'ready' });
+	expect(read('input')).not.toContain(png);
+	expect(read('input')).toContain('mobile');
+	for (const bad of [
+		init.replace('medium', 'high') + '\n' + result,
+		result,
+		'private error',
+		init + '\n' + result.replace('SUCCESS', 'FAILED')
+	]) {
+		set('reply', bad);
+		await expect(caller(request)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
+	}
+	await expect(caller({ ...request, effort: 'high' })).rejects.toMatchObject({
+		code: 'E_MODEL_EXEC'
+	});
+	expect(read('calls')).toBe('');
 });

@@ -1,0 +1,67 @@
+{
+	"name": "viewport-crops-18j5p9",
+	"goal": "Select and review crops against matching approved viewport captures",
+	"createdAt": "2026-12-13T11:15:49.638Z",
+	"updatedAt": "2026-12-13T11:26:13.043Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-13T11:17:33.696Z",
+			"evidence": "TaskDetail mobile tab bar judged against desktop. Bind each selected crop and review to its actual captured viewport."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-13T11:17:36.072Z",
+			"evidence": "Single PNG tool fixture missed omitted phone reads. Extend it and replay #1686 and #1685 negative cases."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-13T11:26:03.530Z",
+			"evidence": "Harness recorded f6408be47ce failing on incomplete viewport reads."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-13T11:26:06.514Z",
+			"evidence": "Adapt #1685 and #1686 with indexed PNGs and verified reads per viewport."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-13T11:26:13.043Z",
+			"evidence": "Harness recorded c4d0db9c1fb passing all 57 original cases."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -94,7 +94,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		inputs,
 		mock,
 		budgetUsd,
-		model: factoryCommandModel(options),
+		model: uiModel(mode, options),
 		maxModel: options.maxModel,
 		fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture'],
 		outsideAdapter: mock ? undefined : hostOutsideAdapter(process.cwd(), outDir)
@@ -118,4 +118,9 @@ function offline(options: BuildOptions) {
 function uiMode(options: BuildOptions) {
 	if (options.design) return 'design';
 	return options.plan ? 'plan' : 'build';
+}
+
+function uiModel(mode: keyof typeof factories, options: BuildOptions) {
+	if (mode === 'plan' && options.model === 'gemini-4-hydrogen:medium') return options.model;
+	return factoryCommandModel(options);
 }

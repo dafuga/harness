@@ -1,7 +1,11 @@
+import { z } from 'zod';
 import { PNG } from 'pngjs';
 import { expect, test } from 'vitest';
 import { factoryRunDeps } from '../../../src/commands/development-tooling/factory-command/factoryRunDeps';
 import {
+	stepFields,
+	modelShape,
+	shapeHint,
 	loadRunStep,
 	readRunSpec
 } from '../../../src/commands/development-tooling/factory-command/factoryRunLoad';
@@ -75,4 +79,48 @@ test('scripted plan and shared names match flat selection and crop keys', async 
 		expect(Object.keys(map)).toEqual(ids);
 		expect(ids.map((id) => map[id].artboardId)).toEqual(['hub-tablet', 'hub-phone']);
 	}
+});
+
+test('crop review requests observations for the actual batches and never model-made pictures', async () => {
+	const step = spec.steps.find((s) => s.id === 'review-crops')!;
+	const crops = 'union bounding box crops';
+	const rectangle = { artboardId: 'hub-tablet', x: 54, y: 80, width: 200, height: 64 };
+	const checked = 'vision-checked crops';
+	const verdicts = 'crop batch verdicts';
+	const pictures = 'multi-size responsive pictures';
+	const sample = { [checked]: [{ id: 'hero' }], [verdicts]: [], [pictures]: [{ png: 'fake' }] };
+	const example = modelShape('UIPlanFactory', step, sample);
+	expect(shapeHint(example)).toBe('');
+	const batchId = 'batch-1';
+	const box = { ...rectangle, batchId };
+	const grouped = { 'needs-you': box, WorkSwitch: { ...box, y: 12 } };
+	const { schema, hint, restore } = stepFields(step.outputs!, 'gpt-6-luna', example, {
+		[crops]: grouped
+	});
+	const json = z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' });
+	expect(json.required).toEqual([checked, verdicts]);
+	expect(hint).toContain(checked);
+	expect(JSON.stringify(json)).not.toContain('hero');
+	const crop = { batchId, artboardId: 'hub-tablet', status: 'pass', issues: [] };
+	const rows = Object.keys(grouped).map((id) => ({ id, ...crop }));
+	const batch = { batchId, verdict: 'pass', notes: 'Both boxes contain the whole label.' };
+	const valid = { [checked]: rows, [verdicts]: [batch] };
+	expect(restore(schema.parse(valid))).toEqual(valid);
+	const refusal = {
+		[checked]: [{ ...rows[0], status: 'fail', issues: ['clipped'] }, rows[1]],
+		[verdicts]: [{ ...batch, verdict: 'fail' }]
+	};
+	expect(restore(schema.parse(refusal))).toEqual(refusal);
+	for (const change of [
+		{ [pictures]: ['fake'] },
+		{ [checked]: [rows[1], rows[1]] },
+		{ [checked]: [rows[0]] },
+		{ [checked]: [rows[0], { ...rows[1], id: 'hero' }] },
+		{ [checked]: [rows[0], { ...rows[1], batchId: 'other' }] },
+		{ [checked]: [rows[0], { ...rows[1], artboardId: 'other' }] },
+		{ [verdicts]: [] },
+		{ [verdicts]: [batch, batch] },
+		{ [verdicts]: [{ ...batch, notes: ' ' }] }
+	])
+		expect(schema.safeParse({ ...valid, ...change }).success).toBe(false);
 });

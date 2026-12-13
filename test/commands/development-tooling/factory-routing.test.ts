@@ -1,3 +1,6 @@
+import type { FactoryRunModelCaller } from '../../../src/commands/development-tooling/factory-command/factoryRun.types';
+import { z } from 'zod';
+import * as loader from '../../../src/commands/development-tooling/factory-command/factoryRunLoad';
 import { Command } from 'commander';
 import { afterEach, expect, test, vi } from 'vitest';
 import { BuildCommand } from '../../../src/commands/development-tooling/BuildCommand';
@@ -102,15 +105,9 @@ test('the installed CLI resolves bundled factory definitions and steps outside t
 	expect(builtinFactoryRoot(pathToFileURL(join(root, 'dist', 'index.js')).href)).toBe(root);
 	expect(builtinFactoryRoot()).toBe(root);
 	const files = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).files;
-	for (const factory of [
-		'DesignFactory',
-		'TestFactory',
-		'UIDesignFactory',
-		'UIPlanFactory',
-		'UIBuildFactory',
-		'FactoryPlanFactory',
-		'FactoryBuildFactory'
-	]) {
+	const ui = ['UIDesignFactory', 'UIPlanFactory', 'UIBuildFactory'];
+	const core = ['DesignFactory', 'TestFactory', 'FactoryPlanFactory', 'FactoryBuildFactory'];
+	for (const factory of [...ui, ...core]) {
 		const spec = 'designs/factories/' + factory + '/factory.json';
 		expect(files).toContain(spec);
 		if (factory === 'FactoryPlanFactory' || factory === 'FactoryBuildFactory') continue;
@@ -140,23 +137,20 @@ const selection = { 'needs-you': chosen, WorkSwitch: { ...chosen, selector: '.wo
 const boxes = { 'needs-you': rectangle, WorkSwitch: { ...rectangle, y: 12 } };
 const response = { [selected]: selection, [crops]: boxes };
 
+const factory = loader.readRunSpec(process.cwd(), 'UIPlanFactory');
+const planStep = (id: string) => factory.steps.find((s) => s.id === id)!;
 async function cropFields(facts: Record<string, unknown> = cropFacts) {
-	const { stepFields, modelShape, shapeHint, readRunSpec } =
-		await import('../../../src/commands/development-tooling/factory-command/factoryRunLoad');
-	const step = readRunSpec(process.cwd(), 'UIPlanFactory').steps.find(
-		(s) => s.id === 'select-and-crop'
-	)!;
+	const step = planStep('select-and-crop');
 	const sample = {
 		[selected]: { hero: { selector: 'section.hero' } },
 		[crops]: { hero: rectangle }
 	};
-	const example = modelShape('UIPlanFactory', step, sample);
-	expect(shapeHint(example)).not.toContain('hero');
-	return stepFields(labels, 'gpt-6-luna', example, facts);
+	const example = loader.modelShape('UIPlanFactory', step, sample);
+	expect(loader.shapeHint(example)).not.toContain('hero');
+	return loader.stepFields(labels, 'gpt-6-luna', example, facts);
 }
 
 test('live crop maps follow this plan and survive the subscription JSON schema', async () => {
-	const { z } = await import('zod');
 	const { schema, restore } = await cropFields();
 	expect(restore(schema.parse(response))).toEqual(response);
 	const spec = JSON.stringify(z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }));
@@ -188,4 +182,46 @@ test('rejects missing, stale or mismatched selections and invalid artboard recta
 	await expect(
 		cropFields({ ...cropFacts, 'plan-shared output': [{ name: 'NEEDS-YOU' }] })
 	).rejects.toThrow(/duplicate/i);
+});
+
+test.each([false, true])('pins Hydrogen for UI planning (shared only %s)', async (shared) => {
+	vi.stubEnv('HARNESS_BUILD_MOCK', '0');
+	vi.spyOn(console, 'log').mockImplementation(() => {});
+	const model = 'gemini-4-hydrogen:medium';
+	const args = ['plan', 'ui', 'Plans', '--model', model];
+	if (shared) args.push('--shared-only');
+	await cli().parseAsync(args, { from: 'user' });
+	expect(runFactory).toHaveBeenCalledExactlyOnceWith(
+		'UIPlanFactory',
+		expect.objectContaining({ model, flow: shared ? 'plan-ui-shared-only' : 'plan-ui' })
+	);
+	await expect(
+		cli().parseAsync([...args, '--model', 'gemini-4-hydrogen:high'], { from: 'user' })
+	).rejects.toThrow();
+	expect(runFactory).toHaveBeenCalledTimes(1);
+});
+
+test('passes current crop identities and only declared inputs through the live model boundary', async () => {
+	const { paidStepModel, runLedger } =
+		await import('../../../src/commands/development-tooling/factory-command/factoryRunModel');
+	const spec = factory;
+	const step = planStep('select-and-crop');
+	const tally = { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] };
+	const caller: FactoryRunModelCaller = async ({ model, prompt, schema }) => {
+		expect.soft(prompt).not.toContain('unrelated-index');
+		expect.soft(prompt).toContain('board-pixels');
+		expect.soft(prompt).toContain('profile-button');
+		const stale = { [selected]: { old: chosen }, [crops]: { old: rectangle } };
+		expect.soft(schema.safeParse(stale).success).toBe(false);
+		return { model, costUsd: 0, data: schema.parse(response) };
+	};
+	const ctx = { spec, ledger: runLedger(spec), tally, caller };
+	const call = paidStepModel(ctx, step, { model: 'gemini-4-hydrogen', effort: 'medium' });
+	const facts = {
+		...cropFacts,
+		'rendered artboard': { ...cropFacts['artboard captures'][0], png: 'board-pixels' },
+		'DOM element inventory': ['profile-button'],
+		repoModules: ['unrelated-index']
+	};
+	await expect(call({ prompt: 'Select parts', facts })).resolves.toEqual(response);
 });

@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-13T10:35:45.011Z","name":"hub-hydrogen-18j5p9","goal":"Pin UI plans to Hydrogen medium subscription without fallback","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-13T10:36:38.401Z","loop":"hub-hydrogen-18j5p9","step":"spec","evidence":"Plan CLI rejects gemini-4-hydrogen:medium before dispatch on 97e0e1996d."}
+{"event":"step.completed","timestamp":"2026-12-13T10:36:41.466Z","loop":"hub-hydrogen-18j5p9","step":"coverage","evidence":"Factory routing and subscription suites omit explicit Hydrogen pins, wrong model and no-fallback on failure."}

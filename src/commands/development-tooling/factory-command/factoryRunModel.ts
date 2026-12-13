@@ -1,7 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import { codexMessage, usageRecorder } from './factoryRunUsage';
 import type { FactoryJsonValue } from './factoryBuild.types';
-import { HAIKU, claudeSubscription } from './factoryRunClaude';
+import { HAIKU, claudeSubscription, hydrogenSubscription } from './factoryRunClaude';
+import { hydrogenBoard } from './factoryRunCropFields';
 import { z } from 'zod';
 import { stepFields, modelShape, shapeHint } from './factoryRunLoad';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -84,6 +85,8 @@ export function liveModelCaller(
 	return async (request) => {
 		const cwd = await mkdtemp(join(tmpdir(), 'factory-subscription-'));
 		try {
+			if (request.model === 'gemini-4-hydrogen')
+				return await hydrogenSubscription(cwd, request, subscriptionInput(request));
 			if (request.model === HAIKU)
 				return await claudeSubscription(cwd, request, subscriptionInput(request));
 			return await subscriptionCall(cwd, request);
@@ -172,7 +175,11 @@ function modelFacts(name: string, spec: Run.FactoryRunStepSpec, facts: Record<st
 		);
 		return JSON.stringify(Object.fromEntries(entries));
 	}
-	if (name === 'UIPlanFactory' && step === 'plan-sections' && spec.inputs?.length) {
+	if (
+		name === 'UIPlanFactory' &&
+		['plan-sections', 'select-and-crop'].includes(step) &&
+		spec.inputs?.length
+	) {
 		const keys = new Set(spec.inputs);
 		return JSON.stringify(
 			Object.fromEntries(Object.entries(facts).filter(([key]) => keys.has(key)))
@@ -207,10 +214,12 @@ export function paidStepModel(
 			'prompt' | 'systemPrompt' | 'temperature' | 'maxTokens' | 'outputMode'
 		> & { facts: Record<string, unknown> }
 	) => {
-		const fields = stepFields(outputs, model, example);
+		const ui = ctx.spec.name === 'UIPlanFactory';
+		const fields = stepFields(outputs, model, example, ui ? request.facts : undefined);
 		const text = request.outputMode === 'text';
 		const schema = text ? z.string() : fields.schema;
-		const facts = modelFacts(ctx.spec.name, step, request.facts);
+		const { facts: values, ...attachment } = hydrogenBoard(model, ui ? step.id : '', request.facts);
+		const facts = modelFacts(ctx.spec.name, step, values);
 		const promptText = stepPrompt(ctx.spec.name, step.id, request.prompt, request.facts);
 		const boundary =
 			ctx.spec.name === 'UIBuildFactory' &&
@@ -219,6 +228,7 @@ export function paidStepModel(
 				: '';
 		const basePrompt = `${boundary}${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
 		const data = await callModelOnce(ctx, step, rung, {
+			...attachment,
 			systemPrompt: request.systemPrompt,
 			outputMode: request.outputMode,
 			maxTokens: request.maxTokens,
