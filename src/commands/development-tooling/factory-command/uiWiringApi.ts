@@ -12,27 +12,51 @@ export interface RouteDestination {
 const ROUTE_HINTS: Record<string, { factory: string; step: string; apiPath: string }> = {
 	'/home': { factory: 'HomeFactory', step: 'load-overview', apiPath: '/api/hub-home' },
 	'/tasks': { factory: 'TasksFactory', step: 'load-tasks', apiPath: '/api/tracker-overview' },
-	'/tasks/:id': { factory: 'TaskDetailFactory', step: 'read-card', apiPath: '/api/tracker-overview' },
-	'/reminders': { factory: 'RemindersFactory', step: 'read-reminders', apiPath: '/api/hub-personal' },
+	'/tasks/:id': {
+		factory: 'TaskDetailFactory',
+		step: 'read-card',
+		apiPath: '/api/tracker-overview'
+	},
+	'/reminders': {
+		factory: 'RemindersFactory',
+		step: 'read-reminders',
+		apiPath: '/api/hub-personal'
+	},
 	'/agents': { factory: 'AgentsFactory', step: 'load-agents', apiPath: '/api/hub-home/agents' },
-	'/projects': { factory: 'ProjectsFactory', step: 'load-projects', apiPath: '/api/project-overview' },
+	'/projects': {
+		factory: 'ProjectsFactory',
+		step: 'load-projects',
+		apiPath: '/api/project-overview'
+	},
 	'/projects/:id': {
 		factory: 'ProjectDetailFactory',
 		step: 'select-project',
 		apiPath: '/api/project-overview'
 	},
-	'/scheduled': { factory: 'ScheduledFactory', step: 'load-scheduled', apiPath: '/api/tracker-overview' },
+	'/scheduled': {
+		factory: 'ScheduledFactory',
+		step: 'load-scheduled',
+		apiPath: '/api/tracker-overview'
+	},
 	'/plans': { factory: 'PlansFactory', step: 'load-plans', apiPath: '/api/hub-home/doc' },
 	'/plans/:id': { factory: 'PlanDetailFactory', step: 'load-plan', apiPath: '/api/hub-home/doc' },
 	'/settings': { factory: 'SettingsFactory', step: 'load-settings', apiPath: '/api/hub-home' },
 	'/vault': { factory: 'VaultRequestsFactory', step: 'read-summaries', apiPath: '/api/hub-home' },
-	'/needs-you': { factory: 'NeedsYouFactory', step: 'load-needs-you', apiPath: '/api/tracker-overview' }
+	'/needs-you': {
+		factory: 'NeedsYouFactory',
+		step: 'load-needs-you',
+		apiPath: '/api/tracker-overview'
+	}
 };
 
 const LOCAL_ONLY_STEP_RE =
 	/\b(select-tab|filter-requests|return-home|open-native|open-detail|open-project|more-phone|appearance|handle-all|handle-tracker|handle-claude|handle-pending|handle-history|handle-more)\b/i;
 
-function pickEndpoint(endpoints: DiscoveredEndpoint[], preferredPath: string, method: string): string {
+function pickEndpoint(
+	endpoints: DiscoveredEndpoint[],
+	preferredPath: string,
+	method: string
+): string {
 	const exact = endpoints.find((e) => e.path === preferredPath);
 	if (exact) {
 		const m = exact.methods.includes(method) ? method : (exact.methods[0] ?? method);
@@ -41,7 +65,10 @@ function pickEndpoint(endpoints: DiscoveredEndpoint[], preferredPath: string, me
 	return `${method} ${preferredPath}`;
 }
 
-function findLoadStep(fac: DiscoveredFactory | undefined, fallbackStep: string): { id: string; port: string } {
+function findLoadStep(
+	fac: DiscoveredFactory | undefined,
+	fallbackStep: string
+): { id: string; port: string } {
 	if (!fac) return { id: fallbackStep, port: 'load' };
 	const hit =
 		fac.steps.find((s) => s.id === fallbackStep) ??
@@ -50,7 +77,10 @@ function findLoadStep(fac: DiscoveredFactory | undefined, fallbackStep: string):
 	return { id: hit?.id ?? fallbackStep, port: hit?.outputs[0] ?? hit?.inputs[0] ?? 'load' };
 }
 
-export function resolveRouteDestination(route: string, catalog: DiscoveryCatalog): RouteDestination {
+export function resolveRouteDestination(
+	route: string,
+	catalog: DiscoveryCatalog
+): RouteDestination {
 	const norm = route.trim().toLowerCase();
 	const hint = ROUTE_HINTS[norm];
 	if (hint) {
@@ -80,12 +110,26 @@ const API_DOMAIN_RULES: Array<{ re: RegExp; method: string; path: string }> = [
 	{ re: /\b(project|app)\b/i, method: 'GET', path: '/api/project-overview' },
 	{ re: /\b(plan|step)\b/i, method: 'GET', path: '/api/hub-home/doc' },
 	{ re: /\b(approve|revise|other|needs.?you)\b/i, method: 'POST', path: '/api/tracker-overview' },
-	{ re: /\b(task|blocked|progress|scheduled|tracker)\b/i, method: 'GET', path: '/api/tracker-overview' },
-	{ re: /\b(vault|account|scope|home|setting|quota|computer|work|device|download|manage)\b/i, method: 'GET', path: '/api/hub-home' }
+	{
+		re: /\b(task|blocked|progress|scheduled|tracker)\b/i,
+		method: 'GET',
+		path: '/api/tracker-overview'
+	},
+	{
+		re: /\b(vault|account|scope|home|setting|quota|computer|work|device|download|manage)\b/i,
+		method: 'GET',
+		path: '/api/hub-home'
+	}
 ];
 
 export function resolveStepApiRequest(
-	binding: { kind: 'action' | 'field' | 'route'; route?: string; label: string; factory: string; step: string },
+	binding: {
+		kind: 'action' | 'field' | 'route';
+		route?: string;
+		label: string;
+		factory: string;
+		step: string;
+	},
 	catalog: DiscoveryCatalog
 ): string {
 	if (binding.kind === 'route' && binding.route) {
@@ -96,7 +140,8 @@ export function resolveStepApiRequest(
 	}
 	const text = `${binding.factory} ${binding.step} ${binding.label}`;
 	const isMutation =
-		binding.kind === 'action' && /\b(new|create|save|submit|approve|revise|other|chat|chief|delete)\b/i.test(text);
+		binding.kind === 'action' &&
+		/\b(new|create|save|submit|approve|revise|other|chat|chief|delete)\b/i.test(text);
 	for (const rule of API_DOMAIN_RULES) {
 		if (!rule.re.test(text)) continue;
 		let method = rule.method;

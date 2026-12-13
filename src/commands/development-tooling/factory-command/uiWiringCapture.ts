@@ -134,7 +134,13 @@ async function appendDedicatedComponents(
 }
 
 function buildViewEntry(
-	meta: { id: string; scope: 'page' | 'component'; title: string; component?: string; viewport: ViewViewport },
+	meta: {
+		id: string;
+		scope: 'page' | 'component';
+		title: string;
+		component?: string;
+		viewport: ViewViewport;
+	},
 	dims: { width: number; height: number },
 	imageDataUri: string,
 	extras: Pick<AnnotatedView, 'callouts' | 'unmatched' | 'obstacles'>

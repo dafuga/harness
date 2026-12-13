@@ -140,7 +140,10 @@ function renderViewCard(view: AnnotatedView): string {
 	const placed: Array<{ cx: number; cy: number; r: number }> = [];
 	const overlays = view.callouts
 		.map((c) => {
-			const badge = placeBadge(c.box, obstacles, placed, { width: view.width, height: view.height });
+			const badge = placeBadge(c.box, obstacles, placed, {
+				width: view.width,
+				height: view.height
+			});
 			placed.push(badge);
 			return svgCallout(c, badge);
 		})

@@ -39,7 +39,8 @@ export function wiringText(plan: z.infer<typeof wiring>) {
 	const summary = reviewSummary(plan);
 	const wiringRows = plan.bindings.map((b) => {
 		const api = b.apiRequest ?? 'local only';
-		const missing = b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256) ? ' [missing factory]' : '';
+		const missing =
+			b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256) ? ' [missing factory]' : '';
 		if (b.kind === 'route') {
 			const dest = b.factory !== 'route' ? ` -> ${b.factory}.${b.step}` : '';
 			return `- ${b.component} -> route: ${b.label} (${b.prop}) -> route ${b.route ?? b.step}${dest} (${api})${missing}`;
