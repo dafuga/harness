@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "name": "HubpersonalFactory",
+  "summary": "Nonvisual runtime HubpersonalFactory for the signed-in Harness Hub that derives activeScopeWorkPersonal from caller data.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "signed-in-user",
+    "readableData": [
+      "caller"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "load-hub-personal",
+      "summary": "Derive activeScopeWorkPersonal from caller data for GET /api/hub-personal without I/O.",
+      "kind": "ai",
+      "ai": {
+        "model": "none",
+        "effort": "low",
+        "fallbackOrder": [
+          "none"
+        ],
+        "promptFile": "none",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.01,
+          "perMinuteUsd": 0.01
+        },
+        "timeoutMs": 1000,
+        "validationCheck": {
+          "name": "active-scope-shape",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "caller"
+      ],
+      "outputs": [
+        "activeScopeWorkPersonal"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "caller",
+        "type": "object",
+        "description": "Signed-in Harness Hub caller data for GET /api/hub-personal."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "activeScopeWorkPersonal",
+        "type": "string",
+        "description": "Active scope (Work / Personal) derived locally from caller data."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The request or caller data is malformed; rejected without side effects."
+      }
+    ]
+  },
+  "states": {
+    "initial": "ready",
+    "terminal": [
+      "completed",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "ready",
+        "description": "Ready to load activeScopeWorkPersonal."
+      },
+      {
+        "id": "completed",
+        "description": "Returned activeScopeWorkPersonal."
+      },
+      {
+        "id": "rejected",
+        "description": "Rejected malformed request without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "ready",
+        "to": "completed",
+        "on": "load-hub-personal"
+      },
+      {
+        "from": "ready",
+        "to": "rejected",
+        "on": "MALFORMED_REQUEST"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "load-hub-personal",
+      "steps": [
+        "load-hub-personal"
+      ],
+      "description": "Derive activeScopeWorkPersonal locally from caller data for GET /api/hub-personal."
+    }
+  ],
+  "failures": [
+    {
+      "action": "load-hub-personal",
+      "failure": "MALFORMED_REQUEST",
+      "handling": "Reject malformed requests without side effects and without fabricating a response or exposing secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "activeScopeWorkPersonal",
+      "owner": "HubpersonalFactory",
+      "fields": [
+        "activeScopeWorkPersonal"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
