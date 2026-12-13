@@ -1,0 +1,15 @@
+{
+	"read-history:call": {
+		"projectId": "proj-harness",
+		"commits": [
+			{
+				"hash": "abcdef1234567890",
+				"subject": "Initial project detail view",
+				"authoredAt": "2026-12-12T10:30:00Z"
+			}
+		],
+		"authorized": true,
+		"now": "2026-12-12T12:00:00Z"
+	},
+	"read-history:failure": {}
+}

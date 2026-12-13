@@ -1,0 +1,15 @@
+{
+	"select-project:call": {
+		"projects": [
+			{
+				"id": "proj-harness",
+				"name": "Harness",
+				"repository": "harness/harness",
+				"active": true
+			}
+		],
+		"selectedProjectId": "proj-harness",
+		"authorized": true
+	},
+	"select-project:failure": {}
+}

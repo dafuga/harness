@@ -1,0 +1,9 @@
+{
+	"resolve-access:call": {
+		"projectId": "proj-harness",
+		"active": true,
+		"authorized": true,
+		"appDestination": "/projects/proj-harness/hub/pages"
+	},
+	"resolve-access:failure": {}
+}
