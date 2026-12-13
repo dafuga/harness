@@ -18,6 +18,7 @@ import {
 } from './uiWiringGuard';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { uiStates } from './uiWiringPlan';
+import { matchTypedEndpoint, typedCatalogue } from './uiWiringTypedBind';
 
 const forbiddenProps = new Set(['constructor', 'prototype', '__proto__']);
 const maxPropLength = 72;
@@ -197,6 +198,7 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 	const defaultComp = toSveltePath(explicit || target, kind);
 	const candidates = kind === 'page' ? collectComponents(input) : [];
 	const discovered = discoverCatalog(root, input);
+	const typed = typedCatalogue(root);
 	const usedProps = new Set<string>();
 	const bindings = inventoryItems(planningInventory(input)).map((item) => {
 		const component = assignComponent(item, defaultComp, candidates, kind);
@@ -213,14 +215,38 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 		const elementText = `${item.label} ${item.selector} ${prop}`;
 		const own = new Set(tokens(elementText));
 		const ctx = new Set([...own, ...tokens(`${compName} ${target}`)]);
-		const owner =
-			matchFactory(discovered.factories, own, ctx, { kind: item.kind, elementText, target }) ??
-			matchEndpoint(discovered.endpoints, own, { kind: item.kind, prop, elementText, target }) ??
+		const factoryOwner = matchFactory(discovered.factories, own, ctx, {
+			kind: item.kind,
+			elementText,
+			target
+		});
+		let owner =
+			factoryOwner ??
+			(typed
+				? undefined
+				: matchEndpoint(discovered.endpoints, own, {
+						kind: item.kind,
+						prop,
+						elementText,
+						target
+					})) ??
 			fallbackOwner(target, item.kind, prop);
-		const apiRequest = resolveStepApiRequest(
-			{ kind: item.kind, label: item.label, factory: owner.factory, step: owner.step },
-			discovered
-		);
+		let apiRequest: string;
+		if (typed && 'error' in typed) {
+			owner = { factory: 'unresolved', step: 'unresolved', port: 'unresolved' };
+			apiRequest = 'unresolved';
+		} else if (typed) {
+			const hit = matchTypedEndpoint(typed.catalogue, item.kind, [owner.port, prop]);
+			if (hit === 'ambiguous') {
+				owner = { factory: 'unresolved', step: 'unresolved', port: 'unresolved' };
+				apiRequest = 'unresolved';
+			} else apiRequest = hit ? `${hit.method} ${hit.path}` : 'local only';
+		} else {
+			apiRequest = resolveStepApiRequest(
+				{ kind: item.kind, label: item.label, factory: owner.factory, step: owner.step },
+				discovered
+			);
+		}
 		return { ...item, component, prop, ...owner, apiRequest };
 	});
 	return { bindings, states: proposeStates(target, kind) };
