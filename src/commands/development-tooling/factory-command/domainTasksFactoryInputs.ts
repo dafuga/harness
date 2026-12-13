@@ -12,61 +12,51 @@ export const tasksDomainFactoryInput: DomainFactoryInput = {
 	supersedes: ['HubTasksPageFactory', 'TaskDetailFactory'],
 	notes: ['DOM-label steps such as checkTabletLayout are retired, not carried over.'],
 	steps: [
-		taskOperation(
-			'read-tasks',
-			'tasks',
-			'GET /api/tasks',
-			'List a page of task summaries for the signed-in owner, ordered by update time and id.',
-			['cursor?', 'limit?', 'status?'],
-			['tasks', 'nextCursor']
-		),
-		taskOperation(
-			'read-task-detail',
-			'taskDetail',
-			'GET /api/tasks/:id',
-			'Read one task and its latest note. Return 404 for missing or inaccessible tasks.',
-			['taskId'],
-			['task', 'latestNote']
-		),
-		taskOperation(
-			'control-task',
-			'controlled',
-			'POST /api/tasks/:id/control',
-			'Validate current task assignment and request an idempotent agent control change. Return a queued receipt, never claim application.',
-			['taskId', 'action', 'requestId'],
-			['receipt']
-		),
-		taskOperation(
-			'open-task-chat',
-			'chat',
-			'POST /api/tasks/:id/chat',
-			'Verify current task assignment and queue a message for the assigned agent with an idempotency key.',
-			['taskId', 'message', 'requestId'],
-			['receipt']
-		)
+		taskOperation({
+			id: 'read-tasks',
+			port: 'tasks',
+			apiRequest: 'GET /api/tasks',
+			label:
+				'List a page of task summaries for the signed-in owner, ordered by update time and id.',
+			inputs: ['cursor?', 'limit?', 'status?'],
+			outputs: ['tasks', 'nextCursor']
+		}),
+		taskOperation({
+			id: 'read-task-detail',
+			port: 'taskDetail',
+			apiRequest: 'GET /api/tasks/:id',
+			label: 'Read one task and its latest note. Return 404 for missing or inaccessible tasks.',
+			inputs: ['taskId'],
+			outputs: ['task', 'latestNote']
+		}),
+		taskOperation({
+			id: 'control-task',
+			port: 'controlled',
+			apiRequest: 'POST /api/tasks/:id/control',
+			label:
+				'Validate current task assignment and request an idempotent agent control change. Return a queued receipt, never claim application.',
+			inputs: ['taskId', 'action', 'requestId'],
+			outputs: ['receipt']
+		}),
+		taskOperation({
+			id: 'open-task-chat',
+			port: 'chat',
+			apiRequest: 'POST /api/tasks/:id/chat',
+			label:
+				'Verify current task assignment and queue a message for the assigned agent with an idempotency key.',
+			inputs: ['taskId', 'message', 'requestId'],
+			outputs: ['receipt']
+		})
 	]
 };
-function taskOperation(
-	id: string,
-	port: string,
-	apiRequest: string,
-	label: string,
-	inputs: string[],
-	outputs: string[]
-): DomainFactoryInput['steps'][number] {
-	const queue =
-		id === 'control-task'
-			? ' + proposed hub_task_control outbox'
-			: id === 'open-task-chat'
-				? ' + existing hub_home_chat'
-				: '';
+type TaskStep = DomainFactoryInput['steps'][number];
+function taskOperation(step: Omit<TaskStep, 'server' | 'client' | 'mock' | 'proposal'>): TaskStep {
+	const { id, port } = step;
+	let queue = '';
+	if (id === 'control-task') queue = ' + proposed hub_task_control outbox';
+	if (id === 'open-task-chat') queue = ' + existing hub_home_chat';
 	return {
-		id,
-		port,
-		apiRequest,
-		label,
-		inputs,
-		outputs,
+		...step,
 		mock: 'fixture',
 		server: 'Proposed TasksData.' + port,
 		client: 'Proposed task client.' + port,
