@@ -5,6 +5,17 @@ import { pageRoot, pageSlot } from './factoryUiPageSlot';
 import { hubCascade, sharedHub, styleFiles } from './factoryUiStylesheet';
 
 const hub = 'packages/hub/src/';
+const hubPath = /^packages\/hub\/src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/;
+const builtHubPage = /^packages\/reports\/src\/built\/pages\/Hub[A-Z]\w*Page\.svelte$/;
+const builtHubPart =
+	/^packages\/reports\/src\/built\/components\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/;
+
+function isBuiltHub(path: string) {
+	return builtHubPage.test(path) || builtHubPart.test(path);
+}
+function isHubTarget(path: string) {
+	return hubPath.test(path) || isBuiltHub(path);
+}
 const pins = z.object({
 	planCommit: z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/),
 	planPath: z
@@ -111,10 +122,9 @@ function hubScope(
 	if (matches.length !== 1 || matches[0].path !== selected.target) refuse();
 	const section = approved.sections.find((r) => r.id === selected.part);
 	const page = section && pageRoot(approved.name, section.path);
-	const hubTarget = rows.some((r) =>
-		/^packages\/hub\/src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/.test(r.path)
-	);
-	return { page, hubTarget };
+	const hubTarget = rows.some((r) => isHubTarget(r.path));
+	const builtPlan = rows.some((r) => isBuiltHub(r.path));
+	return { page, hubTarget, builtPlan };
 }
 
 /** The host strips caller theme overrides and supplies only a reviewed catalog choice. */
@@ -124,16 +134,18 @@ export function hubStyles(
 	selected: { part: string; target: string }
 ) {
 	const shared = selected.target.startsWith(sharedHub);
-	if (!shared && !selected.target.startsWith(hub)) return undefined;
+	const built = isBuiltHub(selected.target);
+	if (!shared && !built && !selected.target.startsWith(hub)) return undefined;
 	try {
 		const info = pins.parse(request);
-		const { page, hubTarget } = hubScope(root, info, selected);
+		const { page, hubTarget, builtPlan } = hubScope(root, info, selected);
 		if (!hubTarget) return undefined;
 		const feature = shared || !!page;
 		const files = blobs(root, info.planCommit, styleFiles(feature, !!page));
 		const css = hubCascade(files, feature, !!page);
 		const slot = page ? pageSlot(files, page) : undefined;
-		return { css, theme: info.uiTheme ?? 'dark', shared: feature, slot };
+		const fallback = built || builtPlan ? 'light' : 'dark';
+		return { css, theme: info.uiTheme ?? fallback, shared: feature, slot };
 	} catch {
 		throw Object.assign(new Error('Cannot verify the pinned Hub styles or theme.'), {
 			code: 'PART_REVIEW_FAILED'
