@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "name": "TasksFactory",
+  "summary": "Nonvisual runtime for the signed-in Harness Hub that lists tracker tasks and one task detail from the owner home snapshot, and opens chat and control.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "owner-home-snapshot",
+      "tracker-tasks"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "GET /api/hub-home",
+      "scope": "owner-home-snapshot",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    },
+    {
+      "action": "POST /api/hub-home/chat",
+      "scope": "task-chat",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "POST /api/hub-home/agents",
+      "scope": "agent-control",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "navigate",
+      "scope": "task-route",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-tasks",
+      "summary": "List tracker tasks from the owner home snapshot; validate itemId and title.",
+      "kind": "code",
+      "inputs": [
+        "ownerHomeSnapshot"
+      ],
+      "outputs": [
+        "tasks"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "outsideActions": [
+        "GET /api/hub-home"
+      ]
+    },
+    {
+      "id": "present-task",
+      "summary": "Format one task title, project, status and machine label for its tile.",
+      "kind": "code",
+      "inputs": [
+        "task"
+      ],
+      "outputs": [
+        "presentedTask"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "read-tasks"
+      ]
+    },
+    {
+      "id": "open-task",
+      "summary": "Navigate only to the validated /tasks/:id route.",
+      "kind": "code",
+      "inputs": [
+        "presentedTask"
+      ],
+      "outputs": [
+        "navigation"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "present-task"
+      ],
+      "outsideActions": [
+        "navigate"
+      ]
+    },
+    {
+      "id": "read-task-detail",
+      "summary": "Read current work and latest note from the snapshot agent row for the task.",
+      "kind": "code",
+      "inputs": [
+        "task",
+        "ownerHomeSnapshot"
+      ],
+      "outputs": [
+        "taskDetail"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "open-task"
+      ]
+    },
+    {
+      "id": "open-task-chat",
+      "summary": "Open task chat with a typed HomeChatInput message request.",
+      "kind": "code",
+      "inputs": [
+        "taskDetail",
+        "homeChatInput"
+      ],
+      "outputs": [
+        "chat"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "read-task-detail"
+      ],
+      "outsideActions": [
+        "POST /api/hub-home/chat"
+      ]
+    },
+    {
+      "id": "control-task",
+      "summary": "Request the agent control change for the task agent id.",
+      "kind": "code",
+      "inputs": [
+        "taskDetail",
+        "controlRequest"
+      ],
+      "outputs": [
+        "controlled"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "read-task-detail"
+      ],
+      "outsideActions": [
+        "POST /api/hub-home/agents"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "ownerHomeSnapshot",
+        "type": "object",
+        "description": "Owner home snapshot containing tracker tasks and agent rows."
+      },
+      {
+        "name": "task",
+        "type": "object",
+        "description": "One tracker task with validated itemId and title."
+      },
+      {
+        "name": "homeChatInput",
+        "type": "object",
+        "description": "Typed HomeChatInput message request for task chat."
+      },
+      {
+        "name": "controlRequest",
+        "type": "object",
+        "description": "Agent control change request for the task agent id."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "tasks",
+        "type": "array",
+        "description": "Validated tracker tasks from the owner home snapshot."
+      },
+      {
+        "name": "presentedTask",
+        "type": "object",
+        "description": "One task formatted with title, project, status and machine label for its tile."
+      },
+      {
+        "name": "navigation",
+        "type": "object",
+        "description": "Navigation to the validated /tasks/:id route."
+      },
+      {
+        "name": "taskDetail",
+        "type": "object",
+        "description": "Current work and latest note from the snapshot agent row for the task."
+      },
+      {
+        "name": "chat",
+        "type": "object",
+        "description": "Opened task chat for the HomeChatInput request."
+      },
+      {
+        "name": "controlled",
+        "type": "object",
+        "description": "Requested agent control change for the task agent id."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The request is malformed."
+      },
+      {
+        "code": "INVALID_TASK",
+        "when": "A task lacks a valid itemId or title."
+      },
+      {
+        "code": "INVALID_ROUTE",
+        "when": "The navigation route is not a validated /tasks/:id route."
+      },
+      {
+        "code": "TASK_NOT_FOUND",
+        "when": "No snapshot agent row exists for the task."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "controlled"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for the owner home snapshot."
+      },
+      {
+        "id": "tasks-listed",
+        "description": "Tracker tasks have been listed and validated."
+      },
+      {
+        "id": "task-presented",
+        "description": "One task has been formatted for its tile."
+      },
+      {
+        "id": "task-opened",
+        "description": "Navigation to the validated task route has occurred."
+      },
+      {
+        "id": "detail-read",
+        "description": "Current work and latest note have been read for the task."
+      },
+      {
+        "id": "chat-opened",
+        "description": "Task chat has been opened."
+      },
+      {
+        "id": "controlled",
+        "description": "The agent control change has been requested."
+      },
+      {
+        "id": "failed",
+        "description": "The request was rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "tasks-listed",
+        "on": "read-tasks"
+      },
+      {
+        "from": "tasks-listed",
+        "to": "task-presented",
+        "on": "present-task"
+      },
+      {
+        "from": "task-presented",
+        "to": "task-opened",
+        "on": "open-task"
+      },
+      {
+        "from": "task-opened",
+        "to": "detail-read",
+        "on": "read-task-detail"
+      },
+      {
+        "from": "detail-read",
+        "to": "chat-opened",
+        "on": "open-task-chat"
+      },
+      {
+        "from": "detail-read",
+        "to": "controlled",
+        "on": "control-task"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "malformed-request"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "list-open-detail-chat-and-control",
+      "steps": [
+        "read-tasks",
+        "present-task",
+        "open-task",
+        "read-task-detail",
+        "open-task-chat",
+        "control-task"
+      ],
+      "description": "List validated tracker tasks, format and open one task, read its detail, then open its chat and request its agent control change."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-tasks",
+      "failure": "A snapshot task lacks a valid itemId or title.",
+      "handling": "Reject the malformed task without side effects and do not fabricate a response."
+    },
+    {
+      "action": "open-task",
+      "failure": "The route is not a validated /tasks/:id route.",
+      "handling": "Reject navigation without side effects."
+    },
+    {
+      "action": "read-task-detail",
+      "failure": "No snapshot agent row exists for the task.",
+      "handling": "Report the task as not found without fabricating current work or a latest note."
+    },
+    {
+      "action": "open-task-chat",
+      "failure": "The HomeChatInput message request is malformed.",
+      "handling": "Reject the request without side effects."
+    },
+    {
+      "action": "control-task",
+      "failure": "The control request lacks a valid task agent id.",
+      "handling": "Reject the request without side effects."
+    },
+    {
+      "action": "GET /api/hub-home",
+      "failure": "The owner home snapshot cannot be fetched or is malformed.",
+      "handling": "Reject the request without side effects and do not fabricate tasks."
+    },
+    {
+      "action": "navigate",
+      "failure": "The route is not a validated /tasks/:id route.",
+      "handling": "Reject navigation without side effects."
+    },
+    {
+      "action": "POST /api/hub-home/chat",
+      "failure": "The task chat request fails or the HomeChatInput message request is malformed.",
+      "handling": "Reject the request without side effects."
+    },
+    {
+      "action": "POST /api/hub-home/agents",
+      "failure": "The agent control request fails or lacks a valid task agent id.",
+      "handling": "Reject the request without side effects."
+    }
+  ],
+  "data": [
+    {
+      "name": "owner-home-snapshot",
+      "owner": "owner",
+      "fields": [
+        "tasks",
+        "agents"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "task",
+      "owner": "TasksFactory",
+      "fields": [
+        "itemId",
+        "title",
+        "project",
+        "status",
+        "machineLabel"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "taskDetail",
+      "owner": "TasksFactory",
+      "fields": [
+        "currentWork",
+        "latestNote"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
