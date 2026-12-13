@@ -117,6 +117,11 @@ it('asks Sonnet 5.5 high for each part and accepts compiling code', async () => 
 	expect(ai.length).toBeGreaterThan(0);
 });
 
+it('rejects unsafe use of unknown inputs and uninitialized outputs before judging or reusing a step', () => {
+	expect(compileStepCode('export function step(input: Record<string, unknown>) { return input.item.title }').ok).toBe(false);
+	expect(compileStepCode('export function step() { let kind: string; return kind }').ok).toBe(false);
+});
+
 it('counts a syntax error or a reply without code as a failed attempt, never fixture code', async () => {
 	expect(compileStepCode('export function (').ok).toBe(false);
 	expect(compileStepCode('export const ok: number = 1;\n').ok).toBe(true);
