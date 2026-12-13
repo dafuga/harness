@@ -30,6 +30,8 @@ import { hubDesignImage } from './hubDesigns';
 import { hubSnapshot } from './hubSnapshot';
 import { hubAttachedCanvas, hubDesignCanvases } from './hubDesignCanvases';
 import { hubEntity } from './hubEntity';
+import { hubExplorerPart, hubExplorerParts } from './hub-explorer-parts/hubExplorerLoad';
+import type { ExplorerPartKind } from './hub-explorer-parts/hubExplorerParts.types';
 import { hubProjectionCache } from '../../../../utils/development-tooling/hubProjectionCache';
 import { RemoteProjectResponseValidator } from '../../../../../../desktop/src/validators/RemoteProjectResponseValidator';
 import type {
@@ -80,6 +82,19 @@ export class HubProjectionService {
 	}
 	async registry(actor: Actor, projectId: string, commit: string) {
 		return readRegistry(await this.load(actor, projectId, commit));
+	}
+	/** Project parts at one pinned commit; load() enforces per-project membership. */
+	async explorerParts(actor: Actor, projectId: string, commit: string) {
+		return hubExplorerParts(await this.load(actor, projectId, commit), projectId);
+	}
+	async explorerPart(
+		actor: Actor,
+		projectId: string,
+		commit: string,
+		kind: ExplorerPartKind,
+		partId: string
+	) {
+		return hubExplorerPart(await this.load(actor, projectId, commit), projectId, kind, partId);
 	}
 	async entity(
 		actor: Actor,

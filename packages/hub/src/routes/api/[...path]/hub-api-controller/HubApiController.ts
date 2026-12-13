@@ -66,6 +66,7 @@ export class HubApiController {
 		if (parts[3] === 'agent')
 			return new HubAgentController({ ...context, executor: this.runtime.agent }).handle();
 		if (['evidence', 'artifact'].includes(parts[3])) return hubEvidenceRead(context, parts[3]);
+		if (parts[3] === 'parts' && context.request.method === 'GET') return readParts(context, parts);
 		if (context.request.method === 'GET') return readProject(context, parts[3] ?? '');
 		return mutateProject(context, parts.slice(3));
 	}
@@ -80,6 +81,40 @@ async function collection(c: Pick<Context, 'api' | 'request' | 'actor'>) {
 			repositoryId: Number(body.repositoryId)
 		}),
 		201
+	);
+}
+
+/**
+ * Project parts reads at one pinned commit: overview, one section list, or one
+ * part detail. Membership is enforced by the projection load; the section is
+ * allowlisted and the part id is matched against the derived index only.
+ */
+async function readParts(c: Context, parts: string[]): Promise<Response> {
+	const { actor, projection, projectId, request } = c;
+	const commit = new URL(request.url).searchParams.get('commit');
+	if (!commit || !/^[a-f0-9]{40}$/.test(commit)) return hubFail('invalid-input');
+	const section = parts[4] ?? '';
+	if (section === 'overview' && parts.length === 5)
+		return hubHttp((await projection.explorerParts(actor, projectId, commit)).overview);
+	if (!['pages', 'components', 'factories'].includes(section) || parts.length > 6)
+		return hubHttp({ error: 'not-found' }, 404);
+	const partId = parts[5];
+	if (section === 'pages')
+		return hubHttp(
+			partId
+				? await projection.explorerPart(actor, projectId, commit, 'pages', partId)
+				: (await projection.explorerParts(actor, projectId, commit)).pages
+		);
+	if (section === 'components')
+		return hubHttp(
+			partId
+				? await projection.explorerPart(actor, projectId, commit, 'components', partId)
+				: (await projection.explorerParts(actor, projectId, commit)).components
+		);
+	return hubHttp(
+		partId
+			? await projection.explorerPart(actor, projectId, commit, 'factories', partId)
+			: (await projection.explorerParts(actor, projectId, commit)).factories
 	);
 }
 
