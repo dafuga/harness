@@ -13,8 +13,17 @@
 	import { provideHubHomeSource } from '../components/projects-sessions/hubHomeSource.svelte';
 	import { homeOutgoing } from '../components/projects-sessions/hubHomeClient';
 	import HubAgentDock from '../components/projects-sessions/HubAgentDock.svelte';
+	import HubPagesActivation from '../components/projects-sessions/HubPagesActivation.svelte';
 	import HubShellHost from '../components/projects-sessions/HubShellHost.svelte';
 	import { hubDockPage } from '../utils/networking-security/hubDockPage';
+	import hubBindings from '../../specification/hub-pages-command-bindings.json';
+	import { createHubLiveAdapter } from '../built/runtime/hubLiveAdapter';
+	import { loadHubStepRegistry } from '../built/runtime/hubStepRegistry';
+	import type {
+		HubAssemblyDeps,
+		HubAssemblyManifest,
+		HubStepRegistry
+	} from '../built/runtime/hubAssemblyRuntime.types';
 	let { children }: { children: Snippet } = $props();
 	const browser = provideBrowser();
 	const { session } = browser;
@@ -26,10 +35,39 @@
 		outgoingEnabled && session.actor?.id ? homeOutgoing(browser.api) : undefined
 	);
 	provideHomeCosChat(source.refresh, () => outgoing);
-	onMount(() => void session.refresh());
+	// Signed-in HubPages activation: real manifest bindings, generated steps,
+	// and apilive's live adapter over this session's BrowserApi. Activation
+	// stays fail-closed: until a complete strict bag resolves for the current
+	// account and path, HubPagesActivation renders the original children.
+	const manifest = hubBindings as unknown as HubAssemblyManifest;
+	const liveAdapter = createHubLiveAdapter({
+		api: browser.api,
+		manifest,
+		actorId: () => session.actor?.id,
+		liveState: () => ({
+			records: [source.home, source.snapshot, source.live],
+			values: { pathname: page.url.pathname, now: source.now }
+		})
+	});
+	let steps = $state<HubStepRegistry | null>(null);
+	const activationDeps = $derived<HubAssemblyDeps | null>(
+		steps === null ? null : { manifest, steps, adapter: liveAdapter }
+	);
+	onMount(() => {
+		void session.refresh();
+		void loadHubStepRegistry(manifest).then(({ steps: loaded }) => {
+			steps = loaded;
+		});
+	});
 </script>
 
-<HubShellHost pathname={page.url.pathname}>{@render children()}</HubShellHost>
+<HubShellHost pathname={page.url.pathname}
+	><HubPagesActivation
+		pathname={page.url.pathname}
+		actorId={session.actor?.id ?? null}
+		deps={activationDeps}>{@render children()}</HubPagesActivation
+	></HubShellHost
+>
 {#if session.actor && docked}
 	{#key session.actor.id}<HubAgentDock />{/key}
 {/if}
