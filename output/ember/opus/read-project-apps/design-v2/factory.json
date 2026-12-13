@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadProjectApps",
+  "summary": "Reads project apps from hub_project_apps for an authenticated project member and returns each app id, name, and verified passed TestFactory home screenshot URL or null.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "mock",
+    "actsFor": "authenticated project member",
+    "readableData": [
+      "hub_project_apps"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "hub_project_apps",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-project-apps",
+      "summary": "Read apps for the validated projectId from hub_project_apps via ProjectAppsData and return id, name, and screenshot for each app.",
+      "kind": "code",
+      "inputs": [
+        "projectId"
+      ],
+      "outputs": [
+        "apps"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "projectId",
+        "type": "string",
+        "description": "Validated nonempty safe slug identifying the project."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "apps",
+        "type": "Array<{ id: string; name: string; screenshot: string | null }>",
+        "description": "Apps belonging to the project, each with id, name, and verified passed TestFactory home screenshot URL or null."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "401: no authenticated session."
+      },
+      {
+        "code": "INVALID_INPUT",
+        "when": "400: projectId is missing, empty, or not a valid safe slug."
+      },
+      {
+        "code": "NOT_FOUND",
+        "when": "404: project does not exist or the authenticated caller is not a member of that project, with the exact same code and message for both cases."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "done",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an authenticated request with a projectId."
+      },
+      {
+        "id": "reading",
+        "description": "Validating input and reading hub_project_apps for the project."
+      },
+      {
+        "id": "done",
+        "description": "Apps returned."
+      },
+      {
+        "id": "failed",
+        "description": "Request rejected with UNAUTHENTICATED, INVALID_INPUT, or NOT_FOUND."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "request-received"
+      },
+      {
+        "from": "reading",
+        "to": "done",
+        "on": "apps-returned"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "error"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-project-apps",
+      "steps": [
+        "read-project-apps"
+      ],
+      "description": "GET /api/projects/:projectId/apps reads hub_project_apps for an authenticated project member and returns apps with screenshot URLs or null."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-project-apps",
+      "failure": "No authenticated session.",
+      "handling": "Return UNAUTHENTICATED (401)."
+    },
+    {
+      "action": "read-project-apps",
+      "failure": "projectId is missing, empty, or not a valid safe slug.",
+      "handling": "Return INVALID_INPUT (400)."
+    },
+    {
+      "action": "read-project-apps",
+      "failure": "Project does not exist or caller is not a member of the project.",
+      "handling": "Return NOT_FOUND (404) with the exact same code and message for both cases so callers cannot enumerate existing projects."
+    },
+    {
+      "action": "d1:read",
+      "failure": "Reading hub_project_apps fails.",
+      "handling": "Return an error for the request and do not return apps."
+    }
+  ],
+  "data": [
+    {
+      "name": "hub_project_apps",
+      "owner": "Harness Hub",
+      "fields": [
+        "id",
+        "name",
+        "screenshot"
+      ],
+      "persistence": "database"
+    }
+  ]
+}
