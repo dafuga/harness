@@ -1,5 +1,7 @@
 import { readHome } from '../../components/projects-sessions/hubHomeClient';
+import { overviewPath } from '../../routes/tracker-overview/overviewClient';
 import { flattenHubAssemblyManifest } from './hubAssemblyRuntime';
+import { hubLiveEntityOverlay, isReadyOverviewSnapshot } from './hubLiveEntityResolver';
 import { resolveHubAssemblyStrict } from './hubAssemblyStrict';
 import type {
 	HubLiveAdapter,
@@ -23,7 +25,14 @@ import type { HubAssemblyBinding } from './hubAssemblyRuntime.types';
  * carry real data (no request body, no action payload, synthetic step
  * wrappers), the adapter fails closed and the strict resolver rejects, so
  * activation keeps the original route experience until those gaps close.
- * See output/ember/apilive.progress gaps G1-G5.
+ *
+ * G4: the manifest-declared GET /api/project-overview has no Hub route or
+ * client (the Reports route of that name is loopback-local only), so it is
+ * served internally by the existing Hub tracker-overview client request,
+ * ready-shape validated; no Hub route is duplicated. G5: task/project
+ * detail inputs are overlaid from the entity resolver over actual live
+ * records (signed-in home board cards, project summaries, part lists).
+ * See output/ember/apilive.progress gaps G1-G5 and liveentities.progress.
  */
 export class HubLiveAdapterError extends Error {
 	readonly code: HubLiveAdapterErrorCode;
@@ -70,6 +79,14 @@ function mergeRecord(bag: Record<string, unknown>, record: unknown): void {
 	}
 }
 
+/** Actual live records: host records, cached declared responses, endpoint records. */
+function collectLiveRecords(
+	live: HubLiveState | undefined,
+	cache: ReadonlyMap<string, unknown>
+): unknown[] {
+	return [...(live?.records ?? []), ...cache.values(), ...Object.values(live?.byEndpoint ?? {})];
+}
+
 /** Step-input bag from actual live records only; undefined when no live record exists. */
 function liveBag(
 	deps: HubLiveAdapterDeps,
@@ -78,12 +95,59 @@ function liveBag(
 ): Record<string, unknown> | undefined {
 	const live: HubLiveState | undefined = deps.liveState?.();
 	const bag: Record<string, unknown> = { ...(live?.values ?? {}) };
-	const records: unknown[] = [...(live?.records ?? []), ...cache.values()];
-	for (const value of Object.values(live?.byEndpoint ?? {})) records.push(value);
+	const records = collectLiveRecords(live, cache);
 	for (const record of records) mergeRecord(bag, record);
+	// G5: route-param entity inputs derived from the actual live records
+	// above (home board cards, project summaries, host part lists) only.
+	Object.assign(
+		bag,
+		hubLiveEntityOverlay({
+			records,
+			byEndpoint: live?.byEndpoint,
+			values: live?.values
+		})
+	);
 	if (Object.keys(bag).length === 0) return undefined;
 	if (binding) return { ...bag, [binding.port]: { ...bag } };
 	return bag;
+}
+
+/**
+ * The one GET dispatch: hub-home through its existing client, declared
+ * project-overview through the existing tracker-overview client (G4).
+ */
+async function fetchDeclaredGet(
+	deps: HubLiveAdapterDeps,
+	pathname: string,
+	mergedQuery: Readonly<Record<string, string | null | undefined>>
+): Promise<unknown> {
+	if (pathname === '/api/hub-home') return readHome(deps.api);
+	if (pathname === '/api/project-overview') return deps.api.get(overviewPath, mergedQuery);
+	return deps.api.get(pathname, mergedQuery);
+}
+
+async function performGet(
+	deps: HubLiveAdapterDeps,
+	declaredKey: string,
+	request: HubLiveRequest
+): Promise<unknown> {
+	const { pathname, query } = splitPath(request.path);
+	const live = deps.liveState?.()?.byEndpoint?.[declaredKey];
+	if (live !== undefined) return live;
+	const data = await fetchDeclaredGet(deps, pathname, {
+		...query,
+		...(request.query ?? {})
+	});
+	if (pathname === '/api/hub-home' && (data as { granted?: unknown }).granted !== true) {
+		throw new HubLiveAdapterError('UPSTREAM_REFUSED', 'hub-home read was not granted');
+	}
+	if (pathname === '/api/project-overview' && !isReadyOverviewSnapshot(data)) {
+		throw new HubLiveAdapterError(
+			'UPSTREAM_REFUSED',
+			'project-overview read is not a ready tracker overview'
+		);
+	}
+	return data;
 }
 
 async function performRequest(
@@ -93,7 +157,7 @@ async function performRequest(
 	request: HubLiveRequest
 ): Promise<unknown> {
 	const method = request.method.toUpperCase();
-	const { pathname, query } = splitPath(request.path);
+	const { pathname } = splitPath(request.path);
 	const declaredKey = `${method} ${pathname}`;
 	if (!declared.has(declaredKey)) {
 		throw new HubLiveAdapterError('UNDECLARED_REQUEST', `undeclared Hub request ${declaredKey}`);
@@ -102,18 +166,7 @@ async function performRequest(
 		throw new HubLiveAdapterError('UNSIGNED', 'signed-in actor is required');
 	}
 	if (method === 'GET') {
-		const live = deps.liveState?.()?.byEndpoint?.[declaredKey];
-		if (live !== undefined) return live;
-		const mergedQuery = { ...query, ...(request.query ?? {}) };
-		// The existing Hub home client owns the GET /api/hub-home semantics:
-		// a refused or unverifiable read is granted:false and fails closed here.
-		const data =
-			pathname === '/api/hub-home'
-				? await readHome(deps.api)
-				: await deps.api.get(pathname, mergedQuery);
-		if (pathname === '/api/hub-home' && (data as { granted?: unknown }).granted !== true) {
-			throw new HubLiveAdapterError('UPSTREAM_REFUSED', 'hub-home read was not granted');
-		}
+		const data = await performGet(deps, declaredKey, request);
 		cache.set(declaredKey, data);
 		return data;
 	}

@@ -33,6 +33,9 @@ export interface HubLiveRequest {
  * `byEndpoint` keys are declared requests such as "GET /api/hub-home";
  * `records` are raw live responses/snapshots to merge; `values` are actual
  * live scalars/records keyed by the host (route params, pathname, scope).
+ * Detail entity inputs (task board cards, project summaries and part
+ * entity lists placed here by the host from existing client reads) are
+ * derived by hubLiveEntityResolver; see liveentities.progress G4/G5.
  */
 export interface HubLiveState {
 	byEndpoint?: Readonly<Record<string, unknown>>;
