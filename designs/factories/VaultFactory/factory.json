@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "name": "VaultFactory",
+  "summary": "Nonvisual runtime VaultFactory for the signed-in Harness Hub that produces typed local requests for signing in to Mail, linking the calendar, and exporting the service log.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "signed-in-user",
+    "readableData": [
+      "signInToMail",
+      "linkCalendar",
+      "exportServiceLog"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "load-sign-in-to-mail",
+      "summary": "Sign in to Mail: derive a typed signInToMail request from caller data.",
+      "kind": "code",
+      "inputs": [
+        "signInToMail"
+      ],
+      "outputs": [
+        "signInToMailRequest"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "load-link-calendar",
+      "summary": "Link calendar: derive a typed linkCalendar request from caller data.",
+      "kind": "code",
+      "inputs": [
+        "linkCalendar"
+      ],
+      "outputs": [
+        "linkCalendarRequest"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "load-export-service-log",
+      "summary": "Export service log: derive a typed exportServiceLog request from caller data.",
+      "kind": "code",
+      "inputs": [
+        "exportServiceLog"
+      ],
+      "outputs": [
+        "exportServiceLogRequest"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "signInToMail",
+        "type": "object",
+        "description": "Caller-supplied authorized data for the signInToMail port."
+      },
+      {
+        "name": "linkCalendar",
+        "type": "object",
+        "description": "Caller-supplied authorized data for the linkCalendar port."
+      },
+      {
+        "name": "exportServiceLog",
+        "type": "object",
+        "description": "Caller-supplied authorized data for the exportServiceLog port."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "signInToMailRequest",
+        "type": "object",
+        "description": "Typed request for the existing API produced by load-sign-in-to-mail, never a simulated success."
+      },
+      {
+        "name": "linkCalendarRequest",
+        "type": "object",
+        "description": "Typed request for the existing API produced by load-link-calendar, never a simulated success."
+      },
+      {
+        "name": "exportServiceLogRequest",
+        "type": "object",
+        "description": "Typed request for the existing API produced by load-export-service-log, never a simulated success."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "A caller request is malformed; it is rejected without side effects."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for caller-supplied authorized data."
+      },
+      {
+        "id": "completed",
+        "description": "A typed request was produced locally from caller data."
+      },
+      {
+        "id": "rejected",
+        "description": "A malformed request was rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "completed",
+        "on": "load-sign-in-to-mail or load-link-calendar or load-export-service-log produces a typed request"
+      },
+      {
+        "from": "waiting",
+        "to": "rejected",
+        "on": "malformed request"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "sign-in-to-mail",
+      "steps": [
+        "load-sign-in-to-mail"
+      ],
+      "description": "Derive a typed signInToMail request locally from caller data."
+    },
+    {
+      "name": "link-calendar",
+      "steps": [
+        "load-link-calendar"
+      ],
+      "description": "Derive a typed linkCalendar request locally from caller data."
+    },
+    {
+      "name": "export-service-log",
+      "steps": [
+        "load-export-service-log"
+      ],
+      "description": "Derive a typed exportServiceLog request locally from caller data."
+    }
+  ],
+  "failures": [
+    {
+      "action": "load-sign-in-to-mail",
+      "failure": "Malformed signInToMail request",
+      "handling": "Reject without side effects, never fabricate a response or expose secrets."
+    },
+    {
+      "action": "load-link-calendar",
+      "failure": "Malformed linkCalendar request",
+      "handling": "Reject without side effects, never fabricate a response or expose secrets."
+    },
+    {
+      "action": "load-export-service-log",
+      "failure": "Malformed exportServiceLog request",
+      "handling": "Reject without side effects, never fabricate a response or expose secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "signInToMailRequest",
+      "owner": "caller",
+      "fields": [
+        "signInToMail"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "linkCalendarRequest",
+      "owner": "caller",
+      "fields": [
+        "linkCalendar"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "exportServiceLogRequest",
+      "owner": "caller",
+      "fields": [
+        "exportServiceLog"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
