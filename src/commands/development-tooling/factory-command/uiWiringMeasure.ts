@@ -136,10 +136,14 @@ function matchCandidateByText(
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, ' ')
 		.trim();
-	if (!needle) return null;
+	if (needle.length < 3) return null;
 	const hits = candidates
 		.filter((c) => !usedKeys.has(`${c.box.x},${c.box.y},${c.box.width},${c.box.height}`))
-		.filter((c) => c.text.includes(needle) || needle.includes(c.text))
+		.filter((c) => {
+			if (c.text === needle) return true;
+			if (c.text.length >= 3 && c.text.includes(needle)) return true;
+			return c.text.length >= Math.max(4, Math.ceil(needle.length * 0.6)) && needle.includes(c.text);
+		})
 		.sort((a, b) => a.box.width * a.box.height - b.box.width * b.box.height);
 	const hit = hits[0];
 	if (!hit) return null;
@@ -149,11 +153,14 @@ function matchCandidateByText(
 
 export async function measureBindings(
 	page: Page,
-	bindings: WiringBinding[]
+	bindings: WiringBinding[],
+	nonvisualSelectors?: Set<string>
 ): Promise<MeasureResult> {
 	const specs = bindings.map(({ kind, selector, prop }) => ({ kind, selector, prop }));
 	const direct = await page.locator(':root').evaluate(queryDirectBoxes, specs);
-	const needText = direct.some((box) => box === null);
+	const needText = direct.some(
+		(box, i) => box === null && !nonvisualSelectors?.has(bindings[i].selector)
+	);
 	const actionCand = needText
 		? await page.locator(':root').evaluate(collectVisibleCandidates, ACTION_SEL)
 		: [];
@@ -166,6 +173,10 @@ export async function measureBindings(
 	const matched: MeasureResult['matched'] = [];
 	const unmatched: number[] = [];
 	bindings.forEach((b, i) => {
+		if (nonvisualSelectors?.has(b.selector)) {
+			unmatched.push(i);
+			return;
+		}
 		const cand = b.kind === 'action' ? actionCand : fieldCand;
 		const box = direct[i] ?? matchCandidateByText(cand, b.label, usedKeys);
 		if (box) matched.push({ bindingIndex: i, box });

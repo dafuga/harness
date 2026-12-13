@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { inventoryItems } from './uiWiringInventory';
 import { resolveOwner } from './uiWiringRegistry';
+import { reconcileResponsibilities, responsibilitiesSchema } from './uiWiringResponsibilities';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
 
 export const uiStates = [
@@ -37,7 +38,8 @@ const state = z.union([
 ]);
 export const proposal = z.object({
 	bindings: z.array(binding).max(500),
-	states: z.array(state).max(80)
+	states: z.array(state).max(80),
+	responsibilities: responsibilitiesSchema.optional()
 });
 const sha = z.string().regex(/^[a-f0-9]{64}$/);
 const componentSummary = z.strictObject({
@@ -50,6 +52,7 @@ export const wiring = z.strictObject({
 	version: z.literal(1),
 	target: label,
 	kind: z.enum(['page', 'component']).optional(),
+	mock: z.boolean().optional(),
 	model: z.string().trim().min(1).max(160).optional(),
 	inventory: z
 		.array(z.object({ kind: z.enum(['action', 'field']), selector: label, label }))
@@ -64,6 +67,7 @@ export const wiring = z.strictObject({
 		)
 		.max(500),
 	components: z.array(componentSummary).max(200).optional(),
+	responsibilities: responsibilitiesSchema.optional(),
 	views: z.array(annotatedViewSchema).max(60).optional(),
 	stateThumbnails: z.array(stateThumbnailSchema).max(40).optional(),
 	states: z.array(state).max(80),
@@ -93,8 +97,16 @@ export function coverage(
 		data.states.map((s) => s.name),
 		issues
 	);
+	const uiOnlySelectors = new Set(
+		(data.responsibilities?.ownership ?? [])
+			.filter((o) => o.category === 'ui-only-formatting' || o.category === 'ui-only-local-control')
+			.map((o) => o.selector)
+	);
 	for (const item of items) {
-		if (!data.bindings.some((b) => b.kind === item.kind && b.selector === item.selector))
+		if (
+			!data.bindings.some((b) => b.kind === item.kind && b.selector === item.selector) &&
+			!uiOnlySelectors.has(item.selector)
+		)
 			issues.push('Unmapped ' + item.kind + ' ' + item.selector + ' (' + item.label + ')');
 	}
 	for (const name of uiStates)
@@ -102,6 +114,32 @@ export function coverage(
 	if (!data.states.some((s) => s.name === 'populated' && 'shows' in s))
 		issues.push('Missing populated state');
 }
+function resolveResponsibilitiesForPlan(opts: {
+	target: string;
+	items: ReturnType<typeof inventoryItems>;
+	bindings: z.infer<typeof wiring>['bindings'];
+	data: z.infer<typeof proposal>;
+	input: unknown;
+	issues: string[];
+}) {
+	const { target, items, bindings, data, input, issues } = opts;
+	const rec = typeof input === 'object' && input ? (input as Record<string, unknown>) : undefined;
+	if (rec?.missingProposal) {
+		issues.push('Needs review: planner omitted structured responsibility proposal');
+		return undefined;
+	}
+	const kind = rec?.kind === 'component' ? 'component' : 'page';
+	return reconcileResponsibilities({
+		target,
+		kind,
+		items,
+		bindings,
+		states: data.states,
+		proposed: data.responsibilities,
+		issues
+	});
+}
+
 export function planUi(root: string, target: string, inventory: unknown, input: unknown) {
 	const items = inventoryItems(inventory);
 	const parsed = proposal.safeParse(input);
@@ -114,20 +152,17 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		try {
 			return [{ ...row, ...resolveOwner(root, row) }];
 		} catch {
-			issues.push(
-				'Unverified ' +
-					row.kind +
-					' ' +
-					row.label +
-					' → ' +
-					row.factory +
-					' / ' +
-					row.step +
-					' / ' +
-					row.port
-			);
+			issues.push(`Unverified ${row.kind} ${row.label} → ${row.factory} / ${row.step} / ${row.port}`);
 			return [];
 		}
+	});
+	const responsibilities = resolveResponsibilitiesForPlan({
+		target,
+		items,
+		bindings,
+		data,
+		input,
+		issues
 	});
 	return wiring.parse({
 		version: 1,
@@ -135,6 +170,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		inventory: items,
 		bindings,
 		components: componentMappings({ bindings }),
+		...(responsibilities ? { responsibilities } : {}),
 		states: data.states,
 		issues
 	});

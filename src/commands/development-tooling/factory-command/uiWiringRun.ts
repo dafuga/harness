@@ -9,6 +9,7 @@ import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { discoverCatalog } from './uiWiringDiscovery';
 import { hydrateManifestObject, mergeInferredProposal, wrapManifestDeps } from './uiWiringManifest';
 import { planUi, uiStates, wiring } from './uiWiringPlan';
+import { proposeUiWiring } from './uiWiringPropose';
 import { publishWiringArtifacts, wiringText } from './uiWiringSheet';
 import { resolveProjectMarks } from './uiProjectMark';
 import { verifyUi } from './uiWiringSource';
@@ -40,8 +41,10 @@ function instruction(root: string, input: Record<string, unknown>) {
 	const kind = input.kind === 'component' ? 'component' : 'page';
 	const discovered = discoverCatalog(root, input);
 	return [
-		'In the existing infer-data output string return serialized JSON {needs:string,uiWiring:{bindings:[],states:[]}}.',
-		`Target kind: ${kind}. For every control, link and data field (per component and per page) provide {kind:"action"|"field",label,selector,component,prop,factory,step,port}. Use the exact DOM selector, target Svelte path and prop name. Use the owning step input for actions and output for fields. Write "unresolved" where evidence is missing. Never invent a factory.`,
+		'In the existing infer-data output string return serialized JSON {needs:string,uiWiring:{bindings:[],states:[],responsibilities:{page,components,factories,ownership,approvals}}}.',
+		`Target kind: ${kind}. Split pages into coherent reusable components and business-capability factories—never one page-sized factory and never one factory per field. Group related reads into one read capability across fields and related resolution + action steps in one capability factory; support multiple uses and related steps per factory.`,
+		'For every business control and data field provide {kind:"action"|"field",label,selector,component,prop,factory,step,port}. Use exact DOM selectors, Svelte paths, and prop names. Distinguish UI-only formatting (preserving raw inputs and naming the shared formatting helper) and UI-only local/navigation controls in responsibilities.ownership without inventing fake factories. Write "unresolved" where evidence is missing; never fake registration.',
+		'In responsibilities include: page {component,owns,navigation:[{selector,label,target?,kind:"back"|"route"|"overlay"|"local"}],childComponents (excluding page.component),approvalRequired}, components [{name,component,decision:"reuse"|"new"|"adapt",reusedFrom?,inputs (data fields),outputs (emitted actions/events),uiOnlyControls:[{selector,label,prop?,kind:"formatting"|"navigation"|"local-state",helperOrOwner?,rawInputs?}],states (distinct per component),approvalRequired}], factories [{name,purpose,status:"verified"|"proposed-split"|"proposed-missing",multipleUses,uses,steps:[{id,role,inputs,outputs}],bindingRefs,approvalRequired}], ownership:[{selector,label,component,prop?,category:"verified-business"|"proposed-missing-owner"|"ui-only-formatting"|"ui-only-local-control"|"unresolved",factory?,step?,port?,formattingHelper?,rawInputs?,nonvisual?,reason?}], and approvals:[{kind:"page"|"component"|"factory",target,status:"required",reason}] (no automatic approval).',
 		'For ' +
 			uiStates.join(', ') +
 			' and other relevant states give {name,when,shows} with trigger and visible UI or {name,notApplicable} with a reason. Include populated.',
@@ -79,25 +82,20 @@ function inferredWiring(value: unknown) {
 	const dn = record.safeParse(rec.dataNeeds).data;
 	return dn?.uiWiring;
 }
+const targetName = (input: Record<string, unknown>) =>
+	String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
+
 async function resolvePlan(
 	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },
 	input: Record<string, unknown>
 ) {
-	const target = String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
-	const proposal =
-		input.uiWiring ?? mergeInferredProposal(ctx.root, input, inferredWiring(input[infer]));
-	const base = wiring.parse({
-		...planUi(ctx.root, target, planningInventory(input), proposal),
-		kind,
-		model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model)
-	});
+	const inferredRaw = inferredWiring(input[infer]);
+	const proposal = input.uiWiring ?? (ctx.cfg.mock && !inferredRaw ? proposeUiWiring(ctx.root, input) : mergeInferredProposal(ctx.root, input, inferredRaw));
+	const withKind = typeof proposal === 'object' && proposal ? { ...proposal, kind } : proposal;
+	const base = wiring.parse({ ...planUi(ctx.root, targetName(input), planningInventory(input), withKind), kind, mock: ctx.cfg.mock || undefined, model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model) });
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
-	return wiring.parse({
-		...base,
-		...(captured.views.length ? { views: captured.views } : {}),
-		...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {})
-	});
+	return wiring.parse({ ...base, views: captured.views.length ? captured.views : undefined, stateThumbnails: captured.stateThumbnails.length ? captured.stateThumbnails : undefined });
 }
 async function save(
 	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },

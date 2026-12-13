@@ -108,13 +108,14 @@ async function assertSheetCallouts(browser: Browser, sheetPath: string) {
 		const layout = await desktopView.evaluate((viewEl) => {
 			const canvas = viewEl.querySelector('[data-callout-canvas]')!.getBoundingClientRect();
 			const legend = viewEl.querySelector('[data-callout-legend]')!.getBoundingClientRect();
-			return { canvasW: canvas.width, canvasBottom: canvas.bottom, legendTop: legend.top };
+			return { canvasW: canvas.width, canvasRight: canvas.right, legendLeft: legend.left };
 		});
-		expect(layout.canvasW).toBeGreaterThanOrEqual(1100);
-		expect(layout.legendTop).toBeGreaterThanOrEqual(layout.canvasBottom - 2);
+		expect(layout.canvasW).toBeGreaterThanOrEqual(900);
+		expect(layout.legendLeft).toBeGreaterThanOrEqual(layout.canvasRight - 2);
 		const legendText = await desktopView.locator('[data-callout-legend]').innerText();
-		expect(legendText).toContain('FluoraPlantFactory.water-plant');
-		expect(legendText).toContain('Missing');
+		expect(legendText).toContain('FluoraPlantFactory');
+		expect(legendText).toContain('New');
+		expect(legendText).not.toContain('water-plant');
 		expect(await page.locator('[data-state-thumb="empty"]').count()).toBe(1);
 		expect(await page.locator('[data-state-thumb="loading"]').count()).toBe(0);
 		for (const w of [1440, 768, 390]) {

@@ -9,6 +9,7 @@ import {
 } from './uiWiringDiscovery';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { uiStates } from './uiWiringPlan';
+import { deriveResponsibilities } from './uiWiringResponsibilities';
 
 const record = z.record(z.string(), z.unknown());
 const sveltePath = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-]+\/)*[A-Za-z]\w*\.svelte$/;
@@ -16,11 +17,7 @@ const forbiddenProps = new Set(['constructor', 'prototype', '__proto__']);
 const maxPropLength = 72;
 
 function tokens(text: string): string[] {
-	return text
-		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-		.toLowerCase()
-		.split(/[^a-z0-9]+/)
-		.filter((t) => t.length > 1);
+	return text.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 1);
 }
 
 function uniqueProp(used: Set<string>, component: string, raw: string, kind: 'action' | 'field') {
@@ -41,12 +38,7 @@ function uniqueProp(used: Set<string>, component: string, raw: string, kind: 'ac
 
 function toSveltePath(name: string, kind: 'page' | 'component'): string {
 	if (sveltePath.test(name)) return name;
-	const clean = toPascalCase(
-		name
-			.replace(/\.svelte$/i, '')
-			.replace(/[^A-Za-z0-9]+/g, ' ')
-			.trim()
-	);
+	const clean = toPascalCase(name.replace(/\.svelte$/i, '').replace(/[^A-Za-z0-9]+/g, ' ').trim());
 	const file = clean || (kind === 'component' ? 'TargetComponent' : 'TargetPage');
 	return kind === 'component' ? `src/components/${file}.svelte` : `src/pages/${file}.svelte`;
 }
@@ -56,30 +48,26 @@ function extractEntryPath(item: unknown): string | undefined {
 	const rec = record.safeParse(item).data;
 	if (!rec) return undefined;
 	if (typeof rec.path === 'string' && sveltePath.test(rec.path)) return rec.path;
-	const name = typeof rec.name === 'string' ? rec.name : '';
-	const title = typeof rec.title === 'string' ? rec.title : '';
-	const label = (name || title).trim();
+	const label = ((typeof rec.name === 'string' ? rec.name : '') || (typeof rec.title === 'string' ? rec.title : '')).trim();
 	return label ? toSveltePath(label, 'component') : undefined;
 }
 
-function collectComponents(input: Record<string, unknown>): string[] {
+function collectComponents(input: Record<string, unknown>) {
 	const found = new Set<string>();
-	const keys = [
-		'plan-shared output',
-		'plan-sections output',
-		'shared library index',
-		'repo modules index'
-	];
-	for (const key of keys) {
+	const reused = new Set<string>();
+	for (const key of ['plan-shared output', 'plan-sections output', 'shared library index', 'repo modules index']) {
 		const raw = input[key];
 		const list = Array.isArray(raw) ? raw : (record.safeParse(raw).data?.components as unknown[]);
 		if (!Array.isArray(list)) continue;
+		const isExisting = key === 'shared library index' || key === 'repo modules index';
 		for (const item of list) {
 			const path = extractEntryPath(item);
-			if (path) found.add(path);
+			if (!path) continue;
+			found.add(path);
+			if (isExisting) reused.add(path);
 		}
 	}
-	return [...found];
+	return { candidates: [...found], reused };
 }
 
 function assignComponent(
@@ -171,14 +159,22 @@ function matchEndpoint(
 	return best ? endpointToFactoryStep(best.endpoint, kind, prop) : undefined;
 }
 
-function fallbackOwner(target: string, kind: 'action' | 'field', prop: string) {
-	const domain = toPascalCase(target.replace(/[^A-Za-z0-9]+/g, ' ').trim()) || 'App';
-	const factory = domain.endsWith('Factory') ? domain : domain + 'Factory';
-	return {
-		factory,
-		step: `${kind === 'action' ? 'handle' : 'load'}-${toKebabCase(prop) || 'state'}`,
-		port: prop
-	};
+function fallbackOwner(opts: {
+	target: string;
+	kind: 'action' | 'field';
+	prop: string;
+	pageMode: boolean;
+	compName: string;
+}) {
+	const rawDomain = (opts.compName || opts.target).replace(/(?:Page|Component)$/, '');
+	const domain = toPascalCase(rawDomain.replace(/[^A-Za-z0-9]+/g, ' ').trim()) || 'App';
+	if (!opts.pageMode) {
+		const factory = domain.endsWith('Factory') ? domain : domain + 'Factory';
+		return { factory, step: `${opts.kind === 'action' ? 'handle' : 'load'}-${toKebabCase(opts.prop) || 'state'}`, port: opts.prop };
+	}
+	const base = domain.replace(/Factory$/, '');
+	if (opts.kind === 'field') return { factory: `${base}ReadFactory`, step: `read-${toKebabCase(base) || 'data'}`, port: opts.prop };
+	return { factory: `${base}ActionsFactory`, step: toKebabCase(opts.prop) || 'handle-action', port: opts.prop };
 }
 
 const stateTemplates: Record<string, [string, string]> = {
@@ -209,24 +205,32 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
 	const explicit = typeof input.componentPath === 'string' ? input.componentPath : '';
 	const defaultComp = toSveltePath(explicit || target, kind);
-	const candidates = kind === 'page' ? collectComponents(input) : [];
+	const { candidates, reused } = kind === 'page' ? collectComponents(input) : { candidates: [], reused: new Set<string>() };
 	const discovered = discoverCatalog(root, input);
 	const usedProps = new Set<string>();
-	const bindings = inventoryItems(planningInventory(input)).map((item) => {
+	const items = inventoryItems(planningInventory(input));
+	const bindings = items.map((item) => {
 		const component = assignComponent(item, defaultComp, candidates, kind);
 		const prop = uniqueProp(usedProps, component, item.label || item.selector, item.kind);
-		const compName =
-			component
-				.split('/')
-				.at(-1)
-				?.replace(/\.svelte$/, '') ?? '';
+		const compName = component.split('/').at(-1)?.replace(/\.svelte$/, '') ?? '';
 		const own = new Set(tokens(`${item.label} ${item.selector} ${prop}`));
 		const ctx = new Set([...own, ...tokens(`${compName} ${target}`)]);
 		const owner =
 			matchFactory(discovered.factories, own, ctx, item.kind) ??
 			matchEndpoint(discovered.endpoints, own, item.kind, prop) ??
-			fallbackOwner(target, item.kind, prop);
+			fallbackOwner({ target, kind: item.kind, prop, pageMode: kind === 'page', compName });
 		return { ...item, component, prop, ...owner };
 	});
-	return { bindings, states: proposeStates(target, kind) };
+	const states = proposeStates(target, kind);
+	const responsibilities = deriveResponsibilities({
+		target,
+		kind,
+		items,
+		bindings: bindings.map((b) => ({ ...b, moduleSha256: null, definitionSha256: null })),
+		states,
+		reusedPaths: reused,
+		pageComponent: kind === 'page' ? defaultComp : undefined,
+		discoveredFactories: new Set(discovered.factories.map((f) => f.name))
+	});
+	return { bindings, states, responsibilities };
 }

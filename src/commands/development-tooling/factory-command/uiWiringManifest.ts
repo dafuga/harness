@@ -4,6 +4,7 @@ import { dirname, isAbsolute, resolve } from 'node:path';
 import { z } from 'zod';
 import { proposeUiWiring } from './uiWiringPropose';
 import { uiStates } from './uiWiringPlan';
+import { responsibilitiesSchema } from './uiWiringViews.types';
 import { VIEWPORT_SIZES } from './uiWiringViews';
 
 const record = z.record(z.string(), z.unknown());
@@ -138,21 +139,52 @@ function mergeStates(raw: unknown, fallback: ReturnType<typeof proposeUiWiring>[
 	return states;
 }
 
-export function mergeInferredProposal(root: string, input: Record<string, unknown>, raw: unknown) {
-	const fallback = proposeUiWiring(root, input);
-	const rec = record.safeParse(raw).data;
-	if (!rec) return fallback;
-	const rawBindings = Array.isArray(rec.bindings) ? rec.bindings.filter(isUsableBinding) : [];
+type ProposedBinding = {
+	kind: 'action' | 'field';
+	selector: string;
+	label: string;
+	component: string;
+	prop: string;
+	factory: string;
+	step: string;
+	port: string;
+};
+
+function mergeBindingLists(
+	rawBindings: ProposedBinding[],
+	fallbackBindings: ProposedBinding[],
+	uiOnlySelectors: Set<string>
+) {
 	const usedSelectors = new Set<string>();
 	const usedProps = new Set<string>();
 	const bindings = [];
-	for (const b of [...rawBindings, ...fallback.bindings]) {
+	for (const b of [...rawBindings, ...fallbackBindings]) {
 		const selKey = `${b.kind} ${b.selector}`;
 		const propKey = `${b.component} ${b.prop}`;
 		if (usedSelectors.has(selKey) || usedProps.has(propKey)) continue;
+		if (!rawBindings.includes(b) && uiOnlySelectors.has(b.selector)) continue;
 		usedSelectors.add(selKey);
 		usedProps.add(propKey);
 		bindings.push(b);
 	}
-	return { bindings, states: mergeStates(rec.states, fallback.states) };
+	return bindings;
+}
+
+export function mergeInferredProposal(root: string, input: Record<string, unknown>, raw: unknown) {
+	const fallback = proposeUiWiring(root, input);
+	const rec = record.safeParse(raw).data;
+	if (!rec) return { bindings: fallback.bindings, states: fallback.states, missingProposal: true };
+	const parsedResp = responsibilitiesSchema.safeParse(rec.responsibilities);
+	const uiOnlySelectors = new Set(
+		(parsedResp.success ? parsedResp.data.ownership : [])
+			.filter((o) => o.category === 'ui-only-formatting' || o.category === 'ui-only-local-control')
+			.map((o) => o.selector)
+	);
+	const rawBindings = Array.isArray(rec.bindings) ? rec.bindings.filter(isUsableBinding) : [];
+	const bindings = mergeBindingLists(rawBindings, fallback.bindings, uiOnlySelectors);
+	return {
+		bindings,
+		states: mergeStates(rec.states, fallback.states),
+		...(parsedResp.success ? { responsibilities: parsedResp.data } : { missingProposal: true })
+	};
 }

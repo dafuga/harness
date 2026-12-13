@@ -6,6 +6,7 @@ import { withTempRepo } from './support/temporary';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import inputs from '../output/built-factories/UIPlanFactory/plan-ui-mock.inputs.json';
 import { loadChromium } from '../src/services/planning-collaboration/design-canvas-service/loadChromium';
+import { simpleComponentResponsibilities } from './support/fixtures/ui-wiring-taskdetail.fixture';
 const component = 'src/RequestCard.svelte';
 const factory = 'ReviewFactory';
 const step = 'review';
@@ -38,7 +39,11 @@ const states = [
 	['offline', 'The device is offline', 'Show saved requests and disable Approve'],
 	['pending approval', 'A decision is in progress', 'Show Pending and prevent a second tap']
 ].map(([name, when, shows]) => ({ name, when, shows }));
-const uiWiring = { bindings: [actions, field], states };
+const uiWiring = {
+	bindings: [actions, field],
+	states,
+	responsibilities: simpleComponentResponsibilities(component, factory, step, states)
+};
 function write(root: string, file: string, source: string) {
 	const path = join(root, file);
 	mkdirSync(dirname(path), { recursive: true });
