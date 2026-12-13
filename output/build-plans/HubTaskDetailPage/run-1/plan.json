@@ -2524,354 +2524,138 @@
       {
         "name": "loading",
         "when": "ReadTaskDetail request is pending",
-        "shows": "Loading announcement, placeholder heading and facts, open chat disabled",
+        "shows": "Loading placeholders for title, status, project, current work, agent, started and latest note, and a disabled Open chat button",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "agent": {
-              "id": "task-loading",
-              "title": "Loading task",
-              "status": "loading",
-              "project": "",
-              "assignedAgent": "",
-              "assignedAt": null,
-              "updatedAt": null,
-              "syncedAt": null
-            },
-            "startedAt": {
-              "id": "task-loading",
-              "title": "Loading task",
-              "status": "loading",
-              "project": "",
-              "assignedAgent": "",
-              "assignedAt": null,
-              "updatedAt": null,
-              "syncedAt": null
-            },
-            "status": {
-              "id": "task-loading",
-              "title": "Loading task",
-              "status": "loading",
-              "project": "",
-              "assignedAgent": "",
-              "assignedAt": null,
-              "updatedAt": null,
-              "syncedAt": null
-            },
-            "taskTitle": {
-              "id": "task-loading",
-              "title": "Loading task",
-              "status": "loading",
-              "project": "",
-              "assignedAgent": "",
-              "assignedAt": null,
-              "updatedAt": null,
-              "syncedAt": null
-            },
+            "taskTitle": "",
+            "status": "",
             "latestNote": "",
-            "project": "",
-            "currentWork": ""
+            "currentWork": "",
+            "agent": "",
+            "startedAt": "",
+            "project": ""
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Loading task"
+            "title": ""
           },
           "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Loading current work"
+            "heading": ""
           }
         }
       },
       {
         "name": "populated",
-        "when": "ReadTaskDetail returns a task and latestNote",
-        "shows": "Task title, status, project, agent, started time, current work, latest note as plain paragraph text and enabled open chat",
+        "when": "Task and latestNote are present in the response",
+        "shows": "Task title, status, project, current work, agent, started time, latest note as plain wrapping paragraph text, and an enabled Open chat button",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "agent": {
-              "id": "task-123",
-              "title": "Review hub task detail",
-              "status": "In progress",
-              "project": "Harness Hub",
-              "assignedAgent": "Ada Agent",
-              "assignedAt": "2026-12-13T09:00:00Z",
-              "updatedAt": "2026-12-13T10:00:00Z",
-              "syncedAt": "2026-12-13T10:05:00Z"
-            },
-            "startedAt": {
-              "id": "task-123",
-              "title": "Review hub task detail",
-              "status": "In progress",
-              "project": "Harness Hub",
-              "assignedAgent": "Ada Agent",
-              "assignedAt": "2026-12-13T09:00:00Z",
-              "updatedAt": "2026-12-13T10:00:00Z",
-              "syncedAt": "2026-12-13T10:05:00Z"
-            },
-            "status": {
-              "id": "task-123",
-              "title": "Review hub task detail",
-              "status": "In progress",
-              "project": "Harness Hub",
-              "assignedAgent": "Ada Agent",
-              "assignedAt": "2026-12-13T09:00:00Z",
-              "updatedAt": "2026-12-13T10:00:00Z",
-              "syncedAt": "2026-12-13T10:05:00Z"
-            },
-            "taskTitle": {
-              "id": "task-123",
-              "title": "Review hub task detail",
-              "status": "In progress",
-              "project": "Harness Hub",
-              "assignedAgent": "Ada Agent",
-              "assignedAt": "2026-12-13T09:00:00Z",
-              "updatedAt": "2026-12-13T10:00:00Z",
-              "syncedAt": "2026-12-13T10:05:00Z"
-            },
-            "latestNote": "Agent started implementation and is awaiting review.",
-            "project": "Harness Hub",
-            "currentWork": "Implementing the task detail page"
+            "taskTitle": "Fix tracker sync",
+            "status": "In progress",
+            "latestNote": "Worker picked up the sync fix and is running checks.",
+            "currentWork": "Running tracker sync checks",
+            "agent": "Muse",
+            "startedAt": "2026-12-13T09:30:00Z",
+            "project": "Harness"
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Review hub task detail"
+            "title": "Fix tracker sync"
           },
           "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Current work"
+            "heading": "Task details"
           }
         }
       },
       {
         "name": "empty",
-        "when": "Task exists but has no latestNote or current work yet",
-        "shows": "Task title and available facts, empty latest note area and no current work text, open chat remains available",
+        "when": "Task is present but latestNote and currentWork are empty",
+        "shows": "Task title, status, project, agent and started time, an empty current work area, no latest note text, and an enabled Open chat button",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "agent": {
-              "id": "task-empty",
-              "title": "New task",
-              "status": "Queued",
-              "project": "Harness Hub",
-              "assignedAgent": "Unassigned",
-              "assignedAt": null,
-              "updatedAt": "2026-12-13T11:00:00Z",
-              "syncedAt": "2026-12-13T11:01:00Z"
-            },
-            "startedAt": {
-              "id": "task-empty",
-              "title": "New task",
-              "status": "Queued",
-              "project": "Harness Hub",
-              "assignedAgent": "Unassigned",
-              "assignedAt": null,
-              "updatedAt": "2026-12-13T11:00:00Z",
-              "syncedAt": "2026-12-13T11:01:00Z"
-            },
-            "status": {
-              "id": "task-empty",
-              "title": "New task",
-              "status": "Queued",
-              "project": "Harness Hub",
-              "assignedAgent": "Unassigned",
-              "assignedAt": null,
-              "updatedAt": "2026-12-13T11:00:00Z",
-              "syncedAt": "2026-12-13T11:01:00Z"
-            },
-            "taskTitle": {
-              "id": "task-empty",
-              "title": "New task",
-              "status": "Queued",
-              "project": "Harness Hub",
-              "assignedAgent": "Unassigned",
-              "assignedAt": null,
-              "updatedAt": "2026-12-13T11:00:00Z",
-              "syncedAt": "2026-12-13T11:01:00Z"
-            },
-            "latestNote": null,
-            "project": "Harness Hub",
-            "currentWork": "No current work yet"
+            "taskTitle": "Review weekly report",
+            "status": "Queued",
+            "latestNote": "",
+            "currentWork": "",
+            "agent": "Codex",
+            "startedAt": "2026-12-12T14:00:00Z",
+            "project": "Reports"
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "New task"
+            "title": "Review weekly report"
           },
           "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "No notes yet"
+            "heading": "Task summary"
           }
         }
       },
       {
         "name": "error",
-        "when": "ReadTaskDetail fails or the taskId is invalid",
-        "shows": "Error announcement, unavailable task message, no fabricated facts and open chat disabled",
+        "when": "ReadTaskDetail request fails or taskId is invalid",
+        "shows": "An error message, no task fields, and a disabled Open chat button, with the back link still available",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "agent": {
-              "id": "task-error",
-              "title": "Task unavailable",
-              "status": "Error",
-              "project": "",
-              "assignedAgent": "",
-              "assignedAt": null,
-              "updatedAt": null,
-              "syncedAt": null
-            },
-            "startedAt": {
-              "id": "task-error",
-              "title": "Task unavailable",
-              "status": "Error",
-              "project": "",
-              "assignedAgent": "",
-              "assignedAt": null,
-              "updatedAt": null,
-              "syncedAt": null
-            },
-            "status": {
-              "id": "task-error",
-              "title": "Task unavailable",
-              "status": "Error",
-              "project": "",
-              "assignedAgent": "",
-              "assignedAt": null,
-              "updatedAt": null,
-              "syncedAt": null
-            },
-            "taskTitle": {
-              "id": "task-error",
-              "title": "Task unavailable",
-              "status": "Error",
-              "project": "",
-              "assignedAgent": "",
-              "assignedAt": null,
-              "updatedAt": null,
-              "syncedAt": null
-            },
-            "latestNote": null,
-            "project": "",
-            "currentWork": ""
+            "taskTitle": "Task unavailable",
+            "status": "Error",
+            "latestNote": "",
+            "currentWork": "Unavailable",
+            "agent": "",
+            "startedAt": "",
+            "project": ""
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
             "title": "Task unavailable"
           },
           "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Task unavailable"
+            "heading": "Unavailable"
           }
         }
       },
       {
         "name": "disabled",
-        "when": "Task is loaded but has no valid chat target or a chat request is pending",
-        "shows": "Task facts and latest note with open chat disabled and a busy announcement while pending",
+        "when": "Open chat must not be activated because the task is loading or has no taskId",
+        "shows": "Task fields as available and a disabled Open chat button with its accessible name retained",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "agent": {
-              "id": "task-disabled",
-              "title": "Review hub task detail",
-              "status": "In progress",
-              "project": "Harness Hub",
-              "assignedAgent": "",
-              "assignedAt": "2026-12-13T09:00:00Z",
-              "updatedAt": "2026-12-13T10:30:00Z",
-              "syncedAt": "2026-12-13T10:35:00Z"
-            },
-            "startedAt": {
-              "id": "task-disabled",
-              "title": "Review hub task detail",
-              "status": "In progress",
-              "project": "Harness Hub",
-              "assignedAgent": "",
-              "assignedAt": "2026-12-13T09:00:00Z",
-              "updatedAt": "2026-12-13T10:30:00Z",
-              "syncedAt": "2026-12-13T10:35:00Z"
-            },
-            "status": {
-              "id": "task-disabled",
-              "title": "Review hub task detail",
-              "status": "In progress",
-              "project": "Harness Hub",
-              "assignedAgent": "",
-              "assignedAt": "2026-12-13T09:00:00Z",
-              "updatedAt": "2026-12-13T10:30:00Z",
-              "syncedAt": "2026-12-13T10:35:00Z"
-            },
-            "taskTitle": {
-              "id": "task-disabled",
-              "title": "Review hub task detail",
-              "status": "In progress",
-              "project": "Harness Hub",
-              "assignedAgent": "",
-              "assignedAt": "2026-12-13T09:00:00Z",
-              "updatedAt": "2026-12-13T10:30:00Z",
-              "syncedAt": "2026-12-13T10:35:00Z"
-            },
-            "latestNote": "Chat is not available for this task yet.",
-            "project": "Harness Hub",
-            "currentWork": "Awaiting a chat target"
+            "taskTitle": "Prepare release notes",
+            "status": "Pending",
+            "latestNote": "Draft notes are being prepared.",
+            "currentWork": "Preparing release notes",
+            "agent": "Opus",
+            "startedAt": "2026-12-13T08:15:00Z",
+            "project": "Harbor"
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Review hub task detail - chat unavailable"
+            "title": "Prepare release notes"
           },
           "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Current work - chat unavailable"
+            "heading": "Release task"
           }
         }
       },
       {
         "name": "offline",
-        "when": "The task request cannot be made because the client is offline",
-        "shows": "Offline announcement, last unavailable message and open chat disabled",
+        "when": "The network is unavailable and the task request cannot complete",
+        "shows": "An offline message, no live task fields, and a disabled Open chat button, with the back link still available",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "agent": {
-              "id": "task-offline",
-              "title": "You are offline",
-              "status": "Offline",
-              "project": "",
-              "assignedAgent": "",
-              "assignedAt": null,
-              "updatedAt": null,
-              "syncedAt": null
-            },
-            "startedAt": {
-              "id": "task-offline",
-              "title": "You are offline",
-              "status": "Offline",
-              "project": "",
-              "assignedAgent": "",
-              "assignedAt": null,
-              "updatedAt": null,
-              "syncedAt": null
-            },
-            "status": {
-              "id": "task-offline",
-              "title": "You are offline",
-              "status": "Offline",
-              "project": "",
-              "assignedAgent": "",
-              "assignedAt": null,
-              "updatedAt": null,
-              "syncedAt": null
-            },
-            "taskTitle": {
-              "id": "task-offline",
-              "title": "You are offline",
-              "status": "Offline",
-              "project": "",
-              "assignedAgent": "",
-              "assignedAt": null,
-              "updatedAt": null,
-              "syncedAt": null
-            },
-            "latestNote": null,
-            "project": "",
-            "currentWork": ""
+            "taskTitle": "Offline",
+            "status": "Offline",
+            "latestNote": "You are offline. Reconnect to load this task.",
+            "currentWork": "Offline",
+            "agent": "",
+            "startedAt": "",
+            "project": "Offline"
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "You are offline"
+            "title": "Offline"
           },
           "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Offline - no task loaded"
+            "heading": "Offline task"
           }
         }
       },
       {
         "name": "pending approval",
-        "notApplicable": "No approval control, approval data or approval gate appears in the inventory; this page only reads a task and opens chat after validation."
+        "notApplicable": "No approval control exists on this page; task status is display-only and no approval action is offered"
       }
     ],
     "issues": []
