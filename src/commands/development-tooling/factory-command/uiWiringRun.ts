@@ -90,9 +90,17 @@ async function resolvePlan(
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
 	const proposal =
 		input.uiWiring ?? mergeInferredProposal(ctx.root, input, inferredWiring(input[infer]));
-	const base = wiring.parse({ ...planUi(ctx.root, target, planningInventory(input), proposal), kind, model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model) });
+	const base = wiring.parse({
+		...planUi(ctx.root, target, planningInventory(input), proposal),
+		kind,
+		model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model)
+	});
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
-	return wiring.parse({ ...base, ...(captured.views.length ? { views: captured.views } : {}), ...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {}) });
+	return wiring.parse({
+		...base,
+		...(captured.views.length ? { views: captured.views } : {}),
+		...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {})
+	});
 }
 async function save(
 	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },
@@ -126,21 +134,91 @@ function reminderExamples(plan: z.infer<typeof wiring>) {
 		'HubRemindersPage.svelte repeats the row markup. Always show <button type="button" data-action="onOpen" onclick={row.onOpen} disabled={!row.onOpen}>Open</button> in each article. Keep New reminder visible with data-action="onNewReminder". Never gate these controls on optional callback presence.'
 	].join('\n');
 }
+function plainRouteInstruction(plan: z.infer<typeof wiring>) {
+	const routes = plan.bindings.filter((b) => b.kind === 'route');
+	if (!routes.length) return '';
+	return (
+		'Planned routes are plain anchors only, with no callbacks, no data-action and no onclick. Use exactly these hrefs and no other href; unplanned, dynamic, script (for example javascript:) and external hrefs are rejected: ' +
+		routes.map((b) => `<a href="${b.route ?? b.step}">${b.label}</a>`).join(' ')
+	);
+}
+function escapeText(value: string) {
+	return value
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/\{/g, '&#123;')
+		.replace(/\}/g, '&#125;');
+}
+function escapeAttribute(value: string) {
+	return escapeText(value).replace(/"/g, '&quot;');
+}
+function componentBase(path: string) {
+	return (path.split('/').pop() ?? path).replace(/\.svelte$/, '');
+}
+function isShellComponent(path: string) {
+	return componentBase(path).endsWith('Shell');
+}
+function shellRouteAnchor(binding: z.infer<typeof wiring>['bindings'][number]) {
+	const href = binding.route ?? binding.step;
+	const current =
+		href === '/home'
+			? 'pathname === "/home" || pathname === "/" || pathname === "/needs-you"'
+			: `pathname === ${JSON.stringify(href)}`;
+	return `<a href="${escapeAttribute(href)}" aria-current={${current} ? 'page' : undefined}>${escapeText(binding.label)}</a>`;
+}
+function sourceExample(plan: z.infer<typeof wiring>) {
+	const paths = [...new Set(plan.bindings.map((b) => b.component))];
+	return paths
+		.map((path) => {
+			const base = componentBase(path);
+			const shell = isShellComponent(path);
+			const rows = plan.bindings.filter((b) => b.component === path);
+			const names = [...new Set(rows.filter((b) => b.kind !== 'route').map((b) => b.prop))];
+			if (shell)
+				for (const name of ['children', 'pathname']) if (!names.includes(name)) names.push(name);
+			const elements = rows.map((b) => {
+				if (b.kind === 'route')
+					return shell
+						? shellRouteAnchor(b)
+						: `<a href="${escapeAttribute(b.route ?? b.step)}">${escapeText(b.label)}</a>`;
+				if (b.kind === 'action')
+					return `<button type="button" data-action="${escapeAttribute(b.prop)}" onclick={${b.prop}}>${escapeText(b.label)}</button>`;
+				return `<span data-field="${escapeAttribute(b.prop)}">{${b.prop}}</span>`;
+			});
+			if (shell) elements.push('<main class="content">{@render children?.()}</main>');
+			return [
+				`Example for ${path}:`,
+				`<script lang="ts">import type { ${base}Props } from './${base}.types';let {${names.join(',')}}: ${base}Props = $props();</script>`,
+				...elements
+			].join('\n');
+		})
+		.join('\n');
+}
 export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) {
 	if (draft)
 		return [
-			'Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button, link or interactive element using the matching action prop below. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
+			'Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button or interactive element using the matching action prop below. Route links are plain anchors, never data-action. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
+			plainRouteInstruction(plan),
 			'Each file is standalone. Never import another component, even a sibling status card or tile. Repeat its markup inside the page. Only import type is allowed. Use exactly the pinned prop names, including defaults. Use data-action for delegation without inventing new handlers. Example for an onBack declaration: <button type="button" data-back data-action="onBack">Back</button>. For declared field title: <h1 data-field="title">{title}</h1>. Substitute this page’s exact keys.',
 			'On HubProjectDetailPage and HubTaskDetailPage render the project mark as <span data-project-mark aria-hidden="true">{mark}</span>. The factory resolves that slot to the Projects icon. Do not derive or print icon names elsewhere.',
 			'The component path identifies the owner. Every button including disabled and standalone controls needs a literal data-action matching an action prop exactly. A data-field or onclick alone does not declare an action.',
 			JSON.stringify(
-				plan.bindings.map(({ component, kind, label, prop }) => ({ component, kind, label, prop }))
+				plan.bindings.map(({ component, kind, label, prop, route, step }) => ({
+					component,
+					kind,
+					label,
+					prop,
+					...(kind === 'route' ? { href: route ?? step } : {})
+				}))
 			),
 			reminderExamples(plan)
 		].join('\n');
 
 	return [
-		'Use only direct Svelte $props() bindings for these actions and fields. No inline callbacks, runtime imports or glue. Add data-action="propName" with onclick={propName} or the appropriate event. Add data-field="propName" to the element displaying {propName}. Return ui-part-code as JSON text {files:[{path,content}]}.',
+		'Return ui-part-code as JSON text {files:[{path,content}]}. Each file has exactly one runtime statement, in this exact form with all of that file’s nonroute prop names and nothing else: let { ... }: <ComponentName>Props = $props();, preceded by exactly one sibling type-only import: import type { <ComponentName>Props } from \'./<ComponentName>.types\';. No defaults, no alias (name: other), no rest (...rest), no second $props() call and no props object. No runtime imports and no other runtime logic: no other statements, functions, $state, $derived, $effect or module script. Route props are not listed in the destructuring. Wire each action with a literal data-action="propName" and exactly one direct event such as onclick={propName}; no inline callbacks, arrows, calls or hand-written handlers, and no other control without a planned binding. Display each field directly as {propName} on an element with a literal data-field="propName". Shell components also destructure children and pathname, render the nested content exactly once as {@render children?.()} inside <main class="content">, and set aria-current on each planned route anchor from pathname, with the /home anchor also current for / and /needs-you. No other render, snippet or callback is allowed. No spreads, bind:, use:, {@html}, {#snippet}, {#const} or svelte: elements, windows or components. Keep the planned element, selector and label text; the example shows only the wiring shape.',
+		plainRouteInstruction(plan),
+		sourceExample(plan),
 		JSON.stringify(plan.bindings),
 		JSON.stringify(plan.states)
 	].join('\n');
