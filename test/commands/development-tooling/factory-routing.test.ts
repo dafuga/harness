@@ -1,3 +1,4 @@
+import type { FactoryRunModelCaller } from '../../../src/commands/development-tooling/factory-command/factoryRun.types';
 import { Command } from 'commander';
 import { afterEach, expect, test, vi } from 'vitest';
 import { BuildCommand } from '../../../src/commands/development-tooling/BuildCommand';
@@ -102,15 +103,9 @@ test('the installed CLI resolves bundled factory definitions and steps outside t
 	expect(builtinFactoryRoot(pathToFileURL(join(root, 'dist', 'index.js')).href)).toBe(root);
 	expect(builtinFactoryRoot()).toBe(root);
 	const files = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).files;
-	for (const factory of [
-		'DesignFactory',
-		'TestFactory',
-		'UIDesignFactory',
-		'UIPlanFactory',
-		'UIBuildFactory',
-		'FactoryPlanFactory',
-		'FactoryBuildFactory'
-	]) {
+	const ui = ['UIDesignFactory', 'UIPlanFactory', 'UIBuildFactory'];
+	const core = ['DesignFactory', 'TestFactory', 'FactoryPlanFactory', 'FactoryBuildFactory'];
+	for (const factory of [...ui, ...core]) {
 		const spec = 'designs/factories/' + factory + '/factory.json';
 		expect(files).toContain(spec);
 		if (factory === 'FactoryPlanFactory' || factory === 'FactoryBuildFactory') continue;
@@ -215,26 +210,16 @@ test('passes current crop identities and only declared inputs through the live m
 	const spec = readRunSpec(process.cwd(), 'UIPlanFactory');
 	const step = spec.steps.find((s) => s.id === 'select-and-crop')!;
 	const tally = { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] };
-	const call = paidStepModel(
-		{
-			spec,
-			ledger: runLedger(spec),
-			tally,
-			caller: async ({ model, prompt, schema }) => {
-				expect.soft(prompt).not.toContain('unrelated-index');
-				expect.soft(prompt).toContain('board-pixels');
-				expect.soft(prompt).toContain('profile-button');
-				expect
-					.soft(
-						schema.safeParse({ [selected]: { old: chosen }, [crops]: { old: rectangle } }).success
-					)
-					.toBe(false);
-				return { model, costUsd: 0, data: schema.parse(response) };
-			}
-		},
-		step,
-		{ model: 'gemini-4-hydrogen', effort: 'medium' }
-	);
+	const caller: FactoryRunModelCaller = async ({ model, prompt, schema }) => {
+		expect.soft(prompt).not.toContain('unrelated-index');
+		expect.soft(prompt).toContain('board-pixels');
+		expect.soft(prompt).toContain('profile-button');
+		const stale = { [selected]: { old: chosen }, [crops]: { old: rectangle } };
+		expect.soft(schema.safeParse(stale).success).toBe(false);
+		return { model, costUsd: 0, data: schema.parse(response) };
+	};
+	const ctx = { spec, ledger: runLedger(spec), tally, caller };
+	const call = paidStepModel(ctx, step, { model: 'gemini-4-hydrogen', effort: 'medium' });
 	const facts = {
 		...cropFacts,
 		'rendered artboard': { ...cropFacts['artboard captures'][0], png: 'board-pixels' },
