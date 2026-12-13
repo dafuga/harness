@@ -3,23 +3,23 @@
 	import type { HubProjectsPageProps } from './HubProjectsPage.types';
 
 	let {
-		projectId = "harness",
-		projectId2 = "nudge",
-		projectId3 = "harbor",
-		projectId4 = "fluora",
+		projectId = 'harness',
+		projectId2 = 'nudge',
+		projectId3 = 'harbor',
+		projectId4 = 'fluora',
 		count4 = 4,
-		project1Name = "Harness",
-		project1Kind = "3 apps \u00b7 Shared",
-		project1Status = "Inbox updated",
-		project2Name = "Nudge",
-		project2Kind = "2 apps \u00b7 Shared",
-		project2Status = "Calendar synced",
-		project3Name = "Harbor",
-		project3Kind = "1 app \u00b7 Shared",
-		project3Status = "Checks passed",
-		project4Name = "Fluora",
-		project4Kind = "2 apps \u00b7 Shared",
-		project4Status = "Palette changed"
+		project1Name = 'Harness',
+		project1Kind = '3 apps \u00b7 Shared',
+		project1Status = 'Inbox updated',
+		project2Name = 'Nudge',
+		project2Kind = '2 apps \u00b7 Shared',
+		project2Status = 'Calendar synced',
+		project3Name = 'Harbor',
+		project3Kind = '1 app \u00b7 Shared',
+		project3Status = 'Checks passed',
+		project4Name = 'Fluora',
+		project4Kind = '2 apps \u00b7 Shared',
+		project4Status = 'Palette changed'
 	}: HubProjectsPageProps = $props();
 </script>
 
@@ -65,10 +65,13 @@
 						</div>
 					</div>
 					<p class="ny-q" id="ny-q1">{project1Status}</p>
-					<a id="pg-open-project" data-action="openProject" aria-label="Open project" class="ny-review" href="/projects/{projectId}">Open project <svg
-							class="ny-ico"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
+					<a
+						id="pg-open-project"
+						data-action="openProject"
+						aria-label="Open project"
+						class="ny-review"
+						href="/projects/{projectId}"
+						>Open project <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
 							><path d="M5 12h14M13 6l6 6-6 6" /></svg
 						></a
 					>
@@ -79,9 +82,7 @@
 					<div class="ny-tile-head">
 						<span class="ny-glyph ny-glyph--calm"
 							><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"
-								><path d="M5 7h14M7 4v6M17 4v6M6 12h12l-2 8H8z" /><path
-									d="M10 15h4"
-								/></svg
+								><path d="M5 7h14M7 4v6M17 4v6M6 12h12l-2 8H8z" /><path d="M10 15h4" /></svg
 							></span
 						>
 						<div class="ny-meta">
@@ -90,10 +91,13 @@
 						</div>
 					</div>
 					<p class="ny-q" id="ny-q2">{project2Status}</p>
-					<a id="pg-open-project-2" data-action="openProject2" aria-label="Open project" class="ny-review" href="/projects/{projectId2}">Open project <svg
-							class="ny-ico"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
+					<a
+						id="pg-open-project-2"
+						data-action="openProject2"
+						aria-label="Open project"
+						class="ny-review"
+						href="/projects/{projectId2}"
+						>Open project <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
 							><path d="M5 12h14M13 6l6 6-6 6" /></svg
 						></a
 					>
@@ -104,9 +108,7 @@
 					<div class="ny-tile-head">
 						<span class="ny-glyph"
 							><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"
-								><path
-									d="M4 19h16M6 19V9l6-4 6 4v10M9 19v-5h6v5M4 9h16"
-								/></svg
+								><path d="M4 19h16M6 19V9l6-4 6 4v10M9 19v-5h6v5M4 9h16" /></svg
 							></span
 						>
 						<div class="ny-meta">
@@ -115,10 +117,13 @@
 						</div>
 					</div>
 					<p class="ny-q" id="ny-q3">{project3Status}</p>
-					<a id="pg-open-project-3" data-action="openProject3" aria-label="Open project" class="ny-review" href="/projects/{projectId3}">Open project <svg
-							class="ny-ico"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
+					<a
+						id="pg-open-project-3"
+						data-action="openProject3"
+						aria-label="Open project"
+						class="ny-review"
+						href="/projects/{projectId3}"
+						>Open project <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
 							><path d="M5 12h14M13 6l6 6-6 6" /></svg
 						></a
 					>
@@ -134,10 +139,13 @@
 						</div>
 					</div>
 					<p class="ny-q" id="ny-q4">{project4Status}</p>
-					<a id="pg-open-project-4" data-action="openProject4" aria-label="Open project" class="ny-review" href="/projects/{projectId4}">Open project <svg
-							class="ny-ico"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
+					<a
+						id="pg-open-project-4"
+						data-action="openProject4"
+						aria-label="Open project"
+						class="ny-review"
+						href="/projects/{projectId4}"
+						>Open project <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
 							><path d="M5 12h14M13 6l6 6-6 6" /></svg
 						></a
 					>

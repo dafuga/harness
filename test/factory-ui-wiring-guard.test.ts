@@ -199,7 +199,10 @@ test('planningInventory excludes shell context-frame chrome for framed pages whi
 		})
 	);
 	expect(pageInv).toHaveLength(1);
-	expect(pageInv[0]).toMatchObject({ selector: 'button#open-inbox.ny-review', label: 'Open inbox' });
+	expect(pageInv[0]).toMatchObject({
+		selector: 'button#open-inbox.ny-review',
+		label: 'Open inbox'
+	});
 
 	const shellInv = inventoryItems(
 		planningInventory({
@@ -244,7 +247,9 @@ test('weak work label overlap cannot steal the shell Work scope binding', () =>
 			'executeHandleWorkScope'
 		);
 		const pinned = planUi(root, 'HubPagesShell', dom, proposeUiWiring(root, input));
-		expect(Object.fromEntries(pinned.bindings.map((b) => [b.selector, b]))['#scope-work']).toMatchObject({
+		expect(
+			Object.fromEntries(pinned.bindings.map((b) => [b.selector, b]))['#scope-work']
+		).toMatchObject({
 			factory: 'HubPagesShellFactory',
 			step: 'handle-work-scope',
 			port: 'workScopeRequest'
@@ -266,7 +271,12 @@ test('weak count label overlap cannot steal the projects count field', () =>
 			'plan-shared output': [{ name: 'Pill', kind: 'component' }],
 			domElements: dom
 		};
-		const unpinned = planUi(root, 'HubProjectsPage', planningInventory(input), proposeUiWiring(root, input));
+		const unpinned = planUi(
+			root,
+			'HubProjectsPage',
+			planningInventory(input),
+			proposeUiWiring(root, input)
+		);
 		expect(unpinned.bindings).toHaveLength(1);
 		expect(unpinned.bindings[0]).toMatchObject({
 			component: 'src/components/Pill.svelte',
@@ -281,7 +291,12 @@ test('weak count label overlap cannot steal the projects count field', () =>
 			{ id: 'load-count4', inputs: ['projects'], outputs: ['count'] },
 			'executeLoadCount4'
 		);
-		const pinned = planUi(root, 'HubProjectsPage', planningInventory(input), proposeUiWiring(root, input));
+		const pinned = planUi(
+			root,
+			'HubProjectsPage',
+			planningInventory(input),
+			proposeUiWiring(root, input)
+		);
 		expect(pinned.bindings[0]).toMatchObject({
 			factory: 'HubProjectsPageFactory',
 			step: 'load-count4',

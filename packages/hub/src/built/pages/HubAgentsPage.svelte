@@ -47,7 +47,8 @@
 						class="ny-review"
 						type="button"
 						onclick={openChat}
-					 data-action="openChat">
+						data-action="openChat"
+					>
 						Open chat <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
 							><path d="M5 12h14M13 6l6 6-6 6" /></svg
 						>
@@ -74,7 +75,8 @@
 						class="ny-review"
 						type="button"
 						onclick={openChat2}
-					 data-action="openChat2">
+						data-action="openChat2"
+					>
 						Open chat <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
 							><path d="M5 12h14M13 6l6 6-6 6" /></svg
 						>
@@ -101,7 +103,8 @@
 						class="ny-review"
 						type="button"
 						onclick={openChat3}
-					 data-action="openChat3">
+						data-action="openChat3"
+					>
 						Open chat <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
 							><path d="M5 12h14M13 6l6 6-6 6" /></svg
 						>
@@ -128,7 +131,8 @@
 						class="ny-review"
 						type="button"
 						onclick={openChat4}
-					 data-action="openChat4">
+						data-action="openChat4"
+					>
 						Open chat <svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
 							><path d="M5 12h14M13 6l6 6-6 6" /></svg
 						>

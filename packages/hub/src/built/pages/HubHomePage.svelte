@@ -35,10 +35,12 @@
 						</div>
 					</div>
 					<h2 class="ny-q" data-field="needsYou4">Needs you <strong>{needsYou4}</strong></h2>
-					<a id="pg-open-inbox" aria-label="Open inbox" class="ny-review" href="/needs-you">Open inbox
+					<a id="pg-open-inbox" aria-label="Open inbox" class="ny-review" href="/needs-you"
+						>Open inbox
 						<svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
 							><path d="M5 12h14M13 6l6 6-6 6" /></svg
-						></a>
+						></a
+					>
 				</article>
 			</li>
 			<li>
@@ -55,10 +57,16 @@
 						</div>
 					</div>
 					<h2 class="ny-q" data-field="blocked1">Blocked <strong>{blocked1}</strong></h2>
-					<a id="pg-view-task" aria-label="View task" class="ny-review" href={blockedTaskId ? `/tasks/${blockedTaskId}` : '/tasks'}>View task
+					<a
+						id="pg-view-task"
+						aria-label="View task"
+						class="ny-review"
+						href={blockedTaskId ? `/tasks/${blockedTaskId}` : '/tasks'}
+						>View task
 						<svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
 							><path d="M5 12h14M13 6l6 6-6 6" /></svg
-						></a>
+						></a
+					>
 				</article>
 			</li>
 			<li>
@@ -75,10 +83,12 @@
 						</div>
 					</div>
 					<h2 class="ny-q" data-field="inProgress2">In progress <strong>{inProgress2}</strong></h2>
-					<a id="pg-view-tasks" aria-label="View tasks" class="ny-review" href="/tasks">View tasks
+					<a id="pg-view-tasks" aria-label="View tasks" class="ny-review" href="/tasks"
+						>View tasks
 						<svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
 							><path d="M5 12h14M13 6l6 6-6 6" /></svg
-						></a>
+						></a
+					>
 				</article>
 			</li>
 			<li>
@@ -97,10 +107,12 @@
 						</div>
 					</div>
 					<h2 class="ny-q" data-field="agents4">Agents <strong>{agents4}</strong></h2>
-					<a id="pg-view-agents" aria-label="View agents" class="ny-review" href="/agents">View agents
+					<a id="pg-view-agents" aria-label="View agents" class="ny-review" href="/agents"
+						>View agents
 						<svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
 							><path d="M5 12h14M13 6l6 6-6 6" /></svg
-						></a>
+						></a
+					>
 				</article>
 			</li>
 		</ul>

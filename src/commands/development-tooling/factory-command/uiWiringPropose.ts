@@ -213,7 +213,15 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 				?.replace(/\.svelte$/, '') ?? '';
 		if (item.kind === 'route') {
 			const route = item.route ?? '/' + toKebabCase(item.label || prop);
-			return { ...item, component, prop, factory: 'route', step: route, port: 'navigate', apiRequest: 'local only' };
+			return {
+				...item,
+				component,
+				prop,
+				factory: 'route',
+				step: route,
+				port: 'navigate',
+				apiRequest: 'local only'
+			};
 		}
 		const elementText = `${item.label} ${item.selector} ${prop}`;
 		const own = new Set(tokens(`${item.label} ${item.selector}`));

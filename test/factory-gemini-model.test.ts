@@ -124,12 +124,11 @@ test('decodeGeminiReply unwraps a stringified factory.json value before schema v
 });
 
 test('decodeGeminiReply still rejects wrong types and missing non-array fields', () => {
-	const bad = (spec: unknown) =>
-		() =>
-			decodeGeminiReply(
-				drawFactoryRequest('muse-ember-1.1'),
-				JSON.stringify({ 'factory.json': spec })
-			);
+	const bad = (spec: unknown) => () =>
+		decodeGeminiReply(
+			drawFactoryRequest('muse-ember-1.1'),
+			JSON.stringify({ 'factory.json': spec })
+		);
 	expect(bad({ ...codeStepSpec, name: 123 })).toThrow(/E_MODEL_OUTPUT/);
 	expect(
 		bad({

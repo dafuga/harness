@@ -101,13 +101,22 @@ function firstNonEmpty(values: unknown[]): string {
 	return '';
 }
 
-function contentNavRoute(row: Record<string, unknown>, attrs: Record<string, unknown>): string | undefined {
+function contentNavRoute(
+	row: Record<string, unknown>,
+	attrs: Record<string, unknown>
+): string | undefined {
 	const tag = firstNonEmpty([row.tag, row.tagName]).toLowerCase();
-	if ((tag && tag !== 'button' && tag !== 'a') || firstNonEmpty([row.field, row.dataField, attrs['data-field']]))
+	if (
+		(tag && tag !== 'button' && tag !== 'a') ||
+		firstNonEmpty([row.field, row.dataField, attrs['data-field']])
+	)
 		return undefined;
 	const raw = firstNonEmpty([row.label, row.text, attrs['aria-label'], attrs.title]);
 	if (!raw) return undefined;
-	const cleaned = raw.replace(/[←→↗]+/g, '').replace(/\s+/g, ' ').trim();
+	const cleaned = raw
+		.replace(/[←→↗]+/g, '')
+		.replace(/\s+/g, ' ')
+		.trim();
 	return CONTENT_NAV_ROUTES.find(([re]) => re.test(cleaned))?.[1];
 }
 
