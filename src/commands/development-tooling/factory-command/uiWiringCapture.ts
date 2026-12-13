@@ -188,7 +188,9 @@ export async function captureAnnotatedViews(
 	const compBoards = boards.filter((b) => !b.state && Boolean(b.component));
 	const pageBoards = boards.filter((b) => !b.state && !b.component);
 	const chromium = await loadChromium(root);
-	const browser = await chromium.launch();
+	const browser = await chromium
+		.launch({ timeout: 30_000 })
+		.catch(() => chromium.launch({ timeout: 30_000 }));
 	try {
 		const views = await capturePageAndComponents(browser, plan, pageBoards, compBoards);
 		const stateThumbnails = await captureStateThumbnails(browser, stateBoards);

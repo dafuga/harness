@@ -93,7 +93,7 @@ export function decodeGeminiReply(request: FactoryRunModelRequest, stdout: strin
 
 function buildPrompt(request: FactoryRunModelRequest, prompt: string, retryNote = ''): string {
 	const guard =
-		'Do NOT call any tools or inspect the filesystem. Use only the JSON facts below and return ONLY the required JSON object.';
+		'Do NOT call any tools or inspect the filesystem. Binary PNG fields are omitted in text mode: verify completeness and accuracy from the supplied DOM inventory, dimensions, sections, crops, and plan text, and return ONLY the required JSON object.';
 	return [guard, scrubBase64Png(prompt), retryNote].filter(Boolean).join('\n\n');
 }
 
