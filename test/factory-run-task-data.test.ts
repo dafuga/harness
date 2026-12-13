@@ -35,3 +35,29 @@ it('routes only typed task operations through an injected owner-bound data modul
 	}
 	expect(seen).toEqual(['ReadTaskDetail', 'ControlTask']);
 });
+
+import { taskCallReason } from '../src/commands/development-tooling/factory-command/factoryBuildDeps';
+import { liveActionShape } from '../src/commands/development-tooling/factory-command/factoryActionShapes';
+it('rejects simulated queued receipts, changed requests and omitted reads in build rows', () => {
+	const reply = { receipt: { status: 'queued', id: 'returned-by-db' } };
+	const inputs = { taskId: 'a', action: 'stop', requestId: 'r' };
+	const call = { action: 'd1:write', request: { operation: 'ControlTask', ...inputs } };
+	const facts = {
+		step: 'control-task',
+		inputs,
+		scripts: { 'd1:write': { reply } },
+		value: reply,
+		calls: [call]
+	};
+	expect(liveActionShape('d1:read')).toBeDefined();
+	expect(taskCallReason(facts)).toBeUndefined();
+	expect(taskCallReason({ ...facts, calls: [] })).toMatch(/exactly once/);
+	expect(
+		taskCallReason({
+			...facts,
+			value: { receipt: { status: 'queued', queuedAt: new Date(0).toISOString() } }
+		})
+	).toMatch(/result/);
+	expect(taskCallReason({ ...facts, inputs: { ...inputs, taskId: 'b' } })).toMatch(/request/);
+	expect(taskCallReason({ ...facts, step: 'read-tasks', calls: [] })).toMatch(/exactly once/);
+});

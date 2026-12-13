@@ -10,14 +10,9 @@ import type {
 import type { FactoryReplayInput } from './factoryBuildDeps.types';
 import { directProviderCall, hostAccess, loadStepExport } from './factoryBuildCode';
 import { copiedDocShape } from './factoryBuildDocShapes';
-import { replayDeps, scriptedFactoryDeps, unscriptedActionReason } from './factoryBuildDeps';
+import { prepareCodeJudge, replayDeps, unscriptedActionReason } from './factoryBuildDeps';
 import { isRecord, keptSample, rowInput, splitScripts } from './factoryBuildRowSamples';
-import {
-	factoryStepExportName,
-	isAiPart,
-	judgeAiStepReplay,
-	outsideActionFamilies
-} from './factoryBuildJudge';
+import { factoryStepExportName, judgeAiStepReplay } from './factoryBuildJudge';
 import { judgeUpstreamSeam, settleStepCall as settle } from './factoryBuildSeam';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
@@ -65,13 +60,9 @@ async function judgeCodeRow(
 	const failure = row.lane === 'failure' || row.scenario === 'failure';
 	const names = failure || row.inputs?.length ? (row.inputs ?? []) : part.contract.inputs;
 	const { input, script, actions } = splitScripts(rowInput(row, names, options.samples));
-	const families = outsideActionFamilies(part, options.outsideActions);
-	const scripted =
-		isAiPart(part) || families.length > 0
-			? scriptedFactoryDeps({ fields: part.contract.outputs, families, model: script, actions })
-			: undefined;
-	const outcome = await settle(() => fn(input, scripted?.deps));
-	const missing = scripted && unscriptedActionReason(scripted.record, actions);
+	const judge = prepareCodeJudge(part, options.outsideActions, { input, script, actions });
+	const outcome = await settle(() => fn(input, judge?.deps));
+	const missing = judge?.reason(outcome.value);
 	const judged = {
 		...codeRowVerdict(part, row, outcome, { failure, missing }),
 		sample: keptSample(input, script, actions)

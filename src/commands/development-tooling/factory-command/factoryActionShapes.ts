@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { z } from 'zod';
 import type { FactoryModelScript } from './factoryBuild.types';
 import type { FactoryActionCall, FactoryActionShape } from './factoryActionShapes.types';
 
@@ -11,6 +12,11 @@ const GIT_PUSH = shape(['ref', 'remote?'], ['ok', 'ref']);
 const TRACKER_READ = shape(['item'], ['content']);
 const TRACKER_COMMENT = shape(['item', 'body'], ['ok', 'item']);
 const FIXED: Record<string, FactoryActionShape> = {
+	'd1:read': shape(
+		['operation', 'taskId?', 'cursor?', 'limit?', 'status?'],
+		['tasks', 'nextCursor', 'task', 'latestNote']
+	),
+	'd1:write': shape(['operation', 'taskId', 'requestId', 'action?', 'message?'], ['receipt']),
 	'repo:read-design-inputs': FS_READ,
 	'repo:write-designs': FS_WRITE,
 	'repo:write-approved-json': FS_WRITE,
@@ -149,3 +155,26 @@ export function actionShapeLines(actions: string[]): string[] {
 		return `${name} takes ${braces(live.takes)} and returns ${braces(live.returns)}.`;
 	});
 }
+
+const token = z.string().trim().min(1).max(256);
+const taskKey = { taskId: token };
+const writeKey = { ...taskKey, requestId: token };
+export const taskCalls = {
+	read: z.discriminatedUnion('operation', [
+		z.strictObject({
+			operation: z.literal('ReadTasks'),
+			cursor: token.optional(),
+			limit: z.number().int().min(1).max(100).optional(),
+			status: token.optional()
+		}),
+		z.strictObject({ operation: z.literal('ReadTaskDetail'), ...taskKey })
+	]),
+	write: z.discriminatedUnion('operation', [
+		z.strictObject({ operation: z.literal('ControlTask'), ...writeKey, action: token }),
+		z.strictObject({
+			operation: z.literal('OpenTaskChat'),
+			...writeKey,
+			message: z.string().trim().min(1).max(8000)
+		})
+	])
+};

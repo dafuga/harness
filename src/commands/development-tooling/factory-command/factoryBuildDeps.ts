@@ -1,8 +1,10 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryModelScript, FactoryScriptedDeps } from './factoryBuild.types';
 import type { FactoryReplayInput, FactoryScriptedDepsOptions } from './factoryBuildDeps.types';
-import { actionShapeReason } from './factoryActionShapes';
-import { outsideActionFamilies } from './factoryBuildJudge';
+import { isDeepStrictEqual } from 'node:util';
+import type { FactoryActionCall } from './factoryActionShapes.types';
+import { actionShapeReason, taskCalls } from './factoryActionShapes';
+import { isAiPart, outsideActionFamilies } from './factoryBuildJudge';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
 function scripted(script: FactoryModelScript | undefined, fallback: () => unknown) {
@@ -99,4 +101,70 @@ export function replayDeps(
 		actions: replay.actions
 	});
 	return { scenario, ...scripted };
+}
+
+const taskSteps = new Map([
+	['read-tasks', 'ReadTasks'],
+	['read-task-detail', 'ReadTaskDetail'],
+	['control-task', 'ControlTask'],
+	['open-task-chat', 'OpenTaskChat']
+]);
+export function taskCallReason(row: {
+	step: string;
+	inputs: Record<string, unknown>;
+	calls: FactoryActionCall[];
+	scripts?: Record<string, FactoryModelScript>;
+	value: unknown;
+}) {
+	const operation = taskSteps.get(row.step);
+	if (!operation) return undefined;
+	const mode = operation.startsWith('Read') ? 'read' : 'write';
+	const action = 'd1:' + mode;
+	const call = row.calls[0];
+	if (row.calls.length !== 1 || call.action !== action)
+		return 'Call ' + action + ' exactly once via TasksData and script its reply in $actions.';
+	const expected = taskCalls[mode].safeParse({ ...row.inputs, operation });
+	if (!expected.success || !isDeepStrictEqual(call.request, expected.data))
+		return 'Use a valid ' + operation + ' request matching the row inputs exactly.';
+	const script = row.scripts?.[action];
+	if (!matchesReply(script, row.value))
+		return 'Return the exact TasksData result, never construct a local receipt.';
+	return undefined;
+}
+
+function matchesReply(script: FactoryModelScript | undefined, value: unknown) {
+	return Boolean(script?.reply && !script.error && isDeepStrictEqual(value, script.reply));
+}
+export function prepareCodeJudge(
+	part: FactoryPlannedPart,
+	declared: string[] | undefined,
+	sample: {
+		input: Record<string, unknown>;
+		script?: FactoryModelScript;
+		actions?: Record<string, FactoryModelScript>;
+	}
+) {
+	const families = outsideActionFamilies(part, declared);
+	if (!isAiPart(part) && !families.length) return undefined;
+	const { input, script, actions } = sample;
+	const { deps, record } = scriptedFactoryDeps({
+		fields: part.contract.outputs,
+		families,
+		model: script,
+		actions
+	});
+	const copy = families.includes('d1') ? globalThis.structuredClone({ input, actions }) : undefined;
+	return {
+		deps,
+		reason: (value: unknown) =>
+			unscriptedActionReason(record, actions) ??
+			(copy &&
+				taskCallReason({
+					step: part.stepId,
+					inputs: copy.input,
+					calls: record.actionsCalled,
+					scripts: copy.actions,
+					value
+				}))
+	};
 }

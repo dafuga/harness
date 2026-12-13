@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import { z } from 'zod';
+import { taskCalls } from './factoryActionShapes';
 import { execFileSync } from 'node:child_process';
 import { lstatSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -165,28 +165,6 @@ export const mockHostGuard: FactoryOutsideAdapter = async (family: string, actio
 	throw coded('E_HOST_CALL_IN_MOCK', `${family}:${action} tried to reach the host in MOCK`);
 };
 
-const token = z.string().trim().min(1).max(256);
-const taskKey = { taskId: token };
-const writeKey = { ...taskKey, requestId: token };
-const taskCalls = {
-	read: z.discriminatedUnion('operation', [
-		z.strictObject({
-			operation: z.literal('ReadTasks'),
-			cursor: token.optional(),
-			limit: z.number().int().min(1).max(100).optional(),
-			status: token.optional()
-		}),
-		z.strictObject({ operation: z.literal('ReadTaskDetail'), ...taskKey })
-	]),
-	write: z.discriminatedUnion('operation', [
-		z.strictObject({ operation: z.literal('ControlTask'), ...writeKey, action: token }),
-		z.strictObject({
-			operation: z.literal('OpenTaskChat'),
-			...writeKey,
-			message: z.string().trim().min(1).max(8000)
-		})
-	])
-};
 type TasksDataPort = (
 	operation: 'ReadTasks' | 'ReadTaskDetail' | 'ControlTask' | 'OpenTaskChat',
 	args: Record<string, unknown>
