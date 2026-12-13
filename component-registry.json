@@ -1,0 +1,30 @@
+{
+  "components": {
+    "reminders-heading": {
+      "part": "reminders-heading",
+      "path": "packages/hub/src/components/projects-sessions/ReminderAgendaTile.svelte",
+      "planSha256": "7ec38c714e3c06815f5de0aed5bbc18367f15c1f3c45722c75483c91d2ea0cb2",
+      "codeSha256": "706cf337cc4dbc05111036bf5c0019a798625e428d2fb6efc4b96f1a4d1e49aa",
+      "item": "4xvec2"
+    },
+    "today-reminder-agenda": {
+      "part": "today-reminder-agenda",
+      "path": "packages/hub/src/built/pages/HubRemindersPage.svelte",
+      "planSha256": "7ec38c714e3c06815f5de0aed5bbc18367f15c1f3c45722c75483c91d2ea0cb2",
+      "codeSha256": "706cf337cc4dbc05111036bf5c0019a798625e428d2fb6efc4b96f1a4d1e49aa",
+      "item": "4xvec2"
+    },
+    "NewReminderButton": {
+      "part": "NewReminderButton",
+      "path": "packages/hub/src/built/components/shared-primitives/NewReminderButton.svelte",
+      "planSha256": "7ec38c714e3c06815f5de0aed5bbc18367f15c1f3c45722c75483c91d2ea0cb2",
+      "codeSha256": "706cf337cc4dbc05111036bf5c0019a798625e428d2fb6efc4b96f1a4d1e49aa",
+      "item": "4xvec2"
+    }
+  },
+  "landed-parts": [
+    "reminders-heading",
+    "today-reminder-agenda",
+    "NewReminderButton"
+  ]
+}

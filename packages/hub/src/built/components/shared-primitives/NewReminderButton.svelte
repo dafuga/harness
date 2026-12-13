@@ -1,26 +1,37 @@
-<!-- @harness-uid u_yxxr7gaw5u -->
-<script module lang="ts">
-	export const example = { label: 'New reminder' };
-</script>
-
 <script lang="ts">
-	let { label, onclick }: { label: string; onclick?: (event: MouseEvent) => void } = $props();
+  let { label = "", onclick }: { label: string; onclick?: (event: MouseEvent) => void } = $props();
 </script>
 
-<button type="button" class="new-reminder-button" {onclick}>{label}</button>
+<button type="button" class="new-reminder-button" data-part="NewReminderButton" data-action="onNewReminder">
+  <span data-field="label">{label || "New reminder"}</span>
+  <span class="plus-icon" aria-hidden="true">+</span>
+</button>
 
 <style>
-	.new-reminder-button {
-		min-height: 44px;
-		padding: var(--hx-space-8) var(--hx-space-14);
-		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
-		border-radius: var(--hx-radius-control);
-		background: var(--hx-color-surface-raised);
-		color: var(--hx-color-text);
-		font-family: inherit;
-		font-size: var(--hx-type-size-sm);
-		font-weight: var(--hx-style-weight-semibold);
-		white-space: nowrap;
-		cursor: pointer;
-	}
+  .new-reminder-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.125rem;
+    border: none;
+    border-radius: 9999px;
+    background: var(--accent-gold, #f5c542);
+    color: var(--text-primary, #111827);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+
+  .plus-icon {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  @media (max-width: 639px) {
+    .new-reminder-button {
+      width: 100%;
+    }
+  }
 </style>
