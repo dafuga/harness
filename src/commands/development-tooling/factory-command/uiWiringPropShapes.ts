@@ -73,6 +73,8 @@ function catalogueFieldShape(
 	if (binding.port === 'task' && binding.prop !== 'task') return undefined;
 	if (binding.port === 'asks' && binding.prop !== 'asks' && binding.prop !== 'options') return undefined;
 	const parsed = binding.apiRequest ? parseApiRequest(binding.apiRequest) : null;
+	if (parsed && parsed !== 'local' && parsed.path.trim().replace(/\/+$/, '') === '/api/hub-home')
+		return undefined;
 	const fallbackPath = explorerPathForFactory(binding.factory, targetName ?? binding.component);
 	const method = parsed && parsed !== 'local' ? parsed.method : fallbackPath ? 'GET' : undefined;
 	const reqPath = parsed && parsed !== 'local' ? parsed.path : fallbackPath;
@@ -223,20 +225,32 @@ export function fixtureRowShapeIssues(
 		: undefined;
 	for (const binding of plan.bindings) {
 		if (binding.kind !== 'field') continue;
-		const shape = resolvedRowShape(root, binding, plan.bindings, plan.target);
 		const target = `${binding.component}.${binding.prop}`;
+		const isReadOp =
+			binding.factory !== 'ui-local' &&
+			binding.factory !== 'route' &&
+			/^(?:Read|List)[A-Z]/.test(binding.factory);
+		if (binding.apiRequest && /^(?:GET|POST)\s+\/api\/hub-home\/?$/i.test(binding.apiRequest.trim())) {
+			issues.push(
+				`Operation ${binding.factory}.${binding.step} cannot bind to the /api/hub-home snapshot for ${target}; bind to the operation's own small endpoint`
+			);
+			continue;
+		}
+		if (hasCat && isReadOp && (!binding.apiRequest || binding.apiRequest.trim() === 'local only')) {
+			issues.push(
+				`Read operation ${binding.factory}.${binding.step} for ${target} uses "local only" instead of a proved GET endpoint in the Hub API catalogue`
+			);
+		}
+		const shape = resolvedRowShape(root, binding, plan.bindings, plan.target);
 		const isRemoteOp =
 			binding.factory !== 'ui-local' &&
 			binding.factory !== 'route' &&
-			(Boolean(binding.apiRequest && binding.apiRequest !== 'local only') || binding.factory === 'ReadRegistry') &&
-			!(binding.port === 'task' && binding.prop !== 'task');
+			(Boolean(binding.apiRequest && binding.apiRequest !== 'local only') || isReadOp) &&
+			!(binding.port === 'task' && binding.prop !== 'task') &&
+			!(binding.port === 'asks' && binding.prop !== 'asks' && binding.prop !== 'options');
 		if (!shape) {
 			if (hasCat && isRemoteOp) {
-				const hasNonScalar = plan.states.some(
-					(s) => 'fixtureProps' in s && (isPlainObject(s.fixtureProps?.[binding.component]?.[binding.prop]) || Array.isArray(s.fixtureProps?.[binding.component]?.[binding.prop]))
-				);
-				if (hasNonScalar)
-					issues.push(`Operation ${binding.factory}.${binding.step} (${binding.apiRequest}) has no resolved typed result shape for ${target}`);
+				issues.push(`Operation ${binding.factory}.${binding.step} (${binding.apiRequest ?? 'local only'}) has no resolved typed result shape for ${target}`);
 			}
 			continue;
 		}

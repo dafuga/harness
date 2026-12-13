@@ -54,6 +54,8 @@ function verifiedResponseOutputs(ep: HubEndpointProjection): string[] {
 	if (ep.path === '/api/projects' && kind === 'array' && name === 'ProjectSummary[]' && variants?.[0]?.name === 'ProjectSummary') return ['projects'];
 	if (ep.path === '/api/projects/:projectId' && kind === 'interface' && name === 'ProjectSummary') return ['project'];
 	if (/^\/api\/projects\/:projectId\/parts\/(?:pages|components|factories)\/:partId$/.test(ep.path) && kind === 'interface') return ['part'];
+	if (ep.path === '/api/projects/:projectId/parts/overview' && kind === 'interface') return ['overview'];
+	if (/^\/api\/projects\/:projectId\/parts\/(?:pages|components|factories)$/.test(ep.path) && kind === 'array') return ['parts', 'pages', 'components', 'factories'];
 	return [];
 }
 function matchesEndpointSide(ep: HubEndpointProjection, kind: 'action' | 'field', names: string[], type: HubTypeProjection | null): boolean {
@@ -61,9 +63,12 @@ function matchesEndpointSide(ep: HubEndpointProjection, kind: 'action' | 'field'
 	if (matchesName(names, fieldNames(type)) || matchesName(names, typeNames(type))) return true;
 	return kind === 'field' && verifiedResponseOutputs(ep).includes(names[0] ?? '');
 }
+const isHubHomeSnapshot = (path: string) => path.trim().replace(/\/+$/, '') === '/api/hub-home';
 export function matchTypedEndpoint(catalogue: HubRealTypesProjection, kind: 'action' | 'field', names: string[]): HubEndpointProjection | 'ambiguous' | null {
 	const sideOf = (ep: HubEndpointProjection) => (kind === 'field' ? ep.response : ep.request);
-	const hits = catalogue.endpoints.filter((ep) => (kind === 'field' ? ep.method === 'GET' : ep.method !== 'GET') && matchesEndpointSide(ep, kind, names, sideOf(ep)));
+	const hits = catalogue.endpoints.filter(
+		(ep) => !isHubHomeSnapshot(ep.path) && (kind === 'field' ? ep.method === 'GET' : ep.method !== 'GET') && matchesEndpointSide(ep, kind, names, sideOf(ep))
+	);
 	if (hits.length <= 1) return hits[0] ?? null;
 	const direct = hits.filter((ep) => {
 		const side = sideOf(ep);
@@ -94,8 +99,21 @@ export function typedBindingIssue(catalogue: HubRealTypesProjection, binding: Ty
 			? null
 			: `Typed binding missing apiRequest for ${tag}; use a proved endpoint or "local only"`;
 	const parsed = parseApiRequest(binding.apiRequest);
-	if (parsed === 'local') return null;
+	if (parsed === 'local') {
+		if (
+			binding.kind === 'field' &&
+			binding.factory &&
+			binding.factory !== 'ui-local' &&
+			binding.factory !== 'route' &&
+			/^(?:Read|List)[A-Z]/.test(binding.factory)
+		) {
+			return `Read operation ${binding.factory}${binding.step ? '.' + binding.step : ''} for ${tag} cannot use "local only"; bind it to a proved GET endpoint in the Hub API catalogue`;
+		}
+		return null;
+	}
 	if (!parsed) return `Typed binding has unproved apiRequest "${binding.apiRequest}" for ${tag}`;
+	if (isHubHomeSnapshot(parsed.path))
+		return `Endpoint ${parsed.method} ${parsed.path} is the hub-home snapshot and is forbidden for ${tag}; bind to the operation's own small endpoint`;
 	const ep = findEndpoint(catalogue, parsed.method, parsed.path);
 	if (!ep)
 		return `Typed binding endpoint ${parsed.method} ${parsed.path} is not in the Hub API catalogue for ${tag}`;

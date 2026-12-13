@@ -185,7 +185,13 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 								return norm.startsWith(c + ' ') || norm.startsWith(c + '>');
 							}))
 				)
-				.map((b) => ({ ...b, apiRequest: b.apiRequest ?? resolveStepApiRequest(b, catalog) }))
+				.map((b) => ({
+					...b,
+					apiRequest:
+						!b.apiRequest || (b.apiRequest === 'local only' && b.kind === 'field' && b.factory !== 'ui-local' && b.factory !== 'route')
+							? resolveStepApiRequest(b, catalog)
+							: b.apiRequest
+				}))
 		: [];
 	const usedKeys = new Set<string>(),
 		usedProps = new Set<string>(),

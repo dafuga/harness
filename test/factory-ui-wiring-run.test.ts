@@ -1312,3 +1312,82 @@ test('single-row cards reject array fixtures, self-links are rejected, PersonalA
 	});
 	expect(pagesClean).toEqual([]);
 });
+
+test('Settings v13 plan fails closed on /api/hub-home snapshot, local-only server reads, and unresolved read types', async () => {
+	const { typedCatalogue, typedBindingIssue } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringTypedBind'
+	);
+	const { fixtureRowShapeIssues } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringPropShapes'
+	);
+	const cat = typedCatalogue(process.cwd());
+	if (!cat || 'error' in cat) throw new Error('expected hub catalogue');
+	const page = 'packages/reports/src/built/pages/HubSettingsPage.svelte';
+	const settingsBindings = [
+		{ kind: 'field' as const, selector: 'main .settings-row:nth-of-type(1)', label: 'Account session', component: page, prop: 'session', factory: 'ReadSession', step: 'read-session', port: 'request', apiRequest: 'local only', module: 'designs/factories/ReadSession/factory.json', moduleSha256: null, definitionSha256: null },
+		{ kind: 'field' as const, selector: 'main .settings-row:nth-of-type(2)', label: 'Connected devices', component: page, prop: 'devices', factory: 'ReadDevices', step: 'read-devices', port: 'request', apiRequest: 'local only', module: 'designs/factories/ReadDevices/factory.json', moduleSha256: null, definitionSha256: null },
+		{ kind: 'field' as const, selector: 'main .settings-row:nth-of-type(3)', label: 'Linked computers', component: page, prop: 'computers', factory: 'ReadComputers', step: 'read-computers', port: 'request', apiRequest: 'local only', module: 'designs/factories/ReadComputers/factory.json', moduleSha256: null, definitionSha256: null },
+		{ kind: 'field' as const, selector: 'main .settings-row:nth-of-type(4)', label: 'Usage quota', component: page, prop: 'quota', factory: 'ReadQuota', step: 'read-quota', port: 'quota', apiRequest: 'GET /api/hub-home', module: 'designs/factories/ReadQuota/factory.json', moduleSha256: null, definitionSha256: null },
+		{ kind: 'field' as const, selector: 'main .settings-row:nth-of-type(5)', label: 'Projects list', component: page, prop: 'projects', factory: 'ListProjects', step: 'list-projects', port: 'request', apiRequest: 'local only', module: 'designs/factories/ListProjects/factory.json', moduleSha256: null, definitionSha256: null }
+	];
+	const bindIssues = settingsBindings
+		.map((b) => typedBindingIssue(cat.catalogue, b))
+		.filter((x): x is string => Boolean(x));
+	expect(bindIssues.some((i) => i.includes('/api/hub-home') && i.includes('forbidden'))).toBe(true);
+	for (const op of ['ReadSession', 'ReadDevices', 'ReadComputers', 'ListProjects']) {
+		expect(bindIssues.some((i) => i.includes(op) && i.includes('local only')), op).toBe(true);
+	}
+	// POST /api/hub-home/chat stays allowed
+	expect(
+		typedBindingIssue(cat.catalogue, {
+			kind: 'action',
+			component: 'packages/reports/src/built/components/AgentCard.svelte',
+			prop: 'openChat',
+			port: 'agentId',
+			factory: 'OpenAgentChat',
+			step: 'open-agent-chat',
+			apiRequest: 'POST /api/hub-home/chat'
+		})
+	).toBeNull();
+	const shapeIssues = fixtureRowShapeIssues(process.cwd(), {
+		target: 'HubSettingsPage',
+		bindings: settingsBindings,
+		states: [
+			{
+				name: 'populated',
+				when: 'Loaded',
+				shows: 'Settings',
+				fixtureProps: {
+					[page]: {
+						session: { actorId: 'sam-example', name: 'Sam Example', initial: 'S' },
+						devices: [{ id: 'd1', name: 'Phone', status: 'active' }],
+						computers: [{ id: 'c1', name: 'Studio Mac', status: 'online' }],
+						quota: { granted: 100, transient: 0, actorId: 'sam-example', snapshot: null, controlled: true, outgoingDrafts: [], live: true },
+						projects: [{ id: 'p1', name: 'Example Project' }]
+					}
+				}
+			}
+		]
+	});
+	expect(shapeIssues.some((i) => i.includes('ReadQuota') && i.includes('/api/hub-home'))).toBe(true);
+	expect(shapeIssues.some((i) => i.includes('ReadSession'))).toBe(true);
+	expect(shapeIssues.some((i) => i.includes('ReadDevices'))).toBe(true);
+	expect(shapeIssues.some((i) => i.includes('ReadComputers'))).toBe(true);
+	expect(shapeIssues.some((i) => i.includes('ListProjects') && i.includes('local only'))).toBe(true);
+	// Explorer ReadParts* resolve to their real GET endpoints (not local only)
+	const { resolveStepApiRequest } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringApi'
+	);
+	expect(
+		resolveStepApiRequest(
+			{ kind: 'field', label: 'Factories', component: 'src/pages/ProjectFactories.svelte', factory: 'ReadPartsList', step: 'read-parts-list' },
+			{ factories: [], endpoints: [] }
+		)
+	).toBe('GET /api/projects/:projectId/parts/factories');
+	expect(
+		resolveStepApiRequest(
+			{ kind: 'field', label: 'Overview', component: 'src/pages/ProjectParts.svelte', factory: 'ReadPartsOverview', step: 'read-parts-overview' },
+			{ factories: [], endpoints: [] }
+		)
+	).toBe('GET /api/projects/:projectId/parts/overview');
+});

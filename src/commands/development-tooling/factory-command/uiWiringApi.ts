@@ -113,6 +113,7 @@ export function resolveStepApiRequest(
 		kind: 'action' | 'field' | 'route';
 		route?: string;
 		label: string;
+		component?: string;
 		factory: string;
 		step: string;
 	},
@@ -123,6 +124,14 @@ export function resolveStepApiRequest(
 	}
 	if (binding.kind === 'action' && LOCAL_ONLY_STEP_RE.test(binding.step)) {
 		return 'local only';
+	}
+	if (binding.factory === 'ReadPartsOverview') return 'GET /api/projects/:projectId/parts/overview';
+	if (binding.factory === 'ReadPartsList' || binding.factory === 'ReadPartDetail') {
+		const ctx = `${binding.component ?? ''} ${binding.label}`;
+		const kind = /Component/i.test(ctx) ? 'components' : /Factor/i.test(ctx) ? 'factories' : 'pages';
+		return binding.factory === 'ReadPartDetail'
+			? `GET /api/projects/:projectId/parts/${kind}/:partId`
+			: `GET /api/projects/:projectId/parts/${kind}`;
 	}
 	const read = Object.values(ROUTE_HINTS).find(
 		(hint) => hint.factory === binding.factory && hint.step === binding.step
