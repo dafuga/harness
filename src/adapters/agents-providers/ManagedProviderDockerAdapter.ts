@@ -3,6 +3,9 @@ import { spawn } from 'node:child_process';
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import { realpath } from 'node:fs/promises';
 import type {
+	MockManagedMachine,
+	MockManagedTask,
+	PendingMockTask,
 	DockerTaskCreate,
 	DockerTaskDaemon,
 	DockerTaskWorkspace,
@@ -40,8 +43,39 @@ import {
 
 export const managedProviderDockerResources = { cpus: 2, memoryMiB: 6144 };
 
+let mockAttempt = 0;
+
+function requireMockEnvironment(): void {
+	if (process.env.NODE_ENV !== 'test' && process.env.NODE_ENV !== 'development') {
+		throw new Error('MOCK managed machines require test or development mode');
+	}
+}
+
 /** Run a local, offline Linux fixture with a task-owned workspace volume. */
 export class ManagedProviderDockerAdapter {
+	/** Synthetic tasks settle only via finish or abort. No process or daemon is created. */
+	static mock(provider: MockManagedTask['provider']): MockManagedMachine {
+		requireMockEnvironment();
+		const pending = new Map<string, PendingMockTask>();
+		return {
+			active: () => Array.from(pending.values(), ({ handles }) => ({ ...handles })),
+			finish(owner, result) {
+				const attempt = pending.get(owner);
+				attempt?.settle(result);
+				return Boolean(attempt);
+			},
+			async run(task, signal) {
+				requireMockEnvironment();
+				signal.throwIfAborted();
+				const owner = `MOCK-${provider}-${++mockAttempt}`;
+				const worktree = `mock://worktrees/${owner}`;
+				const container = `mock://containers/${owner}`;
+				const handles = { mode: 'MOCK' as const, provider, task, owner, worktree, container };
+				return waitForMockResult(pending, handles, signal);
+			}
+		};
+	}
+
 	command([executable, ...args]: string[], task: DockerTaskCreate): string[] {
 		const { cpus, memoryMiB } = managedProviderDockerResources;
 		return [
@@ -154,4 +188,30 @@ function dockerUser(): string {
 	if (!uid || gid === undefined)
 		throw new ModuleTaskRunError('The Linux Docker pilot requires a non-root Unix user.');
 	return `${uid}:${gid}`;
+}
+
+function waitForMockResult(
+	pending: Map<string, PendingMockTask>,
+	handles: MockManagedTask,
+	signal: AbortSignal
+): Promise<string> {
+	return new Promise((resolve, reject) => {
+		const release = () => {
+			pending.delete(handles.owner);
+			signal.removeEventListener('abort', abort);
+		};
+		const abort = () => {
+			release();
+			reject(signal.reason);
+		};
+		pending.set(handles.owner, {
+			handles,
+			settle(result) {
+				release();
+				if (result instanceof Error) reject(result);
+				else resolve(result);
+			}
+		});
+		signal.addEventListener('abort', abort, { once: true });
+	});
 }

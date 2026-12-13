@@ -1,4 +1,4 @@
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { ManagedProviderDockerAdapter } from '../../../src/adapters/agents-providers/ManagedProviderDockerAdapter';
 import { dockerTaskImage } from '../../../src/adapters/agents-providers/module-task-runner-adapter/taskProcess';
@@ -57,4 +57,56 @@ test('only explicit Linux uses a pinned local image, and macOS tooling requires 
 	expect(() => dockerTaskImage('linux', 'win32', image)).toThrow('Linux or macOS host');
 	expect(() => dockerTaskImage('linux', 'darwin')).toThrow('HARNESS_TASK_DOCKER_IMAGE');
 	expect(() => dockerTaskImage('linux', 'darwin', 'fixture:mutable')).toThrow('full ID');
+});
+
+test('MOCK managed machines isolate overlapping attempts and discard late results', async () => {
+	const live = vi
+		.spyOn(ManagedProviderDockerAdapter.prototype, 'run')
+		.mockRejectedValue(new Error('live'));
+	try {
+		const machine = ManagedProviderDockerAdapter.mock('codex');
+		const second = ManagedProviderDockerAdapter.mock('claude');
+		const controller = new AbortController();
+		const first = machine.run('same-task', controller.signal);
+		const retry = machine.run('same-task', new AbortController().signal);
+		const sibling = second.run('same-task', new AbortController().signal);
+		const [a, b] = machine.active();
+		const [c] = second.active();
+		expect(a).toMatchObject({ mode: 'MOCK', provider: 'codex', task: 'same-task' });
+		expect(c.provider).toBe('claude');
+		for (const key of ['owner', 'worktree', 'container'] as const) {
+			expect(new Set([a[key], b[key], c[key]]).size).toBe(3);
+		}
+		expect(second.finish(a.owner, 'foreign')).toBe(false);
+		controller.abort(new Error('cancelled'));
+		await expect(first).rejects.toThrow('cancelled');
+		expect(machine.active()).toEqual([b]);
+		expect(machine.finish(a.owner, 'late')).toBe(false);
+		expect(machine.finish(b.owner, 'ok')).toBe(true);
+		await expect(retry).resolves.toBe('ok');
+		expect(machine.active()).toEqual([]);
+		expect(second.active()).toEqual([c]);
+		expect(second.finish(c.owner, new Error('provider failed'))).toBe(true);
+		await expect(sibling).rejects.toThrow('provider failed');
+		expect(second.active()).toEqual([]);
+		expect(live).not.toHaveBeenCalled();
+	} finally {
+		live.mockRestore();
+	}
+});
+
+test('MOCK refuses pre-cancelled work and production use', async () => {
+	const machine = ManagedProviderDockerAdapter.mock('claude');
+	await expect(machine.run('cancelled', AbortSignal.abort(new Error('before')))).rejects.toThrow(
+		'before'
+	);
+	expect(machine.active()).toEqual([]);
+	vi.stubEnv('NODE_ENV', 'production');
+	try {
+		expect(() => ManagedProviderDockerAdapter.mock('claude')).toThrow('MOCK');
+		await expect(machine.run('blocked', new AbortController().signal)).rejects.toThrow('MOCK');
+		expect(machine.active()).toEqual([]);
+	} finally {
+		vi.unstubAllEnvs();
+	}
 });
