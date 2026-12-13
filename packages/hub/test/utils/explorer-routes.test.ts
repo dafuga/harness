@@ -188,7 +188,9 @@ describe('resolveExplorerMount mounts only genuine API bags', () => {
 			{ page: 'projectFactoryDetail', projectId: 'harness', partId: 'pages-factory' }
 		]);
 	});
+});
 
+describe('resolveExplorerMount rejects missing or unsafe data', () => {
 	test('fails closed with no source, no bag, an empty bag or a source failure', async () => {
 		const pathname = '/projects/harness/parts/pages';
 		expect(await resolveExplorerMount({ pathname })).toMatchObject({
