@@ -5,7 +5,7 @@
 	"kind": "command",
 	"title": "factoryDesignViaFactory",
 	"responsibility": "Run DesignFactory with project-scoped file, Git and review adapters and return the validated design receipt.",
-	"responsibilityOrigin": "derived",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
