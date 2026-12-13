@@ -188,23 +188,23 @@ function fallbackOwner(target: string, kind: 'action' | 'field', prop: string) {
 
 const SHELL_TYPED_OWNERS: Record<string, { factory: string; step: string; port: string }> = {
 	'field accountIdentityNameAvatar': {
-		factory: 'HubPagesShellFactory',
-		step: 'read-account-identity',
-		port: 'actorId'
+		factory: 'ReadSession',
+		step: 'read-session',
+		port: 'request'
 	},
 	'field activeScopeWorkPersonal': {
-		factory: 'HubPagesShellFactory',
+		factory: 'ui-local',
 		step: 'read-active-scope',
 		port: 'scope'
 	},
 	'action workScope': {
-		factory: 'HubPagesShellFactory',
-		step: 'set-work-scope',
+		factory: 'SetScope',
+		step: 'set-scope',
 		port: 'scope'
 	},
 	'action personalScope': {
-		factory: 'HubPagesShellFactory',
-		step: 'set-personal-scope',
+		factory: 'SetScope',
+		step: 'set-scope',
 		port: 'scope'
 	}
 };

@@ -91,10 +91,10 @@ test('weak count label overlap cannot steal the projects count field', () =>
 		);
 		expect(unpinned.bindings).toHaveLength(1);
 		expect(unpinned.bindings[0]).toMatchObject({
-			component: 'src/components/Pill.svelte',
-			factory: 'HubProjectsPageFactory',
-			step: 'load-count4',
-			port: 'count4',
+			component: 'packages/reports/src/built/pages/HubProjectsPage.svelte',
+			factory: 'ListProjects',
+			step: 'list-projects',
+			port: 'projects',
 			moduleSha256: null
 		});
 		writeFactory(
@@ -110,10 +110,11 @@ test('weak count label overlap cannot steal the projects count field', () =>
 			proposeUiWiring(root, input)
 		);
 		expect(pinned.bindings[0]).toMatchObject({
-			factory: 'HubProjectsPageFactory',
-			step: 'load-count4',
-			port: 'count'
+			factory: 'ListProjects',
+			step: 'list-projects',
+			port: 'projects'
 		});
+		expect(JSON.stringify(pinned.bindings)).not.toContain('count4');
 	}));
 
 test('exact open-chat port on an unrelated factory cannot steal the TaskDetail binding', () =>

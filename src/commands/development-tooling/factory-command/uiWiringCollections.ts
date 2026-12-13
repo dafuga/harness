@@ -38,6 +38,7 @@ function specFor(
 ): CollectionSpec | undefined {
 	// A plan with rows fires only when a row actually binds the page
 	// component; catalog-only or foreign-component plans pass through.
+	if (rows.some(sampleCount)) return collectionSpecFor(target);
 	if (rows.length) return rows.map((r) => collectionSpecFor(r.component)).find(Boolean);
 	return collectionSpecFor(target);
 }
@@ -105,7 +106,14 @@ function specRows(spec: CollectionSpec, component: string): CollectionBindingRow
 	return rows;
 }
 
+function sampleCount(row: CollectionBindingRow) {
+	return (
+		row.kind === 'field' &&
+		(/^count[0-9]+$/i.test(row.prop) || /^load-count[0-9]+$/i.test(row.step))
+	);
+}
 function dropped(spec: CollectionSpec, row: CollectionBindingRow): boolean {
+	if (sampleCount(row)) return true;
 	if (collectionStem(row.component) !== collectionStem(spec.name)) return false;
 	if (spec.mode === 'replace') return row.kind !== 'route';
 	return (spec.drop ?? []).some((re) => re.test(row.prop));
