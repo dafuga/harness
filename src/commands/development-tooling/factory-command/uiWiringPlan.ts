@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { isDestructiveStepMatch } from './uiWiringGuard';
 import { inventoryItems } from './uiWiringInventory';
 import { resolveOwner } from './uiWiringRegistry';
+import { typedBindingIssue, typedCatalogue, typedPropIssue } from './uiWiringTypedBind';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
 
 export const uiStates = [
@@ -113,6 +114,8 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		: ['Missing or malformed ownership and state declarations'];
 	const data = parsed.data ?? { bindings: [], states: [] };
 	coverage(items, data, issues);
+	const typed = typedCatalogue(root);
+	if (typed && 'error' in typed) issues.push('Typed Hub API catalogue unresolved: ' + typed.error);
 	const bindings = data.bindings.flatMap((row) => {
 		if (
 			row.kind !== 'field' &&
@@ -124,8 +127,22 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 			);
 			return [];
 		}
+		if (
+			typed &&
+			'error' in typed &&
+			(row.kind !== 'route' || (row.apiRequest && row.apiRequest !== 'local only'))
+		)
+			return [];
 		try {
-			return [{ ...row, ...resolveOwner(root, row) }];
+			const resolved = [{ ...row, ...resolveOwner(root, row) }];
+			if (!typed || 'error' in typed) return resolved;
+			const issue =
+				typedBindingIssue(typed.catalogue, row) ?? typedPropIssue(root, typed.catalogue, row);
+			if (issue) {
+				issues.push(issue);
+				return [];
+			}
+			return resolved;
 		} catch {
 			issues.push(
 				'Unverified ' +
