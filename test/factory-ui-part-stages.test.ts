@@ -48,8 +48,10 @@ test('two sequential targets reuse only trusted runtime bytes and mount both tar
 		expect(f.mounts).toEqual(targets.map((t) => expect.stringContaining('/' + t.path)));
 		expect(f.events.filter((e) => e.startsWith('screenshot-'))).toEqual([
 			'screenshot-1440',
+			'screenshot-768',
 			'screenshot-390',
 			'screenshot-1440',
+			'screenshot-768',
 			'screenshot-390'
 		]);
 		expect(f.contextClose).toHaveBeenCalledTimes(2);
