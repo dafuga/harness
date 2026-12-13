@@ -4,6 +4,7 @@ import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { expect, test } from 'vitest';
 import { EXTENDED_HANDLERS } from '../src/commands/development-tooling/factory-command/factoryRunAdapterRegistry';
+import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
 import { withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
 
@@ -203,6 +204,16 @@ test('rejects ambiguous existing components and never follows symlinks', async (
 		expect(() => prepare(repo.root, req)).toThrowError(expect.objectContaining(invalid));
 	});
 });
+test('host outside adapter wires target:prepare to the verified preparation', async () =>
+	withTempRepo(async (repo) => {
+		const req = fixture(repo);
+		const handler = EXTENDED_HANDLERS['target:prepare'];
+		expect(handler, 'target:prepare must be registered').toBeTypeOf('function');
+		expect(handler!(repo.root, req)).toEqual(await prepare(repo.root, req));
+		const host = hostOutsideAdapter(repo.root, join(repo.root, 'out'));
+		expect(await host('target', 'prepare', req)).toMatchObject({ ok: true });
+	}));
+
 test('refuses a committed source link even after the working copy changes', async () => {
 	await withTempRepo((repo) => {
 		mkdirSync(dirname(join(repo.root, page)), { recursive: true });

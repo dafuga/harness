@@ -7,6 +7,7 @@ import type { FactoryOutsideAdapter, FactoryRunReceipt } from './factoryRun.type
 import { runModuleUnitTestFactory } from './moduleUnitTestFactory';
 
 const childProof = Symbol('TestFactory invocation');
+const moduleProof = Symbol('ModuleUnitTestFactory invocation');
 const targetFactory = 'ModuleUnitTestFactory';
 
 function fail(message: string, code = 'TEST_FACTORY_FAILED'): never {
@@ -46,6 +47,65 @@ export async function runUiModuleTests(
 		'mock'
 	]);
 	checkLinks(root, result.paths as string[]);
+	return { ...result, ok: true };
+}
+
+/** Accept only the runner-run child result for this exact bundle, prepared rows and zero budget. */
+export function checkedUiModuleResult(
+	result: FactoryJsonRecord,
+	inputs: FactoryJsonRecord,
+	expectedModes: string[]
+) {
+	const source = inputs['ui-part-code'];
+	const prepared = inputs['prepared-targets'];
+	if (typeof source !== 'string' || !Array.isArray(prepared) || !prepared.length)
+		fail('Expected evidence for the generated source');
+	const rows = prepared as FactoryJsonRecord[];
+	if (
+		result.factory !== targetFactory ||
+		result.status !== 'passed' ||
+		result.passed !== true ||
+		result.costUsd !== 0 ||
+		result.paidCalls !== 0 ||
+		!isDeepStrictEqual(result.modes, expectedModes) ||
+		result.codeSha256 !== createHash('sha256').update(source).digest('hex') ||
+		result.planSha256 !== rows[0].planSha256 ||
+		!isDeepStrictEqual(result.paths, [...new Set(rows.map((row) => row.path))]) ||
+		!isDeepStrictEqual(
+			result.parts,
+			rows.map((row) => row.part)
+		)
+	)
+		fail('Expected evidence for the generated source');
+	return result;
+}
+
+/** The symbol travels through trusted adapter spreads but cannot come from JSON or a previous run. */
+export function bindUiModuleChild(
+	request: FactoryJsonRecord,
+	result: FactoryJsonRecord,
+	inputs: FactoryJsonRecord
+) {
+	return { ...request, [moduleProof]: { result, bundle: inputs['ui-part-code'] } };
+}
+
+/** Consume this step's already-run module child once. Never rerun with caller-supplied inputs. */
+export function runBoundUiModuleTests(request: FactoryJsonRecord) {
+	const proof = (request as Record<symbol, unknown>)[moduleProof] as
+		| { result: FactoryJsonRecord; bundle: unknown }
+		| undefined;
+	if (!proof) fail('module-tests:invoke has no live adapter', 'E_ACTION_NOT_WIRED');
+	const { result, bundle } = proof;
+	if (
+		typeof bundle !== 'string' ||
+		result?.passed !== true ||
+		result?.status !== 'passed' ||
+		result?.costUsd !== 0 ||
+		result?.paidCalls !== 0 ||
+		result?.codeSha256 !== createHash('sha256').update(bundle).digest('hex') ||
+		(request.part !== undefined && request.part !== bundle)
+	)
+		fail('Expected evidence for the generated source');
 	return { ...result, ok: true };
 }
 
