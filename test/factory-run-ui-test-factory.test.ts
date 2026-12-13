@@ -13,7 +13,11 @@ import { withTempDir, withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
 import { syntheticPng } from './support/syntheticPng';
 import { saveUiPart } from '../src/commands/development-tooling/factory-command/factoryRunUiPartCapture';
-import { UI_SCREENSHOT_HOST, UI_SCREENSHOT_VIEWPORTS, uiScreenshotBuildId } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProof';
+import {
+	UI_SCREENSHOT_HOST,
+	UI_SCREENSHOT_VIEWPORTS,
+	uiScreenshotBuildId
+} from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProof';
 import { plannedStateProps } from '../src/commands/development-tooling/factory-command/factoryRunUiTestFactory';
 
 const item = 'UI-1042';
@@ -135,15 +139,21 @@ test('TestFactory requires the planned fixture for the exact target and state', 
 test('live run-test-factory passes on the default host after land-wave', async () => {
 	await withTempRepo(async (repo) => {
 		const out = await workspace(repo);
-		mkdirSync(out, {recursive:true});
+		mkdirSync(out, { recursive: true });
 		const shots = UI_SCREENSHOT_VIEWPORTS.map(({ width, height }) => {
 			const bytes = syntheticPng(width, height);
 			return { width, height, bytes, sha256: createHash('sha256').update(bytes).digest('hex') };
 		});
 		for (const { part, target } of prepared) {
 			saveUiPart(out, shots, {
-				part, target, planSha256, codeSha256, state: 'default', projectId: 'test-hub',
-				capturedHost: UI_SCREENSHOT_HOST, capturedAt: new Date().toISOString(),
+				part,
+				target,
+				planSha256,
+				codeSha256,
+				state: 'default',
+				projectId: 'test-hub',
+				capturedHost: UI_SCREENSHOT_HOST,
+				capturedAt: new Date().toISOString(),
 				buildId: uiScreenshotBuildId({ planCommit: pin, planSha256, codeSha256 })
 			});
 		}
@@ -231,6 +241,7 @@ test('bound handler refuses a tampered budget and stale child receipts', async (
 });
 test('mock handoff case 9: a failing part tester stops at PART_REVIEW_FAILED', async () => {
 	await withTempDir('ui-test-factory-mock-', async (outDir) => {
+		const testerCalls: Record<string, unknown>[] = [];
 		const run = await runFactory('UIBuildFactory', {
 			outDir,
 			flow: 'build-approved-ui-page',
@@ -248,13 +259,23 @@ test('mock handoff case 9: a failing part tester stops at PART_REVIEW_FAILED', a
 			modelCaller: async () => {
 				throw Error('Unexpected live call');
 			},
-			outsideAdapter: async () => ({ ok: true, passed: false }),
+			outsideAdapter: async (family, action, request) => {
+				testerCalls.push({ family, action, request });
+				return { ok: true, passed: false };
+			},
 			testActions: new Set(['part-tester:run'])
 		});
 		expect(run).toMatchObject({ status: 'failed', stoppedAt: 'test-part-and-eye-review' });
+		expect(testerCalls).toEqual([
+			{ family: 'part-tester', action: 'run', request: { part: 'base', target: 'component' } }
+		]);
 		expect(run.steps.find((s) => s.stepId === 'test-part-and-eye-review')).toMatchObject({
 			status: 'failed',
-			errorCode: 'PART_REVIEW_FAILED'
+			errorCode: 'PART_REVIEW_FAILED',
+			error: expect.stringContaining('UI part tester returned no pass result')
 		});
+		expect(
+			run.steps.find((s) => s.stepId === 'test-part-and-eye-review')?.fallback
+		).toBeUndefined();
 	});
 });
