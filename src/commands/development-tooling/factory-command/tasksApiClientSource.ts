@@ -9,8 +9,8 @@ export type TaskDetail = Awaited<ReturnType<typeof TasksData.readTask>>;
 export type TaskControlAction = Parameters<typeof TasksData.requestTaskControl>[3];
 export type TaskControlReceipt = Awaited<ReturnType<typeof TasksData.requestTaskControl>>;
 export type TaskChatReceipt = Awaited<ReturnType<typeof TasksData.openTaskChat>>;
-const task = (id: string) => '/api/tasks/' + encodeURIComponent(id);
-export const readTasks = (api: BrowserApi, query: TaskListQuery = {}): Promise<TaskList> => api.get('/api/tasks', Object.fromEntries(Object.entries(query).map(([key, value]) => [key, value == null ? undefined : String(value)])));
+function task(id: string) { return '/api/tasks/' + encodeURIComponent(id); }
+export const readTasks = (api: BrowserApi, query: TaskListQuery = {}): Promise<TaskList> => api.get('/api/tasks', Object.fromEntries(Object.entries(query ?? {}).map(([key, value]) => [key, value == null ? undefined : String(value)])));
 export const readTaskDetail = (api: BrowserApi, id: string): Promise<TaskDetail> => api.get(task(id));
 export const controlTask = (api: BrowserApi, id: string, action: TaskControlAction, requestId: string): Promise<TaskControlReceipt> => api.send('POST', task(id) + '/control', { action, requestId });
 export const openTaskChat = (api: BrowserApi, id: string, message: string, requestId: string): Promise<TaskChatReceipt> => api.send('POST', task(id) + '/chat', { message, requestId });`;

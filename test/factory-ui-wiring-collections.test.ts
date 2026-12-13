@@ -63,8 +63,8 @@ test('0, 1 and 9 sample rows all collapse to one typed tasks collection', () => 
 			`rows=${count}`
 		).toEqual(['tasks']);
 		expect(fields[0].port).toBe('tasks');
-		expect(fields[0].factory).toBe('HubTasksPageFactory');
-		expect(fields[0].apiRequest).toBe('GET /api/hub-home');
+		expect(fields[0].factory).toBe('ReadTasks');
+		expect(fields[0].apiRequest).toBe('GET /api/tasks');
 		expect(corrected.some((b) => /taskId\d/.test(b.prop))).toBe(false);
 		expect(corrected.some((b) => b.kind === 'route' && b.route === '/tasks')).toBe(true);
 		expect(collectionsCommandIssues('HubTasksPage', corrected)).toEqual([]);
@@ -81,7 +81,7 @@ test('fail-closed issues name sample-numbered props and wrong requests', () => {
 	const wrong = correctCollectionBindings('HubTasksPage', taskSampleRows(4)).map((b) =>
 		b.kind === 'field' ? { ...b, apiRequest: 'GET /api/invented' } : b
 	);
-	expect(collectionsCommandIssues('HubTasksPage', wrong).join('\n')).toMatch(/GET \/api\/hub-home/);
+	expect(collectionsCommandIssues('HubTasksPage', wrong).join('\n')).toMatch(/GET \/api\/tasks/);
 	const missing = correctCollectionBindings('HubTasksPage', taskSampleRows(4)).filter(
 		(b) => b.prop !== 'tasks'
 	);

@@ -86,7 +86,15 @@ async function runBuildCommand(
 		publish: options.publish,
 		sheetPng: true
 	});
-	const tasksApi = await tasksApiResult(name, options.assembleTasksApi);
+	const tasksApi =
+		options.assembleTasksApi &&
+		(receipt.status !== 'complete' || receipt.mode !== 'LIVE' || options.out)
+			? {
+					status: 'blocked',
+					files: [],
+					reason: 'Tasks assembly requires a complete live build at the registered output path.'
+				}
+			: await tasksApiResult(name, options.assembleTasksApi);
 	if (tasksApi?.status === 'blocked' || receipt.status === 'failed') process.exitCode = 1;
 	if (options.json)
 		console.log(JSON.stringify({ ...receipt, ...(tasksApi ? { tasksApi } : {}) }, null, 2));

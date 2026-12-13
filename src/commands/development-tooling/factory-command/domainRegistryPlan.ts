@@ -45,8 +45,7 @@ export function resolveDomainBinding<T extends DomainBindingRow>(
 	const task = taskOperationRow(target, row);
 	if (task) {
 		const owner = resolveOwner(root, task);
-		if (owner.moduleSha256 || task.factory !== 'ReadTasks')
-			return { row: task, owner, fallbackPreserved: false };
+		return { row: task, owner, fallbackPreserved: false };
 	}
 	const candidate = correctDomainBindings(target, [row])[0] ?? row;
 	const canonicalOwner = canUseCanonical(root, row, candidate, catalogue);
@@ -82,6 +81,15 @@ function taskOperationRow<T extends DomainBindingRow>(target: string, row: T): T
 			apiRequest: 'GET /api/tasks'
 		};
 	if (!detail) return undefined;
+	if (row.kind === 'action' && row.step === 'close-detail')
+		return {
+			...row,
+			kind: 'route',
+			factory: 'route',
+			step: '/tasks',
+			route: '/tasks',
+			apiRequest: 'local only'
+		};
 	const base = '/api/tasks/:id';
 	if (row.kind === 'field') {
 		const port = /latestNote|latest[-_ ]note/i.test([row.port, row.prop, row.selector].join(' '))
@@ -92,7 +100,10 @@ function taskOperationRow<T extends DomainBindingRow>(target: string, row: T): T
 			factory: 'ReadTaskDetail',
 			step: 'read-task-detail',
 			port,
-			prop: taskFieldProp(row.selector, port),
+			prop:
+				row.selector.includes('.ny-') || row.selector.startsWith('#')
+					? taskFieldProp(row.selector, port)
+					: row.prop,
 			apiRequest: 'GET ' + base
 		};
 	}

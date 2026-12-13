@@ -19,9 +19,9 @@ export const collectionSpecs: CollectionSpec[] = [
 		label: 'Tasks',
 		selector: 'ul.ny-grid',
 		port: 'tasks',
-		factory: 'HubTasksPageFactory',
-		step: 'load-tasks',
-		apiRequest: homeGet,
+		factory: 'ReadTasks',
+		step: 'read-tasks',
+		apiRequest: 'GET /api/tasks',
 		key: 'itemId'
 	},
 	{

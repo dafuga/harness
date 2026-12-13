@@ -182,25 +182,25 @@ function writeFixture(base: string, rel: string, text: string) {
 	writeFileSync(dest, text);
 }
 
-it('planUi integrates canonical steps when contract matches and falls back when unbuilt', async () => {
-	const legacy = [row({})];
+it('planUi pins ReadTasks even before assembly and resolves the built operation', async () => {
+	const legacy = [row({apiRequest:'GET /api/tasks'})];
 	const inv = [{ tag: 'ul', selector: 'ul.ny-grid', field: 'tasks' }];
 	await withTempRepo((repo) => {
-		writeFixture(
-			repo.root,
-			'designs/factories/TasksFactory/factory.json',
-			JSON.stringify({ name: 'TasksFactory', steps: [{ id: 'read-tasks', inputs: ['snapshot'], outputs: ['tasks'] }] })
-		);
 		const unbuilt = planUi(repo.root, 'HubTasksPage', inv, { bindings: legacy, states: allStates });
 		expect(unbuilt.issues).toEqual([
 			expect.stringContaining('must compose catalog component SectionHeading'),
 			expect.stringContaining('must compose catalog component HubHomeBoardCards')
 		]);
-		expect(unbuilt.bindings[0]).toMatchObject({ factory: 'HubTasksPageFactory', step: 'load-tasks', moduleSha256: null });
+		expect(unbuilt.bindings[0]).toMatchObject({ factory: 'ReadTasks', step: 'read-tasks', moduleSha256: null });
 
 		writeFixture(
 			repo.root,
-			'output/built-factories/TasksFactory/steps/read-tasks/read-tasks.ts',
+			'designs/factories/ReadTasks/factory.json',
+			JSON.stringify({ name: 'ReadTasks', steps: [{ id: 'read-tasks', inputs: ['query'], outputs: ['tasks'] }] })
+		);
+		writeFixture(
+			repo.root,
+			'output/built-factories/ReadTasks/steps/read-tasks/read-tasks.ts',
 			'export async function executeReadTasks() { return { tasks: [] }; }'
 		);
 		const built = planUi(repo.root, 'HubTasksPage', inv, { bindings: legacy, states: allStates });
@@ -208,7 +208,7 @@ it('planUi integrates canonical steps when contract matches and falls back when 
 			expect.stringContaining('must compose catalog component SectionHeading'),
 			expect.stringContaining('must compose catalog component HubHomeBoardCards')
 		]);
-		expect(built.bindings[0]).toMatchObject({ factory: 'TasksFactory', step: 'read-tasks', apiRequest: 'GET /api/hub-home' });
+		expect(built.bindings[0]).toMatchObject({ factory: 'ReadTasks', step: 'read-tasks', apiRequest: 'GET /api/tasks' });
 		expect(built.bindings[0].moduleSha256).toBeTruthy();
 		expect(built.bindings[0].definitionSha256).toBeTruthy();
 	});

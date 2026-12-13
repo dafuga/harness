@@ -61,6 +61,7 @@ const acceptedBindings = bindingSpecs.map(([kind, prop, label, component, select
 	component,
 	selector,
 	factory: 'TaskDetailFactory',
+	apiRequest: 'local only',
 	step,
 	port: prop
 }));
@@ -90,7 +91,7 @@ const sampleCards = [
 	}
 ];
 
-test('all 12 accepted TaskDetail bindings resolve against registered TaskDetailFactory with zero missing factories', () => {
+test('TaskDetail resolves 12 bindings through operation factories and local navigation', () => {
 	const inventory = acceptedBindings.map((b) =>
 		b.kind === 'action'
 			? { selector: b.selector, action: b.label }
@@ -104,19 +105,26 @@ test('all 12 accepted TaskDetail bindings resolve against registered TaskDetailF
 	expect(missingFactories(plan)).toEqual([]);
 	expect(plan.bindings).toHaveLength(12);
 	for (const b of plan.bindings) {
+		if (b.kind === 'route') {
+			expect(b.route).toBe('/tasks');
+			continue;
+		}
 		expect(b.definitionSha256).toMatch(/^[a-f0-9]{64}$/);
 		expect(b.moduleSha256).toMatch(/^[a-f0-9]{64}$/);
 	}
 	const dispatch = vi.fn();
-	const read = vi.fn((b) => b.port);
-	const pageProps = bindUi(plan, page, { dispatch, read });
-	expect(pageProps.project).toBe('project');
-	(pageProps.onBack as () => void)();
-	expect(dispatch).toHaveBeenCalledWith(
-		expect.objectContaining({ factory: 'TaskDetailFactory', step: 'close-detail', port: 'onBack' }),
-		undefined
+	const read = vi.fn((b) =>
+		b.port === 'task' ? sampleCards[0][b.prop as keyof (typeof sampleCards)[0]] : b.port
 	);
-	expect(bindingModule(plan)).toContain('TaskDetailFactory');
+	const pageProps = bindUi(plan, page, { dispatch, read });
+	expect(pageProps.project).toBe('Harness');
+	expect(plan.bindings.find((b) => b.prop === 'onBack')).toMatchObject({
+		kind: 'route',
+		route: '/tasks'
+	});
+	expect(bindingModule(plan)).not.toContain('TaskDetailFactory');
+	expect(bindingModule(plan)).toContain('OpenTaskChat');
+	expect(bindingModule(plan)).toContain('ReadTaskDetail');
 });
 
 test('TaskDetailFactory read-card and present-card format Hub card fields and enforce authorization', async () => {
