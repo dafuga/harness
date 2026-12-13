@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "name": "HubProjectsPageFactory",
-  "summary": "Supplies the Hub Projects page header count from the already-loaded local project collection as integer count4.",
+  "summary": "Nonvisual runtime for the signed-in Harness Hub that locally counts supplied authorized projects, expecting a count of 4, without network calls.",
   "context": {
-    "app": "hub",
+    "app": "harness-hub",
     "environment": "live",
-    "actsFor": "the Hub user viewing Projects",
+    "actsFor": "signed-in-user",
     "readableData": [
       "projects"
     ]
@@ -18,35 +18,17 @@
   "steps": [
     {
       "id": "load-count4",
-      "summary": "Read the already-loaded local project collection for the active scope and return its length as integer count4.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "medium",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-count4.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "count4-present",
-          "mode": "shape"
-        }
-      },
+      "summary": "Count the supplied authorized projects locally, deriving the count from caller data only.",
+      "kind": "code",
       "inputs": [
         "projects"
       ],
       "outputs": [
-        "count4"
+        "count"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "fixture"
+        "mode": "noop"
       }
     }
   ],
@@ -55,78 +37,94 @@
       {
         "name": "projects",
         "type": "array",
-        "description": "The already-loaded local project collection for the active scope."
+        "description": "Authorized project entries supplied by the caller."
       }
     ],
     "outputs": [
       {
-        "name": "count4",
+        "name": "count",
         "type": "integer",
-        "description": "The length of the local project collection as a finite integer greater than or equal to 0."
+        "description": "The local count of supplied projects."
       }
     ],
     "errors": [
       {
-        "code": "LOAD_ERROR",
-        "when": "The project collection input is missing or invalid."
+        "code": "MALFORMED_REQUEST",
+        "when": "The supplied projects data is malformed."
+      },
+      {
+        "code": "UNEXPECTED_COUNT",
+        "when": "The count of supplied projects is not 4."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "loaded",
-      "failed"
+      "counted"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for the local project collection."
+        "description": "Waiting for supplied authorized projects."
       },
       {
-        "id": "loaded",
-        "description": "The integer count4 has been returned."
+        "id": "counted",
+        "description": "The supplied projects have been counted locally."
       },
       {
-        "id": "failed",
-        "description": "Loading failed closed with a load error."
+        "id": "rejected",
+        "description": "The request was rejected without side effects."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "loaded",
-        "on": "load-count4 succeeds"
+        "to": "counted",
+        "on": "load-count4"
       },
       {
         "from": "waiting",
-        "to": "failed",
-        "on": "load error"
+        "to": "rejected",
+        "on": "malformed-request"
       }
     ]
   },
   "flows": [
     {
-      "name": "load-count4",
+      "name": "load-count",
       "steps": [
         "load-count4"
       ],
-      "description": "Load the project count from the local project collection."
+      "description": "Load the supplied authorized projects and count them locally."
     }
   ],
   "failures": [
     {
       "action": "load-count4",
-      "failure": "The project collection input is missing or invalid.",
-      "handling": "Fail closed with a load error and return no count."
+      "failure": "Malformed supplied projects data.",
+      "handling": "Reject the request without side effects and do not fabricate a response."
+    },
+    {
+      "action": "load-count4",
+      "failure": "Count is not 4.",
+      "handling": "Return the actual local count from caller data without simulated success."
     }
   ],
   "data": [
     {
       "name": "projects",
-      "owner": "hub",
+      "owner": "caller",
       "fields": [
-        "projects"
+        "entries"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "count",
+      "owner": "caller",
+      "fields": [
+        "value"
       ],
       "persistence": "memory"
     }
