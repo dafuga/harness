@@ -138,3 +138,33 @@ test.each(['HubProjectDetailPage', 'HubTaskDetailPage'])(
 		}
 	}
 );
+
+test('names the exact render check and element when captureUiPart rejects a part', async () => {
+	const page = await browser.newPage();
+	let html = '';
+	try {
+		await page.route('**/*', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+
+		html = '<section data-part="CardFrame" class="cf"><h2 style="display:none"></h2></section>';
+		await expect(captureUiPart(page, 'CardFrame', false)).rejects.toThrow(
+			/Invalid rendered part.*part="CardFrame".*check=visible,meaningful.*<section[^>]*class="cf"/
+		);
+
+		html = '<div data-part="OtherPart">Hello</div>';
+		await expect(captureUiPart(page, 'CardFrame', false)).rejects.toThrow(
+			/Invalid rendered part.*part="CardFrame".*check=missing-element/
+		);
+
+		html = '<div data-part="CardFrame">A</div><div data-part="CardFrame">B</div>';
+		await expect(captureUiPart(page, 'CardFrame', false)).rejects.toThrow(
+			/Invalid rendered part.*part="CardFrame".*check=duplicate-element.*matches=2/
+		);
+
+		html = '<div data-part="CardFrame" style="width:2000px">Wide</div>';
+		await expect(captureUiPart(page, 'CardFrame', false)).rejects.toThrow(
+			/Invalid rendered part.*part="CardFrame".*check=fits.*<div/
+		);
+	} finally {
+		await page.close();
+	}
+});

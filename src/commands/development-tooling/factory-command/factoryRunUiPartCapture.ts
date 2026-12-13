@@ -57,13 +57,41 @@ async function inspect(page: Page, part: string, fixture: boolean, width: number
 					const meaningful = hasContent(node);
 					const contained = view.document.documentElement.scrollWidth <= view.innerWidth;
 					const fits = contained && box.left >= 0 && box.right <= view.innerWidth;
-					return { part: node.getAttribute('data-part'), visible, meaningful, fits };
+					const tag = node.tagName.toLowerCase();
+					const cls = typeof (node as HTMLElement).className === 'string' ? (node as HTMLElement).className.trim() : '';
+					const el = `<${tag} data-part="${node.getAttribute('data-part') ?? ''}"${cls ? ` class="${cls}"` : ''}>`;
+					const textLen = ((node as HTMLElement).innerText ?? '').trim().length;
+					return {
+						part: node.getAttribute('data-part'),
+						visible,
+						meaningful,
+						fits,
+						el,
+						box: `${Math.round(box.width)}x${Math.round(box.height)}`,
+						scroll: `${view.document.documentElement.scrollWidth}/${view.innerWidth}`,
+						textLen
+					};
 				});
 			},
 			fixture ? { part } : part
 		)
 	);
 	return results.filter((result) => result.part === part);
+}
+
+function formatRenderFailure(
+	part: string,
+	width: number,
+	height: number,
+	matches: Awaited<ReturnType<typeof inspect>>,
+	expected: { visible: boolean; meaningful: boolean; fits: boolean }
+): string {
+	const prefix = `Invalid rendered part (part="${part}", viewport=${width}x${height}`;
+	if (matches.length === 0) return `${prefix}, check=missing-element): found 0 elements`;
+	if (matches.length > 1) return `${prefix}, check=duplicate-element): matches=${matches.length}`;
+	const m = matches[0];
+	const failed = (['visible', 'meaningful', 'fits'] as const).filter((k) => m[k] !== expected[k]);
+	return `${prefix}, check=${failed.join(',') || 'mismatch'}): element=${m.el} box=${m.box} scroll=${m.scroll} textLen=${m.textLen}`;
 }
 
 // A shell-owned launcher has no page content. Its isolated target must instead
@@ -107,7 +135,16 @@ async function observe(
 		await verifyClearance(page, mount.props);
 		expected.meaningful = false;
 	}
-	requireProof(isDeepStrictEqual(matches, [expected]), 'Invalid rendered part');
+	const core = matches.map(({ part: p, visible, meaningful, fits }) => ({
+		part: p,
+		visible,
+		meaningful,
+		fits
+	}));
+	requireProof(
+		isDeepStrictEqual(core, [expected]),
+		formatRenderFailure(part, width, height, matches, expected)
+	);
 	if (mount) await verifyPageContent(page, part, width, mount);
 	const bytes = await uiStage('screenshot-' + width, () =>
 		page.screenshot({ type: 'png', timeout: 10000 })
