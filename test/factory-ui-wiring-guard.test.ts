@@ -210,3 +210,115 @@ test('planningInventory excludes shell context-frame chrome for framed pages whi
 	);
 	expect(shellInv).toHaveLength(6);
 });
+
+test('weak work label overlap cannot steal the shell Work scope binding', () =>
+	withTempRepo(({ root }) => {
+		writeFactory(
+			root,
+			'HubScheduledPageFactory',
+			{ id: 'load-review-work', inputs: ['OwnerHomeSnapshot'], outputs: ['reviewWork'] },
+			'executeLoadReviewWork'
+		);
+		const dom = [
+			{ tag: 'button', selector: '#scope-work', label: 'Work scope' },
+			{ tag: 'button', selector: '#nav-tasks', label: 'Tasks' }
+		];
+		const input = { kind: 'component', 'target name': 'HubPagesShell', domElements: dom };
+		const unpinned = planUi(root, 'HubPagesShell', dom, proposeUiWiring(root, input));
+		const bySelector = Object.fromEntries(unpinned.bindings.map((b) => [b.selector, b]));
+		expect(bySelector['#scope-work']).toMatchObject({
+			factory: 'HubPagesShellFactory',
+			step: 'handle-work-scope',
+			port: 'workScope',
+			moduleSha256: null
+		});
+		expect(bySelector['#nav-tasks']).toMatchObject({
+			kind: 'route',
+			factory: 'route',
+			step: '/tasks'
+		});
+		writeFactory(
+			root,
+			'HubPagesShellFactory',
+			{ id: 'handle-work-scope', inputs: ['workScopeRequest'], outputs: ['workScopeResponse'] },
+			'executeHandleWorkScope'
+		);
+		const pinned = planUi(root, 'HubPagesShell', dom, proposeUiWiring(root, input));
+		expect(Object.fromEntries(pinned.bindings.map((b) => [b.selector, b]))['#scope-work']).toMatchObject({
+			factory: 'HubPagesShellFactory',
+			step: 'handle-work-scope',
+			port: 'workScopeRequest'
+		});
+	}));
+
+test('weak count label overlap cannot steal the projects count field', () =>
+	withTempRepo(({ root }) => {
+		writeFactory(
+			root,
+			'HubScheduledPageFactory',
+			{ id: 'load-count4', inputs: ['count4Request'], outputs: ['count4Result'] },
+			'executeLoadCount4'
+		);
+		const dom = [{ tag: 'span', selector: 'main .ny-head .hx-pill', field: 'Count 4' }];
+		const input = {
+			kind: 'page',
+			'validated target name': 'HubProjectsPage',
+			'plan-shared output': [{ name: 'Pill', kind: 'component' }],
+			domElements: dom
+		};
+		const unpinned = planUi(root, 'HubProjectsPage', planningInventory(input), proposeUiWiring(root, input));
+		expect(unpinned.bindings).toHaveLength(1);
+		expect(unpinned.bindings[0]).toMatchObject({
+			component: 'src/components/Pill.svelte',
+			factory: 'HubProjectsPageFactory',
+			step: 'load-count4',
+			port: 'count4',
+			moduleSha256: null
+		});
+		writeFactory(
+			root,
+			'HubProjectsPageFactory',
+			{ id: 'load-count4', inputs: ['projects'], outputs: ['count'] },
+			'executeLoadCount4'
+		);
+		const pinned = planUi(root, 'HubProjectsPage', planningInventory(input), proposeUiWiring(root, input));
+		expect(pinned.bindings[0]).toMatchObject({
+			factory: 'HubProjectsPageFactory',
+			step: 'load-count4',
+			port: 'count'
+		});
+	}));
+
+test('exact open-chat port on an unrelated factory cannot steal the TaskDetail binding', () =>
+	withTempRepo(({ root }) => {
+		writeFactory(
+			root,
+			'AgentsFactory',
+			{ id: 'handle-open-chat', inputs: ['openChat'], outputs: ['openChatRequest'] },
+			'executeHandleOpenChat'
+		);
+		writeFactory(
+			root,
+			'TaskDetailFactory',
+			{
+				id: 'open-chat',
+				inputs: ['onOpenChat', 'id', 'title', 'chatAvailable', 'chatTarget'],
+				outputs: ['chatOpened', 'openedTarget']
+			},
+			'executeOpenChat'
+		);
+		const dom = [{ tag: 'button', selector: 'button#pg-open-chat', label: 'Open chat' }];
+		const input = {
+			kind: 'page',
+			'validated target name': 'TaskDetail',
+			'plan-shared output': [{ name: 'OpenChatAction', kind: 'component' }],
+			domElements: dom
+		};
+		const plan = planUi(root, 'TaskDetail', planningInventory(input), proposeUiWiring(root, input));
+		expect(plan.issues).toEqual([]);
+		expect(plan.bindings[0]).toMatchObject({
+			factory: 'TaskDetailFactory',
+			step: 'open-chat',
+			port: 'onOpenChat'
+		});
+	}));
