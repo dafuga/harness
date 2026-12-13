@@ -1,0 +1,158 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.adapter.planning-collaboration-d1-collaboration-records",
+	"uid": "u_v5upetcowf",
+	"kind": "adapter",
+	"title": "Store Hub collaboration records in private D1",
+	"responsibility": "Read the current private collaboration snapshot and atomically replace it if its revision still matches.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/adapters/planning-collaboration/D1CollaborationRecordsAdapter.ts",
+			"packages/hub/src/adapters/planning-collaboration/D1CollaborationRecordsAdapter.types.ts"
+		],
+		"symbols": [
+			"D1CollaborationRecordsAdapter",
+			"D1CollaborationRecordsAdapter.constructor",
+			"D1CollaborationRecordsAdapter.read",
+			"D1CollaborationRecordsAdapter.compareAndSwap",
+			"RecordRow"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "D1CollaborationRecordsAdapter.constructor.db",
+				"type": "D1Database",
+				"required": true,
+				"description": "Environment private D1 binding after migration 0010."
+			},
+			{
+				"name": "D1CollaborationRecordsAdapter.compareAndSwap.expected",
+				"type": "string",
+				"required": true,
+				"description": "Revision returned by the preceding read."
+			},
+			{
+				"name": "D1CollaborationRecordsAdapter.compareAndSwap.records",
+				"type": "CollaborationRecords",
+				"required": true,
+				"description": "Complete validated snapshot to write."
+			}
+		],
+		"outputs": [
+			{
+				"name": "D1CollaborationRecordsAdapter.read",
+				"type": "Promise<RecordSnapshot>",
+				"description": "Current collaboration records with their opaque 40-digit hexadecimal revision."
+			},
+			{
+				"name": "D1CollaborationRecordsAdapter.compareAndSwap",
+				"type": "Promise<string | null>",
+				"description": "New opaque revision after the confirmed write, or null when another writer advanced the snapshot."
+			}
+		],
+		"errors": [
+			{
+				"name": "unavailable",
+				"type": "thrown",
+				"description": "The initialized private records row is missing."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "D1CollaborationRecordsAdapter.read",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "D1CollaborationRecordsAdapter.read",
+						"type": "Promise<RecordSnapshot>",
+						"description": "Current collaboration records with their opaque 40-digit hexadecimal revision."
+					}
+				],
+				"errors": [
+					{
+						"name": "unavailable",
+						"type": "thrown",
+						"description": "The initialized private records row is missing."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "D1CollaborationRecordsAdapter.compareAndSwap",
+				"inputs": [
+					{
+						"name": "D1CollaborationRecordsAdapter.compareAndSwap.expected",
+						"type": "string",
+						"required": true,
+						"description": "Revision returned by the preceding read."
+					},
+					{
+						"name": "D1CollaborationRecordsAdapter.compareAndSwap.records",
+						"type": "CollaborationRecords",
+						"required": true,
+						"description": "Complete validated snapshot to write."
+					}
+				],
+				"outputs": [
+					{
+						"name": "D1CollaborationRecordsAdapter.compareAndSwap",
+						"type": "Promise<string | null>",
+						"description": "New opaque revision after the confirmed write, or null when another writer advanced the snapshot."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "D1CollaborationRecordsAdapter.constructor",
+				"inputs": [
+					{
+						"name": "D1CollaborationRecordsAdapter.constructor.db",
+						"type": "D1Database",
+						"required": true,
+						"description": "Environment private D1 binding after migration 0010."
+					}
+				],
+				"outputs": [
+					{
+						"name": "D1CollaborationRecordsAdapter.constructor",
+						"type": "D1CollaborationRecordsAdapter",
+						"description": "Repository backed by the supplied database."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.hub-json",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/adapters/planning-collaboration/D1CollaborationRecordsAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/adapters/planning-collaboration/D1CollaborationRecordsAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

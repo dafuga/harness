@@ -1,0 +1,63 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-hub.adapter.planning-collaboration-d1-collaboration-records",
+	"title": "Private Hub collaboration records examples",
+	"kind": "headless",
+	"units": ["hub.adapter.planning-collaboration-d1-collaboration-records"],
+	"builds": [],
+	"states": [
+		{
+			"id": "confirms-one-of-two-concurrent-writers",
+			"title": "Confirms one of two concurrent writers",
+			"coverage": "required"
+		},
+		{
+			"id": "refuses-reads-when-the-private-records-row-is-missing",
+			"title": "Refuses reads when the private records row is missing",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun ../../test/verification-output.ts vitest test/adapters/planning-collaboration/d1-collaboration-records.test.ts",
+			"cwd": "packages/hub",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"confirms-one-of-two-concurrent-writers",
+				"refuses-reads-when-the-private-records-row-is-missing"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"confirms-one-of-two-concurrent-writers",
+				"refuses-reads-when-the-private-records-row-is-missing"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"confirms-one-of-two-concurrent-writers",
+				"refuses-reads-when-the-private-records-row-is-missing"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
