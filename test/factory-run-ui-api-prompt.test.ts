@@ -492,13 +492,17 @@ test('pinned catalog components allow data-field for pinned props, $reports type
 
 		// 2. verifyUi accepts page-only bundle omitting reusedPaths, and rejects rewriting a reused path
 		const pagePath = 'packages/reports/src/built/pages/HubVaultPage.svelte';
-		const headingPath = 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
-		const reusedSet = new Set([cardPath, headingPath]);
+		const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
+		const vaultCardPath = 'packages/reports/src/built/components/VaultRequestCard.svelte';
+		const reusedSet = new Set([headingPath, vaultCardPath]);
 		const vaultPlan = {
 			...plan,
 			target: 'HubVaultPage',
 			bindings: [
-				...plan.bindings,
+				{
+					...plan.bindings[0],
+					component: headingPath
+				},
 				{
 					kind: 'field' as const,
 					label: 'Items',
@@ -515,13 +519,13 @@ test('pinned catalog components allow data-field for pinned props, $reports type
 				}
 			]
 		};
-		const pageOnly = `<script lang="ts">import type { HubVaultPageProps } from './HubVaultPage.types'; import CardFrame from '../components/shared-primitives/CardFrame.svelte'; import SectionHeading from '../components/shared-primitives/SectionHeading.svelte'; let { items }: HubVaultPageProps = $props();</script><SectionHeading title="Vault" groups={[]} /><CardFrame heading="Vault" count="0" rows={[]}><div class="items" data-field="items">{items}</div></CardFrame>`;
+		const pageOnly = `<script lang="ts">import type { HubVaultPageProps } from './HubVaultPage.types'; import PageHeading from '../components/PageHeading.svelte'; import VaultRequestCard from '../components/VaultRequestCard.svelte'; let { items }: HubVaultPageProps = $props();</script><PageHeading title="Vault" /><VaultRequestCard /><div class="items" data-field="items">{items}</div>`;
 		expect(
 			verifyUi(vaultPlan, JSON.stringify({ files: [{ path: pagePath, content: pageOnly }] }), undefined, undefined, reusedSet)
 		).toEqual([]);
 		const rewritten = verifyUi(
 			vaultPlan,
-			JSON.stringify({ files: [{ path: pagePath, content: pageOnly }, { path: cardPath, content: cardSource }] }),
+			JSON.stringify({ files: [{ path: pagePath, content: pageOnly }, { path: headingPath, content: cardSource }] }),
 			undefined,
 			undefined,
 			reusedSet
@@ -538,8 +542,8 @@ test('composed page allows safe static defaults in $props and rejects unguarded 
 		'../src/commands/development-tooling/factory-command/uiWiringRunPrompts'
 	);
 	const pagePath = 'packages/reports/src/built/pages/HubScheduledPage.svelte';
-	const headingPath = 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
-	const cardPath = 'packages/reports/src/built/components/shared-primitives/CardFrame.svelte';
+	const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
+	const cardPath = 'packages/reports/src/built/components/ScheduledCard.svelte';
 	const plan = {
 		version: 1 as const,
 		target: 'HubScheduledPage',
@@ -574,7 +578,7 @@ test('composed page allows safe static defaults in $props and rejects unguarded 
 		issues: []
 	};
 	const reused = new Set([headingPath, cardPath]);
-	const unguarded = `<script lang="ts">import type { HubScheduledPageProps } from './HubScheduledPage.types'; import SectionHeading from '../components/shared-primitives/SectionHeading.svelte'; import CardFrame from '../components/shared-primitives/CardFrame.svelte'; let { scheduled }: HubScheduledPageProps = $props();</script><SectionHeading title="Scheduled" groups={[]} /><CardFrame heading="Scheduled" count="0" rows={[]} /><span>{scheduled.length}</span><ul class="ny-grid" data-field="scheduled">{#each scheduled as row (row.id)}<li>{row.title}</li>{/each}</ul>`;
+	const unguarded = `<script lang="ts">import type { HubScheduledPageProps } from './HubScheduledPage.types'; import PageHeading from '../components/PageHeading.svelte'; import ScheduledCard from '../components/ScheduledCard.svelte'; let { scheduled }: HubScheduledPageProps = $props();</script><PageHeading title="Scheduled" /><ScheduledCard /><span>{scheduled.length}</span><ul class="ny-grid" data-field="scheduled">{#each scheduled as row (row.id)}<li>{row.title}</li>{/each}</ul>`;
 	const badIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: unguarded }] }), undefined, undefined, reused);
 	expect(badIssues.some((m) => m.includes('scheduled') && m.includes('default'))).toBe(true);
 
@@ -583,4 +587,43 @@ test('composed page allows safe static defaults in $props and rejects unguarded 
 
 	const prompt = buildInstructions(plan, false, undefined, reused);
 	expect(prompt).toContain('= []');
+});
+
+test('PageHeading single ui-local component is not treated as draft and always prompts for JSON {files:[{path,content}]}', async () => {
+	const { buildInstructions } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringRunPrompts'
+	);
+	const { isDraftPlan } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringRun'
+	);
+	const path = 'packages/reports/src/built/components/PageHeading.svelte';
+	const plan = {
+		version: 1 as const,
+		target: 'PageHeading',
+		kind: 'component' as const,
+		needs: 'PageHeading',
+		inventory: [],
+		bindings: [
+			{
+				kind: 'field' as const,
+				label: 'title',
+				selector: 'h1#ny-title',
+				component: path,
+				prop: 'title',
+				factory: 'ui-local',
+				step: 'title',
+				port: 'title',
+				module: 'output/built-factories/ui-local/steps/title/title.ts',
+				moduleSha256: null,
+				definitionSha256: null,
+				apiRequest: 'local only'
+			}
+		],
+		states: [{ name: 'populated', when: 'loaded', shows: 'heading' }],
+		components: [],
+		issues: []
+	};
+	expect(isDraftPlan({ planPath: 'plan.json', approvedPlan: { name: 'PageHeading' } }, plan)).toBe(false);
+	expect(buildInstructions(plan, false)).toContain('Return ui-part-code as JSON text {files:[{path,content}]}.');
+	expect(buildInstructions(plan, true)).toContain('Return ui-part-code as JSON text {files:[{path,content}]}.');
 });

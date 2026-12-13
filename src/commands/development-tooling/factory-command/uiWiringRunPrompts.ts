@@ -52,7 +52,7 @@ function taskDetailRules(target: string) {
 	return '';
 }
 const SHARED_DATA_STYLE_RULES =
-	'Formatting and privacy rules: format all dates for humans (e.g. "Today 09:00", "Apr 12"), never raw ISO strings; never truncate or clip text; every card action sits inside its card; never use real people names in sample fixtures (use "Sam Example" and single initial "S").';
+	'Formatting and privacy rules: keep raw ISO-8601 timestamps in *At fixture fields (e.g. "2026-12-13T09:00:00.000Z") and format them for humans in the rendered UI (e.g. "Today 09:00"), never displaying raw ISO text on screen; never truncate or clip text; every card action sits inside its card; never use real people names in sample fixtures (use "Sam Example" and single initial "S").';
 export function instruction(root: string, rawInput: Record<string, unknown>, pinnedBindings: readonly PinnedBinding[] = []) {
 	const input = withArtboardData(root, rawInput);
 	const kind = input.kind === 'component' ? 'component' : 'page';
@@ -162,7 +162,7 @@ export function buildInstructions(
 			? `Compose only the exact approved catalog components for this target using matching default imports and render each imported component in the template: ${catalogList}. All other runtime imports are prohibited; only import type and those exact approved catalog component default imports are allowed.`
 			: 'Each file is standalone. Never import another component, even a sibling status card or tile. Repeat its markup inside the page. Only import type is allowed.';
 		return [
-			'Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button or interactive element using the matching action prop below. Route links are plain anchors, never data-action. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
+			'Return ui-part-code as JSON text {files:[{path,content}]}. Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button or interactive element using the matching action prop below. Route links are plain anchors, never data-action. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
 			plainRouteInstruction(plan),
 			`${importRule} Use exactly the pinned prop names, including defaults. Use data-action for delegation without inventing new handlers. Example for an onBack declaration: <button type="button" data-back data-action="onBack">Back</button>. For declared scalar field title: <h1 data-field="title">{title}</h1>. For array fields put data-field on the list element and loop with {#each}. For object fields put data-field on the container and render its fields. Substitute this page’s exact keys.`,
 			'On HubProjectDetailPage and HubTaskDetailPage render the project mark as <span data-project-mark aria-hidden="true">{mark}</span>. The factory resolves that slot to the Projects icon. Do not derive or print icon names elsewhere.',

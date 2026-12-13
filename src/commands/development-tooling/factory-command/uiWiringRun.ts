@@ -136,8 +136,16 @@ async function save(
 		result['plan.json'] = JSON.stringify({ name: plan.target, kind: plan.kind ?? 'page', model: plan.model, uiWiring: plan }, null, 2);
 	return { plan, result: { ...result, uiWiring: plan } };
 }
-function isDraftPlan(input: Record<string, unknown>, plan: z.infer<typeof wiring>): boolean {
-	return Boolean(input.planPath && input.approvedPlan && plan.bindings.length && plan.bindings.every((b) => b.moduleSha256 === null));
+export function isDraftPlan(input: Record<string, unknown>, plan: z.infer<typeof wiring>): boolean {
+	const hasUnbuiltOp = plan.bindings.some(
+		(b) => b.factory !== 'ui-local' && b.factory !== 'route' && b.moduleSha256 === null
+	);
+	return Boolean(
+		input.planPath &&
+			input.approvedPlan &&
+			hasUnbuiltOp &&
+			plan.bindings.every((b) => b.moduleSha256 === null)
+	);
 }
 function repairBudget(cfg: FactoryRunConfig): number {
 	const subscription = cfg.modelLadder?.every((r) => ['muse-ember-1.1', 'gemini-4-hydrogen'].includes(r.model));
