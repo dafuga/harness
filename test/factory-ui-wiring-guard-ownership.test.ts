@@ -134,6 +134,12 @@ test('exact open-chat port on an unrelated factory cannot steal the TaskDetail b
 			},
 			'executeOpenChat'
 		);
+		writeFactory(
+			root,
+			'OpenTaskChat',
+			{ id: 'open-task-chat', inputs: ['taskId', 'message', 'requestId'], outputs: ['receipt'] },
+			'executeOpenTaskChat'
+		);
 		const dom = [{ tag: 'button', selector: 'button#pg-open-chat', label: 'Open chat' }];
 		const input = {
 			kind: 'page',
@@ -144,10 +150,10 @@ test('exact open-chat port on an unrelated factory cannot steal the TaskDetail b
 		const plan = planUi(root, 'TaskDetail', planningInventory(input), proposeUiWiring(root, input));
 		expect(plan.issues).toEqual([]);
 		expect(plan.bindings[0]).toMatchObject({
-			factory: 'TasksFactory',
+			factory: 'OpenTaskChat',
 			step: 'open-task-chat',
-			apiRequest: 'POST /api/hub-home/chat',
-			port: 'chat',
+			apiRequest: 'POST /api/tasks/:id/chat',
+			port: 'message',
 			prop: 'openChat'
 		});
 	}));
