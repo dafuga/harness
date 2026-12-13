@@ -40,3 +40,27 @@ export function cropReviewFields(crops: unknown) {
 		'\nInspect the supplied captures. Return only "vision-checked crops" with one {id,artboardId,batchId,status,issues} per exact crop key and "crop batch verdicts" with one {batchId,verdict,notes} per batch. Use pass or fail, list issues as strings and describe each batch. Do not generate pictures.';
 	return { schema, hint, restore: (data: unknown) => data };
 }
+
+const frame = z.object({
+	id: z.string().optional(),
+	width: z.number().optional(),
+	height: z.number().optional(),
+	png: z.string().startsWith('iVBOR')
+});
+export function boardName(i: number) {
+	return i ? 'artboard-' + (i + 1) + '.png' : 'artboard.png';
+}
+export function hydrogenBoard(model: string, step: string, facts: Record<string, unknown>) {
+	if (model !== 'gemini-4-hydrogen' || !['select-and-crop', 'review-crops'].includes(step))
+		return { facts };
+	const key = 'rendered artboard';
+	const shots = facts['artboard captures'];
+	const multi = Array.isArray(shots) && shots.some((b) => b?.png);
+	if (!multi && !frame.safeParse(facts[key]).success) return { facts };
+	const parsed = z.array(frame).safeParse(multi ? shots : [facts[key]]);
+	if (!parsed.success) throw new ExpectedCliError('Missing viewport PNG.');
+	const frames = parsed.data.map((b, i) => ({ ...b, png: boardName(i) }));
+	const values: Record<string, unknown> = { ...facts, [key]: multi ? frames : frames[0] };
+	if (multi) values['artboard captures'] = frames;
+	return { facts: values, artboardPngs: parsed.data.map((b) => b.png) };
+}

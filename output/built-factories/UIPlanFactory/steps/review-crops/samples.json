@@ -1,96 +1,75 @@
 {
 	"review-crops:ai-success": {
-		"union bounding box crops": [
+		"artboard captures": [
 			{
-				"id": "crop-hero",
-				"batchId": "batch-1",
-				"x": 0,
-				"y": 0,
-				"width": 640,
-				"height": 360,
-				"label": "hero"
+				"id": "hub-desktop",
+				"width": 1280,
+				"height": 64,
+				"format": "png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAABQAAAABACAYAAABFhNo8AAABxklEQVR4Ae3BAQ2AMAADsH0Jaq4M/wLAx9L2PPf9AgAAAABMagAAAACAWQ0AAAAAMKsBAAAAAGY1AAAAAMCsBgAAAACY1QAAAAAAsxoAAAAAYFYDAAAAAMxqAAAAAIBZDQAAAAAwqwEAAAAAZjUAAAAAwKwGAAAAAJjVAAAAAACzGgAAAABgVgMAAAAAzGoAAAAAgFkNAAAAADCrAQAAAABmNQAAAADArAYAAAAAmNUAAAAAALMaAAAAAGBWAwAAAADMagAAAACAWQ0AAAAAMKsBAAAAAGY1AAAAAMCsBgAAAACY1QAAAAAAsxoAAAAAYFYDAAAAAMxqAAAAAIBZDQAAAAAwqwEAAAAAZjUAAAAAwKwGAAAAAJjVAAAAAACzGgAAAABgVgMAAAAAzGoAAAAAgFkNAAAAADCrAQAAAABmNQAAAADArAYAAAAAmNUAAAAAALMaAAAAAGBWAwAAAADMagAAAACAWQ0AAAAAMKsBAAAAAGY1AAAAAMCsBgAAAACY1QAAAAAAsxoAAAAAYFYDAAAAAMxqAAAAAIBZDQAAAAAwqwEAAAAAZjUAAAAAwKwGAAAAAJjVAAAAAACzGgAAAABg1g/7QQIYdsx7OAAAAABJRU5ErkJggg=="
 			},
 			{
-				"id": "crop-card",
-				"batchId": "batch-1",
-				"x": 660,
-				"y": 0,
-				"width": 320,
-				"height": 360,
-				"label": "card"
+				"id": "hub-tablet",
+				"width": 900,
+				"height": 64,
+				"format": "png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAA4QAAABACAYAAABC37kEAAABZElEQVR4Ae3BAQGAMAACME4dkz2JsTUI28773C8AAADMaQAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACY1AAAATGoAAACY1AAAADCpAQAAYFIDAADApAYAAIBJDQAAAJMaAAAAJjUAAABMagAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACY1AAAATGoAAACY1AAAADCpAQAAYFIDAADApAYAAIBJDQAAAJMaAAAAJjUAAABMagAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACb9+OQCmouaj9cAAAAASUVORK5CYII="
 			},
 			{
-				"id": "crop-nav",
-				"batchId": "batch-2",
-				"x": 0,
-				"y": 380,
-				"width": 480,
-				"height": 180,
-				"label": "nav"
-			},
-			{
-				"id": "crop-footer",
-				"batchId": "batch-2",
-				"x": 500,
-				"y": 380,
-				"width": 480,
-				"height": 180,
-				"label": "footer"
+				"id": "hub-phone",
+				"width": 390,
+				"height": 64,
+				"format": "png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAAYYAAABACAYAAAAeRtD4AAAA10lEQVR4Ae3BMQGAMAADsFI7KEMJstnDURFJrvd+vgDArwGA0QDAaABgNAAwGgAYDQCMBgBGAwCjAYDRAMBoAGA0ADAaABgNAIwGAEYDAKMBgNEAwGgAYDQAMBoAGA0AjAYARgMAowGA0QDAaABgNAAwGgAYDQCMBgBGAwCjAYDRAMBoAGA0ADAaABgNAIwGAEYDAKMBgNEAwGgAYDQAMBoAGA0AjAYARgMAowGA0QDAaABgNAAwGgAYDQCMBgBGAwCjAYDRAMBoAGA0ADAaABgNAIwGAMYBaIUCmpLUFtQAAAAASUVORK5CYII="
 			}
 		],
 		"rendered artboard": {
-			"html": "<main><h1>Spring launch</h1><p>Hero and cards</p></main>",
-			"width": 1280,
-			"height": 800,
-			"approved": true,
-			"designApproved": true,
-			"approvalStatus": "approved",
-			"format": "png"
+			"id": "hub-tablet",
+			"width": 900,
+			"height": 64,
+			"format": "png",
+			"png": "iVBORw0KGgoAAAANSUhEUgAAA4QAAABACAYAAABC37kEAAABZElEQVR4Ae3BAQGAMAACME4dkz2JsTUI28773C8AAADMaQAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACY1AAAATGoAAACY1AAAADCpAQAAYFIDAADApAYAAIBJDQAAAJMaAAAAJjUAAABMagAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACY1AAAATGoAAACY1AAAADCpAQAAYFIDAADApAYAAIBJDQAAAJMaAAAAJjUAAABMagAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACb9+OQCmouaj9cAAAAASUVORK5CYII="
+		},
+		"plan-sections output": [
+			{
+				"id": "header"
+			}
+		],
+		"plan-shared output": [
+			{
+				"name": "Badge"
+			}
+		],
+		"union bounding box crops": {
+			"header": {
+				"artboardId": "hub-tablet",
+				"x": 10,
+				"y": 15,
+				"width": 220,
+				"height": 30
+			},
+			"Badge": {
+				"artboardId": "hub-phone",
+				"x": 0,
+				"y": 0,
+				"width": 36,
+				"height": 36
+			}
 		},
 		"$model": {
 			"reply": {
 				"vision-checked crops": [
 					{
-						"id": "crop-hero",
+						"id": "header",
+						"artboardId": "hub-tablet",
 						"batchId": "batch-1",
-						"x": 0,
-						"y": 0,
-						"width": 640,
-						"height": 360,
-						"label": "hero",
 						"status": "pass",
 						"issues": []
 					},
 					{
-						"id": "crop-card",
+						"id": "Badge",
+						"artboardId": "hub-phone",
 						"batchId": "batch-1",
-						"x": 660,
-						"y": 0,
-						"width": 320,
-						"height": 360,
-						"label": "card",
-						"status": "pass",
-						"issues": []
-					},
-					{
-						"id": "crop-nav",
-						"batchId": "batch-2",
-						"x": 0,
-						"y": 380,
-						"width": 480,
-						"height": 180,
-						"label": "nav",
-						"status": "pass",
-						"issues": []
-					},
-					{
-						"id": "crop-footer",
-						"batchId": "batch-2",
-						"x": 500,
-						"y": 380,
-						"width": 480,
-						"height": 180,
-						"label": "footer",
 						"status": "pass",
 						"issues": []
 					}
@@ -99,136 +78,129 @@
 					{
 						"batchId": "batch-1",
 						"verdict": "pass",
-						"notes": "Both crops are fully visible, unclipped and legible."
-					},
-					{
-						"batchId": "batch-2",
-						"verdict": "pass",
-						"notes": "Both crops are fully visible, unclipped and legible."
-					}
-				],
-				"multi-size responsive pictures": [
-					{
-						"width": 320,
-						"height": 200,
-						"format": "png",
-						"src": "responsive/crop-320.png"
-					},
-					{
-						"width": 768,
-						"height": 480,
-						"format": "png",
-						"src": "responsive/crop-768.png"
-					},
-					{
-						"width": 1280,
-						"height": 800,
-						"format": "png",
-						"src": "responsive/crop-1280.png"
+						"notes": "No clipped text or overlap in either box"
 					}
 				]
 			}
 		}
 	},
 	"review-crops:ai-refused": {
-		"union bounding box crops": [
+		"artboard captures": [
 			{
-				"id": "crop-hero",
-				"batchId": "batch-1",
-				"x": 0,
-				"y": 0,
-				"width": 640,
-				"height": 360,
-				"label": "hero"
+				"id": "hub-desktop",
+				"width": 1280,
+				"height": 64,
+				"format": "png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAABQAAAABACAYAAABFhNo8AAABxklEQVR4Ae3BAQ2AMAADsH0Jaq4M/wLAx9L2PPf9AgAAAABMagAAAACAWQ0AAAAAMKsBAAAAAGY1AAAAAMCsBgAAAACY1QAAAAAAsxoAAAAAYFYDAAAAAMxqAAAAAIBZDQAAAAAwqwEAAAAAZjUAAAAAwKwGAAAAAJjVAAAAAACzGgAAAABgVgMAAAAAzGoAAAAAgFkNAAAAADCrAQAAAABmNQAAAADArAYAAAAAmNUAAAAAALMaAAAAAGBWAwAAAADMagAAAACAWQ0AAAAAMKsBAAAAAGY1AAAAAMCsBgAAAACY1QAAAAAAsxoAAAAAYFYDAAAAAMxqAAAAAIBZDQAAAAAwqwEAAAAAZjUAAAAAwKwGAAAAAJjVAAAAAACzGgAAAABgVgMAAAAAzGoAAAAAgFkNAAAAADCrAQAAAABmNQAAAADArAYAAAAAmNUAAAAAALMaAAAAAGBWAwAAAADMagAAAACAWQ0AAAAAMKsBAAAAAGY1AAAAAMCsBgAAAACY1QAAAAAAsxoAAAAAYFYDAAAAAMxqAAAAAIBZDQAAAAAwqwEAAAAAZjUAAAAAwKwGAAAAAJjVAAAAAACzGgAAAABg1g/7QQIYdsx7OAAAAABJRU5ErkJggg=="
 			},
 			{
-				"id": "crop-card",
-				"batchId": "batch-1",
-				"x": 660,
-				"y": 0,
-				"width": 320,
-				"height": 360,
-				"label": "card"
+				"id": "hub-tablet",
+				"width": 900,
+				"height": 64,
+				"format": "png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAA4QAAABACAYAAABC37kEAAABZElEQVR4Ae3BAQGAMAACME4dkz2JsTUI28773C8AAADMaQAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACY1AAAATGoAAACY1AAAADCpAQAAYFIDAADApAYAAIBJDQAAAJMaAAAAJjUAAABMagAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACY1AAAATGoAAACY1AAAADCpAQAAYFIDAADApAYAAIBJDQAAAJMaAAAAJjUAAABMagAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACb9+OQCmouaj9cAAAAASUVORK5CYII="
 			},
 			{
-				"id": "crop-nav",
-				"batchId": "batch-2",
-				"x": 0,
-				"y": 380,
-				"width": 480,
-				"height": 180,
-				"label": "nav"
-			},
-			{
-				"id": "crop-footer",
-				"batchId": "batch-2",
-				"x": 500,
-				"y": 380,
-				"width": 480,
-				"height": 180,
-				"label": "footer"
+				"id": "hub-phone",
+				"width": 390,
+				"height": 64,
+				"format": "png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAAYYAAABACAYAAAAeRtD4AAAA10lEQVR4Ae3BMQGAMAADsFI7KEMJstnDURFJrvd+vgDArwGA0QDAaABgNAAwGgAYDQCMBgBGAwCjAYDRAMBoAGA0ADAaABgNAIwGAEYDAKMBgNEAwGgAYDQAMBoAGA0AjAYARgMAowGA0QDAaABgNAAwGgAYDQCMBgBGAwCjAYDRAMBoAGA0ADAaABgNAIwGAEYDAKMBgNEAwGgAYDQAMBoAGA0AjAYARgMAowGA0QDAaABgNAAwGgAYDQCMBgBGAwCjAYDRAMBoAGA0ADAaABgNAIwGAMYBaIUCmpLUFtQAAAAASUVORK5CYII="
 			}
 		],
 		"rendered artboard": {
-			"html": "<main><h1>Spring launch</h1><p>Hero and cards</p></main>",
-			"width": 1280,
-			"height": 800,
-			"approved": true,
-			"designApproved": true,
-			"approvalStatus": "approved",
-			"format": "png"
+			"id": "hub-tablet",
+			"width": 900,
+			"height": 64,
+			"format": "png",
+			"png": "iVBORw0KGgoAAAANSUhEUgAAA4QAAABACAYAAABC37kEAAABZElEQVR4Ae3BAQGAMAACME4dkz2JsTUI28773C8AAADMaQAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACY1AAAATGoAAACY1AAAADCpAQAAYFIDAADApAYAAIBJDQAAAJMaAAAAJjUAAABMagAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACY1AAAATGoAAACY1AAAADCpAQAAYFIDAADApAYAAIBJDQAAAJMaAAAAJjUAAABMagAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACb9+OQCmouaj9cAAAAASUVORK5CYII="
+		},
+		"plan-sections output": [
+			{
+				"id": "header"
+			}
+		],
+		"plan-shared output": [
+			{
+				"name": "Badge"
+			}
+		],
+		"union bounding box crops": {
+			"header": {
+				"artboardId": "hub-tablet",
+				"x": 10,
+				"y": 15,
+				"width": 220,
+				"height": 30
+			},
+			"Badge": {
+				"artboardId": "hub-phone",
+				"x": 0,
+				"y": 0,
+				"width": 36,
+				"height": 36
+			}
 		},
 		"$model": {
 			"error": "DISALLOWED_FLAG"
 		}
 	},
 	"review-crops:ai-failure": {
-		"union bounding box crops": [
+		"artboard captures": [
 			{
-				"id": "crop-hero",
-				"batchId": "batch-1",
-				"x": 0,
-				"y": 0,
-				"width": 640,
-				"height": 360,
-				"label": "hero"
+				"id": "hub-desktop",
+				"width": 1280,
+				"height": 64,
+				"format": "png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAABQAAAABACAYAAABFhNo8AAABxklEQVR4Ae3BAQ2AMAADsH0Jaq4M/wLAx9L2PPf9AgAAAABMagAAAACAWQ0AAAAAMKsBAAAAAGY1AAAAAMCsBgAAAACY1QAAAAAAsxoAAAAAYFYDAAAAAMxqAAAAAIBZDQAAAAAwqwEAAAAAZjUAAAAAwKwGAAAAAJjVAAAAAACzGgAAAABgVgMAAAAAzGoAAAAAgFkNAAAAADCrAQAAAABmNQAAAADArAYAAAAAmNUAAAAAALMaAAAAAGBWAwAAAADMagAAAACAWQ0AAAAAMKsBAAAAAGY1AAAAAMCsBgAAAACY1QAAAAAAsxoAAAAAYFYDAAAAAMxqAAAAAIBZDQAAAAAwqwEAAAAAZjUAAAAAwKwGAAAAAJjVAAAAAACzGgAAAABgVgMAAAAAzGoAAAAAgFkNAAAAADCrAQAAAABmNQAAAADArAYAAAAAmNUAAAAAALMaAAAAAGBWAwAAAADMagAAAACAWQ0AAAAAMKsBAAAAAGY1AAAAAMCsBgAAAACY1QAAAAAAsxoAAAAAYFYDAAAAAMxqAAAAAIBZDQAAAAAwqwEAAAAAZjUAAAAAwKwGAAAAAJjVAAAAAACzGgAAAABg1g/7QQIYdsx7OAAAAABJRU5ErkJggg=="
 			},
 			{
-				"id": "crop-card",
-				"batchId": "batch-1",
-				"x": 660,
-				"y": 0,
-				"width": 320,
-				"height": 360,
-				"label": "card"
+				"id": "hub-tablet",
+				"width": 900,
+				"height": 64,
+				"format": "png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAA4QAAABACAYAAABC37kEAAABZElEQVR4Ae3BAQGAMAACME4dkz2JsTUI28773C8AAADMaQAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACY1AAAATGoAAACY1AAAADCpAQAAYFIDAADApAYAAIBJDQAAAJMaAAAAJjUAAABMagAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACY1AAAATGoAAACY1AAAADCpAQAAYFIDAADApAYAAIBJDQAAAJMaAAAAJjUAAABMagAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACb9+OQCmouaj9cAAAAASUVORK5CYII="
 			},
 			{
-				"id": "crop-nav",
-				"batchId": "batch-2",
-				"x": 0,
-				"y": 380,
-				"width": 480,
-				"height": 180,
-				"label": "nav"
-			},
-			{
-				"id": "crop-footer",
-				"batchId": "batch-2",
-				"x": 500,
-				"y": 380,
-				"width": 480,
-				"height": 180,
-				"label": "footer"
+				"id": "hub-phone",
+				"width": 390,
+				"height": 64,
+				"format": "png",
+				"png": "iVBORw0KGgoAAAANSUhEUgAAAYYAAABACAYAAAAeRtD4AAAA10lEQVR4Ae3BMQGAMAADsFI7KEMJstnDURFJrvd+vgDArwGA0QDAaABgNAAwGgAYDQCMBgBGAwCjAYDRAMBoAGA0ADAaABgNAIwGAEYDAKMBgNEAwGgAYDQAMBoAGA0AjAYARgMAowGA0QDAaABgNAAwGgAYDQCMBgBGAwCjAYDRAMBoAGA0ADAaABgNAIwGAEYDAKMBgNEAwGgAYDQAMBoAGA0AjAYARgMAowGA0QDAaABgNAAwGgAYDQCMBgBGAwCjAYDRAMBoAGA0ADAaABgNAIwGAMYBaIUCmpLUFtQAAAAASUVORK5CYII="
 			}
 		],
 		"rendered artboard": {
-			"html": "<main><h1>Spring launch</h1><p>Hero and cards</p></main>",
-			"width": 1280,
-			"height": 800,
-			"approved": true,
-			"designApproved": true,
-			"approvalStatus": "approved",
-			"format": "png"
+			"id": "hub-tablet",
+			"width": 900,
+			"height": 64,
+			"format": "png",
+			"png": "iVBORw0KGgoAAAANSUhEUgAAA4QAAABACAYAAABC37kEAAABZElEQVR4Ae3BAQGAMAACME4dkz2JsTUI28773C8AAADMaQAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACY1AAAATGoAAACY1AAAADCpAQAAYFIDAADApAYAAIBJDQAAAJMaAAAAJjUAAABMagAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACY1AAAATGoAAACY1AAAADCpAQAAYFIDAADApAYAAIBJDQAAAJMaAAAAJjUAAABMagAAAJjUAAAAMKkBAABgUgMAAMCkBgAAgEkNAAAAkxoAAAAmNQAAAExqAAAAmNQAAAAwqQEAAGBSAwAAwKQGAACASQ0AAACTGgAAACb9+OQCmouaj9cAAAAASUVORK5CYII="
+		},
+		"plan-sections output": [
+			{
+				"id": "header"
+			}
+		],
+		"plan-shared output": [
+			{
+				"name": "Badge"
+			}
+		],
+		"union bounding box crops": {
+			"header": {
+				"artboardId": "hub-tablet",
+				"x": 10,
+				"y": 15,
+				"width": 220,
+				"height": 30
+			},
+			"Badge": {
+				"artboardId": "hub-phone",
+				"x": 0,
+				"y": 0,
+				"width": 36,
+				"height": 36
+			}
 		},
 		"$model": {
 			"error": "AI_VALIDATION_FAILED"

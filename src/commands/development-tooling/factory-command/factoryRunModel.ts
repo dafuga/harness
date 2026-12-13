@@ -1,7 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import { codexMessage, usageRecorder } from './factoryRunUsage';
 import type { FactoryJsonValue } from './factoryBuild.types';
-import { HAIKU, claudeSubscription, hydrogenSubscription, hydrogenBoard } from './factoryRunClaude';
+import { HAIKU, claudeSubscription, hydrogenSubscription } from './factoryRunClaude';
+import { hydrogenBoard } from './factoryRunCropFields';
 import { z } from 'zod';
 import { stepFields, modelShape, shapeHint } from './factoryRunLoad';
 import { mkdtemp, rm } from 'node:fs/promises';
