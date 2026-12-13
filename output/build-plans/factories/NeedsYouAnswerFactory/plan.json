@@ -13,243 +13,11 @@
 	"costUsd": 0,
 	"parts": [
 		{
-			"name": "CollectReleasedOptions",
-			"stepId": "collect-released-options",
-			"unitId": "service.needsyouanswerfactory-collect-released-options",
-			"unitKind": "service",
-			"reuseMark": "factory-specific",
-			"contract": {
-				"responsibility": "Validate a released ask and return its options verbatim with numbering, recommendation and confirm fields.",
-				"inputs": [
-					"ask"
-				],
-				"outputs": [
-					"releasedAsk"
-				],
-				"errors": [
-					"MALFORMED_REQUEST",
-					"INVALID_OPTIONS",
-					"INVALID_OPTION",
-					"CONFIRM_REQUIRED",
-					"MISSING_ANSWER",
-					"ANSWER_TOO_LONG"
-				]
-			},
-			"dependsOn": [],
-			"designRowsCovered": [
-				"step:collect-released-options",
-				"flow:option-answer",
-				"flow:other-answer"
-			],
-			"judgeRows": [
-				{
-					"id": "collect-released-options:call",
-					"lane": "call",
-					"description": "Verify collect-released-options returns declared outputs [releasedAsk] for valid inputs.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"ask"
-					],
-					"expectedOutputFields": [
-						"releasedAsk"
-					]
-				},
-				{
-					"id": "collect-released-options:failure-malformed-request",
-					"lane": "failure",
-					"description": "Verify collect-released-options honors failurePolicy (stop) with MALFORMED_REQUEST on malformed ask.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"ask"
-					]
-				},
-				{
-					"id": "collect-released-options:failure-invalid-options",
-					"lane": "failure",
-					"description": "Verify collect-released-options honors failurePolicy (stop) with INVALID_OPTIONS on released ask with invalid options.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"ask"
-					]
-				},
-				{
-					"id": "collect-released-options:failure-invalid-option",
-					"lane": "failure",
-					"description": "Verify collect-released-options honors failurePolicy (stop) with INVALID_OPTION on released ask with an invalid option.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"ask"
-					]
-				},
-				{
-					"id": "collect-released-options:failure-confirm-required",
-					"lane": "failure",
-					"description": "Verify collect-released-options honors failurePolicy (stop) with CONFIRM_REQUIRED when confirm field is missing.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"ask"
-					]
-				},
-				{
-					"id": "collect-released-options:failure-missing-answer",
-					"lane": "failure",
-					"description": "Verify collect-released-options honors failurePolicy (stop) with MISSING_ANSWER when answer is missing.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"ask"
-					]
-				},
-				{
-					"id": "collect-released-options:failure-answer-too-long",
-					"lane": "failure",
-					"description": "Verify collect-released-options honors failurePolicy (stop) with ANSWER_TOO_LONG when answer exceeds length limit.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"ask"
-					]
-				}
-			],
-			"proof": "call, failure"
-		},
-		{
-			"name": "SubmitOptionAnswer",
-			"stepId": "submit-option-answer",
-			"unitId": "service.needsyouanswerfactory-submit-option-answer",
-			"unitKind": "service",
-			"reuseMark": "factory-specific",
-			"contract": {
-				"responsibility": "Re-validate the ask and return a POST answer request descriptor for the chosen option.",
-				"inputs": [
-					"ask",
-					"option",
-					"confirmed",
-					"answerId"
-				],
-				"outputs": [
-					"answerRequest"
-				],
-				"errors": [
-					"MALFORMED_REQUEST",
-					"INVALID_OPTIONS",
-					"INVALID_OPTION",
-					"CONFIRM_REQUIRED",
-					"MISSING_ANSWER",
-					"ANSWER_TOO_LONG"
-				]
-			},
-			"dependsOn": [
-				"collect-released-options"
-			],
-			"designRowsCovered": [
-				"step:submit-option-answer",
-				"flow:option-answer"
-			],
-			"judgeRows": [
-				{
-					"id": "submit-option-answer:call",
-					"lane": "call",
-					"description": "Verify submit-option-answer returns declared outputs [answerRequest] for valid inputs.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"ask",
-						"option",
-						"confirmed",
-						"answerId"
-					],
-					"expectedOutputFields": [
-						"answerRequest"
-					]
-				},
-				{
-					"id": "submit-option-answer:failure-malformed-request",
-					"lane": "failure",
-					"description": "Verify submit-option-answer honors failurePolicy (stop) on MALFORMED_REQUEST error.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"ask",
-						"option",
-						"confirmed",
-						"answerId"
-					]
-				},
-				{
-					"id": "submit-option-answer:failure-invalid-options",
-					"lane": "failure",
-					"description": "Verify submit-option-answer honors failurePolicy (stop) on INVALID_OPTIONS error when ask has no released options.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"ask"
-					]
-				},
-				{
-					"id": "submit-option-answer:failure-invalid-option",
-					"lane": "failure",
-					"description": "Verify submit-option-answer honors failurePolicy (stop) on INVALID_OPTION error when option is not a released option for ask.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"ask",
-						"option"
-					]
-				},
-				{
-					"id": "submit-option-answer:failure-confirm-required",
-					"lane": "failure",
-					"description": "Verify submit-option-answer refuses with CONFIRM_REQUIRED when confirmed is not true.",
-					"scenario": "refused-action",
-					"checkMode": "contract",
-					"inputs": [
-						"ask",
-						"option",
-						"confirmed",
-						"answerId"
-					]
-				},
-				{
-					"id": "submit-option-answer:failure-missing-answer",
-					"lane": "failure",
-					"description": "Verify submit-option-answer honors failurePolicy (stop) on MISSING_ANSWER error when answerId is missing.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"ask",
-						"option",
-						"confirmed",
-						"answerId"
-					]
-				},
-				{
-					"id": "submit-option-answer:failure-answer-too-long",
-					"lane": "failure",
-					"description": "Verify submit-option-answer honors failurePolicy (stop) on ANSWER_TOO_LONG error when the answer exceeds the allowed length.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"ask",
-						"option",
-						"confirmed",
-						"answerId"
-					]
-				}
-			],
-			"proof": "call, failure"
-		},
-		{
 			"name": "SubmitOtherAnswer",
 			"stepId": "submit-other-answer",
 			"unitId": "service.needsyouanswerfactory-submit-other-answer",
 			"unitKind": "service",
-			"reuseMark": "factory-specific",
+			"reuseMark": "reuse-existing",
 			"contract": {
 				"responsibility": "Re-validate the ask and return a POST answer request descriptor for trimmed free text.",
 				"inputs": [
@@ -269,25 +37,23 @@
 					"ANSWER_TOO_LONG"
 				]
 			},
-			"dependsOn": [
-				"collect-released-options"
-			],
+			"dependsOn": [],
 			"designRowsCovered": [
 				"step:submit-other-answer",
-				"flow:other-answer",
+				"flow:submit-other-answer",
 				"transition:waiting->validated",
-				"transition:validated->answered",
+				"transition:waiting->answered",
 				"transition:waiting->rejected",
-				"transition:validated->rejected",
-				"failure:collect-released-options",
-				"failure:submit-option-answer",
+				"failure:load-open-ask",
+				"failure:load-open-asks",
+				"failure:submit-answer",
 				"failure:submit-other-answer"
 			],
 			"judgeRows": [
 				{
 					"id": "submit-other-answer:call",
 					"lane": "call",
-					"description": "Verify submit-other-answer returns declared outputs [answerRequest] for valid inputs.",
+					"description": "Verify submit-other-answer returns declared output answerRequest for a valid released ask, free text, and answerId.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -302,7 +68,7 @@
 				{
 					"id": "submit-other-answer:failure-malformed-request",
 					"lane": "failure",
-					"description": "Verify submit-other-answer rejects a malformed request with MALFORMED_REQUEST.",
+					"description": "Verify submit-other-answer fails with MALFORMED_REQUEST when ask, text, or answerId is missing or has the wrong shape.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -314,7 +80,7 @@
 				{
 					"id": "submit-other-answer:failure-invalid-options",
 					"lane": "failure",
-					"description": "Verify submit-other-answer rejects invalid released options with INVALID_OPTIONS.",
+					"description": "Verify submit-other-answer fails with INVALID_OPTIONS when the released ask carries malformed options.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -326,7 +92,7 @@
 				{
 					"id": "submit-other-answer:failure-invalid-option",
 					"lane": "failure",
-					"description": "Verify submit-other-answer rejects an answer not among released options with INVALID_OPTION.",
+					"description": "Verify submit-other-answer fails with INVALID_OPTION when the supplied answer does not match a valid option for the released ask.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -338,8 +104,8 @@
 				{
 					"id": "submit-other-answer:failure-confirm-required",
 					"lane": "failure",
-					"description": "Verify submit-other-answer requires confirmation with CONFIRM_REQUIRED.",
-					"scenario": "failure",
+					"description": "Verify submit-other-answer fails with CONFIRM_REQUIRED when the released ask requires confirmation that has not been supplied.",
+					"scenario": "refused-action",
 					"checkMode": "contract",
 					"inputs": [
 						"ask",
@@ -350,7 +116,7 @@
 				{
 					"id": "submit-other-answer:failure-missing-answer",
 					"lane": "failure",
-					"description": "Verify submit-other-answer rejects missing trimmed text with MISSING_ANSWER.",
+					"description": "Verify submit-other-answer fails with MISSING_ANSWER when text is empty or missing.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -362,7 +128,7 @@
 				{
 					"id": "submit-other-answer:failure-answer-too-long",
 					"lane": "failure",
-					"description": "Verify submit-other-answer rejects overlong trimmed text with ANSWER_TOO_LONG.",
+					"description": "Verify submit-other-answer fails with ANSWER_TOO_LONG when text exceeds the maximum allowed length.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -374,29 +140,393 @@
 				{
 					"id": "submit-other-answer:transition",
 					"lane": "transition",
-					"description": "Verify state machine transitions reach terminal states [answered, rejected].",
+					"description": "Verify submit-other-answer transitions from a released ask through validated to answered on success, and to rejected on validation failure, returning answerRequest only on success.",
 					"scenario": "transition",
 					"checkMode": "contract",
 					"inputs": [
 						"ask",
 						"text",
 						"answerId"
+					],
+					"expectedOutputFields": [
+						"answerRequest"
 					]
 				},
 				{
 					"id": "submit-other-answer:flow-replay",
 					"lane": "flow-replay",
-					"description": "Replay declared factory flows end-to-end against NeedsYouAnswerFactory.",
+					"description": "Replay the NeedsYouAnswerFactory flow end-to-end through submit-other-answer with a valid released ask, free text, and answerId, verifying answerRequest for POST /api/hub-home/chat.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
 						"ask",
 						"text",
 						"answerId"
+					],
+					"expectedOutputFields": [
+						"answerRequest"
 					]
 				}
 			],
 			"proof": "call, failure, transition, flow-replay"
+		},
+		{
+			"name": "LoadOpenAsk",
+			"stepId": "load-open-ask",
+			"unitId": "service.needsyouanswerfactory-load-open-ask",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Validate one caller-supplied released ask and return title, question, options, and confirm verbatim or null when absent.",
+				"inputs": [
+					"ask"
+				],
+				"outputs": [
+					"title",
+					"question",
+					"options",
+					"confirm"
+				],
+				"errors": [
+					"MALFORMED_REQUEST",
+					"INVALID_OPTIONS",
+					"INVALID_OPTION",
+					"CONFIRM_REQUIRED",
+					"MISSING_ANSWER",
+					"ANSWER_TOO_LONG"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:load-open-ask",
+				"flow:load-open-ask"
+			],
+			"judgeRows": [
+				{
+					"id": "load-open-ask:call",
+					"lane": "call",
+					"description": "Verify load-open-ask returns declared outputs [title, question, options, confirm] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"ask"
+					],
+					"expectedOutputFields": [
+						"title",
+						"question",
+						"options",
+						"confirm"
+					]
+				},
+				{
+					"id": "load-open-ask:failure:MALFORMED_REQUEST",
+					"lane": "failure",
+					"description": "Verify load-open-ask honors failurePolicy (stop) on MALFORMED_REQUEST error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask"
+					]
+				},
+				{
+					"id": "load-open-ask:failure:INVALID_OPTIONS",
+					"lane": "failure",
+					"description": "Verify load-open-ask honors failurePolicy (stop) on INVALID_OPTIONS error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask"
+					]
+				},
+				{
+					"id": "load-open-ask:failure:INVALID_OPTION",
+					"lane": "failure",
+					"description": "Verify load-open-ask honors failurePolicy (stop) on INVALID_OPTION error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask"
+					]
+				},
+				{
+					"id": "load-open-ask:failure:CONFIRM_REQUIRED",
+					"lane": "failure",
+					"description": "Verify load-open-ask honors failurePolicy (stop) on CONFIRM_REQUIRED error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask"
+					]
+				},
+				{
+					"id": "load-open-ask:failure:MISSING_ANSWER",
+					"lane": "failure",
+					"description": "Verify load-open-ask honors failurePolicy (stop) on MISSING_ANSWER error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask"
+					]
+				},
+				{
+					"id": "load-open-ask:failure:ANSWER_TOO_LONG",
+					"lane": "failure",
+					"description": "Verify load-open-ask honors failurePolicy (stop) on ANSWER_TOO_LONG error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "LoadOpenAsks",
+			"stepId": "load-open-asks",
+			"unitId": "service.needsyouanswerfactory-load-open-asks",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Validate caller-supplied released asks and return openAsks with recommendedOption and confirm normalized to null when absent.",
+				"inputs": [
+					"asks"
+				],
+				"outputs": [
+					"openAsks"
+				],
+				"errors": [
+					"MALFORMED_REQUEST",
+					"INVALID_OPTIONS",
+					"INVALID_OPTION",
+					"CONFIRM_REQUIRED",
+					"MISSING_ANSWER",
+					"ANSWER_TOO_LONG"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:load-open-asks",
+				"flow:load-open-asks"
+			],
+			"judgeRows": [
+				{
+					"id": "load-open-asks:call",
+					"lane": "call",
+					"description": "Verify load-open-asks returns declared outputs [openAsks] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"asks"
+					],
+					"expectedOutputFields": [
+						"openAsks"
+					]
+				},
+				{
+					"id": "load-open-asks:call-tools-shape",
+					"lane": "call",
+					"description": "Verify tool inputs shape carries asks and output openAsks normalizes recommendedOption and confirm to null when absent.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"asks"
+					],
+					"expectedOutputFields": [
+						"openAsks"
+					]
+				},
+				{
+					"id": "load-open-asks:failure-malformed-request",
+					"lane": "failure",
+					"description": "Verify malformed asks request fails with MALFORMED_REQUEST and honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"asks"
+					]
+				},
+				{
+					"id": "load-open-asks:failure-invalid-options",
+					"lane": "failure",
+					"description": "Verify asks with invalid options list fails with INVALID_OPTIONS and honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"asks"
+					]
+				},
+				{
+					"id": "load-open-asks:failure-invalid-option",
+					"lane": "failure",
+					"description": "Verify asks with an invalid option entry fails with INVALID_OPTION and honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"asks"
+					]
+				},
+				{
+					"id": "load-open-asks:failure-confirm-required",
+					"lane": "failure",
+					"description": "Verify asks requiring confirmation without confirm fails with CONFIRM_REQUIRED and honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"asks"
+					]
+				},
+				{
+					"id": "load-open-asks:failure-missing-answer",
+					"lane": "failure",
+					"description": "Verify asks with a missing answer fails with MISSING_ANSWER and honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"asks"
+					]
+				},
+				{
+					"id": "load-open-asks:failure-answer-too-long",
+					"lane": "failure",
+					"description": "Verify asks with an answer exceeding the allowed length fails with ANSWER_TOO_LONG and honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"asks"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "SubmitAnswer",
+			"stepId": "submit-answer",
+			"unitId": "service.needsyouanswerfactory-submit-answer",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Validate a caller-supplied released ask and numeric option and return an answerRequest for POST /api/hub-home/chat.",
+				"inputs": [
+					"ask",
+					"option",
+					"confirmed",
+					"answerId"
+				],
+				"outputs": [
+					"answerRequest"
+				],
+				"errors": [
+					"MALFORMED_REQUEST",
+					"INVALID_OPTIONS",
+					"INVALID_OPTION",
+					"CONFIRM_REQUIRED",
+					"MISSING_ANSWER",
+					"ANSWER_TOO_LONG"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:submit-answer",
+				"flow:submit-answer"
+			],
+			"judgeRows": [
+				{
+					"id": "submit-answer:call",
+					"lane": "call",
+					"description": "Verify submit-answer returns declared output [answerRequest] for a valid released ask, valid numeric option, confirmed=true, and answerId.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"option",
+						"confirmed",
+						"answerId"
+					],
+					"expectedOutputFields": [
+						"answerRequest"
+					]
+				},
+				{
+					"id": "submit-answer:malformed-request",
+					"lane": "failure",
+					"description": "Verify submit-answer fails with MALFORMED_REQUEST when ask, option, confirmed, or answerId is missing or malformed.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"option",
+						"confirmed",
+						"answerId"
+					]
+				},
+				{
+					"id": "submit-answer:invalid-options",
+					"lane": "failure",
+					"description": "Verify submit-answer fails with INVALID_OPTIONS when option does not represent a valid set of options for the released ask.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"option",
+						"confirmed",
+						"answerId"
+					]
+				},
+				{
+					"id": "submit-answer:invalid-option",
+					"lane": "failure",
+					"description": "Verify submit-answer fails with INVALID_OPTION when option is numeric but does not match an available option for the released ask.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"option",
+						"confirmed",
+						"answerId"
+					]
+				},
+				{
+					"id": "submit-answer:confirm-required",
+					"lane": "failure",
+					"description": "Verify submit-answer fails with CONFIRM_REQUIRED and returns no answerRequest when confirmed is not true.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"option",
+						"confirmed",
+						"answerId"
+					]
+				},
+				{
+					"id": "submit-answer:missing-answer",
+					"lane": "failure",
+					"description": "Verify submit-answer fails with MISSING_ANSWER when the released ask has no answerable content for the supplied answerId.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"option",
+						"confirmed",
+						"answerId"
+					]
+				},
+				{
+					"id": "submit-answer:answer-too-long",
+					"lane": "failure",
+					"description": "Verify submit-answer fails with ANSWER_TOO_LONG when the answer derived from ask, option, and answerId exceeds the allowed length.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"option",
+						"confirmed",
+						"answerId"
+					]
+				}
+			],
+			"proof": "call, failure"
 		}
 	],
 	"sharedModules": [
@@ -422,52 +552,58 @@
 	"coverage": {
 		"complete": true,
 		"requiredRows": [
-			"step:collect-released-options",
-			"step:submit-option-answer",
+			"step:load-open-ask",
+			"step:load-open-asks",
+			"step:submit-answer",
 			"step:submit-other-answer",
 			"transition:waiting->validated",
-			"transition:validated->answered",
+			"transition:waiting->answered",
 			"transition:waiting->rejected",
-			"transition:validated->rejected",
-			"flow:option-answer",
-			"flow:other-answer",
-			"failure:collect-released-options",
-			"failure:submit-option-answer",
+			"flow:load-open-ask",
+			"flow:load-open-asks",
+			"flow:submit-answer",
+			"flow:submit-other-answer",
+			"failure:load-open-ask",
+			"failure:load-open-asks",
+			"failure:submit-answer",
 			"failure:submit-other-answer"
 		],
 		"coveredRows": [
-			"step:collect-released-options",
-			"step:submit-option-answer",
+			"step:load-open-ask",
+			"step:load-open-asks",
+			"step:submit-answer",
 			"step:submit-other-answer",
 			"transition:waiting->validated",
-			"transition:validated->answered",
+			"transition:waiting->answered",
 			"transition:waiting->rejected",
-			"transition:validated->rejected",
-			"flow:option-answer",
-			"flow:other-answer",
-			"failure:collect-released-options",
-			"failure:submit-option-answer",
+			"flow:load-open-ask",
+			"flow:load-open-asks",
+			"flow:submit-answer",
+			"flow:submit-other-answer",
+			"failure:load-open-ask",
+			"failure:load-open-asks",
+			"failure:submit-answer",
 			"failure:submit-other-answer"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "677ce516b3f22bc5fdbeabeeb34ee4e2aece31e12e589f64019ee2b3115f0144",
-	"judgeContentHash": "881b3c8a711531302d993e960fcdb4b2f10f78fcacec50982ee27de98d9cde3f",
+	"approvalHash": "21be655bb23e9e489867e0454d205a589dc52c0e9695374431567a262b8a1945",
+	"judgeContentHash": "182f0662bc9b31fef533a6253c01b3bb54effa0ec625eae982df5ce3771bdbfc",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| CollectReleasedOptions | service | factory-specific | Validate a released ask and return its options verbatim with numbering, recommendation and confirm fields. | — | step:collect-released-options, flow:option-answer, flow:other-answer | call, failure |\n| SubmitOptionAnswer | service | factory-specific | Re-validate the ask and return a POST answer request descriptor for the chosen option. | collect-released-options | step:submit-option-answer, flow:option-answer | call, failure |\n| SubmitOtherAnswer | service | factory-specific | Re-validate the ask and return a POST answer request descriptor for trimmed free text. | collect-released-options | step:submit-other-answer, flow:other-answer, transition:waiting->validated, transition:validated->answered, transition:waiting->rejected, transition:validated->rejected, failure:collect-released-options, failure:submit-option-answer, failure:submit-other-answer | call, failure, transition, flow-replay |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| SubmitOtherAnswer | service | reuse-existing | Re-validate the ask and return a POST answer request descriptor for trimmed free text. | — | step:submit-other-answer, flow:submit-other-answer, transition:waiting->validated, transition:waiting->answered, transition:waiting->rejected, failure:load-open-ask, failure:load-open-asks, failure:submit-answer, failure:submit-other-answer | call, failure, transition, flow-replay |\n| LoadOpenAsk | service | factory-specific | Validate one caller-supplied released ask and return title, question, options, and confirm verbatim or null when absent. | — | step:load-open-ask, flow:load-open-ask | call, failure |\n| LoadOpenAsks | service | factory-specific | Validate caller-supplied released asks and return openAsks with recommendedOption and confirm normalized to null when absent. | — | step:load-open-asks, flow:load-open-asks | call, failure |\n| SubmitAnswer | service | factory-specific | Validate a caller-supplied released ask and numeric option and return an answerRequest for POST /api/hub-home/chat. | — | step:submit-answer, flow:submit-answer | call, failure |",
 	"planPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/NeedsYouAnswerFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/NeedsYouAnswerFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/NeedsYouAnswerFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/NeedsYouAnswerFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (677ce516b3f2)?",
-		"approvalHash": "677ce516b3f22bc5fdbeabeeb34ee4e2aece31e12e589f64019ee2b3115f0144",
+		"question": "Review the plan (21be655bb23e)?",
+		"approvalHash": "21be655bb23e9e489867e0454d205a589dc52c0e9695374431567a262b8a1945",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
 		{
 			"role": "part-contract",
-			"unitId": "service.needsyouanswerfactory-collect-released-options",
+			"unitId": "service.needsyouanswerfactory-load-open-ask",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
 			"costUsd": 0,
@@ -475,7 +611,15 @@
 		},
 		{
 			"role": "part-contract",
-			"unitId": "service.needsyouanswerfactory-submit-option-answer",
+			"unitId": "service.needsyouanswerfactory-load-open-asks",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.needsyouanswerfactory-submit-answer",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
 			"costUsd": 0,
@@ -490,5 +634,5 @@
 			"paid": true
 		}
 	],
-	"paidCalls": 3
+	"paidCalls": 4
 }
