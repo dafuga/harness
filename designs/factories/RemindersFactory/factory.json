@@ -1,0 +1,243 @@
+{
+	"schemaVersion": 1,
+	"name": "RemindersFactory",
+	"summary": "Supplies Hub Reminders agenda data, Work/Personal grouping, 14-day summaries, and authorized live reminder actions (Today, Scope, New reminder, Open, Done, Snooze).",
+	"context": {
+		"app": "hub",
+		"environment": "live",
+		"actsFor": "Hub user reviewing and acting on authorized live and stored reminders",
+		"readableData": [
+			"authorized snapshot.reminders (live) and permitted stored /api/hub-personal rows",
+			"shell Work/Personal scope and local calendar day",
+			"armed occurrence timestamps and prior receipt state"
+		]
+	},
+	"budget": { "maxRunUsd": 0.25, "reserveBeforeCallUsd": 0.05, "onCap": "stop" },
+	"permissions": [],
+	"parallelGroups": [],
+	"steps": [
+		{
+			"id": "read-reminders",
+			"summary": "Merge authorized live and stored reminders while keeping live (itemId) and stored (id) rowKey namespaces separate.",
+			"inputs": ["liveReminders", "storedReminders", "authorized"],
+			"outputs": ["rows", "rowKey"],
+			"after": [],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-read-reminders", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "select-day",
+			"summary": "Resolve local todayIso day and handle onToday to return to the current calendar day.",
+			"inputs": ["onToday", "selectedDay", "now"],
+			"outputs": ["day"],
+			"after": ["read-reminders"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-select-day", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "select-scope",
+			"summary": "Handle shell onScope selection (work/personal/all) without duplicating page switches.",
+			"inputs": ["onScope", "scope"],
+			"outputs": ["selectedScope"],
+			"after": ["read-reminders"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-select-scope", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "authorize-row",
+			"summary": "Allow complete/snooze actions only on live reminders with unchanged armed time and no prior accepted action.",
+			"inputs": ["source", "armedAt", "currentArmedAt", "acceptedAction"],
+			"outputs": ["showActions"],
+			"after": ["read-reminders"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-authorize-row", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "present-row",
+			"summary": "Format reminder title, dueLabel, sourceLabel (project/repeat/deadline), accessible openLabel and dueNow highlighted flag.",
+			"inputs": ["title", "at", "dueAt", "project", "repeat", "deadline", "now"],
+			"outputs": ["title", "dueLabel", "sourceLabel", "openLabel", "highlighted"],
+			"after": ["authorize-row"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-present-row", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "group-rows",
+			"summary": "Group visible reminder rows into work and personal sections with heading, count, rows and emptyText.",
+			"inputs": ["rows", "selectedScope", "day"],
+			"outputs": ["work", "personal"],
+			"after": ["present-row", "select-scope", "select-day"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-group-rows", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "summarize",
+			"summary": "Compute desktopChips, phoneChips (hidden when zero due) and 14-day visible/due-now summary.",
+			"inputs": ["work", "personal", "now"],
+			"outputs": ["desktopChips", "phoneChips", "summary"],
+			"after": ["group-rows"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-summarize", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "present-agenda",
+			"summary": "Provide standard Reminders pageTitle, helperText, newReminderLabel, doneLabel and snoozeLabel copy.",
+			"inputs": ["summary"],
+			"outputs": ["pageTitle", "helperText", "newReminderLabel", "doneLabel", "snoozeLabel"],
+			"after": ["summarize"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-present-agenda", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "open-create",
+			"summary": "Handle onNewReminder by opening the existing dialog or new-reminder chat with no inline form.",
+			"inputs": ["onNewReminder"],
+			"outputs": ["opened"],
+			"after": ["present-agenda"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-open-create", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "open-detail",
+			"summary": "Handle onOpen by selecting a reminder row and retaining focus for return.",
+			"inputs": ["onOpen", "rowKey"],
+			"outputs": ["selectedRowKey", "focusRetained"],
+			"after": ["read-reminders"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-open-detail", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "complete",
+			"summary": "Handle onDone only for authorized live rows, passing occurrence equal to armed time.",
+			"inputs": ["onDone", "rowKey", "armedAt", "showActions"],
+			"outputs": ["completed", "occurrence"],
+			"after": ["authorize-row"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-complete", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "snooze",
+			"summary": "Handle onSnooze only for authorized live rows, passing the chosen snooze target timestamp at.",
+			"inputs": ["onSnooze", "rowKey", "at", "showActions"],
+			"outputs": ["snoozed", "at"],
+			"after": ["authorize-row"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-snooze", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{ "name": "liveReminders", "type": "array", "description": "Live snapshot reminders." },
+			{ "name": "storedReminders", "type": "array", "description": "Permitted stored reminders." },
+			{ "name": "authorized", "type": "boolean", "description": "Actor authorization." }
+		],
+		"outputs": [
+			{ "name": "work", "type": "object", "description": "Work reminder group." },
+			{ "name": "personal", "type": "object", "description": "Personal reminder group." },
+			{ "name": "summary", "type": "string", "description": "14-day agenda summary." }
+		],
+		"errors": [
+			{ "code": "INVALID_INPUT", "when": "Required reminder inputs are missing or malformed." },
+			{ "code": "UNAUTHORIZED", "when": "Viewer is not authorized to read reminders." },
+			{ "code": "ACTION_NOT_ALLOWED", "when": "Done or snooze is invoked on a non-actionable or stale row." }
+		]
+	},
+	"states": {
+		"initial": "loading",
+		"terminal": ["populated", "empty", "error"],
+		"nodes": [
+			{ "id": "loading", "description": "Loading agenda reminders." },
+			{ "id": "populated", "description": "Grouped agenda ready." },
+			{ "id": "empty", "description": "No reminders in selected scope." },
+			{ "id": "error", "description": "Agenda read failed." }
+		],
+		"transitions": [
+			{ "from": "loading", "to": "populated", "on": "loaded" },
+			{ "from": "loading", "to": "empty", "on": "empty" },
+			{ "from": "loading", "to": "error", "on": "failed" }
+		]
+	},
+	"flows": [
+		{
+			"name": "reminders-agenda",
+			"steps": [
+				"read-reminders",
+				"select-day",
+				"select-scope",
+				"authorize-row",
+				"present-row",
+				"group-rows",
+				"summarize",
+				"present-agenda",
+				"open-create",
+				"open-detail",
+				"complete",
+				"snooze"
+			],
+			"description": "Load, group, summarize and act on authorized Hub Reminders."
+		}
+	],
+	"failures": [
+		{
+			"action": "complete",
+			"failure": "Row is stored-only, stale armed time, or already acted on.",
+			"handling": "Return ACTION_NOT_ALLOWED."
+		}
+	],
+	"data": [
+		{
+			"name": "RemindersAgenda",
+			"owner": "hub",
+			"fields": ["day", "work", "personal", "summary", "desktopChips", "phoneChips"],
+			"persistence": "memory"
+		}
+	]
+}
