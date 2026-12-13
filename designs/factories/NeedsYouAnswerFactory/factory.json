@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
   "name": "NeedsYouAnswerFactory",
-  "summary": "Validates caller-supplied released ask data and returns typed request descriptors for answering a signed-in Harness Hub ask.",
+  "summary": "Validates caller-supplied released asks from the GET /api/hub-home snapshot and returns typed title, question, options, confirm, open asks, and answer requests for POST /api/hub-home/chat without side effects.",
   "context": {
     "app": "harness-hub",
     "environment": "live",
-    "actsFor": "signed-in-user",
+    "actsFor": "owner",
     "readableData": [
-      "ask"
+      "ask",
+      "asks"
     ]
   },
   "budget": {
@@ -17,14 +18,17 @@
   "permissions": [],
   "steps": [
     {
-      "id": "collect-released-options",
-      "summary": "Validate a released ask and return its options verbatim with numbering, recommendation and confirm fields.",
+      "id": "load-open-ask",
+      "summary": "Validate one caller-supplied released ask and return title, question, options, and confirm verbatim or null when absent.",
       "kind": "code",
       "inputs": [
         "ask"
       ],
       "outputs": [
-        "releasedAsk"
+        "title",
+        "question",
+        "options",
+        "confirm"
       ],
       "placement": "server",
       "mock": {
@@ -32,8 +36,23 @@
       }
     },
     {
-      "id": "submit-option-answer",
-      "summary": "Re-validate the ask and return a POST answer request descriptor for the chosen option.",
+      "id": "load-open-asks",
+      "summary": "Validate caller-supplied released asks and return openAsks with recommendedOption and confirm normalized to null when absent.",
+      "kind": "code",
+      "inputs": [
+        "asks"
+      ],
+      "outputs": [
+        "openAsks"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "submit-answer",
+      "summary": "Validate a caller-supplied released ask and numeric option and return an answerRequest for POST /api/hub-home/chat.",
       "kind": "code",
       "inputs": [
         "ask",
@@ -47,14 +66,11 @@
       "placement": "server",
       "mock": {
         "mode": "noop"
-      },
-      "after": [
-        "collect-released-options"
-      ]
+      }
     },
     {
       "id": "submit-other-answer",
-      "summary": "Re-validate the ask and return a POST answer request descriptor for trimmed free text.",
+      "summary": "Validate a caller-supplied released ask and free text and return an answerRequest for POST /api/hub-home/chat.",
       "kind": "code",
       "inputs": [
         "ask",
@@ -67,10 +83,7 @@
       "placement": "server",
       "mock": {
         "mode": "noop"
-      },
-      "after": [
-        "collect-released-options"
-      ]
+      }
     }
   ],
   "interface": {
@@ -78,86 +91,112 @@
       {
         "name": "ask",
         "type": "object",
-        "description": "Released ask from the hub-home snapshot openAsks with itemId, agentId, question, options and optional confirm."
+        "description": "Caller-supplied HomeOpenAsk with itemId, agentId, title, question, options, and optional confirm."
+      },
+      {
+        "name": "asks",
+        "type": "array",
+        "description": "Caller-supplied array of HomeOpenAsk values."
       },
       {
         "name": "option",
-        "type": "integer",
-        "description": "One-based option number for submit-option-answer."
+        "type": "number",
+        "description": "Integer option index in 1..options.length."
       },
       {
         "name": "confirmed",
         "type": "boolean",
-        "description": "Confirmation flag required when the ask has a confirm value."
+        "description": "Confirmation flag required when ask.confirm is present."
       },
       {
         "name": "answerId",
         "type": "string",
-        "description": "Non-empty identifier for the answer request."
+        "description": "Non-empty answer identifier."
       },
       {
         "name": "text",
         "type": "string",
-        "description": "Free-text answer for submit-other-answer, trimmed and at most 2000 characters."
+        "description": "Free-text answer whose trimmed form is non-empty and at most 2000 characters."
       }
     ],
     "outputs": [
       {
-        "name": "releasedAsk",
-        "type": "object",
-        "description": "Validated ask with numbered options, recommended boolean per option, recommendedOption or null, and confirm or null."
+        "name": "title",
+        "type": "string",
+        "description": "Ask title verbatim."
+      },
+      {
+        "name": "question",
+        "type": "string",
+        "description": "Ask question verbatim."
+      },
+      {
+        "name": "options",
+        "type": "array",
+        "description": "Ask options verbatim."
+      },
+      {
+        "name": "confirm",
+        "type": "string or null",
+        "description": "Ask confirm verbatim, or null when absent."
+      },
+      {
+        "name": "openAsks",
+        "type": "array",
+        "description": "Validated asks as itemId, agentId, title, question, recommendedOption, and confirm."
       },
       {
         "name": "answerRequest",
         "type": "object",
-        "description": "Typed POST descriptor for /api/hub-home/chat; never a simulated success."
+        "description": "Typed POST request for /api/hub-home/chat constructed from the validated ask and answer."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "ask, itemId, agentId, question or answerId is malformed."
+        "when": "Wrong types or missing fields, including a non-object ask, non-empty string violations for title, question, itemId, agentId or answerId, or asks that is not an array."
       },
       {
         "code": "INVALID_OPTIONS",
-        "when": "Options are not 2 to 4 valid options or more than one is recommended."
+        "when": "Options length is not 2-4, an option label is not a non-empty string, an effect is not a string, more than one option has recommended true, or confirm is not absent or deploy, money, or secret."
       },
       {
         "code": "INVALID_OPTION",
-        "when": "Option is not an integer in range for the ask options."
+        "when": "submit-answer option is not a number integer in 1..options.length."
       },
       {
         "code": "CONFIRM_REQUIRED",
-        "when": "Ask has a confirm value and confirmed is not true."
+        "when": "ask.confirm is present and confirmed is not true in submit-answer."
       },
       {
         "code": "MISSING_ANSWER",
-        "when": "Trimmed free text is empty."
+        "when": "submit-other-answer text is not a string whose trimmed form is non-empty."
       },
       {
         "code": "ANSWER_TOO_LONG",
-        "when": "Free text exceeds 2000 characters."
+        "when": "submit-other-answer trimmed text exceeds 2000 characters."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
+      "validated",
       "answered",
       "rejected"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for caller-supplied released ask data."
+        "description": "Waiting for caller-supplied ask data."
       },
       {
         "id": "validated",
-        "description": "Released ask validated and options collected verbatim."
+        "description": "Ask or asks validated and typed outputs returned."
       },
       {
         "id": "answered",
-        "description": "A typed answer request descriptor was returned."
+        "description": "Answer request constructed for /api/hub-home/chat."
       },
       {
         "id": "rejected",
@@ -168,67 +207,90 @@
       {
         "from": "waiting",
         "to": "validated",
-        "on": "collect-released-options"
+        "on": "load-open-ask"
       },
       {
-        "from": "validated",
+        "from": "waiting",
+        "to": "validated",
+        "on": "load-open-asks"
+      },
+      {
+        "from": "waiting",
         "to": "answered",
-        "on": "submit-option-answer or submit-other-answer"
+        "on": "submit-answer"
+      },
+      {
+        "from": "waiting",
+        "to": "answered",
+        "on": "submit-other-answer"
       },
       {
         "from": "waiting",
         "to": "rejected",
-        "on": "validation failure"
-      },
-      {
-        "from": "validated",
-        "to": "rejected",
-        "on": "validation failure"
+        "on": "validation-error"
       }
     ]
   },
   "flows": [
     {
-      "name": "option-answer",
+      "name": "load-open-ask",
       "steps": [
-        "collect-released-options",
-        "submit-option-answer"
+        "load-open-ask"
       ],
-      "description": "Collect released options then return an answer request for the chosen option label."
+      "description": "Validate one released ask and return title, question, options, and confirm."
     },
     {
-      "name": "other-answer",
+      "name": "load-open-asks",
       "steps": [
-        "collect-released-options",
+        "load-open-asks"
+      ],
+      "description": "Validate each released ask and return openAsks with recommendedOption and confirm."
+    },
+    {
+      "name": "submit-answer",
+      "steps": [
+        "submit-answer"
+      ],
+      "description": "Validate ask, numeric option, answerId, and confirmation and return an answerRequest for /api/hub-home/chat."
+    },
+    {
+      "name": "submit-other-answer",
+      "steps": [
         "submit-other-answer"
       ],
-      "description": "Collect released options then return an answer request for trimmed free text with no option or confirmed fields."
+      "description": "Validate ask, trimmed text, and answerId and return an answerRequest for /api/hub-home/chat without option or confirmed keys."
     }
   ],
   "failures": [
     {
-      "action": "collect-released-options",
+      "action": "load-open-ask",
       "failure": "MALFORMED_REQUEST or INVALID_OPTIONS",
-      "handling": "Reject without side effects; never invent options, labels or effects."
+      "handling": "Reject without side effects and return only the assigned error code."
     },
     {
-      "action": "submit-option-answer",
-      "failure": "INVALID_OPTION, CONFIRM_REQUIRED or MALFORMED_REQUEST",
-      "handling": "Reject without side effects and return no simulated success."
+      "action": "load-open-asks",
+      "failure": "MALFORMED_REQUEST or INVALID_OPTIONS",
+      "handling": "Reject without side effects and return only the assigned error code."
+    },
+    {
+      "action": "submit-answer",
+      "failure": "MALFORMED_REQUEST, INVALID_OPTIONS, INVALID_OPTION, or CONFIRM_REQUIRED",
+      "handling": "Reject without side effects and return no answerRequest."
     },
     {
       "action": "submit-other-answer",
-      "failure": "MISSING_ANSWER, ANSWER_TOO_LONG or MALFORMED_REQUEST",
-      "handling": "Reject without side effects and return no simulated success."
+      "failure": "MALFORMED_REQUEST, INVALID_OPTIONS, MISSING_ANSWER, or ANSWER_TOO_LONG",
+      "handling": "Reject without side effects and return no answerRequest."
     }
   ],
   "data": [
     {
       "name": "ask",
-      "owner": "NeedsYouAnswerFactory",
+      "owner": "caller",
       "fields": [
         "itemId",
         "agentId",
+        "title",
         "question",
         "options",
         "confirm"
@@ -236,13 +298,13 @@
       "persistence": "memory"
     },
     {
-      "name": "releasedAsk",
-      "owner": "NeedsYouAnswerFactory",
+      "name": "openAsks",
+      "owner": "caller",
       "fields": [
         "itemId",
         "agentId",
+        "title",
         "question",
-        "options",
         "recommendedOption",
         "confirm"
       ],
@@ -250,7 +312,7 @@
     },
     {
       "name": "answerRequest",
-      "owner": "NeedsYouAnswerFactory",
+      "owner": "caller",
       "fields": [
         "method",
         "path",
