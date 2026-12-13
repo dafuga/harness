@@ -21,6 +21,7 @@
 	import { sharedNativeHome } from '../lib/stores/projects-sessions/nativeHome.svelte';
 	import ProjectGate from '../components/projects-sessions/ProjectGate.svelte';
 	import DesktopHome from '../components/projects-sessions/DesktopHome.svelte';
+	import HubAssemblyHome from '../components/projects-sessions/HubAssemblyHome.svelte';
 	import RemoteConnection from '../components/networking-security/RemoteConnection.svelte';
 	import WorkspaceShell from '../components/projects-sessions/WorkspaceShell.svelte';
 	import '../lib/styles/workspace.css';
@@ -37,6 +38,11 @@
 	const kind = $derived(account.environment?.kind);
 	const phone = $derived(kind === 'capacitor');
 	const native = $derived(phone || (kind === 'electron' && account.signedIn));
+	// Mac only: the shared Hub assembly runs on Electron with the signed-in Hub bridge. The
+	// phone and web preview keep the existing home exactly as before.
+	const macHubRequest = $derived(
+		kind === 'electron' ? account.environment?.bridge?.hubRequest : undefined
+	);
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
 	const phoneState = $derived(remote.phone.status?.state);
 	let phoneReady = $state(false);
@@ -182,6 +188,8 @@
 			</hx-details>
 		</hx-div>
 	</hx-main>
+{:else if native && macHubRequest && !needsOnly}
+	<HubAssemblyHome hubRequest={macHubRequest} fallback={desktopHome} />
 {:else if native}
 	<DesktopHome
 		{workspace}
@@ -207,3 +215,14 @@
 	<hx-p class="error" role="alert">{workspace.error}</hx-p>
 {/if}
 {#snippet connection()}<RemoteConnection {workspace} inline={phone} />{/snippet}
+{#snippet desktopHome()}
+	<DesktopHome
+		{workspace}
+		{needsOnly}
+		surface="mac"
+		{overview}
+		accountName={account.accountName}
+		signOut={account.signOut}
+		phone={workspace.remote.host ? connection : undefined}
+	/>
+{/snippet}
