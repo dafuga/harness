@@ -1,0 +1,111 @@
+.hub-shell,
+.hub-shell *,
+.hub-shell *::before,
+.hub-shell *::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+.hub-shell {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+	height: 100dvh;
+	overflow: hidden;
+	background: #f2efe3;
+	color: #0d1a26;
+	font:
+		15px/1.4 -apple-system,
+		BlinkMacSystemFont,
+		'Segoe UI',
+		Roboto,
+		sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+.hub-shell .topbar-left,
+.hub-shell .body-row,
+.hub-shell .sidebar,
+.hub-shell .content {
+	display: flex;
+}
+.hub-shell .topbar,
+.hub-shell .topbar-left,
+.hub-shell .acct-btn,
+.hub-shell .nav-item {
+	align-items: center;
+}
+.hub-shell .scope-btn,
+.hub-shell .acct-btn,
+.hub-shell .nav-item {
+	border: 0;
+	background: transparent;
+}
+.hub-shell .scope-btn,
+.hub-shell .acct-btn,
+.hub-shell .nav-item,
+.hub-shell .chief-btn {
+	cursor: pointer;
+}
+.hub-shell .brand,
+.hub-shell .scope,
+.hub-shell .avatar,
+.hub-shell .chief-btn {
+	display: inline-flex;
+}
+.hub-shell .topbar {
+	height: 60px;
+	flex: none;
+	display: flex;
+	justify-content: space-between;
+	padding: 0 24px;
+	border-bottom: 1px solid rgba(13, 26, 38, 0.06);
+}
+.hub-shell .topbar-left {
+	gap: 16px;
+}
+.hub-shell .brand {
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 8px;
+	color: #6b4a00;
+	text-decoration: none;
+}
+.hub-shell .scope {
+	background: rgba(13, 26, 38, 0.06);
+	border-radius: 10px;
+	padding: 3px;
+	gap: 2px;
+}
+.hub-shell .scope-btn {
+	color: #465362;
+	font: 600 13px/1 inherit;
+	padding: 7px 14px;
+	border-radius: 7px;
+}
+.hub-shell .scope-btn[aria-pressed='true'] {
+	background: #fafcfe;
+	color: #0d1a26;
+	box-shadow: 0 1px 2px rgba(13, 26, 38, 0.1);
+}
+.hub-shell .acct-btn {
+	display: inline-flex;
+	gap: 10px;
+	font: 500 14px/1 inherit;
+	padding: 4px 6px;
+	border-radius: 999px;
+}
+.hub-shell .avatar {
+	width: 34px;
+	height: 34px;
+	flex: none;
+	border-radius: 999px;
+	border: 1.5px solid #e2c262;
+	background: #f6e7b4;
+	align-items: center;
+	justify-content: center;
+	font-weight: 700;
+	font-size: 13px;
+	overflow: hidden;
+}
