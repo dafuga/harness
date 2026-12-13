@@ -157,12 +157,18 @@ export function createMockBuildCaller(parts: FactoryPlannedPart[]): FactoryBuild
 
 /** Compile the written code and import its `execute<Name>` export from a private temp folder; a string is the refusal. */
 export async function loadStepExport(code: string, exportName: string): Promise<StepFn | string> {
-	const compiled = compileStepCode(code);
-	if (!compiled.ok) return `does-not-compile: ${compiled.error}`;
+	// New and resumed build candidates have already passed compileStepCode.
+	// Runtime replay also accepts historical JavaScript steps and judge fixtures.
+	const compiled = ts.transpileModule(code, {
+		compilerOptions: stepOptions,
+		reportDiagnostics: true
+	});
+	const error = compiled.diagnostics?.[0];
+	if (error) return `does-not-compile: ${ts.flattenDiagnosticMessageText(error.messageText, '\n')}`;
 	const dir = mkdtempSync(join(tmpdir(), 'factory-judge-'));
 	try {
 		const file = join(dir, 'step.mjs');
-		writeFileSync(file, compiled.js);
+		writeFileSync(file, compiled.outputText);
 		const mod = (await import(/* @vite-ignore */ pathToFileURL(file).href)) as Record<
 			string,
 			unknown
