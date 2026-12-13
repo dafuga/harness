@@ -58,6 +58,13 @@ export function resolveDomainBinding<T extends DomainBindingRow>(
 	};
 }
 
+function taskFieldProp(selector: string, port: string) {
+	if (port === 'latestNote') return port;
+	if (selector.includes('ny-title')) return 'title';
+	if (selector.includes('ny-status')) return 'status';
+	if (selector.includes('ny-current-work')) return 'currentWork';
+	return port;
+}
 function taskOperationRow<T extends DomainBindingRow>(target: string, row: T): T | undefined {
 	if (row.kind === 'route') return undefined;
 	const list = /^(Hub)?Tasks(Page)?$/.test(target);
@@ -82,7 +89,7 @@ function taskOperationRow<T extends DomainBindingRow>(target: string, row: T): T
 			factory: 'ReadTaskDetail',
 			step: 'read-task-detail',
 			port,
-			prop: port,
+			prop: taskFieldProp(row.selector, port),
 			apiRequest: 'GET ' + base
 		};
 	}

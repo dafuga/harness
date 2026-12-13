@@ -98,3 +98,15 @@ it('routes task detail through operation modules, never the old page factory', (
 		});
 	}
 });
+
+import { extractHtmlDataFields } from '../src/commands/development-tooling/factory-command/uiWiringDataFields';
+
+it('labels the task title, status, current work and note by role without fixture copy', () => {
+	const html =
+		'<main><h1 id="ny-title">Check tablet layout</h1><span class="ny-status">Running</span><div class="ny-current-work"><p>All nine labels</p></div><div class="ny-latest-note"><p>All nine labels</p></div></main>';
+	const fields = extractHtmlDataFields(html);
+	expect(fields.map((f) => f.field)).toEqual(
+		expect.arrayContaining(['Task title', 'Task status', 'Current work', 'Latest note'])
+	);
+	expect(JSON.stringify(fields)).not.toMatch(/Check tablet layout|All nine labels/);
+});

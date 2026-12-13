@@ -96,13 +96,34 @@ function extractSingleFields(content: string, out: ExtractedDataField[], seen: S
 		const text = stripTags(m[1]);
 		if (!text || seen.has(pat.selector)) continue;
 		seen.add(pat.selector);
-		const label = pat.prefix && !text.toLowerCase().includes(pat.prefix.trim().toLowerCase())
-			? `${pat.prefix}${text}`
-			: text;
+		const label =
+			pat.prefix && !text.toLowerCase().includes(pat.prefix.trim().toLowerCase())
+				? `${pat.prefix}${text}`
+				: text;
 		out.push({ tag: pat.tag, selector: pat.selector, field: label, label });
 	}
 }
 
+const taskLabels: Record<string, string> = {
+	'main .ny-status': 'Task status',
+	'main .ny-current-work p': 'Current work',
+	'main .ny-latest-note p': 'Latest note'
+};
+function taskDetailFields(content: string, fields: ExtractedDataField[]) {
+	if (!/class="[^"]*\bny-latest-note\b/.test(content)) return fields;
+	const normalized = fields.map((row) => {
+		const label = taskLabels[row.selector];
+		return label ? { ...row, label, field: label } : row;
+	});
+	if (/<h1\b[^>]*id="ny-title"/i.test(content))
+		normalized.unshift({
+			tag: 'h1',
+			selector: 'main #ny-title',
+			label: 'Task title',
+			field: 'Task title'
+		});
+	return normalized;
+}
 export function extractHtmlDataFields(html: string): ExtractedDataField[] {
 	const content = pageContentSlice(html);
 	if (!content) return [];
@@ -110,7 +131,7 @@ export function extractHtmlDataFields(html: string): ExtractedDataField[] {
 	const seen = new Set<string>();
 	extractGridFields(content, out, seen);
 	extractSingleFields(content, out, seen);
-	return out;
+	return taskDetailFields(content, out);
 }
 
 export function extractShellDataFields(html: string): ExtractedDataField[] {
