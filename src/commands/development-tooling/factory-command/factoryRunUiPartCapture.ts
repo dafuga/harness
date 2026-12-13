@@ -85,14 +85,16 @@ function formatRenderFailure(
 	width: number,
 	height: number,
 	matches: Awaited<ReturnType<typeof inspect>>,
-	expected: { visible: boolean; meaningful: boolean; fits: boolean }
+	expected: { visible: boolean; meaningful: boolean; fits: boolean },
+	errors: readonly string[] = []
 ): string {
 	const prefix = `Invalid rendered part (state="${state}", part="${part}", viewport=${width}x${height}`;
-	if (matches.length === 0) return `${prefix}, check=missing-element): found 0 elements`;
-	if (matches.length > 1) return `${prefix}, check=duplicate-element): matches=${matches.length}`;
+	const errSuffix = errors.length ? ` consoleErrors=[${errors.slice(0, 3).join(' | ')}]` : '';
+	if (matches.length === 0) return `${prefix}, check=missing-element): found 0 elements${errSuffix}`;
+	if (matches.length > 1) return `${prefix}, check=duplicate-element): matches=${matches.length}${errSuffix}`;
 	const m = matches[0];
 	const failed = (['visible', 'meaningful', 'fits'] as const).filter((k) => m[k] !== expected[k]);
-	return `${prefix}, check=${failed.join(',') || 'mismatch'}): element=${m.el} box=${m.box} scroll=${m.scroll} textLen=${m.textLen}`;
+	return `${prefix}, check=${failed.join(',') || 'mismatch'}): element=${m.el} box=${m.box} scroll=${m.scroll} textLen=${m.textLen}${errSuffix}`;
 }
 
 // A shell-owned launcher has no page content. Its isolated target must instead
@@ -137,33 +139,45 @@ async function observe(
 	}
 ) {
 	onViewport?.(`${width}x${height}`);
-	await uiStage('viewport-' + width, () => page.setViewportSize({ width, height }));
-	await uiStage('navigate-' + width, () =>
-		page.goto(origin + '/', { waitUntil: 'load', timeout: 15000 })
-	);
-	const matches = await inspect(page, part, fixture, width);
-	const expected = { part, visible: true, meaningful: true, fits: true };
-	if (fixture && mount && isVaultClearance(part, mount.target)) {
-		await verifyClearance(page, mount.props);
-		expected.meaningful = false;
+	const errors: string[] = [];
+	const onPageError = (err: Error) => errors.push(err.message || String(err));
+	const onConsole = (msg: { type(): string; text(): string }) => {
+		if (msg.type() === 'error') errors.push(msg.text());
+	};
+	page.on('pageerror', onPageError);
+	page.on('console', onConsole);
+	try {
+		await uiStage('viewport-' + width, () => page.setViewportSize({ width, height }));
+		await uiStage('navigate-' + width, () =>
+			page.goto(origin + '/', { waitUntil: 'load', timeout: 15000 })
+		);
+		const matches = await inspect(page, part, fixture, width);
+		const expected = { part, visible: true, meaningful: true, fits: true };
+		if (fixture && mount && isVaultClearance(part, mount.target)) {
+			await verifyClearance(page, mount.props);
+			expected.meaningful = false;
+		}
+		const core = matches.map(({ part: p, visible, meaningful, fits }) => ({
+			part: p,
+			visible,
+			meaningful,
+			fits
+		}));
+		requireProof(
+			isDeepStrictEqual(core, [expected]),
+			formatRenderFailure(part, state, width, height, matches, expected, errors)
+		);
+		if (mount) await verifyPageContent(page, part, width, mount);
+		const bytes = await uiStage('screenshot-' + width, () =>
+			page.screenshot({ type: 'png', timeout: 10000 })
+		);
+		const facts = mediaFacts(bytes, 'image/png');
+		requireProof(isDeepStrictEqual(facts, { kind: 'image', width, height }), 'Invalid capture');
+		return { width, height, bytes, sha256: hash(bytes) };
+	} finally {
+		page.off('pageerror', onPageError);
+		page.off('console', onConsole);
 	}
-	const core = matches.map(({ part: p, visible, meaningful, fits }) => ({
-		part: p,
-		visible,
-		meaningful,
-		fits
-	}));
-	requireProof(
-		isDeepStrictEqual(core, [expected]),
-		formatRenderFailure(part, state, width, height, matches, expected)
-	);
-	if (mount) await verifyPageContent(page, part, width, mount);
-	const bytes = await uiStage('screenshot-' + width, () =>
-		page.screenshot({ type: 'png', timeout: 10000 })
-	);
-	const facts = mediaFacts(bytes, 'image/png');
-	requireProof(isDeepStrictEqual(facts, { kind: 'image', width, height }), 'Invalid capture');
-	return { width, height, bytes, sha256: hash(bytes) };
 }
 
 export async function captureUiPart(

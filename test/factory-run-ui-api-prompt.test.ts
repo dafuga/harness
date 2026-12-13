@@ -529,3 +529,58 @@ test('pinned catalog components allow data-field for pinned props, $reports type
 		expect(rewritten.some((m) => m.includes('Reused catalog component is read-only'))).toBe(true);
 	});
 });
+
+test('composed page allows safe static defaults in $props and rejects unguarded .length on un-defaulted props', async () => {
+	const { verifyUi } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringSource'
+	);
+	const { buildInstructions } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringRunPrompts'
+	);
+	const pagePath = 'packages/reports/src/built/pages/HubScheduledPage.svelte';
+	const headingPath = 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
+	const cardPath = 'packages/reports/src/built/components/shared-primitives/CardFrame.svelte';
+	const plan = {
+		version: 1 as const,
+		target: 'HubScheduledPage',
+		kind: 'page' as const,
+		needs: 'Scheduled',
+		inventory: [],
+		bindings: [
+			{
+				kind: 'field' as const,
+				label: 'Scheduled',
+				selector: '.ny-grid',
+				component: pagePath,
+				prop: 'scheduled',
+				factory: 'ReadScheduled',
+				step: 'read-scheduled',
+				port: 'scheduled',
+				module: 'ReadScheduled',
+				moduleSha256: null,
+				definitionSha256: null,
+				apiRequest: 'GET /api/scheduled'
+			}
+		],
+		states: [
+			{
+				name: 'populated',
+				when: 'loaded',
+				shows: 'rows',
+				fixtureProps: { [pagePath]: { scheduled: [{ id: '1', title: 'Run' }] } }
+			}
+		],
+		components: [],
+		issues: []
+	};
+	const reused = new Set([headingPath, cardPath]);
+	const unguarded = `<script lang="ts">import type { HubScheduledPageProps } from './HubScheduledPage.types'; import SectionHeading from '../components/shared-primitives/SectionHeading.svelte'; import CardFrame from '../components/shared-primitives/CardFrame.svelte'; let { scheduled }: HubScheduledPageProps = $props();</script><SectionHeading title="Scheduled" groups={[]} /><CardFrame heading="Scheduled" count="0" rows={[]} /><span>{scheduled.length}</span><ul class="ny-grid" data-field="scheduled">{#each scheduled as row (row.id)}<li>{row.title}</li>{/each}</ul>`;
+	const badIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: unguarded }] }), undefined, undefined, reused);
+	expect(badIssues.some((m) => m.includes('scheduled') && m.includes('default'))).toBe(true);
+
+	const defaulted = unguarded.replace('let { scheduled }', 'let { scheduled = [] }');
+	expect(verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: defaulted }] }), undefined, undefined, reused)).toEqual([]);
+
+	const prompt = buildInstructions(plan, false, undefined, reused);
+	expect(prompt).toContain('= []');
+});

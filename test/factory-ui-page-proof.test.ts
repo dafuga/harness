@@ -164,6 +164,11 @@ test('names the exact render check and element when captureUiPart rejects a part
 		await expect(captureUiPart(page, 'CardFrame', false)).rejects.toThrow(
 			/Invalid rendered part.*part="CardFrame".*check=fits.*<div/
 		);
+
+		html = '<script>throw new TypeError("Cannot read properties of undefined (reading \'length\')")</script>';
+		await expect(captureUiPart(page, 'HubScheduledPage', false)).rejects.toThrow(
+			/Invalid rendered part.*part="HubScheduledPage".*check=missing-element.*Cannot read properties of undefined/
+		);
 	} finally {
 		await page.close();
 	}

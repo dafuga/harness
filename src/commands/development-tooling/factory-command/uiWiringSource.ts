@@ -34,7 +34,27 @@ const roles = new Set([
 	'slider',
 	'option'
 ]);
-function propNames(s: ts.Statement, allowDefaults = false) {
+function isSafeStaticDefault(init: ts.Expression): boolean {
+	if (
+		ts.isStringLiteral(init) ||
+		ts.isNoSubstitutionTemplateLiteral(init) ||
+		ts.isNumericLiteral(init) ||
+		init.kind === ts.SyntaxKind.TrueKeyword ||
+		init.kind === ts.SyntaxKind.FalseKeyword ||
+		init.kind === ts.SyntaxKind.NullKeyword
+	)
+		return true;
+	if (ts.isIdentifier(init) && init.text === 'undefined') return true;
+	if (ts.isArrayLiteralExpression(init) && init.elements.length === 0) return true;
+	if (ts.isObjectLiteralExpression(init) && init.properties.length === 0) return true;
+	return (
+		ts.isArrowFunction(init) &&
+		init.parameters.length === 0 &&
+		ts.isBlock(init.body) &&
+		init.body.statements.length === 0
+	);
+}
+function propNames(s: ts.Statement, allowDefaults = false): Array<{ name: string; hasDefault: boolean }> {
 	if (
 		!ts.isVariableStatement(s) ||
 		s.declarationList.declarations.length !== 1 ||
@@ -44,9 +64,9 @@ function propNames(s: ts.Statement, allowDefaults = false) {
 	const d = s.declarationList.declarations[0];
 	if (d.initializer?.getText() !== '$props()' || !ts.isObjectBindingPattern(d.name)) throw Error();
 	return d.name.elements.map((item) => {
-		if (!ts.isIdentifier(item.name) || item.propertyName || item.dotDotDotToken || (!allowDefaults && item.initializer))
-			throw Error();
-		return item.name.text;
+		if (!ts.isIdentifier(item.name) || item.propertyName || item.dotDotDotToken) throw Error();
+		if (item.initializer && !allowDefaults && !isSafeStaticDefault(item.initializer)) throw Error();
+		return { name: item.name.text, hasDefault: Boolean(item.initializer) };
 	});
 }
 function typeOnly(s: ts.Statement, allowProjectTypes = false) {
@@ -164,6 +184,7 @@ function declared(source: string, path: string, target: string, allowDefaults = 
 	const allowed = approvedCatalogComponents(target);
 	const imported = new Map<string, string>();
 	const props = new Set<string>();
+	const defaulted = new Set<string>();
 	for (const s of file?.statements ?? []) {
 		if (typeOnly(s, allowDefaults)) continue;
 		if (ts.isImportDeclaration(s)) {
@@ -172,12 +193,13 @@ function declared(source: string, path: string, target: string, allowDefaults = 
 			imported.set(match.name, canonicalComponentPath(match.component));
 			continue;
 		}
-		for (const key of propNames(s, allowDefaults)) {
+		for (const { name: key, hasDefault } of propNames(s, allowDefaults)) {
 			if (props.has(key)) throw Error();
 			props.add(key);
+			if (hasDefault) defaulted.add(key);
 		}
 	}
-	return { props, imported };
+	return { props, imported, defaulted };
 }
 function literal(attr: AST.Attribute | undefined) {
 	const val = attr?.value;
@@ -452,7 +474,7 @@ function sourceBindings(
 	const wrapper = isWrapperPath(context.path);
 	const doc = parse(source, { modern: true });
 	if (doc.module) throw Error();
-	const { props, imported } = declared(source, context.path, context.plan.target, Boolean(context.pinnedProps));
+	const { props, imported, defaulted } = declared(source, context.path, context.plan.target, Boolean(context.pinnedProps));
 	const seen = new Set<string>();
 	const issues: string[] = [];
 	checkTemplateScope(doc.fragment, props, issues);
@@ -460,6 +482,23 @@ function sourceBindings(
 	const safeArrows = new Set<object>();
 	const safeEvents = new Set<object>();
 	const nonScalar = nonScalarFieldKinds(context.plan, context.path);
+	walk(doc.fragment, (n) => {
+		if (
+			n.type === 'MemberExpression' &&
+			n.optional !== true &&
+			n.computed !== true &&
+			(n.object as Record<string, unknown> | undefined)?.type === 'Identifier' &&
+			(n.property as Record<string, unknown> | undefined)?.type === 'Identifier' &&
+			(n.property as Record<string, unknown>).name === 'length'
+		) {
+			const prop = String((n.object as Record<string, unknown>).name ?? '');
+			if (nonScalar.get(prop) === 'array' && !defaulted.has(prop)) {
+				issues.push(
+					`Prop "${prop}" is read as ${prop}.length without a static default in $props() (would throw TypeError when mounted with no props; add ${prop} = [] in $props() or use (${prop} ?? []).length)`
+				);
+			}
+		}
+	});
 	const actionProps = new Set(
 		context.plan.bindings.filter((b) => b.component === context.path && b.kind === 'action').map((b) => b.prop)
 	);
