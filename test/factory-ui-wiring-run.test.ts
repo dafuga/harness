@@ -1202,4 +1202,81 @@ test('single-row cards reject array fixtures, self-links are rejected, PersonalA
 		}
 	]);
 	expect(compIssues.some((i) => i.includes('SectionHeading') && i.includes('CardFrame'))).toBe(true);
+	// 1. Legacy .hh-topbar/.hs-sidebar wrapping .design-page is rejected by designFramingIssues
+	const { designFramingIssues, resolveUiWiringDesign } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringDesign'
+	);
+	const legacyHtml =
+		'<!doctype html><html><body><header class="hh-topbar">Top</header><aside class="hs-sidebar">Side</aside><div class="hs-content design-page"><main><h1>Reminders</h1></main></div></body></html>';
+	const legacyDesign = resolveUiWiringDesign(
+		process.cwd(),
+		{ manifest: { page: 'HubRemindersPage', artboards: [{ viewport: 'desktop', html: legacyHtml }] } },
+		'HubRemindersPage'
+	);
+	expect(designFramingIssues('HubRemindersPage', 'page', legacyDesign).some((i) => i.includes('sidebar or top bar'))).toBe(true);
+	// 2. Non-ISO *At fields are rejected in fixtureRowShapeIssues, ISO-8601 passes
+	const nonIsoIssues = fixtureRowShapeIssues(process.cwd(), {
+		target: 'HubTasksPage',
+		bindings: [
+			{
+				kind: 'field',
+				selector: 'main .ny-grid',
+				label: 'TaskCard',
+				component: taskCard,
+				prop: 'task',
+				factory: 'ReadTasks',
+				step: 'read-tasks',
+				port: 'tasks',
+				apiRequest: 'GET /api/tasks',
+				module: 'designs/factories/ReadTasks/factory.json',
+				moduleSha256: null,
+				definitionSha256: null
+			}
+		],
+		states: [
+			{
+				name: 'populated',
+				when: 'Loaded',
+				shows: 'Task card',
+				fixtureProps: {
+					[taskCard]: { task: { id: 't1', title: 'Fix', status: 'in_progress', updatedAt: 'Today 09:00' } }
+				}
+			}
+		]
+	});
+	expect(nonIsoIssues.some((i) => i.includes('updatedAt') && i.includes('ISO-8601'))).toBe(true);
+	// 3. ProjectComponents populated state requires at least one real ExplorerRecordedPreview
+	const compsPage = 'packages/reports/src/built/pages/ProjectComponentsPage.svelte';
+	const nullPreviewIssues = fixtureRowShapeIssues(process.cwd(), {
+		target: 'ProjectComponents',
+		bindings: [
+			{
+				kind: 'field',
+				selector: 'ul.tiles',
+				label: 'Components',
+				component: compsPage,
+				prop: 'components',
+				factory: 'ReadPartsList',
+				step: 'read-parts-list',
+				port: 'components',
+				apiRequest: 'GET /api/projects/:projectId/parts/components',
+				module: 'designs/factories/ReadPartsList/factory.json',
+				moduleSha256: null,
+				definitionSha256: null
+			}
+		],
+		states: [
+			{
+				name: 'populated',
+				when: 'Loaded',
+				shows: 'Components',
+				fixtureProps: {
+					[compsPage]: {
+						components: [{ id: 'c1', unitId: 'u1', title: 'PageHeading', kind: 'component', preview: null }]
+					}
+				}
+			}
+		]
+	});
+	expect(nullPreviewIssues.some((i) => i.includes('ExplorerRecordedPreview'))).toBe(true);
 });

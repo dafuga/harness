@@ -829,7 +829,7 @@ test('Agents inference pins both PageHeading and AgentCard before fixture planni
 	expect(paths.some(p=>p.endsWith('/AgentCard.svelte'))).toBe(true);
 	expect(paths.some(p=>p.endsWith('/PageHeading.svelte'))).toBe(true);
 	const headingBinding = inferred.bindings.find((b) => b.component.endsWith('/PageHeading.svelte'));
-	expect(headingBinding?.selector).toBe('h1#ny-title');
+	expect(headingBinding?.selector).toBe('main h1, h1#ny-title, h1');
 });
 
 test('PageHeading title never binds to the account avatar selector on HubAgentsPage', () => {
@@ -855,7 +855,7 @@ test('PageHeading title never binds to the account avatar selector on HubAgentsP
 		}
 	);
 	const headingBinding = inferred.bindings.find((b) => b.component.endsWith('/PageHeading.svelte'));
-	expect(headingBinding?.selector).toBe('h1#ny-title');
+	expect(headingBinding?.selector).toBe('main h1, h1#ny-title, h1');
 	expect(headingBinding?.selector).not.toContain('avatar');
 });
 

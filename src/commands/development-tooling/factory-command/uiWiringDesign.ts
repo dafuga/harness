@@ -98,16 +98,18 @@ function extractTagSubtree(html: string, start: number, tag: string): string | u
 }
 
 function extractPageHtml(html: string): string {
-	const container = /<div\b[^>]*(?:class="[^"]*\bdesign-page\b[^"]*"|data-page-content=)[^>]*>/i.exec(html);
-	if (container) {
-		const subtree = extractTagSubtree(html, container.index, 'div');
-		if (subtree) {
-			const inner = subtree.slice(container[0].length, subtree.length - '</div>'.length).trim();
-			return inner || subtree;
+	if (!/\b(?:hh-topbar|hs-sidebar)\b/i.test(html)) {
+		const container = /<div\b[^>]*(?:class="[^"]*\bdesign-page\b[^"]*"|data-page-content=)[^>]*>/i.exec(html);
+		if (container) {
+			const subtree = extractTagSubtree(html, container.index, 'div');
+			if (subtree) {
+				const inner = subtree.slice(container[0].length, subtree.length - '</div>'.length).trim();
+				return inner || subtree;
+			}
 		}
+		const main = /<main\b[^>]*>[\s\S]*?<\/main>/i.exec(html);
+		if (main) return main[0].trim();
 	}
-	const main = /<main\b[^>]*>[\s\S]*?<\/main>/i.exec(html);
-	if (main) return main[0].trim();
 	const body = /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(html);
 	return (body ? body[1] : html).trim();
 }
@@ -169,7 +171,7 @@ export function resolveUiWiringDesign(
 }
 
 const PAGE_CHROME_RE =
-	/<aside\b|<(?:header|div|nav|section)\b[^>]*class=["'][^"']*\b(?:topbar|sidebar|side)\b/i;
+	/<aside\b|<(?:header|div|nav|section)\b[^>]*class=["'][^"']*\b(?:topbar|sidebar|side|hh-topbar|hs-sidebar)\b/i;
 const DARK_TOKEN_RE = /--hx-color-(background|surface)\s*:\s*#([0-9a-f]{3}|[0-9a-f]{6})\b/gi;
 const ROOT_BG_RE = /(?:^|[}\s])(?:body|main|html)\b[^{]*\{[^}]*\bbackground(?:-color)?\s*:\s*#([0-9a-f]{3}|[0-9a-f]{6})\b/gi;
 const SCHEME_RE = /color-scheme\s*:\s*(light|dark)\b/gi;

@@ -278,11 +278,11 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	for (let i = 0; heading && i < effective.length; i++) {
 		const row = effective[i];
 		if (row.component === heading && row.prop === 'title' && /#account-btn|\.avatar|header\.topbar|\.sidebar|\.tabbar/i.test(row.selector))
-			effective[i] = { ...row, selector: 'h1#ny-title' };
+			effective[i] = { ...row, selector: 'main h1, h1#ny-title, h1' };
 	}
 	if (heading && data.states.some(s => 'fixtureProps' in s && s.fixtureProps?.[heading]?.title !== undefined)
 		&& !effective.some(row => row.component === heading && row.prop === 'title')) {
-		effective.push({ kind: 'field', component: heading, selector: 'h1#ny-title', label: 'Title',
+		effective.push({ kind: 'field', component: heading, selector: 'main h1, h1#ny-title, h1', label: 'Title',
 			prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' });
 	}
 	if (adjustment) issues.push(...adjustment.issues);

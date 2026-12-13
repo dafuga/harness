@@ -165,19 +165,31 @@ function resolvedRowShape(
 	return { kind, typeName: parentShape.typeName, fields: parentShape.fields };
 }
 
+const ISO_TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+
 function checkRowKeys(
 	row: Record<string, unknown>,
 	allowed: Set<string>,
 	ctx: { state: string; target: string; typeName: string },
 	issues: string[]
 ): void {
-	for (const key of Object.keys(row)) {
+	for (const [key, val] of Object.entries(row)) {
 		if (!allowed.has(key)) {
 			issues.push(
 				`State "${ctx.state}" fixtureProps "${ctx.target}" has unknown ${ctx.typeName} field "${key}" (allowed: ${[...allowed].join(', ')})`
 			);
+		} else if (/(?:At|Timestamp)$/.test(key) && typeof val === 'string' && val.trim() && !ISO_TIMESTAMP_RE.test(val.trim())) {
+			issues.push(
+				`State "${ctx.state}" fixtureProps "${ctx.target}" field "${key}" must be an ISO-8601 timestamp (e.g. "2026-12-13T09:00:00.000Z"), got "${val}"`
+			);
 		}
 	}
+}
+
+function hasRecordedPreview(item: unknown): boolean {
+	if (!isPlainObject(item) || !isPlainObject(item.preview)) return false;
+	const { scenario, state, viewport } = item.preview;
+	return typeof scenario === 'string' && scenario.trim().length > 0 && typeof state === 'string' && state.trim().length > 0 && typeof viewport === 'string' && viewport.trim().length > 0;
 }
 
 const EXPECTED_LIST_KIND: Record<string, string> = {
@@ -255,6 +267,11 @@ export function fixtureRowShapeIssues(
 					const itemKind = typeof item.kind === 'string' ? item.kind.toLowerCase() : typeof item.type === 'string' ? item.type.toLowerCase() : undefined;
 					if (expectedKind && itemKind && ['page', 'component', 'factory'].includes(itemKind) && itemKind !== expectedKind)
 						issues.push(`State "${state.name}" fixtureProps "${target}" contains ${itemKind} item on ${plan.target} (expected only ${expectedKind} items)`);
+				}
+				if (isPopulated && (expectedKind === 'page' || expectedKind === 'component') && !val.some(hasRecordedPreview)) {
+					issues.push(
+						`State "populated" fixtureProps "${target}" must include at least one ${expectedKind} with a real ExplorerRecordedPreview ({ scenario, state, viewport }), not all preview: null`
+					);
 				}
 			} else if (Array.isArray(val)) {
 				issues.push(

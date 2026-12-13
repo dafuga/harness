@@ -204,7 +204,7 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 
 type CatalogPin = { prop: string; selector: string; factory: string; step: string; port: string; apiRequest: string };
 function catalogPinFor(name: string, target: string): CatalogPin {
-	if (name === 'PageHeading') return { prop: 'title', selector: 'h1#ny-title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' };
+	if (name === 'PageHeading') return { prop: 'title', selector: 'main h1, h1#ny-title, h1', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' };
 	if (name === 'TaskCard') return { prop: 'task', selector: 'main .ny-grid', factory: 'ReadTasks', step: 'read-tasks', port: 'tasks', apiRequest: 'GET /api/tasks' };
 	if (name === 'PlanCard') return { prop: 'plan', selector: 'main .ny-grid', factory: 'ReadPlans', step: 'read-plans', port: 'plans', apiRequest: 'GET /api/plans' };
 	if (name === 'ProjectCard') return { prop: 'project', selector: 'main .ny-grid', factory: 'ListProjects', step: 'list-projects', port: 'projects', apiRequest: 'GET /api/projects' };
@@ -232,7 +232,7 @@ function pinCatalog(root:string,target:string,corrected: ReturnType<typeof corre
 	for (let i = 0; i < normalized.length; i++) {
 		const row = normalized[i];
 		if (row.component.endsWith('/PageHeading.svelte') && row.prop === 'title' && /#account-btn|\.avatar|h2\.section-heading__title/i.test(row.selector))
-			normalized[i] = { ...row, selector: 'h1#ny-title' };
+			normalized[i] = { ...row, selector: 'main h1, h1#ny-title, h1' };
 		const entry = byComp.get(normalized[i].component);
 		if (entry && normalized[i].kind === 'field') {
 			const { pin, component } = entry;
