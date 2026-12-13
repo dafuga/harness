@@ -20,6 +20,7 @@ import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/Boun
 import { FactorySpendLedger } from '../../../../packages/factory-runtime/src/workflows/factory-line/FactorySpendLedger';
 import type * as Run from './factoryRun.types';
 import type { FactoryPaidModelContext } from './factoryRunModel.types';
+import { dataModuleStepPrompt } from './factoryRunDataModule';
 
 const DEFAULT_RESERVE_USD = 0.3;
 const LUNA = 'gpt-6-luna';
@@ -216,7 +217,8 @@ export function paidStepModel(
 		const text = request.outputMode === 'text';
 		const schema = text ? z.string() : fields.schema;
 		const facts = modelFacts(ctx.spec.name, step, request.facts);
-		const promptText = stepPrompt(ctx.spec.name, step.id, request.prompt, request.facts);
+		const uiPrompt = stepPrompt(ctx.spec.name, step.id, request.prompt, request.facts);
+		const promptText = dataModuleStepPrompt(ctx.spec.name, step.id, uiPrompt, request.facts);
 		const prepared =
 			ctx.spec.name === 'UIBuildFactory' ? validatedPreparedTargets(request.facts) : undefined;
 		const boundary = ctx.spec.name === 'UIBuildFactory' ? uiBoundary(step.id, prepared) : '';

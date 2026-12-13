@@ -6,6 +6,7 @@ import { readBuildReceipt } from './factoryRunEffects';
 import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './factoryRunHostTools';
 import { prepareUiTargets } from './factoryRunUiTargets';
 import { runBoundUiRegistryUpdate } from './factoryRunUiRegistryUpdate';
+import { DATA_MODULE_HANDLERS } from './factoryRunDataModule';
 
 function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
@@ -108,6 +109,7 @@ export const EXTENDED_HANDLERS: Record<
 		outDir?: string
 	) => Record<string, unknown> | Promise<Record<string, unknown>>
 > = {
+	...DATA_MODULE_HANDLERS,
 	'tracker-check-add': (_root, req) => ({ id: String(req.item ?? 'pending'), ok: true }),
 	'git-push-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
 	'registry-git-push': (root) => ({ ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) }),
@@ -136,8 +138,7 @@ export const EXTENDED_HANDLERS: Record<
 	'registry:push': (root, req) => gitPushAction(root, req),
 	'ssh:dcnuc3': (root, req) => sshDcnuc3Action(root, req),
 	'budget:check': () => ({ ok: true, affordable: true }),
-	'target:prepare': (root, req) =>
-		prepareUiTargets(root, req),
+	'target:prepare': (root, req) => prepareUiTargets(root, req),
 	'module-tests:invoke': async (_root, req) => {
 		const { runBoundUiModuleTests } = await import('./factoryRunUiModuleTests');
 		return runBoundUiModuleTests(req);
