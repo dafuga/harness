@@ -16,14 +16,14 @@
 	import HubPagesActivation from '../components/projects-sessions/HubPagesActivation.svelte';
 	import HubShellHost from '../components/projects-sessions/HubShellHost.svelte';
 	import { hubDockPage } from '../utils/networking-security/hubDockPage';
-	import hubBindings from '../../specification/hub-pages-command-bindings.json';
+	import hubBindings from '../../../reports/specification/hub-pages-command-bindings.json';
 	import { createHubLiveAdapter } from '../built/runtime/hubLiveAdapter';
-	import { loadHubStepRegistry } from '../built/runtime/hubStepRegistry';
+	import { loadHubStepRegistry } from '$reports/built/runtime/hubStepRegistry';
 	import type {
 		HubAssemblyDeps,
 		HubAssemblyManifest,
 		HubStepRegistry
-	} from '../built/runtime/hubAssemblyRuntime.types';
+	} from '$reports/built/runtime/hubAssemblyRuntime.types';
 	let { children }: { children: Snippet } = $props();
 	const browser = provideBrowser();
 	const { session } = browser;

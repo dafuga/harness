@@ -2,7 +2,7 @@ import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import HubRemindersPageTitle, {
 	example
-} from '../../../../src/built/components/planning-collaboration/HubRemindersPageTitle.svelte';
+} from '$reports/built/components/planning-collaboration/HubRemindersPageTitle.svelte';
 
 test('the page title shows the Reminders heading from the design example', () => {
 	const body = render(HubRemindersPageTitle, { props: example }).body;

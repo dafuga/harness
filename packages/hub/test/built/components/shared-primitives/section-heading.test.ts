@@ -1,6 +1,6 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import SectionHeading from '../../../../src/built/components/shared-primitives/SectionHeading.svelte';
+import SectionHeading from '$reports/built/components/shared-primitives/SectionHeading.svelte';
 
 const visibleText = (body: string) =>
 	body

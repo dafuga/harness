@@ -3,13 +3,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
-import HubPages from '../../../src/built/HubPages.svelte';
+import HubPages from '$reports/built/HubPages.svelte';
 import {
 	createHubAssemblyRuntime,
 	flattenHubAssemblyManifest,
 	HubAssemblyError,
 	resolveHubAssembly
-} from '../../../src/built/runtime/hubAssemblyRuntime';
+} from '$reports/built/runtime/hubAssemblyRuntime';
 import type {
 	HubAdapter,
 	HubAssemblyBinding,
@@ -17,7 +17,7 @@ import type {
 	HubAssemblyPlan,
 	HubStepExecute,
 	HubStepRegistry
-} from '../../../src/built/runtime/hubAssemblyRuntime.types';
+} from '$reports/built/runtime/hubAssemblyRuntime.types';
 import { executeLoadValue as homeLoadValue } from '../../../../../output/built-factories/HomeFactory/steps/load-value/load-value';
 import { executeLoadCount4 as plansLoadCount4 } from '../../../../../output/built-factories/PlansFactory/steps/load-count4/load-count4';
 import { executeHandleManage } from '../../../../../output/built-factories/HubSettingsPageFactory/steps/handle-manage/handle-manage';
@@ -385,7 +385,7 @@ describe('hub assembly runtime', () => {
 
 	test('the landed portable manifest flattens with no unknown targets and resolves home', async () => {
 		const manifest = JSON.parse(
-			readFileSync(join(root, 'packages/hub/specification/hub-pages-command-bindings.json'), 'utf8')
+			readFileSync(join(root, 'packages/reports/specification/hub-pages-command-bindings.json'), 'utf8')
 		) as HubAssemblyManifest;
 		const rows = flattenHubAssemblyManifest(manifest);
 		expect(rows.length).toBe(manifest.bindingCount);

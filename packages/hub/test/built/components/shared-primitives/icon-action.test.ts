@@ -2,7 +2,7 @@ import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import IconAction, {
 	example
-} from '../../../../src/built/components/shared-primitives/IconAction.svelte';
+} from '$reports/built/components/shared-primitives/IconAction.svelte';
 
 const html = (label: string) => render(IconAction, { props: { label } }).body;
 

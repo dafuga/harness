@@ -2,7 +2,7 @@ import type { HubPageId, HubPageRoute, HubWiringPlan } from './hubPagesRoutes.ty
 
 /**
  * Page routes derived from the command bindings exported in the durable
- * manifest at `packages/hub/specification/hub-pages-command-bindings.json`.
+ * manifest at `packages/reports/specification/hub-pages-command-bindings.json`.
  * Every pattern below is a `route` binding in that manifest; the routes
  * test re-derives the set from the manifest and fails on drift.
  * Detail pages keep their parent section active in the shell nav.

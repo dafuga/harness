@@ -2,7 +2,7 @@ import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
 import HubRemindersWorkReminders, {
 	example
-} from '../../../../src/built/components/planning-collaboration/HubRemindersWorkReminders.svelte';
+} from '$reports/built/components/planning-collaboration/HubRemindersWorkReminders.svelte';
 
 /** Visible text of a server-rendered body: markup and comments removed, whitespace collapsed. */
 function visibleText(body: string): string {

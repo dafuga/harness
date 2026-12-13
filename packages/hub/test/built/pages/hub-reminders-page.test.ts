@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
-import HubRemindersPage from '../../../src/built/pages/HubLegacyRemindersPage.svelte';
+import HubRemindersPage from '$reports/built/pages/HubLegacyRemindersPage.svelte';
 
 // Hand edit: the page now takes its data as props; the design's sample values are the fixture.
 const work = [
@@ -118,7 +118,7 @@ describe('HubRemindersPage visible text', () => {
 describe('HubRemindersPage styling rules', () => {
 	test('uses shared --hx-* tokens and no literal colours', () => {
 		const source = readFileSync(
-			new URL('../../../src/built/pages/HubLegacyRemindersPage.svelte', import.meta.url),
+			new URL('$reports/built/pages/HubLegacyRemindersPage.svelte', import.meta.url),
 			'utf8'
 		);
 		expect(source).toContain('var(--hx-');

@@ -24,7 +24,7 @@ const hubRoot = fileURLToPath(new URL('../../', import.meta.url));
 
 function realManifest(): HubAssemblyManifest {
 	return JSON.parse(
-		readFileSync(join(hubRoot, 'specification/hub-pages-command-bindings.json'), 'utf8')
+		readFileSync(join(hubRoot, '../reports/specification/hub-pages-command-bindings.json'), 'utf8')
 	) as HubAssemblyManifest;
 }
 

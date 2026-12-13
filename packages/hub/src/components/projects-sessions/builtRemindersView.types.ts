@@ -2,7 +2,7 @@
 import type { HomeReminder } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 import type { PersonalWorkspaceReminder } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
-import type { HubRemindersChip } from '../../built/pages/HubRemindersPage.types';
+import type { HubRemindersChip } from '$reports/built/pages/HubRemindersPage.types';
 
 /** The live data the old Reminders page reads, as Hub has it. */
 export interface BuiltRemindersInput {

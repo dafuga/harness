@@ -2,7 +2,7 @@ import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import HubRemindersAttentionChips, {
 	example
-} from '../../../../src/built/components/planning-collaboration/HubRemindersAttentionChips.svelte';
+} from '$reports/built/components/planning-collaboration/HubRemindersAttentionChips.svelte';
 
 test('the attention chips show the alert and the three counts from the design', () => {
 	const body = render(HubRemindersAttentionChips, { props: example }).body;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import CardFrame, {
 	example
-} from '../../../../src/built/components/shared-primitives/CardFrame.svelte';
+} from '$reports/built/components/shared-primitives/CardFrame.svelte';
 
 function visibleText(html: string): string {
 	return html

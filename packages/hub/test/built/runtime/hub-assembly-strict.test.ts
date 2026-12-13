@@ -8,7 +8,7 @@ import {
 	hubAssemblyTargetScope,
 	resolveHubAssemblyStrict,
 	validateHubAssemblyComplete
-} from '../../../src/built/runtime/hubAssemblyStrict';
+} from '$reports/built/runtime/hubAssemblyStrict';
 import type {
 	HubAdapter,
 	HubAssemblyManifest,
@@ -16,7 +16,7 @@ import type {
 	HubPagesProps,
 	HubStepExecute,
 	HubStepRegistry
-} from '../../../src/built/runtime/hubAssemblyStrict.types';
+} from '$reports/built/runtime/hubAssemblyStrict.types';
 import { executeHandleWorkScope } from '../../../../../output/built-factories/HubPagesShellFactory/steps/handle-work-scope/handle-work-scope';
 import { executeLoadValue as homeLoadValue } from '../../../../../output/built-factories/HomeFactory/steps/load-value/load-value';
 import { executeLoadCount4 as plansLoadCount4 } from '../../../../../output/built-factories/PlansFactory/steps/load-count4/load-count4';
@@ -30,7 +30,7 @@ const hubRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
 function realManifest(): HubAssemblyManifest {
 	return JSON.parse(
-		readFileSync(join(hubRoot, 'specification/hub-pages-command-bindings.json'), 'utf8')
+		readFileSync(join(hubRoot, '../reports/specification/hub-pages-command-bindings.json'), 'utf8')
 	) as HubAssemblyManifest;
 }
 

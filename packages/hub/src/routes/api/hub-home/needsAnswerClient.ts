@@ -7,7 +7,7 @@ import type {
 	NeedsAsk,
 	NeedsOptionChoice
 } from './needsAnswerClient.types';
-import type { HubAdapter } from '../../../built/runtime/hubAssemblyRuntime.types';
+import type { HubAdapter } from '$reports/built/runtime/hubAssemblyRuntime.types';
 import { readHome } from '../../../components/projects-sessions/hubHomeClient';
 import type { BrowserApi } from '../../../utils/browserApi';
 

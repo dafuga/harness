@@ -1,7 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
-	import HubPages from '../../built/HubPages.svelte';
+	import HubPages from '$reports/built/HubPages.svelte';
 	import { resolveHubPagesActivation } from './hubPagesActivation';
 	import type { HubPagesActivationProps, HubPagesProps } from './HubPagesActivation.types';
 

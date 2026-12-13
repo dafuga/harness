@@ -1,6 +1,6 @@
-import { hubPageForRoute } from '../../built/hubPagesRoutes';
-import { resolveHubAssemblyStrict } from '../../built/runtime/hubAssemblyStrict';
-import type { HubAssemblyDeps } from '../../built/runtime/hubAssemblyRuntime.types';
+import { hubPageForRoute } from '$reports/built/hubPagesRoutes';
+import { resolveHubAssemblyStrict } from '$reports/built/runtime/hubAssemblyStrict';
+import type { HubAssemblyDeps } from '$reports/built/runtime/hubAssemblyRuntime.types';
 import type { HubPagesProps } from './HubPagesActivation.types';
 
 /**

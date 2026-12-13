@@ -1,6 +1,6 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import NewReminderButton from '../../../../src/built/components/shared-primitives/NewReminderButton.svelte';
+import NewReminderButton from '$reports/built/components/shared-primitives/NewReminderButton.svelte';
 
 const visibleText = (body: string) => body.replace(/<[^>]*>/g, '').trim();
 

@@ -3,7 +3,7 @@ import { render } from 'svelte/server';
 import { createRawSnippet } from 'svelte';
 import ReminderGroupCard, {
 	example
-} from '../../../../src/built/components/shared-primitives/ReminderGroupCard.svelte';
+} from '$reports/built/components/shared-primitives/ReminderGroupCard.svelte';
 
 function visibleText(html: string): string {
 	return html

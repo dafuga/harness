@@ -4,14 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
-import HubPages from '../../src/built/HubPages.svelte';
-import { resolveHubAssembly } from '../../src/built/runtime/hubAssemblyRuntime';
+import HubPages from '$reports/built/HubPages.svelte';
+import { resolveHubAssembly } from '$reports/built/runtime/hubAssemblyRuntime';
 import type {
 	HubAdapter,
 	HubAssemblyManifest,
 	HubPagesProps,
 	HubStepRegistry
-} from '../../src/built/runtime/hubAssemblyRuntime.types';
+} from '$reports/built/runtime/hubAssemblyRuntime.types';
 import HubShellHost from '../../src/components/projects-sessions/HubShellHost.svelte';
 import { executeLoadValue as homeLoadValue } from '../../../../output/built-factories/HomeFactory/steps/load-value/load-value';
 import { executeLoadAccountIdentityNameAvatar } from '../../../../output/built-factories/HubPagesShellFactory/steps/load-account-identity-name-avatar/load-account-identity-name-avatar';
@@ -26,7 +26,7 @@ const hubRoot = fileURLToPath(new URL('../../', import.meta.url));
 
 function realManifest(): HubAssemblyManifest {
 	return JSON.parse(
-		readFileSync(join(hubRoot, 'specification/hub-pages-command-bindings.json'), 'utf8')
+		readFileSync(join(hubRoot, '../reports/specification/hub-pages-command-bindings.json'), 'utf8')
 	) as HubAssemblyManifest;
 }
 

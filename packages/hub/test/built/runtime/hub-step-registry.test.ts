@@ -5,17 +5,17 @@ import { describe, expect, test } from 'vitest';
 import {
 	flattenHubAssemblyManifest,
 	resolveHubAssembly
-} from '../../../src/built/runtime/hubAssemblyRuntime';
+} from '$reports/built/runtime/hubAssemblyRuntime';
 import {
 	buildHubStepRegistry,
 	expectedStepExport,
 	loadHubStepRegistry
-} from '../../../src/built/runtime/hubStepRegistry';
-import type { HubAdapter } from '../../../src/built/runtime/hubAssemblyRuntime.types';
+} from '$reports/built/runtime/hubStepRegistry';
+import type { HubAdapter } from '$reports/built/runtime/hubAssemblyRuntime.types';
 import type {
 	HubAssemblyManifest,
 	HubStepModuleMap
-} from '../../../src/built/runtime/hubStepRegistry.types';
+} from '$reports/built/runtime/hubStepRegistry.types';
 
 // Focused registry tests: the manifest and every step module are the real
 // portable manifest and the real generated modules under
@@ -29,7 +29,7 @@ const hubRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
 function realManifest(): HubAssemblyManifest {
 	return JSON.parse(
-		readFileSync(join(hubRoot, 'specification/hub-pages-command-bindings.json'), 'utf8')
+		readFileSync(join(hubRoot, '../reports/specification/hub-pages-command-bindings.json'), 'utf8')
 	) as HubAssemblyManifest;
 }
 

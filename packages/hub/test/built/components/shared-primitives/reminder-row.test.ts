@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import ReminderRow, {
 	example
-} from '../../../../src/built/components/shared-primitives/ReminderRow.svelte';
+} from '$reports/built/components/shared-primitives/ReminderRow.svelte';
 
 /** Visible text is what remains once SVG glyphs and tags are stripped. */
 function visibleText(html: string): string {

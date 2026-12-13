@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
-import ReminderMetaTag from '../../../../src/built/components/shared-primitives/ReminderMetaTag.svelte';
+import ReminderMetaTag from '$reports/built/components/shared-primitives/ReminderMetaTag.svelte';
 
 function visibleText(html: string): string {
 	return html

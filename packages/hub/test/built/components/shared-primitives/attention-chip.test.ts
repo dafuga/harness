@@ -2,7 +2,7 @@ import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import AttentionChip, {
 	example
-} from '../../../../src/built/components/shared-primitives/AttentionChip.svelte';
+} from '$reports/built/components/shared-primitives/AttentionChip.svelte';
 
 const visibleText = (body: string) =>
 	body

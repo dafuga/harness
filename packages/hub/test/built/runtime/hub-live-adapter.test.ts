@@ -2,17 +2,17 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { resolveHubAssembly } from '../../../src/built/runtime/hubAssemblyRuntime';
-import type { HubAssemblyManifest } from '../../../src/built/runtime/hubAssemblyRuntime.types';
-import { HubAssemblyStrictError } from '../../../src/built/runtime/hubAssemblyStrict';
+import { resolveHubAssembly } from '$reports/built/runtime/hubAssemblyRuntime';
+import type { HubAssemblyManifest } from '$reports/built/runtime/hubAssemblyRuntime.types';
+import { HubAssemblyStrictError } from '$reports/built/runtime/hubAssemblyStrict';
 import {
 	createHubLiveAdapter,
 	createHubLiveStrictRuntime,
 	declaredHubRequests,
 	HubLiveAdapterError
-} from '../../../src/built/runtime/hubLiveAdapter';
-import type { HubLiveState } from '../../../src/built/runtime/hubLiveAdapter.types';
-import { loadHubStepRegistry } from '../../../src/built/runtime/hubStepRegistry';
+} from '$reports/built/runtime/hubLiveAdapter';
+import type { HubLiveState } from '$reports/built/runtime/hubLiveAdapter.types';
+import { loadHubStepRegistry } from '$reports/built/runtime/hubStepRegistry';
 import type { BrowserApi } from '../../../src/utils/browserApi';
 
 // Live-adapter tests: the real portable manifest and real generated steps;
@@ -26,7 +26,7 @@ const hubRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
 function realManifest(): HubAssemblyManifest {
 	return JSON.parse(
-		readFileSync(join(hubRoot, 'specification/hub-pages-command-bindings.json'), 'utf8')
+		readFileSync(join(hubRoot, '../reports/specification/hub-pages-command-bindings.json'), 'utf8')
 	) as HubAssemblyManifest;
 }
 

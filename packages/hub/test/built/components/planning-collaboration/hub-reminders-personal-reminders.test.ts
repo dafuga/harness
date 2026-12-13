@@ -2,7 +2,7 @@ import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import HubRemindersPersonalReminders, {
 	example
-} from '../../../../src/built/components/planning-collaboration/HubRemindersPersonalReminders.svelte';
+} from '$reports/built/components/planning-collaboration/HubRemindersPersonalReminders.svelte';
 
 test('the personal group shows its label, count and the four rows from the design', () => {
 	const body = render(HubRemindersPersonalReminders, { props: example }).body;

@@ -2,7 +2,7 @@ import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import HubRemindersHelperText, {
 	example
-} from '../../../../src/built/components/planning-collaboration/HubRemindersHelperText.svelte';
+} from '$reports/built/components/planning-collaboration/HubRemindersHelperText.svelte';
 
 test('the helper text shows the list order, the title action and the New reminder action', () => {
 	const body = render(HubRemindersHelperText, { props: example }).body;

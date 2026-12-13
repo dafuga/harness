@@ -2,7 +2,7 @@ import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import HubRemindersSummaryAndNewReminderAction, {
 	example
-} from '../../../../src/built/components/planning-collaboration/HubRemindersSummaryAndNewReminderAction.svelte';
+} from '$reports/built/components/planning-collaboration/HubRemindersSummaryAndNewReminderAction.svelte';
 
 test('the summary row shows the upcoming summary and the New reminder button', () => {
 	const body = render(HubRemindersSummaryAndNewReminderAction, { props: example }).body;

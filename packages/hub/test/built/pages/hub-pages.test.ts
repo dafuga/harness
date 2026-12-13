@@ -1,7 +1,7 @@
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
-import HubPages from '../../../src/built/HubPages.svelte';
-import type { HubPageId, HubPagesProps } from '../../../src/built/HubPages.types';
+import HubPages from '$reports/built/HubPages.svelte';
+import type { HubPageId, HubPagesProps } from '$reports/built/HubPages.types';
 
 // Integration: the real HubPages composition renders each actual page
 // (installed by the coordinator under src/built/pages) inside the actual

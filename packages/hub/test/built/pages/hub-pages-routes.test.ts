@@ -7,17 +7,17 @@ import {
 	deriveHubRoutePatterns,
 	hubPageForRoute,
 	hubPageRoutes
-} from '../../../src/built/hubPagesRoutes';
+} from '$reports/built/hubPagesRoutes';
 import type {
 	HubCommandBindingsManifest,
 	HubWiringPlan
-} from '../../../src/built/hubPagesRoutes.types';
+} from '$reports/built/hubPagesRoutes.types';
 
 // The route table is derived from the durable binding manifest exported
 // from the live command plans. This test reads only that manifest and the
 // tracked built-factory steps, so it runs standalone on a clean clone.
 const manifestPath = fileURLToPath(
-	new URL('../../../specification/hub-pages-command-bindings.json', import.meta.url)
+	new URL('../../../../reports/specification/hub-pages-command-bindings.json', import.meta.url)
 );
 const repoRoot = fileURLToPath(new URL('../../../../../', import.meta.url));
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as HubCommandBindingsManifest;
@@ -65,7 +65,7 @@ describe('hub command binding manifest', () => {
 		for (const plan of manifest.plans) {
 			for (const binding of plan.bindings) {
 				const key = `${plan.plan}:${binding.prop}`;
-				expect(binding.component, key).toMatch(/^packages\/hub\/src\/built\/.+\.svelte$/);
+				expect(binding.component, key).toMatch(/^packages\/reports\/src\/built\/.+\.svelte$/);
 				expect(existsSync(join(repoRoot, binding.component ?? '')), key).toBe(true);
 				const owner = `${binding.component}:${binding.prop}`;
 				expect(seen.has(owner), owner).toBe(false);

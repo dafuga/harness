@@ -1,13 +1,13 @@
 import type { Snippet } from 'svelte';
-import type { HubPagesProps } from '../../built/HubPages.types';
-import type { HubAssemblyDeps } from '../../built/runtime/hubAssemblyRuntime.types';
+import type { HubPagesProps } from '$reports/built/HubPages.types';
+import type { HubAssemblyDeps } from '$reports/built/runtime/hubAssemblyRuntime.types';
 
 export type {
 	HubAdapter,
 	HubAssemblyDeps,
 	HubAssemblyManifest,
 	HubStepRegistry
-} from '../../built/runtime/hubAssemblyRuntime.types';
+} from '$reports/built/runtime/hubAssemblyRuntime.types';
 export type { HubPagesProps };
 
 /**
