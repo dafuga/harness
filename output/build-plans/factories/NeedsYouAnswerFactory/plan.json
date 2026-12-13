@@ -13,228 +13,390 @@
 	"costUsd": 0,
 	"parts": [
 		{
-			"name": "HandleApproveRecommendedUseThisLayoutOnRemainingPages",
-			"stepId": "handle-approve-recommended-use-this-layout-on-remaining-pages",
-			"unitId": "service.needsyouanswerfactory-handle-approve-recommended-use-this-layout-on-remaining-pages",
+			"name": "CollectReleasedOptions",
+			"stepId": "collect-released-options",
+			"unitId": "service.needsyouanswerfactory-collect-released-options",
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Port approveRecommendedUseThisLayoutOnRemainingPages: produce a typed GET /api/tracker-overview request for Approve Recommended Use this layout on remaining pages from caller-supplied authorized response data.",
+				"responsibility": "Validate a released ask and return its options verbatim with numbering, recommendation and confirm fields.",
 				"inputs": [
-					"authorizedResponseData"
+					"ask"
 				],
 				"outputs": [
-					"approveRecommendedRequest"
+					"releasedAsk"
 				],
 				"errors": [
 					"MALFORMED_REQUEST",
-					"MISSING_AUTHORIZED_DATA",
-					"MISSING_DIFFERENT_ANSWER"
+					"INVALID_OPTIONS",
+					"INVALID_OPTION",
+					"CONFIRM_REQUIRED",
+					"MISSING_ANSWER",
+					"ANSWER_TOO_LONG"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
-				"step:handle-approve-recommended-use-this-layout-on-remaining-pages",
-				"flow:approve-recommended"
+				"step:collect-released-options",
+				"flow:option-answer",
+				"flow:other-answer"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:call",
+					"id": "collect-released-options:call",
 					"lane": "call",
-					"description": "Verify handle-approve-recommended-use-this-layout-on-remaining-pages returns declared outputs [approveRecommendedRequest] for valid inputs.",
+					"description": "Verify collect-released-options returns declared outputs [releasedAsk] for valid inputs.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"authorizedResponseData"
+						"ask"
 					],
 					"expectedOutputFields": [
-						"approveRecommendedRequest"
+						"releasedAsk"
 					]
 				},
 				{
-					"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:failure-missing-authorized-data",
+					"id": "collect-released-options:failure-malformed-request",
 					"lane": "failure",
-					"description": "Verify handle-approve-recommended-use-this-layout-on-remaining-pages honors failurePolicy (stop) with MISSING_AUTHORIZED_DATA when authorizedResponseData is missing.",
+					"description": "Verify collect-released-options honors failurePolicy (stop) with MALFORMED_REQUEST on malformed ask.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"authorizedResponseData"
+						"ask"
 					]
 				},
 				{
-					"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:failure-malformed-request",
+					"id": "collect-released-options:failure-invalid-options",
 					"lane": "failure",
-					"description": "Verify handle-approve-recommended-use-this-layout-on-remaining-pages honors failurePolicy (stop) with MALFORMED_REQUEST when authorizedResponseData is malformed.",
+					"description": "Verify collect-released-options honors failurePolicy (stop) with INVALID_OPTIONS on released ask with invalid options.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"authorizedResponseData"
+						"ask"
 					]
 				},
 				{
-					"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:failure-missing-different-answer",
+					"id": "collect-released-options:failure-invalid-option",
 					"lane": "failure",
-					"description": "Verify handle-approve-recommended-use-this-layout-on-remaining-pages honors failurePolicy (stop) with MISSING_DIFFERENT_ANSWER when authorizedResponseData lacks the different answer.",
+					"description": "Verify collect-released-options honors failurePolicy (stop) with INVALID_OPTION on released ask with an invalid option.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"authorizedResponseData"
+						"ask"
+					]
+				},
+				{
+					"id": "collect-released-options:failure-confirm-required",
+					"lane": "failure",
+					"description": "Verify collect-released-options honors failurePolicy (stop) with CONFIRM_REQUIRED when confirm field is missing.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask"
+					]
+				},
+				{
+					"id": "collect-released-options:failure-missing-answer",
+					"lane": "failure",
+					"description": "Verify collect-released-options honors failurePolicy (stop) with MISSING_ANSWER when answer is missing.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask"
+					]
+				},
+				{
+					"id": "collect-released-options:failure-answer-too-long",
+					"lane": "failure",
+					"description": "Verify collect-released-options honors failurePolicy (stop) with ANSWER_TOO_LONG when answer exceeds length limit.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask"
 					]
 				}
 			],
 			"proof": "call, failure"
 		},
 		{
-			"name": "HandleOtherGiveAdifferentAnswer",
-			"stepId": "handle-other-give-adifferent-answer",
-			"unitId": "service.needsyouanswerfactory-handle-other-give-adifferent-answer",
+			"name": "SubmitOptionAnswer",
+			"stepId": "submit-option-answer",
+			"unitId": "service.needsyouanswerfactory-submit-option-answer",
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Port otherGiveADifferentAnswer: produce a typed GET /api/tracker-overview request for Other Give a different answer from caller-supplied authorized response data.",
+				"responsibility": "Re-validate the ask and return a POST answer request descriptor for the chosen option.",
 				"inputs": [
-					"authorizedResponseData",
-					"differentAnswer"
+					"ask",
+					"option",
+					"confirmed",
+					"answerId"
 				],
 				"outputs": [
-					"otherDifferentAnswerRequest"
+					"answerRequest"
 				],
 				"errors": [
 					"MALFORMED_REQUEST",
-					"MISSING_AUTHORIZED_DATA",
-					"MISSING_DIFFERENT_ANSWER"
+					"INVALID_OPTIONS",
+					"INVALID_OPTION",
+					"CONFIRM_REQUIRED",
+					"MISSING_ANSWER",
+					"ANSWER_TOO_LONG"
 				]
 			},
-			"dependsOn": [],
+			"dependsOn": [
+				"collect-released-options"
+			],
 			"designRowsCovered": [
-				"step:handle-other-give-adifferent-answer",
-				"flow:other-different-answer",
-				"transition:waiting->handled",
-				"transition:waiting->rejected",
-				"failure:handle-approve-recommended-use-this-layout-on-remaining-pages",
-				"failure:handle-revise-request-changes-before-we-continue",
-				"failure:handle-other-give-adifferent-answer"
+				"step:submit-option-answer",
+				"flow:option-answer"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-other-give-adifferent-answer:call",
+					"id": "submit-option-answer:call",
 					"lane": "call",
-					"description": "Verify handle-other-give-adifferent-answer returns declared outputs [otherDifferentAnswerRequest] for valid inputs.",
+					"description": "Verify submit-option-answer returns declared outputs [answerRequest] for valid inputs.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"authorizedResponseData",
-						"differentAnswer"
+						"ask",
+						"option",
+						"confirmed",
+						"answerId"
 					],
 					"expectedOutputFields": [
-						"otherDifferentAnswerRequest"
+						"answerRequest"
 					]
 				},
 				{
-					"id": "handle-other-give-adifferent-answer:failure",
+					"id": "submit-option-answer:failure-malformed-request",
 					"lane": "failure",
-					"description": "Verify handle-other-give-adifferent-answer honors failurePolicy (stop) on error.",
+					"description": "Verify submit-option-answer honors failurePolicy (stop) on MALFORMED_REQUEST error.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"authorizedResponseData",
-						"differentAnswer"
+						"ask",
+						"option",
+						"confirmed",
+						"answerId"
 					]
 				},
 				{
-					"id": "handle-other-give-adifferent-answer:transition",
+					"id": "submit-option-answer:failure-invalid-options",
+					"lane": "failure",
+					"description": "Verify submit-option-answer honors failurePolicy (stop) on INVALID_OPTIONS error when ask has no released options.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask"
+					]
+				},
+				{
+					"id": "submit-option-answer:failure-invalid-option",
+					"lane": "failure",
+					"description": "Verify submit-option-answer honors failurePolicy (stop) on INVALID_OPTION error when option is not a released option for ask.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"option"
+					]
+				},
+				{
+					"id": "submit-option-answer:failure-confirm-required",
+					"lane": "failure",
+					"description": "Verify submit-option-answer refuses with CONFIRM_REQUIRED when confirmed is not true.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"option",
+						"confirmed",
+						"answerId"
+					]
+				},
+				{
+					"id": "submit-option-answer:failure-missing-answer",
+					"lane": "failure",
+					"description": "Verify submit-option-answer honors failurePolicy (stop) on MISSING_ANSWER error when answerId is missing.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"option",
+						"confirmed",
+						"answerId"
+					]
+				},
+				{
+					"id": "submit-option-answer:failure-answer-too-long",
+					"lane": "failure",
+					"description": "Verify submit-option-answer honors failurePolicy (stop) on ANSWER_TOO_LONG error when the answer exceeds the allowed length.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"option",
+						"confirmed",
+						"answerId"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "SubmitOtherAnswer",
+			"stepId": "submit-other-answer",
+			"unitId": "service.needsyouanswerfactory-submit-other-answer",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Re-validate the ask and return a POST answer request descriptor for trimmed free text.",
+				"inputs": [
+					"ask",
+					"text",
+					"answerId"
+				],
+				"outputs": [
+					"answerRequest"
+				],
+				"errors": [
+					"MALFORMED_REQUEST",
+					"INVALID_OPTIONS",
+					"INVALID_OPTION",
+					"CONFIRM_REQUIRED",
+					"MISSING_ANSWER",
+					"ANSWER_TOO_LONG"
+				]
+			},
+			"dependsOn": [
+				"collect-released-options"
+			],
+			"designRowsCovered": [
+				"step:submit-other-answer",
+				"flow:other-answer",
+				"transition:waiting->validated",
+				"transition:validated->answered",
+				"transition:waiting->rejected",
+				"transition:validated->rejected",
+				"failure:collect-released-options",
+				"failure:submit-option-answer",
+				"failure:submit-other-answer"
+			],
+			"judgeRows": [
+				{
+					"id": "submit-other-answer:call",
+					"lane": "call",
+					"description": "Verify submit-other-answer returns declared outputs [answerRequest] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"text",
+						"answerId"
+					],
+					"expectedOutputFields": [
+						"answerRequest"
+					]
+				},
+				{
+					"id": "submit-other-answer:failure-malformed-request",
+					"lane": "failure",
+					"description": "Verify submit-other-answer rejects a malformed request with MALFORMED_REQUEST.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"text",
+						"answerId"
+					]
+				},
+				{
+					"id": "submit-other-answer:failure-invalid-options",
+					"lane": "failure",
+					"description": "Verify submit-other-answer rejects invalid released options with INVALID_OPTIONS.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"text",
+						"answerId"
+					]
+				},
+				{
+					"id": "submit-other-answer:failure-invalid-option",
+					"lane": "failure",
+					"description": "Verify submit-other-answer rejects an answer not among released options with INVALID_OPTION.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"text",
+						"answerId"
+					]
+				},
+				{
+					"id": "submit-other-answer:failure-confirm-required",
+					"lane": "failure",
+					"description": "Verify submit-other-answer requires confirmation with CONFIRM_REQUIRED.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"text",
+						"answerId"
+					]
+				},
+				{
+					"id": "submit-other-answer:failure-missing-answer",
+					"lane": "failure",
+					"description": "Verify submit-other-answer rejects missing trimmed text with MISSING_ANSWER.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"text",
+						"answerId"
+					]
+				},
+				{
+					"id": "submit-other-answer:failure-answer-too-long",
+					"lane": "failure",
+					"description": "Verify submit-other-answer rejects overlong trimmed text with ANSWER_TOO_LONG.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ask",
+						"text",
+						"answerId"
+					]
+				},
+				{
+					"id": "submit-other-answer:transition",
 					"lane": "transition",
-					"description": "Verify state machine transitions reach terminal states [handled, rejected].",
+					"description": "Verify state machine transitions reach terminal states [answered, rejected].",
 					"scenario": "transition",
 					"checkMode": "contract",
 					"inputs": [
-						"authorizedResponseData",
-						"differentAnswer"
+						"ask",
+						"text",
+						"answerId"
 					]
 				},
 				{
-					"id": "handle-other-give-adifferent-answer:flow-replay",
+					"id": "submit-other-answer:flow-replay",
 					"lane": "flow-replay",
 					"description": "Replay declared factory flows end-to-end against NeedsYouAnswerFactory.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"authorizedResponseData",
-						"differentAnswer"
+						"ask",
+						"text",
+						"answerId"
 					]
 				}
 			],
 			"proof": "call, failure, transition, flow-replay"
-		},
-		{
-			"name": "HandleReviseRequestChangesBeforeWeContinue",
-			"stepId": "handle-revise-request-changes-before-we-continue",
-			"unitId": "service.needsyouanswerfactory-handle-revise-request-changes-before-we-continue",
-			"unitKind": "service",
-			"reuseMark": "factory-specific",
-			"contract": {
-				"responsibility": "Port reviseRequestChangesBeforeWeContinue: produce a typed GET /api/tracker-overview request for Revise Request changes before we continue from caller-supplied authorized response data.",
-				"inputs": [
-					"authorizedResponseData"
-				],
-				"outputs": [
-					"reviseRequestChangesRequest"
-				],
-				"errors": [
-					"MALFORMED_REQUEST",
-					"MISSING_AUTHORIZED_DATA",
-					"MISSING_DIFFERENT_ANSWER"
-				]
-			},
-			"dependsOn": [],
-			"designRowsCovered": [
-				"step:handle-revise-request-changes-before-we-continue",
-				"flow:revise-request-changes"
-			],
-			"judgeRows": [
-				{
-					"id": "handle-revise-request-changes-before-we-continue:call",
-					"lane": "call",
-					"description": "Verify handle-revise-request-changes-before-we-continue returns declared outputs [reviseRequestChangesRequest] for valid inputs.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"authorizedResponseData"
-					],
-					"expectedOutputFields": [
-						"reviseRequestChangesRequest"
-					]
-				},
-				{
-					"id": "handle-revise-request-changes-before-we-continue:failure-missing-authorized-data",
-					"lane": "failure",
-					"description": "Verify handle-revise-request-changes-before-we-continue honors failurePolicy (stop) with MISSING_AUTHORIZED_DATA when authorizedResponseData is absent.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": []
-				},
-				{
-					"id": "handle-revise-request-changes-before-we-continue:failure-missing-different-answer",
-					"lane": "failure",
-					"description": "Verify handle-revise-request-changes-before-we-continue honors failurePolicy (stop) with MISSING_DIFFERENT_ANSWER when authorizedResponseData contains no different answer.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"authorizedResponseData"
-					]
-				},
-				{
-					"id": "handle-revise-request-changes-before-we-continue:failure-malformed-request",
-					"lane": "failure",
-					"description": "Verify handle-revise-request-changes-before-we-continue honors failurePolicy (stop) with MALFORMED_REQUEST when authorizedResponseData is malformed.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"authorizedResponseData"
-					]
-				}
-			],
-			"proof": "call, failure"
 		}
 	],
 	"sharedModules": [
@@ -246,17 +408,6 @@
 			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
 			"covers": [],
 			"usedBy": []
-		},
-		{
-			"id": "record-approval",
-			"name": "recordApproval",
-			"does": "Records an approval pinned to one commit and checks it later",
-			"status": "exists",
-			"where": "src/services/planning-collaboration/factory-review-service/recordApproval.ts",
-			"covers": [],
-			"usedBy": [
-				"handle-approve-recommended-use-this-layout-on-remaining-pages"
-			]
 		},
 		{
 			"id": "run-log",
@@ -271,50 +422,52 @@
 	"coverage": {
 		"complete": true,
 		"requiredRows": [
-			"step:handle-approve-recommended-use-this-layout-on-remaining-pages",
-			"step:handle-revise-request-changes-before-we-continue",
-			"step:handle-other-give-adifferent-answer",
-			"transition:waiting->handled",
+			"step:collect-released-options",
+			"step:submit-option-answer",
+			"step:submit-other-answer",
+			"transition:waiting->validated",
+			"transition:validated->answered",
 			"transition:waiting->rejected",
-			"flow:approve-recommended",
-			"flow:revise-request-changes",
-			"flow:other-different-answer",
-			"failure:handle-approve-recommended-use-this-layout-on-remaining-pages",
-			"failure:handle-revise-request-changes-before-we-continue",
-			"failure:handle-other-give-adifferent-answer"
+			"transition:validated->rejected",
+			"flow:option-answer",
+			"flow:other-answer",
+			"failure:collect-released-options",
+			"failure:submit-option-answer",
+			"failure:submit-other-answer"
 		],
 		"coveredRows": [
-			"step:handle-approve-recommended-use-this-layout-on-remaining-pages",
-			"step:handle-revise-request-changes-before-we-continue",
-			"step:handle-other-give-adifferent-answer",
-			"transition:waiting->handled",
+			"step:collect-released-options",
+			"step:submit-option-answer",
+			"step:submit-other-answer",
+			"transition:waiting->validated",
+			"transition:validated->answered",
 			"transition:waiting->rejected",
-			"flow:approve-recommended",
-			"flow:revise-request-changes",
-			"flow:other-different-answer",
-			"failure:handle-approve-recommended-use-this-layout-on-remaining-pages",
-			"failure:handle-revise-request-changes-before-we-continue",
-			"failure:handle-other-give-adifferent-answer"
+			"transition:validated->rejected",
+			"flow:option-answer",
+			"flow:other-answer",
+			"failure:collect-released-options",
+			"failure:submit-option-answer",
+			"failure:submit-other-answer"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "c0475a9610d5bb4a929da30efe76261ca5e8bb1baeda4bdad746b7541b3a38f7",
-	"judgeContentHash": "908a4d43abc9f328b14471af9c42039128a132ab0242c04ab683747c262c7360",
+	"approvalHash": "677ce516b3f22bc5fdbeabeeb34ee4e2aece31e12e589f64019ee2b3115f0144",
+	"judgeContentHash": "881b3c8a711531302d993e960fcdb4b2f10f78fcacec50982ee27de98d9cde3f",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| HandleApproveRecommendedUseThisLayoutOnRemainingPages | service | factory-specific | Port approveRecommendedUseThisLayoutOnRemainingPages: produce a typed GET /api/tracker-overview request for Approve Recommended Use this layout on remaining pages from caller-supplied authorized response data. | — | step:handle-approve-recommended-use-this-layout-on-remaining-pages, flow:approve-recommended | call, failure |\n| HandleOtherGiveAdifferentAnswer | service | factory-specific | Port otherGiveADifferentAnswer: produce a typed GET /api/tracker-overview request for Other Give a different answer from caller-supplied authorized response data. | — | step:handle-other-give-adifferent-answer, flow:other-different-answer, transition:waiting->handled, transition:waiting->rejected, failure:handle-approve-recommended-use-this-layout-on-remaining-pages, failure:handle-revise-request-changes-before-we-continue, failure:handle-other-give-adifferent-answer | call, failure, transition, flow-replay |\n| HandleReviseRequestChangesBeforeWeContinue | service | factory-specific | Port reviseRequestChangesBeforeWeContinue: produce a typed GET /api/tracker-overview request for Revise Request changes before we continue from caller-supplied authorized response data. | — | step:handle-revise-request-changes-before-we-continue, flow:revise-request-changes | call, failure |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| CollectReleasedOptions | service | factory-specific | Validate a released ask and return its options verbatim with numbering, recommendation and confirm fields. | — | step:collect-released-options, flow:option-answer, flow:other-answer | call, failure |\n| SubmitOptionAnswer | service | factory-specific | Re-validate the ask and return a POST answer request descriptor for the chosen option. | collect-released-options | step:submit-option-answer, flow:option-answer | call, failure |\n| SubmitOtherAnswer | service | factory-specific | Re-validate the ask and return a POST answer request descriptor for trimmed free text. | collect-released-options | step:submit-other-answer, flow:other-answer, transition:waiting->validated, transition:validated->answered, transition:waiting->rejected, transition:validated->rejected, failure:collect-released-options, failure:submit-option-answer, failure:submit-other-answer | call, failure, transition, flow-replay |",
 	"planPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/NeedsYouAnswerFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/NeedsYouAnswerFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/NeedsYouAnswerFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/NeedsYouAnswerFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (c0475a9610d5)?",
-		"approvalHash": "c0475a9610d5bb4a929da30efe76261ca5e8bb1baeda4bdad746b7541b3a38f7",
+		"question": "Review the plan (677ce516b3f2)?",
+		"approvalHash": "677ce516b3f22bc5fdbeabeeb34ee4e2aece31e12e589f64019ee2b3115f0144",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
 		{
 			"role": "part-contract",
-			"unitId": "service.needsyouanswerfactory-handle-approve-recommended-use-this-layout-on-remaining-pages",
+			"unitId": "service.needsyouanswerfactory-collect-released-options",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
 			"costUsd": 0,
@@ -322,7 +475,7 @@
 		},
 		{
 			"role": "part-contract",
-			"unitId": "service.needsyouanswerfactory-handle-revise-request-changes-before-we-continue",
+			"unitId": "service.needsyouanswerfactory-submit-option-answer",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
 			"costUsd": 0,
@@ -330,7 +483,7 @@
 		},
 		{
 			"role": "part-contract",
-			"unitId": "service.needsyouanswerfactory-handle-other-give-adifferent-answer",
+			"unitId": "service.needsyouanswerfactory-submit-other-answer",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
 			"costUsd": 0,
