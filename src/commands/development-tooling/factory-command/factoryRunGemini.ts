@@ -80,13 +80,35 @@ function coerceTopLevelKeys(request: FactoryRunModelRequest, candidate: unknown)
 	);
 }
 
+/** A required value may arrive as a JSON string (e.g. "factory.json string"); parse it, then let the schema validate the parsed value. */
+function unwrapStringValues(request: FactoryRunModelRequest, candidate: unknown): unknown {
+	if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return candidate;
+	const schemaObj = z.toJSONSchema(request.schema, { io: 'input', unrepresentable: 'any' }) as {
+		required?: string[];
+	};
+	const rec = candidate as Record<string, unknown>;
+	const entries = (schemaObj.required ?? []).flatMap((key) => {
+		const value = rec[key];
+		if (typeof value !== 'string') return [];
+		try {
+			return [[key, JSON.parse(value.trim())] as const];
+		} catch {
+			return [];
+		}
+	});
+	return entries.length ? { ...rec, ...Object.fromEntries(entries) } : candidate;
+}
+
 export function decodeGeminiReply(request: FactoryRunModelRequest, stdout: string): unknown {
 	const text = extractReplyText(stdout);
 	if (request.outputMode === 'text') return request.schema.parse(text.trim());
 	const parsed = parseJsonCandidate(text);
 	const direct = request.schema.safeParse(parsed);
 	if (direct.success) return direct.data;
-	const coerced = request.schema.safeParse(coerceTopLevelKeys(request, parsed));
+	const unwrapped = unwrapStringValues(request, parsed);
+	const unwrappedDirect = request.schema.safeParse(unwrapped);
+	if (unwrappedDirect.success) return unwrappedDirect.data;
+	const coerced = request.schema.safeParse(coerceTopLevelKeys(request, unwrapped));
 	if (coerced.success) return coerced.data;
 	return fail('E_MODEL_OUTPUT', 'Invalid Gemini factory response.');
 }

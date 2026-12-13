@@ -93,10 +93,25 @@ const nonEmptyLists = new Set([
 	'element-inventory.artboards.elements'
 ]);
 
+/** Array items in a sample show one variant (e.g. an AI step); other variants (a code step) legitimately omit variant-only fields such as `ai`. Union every sample item's fields, each optional, but keep declared types when present. */
+function arrayItemSchema(sample: unknown[], path: string, depth: number): z.ZodType {
+	const records = sample.filter(isRecord);
+	if (!records.length || records.length !== sample.length)
+		return outputSchema(sample[0], path, depth + 1);
+	const keys = [...new Set(records.flatMap((rec) => Object.keys(rec)))];
+	const fields = Object.fromEntries(
+		keys.map((key) => {
+			const holder = records.find((rec) => key in rec);
+			return [key, outputSchema(holder?.[key], path + '.' + key, depth + 1).optional()];
+		})
+	);
+	return z.looseObject(fields);
+}
+
 function outputSchema(sample: unknown, path: string, depth = 0): z.ZodType {
 	if (depth >= 6) return z.unknown();
 	if (Array.isArray(sample)) {
-		const items = z.array(outputSchema(sample[0], path, depth + 1));
+		const items = z.array(arrayItemSchema(sample, path, depth));
 		return nonEmptyLists.has(path) ? items.min(1) : items;
 	}
 	if (sample !== null && typeof sample === 'object') {
