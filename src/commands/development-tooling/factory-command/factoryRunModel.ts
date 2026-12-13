@@ -3,7 +3,7 @@ import { codexMessage, usageRecorder } from './factoryRunUsage';
 import type { FactoryJsonValue } from './factoryBuild.types';
 import { HAIKU, claudeSubscription } from './factoryRunClaude';
 import { geminiSubscription, isGeminiModel } from './factoryRunGemini';
-import { isMuseModel, museSubscription } from './factoryRunMuse';
+import { isMuseModel, museSubscription, withMuseSchemaRetry } from './factoryRunMuse';
 import { z } from 'zod';
 import { stepFields, modelShape, shapeHint } from './factoryRunLoad';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -224,16 +224,18 @@ export function paidStepModel(
 				? 'Hub page scope overrides conflicting plan rows, examples and sheet chrome. Generate and judge the content area only. Never add or require the sidebar, top bar, account menu, phone tabs, Chief of Staff button or dock, or Work/Personal switch. The assembled shell supplies them. Keep in-content headings, back links, local filters and required actions. Never duplicate a shared shell inside a page. Evaluate shell placement only at assembly. '
 				: '';
 		const basePrompt = `${boundary}${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
-		const data = await callModelOnce(ctx, step, rung, {
-			systemPrompt: request.systemPrompt,
-			outputMode: request.outputMode,
-			maxTokens: request.maxTokens,
-			temperature: request.temperature,
-			model,
-			effort,
-			prompt: basePrompt,
-			schema
-		});
+		const data = await withMuseSchemaRetry(model, text, basePrompt, (prompt) =>
+			callModelOnce(ctx, step, rung, {
+				systemPrompt: request.systemPrompt,
+				outputMode: request.outputMode,
+				maxTokens: request.maxTokens,
+				temperature: request.temperature,
+				model,
+				effort,
+				prompt,
+				schema
+			})
+		);
 		return text ? data : fields.restore(data);
 	};
 }

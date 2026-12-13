@@ -19,6 +19,16 @@ export function subscription() {
 	set('status', 'Logged in using ChatGPT');
 	set('reply', '{"draft":"ready"}');
 	set('calls', '');
+	vi.stubEnv('META_API_KEY', 'synthetic');
+	writeFileSync(
+		join(root, 'muse'),
+		`#!/bin/sh
+[ -z "$META_API_KEY" ] || exit 91
+echo "$@" >> "$HOME/muse-calls"
+/bin/cat "$HOME/reply"
+`,
+		{ mode: 0o700 }
+	);
 	writeFileSync(
 		join(root, 'codex'),
 		`#!/bin/sh
