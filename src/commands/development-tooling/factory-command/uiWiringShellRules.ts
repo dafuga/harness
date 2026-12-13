@@ -1,0 +1,175 @@
+// @harness-uid u_kw7hf3onif
+import type { AST } from 'svelte/compiler';
+import ts from 'typescript';
+
+const PURE_STRING_METHODS = new Set(['trim', 'slice', 'charAt', 'toUpperCase', 'toLowerCase']);
+
+/** Allow `let <name> = $state(false)` (or `true`) for local UI toggles in shell components. */
+export function parseShellLocalToggleState(s: ts.Statement): string | undefined {
+	if (!ts.isVariableStatement(s) || s.declarationList.declarations.length !== 1 || s.modifiers?.length)
+		return undefined;
+	const d = s.declarationList.declarations[0];
+	if (!ts.isIdentifier(d.name) || !d.initializer || !ts.isCallExpression(d.initializer)) return undefined;
+	if (!ts.isIdentifier(d.initializer.expression) || d.initializer.expression.text !== '$state') return undefined;
+	if (d.initializer.arguments.length !== 1) return undefined;
+	const arg = d.initializer.arguments[0];
+	if (arg.kind !== ts.SyntaxKind.FalseKeyword && arg.kind !== ts.SyntaxKind.TrueKeyword) return undefined;
+	return d.name.text;
+}
+
+function attrLiteral(el: AST.RegularElement, name: string): string {
+	const attr = el.attributes.find((a): a is AST.Attribute => a.type === 'Attribute' && a.name === name);
+	if (!attr || !Array.isArray(attr.value) || attr.value.length !== 1 || attr.value[0].type !== 'Text') return '';
+	return attr.value[0].data;
+}
+
+function walkAst(value: unknown, visit: (node: Record<string, unknown>) => void): void {
+	if (!value || typeof value !== 'object') return;
+	if (Array.isArray(value)) {
+		for (const item of value) walkAst(item, visit);
+		return;
+	}
+	const node = value as Record<string, unknown>;
+	visit(node);
+	for (const [k, v] of Object.entries(node)) {
+		if (!['loc', 'metadata', 'parent'].includes(k)) walkAst(v, visit);
+	}
+}
+
+function exprReadsProp(value: unknown, prop: string): boolean {
+	let found = false;
+	walkAst(value, (n) => {
+		if (n.type === 'Identifier' && n.name === prop) found = true;
+	});
+	return found;
+}
+
+function matchesTargetSelector(el: AST.RegularElement, selector: string): boolean {
+	const tail = selector.trim().split(/\s+/).pop() ?? '';
+	if (!tail) return false;
+	const idMatch = /#([A-Za-z0-9_-]+)/.exec(tail);
+	const classMatches = [...tail.matchAll(/\.([A-Za-z0-9_-]+)/g)].map((m) => m[1]);
+	if (!idMatch && !classMatches.length) return false;
+	if (idMatch && attrLiteral(el, 'id') !== idMatch[1]) return false;
+	if (classMatches.length) {
+		const classes = new Set(attrLiteral(el, 'class').split(/\s+/).filter(Boolean));
+		if (classMatches.some((cls) => !classes.has(cls))) return false;
+	}
+	return true;
+}
+
+/**
+ * General code-part rule: an element targeted by a `kind: "field"` binding may not render
+ * static literal text copied from the design without a dynamic `{...}` reference to its bound prop.
+ */
+export function checkBoundFieldLiterals(
+	fragment: AST.Fragment,
+	bindings: ReadonlyArray<{ kind: string; selector: string; component: string; prop: string }>,
+	path: string,
+	issues: string[]
+): void {
+	const fieldBindings = bindings.filter((b) => b.component === path && b.kind === 'field' && b.selector.trim());
+	if (!fieldBindings.length) return;
+	walkAst(fragment, (node) => {
+		if (node.type !== 'RegularElement') return;
+		const el = node as unknown as AST.RegularElement;
+		for (const b of fieldBindings) {
+			if (!matchesTargetSelector(el, b.selector)) continue;
+			const staticTexts: string[] = [];
+			let hasDynamicProp = false;
+			walkAst(el, (child) => {
+				if (child.type === 'Text' && typeof child.data === 'string' && child.data.trim()) {
+					staticTexts.push(child.data.trim());
+				}
+				if (child.type === 'ExpressionTag' && exprReadsProp(child.expression, b.prop)) {
+					hasDynamicProp = true;
+				}
+			});
+			if (staticTexts.length && !hasDynamicProp) {
+				issues.push(
+					`Bound field "${b.prop}" (${b.selector}) renders static literal text ("${staticTexts[0].slice(0, 30)}") instead of dynamic data from {${b.prop}}`
+				);
+			}
+		}
+	});
+}
+
+function isSafeStringMethodCall(node: Record<string, unknown>): boolean {
+	if (node.type !== 'CallExpression') return false;
+	const callee = node.callee as Record<string, unknown> | undefined;
+	if (callee?.type !== 'MemberExpression' || callee.computed === true) return false;
+	const prop = callee.property as Record<string, unknown> | undefined;
+	return prop?.type === 'Identifier' && typeof prop.name === 'string' && PURE_STRING_METHODS.has(prop.name);
+}
+
+function isToggleAssignment(expr: Record<string, unknown> | undefined, localStates: ReadonlySet<string>): boolean {
+	if (!expr || expr.type !== 'AssignmentExpression' || expr.operator !== '=') return false;
+	const left = expr.left as Record<string, unknown> | undefined;
+	const right = expr.right as Record<string, unknown> | undefined;
+	if (left?.type !== 'Identifier' || typeof left.name !== 'string' || !localStates.has(left.name)) return false;
+	return (
+		right?.type === 'UnaryExpression' &&
+		right.operator === '!' &&
+		(right.argument as Record<string, unknown> | undefined)?.type === 'Identifier' &&
+		(right.argument as Record<string, unknown>).name === left.name
+	);
+}
+
+function isActionCall(expr: Record<string, unknown> | undefined, action: string): Record<string, unknown> | undefined {
+	const inner = expr?.type === 'ChainExpression' ? (expr.expression as Record<string, unknown>) : expr;
+	if (!inner || inner.type !== 'CallExpression') return undefined;
+	const callee = inner.callee as Record<string, unknown> | undefined;
+	if (callee?.type !== 'Identifier' || callee.name !== action) return undefined;
+	return Array.isArray(inner.arguments) && inner.arguments.length === 0 ? inner : undefined;
+}
+
+/** Collect safe pure string-derivation calls and safe shell local toggle handlers (`moreOpen = !moreOpen`). */
+export function collectSafeShellNodes(
+	fragment: AST.Fragment,
+	localStates: ReadonlySet<string>,
+	expected: ReadonlySet<string>,
+	safe: { calls: Set<object>; arrows: Set<object>; events: Set<object>; assignments: Set<object> }
+): void {
+	walkAst(fragment, (node) => {
+		if (isSafeStringMethodCall(node)) safe.calls.add(node);
+		if (!localStates.size || node.type !== 'RegularElement') return;
+		const el = node as unknown as AST.RegularElement;
+		const action = attrLiteral(el, 'data-action');
+		if (!action || !expected.has('action ' + action)) return;
+		const events = el.attributes.filter(
+			(a): a is AST.Attribute => a.type === 'Attribute' && a.name.toLowerCase().startsWith('on')
+		);
+		if (events.length !== 1 || events[0].name !== 'onclick') return;
+		const val = Array.isArray(events[0].value) ? events[0].value[0] : events[0].value;
+		if (!val || val === true || val.type !== 'ExpressionTag') return;
+		const arrow = val.expression as unknown as Record<string, unknown>;
+		if (arrow.type !== 'ArrowFunctionExpression' || !Array.isArray(arrow.params) || arrow.params.length !== 0)
+			return;
+		const body = arrow.body as Record<string, unknown> | undefined;
+		if (isToggleAssignment(body, localStates)) {
+			safe.arrows.add(arrow);
+			safe.assignments.add(body!);
+			safe.events.add(events[0]);
+			return;
+		}
+		if (body?.type !== 'BlockStatement' || !Array.isArray(body.body) || !body.body.length || body.body.length > 2)
+			return;
+		let toggleNode: Record<string, unknown> | undefined;
+		let callNode: Record<string, unknown> | undefined;
+		for (const stmt of body.body as Array<Record<string, unknown>>) {
+			if (stmt.type !== 'ExpressionStatement') return;
+			const expr = stmt.expression as Record<string, unknown> | undefined;
+			if (!toggleNode && isToggleAssignment(expr, localStates)) toggleNode = expr;
+			else if (!callNode) {
+				const matched = isActionCall(expr, action);
+				if (!matched) return;
+				callNode = matched;
+			} else return;
+		}
+		if (!toggleNode) return;
+		safe.arrows.add(arrow);
+		safe.assignments.add(toggleNode);
+		if (callNode) safe.calls.add(callNode);
+		safe.events.add(events[0]);
+	});
+}

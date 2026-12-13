@@ -1,5 +1,6 @@
 import ts from 'typescript';
-// A direct template event may select a literal in a local typed $state union.
+// A direct template event may select a literal in a local typed $state union
+// or toggle a local boolean $state(false|true) (optionally notifying a zero-arg callback).
 // Never authorize writes to a prop, a member, or inside a general helper.
 export function stateEvent(fn: ts.ArrowFunction, checker: ts.TypeChecker) {
 	if (
@@ -8,6 +9,7 @@ export function stateEvent(fn: ts.ArrowFunction, checker: ts.TypeChecker) {
 		!ts.isExpressionStatement(fn.parent.parent)
 	)
 		return false;
+	if (booleanToggleEvent(fn.body, checker)) return true;
 	const expr = assignment(fn.body);
 	if (!expr) return false;
 	const { left, right, operatorToken } = expr;
@@ -19,6 +21,44 @@ export function stateEvent(fn: ts.ArrowFunction, checker: ts.TypeChecker) {
 		return false;
 	const decl = checker.getSymbolAtLocation(left)?.valueDeclaration;
 	return isState(decl);
+}
+function isBooleanToggleAssign(expr: ts.Expression, checker: ts.TypeChecker): boolean {
+	if (ts.isParenthesizedExpression(expr)) expr = expr.expression;
+	if (!ts.isBinaryExpression(expr) || expr.operatorToken.kind !== ts.SyntaxKind.EqualsToken) return false;
+	if (!ts.isIdentifier(expr.left)) return false;
+	if (
+		!ts.isPrefixUnaryExpression(expr.right) ||
+		expr.right.operator !== ts.SyntaxKind.ExclamationToken ||
+		!ts.isIdentifier(expr.right.operand) ||
+		expr.right.operand.text !== expr.left.text
+	)
+		return false;
+	const decl = checker.getSymbolAtLocation(expr.left)?.valueDeclaration;
+	if (!decl || !ts.isVariableDeclaration(decl) || !decl.initializer || !ts.isParenthesizedExpression(decl.initializer))
+		return false;
+	const call = decl.initializer.expression;
+	if (!ts.isCallExpression(call) || !ts.isIdentifier(call.expression) || call.expression.text !== '$state')
+		return false;
+	if (call.arguments.length !== 1) return false;
+	const arg = call.arguments[0].kind;
+	return arg === ts.SyntaxKind.FalseKeyword || arg === ts.SyntaxKind.TrueKeyword;
+}
+function isZeroArgCallbackCall(expr: ts.Expression): boolean {
+	if (ts.isParenthesizedExpression(expr)) expr = expr.expression;
+	return ts.isCallExpression(expr) && ts.isIdentifier(expr.expression) && expr.arguments.length === 0;
+}
+function booleanToggleEvent(body: ts.ConciseBody, checker: ts.TypeChecker): boolean {
+	if (!ts.isBlock(body)) return isBooleanToggleAssign(body, checker);
+	if (!body.statements.length || body.statements.length > 2) return false;
+	let sawToggle = false;
+	let sawCallback = false;
+	for (const stmt of body.statements) {
+		if (!ts.isExpressionStatement(stmt)) return false;
+		if (!sawToggle && isBooleanToggleAssign(stmt.expression, checker)) sawToggle = true;
+		else if (!sawCallback && isZeroArgCallbackCall(stmt.expression)) sawCallback = true;
+		else return false;
+	}
+	return sawToggle;
 }
 function assignment(body: ts.ConciseBody) {
 	if (ts.isBlock(body)) {

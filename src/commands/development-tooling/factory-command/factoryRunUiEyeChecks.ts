@@ -18,10 +18,16 @@ export type RenderedDomSnapshot = {
 	emptyOptionalElements?: string[];
 	visibleItemCount: number;
 	sectionTexts: string[];
+	visibleNavItems?: string[];
+	visibleButtons?: string[];
+	activeNavItems?: string[];
 };
 
 export type EyeReviewExpectation = {
 	expectedSections: string[];
+	expectedNavItems?: string[];
+	expectedButtons?: string[];
+	requireActiveNav?: boolean;
 	omitted?: readonly string[];
 	componentKind?: 'page' | 'heading' | 'card' | 'shell';
 	expectedTitle?: string;
@@ -31,19 +37,43 @@ const ISO_DATE_RE = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
 const normLow = (s: string) => norm(s).toLowerCase();
 
-/** Extract expected visible section headings/actions from an approved design HTML string. */
+/** Extract expected visible section headings, nav items, and buttons from an approved design HTML string. */
 export function extractDesignSections(
 	designHtml: string,
 	omitted: readonly string[] = []
 ): EyeReviewExpectation {
 	const clean = designHtml.replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi, ' ');
 	const sections = new Set<string>();
-	const tagRe = /<(h2|h3|button)\b[^>]*>([\s\S]*?)<\/\1>/gi;
-	for (let m = tagRe.exec(clean); m; m = tagRe.exec(clean)) {
-		const text = norm(m[2].replace(/<[^>]+>/g, ' '));
-		if (text && text.length <= 60 && !/^\d+$/.test(text)) sections.add(text);
+	const navItems = new Set<string>();
+	const buttons = new Set<string>();
+	const navRe = /<nav\b[^>]*>([\s\S]*?)<\/nav>/gi;
+	for (let nm = navRe.exec(clean); nm; nm = navRe.exec(clean)) {
+		const itemRe = /<(?:a|button)\b[^>]*>([\s\S]*?)<\/(?:a|button)>/gi;
+		for (let im = itemRe.exec(nm[1]); im; im = itemRe.exec(nm[1])) {
+			const text = norm(im[1].replace(/<[^>]+>/g, ' '));
+			if (text && text.length <= 60 && !/^\d+$/.test(text)) navItems.add(text);
+		}
 	}
-	return { expectedSections: [...sections], omitted };
+	const withoutNav = clean.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi, ' ');
+	const tagRe = /<(h2|h3|button)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
+	for (let m = tagRe.exec(withoutNav); m; m = tagRe.exec(withoutNav)) {
+		const tag = m[1].toLowerCase();
+		const attrs = m[2] ?? '';
+		const text = norm(m[3].replace(/<[^>]+>/g, ' '));
+		if (!text || text.length > 60 || /^\d+$/.test(text)) continue;
+		if (tag === 'button') {
+			if (/\bid=["']account-btn["']|\bclass=["'][^"']*\bacct-btn\b/i.test(attrs)) continue;
+			if (/^[A-Za-z]$/.test(text)) continue;
+			buttons.add(text);
+		}
+		sections.add(text);
+	}
+	return {
+		expectedSections: [...sections],
+		...(navItems.size ? { expectedNavItems: [...navItems] } : {}),
+		...(buttons.size ? { expectedButtons: [...buttons] } : {}),
+		omitted
+	};
 }
 
 function headingIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpectation): string[] {
@@ -129,6 +159,35 @@ function sectionIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpectation): 
 	return missing.length ? [`Missing design sections: ${missing.slice(0, 6).join(', ')}`] : [];
 }
 
+function navigationAndButtonIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpectation): string[] {
+	if (!spec) return [];
+	const issues: string[] = [];
+	const omitted = new Set((spec.omitted ?? []).map(normLow));
+	const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+	if (spec.expectedNavItems?.length) {
+		const presentNav = new Set((snap.visibleNavItems ?? []).map(normLow));
+		const missingNav = spec.expectedNavItems.filter(
+			(item) => !omitted.has(normLow(item)) && !presentNav.has(normLow(item))
+		);
+		if (missingNav.length) {
+			issues.push(`Missing visible navigation items at ${vp}: ${missingNav.slice(0, 8).join(', ')}`);
+		}
+	}
+	if (spec.expectedButtons?.length) {
+		const presentBtns = new Set((snap.visibleButtons ?? []).map(normLow));
+		const missingBtns = spec.expectedButtons.filter(
+			(btn) => !omitted.has(normLow(btn)) && !presentBtns.has(normLow(btn))
+		);
+		if (missingBtns.length) {
+			issues.push(`Missing or mismatched visible buttons at ${vp}: ${missingBtns.slice(0, 6).join(', ')}`);
+		}
+	}
+	if (spec.requireActiveNav && (snap.visibleNavItems?.length ?? 0) > 0 && !(snap.activeNavItems?.length ?? 0)) {
+		issues.push(`No active navigation item marked with aria-current="page" or .is-active at ${vp}`);
+	}
+	return issues;
+}
+
 /** Deterministic hard DOM eye-review checks for pages and shell. */
 export function auditRenderedDomIssues(
 	snap: RenderedDomSnapshot,
@@ -153,6 +212,7 @@ export function auditRenderedDomIssues(
 	}
 	issues.push(...countAndGapIssues(snap, spec));
 	issues.push(...sectionIssues(snap, spec));
+	issues.push(...navigationAndButtonIssues(snap, spec));
 	return issues;
 }
 
@@ -190,7 +250,7 @@ export async function collectRenderedDomSnapshot(
 			const cardEls = Array.from(root.querySelectorAll('article,.hx-card,.ny-tile,[data-card]')).filter(vis);
 			const cards = cardEls.map((card) => {
 				const cr = card.getBoundingClientRect();
-				const titleEl = card.querySelector('h1,h2,h3,h4,[data-card-title],strong');
+				const titleEl = card.querySelector('h1,h2,h3,h4,[data-card-title],.ny-q,.ny-title,[data-title],strong');
 				const titleText = titleEl && vis(titleEl) ? txt(titleEl) : '';
 				const outsideControls: string[] = [];
 				for (const ctrl of Array.from(card.querySelectorAll('button,svg')).filter(vis)) {
@@ -246,6 +306,18 @@ export async function collectRenderedDomSnapshot(
 				.filter(vis)
 				.map(txt)
 				.filter(Boolean);
+			const visibleNavItems = Array.from(root.querySelectorAll('nav a, nav button'))
+				.filter(vis)
+				.map(txt)
+				.filter(Boolean);
+			const visibleButtons = Array.from(root.querySelectorAll('button'))
+				.filter((el) => vis(el) && !el.closest('nav') && el.id !== 'account-btn' && !el.classList.contains('acct-btn'))
+				.map(txt)
+				.filter(Boolean);
+			const activeNavItems = Array.from(root.querySelectorAll('nav [aria-current="page"], nav .is-active'))
+				.filter(vis)
+				.map(txt)
+				.filter(Boolean);
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -260,7 +332,10 @@ export async function collectRenderedDomSnapshot(
 				countLabels,
 				emptyOptionalElements,
 				visibleItemCount: cardEls.length,
-				sectionTexts
+				sectionTexts,
+				visibleNavItems,
+				visibleButtons,
+				activeNavItems
 			};
 		},
 		{ partName: part, shell: isShell }

@@ -9,6 +9,19 @@ const SECRET_KEY_RE =
 	/^(?:api[_-]?key|secret|secret[_-]?key|password|passwd|private[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|bearer[_-]?token|client[_-]?secret|signing[_-]?key)$/i;
 const SECRET_VALUE_RE =
 	/(?:AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|sk_live_[A-Za-z0-9]{16,}|xox[baprs]-[A-Za-z0-9-]+|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{20,})/;
+const REAL_PERSON_NAME_RE = /\bDaniel\s+Fugere\b/gi;
+
+/** Replace real person names in sample fixture data with "Sam Example". */
+export function sanitizeSamplePersonNames<T>(value: T): T {
+	if (typeof value === 'string') return value.replace(REAL_PERSON_NAME_RE, 'Sam Example') as T;
+	if (Array.isArray(value)) return value.map((item) => sanitizeSamplePersonNames(item)) as T;
+	if (isPlainObject(value)) {
+		const out: Record<string, unknown> = {};
+		for (const [k, v] of Object.entries(value)) out[k] = sanitizeSamplePersonNames(v);
+		return out as T;
+	}
+	return value;
+}
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
@@ -23,6 +36,9 @@ function validateStringFixture(value: string, label: string, issues: string[]): 
 		issues.push(`${label} must not contain a synthetic screenshot data URI`);
 	if (SECRET_VALUE_RE.test(value) || (SECRET_KEY_RE.test(propKey) && value.trim().length > 0)) {
 		issues.push(`${label} appears to contain a secret or credential; use safe JSON fixture data`);
+	}
+	if (/\bDaniel\s+Fugere\b/i.test(value)) {
+		issues.push(`${label} must not contain a real person's name; use "Sam Example"`);
 	}
 }
 

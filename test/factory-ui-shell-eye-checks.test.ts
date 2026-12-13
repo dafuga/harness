@@ -1,0 +1,376 @@
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import { chromium, type Browser } from '@playwright/test';
+import {
+	auditRenderedDomIssues,
+	collectRenderedDomSnapshot,
+	extractDesignSections
+} from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
+import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
+import { assertUiTargetFields } from '../src/commands/development-tooling/factory-command/factoryRunUiTargetFields';
+import { stateFixtureIssues } from '../src/commands/development-tooling/factory-command/uiWiringStateFixtures';
+import { populatedPartFixture } from '../src/commands/development-tooling/factory-command/factoryRunCallFactory';
+import { uiPartMount } from '../src/commands/development-tooling/factory-command/factoryRunUiFixtureMount';
+import { computeVisualFixtureSha256 } from '../src/commands/development-tooling/factory-command/factoryRunUiVisualFixture';
+import { executeTestPartAndEyeReview } from '../output/built-factories/UIBuildFactory/steps/test-part-and-eye-review/test-part-and-eye-review';
+
+let browser: Browser;
+
+beforeAll(async () => {
+	browser = await chromium.launch();
+});
+
+afterAll(async () => {
+	await browser?.close();
+});
+
+const DESKTOP_DESIGN = `<div class="shell">
+<header class="topbar">
+  <div class="topbar-left">
+    <a id="brand-logo" class="brand" href="#home" aria-label="Harness"></a>
+    <div class="scope"><button id="scope-work" type="button">Work</button><button id="scope-personal" type="button">Personal</button></div>
+  </div>
+  <button id="account-btn" type="button" aria-label="Account"><span class="avatar">A</span><span class="acct-name">Account</span></button>
+</header>
+<div class="body-row">
+  <nav class="sidebar" aria-label="Primary navigation">
+    <button id="nav-home" class="nav-item is-active" aria-current="page">Home</button>
+    <button id="nav-tasks" class="nav-item">Tasks</button>
+    <button id="nav-reminders" class="nav-item">Reminders</button>
+    <button id="nav-agents" class="nav-item">Agents</button>
+    <button id="nav-projects" class="nav-item">Projects</button>
+    <button id="nav-scheduled" class="nav-item">Scheduled</button>
+    <button id="nav-plans" class="nav-item">Plans</button>
+    <button id="nav-settings" class="nav-item">Settings</button>
+    <button id="nav-vault" class="nav-item">Vault</button>
+  </nav>
+  <main class="content"><h1>Home</h1></main>
+  <button id="chief-btn" class="chief-btn" type="button"><span>Chief of Staff</span></button>
+</div></div>`;
+
+const PHONE_DESIGN = `<div class="shell">
+<header class="topbar">
+  <div class="topbar-left">
+    <a id="brand-logo" class="brand" href="#home" aria-label="Harness"></a>
+    <div class="scope"><button id="scope-work" type="button">Work</button><button id="scope-personal" type="button">Personal</button></div>
+  </div>
+  <button id="account-btn" type="button" aria-label="Account"><span class="avatar">A</span></button>
+</header>
+<div class="body-row">
+  <main class="content"><h1>Home</h1></main>
+  <button id="chief-btn" class="chief-btn" type="button"><span>Chief</span></button>
+</div>
+<nav class="tabbar" aria-label="Primary tabs">
+  <button id="nav-home" class="nav-item is-active" aria-current="page">Home</button>
+  <button id="nav-tasks" class="nav-item">Tasks</button>
+  <button id="nav-reminders" class="nav-item">Reminders</button>
+  <button id="nav-agents" class="nav-item">Agents</button>
+  <button id="nav-more" class="nav-item">More</button>
+</nav></div>`;
+
+const BROKEN_233854_HTML = `<style>
+.shell{display:flex;flex-direction:column;height:100vh}
+.sidebar{display:flex;flex-direction:column}
+.tabbar{display:none}
+@media (max-width:640px){.sidebar{display:none}.tabbar{display:grid}}
+</style>
+<div class="shell" data-part="HubPagesShell">
+  <header class="topbar">
+    <button id="scope-work" type="button">Work</button>
+    <button id="scope-personal" type="button">Personal</button>
+    <button id="account-btn" type="button" aria-label="Account"><span class="avatar">A</span><span class="acct-name">Daniel Fugere</span></button>
+  </header>
+  <div class="body-row">
+    <nav class="sidebar">
+      <a href="/home">Home</a><a href="/tasks">Tasks</a><a href="/reminders">Reminders</a>
+      <a href="/agents">Agents</a><a href="/projects">Projects</a><a href="/scheduled">Scheduled</a>
+      <a href="/plans">Plans</a><a href="/settings">Settings</a><a href="/vault">Vault</a>
+    </nav>
+    <main class="content">Page content</main>
+    <button id="chief-btn" type="button"><span>Chief of Staff</span></button>
+  </div>
+  <nav class="tabbar"><button id="nav-more" type="button">More</button></nav>
+</div>`;
+
+const FIXED_SHELL_HTML = `<style>
+.shell{display:flex;flex-direction:column;height:100vh}
+.sidebar{display:flex;flex-direction:column}
+.tabbar{display:none}
+.chief-short{display:none}
+@media (max-width:640px){.sidebar{display:none}.tabbar{display:grid;grid-template-columns:repeat(5,1fr)}.chief-full{display:none}.chief-short{display:inline}}
+</style>
+<div class="shell" data-part="HubPagesShell">
+  <header class="topbar">
+    <button id="scope-work" type="button">Work</button>
+    <button id="scope-personal" type="button">Personal</button>
+    <button id="account-btn" type="button" aria-label="Account"><span class="avatar">S</span><span class="acct-name">Sam Example</span></button>
+  </header>
+  <div class="body-row">
+    <nav class="sidebar">
+      <a href="/home" class="is-active" aria-current="page">Home</a><a href="/tasks">Tasks</a><a href="/reminders">Reminders</a>
+      <a href="/agents">Agents</a><a href="/projects">Projects</a><a href="/scheduled">Scheduled</a>
+      <a href="/plans">Plans</a><a href="/settings">Settings</a><a href="/vault">Vault</a>
+    </nav>
+    <main class="content">Page content</main>
+    <button id="chief-btn" type="button"><span class="chief-full">Chief of Staff</span><span class="chief-short">Chief</span></button>
+  </div>
+  <nav class="tabbar">
+    <a href="/home" class="is-active" aria-current="page">Home</a><a href="/tasks">Tasks</a>
+    <a href="/reminders">Reminders</a><a href="/agents">Agents</a>
+    <button id="nav-more" type="button">More</button>
+  </nav>
+</div>`;
+
+async function auditShell(html: string, designHtml: string, viewport: { width: number; height: number }) {
+	const page = await browser.newPage();
+	try {
+		await page.setViewportSize(viewport);
+		await page.setContent(html, { waitUntil: 'load' });
+		const snap = await collectRenderedDomSnapshot(page, 'HubPagesShell', true);
+		const spec = { ...extractDesignSections(designHtml), componentKind: 'shell' as const, requireActiveNav: true };
+		return auditRenderedDomIssues(snap, spec);
+	} finally {
+		await page.close();
+	}
+}
+
+test('233854 HubPagesShell regression fails hard per-viewport eye checks on phone and desktop', async () => {
+	const phoneIssues = await auditShell(BROKEN_233854_HTML, PHONE_DESIGN, { width: 390, height: 844 });
+	expect(phoneIssues.some((i) => /navigation/i.test(i) && /Home/.test(i) && /Tasks/.test(i))).toBe(true);
+	expect(phoneIssues.some((i) => /button/i.test(i) && /Chief/.test(i))).toBe(true);
+	expect(phoneIssues.some((i) => /active/i.test(i))).toBe(true);
+
+	const desktopIssues = await auditShell(BROKEN_233854_HTML, DESKTOP_DESIGN, { width: 1440, height: 900 });
+	expect(desktopIssues.some((i) => /active/i.test(i))).toBe(true);
+
+	expect(await auditShell(FIXED_SHELL_HTML, DESKTOP_DESIGN, { width: 1440, height: 900 })).toEqual([]);
+	expect(await auditShell(FIXED_SHELL_HTML, DESKTOP_DESIGN, { width: 768, height: 1024 })).toEqual([]);
+	expect(await auditShell(FIXED_SHELL_HTML, PHONE_DESIGN, { width: 390, height: 844 })).toEqual([]);
+});
+
+const SHELL_PATH = 'packages/reports/src/built/components/HubPagesShell.svelte';
+const SHELL_PLAN = {
+	target: 'HubPagesShell',
+	kind: 'component' as const,
+	issues: [] as string[],
+	design: [
+		{ viewport: 'desktop' as const, html: DESKTOP_DESIGN, css: '.shell{display:flex}' },
+		{ viewport: 'phone' as const, html: PHONE_DESIGN, css: '.shell{display:flex}' }
+	],
+	bindings: [
+		{ kind: 'field' as const, selector: '#account-btn .avatar', label: 'Account identity', component: SHELL_PATH, prop: 'accountIdentityNameAvatar', factory: 'ReadSession', step: 'read-session', port: 'request' },
+		{ kind: 'field' as const, selector: '.scope', label: 'Scope', component: SHELL_PATH, prop: 'activeScopeWorkPersonal', factory: 'ui-local', step: 'activeScopeWorkPersonal', port: 'activeScopeWorkPersonal' },
+		{ kind: 'route' as const, selector: '#brand-logo', label: 'Harness', component: SHELL_PATH, prop: 'harnessLogoHome', factory: 'route', step: '/home', port: 'navigate', route: '/home' },
+		{ kind: 'route' as const, selector: '#nav-home', label: 'Home', component: SHELL_PATH, prop: 'home', factory: 'route', step: '/home', port: 'navigate', route: '/home' },
+		{ kind: 'route' as const, selector: '#nav-tasks', label: 'Tasks', component: SHELL_PATH, prop: 'tasks', factory: 'route', step: '/tasks', port: 'navigate', route: '/tasks' },
+		{ kind: 'route' as const, selector: '#nav-reminders', label: 'Reminders', component: SHELL_PATH, prop: 'reminders', factory: 'route', step: '/reminders', port: 'navigate', route: '/reminders' },
+		{ kind: 'route' as const, selector: '#nav-agents', label: 'Agents', component: SHELL_PATH, prop: 'agents', factory: 'route', step: '/agents', port: 'navigate', route: '/agents' },
+		{ kind: 'route' as const, selector: '#nav-projects', label: 'Projects', component: SHELL_PATH, prop: 'projects', factory: 'route', step: '/projects', port: 'navigate', route: '/projects' },
+		{ kind: 'route' as const, selector: '#nav-scheduled', label: 'Scheduled', component: SHELL_PATH, prop: 'scheduled', factory: 'route', step: '/scheduled', port: 'navigate', route: '/scheduled' },
+		{ kind: 'route' as const, selector: '#nav-plans', label: 'Plans', component: SHELL_PATH, prop: 'plans', factory: 'route', step: '/plans', port: 'navigate', route: '/plans' },
+		{ kind: 'route' as const, selector: '#nav-settings', label: 'Settings', component: SHELL_PATH, prop: 'settings', factory: 'route', step: '/settings', port: 'navigate', route: '/settings' },
+		{ kind: 'route' as const, selector: '#nav-vault', label: 'Vault', component: SHELL_PATH, prop: 'vault', factory: 'route', step: '/vault', port: 'navigate', route: '/vault' },
+		{ kind: 'action' as const, selector: '#scope-work', label: 'Work', component: SHELL_PATH, prop: 'workScope', factory: 'SetScope', step: 'set-scope', port: 'request' },
+		{ kind: 'action' as const, selector: '#scope-personal', label: 'Personal', component: SHELL_PATH, prop: 'personalScope', factory: 'SetScope', step: 'set-scope', port: 'request' },
+		{ kind: 'action' as const, selector: '#account-btn', label: 'Account', component: SHELL_PATH, prop: 'account', factory: 'ui-local', step: 'account', port: 'account' },
+		{ kind: 'action' as const, selector: '#chief-btn', label: 'Chief of Staff', component: SHELL_PATH, prop: 'chiefOfStaff', factory: 'ui-local', step: 'chiefOfStaff', port: 'chiefOfStaff' },
+		{ kind: 'action' as const, selector: '#nav-more', label: 'More', component: SHELL_PATH, prop: 'morePhone', factory: 'ui-local', step: 'morePhone', port: 'morePhone' }
+	],
+	states: []
+};
+
+test('code-part rejects static literal in bound field selector and accepts responsive shell routes + local More state', () => {
+	const hardcodedAvatarSource = `<script lang="ts">
+import type { HubPagesShellProps } from './HubPagesShell.types';
+let { children, pathname, workScope, personalScope, account, chiefOfStaff, morePhone, accountIdentityNameAvatar, activeScopeWorkPersonal }: HubPagesShellProps = $props();
+</script>
+<div class="shell" data-part="HubPagesShell">
+  <header class="topbar">
+    <a id="brand-logo" href="/home" aria-current={pathname === '/home' ? 'page' : undefined}>Harness</a>
+    <div class="scope" data-field="activeScopeWorkPersonal">
+      <button type="button" data-action="workScope" onclick={workScope} aria-pressed={activeScopeWorkPersonal !== 'personal'}>Work</button>
+      <button type="button" data-action="personalScope" onclick={personalScope} aria-pressed={activeScopeWorkPersonal === 'personal'}>Personal</button>
+    </div>
+    <button id="account-btn" type="button" data-action="account" onclick={account}><span class="avatar">A</span><span data-field="accountIdentityNameAvatar">{accountIdentityNameAvatar}</span></button>
+  </header>
+  <nav class="sidebar">
+    <a href="/home" aria-current={pathname === '/home' ? 'page' : undefined}>Home</a>
+    <a href="/tasks" aria-current={pathname === '/tasks' ? 'page' : undefined}>Tasks</a>
+    <a href="/reminders" aria-current={pathname === '/reminders' ? 'page' : undefined}>Reminders</a>
+    <a href="/agents" aria-current={pathname === '/agents' ? 'page' : undefined}>Agents</a>
+    <a href="/projects" aria-current={pathname === '/projects' ? 'page' : undefined}>Projects</a>
+    <a href="/scheduled" aria-current={pathname === '/scheduled' ? 'page' : undefined}>Scheduled</a>
+    <a href="/plans" aria-current={pathname === '/plans' ? 'page' : undefined}>Plans</a>
+    <a href="/settings" aria-current={pathname === '/settings' ? 'page' : undefined}>Settings</a>
+    <a href="/vault" aria-current={pathname === '/vault' ? 'page' : undefined}>Vault</a>
+  </nav>
+  <main class="content">{@render children?.()}</main>
+  <button id="chief-btn" type="button" data-action="chiefOfStaff" onclick={chiefOfStaff}>Chief of Staff</button>
+  <nav class="tabbar"><button id="nav-more" type="button" data-action="morePhone" onclick={morePhone}>More</button></nav>
+</div>
+<style>.shell{display:flex}</style>`;
+
+	const badIssues = verifyUi(SHELL_PLAN as never, JSON.stringify({ files: [{ path: SHELL_PATH, content: hardcodedAvatarSource }] }));
+	expect(badIssues.some((i) => /literal/i.test(i) && /accountIdentityNameAvatar/.test(i))).toBe(true);
+
+	const fixedSource = `<script lang="ts">
+import type { HubPagesShellProps } from './HubPagesShell.types';
+let { children, pathname, workScope, personalScope, account, chiefOfStaff, morePhone, accountIdentityNameAvatar, activeScopeWorkPersonal }: HubPagesShellProps = $props();
+let moreOpen = $state(false);
+</script>
+<div class="shell" data-part="HubPagesShell">
+  <header class="topbar">
+    <a id="brand-logo" href="/home" aria-current={pathname === '/home' || pathname === '/' ? 'page' : undefined}>Harness</a>
+    <div class="scope" data-field="activeScopeWorkPersonal">
+      <button type="button" data-action="workScope" onclick={workScope} aria-pressed={activeScopeWorkPersonal !== 'personal'}>Work</button>
+      <button type="button" data-action="personalScope" onclick={personalScope} aria-pressed={activeScopeWorkPersonal === 'personal'}>Personal</button>
+    </div>
+    <button id="account-btn" type="button" data-action="account" onclick={account}><span class="avatar">{(accountIdentityNameAvatar || '').trim().slice(0, 1).toUpperCase() || '?'}</span><span data-field="accountIdentityNameAvatar">{accountIdentityNameAvatar}</span></button>
+  </header>
+  <nav class="sidebar">
+    <a href="/home" class:is-active={pathname === '/home' || pathname === '/'} aria-current={pathname === '/home' || pathname === '/' ? 'page' : undefined}>Home</a>
+    <a href="/tasks" class:is-active={pathname === '/tasks'} aria-current={pathname === '/tasks' ? 'page' : undefined}>Tasks</a>
+    <a href="/reminders" class:is-active={pathname === '/reminders'} aria-current={pathname === '/reminders' ? 'page' : undefined}>Reminders</a>
+    <a href="/agents" class:is-active={pathname === '/agents'} aria-current={pathname === '/agents' ? 'page' : undefined}>Agents</a>
+    <a href="/projects" class:is-active={pathname === '/projects'} aria-current={pathname === '/projects' ? 'page' : undefined}>Projects</a>
+    <a href="/scheduled" class:is-active={pathname === '/scheduled'} aria-current={pathname === '/scheduled' ? 'page' : undefined}>Scheduled</a>
+    <a href="/plans" class:is-active={pathname === '/plans'} aria-current={pathname === '/plans' ? 'page' : undefined}>Plans</a>
+    <a href="/settings" class:is-active={pathname === '/settings'} aria-current={pathname === '/settings' ? 'page' : undefined}>Settings</a>
+    <a href="/vault" class:is-active={pathname === '/vault'} aria-current={pathname === '/vault' ? 'page' : undefined}>Vault</a>
+  </nav>
+  <main class="content">{@render children?.()}</main>
+  <button id="chief-btn" type="button" data-action="chiefOfStaff" onclick={chiefOfStaff}><span class="chief-full">Chief of Staff</span><span class="chief-short">Chief</span></button>
+  {#if moreOpen}
+    <nav class="more-menu" aria-label="More pages">
+      <a href="/projects">Projects</a><a href="/scheduled">Scheduled</a><a href="/plans">Plans</a><a href="/settings">Settings</a><a href="/vault">Vault</a>
+    </nav>
+  {/if}
+  <nav class="tabbar">
+    <a href="/home" class:is-active={pathname === '/home' || pathname === '/'} aria-current={pathname === '/home' || pathname === '/' ? 'page' : undefined}>Home</a>
+    <a href="/tasks" class:is-active={pathname === '/tasks'} aria-current={pathname === '/tasks' ? 'page' : undefined}>Tasks</a>
+    <a href="/reminders" class:is-active={pathname === '/reminders'} aria-current={pathname === '/reminders' ? 'page' : undefined}>Reminders</a>
+    <a href="/agents" class:is-active={pathname === '/agents'} aria-current={pathname === '/agents' ? 'page' : undefined}>Agents</a>
+    <button id="nav-more" type="button" data-action="morePhone" aria-expanded={moreOpen} onclick={() => { moreOpen = !moreOpen; morePhone?.(); }}>More</button>
+  </nav>
+</div>
+<style>.shell{display:flex}</style>`;
+
+	const goodCode = JSON.stringify({ files: [{ path: SHELL_PATH, content: fixedSource }] });
+	expect(verifyUi(SHELL_PLAN as never, goodCode)).toEqual([]);
+	expect(() =>
+		assertUiTargetFields(
+			[
+				{
+					path: SHELL_PATH,
+					props: [
+						{ name: 'children', type: 'Snippet', optional: true },
+						{ name: 'pathname', type: 'string', optional: true },
+						{ name: 'workScope', type: '() => void', optional: true },
+						{ name: 'personalScope', type: '() => void', optional: true },
+						{ name: 'account', type: '() => void', optional: true },
+						{ name: 'chiefOfStaff', type: '() => void', optional: true },
+						{ name: 'morePhone', type: '() => void', optional: true },
+						{ name: 'accountIdentityNameAvatar', type: 'string', optional: true },
+						{ name: 'activeScopeWorkPersonal', type: 'string', optional: true }
+					]
+				}
+			],
+			goodCode
+		)
+	).not.toThrow();
+});
+
+test('sample fixtures reject real personal names and default shell pathname to /home', async () => {
+	const planWithRealName = {
+		bindings: [{ kind: 'field', component: SHELL_PATH, prop: 'accountIdentityNameAvatar' }],
+		states: [
+			{
+				name: 'populated',
+				when: 'loaded',
+				shows: 'account',
+				fixtureProps: { [SHELL_PATH]: { accountIdentityNameAvatar: 'Daniel Fugere' } }
+			}
+		]
+	};
+	const fixtureIssues = stateFixtureIssues(planWithRealName);
+	expect(fixtureIssues.some((i) => /Sam Example|real person/i.test(i))).toBe(true);
+
+	const sanitized = populatedPartFixture(
+		{ uiWiring: { states: planWithRealName.states } },
+		'HubPagesShell',
+		SHELL_PATH,
+		'a'.repeat(64)
+	);
+	expect((sanitized?.visualFixture.props as Record<string, unknown>)?.accountIdentityNameAvatar).toBe('Sam Example');
+
+	const planSha = 'b'.repeat(64);
+	const designSha = 'c'.repeat(64);
+	const props = { accountIdentityNameAvatar: 'Sam Example', activeScopeWorkPersonal: 'work' };
+	const mounted = await uiPartMount(
+		{
+			part: 'HubPagesShell',
+			target: SHELL_PATH,
+			planSha256: planSha,
+			state: 'populated',
+			visualFixture: {
+				planSha256: planSha,
+				designBindingSha256: designSha,
+				part: 'HubPagesShell',
+				target: SHELL_PATH,
+				state: 'populated',
+				props,
+				visualFixtureSha256: computeVisualFixtureSha256({
+					planSha256: planSha,
+					designBindingSha256: designSha,
+					part: 'HubPagesShell',
+					target: SHELL_PATH,
+					state: 'populated',
+					props
+				})
+			}
+		},
+		SHELL_PATH,
+		`<script lang="ts">import type { HubPagesShellProps } from './HubPagesShell.types'; let { children, pathname, accountIdentityNameAvatar, activeScopeWorkPersonal }: HubPagesShellProps = $props();</script><div data-part="HubPagesShell">{pathname}</div>`,
+		false,
+		[
+			{ name: 'children', type: 'Snippet', optional: true },
+			{ name: 'pathname', type: 'string', optional: true },
+			{ name: 'accountIdentityNameAvatar', type: 'string', optional: true },
+			{ name: 'activeScopeWorkPersonal', type: 'string', optional: true }
+		]
+	);
+	expect(mounted.mount?.props.pathname).toBe('/home');
+});
+
+test('test-part-and-eye-review passes per-viewport design specs for desktop, tablet, and phone', async () => {
+	let capturedFacts: Record<string, unknown> = {};
+	await executeTestPartAndEyeReview(
+		{
+			'module-test-result': { ok: true, passed: true },
+			'ui-part-code': '{"files":[{"path":"src/HubPagesShell.svelte","content":"<div/>"}]}',
+			'judge-rows': [{ part: 'HubPagesShell', target: 'src/HubPagesShell.svelte' }],
+			'approved-design': [
+				{ viewport: 'desktop', html: DESKTOP_DESIGN },
+				{ viewport: 'tablet', html: DESKTOP_DESIGN },
+				{ viewport: 'phone', html: PHONE_DESIGN }
+			]
+		},
+		{
+			'part-tester': async () => ({ ok: true, passed: true }),
+			model: async ({ facts }) => {
+				capturedFacts = facts;
+				return {
+					'part-review-result': {
+						ok: true,
+						passed: true,
+						results: [{ part: 'HubPagesShell', target: 'src/HubPagesShell.svelte', testerPassed: true, eyeReviewPassed: true }]
+					}
+				};
+			}
+		}
+	);
+	const byViewport = capturedFacts['design-by-viewport'] as Record<string, { navItems: string[]; buttons: string[] }>;
+	expect(byViewport?.phone?.navItems).toEqual(['Home', 'Tasks', 'Reminders', 'Agents', 'More']);
+	expect(byViewport?.phone?.buttons).toContain('Chief');
+	expect(byViewport?.desktop?.navItems).toContain('Vault');
+	expect(byViewport?.desktop?.buttons).toContain('Chief of Staff');
+});

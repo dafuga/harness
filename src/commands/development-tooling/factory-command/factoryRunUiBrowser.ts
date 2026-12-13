@@ -16,7 +16,11 @@ const shot = z.strictObject({
 });
 const response = z.union([
 	z.strictObject({ shots: z.array(shot) }),
-	z.strictObject({ error: z.string().max(512), stage: z.string().optional() })
+	z.strictObject({
+		error: z.string().max(512),
+		stage: z.string().optional(),
+		failedShots: z.array(shot).optional()
+	})
 ]);
 
 function checked(shots: z.infer<typeof shot>[]) {
@@ -54,14 +58,15 @@ async function attempt(input: string) {
 
 // Only a page-open timeout may retry, with the exact same bytes and a fresh browser.
 export async function renderWorker(
-	...[root, modules, part, mounted, state]: Parameters<typeof renderPart>
+	...[root, modules, part, mounted, state, designSpecs]: Parameters<typeof renderPart>
 ) {
 	const input = JSON.stringify({
 		root,
 		modules: [...modules],
 		part,
 		mounted: { fixture: mounted.fixture, mount: mounted.mount, allowEmpty: mounted.allowEmpty },
-		state
+		state,
+		...(designSpecs ? { designSpecs } : {})
 	});
 	let result = await attempt(input);
 	if (
@@ -70,8 +75,17 @@ export async function renderWorker(
 		result.error === 'UI part verification timed out at page-open'
 	)
 		result = await attempt(input);
-	if ('error' in result)
-		throw Object.assign(Error(result.error), { stage: result.stage, code: 'PART_REVIEW_FAILED' });
+	if ('error' in result) {
+		const failedShots = result.failedShots?.map((s) => ({
+			...s,
+			bytes: Buffer.from(s.bytes, 'base64')
+		}));
+		throw Object.assign(Error(result.error), {
+			stage: result.stage,
+			code: 'PART_REVIEW_FAILED',
+			...(failedShots?.length ? { failedShots } : {})
+		});
+	}
 	return checked(result.shots);
 }
 

@@ -1,13 +1,14 @@
 import { isVaultClearance } from './factoryUiClearance';
 import { UI_SCREENSHOT_VIEWPORTS } from './factoryRunUiScreenshotProofCollect';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type { Page } from '@playwright/test';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
 import { verifyPageContent } from './factoryRunUiPageProof';
 import { auditRenderedDomIssues, collectRenderedDomSnapshot } from './factoryRunUiEyeChecks';
+import { viewportNameForWidth, type ViewportDesignSpecs } from './factoryRunUiDesignSpecs';
 import { uiStage } from './factoryRunUiStage';
 import { uiScreenshotTargetKind, uiScreenshotViewportForSize } from './factoryRunUiScreenshotProof';
 
@@ -132,13 +133,15 @@ async function observe(
 		mount,
 		state,
 		allowEmpty,
-		onViewport
+		onViewport,
+		designSpecs
 	}: {
 		fixture: boolean;
 		mount?: Parameters<typeof verifyPageContent>[3];
 		state: string;
 		allowEmpty?: boolean;
 		onViewport?: (vp: string) => void;
+		designSpecs?: ViewportDesignSpecs;
 	}
 ) {
 	onViewport?.(`${width}x${height}`);
@@ -162,40 +165,54 @@ async function observe(
 		} else if (fixture && allowEmpty && state === 'empty' && matches.length === 1 && !matches[0].meaningful) {
 			expected.meaningful = false;
 		}
+		const bytes = await uiStage('screenshot-' + width, () =>
+			page.screenshot({ type: 'png', timeout: 10000 })
+		);
+		const facts = mediaFacts(bytes, 'image/png');
+		requireProof(isDeepStrictEqual(facts, { kind: 'image', width, height }), 'Invalid capture');
+		const shot = { width, height, bytes, sha256: hash(bytes) };
 		const core = matches.map(({ part: p, visible, meaningful, fits }) => ({
 			part: p,
 			visible,
 			meaningful,
 			fits
 		}));
-		requireProof(
-			isDeepStrictEqual(core, [expected]),
-			formatRenderFailure(part, state, width, height, matches, expected, errors)
-		);
-		if (mount) await verifyPageContent(page, part, width, mount);
-		const isHeading = part.endsWith('Heading');
-		const isPage = !isHeading && (part.endsWith('Page') || (Boolean(mount) && !isVaultClearance(part, mount!.target)));
-		if ((isHeading || isPage || part.endsWith('Shell')) && !(allowEmpty && state === 'empty')) {
-			const snap = await collectRenderedDomSnapshot(page, part, part.endsWith('Shell'));
-			const expectedTitle =
-				isHeading && typeof mount?.props?.title === 'string' && mount.props.title.trim()
-					? mount.props.title.trim()
-					: undefined;
-			const eyeIssues = auditRenderedDomIssues(
-				snap,
-				isHeading ? { expectedSections: [], componentKind: 'heading', expectedTitle } : undefined
-			);
+		try {
 			requireProof(
-				!eyeIssues.length,
-				`Eye review hard check failed (state="${state}", part="${part}", viewport=${width}x${height}): ${eyeIssues.slice(0, 4).join(' / ')}`
+				isDeepStrictEqual(core, [expected]),
+				formatRenderFailure(part, state, width, height, matches, expected, errors)
 			);
+			if (mount && !part.endsWith('Shell') && !isVaultClearance(part, mount.target))
+				await verifyPageContent(page, part, width, mount);
+			const isHeading = part.endsWith('Heading');
+			const isPage = !isHeading && (part.endsWith('Page') || (Boolean(mount) && !isVaultClearance(part, mount!.target)));
+			if ((isHeading || isPage || part.endsWith('Shell')) && !(allowEmpty && state === 'empty')) {
+				const snap = await collectRenderedDomSnapshot(page, part, part.endsWith('Shell'));
+				const expectedTitle =
+					isHeading && typeof mount?.props?.title === 'string' && mount.props.title.trim()
+						? mount.props.title.trim()
+						: undefined;
+				const shellSpec = part.endsWith('Shell')
+					? designSpecs?.[viewportNameForWidth(width)] ?? { expectedSections: [], componentKind: 'shell' as const, requireActiveNav: true }
+					: undefined;
+				const eyeIssues = auditRenderedDomIssues(
+					snap,
+					isHeading
+						? { expectedSections: [], componentKind: 'heading', expectedTitle }
+						: shellSpec
+				);
+				requireProof(
+					!eyeIssues.length,
+					`Eye review hard check failed (state="${state}", part="${part}", viewport=${width}x${height}): ${eyeIssues.slice(0, 4).join(' / ')}`
+				);
+			}
+		} catch (checkError) {
+			if (checkError && typeof checkError === 'object') {
+				(checkError as { shot?: typeof shot }).shot = shot;
+			}
+			throw checkError;
 		}
-		const bytes = await uiStage('screenshot-' + width, () =>
-			page.screenshot({ type: 'png', timeout: 10000 })
-		);
-		const facts = mediaFacts(bytes, 'image/png');
-		requireProof(isDeepStrictEqual(facts, { kind: 'image', width, height }), 'Invalid capture');
-		return { width, height, bytes, sha256: hash(bytes) };
+		return shot;
 	} finally {
 		page.off?.('pageerror', onPageError);
 		page.off?.('console', onConsole);
@@ -209,28 +226,61 @@ export async function captureUiPart(
 	mount?: Parameters<typeof verifyPageContent>[3],
 	state = 'default',
 	onViewport?: (vp: string) => void,
-	allowEmpty = false
+	allowEmpty = false,
+	designSpecs?: ViewportDesignSpecs
 ) {
 	const sizes = UI_SCREENSHOT_VIEWPORTS.map(({ width, height }) => [width, height]);
-	const shots = [];
+	const shots: Array<{ width: number; height: number; bytes: Buffer; sha256: string }> = [];
 	const failures: Array<{ error: unknown; message: string }> = [];
 	for (const size of sizes) {
 		try {
-			shots.push(await observe(page, part, size, { fixture, mount, state, allowEmpty, onViewport }));
+			shots.push(await observe(page, part, size, { fixture, mount, state, allowEmpty, onViewport, designSpecs }));
 		} catch (error) {
+			const attached =
+				error && typeof error === 'object'
+					? (error as { shot?: { width: number; height: number; bytes: Buffer; sha256: string } }).shot
+					: undefined;
+			if (attached) shots.push(attached);
 			failures.push({
 				error,
 				message: error instanceof Error ? error.message : String(error)
 			});
 		}
 	}
-	if (failures.length === 1) throw failures[0].error;
+	if (failures.length === 1) {
+		const single = failures[0].error;
+		if (single && typeof single === 'object' && shots.length) {
+			(single as { failedShots?: typeof shots }).failedShots = shots;
+		}
+		throw single;
+	}
 	if (failures.length > 1) {
 		throw Object.assign(new Error(failures.map((f) => f.message).join(' ; ')), {
-			code: 'PART_REVIEW_FAILED'
+			code: 'PART_REVIEW_FAILED',
+			...(shots.length ? { failedShots: shots } : {})
 		});
 	}
 	return shots;
+}
+
+/** Save captured screenshots from a failed render/eye check so operators can always inspect what failed. */
+export function saveFailedUiPartShots(
+	outDir: string,
+	shots: readonly { width: number; height: number; bytes: Buffer; sha256: string }[],
+	part: string,
+	state = 'default'
+): string[] {
+	if (!shots.length) return [];
+	const safe = (v: string) => v.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 60) || 'part';
+	const dir = join(outDir, `failed-${safe(part)}-${safe(state)}`);
+	mkdirSync(dir, { recursive: true });
+	const written: string[] = [];
+	for (const shot of shots) {
+		const file = join(dir, `${shot.width}.png`);
+		writeFileSync(file, shot.bytes, { mode: 0o600 });
+		written.push(file);
+	}
+	return written;
 }
 
 export type UiPartSaveProof = {

@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import { captureUiPart } from './factoryRunUiPartCapture';
+import type { ViewportDesignSpecs } from './factoryRunUiDesignSpecs';
 import type { uiPartMount } from './factoryRunUiFixtureMount';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
 import { uiStage, withUiResource } from './factoryRunUiStage';
@@ -13,7 +14,8 @@ export async function renderPart(
 	modules: Map<string, string>,
 	part: string,
 	{ fixture, mount, allowEmpty }: Awaited<ReturnType<typeof uiPartMount>>,
-	state = 'default'
+	state = 'default',
+	designSpecs?: ViewportDesignSpecs
 ) {
 	const chromium = await uiStage('browser-load', () => loadChromium(root));
 	return withUiResource(
@@ -67,13 +69,14 @@ export async function renderPart(
 							(vp) => {
 								currentViewport = vp;
 							},
-							Boolean(allowEmpty)
+							Boolean(allowEmpty),
+							designSpecs
 						);
 						if (errors.size) {
 							const summary = details.join('; ');
 							throw Object.assign(
 								Error(`Render or resource error (state="${state}", viewport=${currentViewport}): ${summary}`),
-								{ code: 'PART_REVIEW_FAILED', stage: 'render' }
+								{ code: 'PART_REVIEW_FAILED', stage: 'render', failedShots: shots }
 							);
 						}
 						return shots;
@@ -86,9 +89,14 @@ export async function renderPart(
 							!error.message.includes('console@') &&
 							!error.message.includes('request@')
 						) {
+							const failedShots = (error as { failedShots?: unknown }).failedShots;
 							throw Object.assign(
 								Error(`${error.message} [${details.join('; ')}]`),
-								{ code: 'PART_REVIEW_FAILED', stage: (error as { stage?: string }).stage ?? 'render' }
+								{
+									code: 'PART_REVIEW_FAILED',
+									stage: (error as { stage?: string }).stage ?? 'render',
+									...(failedShots ? { failedShots } : {})
+								}
 							);
 						}
 						throw error;
@@ -103,14 +111,21 @@ export async function renderPart(
 async function main() {
 	try {
 		if (!isUiPartTesterHost()) throw Error();
-		const { root, modules, part, mounted, state } = await Bun.stdin.json();
-		const shots = await renderPart(root, new Map(modules), part, mounted, state);
+		const { root, modules, part, mounted, state, designSpecs } = await Bun.stdin.json();
+		const shots = await renderPart(root, new Map(modules), part, mounted, state, designSpecs);
 		return { shots: shots.map((s) => ({ ...s, bytes: s.bytes.toString('base64') })) };
 	} catch (error) {
-		const failure = error as Error & { code?: string; stage?: string };
+		const failure = error as Error & {
+			code?: string;
+			stage?: string;
+			failedShots?: Array<{ width: number; height: number; bytes: Buffer; sha256: string }>;
+		};
+		const failedShots = Array.isArray(failure.failedShots)
+			? failure.failedShots.map((s) => ({ ...s, bytes: s.bytes.toString('base64') }))
+			: undefined;
 		if (failure.code === 'PART_REVIEW_FAILED')
-			return { error: failure.message.slice(0, 500), stage: failure.stage };
-		return { error: 'UI part verification failed' };
+			return { error: failure.message.slice(0, 500), stage: failure.stage, ...(failedShots ? { failedShots } : {}) };
+		return { error: 'UI part verification failed', ...(failedShots ? { failedShots } : {}) };
 	}
 }
 if (import.meta.main) {

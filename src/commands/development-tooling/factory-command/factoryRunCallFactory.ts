@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { computeVisualFixtureSha256 } from './factoryRunUiVisualFixture';
+import { sanitizeSamplePersonNames } from './uiWiringStateFixturesValue';
 import type {
 	FactoryCallFactoryCaller,
 	FactoryCallFactoryRequest,
@@ -50,11 +51,12 @@ export function populatedPartFixture(
 		entry?.fixtureProps && typeof entry.fixtureProps === 'object' && !Array.isArray(entry.fixtureProps)
 			? (entry.fixtureProps as Record<string, unknown>)
 			: undefined;
-	const props =
+	const rawProps =
 		fixtureProps?.[target] && typeof fixtureProps[target] === 'object' && !Array.isArray(fixtureProps[target])
 			? (fixtureProps[target] as Record<string, unknown>)
 			: undefined;
-	if (!entry || !props) return undefined;
+	if (!entry || !rawProps) return undefined;
+	const props = sanitizeSamplePersonNames(rawProps);
 	const state = 'populated';
 	const designBindingSha256 = createHash('sha256').update(JSON.stringify(entry)).digest('hex');
 	const bound = { part, target, state, planSha256, props, designBindingSha256 };

@@ -1,6 +1,7 @@
 import ts from 'typescript';
 import { z } from 'zod';
 import { uiVisualFixtureProps } from './factoryRunUiVisualFixture';
+import { sanitizeSamplePersonNames } from './uiWiringStateFixturesValue';
 import { frame, reviewedProps } from './factoryUiReviewedProps';
 import { uiInstance, uiProps } from './factoryUiProps';
 import {
@@ -172,7 +173,10 @@ function mountData(
 		props.children = 'Child content';
 		snippets.push('children');
 	}
-	return { props, snippets };
+	if (target.endsWith('Shell.svelte') && fields.some((f) => f.name === 'pathname') && !Object.hasOwn(props, 'pathname')) {
+		props.pathname = '/home';
+	}
+	return { props: sanitizeSamplePersonNames(props), snippets };
 }
 
 /** Resolve the separately shipped fixture verifier only for a bound fixture. Never fall back on refusal. */
@@ -211,6 +215,7 @@ export async function uiPartMount(
 		entry,
 		mount:
 			pageSlot ||
+			target.endsWith('Shell.svelte') ||
 			target.endsWith('/VaultRequests.svelte') ||
 			target === 'packages/hub/src/components/projects-sessions/VaultChief.svelte'
 				? { target, props }

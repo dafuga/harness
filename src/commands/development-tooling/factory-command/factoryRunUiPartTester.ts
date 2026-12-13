@@ -7,13 +7,14 @@ import { compile } from 'svelte/compiler';
 import { z } from 'zod';
 import { assertUiTargetFields } from './factoryRunUiTargetFields';
 import { render } from './factoryRunUiBrowser';
-import { saveUiPart } from './factoryRunUiPartCapture';
+import { saveFailedUiPartShots, saveUiPart } from './factoryRunUiPartCapture';
 import { hubStyles } from './factoryUiHubCss';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
 import { uiRuntime, forgetUiRuntime } from './factoryRunUiRuntime';
 import { addReusedPlanModules } from './factoryRunUiReusedModules';
+import { loadApprovedDesignSpecs } from './factoryRunUiDesignSpecs';
 import { runUiPartOverTransport, uiPartTransportInputFromBag, type BoundUiPartTesterDeps } from './factoryRunUiPartLocalRunner';
 import { redactUiPartTransportText } from './factoryRunUiPartTransportExecute';
 import { UI_SCREENSHOT_HOST, uiScreenshotBuildId, uiScreenshotProjectId } from './factoryRunUiScreenshotProof';
@@ -224,7 +225,8 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 		const imports = await uiRuntime(outDir, modules);
 		modules.set('/', documentHtml(imports, styles));
 		modules.set('/mount.js', mounted.entry);
-		const shots = await render(root, modules, input.proof.part, mounted, state);
+		const designSpecs = loadApprovedDesignSpecs(root, request.planCommit, input.proof.part, request.planPath);
+		const shots = await render(root, modules, input.proof.part, mounted, state, designSpecs);
 		const buildId = uiScreenshotBuildId({ planCommit: request.planCommit, ...input.proof });
 		stage = 'proof';
 		const screenshots = saveUiPart(outDir, shots, {
@@ -233,9 +235,22 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 		});
 		return { ok: true, passed: true, ...input.proof, screenshots };
 	} catch (error) {
+		const failedShots =
+			error && typeof error === 'object'
+				? (error as { failedShots?: Array<{ width: number; height: number; bytes: Buffer; sha256: string }> })
+						.failedShots
+				: undefined;
+		const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default';
+		if (outDir && failedShots?.length) {
+			try {
+				const partName = typeof request.part === 'string' && request.part.trim() ? request.part : 'part';
+				saveFailedUiPartShots(outDir, failedShots, partName, state);
+			} catch {
+				/* best-effort diagnostic screenshot persistence */
+			}
+		}
 		forgetUiRuntime(outDir);
-		const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : undefined;
-		throw normalizeDirectError(error, stage, state);
+		throw normalizeDirectError(error, stage, state === 'default' ? undefined : state);
 	}
 }
 

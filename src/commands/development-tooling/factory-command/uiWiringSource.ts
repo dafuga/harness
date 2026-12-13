@@ -15,6 +15,11 @@ import { draftBindings, isSafePlainRoute } from './uiWiringDraft';
 import { uiInstance } from './factoryUiProps';
 import type { wiring } from './uiWiringPlan';
 import { nonScalarFieldKinds } from './uiWiringPropShapes';
+import {
+	checkBoundFieldLiterals,
+	collectSafeShellNodes,
+	parseShellLocalToggleState
+} from './uiWiringShellRules';
 
 const wave = z.strictObject({
 	files: z
@@ -179,12 +184,13 @@ function safeChildrenCall(render: Record<string, unknown>) {
 		? call
 		: undefined;
 }
-function declared(source: string, path: string, target: string, allowDefaults = false) {
+function declared(source: string, path: string, target: string, allowDefaults = false, shell = false) {
 	const file = uiInstance(source);
 	const allowed = approvedCatalogComponents(target);
 	const imported = new Map<string, string>();
 	const props = new Set<string>();
 	const defaulted = new Set<string>();
+	const localStates = new Set<string>();
 	for (const s of file?.statements ?? []) {
 		if (typeOnly(s, allowDefaults)) continue;
 		if (ts.isImportDeclaration(s)) {
@@ -193,13 +199,21 @@ function declared(source: string, path: string, target: string, allowDefaults = 
 			imported.set(match.name, canonicalComponentPath(match.component));
 			continue;
 		}
+		if (shell) {
+			const stateName = parseShellLocalToggleState(s);
+			if (stateName) {
+				if (localStates.has(stateName) || props.has(stateName)) throw Error();
+				localStates.add(stateName);
+				continue;
+			}
+		}
 		for (const { name: key, hasDefault } of propNames(s, allowDefaults)) {
-			if (props.has(key)) throw Error();
+			if (props.has(key) || localStates.has(key)) throw Error();
 			props.add(key);
 			if (hasDefault) defaulted.add(key);
 		}
 	}
-	return { props, imported, defaulted };
+	return { props, imported, defaulted, localStates };
 }
 function literal(attr: AST.Attribute | undefined) {
 	const val = attr?.value;
@@ -376,7 +390,19 @@ function controls(
 	node: AST.RegularElement,
 	seen: Set<string>,
 	issues: string[],
-	{ routes, taskLink, safeEvents }: {routes: Map<string, string[]>; taskLink: boolean; safeEvents: Set<object>}
+	{
+		routes,
+		plannedRouteHrefs,
+		shell,
+		taskLink,
+		safeEvents
+	}: {
+		routes: Map<string, string[]>;
+		plannedRouteHrefs: ReadonlySet<string>;
+		shell: boolean;
+		taskLink: boolean;
+		safeEvents: Set<object>;
+	}
 ) {
 	const attrs = node.attributes.filter((a) => a.type === 'Attribute');
 	const attr = (key: string) => attrs.find((a) => a.name === key);
@@ -388,7 +414,9 @@ function controls(
 		if (!taskLink && href === '/tasks/:id') issues.push('Task link requires the current row id');
 		if (!isSafePlainRoute(href)) issues.push('Unsafe plain route on a: ' + (href || '(dynamic)'));
 		else if (routes.get(href)?.length) mark(seen, routes.get(href)!.shift()!, issues);
-		else issues.push('Unplanned plain route on a: ' + href);
+		else if (shell && plannedRouteHrefs.has(href)) {
+			// Responsive shells repeat planned route anchors across desktop sidebar, phone tabbar, and More menu.
+		} else issues.push('Unplanned plain route on a: ' + href);
 	} else if (
 		[action, events.length, control.has(node.name), roles.has(literal(attr('role')))].some(Boolean)
 	) {
@@ -494,13 +522,22 @@ function sourceBindings(
 	const wrapper = isWrapperPath(context.path);
 	const doc = parse(source, { modern: true });
 	if (doc.module) throw Error();
-	const { props, imported, defaulted } = declared(source, context.path, context.plan.target, Boolean(context.pinnedProps));
+	const { props, imported, defaulted, localStates } = declared(
+		source,
+		context.path,
+		context.plan.target,
+		Boolean(context.pinnedProps),
+		shell
+	);
 	const seen = new Set<string>();
 	const issues: string[] = [];
-	checkTemplateScope(doc.fragment, props, issues);
+	const scopeIds = new Set([...props, ...localStates]);
+	checkTemplateScope(doc.fragment, scopeIds, issues);
 	const safeCalls = new Set<object>();
 	const safeArrows = new Set<object>();
 	const safeEvents = new Set<object>();
+	const safeAssignments = new Set<object>();
+	const plannedRouteHrefs = new Set(routes.keys());
 	const nonScalar = nonScalarFieldKinds(context.plan, context.path);
 	walk(doc.fragment, (n) => {
 		if (
@@ -523,7 +560,14 @@ function sourceBindings(
 		context.plan.bindings.filter((b) => b.component === context.path && b.kind === 'action').map((b) => b.prop)
 	);
 	checkDesignStyling(source, doc, context, issues);
+	checkBoundFieldLiterals(doc.fragment, context.plan.bindings, context.path, issues);
 	collectSafeRowActions(doc.fragment, expected, { calls: safeCalls, arrows: safeArrows, events: safeEvents });
+	collectSafeShellNodes(doc.fragment, localStates, expected, {
+		calls: safeCalls,
+		arrows: safeArrows,
+		events: safeEvents,
+		assignments: safeAssignments
+	});
 	const taskLinks = routes.has('/tasks/:id') && context.path.endsWith('/HubTasksPage.svelte') && expected.has('field tasks')
 		? plannedTaskLinks(doc.fragment,safeCalls) : new Set<object>();
 	const forwarded = new Set<string>();
@@ -561,10 +605,17 @@ function sourceBindings(
 		}
 		if (n.type === 'Identifier' && n.name === 'pathname') pathnameUsed = true;
 		if (n.type === 'RegularElement')
-			controls(n as unknown as AST.RegularElement, seen, issues, { routes, taskLink: taskLinks.has(n), safeEvents });
+			controls(n as unknown as AST.RegularElement, seen, issues, {
+				routes,
+				plannedRouteHrefs,
+				shell,
+				taskLink: taskLinks.has(n),
+				safeEvents
+			});
 		if (
 			!(n.type === 'CallExpression' && safeCalls.has(n)) &&
 			!(n.type === 'ArrowFunctionExpression' && safeArrows.has(n)) &&
+			!(n.type === 'AssignmentExpression' && safeAssignments.has(n)) &&
 			[
 				'OnDirective',
 				'SpreadAttribute',

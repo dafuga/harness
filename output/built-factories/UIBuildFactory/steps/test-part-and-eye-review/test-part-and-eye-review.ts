@@ -62,15 +62,38 @@ function checkResults(
 	return review;
 }
 
-function extractDesignSectionsFromHtml(html: string): string[] {
+function extractViewportDesignFacts(html: string): {
+	sections: string[];
+	navItems: string[];
+	buttons: string[];
+} {
 	const clean = html.replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi, ' ');
-	const out = new Set<string>();
-	const re = /<(h1|h2|h3|button)\b[^>]*>([\s\S]*?)<\/\1>/gi;
-	for (let m = re.exec(clean); m; m = re.exec(clean)) {
-		const text = m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-		if (text && text.length <= 60 && !/^\d+$/.test(text)) out.add(text);
+	const sections = new Set<string>();
+	const navItems = new Set<string>();
+	const buttons = new Set<string>();
+	const navRe = /<nav\b[^>]*>([\s\S]*?)<\/nav>/gi;
+	for (let nm = navRe.exec(clean); nm; nm = navRe.exec(clean)) {
+		const itemRe = /<(?:a|button)\b[^>]*>([\s\S]*?)<\/(?:a|button)>/gi;
+		for (let im = itemRe.exec(nm[1]); im; im = itemRe.exec(nm[1])) {
+			const text = im[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+			if (text && text.length <= 60 && !/^\d+$/.test(text)) navItems.add(text);
+		}
 	}
-	return [...out];
+	const withoutNav = clean.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi, ' ');
+	const re = /<(h1|h2|h3|button)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
+	for (let m = re.exec(withoutNav); m; m = re.exec(withoutNav)) {
+		const tag = m[1].toLowerCase();
+		const attrs = m[2] ?? '';
+		const text = m[3].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+		if (!text || text.length > 60 || /^\d+$/.test(text)) continue;
+		if (tag === 'button') {
+			if (/\bid=["']account-btn["']|\bclass=["'][^"']*\bacct-btn\b/i.test(attrs)) continue;
+			if (/^[A-Za-z]$/.test(text)) continue;
+			buttons.add(text);
+		}
+		sections.add(text);
+	}
+	return { sections: [...sections], navItems: [...navItems], buttons: [...buttons] };
 }
 
 function designReviewContext(input: Record<string, unknown>) {
@@ -81,11 +104,14 @@ function designReviewContext(input: Record<string, unknown>) {
 		: Array.isArray(input['approved-design'])
 			? input['approved-design']
 			: [];
-	const desktop = design.find((d) => isRecord(d) && d.viewport === 'desktop') ?? design[0];
-	const designSections =
-		isRecord(desktop) && typeof desktop.html === 'string'
-			? extractDesignSectionsFromHtml(desktop.html)
-			: [];
+	const designByViewport: Record<string, { sections: string[]; navItems: string[]; buttons: string[] }> = {};
+	for (const entry of design) {
+		if (!isRecord(entry) || typeof entry.html !== 'string') continue;
+		const vp = typeof entry.viewport === 'string' && entry.viewport.trim() ? entry.viewport.trim() : 'desktop';
+		designByViewport[vp] = extractViewportDesignFacts(entry.html);
+	}
+	const desktop = designByViewport.desktop ?? Object.values(designByViewport)[0];
+	const designSections = desktop?.sections ?? [];
 	const rawOmitted = Array.isArray(uiWiring?.omittedElements)
 		? uiWiring.omittedElements
 		: Array.isArray(input['omitted-elements'])
@@ -96,7 +122,7 @@ function designReviewContext(input: Record<string, unknown>) {
 		typeof input['last-accepted-screenshot'] === 'string' && input['last-accepted-screenshot'].trim()
 			? input['last-accepted-screenshot'].trim()
 			: undefined;
-	return { design, designSections, omittedElements, lastAccepted };
+	return { design, designSections, designByViewport, omittedElements, lastAccepted };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -142,10 +168,10 @@ export async function executeTestPartAndEyeReview(
 			...(domAudit ? { domAudit } : {})
 		});
 	}
-	const { design, designSections, omittedElements, lastAccepted } = designReviewContext(input);
+	const { design, designSections, designByViewport, omittedElements, lastAccepted } = designReviewContext(input);
 	const reply = await deps.model({
 		prompt:
-			'Compare every built page picture and DOM audit against (a) the approved design at the same viewport size with its listed sections, and (b) the last accepted picture for that page if provided. Fail (eyeReviewPassed: false and non-empty visualFailures) on: no <h1> with the page title, the title shown twice, an empty page or content area, cards without a title, raw ISO dates, cut-off text, icons or buttons outside their card, a count that does not match the visible items, missing design sections, or a large layout shift / empty gap above content. Elements explicitly listed in omitted-elements were left out on purpose because no operation exists and do NOT count as missing. Return part-review-result with overall verdict and per-part testerPassed and eyeReviewPassed.',
+			'Compare EVERY built screenshot and DOM audit at EVERY viewport (desktop, tablet, phone) against (a) the approved design for THAT EXACT viewport (using design-by-viewport navItems, buttons, and sections), and (b) the last accepted picture for that page if provided. Fail (eyeReviewPassed: false and non-empty visualFailures) on: missing navigation items at any viewport (e.g. phone tabbar missing Home/Tasks/Reminders/Agents/More), mismatched button labels for that viewport (e.g. Chief of Staff where phone design shows Chief), no active navigation item marked on the shell, hardcoded avatar/data literal, no <h1> with the page title (for pages), the title shown twice, an empty page or content area, cards without a title, raw ISO dates, cut-off text, icons or buttons outside their card, a count that does not match the visible items, missing design sections, or a large layout shift / empty gap above content. Elements explicitly listed in omitted-elements were left out on purpose because no operation exists and do NOT count as missing. Return part-review-result with overall verdict and per-part testerPassed and eyeReviewPassed.',
 		facts: {
 			'module-test-result': tests,
 			'ui-part-code': code,
@@ -153,6 +179,7 @@ export async function executeTestPartAndEyeReview(
 			'part-tester-results': testerResults,
 			...(design.length ? { 'approved-design': design } : {}),
 			...(designSections.length ? { 'design-sections': designSections } : {}),
+			...(Object.keys(designByViewport).length ? { 'design-by-viewport': designByViewport } : {}),
 			...(omittedElements.length ? { 'omitted-elements': omittedElements } : {}),
 			...(lastAccepted ? { 'last-accepted-screenshot': lastAccepted } : {})
 		}
