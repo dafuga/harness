@@ -6,7 +6,7 @@ import type { FactoryLoadedStep } from './factoryRunLoad.types';
 import type { FactoryRunOptions } from './factoryRun.types';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 
-type Row = Row;
+type Row = Record<string, unknown>;
 
 const devices = ['desktop', 'tablet', 'phone'] as const;
 const truthyText = ['true', '1', 'yes', 'on'];
