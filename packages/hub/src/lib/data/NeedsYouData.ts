@@ -5,8 +5,8 @@ export interface OpenAskSummary {
 	agentId: string;
 	title: string;
 	question: string;
-	options: { label: string; effect: string; recommended: boolean }[];
-	confirmKind: string | null;
+	options: { label: string; effect: string; recommended?: true }[];
+	confirm?: 'deploy' | 'money' | 'secret';
 	createdAt: number;
 	updatedAt: number;
 	syncedAt: number;
@@ -42,9 +42,40 @@ function fail(code: string, message: string): never {
 	throw Object.assign(new Error(message), { code });
 }
 
-function parseJsonArray<T>(raw: string): T {
-	const parsed: unknown = JSON.parse(raw);
-	return (Array.isArray(parsed) ? parsed : []) as T;
+function confirmation(value: string | null): Pick<OpenAskSummary, 'confirm'> {
+	if (value === null) return {};
+	if (value === 'money' || value === 'secret' || value === 'deploy') return { confirm: value };
+	fail('invalid-decision', 'Unknown confirmation requirement');
+}
+
+function decisionOptions(raw: string): OpenAskSummary['options'] {
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(raw);
+	} catch {
+		fail('invalid-decision', 'Invalid option data');
+	}
+	if (!Array.isArray(parsed) || parsed.length < 2 || parsed.length > 4)
+		fail('invalid-decision', 'Expected two to four choices');
+	const options = parsed.map((option) => {
+		if (
+			!option ||
+			typeof option.label !== 'string' ||
+			!option.label.trim() ||
+			option.label.length > 2000 ||
+			typeof option.effect !== 'string' ||
+			(option.recommended !== undefined && typeof option.recommended !== 'boolean')
+		)
+			fail('invalid-decision', 'Invalid choice');
+		return {
+			label: option.label,
+			effect: option.effect,
+			...(option.recommended && { recommended: true as const })
+		};
+	});
+	if (options.filter((option) => option.recommended).length > 1)
+		fail('invalid-decision', 'Multiple recommendations');
+	return options;
 }
 
 function parseCursor(cursor: string): { sort: number; id: string } {
@@ -63,10 +94,8 @@ function toSummary(row: Row): OpenAskSummary {
 		agentId: row.agent_id,
 		title: row.title,
 		question: row.question,
-		options: parseJsonArray<{ label: string; effect: string; recommended: boolean }[]>(
-			row.options_json
-		),
-		confirmKind: row.confirm_kind,
+		options: decisionOptions(row.options_json),
+		...confirmation(row.confirm_kind),
 		createdAt: row.created_at,
 		updatedAt: row.updated_at,
 		syncedAt: row.synced_at
@@ -98,7 +127,7 @@ export async function listOpenAsks(
 				.all<Row>();
 	const rows = result.results;
 	const hasMore = rows.length > limit;
-	const page = (hasMore ? rows.slice(0, limit) : rows).map(toSummary);
+	const page = rows.slice(0, limit).map(toSummary);
 	const last = page.at(-1);
 	return { asks: page, nextCursor: hasMore && last ? `${last.createdAt}:${last.id}` : null };
 }

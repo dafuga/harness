@@ -16,13 +16,7 @@ export interface OperationColumnSpec {
 }
 
 export interface OperationSpec {
-	factory:
-		| 'ReadPlans'
-		| 'ReadRequests'
-		| 'ReadAgents'
-		| 'ReadOpenAsks'
-		| 'ReadScheduled'
-		| 'ReadReminders';
+	factory: 'ReadPlans' | 'ReadRequests' | 'ReadAgents' | 'ReadOpenAsks' | 'ReadScheduled' | 'ReadReminders';
 	domain: 'Plans' | 'Vault' | 'Agents' | 'NeedsYou' | 'Scheduled' | 'Reminders';
 	step: string;
 	apiPath: string;
@@ -89,7 +83,7 @@ export const OPERATION_SPECS: readonly OperationSpec[] = [
 		dataPath: 'packages/hub/src/lib/data/NeedsYouData.ts', dataExport: 'listOpenAsks',
 		clientPath: 'packages/hub/src/components/projects-sessions/needsYouClient.ts', clientExport: 'readOpenAsks',
 		outputKey: 'asks', itemType: 'OpenAskSummary', sortColumn: 'created_at', sortDirection: 'ASC',
-		columns: parseCols(['item_id:T', 'agent_id:T', 'title:T', 'question:T', 'options_json:T', 'confirm_kind:T?', 'created_at:I'], { options_json: '{ label: string; effect: string; recommended: boolean }[]' })
+		columns: parseCols(['item_id:T', 'agent_id:T', 'title:T', 'question:T', 'options_json:T', 'confirm_kind:T?', 'created_at:I'], { options_json: '{ label: string; effect: string; recommended?: true }[]' })
 	},
 	{
 		factory: 'ReadScheduled', domain: 'Scheduled', step: 'read-scheduled', apiPath: 'scheduled', table: 'hub_scheduled',
@@ -183,14 +177,42 @@ export function verifyOperationDataSpecs(root: string, targetSpec?: OperationSpe
 	return count;
 }
 
+const decisionHelpers = `function confirmation(value: string | null): Pick<OpenAskSummary, 'confirm'> {
+	if (value === null) return {};
+	if (value === 'money' || value === 'secret' || value === 'deploy') return { confirm: value };
+	fail('invalid-decision', 'Unknown confirmation requirement');
+}
+
+function decisionOptions(raw: string): OpenAskSummary['options'] {
+	let parsed: unknown;
+	try { parsed = JSON.parse(raw); } catch { fail('invalid-decision', 'Invalid option data'); }
+	if (!Array.isArray(parsed) || parsed.length < 2 || parsed.length > 4)
+		fail('invalid-decision', 'Expected two to four choices');
+	const options = parsed.map((option) => {
+		if (!option || typeof option.label !== 'string' || !option.label.trim() || option.label.length > 2000 ||
+			typeof option.effect !== 'string' || (option.recommended !== undefined && typeof option.recommended !== 'boolean'))
+			fail('invalid-decision', 'Invalid choice');
+		return { label: option.label, effect: option.effect, ...(option.recommended && { recommended: true as const }) };
+	});
+	if (options.filter((option) => option.recommended).length > 1) fail('invalid-decision', 'Multiple recommendations');
+	return options;
+}
+
+`;
+
 export function operationDataSource(spec: OperationSpec): string {
 	const sql = operationSql(spec);
 	const pub = spec.columns.filter((c) => c.name !== 'owner_id');
 	const sortProp = pub.find((c) => c.name === spec.sortColumn)?.prop ?? 'updatedAt';
 	const hasJson = pub.some((c) => c.jsonType);
-	const itemFields = pub.map((c) => `\t${c.prop}: ${c.jsonType ?? c.tsType}${c.nullable ? ' | null' : ''};`).join('\n');
+	const itemFields = pub.map((c) => c.name === 'confirm_kind' ? "\tconfirm?: 'deploy' | 'money' | 'secret';" : `\t${c.prop}: ${c.jsonType ?? c.tsType}${c.nullable ? ' | null' : ''};`).join('\n');
 	const rowFields = pub.map((c) => `\t${c.name}: ${c.tsType}${c.nullable ? ' | null' : ''};`).join('\n');
-	const mapped = pub.map((c) => c.jsonType ? `\t\t${c.prop}: parseJsonArray<${c.jsonType}>(row.${c.name}),` : `\t\t${c.prop}: row.${c.name},`).join('\n');
-	const jsonHelper = hasJson ? `function parseJsonArray<T>(raw: string): T {\n\tconst parsed: unknown = JSON.parse(raw);\n\treturn (Array.isArray(parsed) ? parsed : []) as T;\n}\n\n` : '';
-	return `export interface ${spec.itemType} {\n${itemFields}\n}\n\nexport interface ${spec.factory}Query {\n\tcursor?: string;\n\tlimit?: number;\n}\n\nexport interface ${spec.factory}Result {\n\t${spec.outputKey}: ${spec.itemType}[];\n\tnextCursor: string | null;\n}\n\ninterface Row {\n${rowFields}\n}\n\nconst DEFAULT_LIMIT = 25;\nconst MAX_LIMIT = 100;\n\nfunction fail(code: string, message: string): never {\n\tthrow Object.assign(new Error(message), { code });\n}\n\n${jsonHelper}function parseCursor(cursor: string): { sort: number; id: string } {\n\tconst at = cursor.indexOf(':');\n\tif (at <= 0 || at === cursor.length - 1) fail('invalid-input', 'Invalid cursor');\n\tconst sort = Number(cursor.slice(0, at));\n\tconst id = cursor.slice(at + 1);\n\tif (!Number.isSafeInteger(sort) || sort < 0 || !id) fail('invalid-input', 'Invalid cursor');\n\treturn { sort, id };\n}\n\nfunction toSummary(row: Row): ${spec.itemType} {\n\treturn {\n${mapped}\n\t};\n}\n\nexport async function ${spec.dataExport}(\n\tdb: D1Database,\n\townerId: string,\n\tquery: ${spec.factory}Query = {}\n): Promise<${spec.factory}Result> {\n\tconst limit = query.limit ?? DEFAULT_LIMIT;\n\tif (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) fail('invalid-input', 'Invalid limit');\n\tconst take = limit + 1;\n\tconst cursor = query.cursor ? parseCursor(query.cursor) : null;\n\tconst result = cursor\n\t\t? await db.prepare(${JSON.stringify(sql.cursor)}).bind(ownerId, cursor.sort, cursor.id, take).all<Row>()\n\t\t: await db.prepare(${JSON.stringify(sql.base)}).bind(ownerId, take).all<Row>();\n\tconst rows = result.results;\n\tconst hasMore = rows.length > limit;\n\tconst page = (hasMore ? rows.slice(0, limit) : rows).map(toSummary);\n\tconst last = page.at(-1);\n\treturn { ${spec.outputKey}: page, nextCursor: hasMore && last ? \`\${last.${sortProp}}:\${last.id}\` : null };\n}`;
+	const mapped = pub.map((c) => {
+		if (c.name === 'confirm_kind') return '\t\t...confirmation(row.confirm_kind),';
+		if (c.name === 'options_json') return '\t\toptions: decisionOptions(row.options_json),';
+		return c.jsonType ? `\t\t${c.prop}: parseJsonArray<${c.jsonType}>(row.${c.name}),` : `\t\t${c.prop}: row.${c.name},`;
+	}).join('\n');
+	const arrayHelper = hasJson ? `function parseJsonArray<T>(raw: string): T {\n\tconst parsed: unknown = JSON.parse(raw);\n\treturn (Array.isArray(parsed) ? parsed : []) as T;\n}\n\n` : '';
+	const jsonHelper = spec.factory === 'ReadOpenAsks' ? decisionHelpers : arrayHelper;
+	return `export interface ${spec.itemType} {\n${itemFields}\n}\n\nexport interface ${spec.factory}Query {\n\tcursor?: string;\n\tlimit?: number;\n}\n\nexport interface ${spec.factory}Result {\n\t${spec.outputKey}: ${spec.itemType}[];\n\tnextCursor: string | null;\n}\n\ninterface Row {\n${rowFields}\n}\n\nconst DEFAULT_LIMIT = 25;\nconst MAX_LIMIT = 100;\n\nfunction fail(code: string, message: string): never {\n\tthrow Object.assign(new Error(message), { code });\n}\n\n${jsonHelper}function parseCursor(cursor: string): { sort: number; id: string } {\n\tconst at = cursor.indexOf(':');\n\tif (at <= 0 || at === cursor.length - 1) fail('invalid-input', 'Invalid cursor');\n\tconst sort = Number(cursor.slice(0, at));\n\tconst id = cursor.slice(at + 1);\n\tif (!Number.isSafeInteger(sort) || sort < 0 || !id) fail('invalid-input', 'Invalid cursor');\n\treturn { sort, id };\n}\n\nfunction toSummary(row: Row): ${spec.itemType} {\n\treturn {\n${mapped}\n\t};\n}\n\nexport async function ${spec.dataExport}(\n\tdb: D1Database,\n\townerId: string,\n\tquery: ${spec.factory}Query = {}\n): Promise<${spec.factory}Result> {\n\tconst limit = query.limit ?? DEFAULT_LIMIT;\n\tif (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) fail('invalid-input', 'Invalid limit');\n\tconst take = limit + 1;\n\tconst cursor = query.cursor ? parseCursor(query.cursor) : null;\n\tconst result = cursor\n\t\t? await db.prepare(${JSON.stringify(sql.cursor)}).bind(ownerId, cursor.sort, cursor.id, take).all<Row>()\n\t\t: await db.prepare(${JSON.stringify(sql.base)}).bind(ownerId, take).all<Row>();\n\tconst rows = result.results;\n\tconst hasMore = rows.length > limit;\n\tconst page = rows.slice(0, limit).map(toSummary);\n\tconst last = page.at(-1);\n\treturn { ${spec.outputKey}: page, nextCursor: hasMore && last ? \`\${last.${sortProp}}:\${last.id}\` : null };\n}`;
 }
