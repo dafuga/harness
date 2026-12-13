@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 1,
+  "name": "HubPagesShellFactory",
+  "summary": "Nonvisual runtime for the signed-in Harness Hub shell, producing typed requests from supplied authorized response data for work scope, personal scope, account, Chief of Staff, More (phone), and account identity (name and avatar) without simulating success.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "hub-home",
+      "hub-personal"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "handle-work-scope",
+      "summary": "Handle work scope via GET /api/hub-home using supplied authorized response data.",
+      "kind": "code",
+      "inputs": [
+        "workScopeRequest"
+      ],
+      "outputs": [
+        "workScopeResponse"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "handle-personal-scope",
+      "summary": "Handle personal scope via GET /api/hub-personal using supplied authorized response data.",
+      "kind": "code",
+      "inputs": [
+        "personalScopeRequest"
+      ],
+      "outputs": [
+        "personalScopeResponse"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "handle-account",
+      "summary": "Handle account via GET /api/hub-home using supplied authorized response data.",
+      "kind": "code",
+      "inputs": [
+        "accountRequest"
+      ],
+      "outputs": [
+        "accountResponse"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "handle-chief-of-staff",
+      "summary": "Handle Chief of Staff via POST /api/hub-home/chat using a typed request and supplied authorized response data.",
+      "kind": "code",
+      "inputs": [
+        "chiefOfStaffRequest"
+      ],
+      "outputs": [
+        "chiefOfStaffResponse"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "handle-more-phone",
+      "summary": "Handle More (phone) locally by deriving values from caller data.",
+      "kind": "code",
+      "inputs": [
+        "morePhoneRequest"
+      ],
+      "outputs": [
+        "morePhoneResponse"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "load-account-identity-name-avatar",
+      "summary": "Load account identity (name and avatar) via GET /api/hub-home using supplied authorized response data.",
+      "kind": "code",
+      "inputs": [
+        "accountIdentityRequest"
+      ],
+      "outputs": [
+        "accountIdentityResponse"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "workScopeRequest",
+        "type": "object",
+        "description": "Typed request for work scope via GET /api/hub-home."
+      },
+      {
+        "name": "personalScopeRequest",
+        "type": "object",
+        "description": "Typed request for personal scope via GET /api/hub-personal."
+      },
+      {
+        "name": "accountRequest",
+        "type": "object",
+        "description": "Typed request for account via GET /api/hub-home."
+      },
+      {
+        "name": "chiefOfStaffRequest",
+        "type": "object",
+        "description": "Typed Chief of Staff chat request for POST /api/hub-home/chat."
+      },
+      {
+        "name": "morePhoneRequest",
+        "type": "object",
+        "description": "Local caller data for More (phone)."
+      },
+      {
+        "name": "accountIdentityRequest",
+        "type": "object",
+        "description": "Typed request for account identity (name and avatar) via GET /api/hub-home."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "workScopeResponse",
+        "type": "object",
+        "description": "Work scope derived only from supplied authorized response data."
+      },
+      {
+        "name": "personalScopeResponse",
+        "type": "object",
+        "description": "Personal scope derived only from supplied authorized response data."
+      },
+      {
+        "name": "accountResponse",
+        "type": "object",
+        "description": "Account derived only from supplied authorized response data."
+      },
+      {
+        "name": "chiefOfStaffResponse",
+        "type": "object",
+        "description": "Chief of Staff result derived only from supplied authorized response data."
+      },
+      {
+        "name": "morePhoneResponse",
+        "type": "object",
+        "description": "More (phone) values derived only from caller data."
+      },
+      {
+        "name": "accountIdentityResponse",
+        "type": "object",
+        "description": "Account identity name and avatar derived only from supplied authorized response data."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "A request is malformed; it is rejected without side effects."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "handled",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a typed request."
+      },
+      {
+        "id": "handled",
+        "description": "A valid request has been handled from supplied authorized or caller data."
+      },
+      {
+        "id": "rejected",
+        "description": "A malformed request was rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "handled",
+        "on": "valid-request"
+      },
+      {
+        "from": "waiting",
+        "to": "rejected",
+        "on": "malformed-request"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "work-scope",
+      "steps": [
+        "handle-work-scope"
+      ],
+      "description": "Handle work scope via GET /api/hub-home."
+    },
+    {
+      "name": "personal-scope",
+      "steps": [
+        "handle-personal-scope"
+      ],
+      "description": "Handle personal scope via GET /api/hub-personal."
+    },
+    {
+      "name": "account",
+      "steps": [
+        "handle-account"
+      ],
+      "description": "Handle account via GET /api/hub-home."
+    },
+    {
+      "name": "chief-of-staff",
+      "steps": [
+        "handle-chief-of-staff"
+      ],
+      "description": "Handle Chief of Staff via POST /api/hub-home/chat."
+    },
+    {
+      "name": "more-phone",
+      "steps": [
+        "handle-more-phone"
+      ],
+      "description": "Handle More (phone) locally from caller data."
+    },
+    {
+      "name": "account-identity-name-avatar",
+      "steps": [
+        "load-account-identity-name-avatar"
+      ],
+      "description": "Load account identity (name and avatar) via GET /api/hub-home."
+    }
+  ],
+  "failures": [
+    {
+      "action": "handle-work-scope",
+      "failure": "Malformed request or missing authorized response data.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+    },
+    {
+      "action": "handle-personal-scope",
+      "failure": "Malformed request or missing authorized response data.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+    },
+    {
+      "action": "handle-account",
+      "failure": "Malformed request or missing authorized response data.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+    },
+    {
+      "action": "handle-chief-of-staff",
+      "failure": "Malformed request or missing authorized response data.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+    },
+    {
+      "action": "handle-more-phone",
+      "failure": "Malformed caller data.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+    },
+    {
+      "action": "load-account-identity-name-avatar",
+      "failure": "Malformed request or missing authorized response data.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "workScopeResponse",
+      "owner": "HubPagesShellFactory",
+      "fields": [
+        "workScopeRequest",
+        "workScopeResponse"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "personalScopeResponse",
+      "owner": "HubPagesShellFactory",
+      "fields": [
+        "personalScopeRequest",
+        "personalScopeResponse"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "accountResponse",
+      "owner": "HubPagesShellFactory",
+      "fields": [
+        "accountRequest",
+        "accountResponse"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "chiefOfStaffResponse",
+      "owner": "HubPagesShellFactory",
+      "fields": [
+        "chiefOfStaffRequest",
+        "chiefOfStaffResponse"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "morePhoneResponse",
+      "owner": "HubPagesShellFactory",
+      "fields": [
+        "morePhoneRequest",
+        "morePhoneResponse"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "accountIdentityResponse",
+      "owner": "HubPagesShellFactory",
+      "fields": [
+        "accountIdentityRequest",
+        "name",
+        "avatar"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
