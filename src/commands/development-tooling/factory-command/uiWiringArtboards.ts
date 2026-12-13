@@ -176,7 +176,15 @@ export function resolveDesignArtboards(
 			}
 		}
 	}
-	return found;
+	if (!/^(Hub)?TaskDetail(Page)?$/.test(target)) return found;
+	// Retain the source board. The plan and its crops show the read-only note.
+	return found.map((board) => ({
+		...board,
+		html: board.html.replace(
+			/(<div class="ny-latest-note">)\s*<span class="ny-note-mark">(?:(?!<\/span>)[\s\S])*<\/span>\s*(?=<p\b)/gi,
+			'$1'
+		)
+	}));
 }
 
 export function pickArtboardForViewport(

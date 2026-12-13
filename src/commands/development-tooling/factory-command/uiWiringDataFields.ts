@@ -80,7 +80,7 @@ const SINGLE_PATTERNS: Array<{ tag: string; selector: string; re: RegExp; prefix
 	{
 		tag: 'p',
 		selector: 'main .ny-current-work p',
-		re: /<div\b[^>]*class="[^"]*\bny-current-work\b[^"]*"[^>]*>[\s\S]*?<p\b[^>]*>([\s\S]*?)<\/p>/i
+		re: /<div\b[^>]*class="[^"]*\bny-current-work\b[^"]*"[^>]*>(?:(?!<\/div>)[\s\S])*?<p\b[^>]*>([\s\S]*?)<\/p>/i
 	},
 	{
 		tag: 'p',
@@ -122,6 +122,21 @@ function taskDetailFields(content: string, fields: ExtractedDataField[]) {
 			label: 'Task title',
 			field: 'Task title'
 		});
+	const facts = [
+		['ny-current-work', 'h2', 'h2', 'Current work'],
+		['ny-task-facts', 'div strong', 'strong', 'Agent'],
+		['ny-task-start', 'strong', 'strong', 'Started'],
+		['ny-project-identity', '.ny-eyebrow', 'span', 'Project']
+	];
+	for (const [container, child, tag, label] of facts) {
+		if (!content.includes('class="' + container + '"')) continue;
+		if (
+			container === 'ny-current-work' &&
+			!/class="ny-current-work">(?:(?!<\/div>)[\s\S])*?<h2\b/i.test(content)
+		)
+			continue;
+		normalized.push({ tag, selector: 'main .' + container + ' ' + child, label, field: label });
+	}
 	return normalized;
 }
 export function extractHtmlDataFields(html: string): ExtractedDataField[] {

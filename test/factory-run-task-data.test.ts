@@ -110,3 +110,44 @@ it('labels the task title, status, current work and note by role without fixture
 	);
 	expect(JSON.stringify(fields)).not.toMatch(/Check tablet layout|All nine labels/);
 });
+
+import { resolveDesignArtboards } from '../src/commands/development-tooling/factory-command/uiWiringArtboards';
+
+it('plans read-only note text and never takes the next paragraph for current work', () => {
+	const html =
+		'<main><div class="ny-project-identity"><span class="ny-eyebrow">Fixture</span></div><div class="ny-task-facts"><div><strong>Astra</strong></div><span class="ny-task-start"><strong>09:20</strong></span></div><div class="ny-current-work"><h2>Work</h2></div><div class="ny-latest-note"><span class="ny-note-mark"><svg></svg></span><p>Note</p></div></main>';
+	const input = {
+		artboards: [
+			{ name: 'TaskDetail: desktop', viewport: 'desktop', width: 1440, height: 900, html }
+		]
+	};
+	const [board] = resolveDesignArtboards('.', input, 'HubTaskDetailPage');
+	expect(board.html).toContain('<div class="ny-latest-note"><p>Note</p>');
+	expect(resolveDesignArtboards('.', input, 'Other')[0].html).toBe(html);
+	const fields = extractHtmlDataFields(board.html);
+	expect(fields.find((f) => f.field === 'Current work')?.selector).toBe('main .ny-current-work h2');
+	for (const prop of ['project', 'agent', 'startedAt']) {
+		const field = fields.find(
+			(f) =>
+				f.label ===
+				({ project: 'Project', agent: 'Agent', startedAt: 'Started' } as Record<string, string>)[
+					prop
+				]
+		);
+		expect(field).toBeDefined();
+		const row = {
+			...field!,
+			kind: 'field' as const,
+			component: 'src/pages/HubTaskDetailPage.svelte',
+			factory: 'TaskDetailFactory',
+			step: 'read-card',
+			prop: 'sample',
+			port: 'task'
+		};
+		expect(resolveDomainBinding(process.cwd(), 'HubTaskDetailPage', row, null).row).toMatchObject({
+			prop,
+			factory: 'ReadTaskDetail',
+			port: 'task'
+		});
+	}
+});

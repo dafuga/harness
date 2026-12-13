@@ -60,6 +60,9 @@ export function resolveDomainBinding<T extends DomainBindingRow>(
 
 function taskFieldProp(selector: string, port: string) {
 	if (port === 'latestNote') return port;
+	if (selector.includes('ny-project-identity')) return 'project';
+	if (selector.includes('ny-task-start')) return 'startedAt';
+	if (selector.includes('ny-task-facts')) return 'agent';
 	if (selector.includes('ny-title')) return 'title';
 	if (selector.includes('ny-status')) return 'status';
 	if (selector.includes('ny-current-work')) return 'currentWork';
