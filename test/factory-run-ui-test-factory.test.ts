@@ -8,6 +8,7 @@ import {
 	unwiredOutsideActions
 } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
 import { bindUiTestChild } from '../src/commands/development-tooling/factory-command/factoryRunUiModuleTests';
+import { testerBag } from '../src/commands/development-tooling/factory-command/factoryRunUiModuleTestsChecks';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { withTempDir, withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
@@ -298,5 +299,26 @@ test('mock handoff case 9: a failing part tester stops at PART_REVIEW_FAILED', a
 		expect(
 			run.steps.find((s) => s.stepId === 'test-part-and-eye-review')?.fallback
 		).toBeUndefined();
+	});
+});
+
+test('testerBag preserves planPath and uiTheme for TestFactory live state renders', () => {
+	const bag = testerBag(
+		{
+			planCommit: pin,
+			planPath: 'output/build-plans/HubPagesShell/run-1/plan.json',
+			planSha256,
+			uiTheme: 'light',
+			projectId: 'test-hub',
+			'ui-part-code': code
+		},
+		planSha256
+	);
+	expect(bag).toMatchObject({
+		planCommit: pin,
+		planPath: 'output/build-plans/HubPagesShell/run-1/plan.json',
+		planSha256,
+		uiTheme: 'light',
+		projectId: 'test-hub'
 	});
 });

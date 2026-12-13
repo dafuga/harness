@@ -116,7 +116,9 @@ export function testerBag(inputs: FactoryJsonRecord, planSha256: unknown): Facto
 		'ui-part-code',
 		'module-test-result',
 		'planCommit',
+		'planPath',
 		'planSha256',
+		'uiTheme',
 		'projectId'
 	]) {
 		if (inputs[key] !== undefined) bag[key] = inputs[key];
