@@ -45,7 +45,11 @@ const cases: { page: HubPageId; heading: string; sentinel: string; props: HubPag
 		page: 'needsYouAnswer',
 		heading: 'Approve the inbox design?',
 		sentinel: 'Recommended',
-		props: { views: { needsYouAnswer: {} } }
+		props: {
+			views: {
+				needsYouAnswer: { approveRecommendedUseThisLayoutOnRemainingPages: () => {} }
+			}
+		}
 	},
 	{
 		page: 'plans',
@@ -112,11 +116,49 @@ describe('HubPages renders all 12 actual pages in the actual shell', () => {
 	});
 
 	test('a route selects the same page as the page prop', () => {
-		const byRoute = bodyFor({ route: '/tasks/some-task-id' });
+		const bag = { views: { taskDetail: { statusRunning: 'Sentinel status' } } };
+		const byRoute = bodyFor({ route: '/tasks/some-task-id', ...bag });
 		expectShell(byRoute);
 		expect(byRoute).toContain('>Check tablet layout<');
-		const byPage = bodyFor({ page: 'taskDetail' });
+		expect(byRoute).toContain('Sentinel status');
+		const byPage = bodyFor({ page: 'taskDetail', ...bag });
 		expect(byPage).toContain('>Check tablet layout<');
+	});
+
+	test('the current pathname selects the page and wins over route', () => {
+		const body = bodyFor({
+			pathname: '/vault',
+			route: '/plans',
+			views: { vault: { signInToMail: 'Sentinel mail sign-in' } }
+		});
+		expectShell(body);
+		expect(body).toContain('id="ny-title">Vault<');
+		expect(body).toContain('Sentinel mail sign-in');
+	});
+
+	test('the page prop wins over the current pathname', () => {
+		const body = bodyFor({
+			page: 'plans',
+			pathname: '/vault',
+			views: { plans: { planId: 'sentinel-plan' }, vault: { signInToMail: 'Sentinel vault' } }
+		});
+		expect(body).toContain('id="ny-title">Plans<');
+		expect(body).toContain('href="/plans/sentinel-plan"');
+		expect(body).not.toContain('Sentinel vault');
+	});
+
+	test('an active page with no supplied bag renders only the shell, no sample defaults', () => {
+		const body = bodyFor({ pathname: '/home' });
+		expectShell(body);
+		expect(body).not.toContain('id="ny-title"');
+		expect(body).not.toContain('72% quota remaining');
+	});
+
+	test('an active page with an empty bag renders only the shell, no sample defaults', () => {
+		const body = bodyFor({ page: 'home', views: { home: {} } });
+		expectShell(body);
+		expect(body).not.toContain('id="ny-title"');
+		expect(body).not.toContain('72% quota remaining');
 	});
 
 	test('an unmatched route renders only the shell, no page', () => {

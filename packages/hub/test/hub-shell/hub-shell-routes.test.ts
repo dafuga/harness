@@ -5,7 +5,6 @@ import HubShellHost from '../../src/components/projects-sessions/HubShellHost.sv
 import {
 	hubAccountIdentityVisible,
 	hubNavForPathname,
-	hubShellEnabled,
 	hubShellHref,
 	hubShellNavItems,
 	resolveHubShellScope
@@ -101,33 +100,31 @@ describe('hub shell scope and identity', () => {
 });
 
 describe('hub shell host', () => {
-	test('the live gate stays off until the built shell lands', () => {
-		expect(hubShellEnabled).toBe(false);
+	test('with no shell supplied the host renders children unchanged', () => {
+		const body = render(HubShellHost, {
+			props: { children: snippet('<p>page</p>'), pathname: '/tasks' }
+		}).body;
+		expect(body).toContain('page');
 	});
 
-	test('while off or frameless the host renders children with no shell', () => {
-		const child = snippet('<p>page</p>');
-		const shell = snippet('<p>shell</p>');
-		expect(
-			render(HubShellHost, { props: { children: child, shell, pathname: '/tasks' } }).body
-		).toContain('page');
-		expect(
-			render(HubShellHost, {
-				props: { children: child, shell, pathname: '/invite/p1/i1', enabled: true }
-			}).body
-		).toContain('page');
-		expect(
-			render(HubShellHost, { props: { children: child, pathname: '/tasks', enabled: true } }).body
-		).toContain('page');
-	});
-
-	test('when enabled on a known route the host renders the shell snippet', () => {
+	test('on a frameless pathname the host renders children even with a shell', () => {
 		const body = render(HubShellHost, {
 			props: {
 				children: snippet('<p>page</p>'),
 				shell: snippet('<p>shell</p>'),
-				pathname: '/projects/abc',
-				enabled: true
+				pathname: '/invite/p1/i1'
+			}
+		}).body;
+		expect(body).toContain('page');
+		expect(body).not.toContain('shell');
+	});
+
+	test('with a shell on a known pathname the host renders the shell snippet', () => {
+		const body = render(HubShellHost, {
+			props: {
+				children: snippet('<p>page</p>'),
+				shell: snippet('<p>shell</p>'),
+				pathname: '/projects/abc'
 			}
 		}).body;
 		expect(body).toContain('shell');

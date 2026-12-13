@@ -15,35 +15,49 @@
 	import { hubPageForRoute } from './hubPagesRoutes';
 	import type { HubPagesProps } from './HubPages.types';
 
-	let { page, route, shell, views }: HubPagesProps = $props();
+	let { page, pathname, route, shell, views }: HubPagesProps = $props();
 
-	const active = $derived(page ?? (route === undefined ? null : hubPageForRoute(route)));
+	const active = $derived(
+		page ??
+			(pathname !== undefined
+				? hubPageForRoute(pathname)
+				: route === undefined
+					? null
+					: hubPageForRoute(route))
+	);
+	// Fail closed: no supplied bag for the active view, no page. Built
+	// pages carry sample defaults; an empty bag must never surface them.
+	const ready = $derived(
+		active !== null && views?.[active] !== undefined && Object.keys(views[active]).length > 0
+			? active
+			: null
+	);
 </script>
 
-<HubPagesShell {...shell ?? {}}>
-	{#if active === 'home'}
+<HubPagesShell {...shell ?? {}} pathname={pathname ?? shell?.pathname}>
+	{#if ready === 'home'}
 		<HubHomePage {...views?.home ?? {}} />
-	{:else if active === 'agents'}
+	{:else if ready === 'agents'}
 		<HubAgentsPage {...views?.agents ?? {}} />
-	{:else if active === 'needsYouAnswer'}
+	{:else if ready === 'needsYouAnswer'}
 		<HubNeedsYouAnswerPage {...views?.needsYouAnswer ?? {}} />
-	{:else if active === 'plans'}
+	{:else if ready === 'plans'}
 		<HubPlansPage {...views?.plans ?? {}} />
-	{:else if active === 'projects'}
+	{:else if ready === 'projects'}
 		<HubProjectsPage {...views?.projects ?? {}} />
-	{:else if active === 'reminders'}
+	{:else if ready === 'reminders'}
 		<HubRemindersPage {...views?.reminders ?? {}} />
-	{:else if active === 'scheduled'}
+	{:else if ready === 'scheduled'}
 		<HubScheduledPage {...views?.scheduled ?? {}} />
-	{:else if active === 'settings'}
+	{:else if ready === 'settings'}
 		<HubSettingsPage {...views?.settings ?? {}} />
-	{:else if active === 'taskDetail'}
+	{:else if ready === 'taskDetail'}
 		<HubTaskDetailPage {...views?.taskDetail ?? {}} />
-	{:else if active === 'tasks'}
+	{:else if ready === 'tasks'}
 		<HubTasksPage {...views?.tasks ?? {}} />
-	{:else if active === 'projectDetail'}
+	{:else if ready === 'projectDetail'}
 		<HubProjectDetailPage {...views?.projectDetail ?? {}} />
-	{:else if active === 'vault'}
+	{:else if ready === 'vault'}
 		<HubVaultPage {...views?.vault ?? {}} />
 	{/if}
 </HubPagesShell>

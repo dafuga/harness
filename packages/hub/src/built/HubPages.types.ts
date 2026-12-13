@@ -3,14 +3,12 @@ import type { HubPageId } from './hubPagesRoutes.types';
 export type { HubPageId };
 
 /**
- * Per-view props mirrored from the validated sources in
- * `output/ember/verified-pages/Hub<Name>Page.svelte` (snapshot 2026-12-13,
- * after their route/action/field transform) and
- * `output/ember/shellreview/HubPagesShell.svelte`. The coordinator installs
- * those exact sources under `pages/` and `components/`; the integration
- * test renders them through HubPages and fails if a bag drifts. The
- * composition forwards a caller-supplied bag verbatim and supplies no
- * values of its own.
+ * Per-view props mirrored from the installed sources under `pages/` and
+ * `components/HubPagesShell.svelte`. The integration test renders them
+ * through HubPages and fails if a bag drifts. The composition forwards a
+ * caller-supplied bag verbatim and supplies no values of its own; a view
+ * whose bag is absent or empty does not render, so built-page sample
+ * defaults never reach a live mount.
  */
 export interface HubHomePageProps {
 	needsYou4?: number;
@@ -152,8 +150,13 @@ export interface HubVaultPageProps {
 	exportServiceLog?: string;
 }
 
-/** Shell props from the validated HubPagesShell, without its children snippet. */
+/**
+ * Shell props from HubPagesShell, without its children snippet. `pathname`
+ * is the current route path; the shell uses it alone to pick the active
+ * destination.
+ */
 export interface HubPagesShellProps {
+	pathname?: string;
 	workScope?: () => void;
 	personalScope?: () => void;
 	account?: () => void;
@@ -180,13 +183,16 @@ export interface HubPagesViews {
 }
 
 /**
- * HubPages inputs. `page` wins over `route`; `route` is resolved with
- * hubPageForRoute. With neither, or an unmatched route, only the shell
- * renders. Nothing here activates a page on its own: mounting HubPages is
- * the caller's decision (the layout gate stays with assembly).
+ * HubPages inputs. `page` wins over `pathname`, which wins over `route`;
+ * both paths resolve with hubPageForRoute. The current pathname is also
+ * forwarded to the shell. Only the shell renders when no page resolves or
+ * the active view bag is absent or empty. Nothing here activates a page
+ * on its own: mounting HubPages with factory-backed bags is the caller's
+ * decision; the live layout does not mount it yet.
  */
 export interface HubPagesProps {
 	page?: HubPageId;
+	pathname?: string;
 	route?: string;
 	shell?: HubPagesShellProps;
 	views?: HubPagesViews;
