@@ -79,7 +79,7 @@ function queryDirectBoxes(
 			el = null;
 		}
 		if (!el || el.getBoundingClientRect().width <= 0) {
-			const attr = item.kind === 'action' ? 'data-action' : 'data-field';
+			const attr = item.kind === 'field' ? 'data-field' : 'data-action';
 			el = doc.querySelector(`[${attr}="${view.CSS.escape(item.prop)}"]`);
 		}
 		const r = el?.getBoundingClientRect();
@@ -166,7 +166,7 @@ export async function measureBindings(
 	const matched: MeasureResult['matched'] = [];
 	const unmatched: number[] = [];
 	bindings.forEach((b, i) => {
-		const cand = b.kind === 'action' ? actionCand : fieldCand;
+		const cand = b.kind === 'field' ? fieldCand : actionCand;
 		const box = direct[i] ?? matchCandidateByText(cand, b.label, usedKeys);
 		if (box) matched.push({ bindingIndex: i, box });
 		else unmatched.push(i);
@@ -191,7 +191,7 @@ export function buildCalloutLists(
 			factory: b.factory,
 			step: b.step,
 			port: b.port,
-			missing: !b.moduleSha256 || !b.definitionSha256,
+			missing: b.kind !== 'route' && (!b.moduleSha256 || !b.definitionSha256),
 			box: {
 				x: Math.max(0, box.x - offset.x),
 				y: Math.max(0, box.y - offset.y),
@@ -210,7 +210,7 @@ export function buildCalloutLists(
 			prop: b.prop,
 			factory: b.factory,
 			step: b.step,
-			missing: !b.moduleSha256 || !b.definitionSha256
+			missing: b.kind !== 'route' && (!b.moduleSha256 || !b.definitionSha256)
 		};
 	});
 	return { callouts, unmatched };

@@ -14,7 +14,7 @@ export interface CalloutBox {
 
 export interface AnnotatedCallout {
 	index: number;
-	kind: 'action' | 'field';
+	kind: 'action' | 'field' | 'route';
 	label: string;
 	selector: string;
 	component: string;
@@ -27,7 +27,7 @@ export interface AnnotatedCallout {
 }
 
 export interface UnmatchedCallout {
-	kind: 'action' | 'field';
+	kind: 'action' | 'field' | 'route';
 	label: string;
 	selector: string;
 	component: string;

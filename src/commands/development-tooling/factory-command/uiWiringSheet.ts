@@ -38,6 +38,8 @@ function reviewSummary(plan: z.infer<typeof wiring>) {
 export function wiringText(plan: z.infer<typeof wiring>) {
 	const summary = reviewSummary(plan);
 	const wiringRows = plan.bindings.map((b) => {
+		if (b.kind === 'route')
+			return `- ${b.component} -> route: ${b.label} (${b.prop}) -> route ${b.step}`;
 		const missing = !b.moduleSha256 || !b.definitionSha256 ? ' [missing factory]' : '';
 		return `- ${b.component} -> ${b.kind}: ${b.label} (${b.prop}) -> ${b.factory}.${b.step} (${b.port})${missing}`;
 	});
@@ -87,6 +89,8 @@ function wiringPanelHtml(plan: z.infer<typeof wiring>) {
 		.map(([comp, list]) => {
 			const items = list
 				.map((b) => {
+					if (b.kind === 'route')
+						return `<li><strong>route</strong> ${e(b.label)} (<code>${e(b.prop)}</code>) → <code>route ${e(b.step)}</code></li>`;
 					const missing = !b.moduleSha256 || !b.definitionSha256;
 					const badge = missing ? ' <mark>Missing factory</mark>' : '';
 					return `<li><strong>${e(b.kind)}</strong> ${e(b.label)} (<code>${e(b.prop)}</code>) → <code>${e(b.factory)}.${e(b.step)}</code> <span>(${e(b.port)})</span>${badge}</li>`;
@@ -101,10 +105,10 @@ export function wiringSheet(plan: z.infer<typeof wiring>) {
 	const e = escape;
 	const summary = reviewSummary(plan);
 	const reviewRow = `<div class="review-row" data-wiring-review><span><strong>Review</strong> · ${e(summary.status)}</span><span>Kind: ${e(summary.kind)}</span><span data-plan-model>Model: ${e(summary.model)}</span><span>Components: ${summary.components}</span><span>Bindings: ${summary.bindings}</span><span>Missing factories: ${summary.missing}</span></div>`;
-	const cards = plan.bindings.map(
-		(
-			b
-		) => `<article><small>${e(b.kind)}</small><h3>${e(b.label)}</h3><code>${e(b.component)} · ${e(b.prop)} · ${e(b.selector)}</code>
+	const cards = plan.bindings.map((b) =>
+		b.kind === 'route'
+			? `<article><small>route</small><h3>${e(b.label)}</h3><code>${e(b.component)} · ${e(b.prop)} · ${e(b.selector)}</code><p>route ${e(b.step)}</p></article>`
+			: `<article><small>${e(b.kind)}</small><h3>${e(b.label)}</h3><code>${e(b.component)} · ${e(b.prop)} · ${e(b.selector)}</code>
  <p>${e(b.factory)} → ${e(b.step)} → ${e(b.port)}</p><code>${e(b.module)}</code></article>`
 	);
 	const statesHtml = statesSectionHtml(plan.states, plan.stateThumbnails);

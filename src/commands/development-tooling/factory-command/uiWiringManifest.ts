@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { z } from 'zod';
+import { isDestructiveStepMatch, isMetaFactory } from './uiWiringGuard';
 import { proposeUiWiring } from './uiWiringPropose';
 import { uiStates } from './uiWiringPlan';
 import { VIEWPORT_SIZES } from './uiWiringViews';
@@ -95,8 +96,15 @@ export function wrapManifestDeps(root: string, deps: unknown): unknown {
 	return { ...host, [readerKey]: Object.assign(wrapped, orig) };
 }
 
-function isUsableBinding(raw: unknown): raw is {
-	kind: 'action' | 'field';
+function isAllowedKind(kind: unknown): kind is 'action' | 'field' | 'route' {
+	return kind === 'action' || kind === 'field' || kind === 'route';
+}
+
+function isUsableBinding(
+	raw: unknown,
+	target: string
+): raw is {
+	kind: 'action' | 'field' | 'route';
 	selector: string;
 	label: string;
 	component: string;
@@ -106,12 +114,18 @@ function isUsableBinding(raw: unknown): raw is {
 	port: string;
 } {
 	const b = record.safeParse(raw).data;
-	if (!b || (b.kind !== 'action' && b.kind !== 'field')) return false;
+	if (!b || !isAllowedKind(b.kind)) return false;
 	const required = ['selector', 'label', 'factory', 'step', 'port'].map((k) => str(b[k]));
 	if (required.some((v) => !v || v.toLowerCase() === 'unresolved')) return false;
-	const comp = str(b.component);
+	const [selector, label, factory, step, port] = required;
+	if (b.kind !== 'route' && isMetaFactory(factory, target)) return false;
+	if (
+		b.kind === 'action' &&
+		isDestructiveStepMatch(`${label} ${selector} ${str(b.prop)}`, `${step} ${port}`)
+	)
+		return false;
 	const prop = str(b.prop);
-	return svelteRe.test(comp) && identRe.test(prop) && !forbidden.has(prop);
+	return svelteRe.test(str(b.component)) && identRe.test(prop) && !forbidden.has(prop);
 }
 
 function isUsableState(
@@ -142,7 +156,11 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 	const fallback = proposeUiWiring(root, input);
 	const rec = record.safeParse(raw).data;
 	if (!rec) return fallback;
-	const rawBindings = Array.isArray(rec.bindings) ? rec.bindings.filter(isUsableBinding) : [];
+	const target =
+		str(input['validated target name']) || str(input['target name']) || str(input.name);
+	const rawBindings = Array.isArray(rec.bindings)
+		? rec.bindings.filter((b) => isUsableBinding(b, target))
+		: [];
 	const usedSelectors = new Set<string>();
 	const usedProps = new Set<string>();
 	const bindings = [];

@@ -1,5 +1,4 @@
 // @harness-uid u_kw7hf3onif
-import { z } from 'zod';
 import { toCamelCase, toKebabCase, toPascalCase } from '../../../core/case';
 import {
 	discoverCatalog,
@@ -7,13 +6,25 @@ import {
 	type DiscoveredEndpoint,
 	type DiscoveredFactory
 } from './uiWiringDiscovery';
+import {
+	collectComponents,
+	isDestructiveStepMatch,
+	isEligibleFactoryPort,
+	isMetaFactory,
+	STATE_TEMPLATES,
+	SVELTE_PATH_RE,
+	toSveltePath
+} from './uiWiringGuard';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { uiStates } from './uiWiringPlan';
 
-const record = z.record(z.string(), z.unknown());
-const sveltePath = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-]+\/)*[A-Za-z]\w*\.svelte$/;
 const forbiddenProps = new Set(['constructor', 'prototype', '__proto__']);
 const maxPropLength = 72;
+const PROP_FALLBACK: Record<'action' | 'field' | 'route', string> = {
+	action: 'onAction',
+	field: 'value',
+	route: 'goRoute'
+};
 
 function tokens(text: string): string[] {
 	return text
@@ -23,8 +34,13 @@ function tokens(text: string): string[] {
 		.filter((t) => t.length > 1);
 }
 
-function uniqueProp(used: Set<string>, component: string, raw: string, kind: 'action' | 'field') {
-	const fallback = kind === 'action' ? 'onAction' : 'value';
+function uniqueProp(
+	used: Set<string>,
+	component: string,
+	raw: string,
+	kind: 'action' | 'field' | 'route'
+) {
+	const fallback = PROP_FALLBACK[kind];
 	const cleaned = toCamelCase(raw.replace(/[^A-Za-z0-9]+/g, ' ').trim());
 	const rawBase = /^[A-Za-z_$]/.test(cleaned) ? cleaned : fallback;
 	const limited = rawBase.length > maxPropLength ? rawBase.substring(0, maxPropLength) : rawBase;
@@ -39,56 +55,13 @@ function uniqueProp(used: Set<string>, component: string, raw: string, kind: 'ac
 	return candidate;
 }
 
-function toSveltePath(name: string, kind: 'page' | 'component'): string {
-	if (sveltePath.test(name)) return name;
-	const clean = toPascalCase(
-		name
-			.replace(/\.svelte$/i, '')
-			.replace(/[^A-Za-z0-9]+/g, ' ')
-			.trim()
-	);
-	const file = clean || (kind === 'component' ? 'TargetComponent' : 'TargetPage');
-	return kind === 'component' ? `src/components/${file}.svelte` : `src/pages/${file}.svelte`;
-}
-
-function extractEntryPath(item: unknown): string | undefined {
-	if (typeof item === 'string' && item.trim()) return toSveltePath(item.trim(), 'component');
-	const rec = record.safeParse(item).data;
-	if (!rec) return undefined;
-	if (typeof rec.path === 'string' && sveltePath.test(rec.path)) return rec.path;
-	const name = typeof rec.name === 'string' ? rec.name : '';
-	const title = typeof rec.title === 'string' ? rec.title : '';
-	const label = (name || title).trim();
-	return label ? toSveltePath(label, 'component') : undefined;
-}
-
-function collectComponents(input: Record<string, unknown>): string[] {
-	const found = new Set<string>();
-	const keys = [
-		'plan-shared output',
-		'plan-sections output',
-		'shared library index',
-		'repo modules index'
-	];
-	for (const key of keys) {
-		const raw = input[key];
-		const list = Array.isArray(raw) ? raw : (record.safeParse(raw).data?.components as unknown[]);
-		if (!Array.isArray(list)) continue;
-		for (const item of list) {
-			const path = extractEntryPath(item);
-			if (path) found.add(path);
-		}
-	}
-	return [...found];
-}
-
 function assignComponent(
 	item: { label: string; selector: string; component?: string },
 	defaultComponent: string,
 	candidates: string[],
 	kind: 'page' | 'component'
 ): string {
-	if (item.component && sveltePath.test(item.component)) return item.component;
+	if (item.component && SVELTE_PATH_RE.test(item.component)) return item.component;
 	if (item.component) return toSveltePath(item.component, 'component');
 	if (kind === 'component' || !candidates.length) return defaultComponent;
 	const itemTokens = new Set(tokens(item.label + ' ' + item.selector));
@@ -129,26 +102,43 @@ function scoreCandidate(
 	return score + (step.built || fac.source === 'design' ? 1 : 0);
 }
 
+function bestStepMatch(
+	fac: DiscoveredFactory,
+	own: Set<string>,
+	ctx: Set<string>,
+	meta: { kind: 'action' | 'field'; elementText: string; domainHits: number }
+) {
+	let best: { factory: string; step: string; port: string; score: number } | undefined;
+	for (const step of fac.steps) {
+		for (const portName of meta.kind === 'action' ? step.inputs : step.outputs) {
+			const blocked =
+				meta.kind === 'action' &&
+				isDestructiveStepMatch(meta.elementText, `${step.id} ${portName}`);
+			if (!isEligibleFactoryPort(tokens(portName), own, meta.domainHits, blocked)) continue;
+			const score = scoreCandidate(own, ctx, fac, {
+				id: step.id,
+				port: portName,
+				built: step.built
+			});
+			if (score >= 4 && (!best || score > best.score))
+				best = { factory: fac.name, step: step.id, port: portName, score };
+		}
+	}
+	return best;
+}
+
 function matchFactory(
 	factories: DiscoveredFactory[],
-	ownTokens: Set<string>,
-	contextTokens: Set<string>,
-	kind: 'action' | 'field'
+	own: Set<string>,
+	ctx: Set<string>,
+	meta: { kind: 'action' | 'field'; elementText: string; target: string }
 ) {
 	let best: { factory: string; step: string; port: string; score: number } | undefined;
 	for (const fac of factories) {
-		for (const step of fac.steps) {
-			const ports = kind === 'action' ? step.inputs : step.outputs;
-			for (const portName of ports) {
-				const score = scoreCandidate(ownTokens, contextTokens, fac, {
-					id: step.id,
-					port: portName,
-					built: step.built
-				});
-				if (score >= 4 && (!best || score > best.score))
-					best = { factory: fac.name, step: step.id, port: portName, score };
-			}
-		}
+		if (isMetaFactory(fac.name, meta.target)) continue;
+		const domainHits = overlap(tokens(fac.name.replace(/Factory$/, '')), ctx);
+		const hit = bestStepMatch(fac, own, ctx, { ...meta, domainHits });
+		if (hit && (!best || hit.score > best.score)) best = hit;
 	}
 	return best ? { factory: best.factory, step: best.step, port: best.port } : undefined;
 }
@@ -156,9 +146,9 @@ function matchFactory(
 function matchEndpoint(
 	endpoints: DiscoveredEndpoint[],
 	ownTokens: Set<string>,
-	kind: 'action' | 'field',
-	prop: string
+	meta: { kind: 'action' | 'field'; prop: string; elementText: string }
 ) {
+	const { kind, prop, elementText } = meta;
 	let best: { endpoint: DiscoveredEndpoint; score: number } | undefined;
 	for (const ep of endpoints) {
 		const epTokens = tokens(ep.path);
@@ -168,7 +158,14 @@ function matchEndpoint(
 		const score = overlap(epTokens, ownTokens) + singular;
 		if (score > 0 && (!best || score > best.score)) best = { endpoint: ep, score };
 	}
-	return best ? endpointToFactoryStep(best.endpoint, kind, prop) : undefined;
+	if (!best) return undefined;
+	const candidate = endpointToFactoryStep(best.endpoint, kind, prop);
+	if (
+		kind === 'action' &&
+		isDestructiveStepMatch(elementText, `${candidate.step} ${candidate.port}`)
+	)
+		return undefined;
+	return candidate;
 }
 
 function fallbackOwner(target: string, kind: 'action' | 'field', prop: string) {
@@ -181,23 +178,10 @@ function fallbackOwner(target: string, kind: 'action' | 'field', prop: string) {
 	};
 }
 
-const stateTemplates: Record<string, [string, string]> = {
-	loading: ['Initial data for %s is loading', 'Loading placeholder and disabled actions'],
-	empty: ['No records are available for %s', 'Empty state message with primary action'],
-	error: ['A factory step fails for %s', 'Inline error notice with retry option'],
-	populated: ['Factory outputs are ready for %s', 'Rendered data fields and active controls'],
-	disabled: ['Controls are unavailable in %s', 'Disabled interactive controls'],
-	offline: ['Device or host is offline for %s', 'Offline banner and disabled mutations'],
-	'pending approval': [
-		'An action in %s awaits approval',
-		'Pending approval badge preventing duplicate submits'
-	]
-};
-
 function proposeStates(target: string, kind: 'page' | 'component') {
 	const subject = `${target || 'UI'} ${kind}`;
 	return uiStates.map((name) => {
-		const [when, shows] = stateTemplates[name];
+		const [when, shows] = STATE_TEMPLATES[name];
 		return { name, when: when.replace('%s', subject), shows };
 	});
 }
@@ -220,11 +204,16 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 				.split('/')
 				.at(-1)
 				?.replace(/\.svelte$/, '') ?? '';
-		const own = new Set(tokens(`${item.label} ${item.selector} ${prop}`));
+		if (item.kind === 'route') {
+			const route = item.route ?? '/' + toKebabCase(item.label || prop);
+			return { ...item, component, prop, factory: 'route', step: route, port: 'navigate' };
+		}
+		const elementText = `${item.label} ${item.selector} ${prop}`;
+		const own = new Set(tokens(elementText));
 		const ctx = new Set([...own, ...tokens(`${compName} ${target}`)]);
 		const owner =
-			matchFactory(discovered.factories, own, ctx, item.kind) ??
-			matchEndpoint(discovered.endpoints, own, item.kind, prop) ??
+			matchFactory(discovered.factories, own, ctx, { kind: item.kind, elementText, target }) ??
+			matchEndpoint(discovered.endpoints, own, { kind: item.kind, prop, elementText }) ??
 			fallbackOwner(target, item.kind, prop);
 		return { ...item, component, prop, ...owner };
 	});
