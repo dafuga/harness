@@ -319,6 +319,15 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 		if ((typed && 'error' in typed) || owner.factory === 'unresolved') {
 			owner = { factory: 'unresolved', step: 'unresolved', port: 'unresolved' };
 			apiRequest = 'unresolved';
+		} else if (
+			/^(?:ReadPartsOverview|ReadPartsList|ReadPartDetail|ReadSession|ReadDevices|ReadComputers|SignOut)$/.test(
+				owner.factory
+			)
+		) {
+			apiRequest = resolveStepApiRequest(
+				{ kind: item.kind, label: item.label, component, factory: owner.factory, step: owner.step },
+				discovered
+			);
 		} else if (typed) {
 			const hit = matchTypedEndpoint(typed.catalogue, item.kind, [owner.port, prop]);
 			if (hit === 'ambiguous') {
@@ -327,7 +336,7 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 			} else apiRequest = hit ? `${hit.method} ${hit.path}` : 'local only';
 		} else {
 			apiRequest = resolveStepApiRequest(
-				{ kind: item.kind, label: item.label, factory: owner.factory, step: owner.step },
+				{ kind: item.kind, label: item.label, component, factory: owner.factory, step: owner.step },
 				discovered
 			);
 		}

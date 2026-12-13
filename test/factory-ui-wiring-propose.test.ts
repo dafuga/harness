@@ -267,3 +267,26 @@ test('proposeUiWiring never invents page-shaped factories for Hub or Explorer ta
 		}
 	}
 });
+
+test('proposeUiWiring resolves Explorer ReadPartsList and ReadPartDetail to page-specific GET endpoints instead of ambiguous/unresolved', () => {
+	const list = proposeUiWiring(process.cwd(), {
+		kind: 'page',
+		'validated target name': 'ProjectFactories',
+		artboardDataFields: [{ selector: 'main .factories-grid', field: 'parts', label: 'parts' }]
+	});
+	expect(list.bindings.find((b) => b.selector === 'main .factories-grid')).toMatchObject({
+		factory: 'ReadPartsList',
+		step: 'read-parts-list',
+		apiRequest: 'GET /api/projects/:projectId/parts/factories'
+	});
+	const detail = proposeUiWiring(process.cwd(), {
+		kind: 'page',
+		'validated target name': 'ProjectFactoryDetail',
+		artboardDataFields: [{ selector: 'main', field: 'part', label: 'part' }]
+	});
+	expect(detail.bindings.find((b) => b.selector === 'main')).toMatchObject({
+		factory: 'ReadPartDetail',
+		step: 'read-part-detail',
+		apiRequest: 'GET /api/projects/:projectId/parts/factories/:partId'
+	});
+});
