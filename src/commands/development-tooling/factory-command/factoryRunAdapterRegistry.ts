@@ -137,6 +137,10 @@ export const EXTENDED_HANDLERS: Record<
 	'budget:check': () => ({ ok: true, affordable: true }),
 	'target:prepare': (root, req) =>
 		prepareUiTargets(root, req) as unknown as Record<string, unknown>,
+	'module-tests:invoke': async (_root, req) => {
+		const { runBoundUiModuleTests } = await import('./factoryRunUiModuleTests');
+		return runBoundUiModuleTests(req);
+	},
 	'tester:run': (root, req, outDir) => testerRunAction(root, outDir ?? root, req),
 	// Missing live effects stay unwired. The runner reports E_ACTION_NOT_WIRED
 	// and mock replay continues to use each step's scripted actions.
