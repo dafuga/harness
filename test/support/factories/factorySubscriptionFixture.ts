@@ -127,5 +127,17 @@ fi
 				tool_info: { parameters: { Path } }
 			}
 		});
-	return { ...fixture, model, request, tool };
+	const init = JSON.stringify({ event: 'init', init: { model: model + '-medium' } });
+	const result = JSON.stringify({
+		event: 'result',
+		result: { status: 'SUCCESS', response: '{"draft":"ready"}' }
+	});
+	const png =
+		'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+	const boards = ['desktop', 'tablet', 'mobile'].map((id) => ({ id, png }));
+	const multi = {
+		prompt: 'Review',
+		facts: { 'artboard captures': boards, 'rendered artboard': boards[0] }
+	};
+	return { ...fixture, model, request, tool, init, result, multi, png };
 }

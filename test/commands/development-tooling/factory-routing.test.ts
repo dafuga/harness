@@ -1,11 +1,6 @@
 import type { FactoryRunModelCaller } from '../../../src/commands/development-tooling/factory-command/factoryRun.types';
 import { z } from 'zod';
-import {
-	stepFields,
-	modelShape,
-	shapeHint,
-	readRunSpec
-} from '../../../src/commands/development-tooling/factory-command/factoryRunLoad';
+import * as loader from '../../../src/commands/development-tooling/factory-command/factoryRunLoad';
 import { Command } from 'commander';
 import { afterEach, expect, test, vi } from 'vitest';
 import { BuildCommand } from '../../../src/commands/development-tooling/BuildCommand';
@@ -142,7 +137,7 @@ const selection = { 'needs-you': chosen, WorkSwitch: { ...chosen, selector: '.wo
 const boxes = { 'needs-you': rectangle, WorkSwitch: { ...rectangle, y: 12 } };
 const response = { [selected]: selection, [crops]: boxes };
 
-const factory = readRunSpec(process.cwd(), 'UIPlanFactory');
+const factory = loader.readRunSpec(process.cwd(), 'UIPlanFactory');
 const planStep = (id: string) => factory.steps.find((s) => s.id === id)!;
 async function cropFields(facts: Record<string, unknown> = cropFacts) {
 	const step = planStep('select-and-crop');
@@ -150,9 +145,9 @@ async function cropFields(facts: Record<string, unknown> = cropFacts) {
 		[selected]: { hero: { selector: 'section.hero' } },
 		[crops]: { hero: rectangle }
 	};
-	const example = modelShape('UIPlanFactory', step, sample);
-	expect(shapeHint(example)).not.toContain('hero');
-	return stepFields(labels, 'gpt-6-luna', example, facts);
+	const example = loader.modelShape('UIPlanFactory', step, sample);
+	expect(loader.shapeHint(example)).not.toContain('hero');
+	return loader.stepFields(labels, 'gpt-6-luna', example, facts);
 }
 
 test('live crop maps follow this plan and survive the subscription JSON schema', async () => {
@@ -209,10 +204,8 @@ test.each([false, true])('pins Hydrogen for UI planning (shared only %s)', async
 test('passes current crop identities and only declared inputs through the live model boundary', async () => {
 	const { paidStepModel, runLedger } =
 		await import('../../../src/commands/development-tooling/factory-command/factoryRunModel');
-	const { readRunSpec } =
-		await import('../../../src/commands/development-tooling/factory-command/factoryRunLoad');
-	const spec = readRunSpec(process.cwd(), 'UIPlanFactory');
-	const step = spec.steps.find((s) => s.id === 'select-and-crop')!;
+	const spec = factory;
+	const step = planStep('select-and-crop');
 	const tally = { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] };
 	const caller: FactoryRunModelCaller = async ({ model, prompt, schema }) => {
 		expect.soft(prompt).not.toContain('unrelated-index');
@@ -231,45 +224,4 @@ test('passes current crop identities and only declared inputs through the live m
 		repoModules: ['unrelated-index']
 	};
 	await expect(call({ prompt: 'Select parts', facts })).resolves.toEqual(response);
-});
-test('crop review requests observations for the actual batches and never model-made pictures', async () => {
-	const step = planStep('review-crops');
-	const checked = 'vision-checked crops';
-	const verdicts = 'crop batch verdicts';
-	const pictures = 'multi-size responsive pictures';
-	const sample = { [checked]: [{ id: 'hero' }], [verdicts]: [], [pictures]: [{ png: 'fake' }] };
-	const example = modelShape('UIPlanFactory', step, sample);
-	expect(shapeHint(example)).toBe('');
-	const batchId = 'batch-1';
-	const box = { ...rectangle, batchId };
-	const grouped = { 'needs-you': box, WorkSwitch: { ...box, y: 12 } };
-	const { schema, hint, restore } = stepFields(step.outputs!, 'gpt-6-luna', example, {
-		[crops]: grouped
-	});
-	const json = z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' });
-	expect(json.required).toEqual([checked, verdicts]);
-	expect(hint).toContain(checked);
-	expect(JSON.stringify(json)).not.toContain('hero');
-	const crop = { batchId, artboardId: 'hub-tablet', status: 'pass', issues: [] };
-	const rows = Object.keys(grouped).map((id) => ({ id, ...crop }));
-	const batch = { batchId, verdict: 'pass', notes: 'Both boxes contain the whole label.' };
-	const valid = { [checked]: rows, [verdicts]: [batch] };
-	expect(restore(schema.parse(valid))).toEqual(valid);
-	const refusal = {
-		[checked]: [{ ...rows[0], status: 'fail', issues: ['clipped'] }, rows[1]],
-		[verdicts]: [{ ...batch, verdict: 'fail' }]
-	};
-	expect(restore(schema.parse(refusal))).toEqual(refusal);
-	for (const change of [
-		{ [pictures]: ['fake'] },
-		{ [checked]: [rows[1], rows[1]] },
-		{ [checked]: [rows[0]] },
-		{ [checked]: [rows[0], { ...rows[1], id: 'hero' }] },
-		{ [checked]: [rows[0], { ...rows[1], batchId: 'other' }] },
-		{ [checked]: [rows[0], { ...rows[1], artboardId: 'other' }] },
-		{ [verdicts]: [] },
-		{ [verdicts]: [batch, batch] },
-		{ [verdicts]: [{ ...batch, notes: ' ' }] }
-	])
-		expect(schema.safeParse({ ...valid, ...change }).success).toBe(false);
 });

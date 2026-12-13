@@ -167,12 +167,7 @@ it('stops on Claude usage limits without retry or private output', async () => {
 });
 
 it('pins Hydrogen medium with credits disabled and refuses substitution or fallback', async () => {
-	const { caller, read, set, request, model, tool } = hydrogenFixture();
-	const init = JSON.stringify({ event: 'init', init: { model: model + '-medium' } });
-	const result = JSON.stringify({
-		event: 'result',
-		result: { status: 'SUCCESS', response: '{"draft":"ready"}' }
-	});
+	const { caller, read, set, request, model, tool, init, result, multi, png } = hydrogenFixture();
 	set('reply', init + '\n' + result);
 	await expect(caller(request)).resolves.toMatchObject({
 		model,
@@ -193,8 +188,6 @@ it('pins Hydrogen medium with credits disabled and refuses substitution or fallb
 		{ model, effort: 'medium' },
 		{ draft: 'ok' }
 	);
-	const png =
-		'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 	const input = { prompt: 'Review', facts: { 'rendered artboard': { png } } };
 	await expect(review(input)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
 	set('reply', [init, tool('other.png'), result].join('\n'));
@@ -204,8 +197,6 @@ it('pins Hydrogen medium with credits disabled and refuses substitution or fallb
 	expect(read('pixels')).toBe(png);
 	expect(read('input')).not.toContain(png);
 	expect(existsSync(read('image-path').trim())).toBe(false);
-	const boards = ['desktop', 'tablet', 'mobile'].map((id) => ({ id, png }));
-	const multi = { prompt: 'Review', facts: { 'artboard captures': boards, 'rendered artboard': boards[0] } };
 	await expect(review(multi)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
 	const reads = [init, tool('artboard.png'), tool('artboard-2.png')];
 	set('reply', [...reads, tool('artboard-2.png'), result].join('\n'));
