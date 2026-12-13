@@ -183,6 +183,16 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 		return result;
 	};
 	const outsideAdapter: FactoryOutsideAdapter = async (family, action, request) => {
+		if (ui && family + ':' + action === 'target:prepare')
+			return ctx.outsideAdapter(family, action, {
+				item: ctx.bag.item,
+				buildName: ctx.bag.buildName ?? ctx.bag.name,
+				planPath: ctx.bag.planPath,
+				planSha256: ctx.bag.planSha256,
+				planCommit: ctx.bag.planCommit,
+				approvedPlan: ctx.bag.approvedPlan,
+				...request
+			});
 		if (!ui || family + ':' + action !== 'test-factory:invoke')
 			return ctx.outsideAdapter(family, action, request);
 		if (cfg.mock && !called) {
